@@ -76,3 +76,30 @@ canvas {
   color: #5a6570;
   font-size: 12px;
 }
+.tag.pin {
+  background: #c2410c;
+  pointer-events: none;
+}
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.results:empty {
+  display: none;
+}
+.results button {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.results button:hover,
+.results button:focus-visible {
+  background: #e6ebf0;
+}

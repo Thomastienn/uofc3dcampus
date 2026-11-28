@@ -85,6 +85,8 @@ export interface BakedFloor {
   raster: boolean;
   plan: Batch;
   shell: Batch;
+  /** Labelled spaces: [label, world x, world z] at the centroid. */
+  rooms: [string, number, number][];
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
@@ -100,7 +102,11 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const index = levelIndex(floor.order, sorted.some((f) => f.order === 0));
     const plan = new Batch(x), shell = new Batch(x);
     const raster = !fp && floor.spaces.length === 0;
-    floors.push({ id: floor.id, level: floor.level, order: floor.order, index, x, region, raster, plan, shell });
+    const rooms = floor.spaces.filter((s) => s.label).map((s): [string, number, number] => {
+      const [wx, wz] = toWorld(x, ...s.centroid);
+      return [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10];
+    });
+    floors.push({ id: floor.id, level: floor.level, order: floor.order, index, x, region, raster, plan, shell, rooms });
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
       ground = new Batch(x);
       blocks = new Batch(x);

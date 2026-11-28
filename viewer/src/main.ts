@@ -58,7 +58,17 @@ addEventListener("resize", () => {
   renderer.setSize(innerWidth, innerHeight);
   labels.setSize(innerWidth, innerHeight);
 });
+/** Camera move in progress (see look); user input cancels it. */
+let flight: { t0: number; ms: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null = null;
+controls.addEventListener("start", () => (flight = null));
 renderer.setAnimationLoop(() => {
+  if (flight) {
+    const t = Math.min(1, (performance.now() - flight.t0) / flight.ms);
+    const e = t * t * (3 - 2 * t); // smoothstep
+    camera.position.lerpVectors(flight.p0, flight.p1, e);
+    controls.target.lerpVectors(flight.q0, flight.q1, e);
+    if (t === 1) flight = null;
+  }
   controls.update();
   renderer.render(scene, camera);
   labels.render(scene, camera);
@@ -85,6 +95,7 @@ interface BinFloor {
   region: BBox;
   raster: boolean;
   parts: Part[];
+  rooms: [string, number, number][];
 }
 interface BuiltFloor {
   id: string;
@@ -95,6 +106,8 @@ interface BuiltFloor {
   group: THREE.Group;
   x: Xform;
   region: BBox;
+  /** Labelled spaces: [label, world x, world z]. */
+  rooms: [string, number, number][];
 }
 interface Built {
   id: string;
@@ -200,6 +213,8 @@ ui.className = "panel";
 ui.innerHTML = `
   <h1>Campus preview</h1>
   <p class="status" aria-live="polite">Loading…</p>
+  <label>Room <input id="q" type="search" placeholder="e.g. AD 100A" autocomplete="off"></label>
+  <ul class="results" id="r"></ul>
   <label>Building <select id="b"><option value="">Whole campus</option></select></label>
   <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
   <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
@@ -232,9 +247,13 @@ $<HTMLInputElement>("ex").oninput = (e) => {
 bSel.onchange = () => select(bSel.value || null);
 fSel.onchange = () => showFloor(fSel.value || null);
 
-function look(center: THREE.Vector3, size: number) {
+/** Frame `center` from above; ms > 0 flies there instead of jumping. */
+function look(center: THREE.Vector3, size: number, ms = 0) {
+  const pos = center.clone().add(new THREE.Vector3(0, size * 0.9, size * 0.7));
+  flight = ms ? { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: center.clone() } : null;
+  if (ms) return;
   controls.target.copy(center);
-  camera.position.copy(center).add(new THREE.Vector3(0, size * 0.9, size * 0.7));
+  camera.position.copy(pos);
 }
 
 let current: Built | null = null;
@@ -242,14 +261,14 @@ let overlay: THREE.Mesh | null = null;
 let hidden: THREE.Object3D[] = [];
 let token = 0;
 
-function select(id: string | null) {
+function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
   bSel.value = current?.id ?? "";
   fSel.innerHTML = `<option value="">All floors</option>` +
     (current?.floors ?? []).map((f) => `<option value="${f.id}">${f.level}</option>`).reverse().join("");
   fSel.disabled = !current;
   showFloor(null);
-  if (current) {
+  if (current && frame) {
     const { center, size } = current.entry;
     // raster floors can be larger than the footprint, so frame what is drawn
     const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
@@ -265,6 +284,7 @@ async function showFloor(floorId: string | null) {
     overlay.geometry.dispose();
   }
   overlay = null;
+  pin.removeFromParent();
   for (const o of hidden) o.visible = true;
   hidden = [];
   ground.visible = $<HTMLInputElement>("tg").checked;
@@ -284,6 +304,38 @@ async function showFloor(floorId: string | null) {
   overlay = m;
   f.group.add(m);
   status.textContent = `${current.name} — floor ${f.level}`;
+}
+
+// ---------- room search ----------
+
+const pinTag = document.createElement("div");
+pinTag.className = "tag pin";
+const pin = new CSS2DObject(pinTag);
+const qIn = $<HTMLInputElement>("q"), results = $<HTMLUListElement>("r");
+const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
+
+qIn.oninput = () => {
+  const q = norm(qIn.value);
+  const hits: HTMLLIElement[] = [];
+  if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
+    if (hits.length >= 30) break;
+    if (!norm(b.id + r[0]).includes(q) && !norm(r[0]).startsWith(q)) continue;
+    const li = document.createElement("li");
+    const btn = li.appendChild(document.createElement("button"));
+    btn.textContent = `${b.id} ${r[0]} · floor ${f.level}`;
+    btn.onclick = () => goToRoom(b, f, r);
+    hits.push(li);
+  }
+  results.replaceChildren(...hits);
+};
+
+function goToRoom(b: Built, f: BuiltFloor, [label, x, z]: [string, number, number]) {
+  select(b.id, false);
+  showFloor(f.id);
+  pinTag.textContent = `${b.id} ${label}`;
+  pin.position.set(x, 1.5, z);
+  f.group.add(pin);
+  look(new THREE.Vector3(x, f.group.position.y, z), 40, 1200);
 }
 
 // ---------- load ----------
