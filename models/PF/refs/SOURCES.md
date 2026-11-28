@@ -2,12 +2,17 @@
 
 ## Committable photos (refs/)
 
-None. No freely licensed (CC0 / CC BY / CC BY-SA / PD) exterior photo of the Professional
-Faculties building was found. Searched: Wikimedia Commons (full-text and bitmap search,
-Category:University of Calgary, Category:Buildings of the University of Calgary and the
-Flickr imports in them), Openverse (Flickr and Commons, several queries), Flickr site search,
-UCalgary facilities / news / Nursing (PF turns 30) / SAPL pages, DIALOG's MacKimmie project
-page, Skyrise Cities forum, and web search.
+| File | URL | Author | Licence |
+|---|---|---|---|
+| ref1_aerial.jpg | https://commons.wikimedia.org/wiki/File:UofC-Aerial.JPG (400 x 260 crop at +1380+700 of the 2235 x 1614 original, not rescaled) | Qyd (Wikimedia Commons) | CC BY 2.5 |
+
+No freely licensed ground-level exterior photo of PF was found. Searched (first pass):
+Wikimedia Commons (full-text, bitmap, categories), Openverse, Flickr site search, UCalgary
+facilities / news / Nursing / SAPL pages, DIALOG, Skyrise Cities, web search. Second pass:
+Commons geosearch (400 m around PF: only portraits, interiors and other buildings), Commons
+search for nearby buildings, KartaView API (coverage only at the drop-off loop S of PF),
+UCalgary news pages on the MacKimmie/PF redevelopment, Ancillary classroom page, Gauntlet
+articles, several web searches (architect, faculties, flickr).
 
 ## View-only (refs/view_only/, gitignored, never commit)
 
@@ -15,6 +20,12 @@ page, Skyrise Cities forum, and web search.
 |---|---|---|---|---|
 | view_only/vo_ucalgary_hero.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/professional-faculties (hero image, file name "Professional Faculties Building (Dave Brown flickr).jpg") | Dave Brown (via UCalgary) | unknown / all rights reserved | SW end + SE long face, storey count, materials |
 | view_only/vo_esri_aerial.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer (export, 150 x 150 m around the centroid) | Esri, Maxar and contributors | Esri terms, view only | roof layout, skylights, setbacks |
+| view_only/wm_UofC-Aerial.jpg | https://commons.wikimedia.org/wiki/File:UofC-Aerial.JPG (original) | Qyd | CC BY 2.5 | source of ref1 (kept whole here only to re-crop) |
+| view_only/vo_ancillary.jpg | https://www.ucalgary.ca/ancillary/accommodations-and-events/conference-and-events/classrooms/professional-faculties-building (hero, 2020-01/1_0.jpg) | UCalgary | all rights reserved | SW end frontal, windows per row, base |
+| view_only/vo_kv_205625743.jpg | https://api.kartaview.org/2.0/photo/?lat=51.0774&lng=-114.127 (photo id 205625743) | KartaView contributor | CC BY-SA 4.0 per KartaView terms, kept view only | shows Murray Fraser Hall, not PF; not used |
+| view_only/vo_pf30_header.jpg | https://nursing.ucalgary.ca/PFturns30 (hero) | UCalgary | all rights reserved | graphic, not used |
+| view_only/vo_florence_hero.jpg, vo_florence_img.webp | https://nursing.ucalgary.ca/alumni/finding-florence | UCalgary | all rights reserved | graphic / interior, not used |
+| view_only/vo_evds.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/professional-faculties (second image) | UCalgary | all rights reserved | interior workshop, not used |
 
 ## Footprint
 

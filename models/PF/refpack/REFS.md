@@ -5,7 +5,7 @@ Environmental Design (now SAPL). Interior redevelopment by DIALOG 2019-2022 as p
 MacKimmie Complex and PF project; the exterior in the 2020 UCalgary photo is the original
 brick and precast.
 
-Marks: **[seen]** = visible in a listed photo (all view only here). **[plan]** = read from the
+Marks: **[seen]** = visible in a listed photo. **[plan]** = read from the
 floor plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4976658
@@ -13,15 +13,25 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Photos
 
-No committable photo exists (see `../refs/SOURCES.md` for what was searched). View only:
+| File | Licence | Face / viewpoint | Features |
+|---|---|---|---|
+| ../refs/ref1_aerial.jpg | CC BY 2.5 (Qyd, Wikimedia Commons) | winter oblique aerial from the SSW, ~36 deg down, 400 x 260 crop | SW end and the SE face of the bar: 4 storeys of salmon brick down to a light F01-F02 base on the SW head and the SE face SW half; NE half: lower brick terraces (podium + F03) in front of the bar's SE face; light grey roofs; sloped green glazing on the bar's NW side (SW half) and on the NE half roof; round rooftop units on the SW half; Education Tower and EDC beside it |
+| ../refs/view_only/vo_ucalgary_hero.jpg | all rights reserved (UCalgary / Dave Brown) | SW end (frontal) + SE face receding right, from the SSW at ~4 m, ~30 m | 4 storeys. F01-F02: light warm-grey precast frame (piers + deep beam) with large recessed glazing and a 2-storey glazed entrance recess 12-16 m from the W corner. F03-F04: pink-beige brick (mean RGB about 204,178,165) with 8 punched blue-green windows per row on the end face, equal storey pitch. SE face: precast colonnade under brick, 4 storeys for ~50 m, then a lower 3-storey brick wing at far right (NE half) |
+| ../refs/view_only/vo_ancillary.jpg | all rights reserved (UCalgary Ancillary) | SW end, frontal, from the plaza | confirms 8 windows per row, precast F01-F02 with a recessed glazed entrance, flat plaza at grade |
+| ../refs/view_only/vo_esri_aerial.jpg | Esri terms | roof, top-down | roofs on three levels match the plan outlines within ~1-2 m; two green glazed skylights; small rooftop units; level-02 link S to EDC |
 
-| File | Face / viewpoint | Features |
-|---|---|---|
-| ../refs/view_only/vo_ucalgary_hero.jpg | SW end face of the bar (frontal, sunlit) plus the SE long face receding to the right; from SSW at ground, ~30 m | 4 storeys. F01-F02: light warm-grey precast frame (piers + deep beam) with large recessed glazing, 2 storeys tall. F03-F04: salmon/pink-beige brick (photo mean about RGB 200,175,164) with punched blue-green windows about 1.9 x 1.7 m on a ~3 m bay, 8 bays across the end. Thin flat parapet with light cap. A lower wing steps down at the far left (NW) and far right (NE) |
-| ../refs/view_only/vo_esri_aerial.jpg | Roof, top-down (satellite) | Light grey membrane roofs on three levels; the plan outlines overlay the roofs within ~1-2 m (relief displacement). Two green glazed skylights: a sloped one leaning on the bar's NW face in the SW half, a raised one on the bar roof in the NE half. Small rooftop units. Level-02 link running S to the Education Classroom Block |
+Not PF: `vo_kv_205625743.jpg` (KartaView, geotag 90 m S of PF, heading unreliable) shows the
+salmon fan-shaped Murray Fraser Hall, not PF. The other UCalgary hero images in `view_only/`
+are interiors or graphics.
 
-Coverage per face: SW end [seen, view only]; SE long face, SW part [seen, view only, raking];
-roof [seen, aerial]; NW face, NE end, SE face NE part [inferred].
+Coverage per face: SW end [seen: ref1, hero, ancillary]; SE face, both halves [seen: ref1,
+hero]; roof [seen: ref1, Esri]; NW face and NE end [inferred] (no photo found).
+
+Photo-measured heights: hero (camera fitted on the bar's S and W corners) shows F03 and F04
+with equal storey pitch, 4.0 m each when the roof is at 16.5 m and the brick starts at 8.5 m;
+the precast base below is at least as tall as the two brick storeys (ground cut off), so
+F01 + F02 = 8.5 m is kept. ref1 (camera fitted on 5 bar points, rms 5 px, ~2.2 px/m) agrees
+with a 17.3 m parapet top within about 2 m.
 
 ## Plans (`plans/`)
 
@@ -41,21 +51,27 @@ applied.
 
 ## Massing summary
 
-- **Podium F01-F02** [plan, seen]: OSM ring, a parallelogram with long walls at ~29° and short
-  ends at ~135°. z 0-8.5, parapet to 9.3. Light precast with large glazing on every face
-  [seen on SW/SE; inferred elsewhere].
-- **F03** [plan]: the F03 outline, z 8.5-12.5, brick [inferred from the bar's brick].
-- **Bar F04** [plan, seen]: 23.7 x 116 m at 44°, 4 storeys, z to 16.5, parapet to 17.3.
-  Brick F03-F04 above the precast base [seen SW end].
-- **Storey heights** [inferred]: F01 4.5 m, F02-F04 4.0 m each. Only the storey count (4) is
-  seen.
-- **Skylights** [seen aerial]: sloped glazing on the bar's NW face over the F03 roof, along
+- **Podium F01-F02** [plan, seen]: OSM ring, z 0-8.5. Where the 4-storey walls rise flush from
+  the ground (bar SW head, SE 29 deg wall, NE end) the base is light precast with punched and
+  recessed glazing [seen SW, SE; NE end inferred]; a 2-storey glazed entrance on the SW end,
+  u 12-16.5 m of the S edge [seen hero]. Where the podium stands free with a terrace above
+  (SE side of the NE half, NW side) it is salmon brick with punched windows and a brick parapet
+  to 9.3 [seen SE ref1 + hero far right; NW inferred].
+- **F03** [plan, seen]: the F03 outline, z 8.5-12.5, salmon brick [seen ref1, hero].
+- **Bar F04** [plan, seen]: 23.7 x 116 m at 44 deg, 4 storeys, z to 16.5, parapet to 17.3,
+  brick F03-F04 [seen].
+- **Storey heights**: F03, F04 4.0 m [seen, hero ratio]; F01 4.5 + F02 4.0 [inferred split,
+  total consistent with hero and ref1].
+- **Colours**: brick `brick_punched_buff` tinted (0.93, 0.9, 1.0) toward the hero's pink-beige;
+  roofs `roof_membrane` x 0.86 light grey [seen ref1, Esri].
+- **Skylights** [seen aerial, ref1]: sloped glazing on the bar's NW face over the F03 roof, along
   19-39 m from the SW corner, 5 m deep; raised glazed box 19 x 7 x 1.6 m on the bar roof,
   along 73-92 m, 6-13 m in from the SE edge.
-- **Links** [plan]: level-02 bridge S (z 4.5-8.5, curtain_grey, cladding [inferred]); F01 W
-  link and N stub as 1-storey precast boxes [inferred height].
+- **Links** [plan]: level-02 bridge S to EDC (z 4.5-8.5, curtain_grey, cladding [inferred]);
+  F01 W link and N stub as 1-storey precast boxes [inferred height].
 
 ## Not modelled
 
-Column notches of the F01 colonnade, rooftop units, entrance canopies and signs (unseen
+Column notches of the F01 colonnade, round rooftop units (seen ref1, small), the raised plaza
+and railing W of the SW entrance, entrance canopies and signs (unseen
 positions), the B1 level.
