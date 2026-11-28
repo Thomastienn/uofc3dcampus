@@ -1,0 +1,26 @@
+{
+  "building": "HMRB",
+  "centroid_latlon": [
+    51.0667871,
+    -114.1342854
+  ],
+  "height_m": 26.4,
+  "triangles": 839,
+  "bytes": 12064,
+  "bytes_with_texture": 172196,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/487856207"
+}
