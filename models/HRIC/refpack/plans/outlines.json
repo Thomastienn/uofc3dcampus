@@ -1,0 +1,287 @@
+{
+ "building": "HRIC",
+ "frame": "metres, +X east, +Y north, origin = OSM way/487856208 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.0664767,
+  -114.1352416
+ ],
+ "osm": {
+  "id": "way/487856208",
+  "name": "Health Research Innovation Centre",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   38.87,
+   32.92
+  ],
+  [
+   36.0,
+   33.97
+  ],
+  [
+   24.96,
+   38.77
+  ],
+  [
+   26.18,
+   41.36
+  ],
+  [
+   21.28,
+   43.56
+  ],
+  [
+   23.24,
+   47.52
+  ],
+  [
+   15.32,
+   52.31
+  ],
+  [
+   5.43,
+   59.45
+  ],
+  [
+   2.99,
+   54.67
+  ],
+  [
+   1.03,
+   55.31
+  ],
+  [
+   -36.27,
+   -20.07
+  ],
+  [
+   -37.31,
+   -23.31
+  ],
+  [
+   -58.12,
+   -66.54
+  ],
+  [
+   -36.68,
+   -77.24
+  ],
+  [
+   -31.07,
+   -65.47
+  ],
+  [
+   -25.79,
+   -67.82
+  ],
+  [
+   -10.81,
+   -35.72
+  ],
+  [
+   11.23,
+   -46.77
+  ],
+  [
+   19.08,
+   -30.49
+  ],
+  [
+   10.45,
+   -26.39
+  ],
+  [
+   38.87,
+   32.92
+  ]
+ ],
+ "osm_area_m2": 5405.4,
+ "floors": {
+  "P1": {
+   "id": "HRIC/FP1",
+   "order": 5,
+   "z_estimate": [
+    20.0,
+    24.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "B1": {
+   "id": "HRIC/FB1",
+   "order": -1,
+   "z_estimate": [
+    -4.0,
+    0.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "B1A": {
+   "id": "HRIC/FB1A",
+   "order": -0.75,
+   "z_estimate": [
+    -3.0,
+    1.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "G1": {
+   "id": "HRIC/FG1",
+   "order": 0,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "G1A": {
+   "id": "HRIC/FG1A",
+   "order": 0.25,
+   "z_estimate": [
+    1.0,
+    5.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "01": {
+   "id": "HRIC/F01",
+   "order": 1,
+   "z_estimate": [
+    4.0,
+    8.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "01A": {
+   "id": "HRIC/F01A",
+   "order": 1.25,
+   "z_estimate": [
+    5.0,
+    9.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "02": {
+   "id": "HRIC/F02",
+   "order": 2,
+   "z_estimate": [
+    8.0,
+    12.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "02A": {
+   "id": "HRIC/F02A",
+   "order": 2.25,
+   "z_estimate": [
+    9.0,
+    13.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "03": {
+   "id": "HRIC/F03",
+   "order": 3,
+   "z_estimate": [
+    12.0,
+    16.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "03A": {
+   "id": "HRIC/F03A",
+   "order": 3.25,
+   "z_estimate": [
+    13.0,
+    17.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "04": {
+   "id": "HRIC/F04",
+   "order": 4,
+   "z_estimate": [
+    16.0,
+    20.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "04A": {
+   "id": "HRIC/F04A",
+   "order": 4.25,
+   "z_estimate": [
+    17.0,
+    21.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  }
+ },
+ "height_estimate_m": 24.0
+}
