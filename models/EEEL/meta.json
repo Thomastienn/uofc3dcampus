@@ -1,0 +1,26 @@
+{
+  "building": "EEEL",
+  "centroid_latlon": [
+    51.0811072,
+    -114.1294343
+  ],
+  "height_m": 32.0,
+  "triangles": 246,
+  "bytes": 4492,
+  "bytes_with_texture": 164624,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 3,
+  "osm": "way/4970219"
+}
