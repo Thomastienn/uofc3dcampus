@@ -53,7 +53,7 @@ def test_title_and_floor_order():
     assert m.group("level") == "B1"
     assert pf.floor_order("03", 0) == 3
     assert pf.floor_order("B2", 0) == -2
-    assert pf.floor_order("B1", 0) > pf.floor_order("P1", 0) > pf.floor_order("B2", 0)
+    assert pf.floor_order("P2", 0, top=5) == 7
     assert pf.floor_order("02", 0) < pf.floor_order("02A", 0) < pf.floor_order("03", 0)
     assert pf.floor_order("Mezz", 1005) == 1005
 
@@ -65,3 +65,15 @@ def test_room_label_and_building_match():
     assert pf.match_building("Art Building and Parkade", ids) == "AB"
     assert pf.match_building("AD", ids) == "AD"
     assert pf.match_building("TRW", ids) is None
+
+
+def test_place_penthouses_above_top_storey():
+    floors = [{"level": l, "order": pf.floor_order(l, 1000 + i)} for i, l in enumerate(["B1", "01", "05", "P1", "P2", "Mezz"])]
+    pf.place_penthouses(floors)
+    assert [f["order"] for f in floors] == [-1, 1, 5, 6, 7, 1005]
+
+
+def test_place_penthouses_after_half_level():
+    floors = [{"level": l, "order": pf.floor_order(l, 0)} for l in ["04", "04A", "P1"]]
+    pf.place_penthouses(floors)
+    assert floors[-1]["order"] == 5

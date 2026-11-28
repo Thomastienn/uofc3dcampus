@@ -123,7 +123,7 @@
     {
      "id": "BI/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 6
     }
    ]
   },
@@ -187,7 +187,7 @@
     {
      "id": "CCIT/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 4
     }
    ]
   },
@@ -229,7 +229,7 @@
     {
      "id": "CDC/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 5
     }
    ]
   },
@@ -313,7 +313,7 @@
     {
      "id": "CHD/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 7
     }
    ]
   },
@@ -345,7 +345,7 @@
     {
      "id": "CHE/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 3
     }
    ]
   },
@@ -666,7 +666,7 @@
     {
      "id": "EEEL/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 6
     }
    ]
   },
@@ -903,7 +903,7 @@
     {
      "id": "ENF/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 4
     }
    ]
   },
@@ -992,12 +992,12 @@
     {
      "id": "ES/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 11
     },
     {
      "id": "ES/FP2",
      "level": "P2",
-     "order": -2.5
+     "order": 12
     }
    ]
   },
@@ -1117,7 +1117,7 @@
     {
      "id": "HMRB/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 5
     }
    ]
   },
@@ -1161,7 +1161,7 @@
     {
      "id": "HRIC/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 5
     },
     {
      "id": "HRIC/FB1",
@@ -1258,7 +1258,7 @@
     {
      "id": "HSC/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 3
     }
    ]
   },
@@ -1315,7 +1315,7 @@
     {
      "id": "ICT/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 8
     }
    ]
   },
@@ -1594,12 +1594,12 @@
     {
      "id": "MS/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 8
     },
     {
      "id": "MS/FP2",
      "level": "P2",
-     "order": -2.5
+     "order": 9
     }
    ]
   },
@@ -1872,7 +1872,7 @@
     {
      "id": "SB/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 7
     }
    ]
   },
@@ -2070,7 +2070,7 @@
     {
      "id": "TFDL/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 7
     }
    ]
   },
@@ -2104,7 +2104,7 @@
     {
      "id": "CWPH/FP1",
      "level": "P1",
-     "order": -1.5
+     "order": 8
     },
     {
      "id": "CWPH/FB3",

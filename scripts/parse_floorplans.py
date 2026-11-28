@@ -387,15 +387,26 @@ def find_title(texts, page, ocr):
     return None, None
 
 
-def floor_order(level, fallback):
-    """Vertical sort key. shortcut: P (parkade), G (ground), M (mezzanine) and "A" (half level)
-    placements are guesses from the codes alone; check against real buildings before routing."""
+def floor_order(level, fallback, top=0):
+    """Vertical sort key. P is penthouse (room numbers on P floors continue above the top storey),
+    so Pn = top + n where `top` is the building's highest non-penthouse order.
+    shortcut: G (ground), M (mezzanine) and "A" (half level) placements are guesses from the
+    codes alone; check against real buildings before routing."""
     m = re.fullmatch(r"([BPGM]?)(\d+)(A?)", level)
     if not m:
         return fallback
     p, n, half = m.group(1), int(m.group(2)), 0.25 if m.group(3) else 0
-    base = {"": n, "B": -n, "P": -n - 0.5, "G": 0, "M": n + 0.5}[p]
+    base = {"": n, "B": -n, "P": top + n, "G": 0, "M": n + 0.5}[p]
     return base + half
+
+
+def place_penthouses(floors):
+    """Re-order P floors above the building's top storey (needs every floor parsed first)."""
+    pent = [f for f in floors if f["level"].startswith("P")]
+    # whole storeys only: a top half-level ("04A") still puts P1 on the next full storey
+    top = int(max((f["order"] for f in floors if f not in pent and f["order"] < 1000), default=0) // 1)
+    for f in pent:
+        f["order"] = floor_order(f["level"], f["order"], top)
 
 
 def semantics(fid, prims, ids_by_name, own_ids):
@@ -580,6 +591,7 @@ def parse_building(entry, glyphs, ids_by_name, images_out, log):
             log.append(f"{fid}: missing {missing + ([] if ann.get('northArrow') else ['northArrow'])}")
         if not spaces:
             log.append(f"{fid}: no spaces")
+    place_penthouses(floors)
     return {"formatVersion": 1, "id": bid, "ids": entry["ids"], "names": entry["buildings"],
             "source": {"file": entry["file"], "url": entry["url"], "bytes": len(raw),
                        "creator": md.get("creator") or "", "creationDate": created,
