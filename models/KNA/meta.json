@@ -1,0 +1,27 @@
+{
+  "building": "KNA",
+  "centroid_latlon": [
+    51.0769599,
+    -114.1328741
+  ],
+  "height_m": 10.5,
+  "triangles": 542,
+  "bytes": 9356,
+  "bytes_with_texture": 169488,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "relation/18112238",
+  "notes": "Heights inferred (no free ground photos): base 5.0 m, pool hall + north bar 9.5 m, Red/Gold gyms 10.5 m. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL)."
+}
