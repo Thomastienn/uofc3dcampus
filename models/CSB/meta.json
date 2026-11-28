@@ -1,0 +1,27 @@
+{
+  "building": "CSB",
+  "centroid_latlon": [
+    51.1599904,
+    -114.2170291
+  ],
+  "height_m": 11.0,
+  "triangles": 642,
+  "bytes": 8624,
+  "bytes_with_texture": 168756,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/307470161",
+  "notes": "No free-licence photo found; massing from OSM, 2020 plan, Esri aerial and view-only photos. NW addition is outside the OSM way."
+}
