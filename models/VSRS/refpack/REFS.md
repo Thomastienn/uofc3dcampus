@@ -4,47 +4,60 @@ Veterinary Science Research Station, Faculty of Veterinary Medicine, University 
 Spy Hill campus (11481 85 St NW). Animal housing and research facility. One storey with a
 pitched-roof attic; F02 holds only attic plant rooms and catwalks (the "V" rooms).
 
-Sources: `refs/SOURCES.md`. No committable photo exists, so there is no committed cmp; the
-entrance view is compared in `renders/view_only/cmp_vo1_hero.jpg` (not committed).
+Sources: `refs/SOURCES.md`. No committable photo exists, so there is no committed cmp. The
+view-only comparisons are `renders/view_only/cmp_vo1_hero.jpg` (entrance photo) and
+`renders/view_only/cmp_vo_b20.jpg` (top-down render vs the Bing z20 aerial); neither is committed.
+Pass 2 searched UCalgary, vet.ucalgary.ca, news, YouTube, Bing Images, KartaView and the web:
+the only ground-level photo of this building online is the UCalgary hero (entrance, SE).
+Roof, footprint and ridge positions come from two independent aerials (Bing and Google z20,
+0.094 m/px), overlaid on the OSM ring in the model frame.
 
 ## Frames and placement
 
 - Model frame: OSM way/307470166 vertex-mean centroid, lat/lon 51.158274, -114.214692.
 - F01 outline vs OSM IoU 0.91, plan footprint vs OSM 0.962, centroid offset 0.3 m: placement
-  is good, no correction. F02 IoU 0.13 is expected (attic rooms only).
-- The building grid is rotated -4.2 deg from model +X (OSM edges); wings are modelled in that
-  local grid.
+  is good, no correction. The OSM ring overlays both aerials to within ~0.5 m.
+- The wing grid is rotated -4.2 deg from model +X (OSM edges, confirmed on the aerials); the
+  east cross-gable bump is drawn on model axes in OSM and modelled that way.
 
 ## Massing
 
 | Item | Value | Status |
 |---|---|---|
-| Footprint | OSM ring (F01 outline agrees) | [plan] |
-| Storeys | 1 above ground, no exposed basement (flat rural site) | [seen] entrance; [inferred] other faces |
-| Wall top / eave | 4.3 m (entrance door scale 2.3 m) | [seen] |
-| West wing roof | gable, ridge E-W at local y -4.8 (over F02 catwalk 202Z), ridge 7.2 m | [seen] aerial for the ridge line; height [inferred] |
-| North wing roof | gable, ridge N-S over F02 corridor; the lower part (east wall steps out below y 31) gets its own wider gable | [seen] aerial; height [inferred] |
-| East bump (x 17-25, y 8-15) | small cross gable, ridge 5.3 m | [seen] aerial; height [inferred] |
-| Rotunda (SE, entrance) | 20-facet low cone, R 13.9 m, apex 6.4 m (aerial shows radial seams and the apex) | [seen] photo + aerial |
-| Red monitor | diagonal barn-style box over the wing junction = F02 room 201V (10.4 x 28 m), walls to 9.0 m, gable ridge 11.4 m, NW and SE gable ends | [seen] photo (SE end) + aerial; [plan] footprint |
-| South bump (x -35..-28) | flat roof at eave height | [inferred] |
+| Footprint | OSM ring (F01 outline agrees, aerial overlay agrees) | [plan] [seen] aerial |
+| Storeys | 1 above ground, flat site | [seen] entrance photo; aerial shows no exposed basement |
+| Wall top / eave | 4.3 m (entrance storefront 2.3 m scale, camera 1.5 m) | [seen] |
+| West wing roof | gable, ridge E-W at local y -3.9 (aerial: N slope 14.4 m, S slope 16.4 m) | [seen] aerial |
+| North wing roof | one gable ridge line at local x -0.2 over both parts (aerial); the wider lower part (east wall steps out below y 31) has a flatter east slope | [seen] aerial |
+| Wing ridge height | 7.2 m: north gable-end shadow is 1.6-1.85x the eave shadow in the Bing aerial (6.2-8.0 m) | [seen] shadow, +-1 m |
+| East cross gable | ridge E-W at model y 11.5, 6.4 m, valleys meet the north wing slope near x 4 (aerial dark triangle), gable end east | [seen] aerial; height from the valley length |
+| Rotunda (SE, entrance) | 24-facet low cone, centre (6.97, -12.29) = circle fit of the OSM arc, R 14.6 m, apex 6.05 m | [seen] aerial (hip lines meet at the fit centre, ~24 facets) + photo (apex height) |
+| Red monitor | diagonal barn over the wing junction = F02 room 201V (10.4 x 28 m), eave 8.45 m, ridge 11.2 m (28 deg), NW and SE gable ends | [seen] photo (SE end) + both aerials; [plan] footprint |
+| Monitor cupola | ridge cupola 2.9 m wide, ~24 m long (u 2.5 to L-1), red walls to 11.1 m, gable ridge 11.9 m | [seen] photo (SE end) + both aerials (long ridge box) |
+| South bump (x -35..-28) | flat roof at eave height | [inferred]; aerial shows the south slope running over it |
 
-Heights come from one perspective photo: camera ~31 m from the entrance, f 597 px, horizon
-at y 304 of 432; the barn was scaled by its 10.4 m plan width.
+Photo heights (pass 2, full-res 3000 px hero): horizon y 1187, camera 1.5 m; the barn SE end is
+~52.6 m from the camera, so 47.1 px/m from its 10.4 m width (490 px between corner boards).
+Eave y 860 -> 8.45 m, ridge y 732 -> 11.2 m, cupola top y 697 -> 11.9 m. The cone apex sits
+~45 m from the camera and reads 6.0-6.1 m.
 
 ## Faces
 
 | Face | Content | Status |
 |---|---|---|
-| Rotunda SE (entrance) | white vertical-panel walls (`neutral`), recessed entry with grey surround and red doors, small canopy lip, square punched windows with grey trim | [seen] |
-| Rotunda S/E arcs | white walls, punched windows | [seen] partly (photo edges) |
-| West wing S, W, N | white walls, punched 1.2 x 1.2 m windows every ~9 m | [inferred] |
+| Rotunda SE (entrance) | white vertical-rib metal walls (`neutral`), facets ~4.4 m; full-facet grey surround 4.4 x 2.55 m with cap; red storefront 2.9 x 2.3 m with dark sidelights; windows 1.5 x 1.65 m grey trim at z 0.85-2.5 | [seen] |
+| Rotunda S/E arcs | white walls, one window per facet, downspouts | [seen] partly (photo edges) |
+| West wing S, W, N | white walls, punched 1.2 x 1.2 m windows every ~9 m | [inferred] (no photo; aerial only shows the roof) |
 | North wing W, N, E | white walls, punched windows every ~9 m | [inferred] |
-| Roofs | grey standing-seam metal (`metal_seam` x 0.63) | [seen] photo edge + aerial |
-| Red monitor | red board siding (`neutral` x red), dark grey roof, white vent in the SE gable | [seen] SE end; NW end [inferred] |
+| East cross gable E end | white gable wall | [inferred] |
+| Wing roofs | grey standing-seam metal (`metal_seam` x 0.63); seams visible on both aerials | [seen] aerial |
+| Rotunda roof | low facetted cone, hip lines on every facet; dark grey in the photo, light metal in both aerials, so mid grey (`metal_seam` x 0.55) | [seen] |
+| Red monitor | red board siding (`neutral` x red), light metal roof (aerials); SE gable: large louvre 1.75 x 1.1 m at z 7.2-8.3, small louvre 0.66 x 1.05 m at z 9.25-10.3 | [seen] SE end; NW end [inferred] same |
+| Cupola | red walls, own metal gable roof | [seen] SE end + aerial |
 
 ## Not modelled
 
-Gable trim and fascia, downspouts, the small ridge vent on the monitor, rooftop vents,
-the beige annex NE of the north wing (separate building, not in the OSM way), sheds and
-equipment pads on the south side.
+Gable trim, corner boards and fascia, downspouts, roof vents and the vent stack beside the
+monitor, the weathervane, the beige annex NE of the north wing and the beige shed east of the
+rotunda (separate buildings, not in the OSM way), the different-shade panel area on the SW of
+the west wing roof, sheds and equipment pads on the south side.
