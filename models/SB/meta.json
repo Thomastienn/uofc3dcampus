@@ -1,0 +1,27 @@
+{
+  "building": "SB",
+  "centroid_latlon": [
+    51.0794614,
+    -114.1293176
+  ],
+  "height_m": 28.3,
+  "triangles": 1204,
+  "bytes": 17348,
+  "bytes_with_texture": 177480,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/539325875",
+  "name": "Science B"
+}
