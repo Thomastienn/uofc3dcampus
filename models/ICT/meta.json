@@ -1,0 +1,27 @@
+{
+  "building": "ICT",
+  "centroid_latlon": [
+    51.0801868,
+    -114.13032
+  ],
+  "height_m": 35.0,
+  "triangles": 1219,
+  "bytes": 13580,
+  "bytes_with_texture": 173712,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 5,
+  "osm": "way/1174102420",
+  "name": "Information and Communication Technology"
+}
