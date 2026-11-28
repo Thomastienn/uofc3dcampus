@@ -1,0 +1,29 @@
+{
+  "building": "MSC",
+  "centroid_latlon": [
+    51.0782119,
+    -114.1317099
+  ],
+  "height_m": 19.5,
+  "triangles": 1040,
+  "bytes": 14132,
+  "bytes_with_texture": 174264,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4973040",
+  "name": "MacEwan Student Centre",
+  "storeys": 4,
+  "notes": "F1 ring from OSM, F2-F4 from UCalgary plan outlines; heights inferred from photos"
+}
