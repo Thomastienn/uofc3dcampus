@@ -1,9 +1,13 @@
 {
  "size": [
   1024,
-  1024
+  2048
  ],
  "uv_origin": "top-left (glTF)",
+ "glass_metallic_roughness": [
+  0.5,
+  0.1
+ ],
  "tiles": {
   "glass_blue": {
    "px": [
@@ -14,12 +18,13 @@
    ],
    "v": [
     0.0,
-    0.109375
+    0.0546875
    ],
    "width_m": 7.0,
    "height_m": 4.3,
    "metallic": 0.55,
    "roughness": 0.08,
+   "glass_pixels": false,
    "purpose": "blue vision glass, 1.75 m mullions, dark spandrel at the floor, transom; one storey"
   },
   "glass_pale": {
@@ -30,13 +35,14 @@
     112
    ],
    "v": [
-    0.109375,
-    0.21875
+    0.0546875,
+    0.109375
    ],
    "width_m": 7.0,
    "height_m": 4.3,
    "metallic": 0.55,
    "roughness": 0.1,
+   "glass_pixels": false,
    "purpose": "pale/grey vision glass, same grid as glass_blue; one storey"
   },
   "panel_white": {
@@ -47,13 +53,14 @@
     112
    ],
    "v": [
-    0.21875,
-    0.328125
+    0.109375,
+    0.1640625
    ],
    "width_m": 7.0,
    "height_m": 4.3,
    "metallic": 0.05,
    "roughness": 0.35,
+   "glass_pixels": false,
    "purpose": "white opaque panel (back-painted glass / composite), 1.75 m joints, 3 panels per storey"
   },
   "curtain_clear": {
@@ -64,13 +71,14 @@
     112
    ],
    "v": [
-    0.328125,
-    0.4375
+    0.1640625,
+    0.21875
    ],
    "width_m": 6.0,
    "height_m": 6.5,
    "metallic": 0.6,
    "roughness": 0.06,
+   "glass_pixels": false,
    "purpose": "clear curtain wall, 1.5 m mullion caps, transom at mid storey, dark slab band at top; one tall storey"
   },
   "cream_precast": {
@@ -81,13 +89,14 @@
     96
    ],
    "v": [
-    0.4375,
-    0.53125
+    0.21875,
+    0.265625
    ],
    "width_m": 6.0,
    "height_m": 3.0,
    "metallic": 0.0,
    "roughness": 0.85,
+   "glass_pixels": false,
    "purpose": "smooth cream precast, 3 x 1.5 m joints; stack quads every 3 m. Tint by vertex colour for grey precast"
   },
   "mesh_screen": {
@@ -98,13 +107,14 @@
     112
    ],
    "v": [
-    0.53125,
-    0.640625
+    0.265625,
+    0.3203125
    ],
    "width_m": 6.0,
    "height_m": 8.5,
    "metallic": 0.8,
    "roughness": 0.45,
+   "glass_pixels": false,
    "purpose": "woven stainless mesh screen, 6 m bays with a dark joint at u = 0; stretch over the screen height"
   },
   "ribbed_metal": {
@@ -115,13 +125,14 @@
     64
    ],
    "v": [
-    0.640625,
-    0.703125
+    0.3203125,
+    0.3515625
    ],
    "width_m": 2.0,
    "height_m": 2.0,
    "metallic": 0.7,
    "roughness": 0.4,
+   "glass_pixels": false,
    "purpose": "vertical-rib metal cladding (0.25 m ribs); no horizontal detail, stretch freely in V. Dark tint = slat screen, overhead doors"
   },
   "louvres": {
@@ -132,13 +143,14 @@
     64
    ],
    "v": [
-    0.703125,
-    0.765625
+    0.3515625,
+    0.3828125
    ],
    "width_m": 2.0,
    "height_m": 1.5,
    "metallic": 0.6,
    "roughness": 0.5,
+   "glass_pixels": false,
    "purpose": "horizontal louvre blades (0.19 m pitch), frame line at u = 0; stack quads every 1.5 m"
   },
   "roof_membrane": {
@@ -149,13 +161,14 @@
     64
    ],
    "v": [
-    0.765625,
-    0.828125
+    0.3828125,
+    0.4140625
    ],
    "width_m": 8.0,
    "height_m": 8.0,
    "metallic": 0.0,
    "roughness": 0.9,
+   "glass_pixels": false,
    "purpose": "white/grey roof membrane, seams every 2 m along U; stretch freely in V (planar roofs)"
   },
   "dark_band": {
@@ -166,13 +179,14 @@
     32
    ],
    "v": [
-    0.828125,
-    0.859375
+    0.4140625,
+    0.4296875
    ],
    "width_m": 4.0,
    "height_m": 1.0,
    "metallic": 0.0,
    "roughness": 0.7,
+   "glass_pixels": false,
    "purpose": "dark grey band / soffit / slab edge"
   },
   "red_banner": {
@@ -183,14 +197,393 @@
     64
    ],
    "v": [
-    0.859375,
-    0.921875
+    0.4296875,
+    0.4609375
    ],
    "width_m": 1.0,
    "height_m": 1.0,
    "metallic": 0.0,
    "roughness": 0.8,
+   "glass_pixels": false,
    "purpose": "red fabric banner, U 0..1 = banner width, V = banner height"
+  },
+  "neutral": {
+   "px": [
+    0,
+    944,
+    1024,
+    16
+   ],
+   "v": [
+    0.4609375,
+    0.46875
+   ],
+   "width_m": 4.0,
+   "height_m": 4.0,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "glass_pixels": false,
+   "purpose": "near-white (236) with faint noise; stretch freely and tint to any colour by vertex colour"
+  },
+  "brick_red": {
+   "px": [
+    0,
+    1024,
+    1024,
+    48
+   ],
+   "v": [
+    0.5,
+    0.5234375
+   ],
+   "width_m": 6.0,
+   "height_m": 3.0,
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "glass_pixels": false,
+   "purpose": "red-brown brick, running bond (0.2 m units, ~1 px courses); stack quads every 3 m or per storey"
+  },
+  "brick_buff": {
+   "px": [
+    0,
+    1072,
+    1024,
+    48
+   ],
+   "v": [
+    0.5234375,
+    0.546875
+   ],
+   "width_m": 6.0,
+   "height_m": 3.0,
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "glass_pixels": false,
+   "purpose": "buff/tan brick, same coursing as brick_red"
+  },
+  "brick_punched_red": {
+   "px": [
+    0,
+    1120,
+    1024,
+    64
+   ],
+   "v": [
+    0.546875,
+    0.578125
+   ],
+   "width_m": 4.8,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.85,
+   "glass_pixels": true,
+   "purpose": "red brick storey, 1.2 x 1.8 m punched windows on a 2.4 m bay (WWR 24 %), precast sill + lintel"
+  },
+  "brick_punched_buff": {
+   "px": [
+    0,
+    1184,
+    1024,
+    64
+   ],
+   "v": [
+    0.578125,
+    0.609375
+   ],
+   "width_m": 4.8,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.85,
+   "glass_pixels": true,
+   "purpose": "buff brick storey, same windows as brick_punched_red"
+  },
+  "precast_punched_25": {
+   "px": [
+    0,
+    1248,
+    1024,
+    64
+   ],
+   "v": [
+    0.609375,
+    0.640625
+   ],
+   "width_m": 6.0,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "glass_pixels": true,
+   "purpose": "light precast storey, 1.5 x 1.9 m windows on a 3 m bay (WWR 25 %); tint for grey/beige concrete"
+  },
+  "precast_punched_40": {
+   "px": [
+    0,
+    1312,
+    1024,
+    64
+   ],
+   "v": [
+    0.640625,
+    0.671875
+   ],
+   "width_m": 6.0,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "glass_pixels": true,
+   "purpose": "light precast storey, 2.0 x 2.28 m windows on a 3 m bay (WWR 40 %)"
+  },
+  "precast_punched_60": {
+   "px": [
+    0,
+    1376,
+    1024,
+    64
+   ],
+   "v": [
+    0.671875,
+    0.703125
+   ],
+   "width_m": 6.0,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "glass_pixels": true,
+   "purpose": "light precast storey, 2.4 x 2.85 m windows on a 3 m bay (WWR 60 %), centre mullion"
+  },
+  "ribbon_window": {
+   "px": [
+    0,
+    1440,
+    1024,
+    64
+   ],
+   "v": [
+    0.703125,
+    0.734375
+   ],
+   "width_m": 6.0,
+   "height_m": 3.8,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "glass_pixels": true,
+   "purpose": "strip window z 1.0-2.5 m, mullions every 1.5 m, light precast spandrels above and below"
+  },
+  "spandrel_band": {
+   "px": [
+    0,
+    1504,
+    1024,
+    64
+   ],
+   "v": [
+    0.734375,
+    0.765625
+   ],
+   "width_m": 6.0,
+   "height_m": 3.8,
+   "metallic": 0.4,
+   "roughness": 0.2,
+   "glass_pixels": true,
+   "purpose": "horizontal-band curtain wall: dark metal spandrel z 0-1.1 m, glass above, bright horizontal caps, faint 1.5 m mullions"
+  },
+  "curtain_bronze": {
+   "px": [
+    0,
+    1568,
+    1024,
+    64
+   ],
+   "v": [
+    0.765625,
+    0.796875
+   ],
+   "width_m": 7.0,
+   "height_m": 4.0,
+   "metallic": 0.55,
+   "roughness": 0.08,
+   "glass_pixels": false,
+   "purpose": "bronze-tinted curtain wall, 1.75 m bronze mullions, spandrel at the floor; one storey"
+  },
+  "curtain_green": {
+   "px": [
+    0,
+    1632,
+    1024,
+    64
+   ],
+   "v": [
+    0.796875,
+    0.828125
+   ],
+   "width_m": 7.0,
+   "height_m": 4.0,
+   "metallic": 0.55,
+   "roughness": 0.08,
+   "glass_pixels": false,
+   "purpose": "green-tinted curtain wall, same grid as curtain_bronze"
+  },
+  "curtain_grey": {
+   "px": [
+    0,
+    1696,
+    1024,
+    64
+   ],
+   "v": [
+    0.828125,
+    0.859375
+   ],
+   "width_m": 7.0,
+   "height_m": 4.0,
+   "metallic": 0.55,
+   "roughness": 0.08,
+   "glass_pixels": false,
+   "purpose": "dark grey tinted curtain wall, same grid as curtain_bronze"
+  },
+  "storefront": {
+   "px": [
+    0,
+    1760,
+    1024,
+    64
+   ],
+   "v": [
+    0.859375,
+    0.890625
+   ],
+   "width_m": 9.0,
+   "height_m": 4.5,
+   "metallic": 0.0,
+   "roughness": 0.6,
+   "glass_pixels": true,
+   "purpose": "ground-floor storefront: 1.5 m bays, double door (u 3.0-4.8 m, 2.4 m tall), transom at 2.7 m, dark fascia 3.7-4.5 m"
+  },
+  "garage_door": {
+   "px": [
+    0,
+    1824,
+    1024,
+    32
+   ],
+   "v": [
+    0.890625,
+    0.90625
+   ],
+   "width_m": 4.0,
+   "height_m": 4.0,
+   "metallic": 0.5,
+   "roughness": 0.45,
+   "glass_pixels": false,
+   "purpose": "sectional overhead door with frame; map with fit (U 0..1 = door width, V = door height)"
+  },
+  "concrete_board": {
+   "px": [
+    0,
+    1856,
+    1024,
+    32
+   ],
+   "v": [
+    0.90625,
+    0.921875
+   ],
+   "width_m": 4.8,
+   "height_m": 2.4,
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "glass_pixels": false,
+   "purpose": "board-formed concrete: 0.15 m boards, tie holes on a 0.6 m grid, form joint at u = 0; stack every 2.4 m"
+  },
+  "stucco": {
+   "px": [
+    0,
+    1888,
+    1024,
+    32
+   ],
+   "v": [
+    0.921875,
+    0.9375
+   ],
+   "width_m": 6.0,
+   "height_m": 3.0,
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "glass_pixels": false,
+   "purpose": "light stucco / EIFS, control joint at u = 0; no horizontal detail, stretch freely in V"
+  },
+  "metal_panel_h": {
+   "px": [
+    0,
+    1920,
+    1024,
+    32
+   ],
+   "v": [
+    0.9375,
+    0.953125
+   ],
+   "width_m": 6.0,
+   "height_m": 3.0,
+   "metallic": 0.7,
+   "roughness": 0.35,
+   "glass_pixels": false,
+   "purpose": "horizontal metal panels 0.6 m tall, vertical joints every 3 m; stack every 3 m"
+  },
+  "metal_seam": {
+   "px": [
+    0,
+    1952,
+    1024,
+    32
+   ],
+   "v": [
+    0.953125,
+    0.96875
+   ],
+   "width_m": 4.5,
+   "height_m": 3.0,
+   "metallic": 0.7,
+   "roughness": 0.4,
+   "glass_pixels": false,
+   "purpose": "vertical standing-seam metal, seams every 0.45 m; no horizontal detail, stretch freely in V"
+  },
+  "louvre_mech": {
+   "px": [
+    0,
+    1984,
+    1024,
+    32
+   ],
+   "v": [
+    0.96875,
+    0.984375
+   ],
+   "width_m": 4.8,
+   "height_m": 2.4,
+   "metallic": 0.6,
+   "roughness": 0.5,
+   "glass_pixels": false,
+   "purpose": "mechanical louvre panel: blades ~0.15 m pitch, mullions every 1.2 m, frame; stretch up to ~2x or stack"
+  },
+  "roof_gravel": {
+   "px": [
+    0,
+    2016,
+    1024,
+    32
+   ],
+   "v": [
+    0.984375,
+    1.0
+   ],
+   "width_m": 8.0,
+   "height_m": 8.0,
+   "metallic": 0.0,
+   "roughness": 0.95,
+   "glass_pixels": false,
+   "purpose": "ballasted gravel roof, no direction; planar roofs like roof_membrane"
   }
  },
  "swatches": {
@@ -203,7 +596,7 @@
    ],
    "uv": [
     0.0625,
-    0.96875
+    0.484375
    ],
    "srgb": [
     236,
@@ -222,7 +615,7 @@
    ],
    "uv": [
     0.1875,
-    0.96875
+    0.484375
    ],
    "srgb": [
     192,
@@ -241,7 +634,7 @@
    ],
    "uv": [
     0.3125,
-    0.96875
+    0.484375
    ],
    "srgb": [
     128,
@@ -260,7 +653,7 @@
    ],
    "uv": [
     0.4375,
-    0.96875
+    0.484375
    ],
    "srgb": [
     52,
@@ -279,7 +672,7 @@
    ],
    "uv": [
     0.5625,
-    0.96875
+    0.484375
    ],
    "srgb": [
     26,
@@ -298,7 +691,7 @@
    ],
    "uv": [
     0.6875,
-    0.96875
+    0.484375
    ],
    "srgb": [
     222,
@@ -317,7 +710,7 @@
    ],
    "uv": [
     0.8125,
-    0.96875
+    0.484375
    ],
    "srgb": [
     168,
@@ -336,7 +729,7 @@
    ],
    "uv": [
     0.9375,
-    0.96875
+    0.484375
    ],
    "srgb": [
     150,
