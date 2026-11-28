@@ -1,6 +1,6 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
 import type { BBox, BuildingFile, Floor, Primitive } from "../../schema/floorplan";
-import { Batch, CONTEXT, FURNITURE, rings, roles, unionBBox, type Xform } from "./geometry.ts";
+import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "./geometry.ts";
 
 export interface LayoutEntry {
   status: "placed" | "other_component" | "unplaced";
@@ -9,7 +9,8 @@ export interface LayoutEntry {
   size: [number, number];
   residualM: number | null;
   nObs: number;
-  floors: Record<string, Xform>;
+  /** region: page area of a raster plan (pt), set by its OSM fit */
+  floors: Record<string, Xform & { region?: BBox }>;
 }
 
 const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
@@ -58,7 +59,7 @@ function addGround(floor: Floor, x: Xform, c: Campus, g: Batch, blocks: Batch) {
     if (r === "neighbour_building") {
       const f = neighbours.get(p.id)!;
       if (f.refBuildingId && c.placedIds.has(f.refBuildingId)) continue;
-      const [cx, cz] = [x.origin[0] + ((p.bbox[0] + p.bbox[2]) / 2) * x.mpp, x.origin[1] + ((p.bbox[1] + p.bbox[3]) / 2) * x.mpp];
+      const [cx, cz] = toWorld(x, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
       if (c.placedBoxes.some((b) => cx > b[0] && cx < b[2] && cz > b[1] && cz < b[3])) continue;
       const key = `${Math.round(cx / 4)},${Math.round(cz / 4)}`; // same block seen from several pages
       if (c.blockKeys.has(key) || !p.fill) continue;
@@ -95,12 +96,12 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const x = entry.floors[floor.id];
     if (!x) continue;
     const fp = footprint(floor);
-    const region = fp ? pad(fp, 15) : ([0, 0, ...floor.pageSize] as BBox);
+    const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
     const index = levelIndex(floor.order, sorted.some((f) => f.order === 0));
     const plan = new Batch(x), shell = new Batch(x);
     const raster = !fp && floor.spaces.length === 0;
     floors.push({ id: floor.id, level: floor.level, order: floor.order, index, x, region, raster, plan, shell });
-    if (floor === groundFloor) {
+    if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
       ground = new Batch(x);
       blocks = new Batch(x);
       addGround(floor, x, c, ground, blocks);

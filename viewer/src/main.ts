@@ -4,7 +4,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer
 import type { BBox, CampusIndex, Floor } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
-import { wallQuads, type Xform } from "./geometry";
+import { toWorld, wallQuads, type Xform } from "./geometry";
 import "./style.css";
 
 interface Layout {
@@ -144,8 +144,9 @@ async function rasterPlane(floor: FloorPrims, x: Xform, region: BBox, maxPx: num
     new THREE.PlaneGeometry((x1 - x0) * x.mpp, (y1 - y0) * x.mpp),
     new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.02, side: THREE.DoubleSide }),
   );
-  m.rotation.x = -Math.PI / 2; // plane +y (page top) -> world -z (north)
-  m.position.set(x.origin[0] + ((x0 + x1) / 2) * x.mpp, y, x.origin[1] + ((y0 + y1) / 2) * x.mpp);
+  m.rotation.set(-Math.PI / 2, 0, -(x.rot ?? 0)); // plane +y (page top) -> world -z (north), then the page's rotation
+  const [cx, cz] = toWorld(x, (x0 + x1) / 2, (y0 + y1) / 2);
+  m.position.set(cx, y, cz);
   return m;
 }
 
@@ -247,7 +248,7 @@ function select(id: string | null) {
   showFloor(null);
   if (current) {
     const { center, size } = current.entry;
-    // raster floors use a guessed scale and can be far larger than the footprint, so frame what is drawn
+    // raster floors can be larger than the footprint, so frame what is drawn
     const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
     look(new THREE.Vector3(center[0], 0, center[1]), Math.max(...size, ...drawn, 60));
   }
@@ -290,8 +291,9 @@ async function main() {
     fetch("/layout.json").then((r) => r.json()),
   ]);
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
-  const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
-  const xs = placed.map((b) => layout.buildings[b.id].center);
+  // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
+  const main = entries.filter((b) => layout.buildings[b.id].component === 0);
+  const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
 
