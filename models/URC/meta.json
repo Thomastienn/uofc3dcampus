@@ -1,0 +1,27 @@
+{
+  "building": "URC",
+  "centroid_latlon": [
+    51.0849647,
+    -114.1359765
+  ],
+  "height_m": 18.8,
+  "triangles": 870,
+  "bytes": 10532,
+  "bytes_with_texture": 170664,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/23647430",
+  "notes": "ex Esso/Imperial Oil Research Centre (1990); no free photos, view-only refs"
+}
