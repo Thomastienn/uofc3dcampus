@@ -1,0 +1,27 @@
+{
+  "building": "AB",
+  "centroid_latlon": [
+    51.0754985,
+    -114.1301478
+  ],
+  "height_m": 26.2,
+  "triangles": 3152,
+  "bytes": 35420,
+  "bytes_with_texture": 195552,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4970205",
+  "notes": "OSM way/4970205 footprint (ODbL); F06 outline shifted (0, -17.8) m; storey heights inferred"
+}
