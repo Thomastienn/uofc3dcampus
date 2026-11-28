@@ -1,10 +1,17 @@
 import * as THREE from "three";
 import type { BBox, Color, Floor, PathCommand, Point } from "../../schema/floorplan";
 
-/** Page points -> world metres: world = origin + pt * mpp (x east, y south). */
+/** Page points -> world metres: world = origin + R(rot) * pt * mpp (x east, y south). */
 export interface Xform {
   mpp: number;
   origin: [number, number];
+  /** Radians, clockwise on the map. Only raster plans fitted to OSM are not north-up. */
+  rot?: number;
+}
+
+export function toWorld(x: Xform, px: number, py: number): [number, number] {
+  const c = Math.cos(x.rot ?? 0), s = Math.sin(x.rot ?? 0);
+  return [x.origin[0] + (c * px - s * py) * x.mpp, x.origin[1] + (s * px + c * py) * x.mpp];
 }
 
 export const CONTEXT = new Set(["road", "sidewalk", "parking", "property_boundary", "neighbour_building"]);
@@ -129,7 +136,7 @@ export class Batch {
   }
 
   private w([px, py]: Point): [number, number] {
-    return [this.x.origin[0] + px * this.x.mpp, this.x.origin[1] + py * this.x.mpp];
+    return toWorld(this.x, px, py);
   }
 
   fill(rs: Point[][], y: number, color: Color) {

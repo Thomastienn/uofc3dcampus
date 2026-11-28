@@ -77,5 +77,22 @@ def test_layout_centres_main_and_moves_others_beside_it():
     for b in "ZR":
         assert w[b]["center"][0] - w[b]["size"][0] / 2 >= hi[0] + bl.GAP - 1e-6
     assert np.allclose(w["R"]["size"], np.array([792, 612]) * bl.RASTER_MPP)
-    mpp, o = w["R"]["floors"]["R/F1"]
-    assert mpp == bl.RASTER_MPP and np.allclose(o + np.array([396, 306]) * mpp, w["R"]["center"])
+    assert w["R"]["floors"] == {} and w["R"]["status"] == "unplaced"  # no scale: left out, never guessed
+    assert w["A"]["status"] == "placed" and w["Z"]["status"] == "other_component"
+
+
+def test_layout_moves_groups_onto_osm_footprints():
+    blds = campus()
+    blds["R"] = {"ids": ["R"], "floors": [{"id": "R/F1", "mpp": None, "page": [792, 612], "frame": None,
+                                           "fp": None, "outline": None, "nbs": []}]}
+    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    box = lambda b, d=(0, 0): [*np.subtract(np.add(WORLD[b], d), np.divide(SIZE[b], 2)),
+                               *np.add(np.add(WORLD[b], d), np.divide(SIZE[b], 2))]
+    # A is 2 m off in OSM, B and C exact: the median shift ignores A's error
+    osm = {"A": box("A", (2, 0)), "B": box("B"), "C": box("C"), "Z": box("Z"), "R": [500, 500, 540, 520]}
+    fit = (0.1, np.array([480.0, 490.0]), 0.5, [10, 20, 400, 300])
+    w = bl.layout(blds, cen, origin, comp, ref, osm, {"R/F1": fit})
+    for b in "BCZ":
+        assert np.allclose(w[b]["center"], WORLD[b], atol=1e-6) and w[b]["status"] == "placed"
+    assert np.allclose(w["A"]["floors"]["A/F01"][1], (-100.0, -80.0), atol=1e-6)  # page origin follows
+    assert np.allclose(w["R"]["center"], (520, 510)) and w["R"]["floors"]["R/F1"] is fit

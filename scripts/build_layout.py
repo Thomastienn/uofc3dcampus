@@ -10,6 +10,11 @@ Unknowns: per page an origin O_p (m), per building the world centre W_B of its f
 Bboxes whose size in metres is >15% off the building's median footprint are rejected (other
 polygon, roof floor zoomed to the map frame, bad scale bar). Pages without a usable footprint
 get a weak anchor: floor outline centre ~ W_B. Least squares, drop observations >10 m, repeat.
+
+That fixes buildings relative to each other only. Each linked group is then shifted onto the
+real map: data/osm.json (scripts/fetch_osm.py) has OpenStreetMap footprints, world = local metres
+around LAT0/LON0. Pages without a scale bar (raster plans) need a fit in data/raster_fit.json
+(scripts/fit_raster.py); without one they are left out rather than drawn at a guessed scale.
 """
 
 import json
@@ -22,9 +27,11 @@ DATA = ROOT / "data"
 TOL = 0.15  # max relative size difference per axis
 MAX_RES = 10.0  # m, drop worse observations
 WEAK = 0.01  # weight of the floor-outline anchor
-RASTER_MPP = 0.15  # assumed m/pt for pages without a scale bar
+RASTER_MPP = 0.15  # assumed m/pt to size a building with no scale and no OSM footprint
 GAP = 150.0  # m between main campus and the buildings beside it
 ROW = 1500.0  # m, row width for buildings beside the main campus
+LAT0, LON0 = 51.078, -114.13  # world origin (main campus), x east, y south
+EARTH_R = 6371008.8  # m
 
 
 def centre(bb):
@@ -33,6 +40,34 @@ def centre(bb):
 
 def size(bb, s):
     return np.array([bb[2] - bb[0], bb[3] - bb[1]]) * s
+
+
+def to_world(ring):
+    """[[lat, lon], ...] -> (n, 2) world metres (equirectangular, fine within ~30 km)."""
+    a = np.radians(np.asarray(ring, float))
+    return np.stack([(a[:, 1] - np.radians(LON0)) * EARTH_R * np.cos(np.radians(LAT0)),
+                     -(a[:, 0] - np.radians(LAT0)) * EARTH_R], axis=1)
+
+
+def osm_boxes():
+    """Building id -> OSM footprint bbox in world metres."""
+    p = DATA / "osm.json"
+    if not p.exists():
+        return {}
+    boxes = {}
+    for b, d in json.loads(p.read_text())["buildings"].items():
+        w = to_world(d["ring"])
+        boxes[b] = [*w.min(axis=0), *w.max(axis=0)]
+    return boxes
+
+
+def raster_fits():
+    """Floor id -> (mpp, world origin, rot rad, region) for pages without a scale bar."""
+    p = DATA / "raster_fit.json"
+    if not p.exists():
+        return {}
+    return {fid: (f["mpp"], np.array(f["origin"]), f["rot"], f["region"])
+            for fid, f in json.loads(p.read_text())["floors"].items()}
 
 
 def load():
@@ -133,32 +168,47 @@ def solve(blds, tol=TOL, max_res=MAX_RES):
     return cen, origin, comp, resid, nobs, ref, dropped
 
 
-def layout(blds, cen, origin, comp, ref):
-    """World positions: main component centred on 0, everything else in rows east of it."""
+def layout(blds, cen, origin, comp, ref, osm={}, fits={}):
+    """World positions. A group with an OSM footprint moves onto it; without OSM the main group is
+    centred on 0 and the rest wait in rows east of it. Unscaled pages need a raster fit."""
     def bsize(b):
         if b in ref:
             return ref[b]
+        if b in osm:
+            return size(osm[b], 1.0)
         fl = [f for f in blds[b]["floors"] if f["mpp"] and f["outline"]]
         return max((size(f["outline"], f["mpp"]) for f in fl), key=lambda v: v[0] * v[1],
                    default=np.array(blds[b]["floors"][0]["page"]) * RASTER_MPP)
 
+    shift = {}
+
     def box(g):
-        lo = np.min([cen[b] - bsize(b) / 2 for b in g], axis=0)
-        hi = np.max([cen[b] + bsize(b) / 2 for b in g], axis=0)
+        lo = np.min([cen[b] + shift.get(b, 0) - bsize(b) / 2 for b in g], axis=0)
+        hi = np.max([cen[b] + shift.get(b, 0) + bsize(b) / 2 for b in g], axis=0)
         return lo, hi
 
     cen = dict(cen)
-    placed = lambda b: b in cen
+    for b in blds:  # no scaled page at all: the OSM footprint is the position
+        if b not in cen and b in osm:
+            cen[b] = centre(osm[b])
     groups = {}
     for b in blds:
-        if placed(b):
+        if b in cen:
             groups.setdefault(comp[b], []).append(b)
+    anchored = set()
+    for g in groups.values():
+        d = [centre(osm[b]) - cen[b] for b in g if b in osm]
+        if d:
+            shift.update({b: np.median(d, axis=0) for b in g})
+            anchored.update(g)
     main = groups.pop(0)
+    if main[0] not in anchored:
+        lo, hi = box(main)
+        shift.update({b: -(lo + hi) / 2 for b in main})
     lo, hi = box(main)
-    shift = {b: -(lo + hi) / 2 for b in main}
-    x0, y0 = (hi[0] - lo[0]) / 2 + GAP, -(hi[1] - lo[1]) / 2
+    x0, y0 = hi[0] + GAP, lo[1]
     x, y, row_h = x0, y0, 0.0
-    rest = [groups[k] for k in sorted(groups)] + [[b] for b in blds if not placed(b)]
+    rest = [groups[k] for k in sorted(groups) if groups[k][0] not in anchored] + [[b] for b in blds if b not in cen]
     for g in rest:
         for b in g:
             cen.setdefault(b, np.zeros(2))
@@ -175,10 +225,11 @@ def layout(blds, cen, origin, comp, ref):
         floors = {}
         for f in d["floors"]:
             if f["id"] in origin:
-                floors[f["id"]] = (f["mpp"], origin[f["id"]] + shift[b])
-            else:  # no scale bar: assume RASTER_MPP, page centred on the building
-                floors[f["id"]] = (RASTER_MPP, cen[b] + shift[b] - np.array(f["page"]) / 2 * RASTER_MPP)
-        out[b] = {"center": cen[b] + shift[b], "size": bsize(b), "floors": floors}
+                floors[f["id"]] = (f["mpp"], origin[f["id"]] + shift[b], 0.0, None)
+            elif f["id"] in fits:  # already in world metres
+                floors[f["id"]] = fits[f["id"]]
+        status = "placed" if b in anchored or b in main else "other_component" if comp[b] in groups else "unplaced"
+        out[b] = {"center": cen[b] + shift[b], "size": bsize(b), "floors": floors, "status": status}
     return out
 
 
@@ -186,20 +237,26 @@ def main():
     r3 = lambda v: round(float(v), 3)
     blds = load()
     cen, origin, comp, resid, nobs, ref, dropped = solve(blds)
-    world = layout(blds, cen, origin, comp, ref)
+    osm = osm_boxes()
+    world = layout(blds, cen, origin, comp, ref, osm, raster_fits())
     for page, n, res in dropped:
         print(f"dropped {page} -> {n}: {res:.1f} m")
-    print(f"{'bldg':6} {'comp':>4} {'nObs':>4} {'resid':>6}  status")
+    print(f"{'bldg':6} {'comp':>4} {'nObs':>4} {'resid':>6} {'osm_m':>6}  status")
     result = {}
     for b in sorted(blds, key=lambda b: (comp[b], b)):
-        status = "placed" if comp[b] == 0 else "other_component" if b in cen else "unplaced"
         w = world[b]
+        status = w["status"]
         result[b] = {"status": status, "component": comp[b] if b in cen else None,
                      "center": [r3(v) for v in w["center"]], "size": [r3(v) for v in w["size"]],
                      "residualM": r3(resid[b]) if b in resid else None, "nObs": nobs[b],
                      "floors": {fid: {"mpp": round(m, 6), "origin": [r3(v) for v in o]}
-                                for fid, (m, o) in w["floors"].items()}}
-        print(f"{b:6} {comp[b]:4} {nobs[b]:4} {resid.get(b, float('nan')):6.2f}  {status}")
+                                | ({"rot": round(rot, 5), "region": [r3(v) for v in reg]} if reg else {})
+                                for fid, (m, o, rot, reg) in w["floors"].items()}}
+        off = np.hypot(*(w["center"] - centre(osm[b]))) if b in osm else float("nan")
+        print(f"{b:6} {comp[b]:4} {nobs[b]:4} {resid.get(b, float('nan')):6.2f} {off:6.1f}  {status}")
+        for f in blds[b]["floors"]:
+            if f["id"] not in w["floors"]:
+                print(f"  left out {f['id']}: no scale bar and no entry in raster_fit.json")
     doc = {"formatVersion": 1, "note": "world metres, x east, y south; world = origin + pagePt * mpp",
            "buildings": result}
     (DATA / "layout.json").write_text(json.dumps(doc, indent=1))
