@@ -12,8 +12,11 @@ interface Layout {
 }
 
 const STOREY = 4; // metres between levels at explode 1
+const phone = matchMedia("(pointer: coarse)").matches;
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
-const OVERLAY_PX = matchMedia("(pointer: coarse)").matches ? 2048 : 4096;
+const OVERLAY_PX = phone ? 2048 : 4096;
+// raster-only floors in the campus view: 39 of them at 1024 px is ~170 MB of GPU memory, ~43 MB at 512
+const RASTER_PX = phone ? 512 : 1024;
 
 // ---------- scene ----------
 
@@ -169,7 +172,7 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
     addAll(fg, parts.map((p) => mesh(buf, body, p)));
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
     if (raster)
-      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, 1024, 0.05, true)).then((m) => fg.add(m), (e) => console.error(f.id, e)));
+      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, RASTER_PX, 0.05, true)).then((m) => fg.add(m), (e) => console.error(f.id, e)));
     return { ...f, group: fg };
   });
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;

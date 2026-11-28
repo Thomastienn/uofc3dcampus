@@ -1,0 +1,55 @@
+// Phone budget: what the whole campus costs once loaded, estimated from the baked files, so a data
+// or viewer change that blows up memory fails here instead of on someone's phone.
+// Run `npm run bake` first. Real-browser numbers (load time, RAM, frame time): `npm run bench`.
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
+
+// draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
+const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
+// shortcut: copies of main.ts constants (main.ts boots the app on import), update both together
+const RASTER_PX = 512; // phone raster-only floor texture, longest side
+const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
+const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
+
+const DATA = new URL("../../data/", import.meta.url).pathname;
+const MB = 2 ** 20;
+
+interface Part { mat: string; len: number; col?: number }
+
+function campus() {
+  let download = 0, geometry = 0, drawCalls = 0;
+  for (const f of readdirSync(DATA + "bin")) {
+    const gz = readFileSync(`${DATA}bin/${f}`);
+    download += gz.length;
+    const buf = gunzipSync(gz);
+    const head: { ground: Part[]; floors: { parts: Part[] }[] } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    for (const p of [...head.ground, ...head.floors.flatMap((fl) => fl.parts)]) {
+      drawCalls++;
+      const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
+      // main.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
+      geometry += wall ? p.len * 3 * 2 + p.len * 3 * 4 : p.len * 2;
+      if (p.col !== undefined) geometry += p.len;
+    }
+  }
+  const floors: Record<string, { region: number[] }> = JSON.parse(readFileSync(DATA + "raster_fit.json", "utf8")).floors;
+  let raster = 0;
+  for (const { region: [x0, y0, x1, y1] } of Object.values(floors)) {
+    const k = RASTER_PX / Math.max(x1 - x0, y1 - y0);
+    raster += Math.round((x1 - x0) * k) * Math.round((y1 - y0) * k) * 4 * (4 / 3); // RGBA + mipmaps
+    drawCalls++;
+  }
+  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, drawCalls };
+}
+
+test("whole campus fits the phone budget", () => {
+  const c = campus();
+  const gpu = c.geometry + c.raster + OVERLAY_MB + SCREEN_MB;
+  const r = (n: number) => +n.toFixed(1);
+  console.log("phone budget:", { gpuMB: r(gpu), geometryMB: r(c.geometry), rasterMB: r(c.raster), overlayMB: OVERLAY_MB,
+    screenMB: SCREEN_MB, downloadMB: r(c.download), drawCalls: c.drawCalls }, "budget:", BUDGET);
+  assert.ok(gpu <= BUDGET.gpuMB, `GPU ${r(gpu)} MB > ${BUDGET.gpuMB} MB`);
+  assert.ok(c.download <= BUDGET.downloadMB, `download ${r(c.download)} MB > ${BUDGET.downloadMB} MB`);
+  assert.ok(c.drawCalls <= BUDGET.drawCalls, `${c.drawCalls} draw calls > ${BUDGET.drawCalls}`);
+});
