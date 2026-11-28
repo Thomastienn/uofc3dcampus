@@ -1,0 +1,27 @@
+{
+  "building": "AD",
+  "centroid_latlon": [
+    51.0781224,
+    -114.1271246
+  ],
+  "height_m": 12.9,
+  "triangles": 217,
+  "bytes": 4752,
+  "bytes_with_texture": 164884,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 3,
+  "osm": "way/4973043",
+  "notes": "2 storeys + basement. Heights inferred from a view-only photo: F02 4.5 m, eave 9.0 m, fascia top 9.8 m, atrium vault to 12.9 m. Walls on floor 02 plan outline; OSM ring = roof overhang. Bridge from floor 01 plan."
+}
