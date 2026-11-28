@@ -1,0 +1,2708 @@
+{
+ "formatVersion": 1,
+ "buildings": [
+  {
+   "id": "AD",
+   "ids": [
+    "AD"
+   ],
+   "names": [
+    "Administration"
+   ],
+   "file": "AD.json",
+   "floors": [
+    {
+     "id": "AD/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "AD/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "AD/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "AB",
+   "ids": [
+    "AB"
+   ],
+   "names": [
+    "Arts Building and Parkade"
+   ],
+   "file": "AB.json",
+   "floors": [
+    {
+     "id": "AB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "AB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "AB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "AB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "AB/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "AB/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "AB/F07",
+     "level": "07",
+     "order": 7
+    }
+   ]
+  },
+  {
+   "id": "BI",
+   "ids": [
+    "BI"
+   ],
+   "names": [
+    "Biological Sciences"
+   ],
+   "file": "BI.json",
+   "floors": [
+    {
+     "id": "BI/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "BI/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "BI/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "BI/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "BI/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "BI/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "BI/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "BI/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "CC",
+   "ids": [
+    "CC"
+   ],
+   "names": [
+    "Childcare Centre"
+   ],
+   "file": "CC.json",
+   "floors": [
+    {
+     "id": "CC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "CCIT",
+   "ids": [
+    "CCIT"
+   ],
+   "names": [
+    "Calgary Centre for Innovative Technology"
+   ],
+   "file": "CCIT.json",
+   "floors": [
+    {
+     "id": "CCIT/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CCIT/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CCIT/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "CCIT/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "CCIT/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "CCIT/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "CDC",
+   "ids": [
+    "CDC"
+   ],
+   "names": [
+    "Child Development Centre"
+   ],
+   "file": "CDC.json",
+   "floors": [
+    {
+     "id": "CDC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CDC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CDC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "CDC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "CDC/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "CDC/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "CHC",
+   "ids": [
+    "CHC"
+   ],
+   "names": [
+    "Craigie Hall Block C"
+   ],
+   "file": "CHC.json",
+   "floors": [
+    {
+     "id": "CHC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CHC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CHC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "CHC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "CHD",
+   "ids": [
+    "CHD"
+   ],
+   "names": [
+    "Craigie Hall Block D"
+   ],
+   "file": "CHD.json",
+   "floors": [
+    {
+     "id": "CHD/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CHD/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CHD/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "CHD/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "CHD/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "CHD/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "CHD/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "CHD/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "CHE",
+   "ids": [
+    "CHE"
+   ],
+   "names": [
+    "Craigie Hall Block E"
+   ],
+   "file": "CHE.json",
+   "floors": [
+    {
+     "id": "CHE/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CHE/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CHE/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "CHE/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "CHF",
+   "ids": [
+    "CHF"
+   ],
+   "names": [
+    "Craigie Hall Block F"
+   ],
+   "file": "CHF.json",
+   "floors": [
+    {
+     "id": "CHF/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CHF/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CHF/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "CHG",
+   "ids": [
+    "CHG"
+   ],
+   "names": [
+    "Craigie Hall Block G"
+   ],
+   "file": "CHG.json",
+   "floors": [
+    {
+     "id": "CHG/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CHG/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CHG/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "CSB",
+   "ids": [
+    "CSB"
+   ],
+   "names": [
+    "Clinical Skills Building"
+   ],
+   "file": "CSB.json",
+   "floors": [
+    {
+     "id": "CSB/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "DC",
+   "ids": [
+    "DC"
+   ],
+   "names": [
+    "Dining Centre"
+   ],
+   "file": "DC.json",
+   "floors": [
+    {
+     "id": "DC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "DC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "DC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "DTC",
+   "ids": [
+    "DTC"
+   ],
+   "names": [
+    "Downtown Campus"
+   ],
+   "file": "DTC.json",
+   "floors": [
+    {
+     "id": "DTC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "DTC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "DTC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "DTC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "DTC/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "DTC/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "DTC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "EDC",
+   "ids": [
+    "EDC"
+   ],
+   "names": [
+    "Education Classroom Block"
+   ],
+   "file": "EDC.json",
+   "floors": [
+    {
+     "id": "EDC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "EDC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "EDC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "EDC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "EDC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "EDT",
+   "ids": [
+    "EDT"
+   ],
+   "names": [
+    "Education Tower"
+   ],
+   "file": "EDT.json",
+   "floors": [
+    {
+     "id": "EDT/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "EDT/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "EDT/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "EDT/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "EDT/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "EDT/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "EDT/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "EDT/F08",
+     "level": "08",
+     "order": 8
+    },
+    {
+     "id": "EDT/F09",
+     "level": "09",
+     "order": 9
+    },
+    {
+     "id": "EDT/F10",
+     "level": "10",
+     "order": 10
+    },
+    {
+     "id": "EDT/F11",
+     "level": "11",
+     "order": 11
+    },
+    {
+     "id": "EDT/F12",
+     "level": "12",
+     "order": 12
+    },
+    {
+     "id": "EDT/F13",
+     "level": "13",
+     "order": 13
+    },
+    {
+     "id": "EDT/F14",
+     "level": "14",
+     "order": 14
+    },
+    {
+     "id": "EDT/F15",
+     "level": "15",
+     "order": 15
+    },
+    {
+     "id": "EDT/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "EEEL",
+   "ids": [
+    "EEEL"
+   ],
+   "names": [
+    "Energy Environment Experiential Learning"
+   ],
+   "file": "EEEL.json",
+   "floors": [
+    {
+     "id": "EEEL/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "EEEL/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "EEEL/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "EEEL/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "EEEL/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "EEEL/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "EEEL/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "ENA",
+   "ids": [
+    "ENA"
+   ],
+   "names": [
+    "Engineering Block A"
+   ],
+   "file": "ENA.json",
+   "floors": [
+    {
+     "id": "ENA/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ENA/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ENA/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ENA/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ENA/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENA/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "ENB",
+   "ids": [
+    "ENB"
+   ],
+   "names": [
+    "Engineering Block B"
+   ],
+   "file": "ENB.json",
+   "floors": [
+    {
+     "id": "ENB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ENB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ENB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ENB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ENB/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENB/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "ENC",
+   "ids": [
+    "ENC"
+   ],
+   "names": [
+    "Engineering Block C"
+   ],
+   "file": "ENC.json",
+   "floors": [
+    {
+     "id": "ENC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ENC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ENC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ENC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ENC/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENC/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "END",
+   "ids": [
+    "END"
+   ],
+   "names": [
+    "Engineering Block D"
+   ],
+   "file": "END.json",
+   "floors": [
+    {
+     "id": "END/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "END/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "END/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "END/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "END/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "ENE",
+   "ids": [
+    "ENE"
+   ],
+   "names": [
+    "Engineering Block E"
+   ],
+   "file": "ENE.json",
+   "floors": [
+    {
+     "id": "ENE/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENE/F1",
+     "level": "1",
+     "order": 1
+    },
+    {
+     "id": "ENE/F2",
+     "level": "2",
+     "order": 2
+    },
+    {
+     "id": "ENE/F3",
+     "level": "3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "id": "ENF",
+   "ids": [
+    "ENF"
+   ],
+   "names": [
+    "Engineering Block F"
+   ],
+   "file": "ENF.json",
+   "floors": [
+    {
+     "id": "ENF/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ENF/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ENF/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ENF/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENF/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "ENF/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "ERR",
+   "ids": [
+    "ERR"
+   ],
+   "names": [
+    "Energy Resources Research Building"
+   ],
+   "file": "ERR.json",
+   "floors": [
+    {
+     "id": "ERR/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "ES",
+   "ids": [
+    "ES"
+   ],
+   "names": [
+    "Earth Sciences"
+   ],
+   "file": "ES.json",
+   "floors": [
+    {
+     "id": "ES/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ES/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ES/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ES/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ES/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "ES/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "ES/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "ES/F08",
+     "level": "08",
+     "order": 8
+    },
+    {
+     "id": "ES/F09",
+     "level": "09",
+     "order": 9
+    },
+    {
+     "id": "ES/F10",
+     "level": "10",
+     "order": 10
+    },
+    {
+     "id": "ES/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ES/FP1",
+     "level": "P1",
+     "order": -1.5
+    },
+    {
+     "id": "ES/FP2",
+     "level": "P2",
+     "order": -2.5
+    }
+   ]
+  },
+  {
+   "id": "GA",
+   "ids": [
+    "GA"
+   ],
+   "names": [
+    "Spy Hill Garage"
+   ],
+   "file": "GA.json",
+   "floors": [
+    {
+     "id": "GA/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "GR",
+   "ids": [
+    "GR"
+   ],
+   "names": [
+    "Grounds Building"
+   ],
+   "file": "GR.json",
+   "floors": [
+    {
+     "id": "GR/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "GS",
+   "ids": [
+    "GS"
+   ],
+   "names": [
+    "General Services Building"
+   ],
+   "file": "GS.json",
+   "floors": [
+    {
+     "id": "GS/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "HDL",
+   "ids": [
+    "HDL"
+   ],
+   "names": [
+    "Taylor Family High Density Library"
+   ],
+   "file": "HDL.json",
+   "floors": [
+    {
+     "id": "HDL/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "HDL/F02",
+     "level": "02",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "HMRB",
+   "ids": [
+    "HMRB"
+   ],
+   "names": [
+    "Heritage Medical Research Building"
+   ],
+   "file": "HMRB.json",
+   "floors": [
+    {
+     "id": "HMRB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "HMRB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "HMRB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "HMRB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "HMRB/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "HMRB/FG1",
+     "level": "G1",
+     "order": 0
+    },
+    {
+     "id": "HMRB/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "HP",
+   "ids": [
+    "HP"
+   ],
+   "names": [
+    "Heating Plant"
+   ],
+   "file": "HP.json",
+   "floors": [
+    {
+     "id": "HP/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "HP/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "HP/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "HRIC",
+   "ids": [
+    "HRIC"
+   ],
+   "names": [
+    "Health Research Innovation Centre"
+   ],
+   "file": "HRIC.json",
+   "floors": [
+    {
+     "id": "HRIC/FP1",
+     "level": "P1",
+     "order": -1.5
+    },
+    {
+     "id": "HRIC/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "HRIC/FB1A",
+     "level": "B1A",
+     "order": -0.75
+    },
+    {
+     "id": "HRIC/FG1",
+     "level": "G1",
+     "order": 0
+    },
+    {
+     "id": "HRIC/FG1A",
+     "level": "G1A",
+     "order": 0.25
+    },
+    {
+     "id": "HRIC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "HRIC/F01A",
+     "level": "01A",
+     "order": 1.25
+    },
+    {
+     "id": "HRIC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "HRIC/F02A",
+     "level": "02A",
+     "order": 2.25
+    },
+    {
+     "id": "HRIC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "HRIC/F03A",
+     "level": "03A",
+     "order": 3.25
+    },
+    {
+     "id": "HRIC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "HRIC/F04A",
+     "level": "04A",
+     "order": 4.25
+    }
+   ]
+  },
+  {
+   "id": "HSC",
+   "ids": [
+    "HSC"
+   ],
+   "names": [
+    "Health Sciences Centre"
+   ],
+   "file": "HSC.json",
+   "floors": [
+    {
+     "id": "HSC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "HSC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "HSC/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "HSC/FG1",
+     "level": "G1",
+     "order": 0
+    },
+    {
+     "id": "HSC/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "ICT",
+   "ids": [
+    "ICT"
+   ],
+   "names": [
+    "Information and Communication Technology"
+   ],
+   "file": "ICT.json",
+   "floors": [
+    {
+     "id": "ICT/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ICT/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ICT/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ICT/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ICT/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "ICT/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "ICT/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "ICT/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ICT/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "KNA",
+   "ids": [
+    "KNA"
+   ],
+   "names": [
+    "Kinesiology Block A"
+   ],
+   "file": "KNA.json",
+   "floors": [
+    {
+     "id": "KNA/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "KNA/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "KNA/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "KNB",
+   "ids": [
+    "KNB"
+   ],
+   "names": [
+    "Kinesiology Block B"
+   ],
+   "file": "KNB.json",
+   "floors": [
+    {
+     "id": "KNB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "KNB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "KNB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "KNB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "KNB/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "MSC",
+   "ids": [
+    "MSC"
+   ],
+   "names": [
+    "MacEwan Student Centre"
+   ],
+   "file": "MSC.json",
+   "floors": [
+    {
+     "id": "MSC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MSC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MSC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MSC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MSC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "MEB",
+   "ids": [
+    "MEB"
+   ],
+   "names": [
+    "Mechanical Engineering Building"
+   ],
+   "file": "MEB.json",
+   "floors": [
+    {
+     "id": "MEB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MEB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MEB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MEB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MEB/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "MEB/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "MEB/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "MEB/FM1",
+     "level": "M1",
+     "order": 1.5
+    }
+   ]
+  },
+  {
+   "id": "MF",
+   "ids": [
+    "MF"
+   ],
+   "names": [
+    "Material Handling Facility"
+   ],
+   "file": "MF.json",
+   "floors": [
+    {
+     "id": "MF/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "MFH",
+   "ids": [
+    "MFH"
+   ],
+   "names": [
+    "Murray Fraser Hall"
+   ],
+   "file": "MFH.json",
+   "floors": [
+    {
+     "id": "MFH/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MFH/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MFH/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MFH/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MFH/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "MFH/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "MFH/FM1",
+     "level": "M1",
+     "order": 1.5
+    }
+   ]
+  },
+  {
+   "id": "MS",
+   "ids": [
+    "MS"
+   ],
+   "names": [
+    "Mathematical Sciences"
+   ],
+   "file": "MS.json",
+   "floors": [
+    {
+     "id": "MS/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MS/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MS/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MS/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MS/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "MS/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "MS/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "MS/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "MS/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "MS/FP1",
+     "level": "P1",
+     "order": -1.5
+    },
+    {
+     "id": "MS/FP2",
+     "level": "P2",
+     "order": -2.5
+    }
+   ]
+  },
+  {
+   "id": "OVC",
+   "ids": [
+    "OVC"
+   ],
+   "names": [
+    "Olympic Volunteer Centre"
+   ],
+   "file": "OVC.json",
+   "floors": [
+    {
+     "id": "OVC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "OVC/F02",
+     "level": "02",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "PF",
+   "ids": [
+    "PF"
+   ],
+   "names": [
+    "Professional Faculties"
+   ],
+   "file": "PF.json",
+   "floors": [
+    {
+     "id": "PF/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "PF/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "PF/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "PF/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "PF/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "RAOL",
+   "ids": [
+    "RAOL"
+   ],
+   "names": [
+    "Rothney Astrophysical Observatory Lab"
+   ],
+   "file": "RAOL.json",
+   "floors": [
+    {
+     "id": "RAOL/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "RAOL/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "RAOIC",
+   "ids": [
+    "RAOIC"
+   ],
+   "names": [
+    "Rothney Astrophysical Observatory Interpretive Centre"
+   ],
+   "file": "RAOIC.json",
+   "floors": [
+    {
+     "id": "RAOIC/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "PP",
+   "ids": [
+    "PP"
+   ],
+   "names": [
+    "Physical Plant"
+   ],
+   "file": "PP.json",
+   "floors": [
+    {
+     "id": "PP/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "PP/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "PP/FM1",
+     "level": "M1",
+     "order": 1.5
+    }
+   ]
+  },
+  {
+   "id": "RC",
+   "ids": [
+    "RC"
+   ],
+   "names": [
+    "Rozsa Centre"
+   ],
+   "file": "RC.json",
+   "floors": [
+    {
+     "id": "RC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "RC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "RC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "RT",
+   "ids": [
+    "RT"
+   ],
+   "names": [
+    "Reeve Theatre"
+   ],
+   "file": "RT.json",
+   "floors": [
+    {
+     "id": "RT/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "RT/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "RT/F03",
+     "level": "03",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "id": "SA",
+   "ids": [
+    "SA"
+   ],
+   "names": [
+    "Science A"
+   ],
+   "file": "SA.json",
+   "floors": [
+    {
+     "id": "SA/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "SA/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "SA/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "SA/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "SB",
+   "ids": [
+    "SB"
+   ],
+   "names": [
+    "Science B"
+   ],
+   "file": "SB.json",
+   "floors": [
+    {
+     "id": "SB/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "SB/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "SB/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "SB/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "SB/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "SB/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "SB/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "SB/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "SB/FM1",
+     "level": "M1",
+     "order": 1.5
+    },
+    {
+     "id": "SB/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "SH",
+   "ids": [
+    "SH"
+   ],
+   "names": [
+    "Scurfield Hall"
+   ],
+   "file": "SH.json",
+   "floors": [
+    {
+     "id": "SH/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "SH/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "SH/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "SH/F04",
+     "level": "04",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "id": "SS",
+   "ids": [
+    "SS"
+   ],
+   "names": [
+    "Social Sciences"
+   ],
+   "file": "SS.json",
+   "floors": [
+    {
+     "id": "SS/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "SS/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "SS/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "SS/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "SS/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "SS/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "SS/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "SS/F08",
+     "level": "08",
+     "order": 8
+    },
+    {
+     "id": "SS/F09",
+     "level": "09",
+     "order": 9
+    },
+    {
+     "id": "SS/F10",
+     "level": "10",
+     "order": 10
+    },
+    {
+     "id": "SS/F11",
+     "level": "11",
+     "order": 11
+    },
+    {
+     "id": "SS/F12",
+     "level": "12",
+     "order": 12
+    },
+    {
+     "id": "SS/F13",
+     "level": "13",
+     "order": 13
+    },
+    {
+     "id": "SS/F14",
+     "level": "14",
+     "order": 14
+    },
+    {
+     "id": "SS/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "SS/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "ST",
+   "ids": [
+    "ST"
+   ],
+   "names": [
+    "Science Theatres"
+   ],
+   "file": "ST.json",
+   "floors": [
+    {
+     "id": "ST/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ST/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "TFDL",
+   "ids": [
+    "TFDL"
+   ],
+   "names": [
+    "Taylor Family Digital Library"
+   ],
+   "file": "TFDL.json",
+   "floors": [
+    {
+     "id": "TFDL/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "TFDL/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "TFDL/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "TFDL/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "TFDL/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "TFDL/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "TFDL/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "TFDL/FP1",
+     "level": "P1",
+     "order": -1.5
+    }
+   ]
+  },
+  {
+   "id": "TRB",
+   "ids": [
+    "TRB"
+   ],
+   "names": [
+    "Trailer B - Math Sciences"
+   ],
+   "file": "TRB.json",
+   "floors": [
+    {
+     "id": "TRB/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "CWPH",
+   "ids": [
+    "CWPH"
+   ],
+   "names": [
+    "Cal Wenzel Precision Health Building"
+   ],
+   "file": "CWPH.json",
+   "floors": [
+    {
+     "id": "CWPH/FP1",
+     "level": "P1",
+     "order": -1.5
+    },
+    {
+     "id": "CWPH/FB3",
+     "level": "B3",
+     "order": -3
+    },
+    {
+     "id": "CWPH/FB2",
+     "level": "B2",
+     "order": -2
+    },
+    {
+     "id": "CWPH/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "CWPH/FG1",
+     "level": "G1",
+     "order": 0
+    },
+    {
+     "id": "CWPH/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "CWPH/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "CWPH/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "CWPH/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "CWPH/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "CWPH/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "CWPH/F07",
+     "level": "07",
+     "order": 7
+    }
+   ]
+  },
+  {
+   "id": "URC",
+   "ids": [
+    "URC"
+   ],
+   "names": [
+    "University Research Centre"
+   ],
+   "file": "URC.json",
+   "floors": [
+    {
+     "id": "URC/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "URC/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "URC/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "URC/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "URC/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "VSRS",
+   "ids": [
+    "VSRS"
+   ],
+   "names": [
+    "Veterinary Science Research Station"
+   ],
+   "file": "VSRS.json",
+   "floors": [
+    {
+     "id": "VSRS/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "VSRS/F02",
+     "level": "02",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "id": "CSSH",
+   "ids": [
+    "CSSH"
+   ],
+   "names": [
+    "Cenovus Spo'pi Solar House"
+   ],
+   "file": "CSSH.json",
+   "floors": [
+    {
+     "id": "CSSH/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "OO",
+   "ids": [
+    "OO"
+   ],
+   "names": [
+    "Olympic Oval"
+   ],
+   "file": "OO.json",
+   "floors": [
+    {
+     "id": "OO/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "OO/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "OO/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "TI",
+   "ids": [
+    "TI"
+   ],
+   "names": [
+    "Taylor Institute for Teaching and Learning"
+   ],
+   "file": "TI.json",
+   "floors": [
+    {
+     "id": "TI/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "TI/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "TI/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "TI/FM1",
+     "level": "M1",
+     "order": 1.5
+    }
+   ]
+  },
+  {
+   "id": "ENG",
+   "ids": [
+    "ENG"
+   ],
+   "names": [
+    "Engineering Block G"
+   ],
+   "file": "ENG.json",
+   "floors": [
+    {
+     "id": "ENG/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "ENG/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "ENG/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "ENG/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "ENG/FB1",
+     "level": "B1",
+     "order": -1
+    },
+    {
+     "id": "ENG/FB2",
+     "level": "B2",
+     "order": -2
+    }
+   ]
+  },
+  {
+   "id": "QB",
+   "ids": [
+    "QB"
+   ],
+   "names": [
+    "Quarantine Barn"
+   ],
+   "file": "QB.json",
+   "floors": [
+    {
+     "id": "QB/F01",
+     "level": "01",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "id": "LSIH",
+   "ids": [
+    "LSIH"
+   ],
+   "names": [
+    "Life Sciences Innovation Hub"
+   ],
+   "file": "LSIH.json",
+   "floors": [
+    {
+     "id": "LSIH/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "LSIH/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "LSIH/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "LSIH/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "LSIH/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "MT",
+   "ids": [
+    "MT"
+   ],
+   "names": [
+    "MacKimmie Tower"
+   ],
+   "file": "MT.json",
+   "floors": [
+    {
+     "id": "MT/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MT/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MT/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MT/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MT/F05",
+     "level": "05",
+     "order": 5
+    },
+    {
+     "id": "MT/F06",
+     "level": "06",
+     "order": 6
+    },
+    {
+     "id": "MT/F07",
+     "level": "07",
+     "order": 7
+    },
+    {
+     "id": "MT/F08",
+     "level": "08",
+     "order": 8
+    },
+    {
+     "id": "MT/F09",
+     "level": "09",
+     "order": 9
+    },
+    {
+     "id": "MT/F10",
+     "level": "10",
+     "order": 10
+    },
+    {
+     "id": "MT/F11",
+     "level": "11",
+     "order": 11
+    },
+    {
+     "id": "MT/F12",
+     "level": "12",
+     "order": 12
+    },
+    {
+     "id": "MT/F13",
+     "level": "13",
+     "order": 13
+    },
+    {
+     "id": "MT/F14",
+     "level": "14",
+     "order": 14
+    },
+    {
+     "id": "MT/F15",
+     "level": "15",
+     "order": 15
+    },
+    {
+     "id": "MT/F16",
+     "level": "16",
+     "order": 16
+    },
+    {
+     "id": "MT/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "MH",
+   "ids": [
+    "MH"
+   ],
+   "names": [
+    "MacEwan Hall"
+   ],
+   "file": "MH.json",
+   "floors": [
+    {
+     "id": "MH/F01",
+     "level": "01",
+     "order": 1
+    },
+    {
+     "id": "MH/F02",
+     "level": "02",
+     "order": 2
+    },
+    {
+     "id": "MH/F03",
+     "level": "03",
+     "order": 3
+    },
+    {
+     "id": "MH/F04",
+     "level": "04",
+     "order": 4
+    },
+    {
+     "id": "MH/FB1",
+     "level": "B1",
+     "order": -1
+    }
+   ]
+  },
+  {
+   "id": "MTH",
+   "ids": [
+    "MTH"
+   ],
+   "names": [
+    "Mathison Hall"
+   ],
+   "file": "MTH.json",
+   "floors": [
+    {
+     "id": "MTH/F1",
+     "level": "1",
+     "order": 1
+    },
+    {
+     "id": "MTH/F2",
+     "level": "2",
+     "order": 2
+    },
+    {
+     "id": "MTH/F3",
+     "level": "3",
+     "order": 3
+    },
+    {
+     "id": "MTH/F4",
+     "level": "4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "id": "HNSC",
+   "ids": [
+    "HNSC"
+   ],
+   "names": [
+    "Hunter Student Commons"
+   ],
+   "file": "HNSC.json",
+   "floors": [
+    {
+     "id": "HNSC/F1",
+     "level": "1",
+     "order": 1
+    },
+    {
+     "id": "HNSC/F2",
+     "level": "2",
+     "order": 2
+    },
+    {
+     "id": "HNSC/F3",
+     "level": "3",
+     "order": 3
+    },
+    {
+     "id": "HNSC/F4",
+     "level": "4",
+     "order": 4
+    }
+   ]
+  }
+ ],
+ "legend": [
+  {
+   "fill": [
+    0.96078,
+    0.96078,
+    0.96078
+   ],
+   "layer": "AFM_Building_Rooms_EditUpdates_3TM",
+   "kind": "room",
+   "verified": false
+  },
+  {
+   "fill": [
+    1.0,
+    0.98824,
+    0.94118
+   ],
+   "layer": "AFM_Building_Rooms_EditUpdates_3TM",
+   "kind": "corridor",
+   "verified": true
+  },
+  {
+   "fill": [
+    1.0,
+    0.63922,
+    0.0
+   ],
+   "layer": "AFM_Building_Rooms_EditUpdates_3TM",
+   "kind": "stair",
+   "verified": true
+  },
+  {
+   "fill": [
+    0.2549,
+    0.56078,
+    0.87059
+   ],
+   "layer": "AFM_Building_Rooms_EditUpdates_3TM",
+   "kind": "washroom",
+   "verified": true
+  },
+  {
+   "fill": [
+    0.83922,
+    0.0,
+    0.1098
+   ],
+   "layer": "AFM_Building_Rooms_EditUpdates_3TM",
+   "kind": "elevator",
+   "verified": false
+  },
+  {
+   "fill": [
+    0.69804,
+    0.69804,
+    0.69804
+   ],
+   "layer": "AFM_Building_Floors_EditUpdates_3TM_1",
+   "kind": "floor_outline",
+   "verified": true
+  },
+  {
+   "fill": [
+    0.78039,
+    0.78431,
+    0.79216
+   ],
+   "layer": "UC_Building_Footprints_NAD83CSRS3TM114_Updated_20190626",
+   "kind": "neighbour_building",
+   "verified": true
+  },
+  {
+   "fill": [
+    0.90196,
+    0.90196,
+    0.90196
+   ],
+   "layer": "Sidewalks",
+   "kind": "sidewalk",
+   "verified": true
+  },
+  {
+   "fill": [
+    0.79608,
+    0.84314,
+    0.73725
+   ],
+   "layer": "Stylized Property Boundaries",
+   "kind": "property_boundary",
+   "verified": true
+  },
+  {
+   "fill": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "layer": "Roads",
+   "kind": "road",
+   "verified": true
+  },
+  {
+   "fill": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "layer": "Parking",
+   "kind": "parking",
+   "verified": true
+  }
+ ]
+}

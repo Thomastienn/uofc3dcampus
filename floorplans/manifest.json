@@ -1,0 +1,750 @@
+[
+ {
+  "file": "AD.pdf",
+  "ids": [
+   "AD"
+  ],
+  "buildings": [
+   "Administration"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/7e4ad723102944c0ac686e45c44c5a11/data",
+  "bytes": 714839
+ },
+ {
+  "file": "AB.pdf",
+  "ids": [
+   "AB"
+  ],
+  "buildings": [
+   "Arts Building and Parkade"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/24acdc6bd1d641f98f3a7d9351c6725d/data",
+  "bytes": 1345189
+ },
+ {
+  "file": "BI.pdf",
+  "ids": [
+   "BI"
+  ],
+  "buildings": [
+   "Biological Sciences"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/7ebae9123730464a86f9f49ae936a6ae/data",
+  "bytes": 1715409
+ },
+ {
+  "file": "CC.pdf",
+  "ids": [
+   "CC"
+  ],
+  "buildings": [
+   "Childcare Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0a98e0d56ae44eaa96eba17f644b7e74/data",
+  "bytes": 362154
+ },
+ {
+  "file": "CCIT.pdf",
+  "ids": [
+   "CCIT"
+  ],
+  "buildings": [
+   "Calgary Centre for Innovative Technology"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/f019655c7e1240c5a2befab3b6f5ccc0/data",
+  "bytes": 657945
+ },
+ {
+  "file": "CDC.pdf",
+  "ids": [
+   "CDC"
+  ],
+  "buildings": [
+   "Child Development Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0585b009ee4b4607bc003dee030f5211/data",
+  "bytes": 713728
+ },
+ {
+  "file": "CHC.pdf",
+  "ids": [
+   "CHC"
+  ],
+  "buildings": [
+   "Craigie Hall Block C"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/a61d95bcb4fd47249767cec204cae608/data",
+  "bytes": 541930
+ },
+ {
+  "file": "CHD.pdf",
+  "ids": [
+   "CHD"
+  ],
+  "buildings": [
+   "Craigie Hall Block D"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/34a5752250104175a55c68234de9814d/data",
+  "bytes": 837623
+ },
+ {
+  "file": "CHE.pdf",
+  "ids": [
+   "CHE"
+  ],
+  "buildings": [
+   "Craigie Hall Block E"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/b0ea8de1e06d4b1f9d8b8aad26d376a0/data",
+  "bytes": 586983
+ },
+ {
+  "file": "CHF.pdf",
+  "ids": [
+   "CHF"
+  ],
+  "buildings": [
+   "Craigie Hall Block F"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/21d63c999b564424bac3886ad7891827/data",
+  "bytes": 634545
+ },
+ {
+  "file": "CHG.pdf",
+  "ids": [
+   "CHG"
+  ],
+  "buildings": [
+   "Craigie Hall Block G"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/bcd202babbd241beacb619af5bf26d0d/data",
+  "bytes": 496618
+ },
+ {
+  "file": "CSB.pdf",
+  "ids": [
+   "CSB"
+  ],
+  "buildings": [
+   "Clinical Skills Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/1ae95fe34fd642aeb8e0bfcfd1695b80/data",
+  "bytes": 474561
+ },
+ {
+  "file": "DC.pdf",
+  "ids": [
+   "DC"
+  ],
+  "buildings": [
+   "Dining Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/aa5598d04b3d43409f1d61f2e6de9f2c/data",
+  "bytes": 536216
+ },
+ {
+  "file": "DTC.pdf",
+  "ids": [
+   "DTC"
+  ],
+  "buildings": [
+   "Downtown Campus"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0469309444994f1a9a61df3166755584/data",
+  "bytes": 628459
+ },
+ {
+  "file": "EDC.pdf",
+  "ids": [
+   "EDC"
+  ],
+  "buildings": [
+   "Education Classroom Block"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/5a7ac0a86a8a4e24a46304b4cdce24e5/data",
+  "bytes": 1940514
+ },
+ {
+  "file": "EDT.pdf",
+  "ids": [
+   "EDT"
+  ],
+  "buildings": [
+   "Education Tower"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/e02a4ca0c59b45f9867d2259fbce9cb5/data",
+  "bytes": 4760193
+ },
+ {
+  "file": "EEEL.pdf",
+  "ids": [
+   "EEEL"
+  ],
+  "buildings": [
+   "Energy Environment Experiential Learning"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/3b04b6a35cd543d888b3bf413e4272b9/data",
+  "bytes": 1163640
+ },
+ {
+  "file": "ENA.pdf",
+  "ids": [
+   "ENA"
+  ],
+  "buildings": [
+   "Engineering Block A"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/e186d58ac18245b6a5a9b4cf47e5ab50/data",
+  "bytes": 759033
+ },
+ {
+  "file": "ENB.pdf",
+  "ids": [
+   "ENB"
+  ],
+  "buildings": [
+   "Engineering Block B"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/3fd6ceed2b2e4b6a831b3c8a393ff312/data",
+  "bytes": 628722
+ },
+ {
+  "file": "ENC.pdf",
+  "ids": [
+   "ENC"
+  ],
+  "buildings": [
+   "Engineering Block C"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/a9dbf2ed840a4fc59a7df3316c0282f2/data",
+  "bytes": 699147
+ },
+ {
+  "file": "END.pdf",
+  "ids": [
+   "END"
+  ],
+  "buildings": [
+   "Engineering Block D"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/b0b5ed9061404b1ba9aac4b113394892/data",
+  "bytes": 582809
+ },
+ {
+  "file": "ENE.pdf",
+  "ids": [
+   "ENE"
+  ],
+  "buildings": [
+   "Engineering Block E"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0fef8638fbee44e08bfeda11be960516/data",
+  "bytes": 581818
+ },
+ {
+  "file": "ENF.pdf",
+  "ids": [
+   "ENF"
+  ],
+  "buildings": [
+   "Engineering Block F"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/219afa6c44d542b3a949a44441b12081/data",
+  "bytes": 534988
+ },
+ {
+  "file": "ERR.pdf",
+  "ids": [
+   "ERR"
+  ],
+  "buildings": [
+   "Energy Resources Research Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/4ba016dae2e54c028003676fb7ba471c/data",
+  "bytes": 348989
+ },
+ {
+  "file": "ES.pdf",
+  "ids": [
+   "ES"
+  ],
+  "buildings": [
+   "Earth Sciences"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0ce591c483db40f7a3eb727c9a28943b/data",
+  "bytes": 1332837
+ },
+ {
+  "file": "GA.pdf",
+  "ids": [
+   "GA"
+  ],
+  "buildings": [
+   "Spy Hill Garage"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/9c910b36acba432eb94944e8d6f860f1/data",
+  "bytes": 313416
+ },
+ {
+  "file": "GR.pdf",
+  "ids": [
+   "GR"
+  ],
+  "buildings": [
+   "Grounds Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/8f626001712c4aa3be29acb3c0ff4c1a/data",
+  "bytes": 342860
+ },
+ {
+  "file": "GS.pdf",
+  "ids": [
+   "GS"
+  ],
+  "buildings": [
+   "General Services Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/d1bdd2fe1d0b45e187f57d89471aa6ef/data",
+  "bytes": 321077
+ },
+ {
+  "file": "HDL.pdf",
+  "ids": [
+   "HDL"
+  ],
+  "buildings": [
+   "Taylor Family High Density Library"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/5edbcfde808a4fd09180f103432248f9/data",
+  "bytes": 373355
+ },
+ {
+  "file": "HMRB.pdf",
+  "ids": [
+   "HMRB"
+  ],
+  "buildings": [
+   "Heritage Medical Research Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/6f937a12d53e46ebbd7b7b8a1edafeba/data",
+  "bytes": 1136614
+ },
+ {
+  "file": "HP.pdf",
+  "ids": [
+   "HP"
+  ],
+  "buildings": [
+   "Heating Plant"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/207b0ea706514453b8edccec63032df8/data",
+  "bytes": 429794
+ },
+ {
+  "file": "HRIC.pdf",
+  "ids": [
+   "HRIC"
+  ],
+  "buildings": [
+   "Health Research Innovation Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/77c0d15edcdf4789b725c5020f0ca768/data",
+  "bytes": 8493646
+ },
+ {
+  "file": "HSC.pdf",
+  "ids": [
+   "HSC"
+  ],
+  "buildings": [
+   "Health Sciences Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/9652a64ab2b24b0ba68ef46c2d79f961/data",
+  "bytes": 2316152
+ },
+ {
+  "file": "ICT.pdf",
+  "ids": [
+   "ICT"
+  ],
+  "buildings": [
+   "Information and Communication Technology"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/236901d34b62420a87e99b947eae9e71/data",
+  "bytes": 992112
+ },
+ {
+  "file": "KNA.pdf",
+  "ids": [
+   "KNA"
+  ],
+  "buildings": [
+   "Kinesiology Block A"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/4458c1fa45ce4ecfa81042a66a26a1a0/data",
+  "bytes": 1165610
+ },
+ {
+  "file": "KNB.pdf",
+  "ids": [
+   "KNB"
+  ],
+  "buildings": [
+   "Kinesiology Block B"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/bea77f07e0bd4fef80c4b0f300bc1f06/data",
+  "bytes": 991361
+ },
+ {
+  "file": "MSC.pdf",
+  "ids": [
+   "MSC"
+  ],
+  "buildings": [
+   "MacEwan Student Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/c5cd99a9f1324e8fa10aa2888a47559b/data",
+  "bytes": 1054897
+ },
+ {
+  "file": "MEB.pdf",
+  "ids": [
+   "MEB"
+  ],
+  "buildings": [
+   "Mechanical Engineering Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/cde1876068494cf2b17d557d4c49ad62/data",
+  "bytes": 527635
+ },
+ {
+  "file": "MF.pdf",
+  "ids": [
+   "MF"
+  ],
+  "buildings": [
+   "Material Handling Facility"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/5ff870e5bb624e2d80d1945d7ce09468/data",
+  "bytes": 320844
+ },
+ {
+  "file": "MFH.pdf",
+  "ids": [
+   "MFH"
+  ],
+  "buildings": [
+   "Murray Fraser Hall"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/c3b6dcb3072547dca2a53da605dcb9e6/data",
+  "bytes": 778784
+ },
+ {
+  "file": "MS.pdf",
+  "ids": [
+   "MS"
+  ],
+  "buildings": [
+   "Mathematical Sciences"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/dd8c8bbf8b074aabb12a3d8fbc2fb562/data",
+  "bytes": 915397
+ },
+ {
+  "file": "OVC.pdf",
+  "ids": [
+   "OVC"
+  ],
+  "buildings": [
+   "Olympic Volunteer Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/094bb1aeac3d4ec0bfc4e8ae3ea32264/data",
+  "bytes": 433639
+ },
+ {
+  "file": "PF.pdf",
+  "ids": [
+   "PF"
+  ],
+  "buildings": [
+   "Professional Faculties"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/607383d3cf0a4163a33be47a8d4a8b17/data",
+  "bytes": 3630885
+ },
+ {
+  "file": "RAOL.pdf",
+  "ids": [
+   "RAOL"
+  ],
+  "buildings": [
+   "Rothney Astrophysical Observatory Lab"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/183b4a4fbb6246e5989baa894f04935a/data",
+  "bytes": 332217
+ },
+ {
+  "file": "RAOIC.pdf",
+  "ids": [
+   "RAOIC"
+  ],
+  "buildings": [
+   "Rothney Astrophysical Observatory Interpretive Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/f21d235aacde4988bed03c9a9874e8c3/data",
+  "bytes": 313084
+ },
+ {
+  "file": "PP.pdf",
+  "ids": [
+   "PP"
+  ],
+  "buildings": [
+   "Physical Plant"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/6caaf93517c3429497d75738041973dc/data",
+  "bytes": 468866
+ },
+ {
+  "file": "RC.pdf",
+  "ids": [
+   "RC"
+  ],
+  "buildings": [
+   "Rozsa Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/6be78d1dbc1549aa83758f2e70942226/data",
+  "bytes": 522896
+ },
+ {
+  "file": "RT.pdf",
+  "ids": [
+   "RT"
+  ],
+  "buildings": [
+   "Reeve Theatre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/2a350de97c3a4d769335fc7917a54e90/data",
+  "bytes": 485228
+ },
+ {
+  "file": "SA.pdf",
+  "ids": [
+   "SA"
+  ],
+  "buildings": [
+   "Science A"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/aaf2959696d8407c979fa309a0df192c/data",
+  "bytes": 1565337
+ },
+ {
+  "file": "SB.pdf",
+  "ids": [
+   "SB"
+  ],
+  "buildings": [
+   "Science B"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/fb9b014062274515a716cecfbf75ed4c/data",
+  "bytes": 760077
+ },
+ {
+  "file": "SH.pdf",
+  "ids": [
+   "SH"
+  ],
+  "buildings": [
+   "Scurfield Hall"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/20ae5d8686924b73a37ed36dfb37d436/data",
+  "bytes": 1050794
+ },
+ {
+  "file": "SS.pdf",
+  "ids": [
+   "SS"
+  ],
+  "buildings": [
+   "Social Sciences"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/1bb2a75711e04e169e38057281f8301c/data",
+  "bytes": 1763081
+ },
+ {
+  "file": "ST.pdf",
+  "ids": [
+   "ST"
+  ],
+  "buildings": [
+   "Science Theatres"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/e542b66621fa4d89a582222e11601920/data",
+  "bytes": 478983
+ },
+ {
+  "file": "TFDL.pdf",
+  "ids": [
+   "TFDL"
+  ],
+  "buildings": [
+   "Taylor Family Digital Library"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/516e1704ed62437ca8d8cc76c0058634/data",
+  "bytes": 1188755
+ },
+ {
+  "file": "TRB.pdf",
+  "ids": [
+   "TRB"
+  ],
+  "buildings": [
+   "Trailer B - Math Sciences"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/66e9d68dd06848689e38d115f6f42796/data",
+  "bytes": 321437
+ },
+ {
+  "file": "CWPH.pdf",
+  "ids": [
+   "CWPH"
+  ],
+  "buildings": [
+   "Cal Wenzel Precision Health Building"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/e7be16305f1347dc925b7be87590ada0/data",
+  "bytes": 7472088
+ },
+ {
+  "file": "URC.pdf",
+  "ids": [
+   "URC"
+  ],
+  "buildings": [
+   "University Research Centre"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/11ed6876d1f44136ba53344c31989c3f/data",
+  "bytes": 931096
+ },
+ {
+  "file": "VSRS.pdf",
+  "ids": [
+   "VSRS"
+  ],
+  "buildings": [
+   "Veterinary Science Research Station"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/5782c37bea4347f2b624475980fbcc5c/data",
+  "bytes": 400079
+ },
+ {
+  "file": "CSSH.pdf",
+  "ids": [
+   "CSSH"
+  ],
+  "buildings": [
+   "Cenovus Spo'pi Solar House"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/83d4e928ed02420dbec30c12b4b84d45/data",
+  "bytes": 325897
+ },
+ {
+  "file": "OO.pdf",
+  "ids": [
+   "OO"
+  ],
+  "buildings": [
+   "Olympic Oval"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/e249535835264070ba69c52d01debe44/data",
+  "bytes": 661098
+ },
+ {
+  "file": "TI.pdf",
+  "ids": [
+   "TI"
+  ],
+  "buildings": [
+   "Taylor Institute for Teaching and Learning"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/6178fbdd4da1422390faae45cb02c038/data",
+  "bytes": 499936
+ },
+ {
+  "file": "ENG.pdf",
+  "ids": [
+   "ENG"
+  ],
+  "buildings": [
+   "Engineering Block G"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/d0abe2b98d074bebacfbb711a0a2bb3e/data",
+  "bytes": 795164
+ },
+ {
+  "file": "QB.pdf",
+  "ids": [
+   "QB"
+  ],
+  "buildings": [
+   "Quarantine Barn"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/4abda6ac60304800b1101c33383ac864/data",
+  "bytes": 313663
+ },
+ {
+  "file": "LSIH.pdf",
+  "ids": [
+   "LSIH"
+  ],
+  "buildings": [
+   "Life Sciences Innovation Hub"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/ce74063d76934efdb19cfb368b4dc7ba/data",
+  "bytes": 7836037
+ },
+ {
+  "file": "MT.pdf",
+  "ids": [
+   "MT"
+  ],
+  "buildings": [
+   "MacKimmie Tower"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/c3ffe2c1106a402abc2f8241bd676e17/data",
+  "bytes": 25300918
+ },
+ {
+  "file": "MH.pdf",
+  "ids": [
+   "MH"
+  ],
+  "buildings": [
+   "MacEwan Hall"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/0864c5dbec61451e9dfb184c2340ee60/data",
+  "bytes": 785110
+ },
+ {
+  "file": "MTH.pdf",
+  "ids": [
+   "MTH"
+  ],
+  "buildings": [
+   "Mathison Hall"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/dfae61e4444c486d958d5a13e91119b7/data",
+  "bytes": 597341
+ },
+ {
+  "file": "HNSC.pdf",
+  "ids": [
+   "HNSC"
+  ],
+  "buildings": [
+   "Hunter Student Commons"
+  ],
+  "url": "https://ucalgary-gs.maps.arcgis.com/sharing/rest/content/items/a0f2a96980704903b2c4ad50bc504fd0/data",
+  "bytes": 2342075
+ }
+]

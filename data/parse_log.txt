@@ -1,0 +1,120 @@
+ENE/FB1: missing ['scaleBar', 'mapFrame', 'northArrow']
+ENE/FB1: no spaces
+ENE/F1: missing ['scaleBar', 'mapFrame', 'northArrow']
+ENE/F1: no spaces
+ENE/F2: missing ['scaleBar', 'mapFrame', 'northArrow']
+ENE/F2: no spaces
+ENE/F3: missing ['scaleBar', 'mapFrame', 'northArrow']
+ENE/F3: no spaces
+HRIC/FP1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/FP1: no spaces
+HRIC/FB1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/FB1: no spaces
+HRIC/FB1A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/FB1A: no spaces
+HRIC/FG1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/FG1: no spaces
+HRIC/FG1A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/FG1A: no spaces
+HRIC/F01: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F01: no spaces
+HRIC/F01A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F01A: no spaces
+HRIC/F02: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F02: no spaces
+HRIC/F02A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F02A: no spaces
+HRIC/F03: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F03: no spaces
+HRIC/F03A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F03A: no spaces
+HRIC/F04: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F04: no spaces
+HRIC/F04A: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+HRIC/F04A: no spaces
+CWPH/FP1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/FP1: no spaces
+CWPH/FB3: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/FB3: no spaces
+CWPH/FB2: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/FB2: no spaces
+CWPH/FB1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/FB1: no spaces
+CWPH/FG1: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/FG1: no spaces
+CWPH/F01: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F01: no spaces
+CWPH/F02: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F02: no spaces
+CWPH/F03: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F03: no spaces
+CWPH/F04: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F04: no spaces
+CWPH/F05: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F05: no spaces
+CWPH/F06: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F06: no spaces
+CWPH/F07: missing ['scaleBar', 'copyright', 'mapFrame', 'northArrow']
+CWPH/F07: no spaces
+LSIH p1: skipped, title None
+LSIH/F01: missing ['scaleBar', 'mapFrame', 'northArrow']
+LSIH/F01: no spaces
+LSIH/F02: missing ['scaleBar', 'mapFrame', 'northArrow']
+LSIH/F02: no spaces
+LSIH/F03: missing ['scaleBar', 'mapFrame', 'northArrow']
+LSIH/F03: no spaces
+LSIH/F04: missing ['scaleBar', 'mapFrame', 'northArrow']
+LSIH/F04: no spaces
+LSIH/FB1: missing ['scaleBar', 'mapFrame', 'northArrow']
+LSIH/FB1: no spaces
+MT p1: skipped, title None
+MT/F01: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F01: no spaces
+MT/F02: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F02: no spaces
+MT/F03: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F03: no spaces
+MT/F04: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F04: no spaces
+MT/F05: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F05: no spaces
+MT/F06: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F06: no spaces
+MT/F07: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F07: no spaces
+MT/F08: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F08: no spaces
+MT/F09: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F09: no spaces
+MT/F10: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F10: no spaces
+MT/F11: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F11: no spaces
+MT/F12: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F12: no spaces
+MT/F13: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F13: no spaces
+MT/F14: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F14: no spaces
+MT/F15: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F15: no spaces
+MT/F16: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/F16: no spaces
+MT/FB1: missing ['scaleBar', 'mapFrame', 'northArrow']
+MT/FB1: no spaces
+MTH/F1: missing ['scaleBar', 'mapFrame', 'northArrow']
+MTH/F1: no spaces
+MTH/F2: missing ['scaleBar', 'mapFrame', 'northArrow']
+MTH/F2: no spaces
+MTH/F3: missing ['scaleBar', 'mapFrame', 'northArrow']
+MTH/F3: no spaces
+MTH/F4: missing ['scaleBar', 'mapFrame', 'northArrow']
+MTH/F4: no spaces
+HNSC/F1: missing ['scaleBar', 'mapFrame', 'northArrow']
+HNSC/F1: no spaces
+HNSC/F2: missing ['scaleBar', 'mapFrame', 'northArrow']
+HNSC/F2: no spaces
+HNSC/F3: missing ['scaleBar', 'mapFrame', 'northArrow']
+HNSC/F3: no spaces
+HNSC/F4: missing ['scaleBar', 'mapFrame', 'northArrow']
+HNSC/F4: no spaces

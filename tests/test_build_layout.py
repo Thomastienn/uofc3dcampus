@@ -1,0 +1,81 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import build_layout as bl  # noqa: E402
+
+# Synthetic campus: world centre (m) and footprint size (m) per building.
+WORLD = {"A": (0.0, 0.0), "B": (120.0, -40.0), "C": (60.0, 90.0), "Z": (999.0, 999.0)}
+SIZE = {"A": (80.0, 50.0), "B": (40.0, 60.0), "C": (30.0, 30.0), "Z": (20.0, 20.0)}
+
+
+def bbox(b, origin, mpp, shift=(0.0, 0.0), scale=1.0):
+    """Page bbox (pt) of building b on a page with this origin (m) and mpp."""
+    b = b.rstrip("2")  # "B2" is an alias of "B"
+    c, s = np.add(WORLD[b], shift), np.multiply(SIZE[b], scale)
+    return list(np.concatenate([(c - s / 2 - origin) / mpp, (c + s / 2 - origin) / mpp]))
+
+
+def floor(fid, b, origin, mpp, nbs=(), fp=True):
+    return {"id": fid, "mpp": mpp, "page": [792, 612], "frame": [26, 55, 766, 586],
+            "fp": bbox(b, origin, mpp) if fp else None, "outline": None,
+            "nbs": [(n, bbox(n, origin, mpp, *extra)) for n, *extra in nbs]}
+
+
+def campus(extra_nbs=()):
+    return {
+        "A": {"ids": ["A"], "floors": [floor("A/F01", "A", (-100.0, -80.0), 0.25, [("B",), ("C",)]),
+                                       floor("A/F02", "A", (-60.0, -50.0), 0.15)]},
+        "B": {"ids": ["B", "B2"], "floors": [floor("B/F01", "B", (50.0, -100.0), 0.2, [("A",), *extra_nbs])]},
+        "C": {"ids": ["C"], "floors": [floor("C/F01", "C", (0.0, 40.0), 0.1, [("B2",)])]},
+        "Z": {"ids": ["Z"], "floors": [floor("Z/F01", "Z", (900.0, 900.0), 0.3)]},
+    }
+
+
+def test_recovers_relative_positions_and_origins():
+    cen, origin, comp, resid, nobs, ref, dropped = bl.solve(campus())
+    for b in "BC":
+        assert np.allclose(cen[b] - cen["A"], np.subtract(WORLD[b], WORLD["A"]), atol=1e-6)
+    # page origin is world origin relative to the same frame
+    assert np.allclose(origin["B/F01"] - cen["A"], np.subtract((50.0, -100.0), WORLD["A"]), atol=1e-6)
+    assert comp["A"] == comp["B"] == comp["C"] != comp["Z"]
+    assert nobs["A"] == 3 and resid["A"] < 1e-6 and "Z" not in resid  # alias B2 -> B counted
+    assert np.allclose(ref["A"], SIZE["A"]) and not dropped
+
+
+def test_rejects_wrong_size_and_drops_gross_outlier():
+    # C drawn 40% too big and 30 m off on B's page (other polygon): rejected by size up front
+    cen, _, _, _, _, _, dropped = bl.solve(campus([("C", (30.0, 0.0), 1.4)]))
+    assert not dropped
+    assert np.allclose(cen["C"] - cen["A"], WORLD["C"], atol=1e-6)
+    # C drawn right size but 30 m off: outlier, dropped, fit stays exact
+    cen, _, _, _, _, _, dropped = bl.solve(campus([("C", (30.0, 0.0))]))
+    assert [d[:2] for d in dropped] == [("B/F01", "C")]
+    assert np.allclose(cen["C"] - cen["A"], WORLD["C"], atol=1e-6)
+
+
+def test_floor_without_footprint_uses_outline_anchor():
+    blds = campus()
+    f = floor("A/F03", "A", (-10.0, -20.0), 0.05, fp=False)
+    f["outline"] = bbox("A", (-10.0, -20.0), 0.05)
+    blds["A"]["floors"].append(f)
+    cen, origin, *_ = bl.solve(blds)
+    assert np.allclose(origin["A/F03"] - cen["A"], (-10.0, -20.0), atol=1e-3)
+
+
+def test_layout_centres_main_and_moves_others_beside_it():
+    blds = campus()
+    blds["R"] = {"ids": ["R"], "floors": [{"id": "R/F1", "mpp": None, "page": [792, 612], "frame": None,
+                                           "fp": None, "outline": None, "nbs": []}]}
+    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    w = bl.layout(blds, cen, origin, comp, ref)
+    lo = np.min([w[b]["center"] - w[b]["size"] / 2 for b in "ABC"], axis=0)
+    hi = np.max([w[b]["center"] + w[b]["size"] / 2 for b in "ABC"], axis=0)
+    assert np.allclose((lo + hi) / 2, 0)
+    for b in "ZR":
+        assert w[b]["center"][0] - w[b]["size"][0] / 2 >= hi[0] + bl.GAP - 1e-6
+    assert np.allclose(w["R"]["size"], np.array([792, 612]) * bl.RASTER_MPP)
+    mpp, o = w["R"]["floors"]["R/F1"]
+    assert mpp == bl.RASTER_MPP and np.allclose(o + np.array([396, 306]) * mpp, w["R"]["center"])

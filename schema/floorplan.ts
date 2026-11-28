@@ -1,0 +1,270 @@
+/**
+ * Campus floorplan data format.
+ *
+ * One JSON file per building: `data/<BUILDING_ID>.json` -> `BuildingFile`.
+ * One index file: `data/campus.json` -> `CampusIndex`.
+ *
+ * Source facts this format is built on (UCalgary floorplan PDFs):
+ * - Exported by Esri ArcGIS Pro 2.6, fully vector (no scans, no OCR needed).
+ * - One page = one floor, 792 x 612 pt (letter landscape).
+ * - Every drawing/text belongs to a PDF Optional Content Group (OCG) named after the
+ *   ArcGIS layer, e.g. "AFM_Building_Rooms_EditUpdates_3TM", "Lines_Stairs_3TM",
+ *   "Labels", "Roads", "Sidewalks", "Parking", "Scale Bar", "North Arrow".
+ * - Label halos are drawn as white filled paths (layer "... - Class 1"), not as text effects.
+ * - No georeference (/VP, /Measure) in the PDF: real-world scale comes only from the scale bar.
+ * - Exceptions (parser: scripts/parse_floorplans.py):
+ *   - Only AB, AD, BI, CC, CCIT keep OCG layer names. The other ArcGIS PDFs have no layers,
+ *     so semantics come from drawing style (each layer has a unique fill/stroke).
+ *   - Illustrator PDFs (EDC, EDT, ENE, HNSC, KNA, MTH, PF, SA) have no ToUnicode; text is
+ *     decoded via Gotham glyph ids learnt from the ArcGIS PDFs.
+ *   - ENE, HNSC, MTH, MT, LSIH: walls are a raster image, labels are text -> no `spaces`.
+ *   - HRIC, CWPH: fully raster (title OCR'd) -> only image primitives, no `spaces`, no scale.
+ *
+ * Two layers of data, on purpose:
+ * 1. `primitives`: LOSSLESS. Every path, text span and image on the page, in paint order,
+ *    with original style. Rendering only these reproduces the PDF page exactly.
+ * 2. `spaces`, `features`, `annotations`: SEMANTIC. Rooms, corridors, stairs, etc.
+ *    They only reference primitive ids and never copy or replace them, so nothing is lost.
+ *
+ * Coordinate system everywhere: PDF points, origin top-left, x right, y down
+ * (same as SVG/canvas). Convert to metres with `Floor.scale.metersPerPoint`.
+ */
+
+// ---------- basics ----------
+
+export type Point = [x: number, y: number];
+/** [x0, y0, x1, y1], top-left and bottom-right. */
+export type BBox = [x0: number, y0: number, x1: number, y1: number];
+/** RGB in 0..1 exactly as stored in the PDF (lossless). null = none. */
+export type Color = [r: number, g: number, b: number];
+/** Stable id, unique within a building file, e.g. "AD/F01/p123". */
+export type Id = string;
+
+/** Raw ArcGIS layer (OCG) name, kept verbatim. "" if the primitive has no layer. */
+export type LayerName = string;
+
+// ---------- lossless layer ----------
+
+/** SVG-like path commands. Absolute coordinates only. */
+export type PathCommand =
+  | ["M", x: number, y: number]
+  | ["L", x: number, y: number]
+  | ["C", x1: number, y1: number, x2: number, y2: number, x: number, y: number]
+  | ["Z"];
+
+interface PrimitiveBase {
+  id: Id;
+  /** Paint order on the page (PDF sequence number). Render in ascending order. */
+  z: number;
+  layer: LayerName;
+  bbox: BBox;
+  /** Clip region in effect when painted (references `Floor.clips`). */
+  clipId?: Id;
+}
+
+export interface PathPrimitive extends PrimitiveBase {
+  kind: "path";
+  commands: PathCommand[];
+  fill: Color | null;
+  stroke: Color | null;
+  fillOpacity: number;
+  strokeOpacity: number;
+  strokeWidth: number;
+  lineCap: number; // PDF values: 0 butt, 1 round, 2 square
+  lineJoin: number; // PDF values: 0 miter, 1 round, 2 bevel
+  /** PDF dash pattern verbatim, e.g. "[] 0". */
+  dashes: string;
+  /** true = even-odd fill rule, false = nonzero. */
+  evenOdd: boolean;
+}
+
+export interface TextPrimitive extends PrimitiveBase {
+  kind: "text";
+  text: string;
+  /** Baseline start point. */
+  origin: Point;
+  font: string; // e.g. "GothamNarrow-Book"
+  size: number; // pt
+  color: Color;
+  /** Writing direction unit vector; [1,0] = horizontal. */
+  dir: Point;
+  /** Raw font flags (bold/italic/etc.) from the PDF. */
+  flags: number;
+}
+
+export interface ImagePrimitive extends PrimitiveBase {
+  kind: "image";
+  /** Path relative to the data dir, e.g. "images/AD_F01_logo.png". */
+  src: string;
+  /** Pixel size of the source image. */
+  width: number;
+  height: number;
+  /** 6-number PDF transform [a,b,c,d,e,f] placing the image on the page. */
+  transform: [number, number, number, number, number, number];
+}
+
+export type Primitive = PathPrimitive | TextPrimitive | ImagePrimitive;
+
+export interface Clip {
+  id: Id;
+  commands: PathCommand[];
+  evenOdd: boolean;
+}
+
+// ---------- semantic layer ----------
+
+/**
+ * What a space is used for. Derived from fill colour + label suffix, so it can be wrong:
+ * check `kindSource`. The PDFs have no legend. Keep `"unknown"` rather than guess.
+ */
+export type SpaceKind =
+  | "room"
+  | "corridor"
+  | "stair"
+  | "elevator"
+  | "washroom"
+  | "service" // mechanical/electrical/janitor
+  | "entrance"
+  | "unknown";
+
+/** One polygon on the "AFM_Building_Rooms..." / "AFM_Building_Floors..." layers. */
+export interface Space {
+  id: Id;
+  /** Room number exactly as printed, e.g. "100A", "199Z". null if unlabeled. */
+  label: string | null;
+  kind: SpaceKind;
+  /** How `kind` was decided: legend colour, label suffix, or manual edit. */
+  kindSource: "color" | "suffix" | "manual" | "none";
+  /** Path primitive(s) forming this space's outline. */
+  shapeIds: Id[];
+  /** Text primitive of its room number. */
+  labelId?: Id;
+  /** Halo path primitives behind the label text. */
+  haloIds?: Id[];
+  /** Polygon flattened from `shapeIds` for hit-testing/routing. Curves become line segments. */
+  polygon: Point[];
+  centroid: Point;
+  areaM2?: number;
+}
+
+/** Outdoor/context things around the building. */
+export type FeatureKind =
+  | "neighbour_building" // e.g. "Social Sciences"
+  | "building_footprint" // this building's own outline
+  | "floor_outline"
+  | "road"
+  | "sidewalk"
+  | "parking" // e.g. "Lot 28"
+  | "property_boundary"
+  | "stair_lines" // tread lines on "Lines_Stairs_3TM"
+  | "other";
+
+export interface Feature {
+  id: Id;
+  kind: FeatureKind;
+  /** Printed name if any, e.g. "Lot 28", "Professional Faculties". */
+  name: string | null;
+  shapeIds: Id[];
+  labelId?: Id;
+  /** Building id the name refers to, when it is a neighbour (e.g. "SS"). */
+  refBuildingId?: string;
+}
+
+/** Map furniture (title, scale bar, north arrow, logo, copyright). */
+export interface Annotations {
+  /** primitiveId is null when the title was OCR'd from a raster page. */
+  title: { text: string; primitiveId: Id | null }; // "Administration (AD) - Floor 01"
+  /** null = not found on the page (raster / CAD-style PDFs). */
+  copyright: { text: string; primitiveId: Id } | null;
+  scaleBar: { meters: number; lengthPt: number; primitiveIds: Id[] } | null; // "10m"
+  northArrow?: { rotationDeg: number; primitiveIds: Id[] }; // 0 = up on page
+  logo?: { primitiveId: Id };
+  /** The map frame rectangle that clips the map content. */
+  mapFrame: { bbox: BBox; primitiveIds: Id[] } | null;
+}
+
+// ---------- floor / building ----------
+
+export interface Floor {
+  id: Id; // "AD/F01"
+  /** Floor code as printed in the title: "01", "02", "B1"... kept as string. */
+  level: string;
+  /** Sort key for vertical order (basement < 0). */
+  order: number;
+  /** 1-based page number in the source PDF. */
+  page: number;
+  pageSize: [width: number, height: number]; // [792, 612]
+  scale: { metersPerPoint: number | null }; // from scaleBar.meters / scaleBar.lengthPt; null if no scale bar
+  /** Every ArcGIS layer seen on this page, in PDF order, verbatim. */
+  layers: LayerName[];
+  clips: Clip[];
+  primitives: Primitive[]; // lossless, sorted by z
+  spaces: Space[];
+  features: Feature[];
+  annotations: Annotations;
+}
+
+export interface BuildingFile {
+  formatVersion: 1;
+  /** Primary id from manifest, e.g. "AD". */
+  id: string;
+  /** All ids/names from manifest.json (some PDFs cover several buildings). */
+  ids: string[];
+  names: string[];
+  source: {
+    file: string; // "AD.pdf"
+    url: string;
+    bytes: number;
+    creator: string; // "Esri ArcGIS Pro 2.6.2.24783"
+    creationDate: string; // ISO 8601
+    sha256: string; // detect PDF changes, then re-parse
+  };
+  floors: Floor[];
+  /** Routing graph, built after parsing. Absent until generated. */
+  graph?: NavGraph;
+}
+
+// ---------- navigation (derived, not in the PDF) ----------
+
+export interface NavNode {
+  id: Id;
+  floorId: Id;
+  point: Point;
+  /** Space this node belongs to (room centre, corridor point, stair landing...). */
+  spaceId?: Id;
+  kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector";
+}
+
+export interface NavEdge {
+  from: Id;
+  to: Id;
+  kind: "walk" | "stair" | "elevator" | "building_link";
+  /** Cost in metres (or a metres-equivalent for stairs/elevators). */
+  meters: number;
+  accessible: boolean; // false for stairs
+  /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. */
+  toBuildingId?: string;
+}
+
+export interface NavGraph {
+  nodes: NavNode[];
+  edges: NavEdge[];
+}
+
+// ---------- campus index ----------
+
+export interface CampusIndex {
+  formatVersion: 1;
+  buildings: {
+    id: string;
+    ids: string[];
+    names: string[];
+    file: string; // "AD.json"
+    floors: { id: Id; level: string; order: number }[];
+  }[];
+  /**
+   * Colour to kind legend used when filling `Space.kind`. Kept in data, not code,
+   * because it was inferred from looking at the maps (the PDFs have none).
+   */
+  legend: { fill: Color; layer: LayerName; kind: SpaceKind | FeatureKind; verified: boolean }[];
+}

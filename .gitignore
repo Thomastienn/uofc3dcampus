@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# python caches
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
