@@ -1,0 +1,27 @@
+{
+  "building": "OO",
+  "centroid_latlon": [
+    51.0771695,
+    -114.1353252
+  ],
+  "height_m": 22.7,
+  "triangles": 1378,
+  "bytes": 19440,
+  "bytes_with_texture": 179572,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 5,
+  "osm": "way/4976471",
+  "notes": "crown height inferred (+-3 m); eave 8.2 m seen; annex height inferred"
+}
