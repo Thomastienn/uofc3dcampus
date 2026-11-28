@@ -1,0 +1,28 @@
+{
+  "building": "PP",
+  "centroid_latlon": [
+    51.0750928,
+    -114.1432753
+  ],
+  "height_m": 7.7,
+  "triangles": 396,
+  "bytes": 6520,
+  "bytes_with_texture": 166652,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/25619408",
+  "osm_note": "OSM way/25619408 (ODbL) frame; footprint = UCalgary plan 01 outline shifted (+1.5, +2.0) m",
+  "heights": "inferred: north block 7.0 m, office wing 5.0 m (no storey photos)"
+}
