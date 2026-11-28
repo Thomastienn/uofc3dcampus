@@ -1,0 +1,27 @@
+{
+  "building": "CDC",
+  "centroid_latlon": [
+    51.0747623,
+    -114.1439867
+  ],
+  "height_m": 21.1,
+  "triangles": 426,
+  "bytes": 6156,
+  "bytes_with_texture": 166288,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/26809277",
+  "notes": "No free photos; view-only refs. Plan sheets shifted onto OSM: 01 (+2.6,+1.6) m, 02-04 (+6.8,+3.6) m, P1 (+15.5,+5.4) m."
+}

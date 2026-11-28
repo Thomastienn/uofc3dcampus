@@ -1,0 +1,28 @@
+{
+  "building": "MH",
+  "centroid_latlon": [
+    51.0786424,
+    -114.1303086
+  ],
+  "height_m": 18.6,
+  "triangles": 1156,
+  "bytes": 16060,
+  "bytes_with_texture": 176192,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/521659157",
+  "name": "MacEwan Hall",
+  "notes": "Hall box and roof features from aerial imagery; storey heights inferred."
+}

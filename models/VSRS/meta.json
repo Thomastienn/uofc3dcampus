@@ -1,0 +1,26 @@
+{
+  "building": "VSRS",
+  "centroid_latlon": [
+    51.158274,
+    -114.214692
+  ],
+  "height_m": 11.4,
+  "triangles": 267,
+  "bytes": 5352,
+  "bytes_with_texture": 165484,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/307470166"
+}

@@ -1,0 +1,26 @@
+{
+  "building": "MFH",
+  "centroid_latlon": [
+    51.0770985,
+    -114.1283236
+  ],
+  "height_m": 17.3,
+  "triangles": 839,
+  "bytes": 12396,
+  "bytes_with_texture": 172528,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4976657"
+}

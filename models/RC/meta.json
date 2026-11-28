@@ -1,0 +1,28 @@
+{
+  "building": "RC",
+  "centroid_latlon": [
+    51.0764773,
+    -114.131518
+  ],
+  "height_m": 17.0,
+  "triangles": 438,
+  "bytes": 7596,
+  "bytes_with_texture": 167728,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4976661",
+  "name": "Rozsa Centre",
+  "notes": "Heights from aerial photos only; no free ground photo"
+}

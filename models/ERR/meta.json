@@ -1,0 +1,27 @@
+{
+  "building": "ERR",
+  "centroid_latlon": [
+    51.0838109,
+    -114.133557
+  ],
+  "height_m": 8.8,
+  "triangles": 720,
+  "bytes": 9368,
+  "bytes_with_texture": 169500,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/23647426",
+  "notes": "Energy Resources Research Building. No free photos found; massing from Esri shadows and one view-only KartaView frame (N wing W face). Most faces inferred."
+}

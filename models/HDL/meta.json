@@ -1,0 +1,29 @@
+{
+  "building": "HDL",
+  "centroid_latlon": [
+    51.1596201,
+    -114.2145404
+  ],
+  "height_m": 13.8,
+  "triangles": 198,
+  "bytes": 4496,
+  "bytes_with_texture": 164628,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/307470170",
+  "name": "Taylor Family High Density Library",
+  "footprint": "plan F02 outer ring (OSM way/307470170 is ODbL, used for the origin)",
+  "notes": "Spy Hill campus. No free-licence photos found; massing from view-only photos and satellite."
+}

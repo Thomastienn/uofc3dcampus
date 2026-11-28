@@ -1,0 +1,27 @@
+{
+  "building": "SA",
+  "centroid_latlon": [
+    51.079107,
+    -114.1280777
+  ],
+  "height_m": 15.4,
+  "triangles": 771,
+  "bytes": 11884,
+  "bytes_with_texture": 172016,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4973045",
+  "notes": "F03 plan shifted by (8.71, 12.38) m (misplaced sheet, matched on cores)"
+}
