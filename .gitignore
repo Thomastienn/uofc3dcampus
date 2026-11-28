@@ -16,3 +16,6 @@ __pycache__/
 data/bin/
 data/floors/
 data/raster_fit_check/
+
+# built by scripts/build_graph.py
+data/graph/

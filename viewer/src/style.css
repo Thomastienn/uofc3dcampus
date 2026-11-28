@@ -103,3 +103,20 @@ canvas {
 .results button:focus-visible {
   background: #e6ebf0;
 }
+.nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+  font-size: 12px;
+}
+.nav span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.nav i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import type { BBox, CampusIndex, Floor } from "../../schema/floorplan";
+import type { BBox, CampusIndex, Floor, NavGraph } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
 import { toWorld, wallQuads, type Xform } from "./geometry";
@@ -12,6 +12,8 @@ interface Layout {
 }
 
 const STOREY = 4; // metres between levels at explode 1
+/** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
+const dev = new URLSearchParams(location.search).has("dev");
 const phone = matchMedia("(pointer: coarse)").matches;
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;
@@ -223,7 +225,9 @@ ui.innerHTML = `
     <label><input type="checkbox" id="tw" checked> Walls</label>
     <label><input type="checkbox" id="ts" checked> Shells</label>
     <label><input type="checkbox" id="tl" checked> Labels</label>
+    ${dev ? `<label><input type="checkbox" id="tn" checked> Graph</label>` : ""}
   </fieldset>
+  ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
   <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers.</p>`;
 app.append(ui);
 const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>("#" + id)!;
@@ -243,7 +247,9 @@ $<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
+  for (const v of navLinks) v.scale.y = explode;
 };
+if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
 bSel.onchange = () => select(bSel.value || null);
 fSel.onchange = () => showFloor(fSel.value || null);
 
@@ -289,6 +295,7 @@ async function showFloor(floorId: string | null) {
   hidden = [];
   ground.visible = $<HTMLInputElement>("tg").checked;
   const f = current?.floors.find((x) => x.id === floorId);
+  if (dev) navCount(f?.id);
   if (!current || !f) return;
   fSel.value = f.id;
   const hide = (o: THREE.Object3D) => {
@@ -304,6 +311,112 @@ async function showFloor(floorId: string | null) {
   overlay = m;
   f.group.add(m);
   status.textContent = `${current.name} — floor ${f.level}`;
+}
+
+// ---------- dev: navigation graph ----------
+
+const NAV_Y = 0.3; // above the plan overlay (0.12), below room walls
+const navColor: Record<string, number> = { corridor: 0x2563eb, door: 0x16a34a, space: 0x6b7280, stair: 0xea580c, elevator: 0x9333ea };
+const navMats = {
+  pt: new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true }),
+  line: new THREE.LineBasicMaterial({ vertexColors: true }),
+};
+const NAV_CUT = 0xdc2626;
+const css = (hex: number) => "#" + hex.toString(16).padStart(6, "0");
+if (dev)
+  $("nl").innerHTML = ([["corridor", "Corridor"], ["door", "Door"], ["space", "Room"], ["stair", "Stair"], ["elevator", "Elevator"]] as const)
+    .map(([k, t]) => `<span><i style="background:${css(navColor[k])}"></i>${t}</span>`).join("") +
+    `<span><i style="background:${css(NAV_CUT)}"></i>Cut off</span>`;
+
+/** Per building, per floor: node, edge and cut-off counts. A stair/elevator link counts on its lower floor. */
+const navStats = new Map<string, Map<string, { nodes: number; edges: number; cut: number }>>();
+
+function navCount(floorId?: string) {
+  const floors = current ? [...(navStats.get(current.id)?.values() ?? [])] : [...navStats.values()].flatMap((m) => [...m.values()]);
+  const one = floorId && current ? navStats.get(current.id)?.get(floorId) : undefined;
+  const pick = floorId ? (one ? [one] : []) : floors;
+  const sum = (k: "nodes" | "edges" | "cut") => pick.reduce((a, f) => a + f[k], 0).toLocaleString();
+  const where = current ? `${current.id}${floorId ? ` floor ${current.floors.find((f) => f.id === floorId)?.level}` : ""}` : `Campus (${navStats.size} buildings)`;
+  $("nc").textContent = `${where}: ${sum("nodes")} nodes · ${sum("edges")} edges · ${sum("cut")} cut off`;
+}
+
+/** Stair/elevator links, drawn in the building group: their y follows the floor spacing via scale.y. */
+const navLinks: THREE.Object3D[] = [];
+
+function navObject(kind: "pt" | "line", pos: number[], col: number[]) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return Object.assign(kind === "pt" ? new THREE.Points(g, navMats.pt) : new THREE.LineSegments(g, navMats.line), { name: "nav" });
+}
+
+/** Node ids in the largest connected piece of the graph. */
+function mainComponent(g: NavGraph) {
+  const adj = new Map<string, string[]>();
+  for (const e of g.edges) {
+    adj.set(e.from, [...(adj.get(e.from) ?? []), e.to]);
+    adj.set(e.to, [...(adj.get(e.to) ?? []), e.from]);
+  }
+  const seen = new Set<string>();
+  let best = new Set<string>();
+  for (const n of g.nodes) {
+    if (seen.has(n.id)) continue;
+    const comp = new Set([n.id]);
+    for (const v of comp) for (const w of adj.get(v) ?? []) if (!seen.has(w)) seen.add(w), comp.add(w);
+    seen.add(n.id);
+    if (comp.size > best.size) best = comp;
+  }
+  return best;
+}
+
+/** Nodes coloured by kind (red: cut off from the building's main graph), edges per floor, links between floors. */
+function drawGraph(b: Built, g: NavGraph) {
+  const floors = new Map(b.floors.map((f) => [f.id, f]));
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const linked = mainComponent(g);
+  const stats = new Map<string, { nodes: number; edges: number; cut: number }>();
+  const stat = (id: string) => stats.get(id) ?? stats.set(id, { nodes: 0, edges: 0, cut: 0 }).get(id)!;
+  for (const n of g.nodes) (stat(n.floorId).nodes++, linked.has(n.id) || stat(n.floorId).cut++);
+  for (const e of g.edges) {
+    const a = byId.get(e.from)!, z = byId.get(e.to)!;
+    stat((floors.get(a.floorId)?.index ?? 0) <= (floors.get(z.floorId)?.index ?? 0) ? a.floorId : z.floorId).edges++;
+  }
+  navStats.set(b.id, stats);
+  navCount(current && fSel.value ? fSel.value : undefined);
+  const c = new THREE.Color();
+  const rgb = (hex: number) => c.setHex(hex).toArray();
+  const per = new Map<string, { pts: number[]; pc: number[]; seg: number[]; sc: number[] }>();
+  const at = (id: string) => per.get(id) ?? per.set(id, { pts: [], pc: [], seg: [], sc: [] }).get(id)!;
+  for (const n of g.nodes) {
+    const f = at(n.floorId);
+    f.pts.push(n.point[0], NAV_Y, n.point[1]);
+    f.pc.push(...rgb(linked.has(n.id) ? navColor[n.kind] ?? 0 : NAV_CUT));
+  }
+  const vSeg: number[] = [], vCol: number[] = [];
+  for (const e of g.edges) {
+    const a = byId.get(e.from)!, z = byId.get(e.to)!;
+    const col = rgb(navColor[e.kind] ?? navColor.corridor);
+    if (a.floorId === z.floorId) {
+      at(a.floorId).seg.push(a.point[0], NAV_Y, a.point[1], z.point[0], NAV_Y, z.point[1]);
+      at(a.floorId).sc.push(...col, ...col);
+      continue;
+    }
+    const ya = (floors.get(a.floorId)?.index ?? 0) * STOREY, yz = (floors.get(z.floorId)?.index ?? 0) * STOREY;
+    vSeg.push(a.point[0], ya + NAV_Y, a.point[1], z.point[0], yz + NAV_Y, z.point[1]);
+    vCol.push(...col, ...col);
+  }
+  for (const [id, d] of per) {
+    const f = floors.get(id);
+    if (!f) continue;
+    f.group.add(navObject("pt", d.pts, d.pc));
+    if (d.seg.length) f.group.add(navObject("line", d.seg, d.sc));
+  }
+  if (vSeg.length) {
+    const v = navObject("line", vSeg, vCol);
+    v.scale.y = explode;
+    navLinks.push(v);
+    b.group.add(v);
+  }
 }
 
 // ---------- room search ----------
@@ -358,6 +471,7 @@ async function main() {
     try {
       const res = await loadBuilding(b, layout.buildings[b.id]);
       built.set(b.id, res);
+      if (dev) fetch(`/graph/${b.id}.json`).then((r) => r.json()).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
       bSel.append(new Option(`${b.id} — ${res.name}`, b.id));
     } catch (err) {
