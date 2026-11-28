@@ -1,34 +1,27 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import type { BBox, BuildingFile, CampusIndex, Floor, Primitive } from "../../schema/floorplan";
+import type { BBox, CampusIndex, Floor } from "../../schema/floorplan";
+import { SHELL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
-import { Batch, CONTEXT, FURNITURE, rings, roles, unionBBox, type Xform } from "./geometry";
+import { wallQuads, type Xform } from "./geometry";
 import "./style.css";
 
-interface LayoutEntry {
-  status: "placed" | "other_component" | "unplaced";
-  component: number;
-  center: [number, number];
-  size: [number, number];
-  residualM: number | null;
-  nObs: number;
-  floors: Record<string, Xform>;
-}
 interface Layout {
   buildings: Record<string, LayoutEntry>;
 }
 
 const STOREY = 4; // metres between levels at explode 1
-const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
-const SHELL_H = 3.6;
-const BLOCK_H = 8; // context buildings with no floorplan
+// phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
+const OVERLAY_PX = matchMedia("(pointer: coarse)").matches ? 2048 : 4096;
 
 // ---------- scene ----------
 
 const app = document.getElementById("app")!;
-const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(devicePixelRatio);
+// cap the framebuffer: dpr 3 with MSAA costs ~100 MB on a phone; at dpr >= 2 edges are fine without MSAA
+const dpr = Math.min(devicePixelRatio, 2);
+const renderer = new THREE.WebGLRenderer({ antialias: dpr < 2, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth, innerHeight);
 app.append(renderer.domElement);
 const labels = new CSS2DRenderer();
@@ -68,8 +61,28 @@ renderer.setAnimationLoop(() => {
   labels.render(scene, camera);
 });
 
-// ---------- building geometry ----------
+// ---------- building geometry (baked offline by bake.ts) ----------
 
+/** One mesh in a .bin file; see bake.ts. */
+interface Part {
+  name: string;
+  mat: keyof typeof mats;
+  len: number;
+  pos: number;
+  col?: number;
+  o: [number, number, number];
+  s: [number, number, number];
+}
+interface BinFloor {
+  id: string;
+  level: string;
+  order: number;
+  index: number;
+  x: Xform;
+  region: BBox;
+  raster: boolean;
+  parts: Part[];
+}
 interface BuiltFloor {
   id: string;
   level: string;
@@ -83,70 +96,38 @@ interface BuiltFloor {
 interface Built {
   id: string;
   name: string;
-  file: string;
   entry: LayoutEntry;
   group: THREE.Group;
   floors: BuiltFloor[];
 }
 
-/** Order 0 is G1; without a G1, floor 01 is the ground floor. */
-const levelIndex = (order: number, hasG: boolean) => (order >= 1 && !hasG ? order - 1 : order);
-const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
-const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
-const pad = (b: BBox, m: number): BBox => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
 /** Object3D.add() with no arguments logs an error, so skip empty batches. */
 const addAll = (parent: THREE.Object3D, objs: THREE.Object3D[]) => objs.length && parent.add(...objs);
-const GROUND_Y: Record<string, number> = { property_boundary: -0.5, parking: -0.4, road: -0.35, sidewalk: -0.3 };
-
-/** Footprint bbox of a floor (page pt), or null for raster-only pages. */
-function footprint(floor: Floor): BBox | null {
-  const ids = new Set(floor.features.filter((f) => f.kind === "building_footprint" || f.kind === "floor_outline").flatMap((f) => f.shapeIds));
-  return ids.size ? unionBBox(floor, ids) : null;
+/** The GPU has the data once uploaded: drop the JS copy (halves geometry RAM). */
+function release(this: { array: unknown }) {
+  this.array = null;
 }
 
-/** Primitives that belong to this building's plan (no basemap, no map furniture). */
-function planFilter(floor: Floor) {
-  const role = roles(floor);
-  const fp = footprint(floor);
-  const area = fp && pad(fp, 10);
-  return (p: Primitive) => {
-    const r = role.get(p.id) ?? "";
-    if (CONTEXT.has(r) || r === "annotation" || r === "building_footprint" || FURNITURE.test(p.layer)) return false;
-    return r !== "" || !area || within(p.bbox, area);
-  };
+function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
+  const g = new THREE.BufferGeometry();
+  const pos = new Int16Array(buf, body + p.pos, p.len);
+  const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
+  g.setAttribute("position", new THREE.BufferAttribute(wall ? wallQuads(pos) : pos, 3, true)); // int16, mesh transform restores metres
+  if (p.col !== undefined) g.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buf, body + p.col, p.len), 3, true));
+  if (wall) g.computeVertexNormals();
+  g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
+  for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).onUpload(release);
+  const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
+  o.position.fromArray(p.o);
+  o.scale.fromArray(p.s);
+  return Object.assign(o, { name: p.name });
 }
 
-let placedBoxes: BBox[] = []; // world metres, for hiding basemap copies of buildings we draw ourselves
-const blockKeys = new Set<string>();
+type FloorPrims = Pick<Floor, "primitives" | "clips">;
+const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
 
-function addGround(floor: Floor, x: Xform, placedIds: Set<string>) {
-  const role = roles(floor);
-  const g = new Batch(x), blocks = new Batch(x);
-  const neighbours = new Map(floor.features.filter((f) => f.kind === "neighbour_building").flatMap((f) => f.shapeIds.map((i) => [i, f] as const)));
-  for (const p of floor.primitives) {
-    const r = role.get(p.id) ?? "";
-    if (p.kind !== "path" || !CONTEXT.has(r)) continue;
-    const rs = rings(p.commands);
-    if (r === "neighbour_building") {
-      const f = neighbours.get(p.id)!;
-      if (f.refBuildingId && placedIds.has(f.refBuildingId)) continue;
-      const [cx, cz] = [x.origin[0] + ((p.bbox[0] + p.bbox[2]) / 2) * x.mpp, x.origin[1] + ((p.bbox[1] + p.bbox[3]) / 2) * x.mpp];
-      if (placedBoxes.some((b) => cx > b[0] && cx < b[2] && cz > b[1] && cz < b[3])) continue;
-      const key = `${Math.round(cx / 4)},${Math.round(cz / 4)}`; // same block seen from several pages
-      if (blockKeys.has(key) || !p.fill) continue;
-      blockKeys.add(key);
-      for (const ring of rs) blocks.walls(ring, 0, BLOCK_H);
-      blocks.fill(rs, BLOCK_H, p.fill);
-      continue;
-    }
-    if (p.fill && p.fillOpacity > 0) g.fill(rs, GROUND_Y[r] ?? -0.45, p.fill);
-    if (p.stroke) g.stroke(rs, -0.25, p.stroke);
-  }
-  addAll(ground, [...g.build(mats.fill, mats.line, mats.wall), ...blocks.build(mats.fill, mats.line, mats.block)]);
-}
-
-async function rasterPlane(floor: Floor, x: Xform, region: BBox, maxPx: number, y: number, skip: (p: Primitive) => boolean, keyWhite = false) {
-  const canvas = await drawFloor(floor, region, maxPx, skip);
+async function rasterPlane(floor: FloorPrims, x: Xform, region: BBox, maxPx: number, y: number, keyWhite = false) {
+  const canvas = await drawFloor(floor, region, maxPx);
   if (keyWhite) {
     const ctx = canvas.getContext("2d")!;
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -157,6 +138,7 @@ async function rasterPlane(floor: Floor, x: Xform, region: BBox, maxPx: number, 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  tex.onUpdate = () => (canvas.width = canvas.height = 0); // uploaded: free the canvas backing store
   const [x0, y0, x1, y1] = region;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry((x1 - x0) * x.mpp, (y1 - y0) * x.mpp),
@@ -167,56 +149,45 @@ async function rasterPlane(floor: Floor, x: Xform, region: BBox, maxPx: number, 
   return m;
 }
 
-function buildBuilding(d: BuildingFile, entry: LayoutEntry, file: string, placedIds: Set<string>): Built {
-  const group = new THREE.Group();
-  const floors: BuiltFloor[] = [];
-  const sorted = [...d.floors].sort((a, b) => a.order - b.order);
-  const groundFloor = sorted.find((f) => f.order >= 1) ?? sorted[0];
-  for (const floor of sorted) {
-    const x = entry.floors[floor.id];
-    if (!x) continue;
-    const fp = footprint(floor);
-    const region = fp ? pad(fp, 15) : ([0, 0, ...floor.pageSize] as BBox);
-    const fg = new THREE.Group();
-    const index = levelIndex(floor.order, sorted.some((f) => f.order === 0));
-    fg.position.y = index * STOREY;
-    group.add(fg);
-    floors.push({ id: floor.id, level: floor.level, order: floor.order, index, group: fg, x, region });
-    if (floor === groundFloor) addGround(floor, x, placedIds);
+/** Raster-only floors, drawn after all vector geometry is in so they do not delay the first view. */
+const rasterJobs: (() => Promise<unknown>)[] = [];
 
-    const keep = planFilter(floor);
-    if (!fp && floor.spaces.length === 0) {
-      // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
-      rasterPlane(floor, x, region, 1024, 0.05, (p) => !keep(p), true).then((m) => fg.add(m));
-      continue;
-    }
-    const role = roles(floor);
-    const plan = new Batch(x), shell = new Batch(x);
-    for (const p of floor.primitives) {
-      if (p.kind !== "path" || !keep(p)) continue;
-      const r = role.get(p.id) ?? "";
-      if (r === "halo" || (r === "" && white(p.fill) && white(p.stroke))) continue; // label halos
-      const rs = rings(p.commands);
-      const y = r === "floor_outline" ? 0 : r === "space" ? 0.03 : 0.06;
-      if (p.fill && p.fillOpacity > 0) plan.fill(rs, y, p.fill);
-      if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
-      if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
-    }
-    for (const s of floor.spaces) if (s.polygon.length > 2) plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
-    addAll(fg, plan.build(mats.fill, mats.line, mats.wall));
-    for (const o of shell.build(mats.fill, mats.line, mats.shell)) fg.add(Object.assign(o, { name: "shell" }));
-  }
+async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
+  const res = await fetch(`/bin/${b.id}.bin`);
+  if (!res.ok) throw new Error(`/bin/${b.id}.bin: ${res.status} (run npm run bake)`);
+  const buf = await new Response(res.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); // bake.ts gzips
+  const n = new DataView(buf).getUint32(0, true);
+  const head: { ground: Part[]; floors: BinFloor[] } = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  const body = 4 + n;
+  addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
+  const group = new THREE.Group();
+  const floors = head.floors.map(({ parts, raster, ...f }): BuiltFloor => {
+    const fg = new THREE.Group();
+    fg.position.y = f.index * STOREY;
+    group.add(fg);
+    addAll(fg, parts.map((p) => mesh(buf, body, p)));
+    // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
+    if (raster)
+      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, 1024, 0.05, true)).then((m) => fg.add(m), (e) => console.error(f.id, e)));
+    return { ...f, group: fg };
+  });
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
   const tag = document.createElement("div");
   tag.className = "tag" + (entry.status === "placed" ? "" : " off");
-  tag.textContent = d.id;
-  tag.title = `${d.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
+  tag.textContent = b.id;
+  tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
   const label = new CSS2DObject(tag);
   label.position.set(entry.center[0], top, entry.center[1]);
   group.add(label);
-  tag.addEventListener("click", () => select(d.id));
-  return { id: d.id, name: d.names[0] ?? d.id, file, entry, group, floors };
+  tag.addEventListener("click", () => select(b.id));
+  return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
 }
+
+/** Run async tasks, n at a time. */
+const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
+  Promise.all(Array.from({ length: n }, async () => {
+    for (let t; (t = tasks.shift()); ) await t();
+  }));
 
 // ---------- UI ----------
 
@@ -304,10 +275,7 @@ async function showFloor(floorId: string | null) {
   for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
   if (f.order < 1) ground.visible = false;
   status.textContent = `Rendering ${f.id}…`;
-  const d: BuildingFile = await (await fetch("/" + current.file)).json();
-  const floor = d.floors.find((x) => x.id === f.id)!;
-  const keep = planFilter(floor);
-  const m = await rasterPlane(floor, f.x, f.region, 4096, 0.12, (p) => !keep(p));
+  const m = await rasterPlane(await floorPrims(f.id), f.x, f.region, OVERLAY_PX, 0.12);
   if (t !== token) return m.geometry.dispose();
   overlay = m;
   f.group.add(m);
@@ -323,34 +291,27 @@ async function main() {
   ]);
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
-  const placedIds = new Set(placed.flatMap((b) => b.ids));
-  placedBoxes = placed.map((b) => {
-    const { center: [x, z], size: [w, h] } = layout.buildings[b.id];
-    return [x - w / 2, z - h / 2, x + w / 2, z + h / 2];
-  });
   const xs = placed.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
 
   let done = 0;
-  const queue = [...entries];
-  const worker = async () => {
-    for (let b; (b = queue.shift()); ) {
-      try {
-        const d: BuildingFile = await (await fetch("/" + b.file)).json();
-        const res = buildBuilding(d, layout.buildings[b.id], b.file, placedIds);
-        built.set(b.id, res);
-        scene.add(res.group);
-        bSel.append(new Option(`${b.id} — ${res.name}`, b.id));
-      } catch (err) {
-        console.error(b.id, err); // one bad file must not stop the campus from loading
-      }
-      status.textContent = `Loaded ${++done} / ${entries.length} buildings`;
+  const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
+  const jobs = [...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
+    try {
+      const res = await loadBuilding(b, layout.buildings[b.id]);
+      built.set(b.id, res);
+      scene.add(res.group);
+      bSel.append(new Option(`${b.id} — ${res.name}`, b.id));
+    } catch (err) {
+      console.error(b.id, err); // one bad file must not stop the campus from loading
     }
-  };
-  await Promise.all([worker(), worker(), worker()]);
+    status.textContent = `Loaded ${++done} / ${entries.length} buildings`;
+  });
+  await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
   const missing = index.buildings.length - entries.length;
   status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
+  await pool(rasterJobs, 2);
 }
 
 main().catch((e) => (status.textContent = `Failed to load: ${e}`));

@@ -114,13 +114,14 @@ export function triangulate(rs: Point[][]): Point[][] {
   return tris;
 }
 
-/** Accumulates flat fills, line segments and vertical walls in world space, then emits meshes. */
+/** Accumulates flat fills, line segments and vertical walls in world space. */
 export class Batch {
   fillPos: number[] = [];
   fillCol: number[] = [];
   linePos: number[] = [];
   lineCol: number[] = [];
-  wallPos: number[] = [];
+  /** One wall per segment: ax, az, bx, bz, y0, y1 (expanded to quads by wallQuads). */
+  wallSeg: number[] = [];
 
   private x: Xform;
   constructor(x: Xform) {
@@ -152,28 +153,29 @@ export class Batch {
   }
 
   walls(r: Point[], y0: number, y1: number) {
-    for (let i = 1; i < r.length; i++) {
-      const [ax, az] = this.w(r[i - 1]), [bx, bz] = this.w(r[i]);
-      this.wallPos.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az);
-    }
+    for (let i = 1; i < r.length; i++) this.wallSeg.push(...this.w(r[i - 1]), ...this.w(r[i]), y0, y1);
   }
+}
 
-  /** Meshes for whatever was added; `wallMat` used for walls. */
-  build(fillMat: THREE.Material, lineMat: THREE.Material, wallMat: THREE.Material): THREE.Object3D[] {
-    const out: THREE.Object3D[] = [];
-    const geo = (pos: number[], col?: number[]) => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      if (col) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-      return g;
-    };
-    if (this.fillPos.length) out.push(Object.assign(new THREE.Mesh(geo(this.fillPos, this.fillCol), fillMat), { name: "fill" }));
-    if (this.linePos.length) out.push(Object.assign(new THREE.LineSegments(geo(this.linePos, this.lineCol), lineMat), { name: "line" }));
-    if (this.wallPos.length) {
-      const g = geo(this.wallPos);
-      g.computeVertexNormals();
-      out.push(Object.assign(new THREE.Mesh(g, wallMat), { name: "wall" }));
-    }
-    return out;
+/** Wall segments (ax, az, bx, bz, y0, y1) -> two triangles each, xyz positions, same array type. */
+export function wallQuads<T extends Float32Array | Int16Array>(seg: T): T {
+  const out = new (seg.constructor as new (n: number) => T)((seg.length / 6) * 18);
+  for (let i = 0, o = 0; i < seg.length; i += 6, o += 18) {
+    const [ax, az, bx, bz, y0, y1] = seg.subarray(i, i + 6);
+    out.set([ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az], o);
   }
+  return out;
+}
+
+/** Quantize to normalized int16 per axis; `axis[i % axis.length]` says which xyz axis value i is on. */
+export function quantize(v: number[], axis: number[]) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  v.forEach((x, i) => {
+    const a = axis[i % axis.length];
+    lo[a] = Math.min(lo[a], x);
+    hi[a] = Math.max(hi[a], x);
+  });
+  const o = lo.map((l, a) => (l + hi[a]) / 2), s = lo.map((l, a) => Math.max((hi[a] - l) / 2, 1e-6));
+  const q = Int16Array.from(v, (x, i) => Math.round(((x - o[axis[i % axis.length]]) / s[axis[i % axis.length]]) * 32767));
+  return { q, o, s };
 }

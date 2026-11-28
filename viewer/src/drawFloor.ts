@@ -1,4 +1,4 @@
-import type { BBox, Color, Floor, PathCommand, Primitive } from "../../schema/floorplan";
+import type { BBox, Color, Floor, PathCommand } from "../../schema/floorplan";
 
 const rgba = (c: Color, a = 1) => `rgba(${c[0] * 255},${c[1] * 255},${c[2] * 255},${a})`;
 const CAP: CanvasLineCap[] = ["butt", "round", "square"];
@@ -20,26 +20,21 @@ function dashes(s: string): number[] {
   return (s.match(/\[([^\]]*)\]/)?.[1] ?? "").trim().split(/\s+/).filter(Boolean).map(Number);
 }
 
-const images = new Map<string, Promise<HTMLImageElement | null>>();
+// not cached across calls: decoded images are large, let them go once the floor is painted
 function image(src: string): Promise<HTMLImageElement | null> {
-  let p = images.get(src);
-  if (!p) {
-    p = new Promise((ok) => {
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = () => ok(null); // missing image: skip it, keep the rest of the floor
-      img.src = "/" + src;
-    });
-    images.set(src, p);
-  }
-  return p;
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => ok(null); // missing image: skip it, keep the rest of the floor
+    img.src = "/" + src;
+  });
 }
 
 /**
  * Paint a floor's lossless primitives (paths, text, images, clips) in page order,
- * cropped to `region` (page pt). `skip` filters primitives out (context, furniture).
+ * cropped to `region` (page pt). bake.ts already dropped context and map furniture.
  */
-export async function drawFloor(floor: Floor, region: BBox, maxPx: number, skip: (p: Primitive) => boolean) {
+export async function drawFloor(floor: Pick<Floor, "primitives" | "clips">, region: BBox, maxPx: number) {
   const [x0, y0, x1, y1] = region;
   const k = Math.min(maxPx / (x1 - x0), maxPx / (y1 - y0), 12);
   const canvas = document.createElement("canvas");
@@ -47,9 +42,9 @@ export async function drawFloor(floor: Floor, region: BBox, maxPx: number, skip:
   canvas.height = Math.ceil((y1 - y0) * k);
   const ctx = canvas.getContext("2d")!;
 
-  const prims = floor.primitives.filter((p) => !skip(p));
-  const imgs = new Map<string, HTMLImageElement | null>();
-  await Promise.all(prims.flatMap((p) => (p.kind === "image" ? [image(p.src).then((i) => imgs.set(p.src, i))] : [])));
+  const prims = floor.primitives;
+  const srcs = new Set(prims.flatMap((p) => (p.kind === "image" ? [p.src] : [])));
+  const imgs = new Map(await Promise.all([...srcs].map(async (s) => [s, await image(s)] as const)));
   const clips = new Map(floor.clips.map((c) => [c.id, c]));
 
   for (const p of prims) {

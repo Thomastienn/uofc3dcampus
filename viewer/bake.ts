@@ -1,0 +1,96 @@
+// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
+// primitives (data/floors/<floorId>.json), so phones skip JSON parsing and triangulation.
+// Run after build_layout.py: node bake.ts
+// .bin is gzipped here, not by the server: hosts do not compress application/octet-stream.
+// Unzipped layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { gzipSync } from "node:zlib";
+import type { BuildingFile, CampusIndex } from "../schema/floorplan";
+import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
+import { quantize, type Batch } from "./src/geometry.ts";
+
+const DATA = new URL("../data/", import.meta.url).pathname;
+const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
+const write = (f: string, b: string | Uint8Array) => (mkdirSync(dirname(DATA + f), { recursive: true }), writeFileSync(DATA + f, b));
+
+export interface Part {
+  name: string;
+  mat: "fill" | "line" | "wall" | "shell" | "block";
+  /** float count of `pos`; `col` has the same number of bytes */
+  len: number;
+  /** byte offsets after the header: int16 positions (xyz, or wall segments for wall/shell/block), uint8 rgb colours (linear) */
+  pos: number;
+  col?: number;
+  /** world xyz = o + s * int16 / 32767 (mesh position and scale) */
+  o: number[];
+  s: number[];
+}
+
+const index: CampusIndex = read("campus.json");
+const layout: { buildings: Record<string, LayoutEntry> } = read("layout.json");
+const entries = index.buildings.filter((b) => layout.buildings[b.id]);
+const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
+const campus: Campus = {
+  placedIds: new Set(placed.flatMap((b) => b.ids)),
+  placedBoxes: placed.map((b) => {
+    const { center: [x, z], size: [w, h] } = layout.buildings[b.id];
+    return [x - w / 2, z - h / 2, x + w / 2, z + h / 2];
+  }),
+  blockKeys: new Set(),
+};
+
+let total = 0;
+for (const b of entries) {
+  const d: BuildingFile = read(b.file);
+  const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  const i16: Int16Array[] = [], u8: number[][] = [];
+  const parts = (batch: Batch | null, wallMat: Part["mat"], wallName = "wall") => {
+    if (!batch) return [];
+    const out: Part[] = [];
+    const add = (name: string, mat: Part["mat"], pos: number[], axis: number[], col?: number[]) => {
+      if (!pos.length) return;
+      const { q, o, s } = quantize(pos, axis);
+      out.push({ name, mat, len: pos.length, pos: i16.length, col: col && u8.length, o, s }); // array index, fixed to bytes below
+      i16.push(q);
+      if (col) u8.push(col);
+    };
+    add("fill", "fill", batch.fillPos, [0, 1, 2], batch.fillCol);
+    add("line", "line", batch.linePos, [0, 1, 2], batch.lineCol);
+    add(wallName, wallMat, batch.wallSeg, [0, 2, 0, 2, 1, 1]); // ax, az, bx, bz, y0, y1
+    return out;
+  };
+  const header = {
+    ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
+    floors: floors.map(({ plan, shell, ...f }) => ({ ...f, parts: [...parts(plan, "wall"), ...parts(shell, "shell", "shell")] })),
+  };
+  // array indices -> byte offsets: all int16 buffers first (stays 2-byte aligned), then uint8
+  const i16Off: number[] = [], u8Off: number[] = [];
+  let o = 0;
+  for (const a of i16) i16Off.push(o), (o += a.length * 2);
+  for (const a of u8) u8Off.push(o), (o += a.length);
+  for (const p of [...header.ground, ...header.floors.flatMap((f) => f.parts)]) {
+    p.pos = i16Off[p.pos];
+    if (p.col !== undefined) p.col = u8Off[p.col];
+  }
+  let json = JSON.stringify(header);
+  json += " ".repeat((4 - ((4 + Buffer.byteLength(json)) % 4)) % 4);
+  const head = Buffer.from(json);
+  const out = new Uint8Array(4 + head.length + o);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, head.length, true);
+  out.set(head, 4);
+  const body = 4 + head.length;
+  i16.forEach((a, i) => new Int16Array(out.buffer, body + i16Off[i], a.length).set(a));
+  u8.forEach((a, i) => out.set(a.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), body + u8Off[i]));
+  const gz = gzipSync(out, { level: 9 });
+  write(`bin/${b.id}.bin`, gz);
+  total += gz.length;
+
+  for (const floor of d.floors) {
+    const keep = planFilter(floor);
+    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+  }
+  console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped");
+}
+console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");

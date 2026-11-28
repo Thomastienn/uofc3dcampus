@@ -11,3 +11,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# baked by viewer/bake.ts
+data/bin/
+data/floors/

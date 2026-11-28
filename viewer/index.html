@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Campus 3D preview</title>
+    <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
+    <link rel="preload" href="/campus.json" as="fetch" crossorigin />
+    <link rel="preload" href="/layout.json" as="fetch" crossorigin />
   </head>
   <body>
     <div id="app"></div>

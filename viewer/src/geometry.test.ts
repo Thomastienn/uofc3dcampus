@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rings, triangulate } from "./geometry.ts";
+import { quantize, rings, triangulate, wallQuads } from "./geometry.ts";
 
 const area = (tris: [number, number][][]) =>
   tris.reduce((s, [a, b, c]) => s + Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2, 0);
@@ -21,4 +21,17 @@ test("triangulate cuts nested ring as hole, keeps island inside hole", () => {
   assert.equal(area(triangulate([sq(10)])), 100);
   assert.equal(area(triangulate([sq(10), sq(4, 3)])), 84);
   assert.equal(area(triangulate([sq(10), sq(4, 3), sq(2, 4)])), 88);
+});
+
+test("wallQuads expands one segment to two triangles spanning y0..y1", () => {
+  const q = wallQuads(new Float32Array([0, 0, 2, 0, 1, 3]));
+  assert.equal(q.length, 18);
+  assert.deepEqual([...q.subarray(0, 9)], [0, 1, 0, 2, 1, 0, 2, 3, 0]);
+  assert.deepEqual([...q.subarray(15)], [0, 3, 0]);
+});
+
+test("quantize round-trips within 1/32767 of each axis half-range", () => {
+  const v = [-500, 0.03, 10, 300, 0.09, -40, 12.5, 0.06, 7];
+  const { q, o, s } = quantize(v, [0, 1, 2]);
+  v.forEach((x, i) => assert.ok(Math.abs(o[i % 3] + (s[i % 3] * q[i]) / 32767 - x) <= s[i % 3] / 32767));
 });

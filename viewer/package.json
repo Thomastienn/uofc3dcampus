@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node bake.ts && vite",
+    "build": "tsc --noEmit && node bake.ts && vite build",
+    "bake": "node bake.ts",
+    "bench": "node bench.ts",
     "check": "tsc --noEmit",
     "test": "node --test src/*.test.ts"
   },
