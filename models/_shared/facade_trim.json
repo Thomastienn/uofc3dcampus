@@ -1,0 +1,350 @@
+{
+ "size": [
+  1024,
+  1024
+ ],
+ "uv_origin": "top-left (glTF)",
+ "tiles": {
+  "glass_blue": {
+   "px": [
+    0,
+    0,
+    1024,
+    112
+   ],
+   "v": [
+    0.0,
+    0.109375
+   ],
+   "width_m": 7.0,
+   "height_m": 4.3,
+   "metallic": 0.55,
+   "roughness": 0.08,
+   "purpose": "blue vision glass, 1.75 m mullions, dark spandrel at the floor, transom; one storey"
+  },
+  "glass_pale": {
+   "px": [
+    0,
+    112,
+    1024,
+    112
+   ],
+   "v": [
+    0.109375,
+    0.21875
+   ],
+   "width_m": 7.0,
+   "height_m": 4.3,
+   "metallic": 0.55,
+   "roughness": 0.1,
+   "purpose": "pale/grey vision glass, same grid as glass_blue; one storey"
+  },
+  "panel_white": {
+   "px": [
+    0,
+    224,
+    1024,
+    112
+   ],
+   "v": [
+    0.21875,
+    0.328125
+   ],
+   "width_m": 7.0,
+   "height_m": 4.3,
+   "metallic": 0.05,
+   "roughness": 0.35,
+   "purpose": "white opaque panel (back-painted glass / composite), 1.75 m joints, 3 panels per storey"
+  },
+  "curtain_clear": {
+   "px": [
+    0,
+    336,
+    1024,
+    112
+   ],
+   "v": [
+    0.328125,
+    0.4375
+   ],
+   "width_m": 6.0,
+   "height_m": 6.5,
+   "metallic": 0.6,
+   "roughness": 0.06,
+   "purpose": "clear curtain wall, 1.5 m mullion caps, transom at mid storey, dark slab band at top; one tall storey"
+  },
+  "cream_precast": {
+   "px": [
+    0,
+    448,
+    1024,
+    96
+   ],
+   "v": [
+    0.4375,
+    0.53125
+   ],
+   "width_m": 6.0,
+   "height_m": 3.0,
+   "metallic": 0.0,
+   "roughness": 0.85,
+   "purpose": "smooth cream precast, 3 x 1.5 m joints; stack quads every 3 m. Tint by vertex colour for grey precast"
+  },
+  "mesh_screen": {
+   "px": [
+    0,
+    544,
+    1024,
+    112
+   ],
+   "v": [
+    0.53125,
+    0.640625
+   ],
+   "width_m": 6.0,
+   "height_m": 8.5,
+   "metallic": 0.8,
+   "roughness": 0.45,
+   "purpose": "woven stainless mesh screen, 6 m bays with a dark joint at u = 0; stretch over the screen height"
+  },
+  "ribbed_metal": {
+   "px": [
+    0,
+    656,
+    1024,
+    64
+   ],
+   "v": [
+    0.640625,
+    0.703125
+   ],
+   "width_m": 2.0,
+   "height_m": 2.0,
+   "metallic": 0.7,
+   "roughness": 0.4,
+   "purpose": "vertical-rib metal cladding (0.25 m ribs); no horizontal detail, stretch freely in V. Dark tint = slat screen, overhead doors"
+  },
+  "louvres": {
+   "px": [
+    0,
+    720,
+    1024,
+    64
+   ],
+   "v": [
+    0.703125,
+    0.765625
+   ],
+   "width_m": 2.0,
+   "height_m": 1.5,
+   "metallic": 0.6,
+   "roughness": 0.5,
+   "purpose": "horizontal louvre blades (0.19 m pitch), frame line at u = 0; stack quads every 1.5 m"
+  },
+  "roof_membrane": {
+   "px": [
+    0,
+    784,
+    1024,
+    64
+   ],
+   "v": [
+    0.765625,
+    0.828125
+   ],
+   "width_m": 8.0,
+   "height_m": 8.0,
+   "metallic": 0.0,
+   "roughness": 0.9,
+   "purpose": "white/grey roof membrane, seams every 2 m along U; stretch freely in V (planar roofs)"
+  },
+  "dark_band": {
+   "px": [
+    0,
+    848,
+    1024,
+    32
+   ],
+   "v": [
+    0.828125,
+    0.859375
+   ],
+   "width_m": 4.0,
+   "height_m": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7,
+   "purpose": "dark grey band / soffit / slab edge"
+  },
+  "red_banner": {
+   "px": [
+    0,
+    880,
+    1024,
+    64
+   ],
+   "v": [
+    0.859375,
+    0.921875
+   ],
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.8,
+   "purpose": "red fabric banner, U 0..1 = banner width, V = banner height"
+  }
+ },
+ "swatches": {
+  "white": {
+   "px": [
+    0,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.0625,
+    0.96875
+   ],
+   "srgb": [
+    236,
+    238,
+    238
+   ],
+   "metallic": 0.0,
+   "roughness": 0.4
+  },
+  "metal_light": {
+   "px": [
+    128,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.1875,
+    0.96875
+   ],
+   "srgb": [
+    192,
+    196,
+    200
+   ],
+   "metallic": 0.8,
+   "roughness": 0.35
+  },
+  "grey_mid": {
+   "px": [
+    256,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.3125,
+    0.96875
+   ],
+   "srgb": [
+    128,
+    132,
+    136
+   ],
+   "metallic": 0.3,
+   "roughness": 0.6
+  },
+  "grey_dark": {
+   "px": [
+    384,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.4375,
+    0.96875
+   ],
+   "srgb": [
+    52,
+    56,
+    62
+   ],
+   "metallic": 0.0,
+   "roughness": 0.7
+  },
+  "glass_black": {
+   "px": [
+    512,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.5625,
+    0.96875
+   ],
+   "srgb": [
+    26,
+    34,
+    44
+   ],
+   "metallic": 0.6,
+   "roughness": 0.1
+  },
+  "cream": {
+   "px": [
+    640,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.6875,
+    0.96875
+   ],
+   "srgb": [
+    222,
+    212,
+    192
+   ],
+   "metallic": 0.0,
+   "roughness": 0.85
+  },
+  "concrete": {
+   "px": [
+    768,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.8125,
+    0.96875
+   ],
+   "srgb": [
+    168,
+    164,
+    156
+   ],
+   "metallic": 0.0,
+   "roughness": 0.9
+  },
+  "brick": {
+   "px": [
+    896,
+    960,
+    128,
+    64
+   ],
+   "uv": [
+    0.9375,
+    0.96875
+   ],
+   "srgb": [
+    150,
+    78,
+    60
+   ],
+   "metallic": 0.0,
+   "roughness": 0.9
+  }
+ }
+}

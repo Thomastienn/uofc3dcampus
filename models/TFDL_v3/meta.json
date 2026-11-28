@@ -1,0 +1,24 @@
+{
+  "building": "TFDL",
+  "centroid_latlon": [
+    51.0774536,
+    -114.1298882
+  ],
+  "height_m": 30.65,
+  "triangles": 1579,
+  "bytes": 21092,
+  "bytes_with_texture": 85096,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      1024
+    ],
+    [
+      256,
+      256
+    ]
+  ],
+  "refs": 4
+}
