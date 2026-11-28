@@ -1,0 +1,5 @@
+*.blend*
+refs/view_only/
+refs/dl/
+renders/*.png
+tex/
