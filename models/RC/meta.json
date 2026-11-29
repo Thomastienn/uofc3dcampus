@@ -4,10 +4,10 @@
     51.0764773,
     -114.131518
   ],
-  "height_m": 17.0,
-  "triangles": 438,
-  "bytes": 7596,
-  "bytes_with_texture": 167728,
+  "height_m": 16.4,
+  "triangles": 432,
+  "bytes": 7536,
+  "bytes_with_texture": 167668,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,8 +21,8 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
+  "refs": 2,
   "osm": "way/4976661",
   "name": "Rozsa Centre",
-  "notes": "Heights from aerial photos only; no free ground photo"
+  "notes": "Ridge from City of Calgary 3D Buildings (struct 1557108); eave/apex heights from an aerial fit; W side checked against KartaView frames"
 }
