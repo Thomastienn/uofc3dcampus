@@ -1,0 +1,46 @@
+{
+  "building": "STN_BRENTWOOD",
+  "centroid_latlon": [
+    51.0871744,
+    -114.132098
+  ],
+  "height_m": 16.37,
+  "triangles": 1546,
+  "bytes": 31180,
+  "bytes_with_texture": 191312,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/206186311",
+  "name": "Brentwood station",
+  "osm_ways": [
+    "way/206186311",
+    "way/206186310",
+    "way/206186312",
+    "way/1413454049",
+    "way/206186313",
+    "way/270483740",
+    "way/196795534",
+    "way/274197521",
+    "way/274197522",
+    "way/23457818",
+    "way/1330535433",
+    "way/1330535424",
+    "way/270483741",
+    "way/1459372749",
+    "way/1225411187",
+    "way/1225411194"
+  ],
+  "notes": "Footprints from OSM (ODbL), see refpack/REFS.md. Street/top of rail at z = -0.5, platform top 0.99 m over rail; heights from City of Calgary 3D Buildings (struct 1371964, 1371963) and photos; bridge deck level from stair step counts."
+}

@@ -1,0 +1,59 @@
+{
+  "building": "STN_UNIVERSITY",
+  "centroid_latlon": [
+    51.080094,
+    -114.123028
+  ],
+  "height_m": 11.0,
+  "triangles": 1149,
+  "bytes": 21984,
+  "bytes_with_texture": 182116,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/206185225",
+  "name": "University station",
+  "osm_ways": {
+    "platform": "way/206185225",
+    "station_building": "way/197609299",
+    "bridge": "way/1329935728",
+    "shelter": "way/197609298",
+    "spiral_ramp": "way/1329935727",
+    "east_ramp": "way/19151034",
+    "east_steps": "way/206185226",
+    "west_steps": [
+      "way/197609430",
+      "way/197609433",
+      "way/47470804",
+      "way/197609434"
+    ],
+    "railings": [
+      "way/1449726003",
+      "way/1449726004",
+      "way/1449726005",
+      "way/1449726006",
+      "way/1449726007"
+    ],
+    "tracks": [
+      "way/1225411175",
+      "way/1225411154"
+    ]
+  },
+  "levels": {
+    "street_and_rail_z": -0.5,
+    "platform_z": 0.49,
+    "deck_z": 5.6,
+    "foundation_z": -1.0
+  }
+}
