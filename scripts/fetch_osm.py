@@ -19,10 +19,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OVERPASS = "https://overpass-api.de/api/interpreter"
 
-# Building id -> OSM element. Not listed: CHC-CHG (one OSM way covers all of Craigie Hall),
-# CC, DTC, GA, GS, MF (not found in OSM by name).
+# Building id -> OSM element. Not listed: CHC-CHG (one OSM way covers all of Craigie Hall).
+# CC, DTC, GA, GS, MF are unnamed in OSM: matched by address or location and footprint size.
 OSM = {
-    "AB": "way/4970205", "AD": "way/4973043", "BI": "way/4973054", "CCIT": "way/270493215",
+    "AB": "way/4970205", "CC": "way/4976775", "DTC": "way/213878577", "GA": "way/307470167",
+    "GS": "way/271935037", "MF": "way/652311075", "AD": "way/4973043", "BI": "way/4973054", "CCIT": "way/270493215",
     "CDC": "way/26809277", "CSB": "way/307470161", "CSSH": "way/270496858", "CWPH": "way/487856209",
     "DC": "way/25603078", "EDC": "way/4973050", "EDT": "way/4973049", "EEEL": "way/4970219",
     "ENA": "way/270493217", "ENB": "way/270493216", "ENC": "way/1174097740", "END": "way/270493218",
