@@ -10,6 +10,9 @@ Unknowns: per page an origin O_p (m), per building the world centre W_B of its f
 Bboxes whose size in metres is >15% off the building's median footprint are rejected (other
 polygon, roof floor zoomed to the map frame, bad scale bar). Pages without a usable footprint
 get a weak anchor: floor outline centre ~ W_B. Least squares, drop observations >10 m, repeat.
+Floors of one building are also tied by their stairs, which keep their number up the building
+(201X -> 301X):  O_p + stair_p * mpp_p = O_q + stair_q * mpp_q  for the next floor q with stairs,
+used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong).
 
 That fixes buildings relative to each other only. Each linked group is then shifted onto the
 real map: data/osm.json (scripts/fetch_osm.py) has OpenStreetMap footprints, world = local metres
@@ -18,6 +21,8 @@ around LAT0/LON0. Pages without a scale bar (raster plans) need a fit in data/ra
 """
 
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TOL = 0.15  # max relative size difference per axis
 MAX_RES = 10.0  # m, drop worse observations
+STAIR_AGREE = 3.0  # m, stairs matched between two floors must give the same shift within this
+STAIR_KEY = re.compile(r"^\d*?(\d\d[A-Z]+)$")  # 201X, 301X, 01X -> 01X: same shaft on every floor
 WEAK = 0.01  # weight of the floor-outline anchor
 RASTER_MPP = 0.15  # assumed m/pt to size a building with no scale and no OSM footprint
 GAP = 150.0  # m between main campus and the buildings beside it
@@ -91,9 +98,13 @@ def load():
             nbs = [(ft["refBuildingId"], u) for ft in f["features"]
                    if ft["kind"] == "neighbour_building" and ft.get("refBuildingId") and (u := union(ft))]
             frame = f["annotations"]["mapFrame"]
+            keys = [(m[1] if (m := STAIR_KEY.match(s["label"])) else s["label"], s["centroid"])
+                    for s in f["spaces"] if s["kind"] in ("stair", "elevator") and s["label"]]
+            n = Counter(k for k, _ in keys)
             floors.append({"id": f["id"], "mpp": f["scale"]["metersPerPoint"], "page": f["pageSize"],
                            "frame": frame["bbox"] if frame else None, "fp": largest("building_footprint"),
-                           "outline": largest("floor_outline"), "nbs": nbs})
+                           "outline": largest("floor_outline"), "nbs": nbs, "order": f["order"],
+                           "stairs": {k: c for k, c in keys if n[k] == 1}})
         out[b["id"]] = {"ids": b["ids"], "floors": floors}
     return out
 
@@ -113,7 +124,7 @@ def solve(blds, tol=TOL, max_res=MAX_RES):
     ref.update({n: np.median(v, axis=0) for n, v in views.items() if n and n not in ref})
 
     pages = [(b, f) for b, d in blds.items() for f in d["floors"] if f["mpp"]]
-    eqs = []  # (page index, building, pt, weight)
+    eqs = []  # (page index, building, pt, weight); stair ties: (page index, other page index, shift m, weight)
     for i, (b, f) in enumerate(pages):
         s = f["mpp"]
         has_fp = bool(f["fp"]) and ok(size(f["fp"], s), ref[b])
@@ -125,28 +136,30 @@ def solve(blds, tol=TOL, max_res=MAX_RES):
             n = alias.get(r)
             if n and n != b and ok(size(bb, s), ref[n]):
                 eqs.append((i, n, centre(bb), 1.0))
+    eqs += stair_ties(pages)
 
     dropped = []
     while True:
-        bcol = {n: len(pages) + k for k, n in enumerate(sorted({e[1] for e in eqs}))}
+        bcol = {n: len(pages) + k for k, n in enumerate(sorted({e[1] for e in eqs if isinstance(e[1], str)}))}
         A = np.zeros((len(eqs), len(pages) + len(bcol)))
         rhs = np.zeros((len(eqs), 2))
         for k, (i, n, c, w) in enumerate(eqs):
-            A[k, i], A[k, bcol[n]] = w, -w
-            rhs[k] = -w * c * pages[i][1]["mpp"]
+            A[k, i], A[k, bcol.get(n, n)] = w, -w
+            rhs[k] = w * c if isinstance(n, int) else -w * c * pages[i][1]["mpp"]
         X = np.linalg.lstsq(A, rhs, rcond=None)[0]
         res = np.hypot(*(A @ X - rhs).T) * np.array([e[3] == 1.0 for e in eqs])
         k = int(np.argmax(res))
         if res[k] <= max_res:
             break
-        dropped.append((pages[eqs[k][0]][1]["id"], eqs[k][1], float(res[k])))
+        n = eqs[k][1]
+        dropped.append((pages[eqs[k][0]][1]["id"], pages[n][1]["id"] if isinstance(n, int) else n, float(res[k])))
         del eqs[k]
 
     # components: union-find over pages and buildings
     parent = {}
     find = lambda x: x if parent.setdefault(x, x) == x else find(parent[x])
     for i, n, _, _ in eqs:
-        parent[find(("p", i))] = find(n)
+        parent[find(("p", i))] = find(("p", n) if isinstance(n, int) else n)
     for b in blds:
         find(b)
     roots = {}
@@ -159,13 +172,36 @@ def solve(blds, tol=TOL, max_res=MAX_RES):
     origin = {f["id"]: X[i] for i, (b, f) in enumerate(pages)}
     sq, nobs = {}, {b: 0 for b in blds}
     for k, (i, n, _, w) in enumerate(eqs):
-        if w != 1.0:
+        if w != 1.0 or isinstance(n, int):
             continue
         for b in {pages[i][0], n}:
             sq.setdefault(b, []).append(res[k] ** 2)
             nobs[b] += n != pages[i][0]
     resid = {b: float(np.sqrt(np.mean(v))) for b, v in sq.items() if nobs[b]}
     return cen, origin, comp, resid, nobs, ref, dropped
+
+
+def stair_ties(pages):
+    """Each floor to the next one up with stairs: one tie per matched stair, if 2+ agree on the shift."""
+    by = {}
+    for i, (b, f) in enumerate(pages):
+        if f.get("stairs"):
+            by.setdefault(b, []).append(i)
+    ties = []
+    for ids in by.values():
+        ids.sort(key=lambda i: pages[i][1]["order"])
+        for i, j in zip(ids, ids[1:]):
+            fi, fj = pages[i][1], pages[j][1]
+            # O_i - O_j = stair_j * mpp_j - stair_i * mpp_i
+            d = {k: np.multiply(fj["stairs"][k], fj["mpp"]) - np.multiply(fi["stairs"][k], fi["mpp"])
+                 for k in fi["stairs"].keys() & fj["stairs"].keys()}
+            if not d:
+                continue
+            med = np.median(list(d.values()), axis=0)
+            ok = [v for v in d.values() if np.hypot(*(v - med)) <= STAIR_AGREE / 2]  # any two kept: <= STAIR_AGREE apart
+            if len(ok) >= 2:
+                ties += [(i, j, v, 1.0) for v in ok]
+    return ties
 
 
 def layout(blds, cen, origin, comp, ref, osm={}, fits={}):

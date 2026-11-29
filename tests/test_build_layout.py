@@ -96,3 +96,20 @@ def test_layout_moves_groups_onto_osm_footprints():
         assert np.allclose(w[b]["center"], WORLD[b], atol=1e-6) and w[b]["status"] == "placed"
     assert np.allclose(w["A"]["floors"]["A/F01"][1], (-100.0, -80.0), atol=1e-6)  # page origin follows
     assert np.allclose(w["R"]["center"], (520, 510)) and w["R"]["floors"]["R/F1"] is fit
+
+
+def test_stairs_place_a_floor_whose_footprint_is_missing():
+    """A/F02 has no footprint and a misleading outline; its stairs (201X..) match A/F01's (101X..)."""
+    blds = campus()
+    f1, f2 = blds["A"]["floors"]
+    f2.update(fp=None, outline=bbox("A", (-60.0, -50.0), 0.15, shift=(25.0, 0.0)))
+    world = {"01X": (-30.0, -10.0), "02X": (20.0, 15.0), "03Y": (0.0, 0.0)}
+    for f, o, m in ((f1, (-100.0, -80.0), 0.25), (f2, (-60.0, -50.0), 0.15)):
+        f["order"] = int(f["id"][-1])
+        f["stairs"] = {k: list(np.subtract(w, o) / m) for k, w in world.items()}
+    cen, origin, *_ = bl.solve(blds)
+    assert np.allclose(origin["A/F02"] - cen["A"], (-60.0, -50.0), atol=0.01)  # outline's 25 m pull: weak
+    # stairs that disagree on the shift (renumbered: other shafts) tie nothing
+    f2["stairs"]["02X"] = list(np.array(f2["stairs"]["02X"]) + 100)
+    f2["stairs"]["03Y"] = list(np.array(f2["stairs"]["03Y"]) - 100)
+    assert bl.stair_ties([("A", f1), ("A", f2)]) == []

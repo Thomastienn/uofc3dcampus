@@ -94,3 +94,12 @@ def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
     out = [e for e in g["edges"] if e["from"] == "A/F01/x"]
     assert len(out) == 1 and abs(out[0]["meters"] - 4) < 0.05  # past the nearer stub, to the walkway's first node
     assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * bg.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit
+
+
+def test_stairs_skip_a_floor_without_stairs():
+    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
+    mezz = {"id": "B/FM1", "order": 2, "spaces": [space("B/FM1/c", "corridor", box(0, 0, 30, 2))]}
+    d = {"floors": [floor("B/F01", 1), mezz, floor("B/F02", 3)]}
+    g, _ = bg.build("B", d, {"floors": {f["id"]: xf for f in d["floors"]}})
+    stairs = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "stair"]
+    assert stairs == [("B/F01/stair", "B/F02/stair")]

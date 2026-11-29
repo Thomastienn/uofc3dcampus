@@ -6,7 +6,7 @@ Points are world metres [x east, z south] (the viewer's ground plane), so floors
 - corridors: medial axis (centreline) of each floor's corridor polygons
 - doors: the plans have none, so a room gets one where it shares the most wall with a corridor
   (or, failing that, with a neighbouring room that already has a door)
-- stairs / elevators: linked to the floor above where their polygons overlap
+- stairs / elevators: linked to the next floor up with any where their polygons overlap
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it)
 Rooms left with no edges are listed so they can be fixed by hand.
@@ -240,12 +240,13 @@ def build(bid, d, entry, doors=()):
     walk = [f["order"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
     ground = min([o for o in walk if o >= ground] or walk or [ground])
     per_floor = [(f, build_floor(g, f, entry["floors"][f["id"]], f["order"] == ground, doors)) for f in floors]
-    for (_, ra), (_, rb) in zip(per_floor, per_floor[1:]):
-        for kind, cost, acc in (("stair", STAIR_M, False), ("elevator", LIFT_M, True)):
-            lo = [(g.nodes[g.ids[n]], p, n) for p, n in ra.values() if g.nodes[g.ids[n]]["kind"] == kind]
-            hi = [(g.nodes[g.ids[n]], p, n) for p, n in rb.values() if g.nodes[g.ids[n]]["kind"] == kind]
-            for _, pa, na in lo:
-                for _, pb, nb in hi:
+    for kind, cost, acc in (("stair", STAIR_M, False), ("elevator", LIFT_M, True)):
+        # each floor to the next one up that has any: a mezzanine without stairs doesn't break the shaft
+        shafts = [[(p, n) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind] for _, rooms in per_floor]
+        shafts = [s for s in shafts if s]
+        for lo, hi in zip(shafts, shafts[1:]):
+            for pa, na in lo:
+                for pb, nb in hi:
                     if pa.intersection(pb).area > 0.3 * min(pa.area, pb.area):
                         g.edge(na, nb, kind, cost, acc)  # consecutive floors: one storey
     linked = {e["from"] for e in g.edges} | {e["to"] for e in g.edges}
