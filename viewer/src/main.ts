@@ -8,7 +8,7 @@ import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { clearOutside, drawFloor } from "./drawFloor";
-import { doneLoading, loadExterior } from "./exterior";
+import { doneLoading, loadExterior, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
 import { merge, navigator } from "./nav";
@@ -236,6 +236,7 @@ ui.innerHTML = `
     <label><input type="checkbox" id="ts" checked> Shells</label>
     <label><input type="checkbox" id="tl" checked> Labels</label>
     <label><input type="checkbox" id="tm" checked> Exteriors</label>
+    <label><input type="checkbox" id="tt" checked> Textures</label>
     ${dev ? `<label><input type="checkbox" id="tn" checked> Graph</label>` : ""}
   </fieldset>
   ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
@@ -258,6 +259,7 @@ $<HTMLInputElement>("tw").onchange = (e) => setVisible("wall", (e.target as HTML
 $<HTMLInputElement>("ts").onchange = (e) => setVisible("shell", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("hidden", !(e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tm").onchange = () => showExteriors();
+$<HTMLInputElement>("tt").onchange = (e) => setTextures((e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
