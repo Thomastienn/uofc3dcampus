@@ -841,7 +841,7 @@ function drawMini(x: number, z: number, seg: number) {
   c.stroke();
 }
 
-// walk view: drag turns the view (grab-the-world, like street view), the wheel scrubs along the route
+// walk view: drag turns the view the way the mouse moves (like a first-person game), the wheel scrubs along the route
 let drag: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => {
   if (!human) return;
@@ -850,8 +850,8 @@ labels.domElement.addEventListener("pointerdown", (e) => {
 });
 labels.domElement.addEventListener("pointermove", (e) => {
   if (!human || !drag || !walk) return;
-  walk.turn += (e.clientX - drag.x) * 0.005;
-  walk.pitch = THREE.MathUtils.clamp(walk.pitch + (e.clientY - drag.y) * 0.005, -1.4, 1.4);
+  walk.turn -= (e.clientX - drag.x) * 0.005;
+  walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - drag.y) * 0.005, -1.4, 1.4);
   drag = { x: e.clientX, y: e.clientY };
   place();
 });
