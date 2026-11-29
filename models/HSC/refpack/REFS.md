@@ -7,7 +7,7 @@ contract). About 600 000 ft2 (55 700 m2), described as "four-storey" with **inte
 construction** (service floors between the lab floors), precast and cast-in-place concrete
 plus structural steel (CANA project page, text only).
 
-Marks: **[seen]** = visible in a listed photo. **[plan]** = read from `plans/`.
+Marks: **[seen]** = visible in a listed photo or the aerial. **[plan]** = read from `plans/`.
 **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/487856206
@@ -15,25 +15,20 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Photos
 
-Committable: **none found.** View only (gitignored):
+Committable: **none found.** View only (gitignored, `../refs/view_only/`):
 
-| File | Source | Author | Licence | Face / viewpoint | Features |
-|---|---|---|---|---|---|
-| ../refs/view_only/vo_uc_hero.jpg | UCalgary facilities HSC page (hero) | University of Calgary | All rights reserved | **SE corner**: S face at left, E face (S part) at right; from the SE at ground, ~50 m, wide lens | Beige precast body, wide SE corner stair-tower pier with the UCalgary sign, grey metal top level, S-face window rows and dark louvre grilles, E-face deep recessed bays, taller pier at the E-face notch, glass pedway to a parkade beyond |
+| File | Source | Licence | Face / viewpoint | Features |
+|---|---|---|---|---|
+| vo_uc_hero.jpg | UCalgary facilities HSC page (hero) | All rights reserved | **NE corner** from the road south of Parking Lot 6, ~40 m, wide lens. Left: E face N part (edges 9-11). Right: NNE face (edge 12) | NE corner pier with the UCalgary sign, edge-12 recessed bays, tower at vertex 13 (HMRB junction), skywalk to Lot 6 beyond, rib screen above edge 12, grey top level |
+| kv_34613666.jpg | KartaView photo 34613666 (2017-05) | KartaView imagery (CC BY-SA 4.0 per KartaView terms; uploader not given, so kept view-only) | **E face N part** from the east road, ~50 m | Window rows, dark louvre band, wide pier at the vertex-11 jog, sign pier, grey top level set back, light band at its base |
+| esri_top.jpg | Esri World Imagery export (bbox around HSC, 1024 px, ~0.29 m/px) | Esri terms, view only | **Roof**, vertical | Roof levels, atrium glazing, NE mechanical yard, ducts, adjacent buildings |
 
-Orientation of vo_uc_hero is [inferred]: a SW-corner reading puts the long face on the
-wrong side, and the right face ends after ~58 m in a taller tower, which matches the OSM
-E-face notch (edges 2-8). The far-right building with the "P" sign is taken to be the
-parkade east of HSC (FMC Lot 9 side).
-
-Searched with no usable HSC exterior: Wikimedia Commons (full text and categories; API
-rate-limited at times), Openverse (Flickr + Commons, all licences; only Foothills Hospital,
-HMRB/HRIC and campus distance shots), UCalgary facilities / campus / Cumming School pages
-and news, UCalgary Digital Collections (403 to scripts), CANA project pages (only HMRB-like
-brown precast images), web search. Candidate CC BY photo
-https://www.flickr.com/photos/22807534@N02/4367184272 (eileenmak, glass barrel vault with
-beige precast caps and a grey metal block behind) may show HSC's grey top level behind
-HMRB, but the building is not identified, so it is not used.
+Orientation check: the hero shows a "Parking Lot 6" sign under the skywalk. OSM puts Lot 6
+(way/176381376) north-east of HSC and the skywalk (way/488003390) from the HMRB/HSC corner at
+(32, 81) to Lot 6. So the hero is the **NE corner seen from the east**, not the SE corner as
+the first pass assumed. The aerial confirms it: the S face (edge 20) stands about 15-20 m from
+the hospital buildings, so it cannot be seen as open as in the hero. KartaView GPS and
+heading are only approximate (about 30 m off).
 
 ## Plans (`plans/`)
 
@@ -45,37 +40,46 @@ HMRB, but the building is not identified, so it is not used.
 | G1 | 14571 | 0.879 | full footprint; plan footprint/OSM IoU 0.917, centroid offset (-1.8, 1.9) m |
 | 01 | 13434 | 0.882 | full footprint, interior holes (double-height rooms) |
 | 02 | 12989 | 0.852 | as 01, holes near (-39, 3) and (-58, 11) |
-| P1 | 14257 | 0.926 | nearly empty column-grid floor = mechanical penthouse level over the whole footprint |
+| P1 | 14257 | 0.926 | nearly empty column-grid floor = mechanical penthouse level |
 
-IoU 0.85-0.93 with a 1.8 m centroid offset: plans are placed a little off; the model uses the
-**OSM ring** for the footprint. No section data: heights come from the photo (below).
+The model uses the **OSM ring** for the footprint (aerial overlay fits it within ~1 m).
 
-OSM ring (CCW, 22 edges; outward bearing): 1 E face S part (116, 58 m); 2-8 E-face notch
-and stair bump; 9-11 E face N part (116, 87 m); 12 NE short face (25, 39 m); 13 notch wall
-(296, 43 m); 14 N face (25, 85 m, HMRB beyond); 15-19 W face with a notch near HRIC
-(~296, 112 m); 20 S face (206, 89 m); 21 + 0 SE corner bump (pier).
+OSM ring (22 edges; outward bearing): 0 + 21 SE corner bump; 1 E face S part (116, 58 m,
+faces a courtyard and the pedway junction); 2-8 E-face notch and stair bump; 9-11 E face N part
+(116, 87 m, parking in front); 12 NNE face of the NE block (25, 39 m); 13 notch wall and
+14 N face: **party walls shared with HMRB** (way/487856207); 15-19 W face facing HRIC;
+20 S face (206, 89 m, next to the hospital).
 
 ## Massing
 
-- **Body** [seen S, E-south; inferred elsewhere]: OSM ring extruded to **18.5 m**, beige
-  precast. Ratio read on the SE pier (beige top / pier top = 0.62).
-- **P1 grey metal level** [seen S; plan extent]: OSM ring simplified 2 m and inset 2 m,
-  18.5-29.5 m. Lower 3 m lighter grey with small dark openings, upper part grey horizontal
-  metal panels; vertical-rib screen at the E edge [seen]. Drawn vertical (no slope).
-- **Stair-tower piers**: SE corner (OSM bump, ~14 m along S x 8 m) [seen], rising to about
-  the P1 top (30 m). Piers at vertices 20 (SW), 15 (NW), 13, 12 (NE block) and 8 (E notch)
-  [inferred from plan stair cores at the corners and the tall pier seen at the E notch].
-- Storeys: G1 0-~7, 01 ~7-~12.5, 02 to 18.5 with interstitial floors [inferred from window
-  rows and the CANA text], P1 18.5-29.5.
+- **Body** [seen E-N, NNE]: OSM ring extruded to **18.5 m**, grey-tan precast. Photo
+  measure (KartaView, ground windows ~2.5 m as scale, ~8 px/m): body 17-19 m.
+- **Piers**: NE corner (vertex 12, UCalgary sign) and vertex 13 (tower at the HMRB junction)
+  [seen], top **21 m** (about 2.5 m above the body in both photos; the first pass had 30 m).
+  Wide pier at the vertex-11 jog, body height [seen KartaView]. SE bump (0), 20, 15, 8
+  [inferred from plan stair cores].
+- **NNE face (edge 12)** [seen hero]: deep full-height recessed bays (dark glazing) between
+  5 m beige piers 2.5 m proud. The first pass had put these on edge 1.
+- **P1 grey metal level** [seen E-N, hero; extent from aerial]: OSM ring inset 2 m minus the
+  atrium strip and the NE block, 18.5-29.5 m. Lower 3 m light grey, upper part dark grey
+  horizontal metal. Top height 29.5 m [inferred: above the photo frames]. The KartaView view
+  suggests a sloped light band at its base; drawn vertical.
+- **Atrium** [seen aerial]: 10 m glazed strip inside the ring along edges 13-14 (party walls
+  with HMRB), drawn as glass at body-roof height. Its slope is [inferred].
+- **NE block roof** [seen aerial, hero]: open mechanical yard behind a vertical-rib screen
+  along edges 10-12 (18.5-24.5 m), plus a white penthouse with four fans (29 x 18 m,
+  centre (44, 38), +5 m).
+- **Roof duct** [seen aerial]: silver duct from (-3.5, -34.6) on the P1 roof to the NE yard.
+  Other ducts, three pyramid skylights and roof steps are not modelled.
 
 ## Faces
 
-- **S face (edges 20-21)** [seen]: ground windows z ~1.4-4 m, blank band, a row of narrow
-  blue vertical slot windows z ~7.8-10.6, dark horizontal louvre grilles z ~12-16.5 in two
-  ~15 m panels per half, blank precast to 18.5 m; one flat pilaster at mid-face. Modelled as
-  continuous bands (`precast_punched_25` / `cream_precast` / dark `louvres`).
-- **E face S part (edge 1)** [seen]: deep full-height recessed bays (dark glazing) between
-  wide beige piers about 2.5 m proud; modelled as `curtain_grey` plus `cream` boxes.
-- **E face N part, N, NE block, W faces** [inferred]: same bands as the S face.
-- **Roof** [inferred]: flat membrane on P1 and on the 2 m ledge.
-- Not modelled: pedways/links to HMRB (N), HRIC (W) and the parkade, entrances.
+- **E face N part (edges 9-11)** [seen KartaView, hero]: ground windows z 0.8-3.6, blank,
+  second window row z 5.8-8.6, dark louvre band z 9-13.5, blank precast to 18.5 m. The
+  left (south) part has no louvre band in the photo; modelled continuous.
+- **NNE face (edge 12)** [seen hero]: recessed bays, see Massing.
+- **E face S part (edge 1), S face (20), W face (15-19), SE bump** [inferred]: same bands as
+  the E face N part. The S and W faces are hemmed in by the hospital and HRIC.
+- **N face and notch wall (13, 14)** [seen aerial]: party walls with HMRB, not visible.
+- **Roof** [seen aerial]: flat grey membrane.
+- Not modelled: skywalks and pedways (Lot 6, Lot 8, hospital), entrances, signs.

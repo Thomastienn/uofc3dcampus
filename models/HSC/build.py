@@ -22,10 +22,13 @@ O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                        # committable reference photos in refs/ (none found)
 
 # Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# No committable HSC photo exists, so there is no fitted camera. vo_hero is a hand-placed
-# guess for the view-only UCalgary photo (refs/view_only/vo_uc_hero.jpg, 1500 x 600); its
-# render and cmp stay uncommitted (renders/*.png, renders/view_only/).
-CAMERAS = {"vo_hero": (((1.7, -124.2, 1.6), (3.1, -74.2, 10.4), 16.0), (1500, 600))}
+# No committable HSC photo exists, so there is no fitted camera. All three are hand-placed
+# for view-only images; their renders and cmps stay uncommitted (renders/*.png,
+# renders/view_only/). vo_hero = UCalgary hero (NE corner from the road south of Parking Lot 6),
+# vo_kv_e = KartaView 34613666 (E face, N part, from the east road), vo_top = Esri aerial.
+CAMERAS = {"vo_hero": (((116.0, 77.0, 1.6), (66.8, 68.3, 10.4), 22.0), (1500, 600)),
+           "vo_kv_e": (((125.0, 15.0, 1.5), (79.7, 36.1, 4.1), 26.0), (1280, 720)),
+           "vo_top": (((0.0, 0.0, 800.0), (0.0, 0.5, 0.0), 96.0), (1024, 1024))}
 
 
 # -------------------------------------------------------------------- BUILD ----
@@ -33,24 +36,38 @@ CAMERAS = {"vo_hero": (((1.7, -124.2, 1.6), (3.1, -74.2, 10.4), 16.0), (1500, 60
 # uses interstitial service floors, hence the tall body for G1 + 01 + 02.
 Z_BODY = 18.5                   # top of the beige precast body
 Z_TOP = 29.5                    # top of the grey metal penthouse (plan level P1)
-Z_PIER = 30.0                   # corner stair-tower piers, just above the penthouse roof
-HEIGHT = Z_PIER
-BEIGE = (0.87, 0.84, 0.79)      # cream precast tinted towards the photographed beige
-GREY_LO, GREY_HI = (0.86, 0.87, 0.88), (0.66, 0.67, 0.69)
+Z_PIER = 21.0                   # stair-tower piers, 2.5 m above the body (hero + KartaView)
+Z_MECH = 24.5                   # NE block mechanical penthouse and rib screen top (inferred)
+HEIGHT = Z_TOP
+BEIGE = (0.80, 0.75, 0.70)      # cream precast tinted to the grey-tan beige in the photos
+GREY_LO, GREY_HI = (0.80, 0.81, 0.82), (0.50, 0.50, 0.53)   # dark grey metal level (photos)
 
-# Body bands from the S face (seen): ground windows, blank, slot-window storey, blank,
-# dark louvre band (interstitial intakes), blank up to the roof.
-BODY = [(0.0, 4.2, "precast_punched_25", BEIGE), (4.2, 7.0, "cream_precast", BEIGE),
-        (7.0, 10.8, "precast_punched_25", BEIGE), (10.8, 12.5, "cream_precast", BEIGE),
-        (12.5, 16.0, "louvres", (0.42, 0.43, 0.45)), (16.0, Z_BODY, "cream_precast", BEIGE)]
+# Body bands from the E face, N part (KartaView 34613666, seen): ground windows, blank,
+# second window row, dark louvre band (interstitial intakes), blank precast up to the roof.
+BODY = [(0.0, 0.8, "cream_precast", BEIGE), (0.8, 3.6, "precast_punched_25", BEIGE),
+        (3.6, 5.8, "cream_precast", BEIGE), (5.8, 8.6, "precast_punched_25", BEIGE),
+        (8.6, 9.0, "cream_precast", BEIGE), (9.0, 13.5, "louvres", (0.42, 0.43, 0.45)),
+        (13.5, Z_BODY, "cream_precast", BEIGE)]
 
-# P1 penthouse ring: OSM ring simplified (2 m) and inset 2 m with shapely, rounded; the two
-# jog points of the E-face notch were dropped.
-GREY_RING = [(-8.3, -72.1), (-95.5, -30.3), (-66.7, 29.2), (-75.3, 33.3), (-56.1, 73.1),
-             (20.7, 36.6), (39.2, 75.0), (70.7, 60.0), (30.5, -17.5), (20.4, -13.0)]
-# OSM ring vertex -> pier size (m along the next edge, m along the previous edge); SE seen.
-PIERS = {0: (8.0, 14.0), 20: (9.0, 9.0), 15: (9.0, 9.0), 13: (9.0, 9.0), 12: (9.0, 9.0), 8: (9.0, 9.0)}
-RECESS = 1                              # OSM edge (E face, S part) with recessed bays (seen)
+# P1 penthouse ring: OSM ring inset 2 m minus the atrium strip and the NE mechanical block
+# (aerial), simplified 2 m with shapely, rounded.
+GREY_RING = [(-95.5, -30.3), (-66.7, 29.2), (-75.3, 33.3), (-59.8, 65.5), (25.2, 26.5),
+             (27.8, 21.4), (57.6, 33.1), (30.5, -17.5), (20.2, -13.1), (-8.2, -72.2)]
+# Glazed atrium strip, 10 m wide, along the party walls shared with HMRB (edges 13, 14; aerial).
+ATRIUM = [(-61.4, 66.8), (-57.1, 75.8), (19.7, 39.2), (38.3, 77.7), (47.3, 73.3), (24.4, 25.9)]
+# NE block (vertices 10-13): open mechanical yard behind a vertical-rib screen and a white
+# penthouse with four fans (aerial). Screen runs along OSM edges 10, 11 and 12.
+SCREEN_EDGES = (10, 11, 12)
+MECH_BOX = (44.0, 38.0, 29.0, 18.0, -26.0)     # cx, cy, w (ESE), d (NNE), angle
+# Silver supply duct on the P1 roof into the NE yard (aerial), 1.6 m square.
+DUCT = [(-3.5, -34.6), (33.7, 20.2), (43.4, 26.1)]
+# OSM ring vertex -> pier (m along the next edge, m along the previous edge, top z). Piers at
+# 12 (NE corner, UCalgary sign) and 13 (HMRB junction tower) seen in the hero; the wide pier at
+# the vertex 11 jog seen in KartaView; the others inferred from plan stair cores.
+PIERS = {0: (8.0, 14.0, Z_PIER), 20: (9.0, 9.0, Z_PIER), 15: (9.0, 9.0, Z_PIER),
+         13: (9.0, 9.0, Z_PIER), 12: (9.0, 9.0, Z_PIER), 8: (9.0, 9.0, Z_PIER),
+         11: (8.0, 2.0, Z_BODY + 0.5)}
+RECESS = 12                             # OSM edge 12 (NE block, NNE face) with recessed bays (seen)
 
 
 def unit(a, b):
@@ -65,33 +82,52 @@ def build():
     B = mk.Builder()
     rng = random.Random(1)
     W = mk.walls(B, fp)
+    n = len(fp)
     for i, w in enumerate(W):
         if i == RECESS:
             continue
         for z0, z1, tile, tint in BODY:
             k = rng.uniform(0.95, 1.0)
             w.quad(0, None, z0, z1, tile, tint=tuple(c * k for c in tint), stack=True)
-    # E face (S part): deep recessed bays between beige piers, dark glazing in the recesses.
+    # NE block NNE face: deep recessed bays between beige piers, dark glazing in the recesses.
     w = W[RECESS]
     w.quad(0, None, 0.0, Z_BODY, "curtain_grey", tint=(0.75, 0.75, 0.78), stack=True)
+    a, b = fp[RECESS], fp[RECESS + 1]
+    d = unit(a, b)
     u = 6.0
-    while u + 5.0 < w.L - 4.0:
-        w.box(u, u + 5.0, 0.0, Z_BODY, 0.0, 2.5, "cream")
+    while u + 5.0 < w.L - 4.0:                  # 5 m beige piers standing 2.5 m proud
+        c = (a[0] + (u + 2.5) * d[0] + 1.25 * d[1], a[1] + (u + 2.5) * d[1] - 1.25 * d[0])
+        ang = math.degrees(math.atan2(d[1], d[0]))
+        mk.prism(B, mk.ring(mk.rect(c[0], c[1], 5.0, 2.5, ang)), 0.0, Z_BODY, "cream_precast",
+                 top="roof_membrane", tint=BEIGE)
         u += 9.0
-    B.poly(fp, Z_BODY, "roof_membrane")
+    B.poly(fp, Z_BODY, "roof_membrane", tint=(0.8, 0.81, 0.82))
     # Grey metal penthouse (P1), set back 2 m.
     g = mk.ring(GREY_RING)
     mk.extrude(B, g, [(Z_BODY, Z_BODY + 3.0, "metal_panel_h", GREY_LO),
                       (Z_BODY + 3.0, Z_TOP, "metal_panel_h", GREY_HI)], roof="roof_membrane")
-    # Corner stair-tower piers, 0.5 m proud of both faces, just above the penthouse top.
-    n = len(fp)
-    for i, (wb, wa) in PIERS.items():
+    B.poly(mk.ring(ATRIUM), Z_BODY + 0.05, "glass_pale")
+    for i in SCREEN_EDGES:                  # rib screen on the parapet line, both sides
+        a, b = fp[i], fp[(i + 1) % n]
+        for p, q in ((a, b), (b, a)):
+            mk.Wall(B, p, q).quad(0, None, Z_BODY, Z_MECH, "ribbed_metal", tint=(0.85, 0.86, 0.88))
+    cx, cy, w_, d_, ang_ = MECH_BOX
+    mk.prism(B, mk.ring(mk.rect(cx, cy, w_, d_, ang_)), Z_BODY, Z_BODY + 5.0, "metal_panel_h",
+             top="roof_membrane", tint=(0.95, 0.95, 0.95))
+    for a, b in zip(DUCT, DUCT[1:]):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        z0 = Z_TOP if b != DUCT[-1] else Z_BODY + 5.0
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        mk.prism(B, mk.ring(mk.rect(m[0], m[1], math.dist(a, b), 1.6, ang)), z0, z0 + 1.6,
+                 "metal_light", top="metal_light")
+    # Corner stair-tower piers, 0.5 m proud of both faces, ~4 m above the body.
+    for i, (wb, wa, zt) in PIERS.items():
         v, a, b = fp[i], fp[i - 1], fp[(i + 1) % n]
         ua, ub = unit(v, a), unit(v, b)
         c = (v[0] + (wb / 2 - 0.5) * ub[0] + (wa / 2 - 0.5) * ua[0],
              v[1] + (wb / 2 - 0.5) * ub[1] + (wa / 2 - 0.5) * ua[1])
         ang = math.degrees(math.atan2(ub[1], ub[0]))
-        mk.prism(B, mk.ring(mk.rect(c[0], c[1], wb, wa, ang)), 0.0, Z_PIER, "cream_precast",
+        mk.prism(B, mk.ring(mk.rect(c[0], c[1], wb, wa, ang)), 0.0, zt, "cream_precast",
                  top="roof_membrane", tint=BEIGE)
     return mk.finish(B, CODE)
 
