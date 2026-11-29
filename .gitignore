@@ -22,3 +22,5 @@ data/models/
 data/models.json
 # built by scripts/build_graph.py
 data/graph/
+
+todo.txt
