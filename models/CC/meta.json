@@ -1,0 +1,27 @@
+{
+  "building": "CC",
+  "centroid_latlon": [
+    51.0783533,
+    -114.1245983
+  ],
+  "height_m": 9.3,
+  "triangles": 514,
+  "bytes": 8240,
+  "bytes_with_texture": 168372,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/4976775",
+  "notes": "OSM way/4976775 (unnamed; matched by address/footprint, confirmed with Esri roof and UCalgary photos). Ridge 9.3 m from City of Calgary 3D Buildings struct 1382987. No committable photos; faces other than the NNW entry are inferred."
+}
