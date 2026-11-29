@@ -2,6 +2,7 @@
 
 Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
        python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
+       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths and trees -> data/osm_ground.json (viewer bake.ts)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
 link to the main campus still land in their real place. Data (c) OpenStreetMap contributors, ODbL.
@@ -95,5 +96,93 @@ def paths():
     print("wrote", len(ways), "ways and", len(doors), "entrances to data/osm_paths.json")
 
 
+GROUND_RADIUS = 400  # m around each building footprint
+ROADS = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link",
+         "tertiary", "tertiary_link", "residential", "unclassified", "service", "living_street", "busway"}
+PATHS = {"footway", "path", "cycleway", "pedestrian", "steps", "track", "bridleway"}
+
+
+def area_kind(t):
+    """OSM tags -> map area kind (viewer colours and legend), or None to drop."""
+    if t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("landuse") in ("reservoir", "basin"):
+        return "water"
+    if t.get("natural") in ("wood", "scrub") or t.get("landuse") == "forest":
+        return "wood"
+    if t.get("leisure") == "pitch":
+        return "pitch"
+    if t.get("leisure") == "track":
+        return "track"
+    if t.get("amenity") in ("parking", "bicycle_parking") and t.get("parking") not in ("underground", "multi-storey"):
+        return "parking"
+    if t.get("highway") in PATHS or t.get("place") == "square":  # pedestrian plazas mapped as areas
+        return "plaza"
+    if t.get("leisure") in ("park", "garden", "golf_course", "playground", "dog_park") or t.get("natural") == "grassland" or \
+            t.get("landuse") in ("grass", "meadow", "recreation_ground", "village_green", "cemetery"):
+        return "grass"
+    return None
+
+
+def line_kind(t):
+    """OSM way tags -> map line kind, or None. Tunnels and indoor corridors are left to the floorplans."""
+    if t.get("tunnel") in ("yes", "building_passage") or t.get("area") == "yes" or t.get("indoor") == "yes":
+        return None
+    if t.get("railway") in ("light_rail", "rail"):
+        return "rail"
+    return "road" if t.get("highway") in ROADS else "path" if t.get("highway") in PATHS else None
+
+
+def stitch(parts):
+    """Way geometries ([[lat, lon]...]) -> closed rings, joining ways that share end points."""
+    parts, rings = [list(p) for p in parts], []
+    while parts:
+        r = parts.pop()
+        while r[0] != r[-1]:
+            nxt = next((p for p in parts if p[0] == r[-1] or p[-1] == r[-1]), None)
+            if nxt is None:
+                break  # unclosed (clipped by Overpass): drop
+            parts.remove(nxt)
+            r += (nxt if nxt[0] == r[-1] else nxt[::-1])[1:]
+        if r[0] == r[-1] and len(r) >= 4:
+            rings.append(r)
+    return rings
+
+
+def ground():
+    """Map areas (grass, water, parking...), road and path centre lines, and trees around the footprints -> data/osm_ground.json."""
+    ids = {kind: [v.split("/")[1] for v in OSM.values() if v.startswith(kind + "/")] for kind in ("way", "relation")}
+    a = f"(around.b:{GROUND_RADIUS})"
+    q = (f"[out:json][timeout:180];(way(id:{','.join(ids['way'])});relation(id:{','.join(ids['relation'])});)->.b;("
+         f"way[landuse]{a};way[leisure]{a};way[natural]{a};way[amenity~\"parking\"]{a};way[highway]{a};way[railway]{a};"
+         f"way[place=square]{a};way[waterway=riverbank]{a};"
+         f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place)$\"~\".\"]{a};"
+         f"node[natural=tree]{a};);out geom;")
+    areas, lines, trees = [], [], []
+    for e in overpass(q):
+        t = e.get("tags", {})
+        if e["type"] == "node":
+            trees.append([e["lat"], e["lon"]])
+            continue
+        if e["type"] == "relation":
+            k = area_kind(t)
+            parts = [[[p["lat"], p["lon"]] for p in m["geometry"]] for m in e["members"]
+                     if m["type"] == "way" and m.get("role") in ("outer", "inner") and "geometry" in m]
+            rings = stitch(parts)
+            if k and rings:
+                areas.append({"osm": f"relation/{e['id']}", "kind": k, "rings": rings})
+            continue
+        g = [[p["lat"], p["lon"]] for p in e["geometry"]]
+        closed = g[0] == g[-1] and len(g) >= 4
+        k = area_kind(t) if closed and (t.get("highway") is None or t.get("area") == "yes") else None
+        if k:
+            areas.append({"osm": f"way/{e['id']}", "kind": k, "rings": [g]})
+        elif lk := line_kind(t):
+            lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g})
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
+           "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points",
+           "areas": areas, "lines": lines, "trees": trees}
+    (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
+    print("wrote", len(areas), "areas,", len(lines), "lines and", len(trees), "trees to data/osm_ground.json")
+
+
 if __name__ == "__main__":
-    paths() if sys.argv[1:] == ["paths"] else main()
+    {"paths": paths, "ground": ground}.get(sys.argv[1] if sys.argv[1:] else "", main)()

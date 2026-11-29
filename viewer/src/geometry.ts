@@ -95,7 +95,7 @@ export function rings(cmds: PathCommand[]): Point[][] {
   return out;
 }
 
-function inside([x, y]: Point, ring: Point[]): boolean {
+export function inside([x, y]: Point, ring: Point[]): boolean {
   let hit = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, yi] = ring[i], [xj, yj] = ring[j];

@@ -26,8 +26,10 @@ function campus() {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
     const buf = gunzipSync(gz);
-    const head: { ground: Part[]; floors: { parts: Part[] }[] } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
-    for (const p of [...head.ground, ...head.floors.flatMap((fl) => fl.parts)]) {
+    // osm.bin (the map under the plans) has no floors, and its trees are one instanced mesh
+    const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[] } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    if (head.trees) drawCalls++;
+    for (const p of [...head.ground, ...(head.floors ?? []).flatMap((fl) => fl.parts)]) {
       drawCalls++;
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
       // main.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals

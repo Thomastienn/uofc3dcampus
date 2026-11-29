@@ -3,12 +3,13 @@
 // Run after build_layout.py: node bake.ts
 // .bin is gzipped here, not by the server: hosts do not compress application/octet-stream.
 // Unzipped layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex } from "../schema/floorplan";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
 import { quantize, type Batch } from "./src/geometry.ts";
+import { bakeOsmGround } from "./src/osmGround.ts";
 
 const DATA = new URL("../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -40,10 +41,8 @@ const campus: Campus = {
   blockKeys: new Set(),
 };
 
-let total = 0;
-for (const b of entries) {
-  const d: BuildingFile = read(b.file);
-  const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+/** Collects geometry buffers; `parts` adds a batch's buffers, `pack` writes the .bin layout above, gzipped. */
+function binWriter() {
   const i16: Int16Array[] = [], u8: number[][] = [];
   const parts = (batch: Batch | null, wallMat: Part["mat"], wallName = "wall") => {
     if (!batch) return [];
@@ -60,30 +59,41 @@ for (const b of entries) {
     add(wallName, wallMat, batch.wallSeg, [0, 2, 0, 2, 1, 1]); // ax, az, bx, bz, y0, y1
     return out;
   };
+  const pack = (header: object, all: Part[]) => {
+    // array indices -> byte offsets: all int16 buffers first (stays 2-byte aligned), then uint8
+    const i16Off: number[] = [], u8Off: number[] = [];
+    let o = 0;
+    for (const a of i16) i16Off.push(o), (o += a.length * 2);
+    for (const a of u8) u8Off.push(o), (o += a.length);
+    for (const p of all) {
+      p.pos = i16Off[p.pos];
+      if (p.col !== undefined) p.col = u8Off[p.col];
+    }
+    let json = JSON.stringify(header);
+    json += " ".repeat((4 - ((4 + Buffer.byteLength(json)) % 4)) % 4);
+    const head = Buffer.from(json);
+    const out = new Uint8Array(4 + head.length + o);
+    const view = new DataView(out.buffer);
+    view.setUint32(0, head.length, true);
+    out.set(head, 4);
+    const body = 4 + head.length;
+    i16.forEach((a, i) => new Int16Array(out.buffer, body + i16Off[i], a.length).set(a));
+    u8.forEach((a, i) => out.set(a.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), body + u8Off[i]));
+    return gzipSync(out, { level: 9 });
+  };
+  return { parts, pack };
+}
+
+let total = 0;
+for (const b of entries) {
+  const d: BuildingFile = read(b.file);
+  const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  const { parts, pack } = binWriter();
   const header = {
     ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
     floors: floors.map(({ plan, shell, ...f }) => ({ ...f, parts: [...parts(plan, "wall"), ...parts(shell, "shell", "shell")] })),
   };
-  // array indices -> byte offsets: all int16 buffers first (stays 2-byte aligned), then uint8
-  const i16Off: number[] = [], u8Off: number[] = [];
-  let o = 0;
-  for (const a of i16) i16Off.push(o), (o += a.length * 2);
-  for (const a of u8) u8Off.push(o), (o += a.length);
-  for (const p of [...header.ground, ...header.floors.flatMap((f) => f.parts)]) {
-    p.pos = i16Off[p.pos];
-    if (p.col !== undefined) p.col = u8Off[p.col];
-  }
-  let json = JSON.stringify(header);
-  json += " ".repeat((4 - ((4 + Buffer.byteLength(json)) % 4)) % 4);
-  const head = Buffer.from(json);
-  const out = new Uint8Array(4 + head.length + o);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, head.length, true);
-  out.set(head, 4);
-  const body = 4 + head.length;
-  i16.forEach((a, i) => new Int16Array(out.buffer, body + i16Off[i], a.length).set(a));
-  u8.forEach((a, i) => out.set(a.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), body + u8Off[i]));
-  const gz = gzipSync(out, { level: 9 });
+  const gz = pack(header, [...header.ground, ...header.floors.flatMap((f) => f.parts)]);
   write(`bin/${b.id}.bin`, gz);
   total += gz.length;
 
@@ -94,3 +104,13 @@ for (const b of entries) {
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
+
+// OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
+if (existsSync(DATA + "osm_ground.json")) {
+  const { tiles, trees } = bakeOsmGround(read("osm_ground.json"));
+  const { parts, pack } = binWriter();
+  const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees };
+  const gz = pack(header, header.ground);
+  write("bin/osm.bin", gz);
+  console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 2, "trees");
+} else console.log("no data/osm_ground.json: run python3 scripts/fetch_osm.py ground for the map under the plans");

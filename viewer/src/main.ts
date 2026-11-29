@@ -4,6 +4,7 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
@@ -11,6 +12,7 @@ import { clearOutside, drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
+import { MAP_KINDS } from "./osmGround";
 import { merge, navigator } from "./nav";
 import "./style.css";
 
@@ -218,13 +220,48 @@ async function rasterPlane(floor: FloorPrims, x: Xform, region: BBox, maxPx: num
 /** Raster-only floors, drawn after all vector geometry is in so they do not delay the first view. */
 const rasterJobs: (() => Promise<unknown>)[] = [];
 
-async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
-  const res = await fetch(`/bin/${b.id}.bin`);
-  if (!res.ok) throw new Error(`/bin/${b.id}.bin: ${res.status} (run npm run bake)`);
+/** Fetch a baked .bin (bake.ts): the buffer, its parsed header and where the geometry starts. */
+async function readBin<H>(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status} (run npm run bake)`);
   const buf = await new Response(res.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); // bake.ts gzips
   const n = new DataView(buf).getUint32(0, true);
-  const head: { ground: Part[]; floors: BinFloor[] } = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
-  const body = 4 + n;
+  const head: H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  return { buf, head, body: 4 + n };
+}
+
+/** OpenStreetMap ground under the plans (grass, roads, water...) and its trees, one instanced mesh for all trees. */
+async function loadMap() {
+  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[] }>("/bin/osm.bin");
+  addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
+  const paint = (g: THREE.BufferGeometry, hex: number) => {
+    const c = new THREE.Color(hex);
+    return g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));
+  };
+  const tree = mergeGeometries([
+    paint(new THREE.ConeGeometry(2.6, 6, 6).translate(0, 5, 0), 0x5f8f4e),
+    paint(new THREE.CylinderGeometry(0.25, 0.3, 2.2, 5).translate(0, 1.1, 0), 0x7a5c43),
+  ]);
+  const n = head.trees.length / 2;
+  const trees = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ vertexColors: true }), n);
+  const m = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
+    const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
+    m.position.set(x, -0.5, z);
+    m.rotation.y = r * 6.28;
+    m.scale.setScalar(0.75 + r * 0.6);
+    m.updateMatrix();
+    trees.setMatrixAt(i, m.matrix);
+  }
+  trees.computeBoundingSphere();
+  trees.castShadow = true;
+  ground.add(trees);
+  renderer.shadowMap.needsUpdate = true;
+}
+
+async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
+  const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
   const group = new THREE.Group();
   const floors = head.floors.map(({ parts, raster, ...f }): BuiltFloor => {
@@ -279,6 +316,8 @@ ui.innerHTML = `
     <label><input type="checkbox" id="tt" checked> Textures</label>
     ${dev ? `<label><input type="checkbox" id="tn" checked> Graph</label>` : ""}
   </fieldset>
+  <details><summary>Map key</summary><div class="nav">${Object.values(MAP_KINDS)
+    .map((k) => `<span><i style="background:#${k.color.toString(16).padStart(6, "0")};box-shadow:inset 0 0 0 1px #0003"></i>${k.label}</span>`).join("")}</div></details>
   ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
   <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers. Pick a room, then a destination to see the route.</p>`;
 app.append(ui);
@@ -636,6 +675,7 @@ async function main() {
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   fitShadow(span * 1.2);
   Object.assign(fog, { near: span * 2, far: span * 6 });
+  loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
