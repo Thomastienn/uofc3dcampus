@@ -301,12 +301,11 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
   const tag = document.createElement("div");
   tag.className = "tag" + (entry.status === "placed" ? "" : " off");
-  tag.textContent = b.id;
+  tag.textContent = tag.dataset.id = b.id;
   tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
   const label = new CSS2DObject(tag);
   label.position.set(entry.center[0], top, entry.center[1]);
   group.add(label);
-  tag.addEventListener("click", () => select(b.id));
   return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
 }
 
@@ -840,6 +839,16 @@ function drawMini(x: number, z: number, seg: number) {
   c.fill();
   c.stroke();
 }
+
+// map view: click a tag to pick its building, empty map for the whole campus.
+// MapControls captures the pointer, so the click lands on the labels layer, not the tag.
+let down: { x: number; y: number } | null = null;
+labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+labels.domElement.addEventListener("click", (e) => {
+  if (human || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
+  const id = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag")?.dataset.id ?? null;
+  if (id || current) select(id);
+});
 
 // walk view: drag turns the view the way the mouse moves (like a first-person game), the wheel scrubs along the route
 let drag: { x: number; y: number } | null = null;
