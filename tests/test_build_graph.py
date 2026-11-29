@@ -1,3 +1,4 @@
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -66,3 +67,30 @@ def test_corridor_centreline_stays_inside():
         assert part.contains(bg.LineString([p, q]))
     ys = [p[1] for p, q in segs if p[0] < 20]
     assert all(abs(y - 1) < 0.3 for y in ys)  # middle of the 2 m corridor, within the simplify tolerance
+
+
+def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
+    def node(nid, x, kind="corridor"):
+        return {"id": nid, "floorId": nid.rsplit("/", 1)[0], "point": [x, 0.0], "kind": kind}
+
+    def walk(a, b):
+        return {"from": a, "to": b, "kind": "walk", "meters": 1, "accessible": True}
+
+    graphs = {
+        "A": {"nodes": [node("A/F01/n0", 0), node("A/F01/n1", 10), node("A/F01/x", -1, "exit")],
+              "edges": [walk("A/F01/n0", "A/F01/n1"), walk("A/F01/n0", "A/F01/x")]},
+        "B": {"nodes": [node("B/F01/n0", 13), node("B/F01/n1", 30), node("B/F02/n0", 11)],
+              "edges": [walk("B/F01/n0", "B/F01/n1")]},
+    }
+    level = {"A/F01": 0, "B/F01": 0, "B/F02": 1}  # B/F02 n0 is closest to A's dead end, but a storey up
+    lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
+    ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
+    ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * bg.OUT_MIN * bg.OUT_SEG)]},
+            {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
+    g, snapped, exits = bg.campus(graphs, level, ways)
+    links = [(e["from"], e["to"], e["toBuildingId"]) for e in g["edges"] if e["kind"] == "building_link"]
+    assert links == [("A/F01/n1", "B/F01/n0", "B")]
+    assert (snapped, exits) == (1, 1)
+    out = [e for e in g["edges"] if e["from"] == "A/F01/x"]
+    assert len(out) == 1 and abs(out[0]["meters"] - 4) < 0.05  # past the nearer stub, to the walkway's first node
+    assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * bg.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit

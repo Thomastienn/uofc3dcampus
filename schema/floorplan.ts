@@ -232,7 +232,7 @@ export interface NavNode {
   point: Point;
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
-  kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector";
+  kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
 }
 
 export interface NavEdge {
