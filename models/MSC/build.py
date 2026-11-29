@@ -28,6 +28,11 @@ CAMERAS = {}
 _C, _N, _E = (9.8, -35.2), (0.482, -0.876), (0.876, 0.482)
 CAMERAS["ref1_msc_summer"] = (((_C[0] + _N[0] * 20 + _E[0] * 3, _C[1] + _N[1] * 20 + _E[1] * 3, 1.6),
                               (_C[0] + _E[0] * 1.5, _C[1] + _E[1] * 1.5, 2.9), 48.0), (300, 400))
+# View-only checks (renders/*.png are gitignored; cmps go to renders/view_only/): hand-placed.
+# vo_fl_6040430028 (Flickr hhs, 1024x768): SE face, frontal from the lawn, ~50 m.
+CAMERAS["vo_fl_6040430028"] = (((34.1, -81.4, 1.6), (12.4, -33.8, 2.2), 35.0), (1024, 768))
+# vo_cana_7-0004 (CANA aerial, 1398x1063): SE face and roofs from the E, c. 1987.
+CAMERAS["vo_cana_7-0004"] = (((180.0, -84.2, 133.0), (8.0, -22.0, 4.0), 50.0), (1398, 1063))
 
 
 # -------------------------------------------------------------------- BUILD ----
@@ -37,21 +42,27 @@ CAMERAS["ref1_msc_summer"] = (((_C[0] + _N[0] * 20 + _E[0] * 3, _C[1] + _N[1] * 
 # on the NW and SE faces; oval vault skylight on the F4 roof. See refpack/REFS.md.
 import math  # noqa: E402
 
-Z = [0.0, 4.5, 8.7, 12.9, 17.1]     # floor levels F1..F4 and the F4 roof [inferred, photos]
-TOWER_TOP, DRUM_TOP = 13.5, 10.2    # stair towers / glass drums [inferred, photos]
+# Floor levels F1..F4 and the F4 roof. Roof 17.7 m = City of Calgary 3D Buildings rooftop 1129.63
+# minus SE entrance grade 1111.94 (struct 1557090); F2/F3 lines from the SE wing bands in the photos.
+Z = [0.0, 4.5, 8.9, 13.3, 17.7]
+TOWER_TOP, DRUM_TOP = 12.3, 9.2     # stair towers / glass drums (+0.5 m cap) [seen, SE photos]
+MH_GAP = 0.05                       # keep clear of MacEwan Hall walls on the NE side
 SKY_TOP = Z[4] + 2.4
 HEIGHT = SKY_TOP
-WARM = (0.97, 0.93, 0.84)          # cream precast, darker than the trim white (photos)
+WARM = (0.9, 0.86, 0.78)           # beige precast, darker than the trim white (SE photos)
+CONC = (0.8, 0.82, 0.86)           # light grey board-formed concrete of the stair towers
 
-E = (0.876, 0.482)                  # long-wall direction (NE)
 N_SE = (0.482, -0.876)              # outward normal of the SE face; NW face is -N_SE
 
-# Rings simplified from OSM (F1) and the plan outlines (F2-F4); stair bumps removed
-# (the towers are separate prisms).
+# Rings simplified from OSM (F1, F2) and the plan outlines (F3, F4); stair bumps removed
+# (the towers are separate prisms). F2 is flush with the F1 cream band (photos), so it reuses
+# the OSM ring except the E corner, where an open patio sits on the F1 roof (aerial, satellite).
 F1 = [(58.9, -5.6), (39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9),
       (-58.4, 9.5), (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3),
       (21.8, 38.6), (29.0, 26.0), (37.3, 30.9), (52.2, 5.4)]
-F2 = [(4, 45), (-58, 10), (-23, -49), (39, -15), (27, 7), (38, 13), (28, 32), (22, 41), (10, 35)]
+F2 = [(39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9), (-58.4, 9.5),
+      (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3), (21.8, 38.6),
+      (29.0, 26.0), (37.3, 30.9), (44.1, 19.1), (38, 13), (27, 7)]
 F3 = [(-57, 10), (-44, -14), (-29, -6), (-22, -19), (-32, -25), (-19, -47), (34, -17), (22, 5),
       (12, 0), (4, 13), (11, 17), (-1, 38), (-14, 30), (-17, 32)]
 F4 = [(-12, 27), (-17, 24), (-29, 18), (-34, 15), (-38, 12), (-39, 10), (-22, -18), (-29, -22),
@@ -60,7 +71,7 @@ F4 = [(-12, 27), (-17, 24), (-29, 18), (-34, 15), (-38, 12), (-39, 10), (-22, -1
 
 # (tip-circle centre, outward normal sign) of the half-round stair towers, from the OSM bumps.
 TOWERS = [((0.9, -42.6), 1), ((19.0, -32.5), 1), ((-36.4, 25.7), -1), ((-18.4, 35.9), -1)]
-DRUMS = [((9.8, -35.2), 3.7), ((-27.4, 28.9), 3.8)]     # glass drums: centre, radius
+DRUMS = [((9.8, -35.2), 3.9), ((-27.4, 28.9), 3.8)]     # glass drums: centre, radius (SE: photo width)
 
 
 def circle(c, r, n=16, a0=0.0):
@@ -68,7 +79,7 @@ def circle(c, r, n=16, a0=0.0):
             for i in range(n)]
 
 
-def stadium(c, sgn, r=2.2, back=4.8, n=8):
+def stadium(c, sgn, r=2.5, back=4.8, n=8):
     """Half-round tower: semicircle around c on the outward side, straight sides back into the building."""
     nx, ny = N_SE[0] * sgn, N_SE[1] * sgn
     a = math.atan2(ny, nx)
@@ -101,7 +112,7 @@ def terrace_storey(B, ring, z0, z1, slope=1.2):
     inner = mk.offset_ring(ring, -slope)
     mk.extrude(B, ring, [(z0, z0 + 0.9, "cream_precast", WARM)], roof=None)
     B.ribbon(ring, inner, z0 + 0.9, "cream", up=True)
-    loft(B, inner, z0 + 0.9, mk.offset_ring(ring, -slope - 1.3), z1 - 0.7, "curtain_grey", (0.85, 0.9, 1.0))
+    loft(B, inner, z0 + 0.9, mk.offset_ring(ring, -slope - 1.3), z1 - 0.7, "glass_blue", (0.85, 0.9, 1.0))
     top = mk.offset_ring(ring, -slope - 1.3)
     mk.extrude(B, top, [(z1 - 0.7, z1, "dark_band", (0.75, 0.6, 0.5))], roof="roof_membrane")
 
@@ -109,11 +120,17 @@ def terrace_storey(B, ring, z0, z1, slope=1.2):
 def build():
     B = mk.Builder()
     rng = random.Random(1)
-    f1, f2, f3, f4 = (mk.ring(r) for r in (F1, F2, F3, F4))
-    # F1: recessed dark glazing under a cream band; F2: precast ribbon windows.
-    mk.extrude(B, f1, [(Z[0], Z[1] - 0.8, "curtain_grey", (0.8, 0.8, 0.8)), (Z[1] - 0.8, Z[1], "cream_precast", WARM)],
-               roof="roof_membrane", rng=rng, jit=(0.95, 1.0))
-    mk.extrude(B, f2, [(Z[1], Z[2], "ribbon_window", WARM)], roof="roof_membrane", rng=rng, jit=(0.94, 1.0))
+    f1, f2 = (mk.offset_ring(mk.ring(r), -MH_GAP) for r in (F1, F2))
+    f3, f4 = (mk.ring(r) for r in (F3, F4))
+    # F1: dark glazing recessed 1.5 m behind the column line, under a deep cream band (photos);
+    # no sill at z = 0 so nothing is coplanar with the viewer's ground.
+    f1in = mk.offset_ring(f1, -1.5)
+    mk.extrude(B, f1in, [(Z[0], 3.2, "curtain_grey", (0.8, 0.8, 0.8))], roof=None)
+    B.ribbon(f1, f1in, 3.2, "white", up=False)
+    mk.extrude(B, f1, [(3.2, Z[1], "cream_precast", WARM)], roof="roof_membrane", rng=rng, jit=(0.95, 1.0))
+    # F2: cream band, continuous blue ribbon window, cream band (SE wing in the photos).
+    mk.extrude(B, f2, [(Z[1], 5.2, "cream_precast", WARM), (5.2, 7.6, "glass_blue", (0.8, 0.85, 0.9)),
+                       (7.6, Z[2], "cream_precast", WARM)], roof="roof_membrane", rng=rng, jit=(0.94, 1.0))
     terrace_storey(B, f3, Z[2], Z[3])
     terrace_storey(B, f4, Z[3], Z[4])
     # Oval vault skylight over the two atria (satellite).
@@ -137,16 +154,25 @@ def build():
     sq = mk.rect(18.7, 34.0, 8.0, 8.0, 29.5)
     mk.extrude(B, sq, [(Z[2], Z[2] + 0.4, "metal_light")], roof=None)
     loft(B, sq, Z[2] + 0.4, mk.rect(18.7, 34.0, 0.6, 0.6, 29.5), Z[2] + 2.4, "glass_blue")
-    # Entrance bays between the stair towers: glass curtain wall on F2 too (ref1).
-    for wa, (ta, tb) in (((-23, -49), (TOWERS[0][0], TOWERS[1][0])), ((-58, 10), (TOWERS[3][0], TOWERS[2][0]))):
-        pa, pb = (tuple(wa[k] + E[k] * ((t[0] - wa[0]) * E[0] + (t[1] - wa[1]) * E[1]) for k in (0, 1)) for t in (ta, tb))
+    # Entrance bays between the stair towers: glass curtain wall from the ground up to the F3
+    # fascia, standing forward of the F3 terrace (SE photos; NW bay mirrored).
+    for (wa, wb), sgn, (ta, tb) in ((((-22.9, -51.5), (39.5, -16.4)), 1, (TOWERS[0][0], TOWERS[1][0])),
+                                    (((-57.7, 11.0), (4.5, 46.0)), -1, (TOWERS[3][0], TOWERS[2][0]))):
+        el = math.dist(wa, wb)
+        ed = ((wb[0] - wa[0]) / el, (wb[1] - wa[1]) / el)        # F1 wall edge: towers projected onto it
+        pa, pb = (tuple(wa[k] + ed[k] * ((t[0] - wa[0]) * ed[0] + (t[1] - wa[1]) * ed[1]) for k in (0, 1)) for t in (ta, tb))
         W = mk.Wall(B, pa, pb)
-        W.quad(2.2, W.L - 2.2, Z[1], Z[2] - 0.6, "glass_blue", off=0.05)
+        W.quad(2.5, W.L - 2.5, Z[0], Z[2], "glass_blue", off=0.05, tint=(0.7, 0.75, 0.85))
+        u = ((pb[0] - pa[0]) / W.L, (pb[1] - pa[1]) / W.L)
+        bay = mk.ring([tuple(p[k] + u[k] * e - N_SE[k] * sgn * d for k in (0, 1))
+                       for p, e, d in ((pa, 2.5, -0.05), (pb, -2.5, -0.05), (pb, -2.5, 2.6), (pa, 2.5, 2.6))])
+        mk.extrude(B, bay, [(Z[2], Z[3] - 0.7, "glass_blue", (0.8, 0.85, 0.9)), (Z[3] - 0.7, Z[3], "dark_band", (0.75, 0.6, 0.5))],
+                   roof="roof_membrane")
     # Stair towers (light concrete) and glass entrance drums.
     for c0, sgn in TOWERS:
-        mk.prism(B, stadium(c0, sgn), 0.0, TOWER_TOP, "concrete", top="concrete")
+        mk.prism(B, stadium(c0, sgn), 0.0, TOWER_TOP, "concrete", top="concrete", tint=CONC)
     for c0, r in DRUMS:
-        mk.prism(B, circle(c0, r, 16), 0.0, DRUM_TOP, "glass_blue", top="metal_light")
+        mk.prism(B, circle(c0, r, 16), 0.0, DRUM_TOP, "glass_blue", top="metal_light", tint=(0.75, 0.8, 0.9))
         mk.extrude(B, circle(c0, r + 0.15, 16), [(DRUM_TOP, DRUM_TOP + 0.5, "metal_light")], roof="roof_membrane")
     return mk.finish(B, CODE)
 
@@ -157,7 +183,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         name="MacEwan Student Centre", storeys=4, notes="F1 ring from OSM, F2-F4 from UCalgary plan outlines; heights inferred from photos")
+                         name="MacEwan Student Centre", storeys=4, notes="F1/F2 ring from OSM, F3-F4 from UCalgary plan outlines; roof 17.7 m from City of Calgary 3D Buildings, other heights from SE photos")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
