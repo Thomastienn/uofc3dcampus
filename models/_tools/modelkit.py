@@ -313,7 +313,47 @@ def finish(B, name):
     mesh.color_attributes.active_color_name = "Col"
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
+    bake_ao(obj)
     return obj
+
+
+AO_DIST = 5.0       # metres: occluders farther than this do not darken
+AO_STRENGTH = 0.6   # 0 = no AO; 1 = full baked AO (a wall foot on the ground reaches ~0.5)
+
+
+def bake_ao(obj, samples=64):
+    """Multiply ambient occlusion (self + a ground plane at z = 0) into the 'Col' face-corner colours.
+    Free at runtime: the viewer already multiplies COLOR_0 into the base colour."""
+    scene = bpy.context.scene
+    engine, world = scene.render.engine, scene.world
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = samples
+    scene.world = bpy.data.worlds.new("ao")
+    scene.world.light_settings.distance = AO_DIST
+    gm = bpy.data.meshes.new("ao_ground")
+    gm.from_pydata([(-2000, -2000, 0), (2000, -2000, 0), (2000, 2000, 0), (-2000, 2000, 0)], [], [(0, 1, 2, 3)])
+    ground = bpy.data.objects.new("ao_ground", gm)
+    scene.collection.objects.link(ground)
+    mesh = obj.data
+    ao = mesh.color_attributes.new("AO", "FLOAT_COLOR", "CORNER")
+    mesh.color_attributes.active_color = ao
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+    n = len(mesh.loops)
+    col, occ = np.empty(n * 4, np.float32), np.empty(n * 4, np.float32)
+    mesh.color_attributes["Col"].data.foreach_get("color", col)
+    ao.data.foreach_get("color", occ)
+    k = 1 - AO_STRENGTH * (1 - occ.reshape(n, 4)[:, :1])  # AO is grey: any channel
+    mesh.color_attributes["Col"].data.foreach_set("color", (col.reshape(n, 4) * np.hstack([k, k, k, np.ones_like(k)])).ravel())
+    mesh.color_attributes.remove(ao)
+    mesh.color_attributes.active_color_name = "Col"
+    bpy.data.objects.remove(ground)
+    bpy.data.meshes.remove(gm)
+    bpy.data.worlds.remove(scene.world)
+    scene.world, scene.render.engine = world, engine
 
 
 # -------------------------------------------------------------------- export ----
@@ -339,9 +379,9 @@ def export_glb(obj, path):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.export_scene.gltf(
         filepath=path, export_format="GLB", use_selection=True, export_apply=True,
-        export_yup=True, export_image_format="NONE", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+        export_yup=True, export_image_format="NONE", export_vertex_color="NAME", export_vertex_color_name="Col", export_all_vertex_colors=False,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10,
-        export_draco_texcoord_quantization=16)
+        export_draco_texcoord_quantization=16, export_draco_color_quantization=8)
     rel = os.path.relpath(SHARED, os.path.dirname(os.path.abspath(path))).replace(os.sep, "/")
     js, bin_chunk = read_glb(path)
     js["images"] = [{"uri": f"{rel}/{t}", "mimeType": "image/webp"} for t in TEX]

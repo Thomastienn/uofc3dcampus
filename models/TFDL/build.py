@@ -17,12 +17,15 @@ import json
 import math
 import os
 import random
+import sys
 
 import bmesh
 import bpy
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import modelkit as mk  # noqa: E402  (bake_ao only)
 
 # ---------------------------------------------------------------- CONFIG ----
 BUILDING = "TFDL"
@@ -451,6 +454,7 @@ def render_refs(only=None):
 
 def main(render=True, only=None):
     objs, centroid = build()
+    mk.bake_ao(objs[0])
     meta = export(objs, centroid)
     if render:
         meta["renders"] = render_refs(only)
