@@ -1,8 +1,10 @@
+import shutil
 import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import trace_raster as tr  # noqa: E402
@@ -22,6 +24,8 @@ def test_two_rooms_split_at_doorway_and_walls_found():
         xs = [x for x, _ in rooms[name]]
         assert lo <= min(xs) and max(xs) <= hi, (name, min(xs), max(xs))
     assert any(abs(x0 - 220) < 3 and abs(x1 - 220) < 3 for x0, _, x1, _ in walls)  # east wall
+    rooms, _ = tr.trace(img, {"101": (60, 70)}, MPX)
+    assert len(rooms) == 2 and "101" in rooms  # the unlabelled room stays, as an int key (walkable)
 
 
 def test_stair_with_no_free_floor_still_gets_a_shaft():
@@ -33,3 +37,19 @@ def test_stair_with_no_free_floor_still_gets_a_shaft():
     rooms, _ = tr.trace(img, {"101": (60, 70), "104Y": (170, 70)}, MPX)
     xs, ys = zip(*rooms["104Y"])
     assert min(xs) <= 145 and max(xs) >= 195 and min(ys) <= 45 and max(ys) >= 95  # ~3 m square
+
+
+def test_ocr_reads_room_numbers_printed_in_the_image():
+    """Numbers baked into the image (no vector text) are read back with their positions."""
+    if not shutil.which("tesseract"):
+        pytest.skip("tesseract not installed")
+    img = np.full((200, 400, 3), 255, np.uint8)
+    cv2.rectangle(img, (10, 10), (390, 190), (0, 0, 0), 2)
+    cv2.line(img, (200, 10), (200, 190), (0, 0, 0), 2)
+    want = {"101": (60, 60), "102Z": (260, 60), "104Y": (60, 150), "105": (260, 150)}
+    for name, (x, y) in want.items():
+        cv2.putText(img, name, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+    got = tr.ocr_labels(img)
+    assert set(got) == set(want), got
+    for name, (x, y) in want.items():  # putText anchors bottom-left; centre is up and right
+        assert x < got[name][0] < x + 60 and y - 15 < got[name][1] < y, (name, got[name])

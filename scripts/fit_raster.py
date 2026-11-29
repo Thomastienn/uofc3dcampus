@@ -2,6 +2,8 @@
 
 Usage: python3 scripts/fit_raster.py [ID ...]   (no args = every building with such pages)
 Then check data/raster_fit_check/*.png (OSM in red over the page) and rerun build_layout.py.
+Floors in data/raster_fit_manual.json (same format, set by hand when OSM's footprint is too unlike
+the plan to fit) override the automatic fit.
 
 Needs data/osm.json (scripts/fetch_osm.py). Unscaled pages are raster images of two kinds:
 - map page: the usual north-up campus map, flattened (CWPH, HRIC). All buildings on it are matched
@@ -224,6 +226,8 @@ def main():
                 out[f["id"]] = {"kind": kind, "score": round(float(s), 3), "mpp": round(float(mpp), 6),
                                 "origin": [round(float(v), 3) for v in origin], "rot": round(float(np.radians(deg)), 5),
                                 "region": [float(v) for v in region]}
+    manual = DATA / "raster_fit_manual.json"
+    out.update(json.loads(manual.read_text()) if manual.exists() else {})
     doc = {"note": "pages without a scale bar fitted to OSM; world = origin + R(rot) * pagePt * mpp",
            "floors": dict(sorted(out.items()))}
     path.write_text(json.dumps(doc, indent=1))

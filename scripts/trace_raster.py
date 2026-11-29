@@ -4,7 +4,9 @@ Usage: python3 scripts/trace_raster.py [ID ...]   (no args = every building with
 Run after build_layout.py (needs each page's OSM fit), and again after parse_floorplans.py, which
 rewrites the building files without these. Then bake and build_graph.py treat them like vector floors.
 
-Only the walls of these pages are an image; their room numbers are vector text. So:
+Only the walls of these pages are an image; their room numbers are vector text. Pages without
+vector room numbers (MTH, ENE, HNSC: numbers baked into the image) get them by OCR (tesseract CLI);
+those spaces have no labelId and their centroid is where OCR read the number. So:
 - spaces: each room number seeds a region of the free (white) floor; regions grow until they meet,
   which happens at narrow places such as doorways. Kind comes from the label suffix. These spaces
   have no shapeIds (no path draws them); centroid is where the number is printed. Open-plan
@@ -14,7 +16,10 @@ Only the walls of these pages are an image; their room numbers are vector text. 
 """
 
 import json
+import re
+import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -26,6 +31,7 @@ from parse_floorplans import ROOM_LABEL, SUFFIX_KIND, area_centroid, rnd  # noqa
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 INK = 160  # grey below this is a drawn line
+LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)
 OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is not floor
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
@@ -34,7 +40,9 @@ SIMPLIFY_M = 0.2
 GROW_M = 0.2  # spaces stop at the wall's inner line; grow them so neighbours meet within build_graph's WALL gap
 SHAFT_M = 3.0  # stairs/elevators also cover this square on their number: wells are all tread lines, and
                # the number sits in the same spot every storey, so the floors' shafts overlap (build_graph links)
+HALL_M2 = 4.0  # unlabelled free floor kept as a walkable space when its core (floor shrunk by DOOR_M) is this big
 OUTLINE_GAP_M = 2.0  # entrances and gaps in the outer wall up to this wide still close the building outline
+OCR_WORD = re.compile(r"^(\d?)\d\d[A-Z]{0,2}$")  # "34", "124VA", "300RF"; group 1 is the storey digit
 
 
 def disk(m, mpx):
@@ -42,13 +50,51 @@ def disk(m, mpx):
     return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 
 
+def ocr_labels(img):
+    """Room numbers printed in a BGR plan -> {text: (x, y) px of the number's centre}."""
+    dark = (img.max(axis=2) < 100).astype(np.uint8)  # numbers are black; grey/red linework is lighter
+    h = cv2.connectedComponentsWithStats(dark)[2][1:, 3]
+    ch = int(np.bincount(h[(h >= 5) & (h <= 40)]).argmax())  # commonest blob height = character height
+    line = np.ones((1, int(1.5 * ch)), np.uint8)  # cut long lines off characters that touch them
+    dark &= ~(cv2.morphologyEx(dark, cv2.MORPH_OPEN, line) | cv2.morphologyEx(dark, cv2.MORPH_OPEN, line.T))
+    _, lab, st, _ = cv2.connectedComponentsWithStats(dark)
+    chars = np.r_[False, (st[1:, 3] >= 0.8 * ch) & (st[1:, 3] <= ch + 2) & (st[1:, 2] <= 1.5 * ch)][lab].astype(np.uint8)
+    words = cv2.connectedComponentsWithStats(cv2.dilate(chars, np.ones((1, ch // 2 * 2 + 1), np.uint8)))[2][1:, :4]
+    words = [(x, y, w, h) for x, y, w, h in words if ch <= w <= 7 * ch and h <= 1.6 * ch]
+    # every word crop (other ink blanked) on its own row of one sheet: one tesseract run per page
+    gray = np.where(cv2.dilate(chars, np.ones((3, 3), np.uint8)) > 0, cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), 255)
+    p, row = ch // 3, 3 * ch
+    sheet = np.full((row * (len(words) + 1), 9 * ch), 255, np.uint8)
+    for i, (x, y, w, h) in enumerate(words):
+        c = gray[max(0, y - p):y + h + p, max(0, x - p):x + w + p]
+        sheet[row * i + ch // 2:row * i + ch // 2 + c.shape[0], ch:ch + c.shape[1]] = c
+    big = cv2.resize(sheet, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)  # tesseract misreads small type (Z as 2)
+    tsv = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "6", "-c",
+                          "tessedit_char_whitelist=0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", "tsv"],
+                         input=cv2.imencode(".png", big)[1].tobytes(), capture_output=True, check=True).stdout.decode()
+    reads = {}
+    for r in tsv.splitlines()[1:]:
+        f = r.split("\t")
+        if len(f) == 12 and f[11].strip():
+            i = (int(f[7]) + int(f[9]) // 2) // 3 // row
+            reads[i] = reads.get(i, "") + f[11].strip()
+    ms = [(m, words[i]) for i, t in reads.items() if i < len(words) and (m := OCR_WORD.match(t))]
+    storey = Counter(m[1] for m, _ in ms).most_common(1)[0][0] if ms else None
+    found = {}
+    for m, (x, y, w, h) in ms:
+        if m[1] == storey:  # a stray first digit is a misread (a wall read as 4, a cut-off number)
+            found.setdefault(m[0], []).append((int(x + w // 2), int(y + h // 2)))
+    return {t: ps[0] for t, ps in found.items() if len(ps) == 1}  # read in two places: one is a misread
+
+
 def trace(img, labels, mpx):
     """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel.
     -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
-    ink = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) < INK
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    ink = gray < INK
     free = cv2.morphologyEx((~ink).astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0
-    # building = biggest blob of ink, door gaps closed, holes filled
-    lab, n = ndimage.label(cv2.morphologyEx(ink.astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
+    # building = biggest blob of linework, door gaps closed, holes filled
+    lab, n = ndimage.label(cv2.morphologyEx((gray < LINE).astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
     inside = ndimage.binary_fill_holes(lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1) if n else ~ink
 
     free &= inside
@@ -64,13 +110,18 @@ def trace(img, labels, mpx):
         if len(xs):
             k = np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2)
             by_core.setdefault(core_id[ys[k] + y0, xs[k] + x0], []).append((name, x, y))
-    names = [n for ls in by_core.values() for n, _, _ in ls]
-    seed = np.zeros(ink.shape, np.int32)  # core pixel -> 1-based index into names, 0 = unlabelled core
+    # unlabelled cores (corridors, halls whose number OCR missed) stay as int keys: routes pass through them
+    names = [n for ls in by_core.values() for n, _, _ in ls] + [c for c in np.nonzero(np.bincount(core_id.ravel()) * mpx ** 2 >= HALL_M2)[0].tolist()
+                                                             if c and c not in by_core]
+    seed = np.zeros(ink.shape, np.int32)  # core pixel -> 1-based index into names
     for c, ls in by_core.items():
         ys, xs = np.nonzero(core_id == c)
         # several labels in one core (open-plan desks): split it by nearest label
         d = (xs[:, None] - [x for _, x, _ in ls]) ** 2 + (ys[:, None] - [y for _, _, y in ls]) ** 2
         seed[ys, xs] = np.array([names.index(n) + 1 for n, _, _ in ls])[np.argmin(d, axis=1)]
+    lut = np.zeros(core_id.max() + 1, np.int32)
+    lut[[c for c in names if isinstance(c, int)]] = [i + 1 for i, c in enumerate(names) if isinstance(c, int)]
+    seed = np.where(seed > 0, seed, lut[core_id])
     # every free pixel joins the nearest core in its own connected free area (never across a wall)
     _, (iy, ix) = ndimage.distance_transform_edt(~cores, return_indices=True)
     area, _ = ndimage.label(free)
@@ -97,11 +148,11 @@ def trace(img, labels, mpx):
 
 
 def trace_floor(floor, fit):
-    """Writes spaces + walls into a raster floor; False when it has no image or room numbers."""
+    """Writes spaces + walls into a raster floor; False when it has no image or room numbers (vector or OCR)."""
     im = next((p for p in floor["primitives"] if p["kind"] == "image"), None)
     texts = [p for p in floor["primitives"] if p["kind"] == "text" and p["layer"] == "Room Numbers"
              and ROOM_LABEL.match(p["text"].strip())]
-    if not im or not texts:
+    if not im:
         return False
     img = cv2.imread(str(DATA / im["src"]))
     H, W = img.shape[:2]
@@ -119,16 +170,29 @@ def trace_floor(floor, fit):
         if name not in labels:
             labels[name] = to_px((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
             label_ids[name] = t["id"], [rnd((b[0] + b[2]) / 2), rnd((b[1] + b[3]) / 2)]
-    rooms, walls = trace(img[c0[1]:c1[1], c0[0]:c1[0]], labels, fit["mpp"] * ta / W)
+    crop = img[c0[1]:c1[1], c0[0]:c1[0]]
+    if not texts:
+        labels = ocr_labels(crop)
+        label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
+    if not labels:
+        return False
+    rooms, walls = trace(crop, labels, fit["mpp"] * ta / W)
 
     spaces = []
     for name, poly in rooms.items():
         polygon = [to_pt(x, y) for x, y in poly]
+        area, centre = area_centroid([tuple(v) for v in polygon])
+        if isinstance(name, int):  # unlabelled free floor: walkable, not searchable
+            spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": None, "kind": "corridor", "kindSource": "none",
+                           "shapeIds": [], "polygon": polygon, "centroid": [rnd(v) for v in centre],
+                           "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
+            continue
         kind = SUFFIX_KIND.get(name[-1])
         spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": name, "kind": kind or "unknown",
-                       "kindSource": "suffix" if kind else "none", "shapeIds": [], "labelId": label_ids[name][0],
+                       "kindSource": "suffix" if kind else "none", "shapeIds": [],
+                       **({"labelId": label_ids[name][0]} if label_ids[name][0] else {}),
                        "polygon": polygon, "centroid": label_ids[name][1],
-                       "areaM2": rnd(area_centroid([tuple(v) for v in polygon])[0] * fit["mpp"] ** 2, 2)})
+                       "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
     floor["spaces"] = spaces
     floor["walls"] = [[to_pt(a, b), to_pt(c, d)] for a, b, c, d in walls]
     return True
