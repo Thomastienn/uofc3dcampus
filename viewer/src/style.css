@@ -12,6 +12,7 @@ canvas {
 .labels {
   position: absolute;
   inset: 0;
+  z-index: 0; /* CSS2DRenderer gives tags z-indexes; contain them so the panels stay on top */
 }
 .labels.hidden .tag {
   display: none;
@@ -119,4 +120,92 @@ canvas {
   height: 9px;
   border-radius: 50%;
   flex: none;
+}
+.walk {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #ffffffee;
+  box-shadow: 0 1px 4px #0003;
+  display: grid;
+  gap: 4px;
+}
+.walk p {
+  margin: 0;
+}
+.walk .status {
+  font-variant-numeric: tabular-nums;
+}
+.walk-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.walk-row input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #c2410c;
+}
+.walk button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #c5ccd3;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.walk button:hover {
+  background: #e6ebf0;
+}
+.walk button:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 1px;
+}
+.walk .icon {
+  width: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.icon svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.minimap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 180px;
+  height: 180px;
+  border-radius: 6px;
+  background: #ffffffee;
+  box-shadow: 0 1px 4px #0003;
+  pointer-events: none;
+}
+.walk[hidden],
+.minimap[hidden] {
+  display: none;
+}
+.labels.looking {
+  cursor: grab;
+}
+.labels.looking:active {
+  cursor: grabbing;
+}
+/* phones: the panel spans the top, so the minimap sits above the playback bar */
+@media (max-width: 560px) {
+  .minimap {
+    top: auto;
+    bottom: 120px;
+    width: 120px;
+    height: 120px;
+  }
 }

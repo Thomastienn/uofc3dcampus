@@ -14,6 +14,7 @@ import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
 import { MAP_KINDS } from "./osmGround";
 import { merge, navigator } from "./nav";
+import { heading, track, type Track } from "./walk";
 import "./style.css";
 
 interface Layout {
@@ -127,8 +128,11 @@ addEventListener("resize", () => {
 /** Camera move in progress (see look); user input cancels it. */
 let flight: { t0: number; ms: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null = null;
 controls.addEventListener("start", () => (flight = null));
-renderer.setAnimationLoop(() => {
-  if (flight) {
+let lastFrame = performance.now();
+renderer.setAnimationLoop((now) => {
+  if (walk?.playing) play((now - lastFrame) / 1000);
+  lastFrame = now;
+  if (flight && !human) {
     const t = Math.min(1, (performance.now() - flight.t0) / flight.ms);
     const e = t * t * (3 - 2 * t); // smoothstep
     camera.position.lerpVectors(flight.p0, flight.p1, e);
@@ -136,7 +140,8 @@ renderer.setAnimationLoop(() => {
     if (t === 1) flight = null;
     dirty = true;
   }
-  if (!controls.update() && !dirty) return;
+  // in walk view the camera is placed by place(); controls.update() would turn it back to the map target
+  if (!(!human && controls.update()) && !dirty) return;
   dirty = false; // before rendering, so a change made during the render still gets a frame
   renderer.render(scene, camera);
   labels.render(scene, camera);
@@ -364,6 +369,7 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
   if (routeLine) routeLine.scale.y = explode;
+  place();
   redraw();
 };
 if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
@@ -387,7 +393,8 @@ let token = 0;
 /** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
 function showExteriors() {
   const on = $<HTMLInputElement>("tm").checked;
-  for (const [code, o] of exteriors) o.visible = on && code !== current?.id;
+  // in walk view, also the one the walker is in: from inside, its model would wall them in
+  for (const [code, o] of exteriors) o.visible = on && code !== current?.id && !(human && code === walkIn);
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }
@@ -632,7 +639,7 @@ let routeLine: Line2 | null = null;
 const routeMsg = $("rs");
 
 async function routeTo(b: Built, f: BuiltFloor, to: Room) {
-  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), redraw());
+  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), redraw());
   clear();
   if (!from) return void (routeMsg.textContent = "Pick a start room first.");
   const start = from;
@@ -653,6 +660,7 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
   routeLine.scale.y = explode;
   routeLine.renderOrder = 10;
   scene.add(routeLine);
+  startWalk(found.nodes, found.meters);
   const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
   const where = (n: NavNode) => (built.has(n.floorId.split("/")[0]) ? n.floorId.split("/")[0] : "outside");
   const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
@@ -665,6 +673,195 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
   const y = legs.length === 1 ? storeyY(found.nodes[0].floorId) * explode : 0;
   look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
 }
+
+// ---------- walk-through ----------
+
+const EYE = 1.6; // m: eye height of an average adult (about 1.7 m tall)
+const WALK_SPEED = 1.4; // m/s: average walking pace
+const ICON = {
+  play: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>`,
+  pause: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>`,
+};
+/** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
+let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
+/** Walk view: the camera at eye height on the route instead of the map camera. */
+let human = false;
+/** Building the walker is in ("" outside); its exterior is hidden in walk view. */
+let walkIn = "";
+/** Map camera to return to when leaving walk view. */
+let mapCam: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
+
+const marker = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1d4ed8, depthTest: false }));
+marker.renderOrder = 11; // over the route line
+const mini = document.createElement("canvas");
+mini.className = "minimap";
+mini.hidden = true;
+mini.setAttribute("role", "img");
+mini.setAttribute("aria-label", "Route minimap, north up");
+const bar = document.createElement("div");
+bar.className = "walk";
+bar.hidden = true;
+bar.innerHTML = `
+  <div class="walk-row">
+    <button id="wp" class="icon"></button>
+    <input id="ws" type="range" min="0" step="0.1" value="0" aria-label="Distance along route">
+    <button id="wm">Walk view</button>
+  </div>
+  <p class="status" id="wt" aria-live="off"></p>
+  <p class="hint" id="wh" hidden>Drag to look around, scroll to move along the route.</p>`;
+app.append(mini, bar);
+const wq = <T extends HTMLElement>(id: string) => bar.querySelector<T>("#" + id)!;
+const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws"), modeBtn = wq<HTMLButtonElement>("wm");
+const walkMsg = wq("wt"), walkHint = wq("wh");
+playBtn.onclick = () => setPlaying(!walk?.playing);
+scrub.oninput = () => walk && ((walk.s = +scrub.value), place());
+modeBtn.onclick = () => setHuman(!human);
+
+function startWalk(nodes: NavNode[], meters: number) {
+  const t = track(nodes.map((n) => [n.point[0], storeyY(n.floorId), n.point[1]]));
+  walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
+  scrub.max = String(t.length);
+  bar.hidden = mini.hidden = false;
+  scene.add(marker);
+  setPlaying(false);
+  place();
+}
+
+function endWalk() {
+  if (!walk) return;
+  if (human) setHuman(false);
+  walk = null;
+  marker.removeFromParent();
+  bar.hidden = mini.hidden = true;
+}
+
+function setPlaying(on: boolean) {
+  if (!walk) return;
+  if (on && walk.s >= walk.track.length) walk.s = 0; // at the end: play again from the start
+  walk.playing = on;
+  playBtn.innerHTML = on ? ICON.pause : ICON.play;
+  playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+}
+
+/** Advance playback by dt seconds; capped so a tab coming back from the background does not jump. */
+function play(dt: number) {
+  const w = walk!;
+  w.s = Math.min(w.track.length, w.s + Math.min(dt, 0.5) * WALK_SPEED);
+  if (w.s >= w.track.length) setPlaying(false);
+  place();
+}
+
+function setHuman(on: boolean) {
+  if (!walk) return;
+  human = on;
+  controls.enabled = !on;
+  flight = null;
+  if (on) {
+    mapCam = { pos: camera.position.clone(), target: controls.target.clone() };
+    walk.turn = walk.pitch = 0;
+  } else if (mapCam) {
+    camera.position.copy(mapCam.pos);
+    controls.target.copy(mapCam.target);
+  }
+  camera.near = on ? 0.1 : 1; // 1 m would clip the walls the walker passes
+  camera.updateProjectionMatrix();
+  modeBtn.textContent = on ? "Map view" : "Walk view";
+  walkHint.hidden = !on;
+  labels.domElement.classList.toggle("looking", on);
+  showExteriors();
+  place();
+}
+
+/** Put the marker (map view) or the camera (walk view) at the walked distance; update the readout and minimap. */
+function place() {
+  if (!walk) return;
+  const { p: [x, y, z], i } = walk.track.at(walk.s);
+  walk.yaw = heading(walk.track, walk.s) ?? walk.yaw;
+  if (human) {
+    camera.position.set(x, y * explode + EYE, z);
+    camera.rotation.set(walk.pitch, walk.yaw + walk.turn, 0, "YXZ");
+  }
+  marker.position.set(x, y * explode + 1.2, z);
+  marker.visible = !human;
+  const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
+  if ((b ? bid : "") !== walkIn) {
+    walkIn = b ? bid : "";
+    if (human) showExteriors();
+  }
+  scrub.value = String(walk.s);
+  const where = b ? `${bid} floor ${b.floors.find((f) => f.id === n.floorId)?.level ?? "?"}` : "Outside";
+  // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
+  walkMsg.textContent = `${where} · ${Math.round((walk.s / (walk.track.length || 1)) * walk.meters)} of ${Math.round(walk.meters)} m`;
+  drawMini(x, z, i);
+  redraw();
+}
+
+/** North-up plan of the route: walked part solid, the rest faded, start and end dots, the walker as an arrow. */
+function drawMini(x: number, z: number, seg: number) {
+  const w = walk!, pts = w.track.pts, size = mini.clientWidth, d = devicePixelRatio;
+  if (mini.width !== size * d) mini.width = mini.height = size * d;
+  const c = mini.getContext("2d")!;
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.clearRect(0, 0, size, size);
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]);
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  const k = (size - 28) / Math.max(x1 - x0, z1 - z0, 20);
+  // canvas y grows down like world z (south), so north is up
+  const to = (px: number, pz: number): [number, number] => [size / 2 + (px - (x0 + x1) / 2) * k, size / 2 + (pz - (z0 + z1) / 2) * k];
+  const line = (ps: [number, number][], style: string) => {
+    c.beginPath();
+    for (const p of ps) c.lineTo(...p);
+    c.strokeStyle = style;
+    c.stroke();
+  };
+  c.lineJoin = c.lineCap = "round";
+  c.lineWidth = 3;
+  line(pts.map((p) => to(p[0], p[2])), "#c2410c55");
+  line([...pts.slice(0, seg + 1).map((p) => to(p[0], p[2])), to(x, z)], "#c2410c");
+  const dot = ([px, py]: [number, number], fill: string) => {
+    c.beginPath();
+    c.arc(px, py, 4, 0, 7);
+    c.fillStyle = fill;
+    c.fill();
+  };
+  dot(to(pts[0][0], pts[0][2]), "#16a34a");
+  dot(to(pts[pts.length - 1][0], pts[pts.length - 1][2]), "#c2410c");
+  c.translate(...to(x, z));
+  c.rotate(-(human ? w.yaw + w.turn : w.yaw)); // camera looks along (-sin yaw, -cos yaw) in x, z
+  c.beginPath();
+  c.moveTo(0, -8);
+  c.lineTo(5.5, 6);
+  c.lineTo(0, 3);
+  c.lineTo(-5.5, 6);
+  c.closePath();
+  c.fillStyle = "#1d4ed8";
+  c.strokeStyle = "#fff";
+  c.lineWidth = 1.5;
+  c.fill();
+  c.stroke();
+}
+
+// walk view: drag turns the view (grab-the-world, like street view), the wheel scrubs along the route
+let drag: { x: number; y: number } | null = null;
+labels.domElement.addEventListener("pointerdown", (e) => {
+  if (!human) return;
+  drag = { x: e.clientX, y: e.clientY };
+  labels.domElement.setPointerCapture(e.pointerId);
+});
+labels.domElement.addEventListener("pointermove", (e) => {
+  if (!human || !drag || !walk) return;
+  walk.turn += (e.clientX - drag.x) * 0.005;
+  walk.pitch = THREE.MathUtils.clamp(walk.pitch + (e.clientY - drag.y) * 0.005, -1.4, 1.4);
+  drag = { x: e.clientX, y: e.clientY };
+  place();
+});
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
+labels.domElement.addEventListener("wheel", (e) => {
+  if (!human || !walk) return;
+  e.preventDefault();
+  walk.s = THREE.MathUtils.clamp(walk.s + e.deltaY * 0.02, 0, walk.track.length);
+  place();
+}, { passive: false });
 
 // ---------- load ----------
 

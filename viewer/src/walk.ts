@@ -1,0 +1,26 @@
+type P3 = [number, number, number];
+
+/** A route walked at constant speed: `at(s)` is the point s metres along it and the index of the segment it is on. */
+export function track(pts: P3[]) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(...([0, 1, 2].map((k) => pts[i][k] - pts[i - 1][k]) as P3)));
+  const length = cum[cum.length - 1];
+  const at = (s: number): { p: P3; i: number } => {
+    if (pts.length < 2) return { p: [...pts[0]], i: 0 };
+    s = Math.min(Math.max(s, 0), length);
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < s) i++;
+    const t = (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+    return { p: [0, 1, 2].map((k) => pts[i - 1][k] + (pts[i][k] - pts[i - 1][k]) * t) as P3, i: i - 1 };
+  };
+  return { pts, length, at };
+}
+export type Track = ReturnType<typeof track>;
+
+/** Camera yaw (three.js looks down -z) facing along the route at s, from points 2 m behind and ahead so corners turn smoothly.
+ *  Null where the route is nearly vertical (stairs, elevators): keep the last heading. */
+export function heading(t: Track, s: number): number | null {
+  const [a, b] = [t.at(s - 2).p, t.at(s + 2).p];
+  const dx = b[0] - a[0], dz = b[2] - a[2];
+  return Math.hypot(dx, dz) < 0.3 ? null : Math.atan2(-dx, -dz);
+}
