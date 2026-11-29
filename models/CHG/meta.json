@@ -1,0 +1,28 @@
+{
+  "building": "CHG",
+  "centroid_latlon": [
+    51.0770468,
+    -114.1302109
+  ],
+  "height_m": 11.0,
+  "triangles": 566,
+  "bytes": 9132,
+  "bytes_with_texture": 169264,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": null,
+  "footprint": "plan floor 01 outline (data/layout.json), cross-checked with OSM way/4976659 University Theatre (ODbL), IoU ~0.88",
+  "notes": "Craigie Hall Block G = University Theatre; stops 5 cm short of CHF; stage box extent and hall height inferred"
+}
