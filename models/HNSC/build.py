@@ -25,32 +25,54 @@ REFS = 0                        # committable reference photos in refs/
 # Fit one per committable photo; the overview is always rendered.
 CAMERAS = {}
 # Guessed (not fitted) cameras for view-only photos; renders go to renders/view_only/.
-VO_CAMERAS = {"vo_spring2023_037": (((100.0, 8.0, 1.6), (45.0, 25.0, 11.0), 24.0), (760, 456))}
+# Least-squares fits (scipy, camera height held) on view-only photos; pixel picks at full size.
+# 037 (ENE end, 1500 x 600): N corner ground/clerestory/top, E corner top/apex, A-frame leg foot; camera
+# 4 m up and kept off the NW face plane (not visible in the photo). rms 10.6 px; wall top 20.5-21.5 fits best.
+# vstrat (SE face, 1140 x 760): E corner top/apex, leg foot, plus wall-top, base and clerestory points
+# sliding along the SE face; camera 1.7 m up. rms 8.2 px.
+VO_CAMERAS = {"vo_037": ({"loc": (78.1, 62.9, 4.0), "euler": (1.7332, 0.0099, -3.7018), "lens": 18.57}, (1500, 600)),
+              "vo_vstrat": ({"loc": (80.29, -21.47, 1.7), "euler": (1.7436, -0.0333, 1.0963), "lens": 31.18}, (1140, 760))}
 
 
 # -------------------------------------------------------------------- BUILD ----
 # Hunter Student Commons (DIALOG, 2022): 4-storey glass box on the old MacKimmie Block site.
-# Main bar ~84 x 31 m (WSW-ENE) plus a ~31 x 22 m wing running SSE to MacKimmie Tower.
-# Footprint = OSM way/990521865 as-is (no geo-registered plans; see refpack/REFS.md).
-F1 = 5.2                        # ground storey, from vo photo proportions
-UP = 4.7                        # storeys 2-4
-Z_ROOF = F1 + 3 * UP            # 19.3
-PARA = 1.2
-HEIGHT = 23.0                   # top of the roof trellis frame
+# Main bar ~84 x 31 m (WSW-ENE) plus a ~22 x 20 m wing running SSE to MacKimmie Tower.
+# Footprint = OSM way/990521865 as-is; it matches the lean-corrected Esri roof (refpack/REFS.md).
+F1 = 5.6                        # ground storey: 0.29 of the wall height at the N corner (photo 037)
+UP = 4.6                        # storeys 2-4
+Z_ROOF = F1 + 3 * UP            # 19.4
+PARA = 1.1                      # wall top 20.5 m; MT's HNSC_TOP depends on this
+Z_TOP = Z_ROOF + PARA
 
 # Bar frame from OSM: u along the bar (ENE), v across it (SSE); extents in metres.
 UAX, VAX = (0.867, 0.498), (0.498, -0.867)
 BAR_U, BAR_V = (-28.0, 56.4), (-16.0, 14.8)
+# Roof trellis: one plane rising toward the ENE end (photos 037, vstrat, KH 142630), top of the edge beam
+# 1.2 m over the wall top at the WSW end and 3.0 m at the ENE end; 2.5 m overhang at the ENE end.
+TR_U, TR_V = (BAR_U[0] - 1.2, BAR_U[1] + 2.5), (BAR_V[0] - 1.2, BAR_V[1] + 1.2)
+TR_Z = (Z_TOP + 1.2, Z_TOP + 3.0)
+TR_D = 0.6                      # edge beam depth
+HEIGHT = TR_Z[1]
+
+# A-frame entrance: the E corner is cut by a glazed triangle from the ground 6.5 m along each face
+# up to an apex on the corner edge at 10 m (photos 043, 037, vstrat).
+CORNER, CUT_D, CUT_H = (56.27, 15.43), 6.5, 10.0
 
 
 def bar_pt(u, v):
     return (UAX[0] * u + VAX[0] * v, UAX[1] * u + VAX[1] * v)
 
 
-def bar_ring(du=0.0, dv=0.0):
-    (u0, u1), (v0, v1) = BAR_U, BAR_V
-    return mk.ring([bar_pt(u0 - du, v0 - dv), bar_pt(u1 + du, v0 - dv),
-                    bar_pt(u1 + du, v1 + dv), bar_pt(u0 - du, v1 + dv)])
+def uv_of(x, y):
+    return (x * UAX[0] + y * UAX[1], x * VAX[0] + y * VAX[1])
+
+
+def tr_z(u):
+    return TR_Z[0] + (u - TR_U[0]) / (TR_U[1] - TR_U[0]) * (TR_Z[1] - TR_Z[0])
+
+
+def urect(u0, u1, v0, v1):
+    return mk.ring([bar_pt(u0, v0), bar_pt(u1, v0), bar_pt(u1, v1), bar_pt(u0, v1)])
 
 
 def hbox(B, ring, z0, z1, tile):
@@ -59,53 +81,116 @@ def hbox(B, ring, z0, z1, tile):
     B.poly(ring, z0, tile, up=False)
 
 
+def sbox(B, ring, dz, tile):
+    """Closed box whose top follows the trellis slope (z = tr_z(u)) and is dz deep."""
+    top = [(*p, tr_z(uv_of(*p)[0])) for p in ring]
+    bot = [(x, y, z - dz) for x, y, z in top]
+    n = len(ring)
+    for i in range(n):
+        j = (i + 1) % n
+        q = [bot[i], bot[j], top[j], top[i]]
+        B.face(q, B.uv_flat(tile, q))
+    B.face(top, B.uv_flat(tile, top), facing=(0, 0, 1))
+    B.face(bot, B.uv_flat(tile, bot), facing=(0, 0, -1))
+
+
+def cut_quad(W, u0, u1, z0, z1, tile, tint):
+    """W.quad minus the A-frame corner triangle (z < CUT_H * (1 - |u - uc| / CUT_D))."""
+    uc = 0.0 if math.dist(W.a, CORNER) < 0.1 else (W.L if math.dist(W.p(W.L, 0, 0)[:2], CORNER) < 0.1 else None)
+    ua = None if uc is None else (CUT_D if uc == 0 else W.L - CUT_D)
+    if uc is None or z0 >= CUT_H or (u1 <= ua if uc > ua else u0 >= ua):    # clear of the cut
+        return W.quad(u0, u1, z0, z1, tile, tint=tint)
+    if u0 < ua < u1:            # split at the foot of the leg, then clip the corner side
+        for a, b in ((u0, ua), (ua, u1)):
+            cut_quad(W, a, b, z0, z1, tile, tint)
+        return
+    h = lambda u: CUT_H * (1 - abs(u - uc) / CUT_D)
+    poly, pts = [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], []
+    for k in range(4):          # Sutherland-Hodgman against z >= h(u)
+        (ua_, za), (ub, zb) = poly[k], poly[(k + 1) % 4]
+        da, db = za - h(ua_), zb - h(ub)
+        if da >= 0:
+            pts.append((ua_, za))
+        if da * db < 0:
+            t = da / (da - db)
+            pts.append((ua_ + t * (ub - ua_), za + t * (zb - za)))
+    if len(pts) < 3:
+        return
+    T = mk.TRIM["tiles"][tile]
+    b, t = W.B.strip(tile)
+    k = math.floor(u0 / T["width_m"])
+    W.B.face([W.p(u, 0, z) for u, z in pts],
+             [(u / T["width_m"] - k, b + (z - z0) / (z1 - z0) * (t - b)) for u, z in pts], tint)
+
+
 def build():
     fp = mk.ring(O["osm_footprint"])
     B = mk.Builder()
     rng = random.Random(1)
-    beige = (0.86, 0.84, 0.79)
+    beige = (0.80, 0.78, 0.74)
     for W in mk.walls(B, fp):
-        W.quad(0, None, 0, F1, "panel_white", tint=tuple(c * rng.uniform(0.93, 1.0) for c in beige))
-        # Glass with fritted PV panels in a loose checker: pick pale or dark grey glass per 3.5 m bay.
+        v_mid = uv_of(*W.p(W.L / 2, 0, 0)[:2])[1]
+        wing = v_mid > BAR_V[1] + 0.5
+        # Fritted PV panels: dense on the SE face, sparse on the ENE end, none on the glazed wing.
+        pv = 0.0 if wing else 0.45 if W.n[1] < -0.8 else 0.12 if W.n[0] > 0.8 else 0.25
+        if wing:
+            cut_quad(W, 0, W.L, 0, F1, "storefront", (1, 1, 1))
+        else:
+            # Opaque panels with a dark glazed clerestory in the top 2 m (photos 037, vstrat).
+            cut_quad(W, 0, W.L, 0, F1 - 2.0, "panel_white", tuple(c * rng.uniform(0.95, 1.0) for c in beige))
+            cut_quad(W, 0, W.L, F1 - 2.0, F1, "curtain_grey", (0.8, 0.8, 0.8))
         n = max(1, round(W.L / 3.5))
         for i in range(n):
             u0, u1 = W.L * i / n, W.L * (i + 1) / n
             for k in range(3):
                 z0 = F1 + k * UP
-                tile = "curtain_grey" if rng.random() < 0.25 else "glass_pale"
-                W.quad(u0, u1, z0, z0 + UP, tile, tint=mk.jitter(rng, 0.9, 1.0))
+                tile = "curtain_grey" if rng.random() < pv else "glass_pale"
+                cut_quad(W, u0, u1, z0, z0 + UP, tile, mk.jitter(rng, 0.9, 1.0))
+        if wing and W.n[0] > 0.8 and W.L > 12:     # cantilevered glass box over the plaza entrance (photo 010)
+            W.box(W.L / 2 - 3.0, W.L / 2 + 3.0, F1, F1 + 1.6 * UP, 0.05, 2.5, "metal_light")
     mk.parapet(B, fp, Z_ROOF, h=PARA, t=0.3, outer="metal_light", inner="grey_mid",
                cap="metal_light", roof="roof_membrane")
 
-    # Three tilted skylight drums ("vessels") on the bar roof, positions from the satellite view.
-    for x, y in ((18.0, 1.0), (26.0, 6.4), (37.6, 12.4)):
+    # A-frame: glazed triangle across the cut corner plus two white legs.
+    Ws = [W for W in mk.walls(B, fp) if math.dist(W.a, CORNER) < 0.1 or math.dist(W.p(W.L, 0, 0)[:2], CORNER) < 0.1]
+    A, Bp = [(W.p(CUT_D, 0, 0) if math.dist(W.a, CORNER) < 0.1 else W.p(W.L - CUT_D, 0, 0)) for W in Ws]
+    P = (*CORNER, CUT_H)
+    out = (CORNER[0] - (A[0] + Bp[0]) / 2, CORNER[1] - (A[1] + Bp[1]) / 2, 0.0)
+    bs, bt = B.strip("curtain_clear")
+    w = math.dist(A, Bp)
+    tri = [A, Bp, P]
+    B.face(tri, [(0, bs), (w / 6.0, bs), (w / 12.0, bt)], facing=(*out[:2], 0.5))
+    for f in (A, Bp):           # legs: 0.5 m strips 0.15 m proud of the glass
+        nrm = math.hypot(out[0], out[1])
+        o = (out[0] / nrm * 0.15, out[1] / nrm * 0.15)
+        g = 0.5 / math.dist(f, P)
+        q0, q1 = (f[0] + o[0], f[1] + o[1], f[2]), (P[0] + o[0], P[1] + o[1], P[2])
+        m = (Bp if f is A else A)
+        s = ((m[0] - f[0]) * g, (m[1] - f[1]) * g, 0.0)
+        q = [q0, q1, (q1[0] + s[0], q1[1] + s[1], q1[2] - 0.5), (q0[0] + s[0], q0[1] + s[1], q0[2])]
+        B.face(q, B.uv_flat("metal_light", q), facing=(*out[:2], 0.5))
+
+    # Three tilted skylight drums ("vessels"); Esri positions corrected for the image lean.
+    for x, y in ((9.9, 0.8), (18.5, 6.0), (29.9, 12.0)):
         oct8 = [(x + 3.0 * math.cos(math.pi * j / 4 + 0.39), y + 3.0 * math.sin(math.pi * j / 4 + 0.39)) for j in range(8)]
         mk.prism(B, oct8, Z_ROOF, Z_ROOF + 2.5, "metal_light", top="glass_black")
 
-    # Open steel roof trellis over the bar: perimeter frame, cross beams every ~10 m, corner posts.
-    z0, z1 = HEIGHT - 0.6, HEIGHT
-    outer, inner = bar_ring(1.2, 1.2), bar_ring(0.2, 0.2)
-    mk.extrude(B, outer, [(z0, z1, "metal_light")], roof=None)
-    B.ribbon(outer, inner, z1, "white", up=True)
-    B.ribbon(outer, inner, z0, "grey_mid", up=False)
-    (u0, u1), (v0, v1) = BAR_U, BAR_V
-    nb = 8
+    # Open steel roof trellis over the whole bar (not the wing), one sloped plane: edge beams,
+    # cross beams every ~8 m, two long purlins, posts down to the parapet at the corners.
+    (u0, u1), (v0, v1) = TR_U, TR_V
+    e = 0.35
+    for a, b, c, d in ((u0, u1, v0, v0 + e), (u0, u1, v1 - e, v1), (u0, u0 + e, v0, v1), (u1 - e, u1, v0, v1)):
+        sbox(B, urect(a, b, c, d), TR_D, "metal_light")
+    nb = 11
     for i in range(1, nb):
         u = u0 + (u1 - u0) * i / nb
-        beam = mk.ring([bar_pt(u - 0.2, v0), bar_pt(u + 0.2, v0), bar_pt(u + 0.2, v1), bar_pt(u - 0.2, v1)])
-        hbox(B, beam, z0 + 0.2, z1, "metal_light")
-    for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
-        post = mk.ring([bar_pt(u - 0.2, v - 0.2), bar_pt(u + 0.2, v - 0.2), bar_pt(u + 0.2, v + 0.2), bar_pt(u - 0.2, v + 0.2)])
-        mk.prism(B, post, Z_ROOF + PARA, z0, "metal_light", top=None)
-
-    # A-frame glazed entrance on the bar's SE face near the ENE end [inferred placement].
-    W = max((w for w in mk.walls(B, fp) if w.n[1] < -0.8), key=lambda w: w.L)
-    c, hw, dep, apex = W.L - 9.0, 4.5, 3.0, 11.0
-    l0, l1, top0, top1 = W.p(c - hw, dep, 0), W.p(c + hw, dep, 0), W.p(c, dep, apex), W.p(c, 0.05, apex)
-    b0, b1 = W.p(c - hw, 0.05, 0), W.p(c + hw, 0.05, 0)
-    B.face([l0, l1, top0], B.uv_flat("glass_black", [0, 0, 0]), facing=(W.n[0], W.n[1], 0))
-    B.face([b0, l0, top0, top1], B.uv_flat("metal_light", [0] * 4), facing=(-W.d[0], -W.d[1], 0.5))
-    B.face([l1, b1, top1, top0], B.uv_flat("metal_light", [0] * 4), facing=(W.d[0], W.d[1], 0.5))
+        sbox(B, urect(u - 0.15, u + 0.15, v0 + e, v1 - e), TR_D - 0.15, "metal_light")
+    for v in (v0 + (v1 - v0) / 3, v0 + 2 * (v1 - v0) / 3):
+        sbox(B, urect(u0 + e, u1 - e, v - 0.15, v + 0.15), TR_D - 0.15, "metal_light")
+    (a0, a1), (b0, b1) = BAR_U, BAR_V
+    for u, v in ((a0, b0), (a1, b0), (a1, b1), (a0, b1)):
+        post = urect(u - 0.2, u + 0.2, v - 0.2, v + 0.2)
+        mk.prism(B, post, Z_TOP, tr_z(u) - TR_D, "metal_light", top=None)
     return mk.finish(B, CODE)
 
 

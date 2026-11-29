@@ -2,10 +2,10 @@
 
 Hunter Student Commons, University of Calgary (460 Campus Lane NW). New 4-storey building of
 glass, concrete and steel on the site of the 1963 MacKimmie Block (demolished summer 2020);
-opened fall 2022. Architect DIALOG, structure Entuitive, contractor Stuart Olson. Part of the
-net-zero-carbon MacKimmie Complex with MacKimmie Tower (MT), which it adjoins to the SSE.
-Facade: glass curtain wall with vertical fritted PV panels, an open steel trellis frame over
-the roof, three tilted skylight drums ("vessels") over the atrium.
+opened October 2022. Architect DIALOG, structure Entuitive, contractor Stuart Olson. Part of the
+net-zero-carbon MacKimmie Complex with MacKimmie Tower (MT), which its SSE wing adjoins.
+Facade: double-skin glass curtain wall with fritted PV panels, an open steel trellis over the
+roof, three tilted skylight drums ("vessels") over the atrium, an A-frame entrance at the E corner.
 
 Marks: **[seen]** = visible in a listed photo, **[plan]** = read from the floor plans,
 **[inferred]** = deduced, not seen.
@@ -19,52 +19,67 @@ No committable photo exists (see `../refs/SOURCES.md`). View-only photos in `../
 
 | File | Face / viewpoint | Features |
 |---|---|---|
-| vo_uc_spring2023_037.jpg | ENE short face, from the E lawn by the Prairie Chicken sculpture; SE face raking at left, MT behind | 4 storeys: beige opaque ground storey with "Hunter Student Commons" sign, 3 glass storeys, light metal top band, steel trellis frame overhanging the roof edge, inclined strut at the S corner |
-| vo_uc_dsc06347.jpg | A long face, from the lawn, ~40 m. Which long face is not certain | White panelled ground storey, glass with checker of PV panels above, angled glazed entrance pod at right end, trellis above |
-| vo_uc_220914_043.jpg | A-frame glazed entrance, close; face not certain | Triangular glazed gable ~2 storeys tall, low glass volume at left |
-| vo_uc_spring2023_010.jpg | Entrance plaza between MT (left) and HNSC (right) | Glazed link with a cantilevered box |
-| vo_esri_sat.jpg | Roof, satellite | Trellis grid over the whole bar, three round skylight drums near the SE edge, plain white roof on the SSE wing |
+| vo_uc_spring2023_037.jpg | ENE end from the E lawn (Prairie Chicken sculpture); MT behind | Beige opaque ground storey with a dark glazed band in its top ~30 %, 3 glass storeys, trellis 3-4 m above the wall top and overhanging the ENE end, A-frame leg at the E corner. Camera fit `vo_037` |
+| vo_uc_vstrat_ext.jpg | SE face of the bar from the SE path | Dense PV checker on storeys 2-4, white ground storey with a row of small windows and a glazed band above, A-frame at the E corner, trellis. Camera fit `vo_vstrat` |
+| vo_uc_dsc06347.jpg | SE face, frontal, from the lawn | Same as above; A-frame leg from about storey 3 down to the ground |
+| vo_uc_220914_043.jpg | E corner, close, from the plaza | A-frame portal on the corner, apex ~10 m, legs ~6-7 m along each face; corner edge continues above the apex |
+| vo_kh_142630.jpg | SE face and ENE end from the SSE, long lens, MT at left | Trellis rises toward the ENE end (1-1.5 m over the wall top at the WSW end, ~3 m at the ENE end); the SSE wing is about bar height with a flat roof |
+| vo_uc_spring2023_010.jpg | Plaza between MT and the wing | Wing ENE face: 4-storey glazing, glazed entrances, cantilevered box at storeys 2-3 |
+| vo_uc_launch_mk2_6952.jpg | ENE end from the lawn, launch day | Same face as 037 |
+| vo_esri_sat.jpg | Roof, Esri World Imagery, 150 x 150 m | Trellis over the whole bar (not the wing), three elliptical skylight drums, plain white wing roof, small pods along the NW face |
 
-Coverage per face: ENE end 1 view-only, one long face 1-2 view-only, roof 1 (satellite).
-WSW end, the SSE wing faces and the NW face: 0 photos.
+Coverage per face: ENE end 3 photos, SE face of the bar 4, E corner (A-frame) 4, wing ENE face 1,
+roof 1 (satellite). WSW end, NW face and the wing's WSW face: 0 photos.
 
-## Plans
+## Satellite lean
 
-`data/HNSC.json` holds the UCalgary wayfinding plans for floors 1-4 (2022) as raster images
-only (no floor-outline vectors), and `data/layout.json` has no placement for them, so
-`extract_plans.py` produced only `plans/osm.png` and `outlines.json` (OSM footprint). Read by
-eye, the four plans show the same T shape on every floor: a bar with a wing off its long side
-near one end, and small angled pods on the other long face. This matches the OSM ring
-(bar ~84 x 31 m, wing ~31 x 22 m, notches on the NW face). [plan]
+The Esri tile is off-nadir: MT's roof (69 m above ground, city data) sits 25.7 m E and 2.2 m N of its
+base, so roof features move 0.367 m E and 0.032 m N per metre of height. With that shift at 21 m the
+OSM ring matches the roof edge of the bar and the wing, so the OSM footprint is kept as is. The first
+pass placed the drums without this correction, about 8 m too far ENE.
+
+## Heights
+
+The City of Calgary "3D Buildings - Citywide" set predates HNSC. Inside the HNSC footprint it still holds
+the demolished MacKimmie Block (struct 1557102, ground 1108.3 m, rooftop 1129.86 m) and a low
+structure (4890, rooftop 1119.25 m), so it cannot give HNSC heights. Ground there is 1108.2-1109.3 m,
+so the site is flat.
+
+Photo measurements: at the N corner in 037 the ground storey is 0.29 of the wall height, with the dark
+glazed band in its top 2 m. At the E corner in vstrat the A-frame apex is 0.51 of the wall height. A
+least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 20.5-21.5 m (rms
+10.6 px at 20.5 m; rms 14 px at 19.5 m). The model keeps 20.5 m so MT's `HNSC_TOP` is unchanged.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| Footprint | OSM ring as-is, all floors (plans show the same outline on floors 1-4) | [plan] |
-| Storeys | 4 (plans 1-4; photo) | [seen] |
-| Ground storey | 5.2 m (photo proportion: ground band ~1.1 x an upper storey) | [seen], height [inferred] |
-| Storeys 2-4 | 4.7 m each; roof at 19.3 m | [inferred] from photo proportion (face height ~0.7 x 30.5 m width) |
-| Parapet | 1.2 m, light metal | [seen] |
-| Roof trellis | frame 1.2 m beyond the bar walls, top at 23.0 m, 7 cross beams, corner posts. Real frame is a fine grid and looks inclined; modelled flat | [seen] (sat + photo), height [inferred] |
-| Skylight drums | 3, r 3 m, 2.5 m tall, at (18, 1), (26, 6.4), (37.6, 12.4) | [seen] sat |
-| SSE wing | same height as the bar, plain roof | [plan] + sat; height [inferred] |
-| A-frame entrance | on the bar's SE face, 9 m from the ENE end, 9 m wide, apex 11 m | [seen] shape, placement [inferred] |
-| Basement | none exposed; site is flat | [inferred] |
+| Footprint | OSM ring as-is; matches the lean-corrected roof | [seen] sat |
+| Storeys | 4 | [seen] |
+| Ground storey | 5.6 m: opaque panels to 3.6 m, dark glazed band 3.6-5.6 m | [seen] 037, vstrat |
+| Storeys 2-4 | 4.6 m each; roof slab 19.4 m | [seen] proportion |
+| Parapet / top band | 1.1 m, light metal; wall top 20.5 m | [seen] |
+| Roof trellis | one plane over the whole bar, edge-beam top 21.7 m at the WSW end to 23.5 m at the ENE end; overhang 1.2 m, 2.5 m at the ENE end; 10 cross beams, 2 purlins, corner posts. The real grid is much finer | [seen] 037, vstrat, KH, sat; heights from photo proportion |
+| Skylight drums | 3, r 3 m, 2.5 m tall, at (9.9, 0.8), (18.5, 6.0), (29.9, 12.0). Real drums are tilted (elliptical from above) | [seen] sat |
+| SSE wing | bar height, flat roof, no trellis | [seen] KH, 010, sat |
+| Wing ENE face | glass storeys, glazed ground storey, cantilevered box 6 x 2.5 m at 5.6-13 m | [seen] 010; box position [inferred] |
+| A-frame entrance | E corner cut by a glazed triangle: ground 6.5 m along each face, apex 10 m on the corner edge; white legs | [seen] 043, 037, vstrat |
+| Basement | none exposed; flat site | [seen] city ground elevations |
 
 ## Materials
 
 | Item | Tile | Mark |
 |---|---|---|
-| Ground storey | `panel_white` tinted beige (0.86, 0.84, 0.79) | [seen] on ENE end and one long face; other faces [inferred] |
-| Storeys 2-4 | `glass_pale`, 25 % of 3.5 m bays `curtain_grey` for the PV frit checker | [seen]; WSW end, wing and NW face [inferred] |
-| Parapet, trellis, drums | `metal_light`; drum tops `glass_black` | [seen] |
+| Ground storey | `panel_white` tinted beige-grey (0.80, 0.78, 0.74); `curtain_grey` band on top | [seen] ENE end and SE face; NW face and WSW end [inferred] |
+| Storeys 2-4 | `glass_pale`, PV frit bays `curtain_grey`: 45 % SE face, 12 % ENE end, 25 % elsewhere | [seen] SE, ENE; NW face and WSW end [inferred] |
+| Wing | `storefront` ground storey, `glass_pale` above | [seen] ENE face in 010; other wing faces [inferred] |
+| Parapet, trellis, drums, A-frame legs | `metal_light`; drum tops `glass_black`; A-frame glass `curtain_clear` | [seen] |
 | Roof | `roof_membrane` | [seen] sat |
 
-## Warnings
+## Remaining [inferred]
 
-- Esri imagery suggests the bar's WSW end (~10 m) may be lower or differently built than the
-  rest (dark roof there, a low glass volume beside the A-frame in vo_uc_220914_043). The plans
-  show the bar full length on every floor, so it is modelled at full height. [inferred]
-- No camera fit was possible (no committable photo). `VO_CAMERAS` holds one guessed view for a
-  view-only check (`renders/view_only/`).
+- NW face and WSW end: no photo. The satellite shows small pods along the NW face (in the OSM ring);
+  materials copy the other faces.
+- Wing WSW face and the wing's link to MT: no photo.
+- The cantilevered box position on the wing.
+- Trellis grid density and exact heights (proportion only, no fitted point on the trellis).
