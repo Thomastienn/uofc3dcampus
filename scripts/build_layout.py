@@ -13,6 +13,8 @@ get a weak anchor: floor outline centre ~ W_B. Least squares, drop observations 
 Floors of one building are also tied by their stairs, which keep their number up the building
 (201X -> 301X):  O_p + stair_p * mpp_p = O_q + stair_q * mpp_q  for the next floor q with stairs,
 used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong).
+Floors neither can place get a hand-set shift to another floor in data/layout_manual.json
+({floor: {to, shift: [dx, dy] m, why}}: O_floor - O_to = shift), weighted to win.
 
 That fixes buildings relative to each other only. Each linked group is then shifted onto the
 real map: data/osm.json (scripts/fetch_osm.py) has OpenStreetMap footprints, world = local metres
@@ -34,6 +36,7 @@ MAX_RES = 10.0  # m, drop worse observations
 STAIR_AGREE = 3.0  # m, stairs matched between two floors must give the same shift within this
 STAIR_KEY = re.compile(r"^\d*?(\d\d[A-Z]+)$")  # 201X, 301X, 01X -> 01X: same shaft on every floor
 WEAK = 0.01  # weight of the floor-outline anchor
+MANUAL_W = 100.0  # weight of a hand-set floor shift
 RASTER_MPP = 0.15  # assumed m/pt to size a building with no scale and no OSM footprint
 GAP = 150.0  # m between main campus and the buildings beside it
 ROW = 1500.0  # m, row width for buildings beside the main campus
@@ -109,7 +112,7 @@ def load():
     return out
 
 
-def solve(blds, tol=TOL, max_res=MAX_RES):
+def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
     """Relative placement. Returns (centre, origin, comp, resid, nobs, ref_size, dropped)."""
     alias = {i: b for b, d in blds.items() for i in d["ids"]}
     ok = lambda sz, r: bool(np.all(np.abs(sz - r) <= tol * r))
@@ -137,6 +140,8 @@ def solve(blds, tol=TOL, max_res=MAX_RES):
             if n and n != b and ok(size(bb, s), ref[n]):
                 eqs.append((i, n, centre(bb), 1.0))
     eqs += stair_ties(pages)
+    idx = {f["id"]: i for i, (_, f) in enumerate(pages)}
+    eqs += [(idx[a], idx[m["to"]], np.array(m["shift"], float), MANUAL_W) for a, m in (manual or {}).items()]
 
     dropped = []
     while True:
@@ -272,7 +277,8 @@ def layout(blds, cen, origin, comp, ref, osm={}, fits={}):
 def main():
     r3 = lambda v: round(float(v), 3)
     blds = load()
-    cen, origin, comp, resid, nobs, ref, dropped = solve(blds)
+    manual = DATA / "layout_manual.json"
+    cen, origin, comp, resid, nobs, ref, dropped = solve(blds, manual=json.loads(manual.read_text()) if manual.exists() else None)
     osm = osm_boxes()
     world = layout(blds, cen, origin, comp, ref, osm, raster_fits())
     for page, n, res in dropped:

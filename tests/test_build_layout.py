@@ -113,3 +113,13 @@ def test_stairs_place_a_floor_whose_footprint_is_missing():
     f2["stairs"]["02X"] = list(np.array(f2["stairs"]["02X"]) + 100)
     f2["stairs"]["03Y"] = list(np.array(f2["stairs"]["03Y"]) - 100)
     assert bl.stair_ties([("A", f1), ("A", f2)]) == []
+
+
+def test_manual_tie_overrides_a_wrong_footprint():
+    """A/F02's footprint is drawn 30 m off; a hand-set shift to A/F01 wins and the footprint is dropped."""
+    blds = campus()
+    f2 = blds["A"]["floors"][1]
+    f2["fp"] = bbox("A", (-60.0, -50.0), 0.15, shift=(30.0, 0.0))
+    cen, origin, *_, dropped = bl.solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
+    assert np.allclose(origin["A/F02"] - origin["A/F01"], (40.0, 30.0), atol=1e-6)
+    assert [d[:2] for d in dropped] == [("A/F02", "A")]

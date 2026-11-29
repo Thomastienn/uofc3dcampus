@@ -4,8 +4,8 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
-- doors: the plans have none, so a room gets one where it shares the most wall with a corridor
-  (or, failing that, with a neighbouring room that already has a door)
+- doors: the plans have none, so a room gets one where it shares the most wall with a corridor, and one
+  to every room or stair it touches (the line between them is a door or an opening), costed ROOM_X
 - stairs / elevators: linked to the next floor up with any where their polygons overlap
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it)
@@ -38,6 +38,7 @@ SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 DOOR_MIN = 0.8  # m of shared wall needed for a door
+ROOM_X = 3.0  # cost per metre walked through a room, relative to a corridor
 STAIR_M = 12.0  # metres-equivalent of one storey by stairs
 LIFT_M = 20.0  # one storey by elevator, including the wait
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
@@ -172,7 +173,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
                 return ids[i]
         return ids[int(np.argmin(np.hypot(*(pts - [door.x, door.y]).T)))]
 
-    rooms, doored = {}, set()
+    rooms = {}
     for s, p in spaces:
         if s["kind"] in WALK:
             continue
@@ -188,31 +189,22 @@ def build_floor(g, floor, xf, ground=False, doors=()):
                 d = g.node(fid, (mid.x, mid.y), "door")
                 g.edge(nid, d)
                 g.edge(d, attach(mid, grown, ids, pts))
-                doored.add(s["id"])
 
-    # rooms reached through another room (offices inside a suite)
-    grown = [p.buffer(WALL) for p, _ in rooms.values()]
+    # the line between two rooms (or a room and a stair) is a door or an opening, the plans don't say
+    # which: every touching pair is linked, at ROOM_X the length so routes keep to corridors when they can
+    vals = list(rooms.values())
+    grown = [p.buffer(WALL) for p, _ in vals]
     tree = shapely.STRtree(grown)
-    keys = list(rooms)
-    changed = True
-    while changed:
-        changed = False
-        for sid, (p, nid) in rooms.items():
-            if sid in doored:
+    for i, (p, nid) in enumerate(vals):
+        for j in tree.query(p):
+            if j <= i:
                 continue
-            best = (DOOR_MIN, None, None)
-            for j in tree.query(p):
-                other = keys[j]
-                if other in doored and other != sid:
-                    length, mid = shared_wall(p, grown[j])
-                    if length >= best[0]:
-                        best = (length, mid, other)
-            if best[2]:
-                d = g.node(fid, (best[1].x, best[1].y), "door")
-                g.edge(nid, d)
-                g.edge(d, rooms[best[2]][1])
-                doored.add(sid)
-                changed = True
+            # both ways: a room drawn inside another shares its whole outline, the outer one only a bit
+            length, mid = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
+            if length >= DOOR_MIN:
+                d = g.node(fid, (mid.x, mid.y), "door")
+                for a in (nid, vals[j][1]):
+                    g.edge(a, d, meters=ROOM_X * math.dist(g.nodes[g.ids[a]]["point"], (mid.x, mid.y)))
 
     if ground and corridor:
         cs = [(tuple(c), nid) for _, ids, pts in corridor for c, nid in zip(pts, ids)]

@@ -128,7 +128,8 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
       if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
     }
-    for (const s of floor.spaces) if (s.polygon.length > 2) plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
+    // a line between two corridor pieces is open floor: corridors get no walls of their own (rooms and the shell wall them)
+    for (const s of floor.spaces) if (s.polygon.length > 2 && s.kind !== "corridor") plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
   }
   return { ground, blocks, floors };
 }

@@ -103,3 +103,37 @@ def test_stairs_skip_a_floor_without_stairs():
     g, _ = bg.build("B", d, {"floors": {f["id"]: xf for f in d["floors"]}})
     stairs = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "stair"]
     assert stairs == [("B/F01/stair", "B/F02/stair")]
+
+
+def test_floor_without_corridors_is_entered_by_its_stair():
+    """A basement lobby with no corridor: the lobby opens off the stair, the office off the lobby."""
+    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
+    base = {"id": "B/FB1", "order": -1, "spaces": [
+        space("B/FB1/stair", "stair", box(30, 10, 34, 16)),
+        space("B/FB1/lobby", "room", box(10, 8, 30, 18)),
+        space("B/FB1/office", "room", box(0, 8, 10, 12))]}
+    d = {"floors": [base, floor("B/F01", 1)]}
+    g, lonely = bg.build("B", d, {"floors": {f["id"]: xf for f in d["floors"]}})
+    assert lonely == [] and len(components(g)) == 1
+
+
+def test_every_touching_room_pair_is_linked_at_room_cost():
+    """The room has a corridor door and also opens into the office; going through a room costs ROOM_X."""
+    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
+    g, _ = bg.build("B", {"floors": [floor("B/F01", 1)]}, {"floors": {"B/F01": xf}})
+    doors = defaultdict(set)
+    for e in g["edges"]:
+        doors[e["to"]].add(e["from"])
+    shared = [d for d, ends in doors.items() if ends == {"B/F01/room", "B/F01/office"}]
+    assert len(shared) == 1
+    e = next(e for e in g["edges"] if e["from"] == "B/F01/office" and e["to"] == shared[0])
+    assert abs(e["meters"] - bg.ROOM_X * 2) < 0.01  # office centre (5, 10) to door (5, 8)
+
+
+def test_dead_end_island_gets_a_door_to_its_neighbour():
+    """A corridor with one room, no stair, no exit: the room opens into the office next door, which is reachable."""
+    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
+    f = floor("B/F02", 2, [space("B/F02/c3", "corridor", box(-20, 16, 20, 18)),  # far corridor, no stair
+                           space("B/F02/east", "room", box(0, 12, 10, 16))])  # on c3, shares y=12 with the office
+    g, lonely = bg.build("B", {"floors": [floor("B/F01", 1), f]}, {"floors": {"B/F01": xf, "B/F02": xf}})
+    assert len(components(g)) == 1 and lonely == []
