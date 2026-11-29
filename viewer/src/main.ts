@@ -1,13 +1,17 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import type { BBox, CampusIndex, Floor } from "../../schema/floorplan";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
+import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
+import { merge, navigator } from "./nav";
 import "./style.css";
 
 interface Layout {
@@ -15,6 +19,8 @@ interface Layout {
 }
 
 const STOREY = 4; // metres between levels at explode 1
+/** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
+const dev = new URLSearchParams(location.search).has("dev");
 const phone = matchMedia("(pointer: coarse)").matches;
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;
@@ -98,7 +104,7 @@ interface BinFloor {
   region: BBox;
   raster: boolean;
   parts: Part[];
-  rooms: [string, number, number][];
+  rooms: Room[];
 }
 interface BuiltFloor {
   id: string;
@@ -109,9 +115,10 @@ interface BuiltFloor {
   group: THREE.Group;
   x: Xform;
   region: BBox;
-  /** Labelled spaces: [label, world x, world z]. */
-  rooms: [string, number, number][];
+  rooms: Room[];
 }
+/** Labelled space: [label, world x, world z, space id = NavGraph node id]. */
+type Room = [string, number, number, string];
 interface Built {
   id: string;
   name: string;
@@ -218,6 +225,9 @@ ui.innerHTML = `
   <p class="status" aria-live="polite">Loading…</p>
   <label>Room <input id="q" type="search" placeholder="e.g. AD 100A" autocomplete="off"></label>
   <ul class="results" id="r"></ul>
+  <label>Route to <input id="q2" type="search" placeholder="destination room" autocomplete="off"></label>
+  <ul class="results" id="r2"></ul>
+  <p class="status" id="rs" aria-live="polite"></p>
   <label>Building <select id="b"><option value="">Whole campus</option></select></label>
   <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
   <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
@@ -227,8 +237,10 @@ ui.innerHTML = `
     <label><input type="checkbox" id="ts" checked> Shells</label>
     <label><input type="checkbox" id="tl" checked> Labels</label>
     <label><input type="checkbox" id="tm" checked> Exteriors</label>
+    ${dev ? `<label><input type="checkbox" id="tn" checked> Graph</label>` : ""}
   </fieldset>
-  <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers.</p>`;
+  ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
+  <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers. Pick a room, then a destination to see the route.</p>`;
 app.append(ui);
 const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>("#" + id)!;
 const status = ui.querySelector<HTMLElement>(".status")!;
@@ -250,7 +262,10 @@ $<HTMLInputElement>("tm").onchange = () => showExteriors();
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
+  for (const v of navLinks) v.scale.y = explode;
+  if (routeLine) routeLine.scale.y = explode;
 };
+if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
 bSel.onchange = () => select(bSel.value || null);
 fSel.onchange = () => showFloor(fSel.value || null);
 
@@ -303,6 +318,7 @@ async function showFloor(floorId: string | null) {
   hidden = [];
   ground.visible = $<HTMLInputElement>("tg").checked;
   const f = current?.floors.find((x) => x.id === floorId);
+  if (dev) navCount(f?.id);
   if (!current || !f) return;
   fSel.value = f.id;
   const hide = (o: THREE.Object3D) => {
@@ -320,6 +336,134 @@ async function showFloor(floorId: string | null) {
   status.textContent = `${current.name} — floor ${f.level}`;
 }
 
+// ---------- dev: navigation graph ----------
+
+const NAV_Y = 0.3; // above the plan overlay (0.12), below room walls
+const navColor: Record<string, number> = {
+  corridor: 0x2563eb, door: 0x16a34a, space: 0x6b7280, stair: 0xea580c, elevator: 0x9333ea,
+  exit: 0xdb2777, outdoor: 0x0d9488, building_link: 0xca8a04,
+};
+const navMats = {
+  pt: new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true }),
+  line: new THREE.LineBasicMaterial({ vertexColors: true }),
+};
+const NAV_CUT = 0xdc2626;
+const css = (hex: number) => "#" + hex.toString(16).padStart(6, "0");
+if (dev)
+  $("nl").innerHTML = ([["corridor", "Corridor"], ["door", "Door"], ["space", "Room"], ["stair", "Stair"], ["elevator", "Elevator"],
+    ["exit", "Exit"], ["outdoor", "Outdoor"], ["building_link", "Bridge/tunnel"]] as const)
+    .map(([k, t]) => `<span><i style="background:${css(navColor[k])}"></i>${t}</span>`).join("") +
+    `<span><i style="background:${css(NAV_CUT)}"></i>Cut off</span>`;
+
+/** Per building, per floor: node, edge and cut-off counts. A stair/elevator link counts on its lower floor. */
+const navStats = new Map<string, Map<string, { nodes: number; edges: number; cut: number }>>();
+
+function navCount(floorId?: string) {
+  const floors = current ? [...(navStats.get(current.id)?.values() ?? [])] : [...navStats.values()].flatMap((m) => [...m.values()]);
+  const one = floorId && current ? navStats.get(current.id)?.get(floorId) : undefined;
+  const pick = floorId ? (one ? [one] : []) : floors;
+  const sum = (k: "nodes" | "edges" | "cut") => pick.reduce((a, f) => a + f[k], 0).toLocaleString();
+  const where = current ? `${current.id}${floorId ? ` floor ${current.floors.find((f) => f.id === floorId)?.level}` : ""}` : `Campus (${navStats.size} buildings)`;
+  $("nc").textContent = `${where}: ${sum("nodes")} nodes · ${sum("edges")} edges · ${sum("cut")} cut off`;
+}
+
+/** Stair/elevator links, drawn in the building group: their y follows the floor spacing via scale.y. */
+const navLinks: THREE.Object3D[] = [];
+
+function navObject(kind: "pt" | "line", pos: number[], col: number[]) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return Object.assign(kind === "pt" ? new THREE.Points(g, navMats.pt) : new THREE.LineSegments(g, navMats.line), { name: "nav" });
+}
+
+/** Node ids in the largest connected piece of the graph. */
+function mainComponent(g: NavGraph) {
+  const adj = new Map<string, string[]>();
+  for (const e of g.edges) {
+    adj.set(e.from, [...(adj.get(e.from) ?? []), e.to]);
+    adj.set(e.to, [...(adj.get(e.to) ?? []), e.from]);
+  }
+  const seen = new Set<string>();
+  let best = new Set<string>();
+  for (const n of g.nodes) {
+    if (seen.has(n.id)) continue;
+    const comp = new Set([n.id]);
+    for (const v of comp) for (const w of adj.get(v) ?? []) if (!seen.has(w)) seen.add(w), comp.add(w);
+    seen.add(n.id);
+    if (comp.size > best.size) best = comp;
+  }
+  return best;
+}
+
+/** Nodes coloured by kind (red: cut off from the building's main graph), edges per floor, links between floors. */
+function drawGraph(b: Built, g: NavGraph) {
+  const floors = new Map(b.floors.map((f) => [f.id, f]));
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const linked = mainComponent(g);
+  const stats = new Map<string, { nodes: number; edges: number; cut: number }>();
+  const stat = (id: string) => stats.get(id) ?? stats.set(id, { nodes: 0, edges: 0, cut: 0 }).get(id)!;
+  for (const n of g.nodes) (stat(n.floorId).nodes++, linked.has(n.id) || stat(n.floorId).cut++);
+  for (const e of g.edges) {
+    const a = byId.get(e.from)!, z = byId.get(e.to)!;
+    stat((floors.get(a.floorId)?.index ?? 0) <= (floors.get(z.floorId)?.index ?? 0) ? a.floorId : z.floorId).edges++;
+  }
+  navStats.set(b.id, stats);
+  navCount(current && fSel.value ? fSel.value : undefined);
+  const c = new THREE.Color();
+  const rgb = (hex: number) => c.setHex(hex).toArray();
+  const per = new Map<string, { pts: number[]; pc: number[]; seg: number[]; sc: number[] }>();
+  const at = (id: string) => per.get(id) ?? per.set(id, { pts: [], pc: [], seg: [], sc: [] }).get(id)!;
+  for (const n of g.nodes) {
+    const f = at(n.floorId);
+    f.pts.push(n.point[0], NAV_Y, n.point[1]);
+    f.pc.push(...rgb(linked.has(n.id) ? navColor[n.kind] ?? 0 : NAV_CUT));
+  }
+  const vSeg: number[] = [], vCol: number[] = [];
+  for (const e of g.edges) {
+    const a = byId.get(e.from)!, z = byId.get(e.to)!;
+    const col = rgb(navColor[e.kind] ?? navColor.corridor);
+    if (a.floorId === z.floorId) {
+      at(a.floorId).seg.push(a.point[0], NAV_Y, a.point[1], z.point[0], NAV_Y, z.point[1]);
+      at(a.floorId).sc.push(...col, ...col);
+      continue;
+    }
+    const ya = (floors.get(a.floorId)?.index ?? 0) * STOREY, yz = (floors.get(z.floorId)?.index ?? 0) * STOREY;
+    vSeg.push(a.point[0], ya + NAV_Y, a.point[1], z.point[0], yz + NAV_Y, z.point[1]);
+    vCol.push(...col, ...col);
+  }
+  for (const [id, d] of per) {
+    const f = floors.get(id);
+    if (!f) continue;
+    f.group.add(navObject("pt", d.pts, d.pc));
+    if (d.seg.length) f.group.add(navObject("line", d.seg, d.sc));
+  }
+  if (vSeg.length) {
+    const v = navObject("line", vSeg, vCol);
+    v.scale.y = explode;
+    navLinks.push(v);
+    b.group.add(v);
+  }
+}
+
+/** Campus graph: walkways, exit -> walkway edges and bridges/tunnels, in the scene (they span buildings). */
+async function drawCampus(c: NavGraph) {
+  const all = merge([...(await Promise.all([...built.keys()].map((id) => navGraph(id).catch(() => empty)))), c]);
+  const byId = new Map(all.nodes.map((n) => [n.id, n]));
+  const pos: number[] = [], col: number[] = [], rgb = new THREE.Color();
+  for (const e of c.edges) {
+    const a = byId.get(e.from), z = byId.get(e.to);
+    if (!a || !z) continue;
+    rgb.setHex(navColor[e.kind === "building_link" ? e.kind : a.kind === "exit" || z.kind === "exit" ? "exit" : "outdoor"]);
+    pos.push(a.point[0], storeyY(a.floorId) + NAV_Y, a.point[1], z.point[0], storeyY(z.floorId) + NAV_Y, z.point[1]);
+    col.push(...rgb.toArray(), ...rgb.toArray());
+  }
+  const v = navObject("line", pos, col);
+  v.scale.y = explode;
+  navLinks.push(v);
+  scene.add(v);
+}
+
 // ---------- room search ----------
 
 const pinTag = document.createElement("div");
@@ -328,28 +472,91 @@ const pin = new CSS2DObject(pinTag);
 const qIn = $<HTMLInputElement>("q"), results = $<HTMLUListElement>("r");
 const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
 
-qIn.oninput = () => {
-  const q = norm(qIn.value);
-  const hits: HTMLLIElement[] = [];
-  if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
-    if (hits.length >= 30) break;
-    if (!norm(b.id + r[0]).includes(q) && !norm(r[0]).startsWith(q)) continue;
-    const li = document.createElement("li");
-    const btn = li.appendChild(document.createElement("button"));
-    btn.textContent = `${b.id} ${r[0]} · floor ${f.level}`;
-    btn.onclick = () => goToRoom(b, f, r);
-    hits.push(li);
-  }
-  results.replaceChildren(...hits);
-};
+function roomSearch(input: HTMLInputElement, list: HTMLUListElement, pick: (b: Built, f: BuiltFloor, r: Room) => void) {
+  input.oninput = () => {
+    const q = norm(input.value);
+    const hits: HTMLLIElement[] = [];
+    if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
+      if (hits.length >= 30) break;
+      if (!norm(b.id + r[0]).includes(q) && !norm(r[0]).startsWith(q)) continue;
+      const li = document.createElement("li");
+      const btn = li.appendChild(document.createElement("button"));
+      btn.textContent = `${b.id} ${r[0]} · floor ${f.level}`;
+      btn.onclick = () => pick(b, f, r);
+      hits.push(li);
+    }
+    list.replaceChildren(...hits);
+  };
+}
+roomSearch(qIn, results, goToRoom);
+roomSearch($("q2"), $("r2"), routeTo);
 
-function goToRoom(b: Built, f: BuiltFloor, [label, x, z]: [string, number, number]) {
+/** Start of the next route: the room last picked in the room search. */
+let from: { b: Built; f: BuiltFloor; r: Room } | null = null;
+
+function goToRoom(b: Built, f: BuiltFloor, r: Room) {
+  const [label, x, z] = r;
+  from = { b, f, r };
   select(b.id, false);
   showFloor(f.id);
   pinTag.textContent = `${b.id} ${label}`;
   pin.position.set(x, 1.5, z);
   f.group.add(pin);
   look(new THREE.Vector3(x, f.group.position.y, z), 40, 1200);
+}
+
+// ---------- routing ----------
+
+/** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
+const navs = new Map<string, Promise<NavGraph>>();
+const navGraph = (id: string) =>
+  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
+const empty: NavGraph = { nodes: [], edges: [] };
+/** Height of a graph node's floor at explode 1; outdoor nodes are at ground level. */
+const storeyY = (floorId: string) => (built.get(floorId.split("/")[0])?.floors.find((f) => f.id === floorId)?.index ?? 0) * STOREY;
+/** One route finder over every loaded building joined by the campus graph, built on first use. */
+let finder: Promise<ReturnType<typeof navigator>> | null = null;
+const campusFinder = () =>
+  (finder ??= Promise.all([...built.keys(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
+    .then((gs) => navigator(merge(gs))));
+const ROUTE_Y = 0.5; // above the nav overlay
+const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls
+let routeLine: Line2 | null = null;
+const routeMsg = $("rs");
+
+async function routeTo(b: Built, f: BuiltFloor, to: Room) {
+  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null));
+  clear();
+  if (!from) return void (routeMsg.textContent = "Pick a start room first.");
+  const start = from;
+  routeMsg.textContent = "Finding a route…";
+  let found;
+  try {
+    const place = (fl: BuiltFloor, [, x, z, id]: Room) => ({ id, floorId: fl.id, x, z });
+    found = (await campusFinder())(place(start.f, start.r), place(f, to));
+  } catch (e) {
+    console.error(e);
+    return void (routeMsg.textContent = "No navigation graph (run scripts/build_graph.py).");
+  }
+  clear(); // an earlier pick may have finished while this one waited
+  const name = `${start.b.id} ${start.r[0]} to ${b.id} ${to[0]}`;
+  if (!found) return void (routeMsg.textContent = `No route from ${name}.`);
+  const pts = found.nodes.flatMap((n: NavNode) => [n.point[0], storeyY(n.floorId) + ROUTE_Y, n.point[1]]);
+  routeLine = new Line2(new LineGeometry().setPositions(pts), routeMat);
+  routeLine.scale.y = explode;
+  routeLine.renderOrder = 10;
+  scene.add(routeLine);
+  const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
+  const where = (n: NavNode) => (built.has(n.floorId.split("/")[0]) ? n.floorId.split("/")[0] : "outside");
+  const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
+  routeMsg.textContent = `${name}: about ${Math.round(found.meters)} m` +
+    (legs.length > 1 ? ` via ${legs.join(" > ")}` : floorIds.length > 1 ? `, ${floorIds.length} floors` : "");
+  select(legs.length === 1 ? b.id : null, false);
+  if (floorIds.length === 1) showFloor(floorIds[0]);
+  const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  const y = legs.length === 1 ? storeyY(found.nodes[0].floorId) * explode : 0;
+  look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
 }
 
 // ---------- load ----------
@@ -390,6 +597,7 @@ async function main() {
     try {
       const res = await loadBuilding(b, layout.buildings[b.id]);
       built.set(b.id, res);
+      if (dev) navGraph(b.id).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
       bSel.append(new Option(`${b.id} — ${res.name}`, b.id));
     } catch (err) {
@@ -398,6 +606,8 @@ async function main() {
     status.textContent = `Loaded ${++done} / ${entries.length} buildings`;
   });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
+  finder = null; // a route asked for while loading only knew the buildings in by then
+  if (dev) navGraph("campus").then(drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
   // after the floors (room search needs them); the models are small, so all load

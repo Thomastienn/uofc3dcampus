@@ -1,0 +1,96 @@
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import build_graph as bg  # noqa: E402
+
+
+def box(x0, y0, x1, y1):
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+
+def space(sid, kind, ring):
+    return {"id": sid, "label": sid, "kind": kind, "polygon": ring}
+
+
+def floor(fid, order, extra=()):
+    """L-shaped corridor, a room on it, an office reached only through that room, a stair."""
+    return {"id": fid, "order": order, "spaces": [
+        space(f"{fid}/c1", "corridor", box(0, 0, 30, 2)),
+        space(f"{fid}/c2", "corridor", box(28, 2, 30, 20)),  # shares the wall y=2 with c1
+        space(f"{fid}/room", "room", box(0, 2, 10, 8)),
+        space(f"{fid}/office", "room", box(0, 8, 10, 12)),  # touches the room, not a corridor
+        space(f"{fid}/stair", "stair", box(30, 10, 34, 16)),
+        *extra,
+    ]}
+
+
+def components(g):
+    adj = defaultdict(set)
+    for e in g["edges"]:
+        adj[e["from"]].add(e["to"]), adj[e["to"]].add(e["from"])
+    seen, comps = set(), []
+    for n in g["nodes"]:
+        if n["id"] in seen:
+            continue
+        stack, size = [n["id"]], 0
+        seen.add(n["id"])
+        while stack:
+            size += 1
+            for w in adj[stack.pop()] - seen:
+                seen.add(w), stack.append(w)
+        comps.append(size)
+    return comps
+
+
+def test_rooms_stairs_and_floors_all_connect():
+    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
+    d = {"floors": [floor("B/F01", 1), floor("B/F02", 2, [space("B/F02/far", "room", box(50, 50, 60, 60))])]}
+    g, lonely = bg.build("B", d, {"floors": {"B/F01": xf, "B/F02": xf}})
+    assert lonely == ["B/F02/far"]  # touches nothing: reported, not silently linked
+    assert sorted(components(g)) == [1, len(g["nodes"]) - 1]
+    stairs = [e for e in g["edges"] if e["kind"] == "stair"]
+    assert [(e["from"], e["to"], e["accessible"]) for e in stairs] == [("B/F01/stair", "B/F02/stair", False)]
+    # the office gets its door on the wall it shares with the room (y = 8), not on a corridor
+    office = next(e["to"] for e in g["edges"] if e["from"] == "B/F01/office")
+    door = next(n for n in g["nodes"] if n["id"] == office)
+    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01
+
+
+def test_corridor_centreline_stays_inside():
+    part = bg.Polygon(box(0, 0, 30, 2)).union(bg.Polygon(box(28, 0, 30, 20)))
+    segs = bg.skeleton(part)
+    assert segs
+    for p, q in segs:
+        assert part.contains(bg.LineString([p, q]))
+    ys = [p[1] for p, q in segs if p[0] < 20]
+    assert all(abs(y - 1) < 0.3 for y in ys)  # middle of the 2 m corridor, within the simplify tolerance
+
+
+def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
+    def node(nid, x, kind="corridor"):
+        return {"id": nid, "floorId": nid.rsplit("/", 1)[0], "point": [x, 0.0], "kind": kind}
+
+    def walk(a, b):
+        return {"from": a, "to": b, "kind": "walk", "meters": 1, "accessible": True}
+
+    graphs = {
+        "A": {"nodes": [node("A/F01/n0", 0), node("A/F01/n1", 10), node("A/F01/x", -1, "exit")],
+              "edges": [walk("A/F01/n0", "A/F01/n1"), walk("A/F01/n0", "A/F01/x")]},
+        "B": {"nodes": [node("B/F01/n0", 13), node("B/F01/n1", 30), node("B/F02/n0", 11)],
+              "edges": [walk("B/F01/n0", "B/F01/n1")]},
+    }
+    level = {"A/F01": 0, "B/F01": 0, "B/F02": 1}  # B/F02 n0 is closest to A's dead end, but a storey up
+    lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
+    ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
+    ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * bg.OUT_MIN * bg.OUT_SEG)]},
+            {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
+    g, snapped, exits = bg.campus(graphs, level, ways)
+    links = [(e["from"], e["to"], e["toBuildingId"]) for e in g["edges"] if e["kind"] == "building_link"]
+    assert links == [("A/F01/n1", "B/F01/n0", "B")]
+    assert (snapped, exits) == (1, 1)
+    out = [e for e in g["edges"] if e["from"] == "A/F01/x"]
+    assert len(out) == 1 and abs(out[0]["meters"] - 4) < 0.05  # past the nearer stub, to the walkway's first node
+    assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * bg.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit

@@ -20,3 +20,5 @@ data/raster_fit_check/
 # copied from models/ by viewer/models.ts
 data/models/
 data/models.json
+# built by scripts/build_graph.py
+data/graph/

@@ -1,6 +1,7 @@
 """Fetch real building footprints from OpenStreetMap -> data/osm.json.
 
-Usage: python3 scripts/fetch_osm.py
+Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
+       python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
 link to the main campus still land in their real place. Data (c) OpenStreetMap contributors, ODbL.
@@ -8,6 +9,7 @@ A new building needs a line in OSM below; the id is on openstreetmap.org (click 
 """
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -72,5 +74,25 @@ def main():
     print("wrote", len(OSM), "footprints to data/osm.json")
 
 
+# walkable OSM ways; highway=corridor is indoor, the floorplans cover that
+WALKWAYS = '["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|corridor|raceway|bus_guideway)$"]["foot"!="no"]["access"!~"^(no|private)$"]'
+PATH_RADIUS = 700  # m around each building: wide enough to join main campus, Foothills and the west sites
+
+
+def paths():
+    """OSM walkways within PATH_RADIUS of a footprint (node ids are shared at junctions), and the way-in entrances."""
+    rings = [d["ring"] for d in json.loads((ROOT / "data" / "osm.json").read_text())["buildings"].values()]
+    at = [f"(around:{PATH_RADIUS},{sum(p[0] for p in r) / len(r):.6f},{sum(p[1] for p in r) / len(r):.6f});" for r in rings]
+    near = "".join(f"way{WALKWAYS}{a}" + f'node["entrance"]["entrance"!~"^(emergency|exit|service)$"]{a}' for a in at)
+    elements = overpass(f"[out:json][timeout:120];({near});out geom;")
+    ways = [{"id": e["id"], "highway": e["tags"]["highway"], "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]]}
+            for e in elements if e["type"] == "way"]
+    doors = [[e["lat"], e["lon"]] for e in elements if e["type"] == "node"]
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": "ring, entrances: [lat, lon]",
+           "ways": ways, "entrances": doors}
+    (ROOT / "data" / "osm_paths.json").write_text(json.dumps(doc, separators=(",", ":")))
+    print("wrote", len(ways), "ways and", len(doors), "entrances to data/osm_paths.json")
+
+
 if __name__ == "__main__":
-    main()
+    paths() if sys.argv[1:] == ["paths"] else main()
