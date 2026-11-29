@@ -1,0 +1,92 @@
+"""Bare-ground terrain under the main campus -> data/terrain.json (viewer bake.ts and main.ts).
+
+Usage: python3 scripts/fetch_terrain.py   (needs rasterio: pip install rasterio)
+
+Source: NRCan HRDEM 1 m mosaic, bare-earth DTM (LiDAR "Calgary West", 2020), Open Government Licence - Canada.
+Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP range requests.
+- grid: heights (decimetres above datumM) every STEP m in world metres (x east, z south, build_layout.py origin),
+  row by row from (x0, z0); the viewer draws the ground on it and drapes the map over it
+- buildings: y of each building's ground floor from the 1 m data (models and floors stand on it); grid points
+  within PAD of a footprint are set to it, so the slope does not cut through its ground-floor plan
+Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
+"""
+
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+import shapely
+from shapely.geometry import Point, Polygon, box
+
+import build_layout  # lat/lon -> world metres
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+DTM = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dtm.tif"
+NEAR = 2000.0  # m from the origin: main campus, Foothills, the Oval
+MARGIN = 450.0  # m past the footprints: fetch_osm.py GROUND_RADIUS (400 m) map, and some
+STEP = 16  # m, viewer grid cell: 8 m makes the draped map ~1 M triangles, past the 15 MB phone download budget
+RIM = 2.0  # m outside the walls, where the base height is sampled
+BASE_PCT = 10  # percentile of the ground around the walls taken as the base
+PAD = STEP  # m around a footprint levelled to its base
+
+
+def base(h, x0, z0, ring):
+    """Ground-floor y: low percentile of the ground just outside the walls (1 m data, metres above sea level).
+    shortcut: a hillside building stands on its downhill side (uphill walls go into the slope), so a building
+    entered on 02 from uphill is drawn right but its floor numbers do not say so; upgrade with measured floor heights."""
+    rim = ring.buffer(RIM).exterior
+    pts = [rim.interpolate(d) for d in np.arange(0, rim.length, 1.0)]
+    v = [h[int(p.y - z0), int(p.x - x0)] for p in pts if 0 <= p.y - z0 < h.shape[0] and 0 <= p.x - x0 < h.shape[1]]
+    v = [x for x in v if np.isfinite(x)]
+    return float(np.percentile(v, BASE_PCT)) if v else None
+
+
+def main():
+    import rasterio
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_origin
+    from rasterio.vrt import WarpedVRT
+
+    osm = {b: Polygon(build_layout.to_world(f["ring"])) for b, f in json.loads((DATA / "osm.json").read_text())["buildings"].items()}
+    layout = json.loads((DATA / "layout.json").read_text())["buildings"]
+    # buildings without an OSM way (Craigie Hall's wings): their layout box
+    rings = osm | {b: box(e["center"][0] - e["size"][0] / 2, e["center"][1] - e["size"][1] / 2,
+                          e["center"][0] + e["size"][0] / 2, e["center"][1] + e["size"][1] / 2)
+                   for b, e in layout.items() if b not in osm and e["status"] == "placed"}
+    near = {b: r for b, r in rings.items() if r.centroid.distance(Point(0, 0)) < NEAR}
+    b = np.array([r.bounds for r in near.values()])  # minx, minz, maxx, maxz
+    x0, z0 = np.floor(b[:, 0].min() - MARGIN), np.floor(b[:, 1].min() - MARGIN)
+    nx, nz = int(np.ceil((b[:, 2].max() + MARGIN - x0) / STEP)), int(np.ceil((b[:, 3].max() + MARGIN - z0) / STEP))
+    w, hgt = nx * STEP, nz * STEP
+    # world metres as a projection: equirectangular about LAT0/LON0 (north up, so z = -y)
+    world = (f"+proj=eqc +lat_ts={build_layout.LAT0} +lat_0={build_layout.LAT0} +lon_0={build_layout.LON0} "
+             f"+R={build_layout.EARTH_R} +units=m +no_defs")
+    os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+    with rasterio.open(DTM) as src, WarpedVRT(src, crs=world, transform=from_origin(x0, -z0, 1, 1), width=w, height=hgt,
+                                              resampling=Resampling.bilinear, src_nodata=src.nodata, nodata=np.nan) as vrt:
+        h = vrt.read(1, out_dtype="float32")  # row r = world z0 + r + 0.5, column c = x0 + c + 0.5
+    print(f"read {w} x {hgt} m, {np.isnan(h).mean():.1%} without data")
+    datum = round(float(h[int(-z0), int(-x0)]), 1)  # ground at the origin is y = 0
+    cells = np.nanmean(h.reshape(nz, STEP, nx, STEP), axis=(1, 3))  # one height per cell, at its centre
+    cells = np.where(np.isfinite(cells), cells, datum)  # shortcut: a hole in the LiDAR is drawn at the datum
+    bases = {k: round(v - datum, 2) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}
+    gx, gz = np.meshgrid(x0 + (np.arange(nx) + 0.5) * STEP, z0 + (np.arange(nz) + 0.5) * STEP)
+    pad = np.full(cells.shape, np.inf)
+    for k, y in bases.items():  # touching buildings: the lower base, so neither ground floor is buried
+        pad = np.where(shapely.contains_xy(near[k].buffer(PAD), gx, gz), np.minimum(pad, y + datum), pad)
+    cells = np.where(np.isfinite(pad), pad, cells)
+    grid = np.round((cells - datum) * 10).astype(int)
+    doc = {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada",
+           "note": "heights: decimetres above datumM, row by row (z, then x) at x0 + (i + 0.5) * step, z0 + (j + 0.5) * step; "
+                   "buildings: ground-floor y in metres above datumM",
+           "datumM": datum, "x0": x0, "z0": z0, "step": STEP, "nx": nx, "nz": nz,
+           "buildings": bases, "heights": grid.ravel().tolist()}
+    (DATA / "terrain.json").write_text(json.dumps(doc, separators=(",", ":")))
+    print(f"wrote data/terrain.json: {nx} x {nz} cells of {STEP} m, datum {datum} m, {len(bases)} building bases, "
+          f"y {grid.min() / 10:+.1f} to {grid.max() / 10:+.1f} m")
+
+
+if __name__ == "__main__":
+    main()

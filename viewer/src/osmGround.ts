@@ -2,6 +2,7 @@
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
 import type { Color, Point } from "../../schema/floorplan";
 import { Batch, inside } from "./geometry.ts";
+import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
 export const MAP_KINDS = {
@@ -172,8 +173,9 @@ export function park(rings: Point[][], roads: Seg[] = []): number[] {
   return out;
 }
 
-/** Batches per TILE (by feature start point), flat tree x, z pairs (OSM trees plus trees scattered in woods), parked cars (park) and markers (marks). */
-export function bakeOsmGround(doc: OsmGround): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks } {
+/** Batches per TILE (by feature start point) draped on the ground, flat tree x, z pairs (OSM trees plus trees scattered in woods),
+ *  parked cars (park) and markers (marks). */
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -195,6 +197,7 @@ export function bakeOsmGround(doc: OsmGround): { tiles: Batch[]; trees: number[]
     const b = at(pts[0]);
     for (const q of ribbon(pts, w)) b.fill([q], k.y, rgb(k.color));
   }
+  for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")) };
 }

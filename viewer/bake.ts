@@ -10,6 +10,7 @@ import type { BuildingFile, CampusIndex } from "../schema/floorplan";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
 import { quantize, type Batch } from "./src/geometry.ts";
 import { bakeOsmGround } from "./src/osmGround.ts";
+import { terrain } from "./src/terrain.ts";
 
 const DATA = new URL("../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -107,7 +108,9 @@ console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.leng
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
 if (existsSync(DATA + "osm_ground.json")) {
-  const { tiles, trees, cars, marks } = bakeOsmGround(read("osm_ground.json"));
+  // ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
+  const ground = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
+  const { tiles, trees, cars, marks } = bakeOsmGround(read("osm_ground.json"), ground);
   const { parts, pack } = binWriter();
   const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks };
   const gz = pack(header, header.ground);

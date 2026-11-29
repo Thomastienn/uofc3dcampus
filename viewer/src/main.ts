@@ -13,6 +13,7 @@ import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
 import { MAP_KINDS, type Marks } from "./osmGround";
+import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator } from "./nav";
 import { heading, track, type Track } from "./walk";
 import "./style.css";
@@ -91,13 +92,26 @@ function fitShadow(r: number) {
   sun.position.setLength(r * 2);
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 });
   sun.shadow.camera.updateProjectionMatrix();
-  shadowCatcher.scale.setScalar(r * 2);
+  if (ground3d.flat) shadowCatcher.scale.setScalar(r * 2);
 }
-// ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows
-const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
+// ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
+const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
 shadowCatcher.position.y = 0.03;
 shadowCatcher.receiveShadow = true;
 scene.add(shadowCatcher);
+/** Ground heights (data/terrain.json from scripts/fetch_terrain.py), loaded first in main(); flat until then or without the file. */
+let ground3d = terrain();
+/** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
+const baseY = (code: string, x: number, z: number) => ground3d.base(code) ?? ground3d.y(x, z);
+/** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
+function catchOnTerrain() {
+  const { pos, index } = ground3d.mesh();
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  shadowCatcher.geometry.dispose();
+  shadowCatcher.geometry = g;
+}
 
 const mats = {
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
@@ -279,7 +293,7 @@ async function loadMap() {
   for (let i = 0; i < n; i++) {
     const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
     const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
-    m.position.set(x, -0.5, z);
+    m.position.set(x, ground3d.y(x, z) - 0.5, z);
     m.rotation.y = r * 6.28;
     m.scale.setScalar(0.75 + r * 0.6);
     m.updateMatrix();
@@ -298,7 +312,7 @@ async function loadMap() {
   const cars = new THREE.InstancedMesh(car, new THREE.MeshLambertMaterial({ vertexColors: true }), nc);
   for (let i = 0; i < nc; i++) {
     const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
-    m.position.set(x, -0.5, z);
+    m.position.set(x, ground3d.y(x, z) - 0.5, z);
     m.rotation.y = turn;
     m.scale.setScalar(1);
     m.updateMatrix();
@@ -311,7 +325,7 @@ async function loadMap() {
   const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number }[]) => {
     const im = new THREE.InstancedMesh(geo, mat, at.length);
     at.forEach(({ x, z, turn }, i) => {
-      m.position.set(x, -0.5, z);
+      m.position.set(x, ground3d.y(x, z) - 0.5, z);
       m.rotation.y = turn;
       m.scale.setScalar(1);
       m.updateMatrix();
@@ -368,7 +382,7 @@ async function loadMap() {
     const uv = g.attributes.uv;
     for (let k = 0; k < uv.count; k++)
       uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
-    m.position.set(s.x, -0.5, s.z);
+    m.position.set(s.x, ground3d.y(s.x, s.z) - 0.5, s.z);
     m.rotation.y = s.turn;
     m.updateMatrix();
     // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
@@ -389,7 +403,7 @@ async function loadMap() {
       el.append(Object.assign(document.createElement("small"), { textContent: routes }));
     }
     const o = new CSS2DObject(el);
-    o.position.set(x, y, z);
+    o.position.set(x, ground3d.y(x, z) + y, z);
     o.userData.near = near;
     pois.add(o);
   };
@@ -414,8 +428,13 @@ async function loadMap() {
 
 async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
   const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
-  addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
+  const y = baseY(b.id, entry.center[0], entry.center[1]);
+  const pad = new THREE.Group(); // the plan's ground (roads, neighbours) at the building's ground floor
+  pad.position.y = y;
+  addAll(pad, head.ground.map((p) => mesh(buf, body, p)));
+  ground.add(pad);
   const group = new THREE.Group();
+  group.position.y = y;
   const floors = head.floors.map(({ parts, raster, ...f }): BuiltFloor => {
     const fg = new THREE.Group();
     fg.position.y = f.index * STOREY;
@@ -495,7 +514,8 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
-  if (routeLine) routeLine.scale.y = explode;
+  restackCampus?.();
+  restackRoute();
   place();
   redraw();
 };
@@ -538,7 +558,7 @@ function select(id: string | null, frame = true) {
     const { center, size } = current.entry;
     // raster floors can be larger than the footprint, so frame what is drawn
     const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
-    look(new THREE.Vector3(center[0], 0, center[1]), Math.max(...size, ...drawn, 60));
+    look(new THREE.Vector3(center[0], current.group.position.y, center[1]), Math.max(...size, ...drawn, 60));
   }
 }
 
@@ -686,21 +706,24 @@ function drawGraph(b: Built, g: NavGraph) {
   redraw();
 }
 
+/** Campus graph lines at the current floor spacing; set by drawCampus. */
+let restackCampus: (() => void) | null = null;
+
 /** Campus graph: walkways, exit -> walkway edges and bridges/tunnels, in the scene (they span buildings). */
 async function drawCampus(c: NavGraph) {
   const all = merge([...(await Promise.all([...built.keys()].map((id) => navGraph(id).catch(() => empty)))), c]);
   const byId = new Map(all.nodes.map((n) => [n.id, n]));
-  const pos: number[] = [], col: number[] = [], rgb = new THREE.Color();
+  const ends: [NavNode, NavNode][] = [], col: number[] = [], rgb = new THREE.Color();
   for (const e of c.edges) {
     const a = byId.get(e.from), z = byId.get(e.to);
     if (!a || !z) continue;
     rgb.setHex(navColor[e.kind === "building_link" ? e.kind : a.kind === "exit" || z.kind === "exit" ? "exit" : "outdoor"]);
-    pos.push(a.point[0], storeyY(a.floorId) + NAV_Y, a.point[1], z.point[0], storeyY(z.floorId) + NAV_Y, z.point[1]);
+    ends.push([a, z]);
     col.push(...rgb.toArray(), ...rgb.toArray());
   }
-  const v = navObject("line", pos, col);
-  v.scale.y = explode;
-  navLinks.push(v);
+  const pos = () => ends.flatMap(([a, z]) => [a.point[0], nodeY(a) + NAV_Y, a.point[1], z.point[0], nodeY(z) + NAV_Y, z.point[1]]);
+  const v = navObject("line", pos(), col);
+  restackCampus = () => v.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos(), 3));
   scene.add(v);
   redraw();
 }
@@ -743,7 +766,7 @@ function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   pinTag.textContent = `${b.id} ${label}`;
   pin.position.set(x, 1.5, z);
   f.group.add(pin);
-  look(new THREE.Vector3(x, f.group.position.y, z), 40, 1200);
+  look(new THREE.Vector3(x, b.group.position.y + f.group.position.y, z), 40, 1200);
 }
 
 // ---------- routing ----------
@@ -753,8 +776,12 @@ const navs = new Map<string, Promise<NavGraph>>();
 const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
-/** Height of a graph node's floor at explode 1; outdoor nodes are at ground level. */
-const storeyY = (floorId: string) => (built.get(floorId.split("/")[0])?.floors.find((f) => f.id === floorId)?.index ?? 0) * STOREY;
+/** Height of a graph node: its building's ground floor plus its storeys at floor spacing ex; outdoor nodes are on the ground. */
+function nodeY(n: NavNode, ex = explode) {
+  const b = built.get(n.floorId.split("/")[0]), f = b?.floors.find((f) => f.id === n.floorId);
+  return b && f ? b.group.position.y + f.index * STOREY * ex : ground3d.y(n.point[0], n.point[1]);
+}
+const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], nodeY(n) + ROUTE_Y, n.point[1]]);
 /** One route finder over every loaded building joined by the campus graph, built on first use. */
 let finder: Promise<ReturnType<typeof navigator>> | null = null;
 const campusFinder = () =>
@@ -782,9 +809,7 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
   clear(); // an earlier pick may have finished while this one waited
   const name = `${start.b.id} ${start.r[0]} to ${b.id} ${to[0]}`;
   if (!found) return void (routeMsg.textContent = `No route from ${name}.`);
-  const pts = found.nodes.flatMap((n: NavNode) => [n.point[0], storeyY(n.floorId) + ROUTE_Y, n.point[1]]);
-  routeLine = new Line2(new LineGeometry().setPositions(pts), routeMat);
-  routeLine.scale.y = explode;
+  routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
   routeLine.renderOrder = 10;
   scene.add(routeLine);
   startWalk(found.nodes, found.meters);
@@ -797,8 +822,19 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
   if (floorIds.length === 1) showFloor(floorIds[0]);
   const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
   const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const y = legs.length === 1 ? storeyY(found.nodes[0].floorId) * explode : 0;
+  const y = legs.length === 1 ? nodeY(found.nodes[0]) : ground3d.y((x0 + x1) / 2, (z0 + z1) / 2);
   look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
+}
+
+/** Route line and walk track again at the current floor spacing (a scale would also stretch the ground heights). */
+function restackRoute() {
+  if (!walk || !routeLine) return;
+  routeLine.geometry.dispose();
+  routeLine.geometry = new LineGeometry().setPositions(routePts(walk.nodes).flat());
+  const t = track(walk.nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
+  walk.s *= t.length / (walk.track.length || 1);
+  walk.track = t;
+  scrub.max = String(t.length);
 }
 
 // ---------- walk-through ----------
@@ -845,7 +881,7 @@ scrub.oninput = () => walk && ((walk.s = +scrub.value), place());
 modeBtn.onclick = () => setHuman(!human);
 
 function startWalk(nodes: NavNode[], meters: number) {
-  const t = track(nodes.map((n) => [n.point[0], storeyY(n.floorId), n.point[1]]));
+  const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
   walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
   scrub.max = String(t.length);
   bar.hidden = mini.hidden = false;
@@ -905,10 +941,10 @@ function place() {
   const { p: [x, y, z], i } = walk.track.at(walk.s);
   walk.yaw = heading(walk.track, walk.s) ?? walk.yaw;
   if (human) {
-    camera.position.set(x, y * explode + EYE, z);
+    camera.position.set(x, y + EYE, z);
     camera.rotation.set(walk.pitch, walk.yaw + walk.turn, 0, "YXZ");
   }
-  marker.position.set(x, y * explode + 1.2, z);
+  marker.position.set(x, y + 1.2, z);
   marker.visible = !human;
   const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
   if ((b ? bid : "") !== walkIn) {
@@ -1011,6 +1047,7 @@ async function loadExteriors(map: Promise<unknown>) {
   const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
     try {
       const o = await loadExterior(m);
+      o.position.y = baseY(m.code, o.position.x, o.position.z);
       exteriors.set(m.code, o);
       setTextures(o, $<HTMLInputElement>("tt").checked);
       o.traverse((c) => (c.castShadow = c.receiveShadow = true));
@@ -1026,10 +1063,14 @@ async function loadExteriors(map: Promise<unknown>) {
 }
 
 async function main() {
-  const [index, layout]: [CampusIndex, Layout] = await Promise.all([
+  const [index, layout, heights]: [CampusIndex, Layout, TerrainFile | null] = await Promise.all([
     fetch("/campus.json").then((r) => r.json()),
     fetch("/layout.json").then((r) => r.json()),
+    // optional: without it the campus is flat
+    fetch("/terrain.json").then((r) => r.json()).catch(() => (console.warn("no terrain.json: run scripts/fetch_terrain.py"), null)),
   ]);
+  ground3d = terrain(heights);
+  if (!ground3d.flat) catchOnTerrain();
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
