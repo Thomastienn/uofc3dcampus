@@ -1,0 +1,26 @@
+{
+  "building": "END",
+  "centroid_latlon": [
+    51.080514,
+    -114.132644
+  ],
+  "height_m": 13.3,
+  "triangles": 160,
+  "bytes": 2920,
+  "bytes_with_texture": 163052,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/270493218"
+}

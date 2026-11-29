@@ -4,10 +4,10 @@
     51.076837,
     -114.1265308
   ],
-  "height_m": 16.5,
-  "triangles": 716,
-  "bytes": 6704,
-  "bytes_with_texture": 166836,
+  "height_m": 15.5,
+  "triangles": 1292,
+  "bytes": 9464,
+  "bytes_with_texture": 169596,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -24,5 +24,5 @@
   "refs": 1,
   "osm": "way/4973050",
   "name": "Education Classroom Block",
-  "notes": "F04 penthouse moved to satellite position; ground floor recess from F01"
+  "notes": "F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01"
 }

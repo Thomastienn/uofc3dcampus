@@ -1,0 +1,29 @@
+{
+  "building": "CHD",
+  "centroid_latlon": [
+    51.0764481,
+    -114.1296185
+  ],
+  "height_m": 31.0,
+  "triangles": 970,
+  "bytes": 11064,
+  "bytes_with_texture": 171196,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 2,
+  "osm": null,
+  "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
+  "footprint": "UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
+  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); F04-F06 overhang sits above the CHC roof."
+}

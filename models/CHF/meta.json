@@ -1,0 +1,30 @@
+{
+  "building": "CHF",
+  "centroid_latlon": [
+    51.0768819,
+    -114.130663
+  ],
+  "height_m": 9.0,
+  "triangles": 917,
+  "bytes": 9880,
+  "bytes_with_texture": 170012,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 2,
+  "osm": null,
+  "name": "Craigie Hall Block F",
+  "osm_context": "way/4973053 (Craigie Hall, all blocks; cross-check)",
+  "footprint": "plan floor 01 outline (layout.json), cut 5 cm short of CHE and CHG",
+  "notes": "West face from KartaView photos; NW end and E face inferred; height ~9 m from a camera check"
+}

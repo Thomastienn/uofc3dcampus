@@ -1,0 +1,355 @@
+{
+ "building": "MT",
+ "frame": "metres, +X east, +Y north, origin = OSM way/4973052 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.0774957,
+  -114.1289058
+ ],
+ "osm": {
+  "id": "way/4973052",
+  "name": "MacKimmie Tower",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -23.13,
+   6.85
+  ],
+  [
+   -17.65,
+   9.89
+  ],
+  [
+   1.69,
+   21.07
+  ],
+  [
+   5.74,
+   23.35
+  ],
+  [
+   6.94,
+   23.79
+  ],
+  [
+   8.0,
+   24.02
+  ],
+  [
+   9.8,
+   23.53
+  ],
+  [
+   11.69,
+   21.92
+  ],
+  [
+   27.35,
+   -5.64
+  ],
+  [
+   27.76,
+   -7.19
+  ],
+  [
+   27.76,
+   -8.53
+  ],
+  [
+   27.01,
+   -9.84
+  ],
+  [
+   25.87,
+   -10.84
+  ],
+  [
+   -0.21,
+   -25.63
+  ],
+  [
+   -2.93,
+   -26.95
+  ],
+  [
+   -4.62,
+   -27.35
+  ],
+  [
+   -6.36,
+   -26.55
+  ],
+  [
+   -7.63,
+   -24.77
+  ],
+  [
+   -22.94,
+   1.85
+  ],
+  [
+   -23.29,
+   2.62
+  ],
+  [
+   -23.55,
+   3.63
+  ],
+  [
+   -23.66,
+   4.86
+  ],
+  [
+   -23.64,
+   5.92
+  ],
+  [
+   -23.13,
+   6.85
+  ]
+ ],
+ "osm_area_m2": 1567.6,
+ "floors": {
+  "01": {
+   "id": "MT/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "02": {
+   "id": "MT/F02",
+   "order": 2,
+   "z_estimate": [
+    4.0,
+    8.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "03": {
+   "id": "MT/F03",
+   "order": 3,
+   "z_estimate": [
+    8.0,
+    12.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "04": {
+   "id": "MT/F04",
+   "order": 4,
+   "z_estimate": [
+    12.0,
+    16.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "05": {
+   "id": "MT/F05",
+   "order": 5,
+   "z_estimate": [
+    16.0,
+    20.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "06": {
+   "id": "MT/F06",
+   "order": 6,
+   "z_estimate": [
+    20.0,
+    24.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "07": {
+   "id": "MT/F07",
+   "order": 7,
+   "z_estimate": [
+    24.0,
+    28.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "08": {
+   "id": "MT/F08",
+   "order": 8,
+   "z_estimate": [
+    28.0,
+    32.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "09": {
+   "id": "MT/F09",
+   "order": 9,
+   "z_estimate": [
+    32.0,
+    36.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "10": {
+   "id": "MT/F10",
+   "order": 10,
+   "z_estimate": [
+    36.0,
+    40.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "11": {
+   "id": "MT/F11",
+   "order": 11,
+   "z_estimate": [
+    40.0,
+    44.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "12": {
+   "id": "MT/F12",
+   "order": 12,
+   "z_estimate": [
+    44.0,
+    48.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "13": {
+   "id": "MT/F13",
+   "order": 13,
+   "z_estimate": [
+    48.0,
+    52.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "14": {
+   "id": "MT/F14",
+   "order": 14,
+   "z_estimate": [
+    52.0,
+    56.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "15": {
+   "id": "MT/F15",
+   "order": 15,
+   "z_estimate": [
+    56.0,
+    60.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "16": {
+   "id": "MT/F16",
+   "order": 16,
+   "z_estimate": [
+    60.0,
+    64.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "B1": {
+   "id": "MT/FB1",
+   "order": -1,
+   "z_estimate": [
+    -4.0,
+    0.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  }
+ },
+ "height_estimate_m": 64.0
+}

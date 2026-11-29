@@ -1,0 +1,32 @@
+{
+  "building": "ENB",
+  "centroid_latlon": [
+    51.0806847,
+    -114.1314659
+  ],
+  "height_m": 17.5,
+  "triangles": 218,
+  "bytes": 3928,
+  "bytes_with_texture": 164060,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/270493216",
+  "name": "Engineering Block B",
+  "plan_offset_m": [
+    0.0,
+    -0.55
+  ],
+  "notes": "E face seen (view-only); N, S, F04 faces inferred"
+}

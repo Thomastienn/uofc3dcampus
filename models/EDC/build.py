@@ -27,7 +27,7 @@ CAMERAS = {}
 # roof centre. Nearly affine view, so distance/lens is weakly determined; guess fixes it.
 CAMERAS["ref1_aerial_qyd"] = (mk.fit_camera(
     [(-38.52, 7.53, 13.1), (-3.32, -53.92, 13.1), (33.5, -33.13, 13.1), (-3.32, -53.92, 4.5),
-     (33.5, -33.13, 4.5), (8.0, -29.8, 16.5)],
+     (33.5, -33.13, 4.5), (4.4, -29.3, 15.5)],
     [(108, 155), (378, 388), (565, 318), (378, 425), (548, 358), (410, 272)],
     (750, 550), guess=((-100, -1500, 1200), (0, -15, 5), 300)), (750, 550))
 
@@ -38,11 +38,14 @@ CAMERAS["ref1_aerial_qyd"] = (mk.fit_camera(
 Z1 = 4.5                        # top of recessed ground floor (01) = soffit of upper box [inferred]
 ZR = 12.5                       # main roof (02, 03 at 4 m each) [inferred]
 PAR = 0.6                       # parapet
-ZP = ZR + 4.0                   # penthouse roof [inferred]
+ZP = ZR + 3.0                   # penthouse roof: Esri shadow 3.8 m vs 16 m for the main parapet
 HEIGHT = ZP
 # F04 sheet is misplaced: its outline matches the penthouse in the satellite image in size
 # and angle, but the satellite puts it ~15 m from the SE end, centred across the width.
-PH_CENTRE = (8.0, -29.8)
+# Vertex mean of the notched F04 ring; (8.0, -29.8) left the box 3.8 m ENE of the roof seen in
+# the 0.15 m/px Esri image (roof-rectangle centre measured at (4.4, -29.3)).
+PH_CENTRE = (4.6, -31.6)
+FIN = 3.0                       # precast pilaster spacing on the upper box [seen] drone + flickr
 
 
 def inside(pt, poly):
@@ -76,14 +79,19 @@ def build():
     mk.parapet(B, up, ZR, h=PAR, t=0.3, outer="cream_precast", inner="concrete", cap="white",
                roof="roof_gravel")
     for W in mk.walls(B, up):
-        # groups of 4 tall slot windows per storey every 12 m (view-only photo, SW face)
-        n = int(W.L // 12)
-        for k in range(n):
-            c = (W.L - (n - 1) * 12) / 2 + 12 * k
-            for j in range(4):
-                u = c - 2.1 + 1.2 * j
-                for z0 in (Z1 + 0.7, Z1 + 4.7):
-                    W.quad(u, u + 0.6, z0, z0 + 2.6, "glass_black", off=0.02)
+        # vertical precast pilasters every ~3 m, up to just under the coping
+        n = round(W.L / FIN)
+        step = W.L / n
+        for k in range(n + 1):
+            u = min(max(k * step, 0.2), W.L - 0.2)
+            W.box(u - 0.2, u + 0.2, Z1, ZR + PAR - 0.05, 0.0, 0.3, "cream")
+        # SW face only: groups of 4 tall slot windows (one per pilaster bay), a group every 6
+        # bays; the NE face is blank in the drone photo, SE/NW faces unseen up close
+        if W.n[0] < -0.5 and W.n[1] < -0.2:
+            for k in range(2, n - 2, 6):
+                for j in range(4):
+                    u = (k + j + 0.5) * step
+                    W.quad(u - 0.3, u + 0.3, Z1 + 0.6, ZR - 0.6, "glass_black", off=0.02)
         # columns where the ground floor is recessed
         m = int(W.L // 7.0)
         for k in range(m + 1):
@@ -95,7 +103,7 @@ def build():
             u0, u1 = sorted((W.u_of((7.78, 6.51)), W.u_of((3.63, 18.94))))
             link = [W.p(u0, -0.5, 0)[:2], W.p(u1, -0.5, 0)[:2], W.p(u1, 4.0, 0)[:2], W.p(u0, 4.0, 0)[:2]]
             mk.prism(B, mk.ring(link), 0, Z1 - 0.3, "curtain_grey", top="roof_membrane")
-    mk.prism(B, ph, ZR, ZP, "metal_panel_h", top="roof_membrane", tint=(0.97, 0.97, 0.97))
+    mk.prism(B, ph, ZR, ZP, "stucco", top="roof_gravel")   # white walls [seen] ref1
     return mk.finish(B, CODE)
 
 
@@ -106,7 +114,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          osm=O["osm"]["id"], name="Education Classroom Block",
-                         notes="F04 penthouse moved to satellite position; ground floor recess from F01")
+                         notes="F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
