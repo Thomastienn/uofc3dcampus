@@ -5,9 +5,9 @@
     -114.1314659
   ],
   "height_m": 17.5,
-  "triangles": 218,
-  "bytes": 3928,
-  "bytes_with_texture": 164060,
+  "triangles": 420,
+  "bytes": 5856,
+  "bytes_with_texture": 165988,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -28,5 +28,5 @@
     0.0,
     -0.55
   ],
-  "notes": "E face seen (view-only); N, S, F04 faces inferred"
+  "notes": "E face seen (KartaView); N face precast seen view-only (probable); S, W faces inferred"
 }
