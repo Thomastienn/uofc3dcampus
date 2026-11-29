@@ -1,34 +1,33 @@
 # ENF reference sources
 
-Committable (free licence): none. No free-licence photo of Engineering Block F was found.
+Committable (free licence). KartaView photos are CC BY-SA 4.0 (attribution: KartaView
+contributors, https://kartaview.org); full frames (1280 x 720) downscaled to 768 x 432:
+
+| File | URL | Author | Licence | Notes |
+|---|---|---|---|---|
+| ref1_kv_se.jpg | https://kartaview.org, photo id 223126595, sequence 1161349 (2018-04-05); API https://api.kartaview.org/2.0/photo/?sequenceId=1161349, image via cdn.kartaview.org (large thumbnail) | KartaView contributor | CC BY-SA 4.0 | S and E faces from the road SE |
+| ref2_kv_se.jpg | https://kartaview.org, photo id 173110145, sequence 979567 (2017-11-30), same API | KartaView contributor | CC BY-SA 4.0 | S face and SW corner |
+| ref3_kv_s.jpg | https://kartaview.org, photo id 208484197, sequence 1134109 (2018-03-08), same API | KartaView contributor | CC BY-SA 4.0 | E face from the road S of the plaza |
 
 View-only material (`view_only/`, gitignored, never committed):
 
 | File | URL | Author | Licence | Shows ENF? |
 |---|---|---|---|---|
-| vo_esri_enf.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export (bbox -114.1334517,51.078894,-114.1317377,51.07998, 1000 x 1000) | Esri, Maxar et al. | Esri terms | yes, roof (off-nadir, roofs lean east) |
-| vo_gec_202200810_final_cam_01_WARM_LIGHT_*.jpg, vo_gec_202200810_final_cam_02_ORTHO_FALL_*.jpg, vo_gec_Civil_Engineering_Wing_*.jpg, vo_gec_LP_437365_B_*.jpg | https://gecarchitecture.com/work/civil-engineering-wing-redevelopment-university-of-calgary (images on s3.ca-central-1.amazonaws.com/gecarchitecture/uploads/medium_*) | GEC Architecture | All rights reserved | renderings of the proposed re-clad (SW view, south elevation) and an interior; massing only |
-| vo_uc_F-Block-Rendering-1.png | https://ucalgary.ca/news/engineering-talent-pipeline-ever-evolving-facilities-one-ucalgarys-oldest-faculties | University of Calgary | All rights reserved | same proposal rendering |
-| vo_uc_image-19-explansion-of-schulich.jpg, vo_uc_image-20-aerial_view.jpg | https://ucalgary.ca/news/engineering-complex-built-block-block | University of Calgary | All rights reserved | no (ENG pit looking N; 1983 aerial, ENF not identifiable) |
-| vo_uc_schulich_2026.jpg, vo_dsai_south.jpg, vo_uc_aerial_1983.jpg, vo_dsai_elevations.jpg | copied from models/ENC/refs/view_only/ (UCalgary news, ArchDaily / Diamond Schmitt) | various | All rights reserved | no (ENE, ENG) |
-| vo_uc_v7ie0004_1.jpg, vo_uc_v9qe0000_0.jpg | ucalgary.ca/news/sites/default/files/2026-07, 2026-08 | University of Calgary | All rights reserved | no |
+| vo_esri_top.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-12705293.75,6635261.75,-12705070.90,6635452.76&bboxSR=3857&imageSR=3857&size=1400,1200 (model x -70..70, y -60..60, 10 px/m) | Esri, Maxar et al. | Esri terms | yes, roof (roofs lean east) |
+| kv/*.jpg (file name = photo id) | KartaView large thumbnails of ids 173110141-145, 173689231-235, 203469851-855, 208484195-199, 223126591-595 (sequences 979567, 980205, 1129195, 1134109, 1161349) | KartaView contributors | CC BY-SA 4.0 (working copies) | yes: the third frame of each triple shows the S face, the second the E face |
 
-Also looked at, not kept (in the gitignored `work/` dir): KartaView photos near ENF
-(api.kartaview.org/2.0/photo, CC BY-SA 4.0): sequence 552537 ids 105702043-053 and 105702079-089
-(lot W of ENF and the road S of it; ENF hidden by spruces), ids 12149256, 21825339, 163863161,
-173110151, 173689241, 179260301, 180181325, 195513417, 203469861, 208484207, 215033639, 223126607,
-225110315, 229487127, 51943518 (road S of ENF, facing W/E, ENF behind trees). Wikimedia Commons:
-"Mechanical engineering building, U of C (15375963146).jpg" (CC BY-SA 2.0, interior atrium),
-geosearch within 300 m (UCalgaryTFDL.jpg, University of Calgary Campus.jpg, "Calgary, Canada April
-2022 - University of Calgary" and "... 12": other buildings). ENE's committed ref1_kv_sw.jpg
-(KartaView 105702077) stops just N of ENF.
-
-Searched: web search (UCalgary news, GEC, ConstructConnect, ArchDaily, Schulich pages), Commons
-full-text and geosearch, KartaView API, neighbours' SOURCES.md (ENE, ENC, ST).
+Searched without a usable photo: web search (UCalgary news, GEC Architecture civil engineering
+wing pages, ConstructConnect, EEEL / Block G pages), UCalgary digital collections (HTTP 403 to
+scripts), Wikimedia Commons geosearch within 250 m (Meshwest Calgary set by Mack Male: indoor
+event photos; UCalgaryTFDL.jpg, UofC-Aerial.JPG: other buildings), ENG's committed
+ref1_jgcab_ti.jpg (Commons, Jgcab, CC BY-SA 4.0: ENF hidden behind the Taylor Institute),
+neighbours' SOURCES.md (ENE, ENC, ENG, CCIT). The first pass's GEC renderings of the proposed
+re-clad (gecarchitecture.com, all rights reserved) were not reused: the renovation is unbuilt
+(UCalgary news, Oct 2026), so the photos show the existing 1982 building.
 
 Heights: City of Calgary "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json),
-struct_id 1557085 is the whole engineering complex (ground 1109.0-1115.7 m, rooftop max 1156.0 m at
-about x +146, y +53 in the ENF frame, i.e. the ENA/ICT side), so it gives no ENF height.
+struct_id 1557085 is the whole engineering complex, so it gives no ENF height. Heights come from
+a camera fit on the three KartaView photos (refpack/REFS.md).
 
 Footprint: OpenStreetMap way/270493220 "Engineering Block F", (c) OpenStreetMap contributors, ODbL.
 Floor plans: data/ENF.json (c) University of Calgary; only derived outline plots are in refpack/plans/.

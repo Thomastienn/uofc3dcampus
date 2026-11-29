@@ -4,10 +4,10 @@
     51.079437,
     -114.1325947
   ],
-  "height_m": 16.2,
-  "triangles": 274,
-  "bytes": 5048,
-  "bytes_with_texture": 165180,
+  "height_m": 20.4,
+  "triangles": 548,
+  "bytes": 6740,
+  "bytes_with_texture": 166872,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,7 +21,7 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
+  "refs": 3,
   "osm": "way/270493220",
   "name": "Engineering Block F"
 }
