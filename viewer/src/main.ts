@@ -7,7 +7,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
-import { drawFloor } from "./drawFloor";
+import { clearOutside, drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
@@ -157,8 +157,7 @@ async function rasterPlane(floor: FloorPrims, x: Xform, region: BBox, maxPx: num
   if (keyWhite) {
     const ctx = canvas.getContext("2d")!;
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const px = img.data;
-    for (let i = 0; i < px.length; i += 4) if (px[i] > 240 && px[i + 1] > 240 && px[i + 2] > 240) px[i + 3] = 0;
+    clearOutside(img.data, canvas.width, canvas.height);
     ctx.putImageData(img, 0, 0);
   }
   const tex = new THREE.CanvasTexture(canvas);

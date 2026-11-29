@@ -31,6 +31,32 @@ function image(src: string): Promise<HTMLImageElement | null> {
 }
 
 /**
+ * Make near-white RGBA pixels transparent only where they connect to the image border,
+ * so the page around a building vanishes but its white floor stays opaque and hides the floors below.
+ */
+export function clearOutside(px: Uint8ClampedArray, w: number, h: number) {
+  const white = (i: number) => px[i * 4] > 240 && px[i * 4 + 1] > 240 && px[i * 4 + 2] > 240;
+  const seen = new Uint8Array(w * h);
+  const stack: number[] = [];
+  const push = (i: number) => {
+    if (seen[i] || !white(i)) return;
+    seen[i] = 1;
+    stack.push(i);
+  };
+  for (let x = 0; x < w; x++) push(x), push((h - 1) * w + x);
+  for (let y = 0; y < h; y++) push(y * w), push(y * w + w - 1);
+  while (stack.length) {
+    const i = stack.pop()!;
+    px[i * 4 + 3] = 0;
+    const x = i % w;
+    if (x > 0) push(i - 1);
+    if (x < w - 1) push(i + 1);
+    if (i >= w) push(i - w);
+    if (i < w * (h - 1)) push(i + w);
+  }
+}
+
+/**
  * Paint a floor's lossless primitives (paths, text, images, clips) in page order,
  * cropped to `region` (page pt). bake.ts already dropped context and map furniture.
  */
