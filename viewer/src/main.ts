@@ -95,6 +95,10 @@ const mats = {
 };
 const ground = new THREE.Group();
 scene.add(ground);
+// base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting
+const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: HAZE, depthWrite: false }));
+land.renderOrder = -1;
+ground.add(land);
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
