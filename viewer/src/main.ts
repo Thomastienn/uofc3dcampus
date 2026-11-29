@@ -40,6 +40,8 @@ renderer.setSize(innerWidth, innerHeight);
 // the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false;
+// Neutral keeps colours close to sRGB but stops sunlit faces clipping to white
+renderer.toneMapping = THREE.NeutralToneMapping;
 app.append(renderer.domElement);
 const labels = new CSS2DRenderer();
 labels.setSize(innerWidth, innerHeight);
@@ -58,8 +60,14 @@ grad.addColorStop(0, "#b9d3ec");
 grad.addColorStop(1, "#eef1f4");
 skyCtx.fillStyle = grad;
 skyCtx.fillRect(0, 0, 2, 256);
-scene.background = new THREE.CanvasTexture(sky);
-scene.background.colorSpace = THREE.SRGBColorSpace;
+const skyTex = new THREE.CanvasTexture(sky);
+skyTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = skyTex;
+// the sky also lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
+const envTex = skyTex.clone();
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
 // distances are set from the campus size in main(); set here so every material compiles with fog
 const fog = new THREE.Fog(HAZE, 1e4, 2e4);
 scene.fog = fog;
@@ -74,6 +82,7 @@ sun.position.set(-300, 280, 200);
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
 sun.shadow.bias = -0.0005;
+sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
 scene.add(sun);
 /** Fit the sun's shadow camera to a square of half-size r around the origin. */
 function fitShadow(r: number) {
