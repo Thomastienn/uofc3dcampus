@@ -22,68 +22,77 @@ REFS = 0                        # committable reference photos in refs/
 
 # Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
 # Fit one per committable photo; the overview is always rendered.
-CAMERAS = {}
+CAMERAS = {"vo_esri_top": (((-5.0, 0.0, 600.0), (-5.0, 0.01, 0.0), 180.0), (600, 550)),   # vs Esri crop
+           "ne_oblique": (((70.0, 70.0, 35.0), (-10.0, -5.0, 0.0), 35.0), (640, 480))}
 
 
 # -------------------------------------------------------------------- BUILD ----
-# Massing from refpack/plans (B1, F01-F04) + OSM way/1174097740; see refpack/REFS.md.
-# The ground falls to the north: B1 is at grade on the N and W (DSAI section, view only),
-# so z = 0 is the B1 floor. S block: B1 + F01-F04 (1966 precast). Middle: one storey (B1
-# only, F01 is void there). E strip: B1 + F01. NE box: 2016 north lecture theatre.
-B1H = 4.5                       # B1 storey [inferred]; DSAI section reads ~5.8 m to the low roof
-ST = 4.0                        # F01-F04 storey [inferred: no sections of the S block]
-F01, F03 = B1H, B1H + 2 * ST    # 4.5, 12.5
-TOP = B1H + 4 * ST              # 20.5, S block roof
-MID = 5.5                       # middle roof [DSAI section ~5.8 m above N grade]
-EAST_H = B1H + ST               # 8.5, E strip roof (F01 present) [plan]
-BOX_H = 10.5                    # lecture theatre roof [DSAI section ~10.6 m]
-MECH = 3.0                      # S block rooftop plant enclosure [aerial, view only]
-HEIGHT = TOP + 0.8 + MECH
-BEIGE = (0.94, 0.91, 0.85)      # 1960s precast panels (UCalgary photo of A/B blocks, view only)
+# Massing from refpack/plans (B1, F01-F04) + OSM way/1174097740 + Esri aerial + DSAI north and
+# east elevations (all view only); see refpack/REFS.md.
+# z = 0 is the F01 floor, as in ENA/ENB/END: the S block roof then sits at 16.0 m, level with
+# ENB's F04 roof (one surface on the aerial). The ground falls ~6.7 m to the north (City of
+# Calgary 3D Buildings): B1 (z -4.5) is at grade on the N and W, F01 on the S.
+B1 = -4.5                       # B1 floor = N grade [DSAI section, elevation]
+ST = 4.0                        # F01-F04 storey [inferred]; roof matches ENB F04 (16.0)
+TOP = 4 * ST                    # 16.0, S block roof
+PARA = 0.9                      # S block parapet, as ENB
+MID = 2.0                       # middle roof: 6.5 m above N grade [DSAI N elevation ~7.3 m with parapet]
+EAST_H = ST                     # 4.0, E strip roof (B1 + F01) [plan; DSAI E elevation ~ box height]
+BOX_H = 6.0                     # lecture theatre roof, 10.5 m above N grade [DSAI section, aerial lean]
+MECH = 5.5                      # S block W plant penthouse above the roof [DSAI N elevation ~6 m]
+HEIGHT = TOP + MECH
+BEIGE = (0.94, 0.91, 0.85)      # 1960s precast panels (UCalgary photos of A/B blocks, view only)
 CREAM = (1.0, 0.97, 0.9)
 
-# Rings in the model frame [plan + OSM], simplified to the main jogs.
-S_LOW = [(-43.0, -13.9), (-2.2, -13.9), (-2.2, -37.2), (-41.3, -37.2), (-41.3, -25.6), (-43.0, -25.6)]
-S_UP = [(-43.0, -13.9), (-2.3, -13.9), (-2.3, -33.5), (-41.4, -33.5), (-41.4, -25.5), (-43.0, -25.5)]
-MIDDLE = [(-21.6, -13.9), (-2.2, -13.9), (-2.2, -8.4), (7.5, -8.4), (7.5, 8.7), (8.4, 8.7),
+# Rings in the model frame [plan + OSM], simplified to the main jogs. The S block stops at
+# y -33.6, 10 cm short of ENG's north wall (-33.7); east wall at x -2.2, 6 cm from ENB (-2.14).
+S_BLK = [(-43.0, -13.9), (-2.2, -13.9), (-2.2, -33.6), (-41.3, -33.6), (-41.3, -25.6), (-43.0, -25.6)]
+# Middle and E strip: S edges 5-6 cm off the S block (y -13.9) and ENB's N wall (y -8.33).
+MIDDLE = [(-21.6, -13.85), (-2.2, -13.85), (-2.2, -8.27), (7.5, -8.27), (7.5, 8.7), (8.4, 8.7),
           (8.4, 27.0), (-21.6, 27.0)]
-EAST = [(7.5, -8.4), (17.2, -8.3), (17.2, -2.5), (20.2, -2.5), (20.2, 4.3), (17.3, 4.3),
+EAST = [(7.5, -8.27), (17.2, -8.27), (17.2, -2.5), (20.2, -2.5), (20.2, 4.3), (17.3, 4.3),
         (17.3, 8.7), (7.5, 8.7)]
 BOX = [(8.4, 8.7), (31.8, 8.7), (31.8, 37.0), (8.4, 37.0)]
 BUMP = [(0.4, 13.9), (7.5, 13.9), (7.5, 21.4), (0.4, 21.4)]          # F01 room over the middle [plan]
-PLANT = mk.rect(-31.0, -23.5, 14.0, 13.0)                            # [aerial, view only]
+PLANT = mk.rect(-30.0, -25.0, 14.0, 13.0)                            # [aerial lean-corrected, DSAI N elev.]
+UNIT = mk.rect(-3.6, -24.2, 2.0, 5.5)                                # roof unit by the ENB joint [aerial]
 
 
 def build():
     B = mk.Builder()
     rng = random.Random(1)
-    # S block: B1-F02 on the long outline, F03-F04 on the set-back one [plan]
-    low = mk.ring(S_LOW)
-    mk.extrude(B, low, [(0, B1H, "precast_punched_25", BEIGE)] + mk.storeys(F01, F03, 2, "precast_punched_25", BEIGE),
-               roof="roof_gravel", rng=rng, jit=(0.9, 1.0))
-    up = mk.ring(S_UP)
-    mk.extrude(B, up, mk.storeys(F03, TOP, 2, "precast_punched_25", BEIGE), roof=None, rng=rng, jit=(0.9, 1.0))
-    mk.parapet(B, up, TOP, h=0.8, t=0.3, outer="cream_precast", inner="concrete", cap="concrete",
+    # S block: B1 + F01-F04, beige 1960s precast with punched windows [seen DSAI N elevation]
+    s = mk.ring(S_BLK)
+    mk.extrude(B, s, [(B1, 0, "precast_punched_25", BEIGE)] + mk.storeys(0, TOP, 4, "precast_punched_25", BEIGE),
+               roof=None, rng=rng, jit=(0.9, 1.0))
+    mk.parapet(B, s, TOP, h=PARA, t=0.3, outer="cream_precast", inner="concrete", cap="concrete",
                roof="roof_gravel")
-    mk.prism(B, mk.ring(PLANT), TOP, TOP + 0.8 + MECH, "ribbed_metal", top="grey_mid", tint=(0.75, 0.76, 0.78))
+    mk.prism(B, mk.ring(PLANT), TOP, TOP + MECH, "louvre_mech", top="grey_mid", tint=(0.85, 0.86, 0.88))
+    mk.prism(B, mk.ring(UNIT), TOP, TOP + 1.5, "louvre_mech", top="grey_mid", tint=(0.85, 0.86, 0.88))
     # middle: one storey on the N grade, punched precast [inferred]
     mid = mk.ring(MIDDLE)
-    mk.extrude(B, mid, [(0, MID, "precast_punched_25", BEIGE)], roof=None, rng=rng, jit=(0.88, 0.96))
-    mk.parapet(B, mid, MID, h=0.6, t=0.3, outer="cream_precast", inner="concrete", cap="concrete",
+    mk.extrude(B, mid, [(B1, MID, "precast_punched_25", BEIGE)], roof=None, rng=rng, jit=(0.88, 0.96))
+    mk.parapet(B, mid, MID, h=0.7, t=0.3, outer="cream_precast", inner="concrete", cap="concrete",
                roof="roof_membrane")
     mk.prism(B, mk.ring(BUMP), MID, EAST_H, "precast_punched_25", top="roof_membrane", tint=BEIGE)
-    # E strip (lobby to the lecture theatre): glass on B1 and F01 [inferred]
+    # E strip (lobby): two glazed storeys [DSAI E elevation]
     east = mk.ring(EAST)
-    mk.extrude(B, east, mk.storeys(0, EAST_H, 2, "curtain_clear", (0.9, 0.92, 0.94)), roof=None)
+    mk.extrude(B, east, mk.storeys(B1, EAST_H, 2, "curtain_clear", (0.9, 0.92, 0.94)), roof=None)
     mk.parapet(B, east, EAST_H, h=0.6, t=0.3, outer="metal_panel_h", inner="metal_light",
                cap="metal_light", roof="roof_membrane")
-    # NE box: 2016 lecture theatre, solid cream precast, no windows [inferred]
+    # NE box: 2016 north lecture theatre. N and E faces glazed above a dark base [DSAI N and E
+    # elevations]; S and W faces cream precast [inferred]
     box = mk.ring(BOX)
-    mk.extrude(B, box, [(0, BOX_H, "cream_precast", CREAM)], roof=None, rng=rng, jit=(0.93, 1.0))
-    mk.parapet(B, box, BOX_H, h=0.5, t=0.3, outer="metal_panel_h", inner="metal_light",
-               cap="metal_light", roof="roof_membrane")
+    for i, W in enumerate(mk.walls(B, box)):
+        if i in (1, 2):                                # E (x 31.8) and N (y 37) faces
+            W.quad(0, None, B1, -0.3, "dark_band")
+            W.quad(0, None, -0.3, BOX_H + 0.5, "curtain_grey", stack=True)
+        else:
+            W.quad(0, None, B1, BOX_H + 0.5, "cream_precast", tint=tuple(c * rng.uniform(0.93, 1.0) for c in CREAM),
+                   stack=True)
+    mk.parapet(B, box, BOX_H, h=0.5, t=0.3, outer=None, inner="metal_light", cap="metal_light",
+               roof="roof_membrane")
     return mk.finish(B, CODE)
-
 
 # ----------------------------------------------------------------- pipeline ----
 def main(render=True, max_tris=10000, max_bytes=250_000):
