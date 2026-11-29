@@ -4,10 +4,10 @@
     51.0767346,
     -114.1246649
   ],
-  "height_m": 19.6,
-  "triangles": 497,
-  "bytes": 7140,
-  "bytes_with_texture": 167272,
+  "height_m": 17.0,
+  "triangles": 465,
+  "bytes": 7348,
+  "bytes_with_texture": 167480,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,5 +23,5 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/990520245",
-  "notes": "No free photo exists; built from view-only architect photos, Esri satellite and OSM. Plans not placed in layout.json."
+  "notes": "No free photo exists; built from view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). Plans not placed in layout.json."
 }
