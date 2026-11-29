@@ -45,13 +45,30 @@ labels.domElement.className = "labels";
 app.append(labels.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef1f4);
+// sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
+const HAZE = 0xeef1f4;
+const sky = document.createElement("canvas");
+sky.width = 2;
+sky.height = 256;
+const skyCtx = sky.getContext("2d")!;
+const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+grad.addColorStop(0, "#b9d3ec");
+grad.addColorStop(1, "#eef1f4");
+skyCtx.fillStyle = grad;
+skyCtx.fillRect(0, 0, 2, 256);
+scene.background = new THREE.CanvasTexture(sky);
+scene.background.colorSpace = THREE.SRGBColorSpace;
+// distances are set from the campus size in main(); set here so every material compiles with fog
+const fog = new THREE.Fog(HAZE, 1e4, 2e4);
+scene.fog = fog;
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 20000);
 const controls = new MapControls(camera, labels.domElement);
 controls.maxPolarAngle = Math.PI * 0.47;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 2.2));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(-300, 600, 200);
+// warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
+scene.add(new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2));
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
+// ~38 degrees up: longer shadows show building height
+sun.position.set(-300, 280, 200);
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
 sun.shadow.bias = -0.0005;
@@ -614,6 +631,7 @@ async function main() {
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   fitShadow(span * 1.2);
+  Object.assign(fog, { near: span * 2, far: span * 6 });
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
