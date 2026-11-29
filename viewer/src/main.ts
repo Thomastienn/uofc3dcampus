@@ -259,7 +259,7 @@ $<HTMLInputElement>("tw").onchange = (e) => setVisible("wall", (e.target as HTML
 $<HTMLInputElement>("ts").onchange = (e) => setVisible("shell", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("hidden", !(e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tm").onchange = () => showExteriors();
-$<HTMLInputElement>("tt").onchange = (e) => setTextures((e.target as HTMLInputElement).checked);
+$<HTMLInputElement>("tt").onchange = () => { for (const o of exteriors.values()) setTextures(o, $<HTMLInputElement>("tt").checked); };
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
@@ -570,6 +570,7 @@ async function loadExteriors() {
     try {
       const o = await loadExterior(m);
       exteriors.set(m.code, o);
+      setTextures(o, $<HTMLInputElement>("tt").checked);
       scene.add(o);
       showExteriors();
     } catch (err) {

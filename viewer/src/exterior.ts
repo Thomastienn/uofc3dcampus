@@ -13,21 +13,13 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 // All models share one trim sheet: load each material and its textures once, not once per building.
 // shortcut: keyed by material name + texture URLs, so two models must not reuse a name with other factors
 const materials = new Map<string, Promise<THREE.Material>>();
-/** Each shared material with its own texture, so the Textures toggle can put it back. */
-const maps = new Map<THREE.MeshStandardMaterial, THREE.Texture | null>();
-let textured = true;
 loader.register((parser) => ({
   name: "shared_materials",
   loadMaterial(i: number) {
     const base = new URL(parser.options.path, location.href);
     const images = (parser.json.images ?? []).map((im: { uri?: string }) => im.uri && new URL(im.uri, base).href);
     const key = `${parser.json.materials[i].name}|${images.join("|")}`;
-    if (!materials.has(key)) materials.set(key, parser.loadMaterial(i).then((m) => {
-      const s = m as THREE.MeshStandardMaterial;
-      maps.set(s, s.map);
-      if (!textured) s.map = null;
-      return m;
-    }));
+    if (!materials.has(key)) materials.set(key, parser.loadMaterial(i));
     return materials.get(key)!;
   },
 }));
@@ -40,13 +32,15 @@ export async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
   return scene;
 }
 
-/** Show or hide the trim texture on every exterior (off: flat colour with vertex tints). */
-export function setTextures(on: boolean) {
-  textured = on;
-  for (const [m, map] of maps) {
-    m.map = on ? map : null;
+/** Show or hide the trim texture on one exterior (off: plain material colour). */
+export function setTextures(root: THREE.Object3D, on: boolean) {
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (!m?.isMeshStandardMaterial) return;
+    if (!("map" in m.userData)) m.userData.map = m.map;
+    m.map = on ? m.userData.map : null;
     m.needsUpdate = true; // USE_MAP is a shader define, so the program must recompile
-  }
+  });
 }
 
 /** Stop the Draco workers once every model is in. */
