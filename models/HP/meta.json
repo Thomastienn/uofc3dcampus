@@ -1,0 +1,26 @@
+{
+  "building": "HP",
+  "centroid_latlon": [
+    51.0749986,
+    -114.1387062
+  ],
+  "height_m": 30.0,
+  "triangles": 418,
+  "bytes": 6052,
+  "bytes_with_texture": 166184,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/271935039"
+}
