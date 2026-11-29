@@ -24,25 +24,34 @@ View only (`../refs/view_only/`, gitignored). Look and measure only, never commi
 
 | File | Source | Author | Licence | Use |
 |---|---|---|---|---|
-| vo_esri_aerial.jpg | Esri World Imagery tiles z19 around the centroid | Esri and its providers | All rights reserved | Roof layout: hall box outline, sawtooth perimeter, green hipped atrium roof, two metal skylight roofs, SW block with a darker strip |
-| vo_uc_mh_hero.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/macewan-hall (hero image) | University of Calgary | All rights reserved | Low glazed blocks with dark roof fascias and grey block on the N side seen across the lawn; which part of MH is not certain |
-| vo_uc_msc_hero.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/macewan-student-centre (hero image) | University of Calgary | All rights reserved | Glass drum and cream tower on the striped plaza. Probably MSC or the MH/MSC link, not modelled |
+| vo_esri.jpg | Esri World Imagery export, imageSR 3857, 150 x 120 m around the centroid, 8 px/m | Esri and its providers | All rights reserved | Roof layout: hall box outline, sawtooth perimeter, green hipped atrium roof with a central lantern, two metal skylight roofs, ballroom square on the SW block (shadow on its W side = highest roof there). Overlay with OSM: renders/view_only/esri_osm.jpg, esri_sw.jpg |
+| vo_cana_5.png | https://cana.ca/project-details/University-of-Calgary-MacEwan-Hall-Expansion-and-Renovation (galleries/5.png) | CANA | All rights reserved | **S face of the 2002 hall wing** from the S, winter: split-face tan block walls of mixed height, tall piers with sloped tops, glazed returns, dark metal hall box with a sloped standing-seam edge; at left the 1967 block with a cream fascia over ribbon windows. Hand camera `vo_cana5`, cmp renders/view_only/cmp_vo_cana5.jpg (not fitted) |
+| vo_arch.jpg | https://architectuul.com/architecture/macewan-hall (main image) | unknown (archival) | All rights reserved | 1967 MacEwan Hall from the air: two storeys, recessed glazed ground storey, deep cream precast fascia with ribbon windows, taller dark ballroom box behind |
+| fl/1383292205.jpg | Flickr search thumbnail (photo 1383292205) | Flickr user | All rights reserved | Split-face block wall of the hall wing with stepped tops (which face is not certain) |
+| vo_uc_hero.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/macewan-hall (hero) | University of Calgary | All rights reserved | Low block on the right, TFDL behind; not usable for massing |
+| vo_msc_cana_aerial.jpg | copy of models/MSC/refs/view_only/vo_cana_7-0004.jpg | CANA | All rights reserved | c. 1987 aerial of MSC; MH only at the edge |
+| other files (fl/*, c/*, vo_mc_campus, vo_swann*, c_mall) | Flickr search thumbnails, Commons uploads by Jgcab (CC BY-SA 4.0), macewancentre.com, UCalgary news | various | various | Checked: concerts, interiors, MSC, other buildings. None show MH |
 
 Coverage per face:
 
 | Face | Committable | View only |
 |---|---|---|
 | E (hall wing) | 1 (ref1) | 0 |
-| N | 0 | 1 (uc_mh_hero, uncertain) |
-| S | 0 | 0 (aerial only) |
-| W / SW block | 0 | 0 (aerial only) |
-| Roof | 0 | 1 (aerial) |
+| S (hall wing) | 0 | 1 (vo_cana_5) |
+| S / W (1967 block) | 0 | 2 (vo_cana_5 edge, vo_arch historic) |
+| N, NW | 0 | 0 (aerial only) |
+| Roof | 0 | 1 (Esri) |
 
-Searched: Commons (full-text search, Category:University of Calgary, Category:Buildings of the
-University of Calgary, Category:MacEwan Conference & Event Centre), Flickr search (all licences;
-results were concerts or MSC, all rights reserved), UCalgary facilities pages, SU history page,
-CANA project pages (interior only), architectuul. Openverse returned HTTP 429 throughout.
-Commons has only one free exterior photo of MH.
+Searched: Commons (search, Category:University of Calgary, Daderot's UofC set DSC00129-00189, Jgcab's
+uploads), Flickr search pages (HTML only, no API), KartaView API (no photos within 400 m), UCalgary
+facilities, news and history pages, SU and macewancentre.com pages, CANA, architectuul, visitcalgary.
+UCalgary Digital Collections returns HTTP 403. Commons still has only one free exterior photo of MH.
+
+Height data (not a photo): City of Calgary Open Data "3D Buildings - Citywide" (cchr-krqg), struct_id
+1557088 (one structure for all of MH). Ground 1109.22 m ASL at the SW corner (-41, -50) to 1112.94 m
+on the N side (-15, 30); rooftop max 1125.47 m at (-18.5, -1.6), on the atrium lantern. Storey 01 is
+taken as ~1110.0 m ASL, the level MSC (rooftop 1129.63 m = z 19.5) and SB use, since the MH and MSC
+floors join. So the highest point of MH is z = 15.4.
 
 ## Plans (`plans/`)
 
@@ -59,25 +68,30 @@ Floors B1, 01, 02, 03, 04 (extract_plans.py, storey guess 4 m). Plan footprint v
 
 ## Massing
 
+Levels: storey 01 at 0, 02 at 4.5, 03 at 8.7, 03 roof 12.9 (12.3 + 0.6 parapet), the floor levels of
+the joined MSC [inferred from MSC + LiDAR]. First pass had 4.5 m storeys and an 18.6 m top, 3.2 m
+above the LiDAR max.
+
 | Part | Item | Mark |
 |---|---|---|
-| West of x = 5 | Storey 01 on the OSM footprint, 0..4.5 m | [plan] footprint, [inferred] height |
-| | Storey 02 on the 02 outline, 4.5..9 m | [plan] outline, [inferred] height |
-| | Storey 03 on the 03 outline, 9..13.5 m, parapet | [plan] outline, [inferred] height |
-| | Storey 04 box on the SW block, 13.5..18 m, parapet to 18.6 m | [plan] outline, [seen aerial] square roof, [inferred] height |
-| | Green hipped roof over the central atrium, 13 m square, 4 m rise | [seen aerial] plan shape, [inferred] rise and level |
-| | Two metal skylight roofs (x -20..-3.4, y 9.8..15.8; x -7..1, y -7..8.8), 1 m | [seen aerial] |
-| East of x = 5 (2002 hall wing) | Block lobby walls on the OSM footprint 0..8 m, flat roof | [seen] ref1 (E face), [inferred] N and S faces use the same rule |
-| | Glazed sawtooth returns (edges 3..6 m long), block on the other edges | [seen] E face, [inferred] N and S sawtooth |
-| | Hall box x 7..49, y -6.2..20.6, chamfered E corners, 8..15 m, standing-seam metal | [seen] aerial outline and ref1 height (~15 m from the block height ratio) |
-| | Two tall block piers at the E recess, 15.5 m and 11.5 m | [seen] ref1 |
+| West of x = 5 | Storey 01 on the OSM footprint, 0..4.5 m, kept 5 cm off MSC | [plan] footprint, [LiDAR/MSC] level |
+| | Storey 02 on the 02 outline, 4.5..8.7 m, clipped 5 cm off MSC (the plan overlaps MSC by 235 m2) | [plan] outline, [LiDAR/MSC] level |
+| | Storey 03 on the 03 outline, 8.7..12.3 m, parapet to 12.9 | [plan] outline, [inferred] height |
+| | Ballroom box (plan 04 square), 12.3..14.6 m, parapet to 15.0 | [seen aerial] highest roof of the SW block, [seen vo_arch] taller box behind the 1967 block, [LiDAR] below 15.4 |
+| | Green hipped atrium roof, 13 m square at 12.3 m to a 5 m lantern, lantern top 15.4 m | [seen aerial] plan shape and lantern, [LiDAR] top |
+| | Two metal skylight roofs on the 03 roof, 1 m | [seen aerial] |
+| East of x = 5 (2002 hall wing) | Block lobby walls on the OSM footprint 0..8 m, flat roof | [seen] ref1 (E face), vo_cana_5 (S face) |
+| | Glazed sawtooth returns (edges 3..6 m long), block on the other edges | [seen] E and S faces, [inferred] N face |
+| | Hall box x 7..49, y -6.2..20.6, chamfered E corners, 8..14.6 m, parapet to 15.0, standing-seam metal | [seen] aerial outline, ref1, vo_cana_5; [LiDAR] below 15.4 (was 15.4) |
+| | Two tall block piers at the E recess, 15.2 m and 11.5 m | [seen] ref1 (tall one was 15.5, above the LiDAR max) |
 
 ## Materials
 
 | Item | Tile | Mark |
 |---|---|---|
-| West storeys 02-04 | precast_punched_25, cream tint | [inferred] (no photo of the 1967 block) |
-| West storey 01 | ribbon_window, cream tint | [inferred] |
+| West storey 01 and 02 | ribbon_window under a cream_precast fascia (0.9 m, 1.4 m) | [seen] vo_arch (1967), vo_cana_5 edge |
+| West storey 03 | precast_punched_25, cream tint | [inferred] |
+| Ballroom box | cream_precast, blank | [inferred] colour |
 | Parapets | dark_band outer, grey_mid cap | [inferred] |
 | Hall wing block walls and piers | cream_precast, grey tint (stands in for split-face block) | [seen] ref1 |
 | Glazed returns | curtain_clear | [seen] ref1 |
@@ -91,5 +105,15 @@ roof swatch (tinted metal_light).
 ## Camera
 
 ref1 is placed by hand (loc (110, 6, 1.5), target (45, 6, 13), 35 mm), not fitted: the only
-reliable points are on the hall wing whose heights were being estimated. Horizontal positions of the
-piers, recess wall and hall box match the photo to ~10 px; the block wall reads ~10% tall.
+reliable points are on the hall wing whose heights are not measured directly. After the height fix the
+piers, recess wall and hall box still match the photo to ~10 px; the hall box top now sits at the
+photo's level. vo_cana5 (view only) is also hand-placed and does not line up well: the photo is a
+cropped panorama from closer in; it was used only to read the S face (block, glazing, piers).
+
+## Remaining [inferred]
+
+- N and NW faces (no photo): sawtooth and 1967 fascia treatment copied from the S/E faces.
+- Storey 03 walls and the ballroom box colour; exact heights of 03 and the ballroom roof (only the
+  LiDAR max and the aerial shadow bound them).
+- The hall box's sloped standing-seam edge (seen in ref1 and vo_cana_5) is modelled as a vertical wall.
+- Lobby block walls are one 8 m height; vo_cana_5 shows lower walls between taller piers on the S face.
