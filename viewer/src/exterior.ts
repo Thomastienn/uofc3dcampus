@@ -32,6 +32,9 @@ export async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
   return scene;
 }
 
+/** Load a .glb that is not a building (the train), with the same Draco decoder. */
+export const loadGlb = async (url: string) => (await loader.loadAsync(url)).scene;
+
 /** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
 export function setTextures(root: THREE.Object3D, on: boolean) {
   root.traverse((o) => {

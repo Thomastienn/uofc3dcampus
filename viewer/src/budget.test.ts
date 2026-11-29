@@ -26,9 +26,11 @@ function campus() {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
     const buf = gunzipSync(gz);
-    // osm.bin (the map under the plans) has no floors, and its trees are one instanced mesh
-    const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[] } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    // osm.bin (the map under the plans) has no floors; its trees, cars, shelters, stop signs, sign faces and trains are one mesh each
+    const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[]; cars?: number[]; marks?: object } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
     if (head.trees) drawCalls++;
+    if (head.cars) drawCalls++;
+    if (head.marks) drawCalls += 4; // shelters, stop signs, sign faces, trains
     for (const p of [...head.ground, ...(head.floors ?? []).flatMap((fl) => fl.parts)]) {
       drawCalls++;
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";

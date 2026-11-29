@@ -9,10 +9,10 @@ import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { clearOutside, drawFloor } from "./drawFloor";
-import { doneLoading, loadExterior, setTextures } from "./exterior";
+import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
-import { MAP_KINDS } from "./osmGround";
+import { MAP_KINDS, type Marks } from "./osmGround";
 import { merge, navigator } from "./nav";
 import { heading, track, type Track } from "./walk";
 import "./style.css";
@@ -253,9 +253,17 @@ async function readBin<H>(url: string) {
   return { buf, head, body: 4 + n };
 }
 
-/** OpenStreetMap ground under the plans (grass, roads, water...) and its trees, one instanced mesh for all trees. */
+/** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
+const pois = new THREE.Group();
+scene.add(pois);
+const zoomTags = () => {
+  for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
+};
+controls.addEventListener("change", zoomTags);
+
+/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops and trains, one instanced mesh each. */
 async function loadMap() {
-  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[] }>("/bin/osm.bin");
+  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks }>("/bin/osm.bin");
   addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
   const paint = (g: THREE.BufferGeometry, hex: number) => {
     const c = new THREE.Color(hex);
@@ -280,6 +288,126 @@ async function loadMap() {
   trees.computeBoundingSphere();
   trees.castShadow = true;
   ground.add(trees);
+  // body painted white so the instance colour tints it; the dark cabin reads as windows
+  const car = mergeGeometries([
+    paint(new THREE.BoxGeometry(4.4, 0.8, 1.8).translate(0, 0.55, 0), 0xffffff),
+    paint(new THREE.BoxGeometry(2.4, 0.65, 1.6).translate(-0.2, 1.27, 0), 0x3a4048),
+  ]);
+  const paints = [0xf2f2f2, 0x1e1f22, 0xa9adb3, 0x6b6f75, 0x9c2a2a, 0x2c4a7a].map((h) => new THREE.Color(h));
+  const nc = head.cars.length / 3;
+  const cars = new THREE.InstancedMesh(car, new THREE.MeshLambertMaterial({ vertexColors: true }), nc);
+  for (let i = 0; i < nc; i++) {
+    const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
+    m.position.set(x, -0.5, z);
+    m.rotation.y = turn;
+    m.scale.setScalar(1);
+    m.updateMatrix();
+    cars.setMatrixAt(i, m.matrix);
+    cars.setColorAt(i, paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)]); // stable per car
+  }
+  cars.computeBoundingSphere();
+  cars.castShadow = true;
+  ground.add(cars);
+  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number }[]) => {
+    const im = new THREE.InstancedMesh(geo, mat, at.length);
+    at.forEach(({ x, z, turn }, i) => {
+      m.position.set(x, -0.5, z);
+      m.rotation.y = turn;
+      m.scale.setScalar(1);
+      m.updateMatrix();
+      im.setMatrixAt(i, m.matrix);
+    });
+    im.computeBoundingSphere();
+    im.castShadow = true;
+    ground.add(im);
+  };
+  // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes, a pole sign elsewhere
+  const sign = () => [
+    paint(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6).translate(0, 1.4, 0), 0x6b6f75),
+    paint(new THREE.BoxGeometry(0.45, 0.55, 0.04).translate(0, 2.55, 0.06), 0x1f5fae),
+  ];
+  const glass = 0xa9c8d8, frame = 0x4a5058;
+  const shelter = mergeGeometries([
+    paint(new THREE.BoxGeometry(3.8, 0.12, 1.7).translate(0, 2.5, 0), frame),
+    paint(new THREE.BoxGeometry(3.6, 2.2, 0.05).translate(0, 1.25, -0.7), glass),
+    ...[-1, 1].map((sx) => paint(new THREE.BoxGeometry(0.05, 2.2, 1.2).translate(sx * 1.78, 1.25, -0.1), glass)),
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => paint(new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(sx * 1.8, 1.25, sz * 0.75), frame)),
+    paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), // bench
+    ...sign().map((g) => g.translate(2.4, 0, 0.3)),
+  ]);
+  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const { stops, stations, lots, trains } = head.marks;
+  instance(shelter, lambert, stops.filter((s) => s.shelter));
+  instance(mergeGeometries(sign()), lambert, stops.filter((s) => !s.shelter));
+  // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
+  const CW = 64, CH = 80, COLS = 32;
+  const atlas = document.createElement("canvas");
+  atlas.width = CW * COLS;
+  atlas.height = CH * Math.ceil(stops.length / COLS);
+  const c = atlas.getContext("2d")!;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const faces = stops.map((s, i) => {
+    const [cx, cy] = [(i % COLS) * CW, Math.floor(i / COLS) * CH];
+    c.fillStyle = "#1f5fae";
+    c.fillRect(cx, cy, CW, CH);
+    c.fillStyle = "#fff";
+    c.fillRect(cx, cy, CW, 14);
+    c.fillStyle = "#1f5fae";
+    c.font = "bold 11px system-ui";
+    c.fillText("BUS", cx + CW / 2, cy + 7.5);
+    c.fillStyle = "#fff";
+    const routes = s.routes?.split(", ") ?? [];
+    const rows = Array.from({ length: Math.ceil(routes.length / 3) }, (_, k) => routes.slice(3 * k, 3 * k + 3).join(" ")).slice(0, 3);
+    c.font = `bold ${rows.length > 2 ? 13 : 17}px system-ui`;
+    rows.forEach((r, k) => c.fillText(r, cx + CW / 2, cy + 40 + (k - (rows.length - 1) / 2) * (rows.length > 2 ? 14 : 18), CW - 6));
+    c.font = "bold 11px system-ui";
+    if (s.ref) c.fillText(`#${s.ref}`, cx + CW / 2, cy + CH - 8, CW - 6);
+    // plane uv 0..1 -> this cell; CanvasTexture flips y, so v = 1 is the canvas top
+    const g = new THREE.PlaneGeometry(0.43, 0.53);
+    const uv = g.attributes.uv;
+    for (let k = 0; k < uv.count; k++)
+      uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
+    m.position.set(s.x, -0.5, s.z);
+    m.rotation.y = s.turn;
+    m.updateMatrix();
+    // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
+    return g.translate(s.shelter ? 2.4 : 0, 2.55, (s.shelter ? 0.3 : 0) + 0.085).applyMatrix4(m.matrix);
+  });
+  if (faces.length) {
+    const tex = new THREE.CanvasTexture(atlas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
+    ground.add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
+  }
+  const tag = (cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) => {
+    const el = document.createElement("div");
+    el.className = `tag poi ${cls}`;
+    el.textContent = text;
+    if (routes) {
+      el.title = `Routes ${routes}`;
+      el.append(Object.assign(document.createElement("small"), { textContent: routes }));
+    }
+    const o = new CSS2DObject(el);
+    o.position.set(x, y, z);
+    o.userData.near = near;
+    pois.add(o);
+  };
+  for (const s of stops) tag("stop", s.name, s.x, 3.5, s.z, 320, s.routes);
+  for (const l of lots) tag("lot", l.name, l.x, 1, l.z, 420);
+  for (const s of stations) tag("station", s.name, s.x, 6, s.z, Infinity);
+  zoomTags();
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
+  // trains: models/_transit/ctrain.glb (copied by models.ts), one car along local +x, three cars per train
+  const train = await loadGlb("/models/_transit/ctrain.glb").catch((e) => console.warn("no train model", e));
+  const car1 = train?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
+  if (!car1) return;
+  train!.updateMatrixWorld();
+  const geo = car1.geometry.clone().applyMatrix4(car1.matrixWorld);
+  geo.computeBoundingBox();
+  const len = geo.boundingBox!.max.x - geo.boundingBox!.min.x;
+  instance(geo, car1.material as THREE.Material, trains.flatMap((t) => [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }))));
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }
@@ -846,7 +974,9 @@ let down: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
 labels.domElement.addEventListener("click", (e) => {
   if (human || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
-  const id = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag")?.dataset.id ?? null;
+  const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
+  if (hit?.classList.contains("poi")) return; // stops, lots and stations pick nothing
+  const id = hit?.dataset.id ?? null;
   if (id || current) select(id);
 });
 
@@ -874,8 +1004,8 @@ labels.domElement.addEventListener("wheel", (e) => {
 
 // ---------- load ----------
 
-/** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. */
-async function loadExteriors() {
+/** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. `map`: loadMap, which also decodes Draco. */
+async function loadExteriors(map: Promise<unknown>) {
   const { models }: ModelManifest = await (await fetch("/models.json")).json();
   const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
   const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
@@ -891,6 +1021,7 @@ async function loadExteriors() {
     }
   });
   await pool(jobs, 2);
+  await map; // its train model needs the Draco workers doneLoading stops
   doneLoading();
 }
 
@@ -908,7 +1039,7 @@ async function main() {
   fitShadow(span * 1.2);
   Object.assign(fog, { near: span * 2, far: span * 6 });
   redraw();
-  loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  const map = loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
@@ -931,7 +1062,7 @@ async function main() {
   const missing = index.buildings.length - entries.length;
   status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([pool(rasterJobs, 2), loadExteriors().catch((e) => console.error("models.json", e))]);
+  await Promise.all([pool(rasterJobs, 2), loadExteriors(map).catch((e) => console.error("models.json", e))]);
 }
 
 main().catch((e) => (status.textContent = `Failed to load: ${e}`));

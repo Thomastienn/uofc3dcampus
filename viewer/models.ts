@@ -37,6 +37,8 @@ for (const dir of readdirSync(MODELS).sort()) {
     copy.add(f);
   }
 }
+// the train main.ts puts at stations: not a building, so no meta.json and not in the manifest
+if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

@@ -2,7 +2,8 @@
 
 Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
        python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
-       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths and trees -> data/osm_ground.json (viewer bake.ts)
+       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, bus stops, stations and car park names
+                                             -> data/osm_ground.json (viewer bake.ts)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
 link to the main campus still land in their real place. Data (c) OpenStreetMap contributors, ODbL.
@@ -104,6 +105,8 @@ PATHS = {"footway", "path", "cycleway", "pedestrian", "steps", "track", "bridlew
 
 def area_kind(t):
     """OSM tags -> map area kind (viewer colours and legend), or None to drop."""
+    if t.get("railway") == "platform" or t.get("public_transport") == "platform":
+        return "platform"
     if t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("landuse") in ("reservoir", "basin"):
         return "water"
     if t.get("natural") in ("wood", "scrub") or t.get("landuse") == "forest":
@@ -131,6 +134,28 @@ def line_kind(t):
     return "road" if t.get("highway") in ROADS else "path" if t.get("highway") in PATHS else None
 
 
+def marker(e):
+    """OSM element -> (list, item) for the map markers: bus stops, train stations and stop positions, named car parks; or None."""
+    t = e.get("tags", {})
+    if e["type"] == "node":
+        at = [e["lat"], e["lon"]]
+    else:  # way or relation: vertex mean of its geometry, good enough for a label
+        pts = [p for m in e.get("members", [e]) for p in m.get("geometry", [])]
+        if not pts:
+            return None
+        at = [round(sum(p["lat"] for p in pts) / len(pts), 7), round(sum(p["lon"] for p in pts) / len(pts), 7)]
+    if t.get("highway") == "bus_stop":
+        return "stops", {"at": at, "name": t.get("name"), "ref": t.get("ref"), "routes": t.get("route_ref"),
+                         "shelter": t.get("shelter") == "yes"}
+    if t.get("railway") == "station":
+        return "stations", {"at": at, "name": t.get("name")}
+    if t.get("railway") == "stop":  # where a train halts on the track; one per direction
+        return "trainStops", {"at": at, "name": t.get("name")}
+    if t.get("amenity") == "parking" and t.get("name"):
+        return "lots", {"at": at, "name": t["name"]}
+    return None
+
+
 def stitch(parts):
     """Way geometries ([[lat, lon]...]) -> closed rings, joining ways that share end points."""
     parts, rings = [list(p) for p in parts], []
@@ -155,12 +180,16 @@ def ground():
          f"way[landuse]{a};way[leisure]{a};way[natural]{a};way[amenity~\"parking\"]{a};way[highway]{a};way[railway]{a};"
          f"way[place=square]{a};way[waterway=riverbank]{a};"
          f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place)$\"~\".\"]{a};"
-         f"node[natural=tree]{a};);out geom;")
+         f"node[natural=tree]{a};node[highway=bus_stop]{a};node[railway~\"^(station|stop)$\"]{a};node[amenity=parking][name]{a};);out geom;")
     areas, lines, trees = [], [], []
+    marks = {"stops": [], "stations": [], "trainStops": [], "lots": []}
     for e in overpass(q):
         t = e.get("tags", {})
+        if m := marker(e):
+            marks[m[0]].append(m[1])
         if e["type"] == "node":
-            trees.append([e["lat"], e["lon"]])
+            if t.get("natural") == "tree":
+                trees.append([e["lat"], e["lon"]])
             continue
         if e["type"] == "relation":
             k = area_kind(t)
@@ -178,10 +207,12 @@ def ground():
         elif lk := line_kind(t):
             lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g})
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
-           "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points",
-           "areas": areas, "lines": lines, "trees": trees}
+           "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
+                   "stops, stations, trainStops, lots: markers at a point",
+           "areas": areas, "lines": lines, "trees": trees, **marks}
     (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
-    print("wrote", len(areas), "areas,", len(lines), "lines and", len(trees), "trees to data/osm_ground.json")
+    print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees and",
+          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), "to data/osm_ground.json")
 
 
 if __name__ == "__main__":

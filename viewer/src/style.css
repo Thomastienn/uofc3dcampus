@@ -30,6 +30,31 @@ canvas {
 .tag.off {
   background: #8a4b16cc;
 }
+.tag.poi {
+  font-weight: 500;
+}
+.tag.stop {
+  background: #1f5faecc;
+  font-size: 10px;
+}
+.tag.station {
+  background: #b3202acc;
+}
+.tag.lot {
+  background: #4b5563cc;
+}
+.tag.lot::before {
+  content: "P ";
+  font-weight: 700;
+}
+.tag.poi small {
+  margin-left: 4px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: #fff;
+  color: #1f5fae;
+  font-weight: 700;
+}
 .panel {
   position: absolute;
   top: 12px;

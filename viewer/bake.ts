@@ -107,10 +107,10 @@ console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.leng
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
 if (existsSync(DATA + "osm_ground.json")) {
-  const { tiles, trees } = bakeOsmGround(read("osm_ground.json"));
+  const { tiles, trees, cars, marks } = bakeOsmGround(read("osm_ground.json"));
   const { parts, pack } = binWriter();
-  const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees };
+  const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks };
   const gz = pack(header, header.ground);
   write("bin/osm.bin", gz);
-  console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 2, "trees");
+  console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 2, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains");
 } else console.log("no data/osm_ground.json: run python3 scripts/fetch_osm.py ground for the map under the plans");
