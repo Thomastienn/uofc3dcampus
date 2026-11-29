@@ -22,34 +22,47 @@ View only (`../refs/view_only/`, gitignored):
 
 | File | Source | Author | Licence | Face / viewpoint | Features |
 |---|---|---|---|---|---|
-| vo_ucparking_aerial.jpg | https://ucalgary.ca/ancillary/parking/parking-permits/find-parking (find_parking_hero_0.jpg) | University of Calgary | All rights reserved | Aerial from the SE, summer; SE face and NE face plus the roof | White deck bands, about 5 opening rows, dark glazed stair tower at mid SE face, dark brown band of the level 6 Art Building, level 7 box with dark skylight bars on the SW part, lower level 6 roof on the NE part |
+| vo_ucparking_aerial.jpg | https://ucalgary.ca/ancillary/parking/parking-permits/find-parking (find_parking_hero_0.jpg) | University of Calgary | All rights reserved | Aerial from the ESE, summer; SE face and NE face plus the roof | White deck bands, dark glazed stair tower at mid SE face, level 6 in the same cream/dark banding as the decks, brown level 7 box with sawtooth monitors on the SW-middle part, lower level 6 roof NE of it, narrow open deck strip at the NE end |
+| vo_esri_sat.jpg | Esri World Imagery export (0.2 m/px, 900 px around the centroid) | Esri and partners | Proprietary | Roof, near-vertical | Level 7 box outline, 8 sawtooth monitors (4 long + 3 + 1 short), exhaust stacks at the box SW edge, open deck strips at the NE (~7 m) and SW ends, bridge root at the N tip |
+| kv/kv_159695437.jpg (+16 other KartaView frames, 2017) | https://kartaview.org (photo ids in ../work/kvurls.txt) | KartaView contributors | CC BY-SA 4.0 (not committed: only 1 partial view) | From the N road, looking S, through trees | Cream precast deck spandrels over deep dark openings with round columns, top level stepped back [seen, partial] |
 
 Coverage per face:
 
 | Face | Committable | View only |
 |---|---|---|
 | SE (long, ~100 m) | 1 (ref1) | 1 |
-| SW (short, ~70 m) | 1 (ref1, raking) | 0 |
+| SW (short, ~70 m) | 1 (ref1, raking) | 1 (Esri, leaning) |
 | NE (short) | 0 | 1 |
-| NW (long) | 0 | 0 |
-| Roof | 1 (ref1) | 1 |
+| NW (long) | 0 | 1 (KartaView, partial through trees) |
+| Roof | 1 (ref1) | 2 (UCalgary aerial, Esri) |
 
 No ground-level photo with a free licence was found. Searched: Wikimedia Commons (geosearch
 400 m, full text "Art Parkade", "Arts Parkade", "University of Calgary parkade"), Openverse
 (Flickr + Commons; later blocked by a bot check), web search for UCalgary news, facilities,
 parking and Arch Magazine pages (only interior photos), UCalgary digital collections (403).
+Second pass (2026-11): web search on the building name, "Art Parkade", "Arts Parkade", the address,
+1987/architect, campus tours, reddit, Flickr: no exterior photo beyond the two aerials. The 2016
+entrance-mural article and Arch Magazine images are interior only. KartaView frames on the roads
+around the parkade are mostly blocked by trees.
 
 ## Levels and heights
 
+City of Calgary "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json),
+struct_id 1383018: ground 1102.92 m (W side) to 1106.53 m, rooftop 1131.19 m at model
+(-26.5, -13.1), i.e. at the SW edge of the level 7 box next to the exhaust stacks. With z = 0 at
+the low ground, the top is **28.3 m** [city]. The storey split under it is [inferred].
+
 | Level | z (m) | Source |
 |---|---|---|
-| Parkade levels 1-5 | 0.0-15.5, 3.1 m each | 5 decks [seen] in both aerials; 3.1 m storey [inferred] (typical parkade) |
-| Level 6 deck parapet | 15.5-16.6 | [inferred] |
-| Art Building level 6 | 15.5-20.5 | [plan] F06 outline; 5.0 m storey [inferred] |
-| Art Building level 7 | 20.5-25.0 (+0.6 parapet) | [plan] F07 outline; 4.5 m storey [inferred] |
-| Skylight monitors | 25.0-26.2 | [seen] ref1 / vo; height [inferred] |
+| Parkade levels 1-5 | 0.0-16.0, 3.2 m each | 5 decks [seen] in both aerials; 3.2 m storey [inferred] |
+| Level 6 deck parapet | 16.0-17.1 | [inferred] |
+| Art Building level 6 | 16.0-21.0 | [plan] F06 outline; 5.0 m storey [inferred] |
+| Art Building level 7 | 21.0-25.5 (+0.6 parapet) | box [seen, Esri]; 4.5 m storey [inferred] |
+| Sawtooth monitors | 25.5-27.3 | [seen] Esri / UCalgary aerial; 1.8 m height [inferred] |
+| Exhaust stacks | 25.5-28.2 | [seen] Esri; top = city rooftop [city] |
 
-The ground slopes around the parkade (ramps in F01); the model sits on a flat z = 0 [inferred].
+The ground rises about 3.6 m from the W side to the N (city ground points); the model sits on a
+flat z = 0 [inferred].
 
 ## Massing
 
@@ -58,23 +71,35 @@ The ground slopes around the parkade (ramps in F01); the model sits on a flat z 
 - **Stair towers**: 6 boxes about 6 x 3.2 m from F06 (corners S, E, W, N tip, mid SE, mid NW)
   [plan], aligned to the F05 stair notches. They rise 3.2 m above the deck [inferred]. Mid SE tower
   is dark glazed [seen, vo]. Corner towers cream [seen].
+- **Esri lean**: the image shows the SW facade as a ~10 m strip for ~17 m of height, so roof
+  features are displaced toward the NE by about 0.6 m per m of height. Positions read off the
+  image are pulled back along the long axis by 0.6 x (height above the deck rim) in build.py.
+  With that correction the box spans 10-70 % of the SE face, as in the UCalgary aerial (without it,
+  75 %).
 - **Level 6 block**: F06 main outline [plan]. The F06 sheet is placed about 18 m too far north
   (IoU 0.47, `<-- check placement`); its 6 stair boxes sit 16.5-19.5 m north of the F05 stair
   notches, so the model shifts F06 by (0, -17.8) m. After the shift the block is set back about
-  14 m from the SW and NE faces, 6 m from SE and 4 m from NW, leaving open top-deck parking strips
-  [seen as the NE trough in ref1]. Dark brown cladding [seen, vo].
-- **Level 7 box**: F07 outline (51 x 56 m, SW part of the level 6 block) [plan], with its small
-  stair bump on the SW face [plan]. Same dark brown cladding [seen, vo].
-- **Roof**: 8 skylight monitor bars, 14 x 3 m, in 2 columns x 4 rows along the long axis [seen],
-  exact count and spacing [inferred]. Rooftop mechanical units are omitted.
+  14 m from the SW face [seen, Esri], 6 m from SE and 4 m from NW. Its NE end is moved 4.1 m
+  toward the NE: the Esri roof ends 7 m inside the NE face (before the lean correction), not 14 m
+  [seen]. The open strip at the NE end is the hatched deck in the Esri image [seen]. The
+  bump at the N tip is the root of the pedestrian bridge [seen, Esri]. Walls: cream band over a dark
+  window band, like the decks [seen, vo] (not brown).
+- **Level 7 box**: F07 outline (51 x 56 m) with its small stair bump on the SW face [plan], moved
+  so that it matches the Esri roof: 9 m NE along the long axis on the image (3.96 m after the lean
+  correction) and 2.25 m SE so its SE wall stands 0.2 m proud of the level 6 SE wall [seen].
+  The SW edge is 30-35 m and the NE edge 21-26 m from the end faces. Dark brown cladding [seen, vo].
+- **Roof**: 8 north-light sawtooth monitors [seen, Esri + vo]: 4 x 16 m in the SW half, 3 x 12 m
+  plus 1 x 7 m in the NE half, glazing facing NW [seen as the dark side]; 3.2 m wide, 1.8 m high
+  [inferred]. Exhaust stacks (3 x 6 m) at the box SW edge [seen]. Other small rooftop units are omitted.
 
 ## Per face
 
-- **SE**: deck bands, corner towers, dark mid tower [seen]; level 6 brown wall above [seen, vo].
-- **SW**: deck bands [seen, ref1 raking]; level 7 box face with stair bump [plan].
-- **NE**: deck bands, level 6 roof lower than the level 7 box [seen, vo].
-- **NW**: deck bands and NW mid stair tower [inferred, plan only]. The pedestrian bridge leaving
-  the N tip toward the NNW (grey in the plans) is not modelled.
+- **SE**: deck bands, corner towers, dark mid tower [seen]; level 6 banded like the decks, brown
+  level 7 box wall above it [seen, vo].
+- **SW**: deck bands [seen, ref1 raking, Esri lean]; level 7 box face with stair bump [plan].
+- **NE**: deck bands, level 6 roof lower than the level 7 box, narrow open deck strip [seen, vo + Esri].
+- **NW**: cream deck spandrels over deep dark openings [seen, KartaView, partial]; NW mid stair
+  tower [plan]. The pedestrian bridge leaving the N tip toward the NNW is not modelled (only its root).
 
 ## Trim tiles
 
