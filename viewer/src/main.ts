@@ -35,6 +35,9 @@ const dpr = Math.min(devicePixelRatio, 2);
 const renderer = new THREE.WebGLRenderer({ antialias: dpr < 2, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth, innerHeight);
+// the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
 app.append(renderer.domElement);
 const labels = new CSS2DRenderer();
 labels.setSize(innerWidth, innerHeight);
@@ -49,7 +52,22 @@ controls.maxPolarAngle = Math.PI * 0.47;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 2.2));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(-300, 600, 200);
+sun.castShadow = true;
+sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+sun.shadow.bias = -0.0005;
 scene.add(sun);
+/** Fit the sun's shadow camera to a square of half-size r around the origin. */
+function fitShadow(r: number) {
+  sun.position.setLength(r * 2);
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 });
+  sun.shadow.camera.updateProjectionMatrix();
+  shadowCatcher.scale.setScalar(r * 2);
+}
+// ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows
+const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
+shadowCatcher.position.y = 0.03;
+shadowCatcher.receiveShadow = true;
+scene.add(shadowCatcher);
 
 const mats = {
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
@@ -144,6 +162,7 @@ function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
   for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).onUpload(release);
   const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
+  o.castShadow = p.mat === "block";
   o.position.fromArray(p.o);
   o.scale.fromArray(p.s);
   return Object.assign(o, { name: p.name });
@@ -288,6 +307,7 @@ let token = 0;
 function showExteriors() {
   const on = $<HTMLInputElement>("tm").checked;
   for (const [code, o] of exteriors) o.visible = on && code !== current?.id;
+  renderer.shadowMap.needsUpdate = true;
 }
 
 function select(id: string | null, frame = true) {
@@ -571,6 +591,7 @@ async function loadExteriors() {
       const o = await loadExterior(m);
       exteriors.set(m.code, o);
       setTextures(o, $<HTMLInputElement>("tt").checked);
+      o.traverse((c) => (c.castShadow = c.receiveShadow = true));
       scene.add(o);
       showExteriors();
     } catch (err) {
@@ -592,6 +613,7 @@ async function main() {
   const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
+  fitShadow(span * 1.2);
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
