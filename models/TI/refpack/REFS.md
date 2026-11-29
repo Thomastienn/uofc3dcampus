@@ -10,46 +10,53 @@ Marks: **[seen]** = visible in a listed photo. **[plan]** = read from `plans/`.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/539325876
 (51.0790203, -114.1312733). `build.py` also uses (u, n): u along the spine axis at 31 deg
-north of east, n across it (n grows to the NNW).
+north of east (u grows to the ENE), n across it (n grows to the NNW).
+
+Neighbours: MacEwan Hall (MH) is the nearest model, >= 14 m from the OSM footprint; MSC >= 29 m.
+No links or pedways. No gap constraint is active.
 
 ## Photos
 
-Committable:
+Committable (`../refs/`, all CC BY-SA 4.0):
 
-| File | Source | Author | Licence | Face / viewpoint | Features |
-|---|---|---|---|---|---|
-| ../refs/ref1_east.jpg | https://commons.wikimedia.org/wiki/File:Taylor-Institute-east-exterior-schulich.jpg | Jgcab | CC BY-SA 4.0 | SE block E face (u = 30.3) and the NE glass box; from the ESE, ground, dusk | Grey vertical metal panels with tall windows, 2 storeys; glass box soffit at ~0.5 H, top ~1.29 H (H = clad parapet) |
+| File | Face / viewpoint | Camera | Features |
+|---|---|---|---|
+| ref1_east.jpg | NE end from the ENE, dusk | fitted, 6 pts, rms 2.7 px | SE block NE face; NE box cantilever with light soffit |
+| ref2_sw.jpg | SW end from the street ~45 m WSW | fitted, 5 pts, rms 3.0 px | Box end, sloped wood soffit, bronze fins on the NW wing, SE block SW face, SE clerestory |
+| ref3_sw_near.jpg | SW end, closer | none | Same faces, frontal |
 
-View only (`../refs/view_only/`, gitignored):
-
-| File | Source | Licence | Face / viewpoint | Features |
-|---|---|---|---|---|
-| vo_earch_*.jpg / .webp | https://www.e-architect.com/canada/taylor-institute-for-teaching-and-learning-in-calgary | All rights reserved | NE end (two views), atrium interiors | Box over the entrance, wood soffit, clad block beside; long clad facade with box at its end |
-| vo_cana.jpg | https://cana.ca/project-details/Taylor-Institute-for-Teaching-and-Learning | All rights reserved | NE end, frontal on the box | Box 2 storeys of glass (4 pane rows) over a recessed glazed entrance; SE block roof steps up behind its parapet |
-| vo_ent_J/H/B.jpg | https://www.entuitive.com/projects/taylor-institute-for-teaching-and-learning-at-the-university-of-calgary | All rights reserved | NE end from the path; spine interior | Spine atrium with clerestory, mezzanine bridges |
-| vo_uc_news.jpg, vo_uc_fac.jpg, vo_hpb*.jpg, vo_es*.jpg | ucalgary.ca news / facilities, hpbmagazine.org, educationsnapshots.com | All rights reserved | NE entrance close-ups, interiors | Dark full-height curtain wall beside the entrance |
-| vo_esri_sat.jpg | Esri World Imagery z19 tiles | Esri terms | Roof | Spine strip WSW-ENE between a NW and a SE block; SE block has a raised central roof; S courtyard |
+View-only (`../refs/view_only/`, see `../refs/SOURCES.md`): architect (dsai.ca) north, west and
+east photos, section and site plan; Architect magazine / CANA / e-architect SW-end dusk photos;
+Esri World Imagery for the roof.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
 | Footprint | F02 outline (IoU vs OSM 0.878 for the plan footprint), F01 for the ground spine | [plan] |
-| Spine strip | n 7.6-17.6, glass box u -27.8..40.7 (cantilevers ~10-17 m at NE, ~7-9 m at SW) | [plan] (F02 extends past F01 at both ends) |
-| Ground entrances | recessed under the box at u ~20.5 (NE) and u ~-19 (SW), storefront glazing | NE [seen], SW [plan] |
-| Block height H | 10.0 m (2 storeys at ~5 m, parapet included) | [seen] ratio, absolute [inferred] |
-| Glass box | z 5.0-12.9, 2 storeys of glass, thin metal coping | [seen] ref1, vo_cana |
-| Box soffit | wood (neutral tinted brown) | [seen] vo_cana |
-| SE raised roof | u -6..24, n -16..3, +1.6 m over the parapet, clad | step [seen] vo_cana, extent from satellite [inferred] |
-| S courtyard | the F01/F02 notch W of the SE block, under the SW cantilever | [plan], satellite |
+| Spine strip | n 7.6-17.6, glass box u -27.8..40.7 | [plan], satellite (lean-corrected) |
+| Glass box top ZT | 14.5 m (coping). City 3D Buildings rooftop 1127.55 at the NE box minus NE ground 1113.04 | [seen] (LiDAR) |
+| Glass box soffit ZB | 5.2 m: ref2 fit 5.1-5.4, ref1 ratio, section ~0.35 ZT | [seen] |
+| SE block parapet H_SE | 11.0 m: ref1 fit 10.99, ref2 fit 11.08 (10.3 with the plaza 0.5 m low) | [seen] |
+| NW block parapet H_NW | 11.9 m: ref2 fit, fins top 11.9, wall top 12.2. A rough 4-point fit of the view-only north photo gave 9.6, so +-1 m | [seen], uncertain |
+| Second storey floor | 5.4 m | [inferred] from the window rows |
+| SE clerestory | u -5..19, n -19..4, top 14.2 m, ribbon windows under the roof | [seen] ref2, vo_arch_2016; extent from satellite with lean correction, edges +-2 m |
+| SW soffit | wood, sloping from the box edge (u -27.8, z 5.2) down to the entrance head (u -19.1, z 3.7), closed sides | [seen] ref2, vo_arch_2016, vo_dsai_west |
+| NE soffit | flat, light, at ZB | [seen] ref1 |
+| Ground entrances | storefront glazing under both cantilevers | [seen] ref1, ref2 |
+| Bronze fins | 8 fins, 0.6 m deep, on the NW wing SW face (u -20.8, n 17.8..24.9) | [seen] ref2, vo_dsai_west |
+| Ground | SW plaza ~0.5 m below the NE ground (City ground 1112.44 vs 1113.04); not modelled, z 0 = floor | [seen] (LiDAR) |
 
 ## Faces
 
-- **NE end (box end, SE block E face, entrance)**: [seen] ref1, vo_cana, vo_earch.
-- **NW block N/NW faces**: same grey panel cladding with punched tall windows [inferred]
-  (one view-only photo shows a long clad facade with the box at its end, face not certain).
-- **SE block S face, courtyard faces, SW end**: [inferred], same cladding; SW glass box end
-  and entrance from the plan only.
-- **Windows**: tall punched windows placed at random on the panel walls (curtain_grey); the
-  real pattern is irregular too, but the positions are [inferred].
-- **Panels**: light horizontal stripes on the grey panels are not modelled.
+- **NE end**: SE block NE face with window columns aligned over both storeys, ~45 % glass [seen ref1].
+  NE box end and light soffit [seen ref1]. NW block NE face [seen vo_dsai_east2].
+- **NW block NW face**: taupe panels, upper storey ~45 % glass, ground ~25 % [seen vo_dsai_north].
+- **SW end**: box end, wood soffit, entrance, fins, SE block SW face with few windows [seen ref2, ref3].
+- **SE block SE face**: [inferred], same cladding, ~30 % glass.
+- **Courtyard faces** (SE block NW face beside the spine W of the box, NW wing faces): [inferred].
+- **Cladding**: vertical metal panels in mixed warm grey-taupe shades (sunlit mean sRGB 134,122,101)
+  with small light accent panels [seen]; window positions per face are random within the measured
+  glass ratio [inferred positions].
+- **Glass box**: pale green-grey reflective glass, two storeys [seen].
+- **Not modelled**: the two translucent verandas from the site plan (not seen in photos), rooftop units.

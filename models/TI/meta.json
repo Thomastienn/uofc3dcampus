@@ -4,10 +4,10 @@
     51.0790203,
     -114.1312733
   ],
-  "height_m": 13.2,
-  "triangles": 419,
-  "bytes": 7176,
-  "bytes_with_texture": 167308,
+  "height_m": 14.5,
+  "triangles": 981,
+  "bytes": 12984,
+  "bytes_with_texture": 173116,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,7 +21,7 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
+  "refs": 3,
   "osm": "way/539325876",
   "name": "Taylor Institute for Teaching and Learning"
 }
