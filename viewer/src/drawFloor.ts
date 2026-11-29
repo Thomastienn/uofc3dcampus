@@ -59,14 +59,15 @@ export function clearOutside(px: Uint8ClampedArray, w: number, h: number) {
 /**
  * Paint a floor's lossless primitives (paths, text, images, clips) in page order,
  * cropped to `region` (page pt). bake.ts already dropped context and map furniture.
+ * `willReadFrequently`: CPU canvas, for callers that read the pixels back (bakeRaster.ts).
  */
-export async function drawFloor(floor: Pick<Floor, "primitives" | "clips">, region: BBox, maxPx: number) {
+export async function drawFloor(floor: Pick<Floor, "primitives" | "clips">, region: BBox, maxPx: number, willReadFrequently = false) {
   const [x0, y0, x1, y1] = region;
   const k = Math.min(maxPx / (x1 - x0), maxPx / (y1 - y0), 12);
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil((x1 - x0) * k);
   canvas.height = Math.ceil((y1 - y0) * k);
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d", { willReadFrequently })!;
 
   const prims = floor.primitives;
   const srcs = new Set(prims.flatMap((p) => (p.kind === "image" ? [p.src] : [])));

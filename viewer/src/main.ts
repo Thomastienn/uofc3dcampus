@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
-import { clearOutside, drawFloor } from "./drawFloor";
+import { drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
@@ -30,7 +30,7 @@ const phone = matchMedia("(pointer: coarse)").matches;
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;
 // raster-only floors in the campus view: 39 of them at 1024 px is ~170 MB of GPU memory, ~43 MB at 512
-const RASTER_PX = phone ? 512 : 1024;
+const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
 
 // ---------- scene ----------
 
@@ -237,18 +237,15 @@ function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
 type FloorPrims = Pick<Floor, "primitives" | "clips">;
 const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
 
-async function rasterPlane(floor: FloorPrims, x: Xform, region: BBox, maxPx: number, y: number, keyWhite = false) {
-  const canvas = await drawFloor(floor, region, maxPx);
-  if (keyWhite) {
-    const ctx = canvas.getContext("2d")!;
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    clearOutside(img.data, canvas.width, canvas.height);
-    ctx.putImageData(img, 0, 0);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
+// raster-only floors, painted and keyed at bake time by bakeRaster.ts; decoded off the main thread
+const rasterPng = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
+
+function rasterPlane(img: HTMLCanvasElement | ImageBitmap, x: Xform, region: BBox, y: number) {
+  const tex = new THREE.CanvasTexture(img);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  tex.onUpdate = () => (canvas.width = canvas.height = 0); // uploaded: free the canvas backing store
+  // uploaded: free the canvas backing store / decoded bitmap
+  tex.onUpdate = () => (img instanceof ImageBitmap ? img.close() : (img.width = img.height = 0));
   const [x0, y0, x1, y1] = region;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry((x1 - x0) * x.mpp, (y1 - y0) * x.mpp),
@@ -448,7 +445,7 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
     addAll(fg, parts.map((p) => mesh(buf, body, p)));
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
     if (raster)
-      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, RASTER_PX, 0.05, true)).then((m) => (fg.add(m), redraw()), (e) => console.error(f.id, e)));
+      rasterJobs.push(() => rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)));
     return { ...f, group: fg };
   });
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
@@ -710,7 +707,7 @@ async function showFloor(floorId: string | null) {
   for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
   if (f.order < 1) ground.visible = false;
   status.textContent = `Rendering ${f.id}…`;
-  const m = await rasterPlane(await floorPrims(f.id), f.x, f.region, OVERLAY_PX, 0.12);
+  const m = rasterPlane(await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), f.x, f.region, 0.12);
   if (t !== token) return m.geometry.dispose();
   overlay = m;
   f.group.add(m);

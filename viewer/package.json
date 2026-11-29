@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "node bake.ts && node models.ts && vite",
-    "build": "tsc --noEmit && node bake.ts && node models.ts && vite build",
-    "bake": "node bake.ts",
+    "dev": "node bake.ts && node bakeRaster.ts && node models.ts && vite",
+    "build": "tsc --noEmit && node bake.ts && node bakeRaster.ts && node models.ts && vite build",
+    "bake": "node bake.ts && node bakeRaster.ts",
     "models": "node models.ts",
     "bench": "node bench.ts",
     "check": "tsc --noEmit",
