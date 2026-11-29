@@ -1,0 +1,27 @@
+{
+  "building": "SS",
+  "centroid_latlon": [
+    51.0791267,
+    -114.1270153
+  ],
+  "height_m": 65.9,
+  "triangles": 203,
+  "bytes": 4556,
+  "bytes_with_texture": 164688,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 5,
+  "osm": "way/4973042",
+  "notes": "Social Sciences (1969). 14-storey precast slab tower (storey 01 5.0 m, 02-14 4.25 m) on a one-storey W podium, N mechanical penthouse. z0 ~1108.0 m ASL; top 1173.94 m ASL from City of Calgary 3D Buildings (struct 1557072). End walls show the 2023 PV (S) / matching metal panel (N) recladding. B1/B2 not modelled."
+}

@@ -24,10 +24,11 @@ REFS = 0                        # committable reference photos in refs/
 # Fit one per committable photo; the overview is always rendered.
 CAMERAS = {
     # View-only check against the CANA photo (refs/view_only/vo_cana_15-0001.jpg): mk.fit_camera on
-    # 7 roof/base corners, rms 18.9 px. The camera lands 12 m below z = 0, so the 1990 photo is
-    # probably cropped/rescaled or taken from a lower lot. Raised to eye height here (a camera
-    # under the ground plane renders black); view-only, so it renders into renders/view_only/.
-    "view_only/vo_cana": (((-130.2, 190.4, 2.0), (-98.8, 152.0, 3.7), 77.0), (1084, 450)),
+    # 12 corner / storey-line points with the photo-measured heights, rms 12.5 px, camera at eye
+    # height (z 1.6). With the old 18.0 m top the fit put the camera 12 m under the ground.
+    "view_only/vo_cana": (((-72.77, 139.68, 1.56), (-47.12, 97.12, 7.07), 42.81), (1084, 450)),
+    # Near-nadir roof check against the Bing / Esri imagery (view-only).
+    "view_only/vo_top": (((6.0, 8.0, 900.0), (6.0, 8.01, 0.0), 216.0), (900, 760)),
 }
 
 
@@ -36,11 +37,15 @@ CAMERAS = {
 # Footprint: OSM way/23647430. The plan sheets are stretched about 7 % in y against OSM and
 # the Esri imagery (plan N edge +3 m, S edge -4 m), so OSM rules; plan-only features are mapped
 # with y_osm = 0.9365 * y_plan + 0.52 (fit on the overall N/S extents). See refpack/REFS.md.
-STOREY = 4.2                    # [inferred] lab building; 4 storeys [seen] (CANA photo)
-N = 4
-Z_ROOF = N * STOREY             # 16.8
-PARAPET = 1.2
-HEIGHT = Z_ROOF + PARAPET + 0.8  # red frames / entrance tower top out above the parapet
+# Heights [seen]: CANA photo camera fit (best rms at a 19.5-20 m top, camera then at eye height)
+# and floor lines read off the photo (F2 5.0, F3 9.0, F4 13.2, tall top storey). City of Calgary
+# 3D Buildings struct 1377257: ground 1111.3 (N entrance) .. 1106.9 (S yard), rooftop max 1134.0
+# at (13.7, 11.3) = 22.7 m above the N grade, on penthouse R1.
+FLOORS = (0.0, 5.0, 9.0, 13.2)
+Z_ROOF = 18.5
+PARAPET = 1.2                   # parapet top 19.7
+PORTAL_TOP = Z_ROOF + PARAPET + 0.8
+HEIGHT = 22.7                   # penthouse R1 plant, City rooftop max
 RED = (0.85, 0.13, 0.12)        # neutral x RED: the red portal frames
 
 # 4-storey office + lab block: OSM ring minus the 1-storey S annex and SW shed.
@@ -54,9 +59,15 @@ ANNEX = [(-19.9, -3.9), (-19.9, -15.8), (-13.9, -15.8), (-13.8, -23.4), (-4.1, -
          (-4.1, -34.5), (17.7, -34.5), (17.6, -9.0)]
 SHED = [(-48.5, -4.4), (-48.4, -27.7), (-56.8, -27.5), (-56.9, -7.1), (-51.2, -7.1), (-51.1, -4.5)]
 # Glazed atrium roofs (Esri imagery, inside the plan F02-F04 voids) and roof plant boxes.
-SKYLIGHTS = [(-44, -23, 32, 36), (-20, 19, 25, 31), (22.5, 43, 18.6, 23), (47, 64, 14, 17.7)]
-PLANT = [(-33, -25, 13, 20, 2.5), (20, 27, 4, 10, 2.5), (44, 55, -5, 2, 2.5),
-         (0, 4, 4, 17, 2.0), (-19, -7.5, 14, 17.7, 1.8)]
+SKYLIGHTS = [(-44.5, -25, 32.5, 36.9), (-20, 16.5, 26.9, 31.3), (20.6, 40.6, 20.4, 24.6), (44.5, 64, 15, 19.4)]
+# Raised roof blocks (Bing/Esri: shadow strips on their N side) x0, x1, y0, y1, top; heights from the
+# City rooftop max (R1) and relative shadow widths (R3) [seen aerial; walls inferred].
+PENTHOUSES = [(12.5, 41, 3, 15, 22.0), (41, 65, -6, 7.5, 22.0), (-48, -21, 14, 24.5, 21.0)]
+PLANT = [(-32.5, -22.5, 14.5, 22, 21.7), (18.7, 29.4, 4, 11, 22.7), (42.5, 53, -3, 3.75, 22.7),
+         (-2, 2.5, 4.4, 18, Z_ROOF + 2.5), (-18.7, -5, 15, 20, Z_ROOF + 2.5)]
+# Sloped glazing over the B1 areaway along each N face segment (Bing/Esri: 6 m glazed strips N of
+# the roof edge; plan B1 runs out under them): x0, x1, y_face, depth.
+N_GLAZING = [(-48.8, -23.8, 51.0, 6.0), (-19.7, 3.8, 45.8, 5.6), (21.6, 42.0, 38.9, 5.4), (46.0, 66.6, 33.4, 5.4)]
 
 
 def box_xy(x0, x1, y0, y1):
@@ -83,30 +94,58 @@ def red_portal(B, ring, y0, y1, x_wall):
     W.quad(u0, u1, 0.0, Z_ROOF + PARAPET, "curtain_grey", off=0.03, stack=False)
     for ua, ub in ((u0 - 0.9, u0), (u1, u1 + 0.9)):
         red_prism(B, mk.ring([W.p(ua, 0, 0)[:2], W.p(ub, 0, 0)[:2], W.p(ub, 1.6, 0)[:2], W.p(ua, 1.6, 0)[:2]]),
-                  0.0, HEIGHT)
+                  0.0, PORTAL_TOP)
     red_prism(B, mk.ring([W.p(u0, 0, 0)[:2], W.p(u1, 0, 0)[:2], W.p(u1, 1.6, 0)[:2], W.p(u0, 1.6, 0)[:2]]),
-              HEIGHT - 1.2, HEIGHT)
+              PORTAL_TOP - 1.2, PORTAL_TOP)
+
+
+def red_arch(B, x0, x1, y, z):
+    """Red portal: two 0.6 m posts and a lintel across x0..x1 at y, top z [seen CANA photo, Bing]."""
+    for xa in (x0, x1 - 0.6):
+        red_prism(B, box_xy(xa, xa + 0.6, y - 0.3, y + 0.3), 0.0, z)
+    red_prism(B, box_xy(x0 + 0.6, x1 - 0.6, y - 0.3, y + 0.3), z - 0.6, z)
+
+
+def sloped_glazing(B, x0, x1, y_face, depth, z_hi=1.6, z_lo=0.4):
+    """Glass slope falling N from the wall, with low end walls (single face per side)."""
+    yb = y_face + depth
+    b, t = B.strip("curtain_grey")
+    B.face([(x0, yb, z_lo), (x1, yb, z_lo), (x1, y_face, z_hi), (x0, y_face, z_hi)],
+           [(0, b), ((x1 - x0) / 7.0, b), ((x1 - x0) / 7.0, t), (0, t)], facing=(0, 1, 1))
+    W = mk.Wall(B, (x1, yb), (x0, yb))   # N kerb, facing N
+    W.quad(0, W.L, 0.0, z_lo, "white")
+    for xa, s in ((x0, -1), (x1, 1)):
+        pts = [(xa, y_face, 0), (xa, yb, 0), (xa, yb, z_lo), (xa, y_face, z_hi)]
+        B.face(pts, B.uv_flat("white", pts), facing=(s, 0, 0))
 
 
 def build():
     B = mk.Builder()
     rng = random.Random(1)
     main = mk.ring(MAIN)
-    # white precast panels with ribbon windows, larger windows on the top storey [seen N, W]
-    bands = mk.storeys(0, 3 * STOREY, 3, "ribbon_window") + [(3 * STOREY, Z_ROOF, "precast_punched_40")]
+    # white precast panels with ribbon windows, tall top storey with large windows [seen N, W]
+    f = FLOORS
+    bands = [(f[0], f[1], "ribbon_window"), (f[1], f[2], "ribbon_window"), (f[2], f[3], "ribbon_window"),
+             (f[3], 17.4, "precast_punched_60"), (17.4, Z_ROOF, "cream_precast")]
     mk.extrude(B, main, bands, roof=None, rng=rng, jit=(0.93, 1.0))
     mk.parapet(B, main, Z_ROOF, h=PARAPET, outer="cream_precast", inner="white", cap="white", roof="roof_membrane")
     for x0, x1, y0, y1 in SKYLIGHTS:
         mk.prism(B, box_xy(x0, x1, y0, y1), Z_ROOF, Z_ROOF + 0.8, "metal_light", top="curtain_grey")
-    for x0, x1, y0, y1, h in PLANT:
-        mk.prism(B, box_xy(x0, x1, y0, y1), Z_ROOF, Z_ROOF + h, "louvre_mech", top="metal_light", tint=(0.9, 0.9, 0.9))
+    for x0, x1, y0, y1, z in PENTHOUSES:
+        mk.prism(B, box_xy(x0, x1, y0, y1), Z_ROOF, z, "cream_precast", top="roof_membrane")
+    for x0, x1, y0, y1, z in PLANT:
+        z0 = max([p[4] for p in PENTHOUSES if p[0] <= x0 and x1 <= p[1] and p[2] <= y0 and y1 <= p[3]] or [Z_ROOF])
+        mk.prism(B, box_xy(x0, x1, y0, y1), z0, z, "louvre_mech", top="metal_light", tint=(0.9, 0.9, 0.9))
+    for g in N_GLAZING:
+        sloped_glazing(B, *g)
 
-    # N entrance: glazed stair/entrance tower (plan F02 bump) with low red portal arches [seen]
-    tower = box_xy(9.4, 14.0, 44.0, 49.5)
-    mk.prism(B, tower, 0.0, HEIGHT, "curtain_grey", top="metal_light")
-    red_prism(B, box_xy(7.0, 8.0, 49.5, 54.0), 0.0, 5.0)
-    red_prism(B, box_xy(15.4, 16.4, 49.5, 54.0), 0.0, 5.0)
-    red_prism(B, box_xy(7.0, 16.4, 53.0, 54.0), 4.2, 5.0)
+    # N entrance [seen CANA photo, Bing]: glazed vestibule (plan F02 bump) about 2.5 storeys tall in a
+    # tall red frame, then a glazed walkway canopy to the berm stair with two lower red arches.
+    mk.prism(B, box_xy(9.4, 14.0, 44.0, 49.5), 0.0, 11.5, "curtain_grey", top="metal_light")
+    red_arch(B, 8.6, 14.8, 49.9, 12.0)                 # clear of the vestibule face (z-fight)
+    mk.prism(B, box_xy(10.0, 16.0, 49.6, 65.0), 3.4, 3.8, "metal_light", top="curtain_grey")
+    red_arch(B, 9.2, 16.8, 57.0, 6.0)
+    red_arch(B, 9.2, 16.8, 62.5, 6.0)
     red_portal(B, main, 29.0, 38.0, -51.8)   # W end [seen CANA photo + Esri]
     red_portal(B, main, 11.0, 20.0, 68.2)    # E end [Esri red roof edge; face inferred]
 
@@ -125,7 +164,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm="way/23647430", notes="ex Esso/Imperial Oil Research Centre (1990); no free photos, view-only refs")
+                         osm="way/23647430", notes="ex Esso/Imperial Oil Research Centre (1990); no free photos; heights from a view-only photo fit and City of Calgary 3D Buildings")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

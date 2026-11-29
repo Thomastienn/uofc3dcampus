@@ -36,13 +36,15 @@ import math  # noqa: E402
 
 GF, UF = 4.5, 4.2                       # ground / upper floor-to-floor [inferred, photo ratio]
 H1, H2, H3 = GF, GF + UF, GF + 2 * UF   # roofs of the 1-, 2-, 3-storey parts
-PAR = 1.2                               # top parapet [seen vo1]
-PH = 4.5                                # penthouse height above H3 [inferred]
+PAR = 2.0                               # bar parapet: head-to-coping 3.5 m = 63 px at 17.9 px/m [vo1]
+PAR2 = 1.5                              # N wing / 2-storey parapet [vo4 ratio]
+PH = 4.3                                # penthouse: top 17.2 m = City of Calgary 3D roof 1127.2 m [seen vo1]
 HEIGHT = H3 + PH
-SILL, HEAD = 1.0, 2.4                   # ribbon window band within a storey [seen vo1]
+SILL, HEAD = 1.0, 2.7                   # ribbon window: 30 px of a 75 px storey pitch [vo1]
+PLINTH = 1.2                            # walls run below z=0: ground falls 1.35 m along the S face (City 3D)
 BRICK = (0.82, 0.66, 0.62)
 GLASS = (0.55, 0.55, 0.6)               # ribbon glass reads dark in vo1
-PH_TINT = (0.38, 0.36, 0.34)            # dark brown-grey metal penthouse cladding [seen vo1]
+PH_TINT = (0.3, 0.29, 0.28)             # dark vertical-rib metal screen on the penthouse [seen vo1]
 UP = json.load(open(os.path.join(HERE, "refpack", "plans", "upper_rings.json")))
 
 
@@ -58,16 +60,29 @@ def build():
     B = mk.Builder()
     rng = random.Random(1)
     # Stacked: each level's walls follow its own ring; its roof covers the ring (hidden under higher parts).
-    mk.extrude(B, fp, ribbon_storey(0.0, H1), roof="roof_gravel", rng=rng, jit=(0.9, 1.0))
-    mk.extrude(B, f2, ribbon_storey(H1, H2), roof="roof_membrane", rng=rng, jit=(0.9, 1.0))
+    mk.extrude(B, fp, [(-PLINTH, 0.0, "brick_red", BRICK)] + ribbon_storey(0.0, H1), roof="roof_gravel",
+               rng=rng, jit=(0.9, 1.0))
+    mk.extrude(B, f2, ribbon_storey(H1, H2), roof=None, rng=rng, jit=(0.9, 1.0))
+    mk.parapet(B, f2, H2, h=PAR2, t=0.3, outer="brick_red", inner="brick_red", cap="grey_mid",
+               roof="roof_membrane")
     mk.extrude(B, f3, ribbon_storey(H2, H3), roof=None, rng=rng, jit=(0.9, 1.0))
     mk.parapet(B, f3, H3, h=PAR, t=0.3, outer="brick_red", inner="brick_red", cap="grey_mid",
                roof="roof_membrane")
-    mk.prism(B, f4, H3, H3 + PH, "metal_seam", top="roof_membrane", tint=PH_TINT)
-    # Shell Atrium entrance: glazed ground storey on the N wing's ESE and NE faces (dark in vo1)
+    mk.prism(B, f4, H3, H3 + PH, "ribbed_metal", top="roof_membrane", tint=PH_TINT)
+    # Shell Atrium: N wing ESE / NE / N faces have a dark glazed ground storey behind square brick
+    # piers, and a dark band under the floor-2 ribbon (vo1, vo4).
+    nwing = ((4.43, 26.17), (7.49, 34.8), (1.03, 44.21))
     for W in mk.walls(B, fp):
-        if any(math.dist(W.a, q) < 0.1 for q in ((4.43, 26.17), (7.49, 34.8))):
-            W.quad(1.0, W.L - 1.0, 0.0, GF, "storefront", off=0.03)
+        if any(math.dist(W.a, q) < 0.3 for q in nwing):
+            W.quad(0.0, W.L, 0.0, GF - 0.9, "storefront", off=0.03, tint=(0.6, 0.6, 0.62))
+            W.quad(0.0, W.L, GF - 0.9, GF, "dark_band", off=0.03)
+            n = max(2, round(W.L / 4.5))
+            for i in range(n + 1):
+                u = 0.45 + (W.L - 0.9) * i / n
+                W.box(u - 0.45, u + 0.45, 0.0, GF - 0.9, 0.0, 0.4, "brick")
+    for W in mk.walls(B, f2):
+        if any(math.dist(W.a, q) < 0.3 for q in ((3.8, 26.4), (6.5, 34.2), (1.0, 44.2))):
+            W.quad(0.0, W.L, H1, H1 + SILL, "dark_band", off=0.03)
     return mk.finish(B, CODE)
 
 

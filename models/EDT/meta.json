@@ -1,0 +1,28 @@
+{
+  "building": "EDT",
+  "centroid_latlon": [
+    51.0770662,
+    -114.126119
+  ],
+  "height_m": 53.6,
+  "triangles": 251,
+  "bytes": 5088,
+  "bytes_with_texture": 165220,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/4973049",
+  "name": "Education Tower",
+  "notes": "F15 penthouse moved by (-12.2, -2.45) m to the Esri roof position; entrance wing clipped against EDC; SH models the NE link"
+}

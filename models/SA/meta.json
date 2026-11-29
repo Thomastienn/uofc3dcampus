@@ -4,10 +4,10 @@
     51.079107,
     -114.1280777
   ],
-  "height_m": 15.4,
-  "triangles": 771,
-  "bytes": 11884,
-  "bytes_with_texture": 172016,
+  "height_m": 16.4,
+  "triangles": 881,
+  "bytes": 12852,
+  "bytes_with_texture": 172984,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,5 +23,5 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/4973045",
-  "notes": "F03 plan shifted by (8.71, 12.38) m (misplaced sheet, matched on cores)"
+  "notes": "F03 plan shifted by (8.71, 12.38) m (misplaced sheet, matched on cores); storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top"
 }

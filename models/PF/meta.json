@@ -5,9 +5,9 @@
     -114.1269645
   ],
   "height_m": 18.1,
-  "triangles": 653,
-  "bytes": 10088,
-  "bytes_with_texture": 170220,
+  "triangles": 591,
+  "bytes": 9196,
+  "bytes_with_texture": 169328,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,6 +21,6 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
+  "refs": 1,
   "osm": "way/4976658"
 }
