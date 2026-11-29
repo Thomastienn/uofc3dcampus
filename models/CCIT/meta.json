@@ -4,10 +4,10 @@
     51.0803784,
     -114.1334904
   ],
-  "height_m": 20.0,
-  "triangles": 558,
-  "bytes": 8232,
-  "bytes_with_texture": 168364,
+  "height_m": 21.5,
+  "triangles": 604,
+  "bytes": 8932,
+  "bytes_with_texture": 169064,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,8 +21,8 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
+  "refs": 3,
   "osm": "way/270493215",
   "name": "Calgary Centre for Innovative Technology",
-  "notes": "Plan sheets 03 and P1 misplaced in layout.json (03 ~25 m east); corrected in build.py. Heights from one oblique aerial; north and east faces inferred."
+  "notes": "Plan sheets 03 and P1 misplaced in layout.json (03 ~25 m east); corrected in build.py. Heights from KartaView S-face photos (ratios); north and east faces inferred."
 }

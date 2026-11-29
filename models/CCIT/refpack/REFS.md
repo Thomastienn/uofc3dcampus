@@ -12,14 +12,21 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Photos
 
-Free photos of CCIT are scarce. Commons (UCalgary categories, Daderot set) has none at ground
-level; KartaView images near the site are mislocated or unreadable. Only the oblique aerial
-shows the building.
+Free ground photos of CCIT are scarce (Commons has none). KartaView sequence 552537 (CC BY-SA 4.0)
+crosses the parking lot south of the wing and covers the S face; nothing usable covers the N or E
+faces.
 
 | File | Source | Licence | Face / viewpoint | Features |
 |---|---|---|---|---|
-| ../refs/ref1_qyd_aerial.jpg | Commons File:UofC-Aerial.JPG (Qyd) | CC BY 2.5 | S faces of the W wing and the E block, from high in the SSE, winter, ~2 km | Wing = 3 roof strips; centre strip one storey taller with full-height glazing on its S end; glazed SW stair tower with lit floors; E block S face cream, lower part at W, taller blank part at E |
-| ../refs/view_only/vo_esri_aerial.jpg | Esri World Imagery | view only | Vertical | L-shaped roof plan; wing roof in 3 strips with units on the centre strip; mech units on the NW block roof; recess in the N face; no courtyard |
+| ../refs/ref1_qyd_aerial.jpg | Commons File:UofC-Aerial.JPG (Qyd) | CC BY 2.5 | S faces of the W wing and the E block, from high in the SSE, winter, ~2 km | Wing = 3 roof strips; centre strip tallest, glazed S end; glazed W strip with lit floors; E block lower part at W, taller blank part at E |
+| ../refs/ref2_kv_s.jpg | KartaView 105702113 | CC BY-SA 4.0 | Wing S face from the SSW, ~47 m | W to E: glazed W strip (dark blue glass, ~12 horizontal bands); white full-height fin; 2.5 m glazed column; blue ribbed-metal strip with white joints and a few small windows, tallest; light grey metal-panel part with one stack of small windows (3 storeys) |
+| ../refs/ref3_kv_ssw.jpg | KartaView 105702107 | CC BY-SA 4.0 | Same face, ~80 m S, nearly frontal | Height ratios (below); building base at parking-lot level |
+| ../refs/view_only/kv552537/kv_201, 203 | KartaView (view only copy) | CC BY-SA 4.0 | Wing W face from the SW | W strip is curtain glass with horizontal mullions along the W face |
+| ../refs/view_only/kv552537/kv_205, 206 | KartaView (view only copy) | CC BY-SA 4.0 | Wing SE corner | Large light grey metal panels, small strip windows, same on the E face near the S end |
+| ../refs/view_only/vo_esri_hr.jpg | Esri World Imagery | view only | Vertical | L-shaped roof plan; wing roof in 3 strips (W strip darker), units on the centre strip; mech units on the NW block roof; E block: flat roofs, step at x ~13 |
+
+The yellow-topped glass block that ENE's ref1 labels "CCIT" is ENG (matches the ArchDaily photo in
+models/ENC/refs/view_only/), not CCIT.
 
 ## Plans (UCalgary floor plans, derived outlines only)
 
@@ -39,33 +46,41 @@ shows the building.
 
 ## Massing
 
+Heights: the City of Calgary 3D dataset lumps the engineering complex into one structure, so it
+gives no CCIT height. Heights below are ratios read on ref2 and ref3 (vertical extent of each part
+against the grey 3-storey part, and its width against the 24.05 m S face): grey part 3.5-3.8 storey
+spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 m.
+
 | Item | Value | Source |
 |---|---|---|
 | Footprint | OSM way/270493215 | OSM |
-| W wing + neck + NW block (x < -7, or x < -2.6 north of y 2.4) | 3 storeys | [plan] 03 outline; [seen] ref1 (3 punched windows stacked on the SE strip) |
-| Storey height | 4.5 m, parapet 0.9 m, wing top 14.4 m | [seen] ref1 face/width ratio, rough |
-| Penthouse strip on the wing, x -25.6..-14.9, y -48.6..5.4, and box on the NW block x -17..-3.5, y 2.7..17.35 | 6.0 m above the wing roof + 0.5 m parapet, top 20.0 m | [plan] P1; [seen] ref1 (strip one storey taller); height [inferred] from ref1 |
-| E block S and E ring (LOW) | 2 storeys, top 9.9 m | [plan] 01/02; [seen] ref1 (lower W part) |
-| High bay x 11.2..33.4, y 2.1..30.8 | same top as the wing, 14.4 m | [plan] slab hole; [seen] ref1 (taller blank E part); exact height [inferred] |
-| Rooftop units on the NW block | two 2.2 m boxes | [seen] Esri vertical; size [inferred] |
-| Ground | flat, z 0 = floor 01; B1/B2 fully buried | [inferred] |
+| W strip (glazed), x -31.5..-24.9, y -52.05..4.75 (S end juts 3 m) | top 17.2 m | [seen] ref2, ref3, kv 201/203 |
+| Wing + neck + NW block (rest of the old TALL ring) | 3 storeys of 4.5 m + 2.3 m blank parapet band, top 15.8 m (was 14.4) | [plan] 03 outline; [seen] ref2/ref3 (3 window rows, height ratio) |
+| Penthouse strip x -25.6..-14.9, y -48.93..5.4 (S edge moved 0.33 m south, flush), and box on the NW block x -17..-3.5, y 2.7..17.35 | roof 20.4 m + 0.5 m parapet, top 20.9 m (was 20.5) | [plan] P1; [seen] ref2/ref3 S end; the NW box height [inferred] (same) |
+| White fin at x -24.9 on the S face | top 21.5 m | [seen] ref2/ref3 |
+| E block S and E ring (LOW) | 2 storeys + 2.3 m band, top 11.3 m | [plan] 01/02; [seen] ref1 (lower W part); height [inferred] |
+| High bay x 11.2..33.4, y 2.1..30.8 | same top as the wing, 15.8 m | [plan] slab hole; [seen] ref1 (taller blank E part); exact height [inferred] |
+| Rooftop units on the NW block | two 3.0 m boxes (0.7 m above the parapet) | [seen] Esri vertical; size [inferred] |
+| Ground | flat, z 0 = floor 01 at parking-lot level on the S side; B1/B2 buried | [seen] ref3 (S side); N side [inferred] (the complex ground falls ~6.7 m northward overall, City 3D data) |
 
 ## Faces
 
-- **S (wing end)** [seen ref1]: cream precast with punched windows on the side strips;
-  full-height grey glazing across the penthouse strip; glazed SW stair tower jutting ~3 m.
-  Tiles: precast_punched_25 tinted cream, curtain_grey.
-- **S (E block)** [seen ref1, low detail]: cream precast. Lower part punched windows
-  [inferred], high-bay band blank cream_precast.
-- **W (wing, faces the parking lot)** [inferred]: same punched precast as the S end.
-- **E (wing, faces the lawn)** [inferred]: same.
-- **N (NW block, recess, high bay)** [inferred]: same punched precast; high-bay top band blank.
-- **E (E block)** [inferred]: same.
+- **S (wing end)** [seen ref2, ref3]: W strip curtain glass (glass_blue, darkened), white fin
+  (swatch white), 2.5 m glazed column, blue ribbed strip (metal_panel_h tinted blue) up to the
+  penthouse parapet, grey panel part (precast_punched_25 tinted light grey, stucco band above).
+- **W (wing)** [seen kv 201/203, S half]: curtain glass of the W strip; N half [inferred] same.
+- **E (wing, faces the lawn)** [seen kv 205/206 near the S end only]: grey metal panels with small
+  windows; the rest [inferred] same.
+- **N (NW block, recess, high bay)** [inferred]: same grey punched panels; high-bay top band blank.
+- **E block S and E faces** [inferred]: same grey punched panels (ref1 shows only a light colour).
 - Entrances, canopies, signage [inferred: not modelled, positions unknown].
-- Penthouse walls: metal_panel_h, light [inferred].
+- Penthouse side walls: metal_panel_h, light [inferred].
 
-## Camera
+## Cameras
 
-ref1 uses a hand-set far camera (bearing 170 deg, ~36 deg down, 470 mm). The point fit
-(`REF1_PTS`) drifts to a near camera with rms ~15 px because the aerial is blurry at this
-crop (each storey is ~3 native px), so the cmp is a rough check of massing only.
+- ref1: hand-set far camera (bearing 170 deg, ~36 deg down, 470 mm). The point fit (`REF1_PTS`)
+  drifts with rms ~15 px on the blurry aerial, so the cmp is a rough massing check only.
+- ref2: `mk.fit_camera` on 8 points (`REF2_PTS`), rms 8.4 px.
+- ref3: hand-set from the GPS position (-40, -128), 32 mm, pitched up 13 deg; the point fit slides
+  along the lens/distance valley because the S face is nearly planar. Render and photo agree on
+  the top of every part within ~3 px.
