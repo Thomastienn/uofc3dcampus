@@ -1,0 +1,1009 @@
+{
+ "building": "EDT",
+ "frame": "metres, +X east, +Y north, origin = OSM way/4973049 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.0770662,
+  -114.126119
+ ],
+ "osm": {
+  "id": "way/4973049",
+  "name": "Education Tower",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -25.33,
+   -7.19
+  ],
+  [
+   -23.1,
+   -11.12
+  ],
+  [
+   -22.97,
+   -11.35
+  ],
+  [
+   -22.83,
+   -11.6
+  ],
+  [
+   -20.79,
+   -15.19
+  ],
+  [
+   -18.27,
+   -13.78
+  ],
+  [
+   -8.82,
+   -8.57
+  ],
+  [
+   -6.84,
+   -7.47
+  ],
+  [
+   1.3,
+   -21.52
+  ],
+  [
+   21.35,
+   -10.07
+  ],
+  [
+   18.04,
+   -4.18
+  ],
+  [
+   14.02,
+   2.58
+  ],
+  [
+   15.46,
+   3.42
+  ],
+  [
+   16.77,
+   4.19
+  ],
+  [
+   14.55,
+   7.97
+  ],
+  [
+   11.79,
+   6.43
+  ],
+  [
+   11.16,
+   7.53
+  ],
+  [
+   10.69,
+   8.36
+  ],
+  [
+   9.44,
+   10.54
+  ],
+  [
+   12.29,
+   12.13
+  ],
+  [
+   11.48,
+   13.55
+  ],
+  [
+   10.13,
+   12.8
+  ],
+  [
+   8.63,
+   11.96
+  ],
+  [
+   5.74,
+   17.13
+  ],
+  [
+   -14.45,
+   5.91
+  ],
+  [
+   -11.46,
+   0.6
+  ],
+  [
+   -17.98,
+   -3.07
+  ],
+  [
+   -25.33,
+   -7.19
+  ]
+ ],
+ "osm_area_m2": 894.1,
+ "floors": {
+  "01": {
+   "id": "EDT/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 924.1,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       9.61,
+       10.64
+      ],
+      [
+       6.1,
+       17.08
+      ],
+      [
+       -13.78,
+       5.86
+      ],
+      [
+       -10.72,
+       0.82
+      ],
+      [
+       -15.49,
+       -1.87
+      ],
+      [
+       -16.02,
+       -0.95
+      ],
+      [
+       -19.99,
+       -3.19
+      ],
+      [
+       -20.61,
+       -3.54
+      ],
+      [
+       -20.08,
+       -4.47
+      ],
+      [
+       -24.9,
+       -7.19
+      ],
+      [
+       -19.66,
+       -16.83
+      ],
+      [
+       -5.31,
+       -8.72
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       13.86,
+       3.23
+      ],
+      [
+       16.53,
+       4.79
+      ],
+      [
+       17.12,
+       3.76
+      ],
+      [
+       17.48,
+       3.96
+      ],
+      [
+       12.1,
+       13.35
+      ],
+      [
+       11.75,
+       13.15
+      ],
+      [
+       12.34,
+       12.12
+      ],
+      [
+       9.61,
+       10.64
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.899,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 63.6,
+   "osm_not_covered_m2": 33.6,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "02": {
+   "id": "EDT/F02",
+   "order": 2,
+   "z_estimate": [
+    4.0,
+    8.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 860.0,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       11.76,
+       6.43
+      ],
+      [
+       6.1,
+       17.08
+      ],
+      [
+       -13.78,
+       5.86
+      ],
+      [
+       -10.67,
+       0.73
+      ],
+      [
+       -24.78,
+       -7.12
+      ],
+      [
+       -24.92,
+       -7.75
+      ],
+      [
+       -20.78,
+       -14.99
+      ],
+      [
+       -20.16,
+       -15.2
+      ],
+      [
+       -6.14,
+       -7.16
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.77,
+       -10.3
+      ],
+      [
+       13.9,
+       3.47
+      ],
+      [
+       11.76,
+       6.43
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.935,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 12.5,
+   "osm_not_covered_m2": 46.6,
+   "plan_footprint_centroid_offset_m": [
+    6.98,
+    3.61
+   ]
+  },
+  "03": {
+   "id": "EDT/F03",
+   "order": 3,
+   "z_estimate": [
+    8.0,
+    12.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 860.8,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.1,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       -10.77,
+       0.67
+      ],
+      [
+       -24.78,
+       -7.12
+      ],
+      [
+       -24.93,
+       -7.73
+      ],
+      [
+       -20.77,
+       -14.99
+      ],
+      [
+       -20.16,
+       -15.2
+      ],
+      [
+       -6.24,
+       -7.23
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.935,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 13.0,
+   "osm_not_covered_m2": 46.3,
+   "plan_footprint_centroid_offset_m": [
+    6.98,
+    3.61
+   ]
+  },
+  "04": {
+   "id": "EDT/F04",
+   "order": 4,
+   "z_estimate": [
+    12.0,
+    16.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 711.0,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 11.3,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "05": {
+   "id": "EDT/F05",
+   "order": 5,
+   "z_estimate": [
+    16.0,
+    20.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.4,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.6,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "06": {
+   "id": "EDT/F06",
+   "order": 6,
+   "z_estimate": [
+    20.0,
+    24.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.3,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.6,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "07": {
+   "id": "EDT/F07",
+   "order": 7,
+   "z_estimate": [
+    24.0,
+    28.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.9,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 11.2,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "08": {
+   "id": "EDT/F08",
+   "order": 8,
+   "z_estimate": [
+    28.0,
+    32.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.9,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 11.2,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "09": {
+   "id": "EDT/F09",
+   "order": 9,
+   "z_estimate": [
+    32.0,
+    36.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.5,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.8,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "10": {
+   "id": "EDT/F10",
+   "order": 10,
+   "z_estimate": [
+    36.0,
+    40.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.3,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.6,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "11": {
+   "id": "EDT/F11",
+   "order": 11,
+   "z_estimate": [
+    40.0,
+    44.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 711.0,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 11.3,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "12": {
+   "id": "EDT/F12",
+   "order": 12,
+   "z_estimate": [
+    44.0,
+    48.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.4,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.6,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "13": {
+   "id": "EDT/F13",
+   "order": 13,
+   "z_estimate": [
+    48.0,
+    52.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 710.3,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 10.6,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "14": {
+   "id": "EDT/F14",
+   "order": 14,
+   "z_estimate": [
+    52.0,
+    56.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 711.0,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.78,
+       -10.3
+      ],
+      [
+       6.11,
+       17.08
+      ],
+      [
+       -13.77,
+       5.86
+      ],
+      [
+       1.9,
+       -21.52
+      ],
+      [
+       21.78,
+       -10.3
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.773,
+   "plan_footprint_vs_osm_iou": 0.721,
+   "outside_osm_m2": 11.3,
+   "osm_not_covered_m2": 194.4,
+   "plan_footprint_centroid_offset_m": [
+    6.97,
+    3.61
+   ]
+  },
+  "15": {
+   "id": "EDT/F15",
+   "order": 15,
+   "z_estimate": [
+    56.0,
+    60.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 192.5,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       6.55,
+       6.92
+      ],
+      [
+       16.09,
+       -9.74
+      ],
+      [
+       24.82,
+       -4.81
+      ],
+      [
+       15.28,
+       11.85
+      ],
+      [
+       6.55,
+       6.92
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.099,
+   "plan_footprint_vs_osm_iou": 0.294,
+   "outside_osm_m2": 94.6,
+   "osm_not_covered_m2": 796.3,
+   "plan_footprint_centroid_offset_m": [
+    14.4,
+    3.88
+   ]
+  },
+  "B1": {
+   "id": "EDT/FB1",
+   "order": -1,
+   "z_estimate": [
+    -4.0,
+    0.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 1330.5,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       21.38,
+       -10.19
+      ],
+      [
+       6.01,
+       16.67
+      ],
+      [
+       -13.34,
+       5.74
+      ],
+      [
+       -10.52,
+       0.8
+      ],
+      [
+       -24.95,
+       -7.34
+      ],
+      [
+       -5.97,
+       -40.52
+      ],
+      [
+       9.07,
+       -32.02
+      ],
+      [
+       2.62,
+       -20.77
+      ],
+      [
+       21.38,
+       -10.19
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.616,
+   "plan_footprint_vs_osm_iou": 0.72,
+   "outside_osm_m2": 482.3,
+   "osm_not_covered_m2": 45.9,
+   "plan_footprint_centroid_offset_m": [
+    6.99,
+    3.61
+   ]
+  }
+ },
+ "height_estimate_m": 60.0
+}
