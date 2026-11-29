@@ -1,0 +1,29 @@
+{
+  "building": "RT",
+  "centroid_latlon": [
+    51.0762834,
+    -114.1308586
+  ],
+  "height_m": 15.0,
+  "triangles": 212,
+  "bytes": 4464,
+  "bytes_with_texture": 164596,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/25619429",
+  "name": "Reeve Theatre",
+  "osm_link": "way/35961860 (RT half)",
+  "notes": "Heights from City of Calgary 3D Buildings and one ground photo; N, E, W faces inferred"
+}
