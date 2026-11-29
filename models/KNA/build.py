@@ -23,8 +23,8 @@ REFS = 1                        # committable reference photos in refs/
 
 # Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
 # Fit one per committable photo; the overview is always rendered.
-# No fit: the one committable photo (aerial) is too coarse to pick 6 sure points on KNA.
-CAMERAS = {}
+# ref1_aerial: 460x300 crop of the Commons original, camera set by hand (too coarse for 6 sure points).
+CAMERAS = {"ref1_aerial": (((426.0, -1068.0, 860.0), (-25.0, 20.0, 8.0), 290.0), (768, 501))}
 
 
 # -------------------------------------------------------------------- BUILD ----
@@ -43,14 +43,57 @@ ROOF1 = [(30.3, 64.6), (26.8, 60.5), (23.5, 63.4), (22.7, 62.5), (34.3, 41.9), (
 Z1 = 5.0                        # one-storey base (gym-building ground floor) [inferred]
 Z_F2 = 9.5                      # pool hall + north office bar, 2 storeys [plan: floor 02]
 Z_GYM = 10.5                    # Red / Gold gym boxes, double height [inferred]
-HEIGHT = Z_GYM
-SANDSTONE = (0.88, 0.76, 0.70)   # tint: buff brick towards the pink-tan sandstone [view-only photo]
+Z_POOL = 18.5                   # pool hall box: City of Calgary 3D Buildings rooftop 1127.65 m at
+                                # (-43, 34), floor 01 taken as ~1109.1 m (ground 1106.6-1110.1)
+HEIGHT = Z_POOL
+SANDSTONE = (0.88, 0.76, 0.70)   # tint: buff brick towards the mixed pink-tan brick [view-only photo]
 TAN = (0.80, 0.74, 0.68)          # tint: gym masonry, tan-brown in the aerial [ref1]
+ROOF_SEAM = (0.62, 0.58, 0.54)    # tint: brown-grey standing-seam pool roof [Esri imagery]
+
+# building grid: long axis U at bearing 150 deg, short axis V at bearing 60 deg (OSM walls)
+U, V = (0.5, -0.866), (0.866, 0.5)
+
+
+def uv(u, v):
+    return (u * U[0] + v * V[0], u * U[1] + v * V[1])
+
+
+# pool hall box (50 m pool + deck), traced on Esri imagery: metal roof u -52.5..-3, membrane
+# roof u -3..16.4 at the same height (its W roof edge leans exactly like the metal roof's; one
+# box in ref1). W and S walls 0.3 m inside the floor-02 walls (v = -49.3, u = 16.4): no shared plane
+POOL = [uv(-52.5, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-52.5, -17.2)]
+POOL_SEAM = [uv(-52.5, -49.0), uv(-3.0, -49.0), uv(-3.0, -17.2), uv(-52.5, -17.2)]
+POOL_FLAT = [uv(-3.0, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-3.0, -17.2)]
+# main entrance: glass barrel vault, axis from the Esri imagery, arched SE end on the plaza
+# [Esri imagery; arch and glass seen, view-only photos]
+VAULT_A, VAULT_B, VAULT_R, VAULT_WALL = (19.3, 58.0), (35.0, 40.8), 3.75, 3.5
 
 
 def facing(W):
     """Compass bearing of a wall's outward normal (0 = north, 90 = east)."""
     return math.degrees(math.atan2(W.n[0], W.n[1])) % 360
+
+
+def vault(B, a, b, r, zw, n=6):
+    """Barrel vault on a rectangle a->b of half-width r: glass side walls 0..zw, curved metal
+    roof in n facets, glass arched gables at both ends."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    ex, ey = dx / L, dy / L
+    nx, ny = ey, -ex                                   # right of a->b
+    side = lambda p, s: (p[0] + s * r * nx, p[1] + s * r * ny)
+    mk.Wall(B, side(a, 1), side(b, 1)).quad(0, None, 0, zw, "curtain_clear")   # outward = right
+    mk.Wall(B, side(b, -1), side(a, -1)).quad(0, None, 0, zw, "curtain_clear")
+    arc = [(math.cos(math.pi * i / n), zw + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    pt = lambda p, c, z: (p[0] + c * r * nx, p[1] + c * r * ny, z)
+    for (c0, z0), (c1, z1) in zip(arc, arc[1:]):
+        B.face([pt(a, c0, z0), pt(b, c0, z0), pt(b, c1, z1), pt(a, c1, z1)],
+               B.uv_flat("metal_light", range(4)))
+    for p, sgn in ((a, -1), (b, 1)):                  # gables: glass arch above the side walls
+        poly = [pt(p, c, z) for c, z in arc]
+        B.face(poly, B.uv_flat("glass_black", poly), facing=(sgn * ex, sgn * ey, 0))
+        W = mk.Wall(B, side(p, sgn), side(p, -sgn))
+        W.quad(0, None, 0, zw, "curtain_clear")
 
 
 def build():
@@ -67,15 +110,17 @@ def build():
         W.quad(0, None, 0, 3.8, "ribbon_window")
         W.quad(0, None, 3.8, Z1, "dark_band")
     B.poly(court, 0.02, "concrete")
-    # pool hall + north bar: Paskapoo sandstone faked with tinted buff brick (no sandstone tile)
-    # [inferred]; gyms: tan masonry boxes with a clerestory band [aerial, inferred clerestory]
+    # pool hall + north bar: mixed pink-tan brick (plaque photo) as tinted buff brick;
+    # gyms: tan masonry boxes with a clerestory band [aerial, clerestory per the 2015 renewal]
     mk.extrude(B, mk.ring(F2), [(Z1, Z_F2 - 0.8, "brick_buff", SANDSTONE), (Z_F2 - 0.8, Z_F2, "dark_band")], roof="roof_membrane", rng=rng, jit=(0.92, 1.0))
     for r in (RED, GOLD):
-        mk.extrude(B, mk.ring(r), [(Z1, 6.7, "brick_buff", TAN), (6.7, Z_GYM - 0.6, "ribbon_window"), (Z_GYM - 0.6, Z_GYM, "dark_band")], roof="roof_membrane", rng=rng, jit=(0.88, 1.0))
-    # main entrance on the longest east-facing base wall (University Court side) [inferred]
-    east = max((W for W in mk.walls(B, fp) if 45 <= facing(W) <= 135), key=lambda W: W.L)
-    mid = east.L / 2
-    east.quad(mid - 9, mid + 9, 0, 4.5, "storefront", off=0.03)
+        mk.extrude(B, mk.ring(r), [(Z1, 6.7, "brick_buff", TAN), (6.7, Z_GYM - 0.6, "ribbon_window"), (Z_GYM - 0.6, Z_GYM, "dark_band")], roof="roof_gravel" if r is RED else "roof_membrane", rng=rng, jit=(0.88, 1.0))  # gravel Red / membrane Gold [Esri imagery]
+    # pool hall box: brick, high clerestory (seen inside, view-only photo), standing-seam roof
+    pool = mk.ring(POOL)
+    mk.extrude(B, pool, [(Z_F2, Z_POOL - 4.3, "brick_buff", SANDSTONE), (Z_POOL - 4.3, Z_POOL - 0.5, "ribbon_window"), (Z_POOL - 0.5, Z_POOL, "dark_band")], roof=None, rng=rng, jit=(0.9, 1.0))
+    B.poly(mk.ring(POOL_SEAM), Z_POOL, "metal_seam", tint=ROOF_SEAM)
+    B.poly(mk.ring(POOL_FLAT), Z_POOL, "roof_membrane")
+    vault(B, VAULT_A, VAULT_B, VAULT_R, VAULT_WALL)
     return mk.finish(B, CODE)
 
 
@@ -85,7 +130,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                          notes="Heights inferred (no free ground photos): base 5.0 m, pool hall + north bar 9.5 m, Red/Gold gyms 10.5 m. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL).")
+                          notes="Pool hall box 18.5 m (City of Calgary 3D Buildings rooftop). Base 5.0 m, north bar 9.5 m, Red/Gold gyms 10.5 m inferred. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL).")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
