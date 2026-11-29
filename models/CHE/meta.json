@@ -1,0 +1,30 @@
+{
+  "building": "CHE",
+  "centroid_latlon": [
+    51.0764383,
+    -114.1301872
+  ],
+  "height_m": 13.0,
+  "triangles": 984,
+  "bytes": 13060,
+  "bytes_with_texture": 173192,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": null,
+  "name": "Craigie Hall Block E",
+  "osm_link": "way/35961860 (CHE half)",
+  "osm_bridge": "way/1323994778 (CHE half)",
+  "notes": "Footprint from the F02 plan outline (layout.json), cut 5 cm short of CHD and CHF; storey heights inferred from CHC and the Qyd aerial; City 3D has one structure for all of Craigie Hall"
+}
