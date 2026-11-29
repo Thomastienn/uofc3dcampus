@@ -2,9 +2,12 @@ import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import type { BBox, CampusIndex, Floor } from "../../schema/floorplan";
+import type { BuildingModel, ModelManifest } from "../../schema/model";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
+import { doneLoading, loadExterior } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
+import { modelPosition } from "./model";
 import "./style.css";
 
 interface Layout {
@@ -223,6 +226,7 @@ ui.innerHTML = `
     <label><input type="checkbox" id="tw" checked> Walls</label>
     <label><input type="checkbox" id="ts" checked> Shells</label>
     <label><input type="checkbox" id="tl" checked> Labels</label>
+    <label><input type="checkbox" id="tm" checked> Exteriors</label>
   </fieldset>
   <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers.</p>`;
 app.append(ui);
@@ -231,6 +235,8 @@ const status = ui.querySelector<HTMLElement>(".status")!;
 const bSel = $<HTMLSelectElement>("b"), fSel = $<HTMLSelectElement>("f");
 
 const built = new Map<string, Built>();
+/** Exterior models by building code; buildings without one show only their floors and shells. */
+const exteriors = new Map<string, THREE.Object3D>();
 let explode = 1;
 
 function setVisible(name: string, on: boolean) {
@@ -240,6 +246,7 @@ $<HTMLInputElement>("tg").onchange = (e) => (ground.visible = (e.target as HTMLI
 $<HTMLInputElement>("tw").onchange = (e) => setVisible("wall", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("ts").onchange = (e) => setVisible("shell", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("hidden", !(e.target as HTMLInputElement).checked);
+$<HTMLInputElement>("tm").onchange = () => showExteriors();
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
@@ -261,8 +268,15 @@ let overlay: THREE.Mesh | null = null;
 let hidden: THREE.Object3D[] = [];
 let token = 0;
 
+/** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
+function showExteriors() {
+  const on = $<HTMLInputElement>("tm").checked;
+  for (const [code, o] of exteriors) o.visible = on && code !== current?.id;
+}
+
 function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
+  showExteriors();
   bSel.value = current?.id ?? "";
   fSel.innerHTML = `<option value="">All floors</option>` +
     (current?.floors ?? []).map((f) => `<option value="${f.id}">${f.level}</option>`).reverse().join("");
@@ -340,6 +354,24 @@ function goToRoom(b: Built, f: BuiltFloor, [label, x, z]: [string, number, numbe
 
 // ---------- load ----------
 
+/** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. */
+async function loadExteriors() {
+  const { models }: ModelManifest = await (await fetch("/models.json")).json();
+  const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
+  const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
+    try {
+      const o = await loadExterior(m);
+      exteriors.set(m.code, o);
+      scene.add(o);
+      showExteriors();
+    } catch (err) {
+      console.error(m.code, err);
+    }
+  });
+  await pool(jobs, 2);
+  doneLoading();
+}
+
 async function main() {
   const [index, layout]: [CampusIndex, Layout] = await Promise.all([
     fetch("/campus.json").then((r) => r.json()),
@@ -368,7 +400,8 @@ async function main() {
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
   const missing = index.buildings.length - entries.length;
   status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
-  await pool(rasterJobs, 2);
+  // after the floors (room search needs them); the models are small, so all load
+  await Promise.all([pool(rasterJobs, 2), loadExteriors().catch((e) => console.error("models.json", e))]);
 }
 
 main().catch((e) => (status.textContent = `Failed to load: ${e}`));

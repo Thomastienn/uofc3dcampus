@@ -16,3 +16,7 @@ __pycache__/
 data/bin/
 data/floors/
 data/raster_fit_check/
+
+# copied from models/ by viewer/models.ts
+data/models/
+data/models.json

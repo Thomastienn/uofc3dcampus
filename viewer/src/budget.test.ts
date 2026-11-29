@@ -2,7 +2,7 @@
 // or viewer change that blows up memory fails here instead of on someone's phone.
 // Run `npm run bake` first. Real-browser numbers (load time, RAM, frame time): `npm run bench`.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
@@ -12,6 +12,8 @@ const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
+// shortcut: size of the shared trim sheets (models/_shared, meta.json texture_px), update together
+const TRIM_PX = 1024 * 2048 + 256 * 512;
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const MB = 2 ** 20;
@@ -40,14 +42,22 @@ function campus() {
     raster += Math.round((x1 - x0) * k) * Math.round((y1 - y0) * k) * 4 * (4 / 3); // RGBA + mipmaps
     drawCalls++;
   }
-  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, drawCalls };
+  // exterior models (run `npm run models`): one draw call each, worst case unindexed float pos + normal + uv
+  const { models }: { models: { triangles: number }[] } = JSON.parse(readFileSync(DATA + "models.json", "utf8"));
+  for (const m of models) (geometry += m.triangles * 3 * 32), drawCalls++;
+  for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
+    const st = statSync(DATA + "models/" + f);
+    if (st.isFile()) download += st.size;
+  }
+  const textures = TRIM_PX * 4 * (4 / 3);
+  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, drawCalls };
 }
 
 test("whole campus fits the phone budget", () => {
   const c = campus();
-  const gpu = c.geometry + c.raster + OVERLAY_MB + SCREEN_MB;
+  const gpu = c.geometry + c.raster + c.textures + OVERLAY_MB + SCREEN_MB;
   const r = (n: number) => +n.toFixed(1);
-  console.log("phone budget:", { gpuMB: r(gpu), geometryMB: r(c.geometry), rasterMB: r(c.raster), overlayMB: OVERLAY_MB,
+  console.log("phone budget:", { gpuMB: r(gpu), geometryMB: r(c.geometry), rasterMB: r(c.raster), modelTexturesMB: r(c.textures), models: c.models, overlayMB: OVERLAY_MB,
     screenMB: SCREEN_MB, downloadMB: r(c.download), drawCalls: c.drawCalls }, "budget:", BUDGET);
   assert.ok(gpu <= BUDGET.gpuMB, `GPU ${r(gpu)} MB > ${BUDGET.gpuMB} MB`);
   assert.ok(c.download <= BUDGET.downloadMB, `download ${r(c.download)} MB > ${BUDGET.downloadMB} MB`);
