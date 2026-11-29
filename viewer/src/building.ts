@@ -101,7 +101,7 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
     const index = levelIndex(floor.order, sorted.some((f) => f.order === 0));
     const plan = new Batch(x), shell = new Batch(x);
-    const raster = !fp && floor.spaces.length === 0;
+    const raster = !fp && !floor.spaces.some((s) => s.shapeIds.length); // traced spaces (trace_raster.py) have no shapes
     const rooms = floor.spaces.filter((s) => s.label).map((s): [string, number, number, string] => {
       const [wx, wz] = toWorld(x, ...s.centroid);
       return [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
@@ -112,7 +112,10 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       blocks = new Batch(x);
       addGround(floor, x, c, ground, blocks);
     }
-    if (raster) continue;
+    if (raster) {
+      for (const w of floor.walls ?? []) plan.walls(w, 0, WALL_H); // traced spaces are too rough to wall
+      continue;
+    }
     const keep = planFilter(floor);
     const role = roles(floor);
     for (const p of floor.primitives) {

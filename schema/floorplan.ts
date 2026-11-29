@@ -202,6 +202,8 @@ export interface Floor {
   spaces: Space[];
   features: Feature[];
   annotations: Annotations;
+  /** Raster plan pages only (scripts/trace_raster.py): wall segments traced from the image, page pt. */
+  walls?: [Point, Point][];
 }
 
 export interface BuildingFile {
