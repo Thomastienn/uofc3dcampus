@@ -32,13 +32,14 @@ export async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
   return scene;
 }
 
-/** Show or hide the trim texture on one exterior (off: plain material colour). */
+/** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
 export function setTextures(root: THREE.Object3D, on: boolean) {
   root.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
     if (!m?.isMeshStandardMaterial) return;
-    if (!("map" in m.userData)) m.userData.map = m.map;
+    if (!("map" in m.userData)) Object.assign(m.userData, { map: m.map, vertexColors: m.vertexColors });
     m.map = on ? m.userData.map : null;
+    m.vertexColors = on && m.userData.vertexColors; // TFDL is coloured by vertex colours, not the trim
     m.needsUpdate = true; // USE_MAP is a shader define, so the program must recompile
   });
 }
