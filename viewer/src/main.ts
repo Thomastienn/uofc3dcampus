@@ -112,11 +112,17 @@ const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI /
 land.renderOrder = -1;
 ground.add(land);
 
+/** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
+let dirty = true;
+const redraw = () => (dirty = true);
+// the controls' input handlers call update() themselves, so the loop's update() can miss their moves
+controls.addEventListener("change", redraw);
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labels.setSize(innerWidth, innerHeight);
+  redraw();
 });
 /** Camera move in progress (see look); user input cancels it. */
 let flight: { t0: number; ms: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null = null;
@@ -128,8 +134,10 @@ renderer.setAnimationLoop(() => {
     camera.position.lerpVectors(flight.p0, flight.p1, e);
     controls.target.lerpVectors(flight.q0, flight.q1, e);
     if (t === 1) flight = null;
+    dirty = true;
   }
-  controls.update();
+  if (!controls.update() && !dirty) return;
+  dirty = false; // before rendering, so a change made during the render still gets a frame
   renderer.render(scene, camera);
   labels.render(scene, camera);
 });
@@ -268,6 +276,7 @@ async function loadMap() {
   trees.castShadow = true;
   ground.add(trees);
   renderer.shadowMap.needsUpdate = true;
+  redraw();
 }
 
 async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
@@ -281,7 +290,7 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
     addAll(fg, parts.map((p) => mesh(buf, body, p)));
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
     if (raster)
-      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, RASTER_PX, 0.05, true)).then((m) => fg.add(m), (e) => console.error(f.id, e)));
+      rasterJobs.push(() => floorPrims(f.id).then((d) => rasterPlane(d, f.x, f.region, RASTER_PX, 0.05, true)).then((m) => (fg.add(m), redraw()), (e) => console.error(f.id, e)));
     return { ...f, group: fg };
   });
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
@@ -342,18 +351,20 @@ let explode = 1;
 
 function setVisible(name: string, on: boolean) {
   for (const b of built.values()) b.group.traverse((o) => o.name === name && (o.visible = on));
+  redraw();
 }
-$<HTMLInputElement>("tg").onchange = (e) => (ground.visible = (e.target as HTMLInputElement).checked);
+$<HTMLInputElement>("tg").onchange = (e) => ((ground.visible = (e.target as HTMLInputElement).checked), redraw());
 $<HTMLInputElement>("tw").onchange = (e) => setVisible("wall", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("ts").onchange = (e) => setVisible("shell", (e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("hidden", !(e.target as HTMLInputElement).checked);
 $<HTMLInputElement>("tm").onchange = () => showExteriors();
-$<HTMLInputElement>("tt").onchange = () => { for (const o of exteriors.values()) setTextures(o, $<HTMLInputElement>("tt").checked); };
+$<HTMLInputElement>("tt").onchange = () => { for (const o of exteriors.values()) setTextures(o, $<HTMLInputElement>("tt").checked); redraw(); };
 $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
   if (routeLine) routeLine.scale.y = explode;
+  redraw();
 };
 if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
 bSel.onchange = () => select(bSel.value || null);
@@ -378,6 +389,7 @@ function showExteriors() {
   const on = $<HTMLInputElement>("tm").checked;
   for (const [code, o] of exteriors) o.visible = on && code !== current?.id;
   renderer.shadowMap.needsUpdate = true;
+  redraw();
 }
 
 function select(id: string | null, frame = true) {
@@ -398,6 +410,7 @@ function select(id: string | null, frame = true) {
 
 async function showFloor(floorId: string | null) {
   const t = ++token;
+  redraw(); // for the sync changes below; the overlay redraws when it arrives
   overlay?.removeFromParent();
   if (overlay) {
     (overlay.material as THREE.MeshBasicMaterial).map?.dispose();
@@ -424,6 +437,7 @@ async function showFloor(floorId: string | null) {
   if (t !== token) return m.geometry.dispose();
   overlay = m;
   f.group.add(m);
+  redraw();
   status.textContent = `${current.name} — floor ${f.level}`;
 }
 
@@ -535,6 +549,7 @@ function drawGraph(b: Built, g: NavGraph) {
     navLinks.push(v);
     b.group.add(v);
   }
+  redraw();
 }
 
 /** Campus graph: walkways, exit -> walkway edges and bridges/tunnels, in the scene (they span buildings). */
@@ -553,6 +568,7 @@ async function drawCampus(c: NavGraph) {
   v.scale.y = explode;
   navLinks.push(v);
   scene.add(v);
+  redraw();
 }
 
 // ---------- room search ----------
@@ -616,7 +632,7 @@ let routeLine: Line2 | null = null;
 const routeMsg = $("rs");
 
 async function routeTo(b: Built, f: BuiltFloor, to: Room) {
-  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null));
+  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), redraw());
   clear();
   if (!from) return void (routeMsg.textContent = "Pick a start room first.");
   const start = from;
@@ -685,6 +701,7 @@ async function main() {
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   fitShadow(span * 1.2);
   Object.assign(fog, { near: span * 2, far: span * 6 });
+  redraw();
   loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 
   let done = 0;
@@ -699,6 +716,7 @@ async function main() {
     } catch (err) {
       console.error(b.id, err); // one bad file must not stop the campus from loading
     }
+    redraw(); // also on failure: its ground patches may be in
     status.textContent = `Loaded ${++done} / ${entries.length} buildings`;
   });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
