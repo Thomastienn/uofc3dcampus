@@ -15,45 +15,52 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 | File | Licence | Viewpoint | Shows |
 |---|---|---|---|
-| ../refs/ref1_kv_sw.jpg | CC BY-SA 4.0 | parking lot W of the south block, ~75 m | W faces of the north block (3 storeys, vertical piers, punched windows) and the taller south block (cream panels, Schulich logo, loading door) |
-| vo_esri_aerial_ene.jpg | view only | aerial, off-nadir (roofs lean ~4 m E for the 3-storey parts) | footprint, sawtooth W face (3 prows) and zigzag E edge, flat roofs, roof step at y -40.5, rooftop units, ENG shadow on the roof |
-| vo_uc_schulich_2026.jpg | view only | SE, ground | E face of the south block (logo, recessed slot) and of the 3-storey north block, ENG behind |
-| vo_dsai_south.jpg | view only | SSE, dusk | E face of the north block: 3 storeys of piers and windows, cream stair wall, glass link to ENG |
+| ../refs/ref1_kv_sw.jpg | CC BY-SA 4.0 | W parking lot, ~85 m | W face of the south part and sawtooth wing (3 window rows between piers, behind trees), upper box; at right ENF's W end (cream wall, round Schulich logo, loading door), at left ENG's yellow top |
+| vo_esri_top.jpg | view only | Esri World Imagery, EPSG:3857 export, 10 px/m; roofs lean E ~0.25 m/m and S ~0.08 m/m (ENF's 14.0 m W wall shows 3.5 m) | footprint, roof step at y -14.9, W-wall leans, upper box, rooftop units |
+| kv_552537_16/18/19.jpg | view only (CC BY-SA, not kept) | W parking lot | frame 19 shows the logo wall's SW corner with open lawn S of it: that wall is ENF's W end, not ENE |
+| ../../ENF/refs/ref1_kv_se.jpg | CC BY-SA 4.0 (ENF's) | road SE | ENE hidden behind ENF (its upper box sits behind ENF's P1 box); the logo E wall is ENF's |
+| vo_uc_schulich_2026.jpg, vo_dsai_*.jpg | view only | SE ground; DSAI elevations/sections | ENF E end, ENE E face of the south part (3 window rows), ENG |
 
-Coverage: W face 1 committable (south block, north block) + aerial; E face 2 view-only;
-sawtooth W faces: aerial only; N and S faces none (they abut END and ENF); roof: aerial only.
+The first pass read the cream logo wall in ref1 and vo_uc as ENE's "south block". A context render
+with the neighbour glbs (renders/view_only/ctx_*.png) and KartaView frame 19 show it is ENF's end
+wall in both views (W and E), so it gave no ENE height.
+
+Coverage: W face 1 committable + aerial; E face of the south part view-only; sawtooth W faces and
+roof: aerial only; N face abuts END, S face abuts ENF (above 14.0 only the upper box is exposed).
 
 ## Plans
 
-`python3 -I models/_tools/extract_plans.py ENE`: all four floors (B1, 1, 2, 3) are absent from
-`data/layout.json` and the ENE.json pages contain only the page frame, so the OSM ring is the only
-footprint. No plan/OSM IoU is available; the Esri aerial matches the OSM ring (see
-renders/view_only/cmp_vo_esri_top.jpg). No offset applied.
+`python3 -I models/_tools/extract_plans.py ENE`: the floors (B1, 1, 2, 3) are absent from
+`data/layout.json` and the ENE.json pages hold no plan geometry, so the OSM ring is the footprint.
+The Esri image matches it. Nodes shared with ENG (link and E edge) are moved 8-12 cm into ENE.
 
-## Massing
+## Massing (z 0 = F01, as ENA-ENG)
 
 | Item | Value | Mark |
 |---|---|---|
-| Footprint | OSM ring, split at y -40.5 into a low part (sawtooth wing + north block) and the south block | [seen] aerial roof step |
-| Low part | 3 storeys x 3.9 m, roof 11.7, parapet 0.6 (top 12.3) | storeys [seen] ref1, vo_dsai_south; height [inferred] from photo ratios vs the 10 m ENG link |
-| Sawtooth wing | 3 W-pointing prows (OSM), same height as the north block | [seen] aerial; elevation [inferred] |
-| South block | x -7.7..19.35, y -40.5..-58.8, roof 15.0 + 0.6 parapet | [seen] ref1, vo_uc; height from the ref1 camera fit (14.1), the junction ratio in vo_uc (1.35 x the 3-storey part, 16.6) and the loading door (14.5-17.8); the aerial lean suggests taller, not adopted |
-| Rooftop units | 6 x 2.5 x 1.5 m near the S end of the north block | [seen] aerial; size [inferred] |
-| Basement B1 | not exposed | [inferred]; city data shows ground falling ~6 m to the N across the complex, not visible at ENE in photos |
+| Footprint | OSM ring, split at y -14.9 (Esri roof step; the ENG link lands on it) | [seen] aerial |
+| North wing (y > -14.9, sawtooth W face) | 3 storeys x 4.0, roof 12.0, parapet top 12.6 = END's (was 12.3) | 3 storeys [seen] ref1; storey height [inferred] from END's plan (same 1960s cladding, continuous floors); Esri lean not readable here (ENG shadow) |
+| South part (y -14.9..-58.8) | 3 storeys x 4.6 (as ENF), roof 13.8, parapet top 14.4 (was 12.3 for y > -40.5 and 15.6 S of it) | [seen] Esri: W-wall lean 3.6 m vs ENF's 3.5 m for 14.0 m in the same image |
+| Upper box | x -3.7..16.1, y -39.4..S wall, top 19.6 | [seen] Esri roof (lean-corrected); height from its 1.7 m S lean (ENF 1.15 m / 14 m) and the E-W lean, +-1.5 m. Probably the lecture theatres [inferred]. ENF's P1 east box (19.4) stands right S of it |
+| Rooftop units | 6 x 2.5 x 1.5 m on the south part, N of the box | [seen] aerial; size [inferred] |
+| Basement B1 | not modelled (W grade taken as z 0) | [inferred]; END has B1 exposed on its N and W faces, so the W grade at ENE's N end may be lower |
 
 ## Materials
 
 | Face | Tile | Mark |
 |---|---|---|
-| Low part, all faces | precast_punched_40 tinted (0.86, 0.82, 0.75), cream_precast parapet band | [seen] W (ref1), E (vo); sawtooth faces [inferred] |
-| South block | cream_precast tinted (0.88, 0.83, 0.76), no windows | [seen] W, E mostly blank panels; the few window columns are omitted |
+| North wing, south part | precast_punched_40 tinted (0.86, 0.82, 0.75), cream_precast parapet band | [seen] W (ref1, aerial lean shows window grid), E south part (vo); sawtooth faces [inferred] |
+| Upper box | cream_precast tinted (0.88, 0.83, 0.76), blank | [inferred] (seen only from above) |
 | Roofs | roof_membrane, grey_mid cap, concrete parapet inner face | [seen] aerial |
-| N, S faces | same tiles | [inferred], hidden by END and ENF |
+
+## Neighbour checks
+
+Shapely on the glbs in the ENE frame (work/check.py, not committed): gap to END 0.076 m, ENF
+0.070 m, ENG 0.053 m, CCIT 12.6 m; no footprint overlap; no coplanar overlapping triangles. ENE's N
+parapet top equals END's (12.6) with the walls 7.6 cm apart, so the caps do not overlap.
 
 ## ref1 camera
 
-mk.fit_camera degenerates (all usable points on the x = -7.7 plane). A small LM fit with the
-camera height fixed at 1.6 m and no roll gave loc (-80.4, -44.7, 1.6), target (-19.5, -36.3, 10.2),
-50.9 mm, rms 12.6 px for a 14.1 m south block. Points (xyz -> px at 768 x 576): south block SW top
-(-7.73, -58.84, 14.1) -> (760, 255); same at ground -> (760, 450); south block NW top
-(-7.6, -40.5, 14.1) -> (457, 263); north block NW top (-7.7, -14.9, 12.3) -> (107, 285).
+Set by hand (no fit): loc (-91.0, -43.0, 1.6), target (8.03, -56.92, 19.95), 40 mm, matched on the
+context render (ENF's W end at the right edge, ENE's W face behind the trees). The first pass's fit
+(rms 12.6 px) had matched ENF's wall to ENE's south-west corner.

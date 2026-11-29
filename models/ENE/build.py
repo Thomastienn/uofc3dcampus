@@ -21,56 +21,73 @@ REFS = 1                        # committable reference photos in refs/
 
 # -------------------------------------------------------------------- BUILD ----
 # Engineering Block E (1964). OSM way/270493221 only: data/ENE.json has no plan geometry and no
-# layout placement. Heights from photo ratios (see refpack/REFS.md): the 3-storey sawtooth wing and
-# north block, and a taller south block (y < -40.5) whose roof leans much further in the Esri aerial.
-STOREY = 3.9
-LOW = 3 * STOREY                # 11.7 roof of the 3-storey parts
-TALL = 15.0                     # roof of the south block
+# layout placement. Three parts (see refpack/REFS.md):
+#   north wing  y > -14.9: sawtooth W face, 3 storeys, top 12.6 = END's (same cladding and floors)
+#   south part  y < -14.9: Esri W-wall lean 3.6 m = ENF's 3.5 m for its 14.0 m -> top 14.4
+#   upper box   over the S half of the south part, set back ~4 m from W and ~3 m from E: Esri roof
+#               leans 1.7 m S (ENF: 1.15 m for 14 m) -> top ~19.6; hidden from the S by ENF's P1 box
+# The cream "SCHULICH" end wall with the loading door seen from the W parking lot is ENF's W end,
+# not ENE (KartaView 105702079/81, renders/view_only/ctx_*).
+N_STOREY = 4.0                  # as END (plan)
+N_ROOF = 3 * N_STOREY           # 12.0
+S_ROOF = 13.8                   # south part roof; 3 storeys of 4.6 as ENF (F02 4.6, F03 9.2)
+BOX_TOP = 19.6                  # upper box roof (Esri lean, +-1.5 m)
 PARA = 0.6
-HEIGHT = TALL + PARA            # top of the south block parapet
+HEIGHT = BOX_TOP
 BEIGE = (0.86, 0.82, 0.75)      # beige-grey precast with vertical piers
-TALLC = (0.88, 0.83, 0.76)      # smooth cream-beige panels of the south block
-CUT = -40.5                     # north edge of the south block (aerial roof step)
+CREAM = (0.88, 0.83, 0.76)      # smooth cream-beige panels
+CUT = -14.9                     # N edge of the south part (Esri roof step, ENG link lands on it)
 
 SRC = [tuple(p) for p in O["osm_footprint"][:-1]]
-# OSM ring minus the south block: drop its three southern vertices, close along y = CUT
-LOW_RING = [p for p in SRC if p[1] > CUT]
-i = LOW_RING.index((19.14, -19.57)) + 1
-LOW_RING[i:i] = [(19.2, CUT), (-7.6, CUT)]
-TALL_RING = [(-7.6, CUT), (19.2, CUT), (19.35, -58.47), (-7.73, -58.84), (-7.53, -53.18)]
+i = SRC.index((4.23, -14.86))
+# OSM nodes shared with ENG (its link and W edge), moved 8-12 cm into ENE to keep >= 5 cm off ENG's glb
+MOVE = {(8.86, -11.51): (8.78, -11.43), (4.23, -12.59): (4.23, -12.51)}
+NORTH_RING = [MOVE.get(p, p) for p in SRC[:i + 1]]      # (-7.74, -14.93) .. (4.23, -14.86), closed along CUT
+SOUTH_RING = [SRC[0]] + [(x, y - 0.12) for x, y in SRC[i:i + 3]] + SRC[i + 3:]   # N edge E of x 4.2 under the ENG link
+
+
+def ys(x):                      # y of the S wall (-7.73, -58.84)..(19.35, -58.47), 0.35 m inside it
+    return -58.84 + (x + 7.73) * 0.37 / 27.08 + 0.35
+
+
+BOX_RING = [(-3.7, ys(-3.7)), (16.1, ys(16.1)), (16.1, -39.4), (-3.7, -39.4)]
 
 # Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# ref1: KartaView 105702077 (768 x 576), from the parking lot west of the south block. The four
-# usable points all lie on the x = -7.7 west face, so mk.fit_camera degenerates; a small LM fit
-# (camera height fixed at 1.6 m, no roll; work/fitcam.py, not committed) gave this camera, rms 12.6 px.
-# Points (model xyz -> px): south block SW top (-7.73, -58.84, 14.1) -> (760, 255); same at
-# ground -> (760, 450); south block NW top (-7.6, -40.5, 14.1) -> (457, 263); north block NW top
-# (-7.7, -14.9, 12.3) -> (107, 285).
-CAMERAS = {"ref1_kv_sw": (((-80.4, -44.7, 1.6), (-19.5, -36.3, 10.2), 50.9), (768, 576)),
+# ref1: KartaView 105702077 (768 x 576) from the W parking lot, set by hand against the ENF/ENE
+# context render (work/ctx.py, not committed): ENF's W end at the right edge, ENE's W face behind trees.
+CAMERAS = {"ref1_kv_sw": (((-91.0, -43.0, 1.6), (8.03, -56.92, 19.95), 40.0), (768, 576)),
            # near-vertical view for the view-only Esri roof cmp (x -20..30, y -65..48)
            "vo_top": (((5.0, -8.5, 1000.0), (5.0, -8.49, 0.0), 720.0), (300, 676))}
 
 
 def on_cut(W):
-    return abs(W.a[1] - CUT) < 0.01 and abs(W.d[1]) < 1e-6
+    return abs(W.a[1] - CUT) < 0.1 and abs(W.d[1]) < 0.01
+
+
+def punched(W, z0, z1, n):
+    for a, b, t, tint in mk.storeys(z0, z1, n, "precast_punched_40", BEIGE):
+        W.quad(0, None, a, b, t, tint=tint)
 
 
 def build():
     B = mk.Builder()
-    low, tall = mk.ring(LOW_RING), mk.ring(TALL_RING)
-    for W in mk.walls(B, low):
+    north, south = mk.ring(NORTH_RING), mk.ring(SOUTH_RING)
+    for W in mk.walls(B, north):
         if on_cut(W):
-            continue                                    # inside the south block
-        for z0, z1, t, tint in mk.storeys(0, LOW, 3, "precast_punched_40", BEIGE):
-            W.quad(0, None, z0, z1, t, tint=tint)
-        W.quad(0, None, LOW, LOW + PARA, "cream_precast", tint=BEIGE)
-    mk.parapet(B, low, LOW, h=PARA, t=0.3, outer=None, inner="concrete", cap="grey_mid", roof="roof_membrane")
-    for W in mk.walls(B, tall):
-        z0 = LOW + PARA if on_cut(W) else 0.0          # below that it is inside the low block
-        W.quad(0, None, z0, TALL + PARA, "cream_precast", tint=TALLC, stack=True)
-    mk.parapet(B, tall, TALL, h=PARA, t=0.3, outer=None, inner="concrete", cap="grey_mid", roof="roof_membrane")
-    # rooftop units near the south end of the north block (aerial)
-    mk.prism(B, mk.rect(10.0, -38.0, 6.0, 2.5), LOW, LOW + 1.5, "louvre_mech", top="metal_light")
+            continue                                    # inside the south part
+        punched(W, 0, N_ROOF, 3)
+        W.quad(0, None, N_ROOF, N_ROOF + PARA, "cream_precast", tint=BEIGE)
+    mk.parapet(B, north, N_ROOF, h=PARA, t=0.3, outer=None, inner="concrete", cap="grey_mid", roof="roof_membrane")
+    for W in mk.walls(B, south):
+        if on_cut(W) and min(W.a[0], W.p(W.L, 0, 0)[0]) < -7:  # W of x 4.2 the north wing covers it up to its parapet
+            W.quad(0, None, N_ROOF + PARA, S_ROOF + PARA, "cream_precast", tint=BEIGE)
+            continue
+        punched(W, 0, S_ROOF, 3)
+        W.quad(0, None, S_ROOF, S_ROOF + PARA, "cream_precast", tint=BEIGE)
+    mk.parapet(B, south, S_ROOF, h=PARA, t=0.3, outer=None, inner="concrete", cap="grey_mid", roof="roof_membrane")
+    mk.prism(B, mk.ring(BOX_RING), S_ROOF, BOX_TOP, "cream_precast", top="roof_membrane", tint=CREAM)
+    # rooftop units on the south part, N of the box (Esri, lean-corrected)
+    mk.prism(B, mk.rect(11.2, -37.5, 6.0, 2.5), S_ROOF, S_ROOF + 1.5, "louvre_mech", top="metal_light")
     return mk.finish(B, CODE)
 
 
