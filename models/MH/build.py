@@ -34,22 +34,26 @@ CAMERAS = {
 
 
 # -------------------------------------------------------------------- BUILD ----
-# Datum: z = 0 = storey 01 floor ~1110.0 m ASL, the level MSC and SB use (City LiDAR, see REFS.md).
-# City LiDAR (3D Buildings, struct 1557088): rooftop max 1125.47 m = z 15.4 at the atrium lantern.
-Z2, Z3, Z4 = 4.5, 8.7, 12.9     # floor 02/03 levels and the 03 roof, shared with MSC (joined floors)
-BALL_Z = 14.6                   # ballroom box (plan 04 square) roof, below the LiDAR max [aerial shadow]
-LANTERN_Z = 15.4                # atrium lantern top = LiDAR rooftop max 1125.47 m
+# Datum: z = 0 = storey 01 floor = MSC F1 floor, 1111.94 m ASL (MSC SE entrance grade, struct 1557090).
+# MH 01 and MSC 01 are one floor (joined corridors and a shared stair at the junction in the UCalgary
+# plans); MH grade runs 1109.22 (SW, at the MSC junction) to 1112.94 m (N side). See REFS.md.
+# City LiDAR (3D Buildings, struct 1557088): rooftop max 1125.47 m = z 13.5 at the atrium lantern.
+Z2, Z3, Z4 = 4.5, 8.9, 12.6     # floor 02/03 levels (= MSC F2/F3, joined floors) and the 03 parapet top
+BALL_Z = 12.9                   # ballroom box (plan 04 square) roof, below the LiDAR max [aerial shadow]
+LANTERN_Z = 13.5                # atrium lantern top = LiDAR rooftop max 1125.47 m
 EAST_X = 5.0                    # [plan] floor 02/03 stop at x ~ 5; east of it is the 2002 hall wing
-EAST_Z = 8.0                    # [seen] split-face block lobby walls around the hall
+WING = LANTERN_Z / 15.4         # hall wing heights were fitted to ref1 under a 15.4 m max; keep their ratios
+EAST_Z = round(8.0 * WING, 1)   # [seen] split-face block lobby walls around the hall (7.0)
 HALL = [(7.0, -6.2), (47.3, -6.2), (49.0, -4.5), (49.0, 18.5), (46.9, 20.6), (7.0, 20.6)]  # [seen] aerial + ref1
-HALL_Z = 14.6                   # [seen] metal-clad hall box; parapet top 15.0, under the LiDAR max
+HALL_Z = round(14.6 * WING, 1)  # [seen] metal-clad hall box (12.8); parapet top 13.2, under the LiDAR max
 HEIGHT = LANTERN_Z
 GAP = 0.05                      # clearance to MSC's walls (no coplanar faces)
 
 
 def msc_zone():
-    """MSC's ground ring (F1 in models/MSC/build.py) in this frame, grown by GAP.
-    shortcut: copy of MSC's F1, re-copy if MSC's footprint changes."""
+    """MSC's ground ring (F1 in models/MSC/build.py) in this frame, grown by GAP. MSC builds its F1/F2
+    walls GAP inside F1 (and F2 inside F1), so MH stays 2 * GAP off them.
+    shortcut: copy of MSC's F1 (checked 2026-11-28), re-copy if MSC's footprint changes."""
     F1 = [(58.9, -5.6), (39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9),
           (-58.4, 9.5), (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3),
           (21.8, 38.6), (29.0, 26.0), (37.3, 30.9), (52.2, 5.4)]
@@ -173,7 +177,7 @@ def build():
     B.poly(east, EAST_Z, "roof_membrane")
     hall = mk.ring(HALL)
     mk.extrude(B, hall, [(EAST_Z, HALL_Z, "metal_seam", (0.55, 0.57, 0.62))], roof=None)
-    for cx, cy, w, top in ((55.6, -1.0, 2.1, 15.2), (55.6, 13.3, 2.1, 11.5)):   # [seen] tall block piers
+    for cx, cy, w, top in ((55.6, -1.0, 2.1, round(15.2 * WING, 1)), (55.6, 13.3, 2.1, round(11.5 * WING, 1))):   # [seen] tall block piers
         mk.prism(B, mk.rect(cx, cy, 1.6, w), 0, top, "cream_precast", top="concrete", tint=block)
     mk.parapet(B, hall, HALL_Z, h=0.4, outer="grey_dark", inner="grey_mid", cap="grey_dark", roof="roof_membrane")
     return mk.finish(B, CODE)
@@ -186,7 +190,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          osm="way/521659157", name="MacEwan Hall",
-                         notes="Heights from City LiDAR max (atrium lantern 15.4 m) and MSC floor levels; roof features from aerial imagery.")
+                         notes="z 0 = MSC F1 floor 1111.94 m ASL; heights from City LiDAR max (atrium lantern 13.5 m) and MSC floor levels; roof features from aerial imagery.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

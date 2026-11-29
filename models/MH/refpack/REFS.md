@@ -10,7 +10,7 @@ Marks used below: **[seen]** = visible in a listed photo or the aerial. **[plan]
 floor plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/521659157
-(51.0786424, -114.1303086). z = 0 is the floor of storey 01.
+(51.0786424, -114.1303086). z = 0 is the floor of storey 01 = MSC F1 floor, 1111.94 m ASL.
 
 ## Photos
 
@@ -49,9 +49,12 @@ UCalgary Digital Collections returns HTTP 403. Commons still has only one free e
 
 Height data (not a photo): City of Calgary Open Data "3D Buildings - Citywide" (cchr-krqg), struct_id
 1557088 (one structure for all of MH). Ground 1109.22 m ASL at the SW corner (-41, -50) to 1112.94 m
-on the N side (-15, 30); rooftop max 1125.47 m at (-18.5, -1.6), on the atrium lantern. Storey 01 is
-taken as ~1110.0 m ASL, the level MSC (rooftop 1129.63 m = z 19.5) and SB use, since the MH and MSC
-floors join. So the highest point of MH is z = 15.4.
+on the N side (-15, 30); rooftop max 1125.47 m at (-18.5, -1.6), on the atrium lantern. Datum: storey 01
+= MSC F1 = 1111.94 m ASL (MSC SE entrance grade, struct 1557090; models/MSC uses the same z = 0). MH 01
+and MSC 01 are one floor: in the UCalgary plans the 01 corridors (MH 134Z, MSC 148Z/193Z) meet at the
+junction and a shared stair sits there on both 01 plans; MH's N grade (1112.94) is then 1 m above the
+floor, and the SW junction grade (1109.22, the same City point for both buildings) is MSC's exposed
+lower level. The earlier ~1110.0 datum put the N grade 2.9 m above storey 01. Highest point z = 13.5.
 
 ## Plans (`plans/`)
 
@@ -68,22 +71,22 @@ Floors B1, 01, 02, 03, 04 (extract_plans.py, storey guess 4 m). Plan footprint v
 
 ## Massing
 
-Levels: storey 01 at 0, 02 at 4.5, 03 at 8.7, 03 roof 12.9 (12.3 + 0.6 parapet), the floor levels of
-the joined MSC [inferred from MSC + LiDAR]. First pass had 4.5 m storeys and an 18.6 m top, 3.2 m
-above the LiDAR max.
+Levels: storey 01 at 0, 02 at 4.5, 03 at 8.9 (= MSC F2/F3, joined floors), 03 roof 12.0, parapet to
+12.6 [inferred from MSC + LiDAR]. Earlier passes: 18.6 m top (4.5 m storeys), then 02/03 at 4.5/8.7 and a
+15.4 m top on the old ~1110.0 datum. Hall wing heights were scaled by 13.5 / 15.4 to keep the ref1 ratios.
 
 | Part | Item | Mark |
 |---|---|---|
 | West of x = 5 | Storey 01 on the OSM footprint, 0..4.5 m, kept 5 cm off MSC | [plan] footprint, [LiDAR/MSC] level |
-| | Storey 02 on the 02 outline, 4.5..8.7 m, clipped 5 cm off MSC (the plan overlaps MSC by 235 m2) | [plan] outline, [LiDAR/MSC] level |
-| | Storey 03 on the 03 outline, 8.7..12.3 m, parapet to 12.9 | [plan] outline, [inferred] height |
-| | Ballroom box (plan 04 square), 12.3..14.6 m, parapet to 15.0 | [seen aerial] highest roof of the SW block, [seen vo_arch] taller box behind the 1967 block, [LiDAR] below 15.4 |
-| | Green hipped atrium roof, 13 m square at 12.3 m to a 5 m lantern, lantern top 15.4 m | [seen aerial] plan shape and lantern, [LiDAR] top |
+| | Storey 02 on the 02 outline, 4.5..8.9 m, clipped 5 cm off MSC (the plan overlaps MSC by 235 m2) | [plan] outline, [LiDAR/MSC] level |
+| | Storey 03 on the 03 outline, 8.9..12.0 m, parapet to 12.6 | [plan] outline, [inferred] height |
+| | Ballroom box (plan 04 square), 12.0..12.9 m, parapet to 13.3 | [seen aerial] highest roof of the SW block, [seen vo_arch] taller box behind the 1967 block, [LiDAR] below 13.5 |
+| | Green hipped atrium roof, 13 m square at 12.0 m to a 5 m lantern, lantern top 13.5 m | [seen aerial] plan shape and lantern, [LiDAR] top |
 | | Two metal skylight roofs on the 03 roof, 1 m | [seen aerial] |
-| East of x = 5 (2002 hall wing) | Block lobby walls on the OSM footprint 0..8 m, flat roof | [seen] ref1 (E face), vo_cana_5 (S face) |
+| East of x = 5 (2002 hall wing) | Block lobby walls on the OSM footprint 0..7.0 m, flat roof | [seen] ref1 (E face), vo_cana_5 (S face) |
 | | Glazed sawtooth returns (edges 3..6 m long), block on the other edges | [seen] E and S faces, [inferred] N face |
-| | Hall box x 7..49, y -6.2..20.6, chamfered E corners, 8..14.6 m, parapet to 15.0, standing-seam metal | [seen] aerial outline, ref1, vo_cana_5; [LiDAR] below 15.4 (was 15.4) |
-| | Two tall block piers at the E recess, 15.2 m and 11.5 m | [seen] ref1 (tall one was 15.5, above the LiDAR max) |
+| | Hall box x 7..49, y -6.2..20.6, chamfered E corners, 7.0..12.8 m, parapet to 13.2, standing-seam metal | [seen] aerial outline, ref1, vo_cana_5; [LiDAR] below 13.5 |
+| | Two tall block piers at the E recess, 13.3 m and 10.1 m | [seen] ref1, scaled with the hall wing |
 
 ## Materials
 
@@ -116,4 +119,4 @@ cropped panorama from closer in; it was used only to read the S face (block, gla
 - Storey 03 walls and the ballroom box colour; exact heights of 03 and the ballroom roof (only the
   LiDAR max and the aerial shadow bound them).
 - The hall box's sloped standing-seam edge (seen in ref1 and vo_cana_5) is modelled as a vertical wall.
-- Lobby block walls are one 8 m height; vo_cana_5 shows lower walls between taller piers on the S face.
+- Lobby block walls are one 7.0 m height; vo_cana_5 shows lower walls between taller piers on the S face.

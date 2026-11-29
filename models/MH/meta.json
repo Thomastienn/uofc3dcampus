@@ -4,10 +4,10 @@
     51.0786424,
     -114.1303086
   ],
-  "height_m": 15.4,
-  "triangles": 1423,
-  "bytes": 20344,
-  "bytes_with_texture": 180476,
+  "height_m": 13.5,
+  "triangles": 1341,
+  "bytes": 18688,
+  "bytes_with_texture": 178820,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -24,5 +24,5 @@
   "refs": 1,
   "osm": "way/521659157",
   "name": "MacEwan Hall",
-  "notes": "Heights from City LiDAR max (atrium lantern 15.4 m) and MSC floor levels; roof features from aerial imagery."
+  "notes": "z 0 = MSC F1 floor 1111.94 m ASL; heights from City LiDAR max (atrium lantern 13.5 m) and MSC floor levels; roof features from aerial imagery."
 }

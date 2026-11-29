@@ -24,6 +24,7 @@ View-only downloads (gitignored, never committed; details in `../refpack/REFS.md
 | view_only/vo_uc_hero.jpg | https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/styles/ucws_hero_cta_desktop/public/2020-04/190905_Summer-Campus-Banners-006.jpg |
 | view_only/vo_mc_campus.jpg | https://macewancentre.com/wp-content/uploads/2020/08/Campus2015-2522-PS68-LOW.jpg |
 | view_only/vo_swann22.jpg, vo_swann26.jpg, vo_swann26b.jpg, vo_fall21.jpg | ucalgary.ca news images (Swann Mall articles, 2022 and 2026) |
+| view_only/city_mh_msc.json | https://data.calgary.ca/resource/cchr-krqg.json?$where=struct_id in(1557088,1557090) |
 | view_only/vo_msc_cana_aerial.jpg | copy of models/MSC/refs/view_only/vo_cana_7-0004.jpg |
 | view_only/fl/*.jpg | live.staticflickr.com thumbnails from https://www.flickr.com/search/?text=macewan%20hall%20calgary (and two similar queries); all rights reserved |
 | view_only/c/*.jpg | Commons uploads by Jgcab (CC BY-SA 4.0): University_of_Calgary_Campus, _plaza, _Rock, The_Rocks_Shrine_UCalgary, Taylorinstitute, Science_Theatres_of_the_University_of_Calgary (none show MH) |
