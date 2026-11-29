@@ -18,11 +18,14 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # committable reference photos in refs/
+REFS = 1                        # committable reference photos in refs/
 
 # Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
 # Fit one per committable photo; the overview is always rendered.
-CAMERAS = {}
+CAMERAS = {
+    "vo_hero": (((-21.0, -38.0, 5.4), (-15.0, -4.0, 12.0), 26.0), (768, 432)),     # view-only UCalgary hero
+    "ref1_kv_ne": (((72.0, 80.0, 1.5), (94.5, -4.0, 4.0), 18.0), (768, 432)),     # KartaView 28332540
+}
 
 
 # -------------------------------------------------------------------- BUILD ----
@@ -31,11 +34,12 @@ CAMERAS = {}
 # +12.5..+13.5 m N) of the F01/OSM frame at the same scale. The rings below are OSM vertices
 # plus plan features moved by those offsets (F02 +(2,-12.5), F03-F05 +(-6,-13.5), F06/F07 +(-6,-12.5)).
 STOREY = 4.0
-N_BAR = 5                       # L1-L5 over the stepped bar (L1 exposed N/E, L2 at grade on S)
-Z_BAR = N_BAR * STOREY          # 20.0
+N_BAR = 6                       # L1-L6: hero photo shows L2-L6 above the S entrance grade (L1 below)
+Z_BAR = N_BAR * STOREY          # 24.0
 Z_WING = 8.0                    # high-bay lab wing, L1 double height + L2 offices at its S end
 PARA = 0.6
-HEIGHT = Z_BAR + STOREY + PARA  # L6 west block parapet top = 24.6
+Z_PH = 28.0                     # F07 mech penthouse top: City 3D roof max 1137.52 - E grade 1109.33 = 28.2
+HEIGHT = Z_PH
 
 FP = O["osm_footprint"]
 # Stepped bar, L1-L5: OSM north/west/south edges; east end from F03 (stair/office over the wing).
@@ -59,17 +63,11 @@ def clean(pts, min_edge=0.6, min_cross=0.05):
 BAR = clean(FP[1:35] + [(32.75, -12.5), (31.0, -12.5), (31.0, -6.5), (27.03, -6.5)])
 # Lab wing, N-S along the east (OSM).
 WING = FP[33:40]
-# L6: west block (F06, snapped to the OSM west/north faces, east edge at x -3).
-L6W = clean([(-30.18, 9.73), (-30.26, 6.38), (-27.41, 6.36), (-27.35, 3.92), (-24.52, 3.8), (-24.52, -3.77),
-       (-2.95, -3.7), (-2.93, 7.5), (-6.01, 7.46), (-5.86, 13.8), (-23.85, 13.91), (-23.84, 12.38),
-       (-24.22, 12.02), (-24.27, 9.82)])
-# L6 east service strip (F06 second polygon), trimmed to the bar.
-L6E = [(12.0, -11.5), (27.0, -11.5), (27.0, -15.5), (32.7, -15.5), (32.7, -13.5), (30.0, -13.5),
-       (30.0, -7.5), (27.0, -7.5), (27.0, -8.5), (12.0, -8.5)]
-# Mechanical penthouse (F07, sheet scale doubtful) on the bar roof, clipped at x -2.95 so it
-# abuts the L6 west block instead of overlapping it.
-PH = [(10.0, -7.5), (10.0, 0.5), (12.0, 0.5), (12.0, 3.5), (7.0, 3.5), (7.0, 1.5), (-2.95, 1.5), (-2.95, -3.7),
-      (-6.0, -3.7), (-6.0, -7.5)]
+# F06 (partial sheet, doubtful mpp) is not used: the hero photo shows L6 on the whole bar.
+# Mechanical penthouse (F07 level): F07 shape (sheet scale doubtful) moved ~3 m north toward the
+# lean-corrected satellite outline and kept inside the bar; contains the City 3D roof-max point
+# (-4.2, -4.1).
+PH = [(-8.5, -6.0), (9.4, -6.0), (9.4, 4.8), (6.5, 4.8), (6.5, 1.5), (-8.5, 1.5)]
 
 BEIGE = (0.95, 0.91, 0.84)      # cream precast panels (photo: warm beige)
 RED = (0.80, 0.10, 0.08)        # entrance portal (tinted neutral)
@@ -84,17 +82,13 @@ def wall_near(B, ring, pt):
 def build():
     B = mk.Builder()
     rng = random.Random(1)
-    bar, wing, l6w, l6e, ph = (mk.ring(r) for r in (BAR, WING, L6W, L6E, PH))
+    bar, wing, ph = (mk.ring(r) for r in (BAR, WING, PH))
 
     # bar L1-L5: precast with dark ribbon windows, one band per storey
     mk.extrude(B, bar, mk.storeys(0, Z_BAR, N_BAR, "ribbon_window", BEIGE), roof=None, rng=rng, jit=(0.93, 1.0))
     mk.parapet(B, bar, Z_BAR, h=PARA, outer="cream_precast", inner="cream", cap="cream", roof="roof_membrane")
-    # L6 west block and east service strip
-    mk.extrude(B, l6w, [(Z_BAR, Z_BAR + STOREY, "ribbon_window", BEIGE)], roof=None, rng=rng, jit=(0.93, 1.0))
-    mk.parapet(B, l6w, Z_BAR + STOREY, h=PARA, outer="cream_precast", inner="cream", cap="cream", roof="roof_membrane")
-    mk.prism(B, l6e, Z_BAR, Z_BAR + 3.5, "cream_precast", top="roof_membrane", tint=BEIGE)
     # mechanical penthouse: precast base, louvre band
-    mk.extrude(B, ph, [(Z_BAR, Z_BAR + 1.6, "cream_precast", BEIGE), (Z_BAR + 1.6, Z_BAR + 4.0, "louvre_mech")],
+    mk.extrude(B, ph, [(Z_BAR, Z_BAR + 1.6, "cream_precast", BEIGE), (Z_BAR + 1.6, Z_PH, "louvre_mech")],
                roof="roof_membrane")
 
     # lab wing: mostly blank precast, ribbon windows on L2 offices at the south end
@@ -109,8 +103,8 @@ def build():
 
     # entrance (L2 at grade on the south): red portal frame + glazed lobby, west block south face
     W = wall_near(B, bar, (-17.0, -3.7))
-    u0, u1 = 1.0, 8.0
-    W.box(u0 - 1.0, u1 + 3.0, 0.0, 4.0, 0.0, 5.0, "concrete")  # grade terrace: L1 is below grade here
+    u0, u1 = 0.6, 14.6                                         # red leg at the x -9.4 step (hero photo)
+    W.box(0.0, W.L - 0.05, 0.0, 4.0, 0.0, 5.0, "concrete")  # grade terrace (L1 below grade); 5 cm off the step wall
     W.quad(u0, u1, 4.0, 7.0, "storefront", off=0.03)
     W.box(u0 - 0.3, u1 + 0.3, 7.0, 7.9, 0.0, 0.6, "white")    # box() takes swatches only
     W.quad(u0 - 0.3, u1 + 0.3, 7.0, 7.9, "neutral", off=0.62, tint=RED)
@@ -125,9 +119,10 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                           notes="Plan sheets F02-F07 misplaced vs OSM (IoU<0.2); rings use OSM + plan features "
-                                "shifted ~(-6, -13.5) m. L1 exposed N/E, below grade on the S (entrance at L2). "
-                                "No committable exterior photos found; massing from plans, satellite (view-only) "
-                                "and one view-only UCalgary photo.")
+                                "shifted ~(-6, -13.5) m. Bar L1-L6 (24 m) from the view-only UCalgary photo; "
+                                "penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed "
+                                "only on the E (loading yard); L2 at grade on the N and S. One committable "
+                                "KartaView photo (NE, wing E face).")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
