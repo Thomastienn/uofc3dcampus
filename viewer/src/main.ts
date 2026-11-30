@@ -279,7 +279,7 @@ const zoomTags = () => {
 };
 controls.addEventListener("change", zoomTags);
 
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops and trains, one instanced mesh each. */
+/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops and trains, instanced per map square. */
 async function loadMap() {
   const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks }>("/bin/osm.bin");
   addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
@@ -291,54 +291,46 @@ async function loadMap() {
     paint(new THREE.ConeGeometry(2.6, 6, 6).translate(0, 5, 0), 0x5f8f4e),
     paint(new THREE.CylinderGeometry(0.25, 0.3, 2.2, 5).translate(0, 1.1, 0), 0x7a5c43),
   ]);
-  const n = head.trees.length / 2;
-  const trees = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ vertexColors: true }), n);
   const m = new THREE.Object3D();
-  for (let i = 0; i < n; i++) {
+  /** One instanced mesh per CELL-metre square, each with its own bounding sphere, so the camera culls the squares it cannot see. */
+  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number; color?: THREE.Color }[]) => {
+    const CELL = 300;
+    const cells = new Map<string, typeof at>();
+    for (const a of at) {
+      const k = `${Math.floor(a.x / CELL)},${Math.floor(a.z / CELL)}`;
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k)!.push(a);
+    }
+    for (const list of cells.values()) {
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach(({ x, z, turn, size = 1, color }, i) => {
+        m.position.set(x, ground3d.y(x, z) - 0.5, z);
+        m.rotation.y = turn;
+        m.scale.setScalar(size);
+        m.updateMatrix();
+        im.setMatrixAt(i, m.matrix);
+        if (color) im.setColorAt(i, color);
+      });
+      im.computeBoundingSphere();
+      im.castShadow = true;
+      ground.add(im);
+    }
+  };
+  instance(tree, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.trees.length / 2 }, (_, i) => {
     const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
     const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
-    m.position.set(x, ground3d.y(x, z) - 0.5, z);
-    m.rotation.y = r * 6.28;
-    m.scale.setScalar(0.75 + r * 0.6);
-    m.updateMatrix();
-    trees.setMatrixAt(i, m.matrix);
-  }
-  trees.computeBoundingSphere();
-  trees.castShadow = true;
-  ground.add(trees);
+    return { x, z, turn: r * 6.28, size: 0.75 + r * 0.6 };
+  }));
   // body painted white so the instance colour tints it; the dark cabin reads as windows
   const car = mergeGeometries([
     paint(new THREE.BoxGeometry(4.4, 0.8, 1.8).translate(0, 0.55, 0), 0xffffff),
     paint(new THREE.BoxGeometry(2.4, 0.65, 1.6).translate(-0.2, 1.27, 0), 0x3a4048),
   ]);
   const paints = [0xf2f2f2, 0x1e1f22, 0xa9adb3, 0x6b6f75, 0x9c2a2a, 0x2c4a7a].map((h) => new THREE.Color(h));
-  const nc = head.cars.length / 3;
-  const cars = new THREE.InstancedMesh(car, new THREE.MeshLambertMaterial({ vertexColors: true }), nc);
-  for (let i = 0; i < nc; i++) {
+  instance(car, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.cars.length / 3 }, (_, i) => {
     const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
-    m.position.set(x, ground3d.y(x, z) - 0.5, z);
-    m.rotation.y = turn;
-    m.scale.setScalar(1);
-    m.updateMatrix();
-    cars.setMatrixAt(i, m.matrix);
-    cars.setColorAt(i, paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)]); // stable per car
-  }
-  cars.computeBoundingSphere();
-  cars.castShadow = true;
-  ground.add(cars);
-  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number }[]) => {
-    const im = new THREE.InstancedMesh(geo, mat, at.length);
-    at.forEach(({ x, z, turn }, i) => {
-      m.position.set(x, ground3d.y(x, z) - 0.5, z);
-      m.rotation.y = turn;
-      m.scale.setScalar(1);
-      m.updateMatrix();
-      im.setMatrixAt(i, m.matrix);
-    });
-    im.computeBoundingSphere();
-    im.castShadow = true;
-    ground.add(im);
-  };
+    return { x, z, turn, color: paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)] }; // stable per car
+  }));
   // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes, a pole sign elsewhere
   const sign = () => [
     paint(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6).translate(0, 1.4, 0), 0x6b6f75),
