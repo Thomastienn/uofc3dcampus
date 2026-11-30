@@ -20,6 +20,16 @@ function externalUris(glb: Buffer, file: string): string[] {
 rmSync(DATA + "models", { recursive: true, force: true }); // generated: drop models that were removed
 const models: BuildingModel[] = [];
 const copy = new Set<string>();
+/** A .glb and the files it references, which must exist inside models/. */
+function copyGlb(glb: string) {
+  copy.add(glb);
+  for (const uri of externalUris(readFileSync(glb), relative(MODELS, glb))) {
+    const f = resolve(dirname(glb), decodeURIComponent(uri));
+    if (relative(MODELS, f).startsWith("..")) throw new Error(`${relative(MODELS, glb)}: ${uri} is outside models/`);
+    if (!existsSync(f)) throw new Error(`${relative(MODELS, glb)}: ${uri} not found`);
+    copy.add(f);
+  }
+}
 for (const dir of readdirSync(MODELS).sort()) {
   if (dir.startsWith("_") || !existsSync(`${MODELS}${dir}/${dir}.glb`)) {
     if (!dir.startsWith("_")) console.warn(`skip models/${dir}: no ${dir}.glb`);
@@ -28,17 +38,12 @@ for (const dir of readdirSync(MODELS).sort()) {
   const meta = `${MODELS}${dir}/meta.json`;
   if (!existsSync(meta)) throw new Error(`models/${dir}/meta.json missing`);
   models.push(parseMeta(dir, JSON.parse(readFileSync(meta, "utf8"))));
-  const glb = `${MODELS}${dir}/${dir}.glb`;
-  copy.add(glb);
-  for (const uri of externalUris(readFileSync(glb), `models/${dir}/${dir}.glb`)) {
-    const f = resolve(dirname(glb), decodeURIComponent(uri));
-    if (relative(MODELS, f).startsWith("..")) throw new Error(`models/${dir}/${dir}.glb: ${uri} is outside models/`);
-    if (!existsSync(f)) throw new Error(`models/${dir}/${dir}.glb: ${uri} not found`);
-    copy.add(f);
-  }
+  copyGlb(`${MODELS}${dir}/${dir}.glb`);
 }
 // the train main.ts puts at stations: not a building, so no meta.json and not in the manifest
 if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");
+// street furniture main.ts instances on the map (models/_props/build_props.py), one model per kind
+if (existsSync(MODELS + "_props")) for (const f of readdirSync(MODELS + "_props")) if (f.endsWith(".glb")) copyGlb(MODELS + "_props/" + f);
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

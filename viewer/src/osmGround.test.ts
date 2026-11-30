@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, marks, park, project, ribbon, scatter } from "./osmGround.ts";
+import { bakeOsmGround, kerb, marks, park, project, props, ribbon, scatter } from "./osmGround.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -71,4 +71,25 @@ test("marks puts one train per station on the nearest track and shortens names",
   assert.equal(m.trains.length, 1); // "Far" has no track within 40 m
   assert.ok(Math.abs(m.trains[0].z - 3) < 0.05 && m.trains[0].turn === 0); // on the east-west track, local +x east
   assert.deepEqual([m.stations[0].name, m.lots[0].name, m.stops[0].name, m.stops[0].routes], ["University station", "Lot 10", "Bus stop", "9, 20"]);
+});
+
+test("props keep a tagged direction, else step off the nearest path and face it; bollards stay put", () => {
+  const at = [51.078, -114.13]; // world 0, 0
+  const path: [[number, number], [number, number], number] = [[-50, 2], [50, 2], 1.25]; // east-west path, 2.5 m wide, 2 m south
+  const p = props([
+    { kind: "bench", at, dir: 90 }, // faces east
+    { kind: "bench", at, dir: null },
+    { kind: "bollard", at, dir: null },
+    { kind: "lamp", at: [51.079, -114.13], dir: null }, // ~111 m north: no path within 15 m
+  ], [path]);
+  assert.deepEqual(Object.keys(p).sort(), ["bench", "bollard", "lamp"]);
+  const [x0, z0, t0, x1, z1, t1] = p.bench;
+  assert.deepEqual([x0 + 0, z0 + 0], [0, 0]);
+  assert.ok(Math.abs(Math.sin(t0) - 1) < 0.01 && Math.abs(Math.cos(t0)) < 0.01); // local +z -> +x, east
+  assert.deepEqual([x1 + 0, z1], [0, 0]); // 2 m from the centre line is past the 1.25 m edge + 0.6 m gap: stays
+  assert.ok(Math.abs(Math.cos(t1) - 1) < 0.01); // faces +z, south, the path
+  const onPath = props([{ kind: "bench", at, dir: null }], [[[-50, 0.5], [50, 0.5], 1.25]]).bench;
+  assert.ok(Math.abs(onPath[1] - (0.5 - 1.85)) < 0.06); // off the path surface, onto its north edge
+  assert.deepEqual(p.bollard.map((v) => v + 0), [0, 0, 0]);
+  assert.equal(p.lamp[2], 0);
 });
