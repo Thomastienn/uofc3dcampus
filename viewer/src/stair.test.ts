@@ -36,3 +36,9 @@ test("a short plan tread count never gives a riser over 0.18 m", () => {
     assert.ok(t[0] <= 0.18 + 1e-9, `w ${w}: riser ${t[0]}`);
   }
 });
+
+test("flights from the plan override the width guess", () => {
+  const landings = (ps: Piece[]) => ps.filter((p) => p.part === "landing").length;
+  assert.equal(landings(stairPieces(1.8, 6, 4, 10, 2)), 2); // narrow, but the plan shows two flights
+  assert.equal(tops(stairPieces(3, 6, 4, 10, 1)).length, 22); // in the switchback width range, but one flight: 23 risers
+});

@@ -500,7 +500,7 @@ const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "el
 
 /** One stair prop: stairPieces boxes in world space, vertex coloured, rising one storey. */
 function stairGeometry(p: BoxProp, m: THREE.Object3D) {
-  const parts = stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads).map((s) => {
+  const parts = stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights).map((s) => {
     const g = new THREE.BoxGeometry(s.w, s.h, s.d).rotateX(-(s.pitch ?? 0)).translate(s.x, s.y, s.z);
     const c = STAIR_COL[s.part];
     g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));

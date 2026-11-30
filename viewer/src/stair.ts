@@ -8,18 +8,18 @@ export interface Piece { x: number; y: number; z: number; w: number; h: number; 
 const RUN = 0.28; // m, tread run (NBC minimum, REFERENCE.md 4)
 const RISER = 0.18; // m, max riser: plans cut a stair at about 1.2 m, so a tread count can be short of a full flight
 const WELL = 0.1; // m, gap between the two flights of a switchback
-const SWITCHBACK: [number, number] = [2.2, 4.5]; // m, box widths drawn as two opposed flights
+const SWITCHBACK: [number, number] = [2.2, 4.5]; // m, box widths taken as two opposed flights when the plan does not say
 const RAIL_H = 0.92, RAIL = 0.05; // m, handrail height above the nosing line, rail section
 const SLAB = 0.2; // m, waist under each step and landing thickness
 
 /**
  * rise: floor to floor. treads: tread lines counted on the plan. A switchback shows both flights'
  * lines on top of each other, so that is the count per flight; each flight then has treads + 1 risers,
- * or more if that would make a riser over RISER.
+ * or more if that would make a riser over RISER. flights: 2 for a switchback, from the plan (props.ts).
  */
-export function stairPieces(w: number, d: number, rise: number, treads?: number): Piece[] {
+export function stairPieces(w: number, d: number, rise: number, treads?: number, flights?: 1 | 2): Piece[] {
   const out: Piece[] = [];
-  const two = w >= SWITCHBACK[0] && w <= SWITCHBACK[1];
+  const two = flights ? flights === 2 : w >= SWITCHBACK[0] && w <= SWITCHBACK[1];
   const per = Math.max(treads ? treads + 1 : 0, Math.ceil(rise / RISER / (two ? 2 : 1)));
   const risers = two ? 2 * per : per;
   const h = rise / risers;

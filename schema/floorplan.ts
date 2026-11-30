@@ -247,7 +247,8 @@ export interface NavNode {
  * local x spanning `w`, local z spanning `d`.
  * - door: room -> corridor graph doors, at the wall midpoint, +z faces the corridor. w 0.9.
  * - entrance: graph exits snapped onto the nearest space edge, +z faces out of the building.
- * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines.
+ * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines,
+ *   then `flights` 2 if they show two flights side by side (a switchback), else 1.
  * - elevator: oriented box of the car, +z faces the nearest corridor/door node.
  * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
  * - seating: one per seat, 0.54 m apart along the seat rows of a tiered room; w = seat width, +z toward the
@@ -264,6 +265,7 @@ export interface BoxProp {
   d?: number;
   y?: number;
   treads?: number;
+  flights?: 1 | 2;
   round?: true;
 }
 /** Closed outline, world [x, z]: void = guard rail around a hole in a corridor, shaft = full-storey walls. */

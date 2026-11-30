@@ -216,7 +216,13 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
     const own = lines.get(s.id) ?? [];
     if (s.kind === "stair") {
       const t = own.length >= 3 ? treads(own) : null;
-      if (t && t.along.length >= 3) out.push(prop("stair", box(poly, t.ux, t.uz), { treads: t.count }));
+      if (t && t.along.length >= 3) {
+        // a switchback shows two flights side by side: short treads on both sides of the centre line
+        const b = box(poly, t.ux, t.uz), vc = b.x * t.uz - b.z * t.ux;
+        const side = t.along.filter(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.6 * b.w).map((l) => Math.sign(mid(l)[0] * t.uz - mid(l)[1] * t.ux - vc));
+        const two = side.filter((v) => v < 0).length >= 2 && side.filter((v) => v > 0).length >= 2;
+        out.push(prop("stair", b, { treads: t.count, flights: two ? 2 : 1 }));
+      }
       else {
         const b = obb(poly);
         out.push(prop("stair", b.w > b.d ? box(poly, b.uz, -b.ux) : b)); // long axis = run

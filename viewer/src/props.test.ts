@@ -14,6 +14,8 @@ const circle: PathCommand[] = [["M", 5.3, 5], ["C", 5.3, 5.17, 5.17, 5.3, 5, 5.3
 // 10 treads along x at 0.3 m, each drawn twice 0.04 apart, and two long rails along y
 const treads = Array.from({ length: 10 }, (_, i) => [1 + 0.3 * i, 1.04 + 0.3 * i]).flat()
   .map((y, i) => path(`t${i}`, [["M", 30.2, y], ["L", 33.8, y]]));
+// a switchback: two flights of 8 treads side by side, each half the width
+const flights = [30.1, 31.6].flatMap((x, f) => Array.from({ length: 8 }, (_, i) => path(`sb${f}-${i}`, [["M", x, 11 + 0.3 * i], ["L", x + 1.3, 11 + 0.3 * i]])));
 const rails = [30.1, 33.9].map((x, i) => path(`rail${i}`, [["M", x, 0.5], ["L", x, 5.5]]));
 // seating lines 1 m apart in rooms at x0, each drawn twice (the copy shorter, so both survive the line dedupe)
 const rows = (room: string, x0: number, n: number) => Array.from({ length: n }, (_, i) => [
@@ -25,8 +27,8 @@ const floor = {
   primitives: [
     path("c", [...sq(0, 0, 20, 10), ...sq(2, 2, 2.5, 2.5), ...circle, ...sq(7, 7, 7.1, 7.1), ...sq(8, 2, 9, 2.3), ...sq(10, 2, 14, 6)]),
     path("r", [...sq(-10, 0, 0, 10), ...sq(2, 2, 2.5, 2.5)]), // same square pillar seen from the next space: one pillar
-    path("s", sq(30, 0, 34, 6)),
-    ...treads, ...rails, ...seats,
+    path("s", sq(30, 0, 34, 6)), path("s2", sq(30, 10, 33, 15)),
+    ...treads, ...rails, ...seats, ...flights,
     ...[40, 60, 80].map((x, i) => path(`room${i}`, sq(x, 0, x + 10, 14))),
     path("w", sq(20, 0, 24, 4)), path("w2", sq(4, 10, 8, 14)),
   ],
@@ -34,11 +36,12 @@ const floor = {
     space("c", "corridor", "c", [[0, 0], [20, 0], [20, 10], [0, 10]]),
     space("r", "room", "r", [[-10, 0], [0, 0], [0, 10], [-10, 10]]),
     space("s", "stair", "s", [[30, 0], [34, 0], [34, 6], [30, 6]]),
+    space("s2", "stair", "s2", [[30, 10], [33, 10], [33, 15], [30, 15]]),
     ...["T", "TV", "U"].map((id, i) => space(id, "room", `room${i}`, [[40 + 20 * i, 0], [50 + 20 * i, 0], [50 + 20 * i, 14], [40 + 20 * i, 14]])),
     space("w", "washroom", "w", [[20, 0], [24, 0], [24, 4], [20, 4]]), // no door in the graph, east of the corridor
     space("w2", "washroom", "w2", [[4, 10], [8, 10], [8, 14], [4, 14]]),
   ],
-  features: [{ id: "f0", kind: "stair_lines", shapeIds: [...treads, ...rails, ...seats].map((p) => p.id) }],
+  features: [{ id: "f0", kind: "stair_lines", shapeIds: [...treads, ...rails, ...seats, ...flights].map((p) => p.id) }],
 } as unknown as Floor;
 const graph = {
   nodes: [{ id: "x", floorId: "B/F01", point: [10, -1] as Point, kind: "exit" as const },
@@ -58,9 +61,10 @@ test("pillars: small square-ish holes, round when curved, shared holes once; big
 });
 
 test("stair runs across its tread lines and counts treads once each", () => {
-  const [s] = of("stair");
+  const [s, s2] = of("stair");
   assert.ok(Math.abs(Math.sin(s.rot)) < 1e-6); // local +z along world z, across treads drawn along x
-  assert.deepEqual([s.x, s.z, s.w, s.d, s.treads], [32, 3, 4, 6, 10]);
+  assert.deepEqual([s.x, s.z, s.w, s.d, s.treads, s.flights], [32, 3, 4, 6, 10, 1]); // 4 m wide, full-width treads: straight
+  assert.deepEqual([s2.treads, s2.flights], [8, 2]); // two side-by-side groups: a switchback, treads per flight
 });
 
 test("entrance stands on the nearest edge facing out, once per door", () => {
