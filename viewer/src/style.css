@@ -176,7 +176,8 @@ canvas {
   min-width: 0;
   accent-color: #c2410c;
 }
-.walk button {
+.walk button,
+.panel > button {
   height: 28px;
   padding: 0 10px;
   border: 1px solid #c5ccd3;
@@ -186,10 +187,12 @@ canvas {
   font: inherit;
   cursor: pointer;
 }
-.walk button:hover {
+.walk button:hover,
+.panel > button:hover {
   background: #e6ebf0;
 }
-.walk button:focus-visible {
+.walk button:focus-visible,
+.panel > button:focus-visible {
   outline: 2px solid #c2410c;
   outline-offset: 1px;
 }
@@ -219,10 +222,12 @@ canvas {
 .minimap[hidden] {
   display: none;
 }
-.labels.looking {
+.labels.looking,
+.labels.flying {
   cursor: grab;
 }
-.labels.looking:active {
+.labels.looking:active,
+.labels.flying:active {
   cursor: grabbing;
 }
 /* walk view: tags are not depth-tested, so they would show through every wall; the walk readout names the building and floor */
