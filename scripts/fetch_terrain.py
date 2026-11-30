@@ -34,6 +34,7 @@ PAD = STEP  # m around a footprint levelled to its base
 
 def base(h, x0, z0, ring):
     """Ground-floor y: low percentile of the ground just outside the walls (1 m data, metres above sea level).
+    Rounded to the grid's decimetres in main(), so a pad is exactly at its building's base.
     shortcut: a hillside building stands on its downhill side (uphill walls go into the slope), so a building
     entered on 02 from uphill is drawn right but its floor numbers do not say so; upgrade with measured floor heights."""
     rim = ring.buffer(RIM).exterior
@@ -71,7 +72,7 @@ def main():
     datum = round(float(h[int(-z0), int(-x0)]), 1)  # ground at the origin is y = 0
     cells = np.nanmean(h.reshape(nz, STEP, nx, STEP), axis=(1, 3))  # one height per cell, at its centre
     cells = np.where(np.isfinite(cells), cells, datum)  # shortcut: a hole in the LiDAR is drawn at the datum
-    bases = {k: round(v - datum, 2) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}
+    bases = {k: round(v - datum, 1) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}
     gx, gz = np.meshgrid(x0 + (np.arange(nx) + 0.5) * STEP, z0 + (np.arange(nz) + 0.5) * STEP)
     pad = np.full(cells.shape, np.inf)
     for k, y in bases.items():  # touching buildings: the lower base, so neither ground floor is buried

@@ -85,10 +85,31 @@ function binWriter() {
   return { parts, pack };
 }
 
+// ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
+const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
+
+/** A plan's ground onto the terrain: main.ts stands it at the building's base, so its own ground stays on the levelled pad
+ *  (the map draws beyond it) and neighbour blocks move by the ground under them. */
+function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
+  if (land.flat) return;
+  if (ground) land.onPad(ground, base);
+  if (!blocks) return;
+  const up = (x: number, z: number) => land.y(x, z) - base;
+  // shortcut: a wall moves by the ground at its middle, a roof corner by the ground under it; they part by the slope over half a wall
+  const w = blocks.wallSeg;
+  for (let i = 0; i < w.length; i += 6) {
+    const d = up((w[i] + w[i + 2]) / 2, (w[i + 1] + w[i + 3]) / 2);
+    w[i + 4] += Math.min(d, up(w[i], w[i + 1]), up(w[i + 2], w[i + 3])), w[i + 5] += d; // foot down to the lower end
+  }
+  for (let i = 0; i < blocks.fillPos.length; i += 3) blocks.fillPos[i + 1] += up(blocks.fillPos[i], blocks.fillPos[i + 2]);
+}
+
 let total = 0;
 for (const b of entries) {
   const d: BuildingFile = read(b.file);
   const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  const base = land.base(b.id);
+  if (base !== undefined) onLand(ground, blocks, base); // no measured base (sites past the grid): no pad, ground stays flat
   const { parts, pack } = binWriter();
   const header = {
     ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
@@ -108,9 +129,7 @@ console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.leng
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
 if (existsSync(DATA + "osm_ground.json")) {
-  // ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
-  const ground = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
-  const { tiles, trees, cars, marks } = bakeOsmGround(read("osm_ground.json"), ground);
+  const { tiles, trees, cars, marks } = bakeOsmGround(read("osm_ground.json"), land);
   const { parts, pack } = binWriter();
   const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks };
   const gz = pack(header, header.ground);

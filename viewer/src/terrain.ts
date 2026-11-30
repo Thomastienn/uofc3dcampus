@@ -65,6 +65,16 @@ export function terrain(t?: TerrainFile | null) {
     return fu >= fv ? h00 + fu * (h(i + 1, j) - h00) + fv * (h11 - h(i + 1, j)) : h00 + fv * (h(i, j + 1) - h00) + fu * (h11 - h(i, j + 1));
   }
 
+  /** The one height of every grid point around the cells a polygon touches (clamped), or undefined if they differ. */
+  function level(poly: V[]) {
+    const us = poly.map(([x]) => u(x)), vs = poly.map(([, z]) => v(z));
+    const i0 = Math.min(Math.floor(Math.min(...us)), nx - 2), i1 = Math.min(Math.floor(Math.max(...us)) + 1, nx - 1);
+    const j0 = Math.min(Math.floor(Math.min(...vs)), nz - 2), j1 = Math.min(Math.floor(Math.max(...vs)) + 1, nz - 1);
+    const h0 = h(i0, j0);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (h(i, j) !== h0) return undefined;
+    return h0;
+  }
+
   /** Flat fill triangles (xyz, one colour and one y per triangle) cut along the grid and its diagonals, each piece
    *  raised onto the ground, so it lies exactly on the drawn surface at its own height above it. */
   function drape(pos: number[], col: number[]) {
@@ -73,6 +83,11 @@ export function terrain(t?: TerrainFile | null) {
     for (let k = 0; k < pos.length; k += 9) {
       const y0 = pos[k + 1], c = col.slice(k, k + 3);
       const tri: V[] = [[pos[k], pos[k + 2]], [pos[k + 3], pos[k + 5]], [pos[k + 6], pos[k + 8]]];
+      const lvl = level(tri);
+      if (lvl !== undefined) { // on level ground (a building pad): no cuts
+        for (const [x, z] of tri) P.push(x, y0 + lvl, z), C.push(...c);
+        continue;
+      }
       for (const strip of slice(tri, ([x]) => (x - gx) / step, nx)) {
         for (const cell of slice(strip, ([, z]) => (z - gz) / step, nz)) {
           // the diagonal fu = fv of the cell this piece is in; outside the grid the surface is already planar
@@ -94,6 +109,28 @@ export function terrain(t?: TerrainFile | null) {
     return { pos: P, col: C };
   }
 
+  /** Clip a plan's flat ground to where the terrain is level at `at` (its building's pad); the map draws the rest.
+   *  Fills are cut along the grid, lines kept whole if they lie on it; heights stay as they were. */
+  function onPad(g: { fillPos: number[]; fillCol: number[]; linePos: number[]; lineCol: number[] }, at: number) {
+    if (flat) return;
+    const on = (x: number, z: number) => Math.abs(y(x, z) - at) < 1e-6;
+    const { pos, col } = drape(g.fillPos, g.fillCol); // pieces at y0 + at where they are on the pad
+    g.fillPos = [], g.fillCol = [];
+    for (let k = 0; k < pos.length; k += 9) {
+      // three corners and the centre on it: the piece is planar, so all of it is
+      if (!on(pos[k], pos[k + 2]) || !on(pos[k + 3], pos[k + 5]) || !on(pos[k + 6], pos[k + 8])) continue;
+      if (!on((pos[k] + pos[k + 3] + pos[k + 6]) / 3, (pos[k + 2] + pos[k + 5] + pos[k + 8]) / 3)) continue;
+      for (let v = 0; v < 9; v += 3) g.fillPos.push(pos[k + v], pos[k + v + 1] - at, pos[k + v + 2]);
+      g.fillCol.push(...col.slice(k, k + 9));
+    }
+    const lp = g.linePos, lc = g.lineCol;
+    g.linePos = [], g.lineCol = [];
+    for (let k = 0; k < lp.length; k += 6) {
+      if (!on(lp[k], lp[k + 2]) || !on(lp[k + 3], lp[k + 5]) || !on((lp[k] + lp[k + 3]) / 2, (lp[k + 2] + lp[k + 5]) / 2)) continue;
+      g.linePos.push(...lp.slice(k, k + 6)), g.lineCol.push(...lc.slice(k, k + 6));
+    }
+  }
+
   /** Ground mesh over the grid (xyz positions and triangle indices, faces up), split like y(). */
   function mesh() {
     const pos = new Float32Array(nx * nz * 3), index: number[] = [];
@@ -109,6 +146,6 @@ export function terrain(t?: TerrainFile | null) {
 
   /** Ground-floor y of a building measured from the 1 m data; undefined if not in the file. */
   const base = (code: string): number | undefined => t?.buildings[code];
-  return { y, drape, mesh, base, flat };
+  return { y, drape, onPad, mesh, base, flat };
 }
 export type Terrain = ReturnType<typeof terrain>;
