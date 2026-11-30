@@ -29,3 +29,10 @@ test("straight flight without a count: risers at most 0.18 m, top landing at the
   assert.ok(near(top.y + top.h / 2, 4));
   assert.equal(ps.filter((p) => p.part === "rail").length, 6); // two rails, two posts each
 });
+
+test("a short plan tread count never gives a riser over 0.18 m", () => {
+  for (const w of [1.5, 2.9]) {
+    const t = tops(stairPieces(w, 6, 4, 7));
+    assert.ok(t[0] <= 0.18 + 1e-9, `w ${w}: riser ${t[0]}`);
+  }
+});
