@@ -255,7 +255,7 @@ function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["building"
 
 function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const body = (
-    <VStack gap={5}>
+    <VStack gap={5} isScrollable minHeight={0}>
       <Section title="Layers">
         {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
@@ -295,7 +295,7 @@ function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: bo
     </BottomSheet>
   ) : (
     <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} width={420} padding={5}>
-      <VStack gap={4}>
+      <VStack gap={4} minHeight={0}>
         <DialogHeader title="Settings" onOpenChange={(o) => !o && onClose()} hasDivider={false} />
         {body}
       </VStack>
