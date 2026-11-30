@@ -36,10 +36,10 @@ const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
 
 const app = document.getElementById("app")!;
 // cap the framebuffer: dpr 3 with MSAA costs ~100 MB on a phone, and phones are fill-bound, so 1.5 there, 2 elsewhere;
-// MSAA only at dpr <= 1, where edges need it (on a phone, dpr 1.5 with MSAA rendered slower than dpr 2 without)
+// MSAA off on phones (dpr 1.5 with MSAA rendered slower than dpr 2 without); desktops keep it below dpr 2
 const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
 // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise
-const renderer = new THREE.WebGLRenderer({ antialias: dpr <= 1, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: !phone && dpr < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth, innerHeight);
 // the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
