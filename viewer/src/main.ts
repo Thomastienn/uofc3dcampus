@@ -123,7 +123,8 @@ const mats = {
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   line: new THREE.LineBasicMaterial({ vertexColors: true }),
   wall: new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),
-  shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }),
+  // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
+  shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
   block: new THREE.MeshLambertMaterial({ color: 0xc9c9c9 }),
 };
 const ground = new THREE.Group();
