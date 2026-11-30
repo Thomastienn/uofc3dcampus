@@ -160,8 +160,11 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
     }
     if (s.kind === "elevator" || /V$/.test(s.label ?? "")) out.push({ kind: "shaft", ring: poly.map(([a, b]) => [r2(a), r2(b)]) });
     if (s.kind === "washroom") out.push({ kind: "washroom", x: r2(W(s.centroid)[0]), z: r2(W(s.centroid)[1]), rot: 0 });
-    if (s.kind === "room" && (drawn.get(s.id)?.size ?? 0) >= SEATS_MIN) {
-      out.push(...seating(own, corridorDoor(s.id)?.point ?? null));
+    // a V space is a shaft or plant space (see shaft above): its line sets are ladders and catwalk stairs, not rows
+    if (s.kind === "room" && !/V$/.test(s.label ?? "") && (drawn.get(s.id)?.size ?? 0) >= SEATS_MIN) {
+      const rows = seating(own, corridorDoor(s.id)?.point ?? null)
+        .filter((p, i, a) => !a.slice(0, i).some((q) => q.y === p.y && Math.hypot(q.x - p.x, q.z - p.z) < SAME)); // a row drawn twice
+      if (rows.length >= SEATS_MIN) out.push(...rows); // fewer: lines along walls or a few steps, not a theatre
     }
 
     // holes: the parser kept only the largest ring of each shape as the polygon
@@ -186,6 +189,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
     }
   }
 
+  const entrances: Point[] = [];
   for (const n of nodes) {
     if (n.kind === "door" && n.rot !== undefined)
       out.push({ kind: "door", x: n.point[0], z: n.point[1], rot: n.rot, w: DOOR_W, d: LEAF });
@@ -202,6 +206,8 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
       }
     if (!best) continue;
     const { q, ex, ez } = best;
+    if (entrances.some(([a, b]) => Math.hypot(a - q[0], b - q[1]) < ENTRANCE_W)) continue; // two exit nodes at one door
+    entrances.push(q);
     const l = Math.hypot(ex, ez);
     let [fx, fz] = [-ez / l, ex / l];
     if (spaces.some((o) => inside([q[0] + 0.5 * fx, q[1] + 0.5 * fz], o.poly))) [fx, fz] = [-fx, -fz];
