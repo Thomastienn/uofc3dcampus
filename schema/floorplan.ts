@@ -251,7 +251,8 @@ export interface NavNode {
  * - elevator: oriented box of the car, +z faces the nearest corridor/door node.
  * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
  * - seating: one per tread line in a room with >= 10 of them; w = line length, +z toward the back, y = row step.
- * - washroom: marker at the space centroid, no size.
+ * - washroom: sign on the corridor side of the wall beside its corridor door (else outside its edge nearest
+ *   a corridor node, else at the centroid), +z faces the corridor, no size.
  */
 export interface BoxProp {
   kind: "door" | "entrance" | "stair" | "elevator" | "pillar" | "seating" | "washroom";

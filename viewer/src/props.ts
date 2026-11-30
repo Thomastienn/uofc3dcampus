@@ -4,6 +4,7 @@ import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../s
 import { inside, rings, toWorld, type Xform } from "./geometry.ts";
 
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
+const SIGN_X = 0.8, SIGN_OFF = 0.03; // m, washroom sign centre beside its door, off the wall on the corridor side
 const PILLAR_MIN = 0.2, PILLAR_MAX = 1.2; // m, side of a hole counted as a pillar
 const VOID_MIN = 3; // m, side of a hole in a corridor counted as an open void
 const SEATS_MIN = 10; // tread lines that make a room tiered seating
@@ -111,6 +112,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
   /** The room -> corridor door of a space (only those carry rot). */
   const corridorDoor = (id: string) =>
     graph?.edges.filter((e) => e.from === id).map((e) => nodes.find((n) => n.id === e.to && n.rot !== undefined)).find((n) => n);
+  const halls = nodes.filter((n) => n.kind === "corridor").map((n) => n.point);
   const out: Prop[] = [];
 
   // tread lines, deduped, per smallest space containing their middle
@@ -159,7 +161,27 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
       }
     }
     if (s.kind === "elevator" || /V$/.test(s.label ?? "")) out.push({ kind: "shaft", ring: poly.map(([a, b]) => [r2(a), r2(b)]) });
-    if (s.kind === "washroom") out.push({ kind: "washroom", x: r2(W(s.centroid)[0]), z: r2(W(s.centroid)[1]), rot: 0 });
+    if (s.kind === "washroom") {
+      // on the corridor side of the wall beside its corridor door, else outside its edge nearest a corridor node
+      const n = corridorDoor(s.id);
+      let at: [number, number, number, number] | null = null; // x, z, facing
+      if (n) {
+        const fx = Math.sin(n.rot!), fz = Math.cos(n.rot!);
+        at = [n.point[0] + fz * SIGN_X + fx * SIGN_OFF, n.point[1] - fx * SIGN_X + fz * SIGN_OFF, fx, fz];
+      } else {
+        let best = Infinity;
+        poly.forEach((a, i) => {
+          const b = poly[(i + 1) % poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = mid([a, b]);
+          if (l < DOOR_W) return;
+          let fx = (a[1] - b[1]) / l, fz = (b[0] - a[0]) / l;
+          if (inside([m[0] + 0.1 * fx, m[1] + 0.1 * fz], poly)) (fx = -fx), (fz = -fz);
+          const d = Math.min(...halls.map(([hx, hz]) => Math.hypot(m[0] + 0.5 * fx - hx, m[1] + 0.5 * fz - hz)));
+          if (d < best) (best = d), (at = [m[0] + fx * SIGN_OFF, m[1] + fz * SIGN_OFF, fx, fz]);
+        });
+      }
+      const [x, z, fx, fz] = at ?? [...W(s.centroid), 0, 1];
+      out.push({ kind: "washroom", x: r2(x), z: r2(z), rot: Math.round(Math.atan2(fx, fz) * 1000) / 1000 });
+    }
     // a V space is a shaft or plant space (see shaft above): its line sets are ladders and catwalk stairs, not rows
     if (s.kind === "room" && !/V$/.test(s.label ?? "") && (drawn.get(s.id)?.size ?? 0) >= SEATS_MIN) {
       const rows = seating(own, corridorDoor(s.id)?.point ?? null)

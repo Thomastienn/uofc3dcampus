@@ -28,19 +28,24 @@ const floor = {
     path("s", sq(30, 0, 34, 6)),
     ...treads, ...rails, ...seats,
     ...[40, 60, 80].map((x, i) => path(`room${i}`, sq(x, 0, x + 10, 14))),
+    path("w", sq(20, 0, 24, 4)), path("w2", sq(4, 10, 8, 14)),
   ],
   spaces: [
     space("c", "corridor", "c", [[0, 0], [20, 0], [20, 10], [0, 10]]),
     space("r", "room", "r", [[-10, 0], [0, 0], [0, 10], [-10, 10]]),
     space("s", "stair", "s", [[30, 0], [34, 0], [34, 6], [30, 6]]),
     ...["T", "TV", "U"].map((id, i) => space(id, "room", `room${i}`, [[40 + 20 * i, 0], [50 + 20 * i, 0], [50 + 20 * i, 14], [40 + 20 * i, 14]])),
+    space("w", "washroom", "w", [[20, 0], [24, 0], [24, 4], [20, 4]]), // no door in the graph, east of the corridor
+    space("w2", "washroom", "w2", [[4, 10], [8, 10], [8, 14], [4, 14]]),
   ],
   features: [{ id: "f0", kind: "stair_lines", shapeIds: [...treads, ...rails, ...seats].map((p) => p.id) }],
 } as unknown as Floor;
 const graph = {
   nodes: [{ id: "x", floorId: "B/F01", point: [10, -1] as Point, kind: "exit" as const },
-    { id: "x2", floorId: "B/F01", point: [10.6, -0.5] as Point, kind: "exit" as const }], // a second node at the same door
-  edges: [],
+    { id: "x2", floorId: "B/F01", point: [10.6, -0.5] as Point, kind: "exit" as const }, // a second node at the same door
+    { id: "h", floorId: "B/F01", point: [15, 3] as Point, kind: "corridor" as const },
+    { id: "d", floorId: "B/F01", point: [5, 10] as Point, kind: "door" as const, rot: Math.PI }], // w2 -> corridor, facing -z
+  edges: [{ from: "w2", to: "d", kind: "walk" as const, meters: 1, accessible: true }],
 };
 const props = floorProps(floor, { mpp: 1, origin: [0, 0] }, graph);
 const of = (k: string) => props.filter((p) => p.kind === k) as BoxProp[];
@@ -79,4 +84,13 @@ test("seating: one prop per row, only in a room with at least 10 rows and not in
   assert.equal(s.length, 12);
   assert.ok(s.every((p) => p.x > 40 && p.x < 50)); // not TV (a V space) nor U (6 rows)
   assert.equal(new Set(s.map((p) => p.y)).size, 12);
+});
+
+test("washroom sign: beside its corridor door facing the corridor, else on its edge nearest a corridor node", () => {
+  const w = props.filter((p) => p.kind === "washroom") as BoxProp[];
+  const by = (x: number) => w.find((p) => Math.abs(p.x - x) < 0.5)!;
+  const d = by(4.2); // door at (5, 10) facing -z: 0.8 m along the wall, 0.03 m into the corridor
+  assert.deepEqual([d.x, d.z, Math.abs(d.rot)], [4.2, 9.97, 3.142]);
+  const e = by(20);
+  assert.deepEqual([e.x, e.z, e.rot], [19.97, 2, -1.571]); // west edge, facing -x toward the corridor
 });
