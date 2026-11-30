@@ -1099,9 +1099,11 @@ kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes:
 function openDoor(at: THREE.Vector3 | null) {
   doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
   const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], nodeY(n), n.point[1]));
-  const door = at && walk?.nodes.filter((n) => n.kind === "door" && n.rot !== undefined).sort((a, b) => dist(a) - dist(b))[0];
+  const door = at && walk?.nodes.filter((n) => n.kind === "door").sort((a, b) => dist(a) - dist(b))[0];
   if (!door) return;
-  const c = new THREE.Vector3(door.point[0], nodeY(door), door.point[1]), r = door.rot!;
+  // only room -> corridor doors have a rot; others face along the route through them
+  const k = walk!.nodes.indexOf(door), [p, q] = [walk!.nodes[k - 1] ?? door, walk!.nodes[k + 1] ?? door];
+  const c = new THREE.Vector3(door.point[0], nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
   const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);
   ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
     .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
