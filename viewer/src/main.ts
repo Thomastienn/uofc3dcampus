@@ -111,6 +111,10 @@ function catchOnTerrain() {
   g.computeBoundingSphere();
   shadowCatcher.geometry.dispose();
   shadowCatcher.geometry = g;
+  // the base land on the hills too: the flat plane is under or over them, so gaps would show the sky
+  const hills = new THREE.Mesh(g, land.material);
+  hills.renderOrder = -1;
+  ground.add(hills);
 }
 
 const mats = {
@@ -122,8 +126,9 @@ const mats = {
 };
 const ground = new THREE.Group();
 scene.add(ground);
-// base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting
-const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: HAZE, depthWrite: false }));
+// base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting.
+// Coloured as unmapped ground (verges, lawns the map has no area for), not the haze, so a gap does not look like a hole
+const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd9dfcc, depthWrite: false }));
 land.renderOrder = -1;
 ground.add(land);
 
