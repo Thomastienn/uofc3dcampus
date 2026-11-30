@@ -21,4 +21,5 @@ test("Shift slows down, diagonals keep the speed, nothing or opposite keys stay 
   close(step([]), [0, 0, 0]);
   close(step(["KeyW", "KeyS"]), [0, 0, 0]);
   close(step(["ShiftLeft"]), [0, 0, 0]);
+  close(droneStep(new Set(["KeyW", "ShiftLeft"]), 0, 0, 1, 500), [0, 0, -500 * SLOW]); // wheel speed, still slowed by Shift
 });

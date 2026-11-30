@@ -9,7 +9,7 @@ import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
-import { droneStep } from "./drone";
+import { DRONE_SPEED, droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
@@ -602,7 +602,7 @@ ui.innerHTML = `
   <ul class="results" id="r2"></ul>
   <p class="status" id="rs" aria-live="polite"></p>
   <button id="dr" aria-pressed="false">Drone view</button>
-  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Drag to look. Esc to land.</p>
+  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Drag to look. Scroll to change speed: <b id="dv">40</b> m/s. Esc to land.</p>
   <label>Building <select id="b"><option value="">Whole campus</option></select></label>
   <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
   <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
@@ -1238,7 +1238,9 @@ labels.domElement.addEventListener("wheel", (e) => {
 let drone: { yaw: number; pitch: number; back: { pos: THREE.Vector3; target: THREE.Vector3 } } | null = null;
 /** Keys held down (KeyboardEvent.code), read by fly() every frame. */
 const held = new Set<string>();
-const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh");
+const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh"), droneSpeedOut = $("dv");
+/** m/s, set with the wheel; kept between flights. */
+let droneSpeed = DRONE_SPEED;
 droneBtn.onclick = () => setDrone(!drone);
 
 function setDrone(on: boolean) {
@@ -1266,7 +1268,7 @@ function setDrone(on: boolean) {
 }
 
 function fly(dt: number) {
-  const [dx, dy, dz] = droneStep(held, drone!.yaw, drone!.pitch, dt);
+  const [dx, dy, dz] = droneStep(held, drone!.yaw, drone!.pitch, dt, droneSpeed);
   if (!dx && !dy && !dz) return;
   camera.position.x += dx;
   camera.position.y += dy;
@@ -1285,6 +1287,13 @@ addEventListener("keyup", (e) => {
   held.delete(e.code);
   if (drone && e.code === "Space") e.preventDefault(); // buttons fire on Space keyup: the focused "Land" would land
 });
+// wheel up speeds up, about x1.26 a notch (deltaY 100): 2 to 1000 m/s in ~30 notches
+labels.domElement.addEventListener("wheel", (e) => {
+  if (!drone) return;
+  e.preventDefault();
+  droneSpeed = THREE.MathUtils.clamp(droneSpeed * 2 ** (-e.deltaY / 300), 2, 1000);
+  droneSpeedOut.textContent = String(Math.round(droneSpeed));
+}, { passive: false });
 addEventListener("blur", () => held.clear()); // keyup is lost while the window is not focused
 
 // ---------- load ----------
