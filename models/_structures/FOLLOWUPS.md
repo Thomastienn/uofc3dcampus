@@ -13,3 +13,5 @@ Not fixed on this branch: they belong to the building models.
 | MSC patio | ~16 m one-sided fence with gate (way/1323963874, node/12251409196) not modelled | OSM | Add a fence prop kind if fences are wanted |
 | Benches at SH NE / KNA / SB seating areas | Concrete bench blocks and table rows not in OSM as benches | Esri aerial | Hand-place `bench_backless` / `picnic_table` props |
 | CHE cmp render | `models/CHE/renders/cmp_ref1_qyd_aerial.jpg` still shows the CHE-AB bridge one floor low | bridge raised in this branch | Re-render CHE with its ref1 camera and rerun cmp.sh |
+| Field 3/4 light poles | ~8 light poles clear on the aerial, not in OSM, not modelled | Esri aerial | Add to a new `SPT_FIELD_3_4` like Field 5's poles if aerial evidence is enough |
+| SPT_ ground heights | Every SPT_ object reads its own ground from `data/terrain.json` | sportkit.py | Rebuild all SPT_ sites if terrain.json changes |

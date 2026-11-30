@@ -1,0 +1,51 @@
+{
+ "note": "Overpass API, fetched 2026-11-29. Data (c) OpenStreetMap contributors, ODbL.",
+ "elements": [
+  {
+   "type": "way",
+   "id": 189431063,
+   "bounds": {
+    "minlat": 51.0776117,
+    "minlon": -114.1408321,
+    "maxlat": 51.0781859,
+    "maxlon": -114.1393215
+   },
+   "nodes": [
+    2000518774,
+    2000518758,
+    2000518743,
+    2000518747,
+    2000518774
+   ],
+   "geometry": [
+    {
+     "lat": 51.0781711,
+     "lon": -114.1408321
+    },
+    {
+     "lat": 51.0776117,
+     "lon": -114.1408181
+    },
+    {
+     "lat": 51.0776264,
+     "lon": -114.1393215
+    },
+    {
+     "lat": 51.0781859,
+     "lon": -114.1393355
+    },
+    {
+     "lat": 51.0781711,
+     "lon": -114.1408321
+    }
+   ],
+   "tags": {
+    "leisure": "pitch",
+    "lit": "no",
+    "name": "Field 7",
+    "sport": "soccer",
+    "surface": "grass"
+   }
+  }
+ ]
+}

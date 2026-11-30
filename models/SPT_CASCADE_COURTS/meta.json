@@ -1,0 +1,40 @@
+{
+  "building": "SPT_CASCADE_COURTS",
+  "centroid_latlon": [
+    51.0766002,
+    -114.1374034
+  ],
+  "height_m": 4.0,
+  "triangles": 744,
+  "bytes": 12252,
+  "bytes_with_texture": 172384,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/270510065",
+  "name": "Cascade Athletic Courts",
+  "levels": {
+    "pitch_fill_z": -0.91,
+    "terrain_m_at_origin": -0.55,
+    "note": "objects stand on data/terrain.json, relative to the origin"
+  },
+  "osm_ways": {
+    "tennis": [
+      "way/1123732211",
+      "way/1123732212",
+      "way/1123732213",
+      "way/1123732214"
+    ]
+  }
+}

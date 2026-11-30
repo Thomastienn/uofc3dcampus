@@ -1,0 +1,32 @@
+{
+  "building": "SPT_FIELD_2",
+  "centroid_latlon": [
+    51.0774329,
+    -114.1381786
+  ],
+  "height_m": 2.6,
+  "triangles": 184,
+  "bytes": 4652,
+  "bytes_with_texture": 164784,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/189431070",
+  "name": "Field 2",
+  "levels": {
+    "pitch_fill_z": -0.91,
+    "terrain_m_at_origin": 2.05,
+    "note": "objects stand on data/terrain.json, relative to the origin"
+  }
+}

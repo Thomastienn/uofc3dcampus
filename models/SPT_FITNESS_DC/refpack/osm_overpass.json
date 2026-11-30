@@ -1,0 +1,41 @@
+{
+ "note": "Overpass API, fetched 2026-11-29. Data (c) OpenStreetMap contributors, ODbL.",
+ "elements": [
+  {
+   "type": "node",
+   "id": 6086716385,
+   "lat": 51.0761082,
+   "lon": -114.134518,
+   "tags": {
+    "check_date": "2024-07-24",
+    "description": "Outdoor Fitness station",
+    "leisure": "fitness_station",
+    "sport": "fitness"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12259750125,
+   "lat": 51.0761778,
+   "lon": -114.1344557,
+   "tags": {
+    "check_date": "2024-07-24",
+    "description": "Outdoor Fitness station",
+    "leisure": "fitness_station",
+    "sport": "fitness"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12259750126,
+   "lat": 51.0761197,
+   "lon": -114.1344114,
+   "tags": {
+    "check_date": "2024-07-24",
+    "description": "Outdoor Fitness station",
+    "leisure": "fitness_station",
+    "sport": "fitness"
+   }
+  }
+ ]
+}

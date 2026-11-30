@@ -1,0 +1,42 @@
+{
+  "building": "SPT_FIELD_6",
+  "centroid_latlon": [
+    51.0772105,
+    -114.1401178
+  ],
+  "height_m": 18.0,
+  "triangles": 1722,
+  "bytes": 22792,
+  "bytes_with_texture": 182924,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/189431065",
+  "name": "Hawkings Field (Field 6)",
+  "levels": {
+    "pitch_fill_z": -0.91,
+    "terrain_m_at_origin": 2.47,
+    "note": "objects stand on data/terrain.json, relative to the origin"
+  },
+  "osm_nodes": {
+    "floodlight_masts": [
+      "node/10276622954",
+      "node/10276622955",
+      "node/10276622956",
+      "node/10276622957",
+      "node/10276622958",
+      "node/10276622959"
+    ]
+  }
+}
