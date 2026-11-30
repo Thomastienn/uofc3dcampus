@@ -111,9 +111,9 @@ function catchOnTerrain() {
   g.computeBoundingSphere();
   shadowCatcher.geometry.dispose();
   shadowCatcher.geometry = g;
-  // the base land on the hills too: the flat plane is under or over them, so gaps would show the sky
-  const hills = new THREE.Mesh(g, land.material);
-  hills.renderOrder = -1;
+  // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it
+  const hills = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (land.material as THREE.MeshBasicMaterial).color }));
+  hills.position.y = -1;
   ground.add(hills);
 }
 
