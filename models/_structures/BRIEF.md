@@ -17,8 +17,9 @@ and can find their way. Match real life as closely as the budget allows.
 
 ## Scope
 
-- Core main campus only: inside OSM `way/4814074` and **east of longitude -114.1405**.
-  That cut drops University District (houses, condos, Alberta Children's Hospital, Alt Hotel).
+- Core main campus only: inside OSM `way/4814074` and east of the cut: **lon -114.1412 south of
+  lat 51.0797, lon -114.1405 north of it**. The cut drops University District (houses, condos,
+  Alberta Children's Hospital, Alt Hotel) but keeps the athletic fields and Grounds yard.
 - Structures only. Missing buildings (residence halls, GeoSensorWeb Lab) are out of scope.
 - `models/_structures/osm_inventory.json` is an Overpass dump (tags, center, bounds) of every
   candidate feature on campus. Fetch full geometry from Overpass when you need it
@@ -33,6 +34,7 @@ and can find their way. Match real life as closely as the budget allows.
 | `ART_<SLUG>` | artwork, memorial, monument, landmark sign |
 | `STR_<SLUG>` | canopy, roof, shelter, vent shaft, hut, shed |
 | `SPT_<SLUG>` | sports site (goals, nets, fences, lights, bleachers) |
+| `PROP_<TYPE>` | street furniture, one shared model in `models/_props/`, instanced |
 
 SLUG: short upper-case ASCII, `_` between words (e.g. `ART_PRAIRIE_CHICKEN`, `BR_ICT_ES`).
 Put `name` and `osm` in meta.json.
