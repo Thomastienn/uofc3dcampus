@@ -31,7 +31,7 @@ const floor = {
   primitives: [
     path("c", [...sq(0, 0, 20, 10), ...sq(2, 2, 2.5, 2.5), ...circle, ...sq(7, 7, 7.1, 7.1), ...sq(8, 2, 9, 2.3), ...sq(10, 2, 14, 6)]),
     path("r", [...sq(-10, 0, 0, 10), ...sq(2, 2, 2.5, 2.5)]), // same square pillar seen from the next space: one pillar
-    path("s", sq(30, 0, 34, 6)), path("s2", sq(30, 10, 33, 15)), path("s3", [["M", 40, 20], ["L", 43, 20], ["L", 43, 24], ["C", 43, 26, 40, 26, 40, 24], ["Z"]]),
+    path("s", sq(30, 0, 34, 6)), path("s2", sq(30, 10, 33, 15)), path("E", sq(50, 20, 52, 22)), path("EV", sq(52, 20, 54, 22)), path("s3", [["M", 40, 20], ["L", 43, 20], ["L", 43, 24], ["C", 43, 26, 40, 26, 40, 24], ["Z"]]),
     ...treads, ...rails, ...seats, ...flights,
     ...[40, 60, 80].map((x, i) => path(`room${i}`, sq(x, 0, x + 10, 14))),
     path("w", sq(20, 0, 24, 4)), path("w2", sq(4, 10, 8, 14)),
@@ -42,6 +42,8 @@ const floor = {
     space("s", "stair", "s", [[30, 0], [34, 0], [34, 6], [30, 6]]),
     space("s2", "stair", "s2", [[30, 10], [33, 10], [33, 15], [30, 15]]),
     space("s3", "stair", "s3", tower), // a round-ended stair tower, no tread lines
+    space("E", "elevator", "E", [[50, 20], [52, 20], [52, 22], [50, 22]]),
+    space("EV", "room", "EV", [[52, 20], [54, 20], [54, 22], [52, 22]]), // a shaft east of it, between it and the corridor node
     ...["T", "TV", "U"].map((id, i) => space(id, "room", `room${i}`, [[40 + 20 * i, 0], [50 + 20 * i, 0], [50 + 20 * i, 14], [40 + 20 * i, 14]])),
     space("w", "washroom", "w", [[20, 0], [24, 0], [24, 4], [20, 4]]), // no door in the graph, east of the corridor
     space("w2", "washroom", "w2", [[4, 10], [8, 10], [8, 14], [4, 14]]),
@@ -52,6 +54,7 @@ const graph = {
   nodes: [{ id: "x", floorId: "B/F01", point: [10, -1] as Point, kind: "exit" as const },
     { id: "x2", floorId: "B/F01", point: [10.6, -0.5] as Point, kind: "exit" as const }, // a second node at the same door
     { id: "h", floorId: "B/F01", point: [15, 3] as Point, kind: "corridor" as const },
+    { id: "h2", floorId: "B/F01", point: [56, 21] as Point, kind: "corridor" as const },
     { id: "d", floorId: "B/F01", point: [5, 10] as Point, kind: "door" as const, rot: Math.PI }], // w2 -> corridor, facing -z
   edges: [{ from: "w2", to: "d", kind: "walk" as const, meters: 1, accessible: true }],
 };
@@ -81,6 +84,11 @@ test("stair in a round-ended tower: box shortened until it is inside the curved 
     const hx: number = a * (s.w! / 2 - 0.1), hz: number = b * (s.d! / 2 - 0.1);
     assert.ok(inside([s.x + hx * uz + hz * ux, s.z - hx * ux + hz * uz], tower));
   }
+});
+
+test("elevator faces toward the nearest corridor node, but not onto another shaft", () => {
+  const [e] = of("elevator");
+  assert.ok(Math.abs(Math.cos(e.rot)) > 0.99); // +-z, not +x into the shaft EV
 });
 
 test("entrance stands on the nearest edge facing out, once per door", () => {

@@ -196,6 +196,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
   /** The room -> corridor door of a space (only those carry rot). */
   const corridorDoor = (id: string) =>
     graph?.edges.filter((e) => e.from === id).map((e) => nodes.find((n) => n.id === e.to && n.rot !== undefined)).find((n) => n);
+  const shafts = spaces.filter((o) => o.s.kind === "elevator" || /V$/.test(o.s.label ?? "")); // see shaft below
   const halls = nodes.filter((n) => n.kind === "corridor").map((n) => n.point);
   const out: Prop[] = [];
 
@@ -251,11 +252,13 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
         .sort((p, q) => Math.hypot(p.point[0] - b.x, p.point[1] - b.z) - Math.hypot(q.point[0] - b.x, q.point[1] - b.z))[0];
       if (!n) out.push(prop("elevator", b));
       else {
-        // face the box side nearest the direction to that node
+        // face the box side nearest the direction to that node, but not one onto another shaft (its wall would hide the front)
         const dx = n.point[0] - b.x, dz = n.point[1] - b.z;
-        const [fx, fz] = ([[b.ux, b.uz], [-b.ux, -b.uz], [b.uz, -b.ux], [-b.uz, b.ux]] as Point[])
-          .sort((p, q) => q[0] * dx + q[1] * dz - (p[0] * dx + p[1] * dz))[0];
-        out.push(prop("elevator", box(poly, fx, fz)));
+        const sides = ([[b.ux, b.uz], [-b.ux, -b.uz], [b.uz, -b.ux], [-b.uz, b.ux]] as Point[]).map(([fx, fz]) => {
+          const c = box(poly, fx, fz), k = c.d / 2 + 0.5;
+          return { c, dot: fx * dx + fz * dz, open: !shafts.some((o) => o.s !== s && inside([c.x + fx * k, c.z + fz * k], o.poly)) };
+        });
+        out.push(prop("elevator", sides.sort((p, q) => +q.open - +p.open || q.dot - p.dot)[0].c));
       }
     }
     if (s.kind === "elevator" || /V$/.test(s.label ?? "")) out.push({ kind: "shaft", ring: poly.map(([a, b]) => [r2(a), r2(b)]) });

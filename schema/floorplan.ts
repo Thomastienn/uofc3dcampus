@@ -249,7 +249,7 @@ export interface NavNode {
  * - entrance: graph exits snapped onto the nearest space edge, +z faces out of the building.
  * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines,
  *   then `flights` 2 if they show two flights side by side (a switchback), else 1.
- * - elevator: oriented box of the car, +z faces the nearest corridor/door node.
+ * - elevator: oriented box of the car, +z faces the nearest corridor/door node, never onto another shaft.
  * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
  * - seating: one per seat, 0.54 m apart along the seat rows of a tiered room; w = seat width, +z toward the
  *   back, y = row step.
