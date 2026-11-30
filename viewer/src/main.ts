@@ -1099,6 +1099,8 @@ function openDoor(at: THREE.Vector3 | null) {
   ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
     .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
 }
+// fresh Planes clip x < 0: start with nothing clipped until a walk places the doorway
+openDoor(null);
 
 /** Put the marker (map view) or the camera (walk view) at the walked distance; update the readout and minimap. */
 function place() {
