@@ -1061,6 +1061,34 @@ function setHuman(on: boolean) {
   place();
 }
 
+const SILL = 1; // m, solid wall under the windows
+const facadeMats = [
+  new THREE.MeshLambertMaterial({ color: 0x8f8b84, side: THREE.DoubleSide }),
+  new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+];
+/** Facade of the floor being walked: a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell. */
+let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[] } | null = null;
+function facadeOn(f: BuiltFloor | undefined) {
+  if (facade?.floor === f) return;
+  if (facade) {
+    for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's: not disposed
+    facade.shell.visible = $<HTMLInputElement>("ts").checked;
+    facade = null;
+  }
+  const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
+  if (!f || !shell) return;
+  // shell geometry spans y -1..1 (quantized 0..SHELL_H): position and scale place each band
+  const parts = [[0, SILL], [SILL, SHELL_H]].map(([y0, y1], k) => {
+    const m = new THREE.Mesh(shell.geometry, facadeMats[k]);
+    m.position.set(shell.position.x, (y0 + y1) / 2, shell.position.z);
+    m.scale.set(shell.scale.x, (y1 - y0) / 2, shell.scale.z);
+    return m;
+  });
+  f.group.add(...parts);
+  shell.visible = false;
+  facade = { floor: f, shell, parts };
+}
+
 /** Put the marker (map view) or the camera (walk view) at the walked distance; update the readout and minimap. */
 function place() {
   if (!walk) return;
@@ -1073,6 +1101,7 @@ function place() {
   marker.position.set(x, y + 1.2, z);
   marker.visible = !human;
   const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
+  facadeOn(human ? b?.floors.find((f) => f.id === n.floorId) : undefined);
   if ((b ? bid : "") !== walkIn) {
     walkIn = b ? bid : "";
     if (human) showExteriors();
