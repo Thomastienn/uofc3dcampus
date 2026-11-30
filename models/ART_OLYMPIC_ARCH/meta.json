@@ -1,0 +1,28 @@
+{
+  "building": "ART_OLYMPIC_ARCH",
+  "centroid_latlon": [
+    51.0773785,
+    -114.1319095
+  ],
+  "height_m": 4.5,
+  "triangles": 292,
+  "bytes": 8784,
+  "bytes_with_texture": 168916,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/1303614748",
+  "name": "Olympic Arch",
+  "artist": "Colette Whiten, Paul Kipps, Jack Diamond"
+}

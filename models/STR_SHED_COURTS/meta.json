@@ -1,0 +1,27 @@
+{
+  "building": "STR_SHED_COURTS",
+  "centroid_latlon": [
+    51.077045,
+    -114.137764
+  ],
+  "height_m": 2.6,
+  "triangles": 18,
+  "bytes": 2300,
+  "bytes_with_texture": 162432,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": null,
+  "name": "Storage shed north of the Cascade courts"
+}

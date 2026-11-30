@@ -1,0 +1,33 @@
+# ART_OLYMPIC_ARCH reference pack: Olympic Arch (TransCanada PipeLines Arch)
+
+Tags: [osm] from OpenStreetMap, [seen] in a photo or aerial, [inferred] deduced, not seen.
+
+## Identification
+
+The unnamed artwork area is the pad under a rust-brown plate arch on both aerials, in front of the Kinesiology complex. everydaytourist.ca: Olympic Arch, Colette Whiten, Paul Kipps and Jack Diamond, 1988, a bowed steel plate lifted by four life-size bronze figures, in front of the Physical Education complex.
+
+## OpenStreetMap (ODbL, (c) OpenStreetMap contributors)
+
+way/1303614748: pad outline 9.9 x 5.85 m (tourism=artwork, no name); origin = its vertex-mean centroid.
+
+## Photos and aerials (all view-only, in refs/view_only/, never committed)
+
+| File | Source | Author | Licence | Used for |
+|---|---|---|---|---|
+| vo_arch1.jpg | https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect | everydaytourist.ca (2018) | All rights reserved (assumed), view only | arch profile, plate, the figures, people for scale |
+| vo_esri_way748.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export (50 m square centred on the OSM point, EPSG:3857, 768 px, 0.065 m/px) | Esri, Maxar and contributors | Esri terms, view only | arch spans N-S along the pad, plate 4.3-4.7 m wide across, rust brown |
+| vo_bing_way748.jpg | https://ecn.t*.tiles.virtualearth.net/tiles/a{quadkey}.jpeg (z20 tiles, 36 m crop centred on the OSM point) | Microsoft Bing Maps | Bing terms, view only | arch spans N-S along the pad, plate 4.3-4.7 m wide across, rust brown |
+
+Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
+
+## Model
+
+| Item | Value | Source |
+|---|---|---|
+| Pad | OSM way, 0.1 m concrete | [osm] |
+| Arch | feet +-3.0 m along the pad, apex 4.5 m, round crown and straight splayed legs | [seen] photo and aerials |
+| Plate | 4.0 m wide across the arch, 0.06 m thick | width [seen] aerials; thickness [inferred] |
+| Colour | weathering steel, `neutral` x (0.42, 0.29, 0.23) | [seen] |
+| Figures | four crouching bronze figures, two at each foot, pushing; `metal_light` x (0.5, 0.55, 0.45) | [seen]; pose detail [inferred] |
+
+Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

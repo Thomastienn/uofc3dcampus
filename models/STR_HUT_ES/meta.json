@@ -1,0 +1,31 @@
+{
+  "building": "STR_HUT_ES",
+  "centroid_latlon": [
+    51.0803995,
+    -114.1287054
+  ],
+  "height_m": 4.9,
+  "triangles": 32,
+  "bytes": 2612,
+  "bytes_with_texture": 162744,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/1326192792",
+  "name": "Glass house east of Earth Science",
+  "osm_ways": {
+    "north_part": "way/1326192792",
+    "south_part": "way/1326192793"
+  }
+}

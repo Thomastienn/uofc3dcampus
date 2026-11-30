@@ -1,0 +1,37 @@
+{
+  "building": "BR_HNSC_TFDL",
+  "centroid_latlon": [
+    51.0776211,
+    -114.1294877
+  ],
+  "height_m": 12.0,
+  "triangles": 16,
+  "bytes": 2140,
+  "bytes_with_texture": 162272,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/95030944",
+  "name": "Taylor Family Digital Library - Hunter Student Commons pedway",
+  "joins": {
+    "TFDL": "02",
+    "HNSC": "2 (deck meets the HNSC wall mid-storey, see REFS)"
+  },
+  "levels": {
+    "soffit_z": 7.9,
+    "deck_z": 8.5,
+    "roof_z": 12.0,
+    "viewer_ground_y_at_origin": -3.0
+  }
+}

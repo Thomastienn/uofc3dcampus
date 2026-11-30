@@ -1,0 +1,117 @@
+{
+ "note": "Overpass API, fetched 2026-11-29. Data (c) OpenStreetMap contributors, ODbL.",
+ "elements": [
+  {
+   "type": "way",
+   "id": 189431065,
+   "bounds": {
+    "minlat": 51.0769641,
+    "minlon": -114.1407687,
+    "maxlat": 51.0774568,
+    "maxlon": -114.1394668
+   },
+   "nodes": [
+    2000518708,
+    2000518772,
+    2000518720,
+    2000518739,
+    2000518708
+   ],
+   "geometry": [
+    {
+     "lat": 51.0774555,
+     "lon": -114.1407687
+    },
+    {
+     "lat": 51.0769641,
+     "lon": -114.1407674
+    },
+    {
+     "lat": 51.0769655,
+     "lon": -114.1394668
+    },
+    {
+     "lat": 51.0774568,
+     "lon": -114.1394681
+    },
+    {
+     "lat": 51.0774555,
+     "lon": -114.1407687
+    }
+   ],
+   "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Field 6",
+    "sport": "field_hockey",
+    "surface": "artificial_turf"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622954,
+   "lat": 51.0769083,
+   "lon": -114.1407458,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622955,
+   "lat": 51.0769072,
+   "lon": -114.1401214,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622956,
+   "lat": 51.0769062,
+   "lon": -114.139477,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622957,
+   "lat": 51.0775061,
+   "lon": -114.1394787,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622958,
+   "lat": 51.0775093,
+   "lon": -114.1401198,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  },
+  {
+   "type": "node",
+   "id": 10276622959,
+   "lat": 51.0775041,
+   "lon": -114.1407308,
+   "tags": {
+    "man_made": "mast",
+    "tower:construction": "freestanding",
+    "tower:type": "lighting"
+   }
+  }
+ ]
+}

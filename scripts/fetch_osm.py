@@ -2,8 +2,8 @@
 
 Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
        python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
-       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, bus stops, stations and car park names
-                                             -> data/osm_ground.json (viewer bake.ts)
+       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, bus stops, stations, car park names
+                                             and street furniture -> data/osm_ground.json (viewer bake.ts)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
 link to the main campus still land in their real place. Data (c) OpenStreetMap contributors, ODbL.
@@ -156,6 +156,54 @@ def marker(e):
     return None
 
 
+CAMPUS = 4814074  # way: University of Calgary grounds
+# OSM tag -> street furniture kind; the viewer draws each kind as copies of models/_props/<kind>.glb
+PROP_TAGS = {("highway", "street_lamp"): "lamp", ("amenity", "bench"): "bench", ("amenity", "bicycle_parking"): "bike_rack",
+             ("leisure", "picnic_table"): "picnic_table", ("barrier", "bollard"): "bollard", ("amenity", "waste_basket"): "waste_basket",
+             ("emergency", "fire_hydrant"): "hydrant", ("man_made", "flagpole"): "flagpole", ("leisure", "firepit"): "firepit",
+             ("amenity", "bbq"): "bbq", ("amenity", "bicycle_repair_station"): "bike_repair",
+             ("amenity", "drinking_water"): "drinking_water", ("emergency", "phone"): "help_phone"}
+INFO = {"board": "info_board", "map": "info_board", "guidepost": "guidepost"}  # tourism=information by information=*
+COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
+
+
+def in_core(lat, lon):
+    """Core main campus: east of lon -114.1412 south of lat 51.0797 (keeps the athletic fields), else east of -114.1405.
+    West of that is University District."""
+    return lon > (-114.1412 if lat < 51.0797 else -114.1405)
+
+
+def bearing(t):
+    """direction or orientation tag -> degrees clockwise from north, or None (missing or not a single bearing)."""
+    v = (t.get("direction") or t.get("orientation") or "").split(";")[0].strip().upper()
+    if v in COMPASS:
+        return COMPASS[v]
+    try:
+        return float(v) % 360
+    except ValueError:
+        return None
+
+
+def prop(e):
+    """OSM element (node, or way/relation with out center) -> street furniture {kind, at, dir}, or None.
+    dir is the bearing the front faces (a sitter on a bench, a lamp arm), None to face the nearest path."""
+    t = e.get("tags", {})
+    if t.get("indoor") == "yes" or t.get("location") == "indoor" or "building" in t:
+        return None  # indoor fountains and phones, bike sheds
+    if t.get("tourism") == "information":
+        kind = INFO.get(t.get("information"))
+    else:
+        kind = next((v for (k, val), v in PROP_TAGS.items() if t.get(k) == val), None)
+    if kind == "lamp" and t.get("lamp_mount") == "bent_mast":
+        kind = "road_lamp"  # tall arm over a road, not the campus post-top lamp
+    if kind == "bench" and t.get("backrest") == "no":
+        kind = "bench_backless"
+    if kind is None:
+        return None
+    c = e.get("center", e)
+    return {"kind": kind, "at": [c["lat"], c["lon"]], "dir": bearing(t)}
+
+
 def stitch(parts):
     """Way geometries ([[lat, lon]...]) -> closed rings, joining ways that share end points."""
     parts, rings = [list(p) for p in parts], []
@@ -173,7 +221,8 @@ def stitch(parts):
 
 
 def ground():
-    """Map areas (grass, water, parking...), road and path centre lines, and trees around the footprints -> data/osm_ground.json."""
+    """Map areas (grass, water, parking...), road and path centre lines, trees and markers around the footprints, and street
+    furniture on the core main campus -> data/osm_ground.json."""
     ids = {kind: [v.split("/")[1] for v in OSM.values() if v.startswith(kind + "/")] for kind in ("way", "relation")}
     a = f"(around.b:{GROUND_RADIUS})"
     q = (f"[out:json][timeout:180];(way(id:{','.join(ids['way'])});relation(id:{','.join(ids['relation'])});)->.b;("
@@ -206,13 +255,17 @@ def ground():
             areas.append({"osm": f"way/{e['id']}", "kind": k, "rings": [g]})
         elif lk := line_kind(t):
             lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g})
+    sel = "".join(f"nwr[{k}={v}](area.c);" for k, v in [*PROP_TAGS, ("tourism", "information")])
+    props = [p for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;({sel});out center;")
+             if (p := prop(e)) and in_core(*p["at"])]
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
            "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
-                   "stops, stations, trainStops, lots: markers at a point",
-           "areas": areas, "lines": lines, "trees": trees, **marks}
+                   "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus "
+                   "(dir: bearing it faces, or null)",
+           "areas": areas, "lines": lines, "trees": trees, **marks, "props": props}
     (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
-    print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees and",
-          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), "to data/osm_ground.json")
+    print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees,",
+          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), "and", len(props), "props to data/osm_ground.json")
 
 
 if __name__ == "__main__":

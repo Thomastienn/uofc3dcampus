@@ -1,0 +1,28 @@
+{
+  "building": "ART_L_STRADDLE",
+  "centroid_latlon": [
+    51.0780992,
+    -114.1325428
+  ],
+  "height_m": 2.28,
+  "triangles": 196,
+  "bytes": 7108,
+  "bytes_with_texture": 167240,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/2762720959",
+  "name": "L-Straddle",
+  "artist": "Marc Mellon"
+}

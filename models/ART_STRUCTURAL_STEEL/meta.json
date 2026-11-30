@@ -1,0 +1,28 @@
+{
+  "building": "ART_STRUCTURAL_STEEL",
+  "centroid_latlon": [
+    51.0792513,
+    -114.1323288
+  ],
+  "height_m": 3.3,
+  "triangles": 132,
+  "bytes": 5108,
+  "bytes_with_texture": 165240,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/2762720966",
+  "name": "Structural Steel",
+  "note": "placed on the Esri aerial position, 2.7 m WNW of the OSM node"
+}

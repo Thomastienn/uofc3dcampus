@@ -1,0 +1,37 @@
+{
+  "building": "BR_ES_MS",
+  "centroid_latlon": [
+    51.0801008,
+    -114.1285598
+  ],
+  "height_m": 5.06,
+  "triangles": 12,
+  "bytes": 2128,
+  "bytes_with_texture": 162260,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/4973044",
+  "name": "Earth Sciences - Mathematical Sciences link",
+  "joins": {
+    "ES": "01",
+    "MS": "01"
+  },
+  "levels": {
+    "soffit_z": -0.74,
+    "deck_z": 0.06,
+    "roof_z": 5.06,
+    "viewer_ground_y_at_origin": -2.76
+  }
+}

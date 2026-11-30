@@ -22,3 +22,31 @@ def test_marker_reads_stops_stations_and_named_lots():
 def test_platforms_are_their_own_area_kind():
     assert fo.area_kind({"railway": "platform", "area": "yes"}) == "platform"
     assert fo.area_kind({"public_transport": "platform", "highway": "pedestrian", "area": "yes"}) == "platform"
+
+
+def test_prop_reads_kind_place_and_facing():
+    bench = {"type": "node", "lat": 51.077, "lon": -114.13, "tags": {"amenity": "bench", "direction": "270"}}
+    assert fo.prop(bench) == {"kind": "bench", "at": [51.077, -114.13], "dir": 270.0}
+    assert fo.prop({**bench, "tags": {"amenity": "bench", "direction": "NE"}})["dir"] == 45.0
+    assert fo.prop({**bench, "tags": {"amenity": "bench", "direction": "forward"}})["dir"] is None
+    assert fo.prop({**bench, "tags": {"amenity": "bench"}})["dir"] is None
+    assert fo.prop({**bench, "tags": {"amenity": "bench", "backrest": "no"}})["kind"] == "bench_backless"
+    rack = {"type": "way", "center": {"lat": 51.08, "lon": -114.13}, "tags": {"amenity": "bicycle_parking"}}
+    assert fo.prop(rack) == {"kind": "bike_rack", "at": [51.08, -114.13], "dir": None}  # ways come with out center
+    lamp = {**bench, "tags": {"highway": "street_lamp", "lamp_mount": "bent_mast", "direction": "55"}}
+    assert fo.prop(lamp)["kind"] == "road_lamp"
+    assert fo.prop({**bench, "tags": {"highway": "street_lamp"}})["kind"] == "lamp"
+    info = {**bench, "tags": {"tourism": "information", "information": "map"}}
+    assert fo.prop(info)["kind"] == "info_board"
+    assert fo.prop({**bench, "tags": {"tourism": "information", "information": "guidepost"}})["kind"] == "guidepost"
+    assert fo.prop({**bench, "tags": {"tourism": "information", "information": "office"}}) is None
+    assert fo.prop({**bench, "tags": {"amenity": "drinking_water", "indoor": "yes"}}) is None  # outdoor ones only
+    assert fo.prop({**bench, "tags": {"emergency": "phone"}})["kind"] == "help_phone"
+    assert fo.prop({**rack, "tags": {"amenity": "bicycle_parking", "building": "yes"}}) is None  # bike shed
+    assert fo.prop({**bench, "tags": {"natural": "tree"}}) is None
+
+
+def test_in_core_keeps_fields_drops_university_district():
+    assert fo.in_core(51.0769, -114.1407)  # Field 6 floodlight mast, south of 51.0797
+    assert not fo.in_core(51.0800, -114.1407)  # University District housing, north of it
+    assert not fo.in_core(51.0769, -114.1440)

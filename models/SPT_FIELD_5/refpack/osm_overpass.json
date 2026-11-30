@@ -1,0 +1,51 @@
+{
+ "note": "Overpass API, fetched 2026-11-29. Data (c) OpenStreetMap contributors, ODbL.",
+ "elements": [
+  {
+   "type": "way",
+   "id": 189431067,
+   "bounds": {
+    "minlat": 51.0760831,
+    "minlon": -114.1408425,
+    "maxlat": 51.0766764,
+    "maxlon": -114.1395507
+   },
+   "nodes": [
+    2000518766,
+    2000518698,
+    2000518733,
+    2000518706,
+    2000518766
+   ],
+   "geometry": [
+    {
+     "lat": 51.0766764,
+     "lon": -114.1408417
+    },
+    {
+     "lat": 51.0760867,
+     "lon": -114.1408425
+    },
+    {
+     "lat": 51.0760831,
+     "lon": -114.1395515
+    },
+    {
+     "lat": 51.0766757,
+     "lon": -114.1395507
+    },
+    {
+     "lat": 51.0766764,
+     "lon": -114.1408417
+    }
+   ],
+   "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Field 5",
+    "sport": "soccer",
+    "surface": "grass"
+   }
+  }
+ ]
+}

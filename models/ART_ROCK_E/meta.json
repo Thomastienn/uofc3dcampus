@@ -1,0 +1,28 @@
+{
+  "building": "ART_ROCK_E",
+  "centroid_latlon": [
+    51.0784161,
+    -114.128438
+  ],
+  "height_m": 1.5,
+  "triangles": 58,
+  "bytes": 3560,
+  "bytes_with_texture": 163692,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/13137113868",
+  "name": "The Rock (painted)",
+  "note": "placed on the Esri aerial position of the painted rock, 2.1 m NNE of the OSM node"
+}

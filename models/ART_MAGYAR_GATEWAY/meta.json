@@ -1,0 +1,29 @@
+{
+  "building": "ART_MAGYAR_GATEWAY",
+  "centroid_latlon": [
+    51.0795598,
+    -114.12416
+  ],
+  "height_m": 5.8,
+  "triangles": 286,
+  "bytes": 8272,
+  "bytes_with_texture": 168404,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/2762720949",
+  "name": "Magyar Centennial Gateway",
+  "artist": "Roy J. Hamill",
+  "year": 1994
+}

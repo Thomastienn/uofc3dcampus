@@ -45,6 +45,8 @@ export interface OsmGround {
   stations: { at: number[]; name: string | null }[];
   trainStops: { at: number[]; name: string | null }[];
   lots: { at: number[]; name: string }[];
+  /** Street furniture on the core main campus; kind = models/_props/<kind>.glb, dir = bearing it faces (degrees) or null. */
+  props?: { kind: string; at: number[]; dir: number | null }[];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
@@ -108,14 +110,14 @@ function nearest(p: Point, segs: Seg[], max: number) {
 
 const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Bus stop pushed off the road onto the kerb, turned to face the road; untouched when no road is within 30 m. */
-export function kerb(p: Point, roads: Seg[]) {
-  const n = nearest(p, roads, 30);
+/** Bus stop pushed off the road onto the kerb (gap m past its edge), turned to face the road; untouched when no road is within max m. */
+export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
+  const n = nearest(p, roads, max);
   if (!n) return { x: r1(p[0]), z: r1(p[1]), turn: 0 };
   const [[ax, az], [bx, bz]] = n.s;
   // road -> stop; a stop on the centre line goes to the right of travel (Canada drives on the right)
   let [dx, dz] = n.d > 0.1 ? [p[0] - n.q[0], p[1] - n.q[1]] : [-(bz - az), bx - ax];
-  const l = Math.hypot(dx, dz), off = Math.max(n.d, n.s[2] + 1.5);
+  const l = Math.hypot(dx, dz), off = Math.max(n.d, n.s[2] + gap);
   [dx, dz] = [dx / l, dz / l];
   return { x: r1(n.q[0] + dx * off), z: r1(n.q[1] + dz * off), turn: r2(Math.atan2(-dx, -dz)) };
 }
@@ -137,6 +139,19 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
     lots: doc.lots.map((l) => { const [x, z] = project(l.at); return { x: r1(x), z: r1(z), name: short(l.name) }; }),
     trains,
   };
+}
+
+/** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise
+ *  it steps off the nearest path or road and faces it. Bollards stay where mapped: they stand in the way on purpose. */
+export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const { kind, at, dir } of items) {
+    const p = project(at);
+    const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
+      : kind === "bollard" ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
+    (out[kind] ??= []).push(x, z, turn);
+  }
+  return out;
 }
 
 /** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading. */
@@ -174,8 +189,8 @@ export function park(rings: Point[][], roads: Seg[] = []): number[] {
 }
 
 /** Batches per TILE (by feature start point) draped on the ground, flat tree x, z pairs (OSM trees plus trees scattered in woods),
- *  parked cars (park) and markers (marks). */
-export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks } {
+ *  parked cars (park), markers (marks) and street furniture (props). */
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -199,5 +214,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   }
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")) };
+  return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
+    props: props(doc.props ?? [], [...segsOf("road"), ...segsOf("path")]) };
 }

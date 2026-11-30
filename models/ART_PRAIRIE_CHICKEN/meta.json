@@ -1,0 +1,29 @@
+{
+  "building": "ART_PRAIRIE_CHICKEN",
+  "centroid_latlon": [
+    51.0783399,
+    -114.1281177
+  ],
+  "height_m": 5.6,
+  "triangles": 730,
+  "bytes": 15060,
+  "bytes_with_texture": 175192,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "node/2762619626",
+  "name": "Prairie Chicken (Untitled, George Norris)",
+  "artist": "George A. Norris",
+  "year": 1975
+}

@@ -1,0 +1,37 @@
+{
+  "building": "BR_AB_CHE",
+  "centroid_latlon": [
+    51.0761125,
+    -114.1301349
+  ],
+  "height_m": 9.33,
+  "triangles": 26,
+  "bytes": 2344,
+  "bytes_with_texture": 162476,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/1323994778",
+  "name": "Art Building - Craigie Hall E bridge",
+  "joins": {
+    "CHE": "02 (OSM level=1)",
+    "AB": "N tip of the parkade"
+  },
+  "levels": {
+    "soffit_z": 5.13,
+    "deck_z": 5.73,
+    "roof_z": 9.33,
+    "viewer_ground_y_at_origin": -3.28
+  }
+}

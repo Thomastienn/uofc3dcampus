@@ -67,7 +67,7 @@ Z_ROOF = 8.7        # main roof, 2 storeys [seen ref1: two storeys of fins]
 PAR = 0.5
 Z_PH = 12.7         # penthouse roof, about 4 m over the main roof [seen ref1, Esri shadow]
 Z_LINK = 3.9        # link roof, same as RT's half (RT Z_BASE) [RT]
-Z_BR0, Z_BR1 = -0.6, 3.6   # bridge soffit and roof [inferred]
+Z_BR0, Z_BR1 = Z1 - 0.6, Z1 + 3.6   # bridge soffit and roof, deck on F02 (OSM level=1, F02 corridor) [inferred]
 HEIGHT = Z_PH + 0.3
 
 CREAM = (0.93, 0.91, 0.86)
@@ -108,9 +108,9 @@ def build():
     # Bridge half: glazed walkway under a cream fascia, concrete soffit [inferred]
     br = mk.ring(BRIDGE)
     for W in mk.walls(B, br):
-        W.quad(0, None, Z_BR0, 0.6, "cream_precast", tint=CREAM)
-        W.quad(0, None, 0.6, 2.8, "ribbon_window")
-        W.quad(0, None, 2.8, Z_BR1, "cream_precast", tint=CREAM)
+        W.quad(0, None, Z_BR0, Z1 + 0.6, "cream_precast", tint=CREAM)
+        W.quad(0, None, Z1 + 0.6, Z1 + 2.8, "ribbon_window")
+        W.quad(0, None, Z1 + 2.8, Z_BR1, "cream_precast", tint=CREAM)
     B.poly(br, Z_BR0, "concrete", up=False)
     B.poly(br, Z_BR1, "roof_membrane")
     return mk.finish(B, CODE)

@@ -1,0 +1,28 @@
+{
+  "building": "STR_HUT_LOT_NW",
+  "centroid_latlon": [
+    51.0810098,
+    -114.1346365
+  ],
+  "height_m": 3.67,
+  "triangles": 43,
+  "bytes": 2768,
+  "bytes_with_texture": 162900,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": null,
+  "name": "Electrical Switch Station #2",
+  "city_struct_id": "1382411"
+}

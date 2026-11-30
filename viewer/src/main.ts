@@ -280,9 +280,10 @@ const zoomTags = () => {
 };
 controls.addEventListener("change", zoomTags);
 
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops and trains, instanced per map square. */
+/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
+ *  instanced per map square. */
 async function loadMap() {
-  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks }>("/bin/osm.bin");
+  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
   addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
   const paint = (g: THREE.BufferGeometry, hex: number) => {
     const c = new THREE.Color(hex);
@@ -408,6 +409,17 @@ async function loadMap() {
   for (const l of lots) tag("lot", l.name, l.x, 1, l.z, 420);
   for (const s of stations) tag("station", s.name, s.x, 6, s.z, Infinity);
   zoomTags();
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
+  // street furniture: models/_props/<kind>.glb (copied by models.ts), flat x, z, turn per copy, front along local +z
+  await Promise.all(Object.entries(head.props ?? {}).map(async ([kind, xzt]) => {
+    const root = await loadGlb(`/models/_props/${kind}.glb`).catch((e) => console.warn("no prop model", kind, e));
+    const one = root?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
+    if (!one) return;
+    root!.updateMatrixWorld();
+    instance(one.geometry.clone().applyMatrix4(one.matrixWorld), one.material as THREE.Material,
+      Array.from({ length: xzt.length / 3 }, (_, i) => ({ x: xzt[3 * i], z: xzt[3 * i + 1], turn: xzt[3 * i + 2] })));
+  }));
   renderer.shadowMap.needsUpdate = true;
   redraw();
   // trains: models/_transit/ctrain.glb (copied by models.ts), one car along local +x, three cars per train
