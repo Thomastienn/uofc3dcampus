@@ -169,6 +169,7 @@ renderer.setAnimationLoop((now) => {
   if (!(!human && !drone && controls.update()) && !dirty) return;
   dirty = false; // before rendering, so a change made during the render still gets a frame
   if (restack) restackProps();
+  doorDetail();
   renderer.render(scene, camera);
   labels.render(scene, camera);
 });
@@ -499,6 +500,9 @@ const PARTS: Record<string, Parts> = {
   landing: [[centredBox, lambert(0x9c958c)]],
   rail: [[centredBox, lambert(0x4a4d50)]],
 };
+/** Far door: door.glb's bounds as one box (12 triangles, not 128), in its birch leaf colour; 15k doors are most of the props' triangles. */
+const farDoor: Parts = [[new THREE.BoxGeometry(1.02, 2.19, 0.215).translate(0, 1.095, -0.0325), lambert(0xb98a5a)]];
+const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as farDoor
 /** Stair pieces rise one storey, so they stretch with the floor spacing. */
 const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 
@@ -577,8 +581,10 @@ async function loadProps() {
   }
   for (const { k, m, floors } of at.values()) {
     const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
-    const ims = (glbs[k] ?? PARTS[k]).map(([geo, mat]) => {
+    const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
+    const ims = parts.map(([geo, mat]) => {
       const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
+      if (k === "door") im.userData.far = mat === farDoor[0][1];
       scene.add(im);
       return im;
     });
@@ -588,16 +594,26 @@ async function loadProps() {
   redraw();
 }
 
-/** Set when floors move or hide: the next frame restacks the props, once however many changes came. */
+/** door.glb near the camera, farDoor beyond DOOR_FAR. */
+function doorDetail() {
+  for (const { ims } of propSets) {
+    if (!ims.some((im) => im.userData.far)) continue;
+    const near = ims[0].boundingSphere!.distanceToPoint(camera.position) < DOOR_FAR;
+    for (const im of ims) im.visible = near !== !!im.userData.far;
+  }
+}
+
+/** Set when floors move or hide or exteriors toggle: the next frame restacks the props, once however many changes came. */
 let restack = false;
-/** World matrices of all props from their floors: lifted with the floor spacing, left out while their floor is hidden. */
+/** World matrices of all props from their floors: lifted with the floor spacing, left out while their floor is hidden
+ * or their building's exterior model (opaque) is shown around them. */
 function restackProps() {
   restack = false;
   for (const { ims, base, floors, stretch } of propSets) {
     const a = ims[0].instanceMatrix.array as Float32Array;
     let n = 0;
     floors.forEach((f, i) => {
-      if (!f.group.visible) return; // cut away by showFloor
+      if (!f.group.visible || exteriors.get(f.id.split("/")[0])?.visible) return; // cut away by showFloor, or unseen
       const o = 16 * n++;
       a.set(base.subarray(16 * i, 16 * i + 16), o);
       if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= explode;
@@ -697,6 +713,7 @@ function showExteriors() {
   const on = $<HTMLInputElement>("tm").checked;
   // in walk view, also the one the walker is in: from inside, its model would wall them in
   for (const [code, o] of exteriors) o.visible = on && code !== current?.id && !(human && code === walkIn);
+  restack = true;
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }

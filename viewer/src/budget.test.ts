@@ -67,6 +67,7 @@ function campus() {
     return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;
   };
   const mats: Record<string, number> = Object.fromEntries(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map((n) => [n, glbMats(n)]));
+  mats.door++; // farDoor
   const sets = new Set<string>();
   let instances = 0;
   for (const p of Object.values(JSON.parse(json.toString()) as Record<string, Prop[]>).flat()) {
