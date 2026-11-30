@@ -80,6 +80,41 @@ canvas {
   margin: 0;
   font-size: 15px;
 }
+.panel summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.panel summary::-webkit-details-marker {
+  display: none;
+}
+/* drawn chevron: down when folded, up when open */
+.panel summary::after {
+  content: "";
+  grid-area: 1 / 2 / 3 / 3;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border: solid #5a6570;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.panel details[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.panel summary:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.panel .body {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
 .panel p {
   margin: 0;
 }
@@ -186,7 +221,7 @@ canvas {
   accent-color: #c2410c;
 }
 .walk button,
-.panel > button {
+.panel .body > button {
   height: 28px;
   padding: 0 10px;
   border: 1px solid #c5ccd3;
@@ -197,11 +232,11 @@ canvas {
   cursor: pointer;
 }
 .walk button:hover,
-.panel > button:hover {
+.panel .body > button:hover {
   background: #e6ebf0;
 }
 .walk button:focus-visible,
-.panel > button:focus-visible {
+.panel .body > button:focus-visible {
   outline: 2px solid #c2410c;
   outline-offset: 1px;
 }
@@ -264,11 +299,62 @@ canvas {
 .labels.looking .tag {
   display: none;
 }
+/* touch: finger-sized targets */
+@media (pointer: coarse) {
+  .panel summary {
+    min-height: 32px;
+  }
+  .results button {
+    padding: 10px 8px;
+  }
+  .panel fieldset label {
+    min-height: 32px;
+  }
+  .walk button,
+  .panel .body > button {
+    height: 40px;
+  }
+  .walk .icon {
+    width: 40px;
+  }
+}
 /* phones: the panel spans the top, so the minimap sits above the playback bar */
 @media (max-width: 560px) {
+  .panel {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 10px 12px;
+  }
+  /* folded: a compact chip in the corner, not a bar across the map */
+  .panel:has(> details:not([open])) {
+    right: auto;
+  }
+  /* 16px stops iOS zooming the page when a field takes focus */
+  .panel input,
+  .panel select {
+    font-size: 16px;
+  }
+  .walk {
+    bottom: 8px;
+    width: calc(100% - 16px);
+  }
+  /* the scrubber gets its own full-width row so it stays usable */
+  .walk-row {
+    flex-wrap: wrap;
+  }
+  .walk-row input {
+    order: -1;
+    flex-basis: 100%;
+  }
   .minimap {
     top: auto;
-    bottom: 120px;
+    bottom: 150px;
+    right: 8px;
     width: 120px;
     height: 120px;
   }

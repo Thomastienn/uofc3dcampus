@@ -651,9 +651,12 @@ const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
 
 const ui = document.createElement("aside");
 ui.className = "panel";
+// phones: the panel starts folded to its title row so the map stays visible
+const narrow = matchMedia("(max-width: 560px)");
 ui.innerHTML = `
-  <h1>Campus preview</h1>
-  <p class="status" aria-live="polite">Loading…</p>
+  <details id="pd"${narrow.matches ? "" : " open"}>
+  <summary><h1>Campus preview</h1><span class="status" aria-live="polite">Loading…</span></summary>
+  <div class="body">
   <label>Room <input id="q" type="search" placeholder="e.g. AD 100A" autocomplete="off"></label>
   <ul class="results" id="r"></ul>
   <label>Route to <input id="q2" type="search" placeholder="destination room" autocomplete="off"></label>
@@ -676,7 +679,9 @@ ui.innerHTML = `
   <details><summary>Map key</summary><div class="nav">${Object.values(MAP_KINDS)
     .map((k) => `<span><i style="background:#${k.color.toString(16).padStart(6, "0")};box-shadow:inset 0 0 0 1px #0003"></i>${k.label}</span>`).join("")}</div></details>
   ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
-  <p class="hint">Drag to pan, right-drag to orbit, scroll to zoom. Pick a floor to see its full plan with room numbers. Pick a room, then a destination to see the route.</p>`;
+  <p class="hint">${phone ? "Drag to pan, two fingers to zoom and turn." : "Drag to pan, right-drag to orbit, scroll to zoom."} Pick a floor to see its full plan with room numbers. Pick a room, then a destination to see the route.</p>
+  </div>
+  </details>`;
 app.append(ui);
 const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>("#" + id)!;
 const status = ui.querySelector<HTMLElement>(".status")!;
@@ -941,7 +946,10 @@ function roomSearch(input: HTMLInputElement, list: HTMLUListElement, pick: (b: B
       const li = document.createElement("li");
       const btn = li.appendChild(document.createElement("button"));
       btn.textContent = `${b.id} ${r[0]} · floor ${f.level}`;
-      btn.onclick = () => pick(b, f, r);
+      btn.onclick = () => {
+        pick(b, f, r);
+        if (narrow.matches) $<HTMLDetailsElement>("pd").open = false; // fold the panel off the map
+      };
       hits.push(li);
     }
     list.replaceChildren(...hits);
