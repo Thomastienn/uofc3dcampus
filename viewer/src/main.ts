@@ -1053,6 +1053,8 @@ function setHuman(on: boolean) {
   camera.near = on ? 0.1 : 1; // 1 m would clip the walls the walker passes
   // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
   for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (on ? SHELL_H : WALL_H) / 2));
+  // corridors along the facade have no room wall, only the shell: opaque in walk view so the walker does not see outdoors
+  Object.assign(mats.shell, { opacity: on ? 1 : 0.16, transparent: !on, depthWrite: on, needsUpdate: true });
   camera.updateProjectionMatrix();
   modeBtn.textContent = on ? "Map view" : "Walk view";
   walkHint.hidden = !on;
