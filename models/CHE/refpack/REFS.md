@@ -24,7 +24,7 @@ Marks: [seen] in a photo, [plan] from the floor plans, [inferred] deduced, not s
 | Plinth (ground falls N to S) | E ring | -1.0 .. 0 | [city ground points; inferred split] |
 | Penthouse | P1 plan | 8.7 .. 13.0 | [plan] outline, [seen ref1, Esri shadow] height ~4 m |
 | RT link half | OSM | -1.0 .. 4.3 | [OSM] 1 level; height matched to RT [inferred] |
-| Bridge half | OSM | -0.6 .. 3.6 | [OSM, Esri, seen ref1 roof]; levels and soffit [inferred] |
+| Bridge half | OSM | 3.75 .. 7.95 (deck on F02, 4.35) | [OSM, Esri, seen ref1 roof]; on F02: OSM level=1, F02 corridor 201Z to the root, road clearance (see BR_AB_CHE REFS); soffit and roof offsets [inferred] |
 | Basement B1 | larger than F01 to the S | below grade | not modelled [plan] |
 
 ## Faces
