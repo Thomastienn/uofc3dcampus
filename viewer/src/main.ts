@@ -1007,10 +1007,11 @@ const ROUTE_Y = 0.5; // above the nav overlay
 const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setHuman)
 let routeLine: Line2 | null = null;
 const routeMsg = $("rs");
+/** Drop the route line, its walk and its readout: back to the plain map. */
+const clearRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), (routeMsg.textContent = ""), redraw());
 
 async function routeTo(b: Built, f: BuiltFloor, to: Room) {
-  const clear = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), redraw());
-  clear();
+  clearRoute();
   if (!from) return void (routeMsg.textContent = "Pick a start room first.");
   const start = from;
   routeMsg.textContent = "Finding a route…";
@@ -1022,7 +1023,7 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
     console.error(e);
     return void (routeMsg.textContent = "No navigation graph (run scripts/build_graph.py).");
   }
-  clear(); // an earlier pick may have finished while this one waited
+  clearRoute(); // an earlier pick may have finished while this one waited
   const name = `${start.b.id} ${start.r[0]} to ${b.id} ${to[0]}`;
   if (!found) return void (routeMsg.textContent = `No route from ${name}.`);
   routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
@@ -1057,6 +1058,9 @@ function restackRoute() {
 
 const EYE = 1.6; // m: eye height of an average adult (about 1.7 m tall)
 const WALK_SPEED = 1.4; // m/s: average walking pace
+const SPEEDS = [0.5, 1, 2, 4];
+/** Playback speed, a multiple of WALK_SPEED; kept across walks. */
+let speed = 1;
 const ICON = {
   play: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>`,
   pause: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>`,
@@ -1084,10 +1088,12 @@ bar.innerHTML = `
   <div class="walk-row">
     <button id="wp" class="icon"></button>
     <input id="ws" type="range" min="0" step="0.1" value="0" aria-label="Distance along route">
+    <button id="wv" title="Walk speed"></button>
     <button id="wm">Walk view</button>
+    <button id="wx" class="icon" aria-label="End walk" title="End walk">×</button>
   </div>
   <p class="status" id="wt" aria-live="off"></p>
-  <p class="hint" id="wh" hidden>Right-drag to look around, scroll to move along the route.</p>`;
+  <p class="hint" id="wh" hidden>Right-drag to look around, scroll to move along the route, Esc for the map.</p>`;
 app.append(mini, bar);
 const wq = <T extends HTMLElement>(id: string) => bar.querySelector<T>("#" + id)!;
 const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws"), modeBtn = wq<HTMLButtonElement>("wm");
@@ -1095,6 +1101,17 @@ const walkMsg = wq("wt"), walkHint = wq("wh");
 playBtn.onclick = () => setPlaying(!walk?.playing);
 scrub.oninput = () => walk && ((walk.s = +scrub.value), place());
 modeBtn.onclick = () => setHuman(!human);
+wq("wx").onclick = clearRoute;
+const speedBtn = wq<HTMLButtonElement>("wv");
+const showSpeed = () => ((speedBtn.textContent = `${speed}×`), speedBtn.setAttribute("aria-label", `${speed}× speed`));
+speedBtn.onclick = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), showSpeed());
+showSpeed();
+// Esc: walk view back to the map view, then ends the walk. Registered before the drone's handler, so it still sees `drone` set when Esc lands
+addEventListener("keydown", (e) => {
+  if (e.code !== "Escape" || !walk || drone || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
+  if (human) setHuman(false);
+  else clearRoute();
+});
 
 function startWalk(nodes: NavNode[], meters: number) {
   const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
@@ -1125,7 +1142,7 @@ function setPlaying(on: boolean) {
 /** Advance playback by dt seconds; capped so a tab coming back from the background does not jump. */
 function play(dt: number) {
   const w = walk!;
-  w.s = Math.min(w.track.length, w.s + Math.min(dt, 0.5) * WALK_SPEED);
+  w.s = Math.min(w.track.length, w.s + Math.min(dt, 0.5) * WALK_SPEED * speed);
   if (w.s >= w.track.length) setPlaying(false);
   place();
 }
