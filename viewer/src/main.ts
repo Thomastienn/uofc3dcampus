@@ -18,7 +18,7 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator } from "./nav";
 import { stairPieces } from "./stair";
-import { heading, track, type Track } from "./walk";
+import { chase, heading, track, turnToward, type Track } from "./walk";
 import "./style.css";
 
 interface Layout {
@@ -157,8 +157,9 @@ renderer.setAnimationLoop((now) => {
   const dt = (now - lastFrame) / 1000;
   if (walk?.playing) play(dt);
   if (drone && held.size) fly(Math.min(dt, 0.1)); // capped like play(): no jump after a background tab
+  if (follow) chaseCam(Math.min(dt, 0.1));
   lastFrame = now;
-  if (flight && !human) {
+  if (flight && !human && !follow) {
     const t = Math.min(1, (performance.now() - flight.t0) / flight.ms);
     const e = t * t * (3 - 2 * t); // smoothstep
     camera.position.lerpVectors(flight.p0, flight.p1, e);
@@ -166,8 +167,8 @@ renderer.setAnimationLoop((now) => {
     if (t === 1) flight = null;
     dirty = true;
   }
-  // in walk and drone view the camera is placed by place() / fly(); controls.update() would turn it back to the map target
-  if (!(!human && !drone && controls.update()) && !dirty) return;
+  // in walk, follow and drone view the camera is placed by place() / chaseCam() / fly(); controls.update() would turn it back to the map target
+  if (!(!human && !follow && !drone && controls.update()) && !dirty) return;
   dirty = false; // before rendering, so a change made during the render still gets a frame
   if (restack) restackProps();
   doorDetail();
@@ -1004,7 +1005,7 @@ const campusFinder = () =>
   (finder ??= Promise.all([...built.keys(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
     .then((gs) => navigator(merge(gs))));
 const ROUTE_Y = 0.5; // above the nav overlay
-const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setHuman)
+const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setView)
 let routeLine: Line2 | null = null;
 const routeMsg = $("rs");
 /** Drop the route line, its walk and its readout: back to the plain map. */
@@ -1069,6 +1070,16 @@ const ICON = {
 let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
 /** Walk view: the camera at eye height on the route instead of the map camera. */
 let human = false;
+/** Follow view: a chase camera above and behind the walker, looking down into their floor. */
+let follow = false;
+type View = "map" | "follow" | "walk";
+/** Follow camera at zoom 1, m: behind and above the point it looks at, which is ahead of the walker so the next turn shows. */
+const FOLLOW = { back: 30, up: 45, ahead: 8 };
+/** Follow camera state: the eased walker point and heading, and the wheel's zoom (a multiple of FOLLOW). */
+const chaseAt = new THREE.Vector3(), chaseEye = new THREE.Vector3();
+let chaseYaw = 0, chaseZoom = 1;
+/** Floor follow view last showed (it selects the walker's building and floor), and the pick before it, to give back after. */
+let followFloor = "", followBack: { b: string | null; f: string } = { b: null, f: "" };
 /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
 let walkIn = "";
 /** Map camera to return to when leaving walk view. */
@@ -1089,27 +1100,30 @@ bar.innerHTML = `
     <button id="wp" class="icon"></button>
     <input id="ws" type="range" min="0" step="0.1" value="0" aria-label="Distance along route">
     <button id="wv" title="Walk speed"></button>
-    <button id="wm">Walk view</button>
+    <div class="views" role="group" aria-label="View">
+      <button data-v="map" aria-pressed="true">Map</button><button data-v="follow" aria-pressed="false">Follow</button><button data-v="walk" aria-pressed="false">Walk</button>
+    </div>
     <button id="wx" class="icon" aria-label="End walk" title="End walk">×</button>
   </div>
   <p class="status" id="wt" aria-live="off"></p>
-  <p class="hint" id="wh" hidden>Right-drag to look around, scroll to move along the route, Esc for the map.</p>`;
+  <p class="hint" id="wh" hidden></p>`;
 app.append(mini, bar);
 const wq = <T extends HTMLElement>(id: string) => bar.querySelector<T>("#" + id)!;
-const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws"), modeBtn = wq<HTMLButtonElement>("wm");
+const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws");
+const viewBtns = [...bar.querySelectorAll<HTMLButtonElement>(".views button")];
 const walkMsg = wq("wt"), walkHint = wq("wh");
 playBtn.onclick = () => setPlaying(!walk?.playing);
 scrub.oninput = () => walk && ((walk.s = +scrub.value), place());
-modeBtn.onclick = () => setHuman(!human);
+for (const b of viewBtns) b.onclick = () => setView(b.dataset.v as View);
 wq("wx").onclick = clearRoute;
 const speedBtn = wq<HTMLButtonElement>("wv");
 const showSpeed = () => ((speedBtn.textContent = `${speed}×`), speedBtn.setAttribute("aria-label", `${speed}× speed`));
 speedBtn.onclick = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), showSpeed());
 showSpeed();
-// Esc: walk view back to the map view, then ends the walk. Registered before the drone's handler, so it still sees `drone` set when Esc lands
+// Esc: walk or follow view back to the map view, then ends the walk. Registered before the drone's handler, so it still sees `drone` set when Esc lands
 addEventListener("keydown", (e) => {
   if (e.code !== "Escape" || !walk || drone || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
-  if (human) setHuman(false);
+  if (human || follow) setView("map");
   else clearRoute();
 });
 
@@ -1125,7 +1139,7 @@ function startWalk(nodes: NavNode[], meters: number) {
 
 function endWalk() {
   if (!walk) return;
-  if (human) setHuman(false);
+  setView("map");
   walk = null;
   marker.removeFromParent();
   bar.hidden = mini.hidden = true;
@@ -1147,29 +1161,51 @@ function play(dt: number) {
   place();
 }
 
-function setHuman(on: boolean) {
-  if (!walk) return;
-  if (on) setDrone(false);
-  human = on;
-  controls.enabled = !on;
+function setView(v: View) {
+  const was: View = human ? "walk" : follow ? "follow" : "map";
+  if (!walk || v === was) return;
+  if (v !== "map") setDrone(false);
   flight = null;
-  if (on) {
-    mapCam = { pos: camera.position.clone(), target: controls.target.clone() };
-    walk.turn = walk.pitch = 0;
-  } else if (mapCam) {
+  if (was === "map") mapCam = { pos: camera.position.clone(), target: controls.target.clone() };
+  else if (v === "map" && mapCam) {
     camera.position.copy(mapCam.pos);
     controls.target.copy(mapCam.target);
   }
-  camera.near = on ? 0.1 : 1; // 1 m would clip the walls the walker passes
+  if (was === "follow") {
+    followFloor = "";
+    select(followBack.b, false);
+    if (followBack.f) showFloor(followBack.f);
+  } else if (v === "follow") followBack = { b: current?.id ?? null, f: fSel.value };
+  human = v === "walk";
+  follow = v === "follow";
+  controls.enabled = v === "map";
+  walk.turn = walk.pitch = 0;
+  camera.near = human ? 0.1 : 1; // 1 m would clip the walls the walker passes
   // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
-  for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (on ? SHELL_H : WALL_H) / 2));
-  routeMat.depthTest = on; // over walls on the map; behind them at eye level
+  for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
+  routeMat.depthTest = human; // over walls on the map; behind them at eye level
   camera.updateProjectionMatrix();
-  modeBtn.textContent = on ? "Map view" : "Walk view";
-  walkHint.hidden = !on;
-  labels.domElement.classList.toggle("looking", on);
+  for (const b of viewBtns) b.setAttribute("aria-pressed", String(b.dataset.v === v));
+  walkHint.hidden = v === "map";
+  walkHint.textContent = human ? "Right-drag to look around, scroll to move along the route, Esc for the map."
+    : "Right-drag to turn the view, scroll to zoom, Esc for the map.";
+  labels.domElement.classList.toggle("looking", human);
   showExteriors();
   place();
+  if (follow) chaseCam(Infinity); // start on the walker, not eased in from the map camera
+}
+
+/** Ease the follow camera toward the walker by dt seconds; renders only while it still moves. */
+function chaseCam(dt: number) {
+  const w = walk!, [x, y, z] = w.track.at(w.s).p, k = 1 - Math.exp(-dt * 3); // about a second to settle after a turn
+  chaseYaw = turnToward(chaseYaw, w.yaw + w.turn, k);
+  chaseAt.lerp(chaseEye.set(x, y, z), k);
+  const { eye, at } = chase(chaseAt.toArray(), chaseYaw, FOLLOW.back * chaseZoom, FOLLOW.up * chaseZoom, FOLLOW.ahead * chaseZoom);
+  if (camera.position.distanceToSquared(chaseEye.set(...eye)) < 1e-6) return;
+  camera.position.copy(chaseEye);
+  camera.lookAt(...at);
+  zoomTags();
+  redraw();
 }
 
 const SILL = 1; // m, solid wall under the windows
@@ -1233,6 +1269,12 @@ function place() {
   marker.position.set(x, y + 1.2, z);
   marker.visible = !human;
   const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
+  // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
+  if (follow && n.floorId !== followFloor) {
+    followFloor = n.floorId;
+    if ((current?.id ?? "") !== (b ? bid : "")) select(b ? bid : null, false);
+    if (b) showFloor(n.floorId);
+  }
   facadeOn(human ? b?.floors.find((f) => f.id === n.floorId) : undefined);
   openDoor(human ? camera.position : null);
   if ((b ? bid : "") !== walkIn) {
@@ -1297,7 +1339,7 @@ function drawMini(x: number, z: number, seg: number) {
 let down: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
 labels.domElement.addEventListener("click", (e) => {
-  if (human || drone || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
+  if (human || follow || drone || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
   const room = hit && roomOf.get(hit);
   if (room) return goToRoom(...room); // like picking it in the room search
@@ -1306,13 +1348,13 @@ labels.domElement.addEventListener("click", (e) => {
   if (id || current) select(id);
 });
 
-// walk and drone view: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
-// 2 pi per screen height like the map's right-drag. The wheel scrubs along the route (walk) or jumps along the view (drone)
+// walk, follow and drone view: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
+// 2 pi per screen height like the map's right-drag. The wheel scrubs along the route (walk), zooms (follow) or jumps along the view (drone)
 let drag: { x: number; y: number } | null = null;
 /** Look angles (yaw, pitch) for a pointer move, as MapControls turns them. */
 const lookBy = (e: PointerEvent) => [e.clientX - drag!.x, e.clientY - drag!.y].map((d) => (d * 2 * Math.PI) / labels.domElement.clientHeight);
 labels.domElement.addEventListener("pointerdown", (e) => {
-  if ((!human && !drone) || (e.pointerType === "mouse" && e.button !== 2)) return;
+  if ((!human && !follow && !drone) || (e.pointerType === "mouse" && e.button !== 2)) return;
   drag = { x: e.clientX, y: e.clientY };
   labels.domElement.setPointerCapture(e.pointerId);
 });
@@ -1325,7 +1367,7 @@ labels.domElement.addEventListener("pointermove", (e) => {
     camera.rotation.set(drone.pitch, drone.yaw, 0, "YXZ");
     return redraw();
   }
-  if (!human || !drag || !walk) return;
+  if ((!human && !follow) || !drag || !walk) return;
   const [dx, dy] = lookBy(e);
   walk.turn -= dx;
   walk.pitch = THREE.MathUtils.clamp(walk.pitch - dy, -1.4, 1.4);
@@ -1333,11 +1375,12 @@ labels.domElement.addEventListener("pointermove", (e) => {
   place();
 });
 for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
-// MapControls blocks the right-click menu only while enabled, and it is off in walk and drone view
-labels.domElement.addEventListener("contextmenu", (e) => (human || drone) && e.preventDefault());
+// MapControls blocks the right-click menu only while enabled, and it is off in walk, follow and drone view
+labels.domElement.addEventListener("contextmenu", (e) => (human || follow || drone) && e.preventDefault());
 labels.domElement.addEventListener("wheel", (e) => {
-  if (!human || !walk) return;
+  if ((!human && !follow) || !walk) return;
   e.preventDefault();
+  if (follow) return void (chaseZoom = THREE.MathUtils.clamp(chaseZoom * Math.exp(e.deltaY * 0.001), 0.4, 3)); // chaseCam picks it up
   walk.s = THREE.MathUtils.clamp(walk.s + e.deltaY * 0.02, 0, walk.track.length);
   place();
 }, { passive: false });
@@ -1353,7 +1396,7 @@ droneBtn.onclick = () => setDrone(!drone);
 
 function setDrone(on: boolean) {
   if (on === !!drone) return;
-  if (on && human) setHuman(false); // also restores the map camera, so landing goes back to the map, not the walk
+  if (on) setView("map"); // also restores the map camera, so landing goes back to the map, not the walk
   flight = null;
   controls.enabled = !on;
   held.clear();

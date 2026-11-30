@@ -205,6 +205,27 @@ canvas {
   outline: 2px solid #c2410c;
   outline-offset: 1px;
 }
+.walk [aria-pressed="true"],
+.walk [aria-pressed="true"]:hover {
+  background: #c2410c;
+  border-color: #c2410c;
+  color: #fff;
+}
+.views {
+  display: flex;
+}
+.views button {
+  border-radius: 0;
+}
+.views button + button {
+  border-left: 0;
+}
+.views button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.views button:last-child {
+  border-radius: 0 4px 4px 0;
+}
 .walk .icon {
   width: 30px;
   padding: 0;

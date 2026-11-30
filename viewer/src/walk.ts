@@ -24,3 +24,16 @@ export function heading(t: Track, s: number): number | null {
   const dx = b[0] - a[0], dz = b[2] - a[2];
   return Math.hypot(dx, dz) < 0.3 ? null : Math.atan2(-dx, -dz);
 }
+
+/** Chase camera over a walker at p facing yaw: it looks at a point `ahead` m in front of them, from `back` m behind and `up` m above that. */
+export function chase(p: P3, yaw: number, back: number, up: number, ahead: number): { eye: P3; at: P3 } {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const at: P3 = [p[0] + fx * ahead, p[1], p[2] + fz * ahead];
+  return { at, eye: [at[0] - fx * back, at[1] + up, at[2] - fz * back] };
+}
+
+/** Angle a moved fraction k of the way to b, the short way round (so -179° to 179° turns 2°, not 358°). */
+export function turnToward(a: number, b: number, k: number) {
+  const d = ((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+  return a + d * k;
+}
