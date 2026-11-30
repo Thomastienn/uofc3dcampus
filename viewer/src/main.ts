@@ -9,6 +9,7 @@ import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
+import { droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
@@ -152,7 +153,9 @@ let flight: { t0: number; ms: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: 
 controls.addEventListener("start", () => (flight = null));
 let lastFrame = performance.now();
 renderer.setAnimationLoop((now) => {
-  if (walk?.playing) play((now - lastFrame) / 1000);
+  const dt = (now - lastFrame) / 1000;
+  if (walk?.playing) play(dt);
+  if (drone && held.size) fly(Math.min(dt, 0.1)); // capped like play(): no jump after a background tab
   lastFrame = now;
   if (flight && !human) {
     const t = Math.min(1, (performance.now() - flight.t0) / flight.ms);
@@ -162,8 +165,8 @@ renderer.setAnimationLoop((now) => {
     if (t === 1) flight = null;
     dirty = true;
   }
-  // in walk view the camera is placed by place(); controls.update() would turn it back to the map target
-  if (!(!human && controls.update()) && !dirty) return;
+  // in walk and drone view the camera is placed by place() / fly(); controls.update() would turn it back to the map target
+  if (!(!human && !drone && controls.update()) && !dirty) return;
   dirty = false; // before rendering, so a change made during the render still gets a frame
   renderer.render(scene, camera);
   labels.render(scene, camera);
@@ -598,6 +601,8 @@ ui.innerHTML = `
   <label>Route to <input id="q2" type="search" placeholder="destination room" autocomplete="off"></label>
   <ul class="results" id="r2"></ul>
   <p class="status" id="rs" aria-live="polite"></p>
+  <button id="dr" aria-pressed="false">Drone view</button>
+  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Drag to look. Esc to land.</p>
   <label>Building <select id="b"><option value="">Whole campus</option></select></label>
   <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
   <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
@@ -1043,6 +1048,7 @@ function play(dt: number) {
 
 function setHuman(on: boolean) {
   if (!walk) return;
+  if (on) setDrone(false);
   human = on;
   controls.enabled = !on;
   flight = null;
@@ -1190,7 +1196,7 @@ function drawMini(x: number, z: number, seg: number) {
 let down: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
 labels.domElement.addEventListener("click", (e) => {
-  if (human || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
+  if (human || drone || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
   if (hit?.classList.contains("poi")) return; // stops, lots and stations pick nothing
   const id = hit?.dataset.id ?? null;
@@ -1200,11 +1206,18 @@ labels.domElement.addEventListener("click", (e) => {
 // walk view: drag turns the view the way the mouse moves (like a first-person game), the wheel scrubs along the route
 let drag: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => {
-  if (!human) return;
+  if (!human && !drone) return;
   drag = { x: e.clientX, y: e.clientY };
   labels.domElement.setPointerCapture(e.pointerId);
 });
 labels.domElement.addEventListener("pointermove", (e) => {
+  if (drone && drag) {
+    drone.yaw -= (e.clientX - drag.x) * 0.005;
+    drone.pitch = THREE.MathUtils.clamp(drone.pitch - (e.clientY - drag.y) * 0.005, -1.5, 1.5);
+    drag = { x: e.clientX, y: e.clientY };
+    camera.rotation.set(drone.pitch, drone.yaw, 0, "YXZ");
+    return redraw();
+  }
   if (!human || !drag || !walk) return;
   walk.turn -= (e.clientX - drag.x) * 0.005;
   walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - drag.y) * 0.005, -1.4, 1.4);
@@ -1218,6 +1231,61 @@ labels.domElement.addEventListener("wheel", (e) => {
   walk.s = THREE.MathUtils.clamp(walk.s + e.deltaY * 0.02, 0, walk.track.length);
   place();
 }, { passive: false });
+
+// ---------- drone view ----------
+
+/** Drone view: fly the camera freely with the keyboard; its look angles (YXZ) and the map camera to land back on. */
+let drone: { yaw: number; pitch: number; back: { pos: THREE.Vector3; target: THREE.Vector3 } } | null = null;
+/** Keys held down (KeyboardEvent.code), read by fly() every frame. */
+const held = new Set<string>();
+const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh");
+droneBtn.onclick = () => setDrone(!drone);
+
+function setDrone(on: boolean) {
+  if (on === !!drone) return;
+  if (on && human) setHuman(false); // also restores the map camera, so landing goes back to the map, not the walk
+  flight = null;
+  controls.enabled = !on;
+  held.clear();
+  if (on) {
+    const e = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ");
+    drone = { yaw: e.y, pitch: e.x, back: { pos: camera.position.clone(), target: controls.target.clone() } };
+  } else if (drone) {
+    camera.position.copy(drone.back.pos);
+    controls.target.copy(drone.back.target);
+    drone = null;
+  }
+  camera.near = on ? 0.1 : 1; // 1 m would clip walls the drone flies past
+  camera.updateProjectionMatrix();
+  droneBtn.textContent = on ? "Land" : "Drone view";
+  droneBtn.setAttribute("aria-pressed", String(on));
+  droneHint.hidden = !on;
+  labels.domElement.classList.toggle("flying", on);
+  zoomTags();
+  redraw();
+}
+
+function fly(dt: number) {
+  const [dx, dy, dz] = droneStep(held, drone!.yaw, drone!.pitch, dt);
+  if (!dx && !dy && !dz) return;
+  camera.position.x += dx;
+  camera.position.y += dy;
+  camera.position.z += dz;
+  zoomTags();
+  redraw();
+}
+
+addEventListener("keydown", (e) => {
+  if (!drone || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
+  if (e.code === "Escape") return setDrone(false);
+  held.add(e.code);
+  if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault(); // no button press or page scroll
+});
+addEventListener("keyup", (e) => {
+  held.delete(e.code);
+  if (drone && e.code === "Space") e.preventDefault(); // buttons fire on Space keyup: the focused "Land" would land
+});
+addEventListener("blur", () => held.clear()); // keyup is lost while the window is not focused
 
 // ---------- load ----------
 
