@@ -1,6 +1,7 @@
 // Interior props of one floor (schema/floorplan.ts Prop) from its plan and NavGraph. Pure, run offline by bake.ts.
 // Everything is computed on world points (toWorld), so a rotated page needs no extra care.
 import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../schema/floorplan";
+import { SHELL_H } from "./building.ts";
 import { inside, rings, toWorld, type Xform } from "./geometry.ts";
 
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
@@ -13,7 +14,8 @@ const ROW_GAP = 0.6; // m, a line this close behind a row's front line is part o
 const PITCH = [0.7, 1.6]; // m, spacing of real seat rows (wider ones have desks)
 const ROWS_MIN = 5; // seat rows that make a room tiered seating
 const LINES_MIN = 0.35; // m, lines of seat rows are further apart than tread lines (0.28-0.3 m)
-const STEP = 0.15; // m, rise per seating row
+const STEP = 0.15; // m, rise per seating row at most
+const TIER_MAX = SHELL_H - 2.1; // m, top row: door-height headroom under the storey's shell
 const ROW = 0.8; // m, depth of a seating row
 const SAME = 0.15; // m, lines (and pillars) closer than this are one: the plans draw many tread lines twice
 
@@ -153,6 +155,7 @@ export function seating(lines: Point[][], door: Point | null): BoxProp[] {
   const lines1 = order.map((i) => o[i]).filter((v, j, a) => j === 0 || v - a[j - 1] > SAME); // lines drawn twice once
   // a seat row is drawn as one line or as a seat's front and back; tread lines are closer
   if (starts.length < ROWS_MIN || gaps(starts) < PITCH[0] || gaps(starts) > PITCH[1] || gaps(lines1) < LINES_MIN) return [];
+  const rise = Math.min(STEP, TIER_MAX / (starts.length - 1));
   const kept: Point[][] = [], out: BoxProp[] = [];
   // front lines first, the longest of lines drawn twice first
   for (const i of order.sort((p, q) => (Math.abs(o[p] - o[q]) > SAME ? o[p] - o[q] : len(rows[q]) - len(rows[p])))) {
@@ -162,7 +165,7 @@ export function seating(lines: Point[][], door: Point | null): BoxProp[] {
     const n = Math.floor(L / SEAT + 1e-9);
     for (let j = 0; j < n; j++) {
       const p = at(l, (L - (n - 1) * SEAT) / 2 + j * SEAT), [ux, uz] = face(p);
-      out.push(prop("seating", { x: p[0], z: p[1], ux, uz, w: SEAT, d: ROW }, { y: r2(row * STEP) }));
+      out.push(prop("seating", { x: p[0], z: p[1], ux, uz, w: SEAT, d: ROW }, { y: r2(row * rise) }));
     }
   }
   return out;

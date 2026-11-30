@@ -100,6 +100,14 @@ test("seating: rows across a whole fan of blocks, one row per seat drawn front a
   assert.ok(radii.every((r) => Math.abs(r - 10 - 0.9 * Math.round((r - 10) / 0.9)) < 0.1)); // on the front edges only
 });
 
+test("seating: a tall theatre rises within the storey, rows evenly", () => {
+  const props = seating(Array.from({ length: 21 }, (_, i): Point[] => [[0, 0.9 * i], [10, 0.9 * i]]), null);
+  const ys = [...new Set(props.map((p) => p.y!))].sort((a, b) => a - b);
+  assert.equal(ys.length, 21);
+  assert.ok(ys.at(-1)! <= 3.6 - 2.1 + 1e-9); // shell height less door headroom, not 20 x 0.15 = 3 m
+  assert.ok(Math.abs(ys[1] - 1.5 / 20) < 0.006);
+});
+
 test("no seating from ladders, catwalk rails or a few steps", () => {
   const rungs: Point[][] = Array.from({ length: 20 }, (_, i) => [[0, 0.3 * i], [0.5, 0.3 * i]]);
   const rails: Point[][] = [[[0, 0], [0, 6]], [[0.5, 0], [0.5, 6]], [[3, 0], [3, 20]], [[3.6, 0], [3.6, 20]], [[10, 0], [10, 20]], [[20, 0], [20, 20]]];
