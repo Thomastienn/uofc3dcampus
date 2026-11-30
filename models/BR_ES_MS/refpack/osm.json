@@ -1,0 +1,76 @@
+{
+ "source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL (Overpass API, out geom)",
+ "elements": [
+  {
+   "type": "way",
+   "id": 4973044,
+   "tags": {
+    "bridge": "yes",
+    "building": "bridge",
+    "building:levels": "2",
+    "building:min_level": "1",
+    "layer": "2"
+   },
+   "nodes": [
+    301299540,
+    5294684357,
+    5294684356,
+    5759338898,
+    12187090789,
+    301299540
+   ],
+   "geometry": [
+    {
+     "lat": 51.0800717,
+     "lon": -114.1283782
+    },
+    {
+     "lat": 51.0800726,
+     "lon": -114.1287652
+    },
+    {
+     "lat": 51.0801204,
+     "lon": -114.128765
+    },
+    {
+     "lat": 51.0801199,
+     "lon": -114.1285124
+    },
+    {
+     "lat": 51.0801196,
+     "lon": -114.128378
+    },
+    {
+     "lat": 51.0800717,
+     "lon": -114.1283782
+    }
+   ]
+  },
+  {
+   "type": "way",
+   "id": 1316801141,
+   "tags": {
+    "bridge": "yes",
+    "foot": "permissive",
+    "highway": "footway",
+    "indoor": "yes",
+    "layer": "1",
+    "level": "0"
+   },
+   "nodes": [
+    12187101907,
+    12187101924
+   ],
+   "geometry": [
+    {
+     "lat": 51.0800966,
+     "lon": -114.1287651
+    },
+    {
+     "lat": 51.0800947,
+     "lon": -114.1283782
+    }
+   ]
+  }
+ ]
+}

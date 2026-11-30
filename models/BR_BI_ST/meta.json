@@ -1,0 +1,37 @@
+{
+  "building": "BR_BI_ST",
+  "centroid_latlon": [
+    51.0794988,
+    -114.1264717
+  ],
+  "height_m": 4.8,
+  "triangles": 32,
+  "bytes": 2644,
+  "bytes_with_texture": 162776,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/35961877",
+  "name": "Science Theatres - Biological Sciences pedway",
+  "joins": {
+    "ST": "01 (corridor 103Z)",
+    "BI": "01"
+  },
+  "levels": {
+    "soffit_z": -0.3,
+    "deck_z": 0.6,
+    "roof_z": 4.8,
+    "viewer_ground_y_at_origin": -3.2
+  }
+}
