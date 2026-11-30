@@ -1,0 +1,28 @@
+{
+  "building": "ART_BEAR",
+  "centroid_latlon": [
+    51.0772268,
+    -114.1306174
+  ],
+  "height_m": 3.35,
+  "triangles": 310,
+  "bytes": 8772,
+  "bytes_with_texture": 168904,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/12232405960",
+  "name": "Bear",
+  "artist": "Brian Cooley"
+}

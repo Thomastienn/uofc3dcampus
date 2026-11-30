@@ -1,0 +1,28 @@
+{
+  "building": "ART_NATURE_MYSTERY",
+  "centroid_latlon": [
+    51.0807665,
+    -114.1301634
+  ],
+  "height_m": 4.9,
+  "triangles": 174,
+  "bytes": 6308,
+  "bytes_with_texture": 166440,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/10139147844",
+  "name": "Nature, an Eternal Mystery",
+  "artist": "Reinhard Skoracki"
+}
