@@ -7,7 +7,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
-import { SHELL_H, type LayoutEntry } from "./building";
+import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { clearOutside, drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
@@ -546,6 +546,8 @@ function propMeshes(props: Prop[], glbs: Record<string, Parts>) {
         put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
       }
     } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
+    // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)
+    else if (p.kind === "door") put("door", x + Math.sin(rot) * 0.04, 0, z + Math.cos(rot) * 0.04, rot);
     else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
     else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
   }
@@ -1049,6 +1051,8 @@ function setHuman(on: boolean) {
     controls.target.copy(mapCam.target);
   }
   camera.near = on ? 0.1 : 1; // 1 m would clip the walls the walker passes
+  // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
+  for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (on ? SHELL_H : WALL_H) / 2));
   camera.updateProjectionMatrix();
   modeBtn.textContent = on ? "Map view" : "Walk view";
   walkHint.hidden = !on;
