@@ -55,6 +55,15 @@ canvas {
   color: #1f5fae;
   font-weight: 700;
 }
+/* room numbers: many per floor, so smaller and fainter than building and stop tags */
+.tag.room {
+  padding: 0 3px;
+  background: #ffffffd9;
+  box-shadow: 0 0 0 1px #1d232a40;
+  color: #1d232a;
+  font-size: 9px;
+  font-weight: 500;
+}
 .panel {
   position: absolute;
   top: 12px;

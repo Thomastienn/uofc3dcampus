@@ -8,6 +8,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
+import { apart } from "./declutter";
 import { drawFloor } from "./drawFloor";
 import { droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
@@ -172,7 +173,16 @@ renderer.setAnimationLoop((now) => {
   doorDetail();
   renderer.render(scene, camera);
   labels.render(scene, camera);
+  declutter();
 });
+
+/** Room tags that would overlap a nearer one are hidden; the labels renderer gives nearer tags a higher z-index. */
+function declutter() {
+  const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room")].filter((e) => e.style.display !== "none")
+    .sort((a, b) => +b.style.zIndex - +a.style.zIndex);
+  const keep = apart(els.map((e) => e.getBoundingClientRect()));
+  els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
+}
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
@@ -207,6 +217,8 @@ interface BuiltFloor {
   x: Xform;
   region: BBox;
   rooms: Room[];
+  /** Room number tags, made when the building is first selected (roomTags). */
+  tags?: THREE.Group;
 }
 /** Labelled space: [label, world x, world z, space id = NavGraph node id]. */
 type Room = [string, number, number, string];
@@ -280,8 +292,12 @@ async function readBin<H>(url: string) {
 /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
 const pois = new THREE.Group();
 scene.add(pois);
+const at = new THREE.Vector3();
 const zoomTags = () => {
   for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
+  // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
+  for (const f of current?.floors ?? []) for (const o of f.tags?.children ?? [])
+    o.visible = camera.position.distanceTo(at.set(o.position.x, current!.group.position.y + f.group.position.y, o.position.z)) < o.userData.near;
 };
 controls.addEventListener("change", zoomTags);
 
@@ -688,6 +704,7 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   restackCampus?.();
   restackRoute();
   place();
+  zoomTags();
   redraw();
 };
 if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
@@ -720,6 +737,7 @@ function showExteriors() {
 
 function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
+  if (current) roomTags(current);
   showExteriors();
   bSel.value = current?.id ?? "";
   fSel.innerHTML = `<option value="">All floors</option>` +
@@ -748,6 +766,9 @@ async function showFloor(floorId: string | null) {
   hidden = [];
   ground.visible = $<HTMLInputElement>("tg").checked;
   const f = current?.floors.find((x) => x.id === floorId);
+  // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
+  for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && (!f || o === f);
+  zoomTags();
   if (dev) navCount(f?.id);
   restack = true; // props follow their floors' visibility
   if (!current || !f) return;
@@ -927,6 +948,28 @@ function roomSearch(input: HTMLInputElement, list: HTMLUListElement, pick: (b: B
 }
 roomSearch(qIn, results, goToRoom);
 roomSearch($("q2"), $("r2"), routeTo);
+
+/** Room tag element -> its room, for the click handler (MapControls takes the pointer, so tags get no clicks of their own). */
+const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
+const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
+
+function roomTags(b: Built) {
+  for (const f of b.floors) {
+    if (f.tags) continue;
+    f.tags = new THREE.Group();
+    for (const r of f.rooms) {
+      const el = document.createElement("div");
+      el.className = "tag room";
+      el.textContent = r[0];
+      roomOf.set(el, [b, f, r]);
+      const o = new CSS2DObject(el);
+      o.position.set(r[1], 0.6, r[2]); // over the plan overlay (0.12) and nav graph (0.3)
+      o.userData.near = ROOM_NEAR;
+      f.tags.add(o);
+    }
+    f.group.add(f.tags);
+  }
+}
 
 /** Start of the next route: the room last picked in the room search. */
 let from: { b: Built; f: BuiltFloor; r: Room } | null = null;
@@ -1239,6 +1282,8 @@ labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX,
 labels.domElement.addEventListener("click", (e) => {
   if (human || drone || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return; // a pan or orbit, not a click
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
+  const room = hit && roomOf.get(hit);
+  if (room) return goToRoom(...room); // like picking it in the room search
   if (hit?.classList.contains("poi")) return; // stops, lots and stations pick nothing
   const id = hit?.dataset.id ?? null;
   if (id || current) select(id);
