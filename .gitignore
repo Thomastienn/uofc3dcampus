@@ -15,6 +15,7 @@ __pycache__/
 # baked by viewer/bake.ts
 data/bin/
 data/floors/
+data/props.json
 data/raster_fit_check/
 # baked by viewer/bakeRaster.ts
 data/floor_png/

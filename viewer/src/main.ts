@@ -6,7 +6,7 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
-import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
 import { droneStep } from "./drone";
@@ -16,7 +16,7 @@ import { modelPosition } from "./model";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator } from "./nav";
-import { stairPieces, type Piece } from "./stair";
+import { stairPieces } from "./stair";
 import { heading, track, type Track } from "./walk";
 import "./style.css";
 
@@ -168,6 +168,7 @@ renderer.setAnimationLoop((now) => {
   // in walk and drone view the camera is placed by place() / fly(); controls.update() would turn it back to the map target
   if (!(!human && !drone && controls.update()) && !dirty) return;
   dirty = false; // before rendering, so a change made during the render still gets a frame
+  if (restack) restackProps();
   renderer.render(scene, camera);
   labels.render(scene, camera);
 });
@@ -283,6 +284,10 @@ const zoomTags = () => {
 };
 controls.addEventListener("change", zoomTags);
 
+/** Instanced meshes (map, props) are split into CELL-metre squares, each with its own bounding sphere, so the camera culls the squares it cannot see. */
+const CELL = 300;
+const cell = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. */
 async function loadMap() {
@@ -299,10 +304,9 @@ async function loadMap() {
   const m = new THREE.Object3D();
   /** One instanced mesh per CELL-metre square, each with its own bounding sphere, so the camera culls the squares it cannot see. */
   const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number; color?: THREE.Color }[]) => {
-    const CELL = 300;
     const cells = new Map<string, typeof at>();
     for (const a of at) {
-      const k = `${Math.floor(a.x / CELL)},${Math.floor(a.z / CELL)}`;
+      const k = cell(a.x, a.z);
       if (!cells.has(k)) cells.set(k, []);
       cells.get(k)!.push(a);
     }
@@ -470,7 +474,8 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
 
 // ---------- interior props (bake.ts, props.ts): models/_interior glbs; stairs, seating and rings built here ----------
 
-const unitBox = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // origin at the bottom centre
+const centredBox = new THREE.BoxGeometry(1, 1, 1);
+const unitBox = centredBox.clone().translate(0, 0.5, 0); // origin at the bottom centre
 const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
 const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
 type Parts = [THREE.BufferGeometry, THREE.Material][];
@@ -488,9 +493,14 @@ const PARTS: Record<string, Parts> = {
   shaft: [[unitBox, lambert(0xa8a8a3)]],
   guard: [[unitBox, lambert(0x9fc4c8, { transparent: true, opacity: 0.3, depthWrite: false })]],
   cap: [[unitBox, lambert(0xb5b8ba)]],
+  // stairPieces boxes, centred
+  step: [[centredBox, lambert(0xa8a8a3)]],
+  nosing: [[centredBox, lambert(0x4a4d50)]],
+  landing: [[centredBox, lambert(0x9c958c)]],
+  rail: [[centredBox, lambert(0x4a4d50)]],
 };
-const stairMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-const STAIR_COL: Record<Piece["part"], THREE.Color> = { step: new THREE.Color(0xa8a8a3), nosing: new THREE.Color(0x4a4d50), landing: new THREE.Color(0x9c958c), rail: new THREE.Color(0x4a4d50) };
+/** Stair pieces rise one storey, so they stretch with the floor spacing. */
+const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 
 /** models/_interior/<name>.glb (copied by models.ts), loaded once: each glb's meshes merged per material. */
 const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map(async (n) => {
@@ -504,83 +514,98 @@ const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "el
   return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
 })).then(Object.fromEntries);
 
-/** One stair prop: stairPieces boxes in world space, vertex coloured, rising one storey. */
-function stairGeometry(p: BoxProp, m: THREE.Object3D) {
-  const parts = stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights).map((s) => {
-    const g = new THREE.BoxGeometry(s.w, s.h, s.d).rotateX(-(s.pitch ?? 0)).translate(s.x, s.y, s.z);
-    const c = STAIR_COL[s.part];
-    g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));
-    return g;
-  });
-  m.position.set(p.x, 0, p.z);
-  m.rotation.y = p.rot;
-  m.scale.setScalar(1);
-  m.updateMatrix();
-  return mergeGeometries(parts).applyMatrix4(m.matrix);
-}
+/** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows. */
+interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean }
+const propSets: PropSet[] = [];
 
-/** One instanced mesh per kind and material; one merged mesh for the floor's stairs. Rings: a shaft
- * becomes one full-storey wall per edge, a void a glass guard with a steel cap. */
-function propMeshes(props: Prop[], glbs: Record<string, Parts>) {
-  const at = new Map<string, THREE.Matrix4[]>();
+/** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
+ * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
+ * a glass guard with a steel cap; a stair becomes its stairPieces boxes. */
+async function loadProps() {
+  const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([fetch("/props.json").then((r) => r.json()), kit]);
+  const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[] }>();
   const m = new THREE.Object3D();
+  let floor: BuiltFloor;
+  const add = (k: string, mx: THREE.Matrix4) => {
+    const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
+    const set = at.get(key) ?? at.set(key, { k, m: [], floors: [] }).get(key)!;
+    set.m.push(...mx.elements);
+    set.floors.push(floor);
+  };
   const put = (k: string, x: number, y: number, z: number, rot: number, sx = 1, sy = 1, sz = 1) => {
     m.position.set(x, y, z);
-    m.rotation.y = rot;
+    m.rotation.set(0, rot, 0);
     m.scale.set(sx, sy, sz);
     m.updateMatrix();
-    (at.get(k) ?? at.set(k, []).get(k)!).push(m.matrix.clone());
+    add(k, m.matrix);
   };
-  const stairs: THREE.BufferGeometry[] = [];
-  for (const p of props) {
-    if ("ring" in p) {
-      p.ring.forEach(([ax, az], i) => {
-        const [bx, bz] = p.ring[(i + 1) % p.ring.length];
-        const x = (ax + bx) / 2, z = (az + bz) / 2, rot = Math.atan2(az - bz, bx - ax), l = Math.hypot(bx - ax, bz - az);
-        if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
-        else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
-      });
-      continue;
-    }
-    const { x, z, rot, w = 1, d = 1 } = p;
-    if (p.kind === "stair") stairs.push(stairGeometry(p, m));
-    else if (p.kind === "seating") {
-      const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
-      if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
-      for (let i = 0; i < n; i++) {
-        const o = (i - (n - 1) / 2) * SEAT;
-        put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
+  for (const f of [...built.values()].flatMap((b) => b.floors)) {
+    floor = f;
+    for (const p of all[f.id] ?? []) {
+      if ("ring" in p) {
+        p.ring.forEach(([ax, az], i) => {
+          const [bx, bz] = p.ring[(i + 1) % p.ring.length];
+          const x = (ax + bx) / 2, z = (az + bz) / 2, rot = Math.atan2(az - bz, bx - ax), l = Math.hypot(bx - ax, bz - az);
+          if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
+          else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
+        });
+        continue;
       }
-    } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
-    // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)
-    else if (p.kind === "door") put("door", x + Math.sin(rot) * 0.04, 0, z + Math.cos(rot) * 0.04, rot);
-    else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
-    else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
+      const { x, z, rot, w = 1, d = 1 } = p;
+      if (p.kind === "stair") {
+        const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
+        for (const s of stairPieces(w, d, STOREY, p.treads, p.flights)) {
+          m.position.set(s.x, s.y, s.z);
+          m.rotation.set(-(s.pitch ?? 0), 0, 0);
+          m.scale.set(s.w, s.h, s.d);
+          m.updateMatrix();
+          add(s.part, m.matrix.premultiply(turn));
+        }
+      } else if (p.kind === "seating") {
+        const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
+        if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
+        for (let i = 0; i < n; i++) {
+          const o = (i - (n - 1) / 2) * SEAT;
+          put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
+        }
+      } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
+      // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)
+      else if (p.kind === "door") put("door", x + Math.sin(rot) * 0.04, 0, z + Math.cos(rot) * 0.04, rot);
+      else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
+      else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
+    }
   }
-  const out: THREE.Object3D[] = [...at].flatMap(([k, list]) =>
-    (glbs[k] ?? PARTS[k]).map(([geo, mat]) => {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((mx, i) => im.setMatrixAt(i, mx));
-      im.computeBoundingSphere();
+  for (const { k, m, floors } of at.values()) {
+    const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
+    const ims = (glbs[k] ?? PARTS[k]).map(([geo, mat]) => {
+      const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
+      scene.add(im);
       return im;
-    }));
-  if (stairs.length) {
-    const st = Object.assign(new THREE.Mesh(mergeGeometries(stairs), stairMat), { userData: { stair: true } });
-    st.scale.y = explode; // stairs rise one storey, so they stretch with the floor spacing (restackStairs)
-    out.push(st);
+    });
+    propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k) });
   }
-  out.forEach((o) => (o.name = "props"));
-  return out;
+  restack = true;
+  redraw();
 }
 
-/** Buildings whose props are in: fetched on first select or walk, since the floor files are large. */
-const propsIn = new Set<string>();
-const restackStairs = () => { for (const b of built.values()) b.group.traverse((o) => o.userData.stair && (o.scale.y = explode)); };
-function loadProps(b: Built) {
-  if (propsIn.has(b.id)) return;
-  propsIn.add(b.id);
-  for (const f of b.floors)
-    Promise.all([fetch(`/floors/${f.id}.json`).then((r) => r.json()), kit]).then(([d, glbs]: [{ props?: Prop[] }, Record<string, Parts>]) => (addAll(f.group, propMeshes(d.props ?? [], glbs)), redraw()), (e) => console.error(f.id, e));
+/** Set when floors move or hide: the next frame restacks the props, once however many changes came. */
+let restack = false;
+/** World matrices of all props from their floors: lifted with the floor spacing, left out while their floor is hidden. */
+function restackProps() {
+  restack = false;
+  for (const { ims, base, floors, stretch } of propSets) {
+    const a = ims[0].instanceMatrix.array as Float32Array;
+    let n = 0;
+    floors.forEach((f, i) => {
+      if (!f.group.visible) return; // cut away by showFloor
+      const o = 16 * n++;
+      a.set(base.subarray(16 * i, 16 * i + 16), o);
+      if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= explode;
+      a[o + 13] += f.group.parent!.position.y + f.group.position.y; // building ground + floor
+    });
+    ims[0].instanceMatrix.needsUpdate = true;
+    for (const im of ims) (im.count = n), im.computeBoundingSphere();
+  }
 }
 
 /** Run async tasks, n at a time. */
@@ -643,7 +668,7 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
-  restackStairs();
+  restack = true;
   restackCampus?.();
   restackRoute();
   place();
@@ -678,7 +703,6 @@ function showExteriors() {
 
 function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
-  if (current) loadProps(current);
   showExteriors();
   bSel.value = current?.id ?? "";
   fSel.innerHTML = `<option value="">All floors</option>` +
@@ -708,6 +732,7 @@ async function showFloor(floorId: string | null) {
   ground.visible = $<HTMLInputElement>("tg").checked;
   const f = current?.floors.find((x) => x.id === floorId);
   if (dev) navCount(f?.id);
+  restack = true; // props follow their floors' visibility
   if (!current || !f) return;
   fSel.value = f.id;
   const hide = (o: THREE.Object3D) => {
@@ -1013,7 +1038,6 @@ modeBtn.onclick = () => setHuman(!human);
 
 function startWalk(nodes: NavNode[], meters: number) {
   const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
-  for (const id of new Set(nodes.map((n) => n.floorId.split("/")[0]))) if (built.has(id)) loadProps(built.get(id)!);
   walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
   scrub.max = String(t.length);
   bar.hidden = mini.hidden = false;
@@ -1368,7 +1392,7 @@ async function main() {
   const missing = index.buildings.length - entries.length;
   status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([pool(rasterJobs, 2), loadExteriors(map).catch((e) => console.error("models.json", e))]);
+  await Promise.all([pool(rasterJobs, 2), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
 }
 
 main().catch((e) => (status.textContent = `Failed to load: ${e}`));

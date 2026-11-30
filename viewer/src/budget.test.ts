@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
+import type { Prop } from "../../schema/floorplan";
+import { stairPieces } from "./stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
@@ -14,6 +16,9 @@ const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
 // shortcut: size of the shared trim sheets (models/_shared, meta.json texture_px), update together
 const TRIM_PX = 1024 * 2048 + 256 * 512;
+// shortcut: copies of main.ts prop constants, update both together
+const CELL = 300; // m, instanced squares
+const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const MB = 2 ** 20;
@@ -54,8 +59,34 @@ function campus() {
     const st = statSync(DATA + "models/" + f);
     if (st.isFile()) download += st.size;
   }
+  // interior props (main.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
+  const json = readFileSync(DATA + "props.json");
+  download += gzipSync(json).length; // hosts gzip JSON
+  const glbMats = (n: string) => {
+    const glb = readFileSync(`${DATA}models/_interior/${n}.glb`);
+    return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;
+  };
+  const mats: Record<string, number> = Object.fromEntries(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map((n) => [n, glbMats(n)]));
+  const sets = new Set<string>();
+  let instances = 0;
+  for (const p of Object.values(JSON.parse(json.toString()) as Record<string, Prop[]>).flat()) {
+    const [x, z] = "ring" in p ? p.ring[0] : [p.x, p.z];
+    const c = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    const add = (k: string, n: number, m = 1) => {
+      if (!sets.has(k + c)) sets.add(k + c), (drawCalls += m);
+      instances += n;
+    };
+    if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
+    else if (p.kind === "stair") for (const s of stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights)) add(s.part, 1);
+    else if (p.kind === "seating") add("seat", Math.max(1, Math.round((p.w ?? 1) / SEAT))), (p.y ?? 0) > 0 && add("tier", 1);
+    else {
+      const k = p.kind === "pillar" ? (p.round ? "pillar_round" : "pillar_square") : p.kind === "washroom" ? "washroom_sign" : p.kind;
+      add(k, 1, mats[k]);
+    }
+  }
+  geometry += instances * 64;
   const textures = TRIM_PX * 4 * (4 / 3);
-  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, drawCalls };
+  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls };
 }
 
 test("whole campus fits the phone budget", () => {
@@ -63,7 +94,7 @@ test("whole campus fits the phone budget", () => {
   const gpu = c.geometry + c.raster + c.textures + OVERLAY_MB + SCREEN_MB;
   const r = (n: number) => +n.toFixed(1);
   console.log("phone budget:", { gpuMB: r(gpu), geometryMB: r(c.geometry), rasterMB: r(c.raster), modelTexturesMB: r(c.textures), models: c.models, overlayMB: OVERLAY_MB,
-    screenMB: SCREEN_MB, downloadMB: r(c.download), drawCalls: c.drawCalls }, "budget:", BUDGET);
+    screenMB: SCREEN_MB, downloadMB: r(c.download), propInstances: c.props, drawCalls: c.drawCalls }, "budget:", BUDGET);
   assert.ok(gpu <= BUDGET.gpuMB, `GPU ${r(gpu)} MB > ${BUDGET.gpuMB} MB`);
   assert.ok(c.download <= BUDGET.downloadMB, `download ${r(c.download)} MB > ${BUDGET.downloadMB} MB`);
   assert.ok(c.drawCalls <= BUDGET.drawCalls, `${c.drawCalls} draw calls > ${BUDGET.drawCalls}`);

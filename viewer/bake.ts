@@ -1,12 +1,13 @@
 // Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
-// primitives (data/floors/<floorId>.json), so phones skip JSON parsing and triangulation.
+// primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
+// so phones skip JSON parsing and triangulation.
 // Run after build_layout.py: node bake.ts
 // .bin is gzipped here, not by the server: hosts do not compress application/octet-stream.
 // Unzipped layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { BuildingFile, CampusIndex, NavGraph } from "../schema/floorplan";
+import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../schema/floorplan";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
 import { quantize, type Batch } from "./src/geometry.ts";
 import { bakeOsmGround } from "./src/osmGround.ts";
@@ -106,6 +107,8 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
 }
 
 let total = 0;
+/** Interior props of every floor by floor id, for props.json: main.ts loads them all at startup, so they stay out of the large floor files. */
+const allProps: Record<string, Prop[]> = {};
 for (const b of entries) {
   const d: BuildingFile = read(b.file);
   const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
@@ -128,11 +131,15 @@ for (const b of entries) {
     const x = layout.buildings[b.id].floors[floor.id];
     const p = x ? floorProps(floor, x, graph) : [];
     props += p.length;
-    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips, props: p }));
+    if (p.length) allProps[floor.id] = p;
+    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
   }
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", props, "props");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
+const propsJson = JSON.stringify(allProps);
+write("props.json", propsJson);
+console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
 if (existsSync(DATA + "osm_ground.json")) {
