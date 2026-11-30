@@ -11,62 +11,130 @@ canvas {
   position: absolute;
   inset: 0;
   z-index: 0; /* CSS2DRenderer gives tags z-indexes; contain them so the panels stay on top */
-  font: 13px/1.4 system-ui, sans-serif; /* map tags only: the overlay takes the theme's type */
-  color: #1d232a;
+  font-family: var(--font-family-body); /* the overlay's type, so map tags and panels read as one app */
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
 }
 .labels.hidden .tag {
   display: none;
 }
+/* building tags: a white chip with the code; main.ts adds .named (the full name) when the camera is close.
+   CSS2DRenderer owns position and transform, so offsets below use the separate translate property. */
 .tag {
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: #1d232acc;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  height: 1.5rem;
+  padding: 0 var(--spacing-2);
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  box-shadow: var(--shadow-med);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
   white-space: nowrap;
+  cursor: pointer;
 }
+.tag:hover {
+  box-shadow: var(--shadow-high);
+}
+.tag .name {
+  display: none;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+.tag.named .name {
+  display: block;
+}
+/* not placed on the campus map: still pickable, visibly provisional */
 .tag.off {
-  background: #8a4b16cc;
+  background: var(--color-background-muted);
+  box-shadow: none;
+  outline: 1px dashed var(--color-border-emphasized);
+  color: var(--color-text-secondary);
 }
+/* phones: grow the hit area to 44 px without growing the chip */
+@media (pointer: coarse) {
+  .tag::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+}
+/* bus stops, stations and car parks: an icon disc (lucide bus, train-front, letter P) and the name; they pick nothing */
 .tag.poi {
-  font-weight: 500;
+  padding-left: 0.1875rem;
+  font-weight: var(--font-weight-semibold);
+  cursor: default;
+}
+.tag.poi::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--radius-full);
+  background: var(--poi) var(--icon) center / 0.75rem no-repeat;
 }
 .tag.stop {
-  background: #1f5faecc;
-  font-size: 10px;
+  --poi: var(--color-icon-blue);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6v6'/%3E%3Cpath d='M15 6v6'/%3E%3Cpath d='M2 12h19.6'/%3E%3Cpath d='M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3Cpath d='M9 18h5'/%3E%3Ccircle cx='16' cy='18' r='2'/%3E%3C/svg%3E");
 }
 .tag.station {
-  background: #b3202acc;
+  --poi: var(--color-icon-red);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3.1V7a4 4 0 0 0 8 0V3.1'/%3E%3Cpath d='m9 15-1-1'/%3E%3Cpath d='m15 15 1-1'/%3E%3Cpath d='M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z'/%3E%3Cpath d='m8 19-2 3'/%3E%3Cpath d='m16 19 2 3'/%3E%3C/svg%3E");
 }
 .tag.lot {
-  background: #4b5563cc;
+  --poi: var(--color-icon-gray);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16'/%3E%3C/svg%3E");
 }
-.tag.lot::before {
-  content: "P ";
-  font-weight: 700;
-}
+/* route numbers at a stop */
 .tag.poi small {
-  margin-left: 4px;
-  padding: 0 3px;
-  border-radius: 2px;
-  background: #fff;
-  color: #1f5fae;
-  font-weight: 700;
+  padding: 0.125rem 0.3125rem;
+  border-radius: var(--radius-full);
+  background: var(--color-icon-blue);
+  color: var(--color-on-dark);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
-/* room numbers: many per floor, so smaller and fainter than building and stop tags */
+/* room numbers: many per floor, so a flat chip (no shadow) that still covers the number printed on the plan below */
 .tag.room {
-  padding: 0 3px;
-  background: #ffffffd9;
-  box-shadow: 0 0 0 1px #1d232a40;
-  color: #1d232a;
-  font-size: 9px;
-  font-weight: 500;
+  height: auto;
+  padding: 0.0625rem 0.25rem;
+  border-radius: var(--radius-inner);
+  background: color-mix(in srgb, var(--color-background-card) 90%, transparent);
+  box-shadow: none;
+  font-weight: var(--font-weight-semibold);
 }
+.tag.room:hover {
+  color: var(--color-text-accent);
+}
+@media (pointer: coarse) {
+  .tag.room::after {
+    inset: -0.75rem -0.5rem;
+  }
+}
+/* picked room: an accent pin whose point sits on the room */
 .tag.pin {
-  background: #c2410c;
+  height: 1.75rem;
+  padding: 0 var(--spacing-3);
+  translate: 0 calc(-50% - 0.375rem);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-high);
+  color: var(--color-on-accent);
   pointer-events: none;
+}
+.tag.pin::after {
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: 100%;
+  left: 50%;
+  translate: -50% -1px;
+  border: 0.375rem solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--color-accent);
 }
 /* React overlay (ui/App.tsx): floats over the map and only takes the pointer where it draws */
 .overlay {

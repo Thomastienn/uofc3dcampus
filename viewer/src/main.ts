@@ -303,8 +303,12 @@ async function readBin<H>(url: string) {
 const pois = new THREE.Group();
 scene.add(pois);
 const at = new THREE.Vector3();
+/** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
+const buildingTags: CSS2DObject[] = [];
+const NAME_NEAR = 400;
 const zoomTags = () => {
   for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
+  for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
   // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
   for (const f of current?.floors ?? []) for (const o of f.tags?.children ?? [])
     o.visible = camera.position.distanceTo(at.set(o.position.x, current!.group.position.y + f.group.position.y, o.position.z)) < o.userData.near;
@@ -491,11 +495,14 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
   const tag = document.createElement("div");
   tag.className = "tag" + (entry.status === "placed" ? "" : " off");
-  tag.textContent = tag.dataset.id = b.id;
+  tag.dataset.id = b.id;
+  tag.append(b.id);
+  if (b.names[0] && b.names[0] !== b.id) tag.append(Object.assign(document.createElement("span"), { className: "name", textContent: b.names[0] }));
   tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
   const label = new CSS2DObject(tag);
   label.position.set(entry.center[0], top, entry.center[1]);
   group.add(label);
+  buildingTags.push(label);
   return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
 }
 
@@ -1484,6 +1491,7 @@ async function main() {
   if (dev) navGraph("campus").then(drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   status("");
+  zoomTags(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
   await Promise.all([pool(rasterJobs, 2), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
