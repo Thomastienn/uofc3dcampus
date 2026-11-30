@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BoxProp, Floor, PathCommand, Point } from "../../schema/floorplan";
+import { inside } from "./geometry.ts";
 import { floorProps, seating } from "./props.ts";
 
 const sq = (x0: number, y0: number, x1: number, y1: number): PathCommand[] =>
@@ -22,12 +23,15 @@ const rows = (room: string, x0: number, n: number) => Array.from({ length: n }, 
   path(`${room}${i}`, [["M", x0 + 0.5, 1 + i], ["L", x0 + 9.5, 1 + i]]), path(`${room}${i}b`, [["M", x0 + 0.8, 1 + i], ["L", x0 + 9.2, 1 + i]])]).flat();
 const seats = [...rows("T", 40, 12), ...rows("TV", 60, 12), ...rows("U", 80, 4)];
 
+// 3 m wide, straight sides z = 20 .. 24, then a half circle of radius 1.5 to z = 25.5
+const tower: Point[] = [[40, 20], [43, 20], ...Array.from({ length: 13 }, (_, i): Point => [41.5 + 1.5 * Math.cos((i * Math.PI) / 12), 24 + 1.5 * Math.sin((i * Math.PI) / 12)])];
+
 const floor = {
   id: "B/F01",
   primitives: [
     path("c", [...sq(0, 0, 20, 10), ...sq(2, 2, 2.5, 2.5), ...circle, ...sq(7, 7, 7.1, 7.1), ...sq(8, 2, 9, 2.3), ...sq(10, 2, 14, 6)]),
     path("r", [...sq(-10, 0, 0, 10), ...sq(2, 2, 2.5, 2.5)]), // same square pillar seen from the next space: one pillar
-    path("s", sq(30, 0, 34, 6)), path("s2", sq(30, 10, 33, 15)),
+    path("s", sq(30, 0, 34, 6)), path("s2", sq(30, 10, 33, 15)), path("s3", [["M", 40, 20], ["L", 43, 20], ["L", 43, 24], ["C", 43, 26, 40, 26, 40, 24], ["Z"]]),
     ...treads, ...rails, ...seats, ...flights,
     ...[40, 60, 80].map((x, i) => path(`room${i}`, sq(x, 0, x + 10, 14))),
     path("w", sq(20, 0, 24, 4)), path("w2", sq(4, 10, 8, 14)),
@@ -37,6 +41,7 @@ const floor = {
     space("r", "room", "r", [[-10, 0], [0, 0], [0, 10], [-10, 10]]),
     space("s", "stair", "s", [[30, 0], [34, 0], [34, 6], [30, 6]]),
     space("s2", "stair", "s2", [[30, 10], [33, 10], [33, 15], [30, 15]]),
+    space("s3", "stair", "s3", tower), // a round-ended stair tower, no tread lines
     ...["T", "TV", "U"].map((id, i) => space(id, "room", `room${i}`, [[40 + 20 * i, 0], [50 + 20 * i, 0], [50 + 20 * i, 14], [40 + 20 * i, 14]])),
     space("w", "washroom", "w", [[20, 0], [24, 0], [24, 4], [20, 4]]), // no door in the graph, east of the corridor
     space("w2", "washroom", "w2", [[4, 10], [8, 10], [8, 14], [4, 14]]),
@@ -65,6 +70,17 @@ test("stair runs across its tread lines and counts treads once each", () => {
   assert.ok(Math.abs(Math.sin(s.rot)) < 1e-6); // local +z along world z, across treads drawn along x
   assert.deepEqual([s.x, s.z, s.w, s.d, s.treads, s.flights], [32, 3, 4, 6, 10, 1]); // 4 m wide, full-width treads: straight
   assert.deepEqual([s2.treads, s2.flights], [8, 2]); // two side-by-side groups: a switchback, treads per flight
+});
+
+test("stair in a round-ended tower: box shortened until it is inside the curved wall", () => {
+  const s = of("stair").find((p) => p.x > 39)!;
+  assert.equal(s.w, 3); // only the run is shortened
+  assert.ok(s.d! < 5.5 && s.d! > 3.5);
+  const ux = Math.sin(s.rot), uz = Math.cos(s.rot);
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const hx: number = a * (s.w! / 2 - 0.1), hz: number = b * (s.d! / 2 - 0.1);
+    assert.ok(inside([s.x + hx * uz + hz * ux, s.z - hx * ux + hz * uz], tower));
+  }
 });
 
 test("entrance stands on the nearest edge facing out, once per door", () => {

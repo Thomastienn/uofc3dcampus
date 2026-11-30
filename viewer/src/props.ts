@@ -41,6 +41,19 @@ function box(pts: Point[], ux: number, uz: number): Box {
 }
 
 /** Smallest-area box aligned with one of the outline's edges. */
+/** b shrunk about its centre until its corners (less a 0.1 m wall margin) are inside poly.
+ * The largest of one or both sides shortened by up to half. */
+function inscribed(b: Box, poly: Point[]): Box {
+  const fits = (w: number, d: number) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([sx, sz]) => {
+    const hx = sx * (w / 2 - 0.1), hz = sz * (d / 2 - 0.1);
+    return inside([b.x + hx * b.uz + hz * b.ux, b.z - hx * b.ux + hz * b.uz], poly);
+  });
+  const ks = Array.from({ length: 11 }, (_, i) => 1 - 0.05 * i);
+  const sizes = ks.flatMap((k) => [[b.w, b.d * k], [b.w * k, b.d], [b.w * k, b.d * k]]).sort((p, q) => q[0] * q[1] - p[0] * p[1]);
+  const [w, d] = sizes.find(([w, d]) => fits(w, d)) ?? [b.w, b.d]; // none: centre outside, an L-shaped or spiral stair
+  return { ...b, w, d };
+}
+
 export function obb(pts: Point[]): Box {
   let best = box(pts, 0, 1);
   pts.forEach(([x, z], i) => {
@@ -215,17 +228,20 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
   for (const { s, poly } of spaces) {
     const own = lines.get(s.id) ?? [];
     if (s.kind === "stair") {
+      // curved walls (a round stair tower): the box would poke through them
+      const round = s.shapeIds.map((id) => prims.get(id)).some((p) => p?.kind === "path" && p.commands.some((c) => c[0] === "C"));
+      const fit = (b: Box) => (round ? inscribed(b, poly) : b);
       const t = own.length >= 3 ? treads(own) : null;
       if (t && t.along.length >= 3) {
         // a switchback shows two flights side by side: short treads on both sides of the centre line
-        const b = box(poly, t.ux, t.uz), vc = b.x * t.uz - b.z * t.ux;
+        const b = fit(box(poly, t.ux, t.uz)), vc = b.x * t.uz - b.z * t.ux;
         const side = t.along.filter(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.6 * b.w).map((l) => Math.sign(mid(l)[0] * t.uz - mid(l)[1] * t.ux - vc));
         const two = side.filter((v) => v < 0).length >= 2 && side.filter((v) => v > 0).length >= 2;
         out.push(prop("stair", b, { treads: t.count, flights: two ? 2 : 1 }));
       }
       else {
         const b = obb(poly);
-        out.push(prop("stair", b.w > b.d ? box(poly, b.uz, -b.ux) : b)); // long axis = run
+        out.push(prop("stair", fit(b.w > b.d ? box(poly, b.uz, -b.ux) : b))); // long axis = run
       }
     }
     if (s.kind === "elevator") {
