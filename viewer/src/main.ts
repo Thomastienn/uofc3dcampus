@@ -6,8 +6,8 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
-import type { BBox, CampusIndex, Floor, NavGraph, NavNode } from "../../schema/floorplan";
-import { SHELL_H, type LayoutEntry } from "./building";
+import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { clearOutside, drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
@@ -461,6 +461,67 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
 }
 
+// ---------- interior props (bake.ts, props.ts): placeholder shapes until the Blender models exist ----------
+
+/** Unit shapes with the origin at the bottom centre, scaled per prop to w x height x d. */
+const unitBox = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+const wedge = unitBox.clone(); // ramp rising along local +z, so a stair shows its run
+for (let i = 0, p = wedge.attributes.position; i < p.count; i++) if (p.getZ(i) < 0 && p.getY(i) > 0.5) p.setY(i, 0);
+wedge.computeVertexNormals();
+/** Per kind: geometry, colour, height (m). "round" is a pillar drawn with curves. */
+const PROP: Record<string, [THREE.BufferGeometry, number, number]> = {
+  door: [unitBox, 0x8b5a2b, 2.1],
+  entrance: [unitBox, 0x5bb8e0, 2.4],
+  stair: [wedge, 0xea580c, WALL_H],
+  elevator: [mergeGeometries([unitBox, new THREE.BoxGeometry(0.5, 0.9, 0.1).translate(0, 0.45, 0.55)]), 0x9333ea, 2.4], // lip on the door side (+z)
+  pillar: [unitBox, 0x9ca3af, SHELL_H],
+  round: [new THREE.CylinderGeometry(0.5, 0.5, 1, 12).translate(0, 0.5, 0), 0x9ca3af, SHELL_H],
+  seating: [unitBox, 0x2563eb, 0.45],
+  washroom: [new THREE.CylinderGeometry(0.3, 0.3, 1, 12).translate(0, 0.5, 0), 0x14b8a6, 1],
+  void: [unitBox, 0xdc2626, 1],
+  shaft: [unitBox, 0x6b7280, SHELL_H],
+};
+const propMats = Object.fromEntries(Object.entries(PROP).map(([k, [, c]]) => [k, new THREE.MeshLambertMaterial({ color: c })]));
+
+/** One instanced mesh per kind; rings (void rails, shaft walls) become one thin box per edge. */
+function propMeshes(props: Prop[]) {
+  const at = new Map<string, number[][]>(); // x, z, rot, w, height, d
+  const put = (k: string, v: number[]) => at.set(k, [...(at.get(k) ?? []), v]);
+  for (const p of props) {
+    if ("ring" in p) {
+      p.ring.forEach(([ax, az], i) => {
+        const [bx, bz] = p.ring[(i + 1) % p.ring.length];
+        put(p.kind, [(ax + bx) / 2, (az + bz) / 2, Math.atan2(az - bz, bx - ax), Math.hypot(bx - ax, bz - az), PROP[p.kind][2], p.kind === "void" ? 0.05 : 0.15]);
+      });
+      continue;
+    }
+    const k = p.kind === "pillar" && p.round ? "round" : p.kind;
+    put(k, [p.x, p.z, p.rot, p.w ?? 1, PROP[k][2] + (p.y ?? 0), p.d ?? 1]); // seating: a step from the floor up to its row
+  }
+  const m = new THREE.Object3D();
+  return [...at].map(([k, list]) => {
+    const im = new THREE.InstancedMesh(PROP[k][0], propMats[k], list.length);
+    list.forEach(([x, z, rot, w, h, d], i) => {
+      m.position.set(x, 0, z);
+      m.rotation.y = rot;
+      m.scale.set(w, h, d);
+      m.updateMatrix();
+      im.setMatrixAt(i, m.matrix);
+    });
+    im.computeBoundingSphere();
+    return Object.assign(im, { name: "props" });
+  });
+}
+
+/** Buildings whose props are in: fetched on first select or walk, since the floor files are large. */
+const propsIn = new Set<string>();
+function loadProps(b: Built) {
+  if (propsIn.has(b.id)) return;
+  propsIn.add(b.id);
+  for (const f of b.floors)
+    fetch(`/floors/${f.id}.json`).then((r) => r.json()).then((d: { props?: Prop[] }) => (addAll(f.group, propMeshes(d.props ?? [])), redraw()), (e) => console.error(f.id, e));
+}
+
 /** Run async tasks, n at a time. */
 const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
   Promise.all(Array.from({ length: n }, async () => {
@@ -553,6 +614,7 @@ function showExteriors() {
 
 function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
+  if (current) loadProps(current);
   showExteriors();
   bSel.value = current?.id ?? "";
   fSel.innerHTML = `<option value="">All floors</option>` +
@@ -887,6 +949,7 @@ modeBtn.onclick = () => setHuman(!human);
 
 function startWalk(nodes: NavNode[], meters: number) {
   const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
+  for (const id of new Set(nodes.map((n) => n.floorId.split("/")[0]))) if (built.has(id)) loadProps(built.get(id)!);
   walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
   scrub.max = String(t.length);
   bar.hidden = mini.hidden = false;

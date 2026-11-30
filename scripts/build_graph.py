@@ -106,13 +106,16 @@ def skeleton(area):
 
 
 def shared_wall(a, b_grown):
-    """Longest stretch of a's outline inside b_grown (b buffered by WALL): (length m, midpoint) or (0, None)."""
+    """Longest stretch of a's outline inside b_grown (b buffered by WALL): (length m, midpoint, wall angle
+    atan2(dz, dx) at the midpoint) or (0, None, None)."""
     common = a.boundary.intersection(b_grown)
-    parts = [g for g in shapely.get_parts(common) if g.geom_type == "LineString"]
+    parts = [g for g in shapely.get_parts(common) if g.geom_type == "LineString" and not g.is_empty]
     if not parts:
-        return 0.0, None
+        return 0.0, None, None
     best = max(parts, key=lambda g: g.length)
-    return best.length, best.interpolate(0.5, normalized=True)
+    h = best.length / 2
+    p, q = best.interpolate(max(0.0, h - 0.1)), best.interpolate(h + 0.1)
+    return best.length, best.interpolate(h), math.atan2(q.y - p.y, q.x - p.x)
 
 
 def polygon(xf, ring):
@@ -124,11 +127,11 @@ class Graph:
     def __init__(self):
         self.nodes, self.edges, self.ids = [], [], {}
 
-    def node(self, fid, pt, kind, space=None, nid=None):
+    def node(self, fid, pt, kind, space=None, nid=None, **extra):
         nid = nid or f"{fid}/n{len(self.nodes)}"
         if nid not in self.ids:
             self.ids[nid] = len(self.nodes)
-            n = {"id": nid, "floorId": fid, "point": [round(pt[0], 2), round(pt[1], 2)], "kind": kind}
+            n = {"id": nid, "floorId": fid, "point": [round(pt[0], 2), round(pt[1], 2)], "kind": kind, **extra}
             if space:
                 n["spaceId"] = space
             self.nodes.append(n)
@@ -184,9 +187,12 @@ def build_floor(g, floor, xf, ground=False, doors=()):
         for grown, ids, pts in corridor:  # one door per corridor part it touches
             if not grown.intersects(p):
                 continue
-            length, mid = shared_wall(p, grown)
+            length, mid, ang = shared_wall(p, grown)
             if length >= DOOR_MIN:
-                d = g.node(fid, (mid.x, mid.y), "door")
+                nx, nz = -math.sin(ang), math.cos(ang)  # wall normal; flipped below to point out of the room
+                if p.contains(Point(mid.x + 0.3 * nx, mid.y + 0.3 * nz)):
+                    nx, nz = -nx, -nz
+                d = g.node(fid, (mid.x, mid.y), "door", rot=round(math.atan2(nx, nz), 3))
                 g.edge(nid, d)
                 g.edge(d, attach(mid, grown, ids, pts))
 
@@ -200,7 +206,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             if j <= i:
                 continue
             # both ways: a room drawn inside another shares its whole outline, the outer one only a bit
-            length, mid = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
+            length, mid, _ = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
             if length >= DOOR_MIN:
                 d = g.node(fid, (mid.x, mid.y), "door")
                 for a in (nid, vals[j][1]):

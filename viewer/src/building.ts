@@ -13,7 +13,7 @@ export interface LayoutEntry {
   floors: Record<string, Xform & { region?: BBox }>;
 }
 
-const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
+export const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
 export const SHELL_H = 3.6;
 const BLOCK_H = 8; // context buildings with no floorplan
 

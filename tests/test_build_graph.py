@@ -56,7 +56,11 @@ def test_rooms_stairs_and_floors_all_connect():
     # the office gets its door on the wall it shares with the room (y = 8), not on a corridor
     office = next(e["to"] for e in g["edges"] if e["from"] == "B/F01/office")
     door = next(n for n in g["nodes"] if n["id"] == office)
-    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01
+    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01 and "rot" not in door  # room->room: a guess, no rot
+    # the room's corridor door faces the corridor (-z, north of it): local +z = (sin rot, cos rot)
+    door = next(n for n in g["nodes"] if n["kind"] == "door" and n["floorId"] == "B/F01" and n.get("rot") is not None
+                and abs(n["point"][1] - 2) < 0.01 and n["point"][0] < 10)
+    assert abs(math.sin(door["rot"])) < 0.01 and math.cos(door["rot"]) < 0
 
 
 def test_corridor_centreline_stays_inside():

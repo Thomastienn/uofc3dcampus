@@ -6,10 +6,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { BuildingFile, CampusIndex } from "../schema/floorplan";
+import type { BuildingFile, CampusIndex, NavGraph } from "../schema/floorplan";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
 import { quantize, type Batch } from "./src/geometry.ts";
 import { bakeOsmGround } from "./src/osmGround.ts";
+import { floorProps } from "./src/props.ts";
 import { terrain } from "./src/terrain.ts";
 
 const DATA = new URL("../data/", import.meta.url).pathname;
@@ -119,11 +120,17 @@ for (const b of entries) {
   write(`bin/${b.id}.bin`, gz);
   total += gz.length;
 
+  // doors and exits come from the graph: run scripts/build_graph.py first
+  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? read(`graph/${b.id}.json`) : null;
+  let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);
-    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+    const x = layout.buildings[b.id].floors[floor.id];
+    const p = x ? floorProps(floor, x, graph) : [];
+    props += p.length;
+    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips, props: p }));
   }
-  console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped");
+  console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", props, "props");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
 

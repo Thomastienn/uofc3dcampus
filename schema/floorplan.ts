@@ -235,7 +235,41 @@ export interface NavNode {
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
   kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
+  /** Room -> corridor doors only: radians about the up axis (three.js rotation.y); local +z faces the corridor. */
+  rot?: number;
 }
+
+// ---------- interior props (derived by viewer/src/props.ts, baked into data/floors/<floorId>.json) ----------
+
+/**
+ * World metres like NavNode points. Box props stand at (x, floor + y, z), turned by `rot` about the up
+ * axis (three.js rotation.y: local +z = (sin rot, cos rot) in world x, z), origin at the bottom centre,
+ * local x spanning `w`, local z spanning `d`.
+ * - door: room -> corridor graph doors, at the wall midpoint, +z faces the corridor. w 0.9.
+ * - entrance: graph exits snapped onto the nearest space edge, +z faces out of the building.
+ * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines.
+ * - elevator: oriented box of the car, +z faces the nearest corridor/door node.
+ * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
+ * - seating: one per tread line in a room with >= 10 of them; w = line length, +z toward the back, y = row step.
+ * - washroom: marker at the space centroid, no size.
+ */
+export interface BoxProp {
+  kind: "door" | "entrance" | "stair" | "elevator" | "pillar" | "seating" | "washroom";
+  x: number;
+  z: number;
+  rot: number;
+  w?: number;
+  d?: number;
+  y?: number;
+  treads?: number;
+  round?: true;
+}
+/** Closed outline, world [x, z]: void = guard rail around a hole in a corridor, shaft = full-storey walls. */
+export interface RingProp {
+  kind: "void" | "shaft";
+  ring: Point[];
+}
+export type Prop = BoxProp | RingProp;
 
 export interface NavEdge {
   from: Id;
