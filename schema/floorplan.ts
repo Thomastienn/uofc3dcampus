@@ -250,7 +250,8 @@ export interface NavNode {
  * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines.
  * - elevator: oriented box of the car, +z faces the nearest corridor/door node.
  * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
- * - seating: one per tread line in a room with >= 10 of them; w = line length, +z toward the back, y = row step.
+ * - seating: one per seat, 0.54 m apart along the seat rows of a tiered room; w = seat width, +z toward the
+ *   back, y = row step.
  * - washroom: sign on the corridor side of the wall beside its corridor door (else outside its edge nearest
  *   a corridor node, else at the centroid), +z faces the corridor, no size.
  */

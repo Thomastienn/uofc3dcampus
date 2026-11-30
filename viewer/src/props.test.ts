@@ -18,7 +18,7 @@ const rails = [30.1, 33.9].map((x, i) => path(`rail${i}`, [["M", x, 0.5], ["L", 
 // seating lines 1 m apart in rooms at x0, each drawn twice (the copy shorter, so both survive the line dedupe)
 const rows = (room: string, x0: number, n: number) => Array.from({ length: n }, (_, i) => [
   path(`${room}${i}`, [["M", x0 + 0.5, 1 + i], ["L", x0 + 9.5, 1 + i]]), path(`${room}${i}b`, [["M", x0 + 0.8, 1 + i], ["L", x0 + 9.2, 1 + i]])]).flat();
-const seats = [...rows("T", 40, 12), ...rows("TV", 60, 12), ...rows("U", 80, 6)];
+const seats = [...rows("T", 40, 12), ...rows("TV", 60, 12), ...rows("U", 80, 4)];
 
 const floor = {
   id: "B/F01",
@@ -70,20 +70,49 @@ test("entrance stands on the nearest edge facing out, once per door", () => {
   assert.ok(Math.abs(Math.abs(e.rot) - Math.PI) < 1e-3); // -z: out of the corridor at z = 0
 });
 
-test("curved seating rows rise away from their centre, radial aisle lines dropped", () => {
-  const arc = (r: number, k: number): [Point, Point] => [[r * Math.cos(k * 0.3), r * Math.sin(k * 0.3)], [r * Math.cos(k * 0.3 + 0.3), r * Math.sin(k * 0.3 + 0.3)]];
-  const segs = [5, 6, 7].flatMap((r) => [0, 1, 2, 3].map((k) => arc(r, k)));
-  const rows = seating([...segs, [[5, 0.6], [7, 0.6]]], null);
-  assert.equal(rows.length, 12);
-  assert.deepEqual([...new Set(rows.map((p) => p.y))], [0, 0.15, 0.3]); // r = 5, 6, 7
-  for (const p of rows) assert.ok((Math.sin(p.rot) * p.x + Math.cos(p.rot) * p.z) > 0); // +z points away from (0, 0)
+const arc = (r: number, a0 = 0, a1 = 1.2, n = 4): Point[] => Array.from({ length: n + 1 }, (_, k) => [r * Math.cos(a0 + ((a1 - a0) * k) / n), r * Math.sin(a0 + ((a1 - a0) * k) / n)]);
+
+test("curved seating: seats 0.54 m apart along each whole row, rising away from the centre, radial aisle dropped", () => {
+  const props = seating([...[5, 6, 7, 8, 9].map((r) => arc(r)), [[5, 0.6], [9, 0.6]]], null);
+  const ys = [...new Set(props.map((p) => p.y))].sort();
+  assert.deepEqual(ys, [0, 0.15, 0.3, 0.45, 0.6]); // r = 5 .. 9
+  const front = props.filter((p) => p.y === 0);
+  const L = 4 * 2 * 5 * Math.sin(0.15); // the r = 5 polyline: 4 chords of 0.3 rad
+  assert.equal(front.length, Math.floor(L / 0.54)); // along the row, not one per segment
+  for (let i = 1; i < front.length; i++) assert.ok(Math.abs(Math.hypot(front[i].x - front[i - 1].x, front[i].z - front[i - 1].z) - 0.54) < 0.02);
+  for (const p of props) assert.ok(Math.sin(p.rot) * p.x + Math.cos(p.rot) * p.z > 0); // +z points away from (0, 0)
 });
 
-test("seating: one prop per row, only in a room with at least 10 rows and not in a V (shaft or plant) space", () => {
+test("seating: rows across a whole fan of blocks, one row per seat drawn front and back", () => {
+  // three blocks of seat cells: front and back edges 0.45 apart, rows 0.9 apart, short dividers between seats
+  const lines: Point[][] = [];
+  for (const [a0, a1] of [[0, 0.5], [0.6, 1.1], [1.2, 1.7]])
+    for (let i = 0; i < 10; i++) {
+      const r = 10 + 0.9 * i;
+      lines.push(arc(r, a0, a1), arc(r + 0.45, a0, a1));
+      for (let k = 0; k <= 8; k++) lines.push([[r * Math.cos(a0 + k / 16), r * Math.sin(a0 + k / 16)], [(r + 0.45) * Math.cos(a0 + k / 16), (r + 0.45) * Math.sin(a0 + k / 16)]]);
+    }
+  const props = seating(lines, null);
+  assert.equal(new Set(props.map((p) => p.y)).size, 10);
+  const angles = props.map((p) => Math.atan2(p.z, p.x));
+  assert.ok(Math.min(...angles) < 0.1 && Math.max(...angles) > 1.6); // all three blocks
+  const radii = props.map((p) => Math.hypot(p.x, p.z));
+  assert.ok(radii.every((r) => Math.abs(r - 10 - 0.9 * Math.round((r - 10) / 0.9)) < 0.1)); // on the front edges only
+});
+
+test("no seating from ladders, catwalk rails or a few steps", () => {
+  const rungs: Point[][] = Array.from({ length: 20 }, (_, i) => [[0, 0.3 * i], [0.5, 0.3 * i]]);
+  const rails: Point[][] = [[[0, 0], [0, 6]], [[0.5, 0], [0.5, 6]], [[3, 0], [3, 20]], [[3.6, 0], [3.6, 20]], [[10, 0], [10, 20]], [[20, 0], [20, 20]]];
+  assert.deepEqual(seating([...rungs, ...rails], null), []);
+  const steps: Point[][] = Array.from({ length: 12 }, (_, i) => [[0, 0.3 * i], [4, 0.3 * i]]); // a wide stair, 0.3 m apart
+  assert.deepEqual(seating(steps, null), []);
+});
+
+test("seating: rooms with at least 5 seat rows, not V (shaft or plant) spaces", () => {
   const s = of("seating");
-  assert.equal(s.length, 12);
-  assert.ok(s.every((p) => p.x > 40 && p.x < 50)); // not TV (a V space) nor U (6 rows)
+  assert.ok(s.every((p) => p.x > 40 && p.x < 50)); // not TV (a V space) nor U (4 rows)
   assert.equal(new Set(s.map((p) => p.y)).size, 12);
+  assert.equal(s.length, 12 * Math.floor(9 / 0.54)); // each row drawn twice is seated once
 });
 
 test("washroom sign: beside its corridor door facing the corridor, else on its edge nearest a corridor node", () => {

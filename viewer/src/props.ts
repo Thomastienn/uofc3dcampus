@@ -7,7 +7,12 @@ const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 const SIGN_X = 0.8, SIGN_OFF = 0.03; // m, washroom sign centre beside its door, off the wall on the corridor side
 const PILLAR_MIN = 0.2, PILLAR_MAX = 1.2; // m, side of a hole counted as a pillar
 const VOID_MIN = 3; // m, side of a hole in a corridor counted as an open void
-const SEATS_MIN = 10; // tread lines that make a room tiered seating
+const SEAT = 0.54; // m, seat centres along a seating row (models/_interior/REFERENCE.md 10)
+const ROW_MIN = 2; // m, shorter tread lines are aisle steps, seat dividers or ladder rungs, not seat rows
+const ROW_GAP = 0.6; // m, a line this close behind a row's front line is part of it (a seat drawn front and back)
+const PITCH = [0.7, 1.6]; // m, spacing of real seat rows (wider ones have desks)
+const ROWS_MIN = 5; // seat rows that make a room tiered seating
+const LINES_MIN = 0.35; // m, lines of seat rows are further apart than tread lines (0.28-0.3 m)
 const STEP = 0.15; // m, rise per seating row
 const ROW = 0.8; // m, depth of a seating row
 const SAME = 0.15; // m, lines (and pillars) closer than this are one: the plans draw many tread lines twice
@@ -65,39 +70,102 @@ function rank(t: number[]) {
   return { rows: t.map((v) => starts.filter((s) => s <= v + 1e-9).length - 1), count: starts.length };
 }
 
-/** Tiered seating from a room's tread lines. Curved rows rise away from their common centre (the stage);
- * straight rows rise away from the room's corridor door, if known. */
-export function seating(segs: Seg[], door: Point | null): BoxProp[] {
-  const dir = segs.map((s) => {
-    const l = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]);
-    return { s, l, m: mid(s), dx: (s[1][0] - s[0][0]) / l, dz: (s[1][1] - s[0][1]) / l };
-  });
+const median = (v: number[]) => [...v].sort((p, q) => p - q)[v.length >> 1];
+const len = (l: Point[]) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
+
+/** Point at distance s along polyline l. */
+function at(l: Point[], s: number): Point {
+  for (let i = 1; i < l.length; i++) {
+    const [a, b] = [l[i - 1], l[i]], k = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (s <= k || i === l.length - 1) return [a[0] + ((b[0] - a[0]) * s) / k, a[1] + ((b[1] - a[1]) * s) / k];
+    s -= k;
+  }
+  return l[0];
+}
+
+/** Distance from p to polyline l. */
+function dist(p: Point, l: Point[]) {
+  let d = Infinity;
+  for (let i = 1; i < l.length; i++) {
+    const [a, b] = [l[i - 1], l[i]], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez;
+    const k = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / l2)) : 0;
+    d = Math.min(d, Math.hypot(p[0] - a[0] - k * ex, p[1] - a[1] - k * ez));
+  }
+  return d;
+}
+
+/**
+ * Tiered seating from a room's tread lines (polylines), one prop per seat, or none if they are not seat
+ * rows: real rows are long, concentric (curved) or parallel (straight), ROWS_MIN or more, about a seat
+ * row apart. Curved rows rise away from their common centre (the stage); straight rows rise away from
+ * the room's corridor door, if known.
+ */
+export function seating(lines: Point[][], door: Point | null): BoxProp[] {
+  const long = lines.filter((l) => len(l) >= ROW_MIN);
+  const dir = long.flatMap((l, k) => l.slice(1).map((q, i) => {
+    const p = l[i], n = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return { k, l: n, m: mid([p, q]), dx: (q[0] - p[0]) / n, dz: (q[1] - p[1]) / n };
+  })).filter((d) => d.l > 1e-6);
   /** Least-squares point on every segment's normal line: sum (d d^T) f = sum d (d . m); null if all are parallel. */
   const centre = (ds: typeof dir): Point | null => {
     let a = 0, b = 0, c = 0, ex = 0, ez = 0;
-    for (const { m, dx, dz } of ds) {
+    for (const { m, dx, dz, l } of ds) {
       const k = dx * m[0] + dz * m[1];
-      (a += dx * dx), (b += dx * dz), (c += dz * dz), (ex += dx * k), (ez += dz * k);
+      (a += l * dx * dx), (b += l * dx * dz), (c += l * dz * dz), (ex += l * dx * k), (ez += l * dz * k);
     }
     const det = a * c - b * b;
     return det > 1e-6 * (a + c) ** 2 ? [(c * ex - b * ez) / det, (a * ez - b * ex) / det] : null;
   };
   const tangent = (f: Point) => dir.filter(({ m, dx, dz }) => Math.abs(dx * (m[0] - f[0]) + dz * (m[1] - f[1])) < 0.25 * Math.hypot(m[0] - f[0], m[1] - f[1]));
-  let f = centre(dir);
-  if (f) f = centre(tangent(f)); // refit without the radial aisle steps
-  const rows = f ? tangent(f) : [];
-  if (f && rows.length >= 0.7 * segs.length) {
-    const r = rows.map(({ m }) => Math.hypot(m[0] - f[0], m[1] - f[1]));
-    const { rows: row } = rank(r);
-    return rows.map(({ m, l }, i) => prop("seating", { x: m[0], z: m[1], ux: (m[0] - f[0]) / r[i], uz: (m[1] - f[1]) / r[i], w: l, d: ROW }, { y: r2(row[i] * STEP) }));
+  const total = dir.reduce((s, d) => s + d.l, 0);
+  // each curved line's own centre; the rows' common one is their median (robust to aisle and stage lines)
+  const cs = long.map((l, k) => [centre(dir.filter((d) => d.k === k)), len(l)] as const)
+    .filter(([c, n], k) => c && Math.hypot(c[0] - long[k][0][0], c[1] - long[k][0][1]) < 10 * n).map(([c]) => c!);
+  const f: Point | null = cs.length ? [median(cs.map((c) => c[0])), median(cs.map((c) => c[1]))] : null;
+  const tan = f ? tangent(f) : [];
+  let rows: Point[][], off: (l: Point[]) => number, face: (p: Point) => Point;
+  if (f && tan.reduce((s, d) => s + d.l, 0) >= 0.7 * total) {
+    const c = f, on = new Map<number, number>();
+    for (const d of tan) on.set(d.k, (on.get(d.k) ?? 0) + d.l);
+    rows = long.filter((l, k) => (on.get(k) ?? 0) >= 0.8 * len(l));
+    off = (l) => l.reduce((s, p) => s + Math.hypot(p[0] - c[0], p[1] - c[1]), 0) / l.length;
+    face = (p) => {
+      const r = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      return [(p[0] - c[0]) / r, (p[1] - c[1]) / r];
+    };
+  } else {
+    // straight: the direction most of the line length runs along
+    const ang = long.map((l) => Math.atan2(l.at(-1)![1] - l[0][1], l.at(-1)![0] - l[0][0]));
+    const votes = ang.map((a) => long.reduce((s, l, j) => s + (angDiff(a, ang[j]) < 0.09 ? len(l) : 0), 0));
+    const a = ang[votes.indexOf(Math.max(...votes))];
+    let ux = -Math.sin(a), uz = Math.cos(a);
+    rows = long.filter((l, k) => angDiff(ang[k], a) < 0.1 && Math.hypot(l.at(-1)![0] - l[0][0], l.at(-1)![1] - l[0][1]) > 0.95 * len(l));
+    const t = (l: Point[]) => (l[0][0] + l.at(-1)![0]) / 2 * ux + (l[0][1] + l.at(-1)![1]) / 2 * uz;
+    if (door && rows.length && door[0] * ux + door[1] * uz > rows.reduce((s, l) => s + t(l), 0) / rows.length) (ux = -ux), (uz = -uz);
+    off = t;
+    face = () => [ux, uz];
   }
-  let t = treads(segs);
-  if (door && door[0] * t.ux + door[1] * t.uz > t.t.reduce((p, q) => p + q, 0) / t.t.length)
-    t = treads(segs.map(([p, q]) => [q, p])); // reversed lines: the run axis flips
-  return t.along.map((l, i) => {
-    const m = mid(l);
-    return prop("seating", { x: m[0], z: m[1], ux: t.ux, uz: t.uz, w: Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), d: ROW }, { y: r2(t.rows[i] * STEP) });
-  });
+  // rows: each line joins the row of the nearest front line within ROW_GAP before it
+  const o = rows.map(off), order = rows.map((_, i) => i).sort((p, q) => o[p] - o[q]);
+  const starts: number[] = [];
+  for (const i of order) if (!starts.length || o[i] - starts.at(-1)! > ROW_GAP) starts.push(o[i]);
+  const gaps = (v: number[]) => median(v.slice(1).map((x, i) => x - v[i]));
+  const lines1 = order.map((i) => o[i]).filter((v, j, a) => j === 0 || v - a[j - 1] > SAME); // lines drawn twice once
+  // a seat row is drawn as one line or as a seat's front and back; tread lines are closer
+  if (starts.length < ROWS_MIN || gaps(starts) < PITCH[0] || gaps(starts) > PITCH[1] || gaps(lines1) < LINES_MIN) return [];
+  const kept: Point[][] = [], out: BoxProp[] = [];
+  // front lines first, the longest of lines drawn twice first
+  for (const i of order.sort((p, q) => (Math.abs(o[p] - o[q]) > SAME ? o[p] - o[q] : len(rows[q]) - len(rows[p])))) {
+    const l = rows[i], L = len(l), row = starts.filter((s) => s <= o[i] + 1e-9).length - 1;
+    if (kept.some((k) => dist(at(l, L / 2), k) < ROW_GAP)) continue; // the same row drawn twice, or a seat's back edge
+    kept.push(l);
+    const n = Math.floor(L / SEAT + 1e-9);
+    for (let j = 0; j < n; j++) {
+      const p = at(l, (L - (n - 1) * SEAT) / 2 + j * SEAT), [ux, uz] = face(p);
+      out.push(prop("seating", { x: p[0], z: p[1], ux, uz, w: SEAT, d: ROW }, { y: r2(row * STEP) }));
+    }
+  }
+  return out;
 }
 
 export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop[] {
@@ -129,10 +197,15 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
       }
     }
   }
-  const lines = new Map<string, Seg[]>(), drawn = new Map<string, Set<string>>(); // drawn: source lines (a curve is many segments)
+  // per space: its segments, and its source lines rejoined as polylines (seating rows)
+  const lines = new Map<string, Seg[]>(), chains = new Map<string, { id: string; pts: Point[] }[]>();
   segs.forEach((s, i) => {
     const o = smallest(mid(s));
-    if (o) lines.set(o.s.id, [...(lines.get(o.s.id) ?? []), s]), drawn.set(o.s.id, (drawn.get(o.s.id) ?? new Set()).add(src[i]));
+    if (!o) return;
+    lines.set(o.s.id, [...(lines.get(o.s.id) ?? []), s]);
+    const cs = chains.get(o.s.id) ?? chains.set(o.s.id, []).get(o.s.id)!, c = cs.at(-1);
+    if (c?.id === src[i] && Math.hypot(c.pts.at(-1)![0] - s[0][0], c.pts.at(-1)![1] - s[0][1]) < 1e-9) c.pts.push(s[1]);
+    else cs.push({ id: src[i], pts: [...s] });
   });
 
   const pillars: Point[] = [];
@@ -183,11 +256,8 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
       out.push({ kind: "washroom", x: r2(x), z: r2(z), rot: Math.round(Math.atan2(fx, fz) * 1000) / 1000 });
     }
     // a V space is a shaft or plant space (see shaft above): its line sets are ladders and catwalk stairs, not rows
-    if (s.kind === "room" && !/V$/.test(s.label ?? "") && (drawn.get(s.id)?.size ?? 0) >= SEATS_MIN) {
-      const rows = seating(own, corridorDoor(s.id)?.point ?? null)
-        .filter((p, i, a) => !a.slice(0, i).some((q) => q.y === p.y && Math.hypot(q.x - p.x, q.z - p.z) < SAME)); // a row drawn twice
-      if (rows.length >= SEATS_MIN) out.push(...rows); // fewer: lines along walls or a few steps, not a theatre
-    }
+    if (s.kind === "room" && !/V$/.test(s.label ?? ""))
+      out.push(...seating((chains.get(s.id) ?? []).map((c) => c.pts), corridorDoor(s.id)?.point ?? null).filter((p) => inside([p.x, p.z], poly)));
 
     // holes: the parser kept only the largest ring of each shape as the polygon
     for (const id of s.shapeIds) {
