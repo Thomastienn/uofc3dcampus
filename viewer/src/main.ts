@@ -9,7 +9,7 @@ import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { drawFloor } from "./drawFloor";
-import { DRONE_SPEED, droneStep } from "./drone";
+import { droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
@@ -602,7 +602,7 @@ ui.innerHTML = `
   <ul class="results" id="r2"></ul>
   <p class="status" id="rs" aria-live="polite"></p>
   <button id="dr" aria-pressed="false">Drone view</button>
-  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Drag to look. Scroll to change speed: <b id="dv">40</b> m/s. Esc to land.</p>
+  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.</p>
   <label>Building <select id="b"><option value="">Whole campus</option></select></label>
   <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
   <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
@@ -1002,7 +1002,7 @@ bar.innerHTML = `
     <button id="wm">Walk view</button>
   </div>
   <p class="status" id="wt" aria-live="off"></p>
-  <p class="hint" id="wh" hidden>Drag to look around, scroll to move along the route.</p>`;
+  <p class="hint" id="wh" hidden>Right-drag to look around, scroll to move along the route.</p>`;
 app.append(mini, bar);
 const wq = <T extends HTMLElement>(id: string) => bar.querySelector<T>("#" + id)!;
 const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws"), modeBtn = wq<HTMLButtonElement>("wm");
@@ -1203,28 +1203,35 @@ labels.domElement.addEventListener("click", (e) => {
   if (id || current) select(id);
 });
 
-// walk view: drag turns the view the way the mouse moves (like a first-person game), the wheel scrubs along the route
+// walk and drone view: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
+// 2 pi per screen height like the map's right-drag. The wheel scrubs along the route (walk) or jumps along the view (drone)
 let drag: { x: number; y: number } | null = null;
+/** Look angles (yaw, pitch) for a pointer move, as MapControls turns them. */
+const lookBy = (e: PointerEvent) => [e.clientX - drag!.x, e.clientY - drag!.y].map((d) => (d * 2 * Math.PI) / labels.domElement.clientHeight);
 labels.domElement.addEventListener("pointerdown", (e) => {
-  if (!human && !drone) return;
+  if ((!human && !drone) || (e.pointerType === "mouse" && e.button !== 2)) return;
   drag = { x: e.clientX, y: e.clientY };
   labels.domElement.setPointerCapture(e.pointerId);
 });
 labels.domElement.addEventListener("pointermove", (e) => {
   if (drone && drag) {
-    drone.yaw -= (e.clientX - drag.x) * 0.005;
-    drone.pitch = THREE.MathUtils.clamp(drone.pitch - (e.clientY - drag.y) * 0.005, -1.5, 1.5);
+    const [dx, dy] = lookBy(e);
+    drone.yaw -= dx;
+    drone.pitch = THREE.MathUtils.clamp(drone.pitch - dy, -1.5, 1.5);
     drag = { x: e.clientX, y: e.clientY };
     camera.rotation.set(drone.pitch, drone.yaw, 0, "YXZ");
     return redraw();
   }
   if (!human || !drag || !walk) return;
-  walk.turn -= (e.clientX - drag.x) * 0.005;
-  walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - drag.y) * 0.005, -1.4, 1.4);
+  const [dx, dy] = lookBy(e);
+  walk.turn -= dx;
+  walk.pitch = THREE.MathUtils.clamp(walk.pitch - dy, -1.4, 1.4);
   drag = { x: e.clientX, y: e.clientY };
   place();
 });
 for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
+// MapControls blocks the right-click menu only while enabled, and it is off in walk and drone view
+labels.domElement.addEventListener("contextmenu", (e) => (human || drone) && e.preventDefault());
 labels.domElement.addEventListener("wheel", (e) => {
   if (!human || !walk) return;
   e.preventDefault();
@@ -1238,9 +1245,7 @@ labels.domElement.addEventListener("wheel", (e) => {
 let drone: { yaw: number; pitch: number; back: { pos: THREE.Vector3; target: THREE.Vector3 } } | null = null;
 /** Keys held down (KeyboardEvent.code), read by fly() every frame. */
 const held = new Set<string>();
-const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh"), droneSpeedOut = $("dv");
-/** m/s, set with the wheel; kept between flights. */
-let droneSpeed = DRONE_SPEED;
+const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh");
 droneBtn.onclick = () => setDrone(!drone);
 
 function setDrone(on: boolean) {
@@ -1268,7 +1273,7 @@ function setDrone(on: boolean) {
 }
 
 function fly(dt: number) {
-  const [dx, dy, dz] = droneStep(held, drone!.yaw, drone!.pitch, dt, droneSpeed);
+  const [dx, dy, dz] = droneStep(held, drone!.yaw, drone!.pitch, dt);
   if (!dx && !dy && !dz) return;
   camera.position.x += dx;
   camera.position.y += dy;
@@ -1287,12 +1292,14 @@ addEventListener("keyup", (e) => {
   held.delete(e.code);
   if (drone && e.code === "Space") e.preventDefault(); // buttons fire on Space keyup: the focused "Land" would land
 });
-// wheel up speeds up, about x1.26 a notch (deltaY 100): 2 to 1000 m/s in ~30 notches
+// wheel jumps along the view like Roblox Studio: 25 m a notch (deltaY 100), wheel up forward; the key speed stays the same
+const ahead = new THREE.Vector3();
 labels.domElement.addEventListener("wheel", (e) => {
   if (!drone) return;
   e.preventDefault();
-  droneSpeed = THREE.MathUtils.clamp(droneSpeed * 2 ** (-e.deltaY / 300), 2, 1000);
-  droneSpeedOut.textContent = String(Math.round(droneSpeed));
+  camera.position.addScaledVector(camera.getWorldDirection(ahead), -e.deltaY * 0.25);
+  zoomTags();
+  redraw();
 }, { passive: false });
 addEventListener("blur", () => held.clear()); // keyup is lost while the window is not focused
 
