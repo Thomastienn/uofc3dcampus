@@ -225,6 +225,10 @@ canvas {
 .labels.looking:active {
   cursor: grabbing;
 }
+/* walk view: tags are not depth-tested, so they would show through every wall; the walk readout names the building and floor */
+.labels.looking .tag {
+  display: none;
+}
 /* phones: the panel spans the top, so the minimap sits above the playback bar */
 @media (max-width: 560px) {
   .minimap {
