@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { NavGraph } from "../../schema/floorplan";
 import { merge, navigator } from "./nav.ts";
 
-const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
+const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
 const edge = (from: string, to: string, meters: number) => ({ from, to, kind: "walk" as const, meters, accessible: true });
 
 const at = (id: string, floorId = "F1", x = 0) => ({ id, floorId, x, z: 0 });
@@ -21,6 +21,14 @@ test("navigator routes by space id, picks the cheaper way, null when cut off or 
   // no node of its own: nearest corridor node on its floor (E at x 9, not room C or B)
   assert.deepEqual(go(at("A"), at("hall", "F1", 8))!.nodes.map((n) => n.id), ["A", "B", "E"]);
   assert.equal(go(at("A"), at("hall", "F9")), null);
+});
+
+test("navigator snaps a map place to the nearest outdoor node", () => {
+  const nav: NavGraph = {
+    nodes: [node("A"), node("O1", "outdoor", 0, "outdoor"), node("O2", "outdoor", 50, "outdoor")],
+    edges: [edge("A", "O1", 2), edge("O1", "O2", 50)],
+  };
+  assert.deepEqual(navigator(nav)(at("A"), at("", "outdoor", 45))!.nodes.map((n) => n.id), ["A", "O1", "O2"]);
 });
 
 test("merge joins graphs through link edges and drops links into graphs left out", () => {

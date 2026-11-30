@@ -13,6 +13,19 @@ export interface RoomRef {
   room: string;
 }
 
+/** A named place on the map that is not a room (bus stop, station, car park, artwork, sports field), in world metres. */
+export interface PoiRef {
+  kind: "stop" | "station" | "lot" | "art" | "sport";
+  name: string;
+  /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
+  sub: string;
+  x: number;
+  z: number;
+}
+
+/** What search finds and what the pin, Directions and routes take. */
+export type Spot = RoomRef | PoiRef;
+
 export interface UIState {
   /** Progress while buildings load or a floor plan renders; "" when idle. */
   loading: string;
@@ -22,9 +35,9 @@ export interface UIState {
   /** Selected building and its floors, top floor first. */
   building: { id: string; name: string; floors: { id: string; level: string }[] } | null;
   floor: string | null;
-  /** Room picked in search or on the map. */
-  place: RoomRef | null;
-  route: { busy: boolean; msg: string; from: RoomRef; to: RoomRef; meters?: number; via?: string } | null;
+  /** Room or place picked in search or on the map. */
+  place: Spot | null;
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; via?: string } | null;
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
   drone: boolean;
   layers: Record<Layer, boolean>;
@@ -38,9 +51,9 @@ export interface UIState {
 }
 
 export interface Actions {
-  search(q: string): RoomRef[];
-  pickRoom(r: RoomRef): void;
-  route(from: RoomRef, to: RoomRef): void;
+  search(q: string): Spot[];
+  pickRoom(r: Spot): void;
+  route(from: Spot, to: Spot): void;
   clearRoute(): void;
   clearPlace(): void;
   selectBuilding(id: string | null): void;

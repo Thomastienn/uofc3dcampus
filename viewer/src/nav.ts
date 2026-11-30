@@ -1,11 +1,11 @@
 import type { NavGraph, NavNode } from "../../schema/floorplan";
 import { graph, landmarks, route } from "./alt.ts";
 
-/** A room to route from or to: its space id, floor and world position. */
+/** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor". */
 export interface Place { id: string; floorId: string; x: number; z: number }
 
 /** Route finder over one building's NavGraph: landmarks are built once here, each query is then fast.
- *  A place is its space's node, else (labelled corridors have none) the nearest corridor node on its floor.
+ *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns null when a place has no node or the two are not connected. */
 export function navigator(nav: NavGraph) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
@@ -16,7 +16,7 @@ export function navigator(nav: NavGraph) {
     if (best === undefined)
       nav.nodes.forEach((n, i) => {
         const e = Math.hypot(n.point[0] - p.x, n.point[1] - p.z);
-        if (n.kind === "corridor" && n.floorId === p.floorId && e < d) (best = i), (d = e);
+        if ((n.kind === "corridor" || n.kind === "outdoor") && n.floorId === p.floorId && e < d) (best = i), (d = e);
       });
     return best;
   };

@@ -16,10 +16,11 @@ import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
 import type { Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
-import { merge, navigator } from "./nav";
+import { merge, navigator, type Place } from "./nav";
+import { findPois, norm, searchable } from "./poi";
 import { stairPieces } from "./stair";
 import { chase, heading, track, turnToward, type Track } from "./walk";
-import { bind, ui, type Layer, type RoomRef, type View } from "./ui/store";
+import { bind, ui, type Layer, type PoiRef, type RoomRef, type Spot, type View } from "./ui/store";
 import "./style.css";
 
 interface Layout {
@@ -387,6 +388,7 @@ async function loadMap() {
   ]);
   const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
   const { stops, stations, lots, trains } = head.marks;
+  places.push(...searchable(head.marks, []));
   instance(shelter, lambert, stops.filter((s) => s.shelter));
   instance(mergeGeometries(sign()), lambert, stops.filter((s) => !s.shelter));
   // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
@@ -914,12 +916,13 @@ async function drawCampus(c: NavGraph) {
   redraw();
 }
 
-// ---------- room search ----------
+// ---------- room and place search ----------
 
 const pinTag = document.createElement("div");
 pinTag.className = "tag pin";
 const pin = new CSS2DObject(pinTag);
-const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
+/** Map places search finds (poi.ts), filled as the map and the models load. */
+const places: PoiRef[] = [];
 const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef => ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0] });
 /** The scene's room for a UI room ref. */
 function resolve(r: RoomRef): [Built, BuiltFloor, Room] | null {
@@ -928,7 +931,7 @@ function resolve(r: RoomRef): [Built, BuiltFloor, Room] | null {
 }
 
 /** Rooms matching q (building code plus room, or the room alone), at most 30. */
-function search(query: string): RoomRef[] {
+function searchRooms(query: string): RoomRef[] {
   const q = norm(query), hits: RoomRef[] = [];
   if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
     if (hits.length >= 30) return hits;
@@ -936,6 +939,8 @@ function search(query: string): RoomRef[] {
   }
   return hits;
 }
+
+const search = (q: string): Spot[] => [...findPois(places, q), ...searchRooms(q)];
 
 /** Room tag element -> its room, for the click handler (MapControls takes the pointer, so tags get no clicks of their own). */
 const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
@@ -970,6 +975,16 @@ function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   look(new THREE.Vector3(x, b.group.position.y + f.group.position.y, z), 40, 1200);
 }
 
+function goToPoi(p: PoiRef) {
+  select(null, false);
+  ui.set({ place: p });
+  pinTag.textContent = p.name;
+  const y = ground3d.y(p.x, p.z);
+  pin.position.set(p.x, y + 1.5, p.z);
+  scene.add(pin);
+  look(new THREE.Vector3(p.x, y, p.z), 60, 1200);
+}
+
 // ---------- routing ----------
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
@@ -997,25 +1012,30 @@ const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.disp
 const clearRoute = () => (dropRoute(), ui.set({ route: null }));
 let routeToken = 0;
 
-async function routeTo(fromRef: RoomRef, toRef: RoomRef) {
+/** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
+function navPlace(s: Spot): Place | null {
+  if ("kind" in s) return { id: "", floorId: "outdoor", x: s.x, z: s.z }; // snaps to the nearest outdoor node
+  const r = resolve(s);
+  return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
+}
+
+async function routeTo(fromRef: Spot, toRef: Spot) {
   const t = ++routeToken;
   dropRoute();
-  const a = resolve(fromRef), z = resolve(toRef);
+  const a = navPlace(fromRef), z = navPlace(toRef);
   const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
   if (!a || !z) return say("That room is not loaded yet.");
-  const [b, f, to] = z, start = { f: a[1], r: a[2] };
   say("Finding a route…", true);
   let found;
   try {
-    const place = (fl: BuiltFloor, [, x, z, id]: Room) => ({ id, floorId: fl.id, x, z });
-    found = (await campusFinder())(place(start.f, start.r), place(f, to));
+    found = (await campusFinder())(a, z);
   } catch (e) {
     console.error(e);
     if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
     return;
   }
   if (t !== routeToken) return; // a newer route was asked for while this one waited
-  if (!found) return say("No route between these rooms.");
+  if (!found) return say("No route between these places.");
   routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
   routeLine.renderOrder = 10;
   scene.add(routeLine);
@@ -1025,7 +1045,7 @@ async function routeTo(fromRef: RoomRef, toRef: RoomRef) {
   const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
   ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters,
     via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
-  select(legs.length === 1 ? b.id : null, false);
+  select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
   if (floorIds.length === 1) showFloor(floorIds[0]);
   const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
   const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
@@ -1432,6 +1452,7 @@ addEventListener("blur", () => held.clear()); // keyup is lost while the window 
 /** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. `map`: loadMap, which also decodes Draco. */
 async function loadExteriors(map: Promise<unknown>) {
   const { models }: ModelManifest = await (await fetch("/models.json")).json();
+  places.push(...searchable({ stops: [], stations: [], lots: [], trains: [] }, models));
   const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
   const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
     try {
@@ -1499,7 +1520,7 @@ async function main() {
 
 bind({
   search,
-  pickRoom: (r) => { const s = resolve(r); if (s) goToRoom(...s); },
+  pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = resolve(r); if (s) goToRoom(...s); },
   route: routeTo,
   clearRoute,
   clearPlace: () => (pin.removeFromParent(), ui.set({ place: null }), redraw()),
