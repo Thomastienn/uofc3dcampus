@@ -1351,7 +1351,7 @@ labels.domElement.addEventListener("click", (e) => {
   const poi = hit && poiOf.get(hit);
   if (poi) return goToPoi(poi); // like picking it in search
   const id = hit?.dataset.id ?? null;
-  if (id || current) select(id);
+  if (id || current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 });
 
 // walk, follow and drone view: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
