@@ -911,7 +911,7 @@ const campusFinder = () =>
   (finder ??= Promise.all([...built.keys(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
     .then((gs) => navigator(merge(gs))));
 const ROUTE_Y = 0.5; // above the nav overlay
-const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls
+const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setHuman)
 let routeLine: Line2 | null = null;
 const routeMsg = $("rs");
 
@@ -1053,6 +1053,7 @@ function setHuman(on: boolean) {
   camera.near = on ? 0.1 : 1; // 1 m would clip the walls the walker passes
   // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
   for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (on ? SHELL_H : WALL_H) / 2));
+  routeMat.depthTest = on; // over walls on the map; behind them at eye level
   camera.updateProjectionMatrix();
   modeBtn.textContent = on ? "Map view" : "Walk view";
   walkHint.hidden = !on;
