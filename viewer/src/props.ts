@@ -178,6 +178,7 @@ export function seating(lines: Point[][], door: Point | null): BoxProp[] {
     const n = Math.floor(L / SEAT + 1e-9);
     for (let j = 0; j < n; j++) {
       const p = at(l, (L - (n - 1) * SEAT) / 2 + j * SEAT), [ux, uz] = face(p);
+      if (out.some((q) => q.y === r2(row * rise) && Math.hypot(q.x - p[0], q.z - p[1]) < SEAT / 2)) continue; // where two lines of a row overlap
       out.push(prop("seating", { x: p[0], z: p[1], ux, uz, w: SEAT, d: ROW }, { y: r2(row * rise) }));
     }
   }

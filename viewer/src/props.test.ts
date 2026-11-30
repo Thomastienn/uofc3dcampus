@@ -136,6 +136,12 @@ test("seating: a tall theatre rises within the storey, rows evenly", () => {
   assert.ok(Math.abs(ys[1] - 1.5 / 20) < 0.006);
 });
 
+test("seating: two overlapping lines of one row give one seat per place", () => {
+  const rows: Point[][] = Array.from({ length: 5 }, (_, i) => [[0, i], [10, i]]);
+  const seats = seating([...rows, [[8, 0], [16, 0]]], null).filter((p) => p.y === 0);
+  for (const p of seats) assert.ok(seats.every((q) => q === p || Math.hypot(q.x - p.x, q.z - p.z) >= 0.27));
+});
+
 test("no seating from ladders, catwalk rails or a few steps", () => {
   const rungs: Point[][] = Array.from({ length: 20 }, (_, i) => [[0, 0.3 * i], [0.5, 0.3 * i]]);
   const rails: Point[][] = [[[0, 0], [0, 6]], [[0.5, 0], [0.5, 6]], [[3, 0], [3, 20]], [[3.6, 0], [3.6, 20]], [[10, 0], [10, 20]], [[20, 0], [20, 20]]];
