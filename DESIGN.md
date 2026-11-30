@@ -12,7 +12,6 @@ colors:
   ink: "#000000"
   ink-secondary: "#474747"
   hairline: "#00000014"
-  tag-ink: "#1d232a"
 typography:
   headline:
     fontFamily: "Figtree, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
@@ -38,16 +37,15 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 400
   map-tag:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "11px"
-    fontWeight: 600
-    lineHeight: 1.4
+    fontFamily: "Figtree, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
+    fontSize: "12px"
+    fontWeight: 700
+    lineHeight: 1
 rounded:
   inner: "0.375rem"
   element: "0.625rem"
   container: "0.75rem"
   full: "9999px"
-  tag: "3px"
 spacing:
   half: "0.125rem"
   "1": "0.25rem"
@@ -91,11 +89,23 @@ components:
     backgroundColor: "{colors.card-white}"
     textColor: "{colors.ink}"
   map-tag:
-    backgroundColor: "{colors.tag-ink}"
-    textColor: "{colors.card-white}"
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.ink}"
     typography: "{typography.map-tag}"
-    rounded: "{rounded.tag}"
-    padding: "1px 5px"
+    rounded: "{rounded.full}"
+    padding: "0 0.5rem"
+    height: "1.5rem"
+  map-tag-room:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.inner}"
+    padding: "0.0625rem 0.25rem"
+  map-tag-pin:
+    backgroundColor: "{colors.route-orange}"
+    textColor: "{colors.card-white}"
+    rounded: "{rounded.full}"
+    padding: "0 0.75rem"
+    height: "1.75rem"
   minimap:
     backgroundColor: "{colors.card-white}"
     rounded: "{rounded.container}"
@@ -116,7 +126,7 @@ The system is the Astryx neutral theme with one change: the accent is the route 
 - White elevated surfaces over a full-bleed map; no chrome column.
 - One accent (route orange) for the route and primary actions only.
 - Lucide line icons at 18 px (16 px inside text buttons).
-- Map tags are a separate layer with their own system-ui type, not overlay type.
+- Map tags are white chips in the overlay's own type, so map and panels read as one app.
 - The camera recentres the map in the area the overlay leaves uncovered.
 
 ## Colors
@@ -135,7 +145,6 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - **Selected Gray** (selected-gray): the selected floor in the switcher.
 - **Ink** (ink) and **Ink Secondary** (ink-secondary): titles and body; subtitles, distances, hints.
 - **Hairline** (hairline): Astryx's 8% black border on inputs and dividers.
-- **Tag Ink** (tag-ink): map tag backgrounds at 80% alpha and room tag text.
 
 ### Named Rules
 **The One Accent Rule.** Route orange marks the route and the one primary action in view. Selection states stay neutral gray, not orange.
@@ -145,9 +154,8 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 ## Typography
 
 **Body Font:** Figtree (with -apple-system, Segoe UI, Roboto fallbacks), from the Astryx neutral theme.
-**Map Tag Font:** system-ui, sans-serif.
 
-**Character:** Figtree carries every overlay word in a quiet, rounded sans; map tags stay in the OS face so they read as part of the map, not the UI.
+**Character:** Figtree carries every word, overlay and map tags alike, in a quiet, rounded sans.
 
 ### Hierarchy
 - **Headline** (600, 1.25rem): panel titles, a room or building name (Heading level 2).
@@ -155,10 +163,10 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - **Body Large** (600, 1.0625rem, tabular numbers): the route summary, "N min walk · N m".
 - **Body** (400, 0.875rem; 1rem on coarse pointers under 1024 px): labels, list items, subtitles in Ink Secondary.
 - **Supporting** (400, 0.75rem): gesture and keyboard hints under a control.
-- **Map tag** (600, 11px on a 13px system-ui layer): building tags; room numbers are a smaller, lighter white chip.
+- **Map tag** (700, 12px `--font-size-sm`): building codes; the full building name beside it is 500 in Ink Secondary. Room numbers and POI names are 600; stop route numbers are 700 at `--font-size-xs`.
 
 ### Named Rules
-**The Two Type Worlds Rule.** Overlay text uses the theme's type tokens; map tags use system-ui. Never mix them.
+**The One Type World Rule.** Map tags and panels share the theme's type tokens (`--font-family-body`, `--font-size-sm`, `--color-text-primary`); no layer brings its own font.
 
 **The Tabular Distance Rule.** Any changing number (metres, minutes, node counts) uses tabular figures.
 
@@ -178,13 +186,14 @@ Depth comes from Astryx's layered shadows; surfaces have no borders against the 
 ### Shadow Vocabulary
 - **Medium** (`--shadow-med`): every persistent floating surface.
 - **Low** (`--shadow-low`): the loading and error status card.
+- **High** (`--shadow-high`): a hovered building tag and the picked room pin. Building and POI tags rest on medium; room tags are flat.
 
 ### Named Rules
 **The Float Rule.** A control over the map is a white surface with medium shadow, never an outlined or translucent panel.
 
 ## Shapes
 
-Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb fully round. Map tags are small 3 px chips so they stay distinct from the UI's softer corners.
+Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb fully round. Building, POI and pin tags are full pills; room numbers use the inner radius (0.375rem).
 
 ## Components
 
@@ -211,7 +220,12 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 Route summary in Body Large, a playback row (primary Play, fill slider, ghost speed "1×"), a secondary progress line, and a full-width Map / Follow / Walk segmented control with a supporting hint under it.
 
 ### Map Layer
-- **Tags:** dark ink chips at 80% alpha, white 11px semibold; variants tint the chip (stop, station, lot, off-campus). The destination pin is route orange.
+- **Building tags:** white card chip (`--color-background-card`), full pill, 1.5rem tall, medium shadow (high on hover), bold code. Within 400 m of the camera the full name follows in secondary text, medium weight, max 12rem with ellipsis.
+- **Not-placed buildings:** muted background, no shadow, 1px dashed `--color-border-emphasized` outline, secondary text. Still pickable, visibly provisional.
+- **POI tags** (stop, station, lot): the same chip with an 18px icon disc (Lucide bus, train-front, letter P as white-stroke SVG) on `--color-icon-blue`, `--color-icon-red` or `--color-icon-gray`. Stop route numbers are small `--color-icon-blue` pill badges at `--font-size-xs` bold. POIs pick nothing (default cursor).
+- **Room numbers:** flat chip, no shadow, 90% card background so it covers the number printed on the plan, inner radius, semibold 12px. Hover turns the text `--color-text-accent`.
+- **Picked room pin:** route orange (`--color-accent`) pill, 1.75rem tall, `--color-on-accent` text, high shadow, with a 6px downward pointer whose tip sits on the room. Offsets use the CSS `translate` property because CSS2DRenderer owns `transform`.
+- **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.
 - **Walker:** walker-blue dot with a white ring and soft shadow, fixed screen size, drawn over the route.
 
@@ -229,5 +243,5 @@ Route summary in Body Large, a playback row (primary Play, fill slider, ghost sp
 - **Don't** add a fixed side panel or a control column; it hides the map.
 - **Don't** use orange for selection states; the floor switcher and segmented control select in neutral.
 - **Don't** use walker blue on any control.
-- **Don't** set map tags in the overlay's Figtree, or overlay text in system-ui.
+- **Don't** give map tags their own font, size or ink; they use the overlay's type tokens.
 - **Don't** add borders to surfaces that elevation already separates.

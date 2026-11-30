@@ -13,8 +13,7 @@
       "selected-gray": { "role": "neutral", "displayName": "Selected Gray", "canonical": "#e2e2e2", "tonalRamp": ["#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1", "#ffffff"] },
       "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#000000", "tonalRamp": ["#000000", "#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1"] },
       "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#474747", "tonalRamp": ["#000000", "#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#00000014", "tonalRamp": ["#000000cc", "#00000099", "#00000066", "#00000040", "#00000029", "#00000014", "#0000000a", "#00000005"] },
-      "tag-ink": { "role": "neutral", "displayName": "Tag Ink", "canonical": "#1d232a", "tonalRamp": ["#0e1115", "#1d232a", "#323a44", "#4b5563", "#6b7480", "#9aa1aa", "#c9cdd2", "#eef0f2"] }
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#00000014", "tonalRamp": ["#000000cc", "#00000099", "#00000066", "#00000040", "#00000029", "#00000014", "#0000000a", "#00000005"] }
     },
     "typographyMeta": {
       "headline": { "displayName": "Headline", "purpose": "Panel titles: a room, building, Directions, Settings. 1.375rem on coarse pointers." },
@@ -22,11 +21,12 @@
       "body-large": { "displayName": "Body Large", "purpose": "Route summary (minutes and metres), tabular figures." },
       "body": { "displayName": "Body", "purpose": "Labels, list items, subtitles. 1rem on coarse pointers under 1024px." },
       "supporting": { "displayName": "Supporting", "purpose": "Gesture and keyboard hints under a control." },
-      "map-tag": { "displayName": "Map Tag", "purpose": "Building, stop and pin tags on the 3D map; system-ui, separate from overlay type." }
+      "map-tag": { "displayName": "Map Tag", "purpose": "Building, POI, room and pin tags on the 3D map; the overlay's Figtree at --font-size-sm (12px), same type tokens as the panels." }
     },
     "shadows": [
       { "name": "shadow-med", "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%)", "purpose": "Every persistent floating surface: search, details card, floor switcher, minimap." },
-      { "name": "shadow-low", "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 8px oklch(0 0 0 / 10%)", "purpose": "Transient loading or error status card." }
+      { "name": "shadow-low", "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 8px oklch(0 0 0 / 10%)", "purpose": "Transient loading or error status card." },
+      { "name": "shadow-high", "value": "0 4px 6px oklch(0 0 0 / 10%), 0 12px 24px oklch(0 0 0 / 15%)", "purpose": "Hovered building tag and the picked room pin." }
     ],
     "motion": [],
     "breakpoints": [
@@ -87,9 +87,9 @@
       "name": "Map Tag",
       "kind": "custom",
       "refersTo": "map-tag",
-      "description": "Building tag on the 3D map; the destination pin variant is route orange.",
-      "html": "<span class=\"ds-tag\">ICT</span> <span class=\"ds-tag ds-tag-pin\">ST 140</span>",
-      "css": ".ds-tag { display: inline-block; padding: 1px 5px; border-radius: 3px; background: #1d232acc; color: #fff; font: 600 11px/1.4 system-ui, sans-serif; white-space: nowrap; cursor: pointer; } .ds-tag:hover { background: #1d232a; } .ds-tag-pin { background: #c2410c; }"
+      "description": "White pill chips on the 3D map in the overlay's type: a building code (full name within 400 m), a POI with an icon disc and route badges, a flat room number, and the picked room as a route-orange pin pointing at the room.",
+      "html": "<span class=\"ds-tag\">ICT <span class=\"ds-name\">Information and Communications Technology</span></span> <span class=\"ds-tag ds-off\">OFF</span> <span class=\"ds-tag ds-poi\"><i></i>Stop <small>9</small></span> <span class=\"ds-tag ds-room\">140</span> <span class=\"ds-tag ds-pin\">ST 140</span>",
+      "css": ".ds-tag { position: relative; display: inline-flex; align-items: center; gap: 0.25rem; height: 1.5rem; padding: 0 0.5rem; border-radius: 9999px; background: #fff; box-shadow: 0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%); color: #000; font: 700 12px/1 Figtree, system-ui, sans-serif; white-space: nowrap; cursor: pointer; vertical-align: middle; } .ds-tag:hover { box-shadow: 0 4px 6px oklch(0 0 0 / 10%), 0 12px 24px oklch(0 0 0 / 15%); } .ds-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; color: #474747; font-weight: 500; } .ds-off { background: #f1f1f1; box-shadow: none; outline: 1px dashed #d4d4d4; color: #474747; } .ds-poi { padding-left: 0.1875rem; font-weight: 600; cursor: default; } .ds-poi i { width: 1.125rem; height: 1.125rem; border-radius: 9999px; background: #003978; } .ds-poi small { padding: 0.125rem 0.3125rem; border-radius: 9999px; background: #003978; color: #fff; font-size: 10px; font-weight: 700; } .ds-room { height: auto; padding: 0.0625rem 0.25rem; border-radius: 0.375rem; background: color-mix(in srgb, #fff 90%, transparent); box-shadow: none; font-weight: 600; } .ds-room:hover { color: #a02f00; } .ds-pin { height: 1.75rem; padding: 0 0.75rem; background: #c2410c; color: #fff; box-shadow: 0 4px 6px oklch(0 0 0 / 10%), 0 12px 24px oklch(0 0 0 / 15%); } .ds-pin::after { content: \"\"; position: absolute; top: 100%; left: 50%; translate: -50% -1px; border: 0.375rem solid transparent; border-bottom: 0; border-top-color: #c2410c; }"
     },
     {
       "name": "Route Walker",
@@ -107,13 +107,13 @@
       "White elevated surfaces over a full-bleed map; no chrome column.",
       "One accent (route orange) for the route and primary actions only.",
       "Lucide line icons at 18 px (16 px inside text buttons).",
-      "Map tags are a separate layer with their own system-ui type, not overlay type.",
+      "Map tags are white chips in the overlay's own type, so map and panels read as one app.",
       "The camera recentres the map in the area the overlay leaves uncovered."
     ],
     "rules": [
       { "name": "The One Accent Rule", "body": "Route orange marks the route and the one primary action in view. Selection states stay neutral gray, not orange.", "section": "colors" },
       { "name": "The Blue Is Position Rule", "body": "Walker blue is reserved for the walker's position; no control uses it.", "section": "colors" },
-      { "name": "The Two Type Worlds Rule", "body": "Overlay text uses the theme's type tokens; map tags use system-ui. Never mix them.", "section": "typography" },
+      { "name": "The One Type World Rule", "body": "Map tags and panels share the theme's type tokens (--font-family-body, --font-size-sm, --color-text-primary); no layer brings its own font.", "section": "typography" },
       { "name": "The Tabular Distance Rule", "body": "Any changing number (metres, minutes, node counts) uses tabular figures.", "section": "typography" },
       { "name": "The Float Rule", "body": "A control over the map is a white surface with medium shadow, never an outlined or translucent panel.", "section": "elevation" }
     ],
@@ -129,7 +129,7 @@
       "**Don't** add a fixed side panel or a control column; it hides the map.",
       "**Don't** use orange for selection states; the floor switcher and segmented control select in neutral.",
       "**Don't** use walker blue on any control.",
-      "**Don't** set map tags in the overlay's Figtree, or overlay text in system-ui.",
+      "**Don't** give map tags their own font, size or ink; they use the overlay's type tokens.",
       "**Don't** add borders to surfaces that elevation already separates."
     ]
   }
