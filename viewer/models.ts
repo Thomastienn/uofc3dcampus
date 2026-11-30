@@ -39,6 +39,8 @@ for (const dir of readdirSync(MODELS).sort()) {
 }
 // the train main.ts puts at stations: not a building, so no meta.json and not in the manifest
 if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");
+// interior props main.ts instances per floor (models/_interior/build_interior.py), no textures
+for (const f of readdirSync(MODELS + "_interior")) if (f.endsWith(".glb")) copy.add(MODELS + "_interior/" + f);
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

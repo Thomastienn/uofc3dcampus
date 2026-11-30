@@ -6,8 +6,8 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
-import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
-import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
+import type { BBox, BoxProp, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import { SHELL_H, type LayoutEntry } from "./building";
 import { clearOutside, drawFloor } from "./drawFloor";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
@@ -15,6 +15,7 @@ import { modelPosition } from "./model";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator } from "./nav";
+import { stairPieces, type Piece } from "./stair";
 import { heading, track, type Track } from "./walk";
 import "./style.css";
 
@@ -461,65 +462,117 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
 }
 
-// ---------- interior props (bake.ts, props.ts): placeholder shapes until the Blender models exist ----------
+// ---------- interior props (bake.ts, props.ts): models/_interior glbs; stairs, seating and rings built here ----------
 
-/** Unit shapes with the origin at the bottom centre, scaled per prop to w x height x d. */
-const unitBox = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-const wedge = unitBox.clone(); // ramp rising along local +z, so a stair shows its run
-for (let i = 0, p = wedge.attributes.position; i < p.count; i++) if (p.getZ(i) < 0 && p.getY(i) > 0.5) p.setY(i, 0);
-wedge.computeVertexNormals();
-/** Per kind: geometry, colour, height (m). "round" is a pillar drawn with curves. */
-const PROP: Record<string, [THREE.BufferGeometry, number, number]> = {
-  door: [unitBox, 0x8b5a2b, 2.1],
-  entrance: [unitBox, 0x5bb8e0, 2.4],
-  stair: [wedge, 0xea580c, WALL_H],
-  elevator: [mergeGeometries([unitBox, new THREE.BoxGeometry(0.5, 0.9, 0.1).translate(0, 0.45, 0.55)]), 0x9333ea, 2.4], // lip on the door side (+z)
-  pillar: [unitBox, 0x9ca3af, SHELL_H],
-  round: [new THREE.CylinderGeometry(0.5, 0.5, 1, 12).translate(0, 0.5, 0), 0x9ca3af, SHELL_H],
-  seating: [unitBox, 0x2563eb, 0.45],
-  washroom: [new THREE.CylinderGeometry(0.3, 0.3, 1, 12).translate(0, 0.5, 0), 0x14b8a6, 1],
-  void: [unitBox, 0xdc2626, 1],
-  shaft: [unitBox, 0x6b7280, SHELL_H],
+const unitBox = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); // origin at the bottom centre
+const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
+const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
+type Parts = [THREE.BufferGeometry, THREE.Material][];
+/** Lecture seat on a pedestal, facing -z (rows rise along +z, away from the stage). */
+const seat = mergeGeometries([
+  new THREE.BoxGeometry(0.48, 0.06, 0.44).translate(0, 0.44, -0.04),
+  new THREE.BoxGeometry(0.48, 0.46, 0.05).rotateX(0.2).translate(0, 0.7, 0.2),
+  new THREE.BoxGeometry(0.08, 0.41, 0.08).translate(0, 0.205, 0.05),
+]);
+const lambert = (color: number, o: THREE.MeshLambertMaterialParameters = {}): THREE.Material => new THREE.MeshLambertMaterial({ color, ...o });
+/** Procedural kinds, instanced like the glbs; colours from models/_interior/REFERENCE.md. */
+const PARTS: Record<string, Parts> = {
+  tier: [[unitBox, lambert(0x8e9196)]],
+  seat: [[seat, lambert(0x5f6b78)]],
+  shaft: [[unitBox, lambert(0xa8a8a3)]],
+  guard: [[unitBox, lambert(0x9fc4c8, { transparent: true, opacity: 0.3, depthWrite: false })]],
+  cap: [[unitBox, lambert(0xb5b8ba)]],
 };
-const propMats = Object.fromEntries(Object.entries(PROP).map(([k, [, c]]) => [k, new THREE.MeshLambertMaterial({ color: c })]));
+const stairMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const STAIR_COL: Record<Piece["part"], THREE.Color> = { step: new THREE.Color(0xa8a8a3), nosing: new THREE.Color(0x4a4d50), landing: new THREE.Color(0x9c958c), rail: new THREE.Color(0x4a4d50) };
 
-/** One instanced mesh per kind; rings (void rails, shaft walls) become one thin box per edge. */
-function propMeshes(props: Prop[]) {
-  const at = new Map<string, number[][]>(); // x, z, rot, w, height, d
-  const put = (k: string, v: number[]) => at.set(k, [...(at.get(k) ?? []), v]);
+/** models/_interior/<name>.glb (copied by models.ts), loaded once: each glb's meshes merged per material. */
+const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map(async (n) => {
+  const root = await loadGlb(`/models/_interior/${n}.glb`);
+  root.updateMatrixWorld();
+  const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh, mat = m.material as THREE.Material;
+    if (m.isMesh) by.set(mat, [...(by.get(mat) ?? []), m.geometry.clone().applyMatrix4(m.matrixWorld)]);
+  });
+  return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
+})).then(Object.fromEntries);
+
+/** One stair prop: stairPieces boxes in world space, vertex coloured, rising one storey. */
+function stairGeometry(p: BoxProp, m: THREE.Object3D) {
+  const parts = stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads).map((s) => {
+    const g = new THREE.BoxGeometry(s.w, s.h, s.d).rotateX(-(s.pitch ?? 0)).translate(s.x, s.y, s.z);
+    const c = STAIR_COL[s.part];
+    g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));
+    return g;
+  });
+  m.position.set(p.x, 0, p.z);
+  m.rotation.y = p.rot;
+  m.scale.setScalar(1);
+  m.updateMatrix();
+  return mergeGeometries(parts).applyMatrix4(m.matrix);
+}
+
+/** One instanced mesh per kind and material; one merged mesh for the floor's stairs. Rings: a shaft
+ * becomes one full-storey wall per edge, a void a glass guard with a steel cap. */
+function propMeshes(props: Prop[], glbs: Record<string, Parts>) {
+  const at = new Map<string, THREE.Matrix4[]>();
+  const m = new THREE.Object3D();
+  const put = (k: string, x: number, y: number, z: number, rot: number, sx = 1, sy = 1, sz = 1) => {
+    m.position.set(x, y, z);
+    m.rotation.y = rot;
+    m.scale.set(sx, sy, sz);
+    m.updateMatrix();
+    (at.get(k) ?? at.set(k, []).get(k)!).push(m.matrix.clone());
+  };
+  const stairs: THREE.BufferGeometry[] = [];
   for (const p of props) {
     if ("ring" in p) {
       p.ring.forEach(([ax, az], i) => {
         const [bx, bz] = p.ring[(i + 1) % p.ring.length];
-        put(p.kind, [(ax + bx) / 2, (az + bz) / 2, Math.atan2(az - bz, bx - ax), Math.hypot(bx - ax, bz - az), PROP[p.kind][2], p.kind === "void" ? 0.05 : 0.15]);
+        const x = (ax + bx) / 2, z = (az + bz) / 2, rot = Math.atan2(az - bz, bx - ax), l = Math.hypot(bx - ax, bz - az);
+        if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
+        else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
       });
       continue;
     }
-    const k = p.kind === "pillar" && p.round ? "round" : p.kind;
-    put(k, [p.x, p.z, p.rot, p.w ?? 1, PROP[k][2] + (p.y ?? 0), p.d ?? 1]); // seating: a step from the floor up to its row
+    const { x, z, rot, w = 1, d = 1 } = p;
+    if (p.kind === "stair") stairs.push(stairGeometry(p, m));
+    else if (p.kind === "seating") {
+      const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
+      if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
+      for (let i = 0; i < n; i++) {
+        const o = (i - (n - 1) / 2) * SEAT;
+        put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
+      }
+    } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
+    else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
+    else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
   }
-  const m = new THREE.Object3D();
-  return [...at].map(([k, list]) => {
-    const im = new THREE.InstancedMesh(PROP[k][0], propMats[k], list.length);
-    list.forEach(([x, z, rot, w, h, d], i) => {
-      m.position.set(x, 0, z);
-      m.rotation.y = rot;
-      m.scale.set(w, h, d);
-      m.updateMatrix();
-      im.setMatrixAt(i, m.matrix);
-    });
-    im.computeBoundingSphere();
-    return Object.assign(im, { name: "props" });
-  });
+  const out: THREE.Object3D[] = [...at].flatMap(([k, list]) =>
+    (glbs[k] ?? PARTS[k]).map(([geo, mat]) => {
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((mx, i) => im.setMatrixAt(i, mx));
+      im.computeBoundingSphere();
+      return im;
+    }));
+  if (stairs.length) {
+    const st = Object.assign(new THREE.Mesh(mergeGeometries(stairs), stairMat), { userData: { stair: true } });
+    st.scale.y = explode; // stairs rise one storey, so they stretch with the floor spacing (restackStairs)
+    out.push(st);
+  }
+  out.forEach((o) => (o.name = "props"));
+  return out;
 }
 
 /** Buildings whose props are in: fetched on first select or walk, since the floor files are large. */
 const propsIn = new Set<string>();
+const restackStairs = () => { for (const b of built.values()) b.group.traverse((o) => o.userData.stair && (o.scale.y = explode)); };
 function loadProps(b: Built) {
   if (propsIn.has(b.id)) return;
   propsIn.add(b.id);
   for (const f of b.floors)
-    fetch(`/floors/${f.id}.json`).then((r) => r.json()).then((d: { props?: Prop[] }) => (addAll(f.group, propMeshes(d.props ?? [])), redraw()), (e) => console.error(f.id, e));
+    Promise.all([fetch(`/floors/${f.id}.json`).then((r) => r.json()), kit]).then(([d, glbs]: [{ props?: Prop[] }, Record<string, Parts>]) => (addAll(f.group, propMeshes(d.props ?? [], glbs)), redraw()), (e) => console.error(f.id, e));
 }
 
 /** Run async tasks, n at a time. */
@@ -580,6 +633,7 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   explode = +(e.target as HTMLInputElement).value;
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
+  restackStairs();
   restackCampus?.();
   restackRoute();
   place();
