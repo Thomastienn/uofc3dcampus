@@ -1,0 +1,181 @@
+"""ART_MAGYAR_GATEWAY: "Magyar Centennial Gateway" (Roy J. Hamill, 1994), a Szekely-style gate in
+dark stainless steel with copper-orange folk-art cut-outs, donated by the Hungarian Veterans'
+Association; on the lawn west of University CTrain station (OSM node/2762720949).
+References in refpack/REFS.md.
+
+Run inside Blender (headless is fine), from any .blend:
+    import runpy; ns = runpy.run_path("/abs/models/ART_MAGYAR_GATEWAY/build.py"); result = ns["main"]()
+
+Frame: +X east, +Y north, +Z up, metres; origin = centre of the gate at ground (Esri aerial:
+1.9 m west and 1.3 m north of the OSM node, which marks the plaque in front of it), z = 0 = lawn.
+u runs along the gate from its south end to its north end (bearing BEARING); n is the facing
+direction, east-south-east (the front with the plaques).
+"""
+
+import math
+import os
+import sys
+
+import bmesh
+import numpy as np
+from mathutils import Vector, geometry
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import modelkit as mk  # noqa: E402
+
+CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
+OUT = os.environ.get("MK_OUT") or HERE
+REFS = 0                        # committable reference photos in refs/ (all view-only)
+O = {"centroid_latlon": [51.0795598, -114.12416], "osm": {"id": "node/2762720949"}}
+
+BEARING = 12.0          # gate axis, degrees east of north (Esri aerial) [seen]
+W = 6.8                 # panel length between the outer post faces (aerial roof ~7.2 m) [seen]
+POST, POST_D = 0.3, 0.7 # end posts: width along u, depth along n (side photo) [inferred]
+T = 0.2                 # panel thickness [inferred]
+Z_EAVE = 4.85           # eave (eave / roof length ~0.67 in the front photo) [seen]
+Z_RIDGE = 5.3
+HEIGHT = 5.8            # top of the end ornaments
+ROOF_U, ROOF_N = 3.6, 0.55   # roof half length and half depth (aerial ~7.2 x 1.1 m) [seen]
+DARK = "grey_dark"
+ORANGE = (0.86, 0.42, 0.24)  # neutral (236) x tint ~ sRGB (203, 99, 57), copper-orange [seen]
+
+_b = math.radians(BEARING)
+U = np.array([math.sin(_b), math.cos(_b), 0.0])
+N = np.array([math.cos(_b), -math.sin(_b), 0.0])     # U x Z = N, so CCW in (u, z) faces +N
+Z = np.array([0.0, 0.0, 1.0])
+
+
+def p(u, n, z):
+    return U * u + N * n + Z * z
+
+
+def uv(B, tile):
+    if tile in mk.TRIM["swatches"]:
+        u, v = mk.TRIM["swatches"][tile]["uv"]
+        return (u, 1 - v)
+    b, t = B.strip(tile)
+    return (0.5, (b + t) / 2)
+
+
+def face(B, pts, tile=DARK, tint=(1, 1, 1), facing=None):
+    f = B.face([tuple(map(float, q)) for q in pts], [uv(B, tile)] * len(pts), tint,
+               None if facing is None else tuple(map(float, facing)))
+    if len(pts) > 4:
+        bmesh.ops.triangulate(B.bm, faces=[f])
+
+
+def area(loop):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(loop, loop[1:] + loop[:1])) / 2
+
+
+def arc(cu, cz, r, a0, a1, n):
+    return [(cu + r * math.cos(a0 + (a1 - a0) * i / n), cz + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+
+
+def holed_plate(B, outer, holes, n0, n1, tile=DARK):
+    """Plate in the (u, z) plane between n0 (back) and n1 (front), with holes; side faces included."""
+    loops = [outer] + holes
+    loops = [lp if area(lp) > 0 else lp[::-1] for lp in loops]          # all CCW
+    flat = [pt for lp in loops for pt in lp]
+    tris = geometry.tessellate_polygon([[Vector((u, z, 0)) for u, z in lp] for lp in loops])
+    for tri in tris:
+        q = [flat[i] for i in tri]
+        face(B, [p(u, n1, z) for u, z in q], tile, facing=N)
+        face(B, [p(u, n0, z) for u, z in q], tile, facing=-N)
+    for k, lp in enumerate(loops):
+        s = 1 if k == 0 else -1                                          # holes: sides face into the hole
+        for a, b in zip(lp, lp[1:] + lp[:1]):
+            du, dz = b[0] - a[0], b[1] - a[1]
+            face(B, [p(a[0], n0, a[1]), p(b[0], n0, b[1]), p(b[0], n1, b[1]), p(a[0], n1, a[1])], tile,
+                 facing=(U * dz - Z * du) * s)
+
+
+def box(B, u0, u1, n0, n1, z0, z1, tile=DARK, tint=(1, 1, 1), bottom=False):
+    c = [p(u, n, 0) for u, n in ((u0, n0), (u1, n0), (u1, n1), (u0, n1))]
+    for i in range(4):
+        a, b = c[i], c[(i + 1) % 4]
+        face(B, [a + Z * z0, b + Z * z0, b + Z * z1, a + Z * z1], tile, tint,
+             facing=(a + b) / 2 - p((u0 + u1) / 2, (n0 + n1) / 2, 0))
+    face(B, [q + Z * z1 for q in c], tile, tint, facing=Z)
+    if bottom:
+        face(B, [q + Z * z0 for q in c], tile, tint, facing=-Z)
+
+
+def accent(B, pts_uz, z_off=0.0):
+    """Copper-orange cut-out shape laid on both faces of the panel."""
+    for nn, f in ((T / 2 + 0.012, N), (-T / 2 - 0.012, -N)):
+        face(B, [p(u, nn, z + z_off) for u, z in pts_uz], "neutral", ORANGE, facing=f)
+
+
+def diamond(cu, cz, s):
+    return [(cu, cz - s), (cu + s * 0.8, cz), (cu, cz + s), (cu - s * 0.8, cz)]
+
+
+def gate(B):
+    h = W / 2
+    u_in0, u_in1 = -h + POST, h - POST
+    # panel between the posts: round window over the small door, and the ring gap round the big fan
+    win = arc(-h + 1.15, 3.4, 0.45, 0, 2 * math.pi, 12)[:-1]                       # [seen]
+    cu, cz = -h + 4.3, 2.1                                                           # big arch centre [seen]
+    gap = arc(cu, cz, 2.15, 0, math.pi, 12) + arc(cu, cz, 1.95, math.pi, 0, 12)
+    holed_plate(B, [(u_in0, 0.0), (u_in1, 0.0), (u_in1, Z_EAVE - 0.1), (u_in0, Z_EAVE - 0.1)], [win, gap], -T / 2, T / 2)
+    # end posts, with an orange strip of symbols on their outer ends (side photo)
+    for u0, u1, s in ((-h, -h + POST, -1), (h - POST, h, 1)):
+        box(B, u0, u1, -POST_D / 2, POST_D / 2, -0.1, Z_EAVE - 0.1)
+        ue = u0 if s < 0 else u1
+        face(B, [p(ue + s * 0.01, n, z) for n, z in ((-0.15, 0.9), (0.15, 0.9), (0.15, 4.5), (-0.15, 4.5))][::(1 if s > 0 else -1)],
+             "neutral", ORANGE, facing=U * s)
+    # copper-orange cut-outs: disc in the small door, tulips on the fan, three small ones under the door
+    accent(B, arc(-h + 1.15, 2.15, 0.35, 0, 2 * math.pi, 8)[:-1])
+    for r, a in [(1.45, 20), (1.45, 55), (1.45, 90), (1.45, 125), (1.45, 160), (0.75, 45), (0.75, 135), (0.75, -60)]:
+        accent(B, diamond(cu + r * math.cos(math.radians(a)), cz + r * math.sin(math.radians(a)), 0.26))
+    for du in (-0.3, 0.0, 0.3):
+        accent(B, diamond(-h + 1.15 + du, 1.45, 0.12))
+
+
+def roof(B):
+    ru, rn, ze, zr = ROOF_U, ROOF_N, Z_EAVE, Z_RIDGE
+    face(B, [p(-ru, -rn, ze - 0.2), p(ru, -rn, ze - 0.2), p(ru, rn, ze - 0.2), p(-ru, rn, ze - 0.2)], facing=-Z)   # soffit
+    for s in (1, -1):                                                    # orange fascia band front and back
+        face(B, [p(-ru, s * rn, ze - 0.2), p(ru, s * rn, ze - 0.2), p(ru, s * rn, ze + 0.1), p(-ru, s * rn, ze + 0.1)],
+             "neutral", ORANGE, facing=N * s)
+        face(B, [p(-ru, s * rn, ze + 0.1), p(ru, s * rn, ze + 0.1), p(ru, 0, zr), p(-ru, 0, zr)], "metal_light",
+             facing=N * s + Z * 2)
+    for s in (1, -1):                                                    # gable ends
+        face(B, [p(s * ru, -rn, ze - 0.2), p(s * ru, rn, ze - 0.2), p(s * ru, rn, ze + 0.1), p(s * ru, 0, zr),
+                 p(s * ru, -rn, ze + 0.1)], facing=U * s)
+        for nn, f in ((0.01, N), (-0.01, -N)):                           # crest ornaments at both ends
+            face(B, [p(s * (ru - 0.35), nn, zr - 0.05), p(s * (ru - 0.05), nn, zr - 0.05), p(s * (ru - 0.2), nn, HEIGHT)],
+                 "neutral", ORANGE, facing=f)
+
+
+def build():
+    B = mk.Builder()
+    gate(B)
+    roof(B)
+    face(B, [p(-3.8, -0.8, 0.03), p(3.8, -0.8, 0.03), p(3.8, 0.8, 0.03), p(-3.8, 0.8, 0.03)], "concrete", (0.95, 0.85, 0.8), facing=Z)  # pinkish paver strip
+    # plaque box with the orange tulip, ~4.7 m in front of the gate (aerial, photos)
+    box(B, -0.45, 0.0, 4.5, 4.95, -0.1, 0.45)
+    face(B, [p(u, 4.96, z) for u, z in diamond(-0.225, 0.22, 0.15)], "neutral", ORANGE, facing=N)
+    return B
+
+
+# ----------------------------------------------------------------- pipeline ----
+def main(render=True, max_tris=1500, max_bytes=250_000):
+    mk.reset()
+    obj = mk.finish(build(), CODE)
+    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+                         name="Magyar Centennial Gateway", artist="Roy J. Hamill", year=1994)
+    if render:
+        mk.render_setup()
+        front = p(-1.0, 16.0, 2.0)
+        mk.render(os.path.join(OUT, "renders", "overview.png"), (tuple(p(-9.0, 11.0, 6.0)), (0.0, 0.0, 2.4), 35.0), (960, 640))
+        # roughly the view of the view-only waymarking front photo
+        mk.render(os.path.join(OUT, "renders", "view_only", "wm_front.png"), (tuple(front), tuple(p(0.3, 0, 2.6)), 35.0), (700, 525))
+    return meta
+
+
+if __name__ == "__main__":
+    main()

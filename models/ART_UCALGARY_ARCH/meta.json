@@ -1,0 +1,29 @@
+{
+  "building": "ART_UCALGARY_ARCH",
+  "centroid_latlon": [
+    51.0750891,
+    -114.1287239
+  ],
+  "height_m": 11.3,
+  "triangles": 184,
+  "bytes": 4164,
+  "bytes_with_texture": 164296,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 2,
+  "osm": "node/2762720954",
+  "name": "The Arch (University of Calgary Arch)",
+  "artist": "Bob Loov, Brian Hope",
+  "year": 1967
+}
