@@ -11,13 +11,18 @@ export const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
 const REACH = 1500;
 const MODEL_KINDS: Record<string, PoiRef["kind"]> = { ART: "art", SPT: "sport" };
 
+/** A map tag's place: bus stop, station or car park (Marks). */
+export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,
+  sub: ["Bus stop", s.ref].filter(Boolean).join(" ") + (s.routes ? ` · Routes ${s.routes}` : "") });
+export const stationRef = (s: Marks["stations"][number]): PoiRef => ({ kind: "station", name: s.name, sub: "Train station", x: s.x, z: s.z });
+export const lotRef = (l: Marks["lots"][number]): PoiRef => ({ kind: "lot", name: l.name, sub: "Parking", x: l.x, z: l.z });
+
 /** Searchable places within REACH, one per kind, name and description (OSM maps some twice). */
 export function searchable(marks: Marks, models: BuildingModel[]): PoiRef[] {
   const all: PoiRef[] = [
-    ...marks.stops.map((s): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,
-      sub: ["Bus stop", s.ref].filter(Boolean).join(" ") + (s.routes ? ` · Routes ${s.routes}` : "") })),
-    ...marks.stations.map((s): PoiRef => ({ kind: "station", name: s.name, sub: "Train station", x: s.x, z: s.z })),
-    ...marks.lots.map((l): PoiRef => ({ kind: "lot", name: l.name, sub: "Parking", x: l.x, z: l.z })),
+    ...marks.stops.map(stopRef),
+    ...marks.stations.map(stationRef),
+    ...marks.lots.map(lotRef),
     ...models.flatMap((m): PoiRef[] => {
       const kind = MODEL_KINDS[m.code.split("_")[0]];
       if (!kind || !m.name) return [];

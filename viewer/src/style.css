@@ -63,11 +63,10 @@ canvas {
     inset: -0.625rem -0.25rem;
   }
 }
-/* bus stops, stations and car parks: an icon disc (lucide bus, train-front, letter P) and the name; they pick nothing */
+/* bus stops, stations and car parks: an icon disc (lucide bus, train-front, letter P) and the name */
 .tag.poi {
   padding-left: 0.1875rem;
   font-weight: var(--font-weight-semibold);
-  cursor: default;
 }
 .tag.poi::before {
   content: "";

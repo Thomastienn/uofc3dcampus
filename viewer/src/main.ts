@@ -17,7 +17,7 @@ import { modelPosition } from "./model";
 import type { Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator, type Place } from "./nav";
-import { findPois, norm, searchable } from "./poi";
+import { findPois, lotRef, norm, searchable, stationRef, stopRef } from "./poi";
 import { stairPieces } from "./stair";
 import { chase, heading, track, turnToward, type Track } from "./walk";
 import { bind, ui, type Layer, type PoiRef, type RoomRef, type Spot, type View } from "./ui/store";
@@ -302,6 +302,8 @@ async function readBin<H>(url: string) {
 
 /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
 const pois = new THREE.Group();
+/** Place tag element -> its place, for the click handler (like roomOf). */
+const poiOf = new WeakMap<Element, PoiRef>();
 scene.add(pois);
 const at = new THREE.Vector3();
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -432,9 +434,10 @@ async function loadMap() {
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
     ground.add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
   }
-  const tag = (cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) => {
+  const tag = (p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) => {
     const el = document.createElement("div");
     el.className = `tag poi ${cls}`;
+    poiOf.set(el, p);
     el.textContent = text;
     if (routes) {
       el.title = `Routes ${routes}`;
@@ -445,9 +448,9 @@ async function loadMap() {
     o.userData.near = near;
     pois.add(o);
   };
-  for (const s of stops) tag("stop", s.name, s.x, 3.5, s.z, 320, s.routes);
-  for (const l of lots) tag("lot", l.name, l.x, 1, l.z, 420);
-  for (const s of stations) tag("station", s.name, s.x, 6, s.z, Infinity);
+  for (const s of stops) tag(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
+  for (const l of lots) tag(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
+  for (const s of stations) tag(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
   zoomTags();
   renderer.shadowMap.needsUpdate = true;
   redraw();
@@ -980,7 +983,7 @@ function goToPoi(p: PoiRef) {
   ui.set({ place: p });
   pinTag.textContent = p.name;
   const y = ground3d.y(p.x, p.z);
-  pin.position.set(p.x, y + 1.5, p.z);
+  pin.position.set(p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
   scene.add(pin);
   look(new THREE.Vector3(p.x, y, p.z), 60, 1200);
 }
@@ -1336,7 +1339,7 @@ function drawMini(x: number, z: number, seg: number) {
   c.stroke();
 }
 
-// map view: click a tag to pick its building, empty map for the whole campus.
+// map view: click a tag to pick its building, room or place, empty map for the whole campus.
 // MapControls captures the pointer, so the click lands on the labels layer, not the tag.
 let down: { x: number; y: number } | null = null;
 labels.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
@@ -1345,7 +1348,8 @@ labels.domElement.addEventListener("click", (e) => {
   const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
   const room = hit && roomOf.get(hit);
   if (room) return goToRoom(...room); // like picking it in the room search
-  if (hit?.classList.contains("poi")) return; // stops, lots and stations pick nothing
+  const poi = hit && poiOf.get(hit);
+  if (poi) return goToPoi(poi); // like picking it in search
   const id = hit?.dataset.id ?? null;
   if (id || current) select(id);
 });
