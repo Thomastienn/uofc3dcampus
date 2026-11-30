@@ -15,3 +15,6 @@ Not fixed on this branch: they belong to the building models.
 | CHE cmp render | `models/CHE/renders/cmp_ref1_qyd_aerial.jpg` still shows the CHE-AB bridge one floor low | bridge raised in this branch | Re-render CHE with its ref1 camera and rerun cmp.sh |
 | Field 3/4 light poles | ~8 light poles clear on the aerial, not in OSM, not modelled | Esri aerial | Add to a new `SPT_FIELD_3_4` like Field 5's poles if aerial evidence is enough |
 | SPT_ ground heights | Every SPT_ object reads its own ground from `data/terrain.json` | sportkit.py | Rebuild all SPT_ sites if terrain.json changes |
+| Field 6 north sideline | White scorer hut with grey flat-roofed part (~18 x 4.5 m), shed (~6 x 10 m), two team benches: taken by neither the sports nor the section-6 agent | Esri aerial only; no City 3D entry | Model as part of SPT_FIELD_6 or a new STR_ folder once a photo confirms it |
+| MS north vestibule | MS models it as a glass box; photo shows cream walls with a dark fascia canopy | Street View (view only) | Fix in MS/build.py |
+| STR_HUT_ES | Not checked for clipping into the ES model (OSM leaves a 4.5 m gap) | | Ray test against ES.glb |
