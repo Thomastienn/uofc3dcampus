@@ -7,6 +7,7 @@
     "build": "tsc --noEmit && node bake.ts && node bakeRaster.ts && node models.ts && vite build",
     "bake": "node bake.ts && node bakeRaster.ts",
     "models": "node models.ts",
+    "phone": "npm run build && vite preview --host",
     "bench": "node bench.ts",
     "check": "tsc --noEmit",
     "test": "node --test src/*.test.ts"
