@@ -3,8 +3,6 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  font: 13px/1.4 system-ui, sans-serif;
-  color: #1d232a;
 }
 canvas {
   display: block;
@@ -13,6 +11,8 @@ canvas {
   position: absolute;
   inset: 0;
   z-index: 0; /* CSS2DRenderer gives tags z-indexes; contain them so the panels stay on top */
+  font: 13px/1.4 system-ui, sans-serif; /* map tags only: the overlay takes the theme's type */
+  color: #1d232a;
 }
 .labels.hidden .tag {
   display: none;
@@ -64,228 +64,93 @@ canvas {
   font-size: 9px;
   font-weight: 500;
 }
-.panel {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 240px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: #ffffffee;
-  box-shadow: 0 1px 4px #0003;
-  display: grid;
-  gap: 8px;
-}
-.panel h1 {
-  margin: 0;
-  font-size: 15px;
-}
-.panel summary {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 12px;
-  align-items: center;
-  list-style: none;
-  cursor: pointer;
-}
-.panel summary::-webkit-details-marker {
-  display: none;
-}
-/* drawn chevron: down when folded, up when open */
-.panel summary::after {
-  content: "";
-  grid-area: 1 / 2 / 3 / 3;
-  width: 7px;
-  height: 7px;
-  margin-right: 2px;
-  border: solid #5a6570;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.panel details[open] > summary::after {
-  transform: translateY(2px) rotate(-135deg);
-}
-.panel summary:focus-visible {
-  outline: 2px solid #c2410c;
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-.panel .body {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-.panel p {
-  margin: 0;
-}
-.panel label {
-  display: grid;
-  gap: 2px;
-}
-.panel select,
-.panel input[type="range"] {
-  width: 100%;
-}
-.panel fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.panel fieldset label {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.status {
-  color: #5a6570;
-}
-.hint {
-  color: #5a6570;
-  font-size: 12px;
-}
 .tag.pin {
   background: #c2410c;
   pointer-events: none;
 }
-.results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-height: 200px;
+/* React overlay (ui/App.tsx): floats over the map and only takes the pointer where it draws */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.overlay > * {
+  pointer-events: auto;
+}
+.ui-left {
+  position: absolute;
+  top: var(--spacing-3);
+  left: var(--spacing-3);
+  width: 25rem;
+  max-height: calc(100dvh - 2 * var(--spacing-3));
+  pointer-events: none;
+}
+.ui-left > * {
+  pointer-events: auto;
+}
+.ui-search {
+  border-radius: var(--radius-container);
+}
+.ui-results {
+  max-height: min(50dvh, 22rem);
+}
+.ui-card {
   overflow-y: auto;
 }
-.results:empty {
-  display: none;
+.ui-status {
+  align-self: start;
 }
-.results button {
-  width: 100%;
-  padding: 4px 6px;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.results button:hover,
-.results button:focus-visible {
-  background: #e6ebf0;
-}
-.nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 8px;
-  font-size: 12px;
-}
-.nav span {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.nav i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex: none;
-}
-.walk {
+.ui-floors {
   position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  width: min(560px, calc(100% - 24px));
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: #ffffffee;
-  box-shadow: 0 1px 4px #0003;
-  display: grid;
-  gap: 4px;
-}
-.walk p {
-  margin: 0;
-}
-.walk .status {
-  font-variant-numeric: tabular-nums;
-}
-.walk-row {
+  right: var(--spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 50dvh;
   display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.walk-row input {
-  flex: 1;
-  min-width: 0;
-  accent-color: #c2410c;
-}
-.walk button,
-.panel .body > button {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid #c5ccd3;
-  border-radius: 4px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.walk button:hover,
-.panel .body > button:hover {
-  background: #e6ebf0;
-}
-.walk button:focus-visible,
-.panel .body > button:focus-visible {
-  outline: 2px solid #c2410c;
-  outline-offset: 1px;
-}
-.walk [aria-pressed="true"],
-.walk [aria-pressed="true"]:hover {
-  background: #c2410c;
-  border-color: #c2410c;
-  color: #fff;
-}
-.views {
-  display: flex;
-}
-.views button {
-  border-radius: 0;
-}
-.views button + button {
-  border-left: 0;
-}
-.views button:first-child {
-  border-radius: 4px 0 0 4px;
-}
-.views button:last-child {
-  border-radius: 0 4px 4px 0;
-}
-.walk .icon {
-  width: 30px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-}
-.icon svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
 }
 .minimap {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  z-index: 1;
   width: 180px;
   height: 180px;
-  border-radius: 6px;
-  background: #ffffffee;
-  box-shadow: 0 1px 4px #0003;
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  box-shadow: var(--shadow-med);
   pointer-events: none;
 }
-.walk[hidden],
 .minimap[hidden] {
   display: none;
+}
+/* phones: search spans the top, details go in the bottom sheet; minimap and floors sit under the search */
+@media (max-width: 640px) {
+  .ui-left {
+    top: var(--spacing-2);
+    left: var(--spacing-2);
+    right: var(--spacing-2);
+    width: auto;
+  }
+  /* top and max-height come from App: between the search and the sheet */
+  .ui-floors {
+    right: var(--spacing-2);
+    transform: none;
+  }
+  .ui-results {
+    max-height: 30dvh;
+  }
+  /* in map view the minimap only repeats the map under it */
+  .minimap[data-view="map"] {
+    display: none;
+  }
+  .minimap {
+    top: calc(var(--spacing-2) + 4.5rem);
+    left: var(--spacing-2);
+    right: auto;
+    width: 120px;
+    height: 120px;
+  }
 }
 .labels.looking,
 .labels.flying {
@@ -298,64 +163,4 @@ canvas {
 /* walk view: tags are not depth-tested, so they would show through every wall; the walk readout names the building and floor */
 .labels.looking .tag {
   display: none;
-}
-/* touch: finger-sized targets */
-@media (pointer: coarse) {
-  .panel summary {
-    min-height: 32px;
-  }
-  .results button {
-    padding: 10px 8px;
-  }
-  .panel fieldset label {
-    min-height: 32px;
-  }
-  .walk button,
-  .panel .body > button {
-    height: 40px;
-  }
-  .walk .icon {
-    width: 40px;
-  }
-}
-/* phones: the panel spans the top, so the minimap sits above the playback bar */
-@media (max-width: 560px) {
-  .panel {
-    top: 8px;
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-height: calc(100dvh - 16px);
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding: 10px 12px;
-  }
-  /* folded: a compact chip in the corner, not a bar across the map */
-  .panel:has(> details:not([open])) {
-    right: auto;
-  }
-  /* 16px stops iOS zooming the page when a field takes focus */
-  .panel input,
-  .panel select {
-    font-size: 16px;
-  }
-  .walk {
-    bottom: 8px;
-    width: calc(100% - 16px);
-  }
-  /* the scrubber gets its own full-width row so it stays usable */
-  .walk-row {
-    flex-wrap: wrap;
-  }
-  .walk-row input {
-    order: -1;
-    flex-basis: 100%;
-  }
-  .minimap {
-    top: auto;
-    bottom: 150px;
-    right: 8px;
-    width: 120px;
-    height: 120px;
-  }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "campus",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#c2410c",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "da5a4286993874b00c7e107dae0439a8c01dc2448693ac4a5396905a6458bba5"
+}

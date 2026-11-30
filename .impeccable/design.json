@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "title": "Design System: Campus Finder",
+  "extensions": {
+    "colorMeta": {
+      "route-orange": { "role": "primary", "displayName": "Route Orange", "canonical": "#c2410c", "tonalRamp": ["#3a1100", "#5e1d00", "#7e2300", "#a02f00", "#c2410c", "#e3714a", "#ebcdc3", "#fbeee9"] },
+      "route-orange-muted": { "role": "primary", "displayName": "Route Orange Muted", "canonical": "#ebcdc3", "tonalRamp": ["#3a1100", "#5e1d00", "#7e2300", "#a02f00", "#c2410c", "#e3714a", "#ebcdc3", "#fbeee9"] },
+      "route-orange-text": { "role": "primary", "displayName": "Route Orange Text", "canonical": "#a02f00", "tonalRamp": ["#3a1100", "#5e1d00", "#7e2300", "#a02f00", "#c2410c", "#e3714a", "#ebcdc3", "#fbeee9"] },
+      "walker-blue": { "role": "secondary", "displayName": "Walker Blue", "canonical": "#1d4ed8", "tonalRamp": ["#0b1a4a", "#122a78", "#1a3ca8", "#1d4ed8", "#4a74e6", "#7c9bef", "#b3c6f7", "#e6edfd"] },
+      "card-white": { "role": "neutral", "displayName": "Card White", "canonical": "#ffffff", "tonalRamp": ["#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1", "#ffffff"] },
+      "body-gray": { "role": "neutral", "displayName": "Body Gray", "canonical": "#f1f1f1", "tonalRamp": ["#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1", "#ffffff"] },
+      "selected-gray": { "role": "neutral", "displayName": "Selected Gray", "canonical": "#e2e2e2", "tonalRamp": ["#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#000000", "tonalRamp": ["#000000", "#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1"] },
+      "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#474747", "tonalRamp": ["#000000", "#1b1b1b", "#303030", "#474747", "#919191", "#d4d4d4", "#e2e2e2", "#f1f1f1"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#00000014", "tonalRamp": ["#000000cc", "#00000099", "#00000066", "#00000040", "#00000029", "#00000014", "#0000000a", "#00000005"] },
+      "tag-ink": { "role": "neutral", "displayName": "Tag Ink", "canonical": "#1d232a", "tonalRamp": ["#0e1115", "#1d232a", "#323a44", "#4b5563", "#6b7480", "#9aa1aa", "#c9cdd2", "#eef0f2"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Panel titles: a room, building, Directions, Settings. 1.375rem on coarse pointers." },
+      "title": { "displayName": "Title", "purpose": "Settings section names above a divider." },
+      "body-large": { "displayName": "Body Large", "purpose": "Route summary (minutes and metres), tabular figures." },
+      "body": { "displayName": "Body", "purpose": "Labels, list items, subtitles. 1rem on coarse pointers under 1024px." },
+      "supporting": { "displayName": "Supporting", "purpose": "Gesture and keyboard hints under a control." },
+      "map-tag": { "displayName": "Map Tag", "purpose": "Building, stop and pin tags on the 3D map; system-ui, separate from overlay type." }
+    },
+    "shadows": [
+      { "name": "shadow-med", "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%)", "purpose": "Every persistent floating surface: search, details card, floor switcher, minimap." },
+      { "name": "shadow-low", "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 8px oklch(0 0 0 / 10%)", "purpose": "Transient loading or error status card." }
+    ],
+    "motion": [],
+    "breakpoints": [
+      { "name": "narrow", "value": "640px" },
+      { "name": "touch-type", "value": "(width < 1024px) and (pointer: coarse)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Search Bar",
+      "kind": "input",
+      "refersTo": "search-bar",
+      "description": "Floating search card at the top with a ghost Settings button inside it.",
+      "html": "<div class=\"ds-search\"><label class=\"ds-search-field\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search a room or building\" aria-label=\"Search rooms and buildings\"></label><button class=\"ds-icon-ghost\" aria-label=\"Settings\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; width: 25rem; background: #fff; border-radius: 0.75rem; box-shadow: 0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%); font-family: Figtree, system-ui, sans-serif; } .ds-search-field { flex: 1; display: flex; align-items: center; gap: 0.5rem; height: 2rem; padding: 0 0.625rem; border: 1px solid #00000014; border-radius: 0.625rem; color: #474747; } .ds-search-field:focus-within { outline: 2px solid #c2410c; outline-offset: 1px; } .ds-search-field input { flex: 1; border: 0; outline: 0; background: none; font: inherit; font-size: 0.875rem; color: #000; } .ds-icon-ghost { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 0.625rem; background: none; color: #000; cursor: pointer; } .ds-icon-ghost:hover { background: #f1f1f1; } .ds-icon-ghost:focus-visible { outline: 2px solid #c2410c; outline-offset: 1px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one route-orange action in a panel (Directions, Play).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"3 11 22 2 13 21 11 13 3 11\"/></svg>Directions</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.375rem; height: 2rem; padding: 0 0.75rem; border: 0; border-radius: 0.625rem; background: #c2410c; color: #fff; font: 500 0.875rem Figtree, system-ui, sans-serif; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: #a02f00; } .ds-btn-primary:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button-ghost",
+      "description": "Close, Back and Settings: no fill at rest.",
+      "html": "<button class=\"ds-icon-ghost\" aria-label=\"Close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button>",
+      "css": ".ds-icon-ghost { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 0.625rem; background: none; color: #000; cursor: pointer; } .ds-icon-ghost:hover { background: #f1f1f1; } .ds-icon-ghost:focus-visible { outline: 2px solid #c2410c; outline-offset: 1px; }"
+    },
+    {
+      "name": "Details Card",
+      "kind": "card",
+      "refersTo": "floating-card",
+      "description": "Desktop context card under the search; on phones the same content sits in a scrim-less bottom sheet.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-head\"><div><h2>ST 140</h2><p>From MS 211</p></div><button class=\"ds-icon-ghost\" aria-label=\"Close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div><p class=\"ds-summary\">1 min walk · 111 m</p><p>via MS › ST</p></div>",
+      "css": ".ds-card { width: 25rem; padding: 1rem; background: #fff; border-radius: 0.75rem; box-shadow: 0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%); font: 400 0.875rem Figtree, system-ui, sans-serif; color: #474747; } .ds-card-head { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.75rem; } .ds-card-head > div { flex: 1; } .ds-card h2 { margin: 0 0 0.125rem; font-size: 1.25rem; font-weight: 600; line-height: 1.4; color: #000; } .ds-card p { margin: 0; } .ds-summary { font-size: 1.0625rem; font-weight: 600; color: #000; font-variant-numeric: tabular-nums; } .ds-icon-ghost { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 0.625rem; background: none; color: #000; cursor: pointer; } .ds-icon-ghost:hover { background: #f1f1f1; }"
+    },
+    {
+      "name": "Floor Switcher",
+      "kind": "nav",
+      "refersTo": "floor-switcher",
+      "description": "Signature: vertical floor toggle group on the map's right edge; selection is neutral gray.",
+      "html": "<div class=\"ds-floors\" role=\"group\" aria-label=\"ICT floors\"><button>03</button><button>02</button><button aria-pressed=\"true\">01</button><button>B1</button></div>",
+      "css": ".ds-floors { display: inline-flex; flex-direction: column; padding: 0.125rem; background: #fff; border-radius: 0.75rem; box-shadow: 0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%); } .ds-floors button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 0.625rem; background: none; font: 500 0.875rem Figtree, system-ui, sans-serif; color: #000; cursor: pointer; } .ds-floors button:hover { background: #f1f1f1; } .ds-floors button[aria-pressed=\"true\"] { background: #e2e2e2; } .ds-floors button:focus-visible { outline: 2px solid #c2410c; outline-offset: -2px; }"
+    },
+    {
+      "name": "View Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-control",
+      "description": "Full-width Map / Follow / Walk switch in the route panel.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"View\"><button aria-checked=\"true\" role=\"radio\">Map</button><button role=\"radio\" aria-checked=\"false\">Follow</button><button role=\"radio\" aria-checked=\"false\">Walk</button></div>",
+      "css": ".ds-seg { display: flex; gap: 0.125rem; padding: 0.25rem; background: #f1f1f1; border-radius: 0.625rem; width: 22rem; } .ds-seg button { flex: 1; height: 1.75rem; border: 0; border-radius: 0.375rem; background: none; font: 400 0.875rem Figtree, system-ui, sans-serif; color: #474747; cursor: pointer; } .ds-seg button[aria-checked=\"true\"] { background: #fff; color: #000; font-weight: 600; box-shadow: 0 1px 2px oklch(0 0 0 / 10%); } .ds-seg button:hover:not([aria-checked=\"true\"]) { color: #000; } .ds-seg button:focus-visible { outline: 2px solid #c2410c; }"
+    },
+    {
+      "name": "Map Tag",
+      "kind": "custom",
+      "refersTo": "map-tag",
+      "description": "Building tag on the 3D map; the destination pin variant is route orange.",
+      "html": "<span class=\"ds-tag\">ICT</span> <span class=\"ds-tag ds-tag-pin\">ST 140</span>",
+      "css": ".ds-tag { display: inline-block; padding: 1px 5px; border-radius: 3px; background: #1d232acc; color: #fff; font: 600 11px/1.4 system-ui, sans-serif; white-space: nowrap; cursor: pointer; } .ds-tag:hover { background: #1d232a; } .ds-tag-pin { background: #c2410c; }"
+    },
+    {
+      "name": "Route Walker",
+      "kind": "custom",
+      "refersTo": "walker-blue",
+      "description": "Fixed-size position dot on the route line: blue with a white ring.",
+      "html": "<div class=\"ds-route\"><span class=\"ds-walker\"></span></div>",
+      "css": ".ds-route { position: relative; width: 160px; height: 24px; } .ds-route::before { content: \"\"; position: absolute; left: 0; right: 0; top: 10px; height: 5px; background: #c2410c; border-radius: 3px; } .ds-walker { position: absolute; left: 40px; top: 2px; width: 14px; height: 14px; border: 3px solid #fff; border-radius: 9999px; background: #1d4ed8; box-shadow: 0 2px 6px #0006; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Map Owns the Screen",
+    "overview": "The 3D campus is the product; every control is a white Astryx surface floating over it on soft elevation, the way Google Maps works. One search bar sits at the top, one context surface (a card on desktop, a bottom sheet on phones) holds whatever is picked, the floor switcher hangs on the right edge, and everything else waits in Settings.\n\nThe system is the Astryx neutral theme with one change: the accent is the route orange that also draws the route line on the map, so a primary button and the path it starts share a colour. The overlay is light mode only. Density follows the input: touch and narrow screens get large (44 px) controls and a 1rem body; mouse screens get medium controls and a 0.875rem body.",
+    "keyCharacteristics": [
+      "White elevated surfaces over a full-bleed map; no chrome column.",
+      "One accent (route orange) for the route and primary actions only.",
+      "Lucide line icons at 18 px (16 px inside text buttons).",
+      "Map tags are a separate layer with their own system-ui type, not overlay type.",
+      "The camera recentres the map in the area the overlay leaves uncovered."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Route orange marks the route and the one primary action in view. Selection states stay neutral gray, not orange.", "section": "colors" },
+      { "name": "The Blue Is Position Rule", "body": "Walker blue is reserved for the walker's position; no control uses it.", "section": "colors" },
+      { "name": "The Two Type Worlds Rule", "body": "Overlay text uses the theme's type tokens; map tags use system-ui. Never mix them.", "section": "typography" },
+      { "name": "The Tabular Distance Rule", "body": "Any changing number (metres, minutes, node counts) uses tabular figures.", "section": "typography" },
+      { "name": "The Float Rule", "body": "A control over the map is a white surface with medium shadow, never an outlined or translucent panel.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** float every control on a white card with medium elevation over the map.",
+      "**Do** keep route orange for the route line and the single primary action in view.",
+      "**Do** switch controls to size \"lg\" on touch or 640 px and under, for 44 px targets.",
+      "**Do** put details in a scrim-less, hug-height BottomSheet on phones and a 25rem card on desktop.",
+      "**Do** report covered screen edges so the camera centres the map in the visible area.",
+      "**Do** use Lucide line icons at 18 px."
+    ],
+    "donts": [
+      "**Don't** add a fixed side panel or a control column; it hides the map.",
+      "**Don't** use orange for selection states; the floor switcher and segmented control select in neutral.",
+      "**Don't** use walker blue on any control.",
+      "**Don't** set map tags in the overlay's Figtree, or overlay text in system-ui.",
+      "**Don't** add borders to surfaces that elevation already separates."
+    ]
+  }
+}

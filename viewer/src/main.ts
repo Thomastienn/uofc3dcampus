@@ -14,11 +14,12 @@ import { droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
 import { modelPosition } from "./model";
-import { MAP_KINDS, type Marks } from "./osmGround";
+import type { Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
 import { merge, navigator } from "./nav";
 import { stairPieces } from "./stair";
 import { chase, heading, track, turnToward, type Track } from "./walk";
+import { bind, ui, type Layer, type RoomRef, type View } from "./ui/store";
 import "./style.css";
 
 interface Layout {
@@ -142,9 +143,17 @@ let dirty = true;
 const redraw = () => (dirty = true);
 // the controls' input handlers call update() themselves, so the loop's update() can miss their moves
 controls.addEventListener("change", redraw);
+/** Shifts the view so what look() centres lands in the map area the overlay leaves uncovered (setViewOffset also updates the projection). */
+const fitInsets = () => {
+  const { top, bottom, left } = ui.get().insets;
+  camera.setViewOffset(innerWidth, innerHeight, -left / 2, (bottom - top) / 2, innerWidth, innerHeight);
+  redraw();
+};
+let insets = ui.get().insets;
+ui.subscribe(() => insets !== ui.get().insets && ((insets = ui.get().insets), fitInsets()));
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  fitInsets();
   renderer.setSize(innerWidth, innerHeight);
   labels.setSize(innerWidth, innerHeight);
   redraw();
@@ -647,45 +656,12 @@ const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
     for (let t; (t = tasks.shift()); ) await t();
   }));
 
-// ---------- UI ----------
+// ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
-const ui = document.createElement("aside");
-ui.className = "panel";
-// phones: the panel starts folded to its title row so the map stays visible
-const narrow = matchMedia("(max-width: 560px)");
-ui.innerHTML = `
-  <details id="pd"${narrow.matches ? "" : " open"}>
-  <summary><h1>Campus preview</h1><span class="status" aria-live="polite">Loading…</span></summary>
-  <div class="body">
-  <label>Room <input id="q" type="search" placeholder="e.g. AD 100A" autocomplete="off"></label>
-  <ul class="results" id="r"></ul>
-  <label>Route to <input id="q2" type="search" placeholder="destination room" autocomplete="off"></label>
-  <ul class="results" id="r2"></ul>
-  <p class="status" id="rs" aria-live="polite"></p>
-  <button id="dr" aria-pressed="false">Drone view</button>
-  <p class="hint" id="dh" hidden>W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.</p>
-  <label>Building <select id="b"><option value="">Whole campus</option></select></label>
-  <label>Floor <select id="f" disabled><option value="">All floors</option></select></label>
-  <label>Floor spacing <input id="ex" type="range" min="1" max="4" step="0.1" value="1"></label>
-  <fieldset>
-    <label><input type="checkbox" id="tg" checked> Ground</label>
-    <label><input type="checkbox" id="tw" checked> Walls</label>
-    <label><input type="checkbox" id="ts" checked> Shells</label>
-    <label><input type="checkbox" id="tl" checked> Labels</label>
-    <label><input type="checkbox" id="tm" checked> Exteriors</label>
-    <label><input type="checkbox" id="tt" checked> Textures</label>
-    ${dev ? `<label><input type="checkbox" id="tn" checked> Graph</label>` : ""}
-  </fieldset>
-  <details><summary>Map key</summary><div class="nav">${Object.values(MAP_KINDS)
-    .map((k) => `<span><i style="background:#${k.color.toString(16).padStart(6, "0")};box-shadow:inset 0 0 0 1px #0003"></i>${k.label}</span>`).join("")}</div></details>
-  ${dev ? `<div class="nav" id="nl"></div><p class="status" id="nc"></p>` : ""}
-  <p class="hint">${phone ? "Drag to pan, two fingers to zoom and turn." : "Drag to pan, right-drag to orbit, scroll to zoom."} Pick a floor to see its full plan with room numbers. Pick a room, then a destination to see the route.</p>
-  </div>
-  </details>`;
-app.append(ui);
-const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>("#" + id)!;
-const status = ui.querySelector<HTMLElement>(".status")!;
-const bSel = $<HTMLSelectElement>("b"), fSel = $<HTMLSelectElement>("f");
+ui.set({ dev });
+const layer = (l: Layer) => ui.get().layers[l];
+/** Progress text while loading or rendering; "" hides it. */
+const status = (loading: string) => ui.set({ loading });
 
 const built = new Map<string, Built>();
 /** Exterior models by building code; buildings without one show only their floors and shells. */
@@ -696,14 +672,21 @@ function setVisible(name: string, on: boolean) {
   for (const b of built.values()) b.group.traverse((o) => o.name === name && (o.visible = on));
   redraw();
 }
-$<HTMLInputElement>("tg").onchange = (e) => ((ground.visible = (e.target as HTMLInputElement).checked), redraw());
-$<HTMLInputElement>("tw").onchange = (e) => setVisible("wall", (e.target as HTMLInputElement).checked);
-$<HTMLInputElement>("ts").onchange = (e) => setVisible("shell", (e.target as HTMLInputElement).checked);
-$<HTMLInputElement>("tl").onchange = (e) => labels.domElement.classList.toggle("hidden", !(e.target as HTMLInputElement).checked);
-$<HTMLInputElement>("tm").onchange = () => showExteriors();
-$<HTMLInputElement>("tt").onchange = () => { for (const o of exteriors.values()) setTextures(o, $<HTMLInputElement>("tt").checked); redraw(); };
-$<HTMLInputElement>("ex").oninput = (e) => {
-  explode = +(e.target as HTMLInputElement).value;
+
+function setLayer(l: Layer, on: boolean) {
+  ui.set({ layers: { ...ui.get().layers, [l]: on } });
+  if (l === "ground") (ground.visible = on), redraw();
+  else if (l === "walls") setVisible("wall", on);
+  else if (l === "shells") setVisible("shell", on);
+  else if (l === "labels") labels.domElement.classList.toggle("hidden", !on);
+  else if (l === "exteriors") showExteriors();
+  else if (l === "textures") { for (const o of exteriors.values()) setTextures(o, on); redraw(); }
+  else if (l === "graph") setVisible("nav", on);
+}
+
+function setExplode(v: number) {
+  explode = v;
+  ui.set({ explode: v });
   for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
   for (const v of navLinks) v.scale.y = explode;
   restack = true;
@@ -712,10 +695,7 @@ $<HTMLInputElement>("ex").oninput = (e) => {
   place();
   zoomTags();
   redraw();
-};
-if (dev) $<HTMLInputElement>("tn").onchange = (e) => setVisible("nav", (e.target as HTMLInputElement).checked);
-bSel.onchange = () => select(bSel.value || null);
-fSel.onchange = () => showFloor(fSel.value || null);
+}
 
 /** Frame `center` from above; ms > 0 flies there instead of jumping. */
 function look(center: THREE.Vector3, size: number, ms = 0) {
@@ -733,7 +713,7 @@ let token = 0;
 
 /** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
 function showExteriors() {
-  const on = $<HTMLInputElement>("tm").checked;
+  const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
   for (const [code, o] of exteriors) o.visible = on && code !== current?.id && !(human && code === walkIn);
   restack = true;
@@ -745,10 +725,7 @@ function select(id: string | null, frame = true) {
   current = id ? built.get(id) ?? null : null;
   if (current) roomTags(current);
   showExteriors();
-  bSel.value = current?.id ?? "";
-  fSel.innerHTML = `<option value="">All floors</option>` +
-    (current?.floors ?? []).map((f) => `<option value="${f.id}">${f.level}</option>`).reverse().join("");
-  fSel.disabled = !current;
+  ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
   if (current && frame) {
     const { center, size } = current.entry;
@@ -768,17 +745,18 @@ async function showFloor(floorId: string | null) {
   }
   overlay = null;
   pin.removeFromParent();
+  if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
   for (const o of hidden) o.visible = true;
   hidden = [];
-  ground.visible = $<HTMLInputElement>("tg").checked;
+  ground.visible = layer("ground");
   const f = current?.floors.find((x) => x.id === floorId);
   // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
   for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && (!f || o === f);
   zoomTags();
   if (dev) navCount(f?.id);
   restack = true; // props follow their floors' visibility
-  if (!current || !f) return;
-  fSel.value = f.id;
+  ui.set({ floor: current && f ? f.id : null });
+  if (!current || !f) return status("");
   const hide = (o: THREE.Object3D) => {
     if (o.visible) hidden.push(o);
     o.visible = false;
@@ -786,13 +764,13 @@ async function showFloor(floorId: string | null) {
   for (const o of current.floors) if (o.order > f.order) hide(o.group); // cut away floors above
   for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
   if (f.order < 1) ground.visible = false;
-  status.textContent = `Rendering ${f.id}…`;
+  status(`Rendering floor ${f.level}…`);
   const m = rasterPlane(await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), f.x, f.region, 0.12);
   if (t !== token) return m.geometry.dispose();
+  status("");
   overlay = m;
   f.group.add(m);
   redraw();
-  status.textContent = `${current.name} — floor ${f.level}`;
 }
 
 // ---------- dev: navigation graph ----------
@@ -809,10 +787,11 @@ const navMats = {
 const NAV_CUT = 0xdc2626;
 const css = (hex: number) => "#" + hex.toString(16).padStart(6, "0");
 if (dev)
-  $("nl").innerHTML = ([["corridor", "Corridor"], ["door", "Door"], ["space", "Room"], ["stair", "Stair"], ["elevator", "Elevator"],
-    ["exit", "Exit"], ["outdoor", "Outdoor"], ["building_link", "Bridge/tunnel"]] as const)
-    .map(([k, t]) => `<span><i style="background:${css(navColor[k])}"></i>${t}</span>`).join("") +
-    `<span><i style="background:${css(NAV_CUT)}"></i>Cut off</span>`;
+  ui.set({
+    navKey: [...([["corridor", "Corridor"], ["door", "Door"], ["space", "Room"], ["stair", "Stair"], ["elevator", "Elevator"],
+      ["exit", "Exit"], ["outdoor", "Outdoor"], ["building_link", "Bridge/tunnel"]] as const)
+      .map(([k, label]) => ({ label, color: css(navColor[k]) })), { label: "Cut off", color: css(NAV_CUT) }],
+  });
 
 /** Per building, per floor: node, edge and cut-off counts. A stair/elevator link counts on its lower floor. */
 const navStats = new Map<string, Map<string, { nodes: number; edges: number; cut: number }>>();
@@ -823,7 +802,7 @@ function navCount(floorId?: string) {
   const pick = floorId ? (one ? [one] : []) : floors;
   const sum = (k: "nodes" | "edges" | "cut") => pick.reduce((a, f) => a + f[k], 0).toLocaleString();
   const where = current ? `${current.id}${floorId ? ` floor ${current.floors.find((f) => f.id === floorId)?.level}` : ""}` : `Campus (${navStats.size} buildings)`;
-  $("nc").textContent = `${where}: ${sum("nodes")} nodes · ${sum("edges")} edges · ${sum("cut")} cut off`;
+  ui.set({ navCount: `${where}: ${sum("nodes")} nodes · ${sum("edges")} edges · ${sum("cut")} cut off` });
 }
 
 /** Stair/elevator links, drawn in the building group: their y follows the floor spacing via scale.y. */
@@ -868,7 +847,7 @@ function drawGraph(b: Built, g: NavGraph) {
     stat((floors.get(a.floorId)?.index ?? 0) <= (floors.get(z.floorId)?.index ?? 0) ? a.floorId : z.floorId).edges++;
   }
   navStats.set(b.id, stats);
-  navCount(current && fSel.value ? fSel.value : undefined);
+  navCount(current ? ui.get().floor ?? undefined : undefined);
   const c = new THREE.Color();
   const rgb = (hex: number) => c.setHex(hex).toArray();
   const per = new Map<string, { pts: number[]; pc: number[]; seg: number[]; sc: number[] }>();
@@ -933,30 +912,23 @@ async function drawCampus(c: NavGraph) {
 const pinTag = document.createElement("div");
 pinTag.className = "tag pin";
 const pin = new CSS2DObject(pinTag);
-const qIn = $<HTMLInputElement>("q"), results = $<HTMLUListElement>("r");
 const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
-
-function roomSearch(input: HTMLInputElement, list: HTMLUListElement, pick: (b: Built, f: BuiltFloor, r: Room) => void) {
-  input.oninput = () => {
-    const q = norm(input.value);
-    const hits: HTMLLIElement[] = [];
-    if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
-      if (hits.length >= 30) break;
-      if (!norm(b.id + r[0]).includes(q) && !norm(r[0]).startsWith(q)) continue;
-      const li = document.createElement("li");
-      const btn = li.appendChild(document.createElement("button"));
-      btn.textContent = `${b.id} ${r[0]} · floor ${f.level}`;
-      btn.onclick = () => {
-        pick(b, f, r);
-        if (narrow.matches) $<HTMLDetailsElement>("pd").open = false; // fold the panel off the map
-      };
-      hits.push(li);
-    }
-    list.replaceChildren(...hits);
-  };
+const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef => ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0] });
+/** The scene's room for a UI room ref. */
+function resolve(r: RoomRef): [Built, BuiltFloor, Room] | null {
+  const b = built.get(r.b), f = b?.floors.find((x) => x.id === r.f), room = f?.rooms.find((x) => x[0] === r.room);
+  return b && f && room ? [b, f, room] : null;
 }
-roomSearch(qIn, results, goToRoom);
-roomSearch($("q2"), $("r2"), routeTo);
+
+/** Rooms matching q (building code plus room, or the room alone), at most 30. */
+function search(query: string): RoomRef[] {
+  const q = norm(query), hits: RoomRef[] = [];
+  if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
+    if (hits.length >= 30) return hits;
+    if (norm(b.id + r[0]).includes(q) || norm(r[0]).startsWith(q)) hits.push(ref(b, f, r));
+  }
+  return hits;
+}
 
 /** Room tag element -> its room, for the click handler (MapControls takes the pointer, so tags get no clicks of their own). */
 const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
@@ -980,14 +952,11 @@ function roomTags(b: Built) {
   }
 }
 
-/** Start of the next route: the room last picked in the room search. */
-let from: { b: Built; f: BuiltFloor; r: Room } | null = null;
-
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
-  from = { b, f, r };
   select(b.id, false);
   showFloor(f.id);
+  ui.set({ place: ref(b, f, r) });
   pinTag.textContent = `${b.id} ${label}`;
   pin.position.set(x, 1.5, z);
   f.group.add(pin);
@@ -1015,26 +984,31 @@ const campusFinder = () =>
 const ROUTE_Y = 0.5; // above the nav overlay
 const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setView)
 let routeLine: Line2 | null = null;
-const routeMsg = $("rs");
-/** Drop the route line, its walk and its readout: back to the plain map. */
-const clearRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), (routeMsg.textContent = ""), redraw());
+/** Drop the route line and its walk: back to the plain map. */
+const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), redraw());
+/** Also drop the route's readout. */
+const clearRoute = () => (dropRoute(), ui.set({ route: null }));
+let routeToken = 0;
 
-async function routeTo(b: Built, f: BuiltFloor, to: Room) {
-  clearRoute();
-  if (!from) return void (routeMsg.textContent = "Pick a start room first.");
-  const start = from;
-  routeMsg.textContent = "Finding a route…";
+async function routeTo(fromRef: RoomRef, toRef: RoomRef) {
+  const t = ++routeToken;
+  dropRoute();
+  const a = resolve(fromRef), z = resolve(toRef);
+  const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
+  if (!a || !z) return say("That room is not loaded yet.");
+  const [b, f, to] = z, start = { f: a[1], r: a[2] };
+  say("Finding a route…", true);
   let found;
   try {
     const place = (fl: BuiltFloor, [, x, z, id]: Room) => ({ id, floorId: fl.id, x, z });
     found = (await campusFinder())(place(start.f, start.r), place(f, to));
   } catch (e) {
     console.error(e);
-    return void (routeMsg.textContent = "No navigation graph (run scripts/build_graph.py).");
+    if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
+    return;
   }
-  clearRoute(); // an earlier pick may have finished while this one waited
-  const name = `${start.b.id} ${start.r[0]} to ${b.id} ${to[0]}`;
-  if (!found) return void (routeMsg.textContent = `No route from ${name}.`);
+  if (t !== routeToken) return; // a newer route was asked for while this one waited
+  if (!found) return say("No route between these rooms.");
   routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
   routeLine.renderOrder = 10;
   scene.add(routeLine);
@@ -1042,8 +1016,8 @@ async function routeTo(b: Built, f: BuiltFloor, to: Room) {
   const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
   const where = (n: NavNode) => (built.has(n.floorId.split("/")[0]) ? n.floorId.split("/")[0] : "outside");
   const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
-  routeMsg.textContent = `${name}: about ${Math.round(found.meters)} m` +
-    (legs.length > 1 ? ` via ${legs.join(" > ")}` : floorIds.length > 1 ? `, ${floorIds.length} floors` : "");
+  ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters,
+    via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
   select(legs.length === 1 ? b.id : null, false);
   if (floorIds.length === 1) showFloor(floorIds[0]);
   const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
@@ -1060,7 +1034,7 @@ function restackRoute() {
   const t = track(walk.nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
   walk.s *= t.length / (walk.track.length || 1);
   walk.track = t;
-  scrub.max = String(t.length);
+  walkUI({ max: t.length });
 }
 
 // ---------- walk-through ----------
@@ -1070,17 +1044,12 @@ const WALK_SPEED = 1.4; // m/s: average walking pace
 const SPEEDS = [0.5, 1, 2, 4];
 /** Playback speed, a multiple of WALK_SPEED; kept across walks. */
 let speed = 1;
-const ICON = {
-  play: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>`,
-  pause: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>`,
-};
 /** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
 let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
 /** Walk view: the camera at eye height on the route instead of the map camera. */
 let human = false;
 /** Follow view: a chase camera above and behind the walker, looking down into their floor. */
 let follow = false;
-type View = "map" | "follow" | "walk";
 /** Follow camera at zoom 1, m: behind and above the point it looks at, which is ahead of the walker so the next turn shows. */
 const FOLLOW = { back: 30, up: 45, ahead: 8 };
 /** Follow camera state: the eased walker point and heading, and the wheel's zoom (a multiple of FOLLOW). */
@@ -1093,41 +1062,36 @@ let walkIn = "";
 /** Map camera to return to when leaving walk view. */
 let mapCam: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
 
-const marker = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1d4ed8, depthTest: false }));
+/** Walker: a fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
+const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+{
+  const g = dot.getContext("2d")!;
+  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
+  g.arc(32, 30, 22, 0, 2 * Math.PI);
+  g.fill();
+  g.shadowColor = "transparent";
+  g.fillStyle = "#1d4ed8";
+  g.beginPath();
+  g.arc(32, 30, 15, 0, 2 * Math.PI);
+  g.fill();
+}
+const dotMap = new THREE.CanvasTexture(dot);
+dotMap.colorSpace = THREE.SRGBColorSpace;
+const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotMap, depthTest: false, sizeAttenuation: false }));
+marker.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
 marker.renderOrder = 11; // over the route line
 const mini = document.createElement("canvas");
 mini.className = "minimap";
 mini.hidden = true;
 mini.setAttribute("role", "img");
 mini.setAttribute("aria-label", "Route minimap, north up");
-const bar = document.createElement("div");
-bar.className = "walk";
-bar.hidden = true;
-bar.innerHTML = `
-  <div class="walk-row">
-    <button id="wp" class="icon"></button>
-    <input id="ws" type="range" min="0" step="0.1" value="0" aria-label="Distance along route">
-    <button id="wv" title="Walk speed"></button>
-    <div class="views" role="group" aria-label="View">
-      <button data-v="map" aria-pressed="true">Map</button><button data-v="follow" aria-pressed="false">Follow</button><button data-v="walk" aria-pressed="false">Walk</button>
-    </div>
-    <button id="wx" class="icon" aria-label="End walk" title="End walk">×</button>
-  </div>
-  <p class="status" id="wt" aria-live="off"></p>
-  <p class="hint" id="wh" hidden></p>`;
-app.append(mini, bar);
-const wq = <T extends HTMLElement>(id: string) => bar.querySelector<T>("#" + id)!;
-const playBtn = wq<HTMLButtonElement>("wp"), scrub = wq<HTMLInputElement>("ws");
-const viewBtns = [...bar.querySelectorAll<HTMLButtonElement>(".views button")];
-const walkMsg = wq("wt"), walkHint = wq("wh");
-playBtn.onclick = () => setPlaying(!walk?.playing);
-scrub.oninput = () => walk && ((walk.s = +scrub.value), place());
-for (const b of viewBtns) b.onclick = () => setView(b.dataset.v as View);
-wq("wx").onclick = clearRoute;
-const speedBtn = wq<HTMLButtonElement>("wv");
-const showSpeed = () => ((speedBtn.textContent = `${speed}×`), speedBtn.setAttribute("aria-label", `${speed}× speed`));
-speedBtn.onclick = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), showSpeed());
-showSpeed();
+app.append(mini);
+/** Walk readout for the overlay; place() refreshes it every frame of playback. */
+const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) => {
+  const w = ui.get().walk;
+  if (w) ui.set({ walk: { ...w, ...patch } });
+};
+const nextSpeed = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), walkUI({ speed }));
 // Esc: walk or follow view back to the map view, then ends the walk. Registered before the drone's handler, so it still sees `drone` set when Esc lands
 addEventListener("keydown", (e) => {
   if (e.code !== "Escape" || !walk || drone || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
@@ -1138,8 +1102,9 @@ addEventListener("keydown", (e) => {
 function startWalk(nodes: NavNode[], meters: number) {
   const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
   walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
-  scrub.max = String(t.length);
-  bar.hidden = mini.hidden = false;
+  ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters } });
+  mini.hidden = false;
+  mini.dataset.view = "map";
   scene.add(marker);
   setPlaying(false);
   place();
@@ -1150,15 +1115,15 @@ function endWalk() {
   setView("map");
   walk = null;
   marker.removeFromParent();
-  bar.hidden = mini.hidden = true;
+  mini.hidden = true;
+  ui.set({ walk: null });
 }
 
 function setPlaying(on: boolean) {
   if (!walk) return;
   if (on && walk.s >= walk.track.length) walk.s = 0; // at the end: play again from the start
   walk.playing = on;
-  playBtn.innerHTML = on ? ICON.pause : ICON.play;
-  playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+  walkUI({ playing: on });
 }
 
 /** Advance playback by dt seconds; capped so a tab coming back from the background does not jump. */
@@ -1183,7 +1148,7 @@ function setView(v: View) {
     followFloor = "";
     select(followBack.b, false);
     if (followBack.f) showFloor(followBack.f);
-  } else if (v === "follow") followBack = { b: current?.id ?? null, f: fSel.value };
+  } else if (v === "follow") followBack = { b: current?.id ?? null, f: ui.get().floor ?? "" };
   human = v === "walk";
   follow = v === "follow";
   controls.enabled = v === "map";
@@ -1193,10 +1158,8 @@ function setView(v: View) {
   for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
   routeMat.depthTest = human; // over walls on the map; behind them at eye level
   camera.updateProjectionMatrix();
-  for (const b of viewBtns) b.setAttribute("aria-pressed", String(b.dataset.v === v));
-  walkHint.hidden = v === "map";
-  walkHint.textContent = human ? "Right-drag to look around, scroll to move along the route, Esc for the map."
-    : "Right-drag to turn the view, scroll to zoom, Esc for the map.";
+  walkUI({ view: v });
+  mini.dataset.view = v;
   labels.domElement.classList.toggle("looking", human);
   showExteriors();
   place();
@@ -1227,7 +1190,7 @@ function facadeOn(f: BuiltFloor | undefined) {
   if (facade?.floor === f) return;
   if (facade) {
     for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's: not disposed
-    facade.shell.visible = $<HTMLInputElement>("ts").checked;
+    facade.shell.visible = layer("shells");
     facade = null;
   }
   const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
@@ -1266,6 +1229,7 @@ function openDoor(at: THREE.Vector3 | null) {
 openDoor(null);
 
 /** Put the marker (map view) or the camera (walk view) at the walked distance; update the readout and minimap. */
+let readoutAt = 0;
 function place() {
   if (!walk) return;
   const { p: [x, y, z], i } = walk.track.at(walk.s);
@@ -1289,10 +1253,13 @@ function place() {
     walkIn = b ? bid : "";
     if (human) showExteriors();
   }
-  scrub.value = String(walk.s);
   const where = b ? `${bid} floor ${b.floors.find((f) => f.id === n.floorId)?.level ?? "?"}` : "Outside";
-  // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
-  walkMsg.textContent = `${where} · ${Math.round((walk.s / (walk.track.length || 1)) * walk.meters)} of ${Math.round(walk.meters)} m`;
+  // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
+  if (!walk.playing || performance.now() - readoutAt >= 100) {
+    readoutAt = performance.now();
+    // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
+    walkUI({ s: walk.s, where, walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
+  }
   drawMini(x, z, i);
   redraw();
 }
@@ -1399,8 +1366,6 @@ labels.domElement.addEventListener("wheel", (e) => {
 let drone: { yaw: number; pitch: number; back: { pos: THREE.Vector3; target: THREE.Vector3 } } | null = null;
 /** Keys held down (KeyboardEvent.code), read by fly() every frame. */
 const held = new Set<string>();
-const droneBtn = $<HTMLButtonElement>("dr"), droneHint = $("dh");
-droneBtn.onclick = () => setDrone(!drone);
 
 function setDrone(on: boolean) {
   if (on === !!drone) return;
@@ -1418,9 +1383,7 @@ function setDrone(on: boolean) {
   }
   camera.near = on ? 0.1 : 1; // 1 m would clip walls the drone flies past
   camera.updateProjectionMatrix();
-  droneBtn.textContent = on ? "Land" : "Drone view";
-  droneBtn.setAttribute("aria-pressed", String(on));
-  droneHint.hidden = !on;
+  ui.set({ drone: on });
   labels.domElement.classList.toggle("flying", on);
   zoomTags();
   redraw();
@@ -1468,7 +1431,7 @@ async function loadExteriors(map: Promise<unknown>) {
       const o = await loadExterior(m);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       exteriors.set(m.code, o);
-      setTextures(o, $<HTMLInputElement>("tt").checked);
+      setTextures(o, layer("textures"));
       o.traverse((c) => (c.castShadow = c.receiveShadow = true));
       scene.add(o);
       showExteriors();
@@ -1509,20 +1472,39 @@ async function main() {
       built.set(b.id, res);
       if (dev) navGraph(b.id).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
-      bSel.append(new Option(`${b.id} — ${res.name}`, b.id));
+      ui.set({ buildings: [...ui.get().buildings, { id: b.id, name: res.name }] });
     } catch (err) {
       console.error(b.id, err); // one bad file must not stop the campus from loading
     }
     redraw(); // also on failure: its ground patches may be in
-    status.textContent = `Loaded ${++done} / ${entries.length} buildings`;
+    status(`Loading buildings ${++done} of ${entries.length}`);
   });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
   finder = null; // a route asked for while loading only knew the buildings in by then
   if (dev) navGraph("campus").then(drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
-  status.textContent = `${built.size} buildings` + (missing ? `, ${missing} missing from layout.json` : "");
+  status("");
+  if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
   await Promise.all([pool(rasterJobs, 2), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
 }
 
-main().catch((e) => (status.textContent = `Failed to load: ${e}`));
+bind({
+  search,
+  pickRoom: (r) => { const s = resolve(r); if (s) goToRoom(...s); },
+  route: routeTo,
+  clearRoute,
+  clearPlace: () => (pin.removeFromParent(), ui.set({ place: null }), redraw()),
+  selectBuilding: (id) => select(id),
+  showFloor,
+  setLayer,
+  setExplode,
+  setDrone,
+  setPlaying,
+  scrub: (s) => walk && ((walk.s = s), place()),
+  nextSpeed,
+  setView,
+});
+// the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
+import("./ui/mount").then((m) => m.mountUI(app));
+main().catch((e) => (console.error(e), ui.set({ loading: "", error: `The campus failed to load: ${e}` })));
