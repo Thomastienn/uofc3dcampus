@@ -1,5 +1,7 @@
 {
   "name": "campusfinder",
   "compatibility_date": "2026-11-29",
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // preview URLs are public and bypass workers.dev Access
+  "preview_urls": false
 }
