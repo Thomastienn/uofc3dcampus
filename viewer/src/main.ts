@@ -1090,6 +1090,23 @@ function facadeOn(f: BuiltFloor | undefined) {
   facade = { floor: f, shell, parts };
 }
 
+/** Clipping box (outward normals) around the walked route's nearest door, cutting its leaf and the room wall in it so the door reads open. */
+const doorway = Array.from({ length: 6 }, () => new THREE.Plane());
+const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall
+renderer.localClippingEnabled = true;
+Object.assign(mats.wall, { clippingPlanes: doorway, clipIntersection: true });
+kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
+function openDoor(at: THREE.Vector3 | null) {
+  doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
+  const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], nodeY(n), n.point[1]));
+  const door = at && walk?.nodes.filter((n) => n.kind === "door" && n.rot !== undefined).sort((a, b) => dist(a) - dist(b))[0];
+  if (!door) return;
+  const c = new THREE.Vector3(door.point[0], nodeY(door), door.point[1]), r = door.rot!;
+  const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);
+  ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
+    .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
+}
+
 /** Put the marker (map view) or the camera (walk view) at the walked distance; update the readout and minimap. */
 function place() {
   if (!walk) return;
@@ -1103,6 +1120,7 @@ function place() {
   marker.visible = !human;
   const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
   facadeOn(human ? b?.floors.find((f) => f.id === n.floorId) : undefined);
+  openDoor(human ? camera.position : null);
   if ((b ? bid : "") !== walkIn) {
     walkIn = b ? bid : "";
     if (human) showExteriors();
