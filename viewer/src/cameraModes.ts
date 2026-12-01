@@ -1,0 +1,117 @@
+import * as THREE from "three";
+import type { MapControls } from "three/addons/controls/MapControls.js";
+import { free, steps, type CameraEvent, type Mode, type ModeHandler } from "./camera";
+
+export interface CameraHooks {
+  /** Map (and flight): a click on the labels layer that was not a pan or orbit. */
+  pick(e: MouseEvent): void;
+  /** Esc on the map. */
+  esc(): void;
+  /** After each mode step, once the map camera is saved or restored, before the new mode's enter(). */
+  changed(from: Mode, to: Mode): void;
+  redraw(): void;
+}
+
+/** The camera's one mode, its transitions, and the frame and input dispatch to the active mode's handler. */
+export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement,
+  modes: Record<"walk" | "follow" | "drone", ModeHandler>, hooks: CameraHooks) {
+  let mode: Mode = "map";
+  /** Map camera to return to when leaving walk, follow or drone view. */
+  let saved: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  /** Camera move in progress (see look); user input cancels it. */
+  let flight = { t0: 0, ms: 1, p0: new THREE.Vector3(), q0: new THREE.Vector3(), p1: new THREE.Vector3(), q1: new THREE.Vector3() };
+  const handlers: Record<Mode, ModeHandler> = {
+    map: { click: hooks.pick, frame: () => controls.update() && hooks.redraw() },
+    flight: {
+      click: hooks.pick,
+      frame() {
+        const t = Math.min(1, (performance.now() - flight.t0) / flight.ms);
+        const e = t * t * (3 - 2 * t); // smoothstep
+        camera.position.lerpVectors(flight.p0, flight.p1, e);
+        controls.target.lerpVectors(flight.q0, flight.q1, e);
+        controls.update();
+        hooks.redraw();
+        if (t === 1) go("arrive");
+      },
+    },
+    ...modes,
+  };
+  const active = () => handlers[mode];
+
+  function go(e: CameraEvent) {
+    for (const to of steps(mode, e)) {
+      const from = mode;
+      handlers[from].leave?.();
+      if (free(from) && !free(to)) saved = { pos: camera.position.clone(), target: controls.target.clone() };
+      else if (to === "map" && !free(from) && saved) {
+        camera.position.copy(saved.pos);
+        controls.target.copy(saved.target);
+      }
+      mode = to;
+      controls.enabled = free(to);
+      camera.near = to === "walk" || to === "drone" ? 0.1 : 1; // 1 m would clip the walls the walker or drone passes
+      camera.updateProjectionMatrix();
+      hooks.changed(from, to);
+      handlers[to].enter?.();
+    }
+  }
+
+  /** Frame `center` from above; ms > 0 flies there instead of jumping. Walk and follow view keep their camera. */
+  function look(center: THREE.Vector3, size: number, ms = 0) {
+    const pos = center.clone().add(new THREE.Vector3(0, size * 0.9, size * 0.7));
+    if (!free(mode)) return active().look?.(pos, ms);
+    if (ms) {
+      flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: center.clone() };
+      return go("look");
+    }
+    controls.target.copy(center);
+    camera.position.copy(pos);
+    go("arrive");
+  }
+
+  controls.addEventListener("start", () => go("input"));
+  addEventListener("keydown", (e) => {
+    if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
+    if (e.code === "Escape") return free(mode) ? hooks.esc() : go("esc");
+    active().key?.(e);
+  });
+  addEventListener("keyup", (e) => active().key?.(e));
+  addEventListener("blur", () => active().blur?.());
+  // turning modes: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
+  // 2 pi per screen height like the map's right-drag
+  let down: { x: number; y: number } | null = null, drag: { x: number; y: number } | null = null;
+  el.addEventListener("pointerdown", (e) => {
+    down = { x: e.clientX, y: e.clientY };
+    if (!active().turn || (e.pointerType === "mouse" && e.button !== 2)) return;
+    drag = down;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", (e) => {
+    const turn = active().turn;
+    if (!drag || !turn) return;
+    const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y].map((d) => (d * 2 * Math.PI) / el.clientHeight);
+    drag = { x: e.clientX, y: e.clientY };
+    turn(dx, dy);
+  });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
+  // MapControls blocks the right-click menu only while enabled, and it is off outside the map
+  el.addEventListener("contextmenu", (e) => !free(mode) && e.preventDefault());
+  // MapControls captures the pointer, so the click lands on the labels layer, not the tag
+  el.addEventListener("click", (e) => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 4) active().click?.(e); // else a pan or orbit
+  });
+  el.addEventListener("wheel", (e) => {
+    const wheel = active().wheel;
+    if (!wheel) return; // MapControls zooms
+    e.preventDefault();
+    wheel(e);
+  }, { passive: false });
+
+  return {
+    get mode() { return mode; },
+    go,
+    look,
+    /** Move the camera for a frame; capped like play(): no jump after a background tab. */
+    frame: (dt: number) => active().frame?.(Math.min(dt, 0.1)),
+  };
+}
