@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { BoxProp, Floor, PathCommand, Point } from "../../schema/floorplan";
-import { inside } from "./geometry.ts";
+import type { BoxProp, Floor, PathCommand, Point } from "../../../schema/floorplan";
+import { inside } from "../geometry.ts";
 import { floorProps, seating } from "./props.ts";
 
 const sq = (x0: number, y0: number, x1: number, y1: number): PathCommand[] =>

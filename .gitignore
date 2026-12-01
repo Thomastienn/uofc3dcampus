@@ -12,15 +12,15 @@ __pycache__/
 .vscode/
 .idea/
 
-# baked by viewer/bake.ts
+# baked by viewer/bake/bake.ts
 data/bin/
 data/floors/
 data/props.json
 data/raster_fit_check/
-# baked by viewer/bakeRaster.ts
+# baked by viewer/bake/bakeRaster.ts
 data/floor_png/
 
-# copied from models/ by viewer/models.ts
+# copied from models/ by viewer/bake/models.ts
 data/models/
 data/models.json
 # built by scripts/build_graph.py

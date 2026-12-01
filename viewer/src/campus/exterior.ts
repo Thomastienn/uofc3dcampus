@@ -4,7 +4,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
-import type { BuildingModel } from "../../schema/model";
+import type { BuildingModel } from "../../../schema/model";
 import { modelPosition } from "./model";
 
 const draco = new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });

@@ -1,4 +1,4 @@
-import type { NavEdge, NavGraph, NavNode } from "../../schema/floorplan";
+import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import { graph, landmarks, route, type Graph, type Landmarks } from "./alt.ts";
 
 /** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor". */

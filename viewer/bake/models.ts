@@ -1,14 +1,14 @@
 // Offline: models/<CODE>/meta.json -> data/models.json (ModelManifest), and copy what the viewer
 // fetches (the .glb files and the textures they reference) into data/models/, so vite
-// serves and builds them from its public dir. Run: node models.ts
+// serves and builds them from its public dir. Run: node bake/models.ts
 // Directories starting with "_" and model variants without <CODE>/<CODE>.glb are skipped.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import type { BuildingModel, ModelManifest } from "../schema/model";
-import { parseMeta } from "./src/model.ts";
+import type { BuildingModel, ModelManifest } from "../../schema/model";
+import { parseMeta } from "../src/campus/model.ts";
 
-const MODELS = new URL("../models/", import.meta.url).pathname;
-const DATA = new URL("../data/", import.meta.url).pathname;
+const MODELS = new URL("../../models/", import.meta.url).pathname;
+const DATA = new URL("../../data/", import.meta.url).pathname;
 
 /** Relative URIs a .glb references (textures, external buffers). */
 function externalUris(glb: Buffer, file: string): string[] {

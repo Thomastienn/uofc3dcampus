@@ -239,7 +239,7 @@ export interface NavNode {
   rot?: number;
 }
 
-// ---------- interior props (derived by viewer/src/props.ts, baked into data/floors/<floorId>.json) ----------
+// ---------- interior props (derived by viewer/src/interior/props.ts, baked into data/floors/<floorId>.json) ----------
 
 /**
  * World metres like NavNode points. Box props stand at (x, floor + y, z), turned by `rot` about the up
@@ -280,7 +280,7 @@ export interface NavEdge {
   to: Id;
   kind: "walk" | "stair" | "elevator" | "building_link";
   /** Walking length in metres, horizontal only (a stair/elevator shaft straight up is ~0). Facts only: the viewer
-   *  prices edges per route profile (viewer/src/nav.ts). Outdoor = either end on floor "outdoor". */
+   *  prices edges per route profile (viewer/src/route/nav.ts). Outdoor = either end on floor "outdoor". */
   meters: number;
   accessible: boolean; // false for stairs and OSM steps
   /** For "stair" / "elevator" edges: metres up from `from` to `to` (layout.json floor heights). */

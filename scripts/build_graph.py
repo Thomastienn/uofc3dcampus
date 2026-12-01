@@ -7,7 +7,7 @@ Points are world metres [x east, z south] (the viewer's ground plane), so floors
 - doors: the plans have none, so a room gets one where it shares the most wall with a corridor, and one
   to every room or stair it touches (the line between them is a door or an opening), flagged `room`
 - stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`
-Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/nav.ts).
+Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it)
 Rooms left with no edges are listed so they can be fixed by hand.

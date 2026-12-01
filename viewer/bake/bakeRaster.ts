@@ -1,6 +1,6 @@
 // Offline, after bake.ts: render every raster-only floor (bin header `raster`) to data/floor_png/<px>/<floorId>.png
 // with the viewer's own drawFloor in headless Chrome, page white already keyed out by clearOutside,
-// so phones skip painting and getImageData at load. Run: node bakeRaster.ts
+// so phones skip painting and getImageData at load. Run: node bake/bakeRaster.ts
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
 
-const DATA = new URL("../data/", import.meta.url).pathname;
+const DATA = new URL("../../data/", import.meta.url).pathname;
 const SIZES = [512, 1024]; // main.ts RASTER_PX: phone, desktop
 
 const floors = readdirSync(DATA + "bin").flatMap((f) => {
@@ -17,7 +17,7 @@ const floors = readdirSync(DATA + "bin").flatMap((f) => {
   return (head.floors ?? []).filter((x: any) => x.raster).map((x: any) => ({ id: x.id as string, region: x.region }));
 });
 
-const server = await createServer({ root: new URL(".", import.meta.url).pathname, logLevel: "warn", server: { port: 0 } });
+const server = await createServer({ root: new URL("..", import.meta.url).pathname, logLevel: "warn", server: { port: 0 } });
 await server.listen();
 const origin = server.resolvedUrls!.local[0];
 
@@ -46,7 +46,7 @@ try {
   for (const { id, region } of floors) {
     // CPU canvas (willReadFrequently): GPU canvas readback leaked the page white into HNSC F1/F4
     const r = await evaluate(`(async () => {
-      const { drawFloor, clearOutside } = await import("/src/drawFloor.ts");
+      const { drawFloor, clearOutside } = await import("/src/campus/drawFloor.ts");
       const floor = await (await fetch("/floors/${id}.json")).json();
       const out = [];
       for (const px of ${JSON.stringify(SIZES)}) {

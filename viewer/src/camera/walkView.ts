@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { ModeHandler } from "./camera";
-import { chase, turnToward, type Track } from "./walk";
+import { chase, turnToward, type Track } from "../route/walk";
 
 export const EYE = 1.6; // m: eye height of an average adult (about 1.7 m tall)
 /** Follow camera at zoom 1, m: behind and above the point it looks at, which is ahead of the walker so the next turn shows. */

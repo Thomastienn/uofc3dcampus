@@ -1,6 +1,6 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
-import type { BBox, BuildingFile, Floor, Primitive } from "../../schema/floorplan";
-import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "./geometry.ts";
+import type { BBox, BuildingFile, Floor, Primitive } from "../../../schema/floorplan";
+import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 
 export interface LayoutEntry {
   status: "placed" | "other_component" | "unplaced";

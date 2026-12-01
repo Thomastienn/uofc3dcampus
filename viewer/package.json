@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "node bake.ts && node bakeRaster.ts && node models.ts && vite",
-    "build": "tsc --noEmit && node bake.ts && node bakeRaster.ts && node models.ts && vite build",
-    "bake": "node bake.ts && node bakeRaster.ts",
-    "models": "node models.ts",
+    "dev": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts && vite",
+    "build": "tsc --noEmit && node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts && vite build",
+    "bake": "node bake/bake.ts && node bake/bakeRaster.ts",
+    "models": "node bake/models.ts",
     "phone": "npm run build && vite preview --host",
     "deploy": "npm run build && npx wrangler deploy",
-    "bench": "node bench.ts",
+    "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\""
   },

@@ -12,7 +12,7 @@
 On the aerial a full-size goal stands ~7 m inside the east edge (mouth west) and a frame stands at
 the west edge.
 
-The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/osmGround.ts, kind `pitch`,
+The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
 0.91 m under the terrain) with no line markings, so the goals sit on the drawn ends rather than where
 the aerial caught them. Goals are portable: their real position changes with the season.
 

@@ -2,7 +2,7 @@
  * Building exterior models.
  *
  * Source: `models/<CODE>/<CODE>.glb` + `models/<CODE>/meta.json` (see models/_tools/TEMPLATE.md).
- * Index: `data/models.json` -> `ModelManifest`, written by `viewer/models.ts`, which also copies
+ * Index: `data/models.json` -> `ModelManifest`, written by `viewer/bake/models.ts`, which also copies
  * the .glb files and the textures they reference to `data/models/` (same relative layout).
  *
  * glTF frame: metres, +x east, +y up, +z south, origin = vertex-mean centroid of the building's

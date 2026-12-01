@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { NavEdge, NavGraph } from "../../schema/floorplan";
+import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { merge, navigator, type Place } from "./nav.ts";
 
 const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
