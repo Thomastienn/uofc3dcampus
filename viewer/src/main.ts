@@ -9,6 +9,7 @@ import { loadMap } from "./map/dressing";
 import { campusBox } from "./map/gps";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
+import { roomsNearYou } from "./map/nearRooms";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
@@ -160,6 +161,8 @@ async function showFloor(floorId: string | null) {
 
 /** Map places, loaded rooms and amenities search finds (search.ts). */
 const search = campusSearch(campus, () => controls.target);
+/** Directions: numbered rooms near the fix to start from (map/nearRooms.ts). */
+const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
@@ -266,6 +269,8 @@ bind({
   searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: route.to,
+  nearYou: near.list,
+  clearNear: near.clear,
   clearRoute: route.clear,
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),

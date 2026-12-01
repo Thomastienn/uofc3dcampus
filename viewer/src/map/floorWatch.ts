@@ -75,6 +75,8 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   }
 
   return {
+    /** Latest tracker state: the building and floor when indoors. */
+    state: () => state,
     setCampus(b: Box) {
       box = b;
     },

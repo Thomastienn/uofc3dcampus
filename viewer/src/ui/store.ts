@@ -3,7 +3,7 @@
 
 import type { Credit } from "../map/amenities";
 import type { Profile } from "../route/nav";
-import { allLabels, type Labels } from "./labels";
+import { allLabels, type Labels } from "./labels.ts";
 
 export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
@@ -73,6 +73,9 @@ export interface Actions {
   searchBuildings(q: string): { id: string; name: string; sub: string }[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
+  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/nearRooms.ts); [] when unsure. */
+  nearYou(): Spot[];
+  clearNear(): void;
   clearRoute(): void;
   clearPlace(): void;
   selectBuilding(id: string | null): void;

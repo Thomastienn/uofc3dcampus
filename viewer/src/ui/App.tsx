@@ -164,6 +164,10 @@ function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
 function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void; onStart: (from: Spot) => void }) {
   const [q, setQ] = useState("");
   const rooms = norm(q) ? actions.search(q) : [];
+  // worked out once on open, so a new fix does not reorder the list under the user's finger
+  const [near, setNear] = useState<Spot[]>([]);
+  useEffect(() => (setNear(actions.nearYou()), actions.clearNear), []);
+  const fixed = ui.get().gps.fixed;
   return (
     <VStack gap={3}>
       <Header title="Directions" sub={`To ${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`} back={onBack} />
@@ -175,6 +179,13 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
             : <Text color="secondary">Nothing matches “{q}”.</Text>}
         </VStack>
       )}
+      {!norm(q) && near.length > 0 && (
+        <VStack gap={1}>
+          <Text color="secondary">Near you: pick the room whose number you can see on a door.</Text>
+          <List density="compact">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>
+        </VStack>
+      )}
+      {!norm(q) && !near.length && fixed && <Text color="secondary">Not sure where you are? Type the room number on the nearest door.</Text>}
     </VStack>
   );
 }
