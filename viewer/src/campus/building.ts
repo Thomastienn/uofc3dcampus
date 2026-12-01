@@ -1,6 +1,7 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
 import type { BBox, BuildingFile, Floor, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
+import type { Room } from "./floors.ts";
 
 export interface LayoutEntry {
   status: "placed" | "other_component" | "unplaced";
@@ -83,8 +84,8 @@ export interface BakedFloor {
   raster: boolean;
   plan: Batch;
   shell: Batch;
-  /** Labelled spaces: [label, world x, world z] at the centroid, space id (= its NavGraph node id). */
-  rooms: [string, number, number, string][];
+  /** Labelled spaces: [label, world x, world z] at the centroid, space id (= its NavGraph node id), 1 for a washroom. */
+  rooms: Room[];
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
@@ -99,9 +100,11 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
     const plan = new Batch(x), shell = new Batch(x);
     const raster = !fp && !floor.spaces.some((s) => s.shapeIds.length); // traced spaces (trace_raster.py) have no shapes
-    const rooms = floor.spaces.filter((s) => s.label).map((s): [string, number, number, string] => {
+    const rooms = floor.spaces.filter((s) => s.label).map((s): Room => {
       const [wx, wz] = toWorld(x, ...s.centroid);
-      return [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
+      const r: Room = [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
+      if (s.kind === "washroom") r.push(1);
+      return r;
     });
     floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms });
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines

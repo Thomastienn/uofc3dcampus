@@ -1,0 +1,495 @@
+{
+ "formatVersion": 1,
+ "credits": [
+  {
+   "what": "All-gender washrooms",
+   "source": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",
+   "url": "https://su.ucalgary.ca/wp-content/uploads/2025/11/2025-2026-Gender-Inclusive-Washroom-Guide.pdf"
+  },
+  {
+   "what": "Bottle refill stations",
+   "source": "University of Calgary Sustainability: Interactive Campus Map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"
+  },
+  {
+   "what": "Drinking water",
+   "source": "© OpenStreetMap contributors, ODbL",
+   "url": "https://www.openstreetmap.org/copyright"
+  },
+  {
+   "what": "Microwaves",
+   "source": "UCalgary News: Food Insecurity and Campus Resources",
+   "url": "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources"
+  }
+ ],
+ "allGender": [
+  {
+   "b": "AD",
+   "room": "219W"
+  },
+  {
+   "b": "CHC",
+   "room": "122W"
+  },
+  {
+   "b": "CHC",
+   "room": "124W"
+  },
+  {
+   "b": "CHE",
+   "room": "202W"
+  },
+  {
+   "b": "EDC",
+   "room": "381W"
+  },
+  {
+   "b": "EDT",
+   "room": "03W"
+  },
+  {
+   "b": "EEEL",
+   "room": "118W"
+  },
+  {
+   "b": "HNSC",
+   "room": "113W"
+  },
+  {
+   "b": "HNSC",
+   "room": "211W"
+  },
+  {
+   "b": "HNSC",
+   "room": "217W"
+  },
+  {
+   "b": "HNSC",
+   "room": "311W"
+  },
+  {
+   "b": "HNSC",
+   "room": "313W"
+  },
+  {
+   "b": "HNSC",
+   "room": "317W"
+  },
+  {
+   "b": "HNSC",
+   "room": "411W"
+  },
+  {
+   "b": "HNSC",
+   "room": "417W"
+  },
+  {
+   "b": "KNA",
+   "room": "163W"
+  },
+  {
+   "b": "KNA",
+   "room": "165W"
+  },
+  {
+   "b": "MH",
+   "room": "206W"
+  },
+  {
+   "b": "MSC",
+   "room": "188W"
+  },
+  {
+   "b": "MSC",
+   "room": "460W"
+  },
+  {
+   "b": "MSC",
+   "room": "461W"
+  },
+  {
+   "b": "MTH",
+   "room": "112W"
+  },
+  {
+   "b": "MTH",
+   "room": "212W"
+  },
+  {
+   "b": "MTH",
+   "room": "412W"
+  },
+  {
+   "b": "MFH",
+   "room": "3301W"
+  },
+  {
+   "b": "MFH",
+   "room": "3302W"
+  },
+  {
+   "b": "OO",
+   "room": "42W"
+  },
+  {
+   "b": "OO",
+   "room": "43W"
+  },
+  {
+   "b": "PF",
+   "room": "1244W"
+  },
+  {
+   "b": "SA",
+   "room": "131W"
+  },
+  {
+   "b": "SA",
+   "room": "133W"
+  },
+  {
+   "b": "SB",
+   "room": "113W"
+  },
+  {
+   "b": "SH",
+   "room": "294W"
+  },
+  {
+   "b": "SH",
+   "room": "393W"
+  }
+ ],
+ "water": [
+  {
+   "name": "Bottle refill station",
+   "floorId": "EEEL/F01",
+   "x": 1.5,
+   "z": -341.7,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MH/F01",
+   "x": 6.0,
+   "z": -88.1,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "ENC/F01",
+   "x": -158.9,
+   "z": -294.4,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "SA/F01",
+   "x": 153.5,
+   "z": -161.9,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "TFDL/F01",
+   "x": 2.1,
+   "z": 22.6,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MFH/F01",
+   "x": 126.3,
+   "z": 120.4,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "PF/F01",
+   "x": 232.1,
+   "z": 72.7,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "AD/F01",
+   "x": 230.0,
+   "z": 4.9,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "ICT/F01",
+   "x": -33.9,
+   "z": -265.7,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "CC/F01",
+   "x": 371.0,
+   "z": -54.7,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "SB/F01",
+   "x": 57.3,
+   "z": -188.6,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "CHC/F01",
+   "x": 49.8,
+   "z": 144.2,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "RC/F01",
+   "x": -102.8,
+   "z": 181.3,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "ES/F01",
+   "x": 61.4,
+   "z": -254.9,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "SH/F01",
+   "x": 382.4,
+   "z": 62.6,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "EDC/F01",
+   "x": 240.1,
+   "z": 120.9,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "AB/F01",
+   "x": -13.5,
+   "z": 271.7,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "AB/F01",
+   "x": 4.5,
+   "z": 304.3,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MSC/F01",
+   "x": -114.4,
+   "z": -46.3,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "SB/F01",
+   "x": 32.9,
+   "z": -156.2,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "CDC/F01",
+   "x": -965.8,
+   "z": 342.0,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "PP/F01",
+   "x": -944.1,
+   "z": 287.3,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "DC/F01",
+   "x": -243.9,
+   "z": 241.9,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "BI/F01",
+   "x": 324.0,
+   "z": -223.8,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "KNA/F01",
+   "x": -232.8,
+   "z": 92.6,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "CHF/F01",
+   "x": -46.3,
+   "z": 117.0,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "CHF/F01",
+   "x": -33.3,
+   "z": 148.3,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "KNB/F01",
+   "x": -223.4,
+   "z": 5.6,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "KNB/F01",
+   "x": -305.8,
+   "z": 50.2,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "HNSC/F1",
+   "x": 46.5,
+   "z": -3.5,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "TI/F01",
+   "x": -94.2,
+   "z": -120.8,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MH/F01",
+   "x": 8.0,
+   "z": -85.0,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MH/F01",
+   "x": -74.7,
+   "z": -74.4,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "KNA/F01",
+   "x": -168.6,
+   "z": 84.1,
+   "floorConfirmed": false,
+   "source": "ucalgary"
+  },
+  {
+   "name": "Water fountain",
+   "floorId": "MSC/F02",
+   "x": -105.4,
+   "z": -46.8,
+   "floorConfirmed": true,
+   "source": "osm"
+  },
+  {
+   "name": "Water fountain",
+   "floorId": "KNB/F01",
+   "x": -221.8,
+   "z": -31.8,
+   "floorConfirmed": false,
+   "source": "osm"
+  },
+  {
+   "name": "Water tap",
+   "floorId": "KNA/F01",
+   "x": -253.3,
+   "z": 86.2,
+   "floorConfirmed": false,
+   "source": "osm"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "HNSC/F1",
+   "x": 50.1,
+   "z": 12.8,
+   "floorConfirmed": false,
+   "source": "osm"
+  },
+  {
+   "name": "Water fountain",
+   "floorId": "MH/F02",
+   "x": -32.2,
+   "z": -61.4,
+   "floorConfirmed": true,
+   "source": "osm"
+  },
+  {
+   "name": "Bottle refill station",
+   "floorId": "MSC/F01",
+   "x": -128.2,
+   "z": -30.9,
+   "floorConfirmed": true,
+   "source": "osm"
+  }
+ ],
+ "microwave": [
+  {
+   "b": "MSC",
+   "note": "Exact spot not listed"
+  },
+  {
+   "b": "ICT",
+   "note": "Exact spot not listed"
+  }
+ ]
+}

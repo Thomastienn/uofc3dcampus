@@ -1,6 +1,7 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
+import type { Credit } from "../map/amenities";
 import type { Profile } from "../route/nav";
 
 export type Layer = "ground" | "walls" | "shells" | "labels" | "exteriors" | "textures" | "graph";
@@ -13,16 +14,20 @@ export interface RoomRef {
   f: string;
   level: string;
   room: string;
+  /** Shown before building and floor, e.g. "All-gender washroom". */
+  note?: string;
 }
 
 /** A named place on the map that is not a room (bus stop, station, car park, artwork, sports field), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport";
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water";
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
   x: number;
   z: number;
+  /** Indoors: its floor, else outdoors. */
+  floorId?: string;
 }
 
 /** What search finds and what the pin, Directions and routes take. */
@@ -54,10 +59,14 @@ export interface UIState {
   insets: { top: number; bottom: number; left: number };
   /** Locate me: watching, a fix came in, a plain message when the dot cannot show, and the raw fix for the dev readout. */
   gps: { on: boolean; fixed: boolean; msg: string; raw: string };
+  /** Data sources to credit (amenities.json). */
+  credits: Credit[];
 }
 
 export interface Actions {
   search(q: string): Spot[];
+  /** Buildings an amenity query names (microwaves), nearest first. */
+  searchBuildings(q: string): { id: string; name: string; sub: string }[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
   clearRoute(): void;
@@ -93,6 +102,7 @@ let state: UIState = {
   navCount: "",
   insets: { top: 0, bottom: 0, left: 0 },
   gps: { on: false, fixed: false, msg: "", raw: "" },
+  credits: [],
 };
 const subs = new Set<() => void>();
 

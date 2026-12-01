@@ -40,7 +40,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
 
   /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
   function navPlace(s: Spot): Place | null {
-    if ("kind" in s) return { id: "", floorId: "outdoor", x: s.x, z: s.z }; // snaps to the nearest outdoor node
+    if ("kind" in s) return { id: "", floorId: s.floorId && campus.floor(s.floorId) ? s.floorId : "outdoor", x: s.x, z: s.z }; // snaps to the nearest corridor or outdoor node
     const r = campus.resolve(s);
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
   }
