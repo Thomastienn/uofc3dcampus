@@ -46,6 +46,7 @@ OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
 SNAP = 60.0  # m, farthest an exit may be from a walkway
 LINK_GAP = 6.0  # m, corridor dead end to another building's corridor counted as a bridge/tunnel
+SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
 DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that building
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
 
@@ -232,12 +233,12 @@ def build_floor(g, floor, xf, ground=False, doors=()):
 
 def build(bid, d, entry, doors=()):
     g = Graph()
-    floors = sorted((f for f in d["floors"] if f["id"] in entry["floors"] and f["spaces"]), key=lambda f: f["order"])
-    ground = 0 if any(f["order"] == 0 for f in d["floors"] if f["id"] in entry["floors"]) else 1  # as the viewer stacks them
+    xf = entry["floors"]
+    floors = sorted((f for f in d["floors"] if f["id"] in xf and f["spaces"]), key=lambda f: f["order"])
     # exits on the lowest floor from the ground up with corridors (SS, AB: floor 01 is a sliver with none)
-    walk = [f["order"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
-    ground = min([o for o in walk if o >= ground] or walk or [ground])
-    per_floor = [(f, build_floor(g, f, entry["floors"][f["id"]], f["order"] == ground, doors)) for f in floors]
+    walk = [xf[f["id"]]["y"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
+    ground = min([y for y in walk if y >= 0] or walk or [0])
+    per_floor = [(f, build_floor(g, f, xf[f["id"]], xf[f["id"]]["y"] == ground, doors)) for f in floors]
     for kind, cost, acc in (("stair", STAIR_M, False), ("elevator", LIFT_M, True)):
         # each floor to the next one up that has any: a mezzanine without stairs doesn't break the shaft
         shafts = [[(p, n) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind] for _, rooms in per_floor]
@@ -252,19 +253,10 @@ def build(bid, d, entry, doors=()):
     return {"nodes": g.nodes, "edges": g.edges}, lonely
 
 
-def storeys(index, layout):
-    """Floor id -> storeys above the ground floor, as the viewer stacks them (building.ts levelIndex)."""
-    out = {}
-    for b in index:
-        fl = [f for f in b["floors"] if b["id"] in layout and f["id"] in layout[b["id"]]["floors"]]
-        has_g = any(f["order"] == 0 for f in fl)
-        out |= {f["id"]: f["order"] - 1 if f["order"] >= 1 and not has_g else f["order"] for f in fl}
-    return out
-
-
-def campus(graphs, level, ways):
+def campus(graphs, ys, ways):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres),
-    exit -> nearest walkway edges, building_link edges between corridors of two buildings on one storey."""
+    exit -> nearest walkway edges, building_link edges between corridors of two buildings on one storey
+    (floor heights ys {floor id: m above ground} within SAME_Y)."""
     g = Graph()
     for w in ways:
         pts = build_layout.to_world(w["ring"])
@@ -321,7 +313,7 @@ def campus(graphs, level, ways):
             continue
         p = Point(n["point"])
         near = [corr[j] for j in ctree.query(p, predicate="dwithin", distance=LINK_GAP)]
-        near = [(o, m) for o, m, _ in near if o != bid and level.get(m["floorId"]) == level.get(n["floorId"])]
+        near = [(o, m) for o, m, _ in near if o != bid and abs(ys[m["floorId"]] - ys[n["floorId"]]) <= SAME_Y]
         if not near:
             continue
         o, m = min(near, key=lambda t: p.distance(Point(t[1]["point"])))
@@ -358,7 +350,8 @@ def main(ids):
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
-    graph, snapped, exits = campus(placed, storeys(index, layout), ways)
+    ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
+    graph, snapped, exits = campus(placed, ys, ways)
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))

@@ -28,7 +28,7 @@ interface Layout {
   buildings: Record<string, LayoutEntry>;
 }
 
-const STOREY = 4; // metres between levels at explode 1
+const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
 const phone = matchMedia("(pointer: coarse)").matches;
@@ -202,8 +202,8 @@ interface BuiltFloor {
   id: string;
   level: string;
   order: number;
-  /** Storeys above the ground floor (G1 if the building has one, else 01). */
-  index: number;
+  /** Metres above the building's ground floor (layout.json), at explode 1. */
+  y: number;
   group: THREE.Group;
   x: Xform;
   region: BBox;
@@ -459,7 +459,7 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   group.position.y = y;
   const floors = head.floors.map(({ parts, raster, ...f }): BuiltFloor => {
     const fg = new THREE.Group();
-    fg.position.y = f.index * STOREY;
+    fg.position.y = f.y;
     group.add(fg);
     addAll(fg, parts.map((p) => mesh(buf, body, p)));
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
@@ -669,7 +669,7 @@ function setLayer(l: Layer, on: boolean) {
 function setExplode(v: number) {
   explode = v;
   ui.set({ explode: v });
-  for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.index * STOREY * explode;
+  for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.y * explode;
   for (const v of navLinks) v.scale.y = explode;
   restack = true;
   restackCampus?.();
@@ -826,7 +826,7 @@ function drawGraph(b: Built, g: NavGraph) {
   for (const n of g.nodes) (stat(n.floorId).nodes++, linked.has(n.id) || stat(n.floorId).cut++);
   for (const e of g.edges) {
     const a = byId.get(e.from)!, z = byId.get(e.to)!;
-    stat((floors.get(a.floorId)?.index ?? 0) <= (floors.get(z.floorId)?.index ?? 0) ? a.floorId : z.floorId).edges++;
+    stat((floors.get(a.floorId)?.y ?? 0) <= (floors.get(z.floorId)?.y ?? 0) ? a.floorId : z.floorId).edges++;
   }
   navStats.set(b.id, stats);
   navCount(current ? ui.get().floor ?? undefined : undefined);
@@ -848,7 +848,7 @@ function drawGraph(b: Built, g: NavGraph) {
       at(a.floorId).sc.push(...col, ...col);
       continue;
     }
-    const ya = (floors.get(a.floorId)?.index ?? 0) * STOREY, yz = (floors.get(z.floorId)?.index ?? 0) * STOREY;
+    const ya = floors.get(a.floorId)?.y ?? 0, yz = floors.get(z.floorId)?.y ?? 0;
     vSeg.push(a.point[0], ya + NAV_Y, a.point[1], z.point[0], yz + NAV_Y, z.point[1]);
     vCol.push(...col, ...col);
   }
@@ -965,10 +965,10 @@ const navs = new Map<string, Promise<NavGraph>>();
 const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
-/** Height of a graph node: its building's ground floor plus its storeys at floor spacing ex; outdoor nodes are on the ground. */
+/** Height of a graph node: its building's ground floor plus its floor's height at floor spacing ex; outdoor nodes are on the ground. */
 function nodeY(n: NavNode, ex = explode) {
   const b = built.get(n.floorId.split("/")[0]), f = b?.floors.find((f) => f.id === n.floorId);
-  return b && f ? b.group.position.y + f.index * STOREY * ex : ground3d.y(n.point[0], n.point[1]);
+  return b && f ? b.group.position.y + f.y * ex : ground3d.y(n.point[0], n.point[1]);
 }
 const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], nodeY(n) + ROUTE_Y, n.point[1]]);
 /** One route finder over every loaded building joined by the campus graph, built on first use. */

@@ -9,16 +9,14 @@ export interface LayoutEntry {
   size: [number, number];
   residualM: number | null;
   nObs: number;
-  /** region: page area of a raster plan (pt), set by its OSM fit */
-  floors: Record<string, Xform & { region?: BBox }>;
+  /** y: metres above the building's ground floor; region: page area of a raster plan (pt), set by its OSM fit */
+  floors: Record<string, Xform & { y: number; region?: BBox }>;
 }
 
 export const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
 export const SHELL_H = 3.6;
 const BLOCK_H = 8; // context buildings with no floorplan
 
-/** Order 0 is G1; without a G1, floor 01 is the ground floor. */
-const levelIndex = (order: number, hasG: boolean) => (order >= 1 && !hasG ? order - 1 : order);
 const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
 const pad = (b: BBox, m: number): BBox => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
@@ -77,8 +75,8 @@ export interface BakedFloor {
   id: string;
   level: string;
   order: number;
-  /** Storeys above the ground floor (G1 if the building has one, else 01). */
-  index: number;
+  /** Metres above the building's ground floor (layout.json). */
+  y: number;
   x: Xform;
   region: BBox;
   /** Raster-only page: its walls are an image, drawn at runtime from the floor file. */
@@ -95,18 +93,17 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
   const sorted = [...d.floors].sort((a, b) => a.order - b.order);
   const groundFloor = sorted.find((f) => f.order >= 1) ?? sorted[0];
   for (const floor of sorted) {
-    const x = entry.floors[floor.id];
-    if (!x) continue;
+    if (!entry.floors[floor.id]) continue;
+    const { y, ...x } = entry.floors[floor.id];
     const fp = footprint(floor);
     const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
-    const index = levelIndex(floor.order, sorted.some((f) => f.order === 0));
     const plan = new Batch(x), shell = new Batch(x);
     const raster = !fp && !floor.spaces.some((s) => s.shapeIds.length); // traced spaces (trace_raster.py) have no shapes
     const rooms = floor.spaces.filter((s) => s.label).map((s): [string, number, number, string] => {
       const [wx, wz] = toWorld(x, ...s.centroid);
       return [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
     });
-    floors.push({ id: floor.id, level: floor.level, order: floor.order, index, x, region, raster, plan, shell, rooms });
+    floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms });
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
       ground = new Batch(x);
       blocks = new Batch(x);

@@ -20,6 +20,9 @@ That fixes buildings relative to each other only. Each linked group is then shif
 real map: data/osm.json (scripts/fetch_osm.py) has OpenStreetMap footprints, world = local metres
 around LAT0/LON0. Pages without a scale bar (raster plans) need a fit in data/raster_fit.json
 (scripts/fit_raster.py); without one they are left out rather than drawn at a guessed scale.
+
+Each placed floor also gets y: metres above its building's ground floor (G1, else 01), STOREY per
+storey unless FLOOR_Y sets it by hand.
 """
 
 import json
@@ -42,6 +45,8 @@ GAP = 150.0  # m between main campus and the buildings beside it
 ROW = 1500.0  # m, row width for buildings beside the main campus
 LAT0, LON0 = 51.078, -114.13  # world origin (main campus), x east, y south
 EARTH_R = 6371008.8  # m
+STOREY = 4.0  # m between floors when FLOOR_Y has no entry
+FLOOR_Y = {}  # floor id -> m above its building's ground floor, where the plans' storey count is wrong
 
 
 def centre(bb):
@@ -110,6 +115,13 @@ def load():
                            "stairs": {k: c for k, c in keys if n[k] == 1}})
         out[b["id"]] = {"ids": b["ids"], "floors": floors}
     return out
+
+
+def floor_y(floors):
+    """Floor id -> metres above the ground floor: order 0 is G1; without a G1, floor 01 is ground."""
+    has_g = any(f["order"] == 0 for f in floors)
+    return {f["id"]: FLOOR_Y.get(f["id"], STOREY * (f["order"] - 1 if f["order"] >= 1 and not has_g else f["order"]))
+            for f in floors}
 
 
 def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
@@ -288,10 +300,11 @@ def main():
     for b in sorted(blds, key=lambda b: (comp[b], b)):
         w = world[b]
         status = w["status"]
+        ys = floor_y(blds[b]["floors"])
         result[b] = {"status": status, "component": comp[b] if b in cen else None,
                      "center": [r3(v) for v in w["center"]], "size": [r3(v) for v in w["size"]],
                      "residualM": r3(resid[b]) if b in resid else None, "nObs": nobs[b],
-                     "floors": {fid: {"mpp": round(m, 6), "origin": [r3(v) for v in o]}
+                     "floors": {fid: {"mpp": round(m, 6), "origin": [r3(v) for v in o], "y": r3(ys[fid])}
                                 | ({"rot": round(rot, 5), "region": [r3(v) for v in reg]} if reg else {})
                                 for fid, (m, o, rot, reg) in w["floors"].items()}}
         off = np.hypot(*(w["center"] - centre(osm[b]))) if b in osm else float("nan")
