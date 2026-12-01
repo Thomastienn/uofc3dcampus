@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import type { ReactNode } from "react";
+import type { Credit } from "../map/amenities";
 import { MAP_KINDS } from "../map/osmGround";
 import { Header, touch } from "./Header";
 import { allLabels, anyLabels, LABEL_KINDS, type LabelKind } from "./labels";
@@ -20,6 +21,14 @@ const LAYERS: [Layer, string][] = [
 ];
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+/** Sources whose content the map shows; amenity credits come with amenities.json. */
+const MAP_CREDITS: Credit[] = [
+  { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" },
+  { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" },
+  { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
+  { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
+];
+const credit = (c: Credit) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const body = (
@@ -50,11 +59,12 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
         </Section>
       )}
-      {s.credits.length > 0 && (
-        <Section title="Data credits">
-          {s.credits.map((c) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>)}
-        </Section>
-      )}
+      <Section title="Data credits">
+        <Text type="supporting" color="secondary">Map data</Text>
+        {MAP_CREDITS.map(credit)}
+        {s.credits.length > 0 && <Text type="supporting" color="secondary">Amenities</Text>}
+        {s.credits.map(credit)}
+      </Section>
       {s.dev && (
         <Section title="Developer">
           <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
