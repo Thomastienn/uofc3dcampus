@@ -16,10 +16,10 @@ const SLACK_M = 15; // a room's centre can sit this far inside its walls from th
 
 export type Near = [Built, BuiltFloor, Room, number];
 
-/** Your floor in b: the one shown on the map (the user's pick wins), else the tracked one, else the ground floor (y 0). */
-export function yourFloor(b: Built, shown: string | null, tracked: TrackState): BuiltFloor | undefined {
+/** Your floor in b: the tracked one, else the ground floor (y 0). Not the floor shown: in Directions that is the destination's. */
+export function yourFloor(b: Built, tracked: TrackState): BuiltFloor | undefined {
   const t = tracked.kind === "indoor" && tracked.building === b.id ? tracked.floor : null;
-  return b.floors.find((f) => f.id === shown) ?? b.floors.find((f) => f.id === t)
+  return b.floors.find((f) => f.id === t)
     ?? b.floors.reduce<BuiltFloor | undefined>((a, f) => (!a || Math.abs(f.y) < Math.abs(a.y) ? f : a), undefined);
 }
 
@@ -49,9 +49,9 @@ export function roomsNearYou(st: Stage, campus: CampusScene, track: () => TrackS
     clear,
     list(): Spot[] {
       clear();
-      const p = position(), { gps, floor } = ui.get();
+      const p = position(), { gps } = ui.get();
       if (!p || !gps.fixed || gps.msg) return []; // no fix yet, or off campus
-      const hits = nearRooms(campus.buildings(), p, (b) => yourFloor(b, floor, track()));
+      const hits = nearRooms(campus.buildings(), p, (b) => yourFloor(b, track()));
       if (!hits.length) return [];
       const box = new THREE.Box3();
       hits.forEach(([b, f, r], i) => {
