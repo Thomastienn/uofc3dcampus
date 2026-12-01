@@ -21,8 +21,12 @@ const WORDS: Record<string, Amenity> = {
   microwave: "microwave",
 };
 
-/** The amenity a whole query names (any case, plural too), else null. */
-export const amenityOf = (q: string): Amenity | null => WORDS[q.trim().toLowerCase().replace(/\s+/g, " ").replace(/s$/, "")] ?? null;
+/** The amenity a query names (any case, plural too) or starts (3+ letters, e.g. "toi"), else null. */
+export function amenityOf(q: string): Amenity | null {
+  const s = q.trim().toLowerCase().replace(/\s+/g, " ");
+  const word = WORDS[s.replace(/s$/, "")] ? s.replace(/s$/, "") : s.length >= 3 && Object.keys(WORDS).find((w) => w.startsWith(s));
+  return word ? WORDS[word] : null;
+}
 
 /** Items nearest first from at (straight line, horizontal metres), at most n, each with its distance. */
 export function nearest<T>(items: T[], at: [number, number], xz: (t: T) => [number, number], n = 10): [T, number][] {

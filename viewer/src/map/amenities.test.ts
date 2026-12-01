@@ -14,6 +14,15 @@ test("amenityOf reads the whole query, any case, plural too", () => {
   assert.equal(amenityOf(""), null);
 });
 
+test("amenityOf finds an amenity from the first 3+ letters", () => {
+  assert.equal(amenityOf("toi"), "washroom");
+  assert.equal(amenityOf("Wash"), "washroom");
+  assert.equal(amenityOf("wat"), "water");
+  assert.equal(amenityOf("mic"), "microwave");
+  assert.equal(amenityOf("wa"), null);
+  assert.equal(amenityOf("to"), null);
+});
+
 test("nearest sorts by straight-line distance and caps the list", () => {
   const pts: [number, number][] = [[30, 40], [0, 1], [3, 4], [100, 0]];
   assert.deepEqual(nearest(pts, [0, 0], (p) => p, 3), [[[0, 1], 1], [[3, 4], 5], [[30, 40], 50]]);
