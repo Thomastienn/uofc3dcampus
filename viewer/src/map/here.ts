@@ -1,6 +1,7 @@
 // "You are here": the blue position dot at the GPS fix, a disc for its accuracy, and the locate-me action.
 import * as THREE from "three";
 import { inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
+import { screenRotation, watchHeading } from "./heading";
 import { ui } from "../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
@@ -25,8 +26,29 @@ export function blueDot() {
   return s;
 }
 
+/** The heading beam: a fading blue fan pointing up from the sprite's centre, drawn under the dot; rotated to the compass heading. */
+function beam() {
+  const c = Object.assign(document.createElement("canvas"), { width: 128, height: 128 });
+  const g = c.getContext("2d")!;
+  const fade = g.createRadialGradient(64, 64, 8, 64, 64, 62);
+  fade.addColorStop(0, BLUE + "cc");
+  fade.addColorStop(1, BLUE + "00");
+  g.fillStyle = fade;
+  g.moveTo(64, 64);
+  g.arc(64, 64, 62, -Math.PI / 2 - 0.6, -Math.PI / 2 + 0.6); // about 70 degrees wide, centred on up
+  g.fill();
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
+  s.scale.setScalar(0.05);
+  s.renderOrder = 10; // under the dot
+  s.visible = false; // until a compass heading comes in
+  return s;
+}
+
 interface Scene {
   scene: THREE.Scene;
+  camera: THREE.Camera;
   groundY: (x: number, z: number) => number;
   redraw: () => void;
   /** Move the camera to look at a point, framing size metres. */
@@ -45,7 +67,11 @@ export function locator(d: Scene) {
     new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, opacity: 0.15, depthTest: false, depthWrite: false }));
   disc.position.y = 0.1;
   disc.renderOrder = 9; // under the route line
-  const here = new THREE.Group().add(disc, dot);
+  const arrow = beam();
+  arrow.position.y = 1.2;
+  const here = new THREE.Group().add(disc, arrow, dot);
+  /** Compass heading, degrees clockwise from true north; null until one comes in. */
+  let heading: number | null = null;
   /** Main campus, set once layout.json is in; until then no fix is drawn. */
   let campus: Box | null = null;
   /** A tap asked to centre on the next fix. */
@@ -68,7 +94,18 @@ export function locator(d: Scene) {
   }
   onPosition(show);
 
+  function turn(deg: number) {
+    if (heading !== null && Math.abs(((deg - heading + 540) % 360) - 180) < 1) return; // under a degree: no new frame
+    heading = deg;
+    arrow.visible = true;
+    if (here.parent) d.redraw();
+  }
+
   return {
+    /** Before each rendered frame: point the beam on screen, as the camera turns too. */
+    frame() {
+      if (heading !== null && here.parent) arrow.material.rotation = screenRotation(d.camera, here.position, heading);
+    },
     setCampus(b: Box) {
       campus = b;
       const p = position();
@@ -76,6 +113,7 @@ export function locator(d: Scene) {
     },
     locate() {
       centre = true;
+      watchHeading(turn); // in the tap itself: iOS asks for motion permission only from a gesture
       const p = position();
       if (watching() && p) return show(p);
       gps({ on: true, msg: "" });

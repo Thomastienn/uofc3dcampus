@@ -1,0 +1,45 @@
+// Compass heading for the you-are-here arrow: which way the phone faces, in degrees clockwise from true north,
+// and the arrow's on-screen rotation for that heading.
+import * as THREE from "three";
+
+/** Magnetic declination at the main campus, degrees east (NOAA WMM, about 13.5 in 2026, shrinking ~0.2 a year).
+ * shortcut: one constant, recheck it every few years. */
+const DECLINATION = 13.5;
+
+type Ev = Pick<DeviceOrientationEvent, "alpha" | "absolute"> & { webkitCompassHeading?: number };
+
+/** Heading of the top of the screen, true north, from a device orientation event; null when it has no compass heading.
+ * screenAngle: screen.orientation.angle, 90 when the phone is turned counter-clockwise to landscape. */
+export function headingOf(e: Ev, screenAngle: number): number | null {
+  // iOS: webkitCompassHeading is the device top's magnetic heading; Android Chrome: absolute alpha, counter-clockwise from magnetic north
+  const top = e.webkitCompassHeading != null ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
+  return top === null ? null : (((top + screenAngle + DECLINATION) % 360) + 360) % 360;
+}
+
+const a = new THREE.Vector3(), b = new THREE.Vector3();
+/** Sprite rotation (radians, counter-clockwise) that turns an up-pointing arrow at `at` towards `deg` on the ground. */
+export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: number) {
+  const r = THREE.MathUtils.degToRad(deg);
+  a.copy(at).project(camera);
+  b.set(at.x + Math.sin(r), at.y, at.z - Math.cos(r)).project(camera); // world x east, z south
+  const aspect = (camera as THREE.PerspectiveCamera).aspect ?? 1;
+  return Math.atan2(-(b.x - a.x) * aspect, b.y - a.y);
+}
+
+let started = false;
+/** Start compass updates (call from a tap: iOS asks for permission); no-op once started. Laptops send none. */
+export function watchHeading(on: (deg: number) => void) {
+  if (started || typeof DeviceOrientationEvent === "undefined") return;
+  started = true;
+  const listen = () => {
+    const f = (e: Event) => {
+      const h = headingOf(e as DeviceOrientationEvent & Ev, screen.orientation?.angle ?? 0);
+      if (h !== null) on(h);
+    };
+    addEventListener("deviceorientation", f);
+    addEventListener("deviceorientationabsolute", f);
+  };
+  const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+  if (!D.requestPermission) return listen();
+  D.requestPermission().then((s) => (s === "granted" ? listen() : (started = false)), () => (started = false));
+}

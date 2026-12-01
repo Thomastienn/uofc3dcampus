@@ -46,11 +46,11 @@ const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: 
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
 /** GPS you-are-here dot (map/here.ts). */
-const gps = locator({ scene, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
+const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
   walker.frame(dt);
   cam.frame(dt);
-}, () => props.frame());
+}, () => (props.frame(), gps.frame()));
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
