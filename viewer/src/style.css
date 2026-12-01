@@ -15,17 +15,17 @@ canvas {
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }
-/* tag switches in Settings: main.ts sets .no-<kind> per hidden kind (ui/labels.ts); the search pin never hides.
+/* tag switches in Settings: main.ts sets .no-<kind> per hidden kind (ui/labels.ts); the search pin and the picked tag never hide.
    A microwave building's tag stays while Microwaves is on, washroom room tags follow Washrooms only. */
 .labels.no-building .tag[data-id]:not(.microwave),
 .labels.no-building.no-microwave .tag[data-id],
 .labels.no-microwave .tag.microwave::before,
-.labels.no-room .tag.room:not(.washroom),
-.labels.no-washroom .tag.washroom,
-.labels.no-water .tag.water,
-.labels.no-stop .tag.stop,
-.labels.no-station .tag.station,
-.labels.no-lot .tag.lot {
+.labels.no-room .tag.room:not(.washroom, .picked),
+.labels.no-washroom .tag.washroom:not(.picked),
+.labels.no-water .tag.water:not(.picked),
+.labels.no-stop .tag.stop:not(.picked),
+.labels.no-station .tag.station:not(.picked),
+.labels.no-lot .tag.lot:not(.picked) {
   display: none;
 }
 /* building tags: a white chip with the code; main.ts adds .named (the full name) when the camera is close.
@@ -148,7 +148,13 @@ canvas {
     inset: -0.75rem -0.5rem;
   }
 }
-/* picked room: an accent pin whose point sits on the room */
+/* picked room or place: its own tag turns accent (.labels for specificity over .tag.room:hover) */
+.labels .tag.picked {
+  background: var(--color-accent);
+  box-shadow: var(--shadow-high);
+  color: var(--color-on-accent);
+}
+/* picked place with no tag of its own: an accent pin whose point sits on it */
 .tag.pin {
   height: 1.75rem;
   padding: 0 var(--spacing-3);

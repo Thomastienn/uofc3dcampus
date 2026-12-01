@@ -123,10 +123,11 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  /** Room tags that would overlap a nearer one are hidden; the labels renderer gives nearer tags a higher z-index. */
+  /** Room tags that would overlap a nearer one (or the picked one) are hidden; the labels renderer gives nearer tags a higher z-index. */
   function declutter() {
+    const pick = (e: HTMLElement) => +e.classList.contains("picked");
     const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room")].filter((e) => e.style.display !== "none")
-      .sort((a, b) => +b.style.zIndex - +a.style.zIndex);
+      .sort((a, b) => pick(b) - pick(a) || +b.style.zIndex - +a.style.zIndex);
     const keep = apart(els.map((e) => e.getBoundingClientRect()));
     els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
   }

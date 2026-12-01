@@ -163,7 +163,7 @@ function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   select(b.id, false);
   showFloor(f.id);
   ui.set({ place: search.ref(b, f, r) });
-  tags.pin(`${b.id} ${label}`, f.group, x, 1.5, z);
+  tags.pin(r, `${b.id} ${label}`, f.group, x, 1.5, z);
   look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
 }
 
@@ -173,8 +173,8 @@ function goToPoi(p: PoiRef) {
   if (f) showFloor(f.id);
   ui.set({ place: p });
   const y = f ? campus.y(f) : st.y(p.x, p.z);
-  if (f) tags.pin(p.name, f.group, p.x, 1.5, p.z);
-  else tags.pin(p.name, scene, p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
+  if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
+  else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // places with no tag (art, sport): high, clear of the models
   look(new THREE.Vector3(p.x, y, p.z), f ? 40 : 60, 1200);
 }
 

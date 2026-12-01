@@ -26,19 +26,25 @@ export function campusTags(st: Stage, campus: CampusScene) {
   const buildingTags: CSS2DObject[] = [];
   /** Room tag element -> its room, for the click handler. */
   const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
+  /** Room or place -> its own tag, so a pick marks that tag instead of pinning (places by kind and spot: search makes its own refs). */
+  const tagOf = new WeakMap<Room, HTMLElement>();
+  const placeTag = new Map<string, HTMLElement>();
+  const placeKey = (p: PoiRef) => `${p.kind} ${p.x} ${p.z}`;
   const pinTag = document.createElement("div");
   pinTag.className = "tag pin";
   const pin = new CSS2DObject(pinTag);
+  /** The room or place tag marked as picked; it shows at any distance. */
+  let picked: HTMLElement | null = null;
   /** amenities.json, for buildings and floors tagged after it arrives. */
   let water: Amenities["water"] = [], microwave = new Set<string>();
 
   const at = new THREE.Vector3();
   const zoom = () => {
-    for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
+    for (const o of pois.children) o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(o.position) < o.userData.near;
     for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
-      o.visible = camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
+      o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
   };
   st.controls.addEventListener("change", zoom);
 
@@ -47,6 +53,7 @@ export function campusTags(st: Stage, campus: CampusScene) {
     const el = document.createElement("div");
     el.className = `tag poi ${cls}`;
     poiOf.set(el, p);
+    placeTag.set(placeKey(p), el);
     el.textContent = text;
     if (routes) {
       el.title = `Routes ${routes}`;
@@ -63,7 +70,9 @@ export function campusTags(st: Stage, campus: CampusScene) {
     const el = document.createElement("div");
     el.className = "tag poi water";
     el.textContent = w.name;
-    poiOf.set(el, waterRef(w, f.level));
+    const p = waterRef(w, f.level);
+    poiOf.set(el, p);
+    placeTag.set(placeKey(p), el);
     const o = new CSS2DObject(el);
     o.position.set(w.x, 0.6, w.z);
     o.userData.near = ROOM_NEAR;
@@ -109,6 +118,7 @@ export function campusTags(st: Stage, campus: CampusScene) {
           el.className = r[4] ? "tag room washroom" : "tag room";
           el.textContent = r[0];
           roomOf.set(el, [b, f, r]);
+          tagOf.set(r, el);
           const o = new CSS2DObject(el);
           o.position.set(r[1], 0.6, r[2]); // over the plan overlay (0.12) and nav graph (0.3)
           o.userData.near = ROOM_NEAR;
@@ -123,12 +133,22 @@ export function campusTags(st: Stage, campus: CampusScene) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
       return { room: hit && roomOf.get(hit), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
     },
-    /** Pin `text` at x, y, z in `parent`. */
-    pin(text: string, parent: THREE.Object3D, x: number, y: number, z: number) {
+    /** Mark the tag of `of` as picked; a room or place with no tag of its own gets `text` pinned at x, y, z in `parent`. */
+    pin(of: Room | PoiRef, text: string, parent: THREE.Object3D, x: number, y: number, z: number) {
+      picked = Array.isArray(of) ? tagOf.get(of) ?? null : placeTag.get(placeKey(of)) ?? null;
+      if (picked) {
+        picked.classList.add("picked");
+        return zoom();
+      }
       pinTag.textContent = text;
       pin.position.set(x, y, z);
       parent.add(pin);
     },
-    unpin: () => pin.removeFromParent(),
+    unpin() {
+      picked?.classList.remove("picked");
+      picked = null;
+      pin.removeFromParent();
+      zoom();
+    },
   };
 }
