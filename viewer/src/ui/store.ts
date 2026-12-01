@@ -3,8 +3,9 @@
 
 import type { Credit } from "../map/amenities";
 import type { Profile } from "../route/nav";
+import { allLabels, type Labels } from "./labels";
 
-export type Layer = "ground" | "walls" | "shells" | "labels" | "exteriors" | "textures" | "graph";
+export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -50,6 +51,8 @@ export interface UIState {
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
   drone: boolean;
   layers: Record<Layer, boolean>;
+  /** Tag categories shown (Settings, saved across reloads). */
+  labels: Labels;
   explode: number;
   /** ?dev in the URL: graph layer, legend and counts. */
   dev: boolean;
@@ -74,6 +77,7 @@ export interface Actions {
   selectBuilding(id: string | null): void;
   showFloor(id: string | null): void;
   setLayer(l: Layer, on: boolean): void;
+  setLabels(l: Labels): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setPlaying(on: boolean): void;
@@ -95,7 +99,8 @@ let state: UIState = {
   profile: "best",
   walk: null,
   drone: false,
-  layers: { ground: true, walls: true, shells: true, labels: true, exteriors: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, exteriors: true, textures: true, graph: true },
+  labels: allLabels(true),
   explode: 1,
   dev: false,
   navKey: [],

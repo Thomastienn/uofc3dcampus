@@ -1,28 +1,24 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import { Divider } from "@astryxdesign/core/Divider";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
-import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Pause, Play, Settings, SquareParking, TrainFront, Trophy } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Profile } from "../route/nav";
-import { MAP_KINDS } from "../map/osmGround";
+import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
-import { actions, ui, type Layer, type PoiRef, type Spot, type UIState, type View } from "./store";
+import { SettingsScreen } from "./Settings";
+import { actions, ui, type PoiRef, type Spot, type UIState, type View } from "./store";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -31,24 +27,15 @@ const media = (q: string) => {
 };
 /** Phone layout: bottom sheet instead of the floating card. */
 const useNarrow = media("(max-width: 640px)");
-const touch = matchMedia("(pointer: coarse)").matches;
 /** Sheet chrome around its content: drag handle plus padding (px). */
 const SHEET_CHROME = 56;
 
-const LAYERS: [Layer, string][] = [
-  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"],
-  ["labels", "Labels"], ["exteriors", "Exteriors"], ["textures", "Textures"],
-];
 const VIEW_HINT: Partial<Record<View, string>> = touch
   ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }
   : { follow: "Right-drag to turn the view, scroll to zoom, Esc for the map.",
       walk: "Right-drag to look around, scroll to move along the route, Esc for the map." };
-const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
-/** Finger-sized controls (44 px targets) on phones and touch screens. */
-const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "md";
 /** "AB 100" for a room, its name for a map place. */
 const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet };
@@ -154,19 +141,6 @@ function Status({ s }: { s: UIState }) {
   );
 }
 
-const Header = ({ title, sub, onClose, back }: { title: string; sub?: string; onClose?: () => void; back?: () => void }) => (
-  <HStack gap={2} vAlign="start">
-    {back && <IconButton size={size} label="Back" icon={<ArrowLeft size={18} />} variant="ghost" onClick={back} />}
-    <StackItem size="fill">
-      <VStack gap={0.5}>
-        <Heading level={2}>{title}</Heading>
-        {sub && <Text color="secondary">{sub}</Text>}
-      </VStack>
-    </StackItem>
-    {onClose && <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={onClose} />}
-  </HStack>
-);
-
 function PlacePanel({ place, onDirections }: { place: Spot; onDirections: () => void }) {
   return (
     <VStack gap={4}>
@@ -268,66 +242,3 @@ function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["building"
     </Card>
   );
 }
-
-function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
-  const body = (
-    <VStack gap={5} isScrollable minHeight={0}>
-      <Section title="Layers">
-        {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
-        <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
-          formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
-      </Section>
-      <Section title="Map key">
-        {Object.values(MAP_KINDS).map((k) => (
-          <HStack key={k.label} gap={2} vAlign="center">
-            <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
-            <Text>{k.label}</Text>
-          </HStack>
-        ))}
-      </Section>
-      {!touch && (
-        <Section title="Drone view">
-          <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
-          <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
-        </Section>
-      )}
-      {s.credits.length > 0 && (
-        <Section title="Data credits">
-          {s.credits.map((c) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>)}
-        </Section>
-      )}
-      {s.dev && (
-        <Section title="Developer">
-          <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
-          {s.navKey.map((k) => (
-            <HStack key={k.label} gap={2} vAlign="center">
-              <Square size={14} fill={k.color} color={k.color} aria-hidden />
-              <Text>{k.label}</Text>
-            </HStack>
-          ))}
-          {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
-        </Section>
-      )}
-    </VStack>
-  );
-  return narrow ? (
-    <BottomSheet isOpen={isOpen} onOpenChange={(o) => !o && onClose()} label="Settings" height="tall" padding={4}>
-      <VStack gap={4}><Header title="Settings" onClose={onClose} />{body}</VStack>
-    </BottomSheet>
-  ) : (
-    <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} width={420} padding={5}>
-      <VStack gap={4} minHeight={0}>
-        <DialogHeader title="Settings" onOpenChange={(o) => !o && onClose()} hasDivider={false} />
-        {body}
-      </VStack>
-    </Dialog>
-  );
-}
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <VStack gap={2}>
-    <Heading level={3}>{title}</Heading>
-    <Divider />
-    {children}
-  </VStack>
-);

@@ -25,6 +25,7 @@ import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
 import { bind, ui, type Layer, type PoiRef } from "./ui/store";
+import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import "./style.css";
 
 interface Layout {
@@ -85,11 +86,20 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on);
-  else if (l === "labels") labels.domElement.classList.toggle("hidden", !on);
   else if (l === "exteriors") showExteriors();
   else if (l === "textures") exteriors.textures(on), redraw();
   else if (l === "graph") setVisible("nav", on);
 }
+
+/** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
+function setLabels(l: Labels) {
+  ui.set({ labels: l });
+  for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) labels.domElement.classList.toggle(`no-${k}`, !l[k]);
+  try {
+    localStorage.setItem(LABELS_KEY, JSON.stringify(l));
+  } catch {} // storage blocked: the switches work, they are just not remembered
+}
+setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
 function setExplode(v: number) {
   campus.setExplode(v);
@@ -217,7 +227,7 @@ async function main() {
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found
-  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), ui.set({ credits: a.credits })))
+  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), ui.set({ credits: a.credits })))
     .catch((e) => console.warn("no amenities.json", e));
 
   let done = 0;
@@ -256,6 +266,7 @@ bind({
   selectBuilding: (id) => select(id),
   showFloor,
   setLayer,
+  setLabels,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setPlaying: walker.setPlaying,

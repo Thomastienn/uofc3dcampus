@@ -1,0 +1,92 @@
+import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { Slider } from "@astryxdesign/core/Slider";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Square } from "lucide-react";
+import type { ReactNode } from "react";
+import { MAP_KINDS } from "../map/osmGround";
+import { Header, touch } from "./Header";
+import { allLabels, anyLabels, LABEL_KINDS, type LabelKind } from "./labels";
+import { actions, type Layer, type UIState } from "./store";
+
+const LAYERS: [Layer, string][] = [
+  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["exteriors", "Exteriors"], ["textures", "Textures"],
+];
+const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
+const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+
+export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
+  const body = (
+    <VStack gap={5} isScrollable minHeight={0}>
+      <Section title="Layers">
+        {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
+        <Switch label="Labels" value={anyLabels(s.labels)} onChange={(on) => actions.setLabels(allLabels(on))} labelPosition="start" labelSpacing="spread" width="100%" />
+        <VStack gap={2} paddingInlineStart={5}>
+          {(Object.entries(LABEL_KINDS) as [LabelKind, string][]).map(([k, label]) => (
+            <Switch key={k} label={label} size="sm" value={s.labels[k]} onChange={(on) => actions.setLabels({ ...s.labels, [k]: on })}
+              labelPosition="start" labelSpacing="spread" width="100%" />
+          ))}
+        </VStack>
+        <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
+          formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
+      </Section>
+      <Section title="Map key">
+        {Object.values(MAP_KINDS).map((k) => (
+          <HStack key={k.label} gap={2} vAlign="center">
+            <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
+            <Text>{k.label}</Text>
+          </HStack>
+        ))}
+      </Section>
+      {!touch && (
+        <Section title="Drone view">
+          <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
+          <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
+        </Section>
+      )}
+      {s.credits.length > 0 && (
+        <Section title="Data credits">
+          {s.credits.map((c) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>)}
+        </Section>
+      )}
+      {s.dev && (
+        <Section title="Developer">
+          <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
+          {s.navKey.map((k) => (
+            <HStack key={k.label} gap={2} vAlign="center">
+              <Square size={14} fill={k.color} color={k.color} aria-hidden />
+              <Text>{k.label}</Text>
+            </HStack>
+          ))}
+          {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
+        </Section>
+      )}
+    </VStack>
+  );
+  return narrow ? (
+    <BottomSheet isOpen={isOpen} onOpenChange={(o) => !o && onClose()} label="Settings" height="tall" padding={4}>
+      <VStack gap={4}><Header title="Settings" onClose={onClose} />{body}</VStack>
+    </BottomSheet>
+  ) : (
+    <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} width={420} padding={5}>
+      <VStack gap={4} minHeight={0}>
+        <DialogHeader title="Settings" onOpenChange={(o) => !o && onClose()} hasDivider={false} />
+        {body}
+      </VStack>
+    </Dialog>
+  );
+}
+
+const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+  <VStack gap={2}>
+    <Heading level={3}>{title}</Heading>
+    <Divider />
+    {children}
+  </VStack>
+);
