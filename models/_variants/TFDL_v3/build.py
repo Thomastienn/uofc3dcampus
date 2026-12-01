@@ -11,11 +11,11 @@ models/TFDL/refpack/REFS.md. Cameras and the traced north-face rows come from TF
 Run inside Blender (headless is fine), from any .blend:
 
     import runpy
-    ns = runpy.run_path("/abs/path/models/TFDL_v3/build.py")
+    ns = runpy.run_path("/abs/path/models/_variants/TFDL_v3/build.py")
     ns["main"](render=True)        # render=False skips the reference renders
 
 Regenerate the trim sheet first if needed: python3 models/_shared/make_trim.py
-Outputs, next to this file: TFDL.glb (textures referenced as ../_shared/*.webp),
+Outputs, next to this file: TFDL.glb (textures referenced as ../../_shared/*.webp),
 meta.json, renders/*.png. Axes: Blender +X east, +Y north, +Z up, metres; origin =
 footprint centroid at ground. glTF export converts to +Y up.
 """
@@ -31,8 +31,8 @@ import bpy
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHARED = os.path.normpath(os.path.join(HERE, "..", "_shared"))
-REFPACK = os.path.normpath(os.path.join(HERE, "..", "TFDL", "refpack"))
+SHARED = os.path.normpath(os.path.join(HERE, "..", "..", "_shared"))
+REFPACK = os.path.normpath(os.path.join(HERE, "..", "..", "TFDL", "refpack"))
 BUILDING = "TFDL"
 TEX = ("facade_trim.webp", "facade_trim_mr.webp")
 
@@ -508,7 +508,7 @@ def export(obj):
         export_draco_texcoord_quantization=16)
     # Point the material at the shared trim sheet instead of embedding it.
     js, bin_chunk = read_glb(path)
-    js["images"] = [{"uri": f"../_shared/{t}", "mimeType": "image/webp"} for t in TEX]
+    js["images"] = [{"uri": f"../../_shared/{t}", "mimeType": "image/webp"} for t in TEX]
     js["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
     js["textures"] = [{"sampler": 0, "extensions": {"EXT_texture_webp": {"source": i}}} for i in (0, 1)]
     js["materials"] = [{"name": "facade_trim", "pbrMetallicRoughness": {

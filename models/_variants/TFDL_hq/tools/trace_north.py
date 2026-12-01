@@ -7,6 +7,7 @@ cell is classed W (white panel) or B (blue glass) on its median red channel.
 
     python3 tools/trace_north.py ref1_3840.jpg > pattern_north.txt
 """
+import os
 import subprocess
 import sys
 
@@ -16,7 +17,7 @@ from PIL import Image
 src = sys.argv[1]
 W_M, ROWS_PER_STOREY, STOREYS = 38.0, 20, 3
 PX_M, H_PX = 40, 594            # rectified: 40 px/m across, 594 px = 3 storeys
-out = "/home/thomas/CodeBase/campusfinder-models/models/TFDL_hq/tools/_rect_n.png"
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_rect_n.png")
 subprocess.run(["magick", src, "-virtual-pixel", "black", "-distort", "Perspective",
                 "577,225 0,0  2799,486 1520,0  525,1271 0,600  2821,1363 1520,600",
                 "-crop", f"1520x{H_PX}+0+0", "+repage", out], check=True)

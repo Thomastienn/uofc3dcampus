@@ -13,7 +13,7 @@ generated rows with the same 1.75 m module and run-length statistics.
 Run inside Blender (headless is fine), from any .blend:
 
     import runpy
-    ns = runpy.run_path("/abs/path/models/TFDL_hq/build.py")
+    ns = runpy.run_path("/abs/path/models/_variants/TFDL_hq/build.py")
     ns["main"](render=True)   # render=False skips the reference renders
 
 Outputs, next to this file: TFDL.glb, meta.json, tex/*.png, renders/*.png.
@@ -595,7 +595,7 @@ def export(objs, centroid):
     )
     used = sorted({p.material_index for o in objs for p in o.data.polygons})
     imgs = [im for im in bpy.data.images if im.source == "FILE" or im.packed_file or im.filepath_raw]
-    refs = sorted(f for d in ("refs", os.path.join("..", "TFDL", "refs"))
+    refs = sorted(f for d in ("refs", os.path.join("..", "..", "TFDL", "refs"))
                   for f in (os.listdir(os.path.join(HERE, d)) if os.path.isdir(os.path.join(HERE, d)) else [])
                   if f.endswith(".jpg"))
     meta = {

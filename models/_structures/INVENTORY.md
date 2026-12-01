@@ -32,7 +32,7 @@ Columns:
 
 | Code | Name | Kind | OSM | Lat, lon | Size (m) | Nav | Wave | Status |
 |---|---|---|---|---|---|---|---|---|
-| BR_HNSC_TFDL | Hunter Student Commons to Taylor Family Digital Library skybridge | enclosed skybridge, level 2, underside 8 m, top 12 m | way/95030944 | 51.07763, -114.12945 | 28 x 16 | high | 1 | not modelled (only in the unused `TFDL_v3` variant) |
+| BR_HNSC_TFDL | Hunter Student Commons to Taylor Family Digital Library skybridge | enclosed skybridge, level 2, underside 8 m, top 12 m | way/95030944 | 51.07763, -114.12945 | 28 x 16 | high | 1 | not modelled (only in the unused `models/_variants/TFDL_v3` variant) |
 | BR_BI_ST | Biological Sciences to Science Theatres skybridge | enclosed skybridge, level 2, underside 8 m | way/35961877 | 51.07954, -114.12636 | 54 x 27 | high | 1 | not modelled |
 | BR_EDT_SH | Education Tower to Scurfield Hall skybridge | enclosed skybridge, level 2, underside 3.7 m | way/106778987 (+ centre line way/1353551690) | 51.07721, -114.12565 | 46 x 18 | med | 1 | not modelled |
 | BR_MS_ES | Mathematical Sciences to Earth Sciences skybridge | enclosed skybridge, level 2 | way/4973044 (+ centre line way/1316801141) | 51.08010, -114.12857 | 27 x 5 | med | 1 | not modelled |
