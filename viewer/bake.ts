@@ -2,12 +2,12 @@
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
 // Run after build_layout.py: node bake.ts
-// .bin is gzipped here, not by the server: hosts do not compress application/octet-stream.
-// Unzipped layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers.
+// .bin format: src/bin.ts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../schema/floorplan";
+import { binWriter, type BinFloor, type Part } from "./src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
 import { quantize, type Batch } from "./src/geometry.ts";
 import { bakeOsmGround } from "./src/osmGround.ts";
@@ -17,19 +17,6 @@ import { terrain } from "./src/terrain.ts";
 const DATA = new URL("../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const write = (f: string, b: string | Uint8Array) => (mkdirSync(dirname(DATA + f), { recursive: true }), writeFileSync(DATA + f, b));
-
-export interface Part {
-  name: string;
-  mat: "fill" | "line" | "wall" | "shell" | "block";
-  /** float count of `pos`; `col` has the same number of bytes */
-  len: number;
-  /** byte offsets after the header: int16 positions (xyz, or wall segments for wall/shell/block), uint8 rgb colours (linear) */
-  pos: number;
-  col?: number;
-  /** world xyz = o + s * int16 / 32767 (mesh position and scale) */
-  o: number[];
-  s: number[];
-}
 
 const index: CampusIndex = read("campus.json");
 const layout: { buildings: Record<string, LayoutEntry> } = read("layout.json");
@@ -44,47 +31,23 @@ const campus: Campus = {
   blockKeys: new Set(),
 };
 
-/** Collects geometry buffers; `parts` adds a batch's buffers, `pack` writes the .bin layout above, gzipped. */
-function binWriter() {
-  const i16: Int16Array[] = [], u8: number[][] = [];
+/** A .bin writer (src/bin.ts) for one file; `parts` adds a batch's meshes, `pack` returns the file gzipped. */
+function batchWriter() {
+  const w = binWriter();
   const parts = (batch: Batch | null, wallMat: Part["mat"], wallName = "wall") => {
     if (!batch) return [];
     const out: Part[] = [];
     const add = (name: string, mat: Part["mat"], pos: number[], axis: number[], col?: number[]) => {
       if (!pos.length) return;
       const { q, o, s } = quantize(pos, axis);
-      out.push({ name, mat, len: pos.length, pos: i16.length, col: col && u8.length, o, s }); // array index, fixed to bytes below
-      i16.push(q);
-      if (col) u8.push(col);
+      out.push(w.add(name, mat, q, o, s, col));
     };
     add("fill", "fill", batch.fillPos, [0, 1, 2], batch.fillCol);
     add("line", "line", batch.linePos, [0, 1, 2], batch.lineCol);
     add(wallName, wallMat, batch.wallSeg, [0, 2, 0, 2, 1, 1]); // ax, az, bx, bz, y0, y1
     return out;
   };
-  const pack = (header: object, all: Part[]) => {
-    // array indices -> byte offsets: all int16 buffers first (stays 2-byte aligned), then uint8
-    const i16Off: number[] = [], u8Off: number[] = [];
-    let o = 0;
-    for (const a of i16) i16Off.push(o), (o += a.length * 2);
-    for (const a of u8) u8Off.push(o), (o += a.length);
-    for (const p of all) {
-      p.pos = i16Off[p.pos];
-      if (p.col !== undefined) p.col = u8Off[p.col];
-    }
-    let json = JSON.stringify(header);
-    json += " ".repeat((4 - ((4 + Buffer.byteLength(json)) % 4)) % 4);
-    const head = Buffer.from(json);
-    const out = new Uint8Array(4 + head.length + o);
-    const view = new DataView(out.buffer);
-    view.setUint32(0, head.length, true);
-    out.set(head, 4);
-    const body = 4 + head.length;
-    i16.forEach((a, i) => new Int16Array(out.buffer, body + i16Off[i], a.length).set(a));
-    u8.forEach((a, i) => out.set(a.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), body + u8Off[i]));
-    return gzipSync(out, { level: 9 });
-  };
-  return { parts, pack };
+  return { parts, pack: (header: object) => gzipSync(w.pack(header), { level: 9 }) };
 }
 
 // ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
@@ -114,12 +77,12 @@ for (const b of entries) {
   const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   const base = land.base(b.id);
   if (base !== undefined) onLand(ground, blocks, base); // no measured base (sites past the grid): no pad, ground stays flat
-  const { parts, pack } = binWriter();
-  const header = {
+  const { parts, pack } = batchWriter();
+  const header: { ground: Part[]; floors: BinFloor[] } = {
     ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
     floors: floors.map(({ plan, shell, ...f }) => ({ ...f, parts: [...parts(plan, "wall"), ...parts(shell, "shell", "shell")] })),
   };
-  const gz = pack(header, [...header.ground, ...header.floors.flatMap((f) => f.parts)]);
+  const gz = pack(header);
   write(`bin/${b.id}.bin`, gz);
   total += gz.length;
 
@@ -144,9 +107,8 @@ console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipS
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground
 if (existsSync(DATA + "osm_ground.json")) {
   const { tiles, trees, cars, marks, props } = bakeOsmGround(read("osm_ground.json"), land);
-  const { parts, pack } = binWriter();
-  const header = { ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks, props };
-  const gz = pack(header, header.ground);
+  const { parts, pack } = batchWriter();
+  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks, props });
   write("bin/osm.bin", gz);
   console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 2, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,",
     Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");
