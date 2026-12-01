@@ -1,5 +1,5 @@
 // Building exterior models: meta.json validation and map placement. Pure (no DOM), used by models.ts and exterior.ts.
-import type { BuildingModel } from "../../schema/model";
+import type { BuildingModel } from "../../../schema/model";
 
 // shortcut: copies of scripts/build_layout.py LAT0/LON0/EARTH_R, update both together
 const LAT0 = 51.078, LON0 = -114.13, EARTH_R = 6371008.8;

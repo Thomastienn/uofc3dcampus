@@ -1,5 +1,5 @@
 // Mobile load benchmark: headless Chrome emulating a mid-range phone on 4G.
-// Usage: npm run build && npx vite preview --port 4173 & node bench.ts [url]
+// Usage: npm run build && npx vite preview --port 4173 & node bake/bench.ts [url]
 // Reports time to first campus view, time to fully loaded, bytes over the wire,
 // peak JS heap and Chrome memory (PSS: renderer + GPU process, SwiftShader so GPU memory counts as RAM).
 import { spawn, execSync } from "node:child_process";

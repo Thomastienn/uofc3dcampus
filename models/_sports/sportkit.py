@@ -6,10 +6,10 @@ the parts that every site repeats. Run a site inside Blender (headless is fine):
     import runpy; runpy.run_path("/abs/models/SPT_FIELD_6/build.py")["main"]()
 
 Frame: +X east, +Y north, +Z up, metres; origin = the site's centroid_latlon, projected like the
-viewer (viewer/src/model.ts). The viewer stands a model at the terrain height of its origin and
-draws the map fills 0.71-0.95 m below the terrain (pitch fill at -0.91, viewer/src/osmGround.ts).
+viewer (viewer/src/campus/model.ts). The viewer stands a model at the terrain height of its origin and
+draws the map fills 0.71-0.95 m below the terrain (pitch fill at -0.91, viewer/src/map/osmGround.ts).
 A site spans up to 130 m of sloping ground, so every object here stands on the terrain under it
-(data/terrain.json, same interpolation as viewer/src/terrain.ts), relative to the origin.
+(data/terrain.json, same interpolation as viewer/src/map/terrain.ts), relative to the origin.
 """
 
 import json
@@ -25,7 +25,7 @@ MODELS = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(MODELS, "_tools"))
 import modelkit as mk  # noqa: E402
 
-# viewer projection (viewer/src/model.ts, scripts/build_layout.py)
+# viewer projection (viewer/src/campus/model.ts, scripts/build_layout.py)
 LAT0, LON0, R = 51.078, -114.13, 6371008.8
 RAD = math.pi / 180
 KX, KY = RAD * R * math.cos(LAT0 * RAD), RAD * R

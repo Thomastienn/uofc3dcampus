@@ -60,8 +60,8 @@ Put `name` and `osm` in meta.json.
 1. `models/<CODE>/` has `build.py`, `<CODE>.glb`, `meta.json`, `.gitignore`, `refpack/REFS.md`,
    `refs/SOURCES.md`, `renders/overview.jpg`.
 2. `mk.budget` passes. A structure is small: aim for 50-1500 triangles.
-3. `cd $ROOT/viewer && node models.ts && npm test` passes.
+3. `cd $ROOT/viewer && node bake/models.ts && npm test` passes.
 4. Report: codes made, triangles/bytes each, what is [inferred], items skipped and why, missing swatches.
 
-Parallel agents share `data/models/`. If `node models.ts` or `npm test` fails on another agent's
+Parallel agents share `data/models/`. If `node bake/models.ts` or `npm test` fails on another agent's
 folder (not yours), wait a minute and rerun; do not edit their folder.

@@ -1,9 +1,9 @@
 // Places search finds besides rooms: the map's bus stops, stations and car parks, plus the art and sports models.
 // Pure (no DOM, no three.js) so it can be tested.
-import type { BuildingModel } from "../../schema/model";
-import { modelPosition } from "./model.ts";
+import type { BuildingModel } from "../../../schema/model";
+import { modelPosition } from "../campus/model.ts";
 import type { Marks } from "./osmGround.ts";
-import type { PoiRef } from "./ui/store.ts";
+import type { PoiRef } from "../ui/store.ts";
 
 /** Search key: upper case without spaces or dashes. */
 export const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");

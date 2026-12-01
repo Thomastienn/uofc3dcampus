@@ -38,7 +38,7 @@ interiors of other buildings).
 
 The viewer stands every model at `baseY(code)` (viewer/src/main.ts): the building's ground-floor
 height from `data/terrain.json` `buildings`, or, for codes not in that table (all `BR_*`), the
-terrain height at the model origin (viewer/src/terrain.ts `y()`, 16 m grid). So in this model
+terrain height at the model origin (viewer/src/map/terrain.ts `y()`, 16 m grid). So in this model
 z = 0 is the viewer terrain at the origin, `G0` in build.py (a port of `y()`), and every
 neighbour level is converted with that neighbour's own base: z = base(code) + z_local - G0.
 The deck therefore meets the neighbour floors exactly as the viewer draws them. If

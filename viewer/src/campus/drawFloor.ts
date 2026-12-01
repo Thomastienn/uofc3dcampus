@@ -1,4 +1,4 @@
-import type { BBox, Color, Floor, PathCommand } from "../../schema/floorplan";
+import type { BBox, Color, Floor, PathCommand } from "../../../schema/floorplan";
 
 const rgba = (c: Color, a = 1) => `rgba(${c[0] * 255},${c[1] * 255},${c[2] * 255},${a})`;
 const CAP: CanvasLineCap[] = ["butt", "round", "square"];

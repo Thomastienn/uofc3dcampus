@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
-import { stairPieces } from "./stair.ts";
+import { stairPieces } from "./interior/stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };

@@ -18,8 +18,8 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Building2, Bus, DoorOpen, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import type { Profile } from "../nav";
-import { MAP_KINDS } from "../osmGround";
+import type { Profile } from "../route/nav";
+import { MAP_KINDS } from "../map/osmGround";
 import { actions, ui, type Layer, type PoiRef, type Spot, type UIState, type View } from "./store";
 
 const media = (q: string) => {

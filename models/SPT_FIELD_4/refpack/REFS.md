@@ -14,6 +14,6 @@ west one ~16 m inside the west edge (a shortened field). Both are modelled on th
 A row of ~8 light poles along both long sides of Fields 3-4 shows on the aerial (white luminaires,
 ~24 m shadows) but OSM does not map them and no photo confirms them: not modelled.
 
-The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/osmGround.ts, kind `pitch`,
+The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
 0.91 m under the terrain) with no line markings, so the goals sit on the drawn ends rather than where
 the aerial caught them. Goals are portable: their real position changes with the season.

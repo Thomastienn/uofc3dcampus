@@ -12,6 +12,6 @@
 On the aerial one full-size goal stands ~12 m inside the west edge, mouth east; no east goal is
 visible. The east goal is [inferred].
 
-The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/osmGround.ts, kind `pitch`,
+The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
 0.91 m under the terrain) with no line markings, so the goals sit on the drawn ends rather than where
 the aerial caught them. Goals are portable: their real position changes with the season.

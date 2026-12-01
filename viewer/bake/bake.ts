@@ -1,20 +1,20 @@
 // Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
-// Run after build_layout.py: node bake.ts
+// Run after build_layout.py: node bake/bake.ts
 // .bin format: src/bin.ts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../schema/floorplan";
-import { binWriter, type BinFloor, type Part } from "./src/bin.ts";
-import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "./src/building.ts";
-import { quantize, type Batch } from "./src/geometry.ts";
-import { bakeOsmGround } from "./src/osmGround.ts";
-import { floorProps } from "./src/props.ts";
-import { terrain } from "./src/terrain.ts";
+import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
+import { binWriter, type BinFloor, type Part } from "../src/bin.ts";
+import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
+import { quantize, type Batch } from "../src/geometry.ts";
+import { bakeOsmGround } from "../src/map/osmGround.ts";
+import { floorProps } from "../src/interior/props.ts";
+import { terrain } from "../src/map/terrain.ts";
 
-const DATA = new URL("../data/", import.meta.url).pathname;
+const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const write = (f: string, b: string | Uint8Array) => (mkdirSync(dirname(DATA + f), { recursive: true }), writeFileSync(DATA + f, b));
 

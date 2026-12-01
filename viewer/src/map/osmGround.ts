@@ -1,7 +1,7 @@
 // OpenStreetMap ground (data/osm_ground.json from scripts/fetch_osm.py ground) -> world-space batches and tree points.
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
-import type { Color, Point } from "../../schema/floorplan";
-import { Batch, inside } from "./geometry.ts";
+import type { Color, Point } from "../../../schema/floorplan";
+import { Batch, inside } from "../geometry.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */

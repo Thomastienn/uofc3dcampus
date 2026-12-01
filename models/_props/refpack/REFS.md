@@ -21,4 +21,4 @@
 | firepit, bbq, drinking_water | concrete ring 1.4 m; pedestal grill; steel pedestal fountain | built for completeness; none on the core main campus in OSM today [inferred] |
 
 Facing: OSM `direction` (degrees or compass) where tagged; else the front faces the nearest path or road
-within 15 m (viewer/src/osmGround.ts `props`). Bollards stay where mapped.
+within 15 m (viewer/src/map/osmGround.ts `props`). Bollards stay where mapped.

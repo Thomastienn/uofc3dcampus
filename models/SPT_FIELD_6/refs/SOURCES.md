@@ -13,4 +13,4 @@ measure, never committed.
   - `godinos_bleachers_2026.jpg`: https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/godinos.com/images/2026/10/17/EFH_2026-1017-CAL-314.jpg (aluminium bleachers behind the fence)
 - City of Calgary Open Data, 3D Buildings - Citywide (https://data.calgary.ca/resource/cchr-krqg.json):
   checked for the north sideline huts, none listed.
-- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/terrain.ts.
+- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/terrain.ts.

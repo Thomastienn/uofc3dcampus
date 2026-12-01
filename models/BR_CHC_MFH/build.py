@@ -4,7 +4,7 @@ Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/BR_CHC_MFH/build.py"); result = ns["main"]()
 
 Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of the OSM ring (refpack/osm.json),
-projected like the viewer (viewer/src/model.ts). z = 0 is the viewer's ground at the origin: a model
+projected like the viewer (viewer/src/campus/model.ts). z = 0 is the viewer's ground at the origin: a model
 with no base entry in data/terrain.json stands on the terrain at its origin (viewer/src/main.ts baseY),
 so every neighbour level is converted with its own base: z = base(code) + z_local - G0.
 """
@@ -37,7 +37,7 @@ def world(lat, lon):
 
 
 def ground(x, yn):
-    """Viewer terrain height at world (x, y north): viewer/src/terrain.ts y(), same cell split."""
+    """Viewer terrain height at world (x, y north): viewer/src/map/terrain.ts y(), same cell split."""
     st, nx, nz, H = TER["step"], TER["nx"], TER["nz"], TER["heights"]
     a = min(max((x - TER["x0"] - st / 2) / st, 0), nx - 1)
     b = min(max((-yn - TER["z0"] - st / 2) / st, 0), nz - 1)

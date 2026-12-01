@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import type { BBox, NavNode } from "../../../schema/floorplan";
-import type { LayoutEntry } from "../building";
+import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors";

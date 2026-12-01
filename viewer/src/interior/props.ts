@@ -1,8 +1,8 @@
 // Interior props of one floor (schema/floorplan.ts Prop) from its plan and NavGraph. Pure, run offline by bake.ts.
 // Everything is computed on world points (toWorld), so a rotated page needs no extra care.
-import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../schema/floorplan";
-import { SHELL_H } from "./building.ts";
-import { inside, rings, toWorld, type Xform } from "./geometry.ts";
+import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../../schema/floorplan";
+import { SHELL_H } from "../campus/building.ts";
+import { inside, rings, toWorld, type Xform } from "../geometry.ts";
 
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 const SIGN_X = 0.8, SIGN_OFF = 0.03; // m, washroom sign centre beside its door, off the wall on the corridor side

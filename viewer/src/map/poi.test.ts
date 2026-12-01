@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { BuildingModel } from "../../schema/model";
+import type { BuildingModel } from "../../../schema/model";
 import { findPois, searchable } from "./poi.ts";
 
 const stop = (name: string, ref: string | null, routes: string | null, x = 0) => ({ x, z: 0, turn: 0, name, ref, routes, shelter: false });
