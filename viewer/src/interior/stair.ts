@@ -1,6 +1,6 @@
 // Procedural stair for one stair prop (props.ts): steps, nosings, landings and handrails as boxes in
 // the prop's frame (origin bottom centre, +z = run, w across x, d along z). Built here, not in Blender,
-// because the tread count and box vary per stair. Pure; main.ts turns the pieces into geometry.
+// because the tread count and box vary per stair. Pure; interior/propMeshes.ts turns the pieces into geometry.
 
 /** Box centred on (x, y, z), size w x h x d, tilted by pitch (rad) so its +z end rises. */
 export interface Piece { x: number; y: number; z: number; w: number; h: number; d: number; pitch?: number; part: "step" | "nosing" | "landing" | "rail" }

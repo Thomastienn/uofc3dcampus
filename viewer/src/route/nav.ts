@@ -14,7 +14,7 @@ const OUT_X = 3; // per outdoor metre on the indoor profile
 /** Edge cost on a profile; null = not usable. Stairs and elevators cost their rise only. */
 function cost(e: NavEdge, outdoor: boolean, p: Profile): number | null {
   if (p === "accessible" && !e.accessible) return null;
-  const c = e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 0) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 0) : e.room ? ROOM_X * e.meters : e.meters;
+  const c = e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.room ? ROOM_X * e.meters : e.meters;
   return p === "indoor" && outdoor ? OUT_X * c : c;
 }
 

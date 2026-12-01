@@ -53,7 +53,7 @@ function batchWriter() {
 // ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
 const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
 
-/** A plan's ground onto the terrain: main.ts stands it at the building's base, so its own ground stays on the levelled pad
+/** A plan's ground onto the terrain: campus/load.ts stands it at the building's base, so its own ground stays on the levelled pad
  *  (the map draws beyond it) and neighbour blocks move by the ground under them. */
 function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
   if (land.flat) return;
@@ -70,7 +70,7 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
 }
 
 let total = 0;
-/** Interior props of every floor by floor id, for props.json: main.ts loads them all at startup, so they stay out of the large floor files. */
+/** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
 const allProps: Record<string, Prop[]> = {};
 for (const b of entries) {
   const d: BuildingFile = read(b.file);

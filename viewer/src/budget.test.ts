@@ -11,7 +11,7 @@ import { stairPieces } from "./interior/stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
-// shortcut: copies of main.ts constants (main.ts boots the app on import), update both together
+// shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
@@ -59,7 +59,7 @@ function campus() {
     const st = statSync(DATA + "models/" + f);
     if (st.isFile()) download += st.size;
   }
-  // interior props (main.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
+  // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
   const glbMats = (n: string) => {

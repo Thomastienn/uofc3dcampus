@@ -1,5 +1,5 @@
 // Ground heights from data/terrain.json (scripts/fetch_terrain.py): the surface the viewer draws and the map draped on it.
-// Pure (no DOM): bake.ts drapes the map fills, main.ts draws the ground and stands buildings, trees and routes on it.
+// Pure (no DOM): bake.ts drapes the map fills, stage.ts draws the ground; campus/load.ts, map/dressing.ts and route/ stand buildings, trees and routes on it.
 
 export interface TerrainFile {
   datumM: number;

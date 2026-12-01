@@ -9,7 +9,7 @@ import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
-const SIZES = [512, 1024]; // main.ts RASTER_PX: phone, desktop
+const SIZES = [512, 1024]; // campus/plans.ts RASTER_PX: phone, desktop
 
 const floors = readdirSync(DATA + "bin").flatMap((f) => {
   const buf = gunzipSync(readFileSync(DATA + "bin/" + f));

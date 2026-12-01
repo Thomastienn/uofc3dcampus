@@ -1,4 +1,4 @@
-// Bridge between the three.js scene (main.ts) and the React overlay (App.tsx): main.ts writes state here and binds the actions;
+// Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
 import type { Profile } from "../route/nav";
