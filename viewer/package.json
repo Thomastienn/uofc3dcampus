@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts && vite build",
     "bake": "node bake/bake.ts && node bake/bakeRaster.ts",
     "models": "node bake/models.ts",
-    "phone": "npm run build && vite preview --host",
+    "phone": "npm run build && vite preview --host --mode phone",
     "deploy": "npm run build && npx wrangler deploy",
     "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
@@ -31,6 +31,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
