@@ -1,8 +1,5 @@
 import * as THREE from "three";
-import { Line2 } from "three/addons/lines/Line2.js";
-import { LineGeometry } from "three/addons/lines/LineGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import type { CampusIndex, NavGraph, NavNode } from "../../schema/floorplan";
+import type { CampusIndex, NavNode } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
@@ -19,11 +16,11 @@ import { devGraph } from "./dev/navGraph";
 import { mats } from "./mesh";
 import { stage } from "./stage";
 import type { TerrainFile } from "./map/terrain";
-import { merge, navigator, type Place } from "./route/nav";
-import { findPois, norm } from "./map/poi";
+import { navGraph, router } from "./route/route";
+import { campusSearch, ref } from "./search";
 import { heading, track, type Track } from "./route/walk";
 import { EYE, routeViews } from "./camera/walkView";
-import { bind, ui, type Layer, type PoiRef, type RoomRef, type Spot, type View } from "./ui/store";
+import { bind, ui, type Layer, type PoiRef, type View } from "./ui/store";
 import "./style.css";
 
 interface Layout {
@@ -42,7 +39,7 @@ const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walk!, place, camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
-  { pick, esc: () => walk && clearRoute(), changed: viewChanged, redraw });
+  { pick, esc: () => walk && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
 st.run((dt) => {
   if (walk?.playing) play(dt);
@@ -63,7 +60,7 @@ const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
-const graph = dev ? devGraph(st, campus, (id) => navGraph(id)) : null;
+const graph = dev ? devGraph(st, campus, navGraph) : null;
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
@@ -142,21 +139,8 @@ async function showFloor(floorId: string | null) {
 
 // ---------- room and place search ----------
 
-/** Map places search finds (poi.ts), filled as the map and the models load. */
-const places: PoiRef[] = [];
-const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef => ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0] });
-
-/** Rooms matching q (building code plus room, or the room alone), at most 30. */
-function searchRooms(query: string): RoomRef[] {
-  const q = norm(query), hits: RoomRef[] = [];
-  if (q) for (const b of campus.buildings()) for (const f of b.floors) for (const r of f.rooms) {
-    if (hits.length >= 30) return hits;
-    if (norm(b.id + r[0]).includes(q) || norm(r[0]).startsWith(q)) hits.push(ref(b, f, r));
-  }
-  return hits;
-}
-
-const search = (q: string): Spot[] => [...findPois(places, q), ...searchRooms(q)];
+/** Map places and loaded rooms search finds (search.ts). */
+const search = campusSearch(campus);
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
@@ -177,72 +161,13 @@ function goToPoi(p: PoiRef) {
 
 // ---------- routing ----------
 
-/** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
-const navs = new Map<string, Promise<NavGraph>>();
-const navGraph = (id: string) =>
-  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
-const empty: NavGraph = { nodes: [], edges: [] };
-const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
-/** One route finder over every loaded building joined by the campus graph, built on first use. */
-let finder: Promise<ReturnType<typeof navigator>> | null = null;
-const campusFinder = () =>
-  (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-    .then((gs) => navigator(merge(gs))));
-const ROUTE_Y = 0.5; // above the nav overlay
-const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
-let routeLine: Line2 | null = null;
-/** Drop the route line and its walk: back to the plain map. */
-const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), redraw());
-/** Also drop the route's readout. */
-const clearRoute = () => (dropRoute(), ui.set({ route: null }));
-let routeToken = 0;
-
-/** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
-function navPlace(s: Spot): Place | null {
-  if ("kind" in s) return { id: "", floorId: "outdoor", x: s.x, z: s.z }; // snaps to the nearest outdoor node
-  const r = campus.resolve(s);
-  return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
-}
-
-async function routeTo(fromRef: Spot, toRef: Spot) {
-  const t = ++routeToken;
-  dropRoute();
-  const a = navPlace(fromRef), z = navPlace(toRef);
-  const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
-  if (!a || !z) return say("That room is not loaded yet.");
-  say("Finding a route…", true);
-  let found;
-  try {
-    found = (await campusFinder())(a, z, ui.get().profile);
-  } catch (e) {
-    console.error(e);
-    if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
-    return;
-  }
-  if (t !== routeToken) return; // a newer route was asked for while this one waited
-  if (!found) return say("No route between these places.");
-  routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
-  routeLine.renderOrder = 10;
-  scene.add(routeLine);
-  startWalk(found.nodes, found.meters);
-  const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
-  const where = (n: NavNode) => campus.buildingOf(n.floorId)?.id ?? "outside";
-  const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
-  ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters,
-    via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
-  select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
-  if (floorIds.length === 1) showFloor(floorIds[0]);
-  const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
-  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const y = legs.length === 1 ? campus.nodeY(found.nodes[0]) : st.y((x0 + x1) / 2, (z0 + z1) / 2);
-  look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
-}
+/** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
+const route = router(st, campus, { startWalk, endWalk, select, showFloor, look });
 
 /** Route line and walk track again at the current floor spacing (a scale would also stretch the ground heights). */
 function restackRoute() {
-  if (!walk || !routeLine) return;
-  routeLine.geometry.dispose();
-  routeLine.geometry = new LineGeometry().setPositions(routePts(walk.nodes).flat());
+  if (!walk) return;
+  route.restack(walk.nodes);
   const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
   walk.s *= t.length / (walk.track.length || 1);
   walk.track = t;
@@ -348,7 +273,7 @@ function viewChanged(from: Mode, to: Mode) {
   walk.turn = walk.pitch = 0;
   // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
   for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
-  routeMat.depthTest = human; // over walls on the map; behind them at eye level
+  route.depthTest(human); // over walls on the map; behind them at eye level
   walkUI({ view: v });
   mini.dataset.view = v;
   labels.domElement.classList.toggle("looking", human);
@@ -509,7 +434,7 @@ async function main() {
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   st.fit(span);
   redraw();
-  const map = loadMap(st, tags, (p) => places.push(...p)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
@@ -527,21 +452,21 @@ async function main() {
     status(`Loading buildings ${++done} of ${entries.length}`);
   });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
-  finder = null; // a route asked for while loading only knew the buildings in by then
+  route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   status("");
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, (p) => places.push(...p)).catch((e) => console.error("models.json", e))]);
+  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, search.add).catch((e) => console.error("models.json", e))]);
 }
 
 bind({
-  search,
+  search: search.search,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
-  route: routeTo,
-  clearRoute,
+  route: route.to,
+  clearRoute: route.clear,
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
   showFloor,
