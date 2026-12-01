@@ -1,0 +1,104 @@
+// Tags over the 3D view (CSS2D labels): buildings, rooms, map places and the search pin. They show by camera distance,
+// and a click on one is looked up here (MapControls takes the pointer, so tags get no clicks of their own).
+import * as THREE from "three";
+import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import type { CampusIndex } from "../../../schema/floorplan";
+import type { LayoutEntry } from "./building";
+import type { Room } from "./floors";
+import type { Built, BuiltFloor, CampusScene } from "./scene";
+import type { Stage } from "../stage";
+import type { PoiRef } from "../ui/store";
+
+/** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
+const NAME_NEAR = 400;
+const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
+
+export type Tags = ReturnType<typeof campusTags>;
+
+export function campusTags(st: Stage, campus: CampusScene) {
+  const { camera } = st;
+  /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
+  const pois = new THREE.Group();
+  /** Place tag element -> its place, for the click handler (like roomOf). */
+  const poiOf = new WeakMap<Element, PoiRef>();
+  st.scene.add(pois);
+  const buildingTags: CSS2DObject[] = [];
+  /** Room tag element -> its room, for the click handler. */
+  const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
+  const pinTag = document.createElement("div");
+  pinTag.className = "tag pin";
+  const pin = new CSS2DObject(pinTag);
+
+  const at = new THREE.Vector3();
+  const zoom = () => {
+    for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
+    for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+    // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
+    for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
+      o.visible = camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
+  };
+  st.controls.addEventListener("change", zoom);
+
+  return {
+    /** Show the tags near enough the camera; call after the camera or the floors move. */
+    zoom,
+    /** A building's tag at `top` m over its centre, for its group. */
+    building(b: CampusIndex["buildings"][number], entry: LayoutEntry, top: number) {
+      const tag = document.createElement("div");
+      tag.className = "tag" + (entry.status === "placed" ? "" : " off");
+      tag.dataset.id = b.id;
+      tag.append(b.id);
+      if (b.names[0] && b.names[0] !== b.id) tag.append(Object.assign(document.createElement("span"), { className: "name", textContent: b.names[0] }));
+      tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
+      const label = new CSS2DObject(tag);
+      label.position.set(entry.center[0], top, entry.center[1]);
+      buildingTags.push(label);
+      return label;
+    },
+    /** A map place's tag, y m over the ground; it shows within `near` m of the camera. */
+    poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
+      const el = document.createElement("div");
+      el.className = `tag poi ${cls}`;
+      poiOf.set(el, p);
+      el.textContent = text;
+      if (routes) {
+        el.title = `Routes ${routes}`;
+        el.append(Object.assign(document.createElement("small"), { textContent: routes }));
+      }
+      const o = new CSS2DObject(el);
+      o.position.set(x, st.y(x, z) + y, z);
+      o.userData.near = near;
+      pois.add(o);
+    },
+    /** Room number tags of a building's floors, made once. */
+    rooms(b: Built) {
+      for (const f of b.floors) {
+        if (f.tags) continue;
+        f.tags = new THREE.Group();
+        for (const r of f.rooms) {
+          const el = document.createElement("div");
+          el.className = "tag room";
+          el.textContent = r[0];
+          roomOf.set(el, [b, f, r]);
+          const o = new CSS2DObject(el);
+          o.position.set(r[1], 0.6, r[2]); // over the plan overlay (0.12) and nav graph (0.3)
+          o.userData.near = ROOM_NEAR;
+          f.tags.add(o);
+        }
+        f.group.add(f.tags);
+      }
+    },
+    /** The tag under a click: its room, its place, or its building id (null: the empty map). */
+    hit(e: MouseEvent) {
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
+      return { room: hit && roomOf.get(hit), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
+    },
+    /** Pin `text` at x, y, z in `parent`. */
+    pin(text: string, parent: THREE.Object3D, x: number, y: number, z: number) {
+      pinTag.textContent = text;
+      pin.position.set(x, y, z);
+      parent.add(pin);
+    },
+    unpin: () => pin.removeFromParent(),
+  };
+}

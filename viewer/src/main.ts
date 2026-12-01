@@ -2,27 +2,27 @@ import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
-import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import type { CampusIndex, NavGraph, NavNode, Prop } from "../../schema/floorplan";
 import { buildingId, type Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
-import { readBin, type BinFloor, type Part } from "./bin";
+import { campusTags } from "./campus/tags";
+import { floorPlans } from "./campus/plans";
+import { loadBuilding, pool } from "./campus/load";
+import { loadMap } from "./map/dressing";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
-import { drawFloor } from "./campus/drawFloor";
 import { droneView } from "./camera/drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./campus/exterior";
-import { cell, toWorld, type Xform } from "./geometry";
-import { addAll, mats, mesh } from "./mesh";
-import { phone, stage } from "./stage";
+import { cell } from "./geometry";
+import { mats } from "./mesh";
+import { stage } from "./stage";
 import { modelPosition } from "./campus/model";
-import type { Marks } from "./map/osmGround";
 import type { TerrainFile } from "./map/terrain";
 import { merge, navigator, type Place } from "./route/nav";
-import { findPois, lotRef, norm, searchable, stationRef, stopRef } from "./map/poi";
+import { findPois, norm, searchable } from "./map/poi";
 import { stairPieces } from "./interior/stair";
 import { heading, track, type Track } from "./route/walk";
 import { EYE, routeViews } from "./camera/walkView";
@@ -36,10 +36,6 @@ interface Layout {
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
-// phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
-const OVERLAY_PX = phone ? 2048 : 4096;
-// raster-only floors in the campus view: 39 of them at 1024 px is ~170 MB of GPU memory, ~43 MB at 512
-const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
 
 // ---------- scene ----------
 
@@ -47,7 +43,7 @@ const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 const st = stage(app);
 const { renderer, labels, scene, camera, controls, ground, redraw, baseY } = st;
-const camMoved = () => (zoomTags(), redraw());
+const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walk!, place, camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walk && clearRoute(), changed: viewChanged, redraw });
@@ -65,238 +61,10 @@ st.run((dt) => {
 /** Loaded buildings, the selected one and the floor spacing (campus/scene.ts). */
 const campus = campusScene(st.y);
 
-type FloorPrims = Pick<Floor, "primitives" | "clips">;
-const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
-
-// raster-only floors, painted and keyed at bake time by bakeRaster.ts; decoded off the main thread
-const rasterPng = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
-
-function rasterPlane(img: HTMLCanvasElement | ImageBitmap, x: Xform, region: BBox, y: number) {
-  const tex = new THREE.CanvasTexture(img);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  // uploaded: free the canvas backing store / decoded bitmap
-  tex.onUpdate = () => (img instanceof ImageBitmap ? img.close() : (img.width = img.height = 0));
-  const [x0, y0, x1, y1] = region;
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry((x1 - x0) * x.mpp, (y1 - y0) * x.mpp),
-    new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.02, side: THREE.DoubleSide }),
-  );
-  m.rotation.set(-Math.PI / 2, 0, -(x.rot ?? 0)); // plane +y (page top) -> world -z (north), then the page's rotation
-  const [cx, cz] = toWorld(x, (x0 + x1) / 2, (y0 + y1) / 2);
-  m.position.set(cx, y, cz);
-  return m;
-}
-
-/** Raster-only floors, drawn after all vector geometry is in so they do not delay the first view. */
-const rasterJobs: (() => Promise<unknown>)[] = [];
-
-/** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
-const pois = new THREE.Group();
-/** Place tag element -> its place, for the click handler (like roomOf). */
-const poiOf = new WeakMap<Element, PoiRef>();
-scene.add(pois);
-const at = new THREE.Vector3();
-/** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
-const buildingTags: CSS2DObject[] = [];
-const NAME_NEAR = 400;
-const zoomTags = () => {
-  for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
-  for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
-  // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
-  for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
-    o.visible = camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
-};
-controls.addEventListener("change", zoomTags);
-
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
- *  instanced per map square. */
-async function loadMap() {
-  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
-  addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
-  const paint = (g: THREE.BufferGeometry, hex: number) => {
-    const c = new THREE.Color(hex);
-    return g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));
-  };
-  const tree = mergeGeometries([
-    paint(new THREE.ConeGeometry(2.6, 6, 6).translate(0, 5, 0), 0x5f8f4e),
-    paint(new THREE.CylinderGeometry(0.25, 0.3, 2.2, 5).translate(0, 1.1, 0), 0x7a5c43),
-  ]);
-  const m = new THREE.Object3D();
-  /** One instanced mesh per CELL-metre square, each with its own bounding sphere, so the camera culls the squares it cannot see. */
-  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number; color?: THREE.Color }[]) => {
-    const cells = new Map<string, typeof at>();
-    for (const a of at) {
-      const k = cell(a.x, a.z);
-      if (!cells.has(k)) cells.set(k, []);
-      cells.get(k)!.push(a);
-    }
-    for (const list of cells.values()) {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach(({ x, z, turn, size = 1, color }, i) => {
-        m.position.set(x, st.y(x, z) - 0.5, z);
-        m.rotation.y = turn;
-        m.scale.setScalar(size);
-        m.updateMatrix();
-        im.setMatrixAt(i, m.matrix);
-        if (color) im.setColorAt(i, color);
-      });
-      im.computeBoundingSphere();
-      im.castShadow = true;
-      ground.add(im);
-    }
-  };
-  instance(tree, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.trees.length / 2 }, (_, i) => {
-    const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
-    const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
-    return { x, z, turn: r * 6.28, size: 0.75 + r * 0.6 };
-  }));
-  // body painted white so the instance colour tints it; the dark cabin reads as windows
-  const car = mergeGeometries([
-    paint(new THREE.BoxGeometry(4.4, 0.8, 1.8).translate(0, 0.55, 0), 0xffffff),
-    paint(new THREE.BoxGeometry(2.4, 0.65, 1.6).translate(-0.2, 1.27, 0), 0x3a4048),
-  ]);
-  const paints = [0xf2f2f2, 0x1e1f22, 0xa9adb3, 0x6b6f75, 0x9c2a2a, 0x2c4a7a].map((h) => new THREE.Color(h));
-  instance(car, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.cars.length / 3 }, (_, i) => {
-    const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
-    return { x, z, turn, color: paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)] }; // stable per car
-  }));
-  // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes, a pole sign elsewhere
-  const sign = () => [
-    paint(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6).translate(0, 1.4, 0), 0x6b6f75),
-    paint(new THREE.BoxGeometry(0.45, 0.55, 0.04).translate(0, 2.55, 0.06), 0x1f5fae),
-  ];
-  const glass = 0xa9c8d8, frame = 0x4a5058;
-  const shelter = mergeGeometries([
-    paint(new THREE.BoxGeometry(3.8, 0.12, 1.7).translate(0, 2.5, 0), frame),
-    paint(new THREE.BoxGeometry(3.6, 2.2, 0.05).translate(0, 1.25, -0.7), glass),
-    ...[-1, 1].map((sx) => paint(new THREE.BoxGeometry(0.05, 2.2, 1.2).translate(sx * 1.78, 1.25, -0.1), glass)),
-    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => paint(new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(sx * 1.8, 1.25, sz * 0.75), frame)),
-    paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), // bench
-    ...sign().map((g) => g.translate(2.4, 0, 0.3)),
-  ]);
-  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const { stops, stations, lots, trains } = head.marks;
-  places.push(...searchable(head.marks, []));
-  instance(shelter, lambert, stops.filter((s) => s.shelter));
-  instance(mergeGeometries(sign()), lambert, stops.filter((s) => !s.shelter));
-  // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
-  const CW = 64, CH = 80, COLS = 32;
-  const atlas = document.createElement("canvas");
-  atlas.width = CW * COLS;
-  atlas.height = CH * Math.ceil(stops.length / COLS);
-  const c = atlas.getContext("2d")!;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  const faces = stops.map((s, i) => {
-    const [cx, cy] = [(i % COLS) * CW, Math.floor(i / COLS) * CH];
-    c.fillStyle = "#1f5fae";
-    c.fillRect(cx, cy, CW, CH);
-    c.fillStyle = "#fff";
-    c.fillRect(cx, cy, CW, 14);
-    c.fillStyle = "#1f5fae";
-    c.font = "bold 11px system-ui";
-    c.fillText("BUS", cx + CW / 2, cy + 7.5);
-    c.fillStyle = "#fff";
-    const routes = s.routes?.split(", ") ?? [];
-    const rows = Array.from({ length: Math.ceil(routes.length / 3) }, (_, k) => routes.slice(3 * k, 3 * k + 3).join(" ")).slice(0, 3);
-    c.font = `bold ${rows.length > 2 ? 13 : 17}px system-ui`;
-    rows.forEach((r, k) => c.fillText(r, cx + CW / 2, cy + 40 + (k - (rows.length - 1) / 2) * (rows.length > 2 ? 14 : 18), CW - 6));
-    c.font = "bold 11px system-ui";
-    if (s.ref) c.fillText(`#${s.ref}`, cx + CW / 2, cy + CH - 8, CW - 6);
-    // plane uv 0..1 -> this cell; CanvasTexture flips y, so v = 1 is the canvas top
-    const g = new THREE.PlaneGeometry(0.43, 0.53);
-    const uv = g.attributes.uv;
-    for (let k = 0; k < uv.count; k++)
-      uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
-    m.position.set(s.x, st.y(s.x, s.z) - 0.5, s.z);
-    m.rotation.y = s.turn;
-    m.updateMatrix();
-    // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
-    return g.translate(s.shelter ? 2.4 : 0, 2.55, (s.shelter ? 0.3 : 0) + 0.085).applyMatrix4(m.matrix);
-  });
-  if (faces.length) {
-    const tex = new THREE.CanvasTexture(atlas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
-    ground.add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
-  }
-  const tag = (p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) => {
-    const el = document.createElement("div");
-    el.className = `tag poi ${cls}`;
-    poiOf.set(el, p);
-    el.textContent = text;
-    if (routes) {
-      el.title = `Routes ${routes}`;
-      el.append(Object.assign(document.createElement("small"), { textContent: routes }));
-    }
-    const o = new CSS2DObject(el);
-    o.position.set(x, st.y(x, z) + y, z);
-    o.userData.near = near;
-    pois.add(o);
-  };
-  for (const s of stops) tag(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
-  for (const l of lots) tag(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
-  for (const s of stations) tag(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
-  zoomTags();
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
-  // street furniture: models/_props/<kind>.glb (copied by models.ts), flat x, z, turn per copy, front along local +z
-  await Promise.all(Object.entries(head.props ?? {}).map(async ([kind, xzt]) => {
-    const root = await loadGlb(`/models/_props/${kind}.glb`).catch((e) => console.warn("no prop model", kind, e));
-    const one = root?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
-    if (!one) return;
-    root!.updateMatrixWorld();
-    instance(one.geometry.clone().applyMatrix4(one.matrixWorld), one.material as THREE.Material,
-      Array.from({ length: xzt.length / 3 }, (_, i) => ({ x: xzt[3 * i], z: xzt[3 * i + 1], turn: xzt[3 * i + 2] })));
-  }));
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
-  // trains: models/_transit/ctrain.glb (copied by models.ts), one car along local +x, three cars per train
-  const train = await loadGlb("/models/_transit/ctrain.glb").catch((e) => console.warn("no train model", e));
-  const car1 = train?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
-  if (!car1) return;
-  train!.updateMatrixWorld();
-  const geo = car1.geometry.clone().applyMatrix4(car1.matrixWorld);
-  geo.computeBoundingBox();
-  const len = geo.boundingBox!.max.x - geo.boundingBox!.min.x;
-  instance(geo, car1.material as THREE.Material, trains.flatMap((t) => [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }))));
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
-}
-
-async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
-  const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
-  const y = baseY(b.id, entry.center[0], entry.center[1]);
-  const pad = new THREE.Group(); // the plan's ground (roads, neighbours) at the building's ground floor
-  pad.position.y = y;
-  addAll(pad, head.ground.map((p) => mesh(buf, body, p)));
-  ground.add(pad);
-  const group = new THREE.Group();
-  group.position.y = y;
-  const floors = head.floors.map(({ parts, raster, ...f }): BuiltFloor => {
-    const fg = new THREE.Group();
-    fg.position.y = f.y;
-    group.add(fg);
-    addAll(fg, parts.map((p) => mesh(buf, body, p)));
-    // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
-    if (raster)
-      rasterJobs.push(() => rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)));
-    return { ...f, group: fg };
-  });
-  const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
-  const tag = document.createElement("div");
-  tag.className = "tag" + (entry.status === "placed" ? "" : " off");
-  tag.dataset.id = b.id;
-  tag.append(b.id);
-  if (b.names[0] && b.names[0] !== b.id) tag.append(Object.assign(document.createElement("span"), { className: "name", textContent: b.names[0] }));
-  tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
-  const label = new CSS2DObject(tag);
-  label.position.set(entry.center[0], top, entry.center[1]);
-  group.add(label);
-  buildingTags.push(label);
-  return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors };
-}
+/** Building, room and place tags and the search pin (campus/tags.ts). */
+const tags = campusTags(st, campus);
+/** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
+const plans = floorPlans(st);
 
 // ---------- interior props (bake.ts, props.ts): models/_interior glbs; stairs, seating and rings built here ----------
 
@@ -449,12 +217,6 @@ function restackProps() {
   }
 }
 
-/** Run async tasks, n at a time. */
-const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
-  Promise.all(Array.from({ length: n }, async () => {
-    for (let t; (t = tasks.shift()); ) await t();
-  }));
-
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
 ui.set({ dev });
@@ -489,12 +251,9 @@ function setExplode(v: number) {
   restackCampus?.();
   restackRoute();
   place();
-  zoomTags();
+  tags.zoom();
   redraw();
 }
-
-let overlay: THREE.Mesh | null = null;
-let token = 0;
 
 /** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
 function showExteriors() {
@@ -508,7 +267,7 @@ function showExteriors() {
 
 function select(id: string | null, frame = true) {
   const current = campus.select(id);
-  if (current) roomTags(current);
+  if (current) tags.rooms(current);
   showExteriors();
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
@@ -521,31 +280,20 @@ function select(id: string | null, frame = true) {
 }
 
 async function showFloor(floorId: string | null) {
-  const t = ++token;
   redraw(); // for the sync changes below; the overlay redraws when it arrives
-  overlay?.removeFromParent();
-  if (overlay) {
-    (overlay.material as THREE.MeshBasicMaterial).map?.dispose();
-    overlay.geometry.dispose();
-  }
-  overlay = null;
-  pin.removeFromParent();
+  plans.clear();
+  tags.unpin();
   if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
   const f = campus.showFloor(floorId);
   ground.visible = layer("ground");
-  zoomTags();
+  tags.zoom();
   if (dev) navCount(f?.id);
   restack = true; // props follow their floors' visibility
   ui.set({ floor: f ? f.id : null });
   if (!f) return status("");
   if (f.order < 1) ground.visible = false;
   status(`Rendering floor ${f.level}…`);
-  const m = rasterPlane(await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), f.x, f.region, 0.12);
-  if (t !== token) return m.geometry.dispose();
-  status("");
-  overlay = m;
-  f.group.add(m);
-  redraw();
+  if (await plans.draw(f)) status("");
 }
 
 // ---------- dev: navigation graph ----------
@@ -685,9 +433,6 @@ async function drawCampus(c: NavGraph) {
 
 // ---------- room and place search ----------
 
-const pinTag = document.createElement("div");
-pinTag.className = "tag pin";
-const pin = new CSS2DObject(pinTag);
 /** Map places search finds (poi.ts), filled as the map and the models load. */
 const places: PoiRef[] = [];
 const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef => ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0] });
@@ -704,46 +449,20 @@ function searchRooms(query: string): RoomRef[] {
 
 const search = (q: string): Spot[] => [...findPois(places, q), ...searchRooms(q)];
 
-/** Room tag element -> its room, for the click handler (MapControls takes the pointer, so tags get no clicks of their own). */
-const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
-const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
-
-function roomTags(b: Built) {
-  for (const f of b.floors) {
-    if (f.tags) continue;
-    f.tags = new THREE.Group();
-    for (const r of f.rooms) {
-      const el = document.createElement("div");
-      el.className = "tag room";
-      el.textContent = r[0];
-      roomOf.set(el, [b, f, r]);
-      const o = new CSS2DObject(el);
-      o.position.set(r[1], 0.6, r[2]); // over the plan overlay (0.12) and nav graph (0.3)
-      o.userData.near = ROOM_NEAR;
-      f.tags.add(o);
-    }
-    f.group.add(f.tags);
-  }
-}
-
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
   select(b.id, false);
   showFloor(f.id);
   ui.set({ place: ref(b, f, r) });
-  pinTag.textContent = `${b.id} ${label}`;
-  pin.position.set(x, 1.5, z);
-  f.group.add(pin);
+  tags.pin(`${b.id} ${label}`, f.group, x, 1.5, z);
   look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
 }
 
 function goToPoi(p: PoiRef) {
   select(null, false);
   ui.set({ place: p });
-  pinTag.textContent = p.name;
   const y = st.y(p.x, p.z);
-  pin.position.set(p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
-  scene.add(pin);
+  tags.pin(p.name, scene, p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
   look(new THREE.Vector3(p.x, y, p.z), 60, 1200);
 }
 
@@ -907,7 +626,7 @@ function viewChanged(from: Mode, to: Mode) {
   if (from === "drone" || to === "drone") {
     ui.set({ drone: to === "drone" });
     labels.domElement.classList.toggle("flying", to === "drone");
-    zoomTags();
+    tags.zoom();
     redraw();
   }
   const v = viewOf(to), human = v === "walk";
@@ -1057,12 +776,9 @@ function drawMini(x: number, z: number, seg: number) {
 
 /** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus. */
 function pick(e: MouseEvent) {
-  const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
-  const room = hit && roomOf.get(hit);
+  const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
-  const poi = hit && poiOf.get(hit);
   if (poi) return goToPoi(poi); // like picking it in search
-  const id = hit?.dataset.id ?? null;
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
@@ -1107,13 +823,13 @@ async function main() {
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   st.fit(span);
   redraw();
-  const map = loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  const map = loadMap(st, tags, (p) => places.push(...p)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
   const jobs = [...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
     try {
-      const res = await loadBuilding(b, layout.buildings[b.id]);
+      const res = await loadBuilding(st, plans, tags, b, layout.buildings[b.id]);
       campus.add(res);
       if (dev) navGraph(b.id).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
@@ -1129,10 +845,10 @@ async function main() {
   if (dev) navGraph("campus").then(drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   status("");
-  zoomTags(); // names for the buildings already in view
+  tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([pool(rasterJobs, 2), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
+  await Promise.all([plans.loadRasters(), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
 }
 
 bind({
@@ -1140,7 +856,7 @@ bind({
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: routeTo,
   clearRoute,
-  clearPlace: () => (pin.removeFromParent(), ui.set({ place: null }), redraw()),
+  clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
   showFloor,
   setLayer,

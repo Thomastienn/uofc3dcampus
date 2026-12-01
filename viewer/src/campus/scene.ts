@@ -28,6 +28,8 @@ export interface Built {
   floors: BuiltFloor[];
 }
 
+export type CampusScene = ReturnType<typeof campusScene>;
+
 /** The campus's loaded buildings and their floors: the selected building and floor, the floor spacing (explode) and every
  *  floor's height. `ground`: the terrain height, for graph nodes outside the buildings. */
 export function campusScene(ground: (x: number, z: number) => number) {
