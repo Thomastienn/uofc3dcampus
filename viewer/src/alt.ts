@@ -3,7 +3,8 @@
 // and stairs, so it explores far fewer nodes than with straight-line distance.
 // Graph: undirected, non-negative weights, CSR typed arrays (compact enough for ~200k nodes on a phone).
 
-export interface Graph { n: number; start: Uint32Array; to: Uint32Array; w: Float32Array }
+/** id[slot] = index of the input edge an adjacency slot came from. */
+export interface Graph { n: number; start: Uint32Array; to: Uint32Array; w: Float32Array; id: Uint32Array }
 /** dist[i * n + v] = shortest distance from landmark node[i] to v (Infinity if unreachable). */
 export interface Landmarks { k: number; node: Uint32Array; dist: Float32Array }
 
@@ -15,12 +16,12 @@ export function graph(n: number, edges: [number, number, number][]): Graph {
     start[a + 1]++, start[b + 1]++;
   }
   for (let v = 0; v < n; v++) start[v + 1] += start[v];
-  const fill = start.slice(0, n), to = new Uint32Array(start[n]), w = new Float32Array(start[n]);
-  for (const [a, b, c] of edges) {
-    to[fill[a]] = b, w[fill[a]++] = c;
-    to[fill[b]] = a, w[fill[b]++] = c;
-  }
-  return { n, start, to, w };
+  const fill = start.slice(0, n), to = new Uint32Array(start[n]), w = new Float32Array(start[n]), id = new Uint32Array(start[n]);
+  edges.forEach(([a, b, c], i) => {
+    to[fill[a]] = b, w[fill[a]] = c, id[fill[a]++] = i;
+    to[fill[b]] = a, w[fill[b]] = c, id[fill[b]++] = i;
+  });
+  return { n, start, to, w, id };
 }
 
 /** Min-heap of (key, node). No decrease-key: stale entries are skipped when popped. */
@@ -85,10 +86,10 @@ export function landmarks(g: Graph, k = 16): Landmarks {
   return { k, node, dist };
 }
 
-/** Shortest path s -> t, or null if unreachable. `settled` = nodes explored (for benchmarking).
+/** Shortest path s -> t, or null if unreachable: its nodes and the input edges walked. `settled` = nodes explored (for benchmarking).
  *  Landmarks with k = 0 give plain Dijkstra. Removing edges or raising weights after landmarks()
  *  keeps results exact (bounds stay lower bounds); adding edges or lowering weights needs new landmarks. */
-export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: number; path: number[]; settled: number } | null {
+export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: number; path: number[]; edges: number[]; settled: number } | null {
   const { n } = g, { k, dist } = lm;
   // triangle inequality: |d(L,t) - d(L,v)| <= d(v,t) for every landmark L. Inf - Inf = NaN is skipped
   // by the `>`; a single Inf means v and t are in different components. Float32 rounding can overstate
@@ -101,7 +102,7 @@ export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: nu
     }
     return b;
   };
-  const gs = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
+  const gs = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Int32Array(n), done = new Uint8Array(n);
   const heap = new Heap();
   gs[s] = 0;
   if (h(s) < Infinity) heap.push(h(s), s);
@@ -111,14 +112,14 @@ export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: nu
     if (done[u]) continue;
     done[u] = 1, settled++;
     if (u === t) {
-      const path = [t];
-      while (path[path.length - 1] !== s) path.push(prev[path[path.length - 1]]);
-      return { cost: gs[t], path: path.reverse(), settled };
+      const path = [t], edges: number[] = [];
+      for (let v = t; v !== s; v = prev[v]) path.push(prev[v]), edges.push(g.id[via[v]]);
+      return { cost: gs[t], path: path.reverse(), edges: edges.reverse(), settled };
     }
     for (let e = g.start[u]; e < g.start[u + 1]; e++) {
       const v = g.to[e], c = gs[u] + g.w[e];
       if (c < gs[v] && !done[v]) {
-        gs[v] = c, prev[v] = u;
+        gs[v] = c, prev[v] = u, via[v] = e;
         const hv = h(v);
         if (hv < Infinity) heap.push(c + hv, v);
       }

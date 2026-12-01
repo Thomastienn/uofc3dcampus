@@ -1001,7 +1001,7 @@ async function routeTo(fromRef: Spot, toRef: Spot) {
   say("Finding a route…", true);
   let found;
   try {
-    found = (await campusFinder())(a, z);
+    found = (await campusFinder())(a, z, ui.get().profile);
   } catch (e) {
     console.error(e);
     if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");

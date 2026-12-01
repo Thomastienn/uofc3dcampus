@@ -5,8 +5,9 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
 - doors: the plans have none, so a room gets one where it shares the most wall with a corridor, and one
-  to every room or stair it touches (the line between them is a door or an opening), costed ROOM_X
-- stairs / elevators: linked to the next floor up with any where their polygons overlap
+  to every room or stair it touches (the line between them is a door or an opening), flagged `room`
+- stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`
+Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/nav.ts).
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it)
 Rooms left with no edges are listed so they can be fixed by hand.
@@ -38,9 +39,6 @@ SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 DOOR_MIN = 0.8  # m of shared wall needed for a door
-ROOM_X = 3.0  # cost per metre walked through a room, relative to a corridor
-STAIR_M = 12.0  # metres-equivalent of one storey by stairs
-LIFT_M = 20.0  # one storey by elevator, including the wait
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
@@ -198,7 +196,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
                 g.edge(d, attach(mid, grown, ids, pts))
 
     # the line between two rooms (or a room and a stair) is a door or an opening, the plans don't say
-    # which: every touching pair is linked, at ROOM_X the length so routes keep to corridors when they can
+    # which: every touching pair is linked, flagged `room` so the viewer can price routes to keep to corridors
     vals = list(rooms.values())
     grown = [p.buffer(WALL) for p, _ in vals]
     tree = shapely.STRtree(grown)
@@ -211,7 +209,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             if length >= DOOR_MIN:
                 d = g.node(fid, (mid.x, mid.y), "door")
                 for a in (nid, vals[j][1]):
-                    g.edge(a, d, meters=ROOM_X * math.dist(g.nodes[g.ids[a]]["point"], (mid.x, mid.y)))
+                    g.edge(a, d, room=True)
 
     if ground and corridor:
         cs = [(tuple(c), nid) for _, ids, pts in corridor for c, nid in zip(pts, ids)]
@@ -239,15 +237,16 @@ def build(bid, d, entry, doors=()):
     walk = [xf[f["id"]]["y"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
     ground = min([y for y in walk if y >= 0] or walk or [0])
     per_floor = [(f, build_floor(g, f, xf[f["id"]], xf[f["id"]]["y"] == ground, doors)) for f in floors]
-    for kind, cost, acc in (("stair", STAIR_M, False), ("elevator", LIFT_M, True)):
+    for kind, acc in (("stair", False), ("elevator", True)):
         # each floor to the next one up that has any: a mezzanine without stairs doesn't break the shaft
-        shafts = [[(p, n) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind] for _, rooms in per_floor]
+        shafts = [[(p, n, xf[f["id"]]["y"]) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind]
+                  for f, rooms in per_floor]
         shafts = [s for s in shafts if s]
         for lo, hi in zip(shafts, shafts[1:]):
-            for pa, na in lo:
-                for pb, nb in hi:
+            for pa, na, ya in lo:
+                for pb, nb, yb in hi:
                     if pa.intersection(pb).area > 0.3 * min(pa.area, pb.area):
-                        g.edge(na, nb, kind, cost, acc)  # consecutive floors: one storey
+                        g.edge(na, nb, kind, accessible=acc, rise=round(yb - ya, 2))
     linked = {e["from"] for e in g.edges} | {e["to"] for e in g.edges}
     lonely = [n["id"] for n in g.nodes if n["id"] not in linked]
     return {"nodes": g.nodes, "edges": g.edges}, lonely

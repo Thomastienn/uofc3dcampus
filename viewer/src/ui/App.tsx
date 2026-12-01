@@ -18,6 +18,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Building2, Bus, DoorOpen, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { Profile } from "../nav";
 import { MAP_KINDS } from "../osmGround";
 import { actions, ui, type Layer, type PoiRef, type Spot, type UIState, type View } from "./store";
 
@@ -206,6 +207,12 @@ function RoutePanel({ s }: { s: UIState }) {
   return (
     <VStack gap={3}>
       <Header title={spotName(r.to)} sub={`From ${spotName(r.from)}`} onClose={actions.clearRoute} />
+      <SegmentedControl size={size} label="Route" layout="fill" value={s.profile}
+        onChange={(v) => (ui.set({ profile: v as Profile }), actions.route(r.from, r.to))}>
+        <SegmentedControlItem value="best" label="Best" />
+        <SegmentedControlItem value="accessible" label="Step-free" />
+        <SegmentedControlItem value="indoor" label="Indoors" />
+      </SegmentedControl>
       {r.busy ? (
         <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
       ) : r.meters === undefined ? (

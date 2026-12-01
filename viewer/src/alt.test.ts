@@ -20,7 +20,6 @@ test("ALT matches Floyd-Warshall on random graphs, including disconnected ones a
     for (let m = 0; m < n; m++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) ref[i][j] = Math.min(ref[i][j], ref[i][m] + ref[m][j]);
 
     const g = graph(n, edges), lm = landmarks(g, 4);
-    const weight = (a: number, b: number) => Math.min(...edges.filter(([x, y]) => (x === a && y === b) || (x === b && y === a)).map((e) => e[2]));
     for (let s = 0; s < n; s++) for (let t = 0; t < n; t++) {
       const r = route(g, lm, s, t);
       if (ref[s][t] === Infinity) { assert.equal(r, null, `${s}->${t} should be unreachable`); continue; }
@@ -28,8 +27,10 @@ test("ALT matches Floyd-Warshall on random graphs, including disconnected ones a
       assert.ok(Math.abs(r.cost - ref[s][t]) < 1e-4, `${s}->${t}: ${r.cost} vs ${ref[s][t]}`);
       assert.equal(r.path[0], s);
       assert.equal(r.path.at(-1), t);
-      const walked = r.path.slice(1).reduce((sum, v, i) => sum + weight(r.path[i], v), 0);
-      assert.ok(Math.abs(walked - r.cost) < 1e-4, "path weights add up to the cost");
+      assert.equal(r.edges.length, r.path.length - 1);
+      r.edges.forEach((e, i) => assert.deepEqual([edges[e][0], edges[e][1]].sort(), [r.path[i], r.path[i + 1]].sort(), "edge i joins path nodes i, i + 1"));
+      const walked = r.edges.reduce((sum, e) => sum + edges[e][2], 0);
+      assert.ok(Math.abs(walked - r.cost) < 1e-4, "edge weights add up to the cost");
     }
   }
 });

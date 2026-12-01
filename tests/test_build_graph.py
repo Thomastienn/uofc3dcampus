@@ -56,7 +56,8 @@ def test_rooms_stairs_and_floors_all_connect():
     assert lonely == ["B/F02/far"]  # touches nothing: reported, not silently linked
     assert sorted(components(g)) == [1, len(g["nodes"]) - 1]
     stairs = [e for e in g["edges"] if e["kind"] == "stair"]
-    assert [(e["from"], e["to"], e["accessible"]) for e in stairs] == [("B/F01/stair", "B/F02/stair", False)]
+    assert [(e["from"], e["to"], e["accessible"], e["rise"]) for e in stairs] == [("B/F01/stair", "B/F02/stair", False, 4.0)]
+    assert stairs[0]["meters"] == 0  # one shaft straight up: no horizontal length
     # the office gets its door on the wall it shares with the room (y = 8), not on a corridor
     office = next(e["to"] for e in g["edges"] if e["from"] == "B/F01/office")
     door = next(n for n in g["nodes"] if n["id"] == office)
@@ -108,8 +109,8 @@ def test_stairs_skip_a_floor_without_stairs():
     mezz = {"id": "B/FM1", "order": 2, "spaces": [space("B/FM1/c", "corridor", box(0, 0, 30, 2))]}
     d = {"floors": [floor("B/F01", 1), mezz, floor("B/F02", 3)]}
     g, _ = bg.build("B", d, entry(d))
-    stairs = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "stair"]
-    assert stairs == [("B/F01/stair", "B/F02/stair")]
+    stairs = [(e["from"], e["to"], e["rise"]) for e in g["edges"] if e["kind"] == "stair"]
+    assert stairs == [("B/F01/stair", "B/F02/stair", 8.0)]  # two storeys of rise
 
 
 def test_floor_without_corridors_is_entered_by_its_stair():
@@ -123,8 +124,8 @@ def test_floor_without_corridors_is_entered_by_its_stair():
     assert lonely == [] and len(components(g)) == 1
 
 
-def test_every_touching_room_pair_is_linked_at_room_cost():
-    """The room has a corridor door and also opens into the office; going through a room costs ROOM_X."""
+def test_every_touching_room_pair_is_linked_through_the_room():
+    """The room has a corridor door and also opens into the office; that edge is flagged `room`, at its true length."""
     d = {"floors": [floor("B/F01", 1)]}
     g, _ = bg.build("B", d, entry(d))
     doors = defaultdict(set)
@@ -133,7 +134,8 @@ def test_every_touching_room_pair_is_linked_at_room_cost():
     shared = [d for d, ends in doors.items() if ends == {"B/F01/room", "B/F01/office"}]
     assert len(shared) == 1
     e = next(e for e in g["edges"] if e["from"] == "B/F01/office" and e["to"] == shared[0])
-    assert abs(e["meters"] - bg.ROOM_X * 2) < 0.01  # office centre (5, 10) to door (5, 8)
+    assert e["room"] and abs(e["meters"] - 2) < 0.01  # office centre (5, 10) to door (5, 8)
+    assert sum(e.get("room", False) for e in g["edges"]) == 2  # only the room-office pair; corridor doors are not
 
 
 def test_dead_end_island_gets_a_door_to_its_neighbour():
