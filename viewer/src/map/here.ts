@@ -33,9 +33,9 @@ interface Scene {
   look: (at: THREE.Vector3, size: number) => void;
 }
 
-/** The dev readout of the raw fix: is browser altitude good enough to tell floors apart? */
+/** The dev readout of the raw fix: where it points, and is browser altitude good enough to tell floors apart? */
 const raw = (p: Position) =>
-  `accuracy ${p.accuracy.toFixed(1)} m · altitude ${p.altitude ?? "null"} · altitudeAccuracy ${p.altitudeAccuracy ?? "null"} · ${new Date(p.timestamp).toLocaleTimeString()}`;
+  `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · world ${p.x.toFixed(0)}, ${p.z.toFixed(0)} m · accuracy ${p.accuracy.toFixed(1)} m · altitude ${p.altitude ?? "null"} · altitudeAccuracy ${p.altitudeAccuracy ?? "null"} · ${new Date(p.timestamp).toLocaleTimeString()}`;
 
 /** The you-are-here marker; locate() starts the watch (from a tap) or recentres on the last fix. */
 export function locator(d: Scene) {
@@ -57,7 +57,8 @@ export function locator(d: Scene) {
     if (!campus) return;
     const on = inBox(campus, p.x, p.z);
     gps({ msg: on ? "" : "You're not on campus." });
-    if (!on) return void (here.removeFromParent(), (centre = false), d.redraw());
+    // ?dev draws the dot off campus too, to debug where a bad fix points
+    if (!on && !ui.get().dev) return void (here.removeFromParent(), (centre = false), d.redraw());
     here.position.set(p.x, d.groundY(p.x, p.z), p.z);
     disc.scale.setScalar(Math.max(p.accuracy, 1));
     d.scene.add(here);
