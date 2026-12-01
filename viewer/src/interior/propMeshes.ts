@@ -1,0 +1,178 @@
+// Interior props at runtime (bake.ts props.json, props.ts): models/_interior glbs, plus stairs, seating and rings built here,
+// instanced per kind, material and CELL square, and restacked with their floors.
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { Prop } from "../../../schema/floorplan";
+import { SHELL_H } from "../campus/building";
+import { loadGlb } from "../campus/exterior";
+import { buildingId } from "../campus/floors";
+import type { BuiltFloor, CampusScene } from "../campus/scene";
+import { cell } from "../geometry";
+import type { Stage } from "../stage";
+import { stairPieces } from "./stair";
+
+const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
+const centredBox = new THREE.BoxGeometry(1, 1, 1);
+const unitBox = centredBox.clone().translate(0, 0.5, 0); // origin at the bottom centre
+const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
+const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
+type Parts = [THREE.BufferGeometry, THREE.Material][];
+/** Lecture seat on a pedestal, facing -z (rows rise along +z, away from the stage). */
+const seat = mergeGeometries([
+  new THREE.BoxGeometry(0.48, 0.06, 0.44).translate(0, 0.44, -0.04),
+  new THREE.BoxGeometry(0.48, 0.46, 0.05).rotateX(0.2).translate(0, 0.7, 0.2),
+  new THREE.BoxGeometry(0.08, 0.41, 0.08).translate(0, 0.205, 0.05),
+]);
+const lambert = (color: number, o: THREE.MeshLambertMaterialParameters = {}): THREE.Material => new THREE.MeshLambertMaterial({ color, ...o });
+/** Procedural kinds, instanced like the glbs; colours from models/_interior/REFERENCE.md. */
+const PARTS: Record<string, Parts> = {
+  tier: [[unitBox, lambert(0x8e9196)]],
+  seat: [[seat, lambert(0x5f6b78)]],
+  shaft: [[unitBox, lambert(0xa8a8a3)]],
+  guard: [[unitBox, lambert(0x9fc4c8, { transparent: true, opacity: 0.3, depthWrite: false })]],
+  cap: [[unitBox, lambert(0xb5b8ba)]],
+  // stairPieces boxes, centred
+  step: [[centredBox, lambert(0xa8a8a3)]],
+  nosing: [[centredBox, lambert(0x4a4d50)]],
+  landing: [[centredBox, lambert(0x9c958c)]],
+  rail: [[centredBox, lambert(0x4a4d50)]],
+};
+/** Far door: door.glb's bounds as one box (12 triangles, not 128), in its birch leaf colour; 15k doors are most of the props' triangles. */
+const farDoor: Parts = [[new THREE.BoxGeometry(1.02, 2.19, 0.215).translate(0, 1.095, -0.0325), lambert(0xb98a5a)]];
+const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as farDoor
+/** Stair pieces rise one storey, so they stretch with the floor spacing. */
+const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
+
+/** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows. */
+interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean }
+
+/** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
+export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
+  /** models/_interior/<name>.glb (copied by models.ts), loaded once: each glb's meshes merged per material. */
+  const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map(async (n) => {
+    const root = await loadGlb(`/models/_interior/${n}.glb`);
+    root.updateMatrixWorld();
+    const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+    root.traverse((o) => {
+      const m = o as THREE.Mesh, mat = m.material as THREE.Material;
+      if (m.isMesh) by.set(mat, [...(by.get(mat) ?? []), m.geometry.clone().applyMatrix4(m.matrixWorld)]);
+    });
+    return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
+  })).then(Object.fromEntries);
+
+  const propSets: PropSet[] = [];
+
+  /** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
+   * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
+   * a glass guard with a steel cap; a stair becomes its stairPieces boxes. */
+  async function loadProps() {
+    const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([fetch("/props.json").then((r) => r.json()), kit]);
+    const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[] }>();
+    const m = new THREE.Object3D();
+    let floor: BuiltFloor;
+    const add = (k: string, mx: THREE.Matrix4) => {
+      const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
+      const set = at.get(key) ?? at.set(key, { k, m: [], floors: [] }).get(key)!;
+      set.m.push(...mx.elements);
+      set.floors.push(floor);
+    };
+    const put = (k: string, x: number, y: number, z: number, rot: number, sx = 1, sy = 1, sz = 1) => {
+      m.position.set(x, y, z);
+      m.rotation.set(0, rot, 0);
+      m.scale.set(sx, sy, sz);
+      m.updateMatrix();
+      add(k, m.matrix);
+    };
+    for (const f of [...campus.buildings()].flatMap((b) => b.floors)) {
+      floor = f;
+      for (const p of all[f.id] ?? []) {
+        if ("ring" in p) {
+          p.ring.forEach(([ax, az], i) => {
+            const [bx, bz] = p.ring[(i + 1) % p.ring.length];
+            const x = (ax + bx) / 2, z = (az + bz) / 2, rot = Math.atan2(az - bz, bx - ax), l = Math.hypot(bx - ax, bz - az);
+            if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
+            else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
+          });
+          continue;
+        }
+        const { x, z, rot, w = 1, d = 1 } = p;
+        if (p.kind === "stair") {
+          const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
+          for (const s of stairPieces(w, d, STOREY, p.treads, p.flights)) {
+            m.position.set(s.x, s.y, s.z);
+            m.rotation.set(-(s.pitch ?? 0), 0, 0);
+            m.scale.set(s.w, s.h, s.d);
+            m.updateMatrix();
+            add(s.part, m.matrix.premultiply(turn));
+          }
+        } else if (p.kind === "seating") {
+          const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
+          if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
+          for (let i = 0; i < n; i++) {
+            const o = (i - (n - 1) / 2) * SEAT;
+            put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
+          }
+        } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
+        // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)
+        else if (p.kind === "door") put("door", x + Math.sin(rot) * 0.04, 0, z + Math.cos(rot) * 0.04, rot);
+        else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
+        else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
+      }
+    }
+    for (const { k, m, floors } of at.values()) {
+      const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
+      const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
+      const ims = parts.map(([geo, mat]) => {
+        const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
+        if (k === "door") im.userData.far = mat === farDoor[0][1];
+        scene.add(im);
+        return im;
+      });
+      propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k) });
+    }
+    restack = true;
+    redraw();
+  }
+
+  /** door.glb near the camera, farDoor beyond DOOR_FAR. */
+  function doorDetail() {
+    for (const { ims } of propSets) {
+      if (!ims.some((im) => im.userData.far)) continue;
+      const near = ims[0].boundingSphere!.distanceToPoint(camera.position) < DOOR_FAR;
+      for (const im of ims) im.visible = near !== !!im.userData.far;
+    }
+  }
+
+  /** Set when floors move or hide or exteriors toggle: the next frame restacks the props, once however many changes came. */
+  let restack = false;
+  /** World matrices of all props from their floors: lifted with the floor spacing, left out while their floor is hidden
+   * or their building's exterior model (opaque) is shown around them. */
+  function restackProps() {
+    restack = false;
+    for (const { ims, base, floors, stretch } of propSets) {
+      const a = ims[0].instanceMatrix.array as Float32Array;
+      let n = 0;
+      floors.forEach((f, i) => {
+        if (!f.group.visible || hidden(buildingId(f.id))) return; // cut away by showFloor, or unseen
+        const o = 16 * n++;
+        a.set(base.subarray(16 * i, 16 * i + 16), o);
+        if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= campus.explode;
+        a[o + 13] += campus.y(f); // building ground + floor
+      });
+      ims[0].instanceMatrix.needsUpdate = true;
+      for (const im of ims) (im.count = n), im.computeBoundingSphere();
+    }
+  }
+
+  return {
+    kit,
+    load: loadProps,
+    /** Restack on the next frame. */
+    restack: () => void (restack = true),
+    /** Before each render: restack if asked, and pick each square's door detail. */
+    frame() {
+      if (restack) restackProps();
+      doorDetail();
+    },
+  };
+}

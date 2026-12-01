@@ -2,10 +2,8 @@ import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { BuildingModel, ModelManifest } from "../../schema/model";
-import type { CampusIndex, NavGraph, NavNode, Prop } from "../../schema/floorplan";
-import { buildingId, type Room } from "./campus/floors";
+import type { CampusIndex, NavGraph, NavNode } from "../../schema/floorplan";
+import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
@@ -15,15 +13,14 @@ import { SHELL_H, WALL_H, type LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
-import { doneLoading, loadExterior, loadGlb, setTextures } from "./campus/exterior";
-import { cell } from "./geometry";
+import { campusExteriors } from "./campus/exterior";
+import { propMeshes } from "./interior/propMeshes";
+import { devGraph } from "./dev/navGraph";
 import { mats } from "./mesh";
 import { stage } from "./stage";
-import { modelPosition } from "./campus/model";
 import type { TerrainFile } from "./map/terrain";
 import { merge, navigator, type Place } from "./route/nav";
-import { findPois, norm, searchable } from "./map/poi";
-import { stairPieces } from "./interior/stair";
+import { findPois, norm } from "./map/poi";
 import { heading, track, type Track } from "./route/walk";
 import { EYE, routeViews } from "./camera/walkView";
 import { bind, ui, type Layer, type PoiRef, type RoomRef, type Spot, type View } from "./ui/store";
@@ -33,7 +30,6 @@ interface Layout {
   buildings: Record<string, LayoutEntry>;
 }
 
-const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
 
@@ -42,7 +38,7 @@ const dev = new URLSearchParams(location.search).has("dev");
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 const st = stage(app);
-const { renderer, labels, scene, camera, controls, ground, redraw, baseY } = st;
+const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walk!, place, camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
@@ -51,10 +47,7 @@ const { look } = cam;
 st.run((dt) => {
   if (walk?.playing) play(dt);
   cam.frame(dt);
-}, () => {
-  if (restack) restackProps();
-  doorDetail();
-});
+}, () => props.frame());
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
@@ -65,157 +58,12 @@ const campus = campusScene(st.y);
 const tags = campusTags(st, campus);
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
-
-// ---------- interior props (bake.ts, props.ts): models/_interior glbs; stairs, seating and rings built here ----------
-
-const centredBox = new THREE.BoxGeometry(1, 1, 1);
-const unitBox = centredBox.clone().translate(0, 0.5, 0); // origin at the bottom centre
-const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
-const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
-type Parts = [THREE.BufferGeometry, THREE.Material][];
-/** Lecture seat on a pedestal, facing -z (rows rise along +z, away from the stage). */
-const seat = mergeGeometries([
-  new THREE.BoxGeometry(0.48, 0.06, 0.44).translate(0, 0.44, -0.04),
-  new THREE.BoxGeometry(0.48, 0.46, 0.05).rotateX(0.2).translate(0, 0.7, 0.2),
-  new THREE.BoxGeometry(0.08, 0.41, 0.08).translate(0, 0.205, 0.05),
-]);
-const lambert = (color: number, o: THREE.MeshLambertMaterialParameters = {}): THREE.Material => new THREE.MeshLambertMaterial({ color, ...o });
-/** Procedural kinds, instanced like the glbs; colours from models/_interior/REFERENCE.md. */
-const PARTS: Record<string, Parts> = {
-  tier: [[unitBox, lambert(0x8e9196)]],
-  seat: [[seat, lambert(0x5f6b78)]],
-  shaft: [[unitBox, lambert(0xa8a8a3)]],
-  guard: [[unitBox, lambert(0x9fc4c8, { transparent: true, opacity: 0.3, depthWrite: false })]],
-  cap: [[unitBox, lambert(0xb5b8ba)]],
-  // stairPieces boxes, centred
-  step: [[centredBox, lambert(0xa8a8a3)]],
-  nosing: [[centredBox, lambert(0x4a4d50)]],
-  landing: [[centredBox, lambert(0x9c958c)]],
-  rail: [[centredBox, lambert(0x4a4d50)]],
-};
-/** Far door: door.glb's bounds as one box (12 triangles, not 128), in its birch leaf colour; 15k doors are most of the props' triangles. */
-const farDoor: Parts = [[new THREE.BoxGeometry(1.02, 2.19, 0.215).translate(0, 1.095, -0.0325), lambert(0xb98a5a)]];
-const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as farDoor
-/** Stair pieces rise one storey, so they stretch with the floor spacing. */
-const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
-
-/** models/_interior/<name>.glb (copied by models.ts), loaded once: each glb's meshes merged per material. */
-const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map(async (n) => {
-  const root = await loadGlb(`/models/_interior/${n}.glb`);
-  root.updateMatrixWorld();
-  const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  root.traverse((o) => {
-    const m = o as THREE.Mesh, mat = m.material as THREE.Material;
-    if (m.isMesh) by.set(mat, [...(by.get(mat) ?? []), m.geometry.clone().applyMatrix4(m.matrixWorld)]);
-  });
-  return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
-})).then(Object.fromEntries);
-
-/** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows. */
-interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean }
-const propSets: PropSet[] = [];
-
-/** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
- * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
- * a glass guard with a steel cap; a stair becomes its stairPieces boxes. */
-async function loadProps() {
-  const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([fetch("/props.json").then((r) => r.json()), kit]);
-  const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[] }>();
-  const m = new THREE.Object3D();
-  let floor: BuiltFloor;
-  const add = (k: string, mx: THREE.Matrix4) => {
-    const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
-    const set = at.get(key) ?? at.set(key, { k, m: [], floors: [] }).get(key)!;
-    set.m.push(...mx.elements);
-    set.floors.push(floor);
-  };
-  const put = (k: string, x: number, y: number, z: number, rot: number, sx = 1, sy = 1, sz = 1) => {
-    m.position.set(x, y, z);
-    m.rotation.set(0, rot, 0);
-    m.scale.set(sx, sy, sz);
-    m.updateMatrix();
-    add(k, m.matrix);
-  };
-  for (const f of [...campus.buildings()].flatMap((b) => b.floors)) {
-    floor = f;
-    for (const p of all[f.id] ?? []) {
-      if ("ring" in p) {
-        p.ring.forEach(([ax, az], i) => {
-          const [bx, bz] = p.ring[(i + 1) % p.ring.length];
-          const x = (ax + bx) / 2, z = (az + bz) / 2, rot = Math.atan2(az - bz, bx - ax), l = Math.hypot(bx - ax, bz - az);
-          if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
-          else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
-        });
-        continue;
-      }
-      const { x, z, rot, w = 1, d = 1 } = p;
-      if (p.kind === "stair") {
-        const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
-        for (const s of stairPieces(w, d, STOREY, p.treads, p.flights)) {
-          m.position.set(s.x, s.y, s.z);
-          m.rotation.set(-(s.pitch ?? 0), 0, 0);
-          m.scale.set(s.w, s.h, s.d);
-          m.updateMatrix();
-          add(s.part, m.matrix.premultiply(turn));
-        }
-      } else if (p.kind === "seating") {
-        const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
-        if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
-        for (let i = 0; i < n; i++) {
-          const o = (i - (n - 1) / 2) * SEAT;
-          put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
-        }
-      } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
-      // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)
-      else if (p.kind === "door") put("door", x + Math.sin(rot) * 0.04, 0, z + Math.cos(rot) * 0.04, rot);
-      else if (p.kind === "elevator") put("elevator", x + (Math.sin(rot) * d) / 2, 0, z + (Math.cos(rot) * d) / 2, rot); // the glb stands on the door wall
-      else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
-    }
-  }
-  for (const { k, m, floors } of at.values()) {
-    const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
-    const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
-    const ims = parts.map(([geo, mat]) => {
-      const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
-      if (k === "door") im.userData.far = mat === farDoor[0][1];
-      scene.add(im);
-      return im;
-    });
-    propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k) });
-  }
-  restack = true;
-  redraw();
-}
-
-/** door.glb near the camera, farDoor beyond DOOR_FAR. */
-function doorDetail() {
-  for (const { ims } of propSets) {
-    if (!ims.some((im) => im.userData.far)) continue;
-    const near = ims[0].boundingSphere!.distanceToPoint(camera.position) < DOOR_FAR;
-    for (const im of ims) im.visible = near !== !!im.userData.far;
-  }
-}
-
-/** Set when floors move or hide or exteriors toggle: the next frame restacks the props, once however many changes came. */
-let restack = false;
-/** World matrices of all props from their floors: lifted with the floor spacing, left out while their floor is hidden
- * or their building's exterior model (opaque) is shown around them. */
-function restackProps() {
-  restack = false;
-  for (const { ims, base, floors, stretch } of propSets) {
-    const a = ims[0].instanceMatrix.array as Float32Array;
-    let n = 0;
-    floors.forEach((f, i) => {
-      if (!f.group.visible || exteriors.get(buildingId(f.id))?.visible) return; // cut away by showFloor, or unseen
-      const o = 16 * n++;
-      a.set(base.subarray(16 * i, 16 * i + 16), o);
-      if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= campus.explode;
-      a[o + 13] += campus.y(f); // building ground + floor
-    });
-    ims[0].instanceMatrix.needsUpdate = true;
-    for (const im of ims) (im.count = n), im.computeBoundingSphere();
-  }
-}
+/** Exterior models by building code (campus/exterior.ts). */
+const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
+/** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
+const props = propMeshes(st, campus, exteriors.visible);
+/** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
+const graph = dev ? devGraph(st, campus, (id) => navGraph(id)) : null;
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
@@ -223,9 +71,6 @@ ui.set({ dev });
 const layer = (l: Layer) => ui.get().layers[l];
 /** Progress text while loading or rendering; "" hides it. */
 const status = (loading: string) => ui.set({ loading });
-
-/** Exterior models by building code; buildings without one show only their floors and shells. */
-const exteriors = new Map<string, THREE.Object3D>();
 
 function setVisible(name: string, on: boolean) {
   for (const b of campus.buildings()) b.group.traverse((o) => o.name === name && (o.visible = on));
@@ -239,16 +84,15 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "shells") setVisible("shell", on);
   else if (l === "labels") labels.domElement.classList.toggle("hidden", !on);
   else if (l === "exteriors") showExteriors();
-  else if (l === "textures") { for (const o of exteriors.values()) setTextures(o, on); redraw(); }
+  else if (l === "textures") exteriors.textures(on), redraw();
   else if (l === "graph") setVisible("nav", on);
 }
 
 function setExplode(v: number) {
   campus.setExplode(v);
   ui.set({ explode: v });
-  for (const v of navLinks) v.scale.y = campus.explode;
-  restack = true;
-  restackCampus?.();
+  props.restack();
+  graph?.restack();
   restackRoute();
   place();
   tags.zoom();
@@ -259,8 +103,8 @@ function setExplode(v: number) {
 function showExteriors() {
   const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  for (const [code, o] of exteriors) o.visible = on && code !== campus.current?.id && !(cam.mode === "walk" && code === walkIn);
-  restack = true;
+  exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walkIn));
+  props.restack();
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }
@@ -287,148 +131,13 @@ async function showFloor(floorId: string | null) {
   const f = campus.showFloor(floorId);
   ground.visible = layer("ground");
   tags.zoom();
-  if (dev) navCount(f?.id);
-  restack = true; // props follow their floors' visibility
+  graph?.count(f?.id);
+  props.restack(); // props follow their floors' visibility
   ui.set({ floor: f ? f.id : null });
   if (!f) return status("");
   if (f.order < 1) ground.visible = false;
   status(`Rendering floor ${f.level}…`);
   if (await plans.draw(f)) status("");
-}
-
-// ---------- dev: navigation graph ----------
-
-const NAV_Y = 0.3; // above the plan overlay (0.12), below room walls
-const navColor: Record<string, number> = {
-  corridor: 0x2563eb, door: 0x16a34a, space: 0x6b7280, stair: 0xea580c, elevator: 0x9333ea,
-  exit: 0xdb2777, outdoor: 0x0d9488, building_link: 0xca8a04,
-};
-const navMats = {
-  pt: new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true }),
-  line: new THREE.LineBasicMaterial({ vertexColors: true }),
-};
-const NAV_CUT = 0xdc2626;
-const css = (hex: number) => "#" + hex.toString(16).padStart(6, "0");
-if (dev)
-  ui.set({
-    navKey: [...([["corridor", "Corridor"], ["door", "Door"], ["space", "Room"], ["stair", "Stair"], ["elevator", "Elevator"],
-      ["exit", "Exit"], ["outdoor", "Outdoor"], ["building_link", "Bridge/tunnel"]] as const)
-      .map(([k, label]) => ({ label, color: css(navColor[k]) })), { label: "Cut off", color: css(NAV_CUT) }],
-  });
-
-/** Per building, per floor: node, edge and cut-off counts. A stair/elevator link counts on its lower floor. */
-const navStats = new Map<string, Map<string, { nodes: number; edges: number; cut: number }>>();
-
-function navCount(floorId?: string) {
-  const { current } = campus;
-  const floors = current ? [...(navStats.get(current.id)?.values() ?? [])] : [...navStats.values()].flatMap((m) => [...m.values()]);
-  const one = floorId && current ? navStats.get(current.id)?.get(floorId) : undefined;
-  const pick = floorId ? (one ? [one] : []) : floors;
-  const sum = (k: "nodes" | "edges" | "cut") => pick.reduce((a, f) => a + f[k], 0).toLocaleString();
-  const where = current ? `${current.id}${floorId ? ` floor ${current.floors.find((f) => f.id === floorId)?.level}` : ""}` : `Campus (${navStats.size} buildings)`;
-  ui.set({ navCount: `${where}: ${sum("nodes")} nodes · ${sum("edges")} edges · ${sum("cut")} cut off` });
-}
-
-/** Stair/elevator links, drawn in the building group: their y follows the floor spacing via scale.y. */
-const navLinks: THREE.Object3D[] = [];
-
-function navObject(kind: "pt" | "line", pos: number[], col: number[]) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  return Object.assign(kind === "pt" ? new THREE.Points(g, navMats.pt) : new THREE.LineSegments(g, navMats.line), { name: "nav" });
-}
-
-/** Node ids in the largest connected piece of the graph. */
-function mainComponent(g: NavGraph) {
-  const adj = new Map<string, string[]>();
-  for (const e of g.edges) {
-    adj.set(e.from, [...(adj.get(e.from) ?? []), e.to]);
-    adj.set(e.to, [...(adj.get(e.to) ?? []), e.from]);
-  }
-  const seen = new Set<string>();
-  let best = new Set<string>();
-  for (const n of g.nodes) {
-    if (seen.has(n.id)) continue;
-    const comp = new Set([n.id]);
-    for (const v of comp) for (const w of adj.get(v) ?? []) if (!seen.has(w)) seen.add(w), comp.add(w);
-    seen.add(n.id);
-    if (comp.size > best.size) best = comp;
-  }
-  return best;
-}
-
-/** Nodes coloured by kind (red: cut off from the building's main graph), edges per floor, links between floors. */
-function drawGraph(b: Built, g: NavGraph) {
-  const floors = new Map(b.floors.map((f) => [f.id, f]));
-  const byId = new Map(g.nodes.map((n) => [n.id, n]));
-  const linked = mainComponent(g);
-  const stats = new Map<string, { nodes: number; edges: number; cut: number }>();
-  const stat = (id: string) => stats.get(id) ?? stats.set(id, { nodes: 0, edges: 0, cut: 0 }).get(id)!;
-  for (const n of g.nodes) (stat(n.floorId).nodes++, linked.has(n.id) || stat(n.floorId).cut++);
-  for (const e of g.edges) {
-    const a = byId.get(e.from)!, z = byId.get(e.to)!;
-    stat((floors.get(a.floorId)?.y ?? 0) <= (floors.get(z.floorId)?.y ?? 0) ? a.floorId : z.floorId).edges++;
-  }
-  navStats.set(b.id, stats);
-  navCount(campus.current ? ui.get().floor ?? undefined : undefined);
-  const c = new THREE.Color();
-  const rgb = (hex: number) => c.setHex(hex).toArray();
-  const per = new Map<string, { pts: number[]; pc: number[]; seg: number[]; sc: number[] }>();
-  const at = (id: string) => per.get(id) ?? per.set(id, { pts: [], pc: [], seg: [], sc: [] }).get(id)!;
-  for (const n of g.nodes) {
-    const f = at(n.floorId);
-    f.pts.push(n.point[0], NAV_Y, n.point[1]);
-    f.pc.push(...rgb(linked.has(n.id) ? navColor[n.kind] ?? 0 : NAV_CUT));
-  }
-  const vSeg: number[] = [], vCol: number[] = [];
-  for (const e of g.edges) {
-    const a = byId.get(e.from)!, z = byId.get(e.to)!;
-    const col = rgb(navColor[e.kind] ?? navColor.corridor);
-    if (a.floorId === z.floorId) {
-      at(a.floorId).seg.push(a.point[0], NAV_Y, a.point[1], z.point[0], NAV_Y, z.point[1]);
-      at(a.floorId).sc.push(...col, ...col);
-      continue;
-    }
-    const ya = floors.get(a.floorId)?.y ?? 0, yz = floors.get(z.floorId)?.y ?? 0;
-    vSeg.push(a.point[0], ya + NAV_Y, a.point[1], z.point[0], yz + NAV_Y, z.point[1]);
-    vCol.push(...col, ...col);
-  }
-  for (const [id, d] of per) {
-    const f = floors.get(id);
-    if (!f) continue;
-    f.group.add(navObject("pt", d.pts, d.pc));
-    if (d.seg.length) f.group.add(navObject("line", d.seg, d.sc));
-  }
-  if (vSeg.length) {
-    const v = navObject("line", vSeg, vCol);
-    v.scale.y = campus.explode;
-    navLinks.push(v);
-    b.group.add(v);
-  }
-  redraw();
-}
-
-/** Campus graph lines at the current floor spacing; set by drawCampus. */
-let restackCampus: (() => void) | null = null;
-
-/** Campus graph: walkways, exit -> walkway edges and bridges/tunnels, in the scene (they span buildings). */
-async function drawCampus(c: NavGraph) {
-  const all = merge([...(await Promise.all([...campus.ids()].map((id) => navGraph(id).catch(() => empty)))), c]);
-  const byId = new Map(all.nodes.map((n) => [n.id, n]));
-  const ends: [NavNode, NavNode][] = [], col: number[] = [], rgb = new THREE.Color();
-  for (const e of c.edges) {
-    const a = byId.get(e.from), z = byId.get(e.to);
-    if (!a || !z) continue;
-    rgb.setHex(navColor[e.kind === "building_link" ? e.kind : a.kind === "exit" || z.kind === "exit" ? "exit" : "outdoor"]);
-    ends.push([a, z]);
-    col.push(...rgb.toArray(), ...rgb.toArray());
-  }
-  const pos = () => ends.flatMap(([a, z]) => [a.point[0], campus.nodeY(a) + NAV_Y, a.point[1], z.point[0], campus.nodeY(z) + NAV_Y, z.point[1]]);
-  const v = navObject("line", pos(), col);
-  restackCampus = () => v.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos(), 3));
-  scene.add(v);
-  redraw();
 }
 
 // ---------- room and place search ----------
@@ -680,7 +389,7 @@ const doorway = Array.from({ length: 6 }, () => new THREE.Plane());
 const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall
 renderer.localClippingEnabled = true;
 Object.assign(mats.wall, { clippingPlanes: doorway, clipIntersection: true });
-kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
+props.kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
 function openDoor(at: THREE.Vector3 | null) {
   doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
   const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]));
@@ -784,29 +493,6 @@ function pick(e: MouseEvent) {
 
 // ---------- load ----------
 
-/** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. `map`: loadMap, which also decodes Draco. */
-async function loadExteriors(map: Promise<unknown>) {
-  const { models }: ModelManifest = await (await fetch("/models.json")).json();
-  places.push(...searchable({ stops: [], stations: [], lots: [], trains: [] }, models));
-  const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
-  const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
-    try {
-      const o = await loadExterior(m);
-      o.position.y = baseY(m.code, o.position.x, o.position.z);
-      exteriors.set(m.code, o);
-      setTextures(o, layer("textures"));
-      o.traverse((c) => (c.castShadow = c.receiveShadow = true));
-      scene.add(o);
-      showExteriors();
-    } catch (err) {
-      console.error(m.code, err);
-    }
-  });
-  await pool(jobs, 2);
-  await map; // its train model needs the Draco workers doneLoading stops
-  doneLoading();
-}
-
 async function main() {
   const [index, layout, heights]: [CampusIndex, Layout, TerrainFile | null] = await Promise.all([
     fetch("/campus.json").then((r) => r.json()),
@@ -831,7 +517,7 @@ async function main() {
     try {
       const res = await loadBuilding(st, plans, tags, b, layout.buildings[b.id]);
       campus.add(res);
-      if (dev) navGraph(b.id).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
+      if (graph) navGraph(b.id).then((g) => graph.draw(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
       ui.set({ buildings: [...ui.get().buildings, { id: b.id, name: res.name }] });
     } catch (err) {
@@ -842,13 +528,13 @@ async function main() {
   });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
   finder = null; // a route asked for while loading only knew the buildings in by then
-  if (dev) navGraph("campus").then(drawCampus, () => console.warn("no campus graph"));
+  if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   status("");
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([plans.loadRasters(), loadProps().catch((e) => console.error("props.json", e)), loadExteriors(map).catch((e) => console.error("models.json", e))]);
+  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, (p) => places.push(...p)).catch((e) => console.error("models.json", e))]);
 }
 
 bind({

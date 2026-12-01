@@ -17,7 +17,7 @@ const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
 // shortcut: size of the shared trim sheets (models/_shared, meta.json texture_px), update together
 const TRIM_PX = 1024 * 2048 + 256 * 512;
-// shortcut: copies of main.ts prop constants, update both together
+// shortcut: copies of interior/propMeshes.ts constants, update both together
 const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
