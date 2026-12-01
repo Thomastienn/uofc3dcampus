@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { MapControls } from "three/addons/controls/MapControls.js";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
@@ -13,14 +12,15 @@ import { readBin, type BinFloor, type Part } from "./bin";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
-import { apart } from "./map/declutter";
 import { drawFloor } from "./campus/drawFloor";
 import { droneView } from "./camera/drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./campus/exterior";
-import { toWorld, wallQuads, type Xform } from "./geometry";
+import { cell, toWorld, type Xform } from "./geometry";
+import { addAll, mats, mesh } from "./mesh";
+import { phone, stage } from "./stage";
 import { modelPosition } from "./campus/model";
 import type { Marks } from "./map/osmGround";
-import { terrain, type TerrainFile } from "./map/terrain";
+import type { TerrainFile } from "./map/terrain";
 import { merge, navigator, type Place } from "./route/nav";
 import { findPois, lotRef, norm, searchable, stationRef, stopRef } from "./map/poi";
 import { stairPieces } from "./interior/stair";
@@ -36,7 +36,6 @@ interface Layout {
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
-const phone = matchMedia("(pointer: coarse)").matches;
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;
 // raster-only floors in the campus view: 39 of them at 1024 px is ~170 MB of GPU memory, ~43 MB at 512
@@ -45,181 +44,26 @@ const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
 // ---------- scene ----------
 
 const app = document.getElementById("app")!;
-// cap the framebuffer: dpr 3 with MSAA costs ~100 MB on a phone, and phones are fill-bound, so 1.5 there, 2 elsewhere;
-// MSAA off on phones (dpr 1.5 with MSAA rendered slower than dpr 2 without); desktops keep it below dpr 2
-const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
-// reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise
-const renderer = new THREE.WebGLRenderer({ antialias: !phone && dpr < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(dpr);
-renderer.setSize(innerWidth, innerHeight);
-// the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.autoUpdate = false;
-// Neutral keeps colours close to sRGB but stops sunlit faces clipping to white
-renderer.toneMapping = THREE.NeutralToneMapping;
-app.append(renderer.domElement);
-const labels = new CSS2DRenderer();
-labels.setSize(innerWidth, innerHeight);
-labels.domElement.className = "labels";
-app.append(labels.domElement);
-
-const scene = new THREE.Scene();
-// sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
-const HAZE = 0xeef1f4;
-const sky = document.createElement("canvas");
-sky.width = 2;
-sky.height = 256;
-const skyCtx = sky.getContext("2d")!;
-const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
-grad.addColorStop(0, "#b9d3ec");
-grad.addColorStop(1, "#eef1f4");
-skyCtx.fillStyle = grad;
-skyCtx.fillRect(0, 0, 2, 256);
-const skyTex = new THREE.CanvasTexture(sky);
-skyTex.colorSpace = THREE.SRGBColorSpace;
-scene.background = skyTex;
-// the sky also lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
-const envTex = skyTex.clone();
-envTex.mapping = THREE.EquirectangularReflectionMapping;
-scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
-scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
-// distances are set from the campus size in main(); set here so every material compiles with fog
-const fog = new THREE.Fog(HAZE, 1e4, 2e4);
-scene.fog = fog;
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 20000);
-const controls = new MapControls(camera, labels.domElement);
-controls.maxPolarAngle = Math.PI * 0.47;
-// warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
-scene.add(new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2));
-const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
-// ~38 degrees up: longer shadows show building height
-sun.position.set(-300, 280, 200);
-sun.castShadow = true;
-sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
-sun.shadow.bias = -0.0005;
-sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
-scene.add(sun);
-/** Fit the sun's shadow camera to a square of half-size r around the origin. */
-function fitShadow(r: number) {
-  sun.position.setLength(r * 2);
-  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 });
-  sun.shadow.camera.updateProjectionMatrix();
-  if (ground3d.flat) shadowCatcher.scale.setScalar(r * 2);
-}
-// ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
-const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
-shadowCatcher.position.y = 0.03;
-shadowCatcher.receiveShadow = true;
-scene.add(shadowCatcher);
-/** Ground heights (data/terrain.json from scripts/fetch_terrain.py), loaded first in main(); flat until then or without the file. */
-let ground3d = terrain();
-/** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
-const baseY = (code: string, x: number, z: number) => ground3d.base(code) ?? ground3d.y(x, z);
-/** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
-function catchOnTerrain() {
-  const { pos, index } = ground3d.mesh();
-  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
-  g.computeVertexNormals();
-  g.computeBoundingSphere();
-  shadowCatcher.geometry.dispose();
-  shadowCatcher.geometry = g;
-  // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it
-  const hills = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (land.material as THREE.MeshBasicMaterial).color }));
-  hills.position.y = -1;
-  ground.add(hills);
-}
-
-const mats = {
-  fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  line: new THREE.LineBasicMaterial({ vertexColors: true }),
-  wall: new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),
-  // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
-  shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
-  block: new THREE.MeshLambertMaterial({ color: 0xc9c9c9 }),
-};
-const ground = new THREE.Group();
-scene.add(ground);
-// base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting.
-// Coloured as unmapped ground (verges, lawns the map has no area for), not the haze, so a gap does not look like a hole
-const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd9dfcc, depthWrite: false }));
-land.renderOrder = -1;
-ground.add(land);
-
-/** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
-let dirty = true;
-const redraw = () => (dirty = true);
-// the controls' input handlers call update() themselves, so the loop's update() can miss their moves
-controls.addEventListener("change", redraw);
-/** Shifts the view so what look() centres lands in the map area the overlay leaves uncovered (setViewOffset also updates the projection). */
-const fitInsets = () => {
-  const { top, bottom, left } = ui.get().insets;
-  camera.setViewOffset(innerWidth, innerHeight, -left / 2, (bottom - top) / 2, innerWidth, innerHeight);
-  redraw();
-};
-let insets = ui.get().insets;
-ui.subscribe(() => insets !== ui.get().insets && ((insets = ui.get().insets), fitInsets()));
-addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
-  fitInsets();
-  renderer.setSize(innerWidth, innerHeight);
-  labels.setSize(innerWidth, innerHeight);
-  redraw();
-});
+/** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
+const st = stage(app);
+const { renderer, labels, scene, camera, controls, ground, redraw, baseY } = st;
 const camMoved = () => (zoomTags(), redraw());
 const views = routeViews(camera, () => walk!, place, camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walk && clearRoute(), changed: viewChanged, redraw });
 const { look } = cam;
-let lastFrame = performance.now();
-renderer.setAnimationLoop((now) => {
-  const dt = (now - lastFrame) / 1000;
+st.run((dt) => {
   if (walk?.playing) play(dt);
   cam.frame(dt);
-  lastFrame = now;
-  if (!dirty) return;
-  dirty = false; // before rendering, so a change made during the render still gets a frame
+}, () => {
   if (restack) restackProps();
   doorDetail();
-  renderer.render(scene, camera);
-  labels.render(scene, camera);
-  declutter();
 });
-
-/** Room tags that would overlap a nearer one are hidden; the labels renderer gives nearer tags a higher z-index. */
-function declutter() {
-  const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room")].filter((e) => e.style.display !== "none")
-    .sort((a, b) => +b.style.zIndex - +a.style.zIndex);
-  const keep = apart(els.map((e) => e.getBoundingClientRect()));
-  els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
-}
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
 /** Loaded buildings, the selected one and the floor spacing (campus/scene.ts). */
-const campus = campusScene((x, z) => ground3d.y(x, z));
-
-/** Object3D.add() with no arguments logs an error, so skip empty batches. */
-const addAll = (parent: THREE.Object3D, objs: THREE.Object3D[]) => objs.length && parent.add(...objs);
-/** The GPU has the data once uploaded: drop the JS copy (halves geometry RAM). */
-function release(this: { array: unknown }) {
-  this.array = null;
-}
-
-function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
-  const g = new THREE.BufferGeometry();
-  const pos = new Int16Array(buf, body + p.pos, p.len);
-  const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
-  g.setAttribute("position", new THREE.BufferAttribute(wall ? wallQuads(pos) : pos, 3, true)); // int16, mesh transform restores metres
-  if (p.col !== undefined) g.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buf, body + p.col, p.len), 3, true));
-  if (wall) g.computeVertexNormals();
-  g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
-  for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).onUpload(release);
-  const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
-  o.castShadow = p.mat === "block";
-  o.position.fromArray(p.o);
-  o.scale.fromArray(p.s);
-  return Object.assign(o, { name: p.name });
-}
+const campus = campusScene(st.y);
 
 type FloorPrims = Pick<Floor, "primitives" | "clips">;
 const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
@@ -265,10 +109,6 @@ const zoomTags = () => {
 };
 controls.addEventListener("change", zoomTags);
 
-/** Instanced meshes (map, props) are split into CELL-metre squares, each with its own bounding sphere, so the camera culls the squares it cannot see. */
-const CELL = 300;
-const cell = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
-
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. */
 async function loadMap() {
@@ -294,7 +134,7 @@ async function loadMap() {
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach(({ x, z, turn, size = 1, color }, i) => {
-        m.position.set(x, ground3d.y(x, z) - 0.5, z);
+        m.position.set(x, st.y(x, z) - 0.5, z);
         m.rotation.y = turn;
         m.scale.setScalar(size);
         m.updateMatrix();
@@ -369,7 +209,7 @@ async function loadMap() {
     const uv = g.attributes.uv;
     for (let k = 0; k < uv.count; k++)
       uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
-    m.position.set(s.x, ground3d.y(s.x, s.z) - 0.5, s.z);
+    m.position.set(s.x, st.y(s.x, s.z) - 0.5, s.z);
     m.rotation.y = s.turn;
     m.updateMatrix();
     // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
@@ -391,7 +231,7 @@ async function loadMap() {
       el.append(Object.assign(document.createElement("small"), { textContent: routes }));
     }
     const o = new CSS2DObject(el);
-    o.position.set(x, ground3d.y(x, z) + y, z);
+    o.position.set(x, st.y(x, z) + y, z);
     o.userData.near = near;
     pois.add(o);
   };
@@ -901,7 +741,7 @@ function goToPoi(p: PoiRef) {
   select(null, false);
   ui.set({ place: p });
   pinTag.textContent = p.name;
-  const y = ground3d.y(p.x, p.z);
+  const y = st.y(p.x, p.z);
   pin.position.set(p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
   scene.add(pin);
   look(new THREE.Vector3(p.x, y, p.z), 60, 1200);
@@ -966,7 +806,7 @@ async function routeTo(fromRef: Spot, toRef: Spot) {
   if (floorIds.length === 1) showFloor(floorIds[0]);
   const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
   const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const y = legs.length === 1 ? campus.nodeY(found.nodes[0]) : ground3d.y((x0 + x1) / 2, (z0 + z1) / 2);
+  const y = legs.length === 1 ? campus.nodeY(found.nodes[0]) : st.y((x0 + x1) / 2, (z0 + z1) / 2);
   look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
 }
 
@@ -1258,16 +1098,14 @@ async function main() {
     // optional: without it the campus is flat
     fetch("/terrain.json").then((r) => r.json()).catch(() => (console.warn("no terrain.json: run scripts/fetch_terrain.py"), null)),
   ]);
-  ground3d = terrain(heights);
-  if (!ground3d.flat) catchOnTerrain();
+  st.setTerrain(heights);
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
-  fitShadow(span * 1.2);
-  Object.assign(fog, { near: span * 2, far: span * 6 });
+  st.fit(span);
   redraw();
   const map = loadMap().catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
 

@@ -1,4 +1,4 @@
-// The baked .bin format: bake.ts writes it, main.ts reads it. No three.js or DOM here, so node runs it.
+// The baked .bin format: bake.ts writes it, mesh.ts reads it. No three.js or DOM here, so node runs it.
 // Layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers: all int16 positions, then all uint8 colours.
 // Files are gzipped by bake.ts, not by the server: hosts do not compress application/octet-stream.
 import type { BakedFloor } from "./campus/building.ts";

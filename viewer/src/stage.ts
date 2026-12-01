@@ -1,0 +1,167 @@
+// The three.js stage: renderer and label layer, scene, sky, lights, ground and terrain, the camera and its map controls,
+// and the on-demand render loop.
+import * as THREE from "three";
+import { MapControls } from "three/addons/controls/MapControls.js";
+import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { apart } from "./map/declutter";
+import { terrain, type TerrainFile } from "./map/terrain";
+import { ui } from "./ui/store";
+
+export const phone = matchMedia("(pointer: coarse)").matches;
+
+export type Stage = ReturnType<typeof stage>;
+
+export function stage(app: HTMLElement) {
+  // cap the framebuffer: dpr 3 with MSAA costs ~100 MB on a phone, and phones are fill-bound, so 1.5 there, 2 elsewhere;
+  // MSAA off on phones (dpr 1.5 with MSAA rendered slower than dpr 2 without); desktops keep it below dpr 2
+  const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
+  // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise
+  const renderer = new THREE.WebGLRenderer({ antialias: !phone && dpr < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(innerWidth, innerHeight);
+  // the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  // Neutral keeps colours close to sRGB but stops sunlit faces clipping to white
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  app.append(renderer.domElement);
+  const labels = new CSS2DRenderer();
+  labels.setSize(innerWidth, innerHeight);
+  labels.domElement.className = "labels";
+  app.append(labels.domElement);
+
+  const scene = new THREE.Scene();
+  // sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
+  const HAZE = 0xeef1f4;
+  const sky = document.createElement("canvas");
+  sky.width = 2;
+  sky.height = 256;
+  const skyCtx = sky.getContext("2d")!;
+  const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "#b9d3ec");
+  grad.addColorStop(1, "#eef1f4");
+  skyCtx.fillStyle = grad;
+  skyCtx.fillRect(0, 0, 2, 256);
+  const skyTex = new THREE.CanvasTexture(sky);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = skyTex;
+  // the sky also lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
+  const envTex = skyTex.clone();
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+  scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
+  // distances are set from the campus size by fit(); set here so every material compiles with fog
+  const fog = new THREE.Fog(HAZE, 1e4, 2e4);
+  scene.fog = fog;
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 20000);
+  const controls = new MapControls(camera, labels.domElement);
+  controls.maxPolarAngle = Math.PI * 0.47;
+  // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
+  scene.add(new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
+  // ~38 degrees up: longer shadows show building height
+  sun.position.set(-300, 280, 200);
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+  sun.shadow.bias = -0.0005;
+  sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
+  scene.add(sun);
+  /** Fit the sun's shadow camera to a square of half-size r around the origin. */
+  function fitShadow(r: number) {
+    sun.position.setLength(r * 2);
+    Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 });
+    sun.shadow.camera.updateProjectionMatrix();
+    if (ground3d.flat) shadowCatcher.scale.setScalar(r * 2);
+  }
+  // ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
+  shadowCatcher.position.y = 0.03;
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
+  /** Ground heights (data/terrain.json from scripts/fetch_terrain.py), set by setTerrain; flat until then or without the file. */
+  let ground3d = terrain();
+  /** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
+  function catchOnTerrain() {
+    const { pos, index } = ground3d.mesh();
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    shadowCatcher.geometry.dispose();
+    shadowCatcher.geometry = g;
+    // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it
+    const hills = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (land.material as THREE.MeshBasicMaterial).color }));
+    hills.position.y = -1;
+    ground.add(hills);
+  }
+
+  const ground = new THREE.Group();
+  scene.add(ground);
+  // base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting.
+  // Coloured as unmapped ground (verges, lawns the map has no area for), not the haze, so a gap does not look like a hole
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd9dfcc, depthWrite: false }));
+  land.renderOrder = -1;
+  ground.add(land);
+
+  /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
+  let dirty = true;
+  const redraw = () => (dirty = true);
+  // the controls' input handlers call update() themselves, so the loop's update() can miss their moves
+  controls.addEventListener("change", redraw);
+  /** Shifts the view so what look() centres lands in the map area the overlay leaves uncovered (setViewOffset also updates the projection). */
+  const fitInsets = () => {
+    const { top, bottom, left } = ui.get().insets;
+    camera.setViewOffset(innerWidth, innerHeight, -left / 2, (bottom - top) / 2, innerWidth, innerHeight);
+    redraw();
+  };
+  let insets = ui.get().insets;
+  ui.subscribe(() => insets !== ui.get().insets && ((insets = ui.get().insets), fitInsets()));
+  addEventListener("resize", () => {
+    camera.aspect = innerWidth / innerHeight;
+    fitInsets();
+    renderer.setSize(innerWidth, innerHeight);
+    labels.setSize(innerWidth, innerHeight);
+    redraw();
+  });
+
+  /** Room tags that would overlap a nearer one are hidden; the labels renderer gives nearer tags a higher z-index. */
+  function declutter() {
+    const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room")].filter((e) => e.style.display !== "none")
+      .sort((a, b) => +b.style.zIndex - +a.style.zIndex);
+    const keep = apart(els.map((e) => e.getBoundingClientRect()));
+    els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
+  }
+
+  return {
+    renderer, labels, scene, camera, controls,
+    /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
+    ground,
+    redraw,
+    /** Ground height at x, z. */
+    y: (x: number, z: number) => ground3d.y(x, z),
+    /** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
+    baseY: (code: string, x: number, z: number) => ground3d.base(code) ?? ground3d.y(x, z),
+    setTerrain(heights: TerrainFile | null) {
+      ground3d = terrain(heights);
+      if (!ground3d.flat) catchOnTerrain();
+    },
+    /** Sun shadows and fog for a campus of radius span. */
+    fit(span: number) {
+      fitShadow(span * 1.2);
+      Object.assign(fog, { near: span * 2, far: span * 6 });
+    },
+    /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
+    run(tick: (dt: number) => void, prerender: () => void) {
+      let lastFrame = performance.now();
+      renderer.setAnimationLoop((now) => {
+        tick((now - lastFrame) / 1000);
+        lastFrame = now;
+        if (!dirty) return;
+        dirty = false; // before rendering, so a change made during the render still gets a frame
+        prerender();
+        renderer.render(scene, camera);
+        labels.render(scene, camera);
+        declutter();
+      });
+    },
+  };
+}

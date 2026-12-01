@@ -186,3 +186,7 @@ export function quantize(v: number[], axis: number[]) {
   const q = Int16Array.from(v, (x, i) => Math.round(((x - o[axis[i % axis.length]]) / s[axis[i % axis.length]]) * 32767));
   return { q, o, s };
 }
+
+/** Instanced meshes (map, props) are split into CELL-metre squares, each with its own bounding sphere, so the camera culls the squares it cannot see. */
+export const CELL = 300;
+export const cell = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
