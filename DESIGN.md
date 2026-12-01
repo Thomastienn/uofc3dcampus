@@ -229,7 +229,7 @@ Route summary in Body Large, a playback row (primary Play, fill slider, ghost sp
 - **Route line:** route orange, 5 px, drawn over walls in map view.
 - **Walker:** walker-blue dot with a white ring and soft shadow, fixed screen size, drawn over the route.
 - **You are here (GPS):** the walker dot at the GPS fix on the ground, over a walker-blue disc at 15% opacity sized to the fix accuracy. Hidden off main campus.
-- **Locate me:** a ghost icon button (Lucide Locate, LocateFixed while on) on a white medium-elevation card at the bottom right; on phones above the sheet. Its message ("You're not on campus.", blocked, unavailable) sits above it on a low card.
+- **Locate me:** a ghost icon button (Lucide Locate, LocateFixed while on) on a white medium-elevation card at the bottom right; on phones above the sheet. Its message ("You're not on campus.", blocked, unavailable) sits above it on a low card, and indoors so does the tracked floor ("ENG · Floor 2", "Floor 2?" or "Floor 2 or 3" when unsure, "Floor unknown"); the dot then sits on that floor, which the map shows.
 
 ## Do's and Don'ts
 

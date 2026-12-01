@@ -8,6 +8,7 @@ import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
 import { campusBox } from "./map/gps";
 import { locator } from "./map/here";
+import { floorWatch } from "./map/floorWatch";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
@@ -68,6 +69,8 @@ const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
 const graph = dev ? devGraph(st, campus, navGraph) : null;
+/** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/floorWatch.ts). */
+const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
@@ -221,7 +224,9 @@ async function main() {
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
-  gps.setCampus(campusBox(xs));
+  const box = campusBox(xs);
+  gps.setCampus(box);
+  track.setCampus(box);
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   st.fit(span);
   redraw();
@@ -273,7 +278,8 @@ bind({
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
-  locate: gps.locate,
+  locate: () => (gps.locate(), track.start()),
+  record: track.record,
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
