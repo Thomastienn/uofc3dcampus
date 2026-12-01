@@ -1,0 +1,84 @@
+// "You are here": the blue position dot at the GPS fix, a disc for its accuracy, and the locate-me action.
+import * as THREE from "three";
+import { inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
+import { ui } from "./ui/store";
+
+const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
+
+/** A fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
+export function blueDot() {
+  const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  const g = dot.getContext("2d")!;
+  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
+  g.arc(32, 30, 22, 0, 2 * Math.PI);
+  g.fill();
+  g.shadowColor = "transparent";
+  g.fillStyle = BLUE;
+  g.beginPath();
+  g.arc(32, 30, 15, 0, 2 * Math.PI);
+  g.fill();
+  const map = new THREE.CanvasTexture(dot);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
+  s.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
+  s.renderOrder = 11; // over the route line
+  return s;
+}
+
+interface Scene {
+  scene: THREE.Scene;
+  groundY: (x: number, z: number) => number;
+  redraw: () => void;
+  /** Move the camera to look at a point, framing size metres. */
+  look: (at: THREE.Vector3, size: number) => void;
+}
+
+/** The dev readout of the raw fix: is browser altitude good enough to tell floors apart? */
+const raw = (p: Position) =>
+  `accuracy ${p.accuracy.toFixed(1)} m · altitude ${p.altitude ?? "null"} · altitudeAccuracy ${p.altitudeAccuracy ?? "null"} · ${new Date(p.timestamp).toLocaleTimeString()}`;
+
+/** The you-are-here marker; locate() starts the watch (from a tap) or recentres on the last fix. */
+export function locator(d: Scene) {
+  const dot = blueDot();
+  dot.position.y = 1.2;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, opacity: 0.15, depthTest: false, depthWrite: false }));
+  disc.position.y = 0.1;
+  disc.renderOrder = 9; // under the route line
+  const here = new THREE.Group().add(disc, dot);
+  /** Main campus, set once layout.json is in; until then no fix is drawn. */
+  let campus: Box | null = null;
+  /** A tap asked to centre on the next fix. */
+  let centre = false;
+  const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
+
+  function show(p: Position) {
+    gps({ fixed: true, raw: raw(p) });
+    if (!campus) return;
+    const on = inBox(campus, p.x, p.z);
+    gps({ msg: on ? "" : "You're not on campus." });
+    if (!on) return void (here.removeFromParent(), (centre = false), d.redraw());
+    here.position.set(p.x, d.groundY(p.x, p.z), p.z);
+    disc.scale.setScalar(Math.max(p.accuracy, 1));
+    d.scene.add(here);
+    if (centre) d.look(here.position.clone(), Math.max(p.accuracy * 4, 120));
+    centre = false;
+    d.redraw();
+  }
+  onPosition(show);
+
+  return {
+    setCampus(b: Box) {
+      campus = b;
+      const p = position();
+      if (p) show(p);
+    },
+    locate() {
+      centre = true;
+      const p = position();
+      if (watching() && p) return show(p);
+      gps({ on: true, msg: "" });
+      watchGps((msg) => gps({ on: watching(), msg }));
+    },
+  };
+}

@@ -13,6 +13,8 @@ import { drawFloor } from "./drawFloor";
 import { droneStep } from "./drone";
 import { doneLoading, loadExterior, loadGlb, setTextures } from "./exterior";
 import { toWorld, wallQuads, type Xform } from "./geometry";
+import { campusBox } from "./gps";
+import { blueDot, locator } from "./here";
 import { modelPosition } from "./model";
 import type { Marks } from "./osmGround";
 import { terrain, type TerrainFile } from "./terrain";
@@ -1092,24 +1094,10 @@ let walkIn = "";
 /** Map camera to return to when leaving walk view. */
 let mapCam: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
 
-/** Walker: a fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
-const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-{
-  const g = dot.getContext("2d")!;
-  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
-  g.arc(32, 30, 22, 0, 2 * Math.PI);
-  g.fill();
-  g.shadowColor = "transparent";
-  g.fillStyle = "#1d4ed8";
-  g.beginPath();
-  g.arc(32, 30, 15, 0, 2 * Math.PI);
-  g.fill();
-}
-const dotMap = new THREE.CanvasTexture(dot);
-dotMap.colorSpace = THREE.SRGBColorSpace;
-const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotMap, depthTest: false, sizeAttenuation: false }));
-marker.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
-marker.renderOrder = 11; // over the route line
+/** Walker: the blue position dot. */
+const marker = blueDot();
+/** GPS you-are-here dot (here.ts). */
+const gps = locator({ scene, groundY: (x, z) => ground3d.y(x, z), redraw, look: (at, size) => look(at, size, 1200) });
 const mini = document.createElement("canvas");
 mini.className = "minimap";
 mini.hidden = true;
@@ -1490,6 +1478,7 @@ async function main() {
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
+  gps.setCampus(campusBox(xs));
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   fitShadow(span * 1.2);
   Object.assign(fog, { near: span * 2, far: span * 6 });
@@ -1537,6 +1526,7 @@ bind({
   scrub: (s) => walk && ((walk.s = s), place()),
   nextSpeed,
   setView,
+  locate: gps.locate,
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));

@@ -19,6 +19,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Building2, Bus, DoorOpen, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MAP_KINDS } from "../osmGround";
+import { LOCATE_H, LocateMe } from "./LocateMe";
 import { actions, ui, type Layer, type PoiRef, type Spot, type UIState, type View } from "./store";
 
 const media = (q: string) => {
@@ -88,6 +89,7 @@ export function App() {
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
+      <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
       {narrow && (
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug" snapPoints={["9.5rem"]} padding={4}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
@@ -245,8 +247,8 @@ function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["building"
   useEffect(() => {
     ref.current?.querySelector('[aria-pressed="true"], [aria-checked="true"]')?.scrollIntoView({ block: "nearest" });
   }, [floor]);
-  // phones: between the search and the sheet
-  const style = insets ? { top: insets.top + 8, maxHeight: innerHeight - insets.top - insets.bottom - 16 } : undefined;
+  // phones: between the search and locate me over the sheet
+  const style = insets ? { top: insets.top + 8, maxHeight: innerHeight - insets.top - insets.bottom - 16 - LOCATE_H } : undefined;
   return (
     <Card elevation="med" padding={0.5} className="ui-floors" style={style}>
       <VStack isScrollable ref={ref}>
