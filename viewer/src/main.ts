@@ -7,6 +7,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import { readBin, type BinFloor, type Part } from "./bin";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import { apart } from "./declutter";
 import { drawFloor } from "./drawFloor";
@@ -197,27 +198,6 @@ function declutter() {
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
-/** One mesh in a .bin file; see bake.ts. */
-interface Part {
-  name: string;
-  mat: keyof typeof mats;
-  len: number;
-  pos: number;
-  col?: number;
-  o: [number, number, number];
-  s: [number, number, number];
-}
-interface BinFloor {
-  id: string;
-  level: string;
-  order: number;
-  index: number;
-  x: Xform;
-  region: BBox;
-  raster: boolean;
-  parts: Part[];
-  rooms: Room[];
-}
 interface BuiltFloor {
   id: string;
   level: string;
@@ -289,16 +269,6 @@ function rasterPlane(img: HTMLCanvasElement | ImageBitmap, x: Xform, region: BBo
 
 /** Raster-only floors, drawn after all vector geometry is in so they do not delay the first view. */
 const rasterJobs: (() => Promise<unknown>)[] = [];
-
-/** Fetch a baked .bin (bake.ts): the buffer, its parsed header and where the geometry starts. */
-async function readBin<H>(url: string) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status} (run npm run bake)`);
-  const buf = await new Response(res.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); // bake.ts gzips
-  const n = new DataView(buf).getUint32(0, true);
-  const head: H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
-  return { buf, head, body: 4 + n };
-}
 
 /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
 const pois = new THREE.Group();
