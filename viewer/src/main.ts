@@ -6,6 +6,8 @@ import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
+import { campusBox } from "./map/gps";
+import { locator } from "./map/here";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
@@ -42,6 +44,8 @@ const views = routeViews(camera, () => walker.current!, () => walker.place(), ca
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
+/** GPS you-are-here dot (map/here.ts). */
+const gps = locator({ scene, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
   walker.frame(dt);
   cam.frame(dt);
@@ -203,6 +207,7 @@ async function main() {
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
   const span = Math.max(...xs.map((c) => Math.hypot(c[0], c[1])), 200);
+  gps.setCampus(campusBox(xs));
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   st.fit(span);
   redraw();
@@ -249,6 +254,7 @@ bind({
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
+  locate: gps.locate,
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));

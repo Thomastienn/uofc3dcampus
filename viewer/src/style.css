@@ -176,6 +176,17 @@ canvas {
   max-height: 50dvh;
   display: flex;
 }
+/* locate me: bottom right; on phones App sets bottom above the sheet */
+.ui-locate {
+  position: absolute;
+  right: var(--spacing-3);
+  bottom: var(--spacing-3);
+  max-width: calc(100vw - 2 * var(--spacing-3));
+  pointer-events: none;
+}
+.ui-locate > * {
+  pointer-events: auto;
+}
 .minimap {
   position: absolute;
   top: var(--spacing-3);
@@ -206,6 +217,10 @@ canvas {
   }
   .ui-results {
     max-height: 30dvh;
+  }
+  .ui-locate {
+    right: var(--spacing-2);
+    max-width: calc(100vw - 2 * var(--spacing-2));
   }
   /* in map view the minimap only repeats the map under it */
   .minimap[data-view="map"] {

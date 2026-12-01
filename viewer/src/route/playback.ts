@@ -9,6 +9,7 @@ import { EYE } from "../camera/walkView";
 import type { walkClip } from "../interior/walkClip";
 import type { Stage } from "../stage";
 import { ui, type View } from "../ui/store";
+import { blueDot } from "../map/here";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
 import { heading, track, type Track } from "./walk";
@@ -40,24 +41,8 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
   let walkIn = "";
 
-  /** Walker: a fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
-  const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-  {
-    const g = dot.getContext("2d")!;
-    Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
-    g.arc(32, 30, 22, 0, 2 * Math.PI);
-    g.fill();
-    g.shadowColor = "transparent";
-    g.fillStyle = "#1d4ed8";
-    g.beginPath();
-    g.arc(32, 30, 15, 0, 2 * Math.PI);
-    g.fill();
-  }
-  const dotMap = new THREE.CanvasTexture(dot);
-  dotMap.colorSpace = THREE.SRGBColorSpace;
-  const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotMap, depthTest: false, sizeAttenuation: false }));
-  marker.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
-  marker.renderOrder = 11; // over the route line
+  /** Walker: the blue position dot. */
+  const marker = blueDot();
   /** Walk readout for the overlay; place() refreshes it every frame of playback. */
   const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) => {
     const w = ui.get().walk;
