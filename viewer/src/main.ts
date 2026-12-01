@@ -963,7 +963,7 @@ const campusFinder = () =>
   (finder ??= Promise.all([...built.keys(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
     .then((gs) => navigator(merge(gs))));
 const ROUTE_Y = 0.5; // above the nav overlay
-const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see setView)
+const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
 let routeLine: Line2 | null = null;
 /** Drop the route line and its walk: back to the plain map. */
 const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), endWalk(), redraw());
