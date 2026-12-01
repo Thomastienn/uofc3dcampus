@@ -1,5 +1,7 @@
-// Bridge between the three.js scene (main.ts) and the React overlay (App.tsx): main.ts writes state here and binds the actions;
+// Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
+
+import type { Profile } from "../route/nav";
 
 export type Layer = "ground" | "walls" | "shells" | "labels" | "exteriors" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
@@ -38,6 +40,8 @@ export interface UIState {
   /** Room or place picked in search or on the map. */
   place: Spot | null;
   route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; via?: string } | null;
+  /** How routes are priced; changing it re-runs the route. */
+  profile: Profile;
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
   drone: boolean;
   layers: Record<Layer, boolean>;
@@ -79,6 +83,7 @@ let state: UIState = {
   floor: null,
   place: null,
   route: null,
+  profile: "best",
   walk: null,
   drone: false,
   layers: { ground: true, walls: true, shells: true, labels: true, exteriors: true, textures: true, graph: true },

@@ -30,7 +30,7 @@ REFS = 0                        # committable reference photos in refs/
 OSM = json.load(open(os.path.join(HERE, "refpack", "osm_overpass.json")))
 WAYS = {e["id"]: e for e in OSM["elements"] if e["type"] == "way"}
 PLATFORM, TRACK_NE, TRACK_SW = 206186311, 1225411187, 1225411194
-EARTH_R, RAD, LAT0 = 6371008.8, math.pi / 180, 51.078   # same projection as viewer/src/model.ts
+EARTH_R, RAD, LAT0 = 6371008.8, math.pi / 180, 51.078   # same projection as viewer/src/campus/model.ts
 
 _ring = [(g["lat"], g["lon"]) for g in WAYS[PLATFORM]["geometry"]][:-1]   # closed way: drop the repeat
 CLAT, CLON = sum(p[0] for p in _ring) / len(_ring), sum(p[1] for p in _ring) / len(_ring)

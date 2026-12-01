@@ -8,7 +8,7 @@ Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from
 plans in `plans/`. **[inferred]** = deduced, not seen. Check inferred items before building them.
 
 Model frame everywhere: metres, +X east, +Y north, origin = vertex-mean centroid of OSM
-way/539331376 (51.0774536, -114.1298882), same projection as `models/TFDL_hq/build.py`.
+way/539331376 (51.0774536, -114.1298882), same projection as `models/_variants/TFDL_hq/build.py`.
 
 ## Photos
 

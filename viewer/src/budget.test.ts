@@ -6,18 +6,18 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
-import { stairPieces } from "./stair.ts";
+import { CELL } from "./geometry.ts";
+import { stairPieces } from "./interior/stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
-// shortcut: copies of main.ts constants (main.ts boots the app on import), update both together
+// shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
 // shortcut: size of the shared trim sheets (models/_shared, meta.json texture_px), update together
 const TRIM_PX = 1024 * 2048 + 256 * 512;
-// shortcut: copies of main.ts prop constants, update both together
-const CELL = 300; // m, instanced squares
+// shortcut: copies of interior/propMeshes.ts constants, update both together
 const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -40,7 +40,7 @@ function campus() {
     for (const p of [...head.ground, ...(head.floors ?? []).flatMap((fl) => fl.parts)]) {
       drawCalls++;
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
-      // main.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
+      // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
       geometry += wall ? p.len * 3 * 2 + p.len * 3 * 4 : p.len * 2;
       if (p.col !== undefined) geometry += p.len;
     }
@@ -59,7 +59,7 @@ function campus() {
     const st = statSync(DATA + "models/" + f);
     if (st.isFile()) download += st.size;
   }
-  // interior props (main.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
+  // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
   const glbMats = (n: string) => {

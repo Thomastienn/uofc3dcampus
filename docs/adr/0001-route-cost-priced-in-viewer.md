@@ -1,0 +1,3 @@
+# Route cost is priced in the viewer, not baked into the graph
+
+The navigation graph built by `scripts/build_graph.py` stores only facts on each edge (true length, rise, whether it cuts through a room, accessibility); the viewer's route finder (`viewer/src/route/nav.ts`) turns those facts into a cost through a route profile. We used to bake stair, elevator and room penalties into `NavEdge.meters`, which made every new preference (step-free, indoors) a graph rebuild and made the distance shown to the user include penalties. A future reader may expect the cost constants next to the graph builder; they live in the viewer on purpose, so one graph serves every profile.

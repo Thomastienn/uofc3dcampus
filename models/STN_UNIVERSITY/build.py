@@ -6,7 +6,7 @@ Run inside Blender (headless is fine), from any .blend:
 
 No floor plans: every footprint comes from OpenStreetMap (refpack/osm_overpass.json, ODbL).
 Frame: +X east, +Y north, +Z up, metres; origin = vertex-mean centroid of platform way/206185225,
-projected like the viewer (viewer/src/model.ts). Street and top of rail are z = -0.5 (the viewer
+projected like the viewer (viewer/src/campus/model.ts). Street and top of rail are z = -0.5 (the viewer
 stands trains, cars and trees at y = -0.5); foundations run down to z = -1.0.
 """
 

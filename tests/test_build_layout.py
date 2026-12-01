@@ -123,3 +123,11 @@ def test_manual_tie_overrides_a_wrong_footprint():
     cen, origin, *_, dropped = bl.solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
     assert np.allclose(origin["A/F02"] - origin["A/F01"], (40.0, 30.0), atol=1e-6)
     assert [d[:2] for d in dropped] == [("A/F02", "A")]
+
+
+def test_floor_y_counts_storeys_from_ground_and_takes_overrides(monkeypatch):
+    fl = lambda *orders: [{"id": f"X/{o}", "order": o} for o in orders]
+    assert bl.floor_y(fl(-1, 1, 1.5, 2)) == {"X/-1": -4.0, "X/1": 0.0, "X/1.5": 2.0, "X/2": 4.0}  # no G1: 01 is ground
+    assert bl.floor_y(fl(-1, 0, 1)) == {"X/-1": -4.0, "X/0": 0.0, "X/1": 4.0}  # G1 is ground
+    monkeypatch.setattr(bl, "FLOOR_Y", {"X/2": 5.5})
+    assert bl.floor_y(fl(1, 2)) == {"X/1": 0.0, "X/2": 5.5}

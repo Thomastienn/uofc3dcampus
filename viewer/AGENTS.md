@@ -2,6 +2,12 @@
 
 Project-specific guidance for AI coding agents.
 
+## Project notes
+
+- Layout: `bake/` offline node scripts (bake, bakeRaster, models, bench); `src/campus/` buildings, floors, plan drawing, exterior models; `src/map/` OSM ground, map dressing, terrain, POIs, label declutter, GPS you-are-here dot; `src/interior/` props, stairs, walk-view clipping; `src/route/` routing, playback, minimap and walk track; `src/camera/` camera modes, walk view, drone; `src/dev/` `?dev` overlays; `src/ui/` React UI. `src/` root keeps `main.ts` (wiring only), `stage.ts` (renderer, scene, loop), `mesh.ts`, `bin.ts`, `geometry.ts` (shared primitives), `search.ts`. Tests sit next to their module.
+- Campus theme: the source is `themes/campus/`, owned by the Astryx theme editor. Change settings with `npx astryx experimental theme editor set campus ...` (stored in `campus.settings.json`); hand-written overrides go in `themes/campus/campus.theme.ts`. Do not edit the other generated files there.
+- `src/themes/campus/` is the copy the app imports through `src/astryx-themes.ts`. `npx astryx experimental theme editor show campus` rewrites it after each build of `themes/campus/`. Never edit it by hand; change `themes/campus/`, then run `show` to refresh the copy.
+
 <!-- ASTRYX:START -->
 Astryx v0.7.17 · 174 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).

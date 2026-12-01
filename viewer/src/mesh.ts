@@ -1,0 +1,36 @@
+// Baked .bin parts (bin.ts) as three.js meshes, for the buildings and the map under them.
+import * as THREE from "three";
+import type { Part } from "./bin";
+import { wallQuads } from "./geometry";
+
+export const mats = {
+  fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+  line: new THREE.LineBasicMaterial({ vertexColors: true }),
+  wall: new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),
+  // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
+  shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
+  block: new THREE.MeshLambertMaterial({ color: 0xc9c9c9 }),
+};
+
+/** Object3D.add() with no arguments logs an error, so skip empty batches. */
+export const addAll = (parent: THREE.Object3D, objs: THREE.Object3D[]) => objs.length && parent.add(...objs);
+/** The GPU has the data once uploaded: drop the JS copy (halves geometry RAM). */
+function release(this: { array: unknown }) {
+  this.array = null;
+}
+
+export function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
+  const g = new THREE.BufferGeometry();
+  const pos = new Int16Array(buf, body + p.pos, p.len);
+  const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
+  g.setAttribute("position", new THREE.BufferAttribute(wall ? wallQuads(pos) : pos, 3, true)); // int16, mesh transform restores metres
+  if (p.col !== undefined) g.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buf, body + p.col, p.len), 3, true));
+  if (wall) g.computeVertexNormals();
+  g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
+  for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).onUpload(release);
+  const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
+  o.castShadow = p.mat === "block";
+  o.position.fromArray(p.o);
+  o.scale.fromArray(p.s);
+  return Object.assign(o, { name: p.name });
+}
