@@ -27,6 +27,11 @@ def floor(fid, order, extra=()):
     ]}
 
 
+def entry(d):
+    """Layout entry: every floor at the page origin, STOREY per order step above floor 01."""
+    return {"floors": {f["id"]: {"mpp": 1.0, "origin": [0.0, 0.0], "y": 4.0 * (f["order"] - 1)} for f in d["floors"]}}
+
+
 def components(g):
     adj = defaultdict(set)
     for e in g["edges"]:
@@ -46,9 +51,8 @@ def components(g):
 
 
 def test_rooms_stairs_and_floors_all_connect():
-    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
     d = {"floors": [floor("B/F01", 1), floor("B/F02", 2, [space("B/F02/far", "room", box(50, 50, 60, 60))])]}
-    g, lonely = bg.build("B", d, {"floors": {"B/F01": xf, "B/F02": xf}})
+    g, lonely = bg.build("B", d, entry(d))
     assert lonely == ["B/F02/far"]  # touches nothing: reported, not silently linked
     assert sorted(components(g)) == [1, len(g["nodes"]) - 1]
     stairs = [e for e in g["edges"] if e["kind"] == "stair"]
@@ -86,12 +90,12 @@ def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
         "B": {"nodes": [node("B/F01/n0", 13), node("B/F01/n1", 30), node("B/F02/n0", 11)],
               "edges": [walk("B/F01/n0", "B/F01/n1")]},
     }
-    level = {"A/F01": 0, "B/F01": 0, "B/F02": 1}  # B/F02 n0 is closest to A's dead end, but a storey up
+    ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}  # B/F02 n0 is closest to A's dead end, but a storey up
     lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
     ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
     ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * bg.OUT_MIN * bg.OUT_SEG)]},
             {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
-    g, snapped, exits = bg.campus(graphs, level, ways)
+    g, snapped, exits = bg.campus(graphs, ys, ways)
     links = [(e["from"], e["to"], e["toBuildingId"]) for e in g["edges"] if e["kind"] == "building_link"]
     assert links == [("A/F01/n1", "B/F01/n0", "B")]
     assert (snapped, exits) == (1, 1)
@@ -101,30 +105,28 @@ def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
 
 
 def test_stairs_skip_a_floor_without_stairs():
-    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
     mezz = {"id": "B/FM1", "order": 2, "spaces": [space("B/FM1/c", "corridor", box(0, 0, 30, 2))]}
     d = {"floors": [floor("B/F01", 1), mezz, floor("B/F02", 3)]}
-    g, _ = bg.build("B", d, {"floors": {f["id"]: xf for f in d["floors"]}})
+    g, _ = bg.build("B", d, entry(d))
     stairs = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "stair"]
     assert stairs == [("B/F01/stair", "B/F02/stair")]
 
 
 def test_floor_without_corridors_is_entered_by_its_stair():
     """A basement lobby with no corridor: the lobby opens off the stair, the office off the lobby."""
-    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
     base = {"id": "B/FB1", "order": -1, "spaces": [
         space("B/FB1/stair", "stair", box(30, 10, 34, 16)),
         space("B/FB1/lobby", "room", box(10, 8, 30, 18)),
         space("B/FB1/office", "room", box(0, 8, 10, 12))]}
     d = {"floors": [base, floor("B/F01", 1)]}
-    g, lonely = bg.build("B", d, {"floors": {f["id"]: xf for f in d["floors"]}})
+    g, lonely = bg.build("B", d, entry(d))
     assert lonely == [] and len(components(g)) == 1
 
 
 def test_every_touching_room_pair_is_linked_at_room_cost():
     """The room has a corridor door and also opens into the office; going through a room costs ROOM_X."""
-    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
-    g, _ = bg.build("B", {"floors": [floor("B/F01", 1)]}, {"floors": {"B/F01": xf}})
+    d = {"floors": [floor("B/F01", 1)]}
+    g, _ = bg.build("B", d, entry(d))
     doors = defaultdict(set)
     for e in g["edges"]:
         doors[e["to"]].add(e["from"])
@@ -136,8 +138,17 @@ def test_every_touching_room_pair_is_linked_at_room_cost():
 
 def test_dead_end_island_gets_a_door_to_its_neighbour():
     """A corridor with one room, no stair, no exit: the room opens into the office next door, which is reachable."""
-    xf = {"mpp": 1.0, "origin": [0.0, 0.0]}
     f = floor("B/F02", 2, [space("B/F02/c3", "corridor", box(-20, 16, 20, 18)),  # far corridor, no stair
                            space("B/F02/east", "room", box(0, 12, 10, 16))])  # on c3, shares y=12 with the office
-    g, lonely = bg.build("B", {"floors": [floor("B/F01", 1), f]}, {"floors": {"B/F01": xf, "B/F02": xf}})
+    d = {"floors": [floor("B/F01", 1), f]}
+    g, lonely = bg.build("B", d, entry(d))
     assert len(components(g)) == 1 and lonely == []
+
+
+def test_exits_on_the_floor_at_ground_height():
+    d = {"floors": [floor("B/FB1", -1), floor("B/FG1", 0), floor("B/F01", 1)]}
+    e = {"floors": {"B/FB1": {"mpp": 1.0, "origin": [0.0, 0.0], "y": -4.0},
+                    "B/FG1": {"mpp": 1.0, "origin": [0.0, 0.0], "y": 0.0},
+                    "B/F01": {"mpp": 1.0, "origin": [0.0, 0.0], "y": 4.0}}}
+    g, _ = bg.build("B", d, e)
+    assert {n["floorId"] for n in g["nodes"] if n["kind"] == "exit"} == {"B/FG1"}
