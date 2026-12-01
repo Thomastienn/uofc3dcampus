@@ -57,7 +57,7 @@ interface Scene {
 
 /** The dev readout of the raw fix: where it points, and is browser altitude good enough to tell floors apart? */
 const raw = (p: Position) =>
-  `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · world ${p.x.toFixed(0)}, ${p.z.toFixed(0)} m · accuracy ${p.accuracy.toFixed(1)} m · altitude ${p.altitude ?? "null"} · altitudeAccuracy ${p.altitudeAccuracy ?? "null"} · ${new Date(p.timestamp).toLocaleTimeString()}`;
+  `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} · world ${p.x.toFixed(0)}, ${p.z.toFixed(0)} m · accuracy ${p.accuracy.toFixed(1)} m · altitude ${p.altitude ?? "null"} · altitudeAccuracy ${p.altitudeAccuracy ?? "null"} · floorLevel ${p.floorLevel ?? "null"} · ${new Date(p.timestamp).toLocaleTimeString()}`;
 
 /** The you-are-here marker; locate() starts the watch (from a tap) or recentres on the last fix. */
 export function locator(d: Scene) {
@@ -76,6 +76,8 @@ export function locator(d: Scene) {
   let campus: Box | null = null;
   /** A tap asked to centre on the next fix. */
   let centre = false;
+  /** Height of the tracked floor (floorWatch.ts); null: on the ground. */
+  let level: (() => number) | null = null;
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
 
   function show(p: Position) {
@@ -85,7 +87,7 @@ export function locator(d: Scene) {
     gps({ msg: on ? "" : "You're not on campus." });
     // ?dev draws the dot off campus too, to debug where a bad fix points
     if (!on && !ui.get().dev) return void (here.removeFromParent(), (centre = false), d.redraw());
-    here.position.set(p.x, d.groundY(p.x, p.z), p.z);
+    here.position.set(p.x, level ? level() : d.groundY(p.x, p.z), p.z);
     disc.scale.setScalar(Math.max(p.accuracy, 1));
     d.scene.add(here);
     if (centre) d.look(here.position.clone(), Math.max(p.accuracy * 4, 120));
@@ -110,6 +112,12 @@ export function locator(d: Scene) {
       campus = b;
       const p = position();
       if (p) show(p);
+    },
+    /** Put the dot on a floor (its world y, read at each fix) or back on the ground (null). */
+    setLevel(y: (() => number) | null) {
+      level = y;
+      const p = position();
+      if (p && campus) show(p);
     },
     locate() {
       centre = true;

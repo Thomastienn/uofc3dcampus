@@ -12,14 +12,16 @@ export interface Position {
   accuracy: number;
   altitude: number | null;
   altitudeAccuracy: number | null;
+  /** iOS Safari only (non-standard): Apple's indoor floor, 0 = ground, in Apple-surveyed venues; else null. */
+  floorLevel: number | null;
   timestamp: number;
 }
 
-type Coords = Pick<GeolocationCoordinates, "latitude" | "longitude" | "accuracy" | "altitude" | "altitudeAccuracy">;
+type Coords = Pick<GeolocationCoordinates, "latitude" | "longitude" | "accuracy" | "altitude" | "altitudeAccuracy"> & { floorLevel?: number | null };
 
 export function toPosition(c: Coords, timestamp: number): Position {
   const [x, z] = latLonToWorld(c.latitude, c.longitude);
-  return { lat: c.latitude, lon: c.longitude, x, z, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, timestamp };
+  return { lat: c.latitude, lon: c.longitude, x, z, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, floorLevel: c.floorLevel ?? null, timestamp };
 }
 
 /** World box [x0, z0, x1, z1]. */

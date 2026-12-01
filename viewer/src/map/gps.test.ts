@@ -8,7 +8,7 @@ const coords = (latitude: number, longitude: number) => ({ latitude, longitude, 
 test("toPosition keeps the raw values and adds world metres from latLonToWorld", () => {
   const p = toPosition({ ...coords(51.0775, -114.1305), altitude: 1110, altitudeAccuracy: 4 }, 123);
   const [x, z] = latLonToWorld(51.0775, -114.1305);
-  assert.deepEqual(p, { lat: 51.0775, lon: -114.1305, x, z, accuracy: 8, altitude: 1110, altitudeAccuracy: 4, timestamp: 123 });
+  assert.deepEqual(p, { lat: 51.0775, lon: -114.1305, x, z, accuracy: 8, altitude: 1110, altitudeAccuracy: 4, floorLevel: null, timestamp: 123 });
 });
 
 test("campusBox pads the building centres; inBox tells on campus from off", () => {
