@@ -7,6 +7,8 @@ import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import type { BBox, CampusIndex, Floor, NavGraph, NavNode, Prop } from "../../schema/floorplan";
+import { buildingId, type Room } from "./campus/floors";
+import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { readBin, type BinFloor, type Part } from "./bin";
 import { SHELL_H, WALL_H, type LayoutEntry } from "./building";
 import type { Mode } from "./camera";
@@ -193,28 +195,8 @@ function declutter() {
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
-interface BuiltFloor {
-  id: string;
-  level: string;
-  order: number;
-  /** Metres above the building's ground floor (layout.json), at explode 1. */
-  y: number;
-  group: THREE.Group;
-  x: Xform;
-  region: BBox;
-  rooms: Room[];
-  /** Room number tags, made when the building is first selected (roomTags). */
-  tags?: THREE.Group;
-}
-/** Labelled space: [label, world x, world z, space id = NavGraph node id]. */
-type Room = [string, number, number, string];
-interface Built {
-  id: string;
-  name: string;
-  entry: LayoutEntry;
-  group: THREE.Group;
-  floors: BuiltFloor[];
-}
+/** Loaded buildings, the selected one and the floor spacing (campus/scene.ts). */
+const campus = campusScene((x, z) => ground3d.y(x, z));
 
 /** Object3D.add() with no arguments logs an error, so skip empty batches. */
 const addAll = (parent: THREE.Object3D, objs: THREE.Object3D[]) => objs.length && parent.add(...objs);
@@ -278,8 +260,8 @@ const zoomTags = () => {
   for (const o of pois.children) o.visible = camera.position.distanceTo(o.position) < o.userData.near;
   for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
   // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
-  for (const f of current?.floors ?? []) for (const o of f.tags?.children ?? [])
-    o.visible = camera.position.distanceTo(at.set(o.position.x, current!.group.position.y + f.group.position.y, o.position.z)) < o.userData.near;
+  for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
+    o.visible = camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
 };
 controls.addEventListener("change", zoomTags);
 
@@ -473,7 +455,7 @@ async function loadBuilding(b: CampusIndex["buildings"][number], entry: LayoutEn
   label.position.set(entry.center[0], top, entry.center[1]);
   group.add(label);
   buildingTags.push(label);
-  return { id: b.id, name: b.names[0] ?? b.id, entry, group, floors };
+  return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors };
 }
 
 // ---------- interior props (bake.ts, props.ts): models/_interior glbs; stairs, seating and rings built here ----------
@@ -546,7 +528,7 @@ async function loadProps() {
     m.updateMatrix();
     add(k, m.matrix);
   };
-  for (const f of [...built.values()].flatMap((b) => b.floors)) {
+  for (const f of [...campus.buildings()].flatMap((b) => b.floors)) {
     floor = f;
     for (const p of all[f.id] ?? []) {
       if ("ring" in p) {
@@ -616,11 +598,11 @@ function restackProps() {
     const a = ims[0].instanceMatrix.array as Float32Array;
     let n = 0;
     floors.forEach((f, i) => {
-      if (!f.group.visible || exteriors.get(f.id.split("/")[0])?.visible) return; // cut away by showFloor, or unseen
+      if (!f.group.visible || exteriors.get(buildingId(f.id))?.visible) return; // cut away by showFloor, or unseen
       const o = 16 * n++;
       a.set(base.subarray(16 * i, 16 * i + 16), o);
-      if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= explode;
-      a[o + 13] += f.group.parent!.position.y + f.group.position.y; // building ground + floor
+      if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= campus.explode;
+      a[o + 13] += campus.y(f); // building ground + floor
     });
     ims[0].instanceMatrix.needsUpdate = true;
     for (const im of ims) (im.count = n), im.computeBoundingSphere();
@@ -640,13 +622,11 @@ const layer = (l: Layer) => ui.get().layers[l];
 /** Progress text while loading or rendering; "" hides it. */
 const status = (loading: string) => ui.set({ loading });
 
-const built = new Map<string, Built>();
 /** Exterior models by building code; buildings without one show only their floors and shells. */
 const exteriors = new Map<string, THREE.Object3D>();
-let explode = 1;
 
 function setVisible(name: string, on: boolean) {
-  for (const b of built.values()) b.group.traverse((o) => o.name === name && (o.visible = on));
+  for (const b of campus.buildings()) b.group.traverse((o) => o.name === name && (o.visible = on));
   redraw();
 }
 
@@ -662,10 +642,9 @@ function setLayer(l: Layer, on: boolean) {
 }
 
 function setExplode(v: number) {
-  explode = v;
+  campus.setExplode(v);
   ui.set({ explode: v });
-  for (const b of built.values()) for (const f of b.floors) f.group.position.y = f.y * explode;
-  for (const v of navLinks) v.scale.y = explode;
+  for (const v of navLinks) v.scale.y = campus.explode;
   restack = true;
   restackCampus?.();
   restackRoute();
@@ -674,23 +653,21 @@ function setExplode(v: number) {
   redraw();
 }
 
-let current: Built | null = null;
 let overlay: THREE.Mesh | null = null;
-let hidden: THREE.Object3D[] = [];
 let token = 0;
 
 /** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
 function showExteriors() {
   const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  for (const [code, o] of exteriors) o.visible = on && code !== current?.id && !(cam.mode === "walk" && code === walkIn);
+  for (const [code, o] of exteriors) o.visible = on && code !== campus.current?.id && !(cam.mode === "walk" && code === walkIn);
   restack = true;
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }
 
 function select(id: string | null, frame = true) {
-  current = id ? built.get(id) ?? null : null;
+  const current = campus.select(id);
   if (current) roomTags(current);
   showExteriors();
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
@@ -699,7 +676,7 @@ function select(id: string | null, frame = true) {
     const { center, size } = current.entry;
     // raster floors can be larger than the footprint, so frame what is drawn
     const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
-    look(new THREE.Vector3(center[0], current.group.position.y, center[1]), Math.max(...size, ...drawn, 60));
+    look(new THREE.Vector3(center[0], current.base, center[1]), Math.max(...size, ...drawn, 60));
   }
 }
 
@@ -714,23 +691,13 @@ async function showFloor(floorId: string | null) {
   overlay = null;
   pin.removeFromParent();
   if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
-  for (const o of hidden) o.visible = true;
-  hidden = [];
+  const f = campus.showFloor(floorId);
   ground.visible = layer("ground");
-  const f = current?.floors.find((x) => x.id === floorId);
-  // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
-  for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && (!f || o === f);
   zoomTags();
   if (dev) navCount(f?.id);
   restack = true; // props follow their floors' visibility
-  ui.set({ floor: current && f ? f.id : null });
-  if (!current || !f) return status("");
-  const hide = (o: THREE.Object3D) => {
-    if (o.visible) hidden.push(o);
-    o.visible = false;
-  };
-  for (const o of current.floors) if (o.order > f.order) hide(o.group); // cut away floors above
-  for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
+  ui.set({ floor: f ? f.id : null });
+  if (!f) return status("");
   if (f.order < 1) ground.visible = false;
   status(`Rendering floor ${f.level}…`);
   const m = rasterPlane(await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), f.x, f.region, 0.12);
@@ -765,6 +732,7 @@ if (dev)
 const navStats = new Map<string, Map<string, { nodes: number; edges: number; cut: number }>>();
 
 function navCount(floorId?: string) {
+  const { current } = campus;
   const floors = current ? [...(navStats.get(current.id)?.values() ?? [])] : [...navStats.values()].flatMap((m) => [...m.values()]);
   const one = floorId && current ? navStats.get(current.id)?.get(floorId) : undefined;
   const pick = floorId ? (one ? [one] : []) : floors;
@@ -815,7 +783,7 @@ function drawGraph(b: Built, g: NavGraph) {
     stat((floors.get(a.floorId)?.y ?? 0) <= (floors.get(z.floorId)?.y ?? 0) ? a.floorId : z.floorId).edges++;
   }
   navStats.set(b.id, stats);
-  navCount(current ? ui.get().floor ?? undefined : undefined);
+  navCount(campus.current ? ui.get().floor ?? undefined : undefined);
   const c = new THREE.Color();
   const rgb = (hex: number) => c.setHex(hex).toArray();
   const per = new Map<string, { pts: number[]; pc: number[]; seg: number[]; sc: number[] }>();
@@ -846,7 +814,7 @@ function drawGraph(b: Built, g: NavGraph) {
   }
   if (vSeg.length) {
     const v = navObject("line", vSeg, vCol);
-    v.scale.y = explode;
+    v.scale.y = campus.explode;
     navLinks.push(v);
     b.group.add(v);
   }
@@ -858,7 +826,7 @@ let restackCampus: (() => void) | null = null;
 
 /** Campus graph: walkways, exit -> walkway edges and bridges/tunnels, in the scene (they span buildings). */
 async function drawCampus(c: NavGraph) {
-  const all = merge([...(await Promise.all([...built.keys()].map((id) => navGraph(id).catch(() => empty)))), c]);
+  const all = merge([...(await Promise.all([...campus.ids()].map((id) => navGraph(id).catch(() => empty)))), c]);
   const byId = new Map(all.nodes.map((n) => [n.id, n]));
   const ends: [NavNode, NavNode][] = [], col: number[] = [], rgb = new THREE.Color();
   for (const e of c.edges) {
@@ -868,7 +836,7 @@ async function drawCampus(c: NavGraph) {
     ends.push([a, z]);
     col.push(...rgb.toArray(), ...rgb.toArray());
   }
-  const pos = () => ends.flatMap(([a, z]) => [a.point[0], nodeY(a) + NAV_Y, a.point[1], z.point[0], nodeY(z) + NAV_Y, z.point[1]]);
+  const pos = () => ends.flatMap(([a, z]) => [a.point[0], campus.nodeY(a) + NAV_Y, a.point[1], z.point[0], campus.nodeY(z) + NAV_Y, z.point[1]]);
   const v = navObject("line", pos(), col);
   restackCampus = () => v.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos(), 3));
   scene.add(v);
@@ -883,16 +851,11 @@ const pin = new CSS2DObject(pinTag);
 /** Map places search finds (poi.ts), filled as the map and the models load. */
 const places: PoiRef[] = [];
 const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef => ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0] });
-/** The scene's room for a UI room ref. */
-function resolve(r: RoomRef): [Built, BuiltFloor, Room] | null {
-  const b = built.get(r.b), f = b?.floors.find((x) => x.id === r.f), room = f?.rooms.find((x) => x[0] === r.room);
-  return b && f && room ? [b, f, room] : null;
-}
 
 /** Rooms matching q (building code plus room, or the room alone), at most 30. */
 function searchRooms(query: string): RoomRef[] {
   const q = norm(query), hits: RoomRef[] = [];
-  if (q) for (const b of built.values()) for (const f of b.floors) for (const r of f.rooms) {
+  if (q) for (const b of campus.buildings()) for (const f of b.floors) for (const r of f.rooms) {
     if (hits.length >= 30) return hits;
     if (norm(b.id + r[0]).includes(q) || norm(r[0]).startsWith(q)) hits.push(ref(b, f, r));
   }
@@ -931,7 +894,7 @@ function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   pinTag.textContent = `${b.id} ${label}`;
   pin.position.set(x, 1.5, z);
   f.group.add(pin);
-  look(new THREE.Vector3(x, b.group.position.y + f.group.position.y, z), 40, 1200);
+  look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
 }
 
 function goToPoi(p: PoiRef) {
@@ -951,16 +914,11 @@ const navs = new Map<string, Promise<NavGraph>>();
 const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
-/** Height of a graph node: its building's ground floor plus its floor's height at floor spacing ex; outdoor nodes are on the ground. */
-function nodeY(n: NavNode, ex = explode) {
-  const b = built.get(n.floorId.split("/")[0]), f = b?.floors.find((f) => f.id === n.floorId);
-  return b && f ? b.group.position.y + f.y * ex : ground3d.y(n.point[0], n.point[1]);
-}
-const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], nodeY(n) + ROUTE_Y, n.point[1]]);
+const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
 /** One route finder over every loaded building joined by the campus graph, built on first use. */
 let finder: Promise<ReturnType<typeof navigator>> | null = null;
 const campusFinder = () =>
-  (finder ??= Promise.all([...built.keys(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
+  (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
     .then((gs) => navigator(merge(gs))));
 const ROUTE_Y = 0.5; // above the nav overlay
 const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
@@ -974,7 +932,7 @@ let routeToken = 0;
 /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
 function navPlace(s: Spot): Place | null {
   if ("kind" in s) return { id: "", floorId: "outdoor", x: s.x, z: s.z }; // snaps to the nearest outdoor node
-  const r = resolve(s);
+  const r = campus.resolve(s);
   return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
 }
 
@@ -1000,7 +958,7 @@ async function routeTo(fromRef: Spot, toRef: Spot) {
   scene.add(routeLine);
   startWalk(found.nodes, found.meters);
   const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
-  const where = (n: NavNode) => (built.has(n.floorId.split("/")[0]) ? n.floorId.split("/")[0] : "outside");
+  const where = (n: NavNode) => campus.buildingOf(n.floorId)?.id ?? "outside";
   const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
   ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters,
     via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
@@ -1008,7 +966,7 @@ async function routeTo(fromRef: Spot, toRef: Spot) {
   if (floorIds.length === 1) showFloor(floorIds[0]);
   const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
   const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const y = legs.length === 1 ? nodeY(found.nodes[0]) : ground3d.y((x0 + x1) / 2, (z0 + z1) / 2);
+  const y = legs.length === 1 ? campus.nodeY(found.nodes[0]) : ground3d.y((x0 + x1) / 2, (z0 + z1) / 2);
   look(new THREE.Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
 }
 
@@ -1017,7 +975,7 @@ function restackRoute() {
   if (!walk || !routeLine) return;
   routeLine.geometry.dispose();
   routeLine.geometry = new LineGeometry().setPositions(routePts(walk.nodes).flat());
-  const t = track(walk.nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
+  const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
   walk.s *= t.length / (walk.track.length || 1);
   walk.track = t;
   walkUI({ max: t.length });
@@ -1068,7 +1026,7 @@ const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) 
 const nextSpeed = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), walkUI({ speed }));
 
 function startWalk(nodes: NavNode[], meters: number) {
-  const t = track(nodes.map((n) => [n.point[0], nodeY(n), n.point[1]]));
+  const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
   walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
   ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters } });
   mini.hidden = false;
@@ -1118,10 +1076,10 @@ function viewChanged(from: Mode, to: Mode) {
     followFloor = "";
     select(followBack.b, false);
     if (followBack.f) showFloor(followBack.f);
-  } else if (v === "follow") followBack = { b: current?.id ?? null, f: ui.get().floor ?? "" };
+  } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
   walk.turn = walk.pitch = 0;
   // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
-  for (const b of built.values()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
+  for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
   routeMat.depthTest = human; // over walls on the map; behind them at eye level
   walkUI({ view: v });
   mini.dataset.view = v;
@@ -1166,12 +1124,12 @@ Object.assign(mats.wall, { clippingPlanes: doorway, clipIntersection: true });
 kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
 function openDoor(at: THREE.Vector3 | null) {
   doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
-  const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], nodeY(n), n.point[1]));
+  const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]));
   const door = at && walk?.nodes.filter((n) => n.kind === "door").sort((a, b) => dist(a) - dist(b))[0];
   if (!door) return;
   // only room -> corridor doors have a rot; others face along the route through them
   const k = walk!.nodes.indexOf(door), [p, q] = [walk!.nodes[k - 1] ?? door, walk!.nodes[k + 1] ?? door];
-  const c = new THREE.Vector3(door.point[0], nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
+  const c = new THREE.Vector3(door.point[0], campus.nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
   const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);
   ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
     .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
@@ -1188,20 +1146,20 @@ function place() {
   const human = cam.mode === "walk"; // its camera follows in the next frame (see routeViews)
   marker.position.set(x, y + 1.2, z);
   marker.visible = !human;
-  const n = walk.nodes[i], bid = n.floorId.split("/")[0], b = built.get(bid);
+  const n = walk.nodes[i], b = campus.buildingOf(n.floorId), bid = b?.id ?? "";
   // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
   if (cam.mode === "follow" && n.floorId !== followFloor) {
     followFloor = n.floorId;
-    if ((current?.id ?? "") !== (b ? bid : "")) select(b ? bid : null, false);
+    if ((campus.current?.id ?? "") !== bid) select(b ? bid : null, false);
     if (b) showFloor(n.floorId);
   }
-  facadeOn(human ? b?.floors.find((f) => f.id === n.floorId) : undefined);
+  facadeOn(human ? campus.floor(n.floorId) : undefined);
   openDoor(human ? new THREE.Vector3(x, y + EYE, z) : null);
-  if ((b ? bid : "") !== walkIn) {
-    walkIn = b ? bid : "";
+  if (bid !== walkIn) {
+    walkIn = bid;
     if (human) showExteriors();
   }
-  const where = b ? `${bid} floor ${b.floors.find((f) => f.id === n.floorId)?.level ?? "?"}` : "Outside";
+  const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
   // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
   if (!walk.playing || performance.now() - readoutAt >= 100) {
     readoutAt = performance.now();
@@ -1265,7 +1223,7 @@ function pick(e: MouseEvent) {
   const poi = hit && poiOf.get(hit);
   if (poi) return goToPoi(poi); // like picking it in search
   const id = hit?.dataset.id ?? null;
-  if (id || current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
+  if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
 // ---------- load ----------
@@ -1318,7 +1276,7 @@ async function main() {
   const jobs = [...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
     try {
       const res = await loadBuilding(b, layout.buildings[b.id]);
-      built.set(b.id, res);
+      campus.add(res);
       if (dev) navGraph(b.id).then((g) => drawGraph(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
       ui.set({ buildings: [...ui.get().buildings, { id: b.id, name: res.name }] });
@@ -1341,7 +1299,7 @@ async function main() {
 
 bind({
   search,
-  pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = resolve(r); if (s) goToRoom(...s); },
+  pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: routeTo,
   clearRoute,
   clearPlace: () => (pin.removeFromParent(), ui.set({ place: null }), redraw()),

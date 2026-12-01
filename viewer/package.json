@@ -11,7 +11,7 @@
     "deploy": "npm run build && npx wrangler deploy",
     "bench": "node bench.ts",
     "check": "tsc --noEmit",
-    "test": "node --test src/*.test.ts"
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "author": "",
   "license": "ISC",
