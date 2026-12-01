@@ -48,6 +48,8 @@ export interface UIState {
   navCount: string;
   /** Screen px the overlay covers at each edge; the camera centres its view in the rest. */
   insets: { top: number; bottom: number; left: number };
+  /** Locate me: watching, a fix came in, a plain message when the dot cannot show, and the raw fix for the dev readout. */
+  gps: { on: boolean; fixed: boolean; msg: string; raw: string };
 }
 
 export interface Actions {
@@ -65,6 +67,8 @@ export interface Actions {
   scrub(s: number): void;
   nextSpeed(): void;
   setView(v: View): void;
+  /** Start GPS (from a tap) and centre on the position; again to recentre. */
+  locate(): void;
 }
 
 let state: UIState = {
@@ -83,6 +87,7 @@ let state: UIState = {
   navKey: [],
   navCount: "",
   insets: { top: 0, bottom: 0, left: 0 },
+  gps: { on: false, fixed: false, msg: "", raw: "" },
 };
 const subs = new Set<() => void>();
 
