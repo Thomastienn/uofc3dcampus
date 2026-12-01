@@ -2,8 +2,8 @@
 
 import type { RoomRef } from "../ui/store";
 
-/** Labelled space: [label, world x, world z, space id = NavGraph node id]. */
-export type Room = [string, number, number, string];
+/** Labelled space: [label, world x, world z, space id = NavGraph node id, 1 for a washroom]. */
+export type Room = [string, number, number, string, 1?];
 /** What the lookups need of a floor. */
 export interface FloorData {
   id: string;

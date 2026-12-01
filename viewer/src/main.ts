@@ -19,7 +19,8 @@ import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import type { TerrainFile } from "./map/terrain";
 import { navGraph, router } from "./route/route";
-import { campusSearch, ref } from "./search";
+import { campusSearch } from "./search";
+import type { Amenities } from "./map/amenities";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -144,24 +145,27 @@ async function showFloor(floorId: string | null) {
 
 // ---------- room and place search ----------
 
-/** Map places and loaded rooms search finds (search.ts). */
-const search = campusSearch(campus);
+/** Map places, loaded rooms and amenities search finds (search.ts). */
+const search = campusSearch(campus, () => controls.target);
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
   select(b.id, false);
   showFloor(f.id);
-  ui.set({ place: ref(b, f, r) });
+  ui.set({ place: search.ref(b, f, r) });
   tags.pin(`${b.id} ${label}`, f.group, x, 1.5, z);
   look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
 }
 
 function goToPoi(p: PoiRef) {
-  select(null, false);
+  const f = p.floorId ? campus.floor(p.floorId) : undefined; // an indoor place (water point) shows its floor
+  select(f ? campus.buildingOf(f.id)!.id : null, false);
+  if (f) showFloor(f.id);
   ui.set({ place: p });
-  const y = st.y(p.x, p.z);
-  tags.pin(p.name, scene, p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
-  look(new THREE.Vector3(p.x, y, p.z), 60, 1200);
+  const y = f ? campus.y(f) : st.y(p.x, p.z);
+  if (f) tags.pin(p.name, f.group, p.x, 1.5, p.z);
+  else tags.pin(p.name, scene, p.x, y + 9, p.z); // above the place's own tag (stations sit at 6 m)
+  look(new THREE.Vector3(p.x, y, p.z), f ? 40 : 60, 1200);
 }
 
 // ---------- routing ----------
@@ -212,6 +216,9 @@ async function main() {
   st.fit(span);
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  // optional: without it washrooms list with no gender, and water and microwaves are not found
+  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), ui.set({ credits: a.credits })))
+    .catch((e) => console.warn("no amenities.json", e));
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
@@ -241,6 +248,7 @@ async function main() {
 
 bind({
   search: search.search,
+  searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: route.to,
   clearRoute: route.clear,

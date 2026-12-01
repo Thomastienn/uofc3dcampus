@@ -6,6 +6,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
@@ -16,7 +17,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Building2, Bus, DoorOpen, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
+import { ArrowLeft, Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Pause, Play, Settings, Square, SquareParking, TrainFront, Trophy, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Profile } from "../route/nav";
 import { MAP_KINDS } from "../map/osmGround";
@@ -50,7 +51,7 @@ const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "md";
 /** "AB 100" for a room, its name for a map place. */
 const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
-const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy };
+const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet };
 /** Walking time at about 80 m a minute. */
 const minutes = (m: number) => Math.max(1, Math.round(m / 80));
 
@@ -104,7 +105,7 @@ export function App() {
 function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
-  const buildings = n ? s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5) : [];
+  const buildings = n ? [...actions.searchBuildings(q), ...s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5).map((b) => ({ ...b, sub: b.id }))] : [];
   const rooms = n ? actions.search(q) : [];
   const done = () => setQ("");
   return (
@@ -123,7 +124,7 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
           ) : (
             <List density="compact">
               {buildings.map((b) => (
-                <ListItem key={b.id} label={b.name} description={b.id} startContent={<Building2 size={18} />}
+                <ListItem key={b.id} label={b.name} description={b.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(b.id), done())} />
               ))}
               {rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => (actions.pickRoom(r), done())} />)}
@@ -135,9 +136,9 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   );
 }
 
-/** Building and floor for a room; kind, stop number and routes for a map place. */
-const spotSub = (r: Spot) => ("kind" in r ? r.sub : `${r.bName} · Floor ${r.level}`);
-const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.sub}` : `${r.f}/${r.room}`);
+/** Note, building and floor for a room; kind, stop number and routes for a map place. */
+const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, `${r.bName} · Floor ${r.level}`].filter(Boolean).join(" · "));
+const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}` : `${r.f}/${r.room}`);
 const SpotItem = ({ r, onPick }: { r: Spot; onPick: () => void }) => {
   const Icon = "kind" in r ? ICONS[r.kind] : DoorOpen;
   return <ListItem label={spotName(r)} description={spotSub(r)} startContent={<Icon size={18} />} onClick={onPick} />;
@@ -288,6 +289,11 @@ function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: bo
         <Section title="Drone view">
           <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
           <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
+        </Section>
+      )}
+      {s.credits.length > 0 && (
+        <Section title="Data credits">
+          {s.credits.map((c) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>)}
         </Section>
       )}
       {s.dev && (
