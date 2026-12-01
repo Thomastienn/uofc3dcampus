@@ -1,26 +1,27 @@
 import * as THREE from "three";
-import type { CampusIndex, NavNode } from "../../schema/floorplan";
+import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
-import { SHELL_H, WALL_H, type LayoutEntry } from "./campus/building";
+import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
 import { campusExteriors } from "./campus/exterior";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
-import { mats } from "./mesh";
+import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import type { TerrainFile } from "./map/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch, ref } from "./search";
-import { heading, track, type Track } from "./route/walk";
-import { EYE, routeViews } from "./camera/walkView";
-import { bind, ui, type Layer, type PoiRef, type View } from "./ui/store";
+import { minimap } from "./route/minimap";
+import { playback } from "./route/playback";
+import { routeViews } from "./camera/walkView";
+import { bind, ui, type Layer, type PoiRef } from "./ui/store";
 import "./style.css";
 
 interface Layout {
@@ -37,12 +38,12 @@ const app = document.getElementById("app")!;
 const st = stage(app);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
-const views = routeViews(camera, () => walk!, place, camMoved);
+const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
-  { pick, esc: () => walk && route.clear(), changed: viewChanged, redraw });
+  { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
 st.run((dt) => {
-  if (walk?.playing) play(dt);
+  walker.frame(dt);
   cam.frame(dt);
 }, () => props.frame());
 
@@ -90,8 +91,8 @@ function setExplode(v: number) {
   ui.set({ explode: v });
   props.restack();
   graph?.restack();
-  restackRoute();
-  place();
+  walker.restack();
+  walker.place();
   tags.zoom();
   redraw();
 }
@@ -100,7 +101,7 @@ function setExplode(v: number) {
 function showExteriors() {
   const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walkIn));
+  exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
   props.restack();
   renderer.shadowMap.needsUpdate = true;
   redraw();
@@ -162,100 +163,13 @@ function goToPoi(p: PoiRef) {
 // ---------- routing ----------
 
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
-const route = router(st, campus, { startWalk, endWalk, select, showFloor, look });
+const route = router(st, campus, { startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => walker.end(), select, showFloor, look });
+/** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
+const walker = playback(st, campus, {
+  cam, route, mini: minimap(app), clip: walkClip(renderer, campus, props.kit, () => layer("shells")), select, showFloor, showExteriors,
+});
 
-/** Route line and walk track again at the current floor spacing (a scale would also stretch the ground heights). */
-function restackRoute() {
-  if (!walk) return;
-  route.restack(walk.nodes);
-  const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
-  walk.s *= t.length / (walk.track.length || 1);
-  walk.track = t;
-  walkUI({ max: t.length });
-}
-
-// ---------- walk-through ----------
-
-const WALK_SPEED = 1.4; // m/s: average walking pace
-const SPEEDS = [0.5, 1, 2, 4];
-/** Playback speed, a multiple of WALK_SPEED; kept across walks. */
-let speed = 1;
-/** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
-let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
-/** Floor follow view last showed (it selects the walker's building and floor), and the pick before it, to give back after. */
-let followFloor = "", followBack: { b: string | null; f: string } = { b: null, f: "" };
-/** Building the walker is in ("" outside); its exterior is hidden in walk view. */
-let walkIn = "";
-
-/** Walker: a fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
-const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-{
-  const g = dot.getContext("2d")!;
-  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
-  g.arc(32, 30, 22, 0, 2 * Math.PI);
-  g.fill();
-  g.shadowColor = "transparent";
-  g.fillStyle = "#1d4ed8";
-  g.beginPath();
-  g.arc(32, 30, 15, 0, 2 * Math.PI);
-  g.fill();
-}
-const dotMap = new THREE.CanvasTexture(dot);
-dotMap.colorSpace = THREE.SRGBColorSpace;
-const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotMap, depthTest: false, sizeAttenuation: false }));
-marker.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
-marker.renderOrder = 11; // over the route line
-const mini = document.createElement("canvas");
-mini.className = "minimap";
-mini.hidden = true;
-mini.setAttribute("role", "img");
-mini.setAttribute("aria-label", "Route minimap, north up");
-app.append(mini);
-/** Walk readout for the overlay; place() refreshes it every frame of playback. */
-const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) => {
-  const w = ui.get().walk;
-  if (w) ui.set({ walk: { ...w, ...patch } });
-};
-const nextSpeed = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), walkUI({ speed }));
-
-function startWalk(nodes: NavNode[], meters: number) {
-  const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
-  walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
-  ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters } });
-  mini.hidden = false;
-  mini.dataset.view = "map";
-  scene.add(marker);
-  setPlaying(false);
-  place();
-}
-
-function endWalk() {
-  if (!walk) return;
-  cam.go("map");
-  walk = null;
-  marker.removeFromParent();
-  mini.hidden = true;
-  ui.set({ walk: null });
-}
-
-function setPlaying(on: boolean) {
-  if (!walk) return;
-  if (on && walk.s >= walk.track.length) walk.s = 0; // at the end: play again from the start
-  walk.playing = on;
-  walkUI({ playing: on });
-}
-
-/** Advance playback by dt seconds; capped so a tab coming back from the background does not jump. */
-function play(dt: number) {
-  const w = walk!;
-  w.s = Math.min(w.track.length, w.s + Math.min(dt, 0.5) * WALK_SPEED * speed);
-  if (w.s >= w.track.length) setPlaying(false);
-  place();
-}
-
-/** Route view (walk, follow or map) a camera mode shows. */
-const viewOf = (m: Mode): View => (m === "walk" || m === "follow" ? m : "map");
-/** Scene side of a camera mode step (see cameraModes): the drone's readout, and the route views' walls, route line, exteriors and floor pick. */
+/** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
 function viewChanged(from: Mode, to: Mode) {
   if (from === "drone" || to === "drone") {
     ui.set({ drone: to === "drone" });
@@ -263,149 +177,7 @@ function viewChanged(from: Mode, to: Mode) {
     tags.zoom();
     redraw();
   }
-  const v = viewOf(to), human = v === "walk";
-  if (!walk || viewOf(from) === v) return;
-  if (from === "follow") {
-    followFloor = "";
-    select(followBack.b, false);
-    if (followBack.f) showFloor(followBack.f);
-  } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
-  walk.turn = walk.pitch = 0;
-  // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
-  for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
-  route.depthTest(human); // over walls on the map; behind them at eye level
-  walkUI({ view: v });
-  mini.dataset.view = v;
-  labels.domElement.classList.toggle("looking", human);
-  showExteriors();
-  place();
-}
-
-const SILL = 1; // m, solid wall under the windows
-const facadeMats = [
-  new THREE.MeshLambertMaterial({ color: 0x8f8b84, side: THREE.DoubleSide }),
-  new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
-];
-/** Facade of the floor being walked: a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell. */
-let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[] } | null = null;
-function facadeOn(f: BuiltFloor | undefined) {
-  if (facade?.floor === f) return;
-  if (facade) {
-    for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's: not disposed
-    facade.shell.visible = layer("shells");
-    facade = null;
-  }
-  const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
-  if (!f || !shell) return;
-  // shell geometry spans y -1..1 (quantized 0..SHELL_H): position and scale place each band
-  const parts = [[0, SILL], [SILL, SHELL_H]].map(([y0, y1], k) => {
-    const m = new THREE.Mesh(shell.geometry, facadeMats[k]);
-    m.position.set(shell.position.x, (y0 + y1) / 2, shell.position.z);
-    m.scale.set(shell.scale.x, (y1 - y0) / 2, shell.scale.z);
-    return m;
-  });
-  f.group.add(...parts);
-  shell.visible = false;
-  facade = { floor: f, shell, parts };
-}
-
-/** Clipping box (outward normals) around the walked route's nearest door, cutting its leaf and the room wall in it so the door reads open. */
-const doorway = Array.from({ length: 6 }, () => new THREE.Plane());
-const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall
-renderer.localClippingEnabled = true;
-Object.assign(mats.wall, { clippingPlanes: doorway, clipIntersection: true });
-props.kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
-function openDoor(at: THREE.Vector3 | null) {
-  doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
-  const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]));
-  const door = at && walk?.nodes.filter((n) => n.kind === "door").sort((a, b) => dist(a) - dist(b))[0];
-  if (!door) return;
-  // only room -> corridor doors have a rot; others face along the route through them
-  const k = walk!.nodes.indexOf(door), [p, q] = [walk!.nodes[k - 1] ?? door, walk!.nodes[k + 1] ?? door];
-  const c = new THREE.Vector3(door.point[0], campus.nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
-  const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);
-  ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
-    .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
-}
-// fresh Planes clip x < 0: start with nothing clipped until a walk places the doorway
-openDoor(null);
-
-/** Put the marker (map view) at the walked distance, or open the walk view's door and facade; update the readout and minimap. */
-let readoutAt = 0;
-function place() {
-  if (!walk) return;
-  const { p: [x, y, z], i } = walk.track.at(walk.s);
-  walk.yaw = heading(walk.track, walk.s) ?? walk.yaw;
-  const human = cam.mode === "walk"; // its camera follows in the next frame (see routeViews)
-  marker.position.set(x, y + 1.2, z);
-  marker.visible = !human;
-  const n = walk.nodes[i], b = campus.buildingOf(n.floorId), bid = b?.id ?? "";
-  // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
-  if (cam.mode === "follow" && n.floorId !== followFloor) {
-    followFloor = n.floorId;
-    if ((campus.current?.id ?? "") !== bid) select(b ? bid : null, false);
-    if (b) showFloor(n.floorId);
-  }
-  facadeOn(human ? campus.floor(n.floorId) : undefined);
-  openDoor(human ? new THREE.Vector3(x, y + EYE, z) : null);
-  if (bid !== walkIn) {
-    walkIn = bid;
-    if (human) showExteriors();
-  }
-  const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
-  // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
-  if (!walk.playing || performance.now() - readoutAt >= 100) {
-    readoutAt = performance.now();
-    // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
-    walkUI({ s: walk.s, where, walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
-  }
-  drawMini(x, z, i);
-  redraw();
-}
-
-/** North-up plan of the route: walked part solid, the rest faded, start and end dots, the walker as an arrow. */
-function drawMini(x: number, z: number, seg: number) {
-  const w = walk!, pts = w.track.pts, size = mini.clientWidth, d = devicePixelRatio;
-  if (mini.width !== size * d) mini.width = mini.height = size * d;
-  const c = mini.getContext("2d")!;
-  c.setTransform(d, 0, 0, d, 0, 0);
-  c.clearRect(0, 0, size, size);
-  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]);
-  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const k = (size - 28) / Math.max(x1 - x0, z1 - z0, 20);
-  // canvas y grows down like world z (south), so north is up
-  const to = (px: number, pz: number): [number, number] => [size / 2 + (px - (x0 + x1) / 2) * k, size / 2 + (pz - (z0 + z1) / 2) * k];
-  const line = (ps: [number, number][], style: string) => {
-    c.beginPath();
-    for (const p of ps) c.lineTo(...p);
-    c.strokeStyle = style;
-    c.stroke();
-  };
-  c.lineJoin = c.lineCap = "round";
-  c.lineWidth = 3;
-  line(pts.map((p) => to(p[0], p[2])), "#c2410c55");
-  line([...pts.slice(0, seg + 1).map((p) => to(p[0], p[2])), to(x, z)], "#c2410c");
-  const dot = ([px, py]: [number, number], fill: string) => {
-    c.beginPath();
-    c.arc(px, py, 4, 0, 7);
-    c.fillStyle = fill;
-    c.fill();
-  };
-  dot(to(pts[0][0], pts[0][2]), "#16a34a");
-  dot(to(pts[pts.length - 1][0], pts[pts.length - 1][2]), "#c2410c");
-  c.translate(...to(x, z));
-  c.rotate(-(cam.mode === "walk" ? w.yaw + w.turn : w.yaw)); // camera looks along (-sin yaw, -cos yaw) in x, z
-  c.beginPath();
-  c.moveTo(0, -8);
-  c.lineTo(5.5, 6);
-  c.lineTo(0, 3);
-  c.lineTo(-5.5, 6);
-  c.closePath();
-  c.fillStyle = "#1d4ed8";
-  c.strokeStyle = "#fff";
-  c.lineWidth = 1.5;
-  c.fill();
-  c.stroke();
+  walker.changed(from, to);
 }
 
 /** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus. */
@@ -473,10 +245,10 @@ bind({
   setLayer,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
-  setPlaying,
-  scrub: (s) => walk && ((walk.s = s), place()),
-  nextSpeed,
-  setView: (v) => walk && cam.go(v),
+  setPlaying: walker.setPlaying,
+  scrub: walker.scrub,
+  nextSpeed: walker.nextSpeed,
+  setView: (v) => walker.current && cam.go(v),
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));

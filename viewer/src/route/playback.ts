@@ -1,0 +1,182 @@
+// Route playback: the walk-through along a found route, its marker, readout and minimap, and the route views' scene side.
+import * as THREE from "three";
+import type { NavNode } from "../../../schema/floorplan";
+import { SHELL_H, WALL_H } from "../campus/building";
+import type { CampusScene } from "../campus/scene";
+import type { Mode } from "../camera/camera";
+import type { cameraModes } from "../camera/cameraModes";
+import { EYE } from "../camera/walkView";
+import type { walkClip } from "../interior/walkClip";
+import type { Stage } from "../stage";
+import { ui, type View } from "../ui/store";
+import type { minimap } from "./minimap";
+import type { router } from "./route";
+import { heading, track, type Track } from "./walk";
+
+const WALK_SPEED = 1.4; // m/s: average walking pace
+const SPEEDS = [0.5, 1, 2, 4];
+
+/** What playback drives: the camera, route line, minimap and walk cut-aways, and the map's selection. */
+interface PlaybackHooks {
+  cam: ReturnType<typeof cameraModes>;
+  route: ReturnType<typeof router>;
+  mini: ReturnType<typeof minimap>;
+  clip: ReturnType<typeof walkClip>;
+  select(id: string | null, frame: boolean): void;
+  showFloor(floorId: string): void;
+  showExteriors(): void;
+}
+
+/** Route view (walk, follow or map) a camera mode shows. */
+const viewOf = (m: Mode): View => (m === "walk" || m === "follow" ? m : "map");
+
+export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, { cam, route, mini, clip, ...hooks }: PlaybackHooks) {
+  /** Playback speed, a multiple of WALK_SPEED; kept across walks. */
+  let speed = 1;
+  /** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
+  let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
+  /** Floor follow view last showed (it selects the walker's building and floor), and the pick before it, to give back after. */
+  let followFloor = "", followBack: { b: string | null; f: string } = { b: null, f: "" };
+  /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
+  let walkIn = "";
+
+  /** Walker: a fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
+  const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  {
+    const g = dot.getContext("2d")!;
+    Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
+    g.arc(32, 30, 22, 0, 2 * Math.PI);
+    g.fill();
+    g.shadowColor = "transparent";
+    g.fillStyle = "#1d4ed8";
+    g.beginPath();
+    g.arc(32, 30, 15, 0, 2 * Math.PI);
+    g.fill();
+  }
+  const dotMap = new THREE.CanvasTexture(dot);
+  dotMap.colorSpace = THREE.SRGBColorSpace;
+  const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotMap, depthTest: false, sizeAttenuation: false }));
+  marker.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
+  marker.renderOrder = 11; // over the route line
+  /** Walk readout for the overlay; place() refreshes it every frame of playback. */
+  const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) => {
+    const w = ui.get().walk;
+    if (w) ui.set({ walk: { ...w, ...patch } });
+  };
+  const nextSpeed = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), walkUI({ speed }));
+
+  function startWalk(nodes: NavNode[], meters: number) {
+    const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
+    walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
+    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters } });
+    mini.view("map");
+    scene.add(marker);
+    setPlaying(false);
+    place();
+  }
+
+  function endWalk() {
+    if (!walk) return;
+    cam.go("map");
+    walk = null;
+    marker.removeFromParent();
+    mini.view(null);
+    ui.set({ walk: null });
+  }
+
+  function setPlaying(on: boolean) {
+    if (!walk) return;
+    if (on && walk.s >= walk.track.length) walk.s = 0; // at the end: play again from the start
+    walk.playing = on;
+    walkUI({ playing: on });
+  }
+
+  /** Advance playback by dt seconds; capped so a tab coming back from the background does not jump. */
+  function play(dt: number) {
+    const w = walk!;
+    w.s = Math.min(w.track.length, w.s + Math.min(dt, 0.5) * WALK_SPEED * speed);
+    if (w.s >= w.track.length) setPlaying(false);
+    place();
+  }
+
+  /** Route line and walk track again at the current floor spacing (a scale would also stretch the ground heights). */
+  function restack() {
+    if (!walk) return;
+    route.restack(walk.nodes);
+    const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
+    walk.s *= t.length / (walk.track.length || 1);
+    walk.track = t;
+    walkUI({ max: t.length });
+  }
+
+  /** Route side of a camera mode step: walls, route line, labels, exteriors and the follow view's floor pick. */
+  function viewChanged(from: Mode, to: Mode) {
+    const v = viewOf(to), human = v === "walk";
+    if (!walk || viewOf(from) === v) return;
+    if (from === "follow") {
+      followFloor = "";
+      hooks.select(followBack.b, false);
+      if (followBack.f) hooks.showFloor(followBack.f);
+    } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
+    walk.turn = walk.pitch = 0;
+    // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
+    for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
+    route.depthTest(human); // over walls on the map; behind them at eye level
+    walkUI({ view: v });
+    mini.view(v);
+    labels.domElement.classList.toggle("looking", human);
+    hooks.showExteriors();
+    place();
+  }
+
+  /** Put the marker (map view) at the walked distance, or open the walk view's door and facade; update the readout and minimap. */
+  let readoutAt = 0;
+  function place() {
+    if (!walk) return;
+    const { p: [x, y, z], i } = walk.track.at(walk.s);
+    walk.yaw = heading(walk.track, walk.s) ?? walk.yaw;
+    const human = cam.mode === "walk"; // its camera follows in the next frame (see routeViews)
+    marker.position.set(x, y + 1.2, z);
+    marker.visible = !human;
+    const n = walk.nodes[i], b = campus.buildingOf(n.floorId), bid = b?.id ?? "";
+    // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
+    if (cam.mode === "follow" && n.floorId !== followFloor) {
+      followFloor = n.floorId;
+      if ((campus.current?.id ?? "") !== bid) hooks.select(b ? bid : null, false);
+      if (b) hooks.showFloor(n.floorId);
+    }
+    clip.facade(human ? campus.floor(n.floorId) : undefined);
+    clip.door(walk.nodes, human ? new THREE.Vector3(x, y + EYE, z) : null);
+    if (bid !== walkIn) {
+      walkIn = bid;
+      if (human) hooks.showExteriors();
+    }
+    const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
+    // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
+    if (!walk.playing || performance.now() - readoutAt >= 100) {
+      readoutAt = performance.now();
+      // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
+      walkUI({ s: walk.s, where, walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
+    }
+    mini.draw(walk.track, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
+    redraw();
+  }
+
+  return {
+    /** Route being walked, or null. */
+    get current() { return walk; },
+    /** Building the walker is in ("" outside). */
+    get walkIn() { return walkIn; },
+    start: startWalk,
+    end: endWalk,
+    setPlaying,
+    place,
+    restack,
+    nextSpeed,
+    /** Camera mode step: see viewChanged. */
+    changed: viewChanged,
+    /** Playback for a frame of dt seconds, while playing. */
+    frame: (dt: number) => walk?.playing && play(dt),
+    scrub: (s: number) => walk && ((walk.s = s), place()),
+  };
+}
