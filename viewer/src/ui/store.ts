@@ -21,7 +21,7 @@ export interface RoomRef {
 
 /** A named place on the map that is not a room (bus stop, station, car park, artwork, sports field), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water";
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here";
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;

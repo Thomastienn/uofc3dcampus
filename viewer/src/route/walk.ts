@@ -13,7 +13,7 @@ export function track(pts: P3[]) {
     const t = (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
     return { p: [0, 1, 2].map((k) => pts[i - 1][k] + (pts[i][k] - pts[i - 1][k]) * t) as P3, i: i - 1 };
   };
-  return { pts, length, at };
+  return { pts, cum, length, at };
 }
 export type Track = ReturnType<typeof track>;
 

@@ -78,6 +78,8 @@ export function locator(d: Scene) {
   let centre = false;
   /** Height of the tracked floor (floorWatch.ts); null: on the ground. */
   let level: (() => number) | null = null;
+  /** On a route, the dot sits on the path (route/follow.ts); null: at the raw fix. */
+  let pinned: THREE.Vector3 | null = null;
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
 
   function show(p: Position) {
@@ -87,7 +89,9 @@ export function locator(d: Scene) {
     gps({ msg: on ? "" : "You're not on campus." });
     // ?dev draws the dot off campus too, to debug where a bad fix points
     if (!on && !ui.get().dev) return void (here.removeFromParent(), (centre = false), d.redraw());
-    here.position.set(p.x, level ? level() : d.groundY(p.x, p.z), p.z);
+    if (pinned) here.position.copy(pinned);
+    else here.position.set(p.x, level ? level() : d.groundY(p.x, p.z), p.z);
+    disc.visible = !pinned;
     disc.scale.setScalar(Math.max(p.accuracy, 1));
     d.scene.add(here);
     if (centre) d.look(here.position.clone(), Math.max(p.accuracy * 4, 120));
@@ -116,6 +120,12 @@ export function locator(d: Scene) {
     /** Put the dot on a floor (its world y, read at each fix) or back on the ground (null). */
     setLevel(y: (() => number) | null) {
       level = y;
+      const p = position();
+      if (p && campus) show(p);
+    },
+    /** Put the dot on the route (a world point) or back at the raw fix (null). */
+    pin(at: THREE.Vector3 | null) {
+      pinned = at;
       const p = position();
       if (p && campus) show(p);
     },

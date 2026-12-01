@@ -10,6 +10,7 @@ import { campusBox } from "./map/gps";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
 import { roomsNearYou } from "./map/nearRooms";
+import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
@@ -187,10 +188,16 @@ function goToPoi(p: PoiRef) {
 // ---------- routing ----------
 
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
-const route = router(st, campus, { startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => walker.end(), select, showFloor, look });
+const route = router(st, campus, { startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => (walker.end(), follow.reset()), select, showFloor, look });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
 const walker = playback(st, campus, {
   cam, route, mini: minimap(app), clip: walkClip(renderer, campus, props.kit, () => layer("shells")), select, showFloor, showExteriors,
+});
+
+/** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
+const follow = gpsFollow({
+  walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: route.to, setView: (v) => cam.go(v),
+  floor: () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; },
 });
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */

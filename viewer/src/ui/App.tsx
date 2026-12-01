@@ -38,7 +38,7 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 /** "AB 100" for a room, its name for a map place. */
 const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
-const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet };
+const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation };
 /** Walking time at about 80 m a minute. */
 const minutes = (m: number) => Math.max(1, Math.round(m / 80));
 
