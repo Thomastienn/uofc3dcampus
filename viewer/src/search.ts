@@ -61,7 +61,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     setAmenities: (a: Amenities) => void ((amenities = a), (allGender = allGenderSet(a))),
     search(q: string): Spot[] {
       const a = amenityOf(q);
-      return a ? searchAmenity(a) : [...findPois(places, q), ...searchRooms(q)];
+      return [...(a ? searchAmenity(a) : []), ...findPois(places, q), ...searchRooms(q)];
     },
     buildings(q: string) {
       if (amenityOf(q) !== "microwave" || !amenities) return [];
