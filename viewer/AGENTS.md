@@ -2,6 +2,11 @@
 
 Project-specific guidance for AI coding agents.
 
+## Project notes
+
+- Campus theme: the source is `themes/campus/`, owned by the Astryx theme editor. Change settings with `npx astryx experimental theme editor set campus ...` (stored in `campus.settings.json`); hand-written overrides go in `themes/campus/campus.theme.ts`. Do not edit the other generated files there.
+- `src/themes/campus/` is the copy the app imports through `src/astryx-themes.ts`. `npx astryx experimental theme editor show campus` rewrites it after each build of `themes/campus/`. Never edit it by hand; change `themes/campus/`, then run `show` to refresh the copy.
+
 <!-- ASTRYX:START -->
 Astryx v0.7.17 · 174 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
