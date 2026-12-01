@@ -137,7 +137,7 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - **Route Orange** (route-orange): the drawn route line, the primary button, the play button, slider thumb and fill, focus outline, and the destination pin tag. Muted tint (route-orange-muted) and darker text tint (route-orange-text) come from the theme ramp.
 
 ### Secondary
-- **Walker Blue** (walker-blue): only the route walker dot (white-ringed, fixed about 20 px on screen) and its minimap arrow. It means "you / the walker", never an action.
+- **Walker Blue** (walker-blue): only position marks: the route walker dot, the GPS you-are-here dot (both white-ringed, fixed about 20 px on screen; the GPS one on a 15% accuracy disc) and the walker's minimap arrow. It means "you / the walker", never an action.
 
 ### Neutral
 - **Card White** (card-white): every overlay surface: search bar, details card, sheet, floor switcher, minimap, dialog.
@@ -228,6 +228,8 @@ Route summary in Body Large, a playback row (primary Play, fill slider, ghost sp
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.
 - **Walker:** walker-blue dot with a white ring and soft shadow, fixed screen size, drawn over the route.
+- **You are here (GPS):** the walker dot at the GPS fix on the ground, over a walker-blue disc at 15% opacity sized to the fix accuracy. Hidden off main campus.
+- **Locate me:** a ghost icon button (Lucide Locate, LocateFixed while on) on a white medium-elevation card at the bottom right; on phones above the sheet. Its message ("You're not on campus.", blocked, unavailable) sits above it on a low card.
 
 ## Do's and Don'ts
 
