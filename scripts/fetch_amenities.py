@@ -4,7 +4,7 @@ Usage: python3 scripts/fetch_amenities.py
 
 - allGender: the Students' Union guide below, matched to Space.label in data/<b>.json. Unmatched rooms are left out.
 - water: bottle refill stations from the UCalgary sustainability map (Google My Maps KML) plus OSM drinking water,
-  inside the main campus grounds, in world metres (build_layout.to_world). floorId is the ground floor of the building
+  inside the main campus grounds (no source maps one on the other campuses), in world metres (build_layout.to_world). floorId is the ground floor of the building
   the point stands in (floorConfirmed false), or the OSM level:ref floor when that maps to exactly one floor.
 - microwave: building-level only, from UCalgary News.
 """
@@ -31,7 +31,7 @@ NEWS = "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources"
 CAMPUS = 4814074  # OSM way: University of Calgary main campus grounds
 DUP_M = 3.0  # water points closer than this are one station
 
-# Main-campus rooms from the SU 2025-2026 Gender-Inclusive Washroom Guide (per-page "Last Updated" October or
+# Rooms (main campus, then Foothills) from the SU 2025-2026 Gender-Inclusive Washroom Guide (per-page "Last Updated" October or
 # November 2025), as printed, spaces dropped ("1244 W"). The guide calls both MacEwan Hall and Mathison Hall
 # "MH" in its contents; the detail pages call Mathison Hall "MTH", which is our MTH.
 ALL_GENDER = [
@@ -44,6 +44,7 @@ ALL_GENDER = [
     ("MFH", "3301W"), ("MFH", "3302W"), ("MFH", "3303W"), ("OO", "42W"), ("OO", "43W"), ("OO", "223W"),
     ("PF", "1244W"), ("PF", "2250W"), ("PF", "3240W"), ("SA", "131W"), ("SA", "133W"), ("SB", "113W"),
     ("SH", "294W"), ("SH", "393W"), ("SS", "135W"),
+    ("HMRB", "G11W"), ("HMRB", "G21W"), ("HSC", "1496W"), ("HSC", "1497W"), ("HSC", "G313W"),
 ]
 MICROWAVE = [{"b": "MSC", "note": "Exact spot not listed"}, {"b": "ICT", "note": "Exact spot not listed"}]
 CREDITS = [

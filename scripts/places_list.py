@@ -1,7 +1,8 @@
-"""Curated main-campus places for fetch_places.py: facts read from the pages in SOURCES on 2026-12-02.
+"""Curated places for fetch_places.py: facts read from the pages in SOURCES on 2026-12-02. The main campus is the focus;
+other UCalgary campuses are listed where a source makes it cheap.
 
-Sources that disagree or look out of date are listed in docs/research/places.md; religious and political places,
-Foothills and the University District are left out.
+Sources that disagree or look out of date are listed in docs/research/places.md; religious and political places and
+the University District are left out.
 
 A place is (name, kind, building or None, floor level or None, printed room or None, position or None, source key).
 Position, used when no room matches the floor plans:
@@ -14,6 +15,8 @@ The source key is the page that states the building, floor or room.
 UC = "https://www.ucalgary.ca"
 SU = "https://su.ucalgary.ca"
 ARCGIS = "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e"
+CSM = "https://cumming.ucalgary.ca"
+DTC = f"{UC}/downtown-campus"
 
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
@@ -48,6 +51,16 @@ SOURCES = {
     "bookstore": ("Bookstore", "UCalgary Bookstore", "https://shop.ucalgary.ca/store-info/contact-us"),
     "foodhub": ("Campus Food Hub", "UCalgary Campus Food Hub",
                 f"{UC}/career-personal-development/programs/student-life/campus-food-hub"),
+    "hsl": ("Health Sciences Library", "UCalgary Libraries", "https://library.ucalgary.ca/hsl/"),
+    "foothills-fitness": ("Foothills fitness centres", "UCalgary Active Living: Foothills Campus Fitness Centres",
+                          "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres"),
+    "sawh": ("Student Affairs and Wellness Hub", "UCalgary Cumming School of Medicine", f"{CSM}/student-advocacy-wellness-hub"),
+    "pantry": ("Foothills community pantry", "UCalgary Cumming School of Medicine", f"{CSM}/community-pantry"),
+    "foothills-floor": ("Health Sciences Centre ground floor map", "UCalgary Cumming School of Medicine: Foothills washroom map, 2024",
+                        f"{CSM}/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf"),
+    "dtc-about": ("Downtown Campus cafe", "UCalgary Downtown Campus: About", f"{DTC}/about"),
+    "dtc-students": ("Downtown Campus student spaces and desks", "UCalgary Downtown Campus: Student resources",
+                     f"{DTC}/student-resources"),
 }
 
 
@@ -177,4 +190,21 @@ PLACES = [
     service("IT Support Centre", "IT Support Centre"),
     service("Sport Medicine Centre", "Sport Medicine Centre"),
     service("University Child Care Centre", "University Child Care Centre"),
+    # Foothills campus
+    food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "HRIC", "HRIC", "G1", "cafe"),
+    ("Medical Bookstore", "shop", "HSC", "G1", None, ("map", "University_Services_Points", "Medical Bookstore", ""), "map"),
+    room("Health Sciences Library", "service", "HSC", "01", "1450", "hsl",
+         ("map", "Library_Points", "Health Sciences Library", "")),
+    room("Foothills Campus Main Fitness Centre", "gym", "CWPH", "01", "1D01", "foothills-fitness"),
+    room("Health Sciences Centre Fitness Centre", "gym", "HSC", "B1", "B821", "foothills-fitness"),
+    room("Student Affairs and Wellness Hub", "service", "HSC", "G1", "G740", "sawh"),
+    room("Foothills Campus Community Pantry", "service", "HSC", "G1", None, "pantry"),
+    room("ATM", "atm", "HSC", "G1", None, "foothills-floor"),
+    room("Information Desk", "service", "HSC", "G1", None, "foothills-floor"),
+    room("Security Office", "service", "HSC", "G1", None, "foothills-floor"),
+    # Downtown campus
+    room("Waves Coffee", "cafe", "DTC", "01", None, "dtc-about", ("osm", "n13319974202")),
+    room("Downtown Campus Security Desk", "service", "DTC", "01", None, "dtc-students"),
+    room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
+    room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
 ]

@@ -1,6 +1,7 @@
 # Food, shops, ATMs, recreation and student services
 
-Research note for campusfinder (UCalgary main campus only).
+Research note for campusfinder. The main campus is the focus; other UCalgary campuses are covered where a
+source makes it cheap (see "Other campuses").
 Question: which places that people walk to are missing from the map, where does the data come from, how
 precisely can each be placed, and what is missing?
 
@@ -9,18 +10,18 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
 
 ## Verdict
 
-92 places.
+106 places: 92 on the main campus, 10 on Foothills, 4 Downtown, none on Spy Hill or at Rothney.
 
 | Kind | Room | Point | Building | Total |
 | --- | --- | --- | --- | --- |
 | food | 0 | 26 | 0 | 26 |
-| cafe | 0 | 10 | 2 | 12 |
-| shop | 1 | 5 | 0 | 6 |
-| atm (ATMs and one bank branch) | 0 | 7 | 0 | 7 |
-| gym (fitness and recreation) | 4 | 6 | 2 | 12 |
-| service | 18 | 8 | 1 | 27 |
+| cafe | 0 | 12 | 2 | 14 |
+| shop | 1 | 6 | 0 | 7 |
+| atm (ATMs and one bank branch) | 0 | 7 | 1 | 8 |
+| gym (fitness and recreation) | 5 | 6 | 3 | 14 |
+| service | 20 | 8 | 7 | 35 |
 | vending | 0 | 1 | 1 | 2 |
-| **Total** | **23** | **63** | **6** | **92** |
+| **Total** | **26** | **66** | **14** | **106** |
 
 - 18 places have `floorId: null` because no source states their floor.
 - 5 places have `b: null` because their building has no floor plan: three outlets in Yamnuska Hall,
@@ -32,8 +33,8 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
 - `room`: the printed room number is the `Space.label` of exactly one room in `data/<b>.json`. `x, z` is
   the room centroid through the layout transform (`build_graph.to_world`, the same as the viewer's
   `toWorld`).
-- `point`: a point from the campus map or OSM, inside the OSM campus grounds (way 4814074), projected
-  with `build_layout.to_world`. A room is never inferred from a point.
+- `point`: a point from the campus map or OSM, inside the OSM campus grounds (way 4814074) or inside the
+  footprint of one of our buildings (the other campuses), projected with `build_layout.to_world`. A room is never inferred from a point.
 - `building`: the building centre in `data/layout.json`.
 - MacEwan Hall and MacEwan Student Centre are one complex. The campus map labels several food court
   stalls "MSC" where only the MH floor plan draws a space, so a point takes the building whose plan on
@@ -54,6 +55,40 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
 | Library and service rooms | UCalgary library, registrar, wellness, accessibility, international, career, Unicard, bookstore, success centre and food hub pages | see `SOURCES` in `scripts/places_list.py` | read 2026-12-02; the bookstore room was read from a search result of its contact page |
 
 Google Maps and Street View were not used.
+
+## Other campuses
+
+Read 2026-12-02. A result outside the main campus names its campus in the subtitle
+(`viewer/src/campus/sites.ts`).
+
+| Campus | Place | Position | Source |
+| --- | --- | --- | --- |
+| Foothills | Good Earth Coffeehouse | point, HRIC G1 | campus map food layer; also on Food Services |
+| Foothills | Medical Bookstore | point, HSC G1 | campus map; [store page](https://shop.ucalgary.ca/medical-bookstore/hours-and-contact-info) puts it in HSC |
+| Foothills | Health Sciences Library | room HSC 1450 | [library page](https://library.ucalgary.ca/hsl/), campus map |
+| Foothills | Main Fitness Centre | CWPH floor 01 (room 1D01 not on the raster plans) | [Active Living](https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres) |
+| Foothills | HSC Fitness Centre | room HSC B821 | Active Living, as above |
+| Foothills | Student Affairs and Wellness Hub | HSC G1 (G740 is only on the plans as G740B and so on) | [SAWH](https://cumming.ucalgary.ca/student-advocacy-wellness-hub) |
+| Foothills | Community Pantry | HSC G1, "main level" of the atrium | [pantry page](https://cumming.ucalgary.ca/community-pantry) |
+| Foothills | ATM, Information Desk, Security Office | HSC G1 | [ground floor washroom map](https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf), 2024; verify |
+| Downtown | Waves Coffee | point (OSM n13319974202), DTC 01 | [campus About page](https://www.ucalgary.ca/downtown-campus/about) |
+| Downtown | Security Desk, Continuing Education Student Services | DTC 01 and 02 | [student resources](https://www.ucalgary.ca/downtown-campus/student-resources) |
+| Downtown | Student Study Centre | room DTC 428 | student resources |
+
+The washroom map is a schematic, so no position was read off it. Left out:
+
+- Fresh Routes mobile grocery (HSC Mall, Wednesdays only; opening hours are not stored).
+- On the Go (only on the 2024 washroom map and not on Food Services; left out on the main campus too).
+- The Waves Cafe Bitcoin machine (as on the main campus), study rooms, lounges, lactation and
+  multi-faith rooms, bike racks.
+- The hospital's own buildings and shops, and downtown businesses outside the DTC building.
+- Spy Hill: nothing sourced. The High Density Library is a storage facility and already a building; the
+  Veterinary Learning Commons has no floor plan and its pages list no food or services.
+- Rothney Observatory: nothing sourced. UCalgary's booking information says it provides no food or
+  drinks; a gift shop appears only on a third-party listing.
+
+Gaps: no vending machines on any of these campuses, no ATM operator at Foothills, no food besides one
+café each at Foothills and Downtown.
 
 ## Conflicts and doubtful entries
 
@@ -77,8 +112,7 @@ Google Maps and Street View were not used.
 
 ## Left out on purpose
 
-- Foothills, Spy Hill and downtown entries; the University District shops west of campus (inside the OSM
-  grounds way, but not the main campus).
+- The University District shops west of campus (inside the OSM grounds way, but not the main campus).
 - Father David Bauer and Norma Bush Arenas (outside the OSM grounds way) and McMahon Stadium.
 - Religious and political places, including the Goddess of Democracy statue and the Indigenous points
   layer. The Writing Symbols Lodge was also left out to avoid ceremonial or cultural content.
@@ -109,3 +143,4 @@ Google Maps and Street View were not used.
 - Students' Union, University of Calgary: MacEwan Student Centre tenants.
 - © OpenStreetMap contributors, ODbL.
 - PizzaForno: location page.
+- University of Calgary: Cumming School of Medicine, Downtown Campus and Medical Bookstore pages.

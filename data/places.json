@@ -110,6 +110,41 @@
    "what": "Campus Food Hub",
    "source": "UCalgary Campus Food Hub",
    "url": "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub"
+  },
+  {
+   "what": "Health Sciences Library",
+   "source": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/hsl/"
+  },
+  {
+   "what": "Foothills fitness centres",
+   "source": "UCalgary Active Living: Foothills Campus Fitness Centres",
+   "url": "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres"
+  },
+  {
+   "what": "Student Affairs and Wellness Hub",
+   "source": "UCalgary Cumming School of Medicine",
+   "url": "https://cumming.ucalgary.ca/student-advocacy-wellness-hub"
+  },
+  {
+   "what": "Foothills community pantry",
+   "source": "UCalgary Cumming School of Medicine",
+   "url": "https://cumming.ucalgary.ca/community-pantry"
+  },
+  {
+   "what": "Health Sciences Centre ground floor map",
+   "source": "UCalgary Cumming School of Medicine: Foothills washroom map, 2024",
+   "url": "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf"
+  },
+  {
+   "what": "Downtown Campus cafe",
+   "source": "UCalgary Downtown Campus: About",
+   "url": "https://www.ucalgary.ca/downtown-campus/about"
+  },
+  {
+   "what": "Downtown Campus student spaces and desks",
+   "source": "UCalgary Downtown Campus: Student resources",
+   "url": "https://www.ucalgary.ca/downtown-campus/student-resources"
   }
  ],
  "places": [
@@ -397,7 +432,7 @@
    "floorId": null,
    "room": null,
    "x": -124.2,
-   "z": -21.5,
+   "z": -21.6,
    "precision": "building",
    "source": "Food outlets"
   },
@@ -433,7 +468,7 @@
    "floorId": null,
    "room": null,
    "x": 239.9,
-   "z": 142.2,
+   "z": 142.1,
    "precision": "building",
    "source": "Food outlets"
   },
@@ -588,8 +623,8 @@
    "b": "DC",
    "floorId": null,
    "room": null,
-   "x": -238.1,
-   "z": 240.1,
+   "x": -237.6,
+   "z": 237.1,
    "precision": "building",
    "source": "Food outlets"
   },
@@ -600,8 +635,8 @@
    "b": "MSC",
    "floorId": "MSC/F01",
    "room": "155",
-   "x": -103.1,
-   "z": -2.0,
+   "x": -103.2,
+   "z": -2.1,
    "precision": "room",
    "source": "Bookstore"
   },
@@ -768,8 +803,8 @@
    "b": "KNA",
    "floorId": "KNA/F01",
    "room": "109A",
-   "x": -134.0,
-   "z": 125.1,
+   "x": -134.1,
+   "z": 122.5,
    "precision": "room",
    "source": "Recreation facility rooms"
   },
@@ -780,8 +815,8 @@
    "b": "KNA",
    "floorId": "KNA/F01",
    "room": "169",
-   "x": -245.0,
-   "z": 75.7,
+   "x": -245.1,
+   "z": 73.1,
    "precision": "room",
    "source": "Recreation facility rooms"
   },
@@ -804,7 +839,7 @@
    "b": "KNB",
    "floorId": "KNB/FB1",
    "room": "80",
-   "x": -286.2,
+   "x": -286.5,
    "z": 48.3,
    "precision": "room",
    "source": "Climbing wall"
@@ -816,8 +851,8 @@
    "b": "KNA",
    "floorId": "KNA/FB1",
    "room": null,
-   "x": -206.5,
-   "z": 100.6,
+   "x": -206.6,
+   "z": 100.5,
    "precision": "building",
    "source": "Recreation facility rooms"
   },
@@ -829,7 +864,7 @@
    "floorId": "KNB/F01",
    "room": "185",
    "x": -286.7,
-   "z": 65.6,
+   "z": 65.5,
    "precision": "room",
    "source": "Recreation facility rooms"
   },
@@ -841,7 +876,7 @@
    "floorId": null,
    "room": null,
    "x": -259.5,
-   "z": 1.2,
+   "z": 1.1,
    "precision": "building",
    "source": "Gymnastics centre"
   },
@@ -901,7 +936,7 @@
    "floorId": "KNA/F01",
    "room": "104",
    "x": -173.1,
-   "z": 83.9,
+   "z": 81.3,
    "precision": "room",
    "source": "Active Living Client Services"
   },
@@ -925,7 +960,7 @@
    "floorId": "MFH/F02",
    "room": "2340",
    "x": 109.4,
-   "z": 112.2,
+   "z": 112.1,
    "precision": "room",
    "source": "Bennett Jones Law Library"
   },
@@ -936,8 +971,8 @@
    "b": "SH",
    "floorId": "SH/F03",
    "room": "301",
-   "x": 368.9,
-   "z": 88.2,
+   "x": 369.1,
+   "z": 88.5,
    "precision": "room",
    "source": "Business Library"
   },
@@ -948,7 +983,7 @@
    "b": "EDC",
    "floorId": "EDC/F03",
    "room": "370",
-   "x": 252.1,
+   "x": 251.9,
    "z": 164.6,
    "precision": "room",
    "source": "Doucette Library"
@@ -961,7 +996,7 @@
    "floorId": "ES/F01",
    "room": "170",
    "x": 50.9,
-   "z": -218.2,
+   "z": -218.3,
    "precision": "room",
    "source": "Gallagher Library"
   },
@@ -972,7 +1007,7 @@
    "b": "TFDL",
    "floorId": "TFDL/F03",
    "room": null,
-   "x": 3.3,
+   "x": 3.2,
    "z": 63.8,
    "precision": "building",
    "source": "Student Success Centre"
@@ -997,7 +1032,7 @@
    "floorId": "MSC/F03",
    "room": "370",
    "x": -140.2,
-   "z": -12.9,
+   "z": -13.0,
    "precision": "room",
    "source": "Health and Wellness Clinic"
   },
@@ -1021,7 +1056,7 @@
    "floorId": "MSC/F02",
    "room": "275",
    "x": -150.5,
-   "z": -3.0,
+   "z": -3.1,
    "precision": "room",
    "source": "International Student Services"
   },
@@ -1033,7 +1068,7 @@
    "floorId": "MSC/F01",
    "room": "188",
    "x": -131.1,
-   "z": -51.0,
+   "z": -51.1,
    "precision": "room",
    "source": "Career and personal development"
   },
@@ -1045,7 +1080,7 @@
    "floorId": "MSC/F01",
    "room": "171",
    "x": -135.2,
-   "z": -26.0,
+   "z": -26.1,
    "precision": "room",
    "source": "Career and personal development"
   },
@@ -1056,7 +1091,7 @@
    "b": "MSC",
    "floorId": "MSC/F02",
    "room": "260",
-   "x": -125.6,
+   "x": -125.7,
    "z": 7.3,
    "precision": "room",
    "source": "Campus Security and Unicard"
@@ -1080,8 +1115,8 @@
    "b": "MSC",
    "floorId": "MSC/F02",
    "room": "281",
-   "x": -131.1,
-   "z": -18.6,
+   "x": -131.2,
+   "z": -18.7,
    "precision": "room",
    "source": "Campus map points"
   },
@@ -1105,7 +1140,7 @@
    "floorId": "MSC/F03",
    "room": "360",
    "x": -122.3,
-   "z": 11.5,
+   "z": 11.4,
    "precision": "room",
    "source": "Campus map points"
   },
@@ -1129,7 +1164,7 @@
    "floorId": "MH/F02",
    "room": "210A",
    "x": -35.6,
-   "z": -55.5,
+   "z": -55.6,
    "precision": "room",
    "source": "Campus map points"
   },
@@ -1141,7 +1176,7 @@
    "floorId": "MH/F02",
    "room": "225Z",
    "x": -28.6,
-   "z": -72.7,
+   "z": -72.8,
    "precision": "room",
    "source": "Campus map points"
   },
@@ -1153,7 +1188,7 @@
    "floorId": "MH/F02",
    "room": "225Z",
    "x": -28.6,
-   "z": -72.7,
+   "z": -72.8,
    "precision": "room",
    "source": "Campus map points"
   },
@@ -1216,6 +1251,174 @@
    "z": -39.2,
    "precision": "point",
    "source": "Campus map points"
+  },
+  {
+   "id": "good-earth-coffeehouse-hric",
+   "name": "Good Earth Coffeehouse",
+   "kind": "cafe",
+   "b": "HRIC",
+   "floorId": "HRIC/FG1",
+   "room": null,
+   "x": -358.8,
+   "z": 1312.9,
+   "precision": "point",
+   "source": "Campus map points"
+  },
+  {
+   "id": "medical-bookstore-hsc",
+   "name": "Medical Bookstore",
+   "kind": "shop",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -302.3,
+   "z": 1316.0,
+   "precision": "point",
+   "source": "Campus map points"
+  },
+  {
+   "id": "health-sciences-library-hsc",
+   "name": "Health Sciences Library",
+   "kind": "service",
+   "b": "HSC",
+   "floorId": "HSC/F01",
+   "room": "1450",
+   "x": -306.2,
+   "z": 1320.7,
+   "precision": "room",
+   "source": "Health Sciences Library"
+  },
+  {
+   "id": "foothills-campus-main-fitness-centre-cwph",
+   "name": "Foothills Campus Main Fitness Centre",
+   "kind": "gym",
+   "b": "CWPH",
+   "floorId": "CWPH/F01",
+   "room": null,
+   "x": -427.7,
+   "z": 1290.7,
+   "precision": "building",
+   "source": "Foothills fitness centres"
+  },
+  {
+   "id": "health-sciences-centre-fitness-centre-hsc",
+   "name": "Health Sciences Centre Fitness Centre",
+   "kind": "gym",
+   "b": "HSC",
+   "floorId": "HSC/FB1",
+   "room": "B821",
+   "x": -322.8,
+   "z": 1367.0,
+   "precision": "room",
+   "source": "Foothills fitness centres"
+  },
+  {
+   "id": "student-affairs-and-wellness-hub-hsc",
+   "name": "Student Affairs and Wellness Hub",
+   "kind": "service",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -292.6,
+   "z": 1339.8,
+   "precision": "building",
+   "source": "Student Affairs and Wellness Hub"
+  },
+  {
+   "id": "foothills-campus-community-pantry-hsc",
+   "name": "Foothills Campus Community Pantry",
+   "kind": "service",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -292.6,
+   "z": 1339.8,
+   "precision": "building",
+   "source": "Foothills community pantry"
+  },
+  {
+   "id": "atm-hsc",
+   "name": "ATM",
+   "kind": "atm",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -292.6,
+   "z": 1339.8,
+   "precision": "building",
+   "source": "Health Sciences Centre ground floor map"
+  },
+  {
+   "id": "information-desk-hsc",
+   "name": "Information Desk",
+   "kind": "service",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -292.6,
+   "z": 1339.8,
+   "precision": "building",
+   "source": "Health Sciences Centre ground floor map"
+  },
+  {
+   "id": "security-office-hsc",
+   "name": "Security Office",
+   "kind": "service",
+   "b": "HSC",
+   "floorId": "HSC/FG1",
+   "room": null,
+   "x": -292.6,
+   "z": 1339.8,
+   "precision": "building",
+   "source": "Health Sciences Centre ground floor map"
+  },
+  {
+   "id": "waves-coffee-dtc",
+   "name": "Waves Coffee",
+   "kind": "cafe",
+   "b": "DTC",
+   "floorId": "DTC/F01",
+   "room": null,
+   "x": 3391.0,
+   "z": 3532.0,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "downtown-campus-security-desk-dtc",
+   "name": "Downtown Campus Security Desk",
+   "kind": "service",
+   "b": "DTC",
+   "floorId": "DTC/F01",
+   "room": null,
+   "x": 3358.1,
+   "z": 3518.8,
+   "precision": "building",
+   "source": "Downtown Campus student spaces and desks"
+  },
+  {
+   "id": "continuing-education-student-services-dtc",
+   "name": "Continuing Education Student Services",
+   "kind": "service",
+   "b": "DTC",
+   "floorId": "DTC/F02",
+   "room": null,
+   "x": 3358.1,
+   "z": 3518.8,
+   "precision": "building",
+   "source": "Downtown Campus student spaces and desks"
+  },
+  {
+   "id": "downtown-campus-student-study-centre-dtc",
+   "name": "Downtown Campus Student Study Centre",
+   "kind": "service",
+   "b": "DTC",
+   "floorId": "DTC/F04",
+   "room": "428",
+   "x": 3325.1,
+   "z": 3518.0,
+   "precision": "room",
+   "source": "Downtown Campus student spaces and desks"
   }
  ]
 }
