@@ -3,17 +3,13 @@
 // (a quarter of an RGBA canvas each), the ground colour a vertex colour.
 import * as THREE from "three";
 import type { SignProp } from "../../../schema/floorplan";
+import { brandColour } from "./foodProps.ts";
 
 const SIGN_H = 0.36; // m
 const PX = 64; // atlas pixels over a board's height
 const GAP = 4; // between boards, so mipmaps do not bleed one name into the next
 export const ATLAS_W = 2048;
 
-const BRANDS: [RegExp, string][] = [
-  [/carl/i, "#b3122a"], [/^a&w/i, "#c75b12"], [/tim hortons/i, "#a20a29"], [/starbucks/i, "#00704a"], [/subway/i, "#00703c"],
-  [/dairy queen/i, "#c8102e"], [/domino/i, "#006491"], [/opa/i, "#1c5aa6"], [/jugo/i, "#4a7f24"], [/good earth/i, "#4f5b2a"],
-  [/^bmo/i, "#0075be"], [/^rbc/i, "#005daa"], [/^cibc/i, "#8b1d41"], [/^scotia/i, "#c4122f"], [/^td /i, "#2a7a2a"],
-];
 const KINDS: Record<string, string> = { food: "#7a432b", cafe: "#4a3326", shop: "#2f4858", atm: "#34383b", gym: "#54585a", service: "#54585a" };
 
 /** Where each board of the given widths (m) goes in the atlas: [x, y, width] px, packed in rows; and the atlas height. */
@@ -48,7 +44,7 @@ export function signBoards(signs: SignProp[]) {
     g.fillText(s.text, x + w / 2, y + PX / 2, w - 12); // a long name is squeezed to fit
     const u0 = x / ATLAS_W, u1 = (x + w) / ATLAS_W, v0 = 1 - (y + PX) / height, v1 = 1 - y / height;
     uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
-    const c = new THREE.Color(BRANDS.find(([r]) => r.test(s.text))?.[1] ?? KINDS[s.place] ?? KINDS.service);
+    const c = new THREE.Color(brandColour(s.text) ?? KINDS[s.place] ?? KINDS.service);
     for (let k = 0; k < 4; k++) col.push(c.r, c.g, c.b);
     index.push(...[0, 1, 2, 0, 2, 3].map((k) => 4 * i + k));
   });
