@@ -1,0 +1,205 @@
+"""Food, shops, ATMs, recreation, vending and student services -> data/places.json.
+
+Usage: python3 scripts/fetch_places.py
+
+The places are curated in places_list.py; positions come from the UCalgary interactive map (ArcGIS) and OSM.
+x, z are world metres in the viewer's frame. precision, best first:
+- room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
+- point: a map or OSM point inside the main campus grounds. floorId only when a source states the floor.
+- building: the building's centre from data/layout.json.
+A place with none of the three is dropped.
+"""
+
+import json
+import re
+import sys
+import unicodedata
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from shapely.geometry import Point, Polygon
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_graph import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
+from build_layout import to_world  # noqa: E402  lat/lon -> world metres
+from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
+from fetch_osm import overpass  # noqa: E402
+from places_list import PLACES, SOURCES  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+FEATURES = "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/{}/FeatureServer/0/query"
+JOINED = ("MH", "MSC")  # one connected complex: sources and footprints mix the two codes
+
+
+def floor_id(floors, level):
+    """campus.json floors of one building + a level ("02", "2", "B1") -> floor id, or None."""
+    if level is None:
+        return None
+    return next((f["id"] for f in floors if f["level"].lstrip("0") == level.lstrip("0")), None)
+
+
+def slug(name, b):
+    text = unicodedata.normalize("NFKD", f"{name} {b or ''}").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def unique_ids(places):
+    seen = {}
+    for p in places:
+        base = slug(p["name"], p["b"])
+        seen[base] = seen.get(base, 0) + 1
+        p["id"] = base if seen[base] == 1 else f"{base}-{seen[base]}"
+    return places
+
+
+def map_points(features, name, details):
+    """ArcGIS features -> [(lat, lon)] of those with this exact name whose details contain `details`."""
+    out = []
+    for f in features:
+        a = {k.lower(): v for k, v in f["attributes"].items()}
+        if (a.get("name") or "").strip() == name and details in (a.get("details") or ""):
+            out.append((f["geometry"]["y"], f["geometry"]["x"]))
+    return out
+
+
+def building_of(x, z, declared, level, shapes, plan_has):
+    """Building of a world point: the declared one, the footprint it is in, or its MH/MSC twin, whichever draws
+    a space there on that level; failing that the footprint, then the declared one."""
+    hit = building_at(x, z, shapes)
+    if level:
+        for b in dict.fromkeys([declared, hit, *(JOINED if hit in JOINED else ())]):
+            if b and plan_has(b, level, x, z):
+                return b
+    return hit or declared
+
+
+class Campus:
+    """The floor plans and layout the places are put on."""
+
+    def __init__(self):
+        self.buildings = {b["id"]: b for b in json.loads((DATA / "campus.json").read_text())["buildings"]}
+        self.layout = json.loads((DATA / "layout.json").read_text())["buildings"]
+        self.shapes = footprints(list(self.buildings.values()))
+        self.cache = {}
+
+    def spaces(self, b):
+        """[(floor id, Space)] of the placed floors of b."""
+        if b not in self.cache:
+            placed = self.layout.get(b, {}).get("floors", {})
+            doc = json.loads((DATA / self.buildings[b]["file"]).read_text())
+            self.cache[b] = [(f["id"], s) for f in doc["floors"] if f["id"] in placed for s in f["spaces"]]
+        return self.cache[b]
+
+    def world(self, b, fid, points):
+        return page_to_world(self.layout[b]["floors"][fid], points)
+
+    def floor(self, b, level):
+        return floor_id(self.buildings[b]["floors"], level) if b else None
+
+    def plan_has(self, b, level, x, z):
+        want = self.floor(b, level)
+        return any(fid == want and len(s["polygon"]) > 2 and Polygon(self.world(b, fid, s["polygon"])).contains(Point(x, z))
+                   for fid, s in self.spaces(b))
+
+    def room(self, b, number):
+        """Printed room number -> (floor id, label, x, z) of the one space carrying it, or None."""
+        spaces = self.spaces(b)
+        label = match_room(b, number, spaces)
+        if label is None:
+            return None
+        fid, space = next((f, s) for f, s in spaces if s["label"] == label)
+        (x, z), = self.world(b, fid, [space["centroid"]])
+        return fid, label, x, z
+
+
+def locate(entry, campus, latlons, on_campus):
+    """A places_list entry + its fetched positions [(lat, lon, source key)] -> places (without ids)."""
+    name, kind, b, level, number, _, source = entry
+
+    def place(b, fid, label, x, z, precision, src):
+        return {"name": name, "kind": kind, "b": b, "floorId": fid, "room": label, "x": round(float(x), 1),
+                "z": round(float(z), 1), "precision": precision, "source": SOURCES[src][0]}
+
+    if number and (hit := campus.room(b, number)):
+        fid, label, x, z = hit
+        return [place(b, fid, label, x, z, "room", source)]
+    points = []
+    for lat, lon, src in latlons:
+        if not on_campus(lat, lon):
+            continue
+        (x, z), = to_world([[lat, lon]])
+        at = building_of(x, z, b, level, campus.shapes, campus.plan_has)
+        points.append(place(at, campus.floor(at, level), None, x, z, "point", src))
+    if points:
+        return points
+    if campus.layout.get(b, {}).get("status") == "placed":
+        x, z = campus.layout[b]["center"]
+        return [place(b, campus.floor(b, level), None, x, z, "building", source)]
+    return []
+
+
+def get_json(url, **query):
+    req = urllib.request.Request(f"{url}?{urllib.parse.urlencode(query)}", headers={"User-Agent": "campus-floorplan-layout"})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+def fetch():
+    """-> (ArcGIS layer name -> features, OSM ref -> (lat, lon), campus grounds polygon in lon/lat)."""
+    refs = [p[5] for p in PLACES if p[5]]
+    layers = {r[1]: None for r in refs if r[0] == "map"}
+    for layer in layers:
+        layers[layer] = get_json(FEATURES.format(layer), where="1=1", outFields="*", outSR=4326, f="json")["features"]
+    ids = {t: ",".join(r[1][1:] for r in refs if r[0] == "osm" and r[1][0] == t) for t in "nw"}
+    elements = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;(node(id:{ids['n']});way(id:{ids['w']}););out center;")
+    grounds = next(e for e in elements if e["id"] == CAMPUS)
+    points = {f"{e['type'][0]}{e['id']}": (c["lat"], c["lon"]) for e in elements if e["id"] != CAMPUS
+              for c in [e.get("center", e)]}
+    return layers, points, Polygon([(p["lon"], p["lat"]) for p in grounds["geometry"]])
+
+
+def positions(ref, layers, osm):
+    """A places_list position -> [(lat, lon, source key)]; empty when the source no longer has it."""
+    if ref is None:
+        return []
+    if ref[0] == "map":
+        return [(la, lo, "map") for la, lo in map_points(layers[ref[1]], ref[2], ref[3])]
+    if ref[0] == "osm":
+        return [(*osm[ref[1]], "osm")] if ref[1] in osm else []
+    return [ref[1:]]
+
+
+def main():
+    campus = Campus()
+    layers, osm, grounds = fetch()
+    places, notes = [], []
+    for entry in PLACES:
+        name, _, b, _, number, ref, _ = entry
+        latlons = positions(ref, layers, osm)
+        if ref and not latlons:
+            notes.append(f"position gone from source: {name} {ref}")
+        got = locate(entry, campus, latlons, lambda la, lo: grounds.contains(Point(lo, la)))
+        if number and not any(p["precision"] == "room" for p in got):
+            notes.append(f"room not on the plans: {name} {b} {number}")
+        if not got:
+            notes.append(f"dropped, nowhere to put it: {name}")
+        places += got
+    credits = [{"what": w, "source": s, "url": u} for w, s, u in SOURCES.values()]  # position and fact sources
+    keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in keys} for p in unique_ids(places)]}
+    (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+
+    listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}
+    for layer in ("Food_Services_Points", "Retail_Services", "University_Services_Points"):
+        names = sorted({n for f in layers[layer] for k, n in f["attributes"].items() if k.lower() == "name"
+                        and (layer, n.strip()) not in listed})
+        notes.append(f"on the map layer {layer} but not listed: {', '.join(names)}")
+    print("\n".join(notes))
+    for key in ("kind", "precision"):
+        counts = {v: sum(p[key] == v for p in places) for v in sorted({p[key] for p in places})}
+        print(f"{len(places)} places by {key}: {counts}")
+
+
+if __name__ == "__main__":
+    main()
