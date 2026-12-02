@@ -166,6 +166,9 @@ café each at Foothills and Downtown.
   eating areas get a service desk with a sign, and the Aquatic Centre gets one inside the pool hall.
 - A new outlet on the campus map is not added automatically. The script prints the names on the food,
   retail and service layers that `places_list.py` does not list.
+- Tables in the listed eating areas are a generic grid (`viewer/src/interior/roomProps.ts`), except the MacHall food
+  court rooms and EEEL 112, which follow photos, as does the planting in AD 109: see
+  [indoor-accuracy-food.md](indoor-accuracy-food.md#seating-and-planting-seen-in-photos).
 
 ## Credits
 
