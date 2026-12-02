@@ -82,6 +82,8 @@ export interface Actions {
   searchBuildings(q: string): { id: string; name: string; sub: string }[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
+  /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
+  here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
   clearNear(): void;
