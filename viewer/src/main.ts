@@ -18,6 +18,7 @@ import { droneView } from "./camera/drone";
 import { campusExteriors } from "./campus/exterior";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
+import { groundAt } from "./dev/groundAt";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import type { TerrainFile } from "./map/terrain";
@@ -211,8 +212,10 @@ function viewChanged(from: Mode, to: Mode) {
   walker.changed(from, to);
 }
 
-/** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus. */
+/** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
+  const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, ground);
+  if (at) return gps.fake(at.x, at.z), track.start();
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search

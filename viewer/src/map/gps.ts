@@ -1,6 +1,6 @@
 // GPS "you are here": watches the browser's position and keeps the latest fix in world metres.
 // No three.js: here.ts draws the marker; floor detection and routes from your location read position() / onPosition().
-import { latLonToWorld } from "../campus/model.ts";
+import { latLonToWorld, worldToLatLon } from "../campus/model.ts";
 
 /** A position fix: raw browser values plus world [x east, z south] metres. altitude and altitudeAccuracy are often null. */
 export interface Position {
@@ -45,6 +45,8 @@ export const position = () => last;
 export const onPosition = (f: (p: Position) => void) => (subs.add(f), () => void subs.delete(f));
 
 let watchId: number | null = null;
+/** ?dev: a fix was faked; real fixes are dropped from then on, so they cannot pull the dot back. */
+let faked = false;
 /** Start watching (call from a tap, so the permission prompt has a gesture); no-op while already watching. */
 export function watchGps(onError: (msg: string) => void) {
   if (watchId !== null) return;
@@ -52,6 +54,7 @@ export function watchGps(onError: (msg: string) => void) {
   if (!("geolocation" in navigator)) return onError("This browser cannot share your location.");
   watchId = navigator.geolocation.watchPosition(
     (p) => {
+      if (faked) return;
       last = toPosition(p.coords, p.timestamp);
       for (const f of subs) f(last);
     },
@@ -63,4 +66,12 @@ export function watchGps(onError: (msg: string) => void) {
     { enableHighAccuracy: true },
   );
 }
-export const watching = () => watchId !== null;
+export const watching = () => watchId !== null || faked;
+
+/** ?dev: a made-up fix at world x, z, as if the browser had sent it. */
+export function fakeFix(x: number, z: number, accuracy = 5) {
+  faked = true;
+  const [latitude, longitude] = worldToLatLon(x, z);
+  last = toPosition({ latitude, longitude, accuracy, altitude: null, altitudeAccuracy: null }, Date.now());
+  for (const f of subs) f(last);
+}

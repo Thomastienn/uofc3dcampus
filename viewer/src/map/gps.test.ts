@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campusBox, gpsError, inBox, onPosition, position, toPosition, watchGps, watching } from "./gps.ts";
+import { campusBox, fakeFix, gpsError, inBox, onPosition, position, toPosition, watchGps, watching } from "./gps.ts";
 import { latLonToWorld } from "../campus/model.ts";
 
 const coords = (latitude: number, longitude: number) => ({ latitude, longitude, accuracy: 8, altitude: null, altitudeAccuracy: null });
@@ -46,5 +46,25 @@ test("watchGps reports fixes, and a denial ends the watch so a later tap asks ag
   assert.equal(cleared, 1);
   assert.ok(!watching());
   assert.deepEqual(errors, [gpsError(1)]);
+  off();
+});
+
+test("fakeFix sends a fix at world x, z, counts as watching, and drops real fixes after", () => {
+  let ok: PositionCallback = () => {};
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: { watchPosition: (a: PositionCallback) => ((ok = a), 7), clearWatch: () => {} },
+  });
+  watchGps(() => {});
+  const seen: [number, number][] = [];
+  const off = onPosition((p) => seen.push([p.x, p.z]));
+  fakeFix(120, -80);
+  const p = position()!;
+  assert.ok(Math.abs(p.x - 120) < 1e-6 && Math.abs(p.z + 80) < 1e-6);
+  assert.deepEqual(latLonToWorld(p.lat, p.lon).map((v) => Math.round(v)), [120, -80]); // lat/lon match x, z
+  assert.ok(watching());
+  ok({ coords: coords(51.0447, -114.0719), timestamp: 9 } as unknown as GeolocationPosition);
+  assert.equal(seen.length, 1);
+  assert.equal(position(), p);
   off();
 });

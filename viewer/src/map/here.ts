@@ -1,6 +1,6 @@
 // "You are here": the blue position dot at the GPS fix, a disc for its accuracy, and the locate-me action.
 import * as THREE from "three";
-import { inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
+import { fakeFix, inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, watchHeading } from "./heading";
 import { ui } from "../ui/store";
 
@@ -136,6 +136,11 @@ export function locator(d: Scene) {
       if (watching() && p) return show(p);
       gps({ on: true, msg: "" });
       watchGps((msg) => gps({ on: watching(), msg }));
+    },
+    /** ?dev: put the fix at world x, z (shift-click on the map) to try the app as if standing there. */
+    fake(x: number, z: number) {
+      gps({ on: true, msg: "" });
+      fakeFix(x, z);
     },
   };
 }

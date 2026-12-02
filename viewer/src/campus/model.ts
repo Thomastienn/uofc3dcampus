@@ -12,6 +12,11 @@ export const latLonToWorld = (lat: number, lon: number): [number, number] => [
   (lon - LON0) * RAD * EARTH_R * Math.cos(LAT0 * RAD),
   -(lat - LAT0) * RAD * EARTH_R,
 ];
+/** World [x, z] metres -> [lat, lon], the inverse of latLonToWorld. */
+export const worldToLatLon = (x: number, z: number): [number, number] => [
+  LAT0 - z / (RAD * EARTH_R),
+  LON0 + x / (RAD * EARTH_R * Math.cos(LAT0 * RAD)),
+];
 
 /** World position of the model origin. glTF is already x east, y up, z south like the viewer, so no rotation. */
 export function modelPosition(m: BuildingModel): [number, number, number] {
