@@ -34,6 +34,6 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     return { ...f, group: fg };
   });
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
-  group.add(tags.building(b, entry, top));
+  tags.building(b, entry, y + top); // outside the group: the group hides behind the building's exterior model, its tag must not
   return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors };
 }

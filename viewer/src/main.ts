@@ -6,7 +6,7 @@ import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
-import { campusBox } from "./map/gps";
+import { campusBox, position } from "./map/gps";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
 import { roomsNearYou } from "./map/nearRooms";
@@ -123,6 +123,9 @@ function showExteriors() {
   const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
   exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
+  // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
+  // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
+  for (const b of campus.buildings()) b.group.visible = dev || !exteriors.visible(b.id);
   props.restack();
   renderer.shadowMap.needsUpdate = true;
   redraw();
@@ -196,9 +199,10 @@ const walker = playback(st, campus, {
 });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
+const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
 const follow = gpsFollow({
   walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: route.to, setView: (v) => cam.go(v),
-  floor: () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; },
+  floor: trackedFloor,
 });
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
@@ -214,7 +218,7 @@ function viewChanged(from: Mode, to: Mode) {
 
 /** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
-  const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, ground);
+  const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   if (at) return gps.fake(at.x, at.z), track.start();
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
@@ -279,6 +283,10 @@ bind({
   searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: route.to,
+  here: () => {
+    const p = position(), { gps } = ui.get();
+    return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
+  },
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,

@@ -157,6 +157,7 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
   const rooms = norm(q) ? actions.search(q) : [];
   // worked out once on open, so a new fix does not reorder the list under the user's finger
   const [near, setNear] = useState<Spot[]>([]);
+  const [here] = useState(actions.here);
   useEffect(() => (setNear(actions.nearYou()), actions.clearNear), []);
   const fixed = ui.get().gps.fixed;
   return (
@@ -170,6 +171,7 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
             : <Text color="secondary">Nothing matches “{q}”.</Text>}
         </VStack>
       )}
+      {!norm(q) && here && <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>}
       {!norm(q) && near.length > 0 && (
         <VStack gap={1}>
           <Text color="secondary">Near you: pick the room whose number you can see on a door.</Text>
