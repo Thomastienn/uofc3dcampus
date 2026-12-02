@@ -20,7 +20,8 @@ Floors neither can place get a hand-set shift to another floor in data/layout_ma
 
 That fixes buildings relative to each other only. Each linked group is then shifted onto the
 real map: data/osm.json (scripts/fetch_osm.py) has OpenStreetMap footprints, world = local metres
-around LAT0/LON0. Pages without a scale bar (raster plans) need a fit in data/raster_fit.json
+around LAT0/LON0. The shift starts from the median bbox-centre difference and is refined to the best
+overlap of the group's ground-floor outlines with their OSM polygons (scripts/anchor.py). Pages without a scale bar (raster plans) need a fit in data/raster_fit.json
 (scripts/fit_raster.py); without one they are left out rather than drawn at a guessed scale.
 
 Each placed floor also gets y: metres above its building's ground floor (G1, else 01), STOREY per
@@ -33,6 +34,9 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from shapely.geometry import Polygon
+
+import anchor
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -46,6 +50,7 @@ RASTER_MPP = 0.15  # assumed m/pt to size a building with no scale and no OSM fo
 GAP = 150.0  # m between main campus and the buildings beside it
 ROW = 1500.0  # m, row width for buildings beside the main campus
 LAT0, LON0 = 51.078, -114.13  # world origin (main campus), x east, y south
+MAIN_Y = (-1500.0, 1000.0)  # m, main campus band; Foothills/Spy Hill are out of scope, keep the bbox anchor
 EARTH_R = 6371008.8  # m
 STOREY = 4.0  # m between floors when FLOOR_Y has no entry
 FLOOR_Y = {}  # floor id -> m above its building's ground floor, where the plans' storey count is wrong
@@ -76,6 +81,13 @@ def osm_boxes():
         w = to_world(d["ring"])
         boxes[b] = [*w.min(axis=0), *w.max(axis=0)]
     return boxes
+
+
+def osm_shapes():
+    """Building id -> OSM footprint polygon in world metres."""
+    p = DATA / "osm.json"
+    return {b: Polygon(to_world(d["ring"])).buffer(0)
+            for b, d in json.loads(p.read_text())["buildings"].items()} if p.exists() else {}
 
 
 def raster_fits():
@@ -114,7 +126,7 @@ def load():
             floors.append({"id": f["id"], "mpp": f["scale"]["metersPerPoint"], "page": f["pageSize"],
                            "frame": frame["bbox"] if frame else None, "fp": largest("building_footprint"),
                            "outline": largest("floor_outline"), "nbs": nbs, "order": f["order"],
-                           "stairs": {k: c for k, c in keys if n[k] == 1}})
+                           "stairs": {k: c for k, c in keys if n[k] == 1}, "shape": anchor.outline(f)})
         out[b["id"]] = {"ids": b["ids"], "floors": floors}
     return out
 
@@ -227,9 +239,10 @@ def stair_ties(pages):
     return ties
 
 
-def layout(blds, cen, origin, comp, ref, osm={}, fits={}):
+def layout(blds, cen, origin, comp, ref, osm={}, fits={}, shapes={}):
     """World positions. A group with an OSM footprint moves onto it; without OSM the main group is
-    centred on 0 and the rest wait in rows east of it. Unscaled pages need a raster fit."""
+    centred on 0 and the rest wait in rows east of it. Unscaled pages need a raster fit.
+    shapes (OSM polygons) refine a group's shift to the best overlap of its ground floors."""
     def bsize(b):
         if b in ref:
             return ref[b]
@@ -258,7 +271,11 @@ def layout(blds, cen, origin, comp, ref, osm={}, fits={}):
     for g in groups.values():
         d = [centre(osm[b]) - cen[b] for b in g if b in osm]
         if d:
-            shift.update({b: np.median(d, axis=0) for b in g})
+            s = np.median(d, axis=0)
+            pairs = [(p, shapes[b]) for b in g if b in shapes and (p := anchor.ground(blds[b]["floors"], origin))]
+            if pairs and MAIN_Y[0] < np.median([centre(osm[b])[1] for b in g if b in osm]) < MAIN_Y[1]:
+                s = anchor.best_shift(*zip(*pairs), s)
+            shift.update({b: s for b in g})
             anchored.update(g)
     main = groups.pop(0)
     if main[0] not in anchored:
@@ -298,7 +315,7 @@ def main():
     manual = DATA / "layout_manual.json"
     cen, origin, comp, resid, nobs, ref, dropped = solve(blds, manual=json.loads(manual.read_text()) if manual.exists() else None)
     osm = osm_boxes()
-    world = layout(blds, cen, origin, comp, ref, osm, raster_fits())
+    world = layout(blds, cen, origin, comp, ref, osm, raster_fits(), osm_shapes())
     for page, n, res in dropped:
         print(f"dropped {page} -> {n}: {res:.1f} m")
     print(f"{'bldg':6} {'comp':>4} {'nObs':>4} {'resid':>6} {'osm_m':>6}  status")

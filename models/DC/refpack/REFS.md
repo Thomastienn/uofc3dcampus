@@ -30,8 +30,8 @@ residence viewbook, the UCalgary digital collections (blocked to curl).
 
 ## Plans
 
-- F01 outline vs OSM IoU 0.84; the sheet sits ~3.3 m south of OSM (centroid offset
-  (-0.15, -3.26) m). The satellite agrees with OSM, so OSM is trusted and the plan is not
+- F01 outline vs OSM IoU 0.93; the sheet footprint centroid is within 0.4 m of OSM (offset
+  (0.34, -0.27) m). The satellite agrees with OSM, so OSM is used and the plan is not
   used for placement.
 - F02 is a 452 m2 octagonal mezzanine inside the central drum [plan].
 - B1 is a full basement with tunnels N (International House) and S [plan]; below grade, not

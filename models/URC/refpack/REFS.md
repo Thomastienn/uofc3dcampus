@@ -39,11 +39,12 @@ which is 22.7 m above the N grade. Struct 1376839 is a separate 5 m outbuilding 
 
 ## Plans and placement
 
-- extract_plans: footprint/OSM IoU 0.884 (F02-F04), F01 outline/OSM 0.889. OK.
-- The plan sheets are stretched about 7 % in y against OSM and the aerials: plan N edge +3 m,
-  S edge -2 to -4 m. OSM rules the footprint (both aerials agree with it; the Bing roof shadows
-  show it is near-nadir). Plan-only features are mapped with y_osm = 0.9365 * y_plan + 0.52.
-- B1 (fixed layout.json, IoU 0.73) runs about 2 m N of the W two N faces, partly under the N glazing strips.
+- extract_plans: footprint/OSM IoU 0.911 (F02-F04), F01 outline/OSM 0.918. OK.
+- The plan sheets are stretched about 7 % in y against OSM and the aerials: plan N edge +5.6 m,
+  S edge -0.2 m, and sit 1.1 m E. OSM rules the footprint (both aerials agree with it; the Bing
+  roof shadows show it is near-nadir). Plan-only features are mapped with
+  y_osm = 0.9365 * y_plan - 2.06, x_osm = x_plan - 1.1.
+- B1 (fixed layout.json, IoU 0.78) runs about 4.8 m N of the W two N faces, partly under the N glazing strips.
 
 ## Massing
 

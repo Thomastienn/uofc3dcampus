@@ -21,7 +21,7 @@ See `../refs/SOURCES.md` for URLs and licences.
 | ref1_thivierr.jpg | CC BY-SA 3.0 | SE face, entrance bay, from ~21 m, ground | Band heights, pilaster size and 12 m bay, portal (camera set by hand) |
 | ref2_thivierr.jpg | CC BY-SA 3.0 | SE face, from the approach walk | Storey count (ground + 3) |
 | ref3_supadawg.jpg | CC BY-SA 3.0 | SE face entrance, close | Portal detail |
-| ref4_aerial_qyd.jpg | CC BY 2.5 | Oblique aerial from the S (~2007) | Massing, roof, skylight, SW face, link; camera fitted (rms 9.2 px) |
+| ref4_aerial_qyd.jpg | CC BY 2.5 | Oblique aerial from the S (~2007) | Massing, roof, skylight, SW face; camera fitted (rms 9.2 px) |
 | view_only/vo_uc_hero.jpg | ARR | SE face entrance, solid short end | Short faces are mostly solid precast |
 | view_only/vo_uc_011A0561.jpg | ARR | Interior atrium | Glazed gable skylight over the full length |
 
@@ -74,8 +74,7 @@ Level-2 link leaves this face near the W end [plan F02, seen ref4].
   Ridge height [inferred]. Skylight end gables as metal [inferred].
 - White membrane roof [seen ref4]. Small rooftop units not modelled.
 
-**Level-2 link to the Education Tower**: outline from F02 [plan], z 3.9-8.3, ribbon windows
-[inferred from ref4, far], no piers modelled [inferred].
+**Level-2 link to the Education Tower**: not part of this model; it is `models/BR_EDT_SH`.
 
 ## Open question: SE ground projection (not modelled)
 

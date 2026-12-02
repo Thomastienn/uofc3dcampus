@@ -18,16 +18,17 @@ ma1 (from SE), gab3 (from SW), uc_hero (E end), sat (roof).
 
 ## Plan placement (warning)
 
-`extract_plans.py` IoU vs OSM (after the layout.json fix): 01 0.82, 02-04 0.73-0.78, B1 0.80, P1 0.23. The sheets are
-shifted, not wrongly shaped. Offsets that move each sheet onto the OSM edges and the roof view:
+`extract_plans.py` IoU vs OSM (layout.json anchored by polygon overlap): 01 0.98, 02 0.83, 03-04 0.88,
+B1 0.96, P1 0.23. Only P1 is shifted, not wrongly shaped. Offsets that move each sheet onto the
+OSM edges and the roof view:
 
 | Sheet | Shift (x, y) m | Evidence |
 |---|---|---|
-| 01, B1 | (+2.6, +1.9) | all four outer edges then sit on OSM |
-| 02-04 | (+2.6, +2.2) | E end 53.7, SE block W face -4.8 [sat -4.4], S face -20.3, N face 20.9 |
-| P1 | (+10.3, +2.3) | penthouse box edges in the roof view |
+| 01, B1 | none (< 0.3) | all four outer edges sit on OSM |
+| 02-04 | none (< 0.3) | E end 53.7, SE block W face -4.8 [sat -4.4], S face -20.3, N face 20.9 |
+| P1 | (+7.6, +0.3) | penthouse box edges in the roof view |
 
-`build.py` uses rings snapped to OSM with these shifts; `outlines.json` keeps the raw values.
+`build.py` uses rings snapped to OSM (and P1 with this shift); `outlines.json` keeps the raw values.
 
 ## Massing
 

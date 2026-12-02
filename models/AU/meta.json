@@ -1,0 +1,33 @@
+{
+  "building": "AU",
+  "centroid_latlon": [
+    51.074965,
+    -114.134137
+  ],
+  "height_m": 31.0,
+  "triangles": 1801,
+  "bytes": 35368,
+  "bytes_with_texture": 195500,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/392876765",
+  "name": "Aurora Hall",
+  "levels": {
+    "level2_z": 3.2,
+    "roof_z": 26.8,
+    "plant_z": 31.0,
+    "skirt_z": -0.76
+  }
+}

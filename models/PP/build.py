@@ -32,29 +32,29 @@ GROUND_Z = {"ref1_n": -3.2, "ref2_nw": -1.2}   # render ground at the local grad
 
 
 # -------------------------------------------------------------------- BUILD ----
-# Footprint: plan 01 outline (refpack/plans/outlines.json) moved by SHIFT. The raw plan sits
-# 1.5 m west / 2 m south of OSM way/25619408 (IoU 0.777); SHIFT is the best-IoU translation
-# (0.860). OSM itself cuts the south wing ~4 m short of the roof seen in imagery, so the plan
+# Footprint: plan 01 outline (refpack/plans/outlines.json) moved by SHIFT. layout.json anchors
+# CDC + PP as one group (best fit on CDC), which leaves the PP plan ~1.2 m east of OSM
+# way/25619408 (IoU 0.855); SHIFT keeps the earlier best-IoU placement (0.860). OSM itself cuts the south wing ~4 m short of the roof seen in imagery, so the plan
 # shape is used, not the OSM ring.
 # Heights (refpack/REFS.md): City of Calgary 3D Buildings (LiDAR) struct 1401353 gives roof max
 # 1123.28 m at the north block's south edge, ground 1115.41 m at the wing entrance (= floor 01)
 # and 1111.40 m at the north block's south-east corner. So the north block parapet tops out at
 # +7.8 m and the site falls ~4 m to the north-east: B1 stands at grade on the east lot and along
 # the east end of the north face (B1 windows in the KartaView north-face photos).
-SHIFT = (1.5, 2.0)
+SHIFT = (-1.17, 0.28)
 N_ROOF, S_ROOF, PAR = 7.3, 4.5, 0.5   # high-bay north block (LiDAR), office wing [inferred], parapet
 B1 = -4.1                             # B1 floor / east-lot grade (LiDAR ground min 1111.4 m)
 S_BASE = -0.6                         # wing south side and vestibule: grade ~= floor 01
 HEIGHT = N_ROOF + PAR                 # 7.8 m; LiDAR max is at the parapet, so rooftop units stay below it
 AGG = (0.76, 0.75, 0.72)              # exposed-aggregate precast, warm grey (dock and north-face photos)
 
-NORTH = [(11.97, 40.36), (-34.93, 41.13), (-35.58, 2.43), (-4.29, 2.08), (5.36, 1.72), (11.32, 1.67)]
+NORTH = [(14.64, 42.08), (-32.26, 42.85), (-32.91, 4.15), (-1.62, 3.80), (8.03, 3.44), (13.99, 3.39)]
 # connector + office wing; first/last points pushed 0.3 m into the north block (no shared wall)
-SOUTH = [(-4.29, 2.4), (-4.32, 0.83), (-5.28, 0.84), (-5.39, -5.53), (-4.42, -5.55), (-4.44, -6.75),
-         (-6.58, -6.72), (-6.64, -10.01), (-7.81, -9.98), (-7.96, -19.38), (-5.26, -19.43),
-         (-5.32, -22.81), (2.76, -22.93), (7.15, -23.02), (38.11, -23.52), (38.17, -20.14),
-         (40.87, -20.18), (41.03, -11.09), (39.85, -11.08), (39.91, -7.69), (5.22, -7.12), (5.36, 2.05)]
-VEST = [(2.71, -26.25), (7.09, -26.32), (7.13, -22.8), (2.75, -22.7)]   # 100Z entrance vestibule
+SOUTH = [(-1.62, 4.12), (-1.65, 2.55), (-2.61, 2.56), (-2.72, -3.81), (-1.75, -3.83), (-1.77, -5.03),
+         (-3.91, -5.00), (-3.97, -8.29), (-5.14, -8.26), (-5.29, -17.66), (-2.59, -17.71),
+         (-2.65, -21.09), (5.43, -21.21), (9.82, -21.30), (40.78, -21.80), (40.84, -18.42),
+         (43.54, -18.46), (43.70, -9.37), (42.52, -9.36), (42.58, -5.97), (7.89, -5.40), (8.03, 3.77)]
+VEST = [(5.38, -24.53), (9.76, -24.60), (9.80, -21.08), (5.42, -20.98)]   # 100Z entrance vestibule
 
 
 def sh(pts):
@@ -71,11 +71,11 @@ def build():
     # full-height pilasters, projecting fascia band at the top [seen: north and west faces]
     mk.extrude(B, north, [(B1, nt, "cream_precast", AGG)], roof=None, rng=rng, jit=(0.93, 1.0))
     mk.parapet(B, north, N_ROOF, h=PAR, t=0.3, outer=None, inner="cream_precast", cap="grey_mid")
-    west = mk.Wall(B, *sh([(-34.93, 41.13), (-35.58, 2.43)]))  # u runs north -> south
-    east = mk.Wall(B, *sh([(11.32, 1.67), (11.97, 40.36)]))    # u runs south -> north
-    nwall = mk.Wall(B, *sh([(11.97, 40.36), (-34.93, 41.13)]))  # u runs east -> west
-    swall = mk.Wall(B, *sh([(-35.58, 2.43), (-4.29, 2.08)]))   # u runs west -> east
-    sel = mk.Wall(B, *sh([(5.36, 1.72), (11.32, 1.67)]))                # south wall east of the connector
+    west = mk.Wall(B, *sh([(-32.26, 42.85), (-32.91, 4.15)]))  # u runs north -> south
+    east = mk.Wall(B, *sh([(13.99, 3.39), (14.64, 42.08)]))    # u runs south -> north
+    nwall = mk.Wall(B, *sh([(14.64, 42.08), (-32.26, 42.85)]))  # u runs east -> west
+    swall = mk.Wall(B, *sh([(-32.91, 4.15), (-1.62, 3.80)]))   # u runs west -> east
+    sel = mk.Wall(B, *sh([(8.03, 3.44), (13.99, 3.39)]))                # south wall east of the connector
     for W, L in ((nwall, 46.9), (west, 38.7), (east, 38.7), (swall, 31.3), (sel, 6.0)):
         W.box(-0.3, L + 0.3, nt - 1.0, nt, 0.0, 0.35, "cream")          # fascia band
     for u in (5.8, 11.6, 17.4, 23.2, 29.0, 34.8, 40.6):                 # north-face pilasters
@@ -100,13 +100,13 @@ def build():
     mk.extrude(B, south, [(B1, 0, "cream_precast", AGG), (0, 3.8, "precast_punched_25", AGG), (3.8, st, "cream_precast", AGG)],
                roof=None, rng=rng, jit=(0.93, 1.0))
     mk.parapet(B, south, S_ROOF, h=PAR, t=0.3, outer=None, inner="cream_precast", cap="grey_mid")
-    mk.Wall(B, *sh([(39.91, -7.69), (5.22, -7.12)])).quad(1.0, 33.7, -3.4, -1.0, "precast_punched_25", off=0.03, tint=AGG)
+    mk.Wall(B, *sh([(42.58, -5.97), (7.89, -5.40)])).quad(1.0, 33.7, -3.4, -1.0, "precast_punched_25", off=0.03, tint=AGG)
     mk.prism(B, mk.rect(0.3, -10.7, 3.3, 2.5), S_ROOF, S_ROOF + 1.5, "louvre_mech", top="metal_light")
     mk.prism(B, mk.rect(-2.5, -8.6, 2.0, 1.8), S_ROOF, S_ROOF + 1.0, "louvre_mech", top="metal_light")
 
     # south entrance vestibule [inferred glazing]
     mk.extrude(B, vest, [(S_BASE, 0, "concrete"), (0, 3.2, "cream_precast", AGG)], roof="roof_membrane")
-    mk.Wall(B, *sh([(2.71, -26.25), (7.09, -26.32)])).quad(0, None, 0.0, 2.8, "storefront", off=0.03)
+    mk.Wall(B, *sh([(5.38, -24.53), (9.76, -24.60)])).quad(0, None, 0.0, 2.8, "storefront", off=0.03)
     return mk.finish(B, CODE)
 
 
@@ -116,7 +116,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm_note="OSM way/25619408 (ODbL) frame; footprint = UCalgary plan 01 outline shifted (+1.5, +2.0) m",
+                         osm_note="OSM way/25619408 (ODbL) frame; footprint = UCalgary plan 01 outline shifted (-1.17, +0.28) m",
                          heights="north block parapet 7.8 m (City of Calgary 3D Buildings LiDAR, struct 1401353); office wing 5.0 m inferred; B1 exposed to -4.1 m on the north-east")
     if render:
         ground = mk.render_setup()[0]

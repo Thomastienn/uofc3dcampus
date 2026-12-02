@@ -71,8 +71,7 @@ wing and the NE annex, so this is expected), 15 0.099, B1 0.616 (the basement ru
   which is really the SW end of this wing. EDT's wing therefore stops 0.05 m off EDC's wall above
   4.25 m and 4.05 m off it below; no shared volume, no coplanar faces.
 - NE annex under the SH link: one storey to 3.8 m, grey glazing [plan; height and cladding
-  inferred]. The SH link itself (z 3.9-8.3) is modelled in full by SH (its end reaches ~0.6 m
-  into the tower), so EDT adds no link geometry.
+  inferred]. The skybridge itself is `models/BR_EDT_SH`; its soffit rests on this annex roof.
 
 ## Cameras
 

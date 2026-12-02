@@ -5,7 +5,8 @@ import { graph, landmarks, route, type Graph, type Landmarks } from "./alt.ts";
 export interface Place { id: string; floorId: string; x: number; z: number }
 
 /** Route preferences: how much more each thing costs than plain corridor walking, as a fraction (0.5 = 50% more);
- *  Infinity = never use it. `rooms` prices walking through a room, `stairs` stairs and outdoor steps, `outdoor` any outdoor edge. */
+ *  Infinity = never use it. `rooms` prices walking through a room (any edge into a room but the route's own two), `stairs`
+ *  stairs and outdoor steps, `outdoor` any outdoor edge. */
 export interface Prefs { outdoor: number; stairs: number; rooms: number }
 
 const STAIR = 12 / 4, LIFT = 20 / 4; // per metre of rise: a 4 m storey by stairs costs 12 m, by elevator 20 m (with the wait)
@@ -13,9 +14,12 @@ const STAIR = 12 / 4, LIFT = 20 / 4; // per metre of rise: a 4 m storey by stair
 /** Edge cost with nothing avoided: the lowest any Prefs prices it, so landmarks built on it stay lower bounds for all. */
 const base = (e: NavEdge) => (e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.meters);
 
+/** Rooms on Never cost this much more, not Infinity: a quarter of rooms open only off another room, so must stay reachable. */
+export const NEVER_ROOMS = 100;
+
 /** Edge cost on Prefs; Infinity = not usable. Stairs and OSM steps are the inaccessible edges. */
-function cost(e: NavEdge, outdoor: boolean, p: Prefs): number {
-  const x = (e.room ? 1 + p.rooms : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + p.outdoor : 1);
+function cost(e: NavEdge, outdoor: boolean, room: boolean, p: Prefs): number {
+  const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + p.outdoor : 1);
   return x === Infinity ? Infinity : base(e) * x; // a 0 m edge times Infinity would be NaN
 }
 
@@ -28,6 +32,9 @@ export function navigator(nav: NavGraph) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
   const ends = nav.edges.map((e) => [idx.get(e.from)!, idx.get(e.to)!]);
   const outdoor = ends.map(([a, b]) => nav.nodes[a].floorId === "outdoor" || nav.nodes[b].floorId === "outdoor");
+  // through a room: a room-to-room door, or a room's door onto a corridor (unflagged, so a hall with two doors was a free shortcut)
+  const space = nav.nodes.map((n) => n.kind === "space");
+  const room = nav.edges.map((e, i) => !!e.room || space[ends[i][0]] || space[ends[i][1]]);
   let g: Graph | undefined, lm: Landmarks | undefined;
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time
   const priced = (p: Prefs) => {
@@ -36,7 +43,7 @@ export function navigator(nav: NavGraph) {
     const key = `${p.outdoor},${p.stairs},${p.rooms}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = nav.edges.map((e, i) => cost(e, outdoor[i], p)), w = new Float32Array(g.w.length);
+      const c = nav.edges.map((e, i) => cost(e, outdoor[i], room[i], p)), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -55,8 +62,17 @@ export function navigator(nav: NavGraph) {
   return (from: Place, to: Place, prefs: Prefs): { meters: number; outside: number; stairs: number; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
-    const { g, lm } = priced(prefs);
-    const r = route(g, lm, s, t);
+    const { g: pg, lm } = priced(prefs);
+    // the route's own rooms are left, not walked through: their doors cost plain walking for this query
+    const w = pg.w.slice();
+    for (const v of [s, t])
+      if (space[v])
+        for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
+          const i = pg.id[k], u = pg.to[k], c = cost(nav.edges[i], outdoor[i], false, prefs);
+          w[k] = c;
+          for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c;
+        }
+    const r = route({ ...pg, w }, lm, s, t);
     if (!r) return null;
     let meters = 0, outside = 0, stairs = 0;
     for (const i of r.edges) {

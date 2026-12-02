@@ -1,0 +1,29 @@
+{
+  "building": "CD",
+  "centroid_latlon": [
+    51.0760013,
+    -114.1374598
+  ],
+  "height_m": 18.85,
+  "triangles": 7468,
+  "bytes": 131048,
+  "bytes_with_texture": 291180,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 2,
+  "osm": "way/25619413",
+  "name": "Cascade Hall",
+  "ground_floor_z": -1.15,
+  "notes": "OSM: 5 levels, 20 m. Faces other than the south entrance front are partly inferred. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
+}

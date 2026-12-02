@@ -1,0 +1,37 @@
+{
+  "building": "BR_EDT_SH",
+  "centroid_latlon": [
+    51.0771925,
+    -114.1257113
+  ],
+  "height_m": 8.36,
+  "triangles": 162,
+  "bytes": 4944,
+  "bytes_with_texture": 165076,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/106778987",
+  "name": "Education Tower - Scurfield Hall skybridge",
+  "joins": {
+    "EDT": "02",
+    "SH": "2 (meets the SH model's wall mid-storey, see REFS)"
+  },
+  "levels": {
+    "soffit_z": 3.96,
+    "deck_z": 4.41,
+    "roof_z": 8.01,
+    "viewer_ground_y_at_origin": -1.76
+  }
+}

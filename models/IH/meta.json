@@ -1,0 +1,32 @@
+{
+  "building": "IH",
+  "centroid_latlon": [
+    51.0761453,
+    -114.1328926
+  ],
+  "height_m": 23.0,
+  "triangles": 2832,
+  "bytes": 57008,
+  "bytes_with_texture": 217140,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/273190755",
+  "name": "International House",
+  "levels": {
+    "level2_z": 4.2,
+    "roof_z": 23.0,
+    "skirt_z": -2.03
+  }
+}

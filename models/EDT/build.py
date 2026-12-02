@@ -161,7 +161,7 @@ def build():
     ground = mk.ring(clip([into_tower(g01[0])] + g01[1:-1] + [into_tower(g01[-1])], 4.05))
     mk.extrude(B, ground, [(0, Z1, "storefront")], roof="roof_membrane")
 
-    # NE annex under the Scurfield Hall link (F01); SH models the whole link (z 3.9-8.3)
+    # NE annex under the Scurfield Hall link (F01); BR_EDT_SH models the link above
     ne_in = (-0.868, -0.497)
     annex = mk.ring([(13.9 + ne_in[0] * 0.5, 3.2 + ne_in[1] * 0.5), (17.5, 4.0), (12.1, 13.3),
                      (9.6 + ne_in[0] * 0.5, 10.6 + ne_in[1] * 0.5)])
@@ -177,7 +177,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          name="Education Tower",
                          notes="F15 penthouse moved by (-12.2, -2.45) m to the Esri roof position; "
-                               "entrance wing clipped against EDC; SH models the NE link")
+                               "entrance wing clipped against EDC; BR_EDT_SH models the NE link")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

@@ -24,5 +24,5 @@
   "refs": 1,
   "osm": "way/4973049",
   "name": "Education Tower",
-  "notes": "F15 penthouse moved by (-12.2, -2.45) m to the Esri roof position; entrance wing clipped against EDC; SH models the NE link"
+  "notes": "F15 penthouse moved by (-12.2, -2.45) m to the Esri roof position; entrance wing clipped against EDC; BR_EDT_SH models the NE link"
 }

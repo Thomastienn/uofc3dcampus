@@ -25,8 +25,8 @@ REFS = 3                        # committable reference photos in refs/
 CAMERAS = {}
 
 # -------------------------------------------------------------------- BUILD ----
-# Plans are shifted +7.47 m E, +2.63 m N onto the OSM rectangle (the plan sheets sit ~7.7 m west
-# of OSM; IoU 0.79 -> see REFS.md). OSM traces the roof overhang, ~0.7 m outside the walls.
+# Plans are shifted +1.20 m E, +0.67 m N, which centres the floor 02-05 rectangle in the OSM
+# rectangle (layout.json still leaves the sheets ~1.4 m south-west; IoU 0.84-0.89 -> see REFS.md). OSM traces the roof overhang, ~0.7 m outside the walls.
 X0, X1, Y0, Y1 = -56.9, 55.7, -24.9, 13.6     # curtain-wall line, floors 02-05 [plan]
 OV = 0.7                                      # roof overhang to the OSM outline [sat]
 G = 5.8                                       # ground storey [section 2 ratio 1.2 x upper; photo fits]
@@ -96,7 +96,7 @@ def low_parts(B):
 
 def roof_parts(B):
     P = O["floors"]["P1"]["polygons"]
-    sh = lambda r: mk.ring([(x + 7.47, y + 2.63) for x, y in r])
+    sh = lambda r: mk.ring([(x + 1.20, y + 0.67) for x, y in r])
     for poly in P:
         r = sh(poly["exterior"])
         xs = [p[0] for p in r]
