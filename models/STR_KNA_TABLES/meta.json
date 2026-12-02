@@ -1,0 +1,28 @@
+{
+  "building": "STR_KNA_TABLES",
+  "centroid_latlon": [
+    51.0772626,
+    -114.1322507
+  ],
+  "height_m": 0.47,
+  "triangles": 1296,
+  "bytes": 17808,
+  "bytes_with_texture": 177940,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/12259750117",
+  "name": "Picnic tables (Kinesiology plaza)",
+  "note": "positions from a camera fitted to a June 2026 photosphere and the satellite view, about 0.4 m"
+}
