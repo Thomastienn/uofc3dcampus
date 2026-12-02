@@ -1,15 +1,15 @@
 // Fit-out of the places of one floor (data/places.json): counters, shelves and desks (gyms: recProps.ts) inside the room a place's
 // point falls in, from models/_interior/build_places.py and models/_props. Pure, run offline by bake.ts.
-// The layouts are generic: no source says where the furniture really stands. Visual only: navigation ignores it.
+// Positions are approximate: no source says where the furniture really stands. Visual only: navigation ignores it.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
-import { backDepth, brandColour, FOOD_SIZE, isLounge, lounge, outlet, shop, type Kit } from "./foodProps.ts";
+import { backDepth, brandColour, FOOD_SIZE, isLounge, isSelfServe, lounge, outlet, selfServe, shop, type Kit } from "./foodProps.ts";
 import { obb } from "./props.ts";
 import { isRec } from "./recProps.ts";
 import { isSeating } from "./roomProps.ts";
 
-const STALL_MAX = 130; // m2, a food room up to this is one counter outlet; larger is a lounge or restaurant with tables
+const STALL_MAX = 130; // m2, a food room up to this is one counter outlet; larger may be a lounge or dining hall
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)
 const ATM_GAP = 1; // m, between machine centres
 
@@ -106,21 +106,23 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     list.forEach((p, i) => {
       const a = (i - (list.length - 1) / 2) * slot;
       if (p.kind === "food" || p.kind === "cafe") {
-        if (area(s.poly) <= STALL_MAX) return outlet(kit, p, f, a, -d / 2 + 0.4, Math.max(-d / 2 + 1.8, d / 2 - 1.2), Math.max(1.2, Math.min(4, slot - 0.5)), s.poly);
+        if (area(s.poly) <= STALL_MAX || isSelfServe(p))
+          return (isSelfServe(p) ? selfServe : outlet)(kit, p, f, a, -d / 2 + 0.4, Math.max(-d / 2 + 1.8, d / 2 - 1.2), Math.max(1.2, Math.min(4, slot - 0.5)), s.poly);
         if (isLounge(p)) return lounge(kit, p, f, a, slot, d, s.poly);
         const cw = Math.min(5.4, slot * 0.6), back = backDepth(kit, f, a, cw, d, 1.7, s.poly), from = back + 2.5; // seating starts here
         outlet(kit, p, f, a, back, back + 1.7, cw, s.poly);
+        if (!/landing/i.test(p.name)) return; // only the dining hall certainly seats people in the counter's own room
         const seats: Frame = { ...f, ...(([px, pz]) => ({ x: px, z: pz }))(world(f, a, (from + d / 2) / 2)) };
         let n = 0;
         grid(seats, slot, d / 2 - from, 2.8, 2.8, (u, v) => void (n < 12 && put("table", seats, u, v, s.poly) && n++));
       } else if (p.kind === "shop") {
         shop(kit, p, f, a, slot, d, s.poly);
-      } else if (isSeating(p)) {
+      } else if (isSeating(p) || /q centre/i.test(p.name)) { // Q Centre: a lounge, no service desk confirmed
         header(p, f, a, Math.min(d / 2 - 1.4, 1.5), Math.min(2.6, Math.max(1.2, slot - 0.3))); // tables: roomProps.ts
       } else {
         const front = Math.min(d / 2 - 1.4, 1.5);
         put("desk", f, a, front, null, { turn: 0 });
-        if (/library/i.test(p.name))
+        if (/law library|doucette|gallagher/i.test(p.name)) // libraries with a confirmed collection on this floor
           for (let c = -d / 2 + 0.8; c <= front - 2.2; c += 1.6)
             for (let u = -Math.floor((slot - 1) / 2) / 2; u <= Math.floor((slot - 1) / 2) / 2; u++) put("bookshelf", f, a + u, c, s.poly);
         header(p, f, a, front + 0.5, Math.min(2.6, Math.max(1.2, slot - 0.3)));
