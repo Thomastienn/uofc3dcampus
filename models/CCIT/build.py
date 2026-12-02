@@ -41,10 +41,10 @@ CAMERAS = {}
 # -------------------------------------------------------------------- BUILD ----
 # Massing (refpack/REFS.md): OSM footprint split into
 #   WS    glazed west strip of the wing (x < -24.9, ends in the S "tower"), taller than the wing
-#   TALL  rest of the wing + neck + NW block, 3 storeys (floor 03 plan, shifted -24.2, -0.68 m onto OSM)
+#   TALL  rest of the wing + neck + NW block, 3 storeys (floor 03 plan, shifted +0.9, -0.27 m onto OSM)
 #   LOW   south/east ring of the east block, 2 storeys (floors 01-02)
 #   HB    high-bay volume over the floor 01/02 slab hole, raised to the wing roof (aerial oblique)
-#   P1    4th-level penthouse strip on the wing + box on the NW block (P1 plan, shifted -21.4, -5.67 m)
+#   P1    4th-level penthouse strip on the wing + box on the NW block (P1 plan, shifted +0.9, -0.25 m)
 # Rings below are OSM way/270493215 (ODbL) clipped with shapely, rounded to 1 cm.
 # Heights from KartaView ref2/ref3 (S face, ratios to the 3-storey grey part, see REFS.md).
 S = 4.5                         # storey height
@@ -166,8 +166,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          osm="way/270493215", name="Calgary Centre for Innovative Technology",
-                         notes="Plan sheets 03 and P1 misplaced in layout.json (03 ~25 m east); "
-                               "corrected in build.py. Heights from KartaView S-face photos (ratios); north and east faces inferred.")
+                         notes="Plan sheets 03 and P1 nudged ~0.9 m onto OSM in build.py. Heights from KartaView S-face photos (ratios); north and east faces inferred.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

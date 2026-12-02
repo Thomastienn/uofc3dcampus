@@ -48,7 +48,7 @@ roof 1161.3, and a 9.5 m structure 4893 north of the N corner).
 | 01 | 2439 | 0.819 (footprint 0.979) | ground floor recessed 3-4 m on SW, SE, NE; walls of the ground storey [plan] |
 | 02 | 2980 | 0.979 | full rectangle 70.8 x 42.3 m, axis 29.5 deg; upper box [plan] |
 | 03 | 2980 | 0.979 | same as 02 [plan] |
-| 04 | 127 | 0.043 | penthouse outline. **Misplaced**: vertex mean (-2.5, -14.8). Shape and angle match the satellite (16.3 x 7.7 m). Pass 1 moved it by (+10.5, -17.1) m; an Esri overlay at 0.15 m/px showed that left it 3.8 m ENE of the real box, so build.py now moves it by (+7.1, -16.8) m (vertex mean to (4.6, -31.6), roof-box centre (4.4, -29.3)) |
+| 04 | 127 | 0.043 | penthouse outline. Vertex mean (7.5, -32.1). Shape and angle match the satellite (16.3 x 7.7 m). An Esri overlay at 0.15 m/px puts the real box ~2.9 m W of that, so build.py recentres it (vertex mean to (4.6, -31.6), roof-box centre (4.4, -29.3)) |
 
 ## Massing
 

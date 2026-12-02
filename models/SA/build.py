@@ -57,10 +57,8 @@ PIER = (0.93, 0.92, 0.88)       # light precast piers (ref1 beige in low sun, vo
 SPANDREL = (0.62, 0.68, 0.72)   # blue-grey spandrel panel under each window [seen vo, rendering]
 BAY = 4.75                      # bay pitch on the long faces, from ref1 (16 bays on the NW face)
 
-# F03 sheet is misplaced in data/layout.json: its elevator and stair cores (319X, 332X, 343Y)
-# sit at world (-8.7, +12.45) from the same cores on 01/02/B1 (141X, 132V, 143Y), same scale and
-# rotation. Shifted by model (+8.71, +12.38) m; the rings below come from that outline.
-F03_SHIFT = (8.71, 12.38)
+# F03 cores (319X, 332X, 343Y) sit over the same cores on 01/02/B1 (141X, 132V, 143Y); the
+# rings below come from the F03 outline (hand-placed on the cores, within 0.15 m of layout.json).
 GH = [(2.25, 33.75), (5.96, 27.18), (-27.97, 7.99), (-31.68, 14.55)]   # 310A-D, NW range
 D = (0.8703, 0.4926)            # long axis (ENE); NWN = (-0.4926, 0.8703) across
 A2 = (-23.54, -9.69)            # SE-SW corner of the F03 "SW arm" = 2nd greenhouse range
@@ -171,7 +169,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes=f"F03 plan shifted by {F03_SHIFT} m (misplaced sheet, matched on cores); "
+                         notes="F03 rings from the F03 plan; "
                                "storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top")
     if render:
         mk.render_setup()

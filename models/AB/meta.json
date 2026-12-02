@@ -6,8 +6,8 @@
   ],
   "height_m": 28.2,
   "triangles": 3306,
-  "bytes": 78672,
-  "bytes_with_texture": 238804,
+  "bytes": 78836,
+  "bytes_with_texture": 238968,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,5 +23,5 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/4970205",
-  "notes": "OSM way/4970205 footprint (ODbL); F06 outline shifted (0, -17.8) m; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred"
+  "notes": "OSM way/4970205 footprint (ODbL); F06 outline shifted (0.4, 0.55) m onto the F05 stair notches; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred"
 }

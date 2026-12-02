@@ -54,7 +54,7 @@ Source: `data/KNA.json` (UCalgary wayfinding maps), placed by `data/layout.json`
 |---|---|---|---|
 | B1 | 3 784 | 0.795 | Partial basement: pool deck (50 m pool) under the W wing, plus two small plant areas |
 | 01 | 10 687 | 0.948 | Full footprint. It matches OSM, so OSM is used for the footprint |
-| 02 | 2 211 | 0.426 | **Misplaced**: offset (+32.95, -0.6) m from its own footprint. Shifted back by (-32.95, +0.6) m, it lines up with the B1 pool wing (same SW wall and column rhythm) |
+| 02 | 2 211 | 0.83 | Was misplaced by (+32.95, -0.6) m in the old layout.json; the model's F2 ring is that sheet shifted back. The fixed layout puts it about 6 m further SW (SW wall on the OSM wall); F2 not updated (pool box fitted to it) |
 
 ## Massing
 

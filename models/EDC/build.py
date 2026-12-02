@@ -40,8 +40,8 @@ ZR = 12.5                       # main roof (02, 03 at 4 m each) [inferred]
 PAR = 0.6                       # parapet
 ZP = ZR + 3.0                   # penthouse roof: Esri shadow 3.8 m vs 16 m for the main parapet
 HEIGHT = ZP
-# F04 sheet is misplaced: its outline matches the penthouse in the satellite image in size
-# and angle, but the satellite puts it ~15 m from the SE end, centred across the width.
+# F04 outline matches the penthouse in the satellite image in size and angle; layout.json puts
+# its vertex mean at (7.5, -32.1), ~2.9 m E of the roof box, so the ring is recentred.
 # Vertex mean of the notched F04 ring; (8.0, -29.8) left the box 3.8 m ENE of the roof seen in
 # the 0.15 m/px Esri image (roof-rectangle centre measured at (4.4, -29.3)).
 PH_CENTRE = (4.6, -31.6)

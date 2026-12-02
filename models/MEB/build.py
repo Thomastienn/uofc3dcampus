@@ -30,9 +30,9 @@ CAMERAS = {
 
 # -------------------------------------------------------------------- BUILD ----
 # MEB (Mechanical Engineering Building, ex Petro-Canada, 1978). See refpack/REFS.md.
-# Plan sheets F02-F07 are misplaced vs OSM way/23647433 (IoU < 0.2): they sit ~(+2..+6 m E,
-# +12.5..+13.5 m N) of the F01/OSM frame at the same scale. The rings below are OSM vertices
-# plus plan features moved by those offsets (F02 +(2,-12.5), F03-F05 +(-6,-13.5), F06/F07 +(-6,-12.5)).
+# Plan sheets F01-F06 sit on OSM way/23647433 (layout.json fixed; F02-F06 were ~13 m off before).
+# F07 is still misplaced by ~(+6 m E, +12 m N). The rings below are OSM vertices plus plan features
+# (F03 east end; F07 moved by (-6, -12.5)).
 STOREY = 4.0
 N_BAR = 6                       # L1-L6: hero photo shows L2-L6 above the S entrance grade (L1 below)
 Z_BAR = N_BAR * STOREY          # 24.0
@@ -118,8 +118,8 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                          notes="Plan sheets F02-F07 misplaced vs OSM (IoU<0.2); rings use OSM + plan features "
-                                "shifted ~(-6, -13.5) m. Bar L1-L6 (24 m) from the view-only UCalgary photo; "
+                          notes="Rings use OSM + plan features (F03 east end; F07 penthouse sheet still misplaced, "
+                                "shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; "
                                 "penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed "
                                 "only on the E (loading yard); L2 at grade on the N and S. One committable "
                                 "KartaView photo (NE, wing E face).")

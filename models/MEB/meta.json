@@ -23,5 +23,5 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/23647433",
-  "notes": "Plan sheets F02-F07 misplaced vs OSM (IoU<0.2); rings use OSM + plan features shifted ~(-6, -13.5) m. Bar L1-L6 (24 m) from the view-only UCalgary photo; penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed only on the E (loading yard); L2 at grade on the N and S. One committable KartaView photo (NE, wing E face)."
+  "notes": "Rings use OSM + plan features (F03 east end; F07 penthouse sheet still misplaced, shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed only on the E (loading yard); L2 at grade on the N and S. One committable KartaView photo (NE, wing E face)."
 }

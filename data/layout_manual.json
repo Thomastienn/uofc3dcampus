@@ -1,6 +1,4 @@
 {
- "OVC/F02": {"to": "OVC/F01", "shift": [3.051, -1.421],
-             "why": "floor outlines' centroids matched (elevator 208X lands 0.5 m from 08X); its stairs are drawn 2-6 m from F01's, so stair ties refuse it"},
  "SA/F03": {"to": "SA/F02", "shift": [37.846, 11.381],
             "why": "stair 343Y = 243Y and elevator 319X = 241X (renumbered); the two agree within 0.3 m"},
  "SB/FB2": {"to": "SB/FB1", "shift": [25.631, 44.078],

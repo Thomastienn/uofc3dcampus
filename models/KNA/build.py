@@ -30,9 +30,10 @@ CAMERAS = {"ref1_aerial": (((426.0, -1068.0, 860.0), (-25.0, 20.0, 8.0), 290.0),
 # -------------------------------------------------------------------- BUILD ----
 # Massing rings in the model frame (m, +X east, +Y north), derived once with shapely from
 # outlines.json + OSM (ODbL): courtyard = way/1320026143, RED/GOLD = building:part ways
-# 749349006 / 749349007, F2 = floor 02 plan outline shifted (-32.95, +0.6) m onto the
-# floor 01 / B1 pool wing (its layout.json placement is off by its centroid offset), cleaned and
-# clipped to OSM. ROOF0/ROOF1 = OSM footprint minus the courtyard, split in two simple polygons.
+# 749349006 / 749349007, F2 = floor 02 plan outline from the old (misplaced) layout.json shifted
+# (-32.95, +0.6) m onto the floor 01 / B1 pool wing, cleaned and clipped to OSM. The fixed layout
+# puts floor 02 about 6 m further SW (SW wall on the OSM wall); F2 is kept because the Esri-traced
+# pool box below is fitted to it. ROOF0/ROOF1 = OSM footprint minus the courtyard, split in two simple polygons.
 COURT = [(-6.4, 61.3), (14.8, 73.3), (18.8, 66.3), (-2.4, 54.2)]
 F2 = [(-9.0, 70.8), (-0.3, 55.8), (-18.8, 45.2), (-6.6, 24.2), (-24.6, 13.7), (-10.7, -10.2), (-13.6, -11.7), (-7.2, -23.1), (-30.1, -35.2), (-31.2, -35.8), (-30.7, -36.7), (-34.4, -38.8), (-68.2, 19.3), (-69.5, 18.6), (-72.8, 24.3), (-71.4, 25.1), (-75.8, 32.6)]
 RED = [(21.5, -37.2), (10.0, -43.7), (7.3, -38.5), (8.7, -37.7), (-8.0, -9.0), (28.7, 11.8), (47.8, -21.2), (22.0, -36.0)]

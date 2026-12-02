@@ -9,10 +9,12 @@ Unknowns: per page an origin O_p (m), per building the world centre W_B of its f
   neighbour N on page p:     O_p + centre(nb) * mpp_p = W_N
 Bboxes whose size in metres is >15% off the building's median footprint are rejected (other
 polygon, roof floor zoomed to the map frame, bad scale bar). Pages without a usable footprint
-get a weak anchor: floor outline centre ~ W_B. Least squares, drop observations >10 m, repeat.
+get a weak anchor: floor outline centre ~ W_B, full weight for the ground floor of a building
+with no footprint on any page. Least squares, drop observations >10 m, repeat.
 Floors of one building are also tied by their stairs, which keep their number up the building
 (201X -> 301X):  O_p + stair_p * mpp_p = O_q + stair_q * mpp_q  for the next floor q with stairs,
-used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong).
+used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong); the
+matched stairs share one vote per floor pair, so they never outvote a footprint.
 Floors neither can place get a hand-set shift to another floor in data/layout_manual.json
 ({floor: {to, shift: [dx, dy] m, why}}: O_floor - O_to = shift), weighted to win.
 
@@ -139,6 +141,9 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
     ref.update({n: np.median(v, axis=0) for n, v in views.items() if n and n not in ref})
 
     pages = [(b, f) for b, d in blds.items() for f in d["floors"] if f["mpp"]]
+    # no footprint on any page: the ground floor's outline is the footprint, else stair ties drag it
+    ground = {b: min((f["order"] for f in d["floors"] if f["mpp"] and f["order"] >= 0), default=None)
+              for b, d in blds.items() if not any(f["fp"] for f in d["floors"])}
     eqs = []  # (page index, building, pt, weight); stair ties: (page index, other page index, shift m, weight)
     for i, (b, f) in enumerate(pages):
         s = f["mpp"]
@@ -146,7 +151,8 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
         if has_fp:
             eqs.append((i, b, centre(f["fp"]), 1.0))
         else:
-            eqs.append((i, b, centre(f["outline"] or f["frame"] or [0, 0, *f["page"]]), WEAK))
+            w = 1.0 if f["outline"] and b in ground and f["order"] == ground[b] else WEAK
+            eqs.append((i, b, centre(f["outline"] or f["frame"] or [0, 0, *f["page"]]), w))
         for r, bb in f["nbs"]:
             n = alias.get(r)
             if n and n != b and ok(size(bb, s), ref[n]):
@@ -217,7 +223,7 @@ def stair_ties(pages):
             med = np.median(list(d.values()), axis=0)
             ok = [v for v in d.values() if np.hypot(*(v - med)) <= STAIR_AGREE / 2]  # any two kept: <= STAIR_AGREE apart
             if len(ok) >= 2:
-                ties += [(i, j, v, 1.0) for v in ok]
+                ties += [(i, j, v, 1.0 / len(ok)) for v in ok]  # one vote per floor pair
     return ties
 
 

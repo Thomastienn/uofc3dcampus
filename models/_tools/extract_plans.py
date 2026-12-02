@@ -101,16 +101,8 @@ def iou(a, b):
     return round(a.intersection(b).area / a.union(b).area, 3) if a is not None and b is not None else None
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("code")
-    ap.add_argument("--storey", type=float, default=4.0, help="storey height guess, m")
-    ap.add_argument("--out", help="output dir (default models/<CODE>/refpack/plans)")
-    a = ap.parse_args()
-    code = a.code
-    out_dir = Path(a.out) if a.out else ROOT / "models" / code / "refpack" / "plans"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
+def compute(code, storey=4.0):
+    """outlines.json dict for one building, plus what the plan drawings need. No files written."""
     plan_path = ROOT / "data" / f"{code}.json"
     floors = json.loads(plan_path.read_text())["floors"] if plan_path.exists() else []
     lay = json.loads((ROOT / "data/layout.json").read_text())["buildings"].get(code, {})
@@ -158,14 +150,14 @@ def main():
 
     osm_m = np.array([((lon - lon0) * kx, (lat - lat0) * KY) for lat, lon in osm_entry["ring"]]) if osm_entry else None
     osm_poly = Polygon(osm_m).buffer(0) if osm_entry else None
-    zs = z_ranges([v[0] for v in per_floor.values()], a.storey)
+    zs = z_ranges([v[0] for v in per_floor.values()], storey)
     placed = lay.get("status") == "placed"
     result = {"building": code,
               "frame": f"metres, +X east, +Y north, origin = {frame_src}, at ground (z 0 = floor of the lowest above-ground storey)",
               "centroid_latlon": [round(lat0, 7), round(lon0, 7)],
               "osm": osm_entry and {"id": osm_entry["osm"], "name": osm_entry["name"], "licence": "ODbL, (c) OpenStreetMap contributors"},
               "layout_status": lay.get("status"),
-              "storey_guess_m": a.storey,
+              "storey_guess_m": storey,
               "osm_footprint": np.round(osm_m, 2).tolist() if osm_entry else None,
               "osm_area_m2": round(osm_poly.area, 1) if osm_entry else None,
               "floors": {}}
@@ -195,6 +187,19 @@ def main():
         result["floors"][f["level"]] = r
     if result["floors"]:
         result["height_estimate_m"] = max(v["z_estimate"][1] for v in result["floors"].values())
+    return result, (per_floor, to_m, osm_entry, osm_m, all_m, frame_src)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("code")
+    ap.add_argument("--storey", type=float, default=4.0, help="storey height guess, m")
+    ap.add_argument("--out", help="output dir (default models/<CODE>/refpack/plans)")
+    a = ap.parse_args()
+    code = a.code
+    out_dir = Path(a.out) if a.out else ROOT / "models" / code / "refpack" / "plans"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result, (per_floor, to_m, osm_entry, osm_m, all_m, frame_src) = compute(code, a.storey)
 
     # Plot extent: everything we know about the building plus a margin.
     ext = max(20.0, max(np.abs(m).max() for m in all_m) + 12) if all_m else 60.0

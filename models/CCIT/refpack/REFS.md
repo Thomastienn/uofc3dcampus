@@ -35,13 +35,9 @@ models/ENC/refs/view_only/), not CCIT.
 - B1, 01, 02 sit on OSM (B1 IoU 0.868). 01 and 02 are low against OSM (0.56, 0.64) only
   because of large slab holes in the E block: there is no floor 01/02 slab over
   x 10..33, y 2..31 or x -4..10, y 2..19 (B2 pit there). Read as a high bay.
-- **03 is misplaced** in layout.json: IoU 0.127. Its sheet is shifted about +25.0 m east,
-  +0.4 m north (the neighbour buildings on the sheet are shifted the same way). Corrected in
-  build.py by (-25.0 + 0.8, -0.38 - 0.3) m; the shifted outline then matches the 3-storey
-  region with IoU 0.93.
-- **P1 is misplaced** too (IoU 0.095). Two small wall notches on the P1 outline match notches
-  on the 03 and 01 outlines; offset (-22.2, -5.37) m, plus the same (+0.8, -0.3) m plan-to-OSM
-  shift = (-21.4, -5.67) m.
+- 03: shifted (+0.9, -0.27) m onto OSM, the outline matches the 3-storey region with IoU 0.93.
+- P1: two small wall notches on the P1 outline match notches on the 03 and 01 outlines;
+  shifted by the same (+0.9, -0.25) m plan-to-OSM offset.
 - Plans vs OSM: walls agree within about 0.9 m. OSM is used for every outer wall.
 
 ## Massing

@@ -23,10 +23,10 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Plans and placement
 
-- F01 matches OSM (IoU 0.92). **F02-F07 sheets are misplaced** (IoU 0.16 down to 0.002): same
-  shape and scale, shifted north-east. Offsets found by matching corners to F01/OSM:
-  F02 (+2, -12.5) m, F03-F05 (-6, -13.5) m, F06/F07 (-6, -12.5) m (to apply to the plotted
-  outlines). F06 and F07 sheets have a different mpp; their sizes are only approximate.
+- F01 matches OSM (IoU 0.92). F02-F06 were misplaced (~13 m NE) in the old layout.json; after
+  its fix they sit inside OSM (96-99 %). **The F07 sheet is still misplaced**: same shape and scale,
+  shifted north-east; offset to apply to the plotted outline about (-6, -12.5) m.
+  F06 and F07 sheets have a different mpp; their sizes are only approximate.
 - F01: stepped bar (W-E, south face stepping south toward the E) plus a N-S wing along the E
   (x 29..46, y -19..39). [plan]
 - F02: bar plus the S end of the wing (offices over the lab). [plan]

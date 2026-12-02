@@ -39,17 +39,15 @@ falls ~1.8 m below storey 01 at the W corner (plinth to -2.0 m in the model). Th
 ## Plans (`plans/`)
 
 `extract_plans.py SA`: 01 and 02 match OSM (footprint IoU 0.92). B1 is the basement (not modelled).
-**F03 is misplaced** in `data/layout.json` (IoU 0.28): its cores (elevators 319X, 332X, stair 343Y)
-sit at world (-8.7, +12.45) m from the same cores on 01/02/B1 (141X, 132V, 143Y) at the same
-scale and rotation. `build.py` shifts the F03 outline by model (+8.71, +12.38) m. `plans/03.png`
-still shows the unshifted sheet. After the shift the F03 NW edge runs 1.3 m inside the NW wall.
+F03 (IoU 0.28, a partial roof storey): its cores (elevators 319X, 332X, stair 343Y) sit over the
+same cores on 01/02/B1 (141X, 132V, 143Y). The F03 NW edge runs 1.3 m inside the NW wall.
 
 | Level | Area m² | Use | z (m) |
 |---|---|---|---|
 | B1 | 4641 | basement | -4.2-0 [inferred] |
 | 01 | 4188 | full footprint | 0-4.2 |
 | 02 | 4220 | full footprint | 4.2-8.4 |
-| 03 | 1461 (shifted) | partial: NE block + SE strip + SW wing, greenhouse 310A-D, hatched hole | 8.4-12.6 |
+| 03 | 1461 | partial: NE block + SE strip + SW wing, greenhouse 310A-D, hatched hole | 8.4-12.6 |
 
 ## Massing and materials
 

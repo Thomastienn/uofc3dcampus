@@ -61,7 +61,7 @@ Z7 = Z6 + 5.0                   # level 6 storey (art studios) [inferred]
 ZR = Z7 + 4.5                   # level 7 roof [inferred]
 HEIGHT = 28.2                   # top of the exhaust stacks = city rooftop elevation - low ground
 
-F06_SHIFT = (0.0, -17.8)        # F06 sheet is misplaced ~18 m north (stair boxes vs F05)
+F06_SHIFT = (0.4, 0.55)         # residual: layout stair tie vs the mean F06-stair-box fit on the F05 notches
 ANG = 29.4                      # long-axis bearing of the footprint, deg from +X
 _C, _S = math.cos(math.radians(ANG)), math.sin(math.radians(ANG))
 # Esri roof reads (registered on the deck rim). The image leans: the SW facade shows as a ~10 m strip
@@ -70,8 +70,8 @@ LEAN = 0.6
 F06_NE = 6.8 - LEAN * (Z7 + 0.6 - (Z6 + 1.1))     # level 6 roof NE edge: 7 m inside the NE face on the image
 DT7 = -LEAN * (ZR - (Z6 + 1.1))                     # level 7 box, monitors and stacks
 F07_SHIFT = ((9.0 + DT7) * _C + 2.25 * _S, (9.0 + DT7) * _S - 2.25 * _C)   # box 9 m NE of F07 on the image, SE wall over level 6 SE wall
-# F06 stair boxes and the shift that puts each on its F05 stair notch.
-STAIR_SHIFT = [(0.7, -17.6), (0.8, -19.5), (0.5, -19.0), (-0.9, -17.2), (-1.1, -16.5), (-0.2, -17.0)]
+# F06 stair boxes and the residual shift that puts each on its F05 stair notch.
+STAIR_SHIFT = [(1.1, 0.75), (1.2, -1.15), (0.9, -0.65), (-0.5, 1.15), (-0.7, 1.85), (0.2, 1.35)]
 SPANDREL = (0.97, 0.95, 0.90)   # cream precast deck spandrels
 BRONZE = (0.40, 0.31, 0.24)     # dark brown cladding of the Art Building (no matching tile: neutral tinted)
 
@@ -156,7 +156,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="OSM way/4970205 footprint (ODbL); F06 outline shifted (0, -17.8) m; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred")
+                         notes="OSM way/4970205 footprint (ODbL); F06 outline shifted (0.4, 0.55) m onto the F05 stair notches; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

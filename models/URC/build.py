@@ -66,7 +66,7 @@ PENTHOUSES = [(12.5, 41, 3, 15, 22.0), (41, 65, -6, 7.5, 22.0), (-48, -21, 14, 2
 PLANT = [(-32.5, -22.5, 14.5, 22, 21.7), (18.7, 29.4, 4, 11, 22.7), (42.5, 53, -3, 3.75, 22.7),
          (-2, 2.5, 4.4, 18, Z_ROOF + 2.5), (-18.7, -5, 15, 20, Z_ROOF + 2.5)]
 # Sloped glazing over the B1 areaway along each N face segment (Bing/Esri: 6 m glazed strips N of
-# the roof edge; plan B1 runs out under them): x0, x1, y_face, depth.
+# the roof edge; plan B1 reaches ~2 m under the W two): x0, x1, y_face, depth.
 N_GLAZING = [(-48.8, -23.8, 51.0, 6.0), (-19.7, 3.8, 45.8, 5.6), (21.6, 42.0, 38.9, 5.4), (46.0, 66.6, 33.4, 5.4)]
 
 
