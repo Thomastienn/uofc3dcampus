@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { apart } from "./map/declutter";
+import { apart, grow } from "./map/declutter";
 import { terrain, type TerrainFile } from "./map/terrain";
 import { ui } from "./ui/store";
 
@@ -123,12 +123,14 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  /** Room tags that would overlap a nearer one (or the picked one) are hidden; the labels renderer gives nearer tags a higher z-index. */
+  /** Room, water and campus place tags that would overlap a more important one are hidden: the picked tag first, then places
+   *  and water, then rooms, nearer before farther (the labels renderer gives nearer tags a higher z-index). Phones keep places farther apart. */
+  const placeGap = matchMedia("(pointer: coarse)").matches ? 8 : 0;
   function declutter() {
-    const pick = (e: HTMLElement) => +e.classList.contains("picked");
-    const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room")].filter((e) => e.style.display !== "none")
-      .sort((a, b) => pick(b) - pick(a) || +b.style.zIndex - +a.style.zIndex);
-    const keep = apart(els.map((e) => e.getBoundingClientRect()));
+    const rank = (e: HTMLElement) => (e.classList.contains("picked") ? 2 : e.classList.contains("room") ? 0 : 1);
+    const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room, .tag.place, .tag.water")].filter((e) => e.style.display !== "none")
+      .sort((a, b) => rank(b) - rank(a) || +b.style.zIndex - +a.style.zIndex);
+    const keep = apart(els.map((e) => grow(e.getBoundingClientRect(), e.classList.contains("place") ? placeGap : 0)));
     els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
   }
 

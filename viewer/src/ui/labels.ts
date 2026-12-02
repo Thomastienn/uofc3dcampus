@@ -3,7 +3,8 @@
 
 export const LABEL_KINDS = {
   building: "Buildings", room: "Rooms", washroom: "Washrooms", water: "Water",
-  microwave: "Microwaves", stop: "Bus stops", station: "Train stations", lot: "Parking",
+  microwave: "Microwaves", place: "Food, shops and services", residence: "Residences",
+  stop: "Bus stops", station: "Train stations", lot: "Parking",
 } as const;
 export type LabelKind = keyof typeof LABEL_KINDS;
 export type Labels = Record<LabelKind, boolean>;

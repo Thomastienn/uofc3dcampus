@@ -10,7 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Settings, SquareParking, TrainFront, Trophy } from "lucide-react";
+import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, Navigation, Palette, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -30,7 +30,10 @@ const useNarrow = media("(max-width: 640px)");
 const SHEET_CHROME = 56;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation };
+const ICONS: Record<PoiRef["kind"], typeof Bus> = {
+  stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation,
+  food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
+};
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -99,7 +102,7 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
       <HStack gap={1} padding={1} vAlign="center" ref={rowRef}>
         <StackItem size="fill">
           <TextInput size={size} label="Search rooms, buildings and places" isLabelHidden type="search" startIcon="search" hasClear
-            placeholder="Search a room, building, stop or lot" value={q} onChange={setQ} />
+            placeholder="Search a room, building or place" value={q} onChange={setQ} />
         </StackItem>
         <IconButton size={size} label="Settings" icon={<Settings size={18} />} variant="ghost" onClick={onSettings} />
       </HStack>

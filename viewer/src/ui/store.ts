@@ -2,6 +2,7 @@
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
 import type { Credit } from "../map/amenities";
+import type { PlaceKind } from "../map/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
 import { allLabels, type Labels } from "./labels.ts";
@@ -20,9 +21,9 @@ export interface RoomRef {
   note?: string;
 }
 
-/** A named place on the map that is not a room (bus stop, station, car park, artwork, sports field), in world metres. */
+/** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here";
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind;
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -72,7 +73,7 @@ export interface UIState {
   /** Locate me: watching, a fix came in, a plain message when the dot cannot show, and the raw fix for the dev readout;
    *  the tracked floor ("ENG · Floor 2?", "" outdoors), and for ?dev the tracker state and the recorder's entry count (null: off). */
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
-  /** Data sources to credit (amenities.json). */
+  /** Data sources to credit (amenities.json, places.json). */
   credits: Credit[];
 }
 

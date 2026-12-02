@@ -25,7 +25,8 @@ import { stage } from "./stage";
 import type { TerrainFile } from "./map/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
-import type { Amenities } from "./map/amenities";
+import type { Amenities, Credit } from "./map/amenities";
+import { isPlace, placeRef, type Places } from "./map/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -34,6 +35,7 @@ import { stat } from "./analytics";
 import { presetOf } from "./route/prefs";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import "./style.css";
+import "./map/places.css";
 
 interface Layout {
   buildings: Record<string, LayoutEntry>;
@@ -167,7 +169,7 @@ async function showFloor(floorId: string | null) {
 
 // ---------- room and place search ----------
 
-/** Map places, loaded rooms and amenities search finds (search.ts). */
+/** Map and campus places, loaded rooms and amenities search finds (search.ts). */
 const search = campusSearch(campus, () => controls.target);
 /** Directions: numbered rooms near the fix to start from (map/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
@@ -189,8 +191,16 @@ function goToPoi(p: PoiRef) {
   const y = f ? campus.y(f) : st.y(p.x, p.z);
   if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
   else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // places with no tag (art, sport): high, clear of the models
-  look(new THREE.Vector3(p.x, y, p.z), f ? 40 : 60, 1200);
+  look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
 }
+
+/** Search and tag campus places and residences; other places (art, sports) are only searched. */
+function addPlaces(places: PoiRef[]) {
+  search.add(places);
+  tags.places(places.filter(isPlace));
+}
+
+const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 
 // ---------- routing ----------
 
@@ -256,8 +266,11 @@ async function main() {
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found
-  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), ui.set({ credits: a.credits })))
+  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits)))
     .catch((e) => console.warn("no amenities.json", e));
+  // optional: without it food, shops, ATMs and services are not found
+  fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.map(placeRef)), addCredits(p.credits)))
+    .catch((e) => console.warn("no places.json", e));
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
@@ -282,7 +295,7 @@ async function main() {
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, search.add).catch((e) => console.error("models.json", e))]);
+  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e))]);
 }
 
 bind({

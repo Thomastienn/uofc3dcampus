@@ -21,11 +21,11 @@ export const MAP_KINDS = {
 export type MapKind = keyof typeof MAP_KINDS;
 
 /** Road width (m) by OSM highway class; anything else uses the kind default below. */
-const WIDTH: Record<string, number> = {
+export const WIDTH: Record<string, number> = {
   motorway: 16, trunk: 14, primary: 13, secondary: 11, tertiary: 9, residential: 7, unclassified: 7, living_street: 6,
   busway: 7, service: 4.5, steps: 2, pedestrian: 4,
 };
-const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
+export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
 const TREE_STEP = 14; // m between scattered trees in wooded areas
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
@@ -60,7 +60,7 @@ export interface Marks {
 const rgb = (hex: number): Color => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 const identity = { mpp: 1, origin: [0, 0] as [number, number] };
 /** Deterministic 0..1 noise per grid cell, so rebakes give the same trees. */
-const hash = (i: number, j: number) => ((Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1 + 1) % 1;
+export const hash = (i: number, j: number) => ((Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1 + 1) % 1;
 
 /** Polyline -> filled ribbon: one quad per segment plus a hexagon at every vertex to round joins and ends. */
 export function ribbon(line: Point[], width: number): Point[][] {
@@ -89,14 +89,14 @@ export function scatter(rings: Point[][], step = TREE_STEP): Point[] {
 }
 
 /** Road or path segment and its half width (m). */
-type Seg = [Point, Point, number];
+export type Seg = [Point, Point, number];
 
 const closest = ([px, pz]: Point, [[ax, az], [bx, bz]]: Seg): Point => {
   const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
   const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)) : 0;
   return [ax + t * dx, az + t * dz];
 };
-const segDist = (p: Point, s: Seg) => { const q = closest(p, s); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+export const segDist = (p: Point, s: Seg) => { const q = closest(p, s); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
 
 /** The segment nearest p, closer than max, with its closest point; null if none. */
 function nearest(p: Point, segs: Seg[], max: number) {

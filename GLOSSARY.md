@@ -27,6 +27,13 @@ _Avoid_: Space (for the searchable thing)
 A destination outside any building: a bus stop, station, car park, artwork or sports field.
 _Avoid_: POI, marker
 
+**Campus place**:
+Somewhere people walk to that is not found by room number: food, a café, shop, ATM, recreation or student service, vending or a residence. Indoors or out; its floor or exact spot may be unknown.
+_Avoid_: POI, business
+
+**Street life**:
+Decorative people, tables, planters and carts drawn outdoors. Scenery only: never tagged, searched or routed to.
+
 ## Routes
 
 **Route**:

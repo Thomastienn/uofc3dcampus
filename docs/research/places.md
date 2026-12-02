@@ -5,7 +5,7 @@ Question: which places that people walk to are missing from the map, where does 
 precisely can each be placed, and what is missing?
 
 Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts/fetch_places.py` ->
-`data/places.json`. Tests: `tests/test_fetch_places.py`. The viewer does not read the file yet.
+`data/places.json`. Tests: `tests/test_fetch_places.py`. The viewer searches and tags them (`viewer/src/map/places.ts`).
 
 ## Verdict
 
