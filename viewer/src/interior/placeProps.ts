@@ -45,6 +45,8 @@ export function nearestWall(p: Point, polys: Point[][]) {
   return best;
 }
 
+const LABEL_ONLY = /women's resource|gender-based violence|equity, diversity/i;
+
 export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, places: Place[]): Prop[] {
   const here = places.filter((p) => p.floorId === floor.id && p.precision !== "building");
   if (!here.length) return [];
@@ -142,6 +144,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
 
   const rooms = new Map<Space, Place[]>();
   for (const p of here) {
+    if (LABEL_ONLY.test(p.name)) continue; // the map label is enough, no furniture
     const s = spaces.filter((s) => inside([p.x, p.z], s.poly)).sort((a, b) => area(a.poly) - area(b.poly))[0];
     const polys = s ? [s.poly] : spaces.map((s) => s.poly);
     if (p.kind === "atm") {
