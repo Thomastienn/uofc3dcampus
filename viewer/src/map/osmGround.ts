@@ -41,7 +41,7 @@ export interface OsmGround {
   areas: { kind: MapKind; rings: number[][][] }[];
   lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][] }[];
   trees: number[][];
-  stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean }[];
+  stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { at: number[]; name: string | null }[];
   trainStops: { at: number[]; name: string | null }[];
   lots: { at: number[]; name: string }[];
@@ -51,7 +51,7 @@ export interface OsmGround {
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
 export interface Marks {
-  stops: { x: number; z: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean }[];
+  stops: { x: number; z: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { x: number; z: number; name: string }[];
   lots: { x: number; z: number; name: string }[];
   trains: { x: number; z: number; turn: number }[];
@@ -134,18 +134,23 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
     trains.push({ x: r1(n.q[0]), z: r1(n.q[1]), turn: r2(Math.atan2(-(bz - az), bx - ax)) });
   }
   return {
-    stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter })),
+    stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
     stations: doc.stations.map((s) => { const [x, z] = project(s.at); return { x: r1(x), z: r1(z), name: `${s.name ?? ""} station`.trim() }; }),
     lots: doc.lots.map((l) => { const [x, z] = project(l.at); return { x: r1(x), z: r1(z), name: short(l.name) }; }),
     trains,
   };
 }
 
+/** Mapped furniture a building model draws in its real layout, as "lat,lon" of data/osm_ground.json:
+ *  the Kinesiology bike racks and repair station (models/STR_KNA_BIKES). */
+const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
+
 /** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise
  *  it steps off the nearest path or road and faces it. Bollards stay where mapped: they stand in the way on purpose. */
 export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Record<string, number[]> {
   const out: Record<string, number[]> = {};
   for (const { kind, at, dir } of items) {
+    if (MODELLED.has(at.join())) continue;
     const p = project(at);
     const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
       : kind === "bollard" ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);

@@ -146,7 +146,7 @@ def marker(e):
         at = [round(sum(p["lat"] for p in pts) / len(pts), 7), round(sum(p["lon"] for p in pts) / len(pts), 7)]
     if t.get("highway") == "bus_stop":
         return "stops", {"at": at, "name": t.get("name"), "ref": t.get("ref"), "routes": t.get("route_ref"),
-                         "shelter": t.get("shelter") == "yes"}
+                         "shelter": t.get("shelter") == "yes", "bench": t.get("bench") == "yes"}
     if t.get("railway") == "station":
         return "stations", {"at": at, "name": t.get("name")}
     if t.get("railway") == "stop":  # where a train halts on the track; one per direction

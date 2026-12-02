@@ -65,9 +65,10 @@ def uv(u, v):
 POOL = [uv(-52.5, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-52.5, -17.2)]
 POOL_SEAM = [uv(-52.5, -49.0), uv(-3.0, -49.0), uv(-3.0, -17.2), uv(-52.5, -17.2)]
 POOL_FLAT = [uv(-3.0, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-3.0, -17.2)]
-# main entrance: glass barrel vault, axis from the Esri imagery, arched SE end on the plaza
-# [Esri imagery; arch and glass seen, view-only photos]
-VAULT_A, VAULT_B, VAULT_R, VAULT_WALL = (19.3, 58.0), (35.0, 40.8), 3.75, 3.5
+# main entrance: three glass barrel-vault bays side by side along the plaza (NE) wall, arched glass
+# fronts facing the plaza, 0.2 m proud of that OSM wall (v = 50.8) [roofs seen, Esri and Google
+# aerials; arched glass front seen, view-only photos]
+VAULT_U, VAULT_V, VAULT_R, VAULT_WALL = (-38.85, -30.95, -23.05), (43.5, 51.0), 3.75, 3.5
 
 
 def facing(W):
@@ -121,7 +122,8 @@ def build():
     mk.extrude(B, pool, [(Z_F2, Z_POOL - 4.3, "brick_buff", SANDSTONE), (Z_POOL - 4.3, Z_POOL - 0.5, "ribbon_window"), (Z_POOL - 0.5, Z_POOL, "dark_band")], roof=None, rng=rng, jit=(0.9, 1.0))
     B.poly(mk.ring(POOL_SEAM), Z_POOL, "metal_seam", tint=ROOF_SEAM)
     B.poly(mk.ring(POOL_FLAT), Z_POOL, "roof_membrane")
-    vault(B, VAULT_A, VAULT_B, VAULT_R, VAULT_WALL)
+    for u in VAULT_U:
+        vault(B, uv(u, VAULT_V[0]), uv(u, VAULT_V[1]), VAULT_R, VAULT_WALL)
     return mk.finish(B, CODE)
 
 
@@ -132,6 +134,10 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                           notes="Pool hall box 18.5 m (City of Calgary 3D Buildings rooftop). Base 5.0 m, north bar 9.5 m, Red/Gold gyms 10.5 m inferred. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL).")
+    mk.bpy.context.preferences.filepaths.save_version = 0
+    mk.bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{CODE}.blend"), compress=True)
+    mk.bpy.ops.file.make_paths_relative()
+    mk.bpy.ops.wm.save_mainfile(compress=True)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

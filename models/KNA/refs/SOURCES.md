@@ -21,6 +21,7 @@ ref1_aerial.jpg is a 460 x 300 px crop at +310+640 of the 2235 x 1614 original, 
 | vo_cana_vert.jpg | https://cana.ca/news-details/University-of-Calgary-Kinesiology-Vertical-Expansion | CANA | All rights reserved (not KNA) |
 | wm_UofC-Aerial.JPG | https://commons.wikimedia.org/wiki/File:UofC-Aerial.JPG (original of ref1) | Qyd | CC BY 2.5 |
 | wm_Olympic_Oval_Aerial_1.jpg, wm_U_of_C_basketball_courts_and_Olympic_Oval.JPG | Commons (same names) | Qyd; Shahroze Raza | CC BY 2.5; PD (no KNA in view) |
+| Google satellite tiles (not stored) | https://mt1.google.com/vt/lyrs=s (zoom 21) | Google and imagery providers | View only (entrance vault bays) |
 
 ## Map data
 

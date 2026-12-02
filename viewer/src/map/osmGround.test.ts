@@ -63,7 +63,7 @@ test("marks puts one train per station on the nearest track and shortens names",
   const [lat, lon] = [51.078, -114.13];
   const m = marks({
     areas: [], lines: [], trees: [],
-    stops: [{ at: [lat, lon], name: null, ref: "5697", routes: "9;20", shelter: true }],
+    stops: [{ at: [lat, lon], name: null, ref: "5697", routes: "9;20", shelter: true, bench: true }],
     stations: [{ at: [lat, lon], name: "University" }, { at: [lat + 0.01, lon], name: "Far" }],
     trainStops: [{ at: [lat, lon + 0.0001], name: "University" }],
     lots: [{ at: [lat, lon], name: "University of Calgary Lot 10" }],
@@ -92,4 +92,8 @@ test("props keep a tagged direction, else step off the nearest path and face it;
   assert.ok(Math.abs(onPath[1] - (0.5 - 1.85)) < 0.06); // off the path surface, onto its north edge
   assert.deepEqual(p.bollard.map((v) => v + 0), [0, 0, 0]);
   assert.equal(p.lamp[2], 0);
+});
+
+test("furniture a model draws is not drawn twice", () => {
+  assert.deepEqual(props([{ kind: "bike_rack", at: [51.0773352, -114.1323016], dir: null }, { kind: "bike_repair", at: [51.07735, -114.1323308], dir: null }], []), {});
 });
