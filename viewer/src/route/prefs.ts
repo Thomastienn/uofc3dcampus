@@ -12,8 +12,8 @@ export const toK = (v: number) => {
 export const toSlider = (k: number) => (k === Infinity ? SLIDER_MAX : Math.min(1, Math.round(Math.log1p(k) / Math.log(9) / SLIDER_STEP) * SLIDER_STEP));
 const HARD = toK(1); // 800%: avoid hard but still find a route
 
-/** Today's best route: corridors preferred over cutting through rooms (3x), nothing else avoided. */
-export const BEST: Prefs = { outdoor: 0, stairs: 0, rooms: toK(0.5) };
+/** Today's best route: never cuts through a room (lecture halls, labs) unless only that reaches it, nothing else avoided. */
+export const BEST: Prefs = { outdoor: 0, stairs: 0, rooms: Infinity };
 export const PRESETS: { id: string; label: string; prefs: Prefs }[] = [
   { id: "best", label: "Best", prefs: BEST },
   { id: "warm", label: "Indoors", prefs: { ...BEST, outdoor: toK(0.75) } },

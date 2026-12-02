@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { merge, navigator, type Place, type Prefs } from "./nav.ts";
+import { merge, navigator, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -45,7 +45,8 @@ test("merge joins graphs through link edges and drops links into graphs left out
 test("prefs price the same edges: rooms and storeys on best, no stairs when step-free; meters stay true lengths", () => {
   // S1 -> S2: stair (rise 4: 12) or elevator (rise 4: 20, but 6 m to reach); A -> B: through a room (2 m, costs 6) or along 5 m of corridor
   const nav: NavGraph = {
-    nodes: [node("S1"), node("S2", "F2"), node("E1"), node("E2", "F2"), node("A"), node("B"), node("R")],
+    nodes: [node("S1"), node("S2", "F2"), node("E1", "F1", 0, "corridor"), node("E2", "F2", 0, "corridor"),
+      node("A", "F1", 0, "corridor"), node("B", "F1", 0, "corridor"), node("R")],
     edges: [edge("S1", "S2", 1, { kind: "stair", rise: 4, accessible: false }), edge("S1", "E1", 3), edge("E1", "E2", 0, { kind: "elevator", rise: 4 }),
       edge("E2", "S2", 3), edge("A", "R", 1, { room: true }), edge("R", "B", 1, { room: true }), edge("A", "B", 5)],
   };
@@ -56,6 +57,20 @@ test("prefs price the same edges: rooms and storeys on best, no stairs when step
   assert.deepEqual([lift.nodes.map((n) => n.id), lift.cost, lift.meters], [["S1", "E1", "E2", "S2"], 26, 6]);
   assert.deepEqual(go(at("A"), at("B"), best)!.nodes.map((n) => n.id), ["A", "B"]); // corridor 5 < room 3 x 2
   assert.equal(go(at("A"), at("B"), best)!.meters, 5);
+});
+
+test("a room's corridor doors count as through it, except the route's own rooms; Never still reaches a room behind another", () => {
+  // C1 -> C2: 2 m across hall H (corridor doors only, no room flag) or 30 m of corridor; office O opens only off H
+  const nav: NavGraph = {
+    nodes: [node("C1", "F1", 0, "corridor"), node("C2", "F1", 0, "corridor"), node("M", "F1", 0, "corridor"), node("H"), node("O")],
+    edges: [edge("C1", "H", 1), edge("H", "C2", 1), edge("C1", "M", 15), edge("M", "C2", 15), edge("H", "O", 1, { room: true })],
+  };
+  const go = navigator(nav), ids = (r: ReturnType<typeof go>) => r!.nodes.map((n) => n.id), never = { ...best, rooms: Infinity };
+  assert.deepEqual(ids(go(at("C1"), at("C2"), { ...best, rooms: 0 })), ["C1", "H", "C2"]);
+  assert.deepEqual(ids(go(at("C1"), at("C2"), never)), ["C1", "M", "C2"]);
+  const into = go(at("C2"), at("H"), never)!; // own room: its door is plain walking
+  assert.deepEqual([ids(into), into.cost], [["C2", "H"], 1]);
+  assert.deepEqual(ids(go(at("C2"), at("O"), never)), ["C2", "H", "O"]); // only way in
 });
 
 test("avoiding outdoors takes a longer way inside over a shorter one outdoors", () => {
@@ -72,7 +87,7 @@ test("avoiding outdoors takes a longer way inside over a shorter one outdoors", 
 test("each pref tips the route at its ratio, Never drops the edges, and outside and stairs are counted", () => {
   // A -> B: 10 m outside, or 25 m inside; stairs S1 -> S2 (rise 4: 12) or a 30 m ramp
   const nav: NavGraph = {
-    nodes: [node("A"), node("B"), node("O", "outdoor", 0, "outdoor"), node("C", "F1", 0, "corridor"), node("S1"), node("S2", "F2"), node("M")],
+    nodes: [node("A"), node("B"), node("O", "outdoor", 0, "outdoor"), node("C", "F1", 0, "corridor"), node("S1"), node("S2", "F2"), node("M", "F1", 0, "corridor")],
     edges: [edge("A", "O", 5), edge("O", "B", 5), edge("A", "C", 25), edge("C", "B", 0),
       edge("S1", "S2", 0, { kind: "stair", rise: 4, accessible: false }), edge("S1", "M", 15), edge("M", "S2", 15)],
   };
@@ -106,7 +121,7 @@ test("landmarks built once stay exact: same costs as plain Dijkstra on every pre
   for (let q = 0; q < 60; q++) {
     const p: Prefs = { outdoor: ks[q % 5], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
     const w = edges.flatMap((e): [number, number, number][] => {
-      const x = (e.room ? 1 + p.rooms : 1) * (e.accessible ? 1 : 1 + p.stairs) * (out(e.from) || out(e.to) ? 1 + p.outdoor : 1);
+      const x = (e.room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (out(e.from) || out(e.to) ? 1 + p.outdoor : 1);
       return x === Infinity ? [] : [[+e.from.slice(1), +e.to.slice(1), (e.kind === "stair" ? 3 * e.rise! : e.meters) * x]];
     });
     const s = Math.floor(rnd() * W * W), t = Math.floor(rnd() * W * W);
