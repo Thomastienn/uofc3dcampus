@@ -1513,42 +1513,6 @@
    "source": "Study and eating areas"
   },
   {
-   "id": "arts-reading-room-chd",
-   "name": "Arts Reading Room",
-   "kind": "service",
-   "b": "CHD",
-   "floorId": "CHD/F02",
-   "room": "210",
-   "x": 36.2,
-   "z": 173.5,
-   "precision": "room",
-   "source": "Study and eating areas"
-  },
-  {
-   "id": "arts-reading-room-chd-2",
-   "name": "Arts Reading Room",
-   "kind": "service",
-   "b": "CHD",
-   "floorId": "CHD/F03",
-   "room": "301",
-   "x": 43.8,
-   "z": 157.5,
-   "precision": "room",
-   "source": "Study and eating areas"
-  },
-  {
-   "id": "schulich-reading-room-ict",
-   "name": "Schulich Reading Room",
-   "kind": "service",
-   "b": "ICT",
-   "floorId": "ICT/F03",
-   "room": "352",
-   "x": -9.7,
-   "z": -251.5,
-   "precision": "room",
-   "source": "Study and eating areas"
-  },
-  {
    "id": "computer-science-reading-room-ms",
    "name": "Computer Science Reading Room",
    "kind": "service",

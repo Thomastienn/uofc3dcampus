@@ -1,6 +1,7 @@
 // Recreation fit-out from models/_interior/build_rec.py, driven by the room table below rather than data/places.json, since
 // several facilities have no floor there. Pure, run offline by bake.ts. Visual only: navigation ignores it.
-// Which room holds what is sourced; where things stand inside a room is generic.
+// Which room holds what is sourced; where things stand inside a room is generic. Only what stands there every day is
+// modelled: no game nets, starting blocks or goals (docs/research/indoor-accuracy-rec.md).
 // Sources (UCalgary, fetched 2026-12-02):
 //  [map]     active-living.ucalgary.ca "Kinesiology Complex" main floor and basement maps (PDF)
 //  [spaces]  kinesiology.ucalgary.ca/facility-spaces
@@ -16,7 +17,7 @@ import { obb } from "./props.ts";
 /** Footprint [across, deep] of each model, m. */
 export const REC_SIZE: Record<string, [number, number]> = {
   rec_cardio: [3.4, 2.6], rec_machines: [3.4, 2.6], rec_free: [3.4, 2.6], rec_func: [3.4, 2.6],
-  rec_mirror: [2, 0.34], rec_boulder: [4, 2], rec_climb: [2, 1.9],
+  rec_mirror: [2, 0.34], rec_barre: [2, 0.34], rec_boulder: [4, 2], rec_climb: [2, 1.9],
   rec_redgym: [32, 41.6], rec_goldgym: [23.4, 33.6], rec_jackgym: [43.2, 50], rec_squash: [6.3, 9.7], rec_racquet: [6, 12.1],
   rec_pool: [19, 51], rec_track: [80, 69], rec_oval: [82, 186], rec_gymnastics: [19, 34.4], rec_wrestling: [11, 21.6],
 };
@@ -40,7 +41,7 @@ export const REC: Spot[] = [
   { floor: "KNB/FB1", room: "60", model: "rec_jackgym" },
   // aquatic centre [map, aquatic]; the tank is the basement rectangle KNA/FB1 72V (51 x 18 m), here in F01 plan points
   { floor: "KNA/F01", room: "171", model: "rec_pool", at: [271.5, 392.6], dir: [0.5, 0.866] },
-  { floor: "KNA/F02", room: "271", seats: [0.866, -0.5] }, // viewing area upstairs [map]; inferred: the long room beside the pool
+  { floor: "KNA/F02", room: "271", seats: [0.866, -0.5] }, // viewing area upstairs [map, aquatic photo]: the only upper room along the pool
   // racquet centre [racquet]: SQ1-5 = 160-164, SQ6-7 = 169-168, racquetball 3-1 = 167-165, matched by size and order
   ...each("KNB/F01", "160 161 162 163 164 168 169", { model: "rec_squash" }),
   ...each("KNB/F01", "165 166 167", { model: "rec_racquet" }),
@@ -49,18 +50,18 @@ export const REC: Spot[] = [
   // fitness [map, fitness, spaces]
   { floor: "KNB/F01", room: "154", fill: ["rec_cardio", "rec_machines", "rec_cardio", "rec_free"] },
   { floor: "KNA/F01", room: "109A", fill: ["rec_func"] }, // Gold Fitness Alcove: functional and circuit
-  { floor: "KNA/FB1", room: "17", fill: ["rec_free", "rec_machines"] }, // High Performance weight room
+  { floor: "KNA/FB1", room: "17", fill: ["rec_free"] }, // High Performance weight room [spaces photo]
   // 200 m track around the opening over Jack Simpson, and the functional area at its west end [fitness]
   { floor: "KNB/F02", room: "260", model: "rec_track", at: [329, 344], dir: [0, 1], loose: true },
-  { floor: "KNB/F02", room: "260", fill: ["rec_func"], area: { at: [226.6, 403.5], dir: [0.495, 0.869], w: 7.6, d: 26 } },
+  { floor: "KNB/F02", room: "260", fill: ["rec_func", "rec_free"], area: { at: [226.6, 403.5], dir: [0.495, 0.869], w: 7.6, d: 26 } },
   // gymnastics, climbing, bouldering, wrestling [map]
   { floor: "KNB/FB1", room: "92", model: "rec_gymnastics", at: [157.5, 326], dir: [-0.485, -0.875] },
-  { floor: "KNB/FB1", room: "80", wall: "rec_climb" },
   { floor: "KNB/FB1", room: "80A", wall: "rec_climb" },
-  { floor: "KNA/FB1", room: "62", wall: "rec_boulder" }, // the map's long strip west of the basement corridor
+  { floor: "KNA/FB1", room: "62", wall: "rec_boulder" }, // [map] draws it unnumbered; its strip, end stair and neighbours match this room
   { floor: "KNA/FB1", room: "13", model: "rec_wrestling", at: [383.9, 404.2], dir: [-0.5, -0.866] },
-  // studios with mirrored walls [spaces]
-  ...each("KNA/F01", "117 163 170", { wall: "rec_mirror" }),
+  // studios with mirrored walls, and barres in the auxiliary studio [spaces]
+  { floor: "KNA/F01", room: "117", wall: "rec_barre" },
+  ...each("KNA/F01", "163 170", { wall: "rec_mirror" }),
   { floor: "KNB/FB1", room: "70", wall: "rec_mirror" },
   // Olympic Oval ice level [oval]
   { floor: "OO/FB1", room: "70", model: "rec_oval", loose: true },

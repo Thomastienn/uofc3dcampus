@@ -20,14 +20,14 @@ sys.path.insert(0, HERE)
 import build_interior as bi  # noqa: E402
 from build_places import bar, disc  # noqa: E402
 
-COLOURS = {"maple": "C9A471", "water": "58A9CC", "deep": "2F7FA8", "navy": "173A5E", "tile": "D8DEDC",
+COLOURS = {"maple": "C9A471", "court": "9D9D99", "water": "58A9CC", "navy": "173A5E", "tile": "D8DEDC",
            "ice": "DDEBF3", "track": "A8503C", "mirror": "A9CBD8", "rock": "A39A8B", "rock_dk": "857D70"}
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in COLOURS.items()})
 
 import rec_courts as courts  # noqa: E402
 import rec_venues as venues  # noqa: E402
 from rec_lines import At  # noqa: E402
-from rec_walls import rec_boulder, rec_climb, rec_mirror  # noqa: E402
+from rec_walls import rec_barre, rec_boulder, rec_climb, rec_mirror  # noqa: E402
 
 
 # ------------------------------------------------------------------ equipment ----
@@ -212,21 +212,18 @@ def rec_free(M):
 
 
 def rec_func(M):
-    """Functional and circuit corner: mats, plyo boxes, kettlebells, medicine balls, bench, rower, rollers."""
-    for x, colour in ((-1.1, "blue"), (-0.2, "mat")):
-        M.box(x - 0.4, x + 0.4, -1.2, 0.5, 0, 0.05, colour, skip=("-z",))
-    for x, s in ((-1.25, 0.6), (-0.55, 0.45)):
-        M.box(x - 0.3, x + 0.3, 0.65, 1.15, 0, s, "wood", skip=("-z",))
+    """Functional and circuit corner: mat, kettlebells, medicine balls, foam roller, dumbbells: the kit Active Living
+    lists for both the Gold alcove and the track's west end."""
+    M.box(-1.5, -0.34, -1.2, 0.5, 0, 0.05, "blue", skip=("-z",))
     for i, colour in enumerate(("yellow", "green", "red", "black")):
         kettlebell(M, 0.1 + i * 0.4, 1.0, 0.1 + i * 0.015, colour)
     for i, colour in enumerate(("purple", "orange", "blue")):
-        disc(M, (-0.2, -0.95 + i * 0.4, 0.2), "z", 0.16, 0.3, colour, n=8)
-    bench(At(M, 0.5, -0.45))
-    rower(At(M, 1.3, 0))
+        disc(M, (-0.52, -0.95 + i * 0.4, 0.19), "z", 0.16, 0.3, colour, n=8)
+    dumbbells(At(M, 0.68, -0.6))
     disc(M, (-1.1, -0.5, 0.12), "x", 0.08, 0.7, "orange", n=8)
 
 
-MODELS = (rec_cardio, rec_machines, rec_free, rec_func, rec_mirror, rec_boulder, rec_climb)
+MODELS = (rec_cardio, rec_machines, rec_free, rec_func, rec_mirror, rec_barre, rec_boulder, rec_climb)
 VENUES = {"rec_redgym": courts.redgym, "rec_goldgym": courts.goldgym, "rec_jackgym": courts.jackgym,
           "rec_squash": courts.squash, "rec_racquet": courts.racquetball, "rec_pool": venues.pool,
           "rec_track": venues.track, "rec_oval": venues.oval, "rec_gymnastics": venues.gymnastics,
