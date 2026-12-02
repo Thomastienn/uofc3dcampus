@@ -3,7 +3,7 @@
     flatpak run org.blender.Blender -b --factory-startup --python /abs/path/models/_interior/build_food.py
 
 Generic low-poly equipment: no logos or text (the viewer draws the name signs and the brand-coloured panels).
-Same pipeline and frame as build_interior.py. "white" parts of booth, vending and atm_bank take a per-instance
+Same pipeline and frame as build_interior.py. "white" parts of atm_bank take a per-instance
 tint in the viewer. Writes models/_interior/<name>.glb, food.blend (all models laid out for hand editing; a rebuild
 overwrites it) and renders/food.png.
 """
@@ -21,7 +21,7 @@ from build_places import GOODS, back_counter, bar, disc, menu  # noqa: E402
 
 PALETTE = {
     "bread": "C9924F", "crust": "8F5A2A", "cream": "F3E6C8", "meat": "7A4630", "salmon": "F08A62",
-    "nori": "223027", "brick": "9A4B38", "bamboo": "C9A66B", "pink": "E79AAE", "amber_gl": "B0702A", "green_gl": "35603F",
+    "nori": "223027", "bamboo": "C9A66B", "pink": "E79AAE", "amber_gl": "B0702A", "green_gl": "35603F",
 }
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
 
@@ -93,26 +93,24 @@ def softserve(M):
 # ----------------------------------------------------------------- back lines ----
 # 1.8 m, -Y = front, like build_places.kitchen.
 def oven(M):
-    """Deck oven with an arched mouth and flue, pizzas and a peel on the bench."""
+    """Stainless two-deck oven, pizzas on the bench."""
     back_counter(M)
-    M.box(-0.85, 0.05, -0.2, 0.24, 0.895, 1.45, "brick")
-    disc(M, (-0.4, -0.2, 1.12), "y", 0.2, 0.03, "black", n=12)
-    M.box(-0.59, -0.21, -0.222, -0.19, 0.94, 1.1, "black")
-    M.box(-0.54, -0.26, -0.228, -0.218, 0.96, 1.01, "orange")
-    M.box(-0.88, 0.08, -0.23, 0.25, 1.445, 1.52, "dark")
-    post(M, -0.4, 0.08, 1.515, 1.92, 0.09, "steel_dk")
+    M.box(-0.85, 0.05, -0.2, 0.24, 0.895, 1.5, "steel")
+    for z in (0.98, 1.24):
+        M.box(-0.76, -0.12, -0.212, -0.198, z, z + 0.18, "black")
+        M.box(-0.7, -0.18, -0.235, -0.195, z + 0.19, z + 0.215, "steel_dk")
+    M.box(-0.08, 0.01, -0.212, -0.198, 1.0, 1.42, "dark")
+    M.box(-0.88, 0.08, -0.23, 0.25, 1.495, 1.54, "dark")
     for x in (0.32, 0.67):
         post(M, x, -0.05, 0.895, 0.925, 0.16, "bread", 12)
         post(M, x, -0.05, 0.922, 0.935, 0.13, "red", 12)
         for k, (dx, dy) in enumerate(((-0.06, -0.03), (0.05, -0.05), (0.01, 0.06))):
             post(M, x + dx, -0.05 + dy, 0.933, 0.945, 0.03, ("yellow", "meat", "yellow")[k], 6)
-    bar(M, (0.5, 0.23, 0.9), (0.5, 0.25, 1.6), 0.03, "wood")
-    M.box(0.4, 0.6, 0.235, 0.255, 1.55, 1.8, "wood")
     menu(M)
 
 
 def drinks(M):
-    """Soda fountain with tap levers, cup stacks and a two-hopper shake machine."""
+    """Soda fountain with tap levers and cup stacks."""
     back_counter(M)
     M.box(-0.82, -0.02, -0.1, 0.22, 0.895, 1.5, "dark")
     M.box(-0.82, -0.02, -0.24, -0.095, 0.895, 0.93, "steel")
@@ -123,30 +121,17 @@ def drinks(M):
         post(M, x, -0.17, 0.928, 1.03, 0.032, "white", 6)
     for x in (0.12, 0.24):
         post(M, x, -0.05, 0.895, 1.2, 0.045, "white")
-    M.box(0.38, 0.84, -0.15, 0.2, 0.895, 1.3, "steel")
-    for x, colour in ((0.49, "pink"), (0.73, "cream")):
-        post(M, x, 0.03, 1.295, 1.55, 0.09, colour)
-        post(M, x, 0.03, 1.548, 1.58, 0.1, "dark")
-        M.box(x - 0.02, x + 0.02, -0.2, -0.145, 1.1, 1.16, "black")
     menu(M)
 
 
 def juice(M):
-    """Blenders with coloured jugs, crates of fruit."""
+    """Blenders with coloured jugs."""
     back_counter(M)
     for k, colour in enumerate(("orange", "pink", "green", "yellow")):
         x = -0.72 + k * 0.24
         M.box(x - 0.075, x + 0.075, -0.2, -0.04, 0.895, 1.02, "dark")
         post(M, x, -0.12, 1.018, 1.26, 0.062, colour)
         post(M, x, -0.12, 1.258, 1.29, 0.068, "black")
-    rnd = random.Random(7)
-    for x0, x1, z in ((0.3, 0.84, 0.895), (-0.8, 0.84, 1.48)):
-        M.box(x0, x1, 0.0, 0.25, z, z + 0.05, "wood")
-        x = x0 + 0.07
-        while x < x1 - 0.05:
-            r = rnd.uniform(0.05, 0.065)
-            disc(M, (x, rnd.uniform(0.08, 0.15), z + 0.045 + r), "y", r, 0.1, rnd.choice(("orange", "orange", "yellow", "green", "red")))
-            x += 0.135
     menu(M)
 
 
@@ -226,39 +211,19 @@ def bar_back(M):
 
 
 # ------------------------------------------------------------- lounge, retail ----
-def booth(M):
-    """Two high-backed benches facing each other over a table, 1.9 x 1.3. Benches take the tint."""
-    for s in (-1, 1):
-        x0, x1 = sorted((s * 0.46, s * 0.86))
-        M.box(x0, x1, -0.62, 0.62, 0.08, 0.46, "white")
-        k0, k1 = sorted((s * 0.48, s * 0.8))
-        M.box(k0, k1, -0.6, 0.6, 0, 0.085, "dark")
-        x0, x1 = sorted((s * 0.82, s * 0.95))
-        M.box(x0, x1, -0.64, 0.64, 0, 1.18, "white")
-        M.box(x0 - 0.01, x1 + 0.01, -0.65, 0.65, 1.175, 1.22, "wood")
-    post(M, 0, 0, 0, 0.03, 0.22, "dark")
-    post(M, 0, 0, 0.025, 0.725, 0.045, "steel_dk")
-    M.box(-0.3, 0.3, -0.58, 0.58, 0.72, 0.76, "top")
-
-
-def vending(M):
-    """Indoor vending machine, 1 x 0.8: tinted cabinet, lit window of goods, keypad and tray."""
-    M.box(-0.49, 0.49, -0.37, 0.39, 0.06, 1.9, "white")
-    M.box(-0.46, 0.46, -0.34, 0.36, 0, 0.065, "black")
-    M.box(-0.43, 0.21, -0.382, -0.368, 0.6, 1.74, "black")
-    for row in range(4):
-        z = 0.68 + row * 0.27
-        M.box(-0.41, 0.19, -0.392, -0.378, z - 0.025, z, "steel")
-        for k in range(5):
-            x = -0.39 + k * 0.12
-            M.box(x, x + 0.08, -0.4, -0.38, z - 0.002, z + 0.13 + 0.04 * ((k + row) % 2), ("lit", "yellow", "white", "steel", "cream")[(k + 2 * row) % 5])
-    M.box(0.27, 0.44, -0.382, -0.368, 0.8, 1.5, "dark")
-    M.box(0.3, 0.41, -0.39, -0.378, 1.34, 1.44, "lit")
-    for k in range(6):
-        x, z = 0.305 + (k % 2) * 0.06, 1.22 - (k // 2) * 0.07
-        M.box(x, x + 0.045, -0.39, -0.378, z, z + 0.045, "steel")
-    M.box(-0.4, 0.18, -0.39, -0.368, 0.24, 0.42, "black")
-    M.box(-0.43, 0.43, -0.385, -0.368, 1.78, 1.86, "lit")
+def fridge(M):
+    """Glass-door drink cooler, 0.75 x 0.7: black cabinet, pale interior with shelves of bottles, handle and header strip."""
+    M.box(-0.37, 0.37, -0.31, 0.34, 0.06, 2.0, "dark")
+    M.box(-0.34, 0.34, -0.29, 0.31, 0, 0.065, "black")
+    M.box(-0.32, 0.32, -0.322, -0.308, 0.3, 1.76, "lit")
+    for row in range(5):
+        z = 0.38 + row * 0.27
+        M.box(-0.3, 0.3, -0.332, -0.318, z - 0.025, z, "steel")
+        for k in range(6):
+            x = -0.28 + k * 0.095
+            M.box(x, x + 0.06, -0.34, -0.32, z - 0.002, z + 0.15 + 0.04 * ((k + row) % 2), ("blue", "red", "orange", "green", "yellow")[(k + 2 * row) % 5])
+    M.box(0.31, 0.335, -0.35, -0.318, 0.8, 1.3, "steel")
+    M.box(-0.33, 0.33, -0.325, -0.308, 1.83, 1.95, "lit")
 
 
 def pharmacy(M):
@@ -297,7 +262,7 @@ def atm_bank(M):
     M.box(-0.3, 0.3, -0.268, -0.248, 1.48, 1.6, "lit")
 
 
-MODELS = (sandwich, sushi, bakes, softserve, oven, drinks, juice, urns, wok, gyro, bar_back, booth, vending, pharmacy, atm_bank)
+MODELS = (sandwich, sushi, bakes, softserve, oven, drinks, juice, urns, wok, gyro, bar_back, fridge, pharmacy, atm_bank)
 NAMES = {"bar_back": "bar"}  # "bar" is build_places' square tube
 
 
