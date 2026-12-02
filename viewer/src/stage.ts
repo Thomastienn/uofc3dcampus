@@ -54,6 +54,9 @@ export function stage(app: HTMLElement) {
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 20000);
+  // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
+  // so the labels render through a copy of the camera with the standard projection
+  const labelCamera = new THREE.PerspectiveCamera();
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
@@ -162,7 +165,8 @@ export function stage(app: HTMLElement) {
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         renderer.render(scene, camera);
-        labels.render(scene, camera);
+        labelCamera.copy(camera, false).updateProjectionMatrix();
+        labels.render(scene, labelCamera);
         declutter();
       });
     },
