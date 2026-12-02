@@ -1,0 +1,32 @@
+{
+  "building": "KA",
+  "centroid_latlon": [
+    51.0753493,
+    -114.1347964
+  ],
+  "height_m": 28.6,
+  "triangles": 2055,
+  "bytes": 37564,
+  "bytes_with_texture": 197696,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 2,
+  "osm": "way/25619423",
+  "name": "Kananaskis Hall",
+  "levels": {
+    "roof_z": 20.9,
+    "core_z": 25.0,
+    "skirt_z": -0.81
+  }
+}

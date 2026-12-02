@@ -1,0 +1,32 @@
+{
+  "building": "RU",
+  "centroid_latlon": [
+    51.0750276,
+    -114.1327786
+  ],
+  "height_m": 26.6,
+  "triangles": 2035,
+  "bytes": 36708,
+  "bytes_with_texture": 196840,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/25619424",
+  "name": "Rundle Hall",
+  "levels": {
+    "roof_z": 20.9,
+    "core_z": 25.0,
+    "skirt_z": -0.53
+  }
+}
