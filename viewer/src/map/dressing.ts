@@ -10,11 +10,11 @@ import type { PoiRef } from "../ui/store";
 import type { Marks } from "./osmGround";
 import { lotRef, searchable, stationRef, stopRef } from "./poi";
 
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, bus stops and street furniture,
+/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. `add`: the places search finds. */
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw } = st;
-  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
+  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
   addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
   const paint = (g: THREE.BufferGeometry, hex: number) => {
     const c = new THREE.Color(hex);
@@ -26,7 +26,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   ]);
   const m = new THREE.Object3D();
   /** One instanced mesh per CELL-metre square, each with its own bounding sphere, so the camera culls the squares it cannot see. */
-  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number }[]) => {
+  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number; color?: THREE.Color }[]) => {
     const cells = new Map<string, typeof at>();
     for (const a of at) {
       const k = cell(a.x, a.z);
@@ -35,12 +35,13 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     }
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach(({ x, z, turn, size = 1 }, i) => {
+      list.forEach(({ x, z, turn, size = 1, color }, i) => {
         m.position.set(x, st.y(x, z) - 0.5, z);
         m.rotation.y = turn;
         m.scale.setScalar(size);
         m.updateMatrix();
         im.setMatrixAt(i, m.matrix);
+        if (color) im.setColorAt(i, color);
       });
       im.computeBoundingSphere();
       im.castShadow = true;
@@ -51,6 +52,16 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
     const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
     return { x, z, turn: r * 6.28, size: 0.75 + r * 0.6 };
+  }));
+  // body painted white so the instance colour tints it; the dark cabin reads as windows
+  const car = mergeGeometries([
+    paint(new THREE.BoxGeometry(4.4, 0.8, 1.8).translate(0, 0.55, 0), 0xffffff),
+    paint(new THREE.BoxGeometry(2.4, 0.65, 1.6).translate(-0.2, 1.27, 0), 0x3a4048),
+  ]);
+  const paints = [0xf2f2f2, 0x1e1f22, 0xa9adb3, 0x6b6f75, 0x9c2a2a, 0x2c4a7a].map((h) => new THREE.Color(h));
+  instance(car, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.cars.length / 3 }, (_, i) => {
+    const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
+    return { x, z, turn, color: paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)] }; // stable per car
   }));
   // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
   const sign = () => [
@@ -66,7 +77,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     ...sign().map((g) => g.translate(2.4, 0, 0.3)),
   ]);
   const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const { stops, stations, lots } = head.marks;
+  const { stops, stations, lots, trains } = head.marks;
   add(searchable(head.marks, []));
   instance(shelter, lambert, stops.filter((s) => s.shelter));
   instance(paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), lambert, stops.filter((s) => s.shelter && s.bench));
@@ -127,6 +138,17 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     instance(one.geometry.clone().applyMatrix4(one.matrixWorld), one.material as THREE.Material,
       Array.from({ length: xzt.length / 3 }, (_, i) => ({ x: xzt[3 * i], z: xzt[3 * i + 1], turn: xzt[3 * i + 2] })));
   }));
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
+  // trains: models/_transit/ctrain.glb (copied by models.ts), one car along local +x, three cars per train
+  const train = await loadGlb("/models/_transit/ctrain.glb").catch((e) => console.warn("no train model", e));
+  const car1 = train?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
+  if (!car1) return;
+  train!.updateMatrixWorld();
+  const geo = car1.geometry.clone().applyMatrix4(car1.matrixWorld);
+  geo.computeBoundingBox();
+  const len = geo.boundingBox!.max.x - geo.boundingBox!.min.x;
+  instance(geo, car1.material as THREE.Material, trains.flatMap((t) => [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }))));
   renderer.shadowMap.needsUpdate = true;
   redraw();
 }

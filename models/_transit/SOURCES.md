@@ -7,5 +7,3 @@
 - Same, distant view: https://commons.wikimedia.org/wiki/File:CTrain_S200_at_Chinook_Station.jpg
 
 Reference photos were used for viewing and measuring only. They were never stored in the repo and were deleted after the model was done. No photo pixels are in the model.
-
-The map does not place this model: a train parked at a station is not a permanent feature. The files are kept for later use.

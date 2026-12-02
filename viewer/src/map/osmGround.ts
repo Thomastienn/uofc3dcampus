@@ -27,6 +27,10 @@ export const WIDTH: Record<string, number> = {
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
 const TREE_STEP = 14; // m between scattered trees in wooded areas
+const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
+const CAR_FILL = 0.65; // share of stalls taken
+// shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in fetch_osm.py on the next refetch
+const MIN_LOT = 150; // m²
 const TILE = 4000; // m; one batch per tile keeps int16 positions at ~0.12 m over the 35 km the far sites span
 
 // world origin as scripts/build_layout.py (LAT0, LON0, EARTH_R): x east, z south, equirectangular
@@ -45,11 +49,12 @@ export interface OsmGround {
   props?: { kind: string; at: number[]; dir: number | null }[];
 }
 
-/** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z). */
+/** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
 export interface Marks {
   stops: { x: number; z: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { x: number; z: number; name: string }[];
   lots: { x: number; z: number; name: string }[];
+  trains: { x: number; z: number; turn: number }[];
 }
 
 const rgb = (hex: number): Color => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
@@ -117,13 +122,22 @@ export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
   return { x: r1(n.q[0] + dx * off), z: r1(n.q[1] + dz * off), turn: r2(Math.atan2(-dx, -dz)) };
 }
 
-/** Markers: stops on the kerb, short station and lot names. */
-export function marks(doc: OsmGround, roads: Seg[]): Marks {
+/** Markers: stops on the kerb, short station and lot names, and one train per station on the track at its first stop position. */
+export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
   const short = (n: string) => n.replace(/^University of Calgary /, "");
+  const trains: Marks["trains"] = [];
+  for (const st of doc.stations) {
+    const stop = doc.trainStops.find((s) => s.name === st.name) ?? st;
+    const n = nearest(project(stop.at), rails, 40);
+    if (!n) continue; // track not in the map (tunnel or outside the radius)
+    const [[ax, az], [bx, bz]] = n.s;
+    trains.push({ x: r1(n.q[0]), z: r1(n.q[1]), turn: r2(Math.atan2(-(bz - az), bx - ax)) });
+  }
   return {
     stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
     stations: doc.stations.map((s) => { const [x, z] = project(s.at); return { x: r1(x), z: r1(z), name: `${s.name ?? ""} station`.trim() }; }),
     lots: doc.lots.map((l) => { const [x, z] = project(l.at); return { x: r1(x), z: r1(z), name: short(l.name) }; }),
+    trains,
   };
 }
 
@@ -145,9 +159,43 @@ export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Reco
   return out;
 }
 
+/** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading. */
+export function park(rings: Point[][], roads: Seg[] = []): number[] {
+  const outer = rings[0];
+  let ux = 1, uz = 0, best = 0, area = 0;
+  for (let i = 1; i < outer.length; i++) {
+    const [ax, az] = outer[i - 1], [bx, bz] = outer[i], l = Math.hypot(bx - ax, bz - az);
+    area += ax * bz - bx * az;
+    if (l > best) (best = l), (ux = (bx - ax) / l), (uz = (bz - az) / l);
+  }
+  if (Math.abs(area) / 2 < MIN_LOT) return [];
+  // lot frame: u along the longest edge, v across it
+  const lot = rings.map((r) => r.map(([x, z]): Point => [x * ux + z * uz, -x * uz + z * ux]));
+  const us = lot[0].map((p) => p[0]), vs = lot[0].map((p) => p[1]);
+  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+  const xs = outer.map((p) => p[0]), zs = outer.map((p) => p[1]);
+  const near = roads.filter(([a, b, h]) => Math.max(a[0], b[0]) + h > Math.min(...xs) && Math.min(a[0], b[0]) - h < Math.max(...xs) &&
+    Math.max(a[1], b[1]) + h > Math.min(...zs) && Math.min(a[1], b[1]) - h < Math.max(...zs));
+  const inLot = (p: Point) => lot.filter((r) => inside(p, r)).length % 2 === 1;
+  const turn = Math.atan2(-ux, -uz); // three.js rotation.y that points the car's local x along v
+  const out: number[] = [];
+  for (let k = 0; v0 + k * (2 * STALL_D + AISLE) < v1; k++)
+    for (const row of [0, 1]) {
+      const v = v0 + k * (2 * STALL_D + AISLE) + (row + 0.5) * STALL_D, j = 2 * k + row;
+      for (let i = 0; u0 + (i + 1) * STALL_W <= u1; i++) {
+        const u = u0 + (i + 0.5) * STALL_W;
+        if (hash(i + u0, j + v0) > CAR_FILL || ![[-1, -2.4], [1, -2.4], [1, 2.4], [-1, 2.4]].every(([du, dv]) => inLot([u + du, v + dv]))) continue;
+        const p: Point = [u * ux - v * uz, u * uz + v * ux];
+        if (near.some((s) => segDist(p, s) < s[2] + 1.2)) continue;
+        out.push(Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((turn + (hash(j + v0, i + u0) < 0.5 ? Math.PI : 0)) * 100) / 100);
+      }
+    }
+  return out;
+}
+
 /** Batches per TILE (by feature start point) draped on the ground, flat tree x, z pairs (OSM trees plus trees scattered in woods),
- *  markers (marks) and street furniture (props). No vehicles: parked cars and trains are not permanent. */
-export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; marks: Marks; props: Record<string, number[]> } {
+ *  parked cars (park), markers (marks) and street furniture (props). */
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -155,11 +203,14 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   };
   const trees: Point[] = doc.trees.map(project);
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind] }));
+  const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
+  const cars: number[] = [];
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
     at(rs[0][0]).fill(rs, k.y, rgb(k.color));
     if (a.kind === "wood") trees.push(...scatter(rs));
+    if (a.kind === "parking") cars.push(...park(rs, segs));
   }
   for (const { pts, w, kind } of lines) {
     const k = MAP_KINDS[kind];
@@ -168,6 +219,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   }
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), marks: marks(doc, segsOf("road")),
+  return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
     props: props(doc.props ?? [], [...segsOf("road"), ...segsOf("path")]) };
 }
