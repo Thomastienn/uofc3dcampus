@@ -65,14 +65,14 @@ function campus() {
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
   const glbMats = (n: string) => {
-    const glb = readFileSync(`${DATA}models/${n === "atm" ? "_props" : "_interior"}/${n}.glb`);
+    const glb = readFileSync(`${DATA}models/_interior/${n}.glb`);
     return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;
   };
   const mats: Record<string, number> = Object.fromEntries(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map((n) => [n, glbMats(n)]));
   mats.door++; // farDoor
   const sets = new Set<string>();
   let signBytes = 0; // place name boards, one canvas each (interior/placeSigns.ts)
-  let instances = 0;
+  let instances = 0, tinted = 0;
   for (const p of Object.values(JSON.parse(json.toString()) as Record<string, Prop[]>).flat()) {
     const [x, z] = "ring" in p ? p.ring[0] : [p.x, p.z];
     const c = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -80,7 +80,7 @@ function campus() {
       if (!sets.has(k + c)) sets.add(k + c), (drawCalls += m);
       instances += n;
     };
-    if (p.kind === "item") add(p.model, 1, existsSync(`${DATA}models/_interior/${p.model}.glb`) || p.model === "atm" ? glbMats(p.model) : NaN);
+    if (p.kind === "item") add(p.model, 1, p.model === "paint" ? 1 : existsSync(`${DATA}models/_interior/${p.model}.glb`) ? glbMats(p.model) : NaN), p.c && tinted++;
     else if (p.kind === "sign") add(`sign ${p.place} ${p.w} ${p.text}`, 1), (signBytes += (SIGN_PX * SIGN_PX * p.w) / 0.36 * 4 * (4 / 3));
     else if (p.kind === "line") add("line", 1);
     else if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
@@ -91,7 +91,7 @@ function campus() {
       add(k, 1, mats[k]);
     }
   }
-  geometry += instances * 64;
+  geometry += instances * 64 + tinted * 12; // instance colours
   const textures = TRIM_PX * 4 * (4 / 3) + signBytes;
   return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls };
 }

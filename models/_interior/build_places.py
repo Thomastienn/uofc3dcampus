@@ -353,4 +353,5 @@ def main():
         print("PLACES", k, v["triangles"], v["bytes"])
 
 
-main()
+if __name__ == "__main__":
+    main()
