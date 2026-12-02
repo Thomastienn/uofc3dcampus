@@ -17,7 +17,7 @@ points SSE (0.497, -0.868), axis BV points ENE (0.868, 0.497).
 
 - The way is unnamed in OSM. It sits east of Biological Sciences and north of Scurfield Hall, matching
   "between Scurfield Hall and Biological Science, by the University train station" [seen, UCCCS page].
-- The plan F01 outline matches it (IoU 0.878, centroid offset 0.6 m) [plan].
+- The plan F01 outline matches it (IoU 0.930, centroid offset 0.5 m) [plan].
 - The Esri roof shows fenced playgrounds with play equipment on the N, E and SE sides, and the entry
   gable at the NNW end matches the arched entry gable in both UCalgary photos [seen].
 

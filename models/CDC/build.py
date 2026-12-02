@@ -32,8 +32,8 @@ CAMERAS = {
 
 # -------------------------------------------------------------------- BUILD ----
 # Child Development Centre (2007, Kasian). See refpack/REFS.md for what is seen / plan / inferred.
-# Plan sheets are still misplaced vs OSM way/26809277 after the layout.json fix (extract_plans IoU
-# 0.23-0.82): F01 is off by about (-2.6, -1.9) m, F02-F04 by (-2.6, -2.2) m, P1 by (-10.3, -2.3) m.
+# Since layout.json anchors by polygon overlap, F01-F04 and B1 sit on OSM way/26809277 within
+# 0.3 m (extract_plans IoU 0.83-0.98); only the P1 sheet is still off, by about (-7.6, -0.3) m.
 # The rings below are
 # the plan shapes moved onto the OSM edges (and the Esri roof view), not the raw outlines.json.
 STOREY = 4.3
@@ -147,7 +147,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="No free photos; view-only refs. Plan sheets shifted onto OSM: 01 (+2.6,+1.9) m, 02-04 (+2.6,+2.2) m, P1 (+10.3,+2.3) m.")
+                         notes="No free photos; view-only refs. Plan sheets 01-04 sit on OSM; P1 sheet shifted (+7.6,+0.3) m onto the roof view.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

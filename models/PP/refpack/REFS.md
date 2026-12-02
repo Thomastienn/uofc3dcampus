@@ -16,8 +16,9 @@ City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] de
 
 ## Placement
 
-- Plan 01 outline vs OSM IoU 0.777 (below 0.85). Best-IoU translation of the plan is
-  (+1.5 m E, +2.0 m N), IoU 0.860; build.py applies it (`SHIFT`).
+- Plan 01 outline vs OSM IoU 0.855. layout.json places CDC and PP as one group, fitted on CDC,
+  so the PP plan sits ~1.2 m east of OSM. build.py moves it (-1.17 m E, +0.28 m N) (`SHIFT`),
+  the best-IoU placement (0.860).
 - The plan shape is used instead of the OSM ring: OSM ends the office wing at x = 37 m, but the
   roof in imagery, the plan and the City 3D-building outline (x -35..45) all run to about 42-45 m.
 - Not modelled: the OSM tail south of the wing (x 6.7-12.5, y -21..-32), a below-grade passage

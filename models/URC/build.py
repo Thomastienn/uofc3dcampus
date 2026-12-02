@@ -35,8 +35,8 @@ CAMERAS = {
 # -------------------------------------------------------------------- BUILD ----
 # University Research Centre (URC), ex Esso / Imperial Oil Research Centre (CANA, 1990).
 # Footprint: OSM way/23647430. The plan sheets are stretched about 7 % in y against OSM and
-# the Esri imagery (plan N edge +3 m, S edge -4 m), so OSM rules; plan-only features are mapped
-# with y_osm = 0.9365 * y_plan + 0.52 (fit on the overall N/S extents). See refpack/REFS.md.
+# the Esri imagery (plan N edge +5.6 m, S edge -0.2 m), so OSM rules; plan-only features are mapped
+# with y_osm = 0.9365 * y_plan - 2.06, x_osm = x_plan - 1.1 (fit on the overall extents). See refpack/REFS.md.
 # Heights [seen]: CANA photo camera fit (best rms at a 19.5-20 m top, camera then at eye height)
 # and floor lines read off the photo (F2 5.0, F3 9.0, F4 13.2, tall top storey). City of Calgary
 # 3D Buildings struct 1377257: ground 1111.3 (N entrance) .. 1106.9 (S yard), rooftop max 1134.0

@@ -26,8 +26,8 @@ Roof: satellite only.
 ## Plans and placement
 
 - Only floor 01 exists in `data/`. Its outline covers the N wing, the W block (room 121) and a
-  link strip, not the central, E and S blocks, so outline/OSM IoU is 0.453. The sheet
-  footprint matches OSM (IoU 0.989, centroid offset 0.04 m), so the placement is fine. The
+  link strip, not the central, E and S blocks, so outline/OSM IoU is 0.459. The sheet
+  footprint matches OSM (IoU 0.957, centroid offset 0.6 m), so the placement is fine. The
   footprint is OSM.
 
 ## Massing

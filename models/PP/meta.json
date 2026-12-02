@@ -23,6 +23,6 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 2,
   "osm": "way/25619408",
-  "osm_note": "OSM way/25619408 (ODbL) frame; footprint = UCalgary plan 01 outline shifted (+1.5, +2.0) m",
+  "osm_note": "OSM way/25619408 (ODbL) frame; footprint = UCalgary plan 01 outline shifted (-1.17, +0.28) m",
   "heights": "north block parapet 7.8 m (City of Calgary 3D Buildings LiDAR, struct 1401353); office wing 5.0 m inferred; B1 exposed to -4.1 m on the north-east"
 }

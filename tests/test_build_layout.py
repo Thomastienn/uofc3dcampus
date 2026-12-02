@@ -148,3 +148,22 @@ def test_floor_y_counts_storeys_from_ground_and_takes_overrides(monkeypatch):
     assert bl.floor_y(fl(-1, 0, 1)) == {"X/-1": -4.0, "X/0": 0.0, "X/1": 4.0}  # G1 is ground
     monkeypatch.setattr(bl, "FLOOR_Y", {"X/2": 5.5})
     assert bl.floor_y(fl(1, 2)) == {"X/1": 0.0, "X/2": 5.5}
+
+
+def test_osm_anchor_ignores_a_plan_stub_missing_in_osm():
+    """S's plan has a 10 m canopy stub east of the 40x20 m block; OSM has the block only. The bbox
+    centre is 5 m off; the best-overlap shift must land on the block."""
+    from shapely.geometry import Polygon, box
+    o, mpp = np.array([80.0, 180.0]), 0.1
+    block = box(100, 200, 140, 220)  # world truth
+    plan = block.union(box(140, 208, 150, 212))
+    page = Polygon((np.array(plan.exterior.coords) - o) / mpp)  # true page origin: o
+    f = {"id": "S/F01", "mpp": mpp, "page": [792, 612], "frame": None, "fp": list(page.bounds), "outline": None,
+         "nbs": [], "order": 1, "shape": page}
+    blds = {"S": {"ids": ["S"], "floors": [f]}}
+    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    osm = {"S": list(block.bounds)}
+    w = bl.layout(blds, cen, origin, comp, ref, osm)  # bbox centre only
+    assert np.hypot(*(w["S"]["floors"]["S/F01"][1] - o)) > 4.9
+    w = bl.layout(blds, cen, origin, comp, ref, osm, shapes={"S": block})
+    assert np.allclose(w["S"]["floors"]["S/F01"][1], o, atol=0.1)
