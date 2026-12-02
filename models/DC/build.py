@@ -27,7 +27,7 @@ CAMERAS = {}  # filled after the BUILD constants (the fit needs them)
 # -------------------------------------------------------------------- BUILD ----
 # Roof edge: irregular octagon from the 8 straight edge lines of OSM way/25603078 (Esri
 # satellite agrees; face apothems 29.6-34.5 m, so not regular). Listed from the E/NE corner,
-# CCW, so index k matches drum corner k. The F01 plan sheet sits ~3.3 m south: OSM is trusted.
+# CCW, so index k matches drum corner k. The F01 plan sheet agrees within ~0.4 m; OSM is used.
 EAVE_RING = [(35.18, -5.30), (17.98, 24.92), (-6.12, 31.39), (-27.36, 19.50),
              (-34.04, -4.75), (-17.44, -32.55), (3.09, -38.08), (30.30, -22.91)]
 TH = math.radians(7.5)          # octagon orientation (corner k at 7.5 + 45k deg)
@@ -169,7 +169,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          notes="Irregular octagon from the OSM way edge lines plus wing and annexes (IoU 0.987 "
                                "vs OSM); drum from Esri satellite; height from City of Calgary 3D "
-                               "Buildings struct 1383020; F01 plan sheet ~3.3 m south of OSM, unused.")
+                               "Buildings struct 1383020; F01 plan sheet within ~0.4 m of OSM, unused.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

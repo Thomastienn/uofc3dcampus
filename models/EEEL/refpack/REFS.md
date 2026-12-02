@@ -7,9 +7,12 @@ Tags: [seen] in a photo, [plan] from the UCalgary plans or architect drawings, [
 ## Frame and placement
 
 - Model frame: origin at the vertex-mean centroid of OSM way/4970219, +X east, +Y north.
-- **Placement warning**: the plan sheets sit about 7.7 m west and 1 m south of OSM
-  (plan footprint/OSM IoU 0.79, every floor flagged). build.py shifts all plan coordinates by
-  **+7.47 m east, +2.63 m north**, which centres the floor 02-05 rectangle in the OSM rectangle.
+- Placement: the plan sheets sit about 1.2 m west and 0.7 m south of OSM (outline/OSM IoU
+  0.84-0.89). build.py shifts all plan coordinates by **+1.20 m east, +0.67 m north**, which
+  centres the floor 02-05 rectangle in the OSM rectangle.
+- Plan 01 has ~423 m2 outside OSM: the one-storey north wing beyond OSM's x -34..-12 bump
+  (~170), the south entrance pavilion (~87), the west and east entrance canopies (~82, ~33), the
+  north exit stair (~27) and two ~9 m2 pads east of the NE corner. OSM otherwise traces the tower roof only.
 - OSM outline is ~0.7 m outside the walls on every side: it traces the roof overhang [seen, sat].
 
 ## Heights

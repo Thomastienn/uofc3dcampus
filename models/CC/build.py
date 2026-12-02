@@ -31,7 +31,7 @@ CAMERAS = {
 # -------------------------------------------------------------------- BUILD ----
 # CC, University Child Care Centre (1993, Goodfellow Savill Goss): one storey, beige EIFS with
 # teal trim, hipped metal roof over the central playroom, arched entry gable at the NNW end,
-# two barrel-vault skylights on the flat roofs. Footprint: OSM way/4976775 (plan IoU 0.88).
+# two barrel-vault skylights on the flat roofs. Footprint: OSM way/4976775 (plan IoU 0.93).
 # Building grid axis A points SSE (bearing ~150 deg), BV points ENE. refpack/REFS.md has sources.
 import math  # noqa: E402
 

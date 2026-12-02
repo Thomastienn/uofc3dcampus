@@ -36,7 +36,7 @@ Coverage per face:
 ## Plans (`plans/`)
 
 Source `data/HP.json` (UCalgary wayfinding plans). Floor 01 matches OSM: plan footprint IoU
-0.924, centroid offset (-0.79, 0.14) m, so no correction was needed.
+0.942, plan centroid (+0.33, -0.14) m from the OSM one, so no correction was needed.
 
 | Level | Area m2 | Outline [plan] | z (m) |
 |---|---|---|---|
