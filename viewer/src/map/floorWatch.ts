@@ -6,7 +6,7 @@ import { download, recorder } from "../dev/record";
 import { navGraph } from "../route/route";
 import { ui } from "../ui/store";
 import { floorText, floorTracker, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
-import { inBox, onPosition, type Box, type Position } from "./gps";
+import { inBox, onPosition, position, type Box, type Position } from "./gps";
 import { motionDetector, watchMotion } from "./motion";
 
 interface Hooks {
@@ -55,7 +55,12 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       asked.add(b.id);
       const floors = b.floors.map((f) => ({ id: f.id, order: f.order, y: f.y }));
       Promise.all([osm, navGraph(b.id).catch(() => undefined)])
-        .then(([rings, g]) => void tracked.set(b.id, trackBuilding(b.id, footprint(b, rings), floors, g)));
+        .then(([rings, g]) => {
+          tracked.set(b.id, trackBuilding(b.id, footprint(b, rings), floors, g));
+          // the fix that asked for it was placed before it loaded; a ?dev fake fix never comes again to correct that
+          const last = position();
+          if (last) apply(tracker.fix(last));
+        });
     }
   }
 
