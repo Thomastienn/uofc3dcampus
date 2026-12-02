@@ -1,0 +1,29 @@
+{
+  "building": "STR_LINK_KNB",
+  "centroid_latlon": [
+    51.0781805,
+    -114.1327376
+  ],
+  "height_m": 2.95,
+  "triangles": 110,
+  "bytes": 4864,
+  "bytes_with_texture": 164996,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/35961873",
+  "name": null,
+  "ground_floor_z": -1.56,
+  "notes": "Glazed one-storey link; only its north-west face was seen at street level."
+}
