@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart } from "./declutter.ts";
+import { apart, grow } from "./declutter.ts";
 
 const box = (left: number, top: number, w = 20, h = 10) => ({ left, top, right: left + w, bottom: top + h });
 
@@ -9,4 +9,8 @@ test("apart keeps the first of overlapping rects, and rects clear of every kept 
   assert.deepEqual(apart([box(0, 0), box(10, 5), box(25, 12), box(0, 11)]), [true, false, true, false]);
   assert.deepEqual(apart([box(0, 0), box(0, 13)]), [true, true]);
   assert.deepEqual(apart([]), []);
+});
+
+test("grow keeps rects that much farther apart", () => {
+  assert.deepEqual(apart([box(0, 0), box(0, 13)].map((r) => grow(r, 4))), [true, false]);
 });

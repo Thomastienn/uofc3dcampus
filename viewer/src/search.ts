@@ -1,9 +1,10 @@
-// Room and place search: map places (poi.ts) collected as the map and models load, the loaded floors' rooms,
-// and the nearest washrooms, water points and microwaves for an amenity word (map/amenities.ts).
+// Room and place search: map places (poi.ts) and campus places (map/places.ts) collected as the map, models and data load,
+// the loaded floors' rooms, and the nearest washrooms, water points and microwaves for an amenity word (map/amenities.ts).
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { allGenderSet, amenityOf, away, nearest, washroomNote, waterRef, type Amenities, type Amenity } from "./map/amenities";
 import { position } from "./map/gps";
+import { findPlaces, isPlace } from "./map/places";
 import { findPois, norm } from "./map/poi";
 import { ui, type PoiRef, type RoomRef, type Spot } from "./ui/store";
 
@@ -61,7 +62,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     setAmenities: (a: Amenities) => void ((amenities = a), (allGender = allGenderSet(a))),
     search(q: string): Spot[] {
       const a = amenityOf(q);
-      return [...(a ? searchAmenity(a) : []), ...findPois(places, q), ...searchRooms(q)];
+      const others = places.filter((p) => !isPlace(p));
+      return [...(a ? searchAmenity(a) : []), ...findPlaces(places, q, origin()), ...findPois(others, q), ...searchRooms(q)];
     },
     buildings(q: string) {
       if (amenityOf(q) !== "microwave" || !amenities) return [];

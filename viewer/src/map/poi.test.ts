@@ -36,3 +36,10 @@ test("findPois matches names without spaces or case, and stop numbers by prefix"
   assert.deepEqual(names("9"), [], "route numbers are not stop numbers");
   assert.deepEqual(names(" "), []);
 });
+
+test("residence models are places; with none there are none", () => {
+  const marks = { stops: [], stations: [], lots: [], trains: [] };
+  assert.deepEqual(searchable(marks, [model("YA", "Yamnuska Hall"), model("CR"), model("MH", "MacEwan Hall")]).map((p) => [p.kind, p.name, p.sub]),
+    [["residence", "Yamnuska Hall", "Residence"]]);
+  assert.deepEqual(searchable(marks, []), []);
+});

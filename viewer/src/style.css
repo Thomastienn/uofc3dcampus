@@ -23,6 +23,8 @@ canvas {
 .labels.no-room .tag.room:not(.washroom, .picked),
 .labels.no-washroom .tag.washroom:not(.picked),
 .labels.no-water .tag.water:not(.picked),
+.labels.no-place .tag.place:not(.residence, .picked),
+.labels.no-residence .tag.residence:not(.picked),
 .labels.no-stop .tag.stop:not(.picked),
 .labels.no-station .tag.station:not(.picked),
 .labels.no-lot .tag.lot:not(.picked) {
@@ -73,7 +75,7 @@ canvas {
     inset: -0.625rem -0.25rem;
   }
 }
-/* bus stops, stations, car parks and water: an icon disc (lucide bus, train-front, letter P, droplet) and the name;
+/* bus stops, stations, car parks, water and campus places: an icon disc (lucide bus, train-front, letter P, droplet...) and the name;
    the disc also marks washroom room tags (lucide toilet) and buildings with a microwave (lucide microwave) */
 .tag.poi {
   padding-left: 0.1875rem;

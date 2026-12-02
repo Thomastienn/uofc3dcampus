@@ -1,4 +1,4 @@
-// Tags over the 3D view (CSS2D labels): buildings, rooms, map places, amenities and the search pin. They show by camera distance,
+// Tags over the 3D view (CSS2D labels): buildings, rooms, map and campus places, amenities and the search pin. They show by camera distance,
 // and a click on one is looked up here (MapControls takes the pointer, so tags get no clicks of their own).
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
@@ -13,6 +13,8 @@ import type { PoiRef } from "../ui/store";
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
 const NAME_NEAR = 400;
 const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
+/** Campus places show from a little farther than rooms; residences, being whole buildings, from farther still. */
+const PLACE_NEAR = 250, RESIDENCE_NEAR = 700;
 
 export type Tags = ReturnType<typeof campusTags>;
 
@@ -29,14 +31,15 @@ export function campusTags(st: Stage, campus: CampusScene) {
   /** Room or place -> its own tag, so a pick marks that tag instead of pinning (places by kind and spot: search makes its own refs). */
   const tagOf = new WeakMap<Room, HTMLElement>();
   const placeTag = new Map<string, HTMLElement>();
-  const placeKey = (p: PoiRef) => `${p.kind} ${p.x} ${p.z}`;
+  const placeKey = (p: PoiRef) => `${p.kind} ${p.x} ${p.z} ${p.name}`; // two desks can share a spot
   const pinTag = document.createElement("div");
   pinTag.className = "tag pin";
   const pin = new CSS2DObject(pinTag);
   /** The room or place tag marked as picked; it shows at any distance. */
   let picked: HTMLElement | null = null;
-  /** amenities.json, for buildings and floors tagged after it arrives. */
-  let water: Amenities["water"] = [], microwave = new Set<string>();
+  /** Indoor water points and places, for floors whose rooms are tagged after they arrive. */
+  const indoor: { p: PoiRef; cls: string; near: number }[] = [];
+  let microwave = new Set<string>();
 
   const at = new THREE.Vector3();
   const zoom = () => {
@@ -48,35 +51,39 @@ export function campusTags(st: Stage, campus: CampusScene) {
   };
   st.controls.addEventListener("change", zoom);
 
-  /** A map place's tag, y m over the ground; it shows within `near` m of the camera. */
-  function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
+  /** A place's tag, registered for clicks and for the pick mark. */
+  function make(p: PoiRef, cls: string, text: string, routes?: string | null) {
     const el = document.createElement("div");
     el.className = `tag poi ${cls}`;
+    el.title = routes ? `Routes ${routes}` : text; // long names are cut off in the tag
+    el.append(Object.assign(document.createElement("span"), { textContent: text }));
+    if (routes) el.append(Object.assign(document.createElement("small"), { textContent: routes }));
     poiOf.set(el, p);
     placeTag.set(placeKey(p), el);
-    el.textContent = text;
-    if (routes) {
-      el.title = `Routes ${routes}`;
-      el.append(Object.assign(document.createElement("small"), { textContent: routes }));
-    }
-    const o = new CSS2DObject(el);
+    return new CSS2DObject(el);
+  }
+
+  /** A map place's tag, y m over the ground; it shows within `near` m of the camera. */
+  function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
+    const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
     o.userData.near = near;
     pois.add(o);
   }
 
-  /** An indoor water point's tag with its floor's room tags; a click picks it like search does. */
-  function waterTag(f: BuiltFloor, w: Amenities["water"][number]) {
-    const el = document.createElement("div");
-    el.className = "tag poi water";
-    el.textContent = w.name;
-    const p = waterRef(w, f.level);
-    poiOf.set(el, p);
-    placeTag.set(placeKey(p), el);
-    const o = new CSS2DObject(el);
-    o.position.set(w.x, 0.6, w.z);
-    o.userData.near = ROOM_NEAR;
+  /** An indoor place's tag with its floor's room tags; a click picks it like search does. */
+  function floorTag(f: BuiltFloor, { p, cls, near }: (typeof indoor)[number]) {
+    const o = make(p, cls, p.name);
+    o.position.set(p.x, 0.6, p.z);
+    o.userData.near = near;
     f.tags!.add(o);
+  }
+
+  /** Tag an indoor place now if its floor has room tags, else when rooms() makes them. */
+  function addIndoor(t: (typeof indoor)[number]) {
+    indoor.push(t);
+    const f = campus.floor(t.p.floorId!);
+    if (f?.tags) floorTag(f, t);
   }
 
   return {
@@ -98,15 +105,22 @@ export function campusTags(st: Stage, campus: CampusScene) {
     poi,
     /** Water point tags (indoor ones on their floor) and a microwave mark on the tags of buildings that have one. */
     amenities(a: Amenities) {
-      ({ water } = a);
       microwave = new Set(a.microwave.map((m) => m.b));
-      for (const w of water) {
-        const f = w.floorId ? campus.floor(w.floorId) : null;
+      for (const w of a.water) {
         if (!w.floorId) poi(waterRef(w), "water", w.name, w.x, 1, w.z, ROOM_NEAR);
-        else if (f?.tags) waterTag(f, w); // else rooms() tags it with its floor
+        else addIndoor({ p: waterRef(w), cls: "water", near: ROOM_NEAR });
       }
       for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();
+    },
+    /** Campus place and residence tags: on their floor when it is known, else over the ground at their spot. */
+    places(places: PoiRef[]) {
+      for (const p of places) {
+        if (p.floorId) addIndoor({ p, cls: `place indoor ${p.kind}`, near: PLACE_NEAR });
+        else poi(p, `place ${p.kind}`, p.name, p.x, p.kind === "residence" ? 12 : 3, p.z, p.kind === "residence" ? RESIDENCE_NEAR : PLACE_NEAR);
+      }
+      zoom();
+      st.redraw();
     },
     /** Room number tags of a building's floors, made once. */
     rooms(b: Built) {
@@ -124,7 +138,7 @@ export function campusTags(st: Stage, campus: CampusScene) {
           o.userData.near = ROOM_NEAR;
           f.tags.add(o);
         }
-        for (const w of water) if (w.floorId === f.id) waterTag(f, w);
+        for (const t of indoor) if (t.p.floorId === f.id) floorTag(f, t);
         f.group.add(f.tags);
       }
     },
