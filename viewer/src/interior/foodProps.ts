@@ -3,6 +3,7 @@
 // (positions approximate); evidence: docs/research/indoor-accuracy-food.md. Text only, no logos.
 import type { Point } from "../../../schema/floorplan";
 import type { Place } from "../map/places.ts";
+import { bookstore } from "./bookstoreProps.ts";
 import type { Frame } from "./placeProps.ts";
 
 interface Opts { turn?: number; y?: number; w?: number; h?: number; d?: number; c?: string }
@@ -138,8 +139,9 @@ export function selfServe(k: Kit, p: Place, f: Frame, a: number, back: number, f
 
 /** A shop in its slot of a room (w across, d deep): stock by trade, a counter in the shop's colour at the front. */
 export function shop(k: Kit, p: Place, f: Frame, a: number, w: number, d: number, poly: Point[]) {
+  if (/ucalgary book/i.test(p.name)) return bookstore(k, p, poly);
   const st = look(p), books = /book|copied/i.test(p.name), copy = /copied/i.test(p.name);
-  const stock = /swim|sport/i.test(p.name) ? ["rack"] : /ucalgary book/i.test(p.name) ? ["bookshelf", "rack"]
+  const stock = /swim|sport/i.test(p.name) ? ["rack"]
     : books ? ["bookshelf"] : /drug|pharm/i.test(p.name) ? ["pharmacy"] : /^stör/i.test(p.name) ? ["shelf"] : []; // else goods unconfirmed
   const rows = stock.length ? Math.max(1, Math.floor((w - 0.8) / 2)) : 0;
   for (let r = 0; r < rows; r++) {

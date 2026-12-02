@@ -5,6 +5,7 @@ import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
 import { backDepth, brandColour, FOOD_SIZE, isLounge, isSelfServe, lounge, outlet, selfServe, shop, type Kit } from "./foodProps.ts";
+import { BOOK_SIZE } from "./bookstoreProps.ts";
 import { obb } from "./props.ts";
 import { isRec } from "./recProps.ts";
 import { isSeating } from "./roomProps.ts";
@@ -16,7 +17,7 @@ const ATM_GAP = 1; // m, between machine centres
 /** Footprint [across, deep] of each model, m. counter and fascia are 1 m modules stretched across. */
 export const SIZE: Record<string, [number, number]> = {
   counter: [1, 0.7], fascia: [1, 0.1], kitchen: [1.8, 0.65], coffee: [1.8, 0.65], desk: [1.8, 1.25], table: [1.7, 1.7],
-  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], ...FOOD_SIZE,
+  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], ...FOOD_SIZE, ...BOOK_SIZE,
 };
 
 interface Space { id: string; kind: string; poly: Point[] }
