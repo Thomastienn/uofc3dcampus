@@ -5,6 +5,7 @@ import type { Credit } from "../map/amenities";
 import type { PlaceKind } from "../map/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
+import type { Quality } from "../quality.ts";
 import { allLabels, type Labels } from "./labels.ts";
 
 export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
@@ -64,6 +65,10 @@ export interface UIState {
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
   explode: number;
+  /** Graphics setting (quality.ts). */
+  quality: Quality;
+  /** ?dev readout: the level in use and the last median frame time; "" until measured. */
+  gfx: string;
   /** ?dev in the URL: graph layer, legend and counts. */
   dev: boolean;
   navKey: { label: string; color: string }[];
@@ -98,6 +103,7 @@ export interface Actions {
   setLabels(l: Labels): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
+  setQuality(q: Quality): void;
   setPlaying(on: boolean): void;
   scrub(s: number): void;
   nextSpeed(): void;
@@ -123,6 +129,8 @@ let state: UIState = {
   layers: { ground: true, walls: true, shells: true, exteriors: true, textures: true, graph: true },
   labels: allLabels(true),
   explode: 1,
+  quality: "auto",
+  gfx: "",
   dev: false,
   navKey: [],
   navCount: "",

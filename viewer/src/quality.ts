@@ -1,0 +1,43 @@
+// Graphics quality: the saved setting (Auto, High, Low) and ?quality= in the URL, which wins and is not saved.
+// Auto starts at the device's level and steps down while frames run slow, measured only once loading is done.
+
+export type Quality = "auto" | "high" | "low";
+export type Level = "high" | "medium" | "low";
+
+/** Pixel ratio cap, MSAA (fixed when the WebGL context is made, so a change shows after a reload) and sun shadow map size. */
+export const LEVELS: Record<Level, { dpr: number; msaa: boolean; shadow: number }> = {
+  high: { dpr: 2, msaa: true, shadow: 2048 },
+  // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
+  medium: { dpr: 1.5, msaa: false, shadow: 1024 },
+  low: { dpr: 1, msaa: false, shadow: 1024 },
+};
+
+export const QUALITY_KEY = "quality";
+const isQuality = (q: string | null): q is Quality => q === "auto" || q === "high" || q === "low";
+
+/** ?quality= in the URL, else the saved setting, else auto. */
+export const readQuality = (search: string, saved: string | null): Quality => {
+  const q = new URLSearchParams(search).get("quality");
+  return isQuality(q) ? q : isQuality(saved) ? saved : "auto";
+};
+
+/** Where a setting starts: auto gives phones medium and the rest high. */
+export const startLevel = (q: Quality, phone: boolean): Level => (q === "auto" ? (phone ? "medium" : "high") : q);
+export const lower = (l: Level): Level => (l === "high" ? "medium" : "low");
+
+/** Median frame time over this many frames rendered back to back (the camera moving). */
+const FRAMES = 60;
+/** ms: a median above this (under 40 fps) steps auto down a level. */
+export const SLOW = 25;
+
+/** Collects frame times; every FRAMES of them it returns their median and starts again, else null. */
+export function frameSampler() {
+  let ms: number[] = [];
+  return (dt: number) => {
+    ms.push(dt);
+    if (ms.length < FRAMES) return null;
+    const median = ms.sort((a, b) => a - b)[FRAMES >> 1];
+    ms = [];
+    return median;
+  };
+}
