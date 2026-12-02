@@ -36,7 +36,7 @@ async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
   return scene;
 }
 
-/** Load a .glb that is not a building (the train), with the same Draco decoder. */
+/** Load a .glb that is not a building (street furniture), with the same Draco decoder. */
 export const loadGlb = async (url: string) => (await loader.loadAsync(url)).scene;
 
 /** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
@@ -71,7 +71,7 @@ export function campusExteriors({ scene, baseY }: Stage, textures: () => boolean
      * decodes Draco. `add` gets the models as search places. */
     async load(map: Promise<unknown>, add: (places: PoiRef[]) => void) {
       const { models }: ModelManifest = await (await fetch("/models.json")).json();
-      add(searchable({ stops: [], stations: [], lots: [], trains: [] }, models));
+      add(searchable({ stops: [], stations: [], lots: [] }, models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
         try {
@@ -87,7 +87,7 @@ export function campusExteriors({ scene, baseY }: Stage, textures: () => boolean
         }
       });
       await pool(jobs, 2);
-      await map; // its train model needs the Draco workers doneLoading stops
+      await map; // its prop models need the Draco workers doneLoading stops
       doneLoading();
     },
   };

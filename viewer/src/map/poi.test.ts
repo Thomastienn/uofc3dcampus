@@ -13,7 +13,6 @@ const all = searchable(
       stop("Brentwood LRT Station", "6846|6751", null)],
     stations: [{ x: 540, z: 0, name: "University station" }],
     lots: [{ x: 0, z: 0, name: "Lot 10" }, { x: 5, z: 0, name: "Energy Resources" }, { x: 9, z: 0, name: "Energy Resources" }],
-    trains: [],
   },
   [model("ART_ROCK_E", "The Rock (painted)"), model("ART_ROCK_W", "The Rock (painted)"), model("SPT_FIELD_2", "Field 2"), model("AB", "Administration"), model("ART_X")],
 );
@@ -38,7 +37,7 @@ test("findPois matches names without spaces or case, and stop numbers by prefix"
 });
 
 test("residence models are places; with none there are none", () => {
-  const marks = { stops: [], stations: [], lots: [], trains: [] };
+  const marks = { stops: [], stations: [], lots: [] };
   assert.deepEqual(searchable(marks, [model("YA", "Yamnuska Hall"), model("CR"), model("MH", "MacEwan Hall")]).map((p) => [p.kind, p.name, p.sub]),
     [["residence", "Yamnuska Hall", "Residence"]]);
   assert.deepEqual(searchable(marks, []), []);
