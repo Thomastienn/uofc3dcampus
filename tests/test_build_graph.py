@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_graph as bg  # noqa: E402
+import terrain  # noqa: E402
 
 
 def box(x0, y0, x1, y1):
@@ -78,7 +79,8 @@ def test_corridor_centreline_stays_inside():
     assert all(abs(y - 1) < 0.3 for y in ys)  # middle of the 2 m corridor, within the simplify tolerance
 
 
-def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
+def two_buildings():
+    """Building A (floor F01, an exit at x -1) and B (F01, F02) along z = 0, and a walkway at x -5 plus a stub."""
     def node(nid, x, kind="corridor"):
         return {"id": nid, "floorId": nid.rsplit("/", 1)[0], "point": [x, 0.0], "kind": kind}
 
@@ -91,17 +93,23 @@ def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
         "B": {"nodes": [node("B/F01/n0", 13), node("B/F01/n1", 30), node("B/F02/n0", 11)],
               "edges": [walk("B/F01/n0", "B/F01/n1")]},
     }
-    ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}  # B/F02 n0 is closest to A's dead end, but a storey up
     lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
     ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
     ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * bg.OUT_MIN * bg.OUT_SEG)]},
             {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
-    g, snapped, exits = bg.campus(graphs, ys, ways)
-    links = [(e["from"], e["to"], e["toBuildingId"]) for e in g["edges"] if e["kind"] == "building_link"]
-    assert links == [("A/F01/n1", "B/F01/n0", "B")]
+    return graphs, ways
+
+
+def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
+    graphs, ways = two_buildings()
+    ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}  # B/F02 n0 is closest to A's dead end, but a storey up
+    g, snapped, exits = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0)  # both buildings on flat ground at 0
+    links = [(e["from"], e["to"], e["toBuildingId"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"]
+    assert links == [("A/F01/n1", "B/F01/n0", "B", 0.3, True)]
     assert (snapped, exits) == (1, 1)
     out = [e for e in g["edges"] if e["from"] == "A/F01/x"]
     assert len(out) == 1 and abs(out[0]["meters"] - 4) < 0.05  # past the nearer stub, to the walkway's first node
+    assert (out[0]["rise"], out[0]["accessible"]) == (0.0, True)
     assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * bg.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit
 
 
@@ -181,3 +189,42 @@ def test_treads_in_a_corridor_are_steps():
     walk = [e for e in g["edges"] if e["kind"] == "walk" and pt[e["from"]][1] < 2 and pt[e["to"]][1] < 2]
     steps = [e for e in walk if not e["accessible"]]
     assert len(steps) == 1 and min(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0]) <= 15 <= max(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0])
+
+
+def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_free():
+    """Same storey on paper, but B stands 4.6 m higher (ICT-ES): the link stays, with its rise, and is not step-free;
+    A's exit is 2 m above the walkway's ground. A confirmed ramp keeps an edge step-free."""
+    graphs, ways = two_buildings()
+    ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
+    world = {"A/F01": 2.0, "B/F01": 6.6, "B/F02": 10.6}
+    g, _, _ = bg.campus(graphs, ys, ways, world, lambda x, z: 0.0)
+    link = next(e for e in g["edges"] if e["kind"] == "building_link")
+    assert (link["from"], link["to"], link["rise"], link["accessible"]) == ("A/F01/n1", "B/F01/n0", 4.6, False)
+    out = next(e for e in g["edges"] if e["from"] == "A/F01/x")
+    assert (out["rise"], out["accessible"]) == (-2.0, False)
+    assert bg.climb("a", "b", 0.5) == {"rise": 0.5, "accessible": True}
+    bg.RAMPS.add(frozenset(("a", "b")))
+    try:
+        assert bg.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
+    finally:
+        bg.RAMPS.clear()
+
+
+# terrain.ts y() at these points on the same grid (node, viewer/src/map/terrain.ts): both triangles, a grid point, clamped
+GRID = {"x0": 0, "z0": 0, "step": 10, "nx": 3, "nz": 3, "heights": [0, 10, 30, 50, 20, 70, 90, 40, 100]}
+TS_Y = [((5, 5), 0), ((12, 8), 1), ((8, 12), 2.6), ((17.5, 21), 4.7), ((24, 13), 6), ((-30, 40), 9), ((100, -7), 3),
+        ((15, 15), 2), ((25, 25), 10)]
+
+
+def test_ground_matches_the_viewers_terrain():
+    y = terrain.ground(GRID)
+    for (x, z), want in TS_Y:
+        assert abs(y(x, z) - want) < 1e-9, (x, z)
+    assert terrain.ground(None)(3, 4) == 0.0
+
+
+def test_floor_heights_add_the_building_base_or_the_ground_at_its_centre():
+    t = {**GRID, "buildings": {"A": 1.5}}
+    layout = {"A": {"center": [0, 0], "floors": {"A/F01": {"y": 0.0}, "A/F02": {"y": 4.0}}},
+              "B": {"center": [12, 8], "floors": {"B/F01": {"y": 0.0}}}}  # no base: ground 1 m at its centre
+    assert terrain.floor_heights(t, layout) == {"A/F01": 1.5, "A/F02": 5.5, "B/F01": 1.0}

@@ -31,6 +31,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402  lat/lon -> world metres
+import terrain  # noqa: E402  ground heights, as the viewer draws them
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -48,6 +49,10 @@ OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would st
 SNAP = 60.0  # m, farthest an exit may be from a walkway
 LINK_GAP = 6.0  # m, corridor dead end to another building's corridor counted as a bridge/tunnel
 SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
+FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-free without a confirmed ramp
+# confirmed step-free ramps: add frozenset((from id, to id)) of an exit or building_link edge climbing past FLAT,
+# and "from>to" to RAMPS in viewer/bake/auditGround.ts so its guard allows it
+RAMPS = set()
 DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that building
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
 
@@ -331,10 +336,17 @@ def build(bid, d, entry, doors=()):
     return {"nodes": g.nodes, "edges": g.edges}, lonely
 
 
-def campus(graphs, ys, ways):
+def climb(a, b, rise):
+    """Facts of an edge a -> b that climbs `rise` m: the rise, and not step-free past FLAT unless a confirmed ramp."""
+    rise = float(rise)  # node points can be numpy floats, whose bools json cannot write
+    return {"rise": round(rise, 2), "accessible": abs(rise) <= FLAT or frozenset((a, b)) in RAMPS}
+
+
+def campus(graphs, ys, ways, world, ground):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres),
     exit -> nearest walkway edges, building_link edges between corridors of two buildings on one storey
-    (floor heights ys {floor id: m above ground} within SAME_Y)."""
+    (floor heights ys {floor id: m above its building's ground floor} within SAME_Y). Exit and building_link edges
+    get their climb(): world {floor id: world y} on the building side, ground(x, z) at the walkway."""
     g = Graph()
     for w in ways:
         pts = build_layout.to_world(w["ring"])
@@ -373,7 +385,9 @@ def campus(graphs, ys, ways):
     for n in exits:
         j = tree.query_nearest(Point(n["point"]), max_distance=SNAP) if out else []
         if len(j):
-            g.edge(n["id"], g.nodes[j[0]]["id"], meters=out[j[0]].distance(Point(n["point"])))
+            w = g.nodes[j[0]]
+            g.edge(n["id"], w["id"], meters=out[j[0]].distance(Point(n["point"])),
+                   **climb(n["id"], w["id"], ground(*w["point"]) - world[n["floorId"]]))
             snapped += 1
 
     corr = []  # (building, node, corridor-only degree)
@@ -397,7 +411,8 @@ def campus(graphs, ys, ways):
         o, m = min(near, key=lambda t: p.distance(Point(t[1]["point"])))
         if frozenset((n["id"], m["id"])) not in linked:
             linked.add(frozenset((n["id"], m["id"])))
-            g.edge(n["id"], m["id"], "building_link", p.distance(Point(m["point"])), toBuildingId=o)
+            g.edge(n["id"], m["id"], "building_link", p.distance(Point(m["point"])), toBuildingId=o,
+                   **climb(n["id"], m["id"], world[m["floorId"]] - world[n["floorId"]]))
     return {"nodes": g.nodes, "edges": g.edges}, snapped, len(exits)
 
 
@@ -431,7 +446,9 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    graph, snapped, exits = campus(placed, ys, ways)
+    tf = DATA / "terrain.json"
+    t = json.loads(tf.read_text()) if tf.exists() else None
+    graph, snapped, exits = campus(placed, ys, ways, terrain.floor_heights(t, layout), terrain.ground(t))
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))

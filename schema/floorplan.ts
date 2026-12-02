@@ -320,8 +320,9 @@ export interface NavEdge {
   /** Walking length in metres, horizontal only (a stair/elevator shaft straight up is ~0). Facts only: the viewer
    *  prices edges per route profile (viewer/src/route/nav.ts). Outdoor = either end on floor "outdoor". */
   meters: number;
-  accessible: boolean; // false for stairs and OSM steps
-  /** For "stair" / "elevator" edges: metres up from `from` to `to` (layout.json floor heights). */
+  accessible: boolean; // false for stairs, OSM steps, and exit / building_link edges climbing over 0.5 m with no confirmed ramp
+  /** Metres up from `from` to `to`. "stair" / "elevator": layout.json floor heights; "building_link" and exit -> walkway
+   *  edges: world heights (terrain.json building bases and ground, scripts/build_graph.py). */
   rise?: number;
   /** Walks through a room (room-to-room door or opening), not along a corridor. */
   room?: true;

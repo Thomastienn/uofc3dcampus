@@ -104,6 +104,22 @@ test("each pref tips the route at its ratio, Never drops the edges, and outside 
   assert.equal(navigator(lone)(at("A"), at("O", "outdoor"), { ...best, outdoor: Infinity }), null);
 });
 
+test("a link or exit that climbs costs its rise like stairs and is dropped step-free; one with no rise is plain walking", () => {
+  // A -> B: a 2 m building_link climbing 4.6 m (2 + 3 x 4.6 = 15.8), or 20 m round by an exit and a walkway
+  const nav: NavGraph = {
+    nodes: [node("A", "F1", 0, "corridor"), node("B", "G1", 0, "corridor"), node("X", "F1", 0, "corridor"), node("O", "outdoor", 0, "outdoor")],
+    edges: [edge("A", "B", 2, { kind: "building_link", rise: 4.6, accessible: false }),
+      edge("A", "X", 5), edge("X", "O", 5, { rise: 0.3 }), edge("O", "B", 10)],
+  };
+  const go = navigator(nav), ids = (r: ReturnType<typeof go>) => r!.nodes.map((n) => n.id);
+  const link = go(at("A"), at("B", "G1"), best)!;
+  assert.deepEqual([ids(link), link.meters], [["A", "B"], 2]);
+  assert.ok(Math.abs(link.cost - 15.8) < 1e-4);
+  const free = go(at("A"), at("B", "G1"), { ...best, stairs: Infinity })!; // 5 + (5 + 0.9) + 10
+  assert.deepEqual(ids(free), ["A", "X", "O", "B"]);
+  assert.ok(Math.abs(free.cost - 20.9) < 1e-4);
+});
+
 test("landmarks built once stay exact: same costs as plain Dijkstra on every prefs, in any order", () => {
   // random grid, some outdoor, some rooms, some stairs; one navigator reused across prefs vs Dijkstra priced here
   let seed = 7;

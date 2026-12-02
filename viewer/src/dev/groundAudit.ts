@@ -27,3 +27,8 @@ export function joinFloor(code: string, s: string) {
   const m = /^\s*(\d+)\b/.exec(s);
   return m ? `${code}/F${m[1].padStart(2, "0")}` : null;
 }
+
+/** An exit or building_link edge whose ends are more than `flag` m apart in world height (`worldRise`) but that records
+ *  no `rise` or still calls itself step-free: a route would send a wheelchair up a storey. */
+export const unmarkedClimb = (e: { rise?: number; accessible: boolean }, worldRise: number, flag: number) =>
+  Math.abs(worldRise) > flag + 1e-6 && (e.rise === undefined || e.accessible); // 1e-6: float noise vs build_graph.py's own sum

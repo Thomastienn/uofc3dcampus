@@ -11,13 +11,15 @@ export interface Prefs { outdoor: number; stairs: number; rooms: number }
 
 const STAIR = 12 / 4, LIFT = 20 / 4; // per metre of rise: a 4 m storey by stairs costs 12 m, by elevator 20 m (with the wait)
 
-/** Edge cost with nothing avoided: the lowest any Prefs prices it, so landmarks built on it stay lower bounds for all. */
-const base = (e: NavEdge) => (e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.meters);
+/** Edge cost with nothing avoided: the lowest any Prefs prices it, so landmarks built on it stay lower bounds for all.
+ *  A walk with a rise (building_link, exit -> walkway) climbs it like stairs on top of its length. */
+const base = (e: NavEdge) =>
+  e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.meters + STAIR * Math.abs(e.rise ?? 0);
 
 /** Rooms on Never cost this much more, not Infinity: a quarter of rooms open only off another room, so must stay reachable. */
 export const NEVER_ROOMS = 100;
 
-/** Edge cost on Prefs; Infinity = not usable. Stairs and OSM steps are the inaccessible edges. */
+/** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, outdoor: boolean, room: boolean, p: Prefs): number {
   const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + p.outdoor : 1);
   return x === Infinity ? Infinity : base(e) * x; // a 0 m edge times Infinity would be NaN

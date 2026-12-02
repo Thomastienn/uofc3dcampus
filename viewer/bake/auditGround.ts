@@ -1,5 +1,6 @@
 // Read-only ground audit: models, bridges and the nav graph against the drawn ground (data/terrain.json via map/terrain.ts),
 // placed the way the viewer places them (stage.ts baseY, campus/scene.ts nodeY). Changes nothing.
+// Regression guard: exits 1 if an exit or building_link edge climbs past FLAG with no rise or as step-free (unmarkedClimb).
 // Usage: node bake/auditGround.ts [out.json] [rows per table]   (needs data/graph/ from scripts/build_graph.py)
 // Prints ranked tables, worst first, and writes every row to out.json (default <tmpdir>/ground_audit.json).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname } from "node:path";
 import type { NavGraph, NavNode } from "../../schema/floorplan";
 import { latLonToWorld } from "../src/campus/model.ts";
-import { bottomGap, grade, joinFloor, type P3 } from "../src/dev/groundAudit.ts";
+import { bottomGap, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
 import { terrain, type TerrainFile } from "../src/map/terrain.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
@@ -17,6 +18,7 @@ const OUT = process.argv[2] ?? `${tmpdir()}/ground_audit.json`, TOP = Number(pro
 const FLAG = 0.5; // m off the ground, or between floors a link joins
 const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const BAND = 0.1; // m above max(lowest vertex, local 0): a model's footprint edges
+const RAMPS = new Set<string>(); // "from>to" of confirmed step-free ramps, as RAMPS in scripts/build_graph.py
 
 const T = terrain(read("data/terrain.json") as TerrainFile);
 const baseY = (code: string, x: number, z: number) => T.base(code) ?? T.y(x, z); // stage.ts baseY
@@ -121,9 +123,11 @@ const inRing = (pts: [number, number][], x: number, z: number) =>
 /** Code of the footprint nearest a point (by its bounding box), to say where a slope is. */
 const nearest = ([x, z]: number[]) =>
   rings.reduce((m, r) => { const d = Math.hypot(Math.max(r.box[0] - x, 0, x - r.box[2]), Math.max(r.box[1] - z, 0, z - r.box[3])); return d < m[1] ? [r.code, d] as [string, number] : m; }, ["", Infinity] as [string, number]);
-const links = new Map<string, { floors: string; edges: number; at: string; ys: string; diff: number }>(), exitEdges = [], slopes = [];
+const links = new Map<string, { floors: string; edges: number; at: string; ys: string; diff: number }>(), exitEdges = [], slopes = [], unmarked = [];
 for (const e of campus.edges) {
   const a = nodes.get(e.from)!, b = nodes.get(e.to)!, rise = nodeY(b) - nodeY(a);
+  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !RAMPS.has(`${e.from}>${e.to}`))
+    unmarked.push({ from: e.from, to: e.to, kind: e.kind, rise: e.rise ?? null, worldRise: r2(rise), accessible: e.accessible });
   if (e.kind === "building_link") { // one row per pair of floors: a corridor end often links several times
     const [p, q] = [a, b].sort((m, n) => (m.floorId < n.floorId ? -1 : 1)), k = `${p.floorId}-${q.floorId}`, l = links.get(k);
     if (l) l.edges++;
@@ -162,7 +166,9 @@ table("c. exit -> walkway edges: rise (m) and grade", exitEdges, (r) => abs(r.ri
 table("c. stair/elevator edges: rise - world rise (m)", rises, (r) => abs(r.diff), (r) => abs(r.diff) > FLAG);
 table(`c. outdoor walkways (not steps) steeper than 1:${1 / STEEP}`, slopes, (r) => r.grade, (r) => r.grade > STEEP);
 table("c. outdoor walkway nodes inside a building footprint (count)", inside, (r) => r.outdoorNodes, () => true);
+table(`c. GUARD: exit / building_link edges climbing over ${FLAG} m with no rise or step-free`, unmarked, (r) => abs(r.worldRise), () => true);
 console.log("\nc. outdoor walkway nodes vs ground: 0 by construction (campus/scene.ts nodeY puts them on the terrain)");
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ flagM: FLAG, steep: STEEP, models, bridges, links: [...links.values()], exits, exitEdges, rises, slopes, inside }, null, 1));
+writeFileSync(OUT, JSON.stringify({ flagM: FLAG, steep: STEEP, models, bridges, links: [...links.values()], exits, exitEdges, rises, slopes, inside, unmarked }, null, 1));
 console.log(`\nwrote ${OUT}`);
+if (unmarked.length) console.error(`FAIL: ${unmarked.length} climbing edges unmarked (rebuild with scripts/build_graph.py?)`), (process.exitCode = 1);
