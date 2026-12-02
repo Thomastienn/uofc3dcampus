@@ -26,6 +26,7 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, kit
     }
     const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
     if (!f || !shell) return;
+    if (!shell.geometry.attributes.normal) shell.geometry.computeVertexNormals(); // floorBatch.ts dropped them
     // shell geometry spans y -1..1 (quantized 0..SHELL_H): position and scale place each band
     const parts = [[0, SILL], [SILL, SHELL_H]].map(([y0, y1], k) => {
       const m = new THREE.Mesh(shell.geometry, facadeMats[k]);

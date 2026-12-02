@@ -4,6 +4,7 @@ import { readBin, type BinFloor, type Part } from "../bin";
 import { addAll, mesh } from "../mesh";
 import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
+import { floorBatches } from "./floorBatch";
 import type { Plans } from "./plans";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
@@ -33,6 +34,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     if (raster) plans.raster(fg, f);
     return { ...f, group: fg };
   });
+  addAll(group, floorBatches(floors.map((f) => f.group))); // plans.raster only queues, so the groups hold bin parts alone
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
   tags.building(b, entry, y + top); // outside the group: the group hides behind the building's exterior model, its tag must not
   return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors };
