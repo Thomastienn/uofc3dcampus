@@ -12,9 +12,14 @@ from build_places import GOODS, bar, disc
 
 # ----------------------------------------------------------- studios, climbing ----
 def rec_mirror(M):
-    """Studio wall module, 2 m: floor-standing mirror (back = +Y) with a barre."""
+    """Studio wall module, 2 m: floor-standing mirror (back = +Y)."""
     M.box(-0.99, 0.99, 0.1, 0.16, 0, 2.5, "steel_dk", skip=("-z",))
     M.box(-0.96, 0.96, 0.088, 0.102, 0.08, 2.45, "mirror")
+
+
+def rec_barre(M):
+    """The mirror module with a barre."""
+    rec_mirror(M)
     for x in (-0.7, 0.7):
         bar(M, (x, 0.09, 1.02), (x, -0.13, 1.02), 0.035, "steel")
     bar(M, (-1.0, -0.13, 1.05), (1.0, -0.13, 1.05), 0.05, "wood")

@@ -55,6 +55,11 @@ test("a rotated washroom is laid out the same way", () => {
   sound(f, poly, door, centre);
 });
 
+test("a washroom that may be a single or accessible room gets no cubicles", () => {
+  const f = fixtures(roomProps(floor(rect(4, 3.4), "washroom"), x, graph([2, 0], [2, 1.7]), [], []));
+  assert.deepEqual(f.map((p) => p.model).sort(), ["basin", "toilet"]);
+});
+
 test("a single washroom gets one open toilet and a basin", () => {
   const poly = rect(2.5, 2.4), f = fixtures(roomProps(floor(poly, "washroom"), x, graph([1.25, 0], [1.25, 1.2]), [], []));
   assert.deepEqual(f.map((p) => p.model).sort(), ["basin", "toilet"]);
@@ -65,21 +70,22 @@ test("rooms and corridors with nothing to say what they are stay empty", () => {
   for (const kind of ["room", "corridor", "unknown"]) assert.deepEqual(roomProps(floor(rect(20, 15), kind), x, null, [], []), [], kind);
 });
 
-test("a room holding a listed seating area gets tables; other rooms and desks do not", () => {
+test("a room holding a listed eating area gets tables; study areas, other rooms and desks do not", () => {
   const poly = rect(20, 12), door: Point = [10, 0], centre: Point = [10, 6];
   const place = (name: string): Place => ({ name, kind: "service", b: "X", floorId: "X/F01", room: null, x: 10, z: 6, precision: "point" });
-  const f = fixtures(roomProps(floor(poly), x, graph(door, centre), [place("Study area (X 101)")], []));
+  const f = fixtures(roomProps(floor(poly), x, graph(door, centre), [place("Eating area (X 101)")], []));
   assert.ok(count(f, "table") > 8 && count(f, "table") <= CAP.table);
   sound(f, poly, door, centre);
-  assert.deepEqual(roomProps(floor(poly), x, null, [place("IT Support Centre")], []), []);
+  for (const name of ["Study area (X 101)", "Arts Student Lounge", "IT Support Centre"]) assert.deepEqual(roomProps(floor(poly), x, null, [place(name)], []), [], name);
   assert.deepEqual(roomProps(floor(poly), x, null, [], []), []);
 });
 
 test("a mapped refill station stands against the nearest wall, beside a door in the way", () => {
   const poly = rect(20, 4), door: Point = [10, 0];
   const g = { nodes: [{ id: "d", floorId: "X/F01", point: door, kind: "door", rot: 0 }], edges: [] } as unknown as NavGraph;
-  const f = fixtures(roomProps(floor(poly, "corridor"), x, g, [], [{ floorId: "X/F01", x: 10, z: 0.8 }]));
+  const f = fixtures(roomProps(floor(poly, "corridor"), x, g, [], [{ floorId: "X/F01", x: 10, z: 0.8, floorConfirmed: true }]));
   assert.equal(f.length, 1);
   assert.ok(f[0].z < 0.3 && gap(door, f[0]) >= 0.9);
-  assert.deepEqual(roomProps(floor(rect(30, 30)), x, null, [], [{ floorId: "X/F01", x: 15, z: 15 }]), []);
+  assert.deepEqual(roomProps(floor(rect(30, 30)), x, null, [], [{ floorId: "X/F01", x: 15, z: 15, floorConfirmed: true }]), []);
+  assert.deepEqual(roomProps(floor(poly, "corridor"), x, g, [], [{ floorId: "X/F01", x: 10, z: 0.8, floorConfirmed: false }]), [], "guessed floor");
 });

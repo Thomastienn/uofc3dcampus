@@ -1,6 +1,7 @@
 """Gyms and racquet courts (build_rec.py). Court markings use FIBA, FIVB, BWF, WSF and USAR sizes.
 
-Court counts per gym: UCalgary Faculty of Kinesiology "Facility Spaces" (kinesiology.ucalgary.ca/facility-spaces):
+Nets go up and come down with the booking, so none are modelled; floor colours and the main Jack Simpson court
+follow UCalgary photos. Court counts per gym: UCalgary Faculty of Kinesiology "Facility Spaces" (kinesiology.ucalgary.ca/facility-spaces):
 Red Gym 1 full + 2 half basketball, 3 volleyball, 10 badminton, 6 ceiling hoops; Gold Gym 1 basketball,
 2 volleyball, 6 badminton, 6 ceiling hoops; Jack Simpson 3 maple courts divided by curtains, bleachers.
 Where each court lies inside its room is generic. Frame: X across, Y the room's long axis, front = -Y.
@@ -54,22 +55,6 @@ def badminton(M, colour="green", h=1):
         line(M, (s * 1.98, 0), (s * 6.7, 0), FLOOR, colour, h, 0.05)
 
 
-def net(M, length, top, depth):
-    """Net along local y at x = 0: floor posts, white head tape, open cord mesh."""
-    h = length / 2 + 0.25
-    for y in (-h, h):
-        bar(M, (0, y, FLOOR), (0, y, top + 0.05), 0.09, "steel_dk")
-    M.box(-0.015, 0.015, -h, h, top - 0.07, top, "white")
-    M.box(-0.008, 0.008, -h, h, top - depth, top - depth + 0.025, "dark")
-    for k in range(1, 4):
-        z = top - 0.07 - k * (depth - 0.07) / 4
-        M.box(-0.004, 0.004, -h, h, z, z + 0.012, "dark")
-    n = int(length / 0.75)
-    for i in range(n + 1):
-        y = -length / 2 + i * length / n
-        M.box(-0.006, 0.006, y - 0.006, y + 0.006, top - depth + 0.02, top - 0.065, "dark")
-
-
 def ceiling_hoop(M):
     """Ceiling-hung basket: board at local y = 0 facing -y, rim 3.05 m, braced up to the 3.6 m ceiling."""
     M.box(-0.9, 0.9, 0.0, 0.05, 2.9, CEIL, "white")
@@ -93,14 +78,13 @@ def hoops(M, main, cross_x, cross_y):
 
 
 def redgym(M):
-    """KNA 110: 3 volleyball (nets up), 1 full + 2 cross basketball, 10 badminton."""
+    """KNA 110: 3 volleyball, 1 full + 2 cross basketball, 10 badminton."""
     slab(M, 32, 41.6, FLOOR, "maple")
     for y in (-13.2, -6.6, 0, 6.6, 13.2):
         for x in (-7.3, 7.3):
             badminton(At(M, x, y))
     for y in (-11.2, 0, 11.2):
         volleyball(At(M, 0, y))
-        net(At(M, 0, y), 9.2, 2.43, 1.0)
     basketball(M)
     for y in (-10.6, 10.6):
         basketball(At(M, 0.15, y, math.pi / 2), 26, 14.3, "steel_dk", 10)
@@ -108,12 +92,11 @@ def redgym(M):
 
 
 def goldgym(M):
-    """KNA 109: 6 badminton (nets up), 2 volleyball, 1 full + 2 cross basketball."""
-    slab(M, 23.4, 33.6, FLOOR, "maple")
+    """KNA 109, grey floor: 6 badminton, 2 volleyball, 1 full + 2 cross basketball."""
+    slab(M, 23.4, 33.6, FLOOR, "court")
     for y in (-7.2, 7.2):
         for x in (-6.8, 0, 6.8):
             badminton(At(M, x, y, math.pi / 2))
-            net(At(M, x, y, math.pi / 2), 6.1, 1.55, 0.76)
     for y in (-8.7, 8.7):
         volleyball(At(M, 0, y))
     basketball(M)
@@ -136,16 +119,16 @@ def bleacher(M, width, rows=8, tread=0.75, rise=0.35):
 
 
 def jackgym(M):
-    """KNB 60, Jack Simpson Gymnasium: three courts along x side by side, curtains drawn up, stands at both ends."""
+    """KNB 60, Jack Simpson Gymnasium: main court along y, three cross courts, curtains rolled up, stands both sides."""
     slab(M, 32, 50, FLOOR, "maple")
     for y in (-17, 0, 17):
         volleyball(At(M, 0.15, y))
         basketball(At(M, 0, y, math.pi / 2), 28, 15)
         for e in (-1, 1):
             ceiling_hoop(At(M, e * 12.8, y, -e * math.pi / 2))
-    net(At(M, 0, 0), 9.2, 2.43, 1.0)
-    for y in (-8.5, 8.5):                                                   # dividing curtains, bunched at the ceiling
-        M.box(-16, 16, y - 0.15, y + 0.15, 3.0, CEIL, "blue")
+    basketball(At(M, 0.07, 0.04), colour="navy", h=9)
+    for y in (-8.5, 8.5):                                                   # dividing curtains, rolled up at the ceiling
+        M.box(-16, 16, y - 0.15, y + 0.15, 3.0, CEIL, "red")
     for e in (-1, 1):
         for y in (-17, 0, 17):
             bleacher(At(M, e * 16.1, y, -e * math.pi / 2), 15.6, tread=0.68)

@@ -217,8 +217,7 @@ PLACES = [
     # lounges, study and eating areas open to all students (hallway seating left out)
     *[room(name, "service", b, level, number, "study") for name, b, level, number in (
         ("Arts Student Lounge", "SS", "1", "103"), ("Engineering Students' Association Lounge", "ENE", "1", "134"),
-        ("Arts Reading Room", "CHD", "2", "210"), ("Arts Reading Room", "CHD", "3", "301"),
-        ("Schulich Reading Room", "ICT", "3", "352"), ("Computer Science Reading Room", "MS", "6", "626"),
+        ("Computer Science Reading Room", "MS", "6", "626"),  # CHD 210, CHD 301, ICT 352: status C (closed)
         ("Study area (Administration atrium)", "AD", "1", "109"), ("Study area (ENG 122)", "ENG", "1", "122"),
         ("Study area (SH 216)", "SH", "2", "216"), ("Study area (SH 361)", "SH", "3", "361"),
         ("Study area (ST 138)", "ST", "1", "138"), ("Study area (TFDL 260)", "TFDL", "2", "260"),

@@ -1,5 +1,5 @@
-// Furniture of the rooms of one floor whose use the data shows: washroom fixtures (Space.kind), seating in the listed
-// study and eating areas of data/places.json, and the bottle refill stations of data/amenities.json. Models from
+// Furniture of the rooms of one floor whose use the data shows: washroom fixtures (Space.kind), tables in the listed
+// food court and eating areas of data/places.json, and the confirmed-floor refill stations of data/amenities.json. Models from
 // models/_interior/build_rooms.py (and build_places.py's table). Pure, run offline by bake.ts.
 // The layouts are generic: no source says where the fixtures really stand. Visual only: navigation ignores them.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
@@ -15,7 +15,8 @@ export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill"]);
 /** Footprint [across, deep] of each model, m. */
 export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7] };
 
-const SINGLE = 7; // m2, a smaller washroom is one open toilet and a basin
+// m2, a smaller washroom may be a single or accessible room (the SU gender-inclusive guide's reach 13.9 m2): no cubicles
+const MULTI = 14;
 const PER_STALL = 4; // m2 of washroom for each cubicle
 const AISLE = 0.5; // m, free floor in front of a fixture
 const DOOR_CLEAR = 0.9; // m, from a door or opening to any fixture
@@ -28,7 +29,9 @@ const SNAP = 4; // m, a refill station farther from every wall than this is not 
 interface Rect { x: number; z: number; ux: number; uz: number; hw: number; hd: number }
 /** A listed place that is seating (UCalgary study and eating spaces), not a desk. */
 export const isSeating = (p: Place) => p.kind === "service" && /seating|eating area|study area|study centre|reading room|lounge|student work area/i.test(p.name);
-export interface Water { floorId: string | null; x: number; z: number }
+/** Seating the Study Spaces layer calls food facility seating. Its other areas name chairs, cubicles or nothing: no tables. */
+const hasTables = (p: Place) => isSeating(p) && /^(food court seating|eating area)/i.test(p.name);
+export interface Water { floorId: string | null; x: number; z: number; floorConfirmed: boolean }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const area = (r: Point[]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0)) / 2;
@@ -121,13 +124,13 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
       }
       return n;
     };
-    const stalls = a < SINGLE ? 0 : fill("stall", Math.min(CAP.stall, Math.floor(a / PER_STALL)));
+    const stalls = a < MULTI ? 0 : fill("stall", Math.min(CAP.stall, Math.floor(a / PER_STALL)));
     if (!stalls) fill("toilet", 1);
     fill("basin", Math.max(1, Math.min(CAP.basin, stalls)));
   };
 
-  const seats = places.filter((p) => p.floorId === floor.id && p.precision !== "building" && isSeating(p));
-  /** A room that holds a listed study, eating or lounge area. */
+  const seats = places.filter((p) => p.floorId === floor.id && p.precision !== "building" && hasTables(p));
+  /** A room that holds a listed eating area. */
   const isHall = ({ s, poly }: (typeof spaces)[number]) => s.kind === "room" && seats.some((p) => inside([p.x, p.z], poly));
 
   const hall = ({ s, poly }: (typeof spaces)[number]) => {
@@ -156,7 +159,7 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   // refill stations back onto the wall nearest their mapped point, which may sit beside the wall or mid-floor
   const walk = line(edges);
   const open = spaces.filter((o) => o.s.kind === "room" || o.s.kind === "corridor");
-  for (const p of water.filter((p) => p.floorId === floor.id)) {
+  for (const p of water.filter((p) => p.floorId === floor.id && p.floorConfirmed)) {
     const own = open.filter((o) => inside([p.x, p.z], o.poly)).sort((a, b) => a.a - b.a)[0];
     const w = nearestWall([p.x, p.z], (own ? [own] : open).map((o) => o.poly));
     if (!w || w.d > SNAP) continue;

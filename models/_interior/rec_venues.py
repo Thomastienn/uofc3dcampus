@@ -1,10 +1,10 @@
 """Pool, running track, ice oval, gymnastics centre and wrestling room (build_rec.py).
 
-Evidence: pool 50 m, 8 lanes, moveable bulkhead, usually two 25 m halves, deep and shallow ends
-(active-living.ucalgary.ca/facilities/aquatic-centre); track 200 m, 6 lanes, around the opening over the
+Evidence: pool 50 m, 8 lanes, moveable bulkhead, usually two 25 m halves
+(active-living.ucalgary.ca/facilities/aquatic-centre, and its photos); track 200 m, 6 lanes, around the opening over the
 Jack Simpson gym (…/facilities/fitness-centres, KNB floor 2 plan); Olympic Oval 400 m long track, two
-international rinks, running track around the ice (en.wikipedia.org/wiki/Olympic_Oval). Equipment positions
-are generic. Frame: X across, Y the long axis, front = -Y.
+international rinks (en.wikipedia.org/wiki/Olympic_Oval), two-lane 450 m running track around the ice
+(oval.ucalgary.ca/about/38). Equipment positions are generic. Frame: X across, Y the long axis, front = -Y.
 """
 
 import math
@@ -45,13 +45,13 @@ def track(M):
 
 
 def pool(M):
-    """50 m tank (18 x 50) in 25 m set-up: bulkhead across the middle, 8 lanes each side, deep half at +y."""
-    for s, colour in ((-1, "water"), (1, "deep")):
-        slab(M, 17.99, 24.99, 0.02, colour, 0, s * 12.5)
+    """50 m tank (18 x 50) in 25 m set-up: bulkhead across the middle, 8 lanes each side."""
+    for s in (-1, 1):
+        slab(M, 17.99, 24.99, 0.02, "water", 0, s * 12.5)
     for x in (-9.25, 9.25):                                                 # coping
         M.box(x - 0.25, x + 0.25, -25.5, 25.5, 0, 0.07, "tile", skip=("-z",))
     for y in (-25.25, 25.25):
-        M.box(-8.99, 8.99, y - 0.25, y + 0.25, 0, 0.07, "tile", skip=("-z",))
+        M.box(-9.01, 9.01, y - 0.25, y + 0.25, 0, 0.0699, "tile", skip=("-z",))
     M.box(-8.98, 8.98, -0.5, 0.5, 0, 0.35, "tile", skip=("-z",))                 # moveable bulkhead
     lane = 18 / 8
     for i in range(8):
@@ -60,10 +60,6 @@ def pool(M):
             line(M, (x, e * 2.5), (x, e * 23), 0.02, "navy", 1, 0.25)       # bottom lines with their T ends
             for y in (2.5, 23):
                 line(M, (x - 0.5, e * y), (x + 0.5, e * y), 0.02, "navy", 2, 0.25)
-            for y in (25.2, 0.28):                                          # starting blocks: end wall and bulkhead
-                base = 0.07 if y > 1 else 0.35
-                M.box(x - 0.12, x + 0.12, e * y - 0.1, e * y + 0.1, base, base + 0.3, "steel", skip=("-z",))
-                M.box(x - 0.28, x + 0.28, e * y - 0.2, e * y + 0.2, base + 0.28, base + 0.4, "blue")
     for i in range(1, 8):                                                   # lane ropes
         x = -9 + i * lane
         for e in (-1, 1):
@@ -98,7 +94,7 @@ def stadium(straight, r, n=14):
 
 
 def rink(M, base):
-    """International ice hockey rink, 30 across by 60 along y: low boards, lines, face-off circles, goals."""
+    """International ice hockey rink, 30 across by 60 along y: low boards, lines, face-off circles."""
     corner = lambda r: [p for cx, cy, a in ((6.5, 21.5, 0), (-6.5, 21.5, 1), (-6.5, -21.5, 2), (6.5, -21.5, 3))
                         for p in arc(cx, cy, r, a * math.pi / 2, (a + 1) * math.pi / 2, 4)]
     inner, outer = corner(8.4), corner(8.6)
@@ -108,15 +104,10 @@ def rink(M, base):
         line(M, (-w, y), (w, y), base, colour, 1, 0.3)
     for x, y in ((0, 0), (-7, -20), (7, -20), (-7, 20), (7, 20)):
         curve(M, x, y, 4.5, 0, 2 * math.pi, base, "blue" if not y else "red", 2, 0.15)
-    for e in (-1, 1):
-        g = e * 26
-        for x in (-0.92, 0.92):
-            bar(M, (x, g, base), (x, g, base + 1.22), 0.15, "red")
-        bar(M, (-0.99, g, base + 1.2), (0.99, g, base + 1.2), 0.15, "red")
 
 
 def oval(M, straight=104.0):
-    """400 m long track (warm-up lane and two race lanes), two rinks in the infield, running track around."""
+    """400 m long track (warm-up lane and two race lanes), two rinks in the infield, 450 m running track around."""
     out = stadium(straight, 33.5)
     ends = [arc(0, e * straight / 2, 33.5, a, a + math.pi, 14) for e, a in ((1, 0), (-1, math.pi))]
     ice = [(end[k], end[k + 1], end[13 - k], end[14 - k]) for end in ends for k in range(7)]
@@ -126,8 +117,8 @@ def oval(M, straight=104.0):
     ribbon(M, out, stadium(straight, 33.9), 0, 0.12, "dark")                # ice edge
     for r in (21, 25, 29):
         ribbon(M, stadium(straight, r - 0.15), stadium(straight, r + 0.15), 0.02, 0.026, "blue" if r == 21 else "black")
-    ribbon(M, stadium(straight, 35), stadium(straight, 41), 0, 0.02, "track")
-    for r in (35.2, 37.1, 39, 40.8):
+    ribbon(M, stadium(straight, 36.9), stadium(straight, 40.1), 0, 0.02, "track")
+    for r in (37.3, 38.5, 39.7):                                            # two lanes, 446 to 454 m
         ribbon(M, stadium(straight, r - 0.1), stadium(straight, r + 0.1), 0.02, 0.026, "white")
     for y in (-30.8, 30.8):
         rink(At(M, 0, y), 0.02)
