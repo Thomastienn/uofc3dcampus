@@ -207,5 +207,63 @@
   ]
  ],
  "osm_area_m2": 3136.2,
- "floors": {}
+ "floors": {
+  "1": {
+   "id": "HNSC/F1",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "2": {
+   "id": "HNSC/F2",
+   "order": 2,
+   "z_estimate": [
+    4.0,
+    8.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "3": {
+   "id": "HNSC/F3",
+   "order": 3,
+   "z_estimate": [
+    8.0,
+    12.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  },
+  "4": {
+   "id": "HNSC/F4",
+   "order": 4,
+   "z_estimate": [
+    12.0,
+    16.0
+   ],
+   "outline_source": null,
+   "raster_only": true,
+   "area_m2": null,
+   "polygons": [],
+   "outline_vs_osm_iou": null,
+   "plan_footprint_vs_osm_iou": null
+  }
+ },
+ "height_estimate_m": 16.0
 }

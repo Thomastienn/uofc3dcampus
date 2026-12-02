@@ -42,7 +42,8 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
   the 1-storey N band and E wing; not a placement error (F01 footprint IoU 0.90).
 - E and W end cores: 17.8 m wide projections, 3.5 m deep, blank precast, a glazed stair slit
   (0.8 m) up the middle, rising 1.5 m above the parapet [seen E; W inferred as a mirror].
-- Penthouse = P1/P2 outline (20 x 10 m, x -19..1, y -3.4..6.9), one box to z 35.2 [plan; seen in
+- Penthouse = P1/P2 outline as first placed (20 x 10 m, x -19..1, y -3.4..6.9; the fixed layout.json
+  puts it 4.3 m W, against the City max and the drone fit, so build.py pins it), one box to z 35.2 [plan; seen in
   drone + satellite; P1/P2 low IoU is expected for a roof box]. Blank precast [seen].
 - N corridor band (y 8.5..14.8) and E wing (x 39..45): OSM footprint at 1 storey [plan + seen].
 - N vestibule (F01 room 1042, x -2..5, y 15..21): glass box to z 4.0 [plan; glass inferred].

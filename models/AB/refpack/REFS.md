@@ -76,9 +76,9 @@ flat z = 0 [inferred].
   image are pulled back along the long axis by 0.6 x (height above the deck rim) in build.py.
   With that correction the box spans 10-70 % of the SE face, as in the UCalgary aerial (without it,
   75 %).
-- **Level 6 block**: F06 main outline [plan]. The F06 sheet is placed about 18 m too far north
-  (IoU 0.47, `<-- check placement`); its 6 stair boxes sit 16.5-19.5 m north of the F05 stair
-  notches, so the model shifts F06 by (0, -17.8) m. After the shift the block is set back about
+- **Level 6 block**: F06 main outline [plan], placed by the layout stair ties. Its 6 stair boxes
+  sit within 2 m of the F05 stair notches; the model shifts F06 by the mean residual (0.4, 0.55) m
+  and each stair box onto its notch. After the shift the block is set back about
   14 m from the SW face [seen, Esri], 6 m from SE and 4 m from NW. Its NE end is moved 4.1 m
   toward the NE: the Esri roof ends 7 m inside the NE face (before the lean correction), not 14 m
   [seen]. The open strip at the NE end is the hatched deck in the Esri image [seen]. The

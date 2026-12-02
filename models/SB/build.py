@@ -43,7 +43,6 @@ PLINTH = -3.0                   # grade falls to 1105.05 m ASL at the SE tip [Ci
 CREAM = (0.93, 0.88, 0.78)      # tan-cream precast on the light precast tiles
 GREY = (0.78, 0.79, 0.80)       # light grey penthouse cladding on `neutral` [drone]
 ROOFGREY = (0.75, 0.76, 0.78)   # grey tower / penthouse membrane [drone]
-P1_SHIFT = (-12.7, -1.4)        # P1 sheet sits 12.7 m E / 1.4 m N of F06 (elevators 712X/724X vs 612X/624X)
 PODS = [(-16.0, -6.4), (-2.1, 7.6), (11.6, 21.7), (25.6, 35.3)]   # east-wing pods, y ranges (OSM bumps)
 STACKS = [(-43.4, -2.5), (-26.0, -3.5), (-22.5, -3.5)]             # stack centres [drone count, positions inferred]
 E_SLOTS = [3.5, 7.0, 10.0, 12.8, 15.8, 18.8]                      # E end-bay slot windows, u in metres [drone]
@@ -105,9 +104,9 @@ def build():
     inr = mk.parapet(B, tower, ROOF, h=PARA, t=0.3, outer=None, inner="cream_precast", cap="cream", roof=None)
     B.poly(inr, ROOF, "roof_membrane", tint=ROOFGREY)      # grey membrane [drone]
 
-    # P1 mechanical penthouse (light grey cladding), shifted onto the tower, plus exhaust stacks
+    # P1 mechanical penthouse (light grey cladding) on the tower, plus exhaust stacks
     for i, poly in enumerate(O["floors"]["P1"]["polygons"]):
-        r = mk.ring([(x + P1_SHIFT[0], y + P1_SHIFT[1]) for x, y in poly["exterior"]])
+        r = mk.ring(poly["exterior"])
         h = PH if i == 2 else 2.5   # main penthouse vs duct/fan housings
         mk.prism(B, r, ROOF, ROOF + h, "neutral", top=None, tint=GREY)
         B.poly(r, ROOF + h, "roof_membrane", tint=ROOFGREY)

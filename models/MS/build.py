@@ -52,6 +52,9 @@ HEIGHT = Z_PH
 
 PINK = (0.97, 0.87, 0.93)       # pinkish-beige precast [seen]
 ROOF = (0.74, 0.7, 0.64)       # tan roof panels [seen]
+# Penthouse: the old P1 sheet placement. The fixed layout.json moves P1 4.3 m W, which drops the
+# City 3D roof max (-2, -3) and the fitted drone point (1.1, -3.5) off the box, so it is kept here.
+PH = [(0.96, 6.6), (-19.16, 6.91), (-19.22, -3.38), (1.05, -3.5)]
 CORES = [mk.rect(37.25, -4.6, 3.5, 17.8), mk.rect(-35.05, -4.15, 3.5, 17.8)]  # E [seen], W [inferred]
 
 
@@ -91,7 +94,7 @@ def tower(B, rng):
     B.poly(inr, Z_ROOF, "roof_membrane", tint=ROOF)
     for c in CORES:
         mk.prism(B, c, Z_ROOF + PAR - 0.05, Z_ROOF + PAR + CORE_UP, "cream_precast", top="concrete", tint=PINK)
-    mk.prism(B, poly_of("P1"), Z_ROOF, Z_PH, "cream_precast", top="roof_membrane", tint=PINK)
+    mk.prism(B, mk.ring(PH), Z_ROOF, Z_PH, "cream_precast", top="roof_membrane", tint=PINK)
     return ring
 
 

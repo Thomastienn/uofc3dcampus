@@ -21,7 +21,7 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 Imagery note: in the Esri image the tower roof sits ~9 m W of the plan/OSM tower (roof lean of an
 off-nadir image); ground features match OSM within ~3 m. OSM and the plans were trusted. The drone
 roof layout (housing strip near the E parapet, main penthouse W and N of it) agrees with plan P1
-shifted by (-12.7, -1.4) m, so the shift is kept.
+as placed in the layout.
 
 ## Heights (City of Calgary 3D Buildings, struct_id 1557079)
 
@@ -41,7 +41,7 @@ match roof 24.3 + cap 1.2 = 25.5 m (storeys 4.8 + 5 x 3.9).
 | Podium height | 4.8 m + 0.5 m parapet above the N plaza, gravel roof; plinth to z -3.0 for the SE grade | [seen] N side, roofs Esri; plinth from City LiDAR |
 | Tower footprint | plan F02-F06 ring: 51.3 x 29.6 m body, x -44.6..6.7, y -20.7..8.9, plus 3.6 m end bays (x -48.3, 10.3) with 3.8 m recessed corners | [plan] + [seen] E end in drone |
 | Tower storeys | ground 4.8 m (podium), 5 x 3.9 m (02-06), roof 24.3 m, cap band 1.2 m (top 25.5) | [seen] ref1, drone; City LiDAR |
-| Penthouse P1 | plan P1 rings shifted (-12.7, -1.4) m; main block 4.0 m, housings 2.5 m, light grey cladding | [plan] + [seen] drone (layout, colour, ~1 storey) |
+| Penthouse P1 | plan P1 rings; main block 4.0 m, housings 2.5 m, light grey cladding | [plan] + [seen] drone (layout, colour, ~1 storey) |
 | Exhaust stacks | three 1.2 m boxes to z 29.5 | [seen] drone (count) + City LiDAR (height); positions [inferred] |
 | E wing pods | four boxes x 14-25 with chamfered E corners, red-brown brick, +2.0 m over the podium | [seen] Esri, drone; height [inferred] |
 | Basement B1/B2 | not modelled separately (plinth only) | [inferred] |

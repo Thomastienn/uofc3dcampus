@@ -43,7 +43,7 @@ which is 22.7 m above the N grade. Struct 1376839 is a separate 5 m outbuilding 
 - The plan sheets are stretched about 7 % in y against OSM and the aerials: plan N edge +3 m,
   S edge -2 to -4 m. OSM rules the footprint (both aerials agree with it; the Bing roof shadows
   show it is near-nadir). Plan-only features are mapped with y_osm = 0.9365 * y_plan + 0.52.
-- B1 runs about 6 m N of the N faces (IoU 0.631): this is the space under the N glazing strips.
+- B1 (fixed layout.json, IoU 0.73) runs about 2 m N of the W two N faces, partly under the N glazing strips.
 
 ## Massing
 

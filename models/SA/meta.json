@@ -23,5 +23,5 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/4973045",
-  "notes": "F03 plan shifted by (8.71, 12.38) m (misplaced sheet, matched on cores); storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top"
+  "notes": "F03 rings from the F03 plan; storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top"
 }
