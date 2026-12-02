@@ -1,0 +1,163 @@
+{
+ "building": "CSSH",
+ "frame": "metres, +X east, +Y north, origin = OSM way/270496858 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.079769,
+  -114.1336557
+ ],
+ "osm": {
+  "id": "way/270496858",
+  "name": "Cenovus Spo\u2019pi Solar House",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -6.78,
+   1.61
+  ],
+  [
+   -4.44,
+   2.86
+  ],
+  [
+   0.1,
+   3.63
+  ],
+  [
+   4.9,
+   2.8
+  ],
+  [
+   6.32,
+   1.66
+  ],
+  [
+   6.32,
+   -6.28
+  ],
+  [
+   -6.42,
+   -6.27
+  ],
+  [
+   -6.78,
+   1.61
+  ]
+ ],
+ "osm_area_m2": 119.4,
+ "floors": {
+  "01": {
+   "id": "CSSH/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 91.7,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       6.1,
+       1.96
+      ],
+      [
+       0.5,
+       3.31
+      ],
+      [
+       -5.26,
+       2.52
+      ],
+      [
+       -4.22,
+       2.58
+      ],
+      [
+       -4.38,
+       -0.45
+      ],
+      [
+       -5.56,
+       -0.4
+      ],
+      [
+       -5.67,
+       -2.44
+      ],
+      [
+       -4.48,
+       -2.5
+      ],
+      [
+       -4.61,
+       -4.92
+      ],
+      [
+       -5.58,
+       -4.7
+      ],
+      [
+       -2.43,
+       -5.92
+      ],
+      [
+       0.06,
+       -6.27
+      ],
+      [
+       2.46,
+       -6.19
+      ],
+      [
+       5.73,
+       -5.27
+      ],
+      [
+       4.76,
+       -5.39
+      ],
+      [
+       4.88,
+       -3.0
+      ],
+      [
+       6.15,
+       -3.07
+      ],
+      [
+       6.28,
+       -0.52
+      ],
+      [
+       4.99,
+       -0.45
+      ],
+      [
+       5.12,
+       2.1
+      ],
+      [
+       6.1,
+       1.96
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.768,
+   "plan_footprint_vs_osm_iou": 0.765,
+   "outside_osm_m2": 0.0,
+   "osm_not_covered_m2": 27.7,
+   "plan_footprint_centroid_offset_m": [
+    0.4,
+    0.15
+   ]
+  }
+ },
+ "height_estimate_m": 4.0
+}

@@ -1,0 +1,29 @@
+{
+  "building": "GS",
+  "centroid_latlon": [
+    51.0762772,
+    -114.144056
+  ],
+  "height_m": 6.4,
+  "triangles": 156,
+  "bytes": 4932,
+  "bytes_with_texture": 165064,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/271935037",
+  "name": "General Services Building",
+  "ground_floor_z": 0.0,
+  "notes": "Gable metal shed; size from the floor plan, centred on the OSM way. East, south and west walls are plain (hardly visible in imagery)."
+}

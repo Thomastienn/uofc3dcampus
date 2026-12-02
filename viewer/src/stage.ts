@@ -5,6 +5,7 @@ import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { apart, grow } from "./map/declutter";
 import { terrain, type TerrainFile } from "./map/terrain";
+import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -12,12 +13,15 @@ export const phone = matchMedia("(pointer: coarse)").matches;
 export type Stage = ReturnType<typeof stage>;
 
 export function stage(app: HTMLElement) {
-  // cap the framebuffer: dpr 3 with MSAA costs ~100 MB on a phone, and phones are fill-bound, so 1.5 there, 2 elsewhere;
-  // MSAA off on phones (dpr 1.5 with MSAA rendered slower than dpr 2 without); desktops keep it below dpr 2
-  const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
-  // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise
-  const renderer = new THREE.WebGLRenderer({ antialias: !phone && dpr < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
-  renderer.setPixelRatio(dpr);
+  // graphics quality (quality.ts): the level caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
+  let level = startLevel(quality, phone);
+  const dprOf = (l: Level) => Math.min(devicePixelRatio, LEVELS[l].dpr);
+  ui.set({ quality });
+  // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
+  // MSAA is kept below dpr 2, where the extra pixels already smooth edges
+  const renderer = new THREE.WebGLRenderer({ antialias: LEVELS[level].msaa && dprOf(level) < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+  renderer.setPixelRatio(dprOf(level));
   renderer.setSize(innerWidth, innerHeight);
   // the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
   renderer.shadowMap.enabled = true;
@@ -65,7 +69,7 @@ export function stage(app: HTMLElement) {
   // ~38 degrees up: longer shadows show building height
   sun.position.set(-300, 280, 200);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+  sun.shadow.mapSize.setScalar(LEVELS[level].shadow);
   sun.shadow.bias = -0.0005;
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
   scene.add(sun);
@@ -126,6 +130,26 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
+  /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
+  function setLevel(l: Level) {
+    level = l;
+    renderer.setPixelRatio(dprOf(l));
+    sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null; // three makes a new one at the new size
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  }
+  /** Frame times are sampled only once the campus has loaded (measure()), so load hitches do not step auto down. */
+  let measuring = false;
+  const sample = frameSampler();
+  function measure(ms: number) {
+    const median = sample(ms);
+    if (median === null) return;
+    if (quality === "auto" && median > SLOW && level !== "low") setLevel(lower(level));
+    ui.set({ gfx: `${level} · ${median.toFixed(1)} ms` });
+  }
+
   /** Room, water and campus place tags that would overlap a more important one are hidden: the picked tag first, then places
    *  and water, then rooms, nearer before farther (the labels renderer gives nearer tags a higher z-index). Phones keep places farther apart. */
   const placeGap = matchMedia("(pointer: coarse)").matches ? 8 : 0;
@@ -155,13 +179,27 @@ export function stage(app: HTMLElement) {
       fitShadow(span * 1.2);
       Object.assign(fog, { near: span * 2, far: span * 6 });
     },
+    /** The Quality setting: saved, unless ?quality= is in the URL, and applied now. */
+    setQuality(q: Quality) {
+      quality = q;
+      if (!new URLSearchParams(location.search).has("quality")) localStorage.setItem(QUALITY_KEY, q);
+      ui.set({ quality: q });
+      setLevel(startLevel(q, phone));
+    },
+    /** Loading is done: start sampling frame times for auto quality. */
+    measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
     run(tick: (dt: number) => void, prerender: () => void) {
       let lastFrame = performance.now();
+      let rendered = false;
       renderer.setAnimationLoop((now) => {
-        tick((now - lastFrame) / 1000);
+        const ms = now - lastFrame;
+        tick(ms / 1000);
         lastFrame = now;
-        if (!dirty) return;
+        if (!dirty) return void (rendered = false);
+        // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
+        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);
+        rendered = true;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         renderer.render(scene, camera);

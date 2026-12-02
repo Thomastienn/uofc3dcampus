@@ -1,0 +1,83 @@
+{
+ "building": "MF",
+ "frame": "metres, +X east, +Y north, origin = OSM way/652311075 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.0764149,
+  -114.1433004
+ ],
+ "osm": {
+  "id": "way/652311075",
+  "name": null,
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -13.15,
+   12.36
+  ],
+  [
+   -13.1,
+   -12.41
+  ],
+  [
+   13.15,
+   -12.36
+  ],
+  [
+   13.1,
+   12.41
+  ],
+  [
+   -13.15,
+   12.36
+  ]
+ ],
+ "osm_area_m2": 650.3,
+ "floors": {
+  "01": {
+   "id": "MF/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 516.8,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       11.39,
+       -11.35
+      ],
+      [
+       11.56,
+       11.17
+      ],
+      [
+       -11.39,
+       11.35
+      ],
+      [
+       -11.57,
+       -11.17
+      ],
+      [
+       11.39,
+       -11.35
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.795,
+   "plan_footprint_vs_osm_iou": null,
+   "outside_osm_m2": 0.0,
+   "osm_not_covered_m2": 133.5
+  }
+ },
+ "height_estimate_m": 4.0
+}

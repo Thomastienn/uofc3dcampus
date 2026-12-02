@@ -1,0 +1,131 @@
+{
+ "building": "TRB",
+ "frame": "metres, +X east, +Y north, origin = OSM way/119876217 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.080307,
+  -114.1281563
+ ],
+ "osm": {
+  "id": "way/119876217",
+  "name": "Trailer B",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -4.21,
+   7.69
+  ],
+  [
+   -4.21,
+   8.9
+  ],
+  [
+   -6.49,
+   8.88
+  ],
+  [
+   -6.48,
+   7.68
+  ],
+  [
+   -7.4,
+   7.68
+  ],
+  [
+   -7.31,
+   -7.04
+  ],
+  [
+   -6.49,
+   -7.04
+  ],
+  [
+   -6.48,
+   -8.21
+  ],
+  [
+   -3.56,
+   -8.19
+  ],
+  [
+   -3.57,
+   -7.4
+  ],
+  [
+   11.28,
+   -7.31
+  ],
+  [
+   11.27,
+   -6.16
+  ],
+  [
+   11.24,
+   0.39
+  ],
+  [
+   11.22,
+   2.36
+  ],
+  [
+   11.19,
+   7.79
+  ],
+  [
+   -4.21,
+   7.69
+  ]
+ ],
+ "osm_area_m2": 285.4,
+ "floors": {
+  "01": {
+   "id": "TRB/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 266.1,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       11.33,
+       -7.88
+      ],
+      [
+       11.93,
+       6.65
+      ],
+      [
+       -6.36,
+       7.39
+      ],
+      [
+       -6.95,
+       -7.14
+      ],
+      [
+       11.33,
+       -7.88
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.873,
+   "plan_footprint_vs_osm_iou": 0.873,
+   "outside_osm_m2": 9.1,
+   "osm_not_covered_m2": 28.4,
+   "plan_footprint_centroid_offset_m": [
+    0.67,
+    -0.44
+   ]
+  }
+ },
+ "height_estimate_m": 4.0
+}

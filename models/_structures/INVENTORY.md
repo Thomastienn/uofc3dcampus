@@ -149,7 +149,7 @@ EDC/MFH are open.
 | STR_HUT_ES | Two service huts east of MS, by ES | building=service, private | way/1326192792, way/1326192793 | 51.08044, -114.12871 / 51.08037, -114.12871 | 5 x 6, 5 x 8 | low | C | not modelled |
 | STR_HUT_BI | Service hut north of BI | building=service, private | way/1326192791 | 51.08055, -114.12580 | 4 x 5 | low | C | not modelled |
 | STR_GENERATOR_HP | Diesel generator west of HP | power=generator enclosure | way/1323883975 | 51.07515, -114.13667 | 2 x 5 | low | C | not modelled |
-| STR_SERVICE_MS_E | Flat-roofed service building east of MS | small building or hut | [gap] | 51.08031, -114.12813 | ~18 x 13 | med | C | not in OSM or data/osm.json. If it is a real building, it is out of scope |
+| - | Trailer B (Math Sciences), flat-roofed portable east of MS (was STR_SERVICE_MS_E) | building | way/119876217 | 51.08031, -114.12816 | 19 x 15 | med | - | modelled in TRB |
 | STR_HUT_ST_N | Small hut north of ST | hut | [gap] | 51.08017, -114.12790 | ~5 x 5 | low | C | |
 | STR_TANKS_EEEL | Two white tanks on the north side of EEEL | cylindrical tanks | [gap] | 51.08129, -114.12891 | ~3 dia each | low | C | check whether they stand on the ground or on a low roof |
 | STR_HUT_LOT_NW | Concrete hut at the north edge of the lot north of CCIT | flat-roofed utility hut | [gap] | 51.08103, -114.13463 | ~10 x 10 | med | C | |
