@@ -322,6 +322,7 @@ bind({
   setLabels,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
+  setQuality: st.setQuality,
   setPlaying: walker.setPlaying,
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
@@ -332,4 +333,4 @@ bind({
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });
-main().catch((e) => (console.error(e), ui.set({ loading: "", error: `The campus failed to load: ${e}` })));
+main().then(st.measure, (e) => (console.error(e), ui.set({ loading: "", error: `The campus failed to load: ${e}` })));

@@ -4,6 +4,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
@@ -11,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { setStatsOn, statsOn } from "../analytics";
+import type { Quality } from "../quality";
 import type { Credit } from "../map/amenities";
 import { MAP_KINDS } from "../map/osmGround";
 import { Header, touch } from "./Header";
@@ -46,6 +48,14 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         </VStack>
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
+      </Section>
+      <Section title="Graphics">
+        <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}>
+          <SegmentedControlItem value="auto" label="Auto" />
+          <SegmentedControlItem value="high" label="High" />
+          <SegmentedControlItem value="low" label="Low" />
+        </SegmentedControl>
+        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
       </Section>
       <Section title="Map key">
         {Object.values(MAP_KINDS).map((k) => (
@@ -83,6 +93,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
             </HStack>
           ))}
           {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
+          {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
         </Section>
       )}
     </VStack>
