@@ -110,3 +110,11 @@ def test_written_rooms_are_space_labels():
             floors = json.loads((ROOT / "data" / f"{p['b']}.json").read_text())["floors"]
             floor = next(f for f in floors if f["id"] == p["floorId"])
             assert any(s["label"] == p["room"] for s in floor["spaces"]), p["id"]
+
+
+def test_on_campus_is_the_grounds_or_a_ucalgary_building():
+    grounds = box(-114.14, 51.07, -114.12, 51.09)  # lon, lat
+    shapes = {"DTC": (box(3300, 3480, 3420, 3560), [])}
+    assert fp.on_campus(51.078, -114.13, grounds, {})
+    assert fp.on_campus(51.04624, -114.08146, grounds, shapes)  # inside DTC, far off the grounds
+    assert not fp.on_campus(51.04735, -114.08137, grounds, shapes)  # a block north, no UCalgary building

@@ -30,7 +30,7 @@ General map apps stop at the building door. This one knows every floor and room 
 
 ## Capabilities and Constraints
 
-- Scope: University of Calgary main campus only (no Foothills, Spy Hill or other sites).
+- Scope: the University of Calgary main campus is the focus. Other UCalgary campuses (Foothills, Spy Hill, Downtown, Rothney Observatory) are covered where it is cheap: their floor plans load, and places and scenery are added only where a source has them.
 - Room search across all loaded buildings; building pick by tapping its tag; floor pick per building.
 - Routing between two rooms over a navigation graph; route playback with map, follow and walk (first-person) views and a minimap.
 - Layer toggles (ground, walls, shells, labels, exteriors, textures), floor spacing, map key, drone view, dev graph overlay.

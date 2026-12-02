@@ -1,6 +1,7 @@
 # Washrooms, water and microwaves
 
-Research note for campusfinder (UCalgary main campus only).
+Research note for campusfinder. The main campus is the focus; other UCalgary campuses are covered where a
+source makes it cheap.
 Question: which amenity data can the map show beside rooms: all-gender washrooms, drinking water and
 microwaves? Where does it come from, how much of it lands on our floor plans, and what is missing?
 
@@ -9,9 +10,9 @@ Built 2026-12-01. Script: `scripts/fetch_amenities.py` -> `data/amenities.json`.
 
 ## Verdict
 
-- **All-gender washrooms: 34 of 47** main-campus rooms in the Students' Union guide match a washroom
-  space on our plans by its exact label. The other 13 have no space with that label; they are left out
-  rather than mapped to a nearby room.
+- **All-gender washrooms: 35 of 52** rooms in the Students' Union guide match a washroom space on our
+  plans by its exact label: 34 of 47 on the main campus, 1 of 5 on Foothills. The other 17 have no space
+  with that label; they are left out rather than mapped to a nearby room.
 - **Water: 40 points** (34 UCalgary bottle refill stations, 6 OSM), all on the main campus grounds and
   all inside a building footprint. Only 3 have a confirmed floor (OSM `level:ref`); the other 37 are put
   on the building's ground floor as a guess (`floorConfirmed: false`).
@@ -40,7 +41,7 @@ The guide is hardcoded in the script (`ALL_GENDER`); it is not parsed at runtime
 - Every matched space has kind `washroom`. Each matched floor agrees with the guide's page, except
   **MSC 460W and 461W**: the guide lists them on its MSC "Floor 1" page ("Only accessible when taking an
   exam"); our plans have them on `MSC/F04`. The 4xx numbers fit floor 4, so they are kept.
-- Unmatched (13), with the nearest labels on our plans; none is used in their place:
+- Unmatched (17), with the nearest labels on our plans; none is used in their place:
 
 | Guide | Guide floor | Our plans |
 | --- | --- | --- |
@@ -55,10 +56,15 @@ The guide is hardcoded in the script (`ALL_GENDER`); it is not parsed at runtime
 | PF 2250W | 2 | 2250, 2250A-G, 2250X-Z |
 | PF 3240W | 3 | 3240, 3240V, 3240X-Z |
 | SS 135W | 1 | 1135W on floor 11 (a different room), 1351, 1352 |
+| HMRB G11W, G21W | 1 | HMRB G1 draws washrooms 10W and 20W only |
+| HSC 1497W | 1 | no 1497 label (1496W matches) |
+| HSC G313W | G1 | G312W, no G313 label |
 
   Most likely the plans predate the washroom (re)numbering, or the washroom is a sub-room the plans do
   not split out. Fixing these needs a site visit or newer plans.
-- Foothills entries (HMRB G11W, G21W; HSC 1496W, 1497W, G313W) are out of scope and skipped.
+- The guide has no Spy Hill, Downtown or Rothney entries. The Cumming School of Medicine's
+  [Foothills washroom map](https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf)
+  (2024) names the same five Foothills rooms.
 
 ## Water
 
@@ -86,6 +92,8 @@ The guide is hardcoded in the script (`ALL_GENDER`); it is not parsed at runtime
 
 ## Gaps
 
+- Other campuses: neither water source has a point on Foothills, Spy Hill, Downtown or at Rothney, and
+  no microwave is listed for general use there (the lactation space in HSC G730 has one; not counted).
 - No men's or women's washrooms. The floor plans have no gender text. OSM tags gender on about 40
   campus washrooms, but their floor tags are unreliable, and a wrong gender is worse than none, so v1
   skips them.

@@ -1,5 +1,6 @@
 // Campus places search lists by category: food, shops, ATMs, recreation, services and vending (data/places.json), and the
 // residences (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
+import { siteOf } from "../campus/sites.ts";
 import type { PoiRef } from "../ui/store.ts";
 import { away, nearest, type Credit } from "./amenities.ts";
 
@@ -17,14 +18,15 @@ export interface Place {
 }
 export interface Places { formatVersion: 1; credits: Credit[]; places: Place[] }
 
-/** A place as a map place. The subtitle says when the floor or the exact spot is not known. */
+/** A place as a map place. The subtitle names a campus other than the main one, and says when the floor or the exact
+ *  spot is not known. */
 export function placeRef(p: Place): PoiRef {
   const level = p.floorId?.split("/")[1].slice(1); // "MSC/F02" -> "02", as campus.json names it
   const rough = p.precision === "building";
   const where = p.floorId
     ? [`${p.floorId.split("/")[0]} floor ${level}${p.room ? `, room ${p.room}` : ""}`, rough && "exact spot not known"]
     : [p.b, rough ? "floor and exact spot not known" : "floor not known"];
-  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined };
+  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined };
 }
 
 /** Upper case without accents, spaces or punctuation, so "carls" finds Carl's Jr. and "stor" finds Stör. */

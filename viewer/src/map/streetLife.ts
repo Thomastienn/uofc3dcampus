@@ -1,17 +1,22 @@
-// Decorative street life on the core main campus, outdoors only: people, cafe tables, planters, ATMs and vending
-// machines (models/_props), anchored to mapped benches, picnic tables, outdoor seating, plazas and walkways. Scenery only:
-// no tags, no search. Pure and deterministic (no Math.random), so rebakes give the same campus; bake.ts runs it.
+// Decorative street life on the core main campus and the other sites in osm_life.json (Foothills), outdoors only: people,
+// cafe tables, planters, ATMs and vending machines (models/_props), anchored to mapped benches, picnic tables, outdoor
+// seating, plazas and walkways. Scenery only: no tags, no search. Pure and deterministic (no Math.random), so rebakes
+// give the same campus; bake.ts runs it.
 import type { Point } from "../../../schema/floorplan";
 import { inside } from "../geometry.ts";
 import { hash, kerb, project, segDist, WIDTH, KIND_WIDTH, type OsmGround, type Seg } from "./osmGround.ts";
 
 /** data/osm_life.json (scripts/fetch_life.py), all [lat, lon]. */
-export interface LifeData { grounds: number[][]; buildings: number[][][]; seating: number[][]; atms: number[][]; vending: number[][] }
+export interface LifeData { grounds: number[][]; sites?: number[][][]; buildings: number[][][]; seating: number[][]; atms: number[][]; vending: number[][] }
 
 /** What the placement reads, in world metres. */
 export interface LifeScene {
   /** The campus grounds ring. */
   grounds: Point[];
+  /** Grounds rings of other campuses, each filled on its own (campusLife). */
+  sites?: Point[][];
+  /** Most walkers on these grounds; unset: WALKERS. */
+  walkers?: number;
   buildings: Point[][];
   /** Water, woods and parking: nothing stands there. */
   keepOut: Point[][];
@@ -35,6 +40,8 @@ const RADIUS = { cafe_table: 1.1, planter: 0.8, atm: 0.5, vending: 0.6, person_s
 type Kind = keyof typeof RADIUS | "person_sitting";
 /** Most walkers and planters: enough to look lived in, few enough for phones. */
 const WALKERS = 70, PLANTERS = 36;
+/** Most walkers on another site: far less ground than the main campus. */
+const SITE_WALKERS = 12;
 
 const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.round(v * 100) / 100;
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -151,7 +158,7 @@ export function streetLife(s: LifeScene): Record<string, number[]> {
   const steps = s.ways.filter((w) => w.walk).flatMap((w) => along(w.line, 25).map((a) => ({ ...a, half: w.half })));
   let walkers = 0;
   for (const { p, d, half } of steps.sort((a, b) => noise(a.p, 3) - noise(b.p, 3))) {
-    if (walkers >= WALKERS) break;
+    if (walkers >= (s.walkers ?? WALKERS)) break;
     const side = noise(p, 4) < 0.5 ? 1 : -1, off = Math.max(half - 0.25, 0.8) * side;
     const q: Point = [p[0] - d[1] * off, p[1] + d[0] * off];
     if (!open(q, RADIUS.person_walking) || points(out.person_walking).some((o) => dist(q, o) < 15)) continue;
@@ -163,12 +170,21 @@ export function streetLife(s: LifeScene): Record<string, number[]> {
   return out as Record<string, number[]>;
 }
 
+/** streetLife on the main campus, then on each other site on its own, so a site never takes the main campus's walkers. */
+export function campusLife(s: LifeScene): Record<string, number[]> {
+  const out = streetLife(s);
+  for (const grounds of s.sites ?? [])
+    for (const [kind, v] of Object.entries(streetLife({ ...s, grounds, walkers: SITE_WALKERS }))) (out[kind] ??= []).push(...v);
+  return out;
+}
+
 /** The scene from the data files: doc (osm_ground.json), life (osm_life.json), the mapped props in world metres, doors
  *  (building entrances [lat, lon] and plan exits in world metres) and outdoor vending places (places.json) in world metres. */
 export function lifeScene(doc: OsmGround, life: LifeData, mapped: Record<string, number[]>, entrances: number[][], exits: Point[], vending: Point[]): LifeScene {
   const rings = (...kinds: string[]) => doc.areas.filter((a) => kinds.includes(a.kind)).map((a) => a.rings[0].map(project));
   return {
     grounds: life.grounds.map(project),
+    sites: life.sites?.map((r) => r.map(project)),
     buildings: life.buildings.map((r) => r.map(project)),
     keepOut: rings("water", "wood", "parking"),
     plazas: rings("plaza"),
