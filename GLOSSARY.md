@@ -1,12 +1,15 @@
 # Campusfinder
 
-A 3D wayfinding map of the University of Calgary main campus: buildings, their floors and rooms, and walking routes between any two places.
+A 3D wayfinding map of the University of Calgary, focused on the main campus and covering its other campuses where cheap: buildings, their floors and rooms, and walking routes between places.
 
 ## Places
 
 **Building**:
 A campus building with floorplans, identified by its campus code (e.g. `ST`, `MS`).
 _Avoid_: Block, site
+
+**Campus**:
+One of the university's sites. The main campus is unnamed in the app; search results name the others (Foothills campus, Spy Hill campus, Downtown campus, Rothney Observatory).
 
 **Floor**:
 One level of a building, identified as `<building>/<level>` (e.g. `ST/F01`).
