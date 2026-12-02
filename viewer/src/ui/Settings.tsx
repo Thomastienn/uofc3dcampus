@@ -9,7 +9,8 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { setStatsOn, statsOn } from "../analytics";
 import type { Credit } from "../map/amenities";
 import { MAP_KINDS } from "../map/osmGround";
 import { Header, touch } from "./Header";
@@ -31,6 +32,7 @@ const MAP_CREDITS: Credit[] = [
 const credit = (c: Credit) => <Text key={c.what}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
+  const [stats, setStats] = useState(statsOn);
   const body = (
     <VStack gap={5} isScrollable minHeight={0}>
       <Section title="Layers">
@@ -59,6 +61,12 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
         </Section>
       )}
+      <Section title="Usage stats">
+        <Switch label="Share anonymous usage stats" value={stats} onChange={(on) => (setStatsOn(on), setStats(on))} labelPosition="start" labelSpacing="spread" width="100%" />
+        <Text type="supporting" color="secondary">
+          What you search, the routes you ask for, your device type and, only on campus, where you are to within 50 m. No name, IP address or exact location. Kept 90 days, used only to improve the map.
+        </Text>
+      </Section>
       <Section title="Data credits">
         <Text type="supporting" color="secondary">Map data</Text>
         {MAP_CREDITS.map(credit)}

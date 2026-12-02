@@ -6,7 +6,7 @@ import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
-import { campusBox, position } from "./map/gps";
+import { campusBox, inBox, onPosition, position } from "./map/gps";
 import { levelOf } from "./map/floorTrack";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
@@ -29,7 +29,9 @@ import type { Amenities } from "./map/amenities";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
-import { bind, ui, type Layer, type PoiRef } from "./ui/store";
+import { bind, spotName, ui, type Layer, type PoiRef } from "./ui/store";
+import { stat } from "./analytics";
+import { presetOf } from "./route/prefs";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import "./style.css";
 
@@ -247,6 +249,8 @@ async function main() {
   const box = campusBox(xs);
   gps.setCampus(box);
   track.setCampus(box);
+  // usage stats: where on campus, to 50 m, from the first fix of the visit; nothing for a fix off campus
+  const off = onPosition((p) => (off(), stat("fix", inBox(box, p.x, p.z) ? { campus: true, x: Math.round(p.x / 50) * 50, z: Math.round(p.z / 50) * 50 } : { campus: false })));
   look(new THREE.Vector3(0, 0, 0), span * 1.4);
   st.fit(span);
   redraw();
@@ -285,7 +289,7 @@ bind({
   search: search.search,
   searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
-  route: route.to,
+  route: (from, to) => (stat("route", { from: spotName(from), to: spotName(to), prefs: presetOf(ui.get().prefs) }), route.to(from, to)),
   here: () => {
     const p = position(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
@@ -293,7 +297,11 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
-  setRoutePrefs: route.setPrefs,
+  setRoutePrefs: (p, pace) => {
+    const was = ui.get(); // a slider drag sends many: count a change of preset or pace once
+    if (presetOf(p) !== presetOf(was.prefs) || pace !== was.pace) stat("prefs", { prefs: presetOf(p), pace });
+    route.setPrefs(p, pace);
+  },
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
   showFloor,
@@ -305,9 +313,10 @@ bind({
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
-  locate: () => (gps.locate(), track.start()),
+  locate: () => (stat("locate"), gps.locate(), track.start()),
   record: track.record,
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
+stat("open", { w: innerWidth, h: innerHeight });
 main().catch((e) => (console.error(e), ui.set({ loading: "", error: `The campus failed to load: ${e}` })));

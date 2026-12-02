@@ -30,3 +30,6 @@ todo.txt
 .claude/
 skills-lock.json
 CLAUDE.md
+
+# wrangler local state (local D1)
+viewer/.wrangler/
