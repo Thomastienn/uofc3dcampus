@@ -42,3 +42,8 @@ test("nearestWall faces into the polygon", () => {
   const w = nearestWall([5, 1], [square(10, 10)])!;
   assert.deepEqual([w.q, w.nz], [[5, 0], 1]);
 });
+
+test("support offices get a map label only", () => {
+  const names = ["Women's Resource Centre", "Sexual and Gender-Based Violence Support", "Office of Equity, Diversity and Inclusion"];
+  assert.deepEqual(placeProps(floor(square(6, 6)), x, null, names.map((n) => place(n, "service", [3, 3]))), []);
+});

@@ -209,6 +209,10 @@ PLACES = [
     service("University Child Care Centre", "University Child Care Centre"),
     room("Office of the Student Ombuds", "service", "MSC", "02", "274", "welcome"),
     room("Student Legal Assistance", "service", "MFH", "03", "3390", "welcome"),
+    # name labels only, no furniture (placeProps.ts)
+    room("Women's Resource Centre", "service", "MSC", "04", "482", "welcome"),
+    room("Sexual and Gender-Based Violence Support", "service", "MSC", "04", "488", "welcome"),
+    room("Office of Equity, Diversity and Inclusion", "service", "AD", "01", "116", "welcome"),
     # bikes and parcels
     room("The Bike Root (bike co-op)", "service", None, None, None, "osm", ("osm", "n3835080337")),
     *[room("Bike repair stand", "service", None, None, None, "osm", ("osm", node))

@@ -23,7 +23,7 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
 | vending | 0 | 1 | 2 | 3 |
 | **Total** | **64** | **66** | **14** | **144** |
 
-- 117 places have a floor and a room or point, so they get an indoor fit-out.
+- 117 places have a floor and a room or point; all but the 3 name-label-only offices get an indoor fit-out.
 - 18 places have `floorId: null`; "Without a floor or a spot" below says why for each.
 - 8 places have `b: null`: five in residences without a floor plan (three outlets in Yamnuska Hall, the
   Campus Food Hub in Crowsnest Hall, the Campus Service Centre in International House) and three outdoor
@@ -132,8 +132,8 @@ café each at Foothills and Downtown.
 - Father David Bauer and Norma Bush Arenas (outside the OSM grounds way) and McMahon Stadium.
 - Religious and political places, including the Goddess of Democracy statue, the Faith and Spirituality
   Centre and the Indigenous points layer. The Writing Symbols Lodge was also left out to avoid ceremonial
-  or cultural content, and the Women's Resource Centre (MSC 482), Sexual and Gender-Based Violence Support
-  (MSC 488) and the equity office (AD 116) to stay clear of sensitive topics.
+  or cultural content. The Women's Resource Centre (MSC 482), Sexual and Gender-Based Violence Support
+  (MSC 488) and the Office of Equity, Diversity and Inclusion (AD 116) are listed as name labels only.
 - Most of the Study Spaces layer: hallway seating, classrooms, computer labs, bookable and breakout rooms,
   and rooms restricted to one faculty. Large or named areas open to all students are listed.
 - The Q Centre is included as a student support service; remove it from `places_list.py` if it should
