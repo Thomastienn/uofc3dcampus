@@ -41,7 +41,6 @@ BX = (-AX[1], AX[0])            # across, toward NW
 BANDS = [(0.0, 3.3, "curtain_grey"), (3.3, 5.3, "cream"), (5.3, 7.7, "glass_pale"),
          (7.7, 9.1, "cream"), (9.1, 11.5, "glass_pale"), (11.5, 12.9, "cream"),
          (12.9, 15.3, "glass_pale"), (15.3, 16.9, "cream")]
-Z_G = 4.5                       # F02 floor (link level)
 Z_ROOF = 16.3
 PAR = 0.6
 HEIGHT = Z_ROOF + 2.5           # skylight ridge
@@ -143,16 +142,6 @@ def build():
             tbox(se, u - 0.1, u + 0.1, z, z + 0.15, 0.6, 2.1, RED)
     se.box(47.6, 54.8, 3.6, 5.2, 0.03, 0.6, "grey_dark")      # HASKAYNE sign box       # HASKAYNE sign box
 
-    # Level-2 link to the Education Tower [plan F02; cladding inferred from the aerial].
-    link = mk.ring([(-38.7, -3.6), (-41.0, 0.5), (-60.1, -10.3), (-64.9, -2.0),
-                    (-84.9, -13.4), (-82.5, -17.6), (-66.7, -8.6), (-61.9, -16.8)])
-    for W in mk.walls(B, link):
-        m = W.p(W.L / 2, 0, 0)
-        if abs((m[0] - C[0]) * AX[0] + (m[1] - C[1]) * AX[1] + LEN / 2) < 0.6:
-            continue                                   # end glued to the SW face
-        W.quad(0, None, Z_G - 0.6, Z_G + 3.8, "ribbon_window", tint=CREAM)
-    B.poly(link, Z_G + 3.8, "roof_membrane")
-    B.poly(link, Z_G - 0.6, "cream", up=False, tint=(0.8, 0.8, 0.8))
     return mk.finish(B, CODE)
 
 
