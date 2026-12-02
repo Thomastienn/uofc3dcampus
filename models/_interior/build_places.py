@@ -1,4 +1,4 @@
-"""Fit-out of the campus places (food counters, shops, desks, gyms), placed by viewer/src/interior/placeProps.ts.
+"""Fit-out of the campus places (food counters, shops, desks; gyms are build_rec.py), placed by viewer/src/interior/placeProps.ts.
 
     flatpak run org.blender.Blender -b --factory-startup --python models/_interior/build_places.py
 
@@ -228,104 +228,8 @@ def desk(M):
     M.box(-0.5, -0.1, 0.82, 0.88, 0.515, 1.0, "seat")
 
 
-# ------------------------------------------------------------------------ gym ----
-def treadmill(M):
-    M.box(-0.4, 0.4, -0.9, 0.9, 0, 0.18, "steel_dk")
-    M.box(-0.28, 0.28, -0.55, 0.86, 0.175, 0.2, "black")
-    M.box(-0.39, 0.39, -0.89, -0.6, 0.175, 0.3, "dark")
-    for x in (-0.34, 0.34):
-        bar(M, (x, -0.7, 0.25), (x, -0.82, 1.25), 0.06, "steel")
-        bar(M, (x, -0.8, 1.0), (x, -0.25, 1.0), 0.045, "dark")
-    M.box(-0.36, 0.36, -0.9, -0.76, 1.2, 1.45, "dark")
-    M.box(-0.2, 0.2, -0.765, -0.752, 1.24, 1.41, "screen")
+MODELS = (counter, fascia, register, kitchen, coffee, pastry, table, shelf, rack, bookshelf, desk)
 
-
-def bike(M):
-    for y in (-0.5, 0.5):
-        M.box(-0.28, 0.28, y - 0.05, y + 0.05, 0, 0.07, "dark")
-    bar(M, (0, -0.5, 0.05), (0, 0.5, 0.05), 0.06, "steel_dk")
-    disc(M, (0, -0.28, 0.36), "x", 0.3, 0.09, "red", n=12)
-    bar(M, (0, -0.28, 0.35), (0, 0.15, 0.35), 0.08, "dark")
-    bar(M, (0, 0.15, 0.06), (0, 0.32, 0.9), 0.07, "dark")
-    M.box(-0.1, 0.1, 0.2, 0.46, 0.88, 0.95, "black")
-    bar(M, (0, -0.32, 0.4), (0, -0.46, 1.1), 0.06, "dark")
-    bar(M, (-0.25, -0.47, 1.1), (0.25, -0.47, 1.1), 0.045, "black")
-    bar(M, (-0.18, 0.08, 0.3), (0.18, 0.08, 0.3), 0.04, "steel")
-
-
-def barbell(M, y, z, half=1.0):
-    bar(M, (-half, y, z), (half, y, z), 0.035, "steel")
-    for s in (-1, 1):
-        disc(M, (s * (half - 0.16), y, z), "x", 0.22, 0.07, "black", n=10)
-        disc(M, (s * (half - 0.09), y, z), "x", 0.16, 0.05, "red", n=10)
-
-
-def power_rack(M):
-    for x in (-0.6, 0.6):
-        for y in (-0.55, 0.55):
-            bar(M, (x, y, 0), (x, y, 2.25), 0.08, "red")
-        bar(M, (x, -0.55, 2.22), (x, 0.55, 2.22), 0.07, "dark")
-        bar(M, (x, -0.55, 0.05), (x, 0.55, 0.05), 0.07, "dark")
-        bar(M, (x, -0.55, 0.85), (x, 0.55, 0.85), 0.05, "steel_dk")
-    for y in (-0.55, 0.55):
-        bar(M, (-0.6, y, 2.18), (0.6, y, 2.18), 0.06, "dark")
-    barbell(M, -0.6, 1.4)
-
-
-def bench_press(M):
-    M.box(-0.15, 0.15, -0.45, 0.75, 0.4, 0.5, "black")
-    for y in (-0.3, 0.65):
-        bar(M, (0, y, 0.02), (0, y, 0.41), 0.07, "steel_dk")
-        M.box(-0.25, 0.25, y - 0.04, y + 0.04, 0, 0.05, "dark")
-    for x in (-0.45, 0.45):
-        bar(M, (x, -0.38, 0.02), (x, -0.38, 1.05), 0.07, "dark")
-        M.box(x - 0.06, x + 0.06, -0.62, -0.14, 0, 0.05, "dark")
-    barbell(M, -0.42, 1.07, 0.85)
-
-
-def dumbbells(M):
-    """Two-tier dumbbell rack, 2 m."""
-    for x in (-0.95, 0.95):
-        bar(M, (x, 0.2, 0.02), (x, 0.05, 0.9), 0.07, "dark")
-        M.box(x - 0.05, x + 0.05, -0.28, 0.3, 0, 0.05, "dark")
-    for y, z in ((-0.08, 0.45), (0.06, 0.82)):
-        bar(M, (-0.97, y, z), (0.97, y, z), 0.07, "steel_dk")
-        for k in range(6):
-            x, r = -0.75 + k * 0.3, 0.06 + k * 0.007
-            bar(M, (x, y - 0.13, z + 0.03 + r), (x, y + 0.13, z + 0.03 + r), 0.03, "steel")
-            for s in (-0.12, 0.12):
-                disc(M, (x, y + s, z + 0.03 + r), "y", r, 0.07, "black")
-
-
-def hoop(M):
-    """Portable basketball hoop; the rim (3.05 m) reaches out toward -Y."""
-    M.box(-0.55, 0.55, 0.2, 1.5, 0, 0.35, "blue")
-    bar(M, (0, 0.9, 0.3), (0, 0.45, 2.7), 0.18, "dark")
-    bar(M, (0, 0.46, 2.65), (0, -0.28, 3.2), 0.12, "dark")
-    M.box(-0.9, 0.9, -0.34, -0.29, 2.9, 3.55, "white")
-    for x0, x1, z0, z1 in ((-0.3, 0.3, 3.05, 3.09), (-0.3, 0.3, 3.46, 3.5), (-0.3, -0.26, 3.088, 3.462), (0.26, 0.3, 3.088, 3.462)):
-        M.box(x0, x1, -0.348, -0.338, z0, z1, "red")
-    n, cy, r = 10, -0.59, 0.23
-    pts = [(r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n), 3.05) for k in range(n)]
-    for a, b in zip(pts, pts[1:] + pts[:1]):
-        bar(M, a, b, 0.025, "orange")
-    bar(M, (0, -0.34, 3.05), (0, cy + r, 3.05), 0.05, "orange")
-
-
-def climb(M):
-    """Climbing wall panel, 2 m wide, standing against a wall: coloured holds, floor mat in front."""
-    rnd = random.Random(5)
-    M.box(-1.0, 1.0, 0.05, 0.2, 0, 3.5, "top")
-    M.box(-1.0, 1.0, -0.9, 0.06, 0, 0.25, "blue")
-    for row in range(10):
-        for col in range(5):
-            x = -0.8 + col * 0.4 + rnd.uniform(-0.12, 0.12)
-            z = 0.42 + row * 0.31 + rnd.uniform(-0.08, 0.08)
-            disc(M, (x, 0.02, z), "y", rnd.uniform(0.035, 0.075), 0.07, rnd.choice(GOODS[:6]), n=6)
-
-
-MODELS = (counter, fascia, register, kitchen, coffee, pastry, table, shelf, rack, bookshelf, desk,
-          treadmill, bike, power_rack, bench_press, dumbbells, hoop, climb)
 
 
 def main():
@@ -353,4 +257,5 @@ def main():
         print("PLACES", k, v["triangles"], v["bytes"])
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -10,6 +10,7 @@ import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
 import type { Stage } from "../stage";
 import { SIGN_H, signKey, signParts } from "./placeSigns";
+import { REC_SIZE } from "./recProps";
 import { stairPieces } from "./stair";
 
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
@@ -46,7 +47,7 @@ const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as fa
 const KIT = [
   "door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign",
   "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
-  "treadmill", "bike", "power_rack", "bench_press", "dumbbells", "hoop", "climb", "atm",
+  "atm", ...Object.keys(REC_SIZE),
 ];
 /** Stair pieces rise one storey, so they stretch with the floor spacing. */
 const STRETCH = new Set(["step", "nosing", "landing", "rail"]);

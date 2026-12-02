@@ -1,10 +1,11 @@
-// Fit-out of the places of one floor (data/places.json): counters, shelves, desks and gym gear inside the room a place's
+// Fit-out of the places of one floor (data/places.json): counters, shelves and desks (gyms: recProps.ts) inside the room a place's
 // point falls in, from models/_interior/build_places.py and models/_props. Pure, run offline by bake.ts.
 // The layouts are generic: no source says where the furniture really stands. Visual only: navigation ignores it.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
 import { obb } from "./props.ts";
+import { isRec } from "./recProps.ts";
 
 const STALL_MAX = 130; // m2, a food room up to this is one counter outlet; larger is a lounge or restaurant with tables
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)
@@ -13,8 +14,7 @@ const ATM_GAP = 1; // m, between machine centres
 /** Footprint [across, deep] of each model, m. counter and fascia are 1 m modules stretched across. */
 export const SIZE: Record<string, [number, number]> = {
   counter: [1, 0.7], fascia: [1, 0.1], kitchen: [1.8, 0.65], coffee: [1.8, 0.65], desk: [1.8, 1.25], table: [1.7, 1.7],
-  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], atm: [0.7, 0.65], treadmill: [0.85, 1.85], bike: [0.6, 1.1],
-  power_rack: [1.4, 1.3], bench_press: [1.9, 1.35], dumbbells: [2.1, 0.6], hoop: [1.8, 1.9], climb: [2, 1.15],
+  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], atm: [0.7, 0.65],
 };
 
 interface Space { id: string; kind: string; poly: Point[] }
@@ -102,40 +102,6 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       }
   };
 
-  /** Basketball court on the long axis: markings and a hoop at each end. */
-  const court = (p: Place, s: Space) => {
-    const r = room(s), along = r.d >= r.w, f = along ? r.f : { ...r.f, ux: r.f.uz, uz: -r.f.ux };
-    const L = Math.min(28, Math.max(r.w, r.d) - 2), W = Math.min(15, Math.min(r.w, r.d) - 2);
-    const line = (a: number, c: number, w: number, d: number, turn = 0) => {
-      const [px, pz] = world(f, a, c);
-      out.push({ kind: "line", x: r2(px), z: r2(pz), rot: Math.round((Math.atan2(f.ux, f.uz) + turn) * 1000) / 1000, w: r2(w), d: r2(d) });
-    };
-    for (const e of [-1, 1]) line(0, (e * L) / 2, W, 0.08), line((e * W) / 2, 0, 0.08, L);
-    line(0, 0, W, 0.08);
-    for (let i = 0; i < 16; i++) { // centre circle
-      const t = (i + 0.5) * (Math.PI / 8);
-      line(1.8 * Math.sin(t), 1.8 * Math.cos(t), 0.72, 0.08, t);
-    }
-    for (const e of [-1, 1]) {
-      for (const s of [-1, 1]) line(s * 2.45, e * (L / 2 - 2.9), 0.08, 5.8);
-      line(0, e * (L / 2 - 5.8), 4.9, 0.08);
-      put("hoop", f, 0, e * (L / 2 - 0.6), null, { turn: e > 0 ? Math.PI : 0 });
-    }
-    header(p, r.f, 0, -r.d / 2 + 0.3, 3);
-  };
-
-  const fitness = (p: Place, s: Space) => {
-    const { f, w, d } = room(s), kinds = ["treadmill", "bike", "power_rack", "bench_press", "dumbbells"];
-    grid(f, w, d, 2.6, 2.9, (a, c, j) => void put(kinds[j % kinds.length], f, a, c, s.poly));
-    header(p, f, 0, -d / 2 + 0.3, 3);
-  };
-
-  const climbing = (p: Place, s: Space) => {
-    const { f, w, d } = room(s), n = Math.max(1, Math.floor((w - 0.2) / 2));
-    for (let i = 0; i < n; i++) put("climb", f, (i - (n - 1) / 2) * 2, -d / 2 + 0.65, n > 1 ? s.poly : null);
-    header(p, f, 0, -d / 2 + 1.3, 2);
-  };
-
   /** Places sharing one room split its frontage. */
   const fit = (s: Space, list: Place[]) => {
     const { f, w, d } = room(s), slot = w / list.length;
@@ -190,9 +156,10 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       atms.push(world(f, a, 0.35));
       put("atm", f, a, 0.35, null);
       sign(p, f, a, 0.5, 0.9, 1.66); // on top of the machine
-    } else if (/gym$/i.test(p.name) && s) court(p, s);
-    else if (/fitness/i.test(p.name) && p.kind === "gym" && s) fitness(p, s);
-    else if (/climbing|bouldering/i.test(p.name) && s) climbing(p, s);
+    } else if (isRec(p) && s) { // recProps.ts fits out the room
+      const { f, d } = room(s);
+      header(p, f, 0, -d / 2 + (/climbing/i.test(p.name) ? 2.1 : 0.3), 3);
+    }
     else if (p.kind === "vending") continue; // no vending place has a floor yet
     else if (s && s.kind !== "corridor") rooms.set(s, [...(rooms.get(s) ?? []), p]);
     else if (p.kind !== "shop") kiosk(p, polys);

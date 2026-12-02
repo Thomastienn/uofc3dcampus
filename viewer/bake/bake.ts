@@ -15,6 +15,7 @@ import type { Places } from "../src/map/places.ts";
 import { lifeScene, streetLife } from "../src/map/streetLife.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
+import { recProps } from "../src/interior/recProps.ts";
 import { terrain } from "../src/map/terrain.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -101,7 +102,7 @@ for (const b of entries) {
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
-    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places)] : [];
+    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places), ...recProps(floor, x, graph)] : [];
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
