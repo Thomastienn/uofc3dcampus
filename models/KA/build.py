@@ -12,7 +12,6 @@ projected like the viewer (viewer/src/campus/model.ts). z = 0 is the viewer's gr
 import json
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -185,9 +184,10 @@ def junction_face(W, skirt, door):
     louvres(W, 23.3, 24.3)
 
 
-def hall(B, pts, skirt, core, wings, ends, long, doors, plant):
-    """Y-plan hall. core: 6 OSM vertex ids of the hexagon, pairs (a, b) of `doors`/junctions start at
-    even positions; wings: three OSM vertex id runs from one core vertex to the next."""
+def hall(B, pts, skirt, core, wings, ends, long, doors, plant, pent_top=PENT_TOP):
+    """Y-plan hall. core: 6 OSM vertex ids of the hexagon, CCW, the three junction faces starting at
+    even positions; wings: three CCW vertex id runs, each closing on a core edge. long / ends / doors:
+    edges (id, id) that get the window frame, the end panel strip, or the entry (junctions only)."""
     P = lambda ids: [pts[i] for i in ids]
     junctions = {(core[k], core[k + 1]) for k in (0, 2, 4)}
     for run_ids in wings:
@@ -218,9 +218,9 @@ def hall(B, pts, skirt, core, wings, ends, long, doors, plant):
                roof="roof_gravel")
     cx, cy = sum(p[0] for p in hexa) / 6, sum(p[1] for p in hexa) / 6
     pent = [(cx + (x - cx) * 0.68, cy + (y - cy) * 0.68) for x, y in hexa]
-    mk.extrude(B, pent, [(CORE_TOP - 0.2, PENT_TOP, "cream_precast", WALL)], roof="roof_gravel")
+    mk.extrude(B, pent, [(CORE_TOP - 0.2, pent_top, "cream_precast", WALL)], roof="roof_gravel")
     for x, y, w, d, a, top in plant:
-        mk.prism(B, mk.rect(x, y, w, d, a), PENT_TOP, top, "louvre_mech", "grey_mid")
+        mk.prism(B, mk.rect(x, y, w, d, a), pent_top, top, "louvre_mech", "grey_mid")
 
 
 # ------------------------------------------------------------- BUILD ----
@@ -242,7 +242,6 @@ CAMERAS = {"ref1_grizzwald": ({"loc": [100.24, -19.85, 1.6], "euler": [1.6921, -
 
 def build():
     B = mk.Builder()
-    random.seed(1)
     hall(B, PTS, SKIRT, CORE, WINGS, ENDS, LONG, DOORS, PLANT)
     return mk.finish(B, CODE)
 
