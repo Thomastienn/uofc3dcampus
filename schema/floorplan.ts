@@ -274,7 +274,38 @@ export interface RingProp {
   kind: "void" | "shaft";
   ring: Point[];
 }
-export type Prop = BoxProp | RingProp;
+/** Fit-out of a place (viewer/src/interior/placeProps.ts): one model, placed like a box prop; `w` stretches a 1 m
+ *  module across. */
+export interface ItemProp {
+  kind: "item";
+  model: string;
+  x: number;
+  z: number;
+  rot: number;
+  y?: number;
+  w?: number;
+}
+/** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. `place` picks the colour. */
+export interface SignProp {
+  kind: "sign";
+  text: string;
+  place: string;
+  x: number;
+  z: number;
+  rot: number;
+  y: number;
+  w: number;
+}
+/** A painted floor line (court markings), w across by d along. */
+export interface LineProp {
+  kind: "line";
+  x: number;
+  z: number;
+  rot: number;
+  w: number;
+  d: number;
+}
+export type Prop = BoxProp | RingProp | ItemProp | SignProp | LineProp;
 
 export interface NavEdge {
   from: Id;

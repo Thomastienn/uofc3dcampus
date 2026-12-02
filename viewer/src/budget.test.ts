@@ -2,7 +2,7 @@
 // or viewer change that blows up memory fails here instead of on someone's phone.
 // Run `npm run bake` first. Real-browser numbers (load time, RAM, frame time): `npm run bench`.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
@@ -19,6 +19,8 @@ const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
 const TRIM_PX = 1024 * 2048 + 256 * 512;
 // shortcut: copies of interior/propMeshes.ts constants, update both together
 const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
+// shortcut: copy of interior/placeSigns.ts PX (canvas height of a name board), update together
+const SIGN_PX = 64;
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const MB = 2 ** 20;
@@ -63,12 +65,13 @@ function campus() {
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
   const glbMats = (n: string) => {
-    const glb = readFileSync(`${DATA}models/_interior/${n}.glb`);
+    const glb = readFileSync(`${DATA}models/${n === "atm" ? "_props" : "_interior"}/${n}.glb`);
     return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;
   };
   const mats: Record<string, number> = Object.fromEntries(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map((n) => [n, glbMats(n)]));
   mats.door++; // farDoor
   const sets = new Set<string>();
+  let signBytes = 0; // place name boards, one canvas each (interior/placeSigns.ts)
   let instances = 0;
   for (const p of Object.values(JSON.parse(json.toString()) as Record<string, Prop[]>).flat()) {
     const [x, z] = "ring" in p ? p.ring[0] : [p.x, p.z];
@@ -77,7 +80,10 @@ function campus() {
       if (!sets.has(k + c)) sets.add(k + c), (drawCalls += m);
       instances += n;
     };
-    if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
+    if (p.kind === "item") add(p.model, 1, existsSync(`${DATA}models/_interior/${p.model}.glb`) || p.model === "atm" ? glbMats(p.model) : NaN);
+    else if (p.kind === "sign") add(`sign ${p.place} ${p.w} ${p.text}`, 1), (signBytes += (SIGN_PX * SIGN_PX * p.w) / 0.36 * 4 * (4 / 3));
+    else if (p.kind === "line") add("line", 1);
+    else if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
     else if (p.kind === "stair") for (const s of stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights)) add(s.part, 1);
     else if (p.kind === "seating") add("seat", Math.max(1, Math.round((p.w ?? 1) / SEAT))), (p.y ?? 0) > 0 && add("tier", 1);
     else {
@@ -86,7 +92,7 @@ function campus() {
     }
   }
   geometry += instances * 64;
-  const textures = TRIM_PX * 4 * (4 / 3);
+  const textures = TRIM_PX * 4 * (4 / 3) + signBytes;
   return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls };
 }
 

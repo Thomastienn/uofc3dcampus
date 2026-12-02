@@ -13,6 +13,7 @@ import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/osmGround.ts";
 import type { Places } from "../src/map/places.ts";
 import { lifeScene, streetLife } from "../src/map/streetLife.ts";
+import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { terrain } from "../src/map/terrain.ts";
 
@@ -71,6 +72,9 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
   for (let i = 0; i < blocks.fillPos.length; i += 3) blocks.fillPos[i + 1] += up(blocks.fillPos[i], blocks.fillPos[i + 2]);
 }
 
+// food, shop, gym and service points, fitted out indoors and (vending) outdoors: data/places.json from scripts/fetch_places.py
+const places = existsSync(DATA + "places.json") ? (read("places.json") as Places).places : [];
+
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
 const allProps: Record<string, Prop[]> = {};
@@ -97,7 +101,7 @@ for (const b of entries) {
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
-    const p = x ? floorProps(floor, x, graph) : [];
+    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places)] : [];
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
@@ -117,8 +121,8 @@ if (existsSync(DATA + "osm_ground.json")) {
   if (existsSync(DATA + "osm_life.json")) {
     const entrances = existsSync(DATA + "osm_paths.json") ? read("osm_paths.json").entrances : [];
     // vending places with no floor are drawn only if their spot turns out to be outdoors
-    const vending = existsSync(DATA + "places.json") ? (read("places.json") as Places).places
-      .filter((p) => p.kind === "vending" && !p.floorId && p.precision === "point").map((p): Point => [p.x, p.z]) : [];
+    const vending = places
+      .filter((p) => p.kind === "vending" && !p.floorId && p.precision === "point").map((p): Point => [p.x, p.z]);
     const life = streetLife(lifeScene(doc, read("osm_life.json"), props, entrances, exits, vending));
     Object.assign(props, life);
     console.log("street life:", Object.entries(life).map(([k, v]) => `${v.length / 3} ${k}`).join(", "));

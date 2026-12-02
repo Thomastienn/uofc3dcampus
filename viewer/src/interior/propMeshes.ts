@@ -2,13 +2,14 @@
 // instanced per kind, material and CELL square, and restacked with their floors.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Prop } from "../../../schema/floorplan";
+import type { Prop, SignProp } from "../../../schema/floorplan";
 import { SHELL_H } from "../campus/building";
 import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
 import type { Stage } from "../stage";
+import { SIGN_H, signKey, signParts } from "./placeSigns";
 import { stairPieces } from "./stair";
 
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
@@ -36,10 +37,17 @@ const PARTS: Record<string, Parts> = {
   nosing: [[centredBox, lambert(0x4a4d50)]],
   landing: [[centredBox, lambert(0x9c958c)]],
   rail: [[centredBox, lambert(0x4a4d50)]],
+  line: [[unitBox, lambert(0x3f6c99)]],
 };
 /** Far door: door.glb's bounds as one box (12 triangles, not 128), in its birch leaf colour; 15k doors are most of the props' triangles. */
 const farDoor: Parts = [[new THREE.BoxGeometry(1.02, 2.19, 0.215).translate(0, 1.095, -0.0325), lambert(0xb98a5a)]];
 const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as farDoor
+/** Glbs under /models: the interior props, the place fit-outs (build_places.py) and the street kit's ATM. */
+const KIT = [
+  "door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign",
+  "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
+  "treadmill", "bike", "power_rack", "bench_press", "dumbbells", "hoop", "climb", "atm",
+];
 /** Stair pieces rise one storey, so they stretch with the floor spacing. */
 const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 
@@ -48,9 +56,9 @@ interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: Buil
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
 export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
-  /** models/_interior/<name>.glb (copied by models.ts), loaded once: each glb's meshes merged per material. */
-  const kit: Promise<Record<string, Parts>> = Promise.all(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map(async (n) => {
-    const root = await loadGlb(`/models/_interior/${n}.glb`);
+  /** The KIT glbs (copied by models.ts), loaded once: each glb's meshes merged per material. */
+  const kit: Promise<Record<string, Parts>> = Promise.all(KIT.map(async (n) => {
+    const root = await loadGlb(`/models/${n === "atm" ? "_props" : "_interior"}/${n}.glb`);
     root.updateMatrixWorld();
     const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
     root.traverse((o) => {
@@ -70,6 +78,7 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
     const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[] }>();
     const m = new THREE.Object3D();
     let floor: BuiltFloor;
+    const signs = new Map<string, SignProp>();
     const add = (k: string, mx: THREE.Matrix4) => {
       const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
       const set = at.get(key) ?? at.set(key, { k, m: [], floors: [] }).get(key)!;
@@ -93,6 +102,19 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
             if (p.kind === "shaft") put("shaft", x, 0, z, rot, l, SHELL_H, 0.15);
             else put("guard", x, 0, z, rot, l, GUARD, 0.02), put("cap", x, GUARD, z, rot, l + 0.05, 0.05, 0.05);
           });
+          continue;
+        }
+        if (p.kind === "item") {
+          put(p.model, p.x, p.y ?? 0, p.z, p.rot, p.w);
+          continue;
+        }
+        if (p.kind === "sign") {
+          signs.set(signKey(p), p);
+          put(signKey(p), p.x, p.y, p.z, p.rot, p.w, SIGN_H);
+          continue;
+        }
+        if (p.kind === "line") {
+          put("line", p.x, 0, p.z, p.rot, p.w, 0.03, p.d);
           continue;
         }
         const { x, z, rot, w = 1, d = 1 } = p;
@@ -121,7 +143,8 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
     }
     for (const { k, m, floors } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
-      const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
+      const sign = signs.get(k);
+      const parts = k === "door" ? [...glbs.door, ...farDoor] : sign ? signParts(sign) : glbs[k] ?? PARTS[k];
       const ims = parts.map(([geo, mat]) => {
         const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
         if (k === "door") im.userData.far = mat === farDoor[0][1];
