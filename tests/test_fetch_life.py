@@ -25,3 +25,12 @@ def test_anchor_drops_indoor_roof_and_parking_ticket_machines():
 def test_anchor_of_a_way_is_its_vertex_mean():
     g = [{"lat": a, "lon": b} for a, b in [(0, 0), (0, 2), (2, 2), (2, 0), (0, 0)]]
     assert fl.anchor({"type": "way", "geometry": g, "tags": {"leisure": "outdoor_seating"}}) == ("seating", [1, 1])
+
+
+def test_site_rings_surround_the_footprints_by_the_margin():
+    house = [[51.0, -114.0], [51.0, -113.999], [51.001, -113.999], [51.001, -114.0], [51.0, -114.0]]
+    far = [[la + 0.01, lo] for la, lo in house]
+    (ring,) = fl.site_rings([house], margin=40)
+    south = min(la for la, _ in ring)
+    assert abs((51.0 - south) * fl.LAT_M - 40) < 0.5
+    assert len(fl.site_rings([house, far], margin=40)) == 2  # apart: one ring each

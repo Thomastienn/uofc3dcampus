@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Point } from "../../../schema/floorplan";
 import { inside } from "../geometry.ts";
 import { segDist } from "./osmGround.ts";
-import { streetLife, type LifeScene } from "./streetLife.ts";
+import { campusLife, streetLife, type LifeScene } from "./streetLife.ts";
 
 const square = (x: number, z: number, s: number): Point[] => [[x, z], [x + s, z], [x + s, z + s], [x, z + s], [x, z]];
 const scene = (o: Partial<LifeScene> = {}): LifeScene => ({
@@ -45,4 +45,14 @@ test("a sitter takes the bench's own place and turn", () => {
   const sit = streetLife(scene({ mapped: { bench: benches } })).person_sitting;
   assert.ok(sit.length > 0 && sit.length < benches.length);
   for (let i = 0; i < sit.length; i += 3) assert.ok(benches.join().includes(sit.slice(i, i + 3).join()));
+});
+
+test("another site gets its own walkers and leaves the main campus's as they were", () => {
+  const far: LifeScene["ways"][number] = { line: [[1000, 0], [1600, 0]], half: 1.25, kind: "path", walk: true };
+  const s = scene({ ways: [...scene().ways, far] });
+  const alone = streetLife(s).person_walking, both = campusLife({ ...s, sites: [square(1000, -50, 600)] }).person_walking;
+  assert.deepEqual(both.slice(0, alone.length), alone);
+  const there = spots(both.slice(alone.length));
+  assert.ok(there.length > 0 && there.length <= 12);
+  assert.ok(there.every(([x]) => x >= 1000));
 });

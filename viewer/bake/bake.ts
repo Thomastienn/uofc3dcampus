@@ -12,7 +12,7 @@ import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/osmGround.ts";
 import type { Places } from "../src/map/places.ts";
-import { lifeScene, streetLife } from "../src/map/streetLife.ts";
+import { campusLife, lifeScene } from "../src/map/streetLife.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { terrain } from "../src/map/terrain.ts";
 
@@ -119,7 +119,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     // vending places with no floor are drawn only if their spot turns out to be outdoors
     const vending = existsSync(DATA + "places.json") ? (read("places.json") as Places).places
       .filter((p) => p.kind === "vending" && !p.floorId && p.precision === "point").map((p): Point => [p.x, p.z]) : [];
-    const life = streetLife(lifeScene(doc, read("osm_life.json"), props, entrances, exits, vending));
+    const life = campusLife(lifeScene(doc, read("osm_life.json"), props, entrances, exits, vending));
     Object.assign(props, life);
     console.log("street life:", Object.entries(life).map(([k, v]) => `${v.length / 3} ${k}`).join(", "));
   } else console.log("no data/osm_life.json: run python3 scripts/fetch_life.py for street life");
