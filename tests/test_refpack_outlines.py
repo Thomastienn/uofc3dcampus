@@ -53,6 +53,9 @@ def test_refpack_outlines_match_current_layout():
     for path in sorted(ROOT.glob("models/*/refpack/plans/outlines.json")):
         code = path.parts[-4]
         committed = json.loads(path.read_text())
+        # residences with their own OSM outlines: no plans and no data/osm.json entry, so nothing here can move them
+        if not (ROOT / "data" / f"{code}.json").exists() and code not in json.loads((ROOT / "data/osm.json").read_text())["buildings"]:
+            continue
         fresh, _ = ep.compute(code, committed.get("storey_guess_m", 4.0))
         stale += stale_floors(code, committed, fresh)
     assert not stale, (

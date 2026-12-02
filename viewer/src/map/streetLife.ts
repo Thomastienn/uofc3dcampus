@@ -1,4 +1,4 @@
-// Decorative street life on the core main campus, outdoors only: people, cafe tables, planters, food carts, ATMs and vending
+// Decorative street life on the core main campus, outdoors only: people, cafe tables, planters, ATMs and vending
 // machines (models/_props), anchored to mapped benches, picnic tables, outdoor seating, plazas and walkways. Scenery only:
 // no tags, no search. Pure and deterministic (no Math.random), so rebakes give the same campus; bake.ts runs it.
 import type { Point } from "../../../schema/floorplan";
@@ -31,7 +31,7 @@ export interface LifeScene {
 const WEST = -780;
 /** Metres kept free around a door, on top of the thing's own radius. */
 const DOOR = 4;
-const RADIUS = { cafe_table: 1.1, food_cart: 1.1, planter: 0.8, atm: 0.5, vending: 0.6, person_standing: 0.35, person_walking: 0.35 };
+const RADIUS = { cafe_table: 1.1, planter: 0.8, atm: 0.5, vending: 0.6, person_standing: 0.35, person_walking: 0.35 };
 type Kind = keyof typeof RADIUS | "person_sitting";
 /** Most walkers and planters: enough to look lived in, few enough for phones. */
 const WALKERS = 70, PLANTERS = 36;
@@ -130,15 +130,8 @@ export function streetLife(s: LifeScene): Record<string, number[]> {
     cluster(at, "planter", 2, () => 0, 4);
   }
 
-  // food carts by the two largest groups of picnic tables
+  // someone standing by most picnic tables
   const picnic = points(s.mapped.picnic_table).filter((p) => p[0] > WEST);
-  const group = (p: Point) => picnic.filter((q) => dist(p, q) < 25).length;
-  const carts: Point[] = [];
-  for (const p of [...picnic].sort((a, b) => group(b) - group(a) || a[0] - b[0])) {
-    if (carts.length >= 2 || group(p) < 2) break;
-    if (carts.some((c) => dist(c, p) < 60)) continue;
-    carts.push(...cluster(p, "food_cart", 1, (q) => face(q, p), 3.5));
-  }
   for (const p of picnic) if (noise(p, 1) < 0.7) cluster(p, "person_standing", 1, (q) => face(q, p), 1.5);
 
   // planters just inside the edges of plazas

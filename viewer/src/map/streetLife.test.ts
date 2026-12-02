@@ -22,7 +22,7 @@ test("anchored things appear; an ATM mapped inside a building does not", () => {
   assert.deepEqual(out.atm.slice(0, 2), [-20, 30]);
   assert.equal(out.atm.length, 3);
   assert.equal(out.vending.length, 3);
-  assert.ok(out.food_cart.length && out.planter.length && out.person_walking.length && out.person_standing.length);
+  assert.ok(out.planter.length && out.person_walking.length && out.person_standing.length);
 });
 
 test("nothing without anchors", () => assert.deepEqual(streetLife(scene({ ways: [], plazas: [], mapped: {}, seating: [], atms: [], vending: [] })), {}));
