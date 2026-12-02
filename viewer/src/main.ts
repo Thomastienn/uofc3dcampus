@@ -123,6 +123,8 @@ function showExteriors() {
   const on = layer("exteriors");
   // in walk view, also the one the walker is in: from inside, its model would wall them in
   exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
+  // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls)
+  for (const b of campus.buildings()) b.group.visible = !exteriors.visible(b.id);
   props.restack();
   renderer.shadowMap.needsUpdate = true;
   redraw();

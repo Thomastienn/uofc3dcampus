@@ -82,7 +82,7 @@ export function campusTags(st: Stage, campus: CampusScene) {
   return {
     /** Show the tags near enough the camera; call after the camera or the floors move. */
     zoom,
-    /** A building's tag at `top` m over its centre, for its group. */
+    /** A building's tag at world height `top` over its centre. */
     building(b: CampusIndex["buildings"][number], entry: LayoutEntry, top: number) {
       const tag = document.createElement("div");
       tag.className = "tag" + (entry.status === "placed" ? "" : " off") + (microwave.has(b.id) ? " microwave" : "");
@@ -93,7 +93,7 @@ export function campusTags(st: Stage, campus: CampusScene) {
       const label = new CSS2DObject(tag);
       label.position.set(entry.center[0], top, entry.center[1]);
       buildingTags.push(label);
-      return label;
+      st.scene.add(label);
     },
     poi,
     /** Water point tags (indoor ones on their floor) and a microwave mark on the tags of buildings that have one. */
