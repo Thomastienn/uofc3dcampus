@@ -6,13 +6,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { BuildingFile, CampusIndex, NavGraph, Point, Prop } from "../../schema/floorplan";
+import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
 import { binWriter, type BinFloor, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/osmGround.ts";
-import type { Places } from "../src/map/places.ts";
-import { campusLife, lifeScene } from "../src/map/streetLife.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { terrain } from "../src/map/terrain.ts";
 
@@ -74,8 +72,6 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
 const allProps: Record<string, Prop[]> = {};
-/** Where the plans meet the outdoor walkways: doors street life keeps clear of. */
-const exits: Point[] = [];
 for (const b of entries) {
   const d: BuildingFile = read(b.file);
   const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
@@ -90,9 +86,8 @@ for (const b of entries) {
   write(`bin/${b.id}.bin`, gz);
   total += gz.length;
 
-  // doors and exits come from the graph: run scripts/build_graph.py first
+  // doors come from the graph: run scripts/build_graph.py first
   const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? read(`graph/${b.id}.json`) : null;
-  exits.push(...(graph?.nodes.filter((n) => n.kind === "exit").map((n) => n.point) ?? []));
   let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);
@@ -113,16 +108,6 @@ console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipS
 if (existsSync(DATA + "osm_ground.json")) {
   const doc = read("osm_ground.json");
   const { tiles, trees, cars, marks, props } = bakeOsmGround(doc, land);
-  // decorative street life (src/map/streetLife.ts): data/osm_life.json from scripts/fetch_life.py
-  if (existsSync(DATA + "osm_life.json")) {
-    const entrances = existsSync(DATA + "osm_paths.json") ? read("osm_paths.json").entrances : [];
-    // vending places with no floor are drawn only if their spot turns out to be outdoors
-    const vending = existsSync(DATA + "places.json") ? (read("places.json") as Places).places
-      .filter((p) => p.kind === "vending" && !p.floorId && p.precision === "point").map((p): Point => [p.x, p.z]) : [];
-    const life = campusLife(lifeScene(doc, read("osm_life.json"), props, entrances, exits, vending));
-    Object.assign(props, life);
-    console.log("street life:", Object.entries(life).map(([k, v]) => `${v.length / 3} ${k}`).join(", "));
-  } else console.log("no data/osm_life.json: run python3 scripts/fetch_life.py for street life");
   const { parts, pack } = batchWriter();
   const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, cars, marks, props });
   write("bin/osm.bin", gz);

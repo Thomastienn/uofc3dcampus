@@ -34,9 +34,6 @@ _Avoid_: POI, marker
 Somewhere people walk to that is not found by room number: food, a café, shop, ATM, recreation or student service, vending or a residence. Indoors or out; its floor or exact spot may be unknown.
 _Avoid_: POI, business
 
-**Street life**:
-Decorative people, tables, planters and carts drawn outdoors. Scenery only: never tagged, searched or routed to.
-
 ## Routes
 
 **Route**:

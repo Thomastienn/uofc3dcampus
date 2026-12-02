@@ -19,15 +19,13 @@
 | help_phone | 2.7 m dark pylon, red call panel, blue light | emergency=phone, indoor=no [osm]; look [inferred] |
 | bike_repair | 1.6 m post with hanger arm, pump beside it | amenity=bicycle_repair_station [osm]; Dero Fixit type [inferred] |
 | firepit, bbq, drinking_water | concrete ring 1.4 m; pedestal grill; steel pedestal fountain | built for completeness; none on the core main campus in OSM today [inferred] |
-| atm | freestanding cabinet 0.68 x 0.68 m, 1.65 m: screen between privacy wings, sloped keypad shelf, hood; no bank branding | look and size [inferred] (build_life.py) |
-| vending | 0.95 x 0.8 m, 1.85 m: dark window with four shelves of plain goods, coin panel, pickup flap | look and size [inferred] |
-| cafe_table | 0.9 m table, 2.3 m teal/cream umbrella, three chairs (seat 0.47 m) | look and size [inferred] |
-| food_cart | 1.6 m red cart on two wheels and two legs, push handle, striped awning to 2.4 m, pots and display case | look and size [inferred] |
-| planter | 1.2 m square concrete planter, 0.55 m, shrubs to 1.2 m | look and size [inferred] |
-| person_standing, person_walking | about 1.75 m, plain clothing colours, no faces; the walker wears a backpack | [inferred] (life_people.py) |
-| person_sitting | seated on a 0.47 m seat; origin is the bench's origin, so the same x, z, turn as `bench` seats the figure | fit checked against `bench` in renders/overview_life.jpg |
 
 The outdoor gym station has no kind here: models/SPT_FITNESS_DC covers it.
+
+Only things OpenStreetMap maps as permanent objects are drawn (checked Dec 2026). There are no people, patio
+tables, umbrellas, planters, food carts, ATMs or vending machines: OSM maps outdoor seating areas but not the
+objects in them, its campus ATMs are inside buildings, and it maps no outdoor vending machine or main-campus
+planter. A bus shelter has a bench only where the stop is tagged bench=yes.
 
 Facing: OSM `direction` (degrees or compass) where tagged; else the front faces the nearest path or road
 within 15 m (viewer/src/map/osmGround.ts `props`). Bollards stay where mapped.

@@ -63,7 +63,7 @@ test("marks puts one train per station on the nearest track and shortens names",
   const [lat, lon] = [51.078, -114.13];
   const m = marks({
     areas: [], lines: [], trees: [],
-    stops: [{ at: [lat, lon], name: null, ref: "5697", routes: "9;20", shelter: true }],
+    stops: [{ at: [lat, lon], name: null, ref: "5697", routes: "9;20", shelter: true, bench: true }],
     stations: [{ at: [lat, lon], name: "University" }, { at: [lat + 0.01, lon], name: "Far" }],
     trainStops: [{ at: [lat, lon + 0.0001], name: "University" }],
     lots: [{ at: [lat, lon], name: "University of Calgary Lot 10" }],
