@@ -214,7 +214,7 @@ function viewChanged(from: Mode, to: Mode) {
 
 /** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
-  const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, ground);
+  const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   if (at) return gps.fake(at.x, at.z), track.start();
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
