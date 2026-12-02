@@ -37,8 +37,8 @@ walking in.
 | Left | three tills along the aisle by the first column, baskets, queue posts, wooden desk |
 | Right | inclined wall shelves, drinkware table, book table, wooden desk, slatwall displays, grey counter, card spinner with barrel |
 | East wing | stepped shelves of folded tops, rails and round racks, slatwall with caps, tops and backpacks |
-| Middle | bottle stand, racks, low display tables with boxed goods, screen |
-| Back | notebook and supply shelving, lab coat rail, red wall panel |
+| Middle | bottle stand, racks, a few low display tables with boxed goods, screen |
+| Back | notebook and supply shelving, lab coat rail |
 
 How many of each fixture stand on the floor is an estimate: the images show these types repeating, but not a count.
 
@@ -47,7 +47,8 @@ How many of each fixture stand on the floor is an estimate: the images show thes
 - **Textbook and general-reading shelving.** The store sells both, but no image seen shows where the shelving stands
   or what it looks like, so there is none beyond the book tables and inclined shelves at the front.
 - The west and north-west of the room, the south of the east wing and the arm toward MSC 150 are left bare.
-- The east wing's depth, the back of the store and the side of the red wall are inferred from distant views.
+- The east wing's depth and the back of the store are inferred from distant views.
+- The red wall seen far back in the video is not modelled: which side it is on is unknown.
 - A tech counter, the custom-goods area and the Starbucks sign seen in the video are not modelled.
 - Imagery dates from about 2019 and 2022; the layout may have changed since.
 - Left out on purpose: mannequins and torso forms, people, posters, signs with slogans, logos and sale or seasonal

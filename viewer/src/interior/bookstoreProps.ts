@@ -41,10 +41,8 @@ export const LAYOUT: Spot[] = [
   ["bk_rack", 19, 15.5, OUT], ["bk_rack_round", 23, 15, OUT], ["bk_stepshelf", 16, 19, OUT], ["bk_rack", 19, 19, OUT],
   // middle: bottle stand in the aisle, green tops behind it, low display tables of boxed goods, a screen
   ["bk_bottles", 0.5, 11.5, OUT], ["bk_rack_round", 1.8, 14.8, OUT], ["bk_cube", -2, 15.8, OUT], ["bk_cube", -2.1, 18.6, RIGHT],
-  ["bk_cube", 1.9, 18.4, OUT], ["bk_cube", 1.8, 23.4, LEFT], ["bk_cube", -2, 24.4, OUT], ["bk_cube", 7, 15.4, OUT],
-  ["bk_cube", 7.2, 18.8, RIGHT], ["bk_cube", 10.2, 16.6, OUT], ["bk_screen", 2.4, 26.4, OUT], ["bk_rack", 7.5, 23.5, OUT],
-  ["bk_rack_round", 10.2, 24.5, OUT], ["bk_cube", -2.1, 21.4, OUT], ["bk_cube", 1.9, 20.9, RIGHT], ["bk_cube", 10, 19.6, OUT],
-  ["bk_booktable", 7.3, 12.4, OUT],
+  ["bk_cube", 1.8, 23.4, LEFT], ["bk_cube", 7, 15.4, OUT], ["bk_cube", 7.2, 18.8, RIGHT], ["bk_screen", 2.4, 26.4, OUT],
+  ["bk_rack", 7.5, 23.5, OUT], ["bk_rack_round", 10.2, 24.5, OUT], ["bk_booktable", 7.3, 12.4, OUT],
   // back: notebooks and supplies, lab coats
   ["bk_notebooks", 1.2, 32, OUT], ["bk_notebooks", 1.2, 34.4, OUT], ["bk_notebooks", 7, 31.5, OUT],
   ["bk_notebooks", 7, 33.9, OUT], ["bk_notebooks", 9.7, 31.5, OUT], ["bk_labcoats", 9.7, 34.8, OUT],
@@ -59,7 +57,5 @@ export function bookstore(k: Kit, p: Place, poly: Point[]) {
   for (const [model, u, v, front] of LAYOUT) if (k.clear(f, u, -v, poly)) k.put(model, f, u, -v, poly, { turn: front });
   for (const u of GATES) k.put("bk_gate", f, u, -0.8, null);
   for (const [u, v, front] of TILLS) k.put("register", f, u, -v, poly, { y: 1.05, turn: front });
-  // red accent on the back wall
-  k.put("paint", f, -6.6, -42.05, null, { y: 0, w: 5, h: 2.5, d: 0.06, c: "#9e1b2f" });
   k.header(p, f, -0.2, -0.15, 3);
 }
