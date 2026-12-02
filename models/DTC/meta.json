@@ -1,0 +1,28 @@
+{
+  "building": "DTC",
+  "centroid_latlon": [
+    51.0463209,
+    -114.0818477
+  ],
+  "height_m": 24.82,
+  "triangles": 1249,
+  "bytes": 23836,
+  "bytes_with_texture": 183968,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 1,
+  "osm": "way/213878577",
+  "name": "Downtown Campus",
+  "notes": "Downtown Campus, 906 8 Ave SW. East face from a free street photo, south face and roof from view-only imagery; north, west and the faces above the low roof are approximate or inferred. The parkade next door and its artwork are separate and not modelled. No lettering."
+}
