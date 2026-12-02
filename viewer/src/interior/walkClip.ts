@@ -48,7 +48,7 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, kit
     const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]));
     const door = at && nodes.filter((n) => n.kind === "door").sort((a, b) => dist(a) - dist(b))[0];
     if (!door) return;
-    // only room -> corridor doors have a rot; others face along the route through them
+    // doors drawn in the plan have a rot; guessed ones face along the route through them
     const k = nodes.indexOf(door), [p, q] = [nodes[k - 1] ?? door, nodes[k + 1] ?? door];
     const c = new THREE.Vector3(door.point[0], campus.nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
     const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);

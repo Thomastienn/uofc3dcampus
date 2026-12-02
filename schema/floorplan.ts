@@ -235,7 +235,8 @@ export interface NavNode {
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
   kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
-  /** Room -> corridor doors only: radians about the up axis (three.js rotation.y); local +z faces the corridor. */
+  /** Doors drawn in the plan (no wall gap) only, not guessed ones: radians about the up axis (three.js rotation.y);
+   *  local +z faces out of the room (into the corridor, or into the next room for a `room` door). */
   rot?: number;
 }
 
@@ -245,7 +246,7 @@ export interface NavNode {
  * World metres like NavNode points. Box props stand at (x, floor + y, z), turned by `rot` about the up
  * axis (three.js rotation.y: local +z = (sin rot, cos rot) in world x, z), origin at the bottom centre,
  * local x spanning `w`, local z spanning `d`.
- * - door: room -> corridor graph doors, at the wall midpoint, +z faces the corridor. w 0.9.
+ * - door: graph doors drawn in the plan (those with rot), at the opening's midpoint, +z out of the room. w 0.9.
  * - entrance: graph exits snapped onto the nearest space edge, +z faces out of the building.
  * - stair: oriented box of the stair space, +z along the run (up or down unknown), `treads` if it has tread lines,
  *   then `flights` 2 if they show two flights side by side (a switchback), else 1.
