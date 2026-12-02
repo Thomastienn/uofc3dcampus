@@ -16,6 +16,7 @@ import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
+import { stat } from "../analytics";
 import { actions, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 
 const media = (q: string) => {
@@ -85,6 +86,13 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   const n = norm(q);
   const buildings = n ? [...actions.searchBuildings(q), ...s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5).map((b) => ({ ...b, sub: b.id }))] : [];
   const rooms = n ? actions.search(q) : [];
+  const hits = buildings.length + rooms.length;
+  // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
+  useEffect(() => {
+    if (!n) return;
+    const t = setTimeout(() => stat("search", { q: q.slice(0, 64), hits }), 1500);
+    return () => clearTimeout(t);
+  }, [q]);
   const done = () => setQ("");
   return (
     <Card elevation="med" padding={0} className="ui-search">
@@ -97,15 +105,15 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
       </HStack>
       {n && (
         <VStack isScrollable className="ui-results">
-          {buildings.length + rooms.length === 0 ? (
+          {hits === 0 ? (
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">
               {buildings.map((b) => (
                 <ListItem key={b.id} label={b.name} description={b.sub} startContent={<Building2 size={18} />}
-                  onClick={() => (actions.selectBuilding(b.id), done())} />
+                  onClick={() => (stat("pick", { q: q.slice(0, 64), to: b.id }), actions.selectBuilding(b.id), done())} />
               ))}
-              {rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => (actions.pickRoom(r), done())} />)}
+              {rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => (stat("pick", { q: q.slice(0, 64), to: spotName(r) }), actions.pickRoom(r), done())} />)}
             </List>
           )}
         </VStack>
