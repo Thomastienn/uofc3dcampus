@@ -90,6 +90,19 @@ export function ringDist(ring: Pt[], x: number, z: number) {
   return best;
 }
 
+/** Floors bottom up, and the index of the ground (y = 0) floor: iOS floorLevel counts from it. */
+function byLevel(floors: TrackFloor[]) {
+  const fs = [...floors].sort((x, y) => x.order - y.order);
+  return [fs, fs.reduce((g, f, i) => (Math.abs(f.y) < Math.abs(fs[g].y) ? i : g), 0)] as const;
+}
+
+/** ?dev: the iOS floorLevel that names a floor, so a faked fix can say which floor it is on; null for a floor not in the list. */
+export function levelOf(floors: TrackFloor[], id: string) {
+  const [fs, ground] = byLevel(floors);
+  const i = fs.findIndex((f) => f.id === id);
+  return i < 0 ? null : i - ground;
+}
+
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** The tracker; `buildings` may grow as graphs load. Every method returns the state, the same object when nothing changed. */
@@ -117,8 +130,7 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
   function level(s: Indoor, p: Fix): Indoor {
     const b = find(s.building);
     if (p.floorLevel == null || !b) return s;
-    const fs = [...b.floors].sort((x, y) => x.order - y.order);
-    const ground = fs.reduce((g, f, i) => (Math.abs(f.y) < Math.abs(fs[g].y) ? i : g), 0);
+    const [fs, ground] = byLevel(b.floors);
     const f = fs[ground + p.floorLevel];
     return f ? indoor(b, [f.id], "sure", f.id) : s;
   }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
-import { floorText, floorTracker, inRing, ringDist, trackBuilding, type Fix, type TrackState } from "./floorTrack.ts";
+import { floorText, floorTracker, inRing, levelOf, ringDist, trackBuilding, type Fix, type TrackState } from "./floorTrack.ts";
 
 // A 60 m square building: entrances on F02 (west, at grade on a slope) and F01 (east), one elevator in the middle
 // serving every floor, one stair in the south-west corner.
@@ -138,6 +138,15 @@ test("iOS floorLevel overrides: 0 is the y = 0 floor, -1 the one below", () => {
   assert.equal(indoor(t.fix(fix(30, 30, 30, 0))).floor, id("F01"));
   assert.equal(indoor(t.fix(fix(30, 30, 30, -1))).floor, id("FB1"));
   assert.equal(indoor(t.fix(fix(30, 30, 30, 9))).floor, id("FB1"), "no such floor: ignored");
+});
+
+test("?dev: a faked fix with levelOf lands on that floor, with no entrance walked through", () => {
+  for (const f of ["FB1", "F01", "F03"]) {
+    const t = floorTracker(() => [building]);
+    const s = t.fix(fix(30, 30, 5, levelOf(building.floors, id(f))));
+    assert.deepEqual(s.kind === "indoor" && [s.floor, s.confidence], [id(f), "sure"]);
+  }
+  assert.equal(levelOf(building.floors, "nope"), null);
 });
 
 test("back outdoors only after good fixes outside for a few seconds", () => {
