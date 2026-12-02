@@ -61,7 +61,7 @@ def test_rooms_stairs_and_floors_all_connect():
     # the office gets its door on the wall it shares with the room (y = 8), not on a corridor
     office = next(e["to"] for e in g["edges"] if e["from"] == "B/F01/office")
     door = next(n for n in g["nodes"] if n["id"] == office)
-    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01 and "rot" not in door  # room->room: a guess, no rot
+    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01 and "rot" in door  # drawn: no wall gap
     # the room's corridor door faces the corridor (-z, north of it): local +z = (sin rot, cos rot)
     door = next(n for n in g["nodes"] if n["kind"] == "door" and n["floorId"] == "B/F01" and n.get("rot") is not None
                 and abs(n["point"][1] - 2) < 0.01 and n["point"][0] < 10)
@@ -154,3 +154,30 @@ def test_exits_on_the_floor_at_ground_height():
                     "B/F01": {"mpp": 1.0, "origin": [0.0, 0.0], "y": 4.0}}}
     g, _ = bg.build("B", d, e)
     assert {n["floorId"] for n in g["nodes"] if n["kind"] == "exit"} == {"B/FG1"}
+
+
+def test_doors_only_where_the_plan_draws_no_wall():
+    """Rooms drawn 0.2 m off the corridor (a wall); one reaches it over 1 m (the plan's door), one never does."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/c", "corridor", box(0, 0, 30, 2)),
+        space("B/F01/door", "room", [[0, 2.2], [4, 2.2], [4, 2], [5, 2], [5, 2.2], [10, 2.2], [10, 8], [0, 8]]),
+        space("B/F01/walled", "room", box(20, 2.2, 30, 8))]}
+    d = {"floors": [f]}
+    g, lonely = bg.build("B", d, entry(d))
+    assert lonely == []
+    doors = {e["from"]: next(n for n in g["nodes"] if n["id"] == e["to"]) for e in g["edges"] if e["from"].endswith(("door", "walled"))}
+    drawn, guess = doors["B/F01/door"], doors["B/F01/walled"]
+    assert abs(drawn["point"][0] - 4.5) < 0.01 and abs(drawn["point"][1] - 2) < 0.01 and "rot" in drawn
+    assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
+
+
+def test_treads_in_a_corridor_are_steps():
+    f = floor("B/F01", 1)
+    f["features"] = [{"kind": "stair_lines", "shapeIds": ["t"]}]
+    f["primitives"] = [{"id": "t", "commands": [["M", 15, 0.2], ["L", 15, 1.8]]}]
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    pt = {n["id"]: n["point"] for n in g["nodes"]}
+    walk = [e for e in g["edges"] if e["kind"] == "walk" and pt[e["from"]][1] < 2 and pt[e["to"]][1] < 2]
+    steps = [e for e in walk if not e["accessible"]]
+    assert len(steps) == 1 and min(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0]) <= 15 <= max(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0])

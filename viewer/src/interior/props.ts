@@ -194,9 +194,9 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null): Prop
   });
   const smallest = (p: Point) => spaces.filter((o) => inside(p, o.poly)).sort((a, b) => a.a - b.a)[0];
   const nodes = graph?.nodes.filter((n) => n.floorId === floor.id) ?? [];
-  /** The room -> corridor door of a space (only those carry rot). */
+  /** The room -> corridor door of a space drawn in the plan (rot), not one into the next room. */
   const corridorDoor = (id: string) =>
-    graph?.edges.filter((e) => e.from === id).map((e) => nodes.find((n) => n.id === e.to && n.rot !== undefined)).find((n) => n);
+    graph?.edges.filter((e) => e.from === id && !e.room).map((e) => nodes.find((n) => n.id === e.to && n.rot !== undefined)).find((n) => n);
   const shafts = spaces.filter((o) => o.s.kind === "elevator" || /V$/.test(o.s.label ?? "")); // see shaft below
   const halls = nodes.filter((n) => n.kind === "corridor").map((n) => n.point);
   const out: Prop[] = [];

@@ -4,8 +4,10 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
-- doors: the plans have none, so a room gets one where it shares the most wall with a corridor, and one
-  to every room or stair it touches (the line between them is a door or an opening), flagged `room`
+- doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
+  openings): room -> corridor, and room -> room flagged `room`. Rooms the plans give no way in get the
+  old guess: a door where they share the most wall with a corridor, and one to every room they touch
+- steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
 - stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`
 Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
@@ -39,6 +41,7 @@ SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 DOOR_MIN = 0.8  # m of shared wall needed for a door
+OPEN = 0.03  # m, outlines this close share a line: no wall, a door or opening (walls leave 0.07 m or more)
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
@@ -104,17 +107,48 @@ def skeleton(area):
     return segs
 
 
+def walls(a, b_grown):
+    """Stretches of a's outline inside b_grown (b buffered by WALL or OPEN), longest first:
+    [(length m, midpoint, wall angle atan2(dz, dx) at the midpoint)]."""
+    out = []
+    for g in shapely.get_parts(shapely.line_merge(a.boundary.intersection(b_grown))):
+        if g.geom_type != "LineString" or g.is_empty:
+            continue
+        h = g.length / 2
+        p, q = g.interpolate(max(0.0, h - 0.1)), g.interpolate(h + 0.1)
+        out.append((g.length, g.interpolate(h), math.atan2(q.y - p.y, q.x - p.x)))
+    return sorted(out, key=lambda t: -t[0])
+
+
 def shared_wall(a, b_grown):
-    """Longest stretch of a's outline inside b_grown (b buffered by WALL): (length m, midpoint, wall angle
-    atan2(dz, dx) at the midpoint) or (0, None, None)."""
-    common = a.boundary.intersection(b_grown)
-    parts = [g for g in shapely.get_parts(common) if g.geom_type == "LineString" and not g.is_empty]
-    if not parts:
-        return 0.0, None, None
-    best = max(parts, key=lambda g: g.length)
-    h = best.length / 2
-    p, q = best.interpolate(max(0.0, h - 0.1)), best.interpolate(h + 0.1)
-    return best.length, best.interpolate(h), math.atan2(q.y - p.y, q.x - p.x)
+    """Longest stretch of a's outline inside b_grown, see walls(), or (0, None, None)."""
+    return (walls(a, b_grown) or [(0.0, None, None)])[0]
+
+
+def facing(p, mid, ang):
+    """rot of a door on p's outline at mid: local +z away from p."""
+    nx, nz = -math.sin(ang), math.cos(ang)
+    if p.contains(Point(mid.x + 0.3 * nx, mid.y + 0.3 * nz)):
+        nx, nz = -nx, -nz
+    return round(math.atan2(nx, nz), 3)
+
+
+def treads(floor, xf):
+    """Tread lines of a floor (its stair_lines paths) as world LineStrings."""
+    prims = {p["id"]: p for p in floor.get("primitives", [])}
+    out = []
+    for i in (i for f in floor.get("features", []) if f["kind"] == "stair_lines" for i in f["shapeIds"]):
+        run = []
+        for c in prims[i]["commands"] + [["M", None, None]]:  # sentinel M flushes the last run
+            if c[0] == "M":
+                if len(run) > 1:
+                    out.append(LineString(to_world(xf, run)))
+                run = [c[1:3]]
+            elif c[0] == "L":
+                run.append(c[1:3])
+            elif c[0] == "C":
+                run.append(c[5:7])
+    return out
 
 
 def polygon(xf, ring):
@@ -151,6 +185,10 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     walk = shapely.union_all([p.buffer(WALL / 2) for s, p in spaces if s["kind"] in WALK]).buffer(-WALL / 2)
     parts = [p for p in shapely.get_parts(walk) if p.area > 1]
 
+    # treads in a corridor, clear of any stair space (a stair's run is often drawn past its outline): steps
+    stairs = shapely.union_all([p for s, p in spaces if s["kind"] == "stair"]).buffer(WALL)
+    steps = [t for t in treads(floor, xf) if walk.contains(t.interpolate(0.5, normalized=True)) and not stairs.intersects(t)]
+    steps = shapely.union_all(steps) if steps else None
     corridor, dead = [], []  # per walkable part: node ids and their points; dead ends (c, node id)
     for part in parts:
         ids, segs = {}, skeleton(part)
@@ -158,7 +196,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             for c in (p, q):
                 if c not in ids:
                     ids[c] = g.node(fid, c, "corridor")
-            g.edge(ids[p], ids[q])
+            g.edge(ids[p], ids[q], accessible=steps is None or not steps.intersects(LineString([p, q])))
         if not ids:  # too small for a medial axis: one node in the middle
             c = part.representative_point()
             ids[(c.x, c.y)] = g.node(fid, (c.x, c.y), "corridor")
@@ -181,35 +219,76 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             continue
         c = p.centroid if p.contains(p.centroid) else p.representative_point()
         kind = s["kind"] if s["kind"] in ("stair", "elevator") else "space"
-        nid = g.node(fid, (c.x, c.y), kind, s["id"], s["id"])
-        rooms[s["id"]] = (p, nid)
-        for grown, ids, pts in corridor:  # one door per corridor part it touches
-            if not grown.intersects(p):
-                continue
-            length, mid, ang = shared_wall(p, grown)
-            if length >= DOOR_MIN:
-                nx, nz = -math.sin(ang), math.cos(ang)  # wall normal; flipped below to point out of the room
-                if p.contains(Point(mid.x + 0.3 * nx, mid.y + 0.3 * nz)):
-                    nx, nz = -nx, -nz
-                d = g.node(fid, (mid.x, mid.y), "door", rot=round(math.atan2(nx, nz), 3))
-                g.edge(nid, d)
-                g.edge(d, attach(mid, grown, ids, pts))
+        rooms[s["id"]] = (p, g.node(fid, (c.x, c.y), kind, s["id"], s["id"]))
+    keys = list(rooms)
+    vals = [rooms[k] for k in keys]
 
-    # the line between two rooms (or a room and a stair) is a door or an opening, the plans don't say
-    # which: every touching pair is linked, flagged `room` so the viewer can price routes to keep to corridors
-    vals = list(rooms.values())
-    grown = [p.buffer(WALL) for p, _ in vals]
-    tree = shapely.STRtree(grown)
-    for i, (p, nid) in enumerate(vals):
-        for j in tree.query(p):
+    def corridor_door(i, mid, ang, rot=True):
+        """Door from room i to the corridor part at mid; rot (a door leaf in the viewer) only if the plan draws it."""
+        part = next((c for c in corridor if c[0].contains(mid)), None)
+        if part is None:
+            return
+        onto.add((i, id(part)))
+        d = g.node(fid, (mid.x, mid.y), "door", **({"rot": facing(vals[i][0], mid, ang)} if rot else {}))
+        g.edge(vals[i][1], d)
+        g.edge(d, attach(mid, *part))
+
+    onto = set()  # (room, corridor part) pairs with a door
+    links = {i: set() for i in range(len(vals))}  # room -> rooms it opens into
+
+    def room_door(i, j, mid, ang, rot=True):
+        d = g.node(fid, (mid.x, mid.y), "door", **({"rot": facing(vals[i][0], mid, ang)} if rot else {}))
+        for a in (i, j):
+            g.edge(vals[a][1], d, room=True)  # flagged so the viewer can price routes to keep to corridors
+        links[i].add(j), links[j].add(i)
+
+    # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between
+    cor = shapely.union_all([p for s, p in spaces if s["kind"] in WALK]).buffer(OPEN)
+    tree = shapely.STRtree([p for p, _ in vals])
+    for i, (p, _) in enumerate(vals):
+        for length, mid, ang in walls(p, cor):
+            if length >= DOOR_MIN:
+                corridor_door(i, mid, ang)
+        for j in tree.query(p.buffer(OPEN)):
             if j <= i:
                 continue
+            q = vals[j][0]
             # both ways: a room drawn inside another shares its whole outline, the outer one only a bit
-            length, mid, _ = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
-            if length >= DOOR_MIN:
-                d = g.node(fid, (mid.x, mid.y), "door")
-                for a in (nid, vals[j][1]):
-                    g.edge(a, d, room=True)
+            found = max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))
+            for length, mid, ang in found:
+                if length >= DOOR_MIN:
+                    room_door(i, j, mid, ang)
+
+    # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
+    # each corridor part, and one to every room they touch
+    on = {n["id"] for n in g.nodes if n["floorId"] == fid}
+    root = {n: n for n in on}
+
+    def find(n):
+        while root[n] != n:
+            root[n] = root[root[n]]
+            n = root[n]
+        return n
+
+    for e in g.edges:
+        if e["from"] in on:
+            root[find(e["from"])] = find(e["to"])
+    size = Counter(find(n) for n in on)
+    main = size.most_common(1)[0][0]
+    seen = {i for i, (_, n) in enumerate(vals) if find(n) == main}
+    grown = [p.buffer(WALL) for p, _ in vals]
+    for i in (i for i in range(len(vals)) if i not in seen):
+        p = vals[i][0]
+        for part in corridor:
+            if (i, id(part)) not in onto and part[0].intersects(p):
+                length, mid, ang = shared_wall(p, part[0])
+                if length >= DOOR_MIN:
+                    corridor_door(i, mid, ang, rot=False)
+        for j in tree.query(grown[i]):
+            if j != i and j not in links[i]:
+                length, mid, ang = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
+                if length >= DOOR_MIN:
+                    room_door(i, j, mid, ang, rot=False)
 
     if ground and corridor:
         cs = [(tuple(c), nid) for _, ids, pts in corridor for c, nid in zip(pts, ids)]
@@ -344,7 +423,9 @@ def main(ids):
         graph, lonely = build(b["id"], json.loads((DATA / b["file"]).read_text()), layout[b["id"]], doors)
         graphs[b["id"]] = graph
         path.write_text(json.dumps(graph, separators=(",", ":")))
-        print(f"{b['id']}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, {len(lonely)} unconnected",
+        doors = [n for n in graph["nodes"] if n["kind"] == "door"]
+        print(f"{b['id']}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
+              f"{sum('rot' not in n for n in doors)}/{len(doors)} doors guessed, {len(lonely)} unconnected",
               (" e.g. " + ", ".join(lonely[:5])) if lonely else "")
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
