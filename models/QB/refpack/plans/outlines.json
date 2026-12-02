@@ -1,0 +1,103 @@
+{
+ "building": "QB",
+ "frame": "metres, +X east, +Y north, origin = OSM way/307470165 vertex-mean centroid, at ground (z 0 = floor of the lowest above-ground storey)",
+ "centroid_latlon": [
+  51.1587812,
+  -114.2162113
+ ],
+ "osm": {
+  "id": "way/307470165",
+  "name": "Quarantine Barn",
+  "licence": "ODbL, (c) OpenStreetMap contributors"
+ },
+ "layout_status": "placed",
+ "storey_guess_m": 4.0,
+ "osm_footprint": [
+  [
+   -15.94,
+   9.89
+  ],
+  [
+   15.61,
+   10.39
+  ],
+  [
+   15.94,
+   -9.89
+  ],
+  [
+   -15.61,
+   -10.39
+  ],
+  [
+   -15.94,
+   9.89
+  ]
+ ],
+ "osm_area_m2": 639.9,
+ "floors": {
+  "01": {
+   "id": "QB/F01",
+   "order": 1,
+   "z_estimate": [
+    0.0,
+    4.0
+   ],
+   "outline_source": "floor_outline",
+   "raster_only": false,
+   "area_m2": 587.7,
+   "polygons": [
+    {
+     "exterior": [
+      [
+       12.36,
+       -6.16
+      ],
+      [
+       14.82,
+       -6.16
+      ],
+      [
+       14.83,
+       12.21
+      ],
+      [
+       -15.94,
+       12.22
+      ],
+      [
+       -15.95,
+       -6.15
+      ],
+      [
+       4.97,
+       -6.16
+      ],
+      [
+       4.97,
+       -9.22
+      ],
+      [
+       12.36,
+       -9.22
+      ],
+      [
+       12.36,
+       -6.16
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "outline_vs_osm_iou": 0.739,
+   "plan_footprint_vs_osm_iou": 0.853,
+   "outside_osm_m2": 66.2,
+   "osm_not_covered_m2": 118.3,
+   "plan_footprint_centroid_offset_m": [
+    0.36,
+    1.1
+   ]
+  }
+ },
+ "height_estimate_m": 4.0
+}
