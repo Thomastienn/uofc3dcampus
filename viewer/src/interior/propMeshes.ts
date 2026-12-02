@@ -11,6 +11,7 @@ import { cell } from "../geometry";
 import type { Stage } from "../stage";
 import { signBoards } from "./placeSigns";
 import { REC_SIZE } from "./recProps";
+import { ROOM_MODELS } from "./roomProps";
 import { stairPieces } from "./stair";
 
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
@@ -50,6 +51,7 @@ const KIT = [
   "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
   "sandwich", "sushi", "bakes", "softserve", "oven", "drinks", "juice", "urns", "wok", "gyro", "bar", "booth", "vending", "pharmacy", "atm_bank",
   ...Object.keys(REC_SIZE),
+  ...ROOM_MODELS,
 ];
 /** Stair pieces rise one storey, so they stretch with the floor spacing. */
 const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
@@ -86,7 +88,7 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
     let floor: BuiltFloor;
     const boards: SignProp[] = [], boardFloors: BuiltFloor[] = [];
     const add = (k: string, mx: THREE.Matrix4, c?: string) => {
-      const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
+      const key = ROOM_MODELS.has(k) ? k : `${k} ${cell(mx.elements[12], mx.elements[14])}`;
       const set = at.get(key) ?? at.set(key, { k, m: [], floors: [], c: [] }).get(key)!;
       if (c) set.c[set.floors.length] = c;
       set.m.push(...mx.elements);
@@ -112,7 +114,10 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
           continue;
         }
         if (p.kind === "item") {
-          put(p.model, p.x, p.y ?? 0, p.z, p.rot, p.w, p.h, p.d, p.c);
+          for (let i = 0, n = p.n ?? 1; i < n; i++) {
+            const o = (i - (n - 1) / 2) * (p.step ?? 0);
+            put(p.model, p.x + Math.cos(p.rot) * o, p.y ?? 0, p.z - Math.sin(p.rot) * o, p.rot, p.w, p.h, p.d, p.c);
+          }
           continue;
         }
         if (p.kind === "sign") {

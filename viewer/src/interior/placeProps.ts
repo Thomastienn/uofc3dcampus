@@ -7,6 +7,7 @@ import type { Place } from "../map/places.ts";
 import { backDepth, brandColour, FOOD_SIZE, isLounge, lounge, outlet, shop, type Kit } from "./foodProps.ts";
 import { obb } from "./props.ts";
 import { isRec } from "./recProps.ts";
+import { isSeating } from "./roomProps.ts";
 
 const STALL_MAX = 130; // m2, a food room up to this is one counter outlet; larger is a lounge or restaurant with tables
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)
@@ -114,6 +115,8 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
         grid(seats, slot, d / 2 - from, 2.8, 2.8, (u, v) => void (n < 12 && put("table", seats, u, v, s.poly) && n++));
       } else if (p.kind === "shop") {
         shop(kit, p, f, a, slot, d, s.poly);
+      } else if (isSeating(p)) {
+        header(p, f, a, Math.min(d / 2 - 1.4, 1.5), Math.min(2.6, Math.max(1.2, slot - 0.3))); // tables: roomProps.ts
       } else {
         const front = Math.min(d / 2 - 1.4, 1.5);
         put("desk", f, a, front, null, { turn: 0 });
@@ -131,6 +134,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     if (!w || w.d > 12) return;
     const f: Frame = { x: w.q[0], z: w.q[1], ux: w.nx, uz: w.nz };
     if (p.kind === "food" || p.kind === "cafe") outlet(kit, p, f, 0, 0.4, 1.8, 2.4, null);
+    else if (isSeating(p)) header(p, f, 0, 1.6, 2);
     else put("desk", f, 0, 1.1, null), header(p, f, 0, 1.6, 2);
   };
 
