@@ -91,4 +91,4 @@ above the 5 m base roof). Other heights are not in the dataset (one rooftop poin
 
 Not seen at all: the N and W faces, the gym E face, roof plant (not modelled), canopies.
 
-The dinosaur statue and the bike parking on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`.
+The dinosaur statue, the bike parking and the picnic tables on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`, `../../STR_KNA_TABLES`.
