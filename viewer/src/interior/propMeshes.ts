@@ -9,7 +9,7 @@ import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
 import type { Stage } from "../stage";
-import { SIGN_H, signKey, signParts } from "./placeSigns";
+import { signBoards } from "./placeSigns";
 import { stairPieces } from "./stair";
 
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
@@ -69,6 +69,8 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
   })).then(Object.fromEntries);
 
   const propSets: PropSet[] = [];
+  /** The places' name boards (placeSigns.ts): one mesh, and the floor of each board. */
+  let signs: { boards: ReturnType<typeof signBoards>; floors: BuiltFloor[] } | null = null;
 
   /** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
    * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
@@ -78,7 +80,7 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
     const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[] }>();
     const m = new THREE.Object3D();
     let floor: BuiltFloor;
-    const signs = new Map<string, SignProp>();
+    const boards: SignProp[] = [], boardFloors: BuiltFloor[] = [];
     const add = (k: string, mx: THREE.Matrix4) => {
       const key = `${k} ${cell(mx.elements[12], mx.elements[14])}`;
       const set = at.get(key) ?? at.set(key, { k, m: [], floors: [] }).get(key)!;
@@ -109,8 +111,8 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
           continue;
         }
         if (p.kind === "sign") {
-          signs.set(signKey(p), p);
-          put(signKey(p), p.x, p.y, p.z, p.rot, p.w, SIGN_H);
+          boards.push(p);
+          boardFloors.push(f);
           continue;
         }
         if (p.kind === "line") {
@@ -143,8 +145,7 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
     }
     for (const { k, m, floors } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
-      const sign = signs.get(k);
-      const parts = k === "door" ? [...glbs.door, ...farDoor] : sign ? signParts(sign) : glbs[k] ?? PARTS[k];
+      const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
       const ims = parts.map(([geo, mat]) => {
         const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, name: "props" });
         if (k === "door") im.userData.far = mat === farDoor[0][1];
@@ -152,6 +153,10 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
         return im;
       });
       propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k) });
+    }
+    if (boards.length) {
+      signs = { boards: signBoards(boards), floors: boardFloors };
+      scene.add(signs.boards.mesh);
     }
     restack = true;
     redraw();
@@ -172,11 +177,13 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
    * or their building's exterior model (opaque) is shown around them. */
   function restackProps() {
     restack = false;
+    const shown = (f: BuiltFloor) => f.group.visible && !hidden(buildingId(f.id)); // not cut away by showFloor, or unseen
+    signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
     for (const { ims, base, floors, stretch } of propSets) {
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!f.group.visible || hidden(buildingId(f.id))) return; // cut away by showFloor, or unseen
+        if (!shown(f)) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= campus.explode;
