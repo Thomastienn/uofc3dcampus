@@ -275,7 +275,7 @@ export interface RingProp {
   ring: Point[];
 }
 /** Fit-out of a place (viewer/src/interior/placeProps.ts): one model, placed like a box prop; `w` stretches a 1 m
- *  module across. */
+ *  module across. `n` copies stand `step` metres apart along local x, centred on (x, z). */
 export interface ItemProp {
   kind: "item";
   model: string;
@@ -284,6 +284,8 @@ export interface ItemProp {
   rot: number;
   y?: number;
   w?: number;
+  n?: number;
+  step?: number;
 }
 /** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. `place` picks the colour. */
 export interface SignProp {

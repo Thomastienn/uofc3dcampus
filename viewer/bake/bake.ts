@@ -15,6 +15,7 @@ import type { Places } from "../src/map/places.ts";
 import { lifeScene, streetLife } from "../src/map/streetLife.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
+import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import { terrain } from "../src/map/terrain.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -74,6 +75,8 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
 
 // food, shop, gym and service points, fitted out indoors and (vending) outdoors: data/places.json from scripts/fetch_places.py
 const places = existsSync(DATA + "places.json") ? (read("places.json") as Places).places : [];
+// bottle refill stations: data/amenities.json from scripts/fetch_amenities.py
+const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.json").water : [];
 
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
@@ -102,6 +105,7 @@ for (const b of entries) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
     const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places)] : [];
+    if (x) p.push(...roomProps(floor, x, graph, places, water, p));
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));

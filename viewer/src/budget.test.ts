@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
 import { CELL } from "./geometry.ts";
+import { ROOM_MODELS } from "./interior/roomProps.ts";
 import { stairPieces } from "./interior/stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
@@ -77,10 +78,11 @@ function campus() {
     const [x, z] = "ring" in p ? p.ring[0] : [p.x, p.z];
     const c = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
     const add = (k: string, n: number, m = 1) => {
-      if (!sets.has(k + c)) sets.add(k + c), (drawCalls += m);
+      const set = ROOM_MODELS.has(k) ? k : k + c;
+      if (!sets.has(set)) sets.add(set), (drawCalls += m);
       instances += n;
     };
-    if (p.kind === "item") add(p.model, 1, existsSync(`${DATA}models/_interior/${p.model}.glb`) || p.model === "atm" ? glbMats(p.model) : NaN);
+    if (p.kind === "item") add(p.model, p.n ?? 1, existsSync(`${DATA}models/_interior/${p.model}.glb`) || p.model === "atm" ? glbMats(p.model) : NaN);
     else if (p.kind === "sign") add(`sign ${p.place} ${p.w} ${p.text}`, 1), (signBytes += (SIGN_PX * SIGN_PX * p.w) / 0.36 * 4 * (4 / 3));
     else if (p.kind === "line") add("line", 1);
     else if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
