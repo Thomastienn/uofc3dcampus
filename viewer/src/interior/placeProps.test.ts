@@ -20,12 +20,10 @@ test("a food stall gets a counter, kitchen and name board inside its room", () =
   for (const p of items(out)) assert.ok(inside([p.x, p.z], poly), p.model);
 });
 
-test("a fitness room fills with equipment, a gym with a court and two hoops", () => {
-  const big = floor(square(30, 20));
-  assert.ok(models(placeProps(big, x, null, [place("Fitness Centre", "gym", [5, 5])])).filter((m) => m === "treadmill").length > 3);
-  const court = placeProps(big, x, null, [place("Gold Gym", "gym", [5, 5])]);
-  assert.equal(models(court).filter((m) => m === "hoop").length, 2);
-  assert.ok(court.some((p) => p.kind === "line"));
+test("a gym place only gets its name board: recProps.ts fits out the room", () => {
+  const out = placeProps(floor(square(30, 20)), x, null, [place("Gold Gym", "gym", [5, 5])]);
+  assert.deepEqual(models(out), ["fascia"]);
+  assert.deepEqual(out.flatMap((p) => (p.kind === "sign" ? [p.text] : [])), ["Gold Gym"]);
 });
 
 test("machines at one spot stand apart against the wall", () => {
