@@ -6,7 +6,7 @@ import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
-import { campusBox } from "./map/gps";
+import { campusBox, position } from "./map/gps";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
 import { roomsNearYou } from "./map/nearRooms";
@@ -199,9 +199,10 @@ const walker = playback(st, campus, {
 });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
+const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
 const follow = gpsFollow({
   walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: route.to, setView: (v) => cam.go(v),
-  floor: () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; },
+  floor: trackedFloor,
 });
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
@@ -282,6 +283,10 @@ bind({
   searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: route.to,
+  here: () => {
+    const p = position(), { gps } = ui.get();
+    return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
+  },
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
