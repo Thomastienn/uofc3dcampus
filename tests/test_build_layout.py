@@ -115,6 +115,23 @@ def test_stairs_place_a_floor_whose_footprint_is_missing():
     assert bl.stair_ties([("A", f1), ("A", f2)]) == []
 
 
+def test_ground_outline_places_a_building_with_no_footprint():
+    """C has no footprint on any page; its upper floor's outline is 20 m off. Stairs tie the floors,
+    so F01's outline must hold the building, not average with F02's (one vote per floor pair)."""
+    blds = campus()
+    f1, f2 = (floor(f"C/F0{k}", "C", o, m, fp=False) for k, o, m in ((1, (0.0, 40.0), 0.1), (2, (10.0, 30.0), 0.2)))
+    f1["outline"], f2["outline"] = bbox("C", (0.0, 40.0), 0.1), bbox("C", (10.0, 30.0), 0.2, shift=(20.0, 0.0))
+    world = {"01X": (50.0, 80.0), "02X": (70.0, 100.0), "03Y": (60.0, 90.0)}
+    for f, o, m in ((f1, (0.0, 40.0), 0.1), (f2, (10.0, 30.0), 0.2)):
+        f["order"] = int(f["id"][-1])
+        f["stairs"] = {k: list(np.subtract(w, o) / m) for k, w in world.items()}
+    blds["C"]["floors"] = [f1, f2]
+    assert sum(t[3] for t in bl.stair_ties([("C", f1), ("C", f2)])) == 1.0
+    cen, origin, *_ = bl.solve(blds)
+    assert np.allclose(origin["C/F01"] - cen["C"], np.subtract((0.0, 40.0), WORLD["C"]), atol=0.01)
+    assert np.allclose(origin["C/F02"] - cen["C"], np.subtract((10.0, 30.0), WORLD["C"]), atol=0.01)
+
+
 def test_manual_tie_overrides_a_wrong_footprint():
     """A/F02's footprint is drawn 30 m off; a hand-set shift to A/F01 wins and the footprint is dropped."""
     blds = campus()
