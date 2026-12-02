@@ -17,6 +17,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { stat } from "../analytics";
+import { siteOf, unnamedSite } from "../campus/sites";
 import { actions, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 
 const media = (q: string) => {
@@ -87,7 +88,7 @@ export function App() {
 function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
-  const buildings = n ? [...actions.searchBuildings(q), ...s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5).map((b) => ({ ...b, sub: b.id }))] : [];
+  const buildings = n ? [...actions.searchBuildings(q), ...s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5).map((b) => ({ ...b, sub: [b.id, siteOf(b.id)].filter(Boolean).join(" · ") }))] : [];
   const rooms = n ? actions.search(q) : [];
   const hits = buildings.length + rooms.length;
   // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
@@ -125,8 +126,8 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   );
 }
 
-/** Note, building and floor for a room; kind, stop number and routes for a map place. */
-const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, `${r.bName} · Floor ${r.level}`].filter(Boolean).join(" · "));
+/** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
+const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
 const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}` : `${r.f}/${r.room}`);
 const SpotItem = ({ r, onPick }: { r: Spot; onPick: () => void }) => {
   const Icon = "kind" in r ? ICONS[r.kind] : DoorOpen;

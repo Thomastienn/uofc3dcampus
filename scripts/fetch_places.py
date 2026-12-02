@@ -5,7 +5,7 @@ Usage: python3 scripts/fetch_places.py
 The places are curated in places_list.py; positions come from the UCalgary interactive map (ArcGIS) and OSM.
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
-- point: a map or OSM point inside the main campus grounds. floorId only when a source states the floor.
+- point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
 - building: the building's centre from data/layout.json.
 A place with none of the three is dropped.
 """
@@ -140,6 +140,12 @@ def locate(entry, campus, latlons, on_campus):
     return []
 
 
+def on_campus(lat, lon, grounds, shapes):
+    """Inside the main campus grounds (lon/lat), or, on the other campuses, inside one of our building footprints."""
+    (x, z), = to_world([[lat, lon]])
+    return grounds.contains(Point(lon, lat)) or building_at(x, z, shapes) is not None
+
+
 def get_json(url, **query):
     req = urllib.request.Request(f"{url}?{urllib.parse.urlencode(query)}", headers={"User-Agent": "campus-floorplan-layout"})
     return json.load(urllib.request.urlopen(req, timeout=60))
@@ -179,7 +185,7 @@ def main():
         latlons = positions(ref, layers, osm)
         if ref and not latlons:
             notes.append(f"position gone from source: {name} {ref}")
-        got = locate(entry, campus, latlons, lambda la, lo: grounds.contains(Point(lo, la)))
+        got = locate(entry, campus, latlons, lambda la, lo: on_campus(la, lo, grounds, campus.shapes))
         if number and not any(p["precision"] == "room" for p in got):
             notes.append(f"room not on the plans: {name} {b} {number}")
         if not got:

@@ -23,6 +23,7 @@ test("placeRef says what is known about where it is", () => {
   assert.equal(placeRef(place({})).sub, "Food · MSC floor 02");
   assert.equal(placeRef(place({})).floorId, "MSC/F02");
   assert.equal(placeRef(place({ kind: "shop", room: "155", precision: "room" })).sub, "Shop · MSC floor 02, room 155");
+  assert.equal(placeRef(place({ kind: "cafe", b: "HRIC", floorId: "HRIC/FG1" })).sub, "Café · Foothills campus · HRIC floor G1");
   assert.equal(placeRef(place({ kind: "gym", b: "KNA", floorId: "KNA/FB1", precision: "building" })).sub, "Fitness and recreation · KNA floor B1 · exact spot not known");
   assert.equal(placeRef(place({ kind: "cafe", b: "EDC", floorId: null, precision: "building" })).sub, "Café · EDC · floor and exact spot not known");
   assert.equal(placeRef(place({ b: "ENE", floorId: null })).sub, "Food · ENE · floor not known");
