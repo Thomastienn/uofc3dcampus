@@ -72,7 +72,7 @@ above the 5 m base roof). Other heights are not in the dataset (one rooftop poin
 | Floor-02 wing (pool wing + N office bar) | Floor 02 outline (shifted), roof 9.5 m | footprint [plan]; height [inferred] |
 | Pool hall box | 68.6 x 31.8 m on the building grid (long axis bearing 150 deg), roof 18.5 m; W and S walls 0.3 m inside the floor-02 walls | footprint [seen, Esri roof + ref1]; height [City 3D] |
 | Red Gym, Gold Gym | OSM building:part ways 749349006 / 749349007, roof 10.5 m | footprint [osm, matches Esri roof]; height [inferred], S face about 10 m in ref1 (coarse) |
-| Main entrance | Glass barrel vault 23.4 x 7.5 m, axis (19.3, 58.0)-(35.0, 40.8), glass walls 0-3.5 m, crown 7.25 m, arched glass SE end on the plaza | plan shape [seen, Esri]; arch [seen, view-only]; height [inferred] |
+| Main entrance | Three glass barrel-vault bays side by side along the NE (plaza) wall, 7.5 m wide and 7.5 m deep, walls 0-3.5 m, crown 7.25 m, arched glass fronts 0.2 m proud of the OSM wall | three roofs [seen, Esri and Google aerials]; arched glass front [seen, view-only]; every bay arched at the front [inferred]; height [inferred] |
 | OSM `height=27.5` | Not used. The City 3D rooftop maximum is about 18.5 m | [City 3D] |
 
 ## Materials
@@ -85,8 +85,10 @@ above the 5 m base roof). Other heights are not in the dataset (one rooftop poin
 | Pool hall roof | `metal_seam` tinted brown-grey over the pool, `roof_membrane` over the S deck | [seen, Esri] |
 | Gyms | `brick_buff` tinted tan, `ribbon_window` clerestory 6.7-9.9 m, `dark_band` cap | masonry [seen, ref1]; clerestory [inferred] from the 2015 renewal ("giant clerestory windows on the E and W elevations") |
 | Gym roofs | `roof_gravel` (Red), `roof_membrane` (Gold) | [seen, Esri] |
-| Entrance vault | `curtain_clear` walls, `glass_black` arch gables, `metal_light` roof | [seen, Esri + view-only] |
+| Entrance vaults | `curtain_clear` walls, `glass_black` arch gables, `metal_light` roofs | [seen, aerials + view-only] |
 | Courtyard | `ribbon_window` walls, concrete floor | [inferred] |
 | Base and wing roofs | gravel (base), membrane (floor-02 wing) | [inferred]; the Esri image shows light membrane with plant and ducts, not modelled |
 
 Not seen at all: the N and W faces, the gym E face, roof plant (not modelled), canopies.
+
+The dinosaur statue and the bike parking on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`.

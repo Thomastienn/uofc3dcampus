@@ -42,9 +42,34 @@
    "url": "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall"
   },
   {
-   "what": "Gymnastics centre",
-   "source": "UCalgary Active Living: Facilities",
-   "url": "https://active-living.ucalgary.ca/facilities"
+   "what": "Recreation floor maps",
+   "source": "UCalgary Active Living and Kinesiology floor maps (main and lower floor)",
+   "url": "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf"
+  },
+  {
+   "what": "Student service rooms",
+   "source": "UCalgary Welcome Centre: resources",
+   "url": "https://www.ucalgary.ca/student-services/welcome-centre/resources"
+  },
+  {
+   "what": "Study and eating areas",
+   "source": "UCalgary Interactive Map: Study Spaces layer",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer"
+  },
+  {
+   "what": "Library service desk floor",
+   "source": "UCalgary Libraries: Hours",
+   "url": "https://library.ucalgary.ca/hours/"
+  },
+  {
+   "what": "Dining Centre floor",
+   "source": "UCalgary News: The ABCs of UCalgary",
+   "url": "https://news.ucalgary.ca/news/abcs-ucalgary"
+  },
+  {
+   "what": "Good Earth in Kinesiology",
+   "source": "Good Earth Coffeehouse location page",
+   "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/"
   },
   {
    "what": "Bennett Jones Law Library",
@@ -100,11 +125,6 @@
    "what": "Campus Security and Unicard",
    "source": "UCalgary Unicard",
    "url": "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card"
-  },
-  {
-   "what": "Bookstore",
-   "source": "UCalgary Bookstore",
-   "url": "https://shop.ucalgary.ca/store-info/contact-us"
   },
   {
    "what": "Campus Food Hub",
@@ -561,12 +581,24 @@
    "name": "The Landing",
    "kind": "food",
    "b": "DC",
-   "floorId": null,
+   "floorId": "DC/F01",
    "room": null,
    "x": -250.1,
    "z": 232.5,
    "precision": "point",
    "source": "Campus map points"
+  },
+  {
+   "id": "good-earth-coffeehouse-knb",
+   "name": "Good Earth Coffeehouse",
+   "kind": "cafe",
+   "b": "KNB",
+   "floorId": null,
+   "room": null,
+   "x": -259.5,
+   "z": 1.1,
+   "precision": "building",
+   "source": "Good Earth in Kinesiology"
   },
   {
    "id": "domino-s-yamnuska-hall",
@@ -629,16 +661,28 @@
    "source": "Food outlets"
   },
   {
+   "id": "food-lockers-dc",
+   "name": "Food Lockers",
+   "kind": "vending",
+   "b": "DC",
+   "floorId": null,
+   "room": null,
+   "x": -237.6,
+   "z": 237.1,
+   "precision": "building",
+   "source": "Food outlets"
+  },
+  {
    "id": "ucalgary-bookstore-msc",
    "name": "UCalgary Bookstore",
    "kind": "shop",
    "b": "MSC",
    "floorId": "MSC/F01",
-   "room": "155",
-   "x": -103.2,
-   "z": -2.1,
+   "room": "170",
+   "x": -133.4,
+   "z": -3.2,
    "precision": "room",
-   "source": "Bookstore"
+   "source": "Student service rooms"
   },
   {
    "id": "bound-copied-msc",
@@ -682,11 +726,11 @@
    "kind": "shop",
    "b": "MSC",
    "floorId": "MSC/F02",
-   "room": null,
-   "x": -145.4,
-   "z": -27.4,
-   "precision": "point",
-   "source": "Campus map points"
+   "room": "278",
+   "x": -146.1,
+   "z": -26.8,
+   "precision": "room",
+   "source": "Student service rooms"
   },
   {
    "id": "i-d-a-varsity-drugstore-msc",
@@ -694,11 +738,11 @@
    "kind": "shop",
    "b": "MSC",
    "floorId": "MSC/F02",
-   "room": null,
-   "x": -130.8,
-   "z": -44.0,
-   "precision": "point",
-   "source": "Campus map points"
+   "room": "291",
+   "x": -126.9,
+   "z": -46.6,
+   "precision": "room",
+   "source": "Student service rooms"
   },
   {
    "id": "rbc-royal-bank-branch-msc",
@@ -785,6 +829,18 @@
    "source": "OpenStreetMap points"
   },
   {
+   "id": "connectfirst-credit-union-atm-mh",
+   "name": "connectFirst Credit Union ATM",
+   "kind": "atm",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": null,
+   "x": -69.1,
+   "z": -75.0,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
    "id": "fitness-centre-knb",
    "name": "Fitness Centre",
    "kind": "gym",
@@ -825,7 +881,7 @@
    "name": "Aquatic Centre",
    "kind": "gym",
    "b": "KNA",
-   "floorId": null,
+   "floorId": "KNA/F01",
    "room": null,
    "x": -246.1,
    "z": 109.9,
@@ -850,11 +906,11 @@
    "kind": "gym",
    "b": "KNA",
    "floorId": "KNA/FB1",
-   "room": null,
-   "x": -206.6,
-   "z": 100.5,
-   "precision": "building",
-   "source": "Recreation facility rooms"
+   "room": "62",
+   "x": -260.2,
+   "z": 93.9,
+   "precision": "room",
+   "source": "Recreation floor maps"
   },
   {
    "id": "outdoor-centre-knb",
@@ -873,12 +929,12 @@
    "name": "Gymnastics Centre",
    "kind": "gym",
    "b": "KNB",
-   "floorId": null,
-   "room": null,
-   "x": -259.5,
-   "z": 1.1,
-   "precision": "building",
-   "source": "Gymnastics centre"
+   "floorId": "KNB/FB1",
+   "room": "92",
+   "x": -324.5,
+   "z": 24.9,
+   "precision": "room",
+   "source": "Recreation floor maps"
   },
   {
    "id": "red-gym-kna",
@@ -886,11 +942,11 @@
    "kind": "gym",
    "b": "KNA",
    "floorId": "KNA/F01",
-   "room": null,
-   "x": -180.9,
-   "z": 131.9,
-   "precision": "point",
-   "source": "OpenStreetMap points"
+   "room": "110",
+   "x": -182.4,
+   "z": 128.7,
+   "precision": "room",
+   "source": "Recreation floor maps"
   },
   {
    "id": "gold-gym-kna",
@@ -898,23 +954,119 @@
    "kind": "gym",
    "b": "KNA",
    "floorId": "KNA/F01",
-   "room": null,
-   "x": -149.9,
-   "z": 114.1,
-   "precision": "point",
-   "source": "OpenStreetMap points"
+   "room": "109",
+   "x": -153.5,
+   "z": 112.3,
+   "precision": "room",
+   "source": "Recreation floor maps"
   },
   {
    "id": "jack-simpson-gym-knb",
    "name": "Jack Simpson Gym",
    "kind": "gym",
    "b": "KNB",
-   "floorId": null,
-   "room": null,
-   "x": -303.7,
-   "z": 20.9,
-   "precision": "point",
-   "source": "Campus map points"
+   "floorId": "KNB/FB1",
+   "room": "60",
+   "x": -287.7,
+   "z": 8.5,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "fitness-studio-kna",
+   "name": "Fitness Studio",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "170",
+   "x": -255.5,
+   "z": 76.0,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "multipurpose-studio-kna",
+   "name": "Multipurpose Studio",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "162",
+   "x": -233.1,
+   "z": 63.1,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "dance-studio-kna",
+   "name": "Dance Studio",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "163",
+   "x": -228.5,
+   "z": 83.2,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "auxiliary-studio-kna",
+   "name": "Auxiliary Studio",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "117",
+   "x": -212.2,
+   "z": 77.2,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "thrive-studio-knb",
+   "name": "Thrive Studio",
+   "kind": "gym",
+   "b": "KNB",
+   "floorId": "KNB/F01",
+   "room": "186",
+   "x": -293.3,
+   "z": 63.2,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "movement-studio-knb",
+   "name": "Movement Studio",
+   "kind": "gym",
+   "b": "KNB",
+   "floorId": "KNB/FB1",
+   "room": "70",
+   "x": -274.2,
+   "z": 51.9,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "high-performance-studio-kna",
+   "name": "High Performance Studio",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/FB1",
+   "room": "17",
+   "x": -228.5,
+   "z": 99.6,
+   "precision": "room",
+   "source": "Recreation floor maps"
+  },
+  {
+   "id": "wrestling-room-kna",
+   "name": "Wrestling Room",
+   "kind": "gym",
+   "b": "KNA",
+   "floorId": "KNA/FB1",
+   "room": "13",
+   "x": -217.8,
+   "z": 114.6,
+   "precision": "room",
+   "source": "Recreation floor maps"
   },
   {
    "id": "olympic-oval-oo",
@@ -945,7 +1097,7 @@
    "name": "Taylor Family Digital Library",
    "kind": "service",
    "b": "TFDL",
-   "floorId": null,
+   "floorId": "TFDL/F01",
    "room": null,
    "x": -0.6,
    "z": 64.8,
@@ -1221,19 +1373,19 @@
    "name": "IT Support Centre",
    "kind": "service",
    "b": "MS",
-   "floorId": null,
-   "room": null,
-   "x": 141.2,
-   "z": -220.9,
-   "precision": "point",
-   "source": "Campus map points"
+   "floorId": "MS/F07",
+   "room": "773",
+   "x": 129.7,
+   "z": -216.5,
+   "precision": "room",
+   "source": "Student service rooms"
   },
   {
    "id": "sport-medicine-centre-knb",
    "name": "Sport Medicine Centre",
    "kind": "service",
    "b": "KNB",
-   "floorId": null,
+   "floorId": "KNB/F01",
    "room": null,
    "x": -267.5,
    "z": -63.1,
@@ -1251,6 +1403,294 @@
    "z": -39.2,
    "precision": "point",
    "source": "Campus map points"
+  },
+  {
+   "id": "office-of-the-student-ombuds-msc",
+   "name": "Office of the Student Ombuds",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "274",
+   "x": -150.9,
+   "z": 5.6,
+   "precision": "room",
+   "source": "Student service rooms"
+  },
+  {
+   "id": "student-legal-assistance-mfh",
+   "name": "Student Legal Assistance",
+   "kind": "service",
+   "b": "MFH",
+   "floorId": "MFH/F03",
+   "room": "3390",
+   "x": 132.3,
+   "z": 115.2,
+   "precision": "room",
+   "source": "Student service rooms"
+  },
+  {
+   "id": "the-bike-root-bike-co-op-ab",
+   "name": "The Bike Root (bike co-op)",
+   "kind": "service",
+   "b": "AB",
+   "floorId": null,
+   "room": null,
+   "x": -63.8,
+   "z": 293.3,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "bike-repair-stand",
+   "name": "Bike repair stand",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 52.9,
+   "z": -104.5,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "bike-repair-stand-2",
+   "name": "Bike repair stand",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -162.8,
+   "z": 72.3,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "bike-repair-stand-3",
+   "name": "Bike repair stand",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 325.8,
+   "z": 112.5,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "amazon-locker-gitta-dc",
+   "name": "Amazon Locker (Gitta)",
+   "kind": "service",
+   "b": "DC",
+   "floorId": null,
+   "room": null,
+   "x": -245.0,
+   "z": 234.1,
+   "precision": "point",
+   "source": "OpenStreetMap points"
+  },
+  {
+   "id": "arts-student-lounge-ss",
+   "name": "Arts Student Lounge",
+   "kind": "service",
+   "b": "SS",
+   "floorId": "SS/F01",
+   "room": "103",
+   "x": 205.5,
+   "z": -133.4,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "engineering-students-association-lounge-ene",
+   "name": "Engineering Students' Association Lounge",
+   "kind": "service",
+   "b": "ENE",
+   "floorId": "ENE/F1",
+   "room": "134",
+   "x": -177.9,
+   "z": -247.3,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "computer-science-reading-room-ms",
+   "name": "Computer Science Reading Room",
+   "kind": "service",
+   "b": "MS",
+   "floorId": "MS/F06",
+   "room": "626",
+   "x": 164.3,
+   "z": -227.4,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-administration-atrium-ad",
+   "name": "Study area (Administration atrium)",
+   "kind": "service",
+   "b": "AD",
+   "floorId": "AD/F01",
+   "room": "109",
+   "x": 199.2,
+   "z": -19.1,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-eng-122-eng",
+   "name": "Study area (ENG 122)",
+   "kind": "service",
+   "b": "ENG",
+   "floorId": "ENG/F01",
+   "room": "122",
+   "x": -147.6,
+   "z": -276.5,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-sh-216-sh",
+   "name": "Study area (SH 216)",
+   "kind": "service",
+   "b": "SH",
+   "floorId": "SH/F02",
+   "room": "216",
+   "x": 353.2,
+   "z": 69.4,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-sh-361-sh",
+   "name": "Study area (SH 361)",
+   "kind": "service",
+   "b": "SH",
+   "floorId": "SH/F03",
+   "room": "361",
+   "x": 382.2,
+   "z": 52.8,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-st-138-st",
+   "name": "Study area (ST 138)",
+   "kind": "service",
+   "b": "ST",
+   "floorId": "ST/F01",
+   "room": "138",
+   "x": 215.2,
+   "z": -217.5,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "study-area-tfdl-260-tfdl",
+   "name": "Study area (TFDL 260)",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F02",
+   "room": "260",
+   "x": -25.2,
+   "z": 31.5,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "student-work-area-edt-202-edt",
+   "name": "Student work area (EDT 202)",
+   "kind": "service",
+   "b": "EDT",
+   "floorId": "EDT/F02",
+   "room": "202",
+   "x": 266.8,
+   "z": 97.1,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-215-mh",
+   "name": "Food court seating (MH 215)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "215",
+   "x": -67.3,
+   "z": -55.5,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-msc-249-msc",
+   "name": "Food court seating (MSC 249)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249",
+   "x": -99.6,
+   "z": -36.9,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-msc-294c-msc",
+   "name": "Food court seating (MSC 294C)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "294C",
+   "x": -100.0,
+   "z": -54.7,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "eating-area-ict-136c-ict",
+   "name": "Eating area (ICT 136C)",
+   "kind": "service",
+   "b": "ICT",
+   "floorId": "ICT/F01",
+   "room": "136C",
+   "x": -33.1,
+   "z": -225.9,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "eating-area-eeel-112-eeel",
+   "name": "Eating area (EEEL 112)",
+   "kind": "service",
+   "b": "EEEL",
+   "floorId": "EEEL/F01",
+   "room": "112",
+   "x": 16.0,
+   "z": -339.1,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "eating-area-mfh-154-mfh",
+   "name": "Eating area (MFH 154)",
+   "kind": "service",
+   "b": "MFH",
+   "floorId": "MFH/F01",
+   "room": "154",
+   "x": 150.1,
+   "z": 95.6,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "eating-area-kna-102d-kna",
+   "name": "Eating area (KNA 102D)",
+   "kind": "service",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "102D",
+   "x": -197.9,
+   "z": 71.6,
+   "precision": "room",
+   "source": "Study and eating areas"
   },
   {
    "id": "good-earth-coffeehouse-hric",

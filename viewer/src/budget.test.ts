@@ -2,11 +2,13 @@
 // or viewer change that blows up memory fails here instead of on someone's phone.
 // Run `npm run bake` first. Real-browser numbers (load time, RAM, frame time): `npm run bench`.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
 import { CELL } from "./geometry.ts";
+import { ATLAS_W, packSigns } from "./interior/placeSigns.ts";
+import { ROOM_MODELS } from "./interior/roomProps.ts";
 import { stairPieces } from "./interior/stair.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
@@ -23,10 +25,14 @@ const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const MB = 2 ** 20;
 
-interface Part { mat: string; len: number; col?: number }
+interface Part { mat: string; len: number; col?: number; n?: number }
+
+/** GPU bytes of an index of n over v vertices. */
+const indexBytes = (n: number, v: number) => n * (v > 65535 ? 4 : 2);
 
 function campus() {
   let download = 0, geometry = 0, drawCalls = 0;
+  let unbatched = 0; // extra draws on a browser without WEBGL_multi_draw
   for (const f of readdirSync(DATA + "bin")) {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
@@ -37,12 +43,26 @@ function campus() {
     if (head.cars) drawCalls++;
     if (head.marks) drawCalls += 4; // shelters, stop signs, sign faces, trains
     if (head.props) drawCalls += Object.keys(head.props).length; // street furniture: one instanced mesh per kind
-    for (const p of [...head.ground, ...(head.floors ?? []).flatMap((fl) => fl.parts)]) {
-      drawCalls++;
+    const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts);
+    for (const p of [...head.ground, ...floorParts]) {
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
       // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
       geometry += wall ? p.len * 3 * 2 + p.len * 3 * 4 : p.len * 2;
       if (p.col !== undefined) geometry += p.len;
+    }
+    for (const p of head.ground) {
+      drawCalls++;
+      if (p.n) geometry += indexBytes(p.n, p.len / 3);
+    }
+    // campus/floorBatch.ts: one BatchedMesh per building and material, one multi-draw call with WEBGL_multi_draw (Chrome,
+    // Safari and Android have it); its index is sized by the whole batch, plus its matrix and indirection textures
+    for (const mat of new Set(floorParts.map((p) => p.mat))) {
+      const parts = floorParts.filter((p) => p.mat === mat);
+      drawCalls++;
+      unbatched += parts.length - 1;
+      geometry += indexBytes(parts.reduce((s, p) => s + (p.n ?? 0), 0), parts.reduce((s, p) => s + p.len / 3, 0));
+      const side = Math.max(4, Math.ceil(Math.sqrt(parts.length * 4) / 4) * 4);
+      geometry += side * side * 16 + Math.ceil(Math.sqrt(parts.length)) ** 2 * 4;
     }
   }
   const floors: Record<string, { region: number[] }> = JSON.parse(readFileSync(DATA + "raster_fit.json", "utf8")).floors;
@@ -69,15 +89,20 @@ function campus() {
   const mats: Record<string, number> = Object.fromEntries(["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"].map((n) => [n, glbMats(n)]));
   mats.door++; // farDoor
   const sets = new Set<string>();
-  let instances = 0;
+  const signs: number[] = []; // widths of the place name boards
+  let instances = 0, tinted = 0;
   for (const p of Object.values(JSON.parse(json.toString()) as Record<string, Prop[]>).flat()) {
     const [x, z] = "ring" in p ? p.ring[0] : [p.x, p.z];
     const c = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
     const add = (k: string, n: number, m = 1) => {
-      if (!sets.has(k + c)) sets.add(k + c), (drawCalls += m);
+      const set = ROOM_MODELS.has(k) ? k : k + c;
+      if (!sets.has(set)) sets.add(set), (drawCalls += m);
       instances += n;
     };
-    if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
+    if (p.kind === "item") add(p.model, p.n ?? 1, p.model === "paint" ? 1 : existsSync(`${DATA}models/_interior/${p.model}.glb`) ? glbMats(p.model) : NaN), p.c && (tinted += p.n ?? 1);
+    else if (p.kind === "sign") signs.push(p.w);
+    else if (p.kind === "line") add("line", 1);
+    else if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
     else if (p.kind === "stair") for (const s of stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights)) add(s.part, 1);
     else if (p.kind === "seating") add("seat", Math.max(1, Math.round((p.w ?? 1) / SEAT))), (p.y ?? 0) > 0 && add("tier", 1);
     else {
@@ -85,9 +110,12 @@ function campus() {
       add(k, 1, mats[k]);
     }
   }
-  geometry += instances * 64;
-  const textures = TRIM_PX * 4 * (4 / 3);
-  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls };
+  geometry += instances * 64 + tinted * 12; // instance colours
+  // interior/placeSigns.ts: all boards one mesh (4 float pos + uv + colour vertices and 6 indices each) and a one-byte atlas
+  if (signs.length) drawCalls++;
+  geometry += signs.length * (4 * 32 + 12);
+  const textures = TRIM_PX * 4 * (4 / 3) + (signs.length ? ATLAS_W * packSigns(signs).height * (4 / 3) : 0);
+  return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls, noMultiDraw: drawCalls + unbatched };
 }
 
 test("whole campus fits the phone budget", () => {
@@ -95,7 +123,7 @@ test("whole campus fits the phone budget", () => {
   const gpu = c.geometry + c.raster + c.textures + OVERLAY_MB + SCREEN_MB;
   const r = (n: number) => +n.toFixed(1);
   console.log("phone budget:", { gpuMB: r(gpu), geometryMB: r(c.geometry), rasterMB: r(c.raster), modelTexturesMB: r(c.textures), models: c.models, overlayMB: OVERLAY_MB,
-    screenMB: SCREEN_MB, downloadMB: r(c.download), propInstances: c.props, drawCalls: c.drawCalls }, "budget:", BUDGET);
+    screenMB: SCREEN_MB, downloadMB: r(c.download), propInstances: c.props, drawCalls: c.drawCalls, drawCallsWithoutMultiDraw: c.noMultiDraw }, "budget:", BUDGET);
   assert.ok(gpu <= BUDGET.gpuMB, `GPU ${r(gpu)} MB > ${BUDGET.gpuMB} MB`);
   assert.ok(c.download <= BUDGET.downloadMB, `download ${r(c.download)} MB > ${BUDGET.downloadMB} MB`);
   assert.ok(c.drawCalls <= BUDGET.drawCalls, `${c.drawCalls} draw calls > ${BUDGET.drawCalls}`);

@@ -63,7 +63,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
     return { x, z, turn, color: paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)] }; // stable per car
   }));
-  // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes, a pole sign elsewhere
+  // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
   const sign = () => [
     paint(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6).translate(0, 1.4, 0), 0x6b6f75),
     paint(new THREE.BoxGeometry(0.45, 0.55, 0.04).translate(0, 2.55, 0.06), 0x1f5fae),
@@ -74,13 +74,13 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     paint(new THREE.BoxGeometry(3.6, 2.2, 0.05).translate(0, 1.25, -0.7), glass),
     ...[-1, 1].map((sx) => paint(new THREE.BoxGeometry(0.05, 2.2, 1.2).translate(sx * 1.78, 1.25, -0.1), glass)),
     ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => paint(new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(sx * 1.8, 1.25, sz * 0.75), frame)),
-    paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), // bench
     ...sign().map((g) => g.translate(2.4, 0, 0.3)),
   ]);
   const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
   const { stops, stations, lots, trains } = head.marks;
   add(searchable(head.marks, []));
   instance(shelter, lambert, stops.filter((s) => s.shelter));
+  instance(paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), lambert, stops.filter((s) => s.shelter && s.bench));
   instance(mergeGeometries(sign()), lambert, stops.filter((s) => !s.shelter));
   // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
   const CW = 64, CH = 80, COLS = 32;

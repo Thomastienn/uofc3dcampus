@@ -1,6 +1,6 @@
 // Baked .bin parts (bin.ts) as three.js meshes, for the buildings and the map under them.
 import * as THREE from "three";
-import type { Part } from "./bin";
+import { buffers, type Part } from "./bin";
 import { wallQuads } from "./geometry";
 
 export const mats = {
@@ -15,19 +15,20 @@ export const mats = {
 /** Object3D.add() with no arguments logs an error, so skip empty batches. */
 export const addAll = (parent: THREE.Object3D, objs: THREE.Object3D[]) => objs.length && parent.add(...objs);
 /** The GPU has the data once uploaded: drop the JS copy (halves geometry RAM). */
-function release(this: { array: unknown }) {
+export function release(this: { array: unknown }) {
   this.array = null;
 }
 
 export function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
   const g = new THREE.BufferGeometry();
-  const pos = new Int16Array(buf, body + p.pos, p.len);
+  const { pos, col, index } = buffers(buf, body, p);
   const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
   g.setAttribute("position", new THREE.BufferAttribute(wall ? wallQuads(pos) : pos, 3, true)); // int16, mesh transform restores metres
-  if (p.col !== undefined) g.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(buf, body + p.col, p.len), 3, true));
+  if (col) g.setAttribute("color", new THREE.BufferAttribute(col, 3, true));
+  if (index) g.setIndex(new THREE.BufferAttribute(index, 1));
   if (wall) g.computeVertexNormals();
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
-  for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).onUpload(release);
+  for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) (a as THREE.BufferAttribute).onUpload(release);
   const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
   o.castShadow = p.mat === "block";
   o.position.fromArray(p.o);

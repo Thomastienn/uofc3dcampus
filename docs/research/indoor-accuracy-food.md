@@ -1,0 +1,36 @@
+# Indoor accuracy: food, shops, lounges, ATMs, service desks
+
+Audit read 2026-12-02. Rule: place only what certainly exists at an outlet (positions approximate); anything guessed is
+left out, and a counter or a name sign alone is acceptable. Photos were viewed for reference only and are not stored.
+
+| Place | Shown | Evidence | Source |
+|-------|-------|----------|--------|
+| All main-campus outlets (existence) | name, counter | official outlet list, which says it may be out of date | <https://ucalgary.ca/ancillary/food-services> |
+| Last Defence Lounge | bar, tables, dark counter | photos of tables and black/wood room; licensed pub serving draught craft beer. No booths or vending seen | <https://www.lastdefencelounge.ca/>, <https://www.lastdefencelounge.ca/about> |
+| The Den, Black Lounge | bar, tables | "two floors of restaurant and bar space". No interior photo found | <https://www.su.ucalgary.ca/?p=20400>, <https://den.su.ucalgary.ca/the-tradition-multi/> |
+| Quick Eats | teal wall, coffee station, two drink fridges, snack shelves, no till | photo; staffless store | <https://livewirecalgary.com/2023/11/08/ucalgary-launches-first-of-its-kind-autonomous-food-retailer/> |
+| The Market | wood counter, coffee, smoothie blenders, pastry case | photo and menu text | <https://arts.ucalgary.ca/news/haskayne-school-business-collaborates-dop-and-phil-sebastian-bring-new-dining-experience-students> |
+| The Exchange | wood counter, blue tile wall | photo; serves D.O.P pasta | same |
+| The Hot Seat | griddle and fryer line | made-to-order breakfast, burgers, fries | same |
+| Stör | shelves, drink fridges, counter | sells pop, snacks, ice cream, sandwiches | <https://su.ucalgary.ca/programs-services/student-services/stor/> |
+| Bound & Copied | used-book shelves, self-serve copiers, tan counter, blue walls | page text and its (old) photo | <https://su.ucalgary.ca/programs-services/student-services/bound-copied/> |
+| Dopamine Dreams | counter, name (black and white) | "Located In Mac Hall"; layout and display furniture not confirmed | <http://www.dopaminedrea.ms/> |
+| Tri Hub, Varsity Drugstore | racks / pharmacy shelving, counter | tenant list; no photos | <https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/>, <https://ucalgary.ca/student-services/welcome-centre/resources> |
+| ATMs | one machine per listed point | tenant list names BMO (two spots), Scotiabank, CIBC, RBC, TD off the food court; the row there follows OSM points; connectFirst is OSM only | tenant list above, <https://maps.rbcroyalbank.com/AB-CALGARY-branch-784>, OpenStreetMap |
+| Law, Doucette, Gallagher libraries | bookshelves, desk | pages describe on-site collections | <https://library.ucalgary.ca/branches/bennett-jones-law-library>, <https://library.ucalgary.ca/branches/doucette-library>, <https://library.ucalgary.ca/branches/gallagher-library> |
+| Taylor Family Digital Library floor 1, Business and Health Sciences libraries | desk only | TFDL books are mostly on upper floors; no current shelving evidence for the other two | <https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/>, <https://library.ucalgary.ca/business> |
+| Good Earth, Jugo Juice colours | sign and panels | chain logo / site icon | <https://goodearthcoffeehouse.com/>, <https://jugojuice.com/> |
+
+## Choices without a source
+
+- Equipment kept on business type alone: coffee machines at cafes, pastry cases at Starbucks and Good Earth, urns and
+  baked goods at Tim Hortons, soda fountains at A&W, Carl's Jr. and Subway, an ingredient line at Subway, soft serve and
+  blenders at Dairy Queen / Orange Julius, pizza ovens, gyro spits at OPA!, a sushi display at Umi, steamers at La Fe Dim
+  Sum, griddles at A&W, Carl's Jr., Korean BBQ, Noodle & Grill and The Landing, ovens and baked goods at Mr. Pretzels and
+  Cinnzeo, blenders at Jugo Juice and Brew & Blendz, tables in The Landing, clothing racks in the UCalgary Bookstore,
+  bookshelves in the Medical Bookstore, a desk at each service office (the Q Centre gets its name only).
+- Counter and name only (equipment unconfirmed): Bake Chef Co., Freshco Poke, Kobe Beef, True Eats.
+- Chain brand colours for Carl's Jr., A&W, Tim Hortons, Starbucks, Subway, Dairy Queen, Domino's, the banks and the
+  UCalgary bookstores were not re-checked against campus photos. Other unverified colours are neutral grey.
+- Removed everywhere: booths, bar stools, vending machines in lounges, bookshop display tables, fruit crates, shake
+  machine, tables around cafe and food counters, repeated copies of the same machine.

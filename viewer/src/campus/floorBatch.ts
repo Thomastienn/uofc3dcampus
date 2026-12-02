@@ -1,0 +1,65 @@
+// A building's floor parts drawn as one THREE.BatchedMesh per material, one draw call instead of one per floor (WEBGL_multi_draw;
+// without it three draws them one by one, as before). Each part stays in its floor group as an undrawn proxy: show, hide and move
+// it or its floor as for any mesh, and its batch follows on the next render.
+import * as THREE from "three";
+import { mats, release } from "../mesh";
+
+// a material shared by a batch and plain meshes (the ground's fill) would switch shader programs on every draw
+const batchFill = mats.fill.clone();
+const NONE = new THREE.BufferGeometry();
+const m = new THREE.Matrix4(), at = new THREE.Vector3(); // scratch for sync
+
+interface Item { part: THREE.Mesh; y: number; h: number }
+
+class FloorBatch extends THREE.BatchedMesh {
+  private items: Item[] = [];
+
+  constructor(parts: THREE.Mesh[]) {
+    const sum = (f: (g: THREE.BufferGeometry) => number) => parts.reduce((s, p) => s + f(p.geometry), 0);
+    const material = parts[0].material as THREE.Material;
+    super(parts.length, sum((g) => g.attributes.position.count), sum((g) => g.index?.count ?? 0), material === mats.fill ? batchFill : material);
+    this.name = "floorBatch";
+    // BatchedMesh is a Mesh, so the renderer would draw triangles: flag lines as lines
+    if (material === mats.line) Object.assign(this, { isMesh: false, isLine: true, isLineSegments: true });
+    for (const part of parts) {
+      this.addInstance(this.addGeometry(part.geometry));
+      this.items.push({ part, y: NaN, h: NaN });
+      part.layers.disableAll();
+      // walkClip builds the walked floor's facade from its shell: keep that one (int16 positions only until used)
+      if (part.name === "shell") part.geometry.deleteAttribute("normal");
+      else part.geometry = NONE;
+    }
+    // the GPU has the data once uploaded (the index stays: three reads it every frame)
+    for (const a of Object.values(this.geometry.attributes)) (a as THREE.BufferAttribute).onUpload(release);
+  }
+
+  /** Copy each proxy's visibility, height (floor spacing) and wall height to its instance. */
+  private sync() {
+    let moved = false;
+    this.items.forEach((it, i) => {
+      const { part } = it, floor = part.parent!, on = floor.visible && part.visible;
+      if (this.getVisibleAt(i) !== on) this.setVisibleAt(i, on);
+      const y = floor.position.y + part.position.y, h = part.scale.y;
+      if (y === it.y && h === it.h) return;
+      (it.y = y), (it.h = h), (moved = true);
+      this.setMatrixAt(i, m.compose(at.set(part.position.x, y, part.position.z), part.quaternion, part.scale));
+    });
+    if (moved) this.computeBoundingSphere(); // also caches every part's bounds while the positions are still on the CPU
+  }
+
+  /** Runs on every render before culling. */
+  override updateMatrixWorld(force?: boolean) {
+    this.sync();
+    super.updateMatrixWorld(force);
+  }
+}
+
+/** Batches for the parts of a building's floor groups (before anything else is added to them); add them to the building's group. */
+export function floorBatches(floors: THREE.Object3D[]): THREE.Object3D[] {
+  const by = new Map<THREE.Material, THREE.Mesh[]>();
+  for (const part of floors.flatMap((f) => f.children as THREE.Mesh[])) {
+    const m = part.material as THREE.Material;
+    (by.get(m) ?? by.set(m, []).get(m)!).push(part);
+  }
+  return [...by.values()].map((parts) => new FloorBatch(parts));
+}

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { BuildingModel } from "../../../schema/model";
 import { findPois, searchable } from "./poi.ts";
 
-const stop = (name: string, ref: string | null, routes: string | null, x = 0) => ({ x, z: 0, turn: 0, name, ref, routes, shelter: false });
+const stop = (name: string, ref: string | null, routes: string | null, x = 0) => ({ x, z: 0, turn: 0, name, ref, routes, shelter: false, bench: false });
 const model = (code: string, name?: string): BuildingModel =>
   ({ code, name, url: "", centroidLatLon: [51.0754985, -114.1301478], heightM: 1, triangles: 1, bytes: 1, approx: false });
 
