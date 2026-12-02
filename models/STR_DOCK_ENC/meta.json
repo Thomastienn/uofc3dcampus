@@ -1,0 +1,29 @@
+{
+  "building": "STR_DOCK_ENC",
+  "centroid_latlon": [
+    51.080979,
+    -114.1321691
+  ],
+  "height_m": 1.65,
+  "triangles": 110,
+  "bytes": 4436,
+  "bytes_with_texture": 164568,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/1323546557",
+  "name": null,
+  "ground_floor_z": -0.85,
+  "notes": "Loading-dock canopy on posts; the dock yard below the viewer ground is not modelled."
+}

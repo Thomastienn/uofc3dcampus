@@ -1,0 +1,29 @@
+{
+  "building": "STR_HUT_OVAL_W",
+  "centroid_latlon": [
+    51.0765333,
+    -114.1364813
+  ],
+  "height_m": 8.65,
+  "triangles": 306,
+  "bytes": 9420,
+  "bytes_with_texture": 169552,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/605381836",
+  "name": null,
+  "ground_floor_z": -2.24,
+  "notes": "One-storey painted block building on a slope; the street (west) face is taller."
+}
