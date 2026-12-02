@@ -126,7 +126,8 @@ test("EEEL 112 is furnished as photographed instead of the generic grid", () => 
 test("the Administration atrium gets planting along its two long walls and nothing else", () => {
   const poly: Point[] = [[184.7, -32.7], [194.4, -38.6], [214.1, -4.9], [203.2, -0.7]];
   const f = fixtures(roomProps({ ...floor(poly), id: "AD/F01" }, x, null, [], []));
-  assert.ok(f.length > 30 && f.every((p) => p.model === "palm" || p.model === "indoor_tree"));
+  assert.ok(f.length > 30 && f.every((p) => ["planter", "palm", "indoor_tree"].includes(p.model)));
+  assert.ok(count(f, "planter") > 30 && count(f, "palm") <= 1 && count(f, "indoor_tree") <= 3, "mostly low planting");
   assert.ok(f.every((p) => !inside([p.x + 1.2 * p.ux, p.z + 1.2 * p.uz], poly) || !inside([p.x - 1.2 * p.ux, p.z - 1.2 * p.uz], poly)), "each against a wall");
   apart(f);
 });

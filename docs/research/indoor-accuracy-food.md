@@ -30,7 +30,7 @@ Furnished from photos instead of the generic table grid (`viewer/src/interior/ph
 |------|-------|----------|----------|
 | MacHall food court: MSC 249, MSC 294C, MH 215 | long parallel rows of grey-beige tables with a dark edge and fixed backless black stools | 2015 and 2016 photos and a virtual-tour thumbnail; no photo is tied to one room, so row direction (the room's long axis) and counts are assumed | planters with trees, red-brown round columns, waste stations: positions unknown |
 | EEEL 112 | low white tables with white shell chairs (red-brown pads) to the west, high tables with orange bar stools to the north-east, one stainless bar-height counter unit to the south | one public photo; the room match is inferred from the plan | square concrete columns: not in the floor plan, positions along the wall unknown |
-| AD 109 (Administration atrium) | planting beds with palms and indoor trees along both long walls | photos of the atrium | seats, lamp posts, deck, statues: positions unknown |
+| AD 109 (Administration atrium) | low planting beds along both long walls, with one palm and three indoor trees (which beds hold them is assumed) | photos of the atrium | seats, lamp posts, deck, statues: positions unknown |
 
 ## Choices without a source
 

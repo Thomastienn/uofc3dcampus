@@ -49,7 +49,7 @@ const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as fa
 const KIT = [
   "door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign",
   "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
-  "long_table", "cafe_table", "high_table", "steel_counter", "palm", "indoor_tree",
+  "long_table", "cafe_table", "high_table", "steel_counter", "planter", "palm", "indoor_tree",
   "sandwich", "sushi", "bakes", "softserve", "oven", "drinks", "juice", "urns", "wok", "gyro", "bar", "fridge", "pharmacy", "atm_bank",
   ...Object.keys(REC_SIZE),
   ...ROOM_MODELS,

@@ -5,18 +5,19 @@ import type { Point } from "../../../schema/floorplan";
 /** Eating areas with long parallel rows of tables with fixed stools, by building and room. */
 export const LONG_ROWS = new Set(["MSC 249", "MSC 294C", "MH 215"]);
 
-type Model = "cafe_table" | "high_table" | "steel_counter" | "palm" | "indoor_tree";
+type Model = "cafe_table" | "high_table" | "steel_counter" | "planter" | "palm" | "indoor_tree";
 /** Model, x, z, rot. */
 export type Spot = [Model, number, number, number];
 
 const BED = 1.6, OFF = 0.85; // m, planting bed length, and its centre from the wall
 
-/** Beds end to end along the wall from a to b, palms and trees alternating; the room is to the (dz, -dx) side. */
-function planting([ax, az]: Point, [bx, bz]: Point): Spot[] {
+/** Beds end to end along the wall from a to b, with a tall plant in the beds listed; the room is to the (dz, -dx) side.
+ *  The photos show a few trees and a palm among low planting; which beds hold them is not known. */
+function planting([ax, az]: Point, [bx, bz]: Point, tall: Record<number, Model>): Spot[] {
   const l = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / l, tz = (bz - az) / l;
   return Array.from({ length: Math.floor(l / BED) }, (_, i) => {
     const t = (i + 0.5) * BED;
-    return [i % 2 ? "indoor_tree" : "palm", ax + tx * t + tz * OFF, az + tz * t - tx * OFF, Math.atan2(tz, -tx)];
+    return [tall[i] ?? "planter", ax + tx * t + tz * OFF, az + tz * t - tx * OFF, Math.atan2(tz, -tx)];
   });
 }
 
@@ -34,6 +35,7 @@ export const PHOTO_ROOMS: Record<string, { in: Point; spots: Spot[] }> = {
   // Administration atrium (AD 109): planting along both long walls
   "AD/F01": {
     in: [199.2, -19.1],
-    spots: [...planting([184.7, -32.7], [203.2, -0.7]), ...planting([214.1, -4.9], [194.4, -38.6])],
+    spots: [...planting([184.7, -32.7], [203.2, -0.7], { 3: "indoor_tree", 14: "indoor_tree" }),
+      ...planting([214.1, -4.9], [194.4, -38.6], { 6: "palm", 17: "indoor_tree" })],
   },
 };

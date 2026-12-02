@@ -128,6 +128,11 @@ def bed(M, seed):
         spindle(M, (x, y, 0.24), (x, y, 0.26 + h), 0.23, 0.2, ("leaf_a", "leaf_b")[(k + seed) % 2])
 
 
+def planter(M):
+    """Planting bed with low bushes only."""
+    bed(M, 0)
+
+
 def palm(M):
     """Indoor palm about 3.2 m in a planting bed."""
     bed(M, 0)
@@ -150,7 +155,7 @@ def indoor_tree(M):
     spindle(M, (0.25, 0.1, 1.5), (0.3, 0.12, 2.6), 0.45, 0.45, "leaf_b")
 
 
-MODELS = (long_table, cafe_table, high_table, steel_counter, palm, indoor_tree)
+MODELS = (long_table, cafe_table, high_table, steel_counter, planter, palm, indoor_tree)
 
 
 def main():
@@ -168,7 +173,7 @@ def main():
         stats[build.__name__] = bi.check(path)
         objs.append(obj)
     for i, obj in enumerate(objs):                                             # laid out in a grid, for editing and the overview
-        obj.location = ((i % 3) * 2.8 - 2.8, -(i // 3) * 3.0 + 1.5, 0)
+        obj.location = ((i % 4) * 2.8 - 4.2, -(i // 4) * 3.0 + 1.5, 0)
     scene = bpy.context.scene
     scene.render.resolution_x, scene.render.resolution_y = 1400, 900
     bi.render(cam, os.path.join(HERE, "renders", "seating.png"), (-4, -11, 8), (0, 0, 0.8), lens=45)
