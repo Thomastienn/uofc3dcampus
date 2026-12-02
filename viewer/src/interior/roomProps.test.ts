@@ -89,3 +89,44 @@ test("a mapped refill station stands against the nearest wall, beside a door in 
   assert.deepEqual(roomProps(floor(rect(30, 30)), x, null, [], [{ floorId: "X/F01", x: 15, z: 15, floorConfirmed: true }]), []);
   assert.deepEqual(roomProps(floor(poly, "corridor"), x, g, [], [{ floorId: "X/F01", x: 10, z: 0.8, floorConfirmed: false }]), [], "guessed floor");
 });
+
+/** No two footprints share floor (unit squares apart along either axis of the first). */
+function apart(f: ReturnType<typeof fixtures>) {
+  for (const [i, p] of f.entries()) for (const q of f.slice(i + 1)) {
+    const dx = q.x - p.x, dz = q.z - p.z;
+    assert.ok(Math.abs(dx * p.uz - dz * p.ux) >= p.hw + q.hw - 0.01 || Math.abs(dx * p.ux + dz * p.uz) >= p.hd + q.hd - 0.01, `${p.model} clear of ${q.model}`);
+  }
+}
+
+test("the MacHall food court rooms get long parallel rows of fixed-stool tables along the room", () => {
+  const poly = rect(10, 30), door: Point = [10, 15], centre: Point = [5, 15];
+  const place: Place = { name: "Food court seating (MSC 249)", kind: "service", b: "MSC", floorId: "X/F01", room: "249", x: 5, z: 15, precision: "room" };
+  const f = fixtures(roomProps(floor(poly), x, graph(door, centre), [place], []));
+  assert.ok(f.length > 20 && f.length <= CAP.long_table);
+  assert.ok(f.every((p) => p.model === "long_table" && Math.abs(p.uz) < 0.01), "long side along the room's long axis (z)");
+  assert.equal(new Set(f.map((p) => p.x.toFixed(1))).size, 4, "four rows");
+  sound(f, poly, door, centre);
+  apart(f);
+});
+
+test("EEEL 112 is furnished as photographed instead of the generic grid", () => {
+  const poly: Point[] = [[23.5, -345.2], [23.5, -333.1], [8.5, -333], [8.5, -345.2]], centre: Point = [16, -339.1];
+  const doors: Point[] = [[8.6, -339.1], [23.5, -339.1], [17.8, -333], [17.8, -345.2]];
+  const g = {
+    nodes: [{ id: "s", floorId: "EEEL/F01", point: centre, kind: "room" }, ...doors.map((point, i) => ({ id: `d${i}`, floorId: "EEEL/F01", point, kind: "door", rot: 0 }))],
+    edges: doors.map((_, i) => ({ from: "s", to: `d${i}`, kind: "walk", meters: 1, accessible: true })),
+  } as unknown as NavGraph;
+  const place: Place = { name: "Eating area (EEEL 112)", kind: "service", b: "EEEL", floorId: "EEEL/F01", room: "112", x: 16, z: -339.1, precision: "room" };
+  const f = fixtures(roomProps({ ...floor(poly), id: "EEEL/F01" }, x, g, [place], []));
+  assert.deepEqual(["cafe_table", "high_table", "steel_counter", "table"].map((m) => count(f, m)), [4, 5, 1, 0]);
+  for (const door of doors) sound(f, poly, door, centre);
+  apart(f);
+});
+
+test("the Administration atrium gets planting along its two long walls and nothing else", () => {
+  const poly: Point[] = [[184.7, -32.7], [194.4, -38.6], [214.1, -4.9], [203.2, -0.7]];
+  const f = fixtures(roomProps({ ...floor(poly), id: "AD/F01" }, x, null, [], []));
+  assert.ok(f.length > 30 && f.every((p) => p.model === "palm" || p.model === "indoor_tree"));
+  assert.ok(f.every((p) => !inside([p.x + 1.2 * p.ux, p.z + 1.2 * p.uz], poly) || !inside([p.x - 1.2 * p.ux, p.z - 1.2 * p.uz], poly)), "each against a wall");
+  apart(f);
+});

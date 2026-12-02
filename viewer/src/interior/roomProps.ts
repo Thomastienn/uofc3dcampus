@@ -1,19 +1,22 @@
 // Furniture of the rooms of one floor whose use the data shows: washroom fixtures (Space.kind), tables in the listed
-// food court and eating areas of data/places.json, and the confirmed-floor refill stations of data/amenities.json. Models from
-// models/_interior/build_rooms.py (and build_places.py's table). Pure, run offline by bake.ts.
-// The layouts are generic: no source says where the fixtures really stand. Visual only: navigation ignores them.
+// food court and eating areas of data/places.json, the rooms seen in photos (photoRooms.ts), and the confirmed-floor refill
+// stations of data/amenities.json. Models from models/_interior/build_rooms.py, build_seating.py (and build_places.py's
+// table). Pure, run offline by bake.ts.
+// Layouts are generic, or from photos with approximate positions: nothing is surveyed. Visual only: navigation ignores them.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
+import { LONG_ROWS, PHOTO_ROOMS, type Spot } from "./photoRooms.ts";
 import { nearestWall } from "./placeProps.ts";
 import { obb } from "./props.ts";
 
 /** Most of each fixture in one room: the one place to cap density. */
-export const CAP = { stall: 6, basin: 4, table: 36 };
+export const CAP = { stall: 6, basin: 4, table: 36, long_table: 60 };
 /** Instanced campus-wide, not per CELL square: a few thousand light instances for one draw call per model. */
 export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill"]);
 /** Footprint [across, deep] of each model, m. */
-export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7] };
+export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7],
+  long_table: [1.8, 1.6], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
 
 // m2, a smaller washroom may be a single or accessible room (the SU gender-inclusive guide's reach 13.9 m2): no cubicles
 const MULTI = 14;
@@ -22,6 +25,7 @@ const AISLE = 0.5; // m, free floor in front of a fixture
 const DOOR_CLEAR = 0.9; // m, from a door or opening to any fixture
 const WALK = 0.3; // m, either side of a walking line of the graph
 const PITCH = 2.8; // m, between table centres
+const LONG_PITCH = [2, 2.4]; // m, between long_table centres along a row, and between rows
 const TABLE_GAP = 0.4; // m, from a table's footprint to a wall
 const SNAP = 4; // m, a refill station farther from every wall than this is not placed
 
@@ -133,26 +137,45 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   /** A room that holds a listed eating area. */
   const isHall = ({ s, poly }: (typeof spaces)[number]) => s.kind === "room" && seats.some((p) => inside([p.x, p.z], poly));
 
-  const hall = ({ s, poly }: (typeof spaces)[number]) => {
+  /** Whether free-standing furniture fits in the room: off its walls by `off`, its doors, walking lines and pillars. */
+  const standing = ({ s, poly }: (typeof spaces)[number], off: number) => {
     const walls = poly.flatMap((p, i) => along(p, poly[(i + 1) % poly.length]));
     const routes = line(edges.filter((e) => e.from === s.id || e.to === s.id));
-    const b = obb(poly), nz = Math.floor(b.d / PITCH), h = SIZE.table[0] / 2;
+    return (r: Rect) => clear({ ...r, hw: r.hw + off, hd: r.hd + off }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
+      && !routes.some((o) => gap(o, r) < WALK) && !pillars.some((o) => overlap(r, o));
+  };
+
+  const hall = (o: (typeof spaces)[number]) => {
+    const long = seats.some((p) => LONG_ROWS.has(`${p.b} ${p.room}`) && inside([p.x, p.z], o.poly));
+    const model = long ? "long_table" : "table", [step, pitch] = long ? LONG_PITCH : [PITCH, PITCH];
+    let b = obb(o.poly);
+    if (long && b.d > b.w) b = { ...b, ux: -b.uz, uz: b.ux, w: b.d, d: b.w }; // rows along the long axis
+    const fits = standing(o, TABLE_GAP), nz = Math.floor(b.d / pitch), hw = SIZE[model][0] / 2, hd = SIZE[model][1] / 2;
     const rects: Rect[] = [];
     for (let j = 0; j < nz; j++)
       // along each row: slide past walls, doors and walking lines, then keep the pitch
-      for (let a = -b.w / 2 + h; a <= b.w / 2 - h && rects.length < CAP.table; ) {
-        const c = (j - (nz - 1) / 2) * PITCH;
-        const r: Rect = { x: b.x + a * b.uz + c * b.ux, z: b.z - a * b.ux + c * b.uz, ux: b.ux, uz: b.uz, hw: h, hd: h };
-        const ok = clear({ ...r, hw: h + TABLE_GAP, hd: h + TABLE_GAP }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
-          && !routes.some((o) => gap(o, r) < WALK) && !pillars.some((o) => overlap(r, o));
-        if (ok) rects.push(r), (a += PITCH);
+      for (let a = -b.w / 2 + hw; a <= b.w / 2 - hw && rects.length < CAP[model]; ) {
+        const c = (j - (nz - 1) / 2) * pitch;
+        const r: Rect = { x: b.x + a * b.uz + c * b.ux, z: b.z - a * b.ux + c * b.uz, ux: b.ux, uz: b.uz, hw, hd };
+        if (fits(r)) rects.push(r), (a += step);
         else a += 0.1;
       }
-    out.push(...runs("table", rects, PITCH));
+    out.push(...runs(model, rects, step));
   };
 
+  /** Each spot as photographed, left out if the plan has a wall, door, walking line or pillar there. */
+  const photo = (o: (typeof spaces)[number], spots: Spot[]) => {
+    const fits = standing(o, 0);
+    for (const [model, px, pz, turn] of spots) {
+      const [w, d] = SIZE[model], r: Rect = { x: px, z: pz, ux: Math.sin(turn), uz: Math.cos(turn), hw: w / 2, hd: d / 2 };
+      if (fits(r)) out.push(...runs(model, [r], w));
+    }
+  };
+
+  const shot = PHOTO_ROOMS[floor.id];
   for (const o of spaces) {
     if (o.s.kind === "washroom") washroom(o);
+    else if (shot && inside(shot.in, o.poly)) photo(o, shot.spots);
     else if (isHall(o)) hall(o);
   }
 
