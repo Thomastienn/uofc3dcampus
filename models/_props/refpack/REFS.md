@@ -8,7 +8,7 @@
 | road_lamp | 8 m galvanized pole, bent arm 2 m over the road, cobra head | lamp_mount=bent_mast, direction [osm]; height and look [inferred] |
 | bench | 1.8 m wooden seat at 0.45 m, two black steel frames, back board | backrest=yes, material=wood [osm]; dark frames [seen] south courtyard; sizes [inferred] |
 | bench_backless | same without the back | backrest=no [osm]; plank benches [seen] Swann Mall |
-| bike_rack | five galvanized inverted-U stands, 0.85 m tall, 0.8 m apart | bicycle_parking=stands most common [osm]; stands [seen] fall71; one model for every capacity [inferred] |
+| bike_rack | (not at the Kinesiology entrance: models/STR_KNA_BIKES) five galvanized inverted-U stands, 0.85 m tall, 0.8 m apart | bicycle_parking=stands most common [osm]; stands [seen] fall71; one model for every capacity [inferred] |
 | picnic_table | 1.8 m top at 0.75 m, two bench boards, A-frame legs | colour #b5835a [osm]; design [inferred] |
 | bollard | 0.3 m round, 0.9 m, yellow | material=concrete, colour=yellow [osm] |
 | waste_basket | 0.5 m round black bin, 0.95 m | colour=black [osm]; shape [inferred] |

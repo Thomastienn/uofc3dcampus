@@ -127,11 +127,16 @@ export function marks(doc: OsmGround, roads: Seg[]): Marks {
   };
 }
 
+/** Mapped furniture a building model draws in its real layout, as "lat,lon" of data/osm_ground.json:
+ *  the Kinesiology bike racks and repair station (models/STR_KNA_BIKES). */
+const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
+
 /** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise
  *  it steps off the nearest path or road and faces it. Bollards stay where mapped: they stand in the way on purpose. */
 export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Record<string, number[]> {
   const out: Record<string, number[]> = {};
   for (const { kind, at, dir } of items) {
+    if (MODELLED.has(at.join())) continue;
     const p = project(at);
     const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
       : kind === "bollard" ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);

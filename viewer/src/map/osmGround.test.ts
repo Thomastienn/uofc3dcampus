@@ -77,3 +77,7 @@ test("props keep a tagged direction, else step off the nearest path and face it;
   assert.deepEqual(p.bollard.map((v) => v + 0), [0, 0, 0]);
   assert.equal(p.lamp[2], 0);
 });
+
+test("furniture a model draws is not drawn twice", () => {
+  assert.deepEqual(props([{ kind: "bike_rack", at: [51.0773352, -114.1323016], dir: null }, { kind: "bike_repair", at: [51.07735, -114.1323308], dir: null }], []), {});
+});

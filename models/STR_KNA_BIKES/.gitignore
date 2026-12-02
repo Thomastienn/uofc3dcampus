@@ -1,0 +1,4 @@
+renders/*.png
+renders/view_only/
+refs/view_only/
+*.blend[0-9]
