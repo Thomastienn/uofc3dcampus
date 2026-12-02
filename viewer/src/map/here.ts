@@ -138,9 +138,9 @@ export function locator(d: Scene) {
       watchGps((msg) => gps({ on: watching(), msg }));
     },
     /** ?dev: put the fix at world x, z (shift-click on the map) to try the app as if standing there. */
-    fake(x: number, z: number) {
+    fake(x: number, z: number, floorLevel: number | null) {
       gps({ on: true, msg: "" });
-      fakeFix(x, z);
+      fakeFix(x, z, floorLevel);
     },
   };
 }

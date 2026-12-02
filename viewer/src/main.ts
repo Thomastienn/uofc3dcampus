@@ -7,6 +7,7 @@ import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { loadMap } from "./map/dressing";
 import { campusBox, position } from "./map/gps";
+import { levelOf } from "./map/floorTrack";
 import { locator } from "./map/here";
 import { floorWatch } from "./map/floorWatch";
 import { roomsNearYou } from "./map/nearRooms";
@@ -219,7 +220,9 @@ function viewChanged(from: Mode, to: Mode) {
 /** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
   const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
-  if (at) return gps.fake(at.x, at.z), track.start();
+  // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
+  const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
+  if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search

@@ -68,10 +68,10 @@ export function watchGps(onError: (msg: string) => void) {
 }
 export const watching = () => watchId !== null || faked;
 
-/** ?dev: a made-up fix at world x, z, as if the browser had sent it. */
-export function fakeFix(x: number, z: number, accuracy = 5) {
+/** ?dev: a made-up fix at world x, z, as if the browser had sent it; floorLevel as iOS would give it (floorTrack.ts levelOf). */
+export function fakeFix(x: number, z: number, floorLevel: number | null = null, accuracy = 5) {
   faked = true;
   const [latitude, longitude] = worldToLatLon(x, z);
-  last = toPosition({ latitude, longitude, accuracy, altitude: null, altitudeAccuracy: null }, Date.now());
+  last = toPosition({ latitude, longitude, accuracy, altitude: null, altitudeAccuracy: null, floorLevel }, Date.now());
   for (const f of subs) f(last);
 }
