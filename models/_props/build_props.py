@@ -226,4 +226,5 @@ def main():
     print("PROPS", report)
 
 
-main()
+if __name__ == "__main__":  # build_life.py imports the helpers above
+    main()
