@@ -33,12 +33,15 @@ _Avoid_: POI, marker
 A walkable path between two places, through corridors, stairs, elevators, bridges, tunnels and outdoor walkways.
 _Avoid_: Path (for the user-facing thing), directions
 
-**Route profile**:
-The preference that prices a route: best, step-free or indoors. One campus graph serves every profile.
-_Avoid_: Mode, routing option
+**Route preferences**:
+How much the user avoids walking outside, taking stairs and cutting through rooms, each from "don't mind" to "never". They combine; presets (Best, Indoors, Easy, Step-free) are named settings of them. One campus graph serves every setting.
+_Avoid_: Profile, mode, routing option
+
+**Alternative route**:
+The same trip found again avoiding one thing hard (outside, stairs), offered with what it costs and gains ("+1 min · 300 m less outside") when it really avoids more.
 
 **Step-free**:
-A route profile that uses no stairs and no outdoor steps.
+Route preferences that never take stairs or outdoor steps.
 _Avoid_: Wheelchair route
 
 **Building link**:

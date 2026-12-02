@@ -279,6 +279,7 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
+  setRoutePrefs: route.setPrefs,
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
   showFloor,

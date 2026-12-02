@@ -217,7 +217,7 @@ White elevated card holding a search TextInput (search icon, clear button) and a
 A vertical ToggleButtonGroup in a white elevated card at the right edge, top floor first, labels are the floor levels. The selected floor is a neutral gray fill and scrolls into view. It drives the cutaway floor plans.
 
 ### Route Panel
-Route summary in Body Large, a playback row (primary Play, fill slider, ghost speed "1×"), a secondary progress line, and a full-width Map / Follow / Walk segmented control with a supporting hint under it.
+Route summary in Body Large with secondary lines for the buildings passed and what it walks ("370 m outside · 2 floors by stairs"); on desktop a ghost chevron folds the card to that summary. Under it, alternatives as a compact list (Lucide thermometer-sun, stairs-arrow-up-right) with their trade-off, then a full-width preset segmented control (Best, Indoors, Easy, Step-free) and a secondary "Adjust" collapsible holding three log-scale sliders (value as the slider's description, no value column) and a Slow / Normal / Fast pace control. On phones the sheet swipes down to its peek, never closed: only the X ends a route. Then a playback row (primary Play, fill slider, ghost speed "1×"), a secondary progress line, and a full-width Map / Follow / Walk segmented control with a supporting hint under it.
 
 ### Map Layer
 - **Building tags:** white card chip (`--color-background-card`), full pill, 1.5rem tall, medium shadow (high on hover), bold code. Within 400 m of the camera the full name follows in secondary text, medium weight, max 12rem with ellipsis.

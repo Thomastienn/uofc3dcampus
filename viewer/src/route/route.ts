@@ -7,7 +7,8 @@ import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { ui, type Spot } from "../ui/store";
-import { merge, navigator, type Place } from "./nav";
+import { merge, navigator, type Place, type Prefs } from "./nav";
+import { ALTERNATIVES, harder, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
@@ -52,9 +53,11 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
     if (!a || !z) return say("That room is not loaded yet.");
     say("Finding a route…", true);
-    let found;
+    let found, find;
+    const prefs = ui.get().prefs;
     try {
-      found = (await campusFinder())(a, z, ui.get().profile);
+      find = await campusFinder();
+      found = find(a, z, prefs);
     } catch (e) {
       console.error(e);
       if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
@@ -69,7 +72,13 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
     const where = (n: NavNode) => campus.buildingOf(n.floorId)?.id ?? "outside";
     const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
-    ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters,
+    // the same route avoiding one more thing hard, offered when it really avoids more of it
+    const alts = ALTERNATIVES.flatMap(({ label, key }) => {
+      const p = harder(prefs, key), r = p && find(a, z, p);
+      const better = r && (key === "outdoor" ? r.outside < found.outside - 20 : r.stairs < found.stairs);
+      return better ? [{ label, prefs: p, meters: r.meters, outside: r.outside, stairs: r.stairs }] : [];
+    });
+    ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters, outside: found.outside, stairs: found.stairs, alts,
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
@@ -79,8 +88,22 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     hooks.look(new THREE.Vector3((x0 + x1) / 2, h, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
   }
 
+  try {
+    ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY)));
+  } catch {} // storage blocked: the defaults
+
   return {
     to: routeTo,
+    /** New route preferences or pace: remembered, and the current route found again on new prefs. */
+    setPrefs(prefs: Prefs, pace: Pace) {
+      const old = ui.get().prefs;
+      ui.set({ prefs, pace });
+      try {
+        localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs, pace }));
+      } catch {} // storage blocked: they work, just not remembered
+      const r = ui.get().route;
+      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.to);
+    },
     /** Drop the route and its readout. */
     clear: () => (dropRoute(), ui.set({ route: null })),
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */

@@ -4,21 +4,19 @@ import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Pause, Play, Settings, SquareParking, TrainFront, Trophy } from "lucide-react";
+import { Building2, Bus, DoorOpen, Droplet, Navigation, Palette, Settings, SquareParking, TrainFront, Trophy } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Profile } from "../route/nav";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
+import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { actions, ui, type PoiRef, type Spot, type UIState, type View } from "./store";
+import { actions, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -30,17 +28,8 @@ const useNarrow = media("(max-width: 640px)");
 /** Sheet chrome around its content: drag handle plus padding (px). */
 const SHEET_CHROME = 56;
 
-const VIEW_HINT: Partial<Record<View, string>> = touch
-  ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }
-  : { follow: "Right-drag to turn the view, scroll to zoom, Esc for the map.",
-      walk: "Right-drag to look around, scroll to move along the route, Esc for the map." };
-
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-/** "AB 100" for a room, its name for a map place. */
-const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 const ICONS: Record<PoiRef["kind"], typeof Bus> = { stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation };
-/** Walking time at about 80 m a minute. */
-const minutes = (m: number) => Math.max(1, Math.round(m / 80));
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -49,7 +38,7 @@ export function App() {
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | null>(null);
 
-  const panel = s.route ? <RoutePanel s={s} />
+  const panel = s.route ? <RoutePanel s={s} narrow={narrow} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
     : s.building ? <BuildingPanel b={s.building} />
@@ -80,7 +69,9 @@ export function App() {
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
       {narrow && (
-        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug" snapPoints={["9.5rem"]} padding={4}>
+        // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
+        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug" snapPoints={["9.5rem"]} padding={4}
+          purpose={s.route ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -186,51 +177,6 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
         </VStack>
       )}
       {!norm(q) && !near.length && fixed && <Text color="secondary">Not sure where you are? Type the room number on the nearest door.</Text>}
-    </VStack>
-  );
-}
-
-function RoutePanel({ s }: { s: UIState }) {
-  const r = s.route!, w = s.walk;
-  return (
-    <VStack gap={3}>
-      <Header title={spotName(r.to)} sub={`From ${spotName(r.from)}`} onClose={actions.clearRoute} />
-      <SegmentedControl size={size} label="Route" layout="fill" value={s.profile}
-        onChange={(v) => (ui.set({ profile: v as Profile }), actions.route(r.from, r.to))}>
-        <SegmentedControlItem value="best" label="Best" />
-        <SegmentedControlItem value="accessible" label="Step-free" />
-        <SegmentedControlItem value="indoor" label="Indoors" />
-      </SegmentedControl>
-      {r.busy ? (
-        <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
-      ) : r.meters === undefined ? (
-        <Text>{r.msg}</Text>
-      ) : (
-        <VStack gap={0.5}>
-          <Text type="large" weight="semibold" hasTabularNumbers>{`${minutes(r.meters)} min walk · ${Math.round(r.meters)} m`}</Text>
-          {r.via && <Text color="secondary">{r.via}</Text>}
-        </VStack>
-      )}
-      {w && (
-        <VStack gap={2}>
-          <HStack gap={2} vAlign="center">
-            <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
-              icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
-            <StackItem size="fill">
-              <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
-                value={w.s} onChange={(v: number) => actions.scrub(v)} />
-            </StackItem>
-            <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
-          </HStack>
-          <Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
-          <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
-            <SegmentedControlItem value="map" label="Map" />
-            <SegmentedControlItem value="follow" label="Follow" />
-            <SegmentedControlItem value="walk" label="Walk" />
-          </SegmentedControl>
-          {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
-        </VStack>
-      )}
     </VStack>
   );
 }

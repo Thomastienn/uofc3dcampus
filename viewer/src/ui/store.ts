@@ -2,7 +2,8 @@
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
 import type { Credit } from "../map/amenities";
-import type { Profile } from "../route/nav";
+import type { Prefs } from "../route/nav";
+import { BEST, type Pace } from "../route/prefs.ts";
 import { allLabels, type Labels } from "./labels.ts";
 
 export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
@@ -33,6 +34,11 @@ export interface PoiRef {
 
 /** What search finds and what the pin, Directions and routes take. */
 export type Spot = RoomRef | PoiRef;
+/** "AB 100" for a room, its name for a map place. */
+export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
+
+/** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
+export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside: number; stairs: number }
 
 export interface UIState {
   /** Progress while buildings load or a floor plan renders; "" when idle. */
@@ -45,9 +51,12 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; via?: string } | null;
-  /** How routes are priced; changing it re-runs the route. */
-  profile: Profile;
+  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and alternatives that avoid one thing harder. */
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
+  /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
+  prefs: Prefs;
+  /** Walking pace for the minutes shown. */
+  pace: Pace;
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
   drone: boolean;
   layers: Record<Layer, boolean>;
@@ -77,6 +86,8 @@ export interface Actions {
   nearYou(): Spot[];
   clearNear(): void;
   clearRoute(): void;
+  /** Save route preferences and pace; a route on screen is found again. */
+  setRoutePrefs(prefs: Prefs, pace: Pace): void;
   clearPlace(): void;
   selectBuilding(id: string | null): void;
   showFloor(id: string | null): void;
@@ -102,7 +113,8 @@ let state: UIState = {
   floor: null,
   place: null,
   route: null,
-  profile: "best",
+  prefs: BEST,
+  pace: "normal",
   walk: null,
   drone: false,
   layers: { ground: true, walls: true, shells: true, exteriors: true, textures: true, graph: true },
