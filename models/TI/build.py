@@ -1,14 +1,15 @@
-"""TI mobile exterior on the shared trim sheet: Taylor Institute for Teaching and Learning
-(Diamond Schmitt / Gibbs Gage, 2016). Spec: refpack/REFS.md. Pipeline: models/_tools/TEMPLATE.md.
+"""TI exterior with real depth and library PBR materials (models/_tools/REMODEL.md):
+Taylor Institute for Teaching and Learning (Diamond Schmitt / Gibbs Gage, 2016). Spec: refpack/REFS.md.
 
-Massing: a glazed spine (ground entrances at both ends, a glass box on top that cantilevers
-past both blocks) between a NW and a SE block clad in grey vertical metal panels. The spine
-axis runs at ~31 deg north of east; (u, n) below are metres along / across it.
+Massing: a glazed spine (storefront entrances at both ends) under a glass box that cantilevers past
+both ends, between a NW block and a SE block clad in vertical taupe metal panel strips of mixed
+shades with recessed windows. The SE block has a raised clerestory middle with a linear skylight.
+The spine axis runs ~31 deg north of east; (u, n) below are metres along / across it.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/TI/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/TI/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: TI.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: TI.blend, TI.glb (hi), TI_md.glb, TI_lo.glb, meta.json, renders/.
 """
 
 import math
@@ -18,158 +19,216 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 3                        # committable reference photos in refs/
+REFS = 3                         # committable reference photos in refs/
+
+PANEL, GLASS, BOX_GLASS = "cf_metal_silver", "cf_glass_dark", "cf_glass_skylight"
+FRAME, WOOD, LIGHT, ROOF, MECH = "cf_mullion_bronze", "cf_cedar", "cf_metal_white", "cf_roof_white", "cf_rooftop_mech"
+LO_MERGE = {GLASS: BOX_GLASS, FRAME: PANEL, WOOD: PANEL, MECH: PANEL, LIGHT: ROOF}   # lo: 3 materials
 
 # -------------------------------------------------------------------- BUILD ----
-# Heights: ZT from City of Calgary 3D Buildings (struct 2297004, rooftop 1127.55 at the NE box,
-# ground 1113.04 there); H_SE / H_NW / ZB measured on fitted cameras (ref1, ref2), REFS.md.
-ZT = 14.5                       # glass box top (coping)
-ZB = 5.2                        # glass box soffit
-H_SE, H_NW = 11.0, 11.9         # block parapet tops
-ST2 = 5.4                       # second-storey floor of the blocks
-UP = (14.2, -5.0, 19.0, -19.0, 4.0)   # SE clerestory roof: top z, u0, u1, n0, n1 (satellite + ref2)
-N0, N1 = 7.6, 17.6              # spine strip across the axis [plan F02 cantilevers]
-U0, U1 = -27.8, 40.7            # glass box ends [plan F02]
-USW, ZSW = -19.1, 3.7           # SW entrance glazing line (plan F01) and its head height (ref2)
+# z = 0: ground-floor level = LiDAR datum + 0.4 m (1113.01 asl, the NE ground). Roofs [lidar] = DSM
+# roof peak - 0.4, plus a 0.4 m parapet; ZB measured on the fitted ref1/ref2 cameras (REFS.md).
+ZB = 5.2                         # glass box soffit
+ZR, ZT = 14.3, 14.6              # glass box roof, coping
+ZSW = 3.7                        # SW entrance head: the sloped wood soffit comes down to it
+PAR = 0.4                        # block parapet height above the roof
+BOX = (-27.9, 40.7, 7.6, 17.6)   # glass box u0, u1, n0, n1 [plan F02, lidar]
+USW, UNE = -19.1, 27.8           # spine storefront lines [plan F01]
 A = math.radians(31.0)
-AU, AN = (math.cos(A), math.sin(A)), (-math.sin(A), math.cos(A))
-
-TAUPE = (0.92, 0.86, 0.76)      # warm grey-taupe panels on metal_seam (~170 grey): photo mean 134,122,101 in sun
-LIGHT = (0.90, 0.86, 0.78)      # light accent panels
-BRONZE = (0.45, 0.36, 0.26)     # vertical fins on the NW wing SW face, on `neutral`
-WOOD = (0.62, 0.42, 0.26)       # SW soffit, on `neutral`
-# window-to-wall ratio per storey by facing (lower, upper): NW face dsai_north, NE face ref1,
-# SW faces ref2; SE faces [inferred]
-WWR = {"+n": (0.25, 0.45), "+u": (0.45, 0.45), "-n": (0.3, 0.3), "-u": (0.1, 0.1)}
+TAUPE = (0.88, 0.8, 0.68)       # panel base (lightest strip) on cf_metal_silver
+SHADES = (1.0, 0.84, 0.7, 0.56)  # panel strip shades, mixed (ref2, sv_n)
+LOWER = (0.5, 4.5)               # ground-storey window row; upper row head = top - 1.3
+# window share per facing, (ground, upper): NW sv_n 2026, NE ref1 / sv_ne 2019, SW ref2 / sv_w, SE sv_se (part inferred)
+WWR = {"+n": (0.35, 0.45), "+u": (0.5, 0.5), "-u": (0.1, 0.15), "-n": (0.35, 0.3)}
 
 
 def xy(u, n):
-    return (u * AU[0] + n * AN[0], u * AU[1] + n * AN[1])
+    return (u * math.cos(A) - n * math.sin(A), u * math.sin(A) + n * math.cos(A))
 
 
-def un(p):
-    return (p[0] * AU[0] + p[1] * AU[1], p[0] * AN[0] + p[1] * AN[1])
+def ring_un(pts):
+    return mk.ring([xy(*p) for p in pts])
 
 
-def clip(ring, lo, hi):
-    """Sutherland-Hodgman clip of an xy ring to lo <= n <= hi; returns a CCW xy ring."""
-    pts = [un(p) for p in ring]
-    for lim, keep in ((lo, lambda q: q[1] >= lo), (hi, lambda q: q[1] <= hi)):
-        out = []
-        for i, b in enumerate(pts):
-            a = pts[i - 1]
-            if keep(b) != keep(a):
-                t = (lim - a[1]) / (b[1] - a[1])
-                out.append((a[0] + (b[0] - a[0]) * t, lim))
-            if keep(b):
-                out.append(b)
-        pts = out
-    pts = [q for i, q in enumerate(pts) if math.dist(q, pts[i - 1]) > 0.05]
-    return mk.ring([xy(*q) for q in pts])
+def rect(u0, u1, n0, n1):
+    return ring_un([(u0, n0), (u1, n0), (u1, n1), (u0, n1)])
 
 
-def rect_un(u0, u1, n0, n1):
-    return mk.ring([xy(u0, n0), xy(u1, n0), xy(u1, n1), xy(u0, n1)])
+def walls_un(pts):
+    return ak.walls(ring_un(pts))
 
 
-def facing(W):
-    nu, nn = un(W.n)
+def facing(w):
+    nu = w.n[0] * math.cos(A) + w.n[1] * math.sin(A)
+    nn = -w.n[0] * math.sin(A) + w.n[1] * math.cos(A)
     return ("+u" if nu > 0 else "-u") if abs(nu) > abs(nn) else ("+n" if nn > 0 else "-n")
 
 
-def clad_block(B, ring, H, rng):
-    """Vertical taupe panels in mixed shades, light accents, tall windows per storey, parapet."""
-    for W in mk.walls(B, ring):
-        u = 0.0
-        while u < W.L - 0.05:                                  # panel strips 0.6-1.8 m, mixed shades
-            w = min(rng.choice((0.6, 1.2, 1.2, 1.8)), W.L - u)
-            k = rng.choice((0.6, 0.72, 0.84, 0.96))
-            W.quad(u, u + w, 0, H, "metal_seam", tint=tuple(c * k for c in TAUPE))
-            if rng.random() < 0.3:
-                z = rng.uniform(0.8, H - 1.5)
-                W.quad(u, u + w, z, z + 0.45, "neutral", off=0.02, tint=LIGHT)
-            u += w
-        if W.L < 4:
-            continue
-        cols, u = [], rng.uniform(0.6, 2.4)                    # window columns shared by both storeys (ref1)
-        while u < W.L - 1.8:
-            w = rng.choice((1.2, 1.2, 2.4))
-            if u + w < W.L - 0.6:
-                cols.append((u, u + w))
-            u += w + 1.2
-        for (z0, z1), r in zip(((0.6, ST2 - 0.6), (ST2 + 0.6, H - 1.0)), WWR[facing(W)]):
-            for c0, c1 in cols:
-                if rng.random() < r * 1.6:
-                    W.quad(c0, c1, z0, z1, "curtain_grey", off=0.03, tint=mk.jitter(rng, 0.85, 1.0))
-    mk.parapet(B, ring, H - 0.6, h=0.6, outer=None, inner="grey_mid", cap="metal_light", roof="roof_membrane")
+def at(w, u, n):
+    """Wall-local u of the model point (u, n) projected on wall w."""
+    x, y = xy(u, n)
+    return (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
 
 
-def tri(B, pts, tile, tint, facing):
-    b, t = B.strip(tile)
-    B.face(pts, [(0.1, b), (0.9, b), (0.9, t), (0.1, t)][:len(pts)], tint, facing)
+def clad(K, w, top, rng, rows=None, wwr=None):
+    """Panel-strip wall 0..top: ~1.2 m strips in mixed shades (md, 3 cm proud on solid parts),
+    light accent bars (hi), recessed windows 1-2 strips wide (md; columns mostly shared by both
+    storeys, ref1). lo: flat wall + flat glass per window, a local stand-in (kit gap 1: punched's
+    lo band would glaze the whole span between the first and last window)."""
+    k = max(1, round(w.L / 1.2))
+    s = w.L / k
+    rows = rows or [LOWER, (6.2, top - 1.3)]
+    wwr = wwr or WWR[facing(w)]
+    col = [0 < i < k - 1 and rng.random() < min(1.0, max(wwr) * 1.5) for i in range(k)]
+    has = [[col[i] and rng.random() < r / max(wwr) for i in range(k)] for r in wwr]
+    ops = []
+    for (za, zb), h in zip(rows, has):
+        i = 0
+        while i < k:
+            if h[i]:
+                j = i
+                while j + 1 < k and h[j + 1] and j - i < 1:
+                    j += 1
+                ops.append((i * s + 0.08, (j + 1) * s - 0.08, za, zb))
+                i = j + 1
+            else:
+                i += 1
+    keep = {key: len(K.parts[key]) for key in (("lo_only", PANEL), ("lo_only", GLASS))}
+    ak.punched(K, w, 0, top, PANEL, ops, GLASS, depth=0.22, mullion=s, frame=FRAME)
+    for key, n in keep.items():                         # drop punched's lo_only bands
+        del K.parts[key][n:]
+        del K.cols[key][n:]
+    w.quad(K, "lo_only", PANEL, 0, w.L, 0, top)
+    for a, b, za, zb in ops:
+        w.quad(K, "lo_only", GLASS, a, b, za, zb, o=0.03)
+    for i in range(k):                                  # shaded strips and accent bars on solid parts
+        a, b = i * s + 0.04, (i + 1) * s - 0.04
+        segs, z = [], 0.0
+        for za, zb in sorted((o[2], o[3]) for o in ops if o[0] < b and o[1] > a):
+            segs.append((z, za - 0.05))
+            z = zb + 0.05
+        segs.append((z, top - 0.12))
+        shade = rng.choice(SHADES)
+        for za, zb in segs:
+            if zb - za < 0.3:
+                continue
+            if shade < 1.0:
+                with K.tinted((shade,) * 3):
+                    w.quad(K, "md", PANEL, a, b, za, zb, o=0.03)
+            if zb - za > 1.5 and rng.random() < 0.5:
+                z = rng.uniform(za + 0.3, zb - 0.8)
+                w.box(K, "hi", LIGHT, a + 0.02, b - 0.02, z, z + 0.42, 0.03, 0.06)
 
 
-def fins(B, W, u0, u1, n, z1, depth=0.6):
-    """n bronze vertical fins standing out of wall W (front + two sides each)."""
-    for i in range(n):
-        u = u0 + (u1 - u0) * (i + 0.5) / n
-        W.quad(u - 0.08, u + 0.08, 0, z1, "neutral", off=depth, tint=BRONZE)
-        for s in (-1, 1):
-            a, b = W.p(u + 0.08 * s, 0.02, 0), W.p(u + 0.08 * s, depth, 0)
-            tri(B, [a, b, (b[0], b[1], z1), (a[0], a[1], z1)], "neutral",
-                tuple(c * 0.8 for c in BRONZE), (W.d[0] * s, W.d[1] * s, 0))
+def storefront(K, w, z1, u0=0.0, u1=None):
+    ak.curtain(K, w, 0, z1, GLASS, FRAME, u0=u0, u1=u1, mullion=1.5, transoms=[2.6] if z1 > 3 else [])
 
 
 def build():
-    f01 = O["floors"]["01"]["polygons"][0]["exterior"]
-    f02 = O["floors"]["02"]["polygons"][0]["exterior"]
-    B = mk.Builder()
-    rng = random.Random(1)
-    # NW and SE blocks: F02 outline either side of the spine
-    nw = clip(f02, N1, 99)
-    clad_block(B, nw, H_NW, rng)
-    clad_block(B, clip(f02, -99, N0), H_SE, rng)
-    # bronze fins on the NW wing SW face (u = -20.8, n 17.8..24.9) [seen ref2, dsai_west]
-    for W in mk.walls(B, nw):
-        (ua, na), (ub, nb) = un(W.a), un(W.p(W.L, 0, 0)[:2])
-        if abs(ua + 20.8) < 0.5 and abs(ub + 20.8) < 0.5:
-            fins(B, W, 0.3, W.L - 0.3, 8, H_NW - 0.3)
-    # SE clerestory: taupe walls with a strip of windows below the roof
-    zt, u0, u1, n0, n1 = UP
-    up = rect_un(u0, u1, n0, n1)
-    mk.extrude(B, up, [(H_SE - 0.6, zt, "metal_seam", tuple(c * 0.8 for c in TAUPE))], roof="roof_membrane")
-    for W in mk.walls(B, up):
-        W.quad(0.6, W.L - 0.6, zt - 1.6, zt - 0.5, "ribbon_window", off=0.03)
-    # spine ground storey: F01 inside the strip, glazed entrances at both ends
-    mk.extrude(B, clip(f01, N0, N1), [(0, ZB, "storefront")], roof=None)
-    # glass box over the whole spine, cantilevered at both ends
-    box = rect_un(U0, U1, N0, N1)
-    mk.extrude(B, box, mk.storeys(ZB, ZT - 0.2, 2, "glass_pale", (0.88, 0.96, 0.96)), roof=None)
-    mk.parapet(B, box, ZT - 0.2, h=0.2, outer="metal_light", inner="metal_light", cap="metal_light", roof="roof_membrane")
-    B.poly(rect_un(USW, U1, N0, N1), ZB, "neutral", up=False, tint=(0.85, 0.85, 0.85))   # NE soffit, light [seen ref1]
-    # SW soffit: wood plane sloping from the box edge down to the entrance head, closed at the sides
-    a0, a1, b0, b1 = xy(U0, N0), xy(U0, N1), xy(USW, N0), xy(USW, N1)
-    tri(B, [(*a0, ZB), (*b0, ZSW), (*b1, ZSW), (*a1, ZB)], "neutral", WOOD, (0, 0, -1))
-    for (p, q), s in (((a0, b0), -1), ((a1, b1), 1)):
-        tri(B, [(*p, ZB), (*q, ZB), (*q, ZSW)], "neutral", tuple(c * 0.85 for c in WOOD), (AN[0] * s, AN[1] * s, 0))
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    rng = random.Random(7)
+    K.tint[PANEL] = TAUPE
+    K.tint[ROOF] = (0.88, 0.88, 0.87)
+    K.tint[BOX_GLASS] = (0.9, 0.97, 0.95)              # pale green-grey reflective glass (ref1, ref2)
+    K.tint[WOOD] = (0.9, 0.62, 0.42)                    # copper-toned wood soffit (ref2)
+    K.tint[LIGHT] = (0.93, 0.9, 0.84)
+
+    # NW block [plan F02]: main block + SW wing with bronze fins, roof 11.1 [lidar]
+    hnw = 11.1
+    nw = [(24.0, 17.65), (23.9, 36.2), (-11.2, 36.3), (-11.2, 24.85), (-20.8, 24.9), (-20.8, 17.65)]
+    for w in walls_un(nw):
+        f = facing(w)
+        if f == "-n":                                   # against the spine/box: only the SW sliver shows
+            w.quad(K, "lo", PANEL, at(w, -20.8, 17.65), at(w, USW + 0.05, 17.65), 0, ZB)
+        elif f == "-u" and w.L < 8:                     # wing SW face: dark glass behind bronze fins (sv_w)
+            ak.curtain(K, w, 0, hnw, GLASS, FRAME, mullion=1.8, transoms=[ZB])
+            w.quad(K, "lo", PANEL, 0, w.L, hnw, hnw + PAR)
+            for i in range(11):
+                u = 0.3 + i * (w.L - 0.6) / 10
+                w.box(K, "md", FRAME, u - 0.07, u + 0.07, 0.15, hnw + 0.2, 0.05, 0.65)
+        else:
+            clad(K, w, hnw + PAR, rng)
+    ak.parapet(K, ring_un(nw), hnw, PAR, PANEL, PANEL, ROOF)
+    ak.prism(K, rect(15.5, 22.5, 18.6, 24.4), hnw, 12.5, MECH, ROOF)     # stair/lift penthouse [lidar, plan]
+
+    # SE block: SW strip (roof 10.3), raised middle (13.1, juts 0.9 m on the SE face), NE strip (11.1) [lidar, plan]
+    hsw, hhi, hne = 10.3, 13.1, 11.1
+    sw = [(-11.0, -20.3), (-3.3, -20.3), (-3.3, 7.55), (-11.1, 7.55), (-11.0, -11.2), (-9.3, -11.2),
+          (-9.3, -16.6), (-11.0, -16.6)]
+    mid = [(-3.4, -21.2), (16.5, -21.2), (16.5, 7.55), (-3.4, 7.55)]
+    ne = [(16.4, -20.4), (30.3, -20.4), (30.3, 7.55), (16.4, 7.55)]
+    for pts, h in ((sw, hsw), (ne, hne)):
+        for w in walls_un(pts):
+            f = facing(w)
+            if w.L < 2.0:                               # SW notch jambs
+                w.quad(K, "lo", PANEL, 0, w.L, 0, h + PAR)
+            elif f == "+n":                             # against the box; NE recess under the cantilever
+                if pts is ne:
+                    w.quad(K, "lo", PANEL, at(w, 30.3, 7.55), at(w, UNE - 0.05, 7.55), 0, ZB)
+            elif (f == "+u") != (pts is sw):            # outer end faces; the inner ends sit in the middle
+                clad(K, w, h + PAR, rng)
+            elif f == "-n":
+                clad(K, w, h + PAR, rng)
+        ak.parapet(K, ring_un(pts), h, PAR, PANEL, PANEL, ROOF)
+    for w in walls_un(mid):
+        f = facing(w)
+        if f == "-n":
+            clad(K, w, hhi + PAR, rng, rows=[LOWER, (6.2, 9.8), (11.0, 12.9)], wwr=(0.35, 0.3, 0.45))
+        elif f in ("-u", "+u"):                         # clerestory ribbon above the low roofs (ref2, satellite)
+            z0 = (hsw if f == "-u" else hne) + PAR
+            w.quad(K, "lo", PANEL, 0, w.L, 0, z0)
+            ak.punched(K, w, z0, hhi + PAR, PANEL, [(1.2, w.L - 1.0, z0 + 0.5, hhi - 0.2)], GLASS,
+                       depth=0.2, mullion=1.5, frame=FRAME)
+    ak.parapet(K, ring_un(mid), hhi, PAR, PANEL, PANEL, ROOF)
+    ak.skylight(K, rect(5.9, 7.1, -19.0, 5.0), hhi, 0.35, BOX_GLASS, PANEL)            # linear skylight [sat]
+
+    # spine ground storey: storefront entrances under both cantilevers [plan F01, ref1, ref2]
+    for w in walls_un([(USW, 8.5), (-11.05, 8.5), (-11.05, 7.6), (UNE, 7.6), (UNE, 17.6), (USW, 17.6)]):
+        f = facing(w)
+        if f == "-u":
+            storefront(K, w, ZSW if w.L > 5 else ZB)
+        elif f == "+u":
+            storefront(K, w, ZB)
+        elif f == "+n":
+            storefront(K, w, ZB, 0, at(w, 23.95, 17.6))
+        elif w.L < 12:
+            storefront(K, w, ZB)
+
+    # glass box: curtain wall in three rows, light frame and coping, cantilevers at both ends
+    u0, u1, n0, n1 = BOX
+    box = rect(u0, u1, n0, n1)
+    for w in ak.walls(box):
+        ak.curtain(K, w, ZB, ZT - 0.3, BOX_GLASS, LIGHT, mullion=1.65, transoms=[8.3, 11.3], bar=(0.08, 0.15))
+        w.quad(K, "lo", LIGHT, 0, w.L, ZT - 0.3, ZT)
+    ak.parapet(K, box, ZR, ZT - ZR, LIGHT, LIGHT, ROOF, t=0.25)
+    K.poly("lo", LIGHT, rect(UNE, u1, n0, n1), ZB, up=False)               # NE soffit, light (ref1)
+    K.poly("lo", WOOD, rect(USW, -11.05, n0, 8.5), ZB, up=False)
+    a0, a1, b0, b1 = xy(u0, n0), xy(u0, n1), xy(USW, n0), xy(USW, n1)
+    K.face("lo", WOOD, [(*a0, ZB), (*b0, ZSW), (*b1, ZSW), (*a1, ZB)], (0, 0, -1))   # SW sloped soffit (ref2)
+    for (p, q), sgn in (((a0, b0), -1), ((a1, b1), 1)):
+        K.face("lo", WOOD, [(*p, ZB), (*q, ZB), (*q, ZSW)], (-math.sin(A) * sgn, math.cos(A) * sgn, 0))
+
+    # rooftop units [inferred from small satellite marks]
+    for (cu, cn), h in (((25.0, -6.0), hne), ((8.0, 31.0), hnw), ((-4.0, 29.0), hnw)):
+        ak.prism(K, rect(cu - 1.0, cu + 1.0, cn - 0.7, cn + 0.7), h, h + 0.9, MECH, MECH, tag="hi")
+    return K
 
 
-# Cameras: name -> (mk.fit_camera(...) dict, (w, h)). Correspondences (u, n, z) -> photo px at
-# the committed size; unknown heights (block parapets, box soffit) are measured, not fitted.
+# Cameras. Committable photos: mk.fit_camera on (u, n, z) -> px correspondences at the committed size
+# (points from the previous model, whose z frame is within 0.05 m of this one).
 def _fit(pts, size, guess):
     return mk.fit_camera([(*xy(u, n), z) for (u, n, z), _ in pts], [q for _, q in pts], size, guess)
 
 
-REF1 = [((U1, N0, ZT), (435, 149)), ((U1, N0, ZB), (435, 292.5)), ((U1, N1, ZT), (495, 187.5)),
-        ((U1, N1, ZB), (495, 297.5)), ((30.3, N0, 0), (320, 367.5)), ((30.3, N0, ZT), (320, 180))]
-# ref2: the SW plaza is ~0.5 m below the floor (City ground min 1112.44 there) and the street lower still
-REF2 = [((U0, N1, ZT), (113, 54)), ((U0, N0, ZT), (258, 44)), ((-11.0, -20.4, -0.5), (632, 263)),
+REF1 = [((40.7, 7.6, 14.5), (435, 149)), ((40.7, 7.6, 5.2), (435, 292.5)), ((40.7, 17.6, 14.5), (495, 187.5)),
+        ((40.7, 17.6, 5.2), (495, 297.5)), ((30.3, 7.6, 0), (320, 367.5)), ((30.3, 7.6, 14.5), (320, 180))]
+REF2 = [((-27.9, 17.6, 14.5), (113, 54)), ((-27.9, 7.6, 14.5), (258, 44)), ((-11.0, -20.4, -0.5), (632, 263)),
         ((-20.8, 24.9, -0.5), (72, 273)), ((-20.8, 17.8, -0.5), (150, 272))]
 
 
@@ -178,25 +237,23 @@ def _lift(fit, dz):
     up = lambda p: (p[0], p[1], p[2] + dz)
     return (up(fit["loc"]), up(fit["target"]), fit["lens"])
 
+
 CAMERAS = {
-    "ref1_east": (_fit(REF1, (768, 469), ((58.3, 12.0, 1.6), (26.2, 25.9, 8.7), 24.0)), (768, 469)),   # rms 2.7 px
-    "ref2_sw": (_lift(_fit(REF2, (768, 432), ((-56.0, -36.0, 1.6), (0.0, 5.0, 6.0), 26.0)), 0.6), (768, 432)),   # rms 3.0 px, z -0.5 lifted 0.6
+    "ref1_east": (_fit(REF1, (768, 469), ((58.3, 12.0, 1.6), (26.2, 25.9, 8.7), 24.0)), (768, 469)),
+    "ref2_sw": (_lift(_fit(REF2, (768, 432), ((-56.0, -36.0, 1.6), (0.0, 5.0, 6.0), 26.0)), 1.0), (768, 432)),
+}
+# View-only: Street View / UC Geospatial panos (refs/view_only/sv/, 1280x800 screenshots), z = LiDAR ground + 2.5
+VIEWS = {
+    "sv_sw": ak.sv_cam(-47.96, -18.90, 1.6, 55.61, 0, 75, (1280, 800)),
+    "sv_n": ak.sv_cam(-13.3, 47.4, 2.6, 150, 8, 90, (1280, 800)),
+    "sv_w": ak.sv_cam(-43.6, 13.1, 2.0, 60, 10, 90, (1280, 800)),
+    "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 252.0), (768, 768)),
 }
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, ZT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm=O["osm"]["id"], name="Taylor Institute for Teaching and Learning")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, ZT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Taylor Institute for Teaching and Learning", storeys=2)
 
 
 if __name__ == "__main__":

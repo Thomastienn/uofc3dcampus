@@ -4,24 +4,55 @@
     51.0790203,
     -114.1312733
   ],
-  "height_m": 14.5,
-  "triangles": 981,
-  "bytes": 26208,
-  "bytes_with_texture": 186340,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 14.6,
+  "triangles": 5558,
+  "bytes": 105552,
+  "bytes_with_texture": 120696,
+  "draw_calls": 8,
+  "materials": [
+    "cf_cedar",
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_bronze",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "TI_md.glb",
+      "triangles": 4738,
+      "bytes": 91988,
+      "bytes_with_texture": 107132,
+      "draw_calls": 8,
+      "materials": [
+        "cf_cedar",
+        "cf_glass_dark",
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_bronze",
+        "cf_roof_white",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "TI_lo.glb",
+      "triangles": 524,
+      "bytes": 16024,
+      "bytes_with_texture": 23702,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 3,
   "osm": "way/539325876",
-  "name": "Taylor Institute for Teaching and Learning"
+  "name": "Taylor Institute for Teaching and Learning",
+  "storeys": 2
 }
