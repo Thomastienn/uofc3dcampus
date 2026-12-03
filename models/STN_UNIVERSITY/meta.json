@@ -5,22 +5,51 @@
     -114.123028
   ],
   "height_m": 11.0,
-  "triangles": 1149,
-  "bytes": 21984,
-  "bytes_with_texture": 182116,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 8476,
+  "bytes": 143764,
+  "bytes_with_texture": 196378,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_mullion_silver",
+    "cf_pavement",
+    "cf_ribbed_silver",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "STN_UNIVERSITY_md.glb",
+      "triangles": 1662,
+      "bytes": 39664,
+      "bytes_with_texture": 92278,
+      "draw_calls": 7,
+      "materials": [
+        "cf_brick_red",
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_mullion_silver",
+        "cf_pavement",
+        "cf_ribbed_silver",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "STN_UNIVERSITY_lo.glb",
+      "triangles": 618,
+      "bytes": 17264,
+      "bytes_with_texture": 65458,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_concrete_grey",
+        "cf_ribbed_silver"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/206185225",
   "name": "University station",

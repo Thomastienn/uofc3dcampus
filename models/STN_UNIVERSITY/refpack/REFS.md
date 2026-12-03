@@ -58,7 +58,7 @@ above rail, models/_transit/SOURCES.md); foundations -1.0.
 - South wing: single storey, blue hip roof, eave at the soffit line [seen ref1, ref2].
 - Shelter: glass box, blue hip roof [seen ref1, IMG_6152].
 - Bridge: deck at z 5.6 (6.1 m above road/rail, same as the concourse floor), 1.0 m deep
-  girder, 1.1 m railings (solid, as the trim has no open railing). Deck height [inferred]: the
+  girder, 1.1 m open railings (top rail and posts). Deck height [inferred]: the
   photos give the concourse glazing at ~5 m above the platform; clearance over Crowchild was
   not verified. Piers placed between the carriageways and the tracks [inferred].
 - Spiral ramp: 2 turns [seen IMG_6432 shows at least two tiers], white concrete; turn count and
@@ -67,5 +67,6 @@ above rail, models/_transit/SOURCES.md); foundations -1.0.
   way down to the flat viewer ground. OSM step counts (16 per west flight, 22 east) suggest the
   ground beside Crowchild is 1.5-3 m higher than the road, which the flat map cannot show,
   so the flights are steeper than the real ones [inferred].
+- Benches: four on the open platform south of the headhouse [inferred positions].
 - Not modelled: tracks, catenary, lamp posts, small platform wind screens, help points, the
   traction substation (way/1329935729), roads, trains.
