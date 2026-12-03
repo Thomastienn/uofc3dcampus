@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/25619419",
+  "lods": {
+    "md": {
+      "file": "GL_md.glb",
+      "triangles": 2594,
+      "bytes": 64696,
+      "bytes_with_texture": 224828,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "GL_lo.glb",
+      "triangles": 2594,
+      "bytes": 64696,
+      "bytes_with_texture": 224828,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Glacier Hall",
   "ground_floor_z": -1.19,
   "notes": "OSM: 3 levels, 11.5 m. Bay and window positions are generated from the footprint; the entrance position is inferred. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
