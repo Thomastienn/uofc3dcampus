@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -41,11 +42,11 @@ def R(pts):
     return mk.ring([M(u, v) for u, v in pts])
 
 
-STOREY = 4.2                    # G1..04, floor to floor [inferred from photo proportions]
+STOREY = 4.9                    # G1..04, floor to floor [LiDAR main roof 24.5 m / 5 storeys]
 N = 5
-Z_ROOF = N * STOREY             # 21.0, main roof (top of 04)
+Z_ROOF = N * STOREY             # 24.5, main roof (top of 04)
 Z_BAYS = 4 * STOREY             # NE bays stop at 03 (plans 01-03 have them, 04/P1 do not)
-Z_PENT = Z_ROOF + 5.0           # P1 mechanical attic, solid precast
+Z_PENT = 29.1                   # P1 mechanical attic, solid precast [LiDAR HRDEM 2020 29.1 m]
 HEIGHT = Z_PENT + 0.4
 
 BROWN = (0.5, 0.45, 0.42)      # tint on the light precast spandrels of ribbon_window
@@ -128,8 +129,8 @@ CAMERAS = {
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
