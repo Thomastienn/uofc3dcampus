@@ -1,5 +1,5 @@
 """Shared parts and pipeline for the far-campus exteriors (QB, GA, RAOIC, RAOL, DTC): gable roofs,
-observatory domes, dishes, sloped faces, export and the kept work.blend.
+observatory domes, dishes, sloped faces, export (hi/md/lo glbs and <CODE>.blend via mktiers).
 
 Frame: models/_tools/TEMPLATE.md (+X east, +Y north, +Z up, z = 0 the ground floor). These sites are
 outside the terrain grid, so the ground is locally flat; the viewer draws the map fills 0.75-0.95 m
@@ -12,6 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 SKIRT = -1.0
@@ -200,23 +201,16 @@ def rao_camera(origin=(0.0, 0.0)):
 
 
 def run(here, build, height, cameras=None, refs=0, name=None, notes="", overview=None, render=True):
-    """build(B) -> export <CODE>.glb, meta.json, work.blend and the renders into `here`.
+    """build(B) -> export <CODE>.glb, _md/_lo.glb, meta.json, <CODE>.blend and the renders into `here`.
     cameras: name -> (camera, (w, h)); overview: camera replacing the default one."""
-    import bpy
-
     code = os.path.basename(here)
     O = mk.load_outlines(code, os.path.join(here, "refpack", "plans", "outlines.json"))
     mk.reset()
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, code)
-    path = mk.export_glb(obj, os.path.join(here, f"{code}.glb"))
-    meta = mk.write_meta(here, code, O, height, mk.budget(path), refs, name=name, notes=notes)
-    bpy.context.preferences.filepaths.save_version = 0          # no work.blend1
-    blend = os.path.join(here, "work.blend")
-    bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    bpy.ops.file.make_paths_relative()                          # textures as //../_shared/
-    bpy.ops.wm.save_mainfile(compress=True)
+    bud, lods = mt.export(obj, here, code)
+    meta = mk.write_meta(here, code, O, height, bud, refs, lods=lods, name=name, notes=notes)
     if render:
         ground, _ = mk.render_setup()
         ground.location.z = MAP_GROUND

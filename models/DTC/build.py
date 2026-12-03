@@ -13,10 +13,11 @@ sys.path.insert(0, os.path.join(HERE, "..", "_far"))
 import farkit as fk  # noqa: E402
 from farkit import mk  # noqa: E402
 
-# heights from the fitted street photo [seen, approx]
+# heights from the fitted street photo [seen, approx]; roofs from NRCan HRDEM 2020 LiDAR
 SHOP, BAND, F3 = 3.8, 5.0, 8.3      # storefront head, top of the white fascia, bottom of the zinc
-E_ROOF, E_TOP = 24.2, 24.8          # east block roof and parapet
-W_ROOF, W_TOP = 23.0, 23.6          # south-west glass wing
+E_ROOF, E_TOP = 23.0, 23.6          # east block roof and parapet [LiDAR 23.0]
+W_GLASS = 23.6                      # top of the wing's curtain wall, level with the east block [seen]
+W_ROOF, W_TOP = 27.6, 28.2          # wing roof over its louvred top storey [LiDAR 27.6, 99th pct 28.2]
 LOW = 8.5                           # two-storey north part (plan F02 vs F03, aerial)
 ROWS = (10.9, 14.5, 18.2, 21.7)     # window centres of floors 3-6
 
@@ -140,12 +141,14 @@ def east_block(B):
 
 def wing(B):
     ring = mk.ring(WING)
-    glass = mk.storeys(BAND, W_TOP, 4, "curtain_grey", GLASS)
+    glass = mk.storeys(BAND, W_GLASS, 5, "curtain_grey", GLASS)
     for W in mk.walls(B, ring):
         mid = W.p(W.L / 2, 0, 0)
-        if shared(W, EAST):
-            continue                            # the seam with the east block
+        if shared(W, EAST):                     # the seam: only the part above the east block shows
+            W.quad(0, None, E_ROOF, W_TOP, "louvre_mech", tint=ZINC_FLAT)
+            continue
         skirt(W, NORTH)
+        W.quad(0, None, W_GLASS, W_TOP, "louvre_mech", tint=ZINC_FLAT)  # louvred top storey [seen, SV 2014]
         if mid[1] < -10.5 and W.n[1] < -0.8:    # 8 Ave curtain wall and the back of the entrance recess [seen]
             recess = mid[0] > -0.7
             shopfront(W, W.L)
@@ -153,12 +156,12 @@ def wing(B):
             for z0, z1, tile, tint in glass:
                 W.quad(0, None, z0, z1, "curtain_clear" if recess else tile, tint=tint)
         elif W.n[0] > 0.8:                      # recess side wall
-            W.quad(0, None, 0, W_TOP, "curtain_clear", tint=GLASS)
+            W.quad(0, None, 0, W_GLASS, "curtain_clear", tint=GLASS)
         elif W.n[1] > 0.7 or mid[1] > 6.0:      # above the low roof [inferred]
-            for z0, z1, tile, _ in mk.storeys(LOW - 0.1, W_TOP, 4, "ribbon_window"):
+            for z0, z1, tile, _ in mk.storeys(LOW - 0.1, W_GLASS, 4, "ribbon_window"):
                 W.quad(0, None, z0, z1, tile, tint=PANEL)
         else:                                   # west end, against the parkade [inferred]
-            W.quad(0, None, 0, W_TOP, "neutral", tint=PANEL)
+            W.quad(0, None, 0, W_GLASS, "neutral", tint=PANEL)
     mk.parapet(B, ring, W_ROOF, h=W_TOP - W_ROOF, t=0.3, outer=None, inner="grey_mid", cap="metal_light")
     # glazed canopy over the entrance recess [seen aerial]
     mk.prism(B, mk.rect(5.3, -12.45, 11.2, 2.6), BAND - 0.3, BAND, "grey_mid", top="glass_black")
@@ -196,7 +199,7 @@ def ref_camera():
 
 
 def main(render=True):
-    meta = fk.run(HERE, build, E_TOP + 0.02, name="Downtown Campus", refs=1, render=render,
+    meta = fk.run(HERE, build, W_TOP + 0.02, name="Downtown Campus", refs=1, render=render,
                   cameras={"ref1_dtc_se": (ref_camera(), (768, 432)),
                            "vo_se": (((66.0, -52.0, 1.7), (4.0, -4.0, 12.0), 28.0), (900, 600)),
                            "vo_ne": (((70.0, 52.0, 22.0), (0.0, 4.0, 9.0), 30.0), (900, 600))},
