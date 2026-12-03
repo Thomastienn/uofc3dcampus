@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "lamp",
+    "weight": 1
+  },
+  {
+    "kind": "road_lamp",
+    "weight": 1
+  },
+  {
+    "kind": "bench",
+    "weight": 1
+  },
+  {
+    "kind": "bench_backless",
+    "weight": 1
+  },
+  {
+    "kind": "bike_rack",
+    "weight": 1
+  },
+  {
+    "kind": "picnic_table",
+    "weight": 1
+  },
+  {
+    "kind": "bollard",
+    "weight": 1
+  },
+  {
+    "kind": "waste_basket",
+    "weight": 1
+  },
+  {
+    "kind": "hydrant",
+    "weight": 1
+  },
+  {
+    "kind": "info_board",
+    "weight": 1
+  },
+  {
+    "kind": "guidepost",
+    "weight": 1
+  },
+  {
+    "kind": "flagpole",
+    "weight": 1
+  },
+  {
+    "kind": "firepit",
+    "weight": 1
+  },
+  {
+    "kind": "bbq",
+    "weight": 1
+  },
+  {
+    "kind": "bike_repair",
+    "weight": 1
+  },
+  {
+    "kind": "drinking_water",
+    "weight": 1
+  },
+  {
+    "kind": "help_phone",
+    "weight": 1
+  },
+  {
+    "kind": "pay_shelter",
+    "weight": 1
+  },
+  {
+    "kind": "bus_shelter",
+    "weight": 1
+  },
+  {
+    "kind": "bus_sign",
+    "weight": 1
+  },
+  {
+    "kind": "shelter_bench",
+    "weight": 1
+  }
+]
