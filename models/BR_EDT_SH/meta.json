@@ -4,34 +4,60 @@
     51.0771925,
     -114.1257113
   ],
-  "height_m": 8.36,
-  "triangles": 142,
-  "bytes": 5148,
-  "bytes_with_texture": 165280,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 8.32,
+  "triangles": 916,
+  "bytes": 23120,
+  "bytes_with_texture": 40854,
+  "draw_calls": 6,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "BR_EDT_SH_md.glb",
+      "triangles": 856,
+      "bytes": 21612,
+      "bytes_with_texture": 39346,
+      "draw_calls": 6,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_roof_grey",
+        "cf_rooftop_mech",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "BR_EDT_SH_lo.glb",
+      "triangles": 96,
+      "bytes": 6308,
+      "bytes_with_texture": 16954,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_trim_dark"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/106778987",
   "name": "Education Tower - Scurfield Hall skybridge",
   "joins": {
     "EDT": "02",
-    "SH": "2 (meets the SH model's wall mid-storey, see REFS)"
+    "SH": "02 (SH F02 is 0.9 m lower in the viewer: the deck meets the SH wall above it, see REFS)"
   },
   "levels": {
-    "soffit_z": 3.96,
-    "deck_z": 4.41,
-    "roof_z": 8.01,
-    "viewer_ground_y_at_origin": -1.76
+    "soffit_z": 3.87,
+    "deck_z": 4.32,
+    "roof_z": 7.97,
+    "viewer_ground_y_at_origin": -1.72
   }
 }

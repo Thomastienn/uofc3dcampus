@@ -133,10 +133,10 @@ def post(F, K, c, size, top, mat, angle=0.0, tag="lo"):
     return round(top - g, 2)
 
 
-def run(K, F, code, out, lo_merge, context=(), overview=None, cameras=None, render=True, **extra):
+def run(K, F, code, out, lo_merge, context=(), overview=None, cameras=None, render=True, refs=0, **extra):
     """ak.run (blend, tiers, meta) without its renders, then renders with the neighbour models placed around:
     renders/overview.jpg from `overview` (loc, target, lens) and renders/<name>.png per `cameras`."""
-    meta = ak.run(K, code, out, F.O, 0, lo_merge, render=False, **extra)
+    meta = ak.run(K, code, out, F.O, refs, lo_merge, render=False, **extra)
     if render:
         import bpy
         ak.show_tier("hi")
