@@ -1,133 +1,175 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""SS (Social Sciences) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/SS/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: SS.blend, SS.glb (hi), SS_md.glb, SS_lo.glb, meta.json, renders/.
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 5                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-CAMERAS = {}
-# ref1_nw (refs/ref1_nw.jpg, 576 x 768): NW corner line (storey lines counted from the top) and
-# three top-band bay joints on the W face (bay ~3.8 m, read off the photo). The narrow end-wall
-# sliver at the left edge does not fit a flush end wall and is left out (refpack/REFS.md).
-_NW, _D = (-16.8, 20.8), (0.491, -0.871)
-_W1 = [(*_NW, 61.4), (*_NW, 59.4), (*_NW, 46.65), (*_NW, 33.9), (*_NW, 21.15), (*_NW, 12.65)] + \
-      [(_NW[0] + _D[0] * u, _NW[1] + _D[1] * u, 60.25) for u in (12.4, 23.8, 35.2)]
-_P1 = [(182, 151), (180, 158), (158, 235), (129, 335), (85, 485), (46, 620), (295, 166.5), (408, 176), (518, 185.2)]
-CAMERAS["ref1_nw"] = (mk.fit_camera(_W1, _P1, (576, 768), guess=((-30.0, -5.0, 1.7), (0.0, 10.0, 40.0), 24.0)), (576, 768))
-# ref3_campus (refs/ref3_campus.jpg, 614 x 768): from the Mathematical Sciences building, WNW of the tower;
-# hand-placed camera, not fitted.
-CAMERAS["ref3_campus"] = (((-115.0, 62.0, 30.0), (25.0, -60.0, 36.0), 34.0), (614, 768))
-
+REFS = 5                         # committable reference photos in refs/
+LO_MERGE = {"cf_trim_dark": "cf_glass_dark", "cf_glass_spandrel": "cf_glass_dark", "cf_metal_dark": "cf_glass_dark",
+            "cf_metal_corten": "cf_precast_cream", "cf_roof_grey": "cf_precast_cream",
+            "cf_rooftop_mech": "cf_precast_cream"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Social Sciences (1969): 14-storey precast slab tower on a one-storey W podium, N mechanical penthouse.
-# z = 0 is storey 01 at about 1108.0 m ASL (City of Calgary 3D Buildings struct 1557072: grade
-# 1106.2 at the N end, 1109.0 at the W podium tip; rooftop 1173.94 m ASL on the N penthouse = z 65.9).
-# Storey rows counted on refs (13 window rows above the podium = storeys 02-14); storey height is
-# what makes the dataset roof fit (refpack/REFS.md).
-Z1 = 5.0                        # top of storey 01 (taller ground floor)
-ST = 4.25                       # typical storey 02-14
-N_UP = 13
-Z_ROOF = Z1 + N_UP * ST         # 60.25 roof slab
-PAR = 1.15                      # solid precast band above the top window row
-Z_PH = 65.9                     # N penthouse top (dataset max)
-Z_POD = 5.0                     # podium roof
-POD_PAR = 0.8
-HEIGHT = Z_PH
+# Social Sciences (1969): 14-storey precast slab tower, end walls reclad 2023 (S: PV, N: dark metal
+# panels), one-storey W podium. z = 0 = LiDAR datum 1106.58 m ASL = E-side grade, where the lowest
+# window row starts (Street View 2026); the W plaza is ~2 m higher. Heights from NRCan HRDEM (2020):
+# roof 61.3, parapet 62.3, N penthouse 67.5, S roof strip 63.3, podium 9.1 (refpack/REFS.md).
+ST, NR, Z0 = 4.3, 14, 0.3        # storey, window rows on the E face, first floor line
+ROOF, TOP = 61.3, 62.3
+POD_ROOF, POD_TOP = 8.4, 9.1
+BLADE, NBAY = 4.2, 15            # solid end blade on each long face; window bays between them [seen SV]
+SILL, HEAD, WIN = 0.65, 3.7, 2.4
+CORNER = 1.0                     # cream corner strip on the N/S ends
+CREAM = (0.93, 0.9, 0.84)        # weathered precast, a shade off the library cream
+GREY = (0.82, 0.81, 0.79)        # podium concrete
+JOINT = (0.55, 0.54, 0.52)
+DEPTH = 0.4                      # window reveal
 
-CREAM = (0.97, 0.93, 0.85)      # warm cream precast
-GREY = (0.86, 0.85, 0.82)
+# Tower rectangle (storey 02-13 plan outline, IoU 0.92 with OSM), CCW: SW, SE, NE, NW.
+TOWER = [(11.0, -28.5), (31.5, -17.2), (3.7, 32.2), (-16.8, 20.8)]
+# W podium (plan 01): its E edge (11.0, -28.5) -> (-15.44, 18.4) lies on the tower W face.
+POD = [(2.0, -30.2), (11.0, -28.5), (-15.44, 18.4), (-27.1, 11.7), (-28.1, 8.5), (-18.2, 5.7)]
 
-# Tower rectangle from the storey 02-13 plan outline (23.5 x 56.6 m, long axis NNW-SSE).
-SW, SE, NE, NW = (11.0, -28.5), (31.5, -17.2), (3.7, 32.2), (-16.8, 20.8)
-# Storey 01 west podium (plan 01): its E edge lies on the tower W face.
-POD = [(2.0, -30.2), (11.0, -28.5), (-15.44, 18.4), (-15.1, 18.4), (-27.1, 11.7), (-28.1, 8.5), (-18.2, 5.7)]
-# N penthouse (plan 14 N room block), flush with the N end and the E face.
-PH = [(3.7, 32.2), (-11.1, 24.3), (-4.1, 11.8), (11.1, 20.3)]
+
+def local(u, v):
+    """Roof plan point u m south of the N end, v m east of the W face."""
+    w = ak.walls([TOWER[3], TOWER[0]])[0]
+    return w.p(u, -v, 0)[:2]
+
+
+def rect_uv(u0, u1, v0, v1):
+    pts = [local(u0, v0), local(u0, v1), local(u1, v1), local(u1, v0)]
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    return pts if area > 0 else pts[::-1]
+
+
+def grid_face(K, w, z0, rows, door=False):
+    """Long face: precast egg-crate of 15 paired-window bays between two proud end blades.
+    door: the first bay's ground-row window is a door (E face next to the SE blade, SV 2026)."""
+    pitch = (w.L - 2 * BLADE) / NBAY
+    cols = [(BLADE + (i + 0.5) * pitch - WIN / 2, BLADE + (i + 0.5) * pitch + WIN / 2) for i in range(NBAY)]
+    ops = ak.grid(cols, [(Z0 + k * ST + SILL, Z0 + k * ST + HEAD) for k in rows])
+    if door:
+        ops[0] = (cols[0][0], cols[0][1], z0, Z0 + HEAD)
+    with K.tinted(CREAM):
+        ak.punched(K, w, z0, TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
+        for u0, u1 in ((0, BLADE), (w.L - BLADE, w.L)):
+            w.box(K, "lo", "cf_precast_cream", u0, u1, z0, TOP - 0.05, 0, 0.15)
+        with K.tinted(JOINT):    # joints between the precast frames [seen ref5, SV 2026]
+            for i in range(1, NBAY):
+                u = BLADE + i * pitch
+                w.quad(K, "hi", "cf_precast_cream", u - 0.04, u + 0.04, z0, ROOF - 0.8, o=0.01)
+            for k in rows:
+                z = Z0 + k * ST
+                if z > z0 + 0.1:
+                    w.quad(K, "hi", "cf_precast_cream", BLADE, w.L - BLADE, z - 0.04, z + 0.04, o=0.015)
+    # untinted library cream: window frames and the centre mullion of each pair are lighter [seen ref1, ref5]
+    for a, b, za, zb in ops:
+        m = (a + b) / 2
+        w.box(K, "md", "cf_precast_cream", m - 0.07, m + 0.07, za, zb, -DEPTH, -DEPTH + 0.1)
+        for u0, u1, z_0, z_1 in ((a, a + 0.1, za, zb), (b - 0.1, b, za, zb),
+                                 (a + 0.1, b - 0.1, za, za + 0.1), (a + 0.1, b - 0.1, zb - 0.1, zb)):
+            w.quad(K, "hi", "cf_precast_cream", u0, u1, z_0, z_1, o=-DEPTH + 0.03)
+
+
+def end_face(K, w, z_panel, panel, base):
+    """N/S end: cream corner strips, panel wall (PV or metal) with light joint bars, coping band."""
+    u0, u1 = CORNER, w.L - CORNER
+    with K.tinted(CREAM):
+        for a, b in ((0, u0), (u1, w.L)):
+            w.quad(K, "lo", "cf_precast_cream", a, b, 0, TOP)
+        w.quad(K, "lo", "cf_precast_cream", u0, u1, ROOF + 0.3, TOP)
+    base(K, w, u0, u1)
+    with K.tinted((0.85, 0.85, 0.84)):
+        ak.curtain(K, w, z_panel, ROOF + 0.3, panel, "cf_precast_cream", u0, u1, mullion=2.4, bar=(0.2, 0.06))
+    with K.tinted((0.45, 0.46, 0.48)):  # faint panel joints each storey: the vertical strips dominate [SV 2026]
+        for k in range(NR):
+            z = Z0 + k * ST
+            if z > z_panel + 1:
+                w.quad(K, "hi", "cf_precast_cream", u0, u1, z - 0.03, z + 0.03, o=0.01)
+
+
+def south_base(K, w, u0, u1):
+    """Corten panel band at the S base (SV 2026)."""
+    with K.tinted((0.78, 0.68, 0.62)):  # weathered, browner than the library swatch
+        w.box(K, "lo", "cf_metal_corten", u0, u1, 0, 7.0, 0, 0.2)
+
+
+def north_base(K, w, u0, u1):
+    """N base: cream wall with a glazed entrance in the middle [plan recess; look inferred]."""
+    m = w.L / 2
+    with K.tinted(CREAM):
+        ak.punched(K, w, 0, 4.6, "cf_precast_cream", [(m - 3.5, m + 3.5, 0, 3.4)], "cf_glass_dark", depth=0.6,
+                   mullion=1.75, frame="cf_trim_dark", u0=u0, u1=u1, mtag="hi")
+    ak.canopy(K, w, m - 4.0, m + 4.0, 3.9, 1.5, "cf_trim_dark", thick=0.25)
+
+
+def podium(K):
+    ring = mk.ring(POD)
+    for w in ak.walls(ring):
+        if w.L > 50:             # shared with the tower W face
+            continue
+        with K.tinted(GREY):
+            w.quad(K, "lo", "cf_precast_cream", 0, w.L, 0, 2.2)
+            w.box(K, "md", "cf_precast_cream", 0, w.L, 6.4, POD_TOP, 0, 0.25)
+            w.quad(K, "lo_only", "cf_precast_cream", 0, w.L, 6.4, POD_TOP)
+        ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", mullion=1.6, transoms=[5.2])
+    with K.tinted(GREY):
+        ak.parapet(K, ring, POD_ROOF, POD_TOP - POD_ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
 
 
 def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-    tower = mk.ring([SW, SE, NE, NW])
-    for W in mk.walls(B, tower):
-        mid = W.p(W.L / 2, 0, 0)
-        long_face = W.L > 40
-        west = long_face and mid[0] < 8          # W face: storey 01 hidden by the podium
-        if long_face:
-            if not west:                          # E face: storey 01 [seen KartaView]
-                W.quad(0, None, 0.0, 0.6, "concrete", tint=GREY)
-                W.quad(0, None, 0.6, Z1, "precast_punched_60", tint=CREAM)
-            for k in range(N_UP):
-                z = Z1 + k * ST
-                W.quad(0, None, z, z + ST, "precast_punched_40", tint=tuple(c * mk.jitter(rng, 0.95, 1.0)[0] for c in CREAM))
-        else:
-            # ends: PV wall (S, 2023) and matching dark metal panels (N) over storeys 02-14 + parapet
-            north = mid[1] > 0
-            W.quad(0, None, 0.0, Z1, "cream_precast" if north else "brick_red", tint=CREAM if north else (1, 1, 1), stack=True)
-            for k in range(N_UP):
-                z = Z1 + k * ST
-                W.quad(0, None, z, z + ST, "curtain_grey", tint=(0.9, 0.92, 1.0))
-            W.quad(0, None, Z_ROOF, Z_ROOF + PAR, "curtain_grey", tint=(0.9, 0.92, 1.0))
-    # parapet band on the long faces only (the ends carry their panels to the top)
-    for W in mk.walls(B, tower):
-        if W.L > 40:
-            W.quad(0, None, Z_ROOF, Z_ROOF + PAR, "cream_precast", tint=CREAM)
-    mk.parapet(B, tower, Z_ROOF, h=PAR, t=0.3, outer=None, inner="cream_precast", cap="cream", roof="roof_membrane")
-    # N mechanical penthouse, walls start at the parapet top so they never overlap the tower walls
-    mk.prism(B, mk.ring(PH), Z_ROOF + PAR, Z_PH, "cream_precast", top="roof_gravel", tint=(0.88, 0.85, 0.8))
-    mk.prism(B, mk.rect(12.0, -15.0, 4.0, 3.0, -61), Z_ROOF, Z_ROOF + 3.0, "louvre_mech", top="grey_mid")  # roof unit [seen Esri]
-    # W podium: glazing under a precast fascia; skip the edge shared with the tower
-    pod = mk.ring(POD)
-    for W in mk.walls(B, pod):
-        if W.L > 50:
-            continue
-        W.quad(0, None, 0.0, 3.8, "curtain_grey")
-        W.quad(0, None, 3.8, Z_POD + POD_PAR, "cream_precast", tint=GREY, stack=True)
-    B.poly(mk.offset_ring(pod, -0.3), Z_POD + 0.2, "roof_gravel")
-    # entrances [plan 01 recesses]: N end, podium W
-    for ring, pt in ((tower, (-6.5, 26.5)), (pod, (-8.0, -12.6))):
-        for W in mk.walls(B, ring):
-            u = W.u_of(pt)
-            q = W.p(u, 0, 0)
-            if 0.5 < u < W.L - 0.5 and abs(q[0] - pt[0]) + abs(q[1] - pt[1]) < 1.5:
-                W.quad(max(0, u - 4.5), min(W.L, u + 4.5), 0.0, 4.5, "storefront", off=0.03)
-                break
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    ring = mk.ring(TOWER)
+    s, e, n, wst = ak.walls(ring)
+    grid_face(K, e, 0, range(NR), door=True)
+    grid_face(K, wst, POD_ROOF, range(2, NR))
+    with K.tinted(CREAM):        # NW blade below the podium roof (the podium stops 2.8 m short of the N end)
+        wst.box(K, "lo", "cf_precast_cream", 0, 2.76, 0, POD_ROOF, 0, 0.15)
+    end_face(K, s, 7.0, "cf_glass_spandrel", south_base)
+    end_face(K, n, 4.6, "cf_metal_dark", north_base)
+    with K.tinted(CREAM):
+        ak.parapet(K, ring, ROOF, TOP - ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
+    # N mechanical penthouse [lidar 67.5; sat] and S roof strip (plan 14) [lidar 63.3]
+    with K.tinted((0.88, 0.87, 0.85)):
+        ak.prism(K, rect_uv(0.6, 15.5, 5.0, 19.0), ROOF, 67.5, "cf_precast_cream", "cf_roof_grey")
+    ak.prism(K, rect_uv(52.6, 56.0, 0.7, 22.8), ROOF, 63.3, "cf_rooftop_mech", "cf_roof_grey")
+    for r in (rect_uv(4.0, 7.0, 9.0, 13.0), rect_uv(9.0, 12.0, 12.0, 16.0)):      # fans [lidar ~70; sat]
+        ak.prism(K, r, 67.5, 69.8, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    ak.prism(K, rect_uv(18.5, 21.5, 10.5, 13.5), ROOF, 63.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    podium(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="Social Sciences (1969). 14-storey precast slab tower (storey 01 5.0 m, 02-14 4.25 m) on a one-storey W "
-                               "podium, N mechanical penthouse. z0 ~1108.0 m ASL; top 1173.94 m ASL from City of Calgary 3D Buildings "
-                               "(struct 1557072). End walls show the 2023 PV (S) / matching metal panel (N) recladding. B1/B2 not modelled.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+# ---------------------------------------------------------------- cameras ----
+CAMERAS = {}
+# ref1_nw (576 x 768): fitted with scipy at a fixed 39 mm (phone lens) on 12 W-face points (the grid
+# edge at seven frame tops, four coping bay joints, the NW blade top; rms 7 px). All the points are on
+# one plane, so mk.fit_camera drifted to a 58 mm lens below ground.
+CAMERAS["ref1_nw"] = ({"loc": (-45.875, -27.993, 9.297), "euler": (2.035, -0.185, -0.983), "lens": 39.0}, (576, 768))
+# View-only: Street View 2026 of the E face from the east; roof straight down vs the Esri z19 tile.
+VIEWS = {"sv_e": ak.sv_cam(86.1, 6.7, 2.1, 250, 15, 90, (1280, 800)),
+         "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}
+
+
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Social Sciences",
+                  storeys=14, notes="Social Sciences (1969): 14-storey precast egg-crate slab (15 paired-window bays "
+                  "per long face between solid end blades), end walls reclad 2023 (S: PV, N: dark metal panels), "
+                  "one-storey W podium. z0 = 1106.58 m ASL (E grade, LiDAR datum); heights from NRCan HRDEM 2020.")
 
 
 if __name__ == "__main__":

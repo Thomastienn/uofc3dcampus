@@ -4,24 +4,55 @@
     51.0791267,
     -114.1270153
   ],
-  "height_m": 65.9,
-  "triangles": 203,
-  "bytes": 6156,
-  "bytes_with_texture": 166288,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 69.8,
+  "triangles": 13224,
+  "bytes": 184892,
+  "bytes_with_texture": 210554,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_glass_spandrel",
+    "cf_metal_corten",
+    "cf_metal_dark",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "SS_md.glb",
+      "triangles": 9878,
+      "bytes": 140640,
+      "bytes_with_texture": 166302,
+      "draw_calls": 8,
+      "materials": [
+        "cf_glass_dark",
+        "cf_glass_spandrel",
+        "cf_metal_corten",
+        "cf_metal_dark",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_rooftop_mech",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "SS_lo.glb",
+      "triangles": 436,
+      "bytes": 13740,
+      "bytes_with_texture": 25530,
+      "draw_calls": 2,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 5,
   "osm": "way/4973042",
-  "notes": "Social Sciences (1969). 14-storey precast slab tower (storey 01 5.0 m, 02-14 4.25 m) on a one-storey W podium, N mechanical penthouse. z0 ~1108.0 m ASL; top 1173.94 m ASL from City of Calgary 3D Buildings (struct 1557072). End walls show the 2023 PV (S) / matching metal panel (N) recladding. B1/B2 not modelled."
+  "name": "Social Sciences",
+  "storeys": 14,
+  "notes": "Social Sciences (1969): 14-storey precast egg-crate slab (15 paired-window bays per long face between solid end blades), end walls reclad 2023 (S: PV, N: dark metal panels), one-storey W podium. z0 = 1106.58 m ASL (E grade, LiDAR datum); heights from NRCan HRDEM 2020."
 }
