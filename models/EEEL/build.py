@@ -9,12 +9,12 @@ Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json
 
 import os
 import random
-import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import modelkit as mk  # noqa: E402
+import mktiers as mt  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -60,16 +60,14 @@ def tower(B, rng):
         up = "curtain_clear" if i in (EAST, WEST) else "glass_pale"           # square grid on the ends
         for k in range(4):
             W.quad(0, None, G + k * S, G + (k + 1) * S, up, tint=mk.jitter(rng, 0.93, 1.0))
-    # south sunshades: one blade band per storey [seen]
+    # silver louvre band over the upper ~half of every storey, dark glass below [seen, SV Jul 2026];
+    # the ends stay plain curtain wall: the east end's silver shimmer in SV is the diagonal fin screen.
+    # Two of the south bands (x 17..31) and one above the south pavilion are lime green.
     for k in range(5):
-        zt = G if k == 0 else G + k * S
-        ws[SOUTH].quad(0, None, zt - 1.7, zt - 0.2, "louvres", off=0.9, stack=True, tint=(0.9, 0.9, 0.9))
-    ws[SOUTH].quad(0, None, ROOF - 1.7, ROOF - 0.2, "louvres", off=0.9, stack=True, tint=(0.9, 0.9, 0.9))
-    # The diagonal glass-fin screens on both ends (E y -14..6, W y -16..6, z 8-25) have no tile;
-    # a louvre or mesh overlay read as a solid grey board, so the ends stay plain curtain wall.
-    # lime green panels on the south face [seen]
-    ws[SOUTH].quad(17 - X0, 31 - X0, 12.0, 20.5, "neutral", off=1.1, tint=GREEN)
-    ws[SOUTH].quad(-28 - X0, -16 - X0, 6.4, 10.4, "neutral", off=1.1, tint=GREEN)
+        zt = G + k * S
+        ws[SOUTH].quad(0, None, zt - 2.8, zt - 0.2, "louvres", off=0.9, stack=True, tint=(1.0, 1.0, 1.0))
+    for x0, x1, zt in ((17, 31, G + 2 * S), (17, 31, G + 3 * S), (-28, -16, G + S)):
+        ws[SOUTH].quad(x0 - X0, x1 - X0, zt - 2.8, zt - 0.2, "neutral", off=1.1, tint=GREEN)
     # entrances: storefront under the canopies
     ws[EAST].quad(1.4, 15.9, 0, 4.4, "storefront", off=0.05)
     ws[WEST].quad(Y1 - 3.7, Y1 + 15.2, 0, 4.5, "storefront", off=0.05)
@@ -146,9 +144,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))["keep_blend"](OUT)
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

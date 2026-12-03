@@ -5,9 +5,9 @@
     -114.1294343
   ],
   "height_m": 32.0,
-  "triangles": 270,
-  "bytes": 7620,
-  "bytes_with_texture": 167752,
+  "triangles": 282,
+  "bytes": 7792,
+  "bytes_with_texture": 167924,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -22,5 +22,23 @@
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 3,
-  "osm": "way/4970219"
+  "osm": "way/4970219",
+  "lods": {
+    "md": {
+      "file": "EEEL_md.glb",
+      "triangles": 282,
+      "bytes": 7800,
+      "bytes_with_texture": 167932,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "EEEL_lo.glb",
+      "triangles": 282,
+      "bytes": 7800,
+      "bytes_with_texture": 167932,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  }
 }
