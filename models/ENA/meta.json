@@ -4,24 +4,55 @@
     51.080257,
     -114.1314034
   ],
-  "height_m": 16.6,
-  "triangles": 208,
-  "bytes": 6792,
-  "bytes_with_texture": 166924,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 18.7,
+  "triangles": 1859,
+  "bytes": 44496,
+  "bytes_with_texture": 154100,
+  "draw_calls": 8,
+  "materials": [
+    "cf_aggregate",
+    "cf_concrete_ribbed",
+    "cf_glass_clear",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "ENA_md.glb",
+      "triangles": 1117,
+      "bytes": 30440,
+      "bytes_with_texture": 137404,
+      "draw_calls": 7,
+      "materials": [
+        "cf_aggregate",
+        "cf_concrete_ribbed",
+        "cf_glass_clear",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_roof_white",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "ENA_lo.glb",
+      "triangles": 319,
+      "bytes": 11564,
+      "bytes_with_texture": 58654,
+      "draw_calls": 3,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_clear",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/270493217",
-  "name": "Engineering Block A"
+  "name": "Engineering Block A",
+  "storeys": 3,
+  "notes": "z 0 = floor 01 (1115.5 m asl); west side clipped at x -9.9 against ENG"
 }

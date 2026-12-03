@@ -1,71 +1,64 @@
 # ENA reference pack
 
-Engineering Block A, Schulich School of Engineering, University of Calgary. 1960s precast block
-(A-D built 1964-68), the east wing of the engineering complex. Block G (ENG, 2016) stands
-against its west side, ICT's connector touches its NE corner (x 9.1..11.9, y 10.1..14.4), the
-courtyard toward ICT lies to the east, the Taylor Institute quad to the south.
+Engineering Block A, Schulich School of Engineering, University of Calgary: 1960s exposed-aggregate
+precast block, the east block of the engineering complex. Block G (ENG) stands against its whole
+west side, Block B (ENB) against the north wing's north side, the ICT glass link touches the NE corner
+of the south block (x 9.1..11.9, y 10.1..14.4) and the N wing E face for y 10.1..14.4.
 
-Marks: **[seen]** in a listed photo (ref = committable, vo = view-only), **[plan]** from the
-floor plans in `plans/`, **[inferred]** deduced, not seen.
+Marks: **[seen]** photo / Street View (vo = view-only), **[plan]** floor plans in `plans/`,
+**[lidar]** NRCan HRDEM 1 m DSM/DTM (2020), **[sat]** Esri World Imagery, **[inferred]** deduced.
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493217
-(51.080257, -114.1314034). z 0 = floor 01.
+(51.080257, -114.1314034). z 0 = floor 01 = 1115.5 m asl (LiDAR datum 1111.79 + 3.7).
 
-## Photos
+## Sources and dates
 
-| File | Licence | Viewpoint | Shows |
-|---|---|---|---|
-| ../refs/ref1_jgcab_se.jpg | CC BY-SA 4.0 | SE, ~120 m, dusk | S and E faces of the south block, pale with vertical ribs, behind trees; roof line |
-| vo_ad16.jpg | view only | S, night | S face right of the ENG glass pavilion: tall blank cream panels with the Schulich gear logo, lower step to the E |
-| vo_esri_ena.jpg | view only | aerial | roof layout and lean-derived heights |
-| vo_dsai_south.jpg | view only | SSW | W end of the S face only |
+| Source | Date | Shows |
+|---|---|---|
+| vo_sv0, vo_sv2 (UC Geospatial photo sphere at x 4.9, y -46.5, Google Maps) | Jul 2026 | S faces: smooth cream SW wall with logo, door, louvres; ribbed SE projection; ENG glass cube W |
+| vo_sv5, vo_sv7 (photo sphere at x 30.9, y -15.1; another at x 18.3, y -10.8) | Jul 2026 | E face: aggregate pillow panels between deep fins, window rhythm, plinth, NE ramp with blue railing |
+| vo_sv9, vo_sv11 (photo sphere at x 18.2, y 31.1) | May/Jul 2026 | N wing E face: blank khaki precast panels, two small vents, ICT glass link |
+| ../refs/ref1_jgcab_se.jpg (CC BY-SA) | Dec 2016 | dusk, far SE; ENA small at right, behind trees |
+| refs/view_only/lidar_heights.txt, lidar.npz | 2020 | all heights |
+| refs/view_only/sat_overlay.png (Esri z20 + OSM ring + LiDAR edge) | current Esri | roof layout, diagonal N wing step, rooftop units, penthouse |
 
-Coverage: S face 1 committable + 1 view-only; E face (south block) 1 committable, far and partly
-behind trees; E face of the north wing, N face: no photo; W face: hidden by ENG; roof: aerial only.
-
-## Plans (`plans/`)
-
-`python3 -I models/_tools/extract_plans.py ENA`: footprint/OSM IoU 0.91 (01, 02, B1), 0.52 for
-03 (south block only) and 0.08 for 04 (the 144 m2 penthouse): partial floors, not placement
-errors. The plan west wall sits at x -12, ~1.6 m W of OSM (and overlapping ENG's plan); the
-aerial agrees with OSM and ENG, so the OSM ring is used. No offset applied.
-
-## ENG wedge clip
-
-OSM gives ENA the wedge x -21..-10, y 3.4..36 (and a 0.3 m strip along the west wall) that ENG's
-floors 02-04 cover (ENG MAIN east face x 36.4 in ENG's frame = x -9.95 here; ENG origin is at
-(-46.35, -11.29) in this frame). ENA's plans also draw floors 01-02 over the wedge, but the aerial
-shows ENG's roof there. The model cuts the footprint at x = -9.9 along its whole west side
-(5 cm gap to ENG's face), so the two meshes do not overlap.
+Street View: Google car panos are not near ENA; the UC Geospatial user photo spheres worked in
+headless agent-browser. No renovation of ENA's envelope found; the photos (2026) match the 1960s fabric.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| South block | OSM ring y -35.3..10.1, x -9.9..11.9, SW notch x < 3.7 for y < -29.1; F01-F03 | [plan] storeys, footprint OSM |
-| Storey height | 4.0 m; roof 12.0 + 0.6 m parapet | [inferred]; Esri lean ~5.3 m on the E edge = ~14.8 m above the local E grade, i.e. roof ~12.6 with grade ~2 m below floor 01 |
-| North wing | x -9.9..9.1, y 10.15..36.0, F01-F02, roof 8.0 + 0.6 m, gravel | [plan] storeys, [seen] aerial roof; walls extended to z -4 for an exposed B1 [inferred] from the city ground fall to the N and the ~4.4 m lean |
-| F04 penthouse | x -9.65..0.1, y -28.85..-15.8 (plan F04, set 0.25 m in), roof 16.2 + 0.4 m | [plan] outline, [seen] aerial, height from lean (~6.5 m) [inferred]; its S face continues the S facade (vo_ad16) |
-| NE stair box | x 4.2..8.85, y 30..35.75 on the north wing, top 11.5 | [seen] aerial, height [inferred] |
-| Mech unit | x -8..-2, y -1.5..9.5, 2 m louvred | [seen] aerial, height [inferred] |
-| Plinth | south block walls start at z -2 | [inferred] (city ground falls E/N from the SW corner, 1115.7 m) |
+| South block | OSM ring y -35.3..10.1, clipped at x -9.9 (ENG); F01-F03, storey 4.3 | footprint OSM, storeys [plan], heights [lidar] |
+| Roof / coping | 13.3 / 13.7 (1128.8 / 1129.2 asl) | [lidar] |
+| F04 penthouse | x -9.9..0.1, y -29.2..-15.8, coping 17.9 (1133.0 asl); S face flush with the S facade | [plan F04] [lidar] [seen sv0] |
+| North wing (lecture theatre F01-F02) | y 10.1..36, roof 11.5 W of a diagonal step (5.8, 10.1)-(0.6, 36), 10.4 E of it | [plan] [lidar] [sat] |
+| NE roof box | x 4.2..8.85, y 30..35.75, top 12.6 | [sat] position, height [lidar] rough |
+| Rooftop units | 4 x 13 m at (-5.5, -7.5), 5 x 5 m at (-0.5, 6.2), 1.4-1.6 m tall; one on the penthouse | [lidar] [sat] |
+| Grade | E -1.4 (S end) to -2.9 (N end), N wing E -2.6, S plaza -0.4..+0.3 | [lidar] |
 
-## Materials
+OSM vs LiDAR: the LiDAR roof edges sit ~1-1.5 m outside the OSM ring on the E and S (edge bleed of 1 m
+cells plus the 0.6 m fins/coping). The model keeps the OSM ring so it meets ENG/ENB/ICT, which use it.
+The plan west wall (x -12) overlaps ENG; ignored as before.
 
-| Face | Tile | Mark |
+## Facades
+
+| Face | Description | Mark |
 |---|---|---|
-| S faces (y -29.2 and y -35.3) | cream_precast tinted (0.93, 0.9, 0.84), blank | [seen] vo_ad16, ref1 |
-| E, N, W faces | precast_punched_25 tinted cream, per storey, jitter | E [seen] ref1 (ribs/piers, windows not resolved); N, W [inferred] (W hidden by ENG) |
-| B1 band of the north wing, plinth | cream_precast tinted (0.9, 0.88, 0.83) | [inferred] |
-| Penthouse, stair box | cream_precast | penthouse S [seen] vo_ad16, rest [inferred] |
-| Roofs | roof_membrane (south block, penthouse), roof_gravel (north wing), concrete inner parapet, grey_mid cap | [seen] aerial |
+| E (x 11.6-11.9, 45.4 m) | 15 bays of exposed-aggregate panels between 0.3 x 0.6 m fins, panel faces 0.3 m proud with a sloped underside at each floor; F01 and F03: a pair of 0.85 x 2.7 m windows in every other bay, F02: one 0.9 m window per bay; light plinth band, deep coping | [seen sv5, sv7]; window sizes from sv7 pixel ratios [inferred within ~0.2 m] |
+| SE projection S and W (x 3.7..11.6, y -35.3; x 3.7) | blank fluted precast, deep vertical ribs, coping band | [seen sv0] W face [seen edge-on only] |
+| SW S face (x -9.9..3.7, y -29.1) | smooth cream panels up to the penthouse top (x < 0.1) and to 13.7 E of it; dark door (2 m) at x -3.9 with a small canopy, louvres low W and high E; Schulich logo not modelled | [seen sv0, sv2]; canopy [inferred] |
+| N wing E (x 9.1..9.2) | blank khaki precast, 3 m panel grid with dark joints, two vents | [seen sv9, sv11] |
+| W (ENG), N (ENB), N of the south block above the N wing/ICT link | plain aggregate party walls | [inferred], hidden by the neighbours |
+| Penthouse E/N faces | smooth cream, one louvre on E | [inferred] (seen only from the air) |
+| NE ramp landing | concrete block with blue railing at y 1.5..8.5 | [seen sv6/sv7]; shape and height [inferred] |
 
-Not modelled: the Schulich logo (no tile), the vertical ribs (only the punched tile's piers).
+Materials: cf_aggregate (E panels, fins, copings, party walls), cf_concrete_ribbed (SE projection),
+cf_precast_cream (smooth S wall, penthouse, khaki N wing via tint), cf_glass_clear, cf_trim_dark (frames,
+door, joints), cf_roof_white (membrane, tinted grey), cf_roof_gravel (N wing), cf_rooftop_mech.
 
-## ref1 camera
+## Cameras
 
-Not refitted: ENG's fitted camera for the same photo (models/ENG/refpack/REFS.md, rms 7.6 px)
-moved into this frame by the ENG origin offset: loc (67.05, -110.89, 1.7), target
-(-9.15, -84.19, 19.8), 21.5 mm. In the cmp ENA's roof line height matches; the render places
-its W end ~20 px further left than the pale block in the photo (trees hide its true edge).
-vo_ad16 cmp (`renders/view_only/`) uses a guessed camera (S at (-36.35, -184, 1.7), 50 mm), so it
-is qualitative only: tall cream S wall with the penthouse at left, lower step to the E, as photo.
+ref1: ENG's fitted camera moved into this frame (see build.py); ENA is small in it and the render puts
+it a little right of the pale block in the photo. View-only cmps in `renders/view_only/`: vo_sv0 lines
+up closely (door, ribbed block, wall tops); vo_sv7 matches the bay rhythm and row count but sits a
+little large/high (pano position or pitch off by a few metres/degrees).
