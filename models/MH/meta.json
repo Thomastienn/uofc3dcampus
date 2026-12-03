@@ -4,25 +4,56 @@
     51.0786424,
     -114.1303086
   ],
-  "height_m": 13.5,
-  "triangles": 1341,
-  "bytes": 39276,
-  "bytes_with_texture": 199408,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 17.2,
+  "triangles": 8355,
+  "bytes": 146560,
+  "bytes_with_texture": 295058,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_ribbed_dark",
+    "cf_ribbed_silver",
+    "cf_roof_gravel",
+    "cf_sandstone"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "MH_md.glb",
+      "triangles": 6187,
+      "bytes": 118372,
+      "bytes_with_texture": 266870,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_ribbed_dark",
+        "cf_ribbed_silver",
+        "cf_roof_gravel",
+        "cf_sandstone"
+      ]
+    },
+    "lo": {
+      "file": "MH_lo.glb",
+      "triangles": 2703,
+      "bytes": 57164,
+      "bytes_with_texture": 109622,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/521659157",
   "name": "MacEwan Hall",
-  "notes": "z 0 = MSC F1 floor 1111.94 m ASL; heights from City LiDAR max (atrium lantern 13.5 m) and MSC floor levels; roof features from aerial imagery."
+  "storeys": 3,
+  "notes": "z 0 = floor 01 = MSC F1 (1109.25 m, NRCan HRDEM 2020); heights from HRDEM LiDAR; facades from UC Geospatial Street View spheres (Jun-Jul 2026) and a CC0 photo."
 }

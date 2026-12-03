@@ -1,202 +1,341 @@
-"""MH (MacEwan Hall) mobile exterior on the shared trim sheet. Standard pipeline, see
-models/_tools/TEMPLATE.md; references and the [seen]/[plan]/[inferred] marks in refpack/REFS.md.
+"""MH (MacEwan Hall) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
+References and the [seen]/[lidar]/[sat]/[plan]/[inferred] marks: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/MH/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/MH/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: MH.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: MH.blend, MH.glb (hi), MH_md.glb, MH_lo.glb, meta.json, renders/.
 """
 
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
+REFS = 1                         # committable reference photos in refs/
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# ref1 is hand-placed (guess only): its points cannot be fitted without the heights we are solving for.
-# It looks west at the east face of the hall wing (recess wall at x = 51 between two tall piers).
-CAMERAS = {
-    "ref1_daderot": (((110.0, 6.0, 1.5), (45.0, 6.0, 13.0), 35.0), (768, 512)),
-    "overview_ne": (((120.0, 110.0, 70.0), (0.0, -5.0, 6.0), 35.0), (640, 480)),
-    # view-only CANA photo (refs/view_only/vo_cana_5.png): S face of the hall wing from the S plaza,
-    # hand-placed; its cmp goes to renders/view_only/
-    "vo_cana5": (((20.0, -100.0, 1.6), (20.0, 0.0, 4.0), 30.0), (900, 444)),
-}
-
+# ref1 (Daderot, CC0): E face of the 2002 hall wing from the E lawn, hand-placed (ground there z 0.9).
+CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3), (50.0, 6.0, 8.9), 35.0), (768, 512))}
+# View-only checks (UC Geospatial photo spheres in Google Maps, Jun/Jul 2026; Esri imagery): never
+# committed. Position from the pano URL; z = LiDAR ground at the pano + 2.5 m.
+VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9, 340, 10, 75, (768, 480)),
+         "vo_sv_s4": ak.sv_cam(16.5, -41.3, 2.9, 300, 20, 60, (768, 480)),
+         "vo_sv_nw": ak.sv_cam(-39.9, 27.9, 5.8, 150, 5, 75, (768, 480)),
+         "vo_sv_ne": ak.sv_cam(68.3, 37.5, 4.9, 225, 5, 75, (768, 480)),
+         "vo_top": (((-10.0, -5.0, 700.0), (-10.0, -4.999, 0.0), 194.0), (768, 600))}
+LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_concrete_grey": "cf_precast_cream",
+            "cf_ribbed_dark": "cf_glass_blue", "cf_mullion_black": "cf_glass_blue",
+            "cf_ribbed_silver": "cf_roof_gravel"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Datum: z = 0 = storey 01 floor = MSC F1 floor, 1111.94 m ASL (MSC SE entrance grade, struct 1557090).
-# MH 01 and MSC 01 are one floor (joined corridors and a shared stair at the junction in the UCalgary
-# plans); MH grade runs 1109.22 (SW, at the MSC junction) to 1112.94 m (N side). See REFS.md.
-# City LiDAR (3D Buildings, struct 1557088): rooftop max 1125.47 m = z 13.5 at the atrium lantern.
-Z2, Z3, Z4 = 4.5, 8.9, 12.6     # floor 02/03 levels (= MSC F2/F3, joined floors) and the 03 parapet top
-BALL_Z = 12.9                   # ballroom box (plan 04 square) roof, below the LiDAR max [aerial shadow]
-LANTERN_Z = 13.5                # atrium lantern top = LiDAR rooftop max 1125.47 m
-EAST_X = 5.0                    # [plan] floor 02/03 stop at x ~ 5; east of it is the 2002 hall wing
-WING = LANTERN_Z / 15.4         # hall wing heights were fitted to ref1 under a 15.4 m max; keep their ratios
-EAST_Z = round(8.0 * WING, 1)   # [seen] split-face block lobby walls around the hall (7.0)
-HALL = [(7.0, -6.2), (47.3, -6.2), (49.0, -4.5), (49.0, 18.5), (46.9, 20.6), (7.0, 20.6)]  # [seen] aerial + ref1
-HALL_Z = round(14.6 * WING, 1)  # [seen] metal-clad hall box (12.8); parapet top 13.2, under the LiDAR max
-HEIGHT = LANTERN_Z
-GAP = 0.05                      # clearance to MSC's walls (no coplanar faces)
+# MacEwan Hall: 1967 cream precast block in the west, on MSC's grid (rotated 28.8 deg), with a 31 m
+# square upper block, a green hipped atrium roof and metal-roofed cores; the 2002 hall wing in the
+# east: split-face buff block lobby walls in a sawtooth with glazed returns around a dark
+# standing-seam hall box. z = 0 = floor 01 = MSC F1 (1109.25 m HRDEM); heights are NRCan HRDEM
+# 2020 DSM + 0.2 m [lidar] unless marked.
+CREAM, BLOCK, PANEL = "cf_precast_cream", "cf_sandstone", "cf_concrete_grey"
+GLASS, MULL, SEAM = "cf_glass_blue", "cf_mullion_black", "cf_ribbed_dark"
+ROOF, METAL = "cf_roof_gravel", "cf_ribbed_silver"
+PAR = 0.5                        # parapet above every flat roof [inferred]
+
+_A = math.radians(28.8)          # 1967 grid (as MSC): u along the long SE walls, v towards NW
+CA, SA = math.cos(_A), math.sin(_A)
 
 
-def msc_zone():
-    """MSC's ground ring (F1 in models/MSC/build.py) in this frame, grown by GAP. MSC builds its F1/F2
-    walls GAP inside F1 (and F2 inside F1), so MH stays 2 * GAP off them.
-    shortcut: copy of MSC's F1 (checked 2026-11-28), re-copy if MSC's footprint changes."""
-    F1 = [(58.9, -5.6), (39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9),
-          (-58.4, 9.5), (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3),
-          (21.8, 38.6), (29.0, 26.0), (37.3, 30.9), (52.2, 5.4)]
-    (la0, lo0), (la1, lo1) = O["centroid_latlon"], mk.load_outlines("MSC")["centroid_latlon"]
-    dx = (lo1 - lo0) * 111320 * math.cos(math.radians(la0))
-    dy = (la1 - la0) * 110540
-    return mk.offset_ring(mk.ring([(x + dx, y + dy) for x, y in F1]), GAP)
+def U(p):
+    return p[0] * CA + p[1] * SA
 
 
-def clip_line(ring, a, b):
-    """Sutherland-Hodgman clip of a ring to the left of the line a -> b."""
-    side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+def V(p):
+    return -p[0] * SA + p[1] * CA
+
+
+def XY(u, v):
+    return (u * CA - v * SA, u * SA + v * CA)
+
+
+def clip(ring, f):
+    """Sutherland-Hodgman clip of a ring to the half-plane f(p) >= 0 (f linear)."""
     out = []
     for i, q in enumerate(ring):
         p = ring[i - 1]
-        sp, sq = side(p), side(q)
-        if (sp >= 0) != (sq >= 0):
-            t = sp / (sp - sq)
+        fp, fq = f(p), f(q)
+        if (fp >= 0) != (fq >= 0):
+            t = fp / (fp - fq)
             out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-        if sq >= 0:
+        if fq >= 0:
             out.append(q)
-    return out
+    return [p for i, p in enumerate(out) if math.dist(p, out[i - 1]) > 0.02]
 
 
-def off_msc(ring, zone):
-    """Split ring into the parts outside MSC: NE of MSC's long NE face (A-C), and the tooth in
-    MSC's notch (C-D-E). Lines run along MSC's ring grown by GAP, so a 5 cm gap remains."""
-    near = lambda x, y: min(zone, key=lambda q: math.dist(q, (x, y)))
-    A, C, D, E = near(-39.1, -53.2), near(-60.7, -16.7), near(-69.0, -21.6), near(-76.2, -9.0)
-    pieces = [clip_line(ring, C, A)]                                    # NE of the A-C face
-    t = clip_line(clip_line(clip_line(ring, A, C), D, C), E, D)          # notch tooth
-    pieces.append(t)
-    return [mk.ring(q) for q in pieces if len(q) >= 3 and mk.area(mk.ring(q)) > 1.0]
+def cut(ring, *fs):
+    for f in fs:
+        ring = clip(ring, f)
+    return ring
 
 
-def clip_x(ring, x0, keep_east):
-    """Sutherland-Hodgman clip of a ring against the half-plane x >= x0 (or x <= x0)."""
-    inside = (lambda p: p[0] >= x0) if keep_east else (lambda p: p[0] <= x0)
-    out = []
-    for i, b in enumerate(ring):
-        a = ring[i - 1]
-        if inside(a) != inside(b):
-            t = (x0 - a[0]) / (b[0] - a[0])
-            out.append((x0, a[1] + t * (b[1] - a[1])))
-        if inside(b):
-            out.append(b)
-    return out
+def simple(ring):
+    """No two non-adjacent edges cross or touch (Sutherland-Hodgman leaves bridges on concave rings)."""
+    n = len(ring)
+
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+    for i in range(n):
+        a, b = ring[i], ring[(i + 1) % n]
+        for j in range(i + 2, n - (i == 0)):
+            c, d = ring[j], ring[(j + 1) % n]
+            if cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0:
+                return False
+            if min(math.dist(a, c), math.dist(a, d), math.dist(b, c), math.dist(b, d)) < 0.01:
+                return False
+    return True
 
 
-def simplify(ring, tol=0.7):
-    """Drop vertices closer than tol to the chord of their neighbours (plan-trace window teeth)."""
-    pts = list(ring)
-    changed = True
-    while changed and len(pts) > 4:
-        changed = False
-        for i in range(len(pts)):
-            a, b, c = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
-            L = ((c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2) ** 0.5 or 1e-9
-            if abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / L < tol:
-                del pts[i]
-                changed = True
-                break
-    return pts
+OSM = mk.ring(O["osm_footprint"])
+xl = lambda x0: (lambda p: x0 - p[0])          # keep x <= x0
+xg = lambda x0: (lambda p: p[0] - x0)          # keep x >= x0
+yl = lambda y0: (lambda p: y0 - p[1])
+yg = lambda y0: (lambda p: p[1] - y0)
+vg = lambda v0: (lambda p: V(p) - v0)
+vl = lambda v0: (lambda p: v0 - V(p))
+ul = lambda u0: (lambda p: u0 - U(p))
+ug = lambda u0: (lambda p: U(p) - u0)
+
+XW, XA, XA1, YA = 3.0, -3.1, 12.3, 26.0   # west block / hall wing split; N annex [lidar, OSM]
+VC = -24.0                       # S courtyard (open, trees and planters) below this v [sat, Street View]
+YS, YN = -7.5, 20.0              # hall box S and N walls [lidar]
+# Zones: (name, ring, roof z, facade style). Walls rise PAR above the roof.
+ZONES = [
+    ("w_a", cut(OSM, xl(XW), yl(YA), vg(-11.0)), 11.4, "w67"),      # NW wing, square base, W wing, centre
+    ("w_n", cut(OSM, xl(XA), yg(YA)), 11.4, "nblock"),          # stepped N wing in block [seen sv_nw]
+    ("w_s1", cut(OSM, xl(XW), vg(VC), vl(-11.0), ug(-12.8)), 11.4, "w67"),
+    ("w_s2", cut(OSM, xl(XW), vg(VC), vl(-11.0), ug(-47.0), ul(-18.7)), 11.4, "w67"),
+    ("w_s3", cut(OSM, xl(XW), vg(-15.3), vl(-11.0), ug(-18.7), ul(-12.8)), 11.4, "w67"),
+    ("w_p", cut(OSM, xl(XW), vg(VC), vl(-15.3), ug(-18.7), ul(-12.8)), 4.4, "low"),    # low block bay [seen sv_s4]
+    ("w_sl", cut(OSM, xl(XW), vg(VC), vl(-11.0), ul(-47.0)), 7.3, "w67"),   # low wing at MSC
+    ("annex", cut(OSM, xg(XA), xl(XA1), yg(YA)), 7.7, "annex"),
+    ("l_s1", cut(OSM, xg(XW), yl(YS), xl(28.0)), 4.4, "lobby"),
+    ("l_s2", cut(OSM, xg(XW), yl(YS), xg(28.0)), 5.6, "lobby"),
+    ("l_m", cut(OSM, xg(XW), yg(YS), yl(YN)), 5.3, "lobby"),
+    ("l_n1", cut(OSM, xg(XA1), yg(YN)), 5.9, "lobby"),
+    ("l_n2", cut(OSM, xg(XW), xl(XA1), yg(YN), yl(YA)), 5.9, "lobby"),
+]
+COURT = cut(OSM, vl(VC), xl(XW))
+assert all(len(r) >= 3 and simple(r) for _, r, _, _ in ZONES), "zone clip left a bridge"
+_area = sum(mk.area(r) for _, r, _, _ in ZONES) + mk.area(COURT)
+assert abs(_area - mk.area(OSM)) < 1.0, f"zones lose area {_area} vs {mk.area(OSM)}"
+
+SQUARE = [XY(u, v) for u, v in ((-60.35, -10.9), (-29.0, -10.9), (-29.0, 20.4), (-60.35, 20.4))]
+SQ_ROOF, SQ_STRIP = 14.7, 15.6   # square roof; raised NE strip [lidar]
+HALL = [(3.05, YS + 0.05), (48.3, YS + 0.05), (50.3, YS + 2.05), (50.3, YN - 2.05), (48.3, YN - 0.05), (3.05, YN - 0.05)]
+HALL_EAVE, HALL_ROOF = 8.6, 9.8  # standing-seam walls lean in above the eave [seen ref1, lidar]
+CORE = [(-12.0, -8.5), (-3.6, -8.5), (-3.6, 13.0), (-23.0, 13.0), (-23.0, 7.0), (-12.0, 7.0)]   # [lidar]
+CORE_TOP = 15.3
+ATRIUM_C, ATRIUM_TOP, LANTERN_TOP = (-19.5, -5.0), 16.2, 17.2   # green hipped roof [sat, lidar]
+SW_PIERS = (-12.8, -8.75)        # u of the tall piers at the SW hall-wing entrance, on v = -20.2 [seen sv_s1]
 
 
-def floor_ring(level):
-    return simplify(mk.ring(O["floors"][level]["polygons"][0]["exterior"]))
+def grade(p):
+    """Ground beside the walls: plane fitted to the HRDEM DTM 2.5 m outside the footprint (rms 0.7 m);
+    the site rises ~3.5 m to the N. Walls start at z 0 (buried part hidden); openings start here."""
+    g = 1.81 - 0.0149 * p[0] + 0.0437 * p[1]
+    return 0.0 if g < 0.6 else min(g, 3.8)
 
 
-def frustum(B, base, top, z0, z1, tile, tint):
-    """Hipped roof: sloped faces from ring base at z0 to ring top (same vertex count) at z1."""
-    for i in range(len(base)):
-        a, b, c, d = base[i - 1], base[i], top[i], top[i - 1]
-        pts = [(a[0], a[1], z0), (b[0], b[1], z0), (c[0], c[1], z1), (d[0], d[1], z1)]
-        B.face(pts, B.uv_flat(tile, pts), tint)
+def zone_at(p):
+    for name, r, z, _ in ZONES:
+        if ak.inside(p, r):
+            return name, z
+    return None, None
+
+
+# ------------------------------------------------------------- facades ----
+# Each style draws an outer wall u0..u1 from z0 up to top; g = bottom of the openings.
+def f1967(K, w, z0, g, top, roof, u0=0.0, u1=None):
+    """1967 cream precast: recessed ground glazing, upper glazing between deep precast fins under a
+    deep fascia [seen sv_s4, sv_nw]."""
+    u1 = w.L if u1 is None else u1
+    zf = roof - 1.0                                                 # fascia bottom
+    if u1 - u0 < 2.5 or zf - g < 2.0:
+        w.quad(K, "lo", CREAM, u0, u1, z0, top)
+        return
+    m = 0.4
+    if zf - g > 7.0:
+        rows = [(g, g + 3.4), (g + 4.4, zf)]
+    else:
+        rows = [(g + (0.0 if g == z0 else 0.5), zf)]
+    ak.punched(K, w, z0, top, CREAM, [(u0 + m, u1 - m, a, b) for a, b in rows], GLASS, depth=0.35,
+               mullion=1.6, frame=MULL, u0=u0, u1=u1, mtag="hi")
+    a, b = rows[-1]
+    if b - a > 2.0:                                                 # deep precast fins
+        n = max(1, round((u1 - u0 - 2 * m) / 1.3))
+        for i in range(1, n):
+            u = u0 + m + i * (u1 - u0 - 2 * m) / n
+            w.box(K, "md", CREAM, u - 0.1, u + 0.1, a, b, -0.35, 0.05)
+    ak.band(K, w, zf, top - 0.15, 0.25, CREAM, u0, u1)
+
+
+def fblock(K, w, z0, g, top, roof):
+    """2002 split-face buff block; short sawtooth returns glazed nearly full height [seen ref1, sv_s1, sv_ne]."""
+    if 1.5 <= w.L <= 6.2 and roof - 0.6 - g > 2.5:
+        w.quad(K, "lo", BLOCK, 0, w.L, z0, g)
+        ak.curtain(K, w, g, roof - 0.6, GLASS, MULL, mullion=1.4, transoms=[g + 2.8])
+        w.quad(K, "lo", BLOCK, 0, w.L, roof - 0.6, top)
+    else:
+        w.quad(K, "lo", BLOCK, 0, w.L, z0, top)
+
+
+def flow(K, w, z0, g, top, roof):
+    w.quad(K, "lo", BLOCK, 0, w.L, z0, top)
+
+
+def fannex(K, w, z0, g, top, roof):
+    """N annex: block, a glazed band under the roof [inferred from sv_n2, sv_nw]."""
+    if w.L < 3.0 or roof - 0.8 - g < 2.0:
+        w.quad(K, "lo", BLOCK, 0, w.L, z0, top)
+        return
+    ak.punched(K, w, z0, top, BLOCK, [(0.6, w.L - 0.6, g, roof - 0.8)], GLASS, depth=0.2, mullion=1.5,
+               frame=MULL, mtag="hi")
+
+
+def sw_entrance(K, w, z0, g, top, roof):
+    """SW hall-wing entrance on the v = -20.2 edge: tall glazing between two block piers [seen sv_s1]."""
+    ak.curtain(K, w, 0, roof, GLASS, MULL, u0=0.7, u1=w.L - 0.7, mullion=1.3, transoms=[3.6, 4.5, 8.9])
+    w.quad(K, "lo", BLOCK, 0, 0.7, 0, top)
+    w.quad(K, "lo", BLOCK, w.L - 0.7, w.L, 0, top)
+    w.quad(K, "lo", BLOCK, 0.7, w.L - 0.7, roof, top)
+
+
+def fnblock(K, w, z0, g, top, roof):
+    """Later N/NW additions: split-face block, recessed ground glazing and an upper ribbon; the N end of
+    the long W wall is blank [seen sv_nw]."""
+    if w.L < 3.0 or roof - 0.9 - g < 6.0:
+        w.quad(K, "lo", BLOCK, 0, w.L, z0, top)
+        return
+    a = 4.5 if w.L > 8.0 else 0.5
+    ak.punched(K, w, z0, top, BLOCK, [(a, w.L - 0.5, g, g + 3.4), (a, w.L - 0.5, g + 4.6, roof - 0.9)],
+               GLASS, depth=0.25, mullion=1.5, frame=MULL, mtag="hi")
+
+
+STYLE = {"w67": f1967, "annex": fannex, "lobby": fblock, "low": flow, "nblock": fnblock}
+
+
+def is_nw_block(w):
+    """W-facing walls of the NW wing at x ~ -27 (block, not precast) [seen sv_nw]."""
+    return w.t[1] < -0.99 and -28.0 < w.a[0] < -26.0
+
+
+def is_sw_entrance(w):
+    b = w.p(w.L, 0, 0)[:2]
+    return abs(V(w.a) + 20.2) < 0.4 and abs(V(b) + 20.2) < 0.4 and abs(U(w.a) - SW_PIERS[0]) < 0.3
+
+
+def zones(K):
+    for name, r, z, style in ZONES:
+        top = z + PAR
+        mat = CREAM if style == "w67" else BLOCK
+        for w in ak.walls(r):
+            if w.L < 0.05:
+                continue
+            out = w.p(w.L / 2, 0.25, 0)[:2]
+            nn, nz = zone_at(out)
+            if nz is None:                                          # outer facade (or onto the courtyard)
+                f = sw_entrance if is_sw_entrance(w) else fnblock if is_nw_block(w) else STYLE[style]
+                f(K, w, 0.0, grade(out), top, z)
+            elif nz + PAR < top:                                    # step down to a lower neighbour
+                if z - nz > 5.0 and style == "w67" and not ak.inside(out, HALL):
+                    f1967(K, w, nz + PAR, nz + PAR, top, z)         # 1967 face above a low roof
+                else:
+                    w.quad(K, "lo", mat, 0, w.L, nz + PAR, top)
+            else:
+                continue
+            w.quad(K, "lo", mat, 0, w.L, z, top, o=-0.3, facing=-1)       # parapet inner face
+            w.box(K, "lo", PANEL, 0, w.L, top, top + 0.08, -0.3, 0.05)     # coping
+        K.poly("lo", ROOF, r, z)
+
+
+# --------------------------------------------------------------- upper ----
+def upper(K):
+    # square block: blank precast panels with one reveal [seen sv_w], parapet, raised NE strip [lidar]
+    with K.tinted((0.93, 0.91, 0.86)):
+        ak.prism(K, SQUARE, 11.0, SQ_ROOF + PAR, PANEL)
+        for w in ak.walls(SQUARE):
+            ak.band(K, w, 12.9, 13.02, 0.04, PANEL, 0.1, w.L - 0.1, tag="hi")
+        ak.parapet(K, SQUARE, SQ_ROOF, PAR, PANEL, PANEL, ROOF)
+        strip = [XY(u, v) for u, v in ((-34.9, -10.6), (-29.4, -10.6), (-29.4, 20.1), (-34.9, 20.1))]
+        ak.prism(K, strip, SQ_ROOF, SQ_STRIP, PANEL, ROOF)
+    tower = [XY(u, v) for u, v in ((-33.8, -21.7), (-28.7, -21.7), (-28.7, -13.7), (-33.8, -13.7))]
+    ak.prism(K, tower, 11.0, 14.2, CREAM, ROOF)                     # stair tower [lidar]
+    # metal-roofed cores (grey ribbed roofs in the aerial) [sat, lidar]
+    ak.prism(K, CORE, 11.0, CORE_TOP - 0.6, CREAM)
+    ak.loft(K, "lo", METAL, CORE, CORE_TOP - 0.6, mk.offset_ring(CORE, -0.6), CORE_TOP)
+    K.poly("lo", METAL, mk.offset_ring(CORE, -0.6), CORE_TOP)
+    # green hipped atrium roof with a glazed lantern [sat, lidar]
+    base, top = mk.rect(*ATRIUM_C, 12.0, 12.0, 28.8), mk.rect(*ATRIUM_C, 4.0, 4.0, 28.8)
+    with K.tinted((0.55, 0.75, 0.62)):
+        ak.prism(K, base, 11.0, 11.9, METAL)
+        ak.loft(K, "lo", METAL, base, 11.9, top, ATRIUM_TOP)
+        ak.slab(K, mk.rect(*ATRIUM_C, 4.4, 4.4, 28.8), LANTERN_TOP - 0.3, LANTERN_TOP, METAL)
+    ak.prism(K, mk.rect(*ATRIUM_C, 3.6, 3.6, 28.8), ATRIUM_TOP, LANTERN_TOP - 0.3, GLASS)
+
+
+def hall(K):
+    """Hall box: dark standing-seam metal leaning in above the eave [seen ref1, sv_s1, sv_ne]."""
+    inner = mk.offset_ring(HALL, -1.0)
+    for w in ak.walls(HALL):
+        if w.a[0] < 3.1 and abs(w.t[0]) < 0.1:                       # W wall is inside the west block
+            continue
+        w.quad(K, "lo", SEAM, 0, w.L, 5.0, HALL_EAVE)
+    ak.loft(K, "lo", SEAM, HALL, HALL_EAVE, inner, HALL_ROOF)
+    K.poly("lo", ROOF, inner, HALL_ROOF)
+    for cx in (20.4, 30.2):                                          # rooftop units [sat, lidar]
+        ak.prism(K, mk.rect(cx, 5.6, 2.4, 2.4), HALL_ROOF, HALL_ROOF + 1.1, METAL, METAL, tag="hi")
+
+
+def details(K):
+    # tall block piers: E recess [seen ref1; heights from the photo, LiDAR does not resolve them],
+    # SW entrance [seen sv_s1, lidar 13.5]
+    piers = [((56.0, -1.9), 10.0, 30.0), ((56.1, 13.6), 7.6, 30.0)]
+    piers += [(XY(u, -20.0), 13.6, 28.8) for u in SW_PIERS]
+    for c, h, ang in piers:
+        with K.tinted((0.96, 0.96, 0.94)):
+            ak.prism(K, mk.rect(*c, 1.4, 1.2, ang), 0, h, BLOCK, PANEL)
+    # rooftop units on the west roofs [lidar]
+    for c, s, h in (((-56.0, -3.0), 4.0, 1.6), ((-12.0, 20.0), 3.0, 1.2), ((-40.0, 9.0), 3.0, 1.2)):
+        ak.prism(K, mk.rect(*c, s, s * 0.7, 28.8), 11.4, 11.4 + h, METAL, METAL, tag="hi")
+    # courtyard planter walls along its outer edges [seen sv_sw]
+    for w in ak.walls(COURT):
+        if w.L > 0.5 and ak.on_ring(w.p(w.L / 2, 0, 0)[:2], OSM):
+            w.box(K, "hi", PANEL, 0, w.L, 0, 1.0, -0.3, 0.0, back=True)
 
 
 def build():
-    zone = msc_zone()
-    osm = mk.ring(O["osm_footprint"])
-    west = mk.ring(clip_x(osm, EAST_X, False))
-    east = mk.ring(clip_x(osm, EAST_X, True))
-    assert abs(mk.area(west) + mk.area(east) - mk.area(osm)) < 1.0, "x-clip lost area"
-    B = mk.Builder()
-    rng = random.Random(1)
-    cream = (0.93, 0.89, 0.80)
-    block = (0.93, 0.92, 0.88)
-    green = (0.45, 0.62, 0.52)
-
-    # 1967 block + 1987/2002 infill west of the hall, kept 5 cm off MSC: ground storey on the OSM
-    # footprint [plan], glazed under a cream precast fascia [seen 1967 aerial, vo_cana5]
-    for r in off_msc(west, zone):
-        mk.extrude(B, r, [(0, Z2 - 0.9, "ribbon_window", cream), (Z2 - 0.9, Z2, "cream_precast", cream)],
-                   roof="roof_gravel", rng=rng, jit=(0.9, 1.0))
-    # floor 02: ribbon windows under a deep fascia [seen vo_cana5]; floor 03 on its plan outline [plan]
-    for r in off_msc(floor_ring("02"), zone):
-        mk.extrude(B, r, [(Z2, Z3 - 1.4, "ribbon_window", cream), (Z3 - 1.4, Z3, "cream_precast", cream)],
-                   roof="roof_gravel", rng=rng, jit=(0.9, 1.0))
-    r3 = floor_ring("03")                                   # already >= 5 cm off MSC
-    mk.extrude(B, r3, [(Z3, Z4 - 0.6, "precast_punched_25", cream)], roof=None, rng=rng, jit=(0.9, 1.0))
-    mk.parapet(B, r3, Z4 - 0.6, h=0.6, outer="dark_band", inner="concrete", cap="grey_mid", roof="roof_gravel")
-    # ballroom box (plan 04 square), blank cream walls [seen aerial: highest roof of the SW block]
-    r4 = off_msc(floor_ring("04"), zone)[0]
-    mk.extrude(B, r4, [(Z4 - 0.6, BALL_Z, "cream_precast", cream)], roof=None)
-    mk.parapet(B, r4, BALL_Z, h=0.4, outer="dark_band", inner="concrete", cap="grey_mid", roof="roof_gravel")
-
-    # green hipped atrium roof with a lantern (the LiDAR max) and two metal skylight roofs [seen aerial]
-    frustum(B, mk.rect(-18.5, -4.0, 13.0, 13.0, 30.2), mk.rect(-17.6, -3.0, 5.0, 5.0, 30.2),
-            Z4 - 0.6, LANTERN_Z - 1.0, "metal_light", green)
-    mk.prism(B, mk.rect(-17.6, -3.0, 5.0, 5.0, 30.2), LANTERN_Z - 1.0, LANTERN_Z, "metal_light",
-             top="metal_light", tint=green)
-    for ring_ in (mk.rect(-11.7, 12.8, 16.6, 6.0), mk.rect(-3.0, 0.9, 8.0, 15.8)):
-        mk.prism(B, ring_, Z4 - 0.6, Z4 + 0.4, "metal_light", top="metal_light", tint=(0.62, 0.70, 0.80))
-
-    # 2002 hall wing: block lobby walls with glazed sawtooth returns, metal hall box above [seen]
-    for W in mk.walls(B, east):
-        if W.L < 0.3:
-            continue
-        glazed = 3.0 < W.L < 6.0
-        W.quad(0, None, 0, EAST_Z, "curtain_clear" if glazed else "cream_precast", tint=(1, 1, 1) if glazed else block, stack=True)
-    B.poly(east, EAST_Z, "roof_membrane")
-    hall = mk.ring(HALL)
-    mk.extrude(B, hall, [(EAST_Z, HALL_Z, "metal_seam", (0.55, 0.57, 0.62))], roof=None)
-    for cx, cy, w, top in ((55.6, -1.0, 2.1, round(15.2 * WING, 1)), (55.6, 13.3, 2.1, round(11.5 * WING, 1))):   # [seen] tall block piers
-        mk.prism(B, mk.rect(cx, cy, 1.6, w), 0, top, "cream_precast", top="concrete", tint=block)
-    mk.parapet(B, hall, HALL_Z, h=0.4, outer="grey_dark", inner="grey_mid", cap="grey_dark", roof="roof_membrane")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint[BLOCK] = (0.98, 0.95, 0.88)
+    K.tint[CREAM] = (0.97, 0.94, 0.86)
+    K.tint[ROOF] = (0.92, 0.94, 0.97)   # aerial roofs read light neutral grey [sat]
+    zones(K)
+    upper(K)
+    hall(K)
+    details(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm="way/521659157", name="MacEwan Hall",
-                         notes="z 0 = MSC F1 floor 1111.94 m ASL; heights from City LiDAR max (atrium lantern 13.5 m) and MSC floor levels; roof features from aerial imagery.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    K = build()
+    cams = {"overview": (ak.overview(K, 150.0, 35.0), (640, 480)), **CAMERAS}   # from the SSE: MSC hides the SW
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, cams, render, views=VIEWS,
+                  osm="way/521659157", name="MacEwan Hall", storeys=3,
+                  notes="z 0 = floor 01 = MSC F1 (1109.25 m, NRCan HRDEM 2020); heights from HRDEM LiDAR; "
+                        "facades from UC Geospatial Street View spheres (Jun-Jul 2026) and a CC0 photo.")
 
 
 if __name__ == "__main__":
