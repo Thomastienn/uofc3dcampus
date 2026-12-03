@@ -16,6 +16,7 @@ import bmesh
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -51,14 +52,10 @@ def main(render=True, max_tris=500, max_bytes=250_000):
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, round(LAWN + HEIGHT, 2), mk.budget(path, max_tris, max_bytes), 0,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, round(LAWN + HEIGHT, 2), bud, 0, lods=lods,
                          name="The Rock (painted, Dining Centre)", note="at the OSM node; shape from Apple Look Around",
                          credit="(c) OpenStreetMap contributors")
-    mk.bpy.context.preferences.filepaths.save_version = 0
-    mk.bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{CODE}.blend"), compress=True)
-    mk.bpy.ops.file.make_paths_relative()
-    mk.bpy.ops.wm.save_mainfile(compress=True)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), ((-3.4, -1.4, 0.8), (0.0, 0.0, -0.3), 40.0), (640, 440))

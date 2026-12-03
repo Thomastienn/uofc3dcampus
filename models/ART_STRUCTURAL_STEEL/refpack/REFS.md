@@ -24,9 +24,9 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 | Item | Value | Source |
 |---|---|---|
 | Colour | yellow paint, `neutral` x (1.0, 0.78, 0.12) | [seen] aerial |
-| Plan | # grid of 3.6 m wide-flange members at 1.3 m spacing, rotated -8 deg | [seen] aerial |
-| Columns | 4 at the grid crossings, 0.25 m, to 3.3 m | [inferred] (Ellifritt sculptures are 3-3.7 m tall; aerial shadow agrees) |
-| Beams | 0.35 m deep, E-W pair at z 2.55, N-S pair framing on top | [inferred] |
-| Braces, slab | two knee braces; 3.4 m concrete slab | [inferred] |
+| Form | one central 0.3 m I-beam column on a base plate and a small paving pad; deep girder (0.5 m) at ~1.1 m with a stub toward the walk and connection plates; beam at ~2.1 m with a bracket; truss of verticals and diagonals on top to 3.3 m | [seen] UC Geospatial Street View pano 51.0791207,-114.1323167 heading 350, Jul 2026 (view only), sizes scaled from the column |
+| Orientation | beam plane -8 deg from east | [seen] aerial |
+| Plaque | dark lectern south-west of the column, no text modelled | [seen] SV |
+| Previous model | 4 columns, # beam grid and a 3.4 m slab: replaced, not seen in SV | |
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

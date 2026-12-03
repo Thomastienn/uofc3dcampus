@@ -1,13 +1,13 @@
 {
   "building": "ART_L_STRADDLE",
   "centroid_latlon": [
-    51.0780992,
-    -114.1325428
+    51.078151,
+    -114.132694
   ],
-  "height_m": 2.28,
-  "triangles": 196,
-  "bytes": 7108,
-  "bytes_with_texture": 167240,
+  "height_m": 2.04,
+  "triangles": 4032,
+  "bytes": 99800,
+  "bytes_with_texture": 259932,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762720959",
+  "lods": {
+    "md": {
+      "file": "ART_L_STRADDLE_md.glb",
+      "triangles": 2032,
+      "bytes": 55196,
+      "bytes_with_texture": 215328,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_L_STRADDLE_lo.glb",
+      "triangles": 736,
+      "bytes": 24128,
+      "bytes_with_texture": 184260,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "L-Straddle",
   "artist": "Marc Mellon"
 }

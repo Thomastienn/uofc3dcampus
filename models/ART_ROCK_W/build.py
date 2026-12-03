@@ -1,7 +1,7 @@
 """ART_ROCK_W: one of "The Rocks", the limestone glacial erratics students have painted since 1968
 (first outside MacEwan Hall, moved during the Swann Mall works), in the Swann Mall plaza between MacEwan Student Centre and the TFDL
-(node/2762619752). References in refpack/REFS.md. Paint changes all the time: faces get random colours
-from a typical palette.
+(node/2762619752). References in refpack/REFS.md. Paint changes all the time: a white base coat with
+two generic colour bands, never any text.
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_ROCK_W/build.py"); result = ns["main"]()
@@ -11,7 +11,6 @@ Frame: +X east, +Y north, +Z up, metres; z = 0 ground; origin = centroid_latlon 
 
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -19,6 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -96,47 +96,57 @@ REFS = 0                        # committable reference photos in refs/ (none fo
 EXTRA = {"name": "The Rock (painted)", "note": "at the OSM node; a ~1.5 m painted stone shows there on Bing"}
 
 # ---------------------------------------------------------------- BUILD ----
-SIZE = (1.6, 1.4, 1.0)          # length, width, height [plan seen on Esri/Bing aerials; height inferred]
+SIZE = (1.0, 0.9, 1.3)          # width, depth, height: upright egg [seen, UC Geospatial Jul 2026 pano
+                                # 51.0779871,-114.1307081 h44, against the bike rack]
 YAW = -30.0                     # long axis, degrees CCW from east [seen, aerial]
 HEIGHT = SIZE[2]
 SPAN = SIZE[0]
-# paint palette (sRGB tints on `neutral`): red, white, yellow, blue, black; red most common [seen, aerials]
-PAINT = ((0.85, 0.15, 0.12),) * 3 + ((1, 1, 1),) * 2 + ((0.95, 0.8, 0.2), (0.2, 0.35, 0.75), (0.15, 0.15, 0.15))
+# white base coat with painted bands; repainted often, so generic colours and NO text [seen, pano]
+WHITE = (0.93, 0.93, 0.9)
+BANDS = ((0.62, 0.7, (0.85, 0.15, 0.12)), (0.76, 0.86, (0.95, 0.8, 0.2)))    # (z0, z1 of height, sRGB)
+TIER = {"hi": (16, 9), "md": (10, 5), "lo": (6, 3)}                         # sides, rings
 
 
-def build(B):
-    rnd = random.Random(3)
+def profile(u, c=0.4):
+    """Radius factor at height fraction u: egg, widest at c, flattened base, pointed-round top."""
+    return math.sqrt(max(0.0, 1 - ((u - c) / (1 - c)) ** 2)) if u >= c else 1 - 0.3 * ((c - u) / c) ** 2
+
+
+def build(B, tier="hi"):
+    sides, rings = TIER[tier]
     a = math.radians(YAW)
-    pts = []
-    for z, k in ((0.0, 1.0), (0.45, 1.08), (0.8, 0.85), (1.0, 0.4)):      # flat bottom, bulging, rounded top
-        for i in range(8):
-            t = 2 * math.pi * (i + rnd.uniform(-0.25, 0.25)) / 8
-            x = SIZE[0] / 2 * k * math.cos(t) * rnd.uniform(0.85, 1.05)
-            y = SIZE[1] / 2 * k * math.sin(t) * rnd.uniform(0.85, 1.05)
-            pts.append((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a),
-                        SIZE[2] * z * (rnd.uniform(0.9, 1.0) if z else 1)))
-    bm = bmesh.new()                                    # hull, then one paint colour per face
+    pts = [(0.0, 0.0, SIZE[2])]
+    edges = [z for z0, z1, _ in BANDS for z in (z0, z1)]       # rings on band edges: clean paint lines
+    for u in sorted({j / rings for j in range(rings)} | set(edges) | {0.95, 0.985}):
+        k = profile(u)
+        for i in range(sides):
+            t = 2 * math.pi * i / sides
+            x = SIZE[0] / 2 * k * math.cos(t)
+            y = SIZE[1] / 2 * k * math.sin(t)
+            pts.append((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), SIZE[2] * u))
+    bm = bmesh.new()
     for p in pts:
         bm.verts.new(p)
     bmesh.ops.convex_hull(bm, input=bm.verts)
-    c = np.mean(pts, 0)
-    for f in bm.faces:
-        q = [v.co[:] for v in f.verts]
-        face(B, q, "neutral", rnd.choice(PAINT), out=tuple(np.mean(q, 0) - c))
+    bm.verts.index_update()
+    v = np.array([x.co[:] for x in bm.verts])
+    f = [[x.index for x in fc.verts] for fc in bm.faces]
     bm.free()
 
+    def paint(c, n):
+        z = c[2] / SIZE[2]
+        return next((col for z0, z1, col in BANDS if z0 <= z < z1), WHITE)
+    bk.add(B, v, f, paint)
 
-CAMERAS = {}
+
+CAMERAS = {"walk": (((0.5, -4.5, 1.5), (0.0, 0.0, 0.6), 35.0), (480, 480))}
 
 
 # ----------------------------------------------------------------- pipeline ----
 def main(render=True, max_tris=1500, max_bytes=250_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)      # hi/md/lo glbs + <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2

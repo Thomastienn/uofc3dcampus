@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762720973",
+  "lods": {
+    "md": {
+      "file": "ART_SPIRE_md.glb",
+      "triangles": 508,
+      "bytes": 10904,
+      "bytes_with_texture": 171036,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_SPIRE_lo.glb",
+      "triangles": 508,
+      "bytes": 10904,
+      "bytes_with_texture": 171036,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Spire (the Paperclip)",
   "artist": "Charles R. Boyce"
 }

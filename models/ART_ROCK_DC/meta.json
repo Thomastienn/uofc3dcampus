@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/12259750121",
+  "lods": {
+    "md": {
+      "file": "ART_ROCK_DC_md.glb",
+      "triangles": 54,
+      "bytes": 3620,
+      "bytes_with_texture": 163752,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_ROCK_DC_lo.glb",
+      "triangles": 54,
+      "bytes": 3620,
+      "bytes_with_texture": 163752,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "The Rock (painted, Dining Centre)",
   "note": "at the OSM node; shape from Apple Look Around",
   "credit": "(c) OpenStreetMap contributors"

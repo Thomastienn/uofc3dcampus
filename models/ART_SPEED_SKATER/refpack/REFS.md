@@ -28,7 +28,7 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 | Position | 51.0769664, -114.1345229 | [seen] Esri and Bing; the 2018 photo shows it on the paved plaza, so it has moved or the node is off |
 | Height | 4.0 m (raised hand) | [inferred] from people in the photo |
 | Colour | red pipe `neutral` x (0.86, 0.17, 0.15); black blades | [seen] |
-| Figure | 5 bent pipes (r 0.08 m): two legs, torso, three arms/head | [seen] shape; depth offsets [inferred] |
+| Figure | 5 bent pipes (r 0.08 m): push leg + torso, front leg, raised arm, head, lower arm; barbed tips on arm/head ends | [seen] ref skater (blades point along the camera axis, so a back view: limbs spread sideways); depth between feet ~1.5 m [inferred, perspective] |
 | Blades | two 0.9 m dark plates on the ground | [seen] |
 | Heading | 15 deg east of north | [inferred] from the aerial outline |
 

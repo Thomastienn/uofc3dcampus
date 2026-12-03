@@ -18,6 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -109,8 +110,8 @@ CMP = {"ref1_arch2": (((-1.0, -27.0, 1.5), (1.0, 0.0, 6.0), 22.0), (768, 573))}
 def main(render=True, max_tris=1500, max_bytes=250_000):
     mk.reset()
     obj = mk.finish(build(), CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="The Arch (University of Calgary Arch)", artist="Bob Loov, Brian Hope",
                          year=1967)
     if render:

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762720961",
+  "lods": {
+    "md": {
+      "file": "ART_CATHEDRAL_EVENING_md.glb",
+      "triangles": 132,
+      "bytes": 4600,
+      "bytes_with_texture": 164732,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_CATHEDRAL_EVENING_lo.glb",
+      "triangles": 132,
+      "bytes": 4600,
+      "bytes_with_texture": 164732,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Cathedral Evening",
   "artist": "Douglas Bentham",
   "year": 1987

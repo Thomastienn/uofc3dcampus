@@ -26,7 +26,7 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 |---|---|---|
 | Height | 3.35 m (11 ft) incl. the slab | [seen] text |
 | Colour | black etched bronze, `grey_dark` x 0.65 | [seen] |
-| Pose | standing upright, forepaws hanging in front | [seen] |
+| Pose | standing upright, forepaws hanging in front; smooth metaball body (4k / 2k / 0.7k triangles) | [seen] UC Geospatial Jul 2026 pano 51.0772921,-114.1306508 h145 |
 | Slab | irregular grey rock slab, 1.8 x 1.4 x 0.2 m | [seen] shape; size [inferred] |
 | Facing | west, towards the walk | [inferred] |
 

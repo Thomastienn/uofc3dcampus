@@ -19,6 +19,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -68,29 +69,6 @@ def ring(c, r, z, n=8, rot=0.0):
             for k in range(n)]
 
 
-def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
-    """Round pipe of n sides along a 3D polyline (parallel-transport frames, no twist)."""
-    P = np.array(pts, float)
-    m = len(P)
-    T = [P[min(i + 1, m - 1)] - P[max(i - 1, 0)] for i in range(m)]
-    T = [t / np.linalg.norm(t) for t in T]
-    U = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < 0.9 else (1, 0, 0))
-    rings = []
-    for i in range(m):
-        U = U - np.dot(U, T[i]) * T[i]
-        U /= np.linalg.norm(U)
-        V = np.cross(T[i], U)
-        rings.append([P[i] + r * (math.cos(2 * math.pi * k / n) * U + math.sin(2 * math.pi * k / n) * V) for k in range(n)])
-    for i in range(m - 1):
-        c = (P[i] + P[i + 1]) / 2
-        for k in range(n):
-            q = [rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]]
-            face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    if caps:
-        face(B, rings[0], sw, tint, out=tuple(-T[0]))
-        face(B, rings[-1], sw, tint, out=tuple(T[-1]))
-
-
 O = {"centroid_latlon": [51.0772268, -114.1306174], "osm": {"id": "node/12232405960"}}
 REFS = 0                        # committable reference photos in refs/ (all photos are view-only)
 EXTRA = {"name": "Bear", "artist": "Brian Cooley"}
@@ -110,40 +88,40 @@ def P(f, l, z):
     return (f * math.cos(a) - l * math.sin(a), f * math.sin(a) + l * math.cos(a), z)
 
 
-def body(B, rings, sw=("grey_dark", BLACK)):
-    """Hull through horizontal ellipses [(f, l, z, rf, rl)]."""
-    pts = []
-    for f, l, z, rf, rl in rings:
-        pts += [P(f + rf * math.cos(2 * math.pi * k / 7), l + rl * math.sin(2 * math.pi * k / 7), z) for k in range(7)]
-    hull(B, pts, *sw)
+TRIS = {"hi": 4000, "md": 2000, "lo": 700}
 
 
-def build(B):
+def bear_balls():
+    """Metaball bear in (forward, left, z): upright, forepaws hanging in front [seen]."""
+    balls = []
+    for s in (-1, 1):
+        balls += bk.tube([(0.15, s * 0.24, 0.3, 0.13), (-0.02, s * 0.25, 0.7, 0.17), (-0.05, s * 0.23, 1.25, 0.22)])  # legs
+        balls += bk.tube([(0.0, s * 0.36, 2.45, 0.15), (0.24, s * 0.32, 2.05, 0.12), (0.33, s * 0.19, 1.72, 0.11)])  # arms
+        balls += bk.tube([(-0.05, s * 0.12, 1.2, 0.34), (0.0, s * 0.12, 1.8, 0.39), (0.0, s * 0.11, 2.4, 0.32),
+                          (-0.02, s * 0.07, 2.75, 0.22)])                                                      # torso
+        balls += bk.ball((0.02, s * 0.15, 3.24), 0.06)                                                        # ears
+    balls += bk.ball((0.08, 0.0, 3.02), 0.22)                                                                 # head
+    balls += bk.tube([(0.2, 0.0, 3.0, 0.12), (0.4, 0.0, 2.97, 0.07)])                                         # snout
+    return balls
+
+
+def build(B, tier):
     random.seed(4)
     slab = [P(0.9 * math.cos(a) + random.uniform(-0.1, 0.1), 0.7 * math.sin(a), z)
             for a in np.linspace(0, 2 * math.pi, 7, endpoint=False) for z in (0, BASE)]
     hull(B, slab, "concrete", SLAB)
-    for s in (-1, 1):
-        body(B, [(0.12, s * 0.24, BASE, 0.3, 0.14), (-0.02, s * 0.25, 0.7, 0.2, 0.18), (-0.05, s * 0.24, 1.25, 0.26, 0.22)])   # legs
-        pipe(B, [P(0.0, s * 0.42, 2.55), P(0.25, s * 0.32, 2.05), P(0.33, s * 0.18, 1.7)], 0.13, "grey_dark", BLACK, n=6)  # arms
-    body(B, [(-0.05, 0, 1.15, 0.38, 0.45), (0.0, 0, 1.8, 0.42, 0.5), (0.0, 0, 2.4, 0.36, 0.46), (-0.02, 0, 2.75, 0.28, 0.34)])
-    body(B, [(0.0, 0, 2.75, 0.2, 0.2), (0.08, 0, 3.05, 0.22, 0.22), (0.05, 0, 3.25, 0.15, 0.17)])                       # head
-    body(B, [(0.3, 0, 2.95, 0.12, 0.1), (0.4, 0, 3.0, 0.07, 0.07)])                                                      # snout
-    for s in (-1, 1):
-        body(B, [(0.02, s * 0.14, 3.22, 0.06, 0.06), (0.02, s * 0.16, HEIGHT, 0.04, 0.04)])                               # ears
+    v, f = bk.blob(bear_balls(), TRIS[tier])
+    bk.add(B, v, f, lambda c, n: BLACK, "grey_dark", xform=lambda p: P(*p))
 
 
 CAMERAS = {"walk_w": (((-6.0, -1.5, 1.6), (0.0, 0.0, 1.8), 35.0), (640, 960))}
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=5000, max_bytes=300_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)      # hi/md/lo glbs + <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2

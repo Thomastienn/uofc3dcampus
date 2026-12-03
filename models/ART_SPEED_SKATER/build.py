@@ -19,6 +19,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -100,20 +101,24 @@ EXTRA = {"name": "Speed Skater (Le Patineur de vitesse)", "artist": "Germain Ber
 RED = (0.86, 0.17, 0.15)        # sRGB tint on `neutral`: signal red [seen]
 BLADE = (0.22, 0.22, 0.24)      # black steel blades [seen]
 HEIGHT = 4.0                    # top of the raised hand [inferred: ~2.3 x the people in ref skater]
-SPAN = 3.0
+SPAN = 2.8
 R = 0.08                        # pipe radius [seen, ~0.16 m against people]
 YAW = 15.0                      # skating direction, degrees east of north [inferred, aerial outline]
 
-# pipe paths in (s forward, t left, z up) [seen, ref skater; depth t inferred]
+# pipe paths in (s forward, t left, z up). [seen, ref skater]: both blades point along the camera
+# axis, so the photo is a back view: t = -(photo x), z from photo y; s (depth) [inferred, perspective
+# of the two blade ground contacts ~1.5 m apart]. Push leg out to the right, raised arm, head forward.
 PATHS = (
-    ((1.1, -0.15, 0.25), (0.75, -0.12, 0.9), (0.3, -0.1, 1.6), (-0.15, 0.0, 2.05), (0.05, 0.05, 2.5),
-     (-0.25, 0.05, 2.9), (-0.8, 0.0, 3.15)),                                   # back leg, hip, torso
-    ((-0.1, 0.25, 0.4), (-0.15, 0.22, 1.1), (-0.15, 0.1, 1.7), (-0.15, 0.0, 2.05)),   # front leg
-    ((-0.8, 0.0, 3.15), (-0.3, -0.05, 3.6), (0.3, -0.1, 3.95)),                    # raised arm
-    ((-0.8, 0.0, 3.15), (-1.25, 0.1, 3.45)),                                       # head / front hand
-    ((-0.8, 0.0, 3.15), (-0.8, 0.05, 2.35), (-0.45, 0.05, 2.75)),                  # lower arm
+    ((-0.8, -1.0, 0.4), (-0.55, -0.55, 0.9), (-0.3, 0.0, 1.34), (-0.1, 0.49, 1.68), (0.0, 0.24, 2.07),
+     (0.1, -0.03, 2.56), (0.2, 0.3, 2.99), (0.3, 0.73, 3.23), (0.35, 0.98, 3.38)),     # push leg, torso
+    ((0.0, 0.21, 2.1), (0.2, 0.09, 1.71), (0.4, -0.01, 1.34), (0.55, -0.08, 1.04), (0.7, -0.15, 0.5)),  # front leg
+    ((0.35, 0.98, 3.38), (0.45, 0.79, 3.63), (0.55, 0.43, 3.9), (0.6, 0.06, 3.99), (0.6, -0.09, 3.95)),  # raised arm
+    ((0.35, 0.98, 3.38), (0.55, 1.31, 3.59), (0.6, 1.41, 3.66)),                                  # head
+    ((0.35, 0.98, 3.38), (0.35, 0.96, 2.93), (0.4, 0.93, 2.35), (0.5, 0.7, 2.62), (0.6, 0.49, 2.93)),  # lower arm
 )
-BLADES = (((1.25, -0.15), 0.25, 20.0), ((-0.1, 0.25), 0.4, -10.0))   # (s, t) foot, sole height, tilt
+TIPS = (2, 3, 4)                # paths ending in a flat barbed arrowhead [seen]
+BLADES = (((-0.8, -1.0), 0.4, 15.0), ((0.7, -0.15), 0.5, -10.0))  # (s, t) foot, sole height, tilt
+TIER = {"hi": (8, 3), "md": (6, 2), "lo": (4, 0)}  # pipe sides, Chaikin rounds
 
 
 def P(s, t, z):
@@ -122,30 +127,54 @@ def P(s, t, z):
     return (s * fx - t * fy, s * fy + t * fx, z)
 
 
-def build(B):
-    for path in PATHS:
-        pipe(B, [P(*p) for p in path], R, "neutral", RED)
+def smooth(pts, k):
+    """k rounds of Chaikin corner cutting, ends kept."""
+    p = np.array(pts, float)
+    for _ in range(k):
+        q = [p[0]]
+        for a, b in zip(p, p[1:]):
+            q += [0.75 * a + 0.25 * b, 0.25 * a + 0.75 * b]
+        p = np.array(q + [p[-1]])
+    return p
+
+
+def arrow(B, a, b):
+    """Flat barbed tip at b, pointing a -> b, in the plane holding the pipe and z."""
+    d = (b - a) / np.linalg.norm(b - a)
+    w = np.cross(d, (0, 0, 1))
+    w = w / (np.linalg.norm(w) or 1)
+    n = np.cross(d, w)
+    tip, base = b + 0.18 * d, b - 0.1 * d
+    pts = [tip, base + 0.14 * n, base - 0.14 * n]
+    hull(B, [p + e * 0.025 * w for p in pts for e in (-1, 1)], "neutral", RED)
+
+
+def build(B, tier="hi"):
+    sides, k = TIER[tier]
+    for i, path in enumerate(PATHS):
+        pts = smooth([P(*p) for p in path], k)
+        pipe(B, pts, R, "neutral", RED, n=sides)
+        if i in TIPS:
+            arrow(B, pts[-2], pts[-1])
     for (s, t), z, tilt in BLADES:
         k = math.radians(tilt)
         pts = []
-        for ds in (-0.45, 0.45):                         # 0.9 m blade plate, 0.25 m tall, tilted
+        for ds in (-0.45, 0.45):                         # 0.9 m blade plate, tilted
             for dz in (-z, 0.05):
                 for dt in (-0.03, 0.03):
                     pts.append(P(s + ds * math.cos(k), t + dt, max(0.0, z + dz + ds * math.sin(k))))
         hull(B, pts, "neutral", BLADE)
 
 
-CAMERAS = {"walk_e": (((9.0, 2.5, 1.6), (0.0, 0.0, 2.0), 30.0), (720, 960))}
+CAMERAS = {"walk_e": (((9.0, 2.5, 1.6), (0.0, 0.0, 2.0), 30.0), (720, 960)),
+           "back": (((-1.5, -6.0, 1.6), (0.0, 0.0, 2.0), 40.0), (600, 800))}   # ~ref skater view
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=4000, max_bytes=250_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)      # hi/md/lo glbs + <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2
