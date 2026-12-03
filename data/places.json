@@ -486,18 +486,6 @@
    "source": "Food outlets"
   },
   {
-   "id": "konz-pizza-ict",
-   "name": "Konz Pizza",
-   "kind": "food",
-   "b": "ICT",
-   "floorId": "ICT/F01",
-   "room": null,
-   "x": -28.4,
-   "z": -231.6,
-   "precision": "point",
-   "source": "Campus map points"
-  },
-  {
    "id": "the-market-phil-sebastian-mth",
    "name": "The Market (Phil & Sebastian)",
    "kind": "cafe",

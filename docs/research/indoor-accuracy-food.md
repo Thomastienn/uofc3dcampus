@@ -19,6 +19,11 @@ left out, and a counter or a name sign alone is acceptable. Photos were viewed f
 | ATMs | one machine per listed point | tenant list names BMO (two spots), Scotiabank, CIBC, RBC, TD off the food court; the row there follows OSM points; connectFirst is OSM only | tenant list above, <https://maps.rbcroyalbank.com/AB-CALGARY-branch-784>, OpenStreetMap |
 | Law, Doucette, Gallagher libraries | bookshelves, desk | pages describe on-site collections | <https://library.ucalgary.ca/branches/bennett-jones-law-library>, <https://library.ucalgary.ca/branches/doucette-library>, <https://library.ucalgary.ca/branches/gallagher-library> |
 | Taylor Family Digital Library floor 1, Business and Health Sciences libraries | desk only | TFDL books are mostly on upper floors; no current shelving evidence for the other two | <https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/>, <https://library.ucalgary.ca/business> |
+| Good Earth TFDL | red-orange back wall, light wood counter | Google Maps photo (Jan 2022); the photo shows it open to the atrium by the big stair, but the floor plan and OSM disagree on the spot, so it stays at the campus map point | Google Maps |
+| Good Earth ICT | curved dark wood counter, red-orange back wall | Google Maps photo (Oct 2026); the cream curved fascia is not modelled, because signs only draw white text on the brand colour | Google Maps |
+| Cinnzeo | yellow-orange fascia and back wall, wood counter, glass pastry case, coffee machine; no oven seen | Google Maps photo (Dec 2021) | Google Maps |
+| The Landing | buffet stations: taupe counters, pans under sneeze guards; no name fascia | Google Maps photos; only two stations are placed, at the campus map point, since the hall's layout is unknown | Google Maps |
+| Konz Pizza (ICT) | removed | Google Maps says permanently closed; OSM marks the ICT units vacant since 2024-10-24; the food services list is out of date | Google Maps, OpenStreetMap |
 | Good Earth, Jugo Juice colours | sign and panels | chain logo / site icon | <https://goodearthcoffeehouse.com/>, <https://jugojuice.com/> |
 
 ## Seating and planting seen in photos
@@ -45,9 +50,8 @@ Dreams folding glass grille, Umi / Freshco Poke / Jugo Juice / Mr. Pretzels colo
 - Equipment kept on business type alone: coffee machines at cafes, pastry cases at Starbucks and Good Earth, urns and
   baked goods at Tim Hortons, soda fountains at A&W, Carl's Jr. and Subway, an ingredient line at Subway, soft serve and
   blenders at Dairy Queen / Orange Julius, pizza ovens, gyro spits at OPA!, a sushi display at Umi, steamers at La Fe Dim
-  Sum, griddles at A&W, Carl's Jr., Just Chicken, Noodle & Grill and The Landing, ovens and baked goods at Mr. Pretzels and
-  Cinnzeo, blenders at Jugo Juice and Brew & Blendz, tables in The Landing, clothing racks in the UCalgary Bookstore,
-  bookshelves in the Medical Bookstore, a desk at each service office (the Q Centre gets its name only).
+  Sum, griddles at A&W, Carl's Jr., Just Chicken and Noodle & Grill, ovens and baked goods at Mr. Pretzels, blenders at Jugo Juice and Brew & Blendz, tables in The Landing, clothing racks in the UCalgary Bookstore,
+  bookshelves in the Medical Bookstore, a desk at each service office (study, lounge and seating places and the Q Centre get only their map label: no name board was seen).
 - Counter and name only (equipment unconfirmed): Bake Chef Co., Freshco Poke, Kobe Beef, True Eats.
 - Chain brand colours for Carl's Jr., A&W, Tim Hortons, Starbucks, Subway, Dairy Queen, Domino's, the banks and the
   UCalgary bookstores were not re-checked against campus photos. Other unverified colours are neutral grey.

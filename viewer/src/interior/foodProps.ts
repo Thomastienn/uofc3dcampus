@@ -23,16 +23,18 @@ export const FOOD_SIZE: Record<string, [number, number]> = {
 
 /** main: sign, counter front and backdrop; trim: stripes; back: back-line models, one each; top: display on the counter;
  * face: counter front, where it differs from main. */
-interface Style { main: string; trim: string; back: string[]; top?: string; face?: string }
+interface Style { main: string; trim: string; back: string[]; top?: string; face?: string; curve?: boolean }
 const s = (main: string, trim: string, back: string[] = [], top?: string, face?: string): Style => ({ main, trim, back, top, face });
 /** Neutral greys, where no photo or brand colour backs another. */
 const plain = (back?: string[], top?: string) => s("#54585a", "#c9ccce", back, top);
-/** First match on the place's name wins. */
+/** First match on "<name> @<building>" wins (brandColour: on the name alone). */
 const STYLES: [RegExp, Style][] = [
   [/carl/i, s("#1e1e1e", "#ffc72c", ["kitchen", "drinks"])], // black fascia (MacHall photos)
   [/^a&w/i, s("#c75b12", "#5a3418", ["kitchen", "drinks"])],
   [/tim hortons/i, s("#a20a29", "#eadfca", ["urns", "coffee"], "bakes")],
   [/starbucks/i, s("#00704a", "#e8e2d4", ["coffee"], "pastry")],
+  [/good earth.*@TFDL$/i, s("#c94a38", "#2b2b2b", ["coffee"], "pastry", "#c8955a")], // light wood counter (photo 2022)
+  [/good earth.*@ICT$/i, { ...s("#c94a38", "#2b2b2b", ["coffee"], "pastry", "#4a2a1f"), curve: true }], // curved dark wood counter
   [/good earth/i, s("#c94a38", "#2b2b2b", ["coffee"], "pastry")],
   [/subway/i, s("#00703c", "#f2b900", ["drinks"], "sandwich")],
   [/dairy queen/i, s("#0063a6", "#c8102e", ["juice"], "softserve")], // blue (MacHall photos)
@@ -42,13 +44,14 @@ const STYLES: [RegExp, Style][] = [
   [/the market/i, s("#8a6a45", "#e8e4dc", ["coffee", "juice"], "pastry")],
   [/quick eats/i, s("#1f7478", "#d9c3a0")],
   [/korean/i, plain([], "steam")], // steam-table buffet, no griddle (MacHall photos)
-  [/hot seat|landing|noodle/i, plain(["kitchen"])],
+  [/hot seat|noodle/i, plain(["kitchen"])],
   [/just chicken/i, plain(["kitchen", "drinks"])],
   [/^opa/i, plain(["gyro"])],
   [/sushi/i, plain([], "sushi")],
   [/jugo/i, s("#2f2f2f", "#f3ece0", ["juice"])],
   [/blendz/i, plain(["coffee", "juice"])],
-  [/pretzel|cinnzeo/i, plain(["oven"], "bakes")],
+  [/pretzel/i, plain(["oven"], "bakes")],
+  [/cinnzeo/i, s("#ec9a1e", "#f4f1ea", ["coffee"], "pastry", "#9a4a22")], // yellow fascia and tile, wood counter, glass case (photo 2021)
   [/dim sum/i, plain(["wok"])],
   [/bake chef/i, plain(["bake_rack", "bake_rack"])], // two bakery cases (MacHall photos)
   [/kobe|poke|true eats/i, plain()], // equipment unconfirmed: counter and name only
@@ -69,7 +72,7 @@ export const brandColour = (name: string) => styleFor(name)?.main;
 
 const CAFE = plain(["coffee"]);
 const OTHER = plain();
-const look = (p: Place) => styleFor(p.name) ?? (p.kind === "cafe" ? CAFE : OTHER);
+const look = (p: Place) => styleFor(`${p.name} @${p.b}`) ?? (p.kind === "cafe" ? CAFE : OTHER);
 
 /** A box w x h x d, bottom at y, centred at (a, c) of the frame. */
 const paint = (k: Kit, f: Frame, a: number, c: number, y: number, w: number, h: number, d: number, colour: string) =>
@@ -79,6 +82,17 @@ const paint = (k: Kit, f: Frame, a: number, c: number, y: number, w: number, h: 
 function counterFront(k: Kit, st: Style, f: Frame, a: number, front: number, w: number) {
   paint(k, f, a, front + 0.32, 0.1, w, 0.88, 0.02, st.face ?? st.main);
   paint(k, f, a, front + 0.335, 0.74, w, 0.08, 0.015, st.trim);
+}
+
+/** Counter w wide bowed out at (a, front): a middle third and two wings swept back 0.5 rad. */
+function curvedCounter(k: Kit, st: Style, f: Frame, a: number, front: number, w: number) {
+  const sw = w / 3, t = 0.5;
+  for (const s of [-1, 0, 1]) {
+    const u = a + s * (sw / 2) * (1 + Math.cos(t)), c = front - Math.abs(s) * (sw / 2) * Math.sin(t), r = Math.atan2(f.ux, f.uz) + s * t;
+    const g: Frame = { x: f.x + u * f.uz + c * f.ux, z: f.z - u * f.ux + c * f.uz, ux: Math.sin(r), uz: Math.cos(r) };
+    k.put("counter", g, 0, 0, null, { w: sw });
+    counterFront(k, st, g, 0, 0, sw);
+  }
 }
 
 /** Put a model at the first depth from `from` toward `to` where it fits inside poly (rooms are not rectangles). */
@@ -100,8 +114,8 @@ export function outlet(k: Kit, p: Place, f: Frame, a: number, back: number, fron
   at ??= back;
   paint(k, f, a, at - 0.34, 0, w, 2.45, 0.02, st.main); // backdrop
   paint(k, f, a, at - 0.325, 1.72, w, 0.1, 0.015, st.trim);
-  k.put("counter", f, a, front, null, { w });
-  counterFront(k, st, f, a, front, w);
+  if (st.curve) curvedCounter(k, st, f, a, front, w);
+  else k.put("counter", f, a, front, null, { w }), counterFront(k, st, f, a, front, w);
   k.put("register", f, a - w / 4, front, null, { y: 1.05, turn: Math.PI }); // screen toward the staff
   if (st.top) k.put(st.top, f, a + Math.max(0.28, w / 4), front, null, { y: 1.05 });
   paint(k, f, a, front, 2.4, w, 0.05, 0.12, st.trim); // lip under the name fascia
@@ -114,6 +128,18 @@ export function backDepth(k: Kit, f: Frame, a: number, w: number, d: number, gap
   for (let b = -d / 2 + 0.5; b <= 0; b += 0.4)
     if ([-1, 0, 1].every((s) => [b - 0.2, b + gap + 0.3].every((c) => k.clear(f, a + s * (w / 2 - 0.3), c, poly)))) return b;
   return -d / 2 + 0.5;
+}
+
+/** The Landing, a buffet dining hall: two serving stations (taupe counter, pans under sneeze guards) backed onto wall frame f.
+ *  Its kitchen line and other stations are not placed: where they stand is unknown. Returns the stations' world spots. */
+export function servery(k: Kit, f: Frame, poly: Point[]): Point[] {
+  const m = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2].find((m) => [-1.25, 1.25].every((u) => k.clear(f, m + u * 1.9, 0.45, poly))) ?? 0;
+  return [m - 1.25, m + 1.25].map((u) => {
+    k.put("counter", f, u, 0.45, null, { w: 2.4 });
+    paint(k, f, u, 0.77, 0.1, 2.4, 0.88, 0.02, "#7a6e5d");
+    for (const v of [-0.8, 0, 0.8]) k.put("sandwich", f, u + v, 0.45, null, { y: 1.05 });
+    return [f.x + u * f.uz + 0.45 * f.ux, f.z - u * f.ux + 0.45 * f.uz];
+  });
 }
 
 export const isLounge = (p: Place) => /lounge|the den/i.test(p.name);
