@@ -23,7 +23,8 @@ test("outlets show only the gear their business certainly has", () => {
     ["Carl's Jr.", "food", "drinks kitchen"], ["Tim Hortons", "cafe", "bakes coffee urns"], ["Starbucks", "cafe", "coffee pastry"],
     ["Subway", "food", "drinks sandwich"], ["Dairy Queen / Orange Julius", "food", "juice softserve"], ["Umi Sushi Express", "food", "sushi"],
     ["Jugo Juice", "food", "juice"], ["Konz Pizza", "food", "oven"], ["OPA! of Greece", "food", "gyro"],
-    ["Freshco Poke", "food", ""], ["Coffee Company", "cafe", "coffee"],
+    ["Freshco Poke", "food", ""], ["Coffee Company", "cafe", "coffee"], ["Korean BBQ House", "food", "steam"],
+    ["Bake Chef Co.", "food", "bake_rack"], ["Just Chicken", "food", "drinks kitchen"],
   ];
   for (const [name, kind, want] of expected) assert.equal(gear(fit(name, kind)), want, name);
 });
@@ -34,6 +35,11 @@ test("lounges, shops and bank machines get their own fit-out inside the room", (
   assert.ok(lounge.some((p) => p.model === "table"));
   for (const p of lounge) assert.ok(inside([p.x, p.z], square(16, 16)), p.model);
   assert.ok(!fit("Waves Coffee", "cafe", 12, 12).some((p) => p.model === "table"));
+  assert.ok(!lounge.some((p) => p.model === "bar_stool"));
+  const ldl = fit("Last Defence Lounge (LDL)", "food", 16, 16).filter((p) => p.model === "bar_stool");
+  assert.ok(ldl.length >= 8 && ldl.length <= 10, `${ldl.length} stools`);
+  assert.equal(fit("Bake Chef Co.", "food").filter((p) => p.model === "bake_rack").length, 2);
+  assert.equal(fit("RBC On Campus", "atm", 4, 4).filter((p) => p.model === "high_table").length, 2);
   const quick = fit("Quick Eats", "food", 6, 6);
   assert.equal(gear(quick), "coffee fridge shelf");
   assert.ok(!quick.some((p) => p.model === "counter" || p.model === "register"));

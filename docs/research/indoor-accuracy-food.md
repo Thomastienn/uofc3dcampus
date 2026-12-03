@@ -32,16 +32,24 @@ Furnished from photos instead of the generic table grid (`viewer/src/interior/ph
 | EEEL 112 | low white tables with white shell chairs (red-brown pads) to the west, high tables with orange bar stools to the north-east, one stainless bar-height counter unit to the south | one public photo; the room match is inferred from the plan | square concrete columns: not in the floor plan, positions along the wall unknown |
 | AD 109 (Administration atrium) | low planting beds along both long walls, with one palm and three indoor trees (which beds hold them is assumed) | photos of the atrium | seats, lamp posts, deck, statues: positions unknown |
 
+## MacEwan audit 2026-12 (360 photos: MSC food court Jul 2018, MH food court and Tim Hortons Nov 2022)
+
+Carl's Jr. black fascia; Dairy Queen / Orange Julius blue; Bake Chef Co. two bakery cases; Korean BBQ steam-table buffet
+(no griddle); Last Defence Lounge about ten bar stools along the bar; RBC On Campus (MSC 197) an advice space with high
+tables and its ATM inside. Chaiiwala of London closed; Tim Hortons Express was the same MH counter as Tim Hortons.
+Not yet shown: microwave row on the MH floor 2 food court (spot unknown), Starbucks glass walls and stools, Dopamine
+Dreams folding glass grille, Umi / Freshco Poke / Jugo Juice / Mr. Pretzels colours, timber beams in the lounge.
+
 ## Choices without a source
 
 - Equipment kept on business type alone: coffee machines at cafes, pastry cases at Starbucks and Good Earth, urns and
   baked goods at Tim Hortons, soda fountains at A&W, Carl's Jr. and Subway, an ingredient line at Subway, soft serve and
   blenders at Dairy Queen / Orange Julius, pizza ovens, gyro spits at OPA!, a sushi display at Umi, steamers at La Fe Dim
-  Sum, griddles at A&W, Carl's Jr., Korean BBQ, Noodle & Grill and The Landing, ovens and baked goods at Mr. Pretzels and
+  Sum, griddles at A&W, Carl's Jr., Just Chicken, Noodle & Grill and The Landing, ovens and baked goods at Mr. Pretzels and
   Cinnzeo, blenders at Jugo Juice and Brew & Blendz, tables in The Landing, clothing racks in the UCalgary Bookstore,
   bookshelves in the Medical Bookstore, a desk at each service office (the Q Centre gets its name only).
 - Counter and name only (equipment unconfirmed): Bake Chef Co., Freshco Poke, Kobe Beef, True Eats.
 - Chain brand colours for Carl's Jr., A&W, Tim Hortons, Starbucks, Subway, Dairy Queen, Domino's, the banks and the
   UCalgary bookstores were not re-checked against campus photos. Other unverified colours are neutral grey.
-- Removed everywhere: booths, bar stools, vending machines in lounges, bookshop display tables, fruit crates, shake
+- Removed everywhere: booths, bar stools (except Last Defence Lounge), vending machines in lounges, bookshop display tables, fruit crates, shake
   machine, tables around cafe and food counters, repeated copies of the same machine.

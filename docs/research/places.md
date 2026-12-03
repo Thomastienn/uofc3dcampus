@@ -114,8 +114,8 @@ café each at Foothills and Downtown.
 | Aquatic Centre | The floor map draws the pool on the main floor without a number | floor 01, OSM point |
 | The Landing | UCalgary News says "second floor", a residence guide (seen only as a search result) says "upper level"; the plan's DC/F02 is a single void (200V) over DC/F01, and OSM tags level 1 | DC floor 01, campus map point |
 | Gymnastics Centre | 2019 floor maps say KNB 70, the current maps and the plans' room sizes say KNB 92; KNB 70 is now the Movement Studio | KNB 92 |
-| Chaiiwala of London | On the food services page only; no floor or position | kept at building level (MSC, as that page groups it); a news headline places it in MacEwan Hall |
-| Tim Hortons Express | OSM draws it about 3 m from Tim Hortons | kept at the OSM point; verify |
+| Chaiiwala of London | Permanently closed (Google place page) | removed |
+| Tim Hortons Express | OSM draws it about 3 m from Tim Hortons; 2022 photos show one counter in MH 214 | merged into Tim Hortons |
 | UCalgary Bookstore | Welcome Centre page says MSC 170, which contains the campus map's point; the bookstore contact page (read earlier from a search result) said MSC 155, about 15 m away | MSC 170 |
 | Outdoor Centre | Kinesiology "finding us" page says KNB 180, the floor maps and Active Living say KNB 185 | KNB 185 |
 | Gallagher Library | Library page says ES 170, the 2021 map layer says ES 180 (no such room) | ES 170 |
@@ -146,7 +146,6 @@ café each at Foothills and Downtown.
 | Place | What is missing | Why |
 | --- | --- | --- |
 | Domino's, Starbucks, Subway (Yamnuska Hall), Campus Food Hub (Crowsnest Hall), Campus Service Centre (International House) | floor | the residence has no floor plan |
-| Chaiiwala of London | floor and spot | food services page gives neither; a Daily Hive article refused the fetch (403) and its search summary says only "inside MacEwan Hall" |
 | Good Earth (Education Block, Kinesiology) | floor and spot | no page states them |
 | Vicky Vending, Food Lockers (Dining Centre) | floor and spot | the food services page names the building only |
 | Pizza Forno | floor | neither the operator nor food services says whether or where it is indoors |
