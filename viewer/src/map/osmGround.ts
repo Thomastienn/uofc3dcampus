@@ -1,8 +1,8 @@
 // OpenStreetMap ground (data/osm_ground.json from scripts/fetch_osm.py ground) -> world-space batches and tree points.
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
 import type { Color, Point } from "../../../schema/floorplan";
-import { Batch, inside, triangulate } from "../geometry.ts";
-import { bands, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, treads } from "./outdoor.ts";
+import { Batch, inside } from "../geometry.ts";
+import { fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, treads } from "./outdoor.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
@@ -214,8 +214,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     const k = MAP_KINDS[a.kind];
     at(rs[0][0]).fill(rs, k.y, rgb(k.color));
     const paving = PAVING[a.osm ?? ""];
-    if (paving?.amp === null) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving.color));
-    else if (paving) for (const p of bands(triangulate(rs), paving.amp)) at(rs[0][0]).fill([p], k.y + 0.01, rgb(paving.color));
+    if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") trees.push(...scatter(rs));
     if (a.kind === "parking") cars.push(...park(rs, segs));
   }
