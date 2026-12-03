@@ -59,7 +59,7 @@ assumes grade at the S face = F01.
 | S face | blank ground storey (cream_precast), two rows of precast_punched_25 (real: two narrow windows per 3 m bay), cream band above; projecting piers 0.45 x 0.35 m every ~3 m, full height (cream swatch) | [seen] |
 | N face, exposed parts | same as S | [inferred] (plans show the same piers) |
 | N face against ENE | no facade (hidden by ENE's taller south block) | [plan] |
-| E face and bump | cream_precast, blank (real: round Schulich logo, not modelled) | [seen] |
+| E face and bump | cream_precast with the school name in plain lettering (real: round Schulich logo, not drawn) | [seen] |
 | W face, W stair bump | cream_precast, blank | [inferred] |
 | P1 boxes | cream_precast, blank | [seen] S and E sides; N, W [inferred] |
 | Colour | grey-beige tint (0.84, 0.83, 0.80): ref1 sunlit wall ratio 1 : 0.965 : 0.86 | [seen] |

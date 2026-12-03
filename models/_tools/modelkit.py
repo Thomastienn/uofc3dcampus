@@ -370,7 +370,7 @@ def write_glb(path, js, bin_chunk):
     open(path, "wb").write(struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body)
 
 
-def export_glb(obj, path):
+def export_glb(obj, path, **draco):
     """Draco glb, no embedded images; material rewritten to point at models/_shared/*.webp
     (relative URI, EXT_texture_webp, repeat sampler)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -381,7 +381,7 @@ def export_glb(obj, path):
         filepath=path, export_format="GLB", use_selection=True, export_apply=True,
         export_yup=True, export_image_format="NONE", export_vertex_color="NAME", export_vertex_color_name="Col", export_all_vertex_colors=False,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10,
-        export_draco_texcoord_quantization=16, export_draco_color_quantization=8)
+        export_draco_texcoord_quantization=16, export_draco_color_quantization=8, **draco)
     rel = os.path.relpath(SHARED, os.path.dirname(os.path.abspath(path))).replace(os.sep, "/")
     js, bin_chunk = read_glb(path)
     js["images"] = [{"uri": f"{rel}/{t}", "mimeType": "image/webp"} for t in TEX]

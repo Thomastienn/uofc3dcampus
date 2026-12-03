@@ -8,11 +8,13 @@ Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json
 """
 
 import os
+import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import modelkit as mk  # noqa: E402
+from lettering import letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -90,6 +92,10 @@ def build():
                 W.box(u - PIER / 2, u + PIER / 2, 0, TOP, 0, PIER_D, "cream")
         else:               # E and W ends, stair bumps: blank precast (E face seen)
             W.quad(0, None, 0, TOP, "cream_precast", tint=BEIGE, stack=True)
+    # school name high on the blank E face (ref1, 2026 survey), plain text: the round gear logo is not drawn
+    E = max((W for W in mk.walls(B, fp) if W.n[0] > 0.9), key=lambda W: W.L)
+    for text, z, h in (("Schulich", 10.2, 0.8), ("School of Engineering", 9.2, 0.45)):
+        letters(B, text, E.p(E.L / 2, 0.03, z), h, right=E.d, tint=(0.25, 0.28, 0.38), max_w=6.0)
     mk.parapet(B, fp, ROOF, h=PARA, t=0.3, outer=None, inner="concrete", cap="grey_mid",
                roof="roof_membrane")
     mk.prism(B, mk.ring(PH_WEST), ROOF, WEST_PH, "cream_precast", top="roof_membrane", tint=BEIGE)
@@ -104,6 +110,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
+    runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))["keep_blend"](OUT)
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
                          osm="way/270493220", name="Engineering Block F")
     if render:
