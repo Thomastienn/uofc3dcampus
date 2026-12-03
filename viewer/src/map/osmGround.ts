@@ -138,7 +138,7 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
     trains.push({ x: r1(n.q[0]), z: r1(n.q[1]), turn: r2(Math.atan2(-(bz - az), bx - ax)) });
   }
   return {
-    stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
+    stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name?.replace("Unversity", "University") ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
     stations: doc.stations.map((s) => { const [x, z] = project(s.at); return { x: r1(x), z: r1(z), name: `${s.name ?? ""} station`.trim() }; }),
     lots: doc.lots.map((l) => { const [x, z] = project(l.at); return { x: r1(x), z: r1(z), name: short(l.name) }; }),
     trains,
