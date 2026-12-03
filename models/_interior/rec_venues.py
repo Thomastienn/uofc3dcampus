@@ -34,14 +34,14 @@ def offset(poly, d, steps=3):
 
 
 def track(M):
-    """Six-lane indoor track around the opening: rubber surface and white lane lines."""
+    """Six-lane indoor track around the opening: dark grey surface and yellow lane lines (Upper Tracks photo, 2023)."""
     poly = [((x - TRACK_AT[0]) * MPP_KNB2, -(y - TRACK_AT[1]) * MPP_KNB2) for x, y in VOID]
     if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0:
         poly.reverse()
-    ribbon(M, offset(poly, 0.3), offset(poly, 6.1), 0, 0.02, "track")
+    ribbon(M, offset(poly, 0.3), offset(poly, 6.1), 0, 0.02, "track_kin")
     for k in range(7):
         d = 0.45 + k * 0.915
-        ribbon(M, offset(poly, d - 0.03), offset(poly, d + 0.03), 0.02, 0.02 + STEP, "white")
+        ribbon(M, offset(poly, d - 0.03), offset(poly, d + 0.03), 0.02, 0.02 + STEP, "lane")
 
 
 def pool(M):

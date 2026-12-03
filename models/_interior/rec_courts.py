@@ -106,11 +106,11 @@ def goldgym(M):
 
 
 def bleacher(M, width, rows=8, tread=0.75, rise=0.35):
-    """Stepped spectator stand rising toward local +y from y = 0."""
+    """Stepped spectator stand rising toward local +y from y = 0: red seats below, gold above (Jack Simpson photo)."""
     x0, x1 = -width / 2, width / 2
     for k in range(rows):
         y0, y1, z0, z1 = k * tread, (k + 1) * tread, k * rise, (k + 1) * rise
-        M.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], "red", (0, 0, 1))
+        M.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], "red" if k < rows // 2 else "gold", (0, 0, 1))
         M.face([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], "dark", (0, -1, 0))
         for x, s in ((x0, -1), (x1, 1)):
             M.face([(x, y0, 0), (x, y1, 0), (x, y1, z1), (x, y0, z1)], "steel_dk", (s, 0, 0))

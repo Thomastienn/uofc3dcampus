@@ -21,13 +21,14 @@ import build_interior as bi  # noqa: E402
 from build_places import bar, disc  # noqa: E402
 
 COLOURS = {"maple": "C9A471", "court": "9D9D99", "water": "58A9CC", "navy": "173A5E", "tile": "D8DEDC",
-           "ice": "DDEBF3", "track": "A8503C", "mirror": "A9CBD8", "rock": "A39A8B", "rock_dk": "857D70"}
+           "ice": "DDEBF3", "track": "A8503C", "mirror": "A9CBD8", "rock": "A39A8B", "rock_dk": "857D70",
+           "track_kin": "4A4D50", "lane": "E0B020", "gold": "F2B900"}
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in COLOURS.items()})
 
 import rec_courts as courts  # noqa: E402
 import rec_venues as venues  # noqa: E402
 from rec_lines import At  # noqa: E402
-from rec_walls import rec_barre, rec_boulder, rec_climb, rec_mirror  # noqa: E402
+from rec_walls import rec_barre, rec_boulder, rec_climb, rec_climb_top, rec_mirror  # noqa: E402
 
 
 # ------------------------------------------------------------------ equipment ----
@@ -55,8 +56,10 @@ def bike(M):
 
 
 def elliptical(M):
-    M.box(-0.3, 0.3, -0.95, 0.9, 0, 0.1, "dark")
-    disc(M, (0, 0.55, 0.36), "x", 0.3, 0.2, "steel_dk", n=10)
+    """Rear-drive elliptical: silver frame, round black flywheel housing at the back (Fitness Centre photo)."""
+    M.box(-0.3, 0.3, -0.95, 0.9, 0, 0.1, "steel")
+    disc(M, (0, 0.55, 0.38), "x", 0.34, 0.22, "black", n=12)
+    disc(M, (0, 0.55, 0.38), "x", 0.2, 0.24, "steel_dk", n=10)
     bar(M, (0, -0.7, 0.08), (0, -0.8, 1.35), 0.09, "steel")
     M.box(-0.2, 0.2, -0.9, -0.76, 1.3, 1.55, "dark")
     M.box(-0.14, 0.14, -0.766, -0.752, 1.34, 1.5, "screen")
@@ -65,22 +68,6 @@ def elliptical(M):
         bar(M, (s * 0.22, y, 0.26 + y / 2), (s * 0.12, 0.55, 0.4), 0.05, "steel_dk")
         bar(M, (s * 0.28, y, 0.25 + y / 2), (s * 0.28, -0.62, 1.55), 0.045, "black")
         bar(M, (s * 0.28, -0.62, 0.9), (0, -0.74, 0.9), 0.06, "steel_dk")
-
-
-def rower(M):
-    bar(M, (0, -0.8, 0.3), (0, 1.15, 0.3), 0.1, "steel")
-    for y in (-0.8, 1.05):
-        M.box(-0.26, 0.26, y - 0.05, y + 0.05, 0, 0.06, "dark")
-        bar(M, (0, y, 0.04), (0, y, 0.3), 0.07, "dark")
-    disc(M, (0, -0.98, 0.42), "x", 0.27, 0.16, "dark", n=10)
-    bar(M, (0, -0.8, 0.3), (0, -0.98, 0.42), 0.09, "dark")
-    M.box(-0.15, 0.15, 0.5, 0.8, 0.34, 0.42, "black")
-    bar(M, (0, -0.7, 0.33), (0, -0.45, 0.85), 0.04, "dark")
-    M.box(-0.1, 0.1, -0.5, -0.42, 0.8, 0.96, "screen")
-    bar(M, (-0.24, -0.62, 0.62), (0.24, -0.62, 0.62), 0.04, "black")
-    bar(M, (0, -0.62, 0.62), (0, -0.55, 0.64), 0.03, "black")
-    for x in (-0.13, 0.13):
-        M.box(x - 0.06, x + 0.06, -0.55, -0.35, 0.25, 0.43, "dark")
 
 
 def barbell(M, y, z, half=1.0):
@@ -102,28 +89,28 @@ def power_rack(M):
     barbell(M, -0.6, 1.4, 0.85)
 
 
-def bench(M, rack=False):
+def bench(M, rack=False, frame="steel_dk"):
     """Weight bench; with `rack`, uprights and a loaded bar (Olympic bench)."""
     M.box(-0.15, 0.15, -0.45, 0.65, 0.4, 0.5, "black")
     for y in (-0.3, 0.55):
-        bar(M, (0, y, 0.02), (0, y, 0.41), 0.07, "steel_dk")
-        M.box(-0.25, 0.25, y - 0.04, y + 0.04, 0, 0.05, "dark")
+        bar(M, (0, y, 0.02), (0, y, 0.41), 0.07, frame)
+        M.box(-0.25, 0.25, y - 0.04, y + 0.04, 0, 0.05, frame)
     if rack:
         for x in (-0.45, 0.45):
-            bar(M, (x, -0.38, 0.02), (x, -0.38, 1.05), 0.07, "dark")
-            M.box(x - 0.06, x + 0.06, -0.58, -0.18, 0, 0.05, "dark")
+            bar(M, (x, -0.38, 0.02), (x, -0.38, 1.05), 0.07, frame)
+            M.box(x - 0.06, x + 0.06, -0.58, -0.18, 0, 0.05, frame)
         barbell(M, -0.42, 1.07, 0.82)
 
 
-def dumbbells(M):
+def dumbbells(M, frame="dark"):
     """Two-tier dumbbell rack, 2 m."""
     for x in (-0.95, 0.95):
-        bar(M, (x, 0.2, 0.02), (x, 0.05, 0.9), 0.07, "dark")
-        M.box(x - 0.05, x + 0.05, -0.25, 0.28, 0, 0.05, "dark")
+        bar(M, (x, 0.2, 0.02), (x, 0.05, 0.9), 0.07, frame)
+        M.box(x - 0.05, x + 0.05, -0.25, 0.28, 0, 0.05, frame)
     for y, z in ((-0.08, 0.45), (0.06, 0.82)):
         bar(M, (-0.97, y, z), (0.97, y, z), 0.07, "steel_dk")
         for x in (-0.95, 0.95):
-            bar(M, (x, y, z), (x, 0.2 - 0.17 * z, z), 0.05, "dark")
+            bar(M, (x, y, z), (x, 0.2 - 0.17 * z, z), 0.05, frame)
         for k in range(6):
             x, r = -0.75 + k * 0.3, 0.06 + k * 0.007
             bar(M, (x, y - 0.13, z + 0.03 + r), (x, y + 0.13, z + 0.03 + r), 0.03, "steel")
@@ -192,11 +179,21 @@ def kettlebell(M, x, y, r, colour):
 
 
 # ------------------------------------------------------------- fitness zones ----
-def rec_cardio(M):
-    treadmill(At(M, -1.2, 0))
-    elliptical(At(M, -0.2, 0.1))
-    bike(At(M, 0.65, 0.2))
-    rower(At(M, 1.35, -0.05))
+# Fitness Centre photos (active-living.ucalgary.ca/facilities/fitness-centres, 2023): long rows of one machine type,
+# red-framed dumbbell racks and benches
+def rec_treadmills(M):
+    for k in range(3):
+        treadmill(At(M, -1.2 + k * 1.2, 0))
+
+
+def rec_ellipticals(M):
+    for k in range(4):
+        elliptical(At(M, -1.35 + k * 0.9, 0.05))
+
+
+def rec_bikes(M):
+    for k in range(5):
+        bike(At(M, -1.44 + k * 0.72, 0))
 
 
 def rec_machines(M):
@@ -206,9 +203,9 @@ def rec_machines(M):
 
 
 def rec_free(M):
-    dumbbells(At(M, 0, 0.95))
+    dumbbells(At(M, 0, 0.95), "red")
     power_rack(At(M, -0.8, -0.45))
-    bench(At(M, 0.78, -0.5), rack=True)
+    bench(At(M, 0.78, -0.5), rack=True, frame="red")
 
 
 def rec_func(M):
@@ -223,7 +220,8 @@ def rec_func(M):
     disc(M, (-1.1, -0.5, 0.12), "x", 0.08, 0.7, "orange", n=8)
 
 
-MODELS = (rec_cardio, rec_machines, rec_free, rec_func, rec_mirror, rec_barre, rec_boulder, rec_climb)
+MODELS = (rec_treadmills, rec_ellipticals, rec_bikes, rec_machines, rec_free, rec_func, rec_mirror, rec_barre, rec_boulder,
+          rec_climb, rec_climb_top)
 VENUES = {"rec_redgym": courts.redgym, "rec_goldgym": courts.goldgym, "rec_jackgym": courts.jackgym,
           "rec_squash": courts.squash, "rec_racquet": courts.racquetball, "rec_pool": venues.pool,
           "rec_track": venues.track, "rec_oval": venues.oval, "rec_gymnastics": venues.gymnastics,

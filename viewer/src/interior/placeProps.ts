@@ -91,7 +91,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     const dx = to[0] - b.x, dz = to[1] - b.z;
     const sides = [[b.ux, b.uz, b.w, b.d], [-b.ux, -b.uz, b.w, b.d], [b.uz, -b.ux, b.d, b.w], [-b.uz, b.ux, b.d, b.w]];
     const [ux, uz, w, d] = sides.sort((p, q) => q[0] * dx + q[1] * dz - (p[0] * dx + p[1] * dz))[0];
-    return { f: { x: b.x, z: b.z, ux, uz }, w, d };
+    return { f: { x: b.x, z: b.z, ux, uz }, w, d, door: to };
   };
   /** Grid of spots over a w x d area, clear of doors. */
   const grid = (f: Frame, w: number, d: number, dx: number, dz: number, spot: (a: number, c: number, row: number) => void) => {
@@ -157,9 +157,11 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       atms.push(world(f, a, 0.35));
       put("atm_bank", f, a, 0.35, null, { c: brandColour(p.name) ?? "#8e9295" });
       sign(p, f, a, 0.5, 0.9, 1.66); // on top of the machine
-    } else if (isRec(p) && s) { // recProps.ts fits out the room
-      const { f, d } = room(s);
+    } else if (isRec(p) && s && s.kind !== "corridor") { // recProps.ts fits out the room
+      const { f, d, door } = room(s);
       header(p, f, 0, -d / 2 + (/climbing/i.test(p.name) ? 2.1 : 0.3), 3);
+      // its staffed front desk (outdoor-centre.ucalgary.ca: "the Fitness Centre front desk (KNB 154)"), inside the corridor door
+      if (/fitness centre/i.test(p.name)) [2.5, 3.5, 4.5].find((c) => put("desk", { x: door[0], z: door[1], ux: -f.ux, uz: -f.uz }, 0, c, s.poly, { turn: Math.PI }));
     }
     else if (p.kind === "vending") continue; // no vending place has a floor yet
     else if (s && s.kind !== "corridor") rooms.set(s, [...(rooms.get(s) ?? []), p]);
