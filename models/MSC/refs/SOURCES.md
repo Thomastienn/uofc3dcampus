@@ -1,7 +1,8 @@
-# MSC reference photo sources
+# MSC reference sources
 
-Committable photos only (free licences) live in this folder. View-only downloads live in
-`view_only/` (gitignored, never committed) and are listed below so they can be fetched again.
+Committable photos only (free licences) live in this folder. View-only material lives in
+`view_only/` (gitignored, never committed) and is listed below so it can be fetched again and
+its authors credited.
 
 | File | URL | Author | Licence |
 |---|---|---|---|
@@ -11,37 +12,31 @@ Footprint: OpenStreetMap way/4973040 ("MacEwan Student Centre"), (c) OpenStreetM
 Floor outlines in `../refpack/plans/` are derived from the University of Calgary wayfinding plans
 (`data/MSC.json`, (c) University of Calgary); only the derived outline plots are committed.
 
-Heights: City of Calgary Open Data, "3D Buildings - Citywide"
-(https://data.calgary.ca/resource/cchr-krqg.json, query `within_box(polygon, 51.0788, -114.1326,
-51.0776, -114.1308)`), struct_id 1557090, Open Government Licence - City of Calgary. Ground
-1109.22 m (E corner, model (57, -2)) to 1111.94 m (SE entrance, model (19, -34)); rooftop
-1129.63 m at model (-17, 14). Saved as `view_only/city_msc.json`.
+Heights: Natural Resources Canada, HRDEM 1 m mosaic, DSM and DTM (LiDAR Calgary 2020),
+https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dsm.tif and
+`-dtm.tif`, Open Government Licence - Canada. A 150 m window was read into
+`view_only/hrdem.npz`. Cross-check: City of Calgary Open Data "3D Buildings - Citywide"
+(https://data.calgary.ca/resource/cchr-krqg.json, struct_id 1557090), Open Government Licence -
+City of Calgary: rooftop 1129.63 m = the vault ridge.
 
-## View-only downloads (`view_only/`, gitignored)
+## View only (`view_only/`, gitignored)
 
-| File | URL | Licence | Used for |
+| File | Source | Licence | Used for |
 |---|---|---|---|
-| vo_fl_6040430028.jpg | https://www.flickr.com/photos/hhs/6040430028/ | All rights reserved | SE face frontal from the lawn; cmp `renders/view_only/cmp_vo_fl_6040430028.jpg` |
-| vo_fl_6039880827.jpg | https://www.flickr.com/photos/hhs/6039880827/ | All rights reserved | SE entrance close, oblique from the SW: tower and drum heights |
-| vo_fl_5461381121.jpg | https://www.flickr.com/photos/m_d_v_c_a/5461381121/ | All rights reserved | SE entrance in winter, steps and banners |
-| vo_fl_49718638591.jpg | https://www.flickr.com/photos/pokoroto/49718638591 | All rights reserved | SE face frontal in winter |
-| vo_fl_45744588634.jpg | https://www.flickr.com/photos/bencito_traveller/45744588634 | All rights reserved | SE face oblique from the lawn |
-| vo_fl_241195339.jpg | https://www.flickr.com/photos/chealion/241195339 | CC BY-NC 2.0 | wing corner, close |
-| vo_fl_1096683173.jpg, vo_fl_1097538234.jpg | https://www.flickr.com/photos/m_d_v_c_a/1096683173/, .../1097538234/ | All rights reserved | views out of a window; not used |
-| vo_cana_7-0004.jpg | https://cana.ca/get/files/image/galleries/7-0004.jpg (page https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre) | All rights reserved | aerial from the E, c. 1987; cmp `renders/view_only/cmp_vo_cana_7-0004.jpg` |
-| vo_cana_8-0007.jpg | https://cana.ca/get/files/image/galleries/8-0007.jpg | All rights reserved | interior atrium; not used |
-| vo_uc_hero.jpg | https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-04/MacHall_011A9013_4_5_fused_FE%20%283%29.jpg | All rights reserved | SE entrance from the plaza |
-| vo_mcec_campus2015.jpg | https://macewancentre.com/wp-content/uploads/2020/08/Campus2015-2522-PS68-LOW.jpg | All rights reserved | MacEwan Hall with MSC hidden by trees; not used |
-| vo_esri_sat.jpg | Esri World Imagery export, server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export, 150 m square, bboxSR/imageSR 3857 | Esri terms, view only | roof; overlay `renders/view_only/sat_overlay.jpg` |
-| c_MacEwan_Hall_mall_U_of_C_8393674154.jpg | https://commons.wikimedia.org/wiki/File:MacEwan_Hall_mall,_U_of_C_(8393674154).jpg | CC BY-SA 2.0 | interior atrium; not used |
-| c_UCalgaryTFDL.jpg | https://commons.wikimedia.org/wiki/File:UCalgaryTFDL.jpg (Jgcab) | CC BY-SA 4.0 | taken from the MSC E-corner patio (tables at F1-roof level); no MSC wall in view |
-| c_University_of_Calgary_Campus.jpg | https://commons.wikimedia.org/wiki/File:University_of_Calgary_Campus.jpg (Jgcab) | CC BY-SA 4.0 | campus view; MSC not legible |
-| c_UofC-Aerial.JPG | https://commons.wikimedia.org/wiki/File:UofC-Aerial.JPG (Qyd) | CC BY 2.5 | campus aerial; MSC too small |
-| city1.json, city_msc.json | https://data.calgary.ca/resource/cchr-krqg.json | OGL - City of Calgary | heights (above) |
+| sv_*.jpg | Google Street View: UC Geospatial panoramas (May-Jul 2026) and "Choose UCalgary" user panoramas (Oct 2022), opened as `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<h>&pitch=<p>&fov=<f>` | Google terms, view only | facades; cmps in `../renders/view_only/cmp_vo_sv_*.jpg` |
+| sat_z20*.jpg, tiles/ | Esri World Imagery tiles, zoom 20 (server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile) | Esri terms, view only | roof outlines and features; `../renders/view_only/cmp_vo_top.jpg` |
+| vo_fl_6040430028.jpg | https://www.flickr.com/photos/hhs/6040430028/ (hhs, 2011) | All rights reserved | SE frontal: storey bands |
+| hrdem.npz, ndsm_rot.npy | NRCan HRDEM (above) | OGL - Canada | heights, terrace outlines (`../renders/view_only/cls*.jpg`) |
+| city_msc.json | City of Calgary 3D Buildings (above) | OGL - City of Calgary | height cross-check |
 
-Searched without new MSC exterior results: Commons geosearch (300 m) and text search, Commons
-Category:University of Calgary, KartaView API (no photos within 200 m), Flickr search pages
-(text "macewan student centre", "mac hall university of calgary", "university of calgary macewan
-exterior"; thumbnails viewed, the useful ones are listed above), UCalgary Digital Collections
-(blocked by a bot check), Students' Union and MacEwan Centre pages, The Gauntlet (pages 404 or
-without images).
+Earlier view-only references used by the previous model (still credited): Flickr
+hhs/6039880827, m_d_v_c_a/5461381121, pokoroto/49718638591, bencito_traveller/45744588634,
+chealion/241195339 (CC BY-NC 2.0); CANA project photos 7-0004 and 8-0007
+(https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre); the UCalgary
+MacHall hero image; Wikimedia Commons "MacEwan Hall mall, U of C" (CC BY-SA 2.0), "UCalgaryTFDL"
+and "University of Calgary Campus" (Jgcab, CC BY-SA 4.0), "UofC-Aerial" (Qyd, CC BY 2.5).
+
+Searched without new free-licence MSC exterior photos: Commons geosearch (250 m) and text search
+(Dec 2026: only interiors, e.g. "Students Union University of Calgary Offices.jpg", CC0, and the
+"Meshwest Calgary" set, CC BY-SA 2.0); earlier by the previous model: KartaView (no imagery within
+200 m), Flickr search, UCalgary Digital Collections (bot check).
