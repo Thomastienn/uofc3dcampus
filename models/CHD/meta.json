@@ -4,26 +4,58 @@
     51.0764481,
     -114.1296185
   ],
-  "height_m": 31.0,
-  "triangles": 970,
-  "bytes": 19676,
-  "bytes_with_texture": 179808,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 30.2,
+  "triangles": 7300,
+  "bytes": 117040,
+  "bytes_with_texture": 297884,
+  "draw_calls": 8,
+  "materials": [
+    "cf_aggregate",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_rooftop_mech",
+    "cf_sandstone"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "CHD_md.glb",
+      "triangles": 3922,
+      "bytes": 70900,
+      "bytes_with_texture": 251744,
+      "draw_calls": 8,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_rooftop_mech",
+        "cf_sandstone"
+      ]
+    },
+    "lo": {
+      "file": "CHD_lo.glb",
+      "triangles": 2106,
+      "bytes": 39792,
+      "bytes_with_texture": 92250,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 2,
   "osm": null,
+  "name": "Craigie Hall Block D",
+  "storeys": 6,
   "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
   "footprint": "UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
-  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); F04-F06 overhang sits above the CHC roof."
+  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 overhang and P1 sit above the CHC roof (soffit 13.45 m)."
 }

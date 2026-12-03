@@ -1,10 +1,10 @@
-"""CHD (Craigie Hall Block D) mobile exterior on the shared trim sheet.
-Pipeline: models/_tools/TEMPLATE.md. References: refpack/REFS.md.
+"""CHD (Craigie Hall Block D) exterior with real depth and library PBR materials
+(models/_tools/REMODEL.md). References and [seen]/[plan]/[lidar]/[inferred] notes: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/CHD/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/CHD/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: CHD.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: CHD.blend, CHD.glb (hi), CHD_md.glb, CHD_lo.glb, meta.json, renders/.
 """
 
 import math
@@ -13,17 +13,18 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 2                        # committable reference photos in refs/
+REFS = 2                         # committable reference photos in refs/
 
-# Frame: no OSM ring for the block, so the origin is the centroid of the CHD plan outlines
-# (outlines.json). The plans match OSM way/4973053 "Craigie Hall" along every CHD wall.
+# Frame: no OSM ring for the block, so the origin is the centroid of the CHD plan outlines.
+# z 0 = F01 floor = 1108.7 m asl (data/floor_levels.json), 1.6 m above the LiDAR datum.
 # Geometry is laid out in slab coordinates: u along the slab (29.5 deg north of east, SW -> NE),
-# v across it (towards NNW).
+# v across it (towards NNW). The rotation keeps CCW rings CCW.
 AXIS = math.radians(29.5)
 _C, _S = math.cos(AXIS), math.sin(AXIS)
 
@@ -32,12 +33,21 @@ def xy(u, v):
     return (u * _C - v * _S, u * _S + v * _C)
 
 
-# CHC frame -> CHD frame (difference of the two plan-centroid origins, metres).
-CHC_D = (34.11, 27.93)
+def W(a, b):
+    return ak.Wall(xy(*a), xy(*b))
 
-# ref1_jgcab: CHC's SE-face window columns at its coping (13.4 m) and at grade, the same
-# points CHC fits on this photo (models/CHC/build.py), shifted into the CHD frame. Coplanar,
-# so fitted from a guess.
+
+def R(pts):
+    return [xy(*p) for p in pts]
+
+
+# ------------------------------------------------------------------ cameras ----
+# ref1_jgcab: CHC's SE-face window columns at its coping (13.4 m) and at grade, shifted into the
+# CHD frame, plus the P1 top corners and the slab's east fascia corner. mk.fit_camera on the
+# coplanar CHC points alone lands too far SW (P1 too small); this is a local scipy fit
+# (yaw/pitch/lens, roll 0) over all 13 points, rms 3.3 px. Extra points (u, v, z) -> px:
+# P1 (19.8, -1, 30.2) -> (310, 437), (28.1, -1, 30.2) -> (400, 424); fascia (20.1, -8.15, 26.2) -> (306, 447).
+CHC_D = (34.11, 27.93)
 _CS, _CAX = (-8.027, -23.755), (0.869, 0.495)
 _CU = [2.355 + 3.05 * k for k in range(5)]
 _REF1_PX = [(369.5, 566.5), (404, 567.5), (436.5, 567), (475.5, 566.5), (511.5, 565.5),
@@ -45,165 +55,193 @@ _REF1_PX = [(369.5, 566.5), (404, 567.5), (436.5, 567), (475.5, 566.5), (511.5, 
 _REF1_W = [(_CS[0] + _CAX[0] * u + CHC_D[0], _CS[1] + _CAX[1] * u + CHC_D[1], z)
            for z in (13.4, 0.0) for u in _CU]
 CAMERAS = {
-    "ref1_jgcab": (mk.fit_camera(_REF1_W, _REF1_PX, (614, 768),
-                                 guess=((54, -11, 1.6), (32, -7, 20), 33)), (614, 768)),
+    "ref1_jgcab": (((70.97, -37.91, 3.33), (36.34, -8.68, 24.45), 39.6), (614, 768)),
 }
-
+# Street View (UC Geospatial photospheres, May 2026), 1280 x 800 screenshots; z = LiDAR ground + 2.5.
+VIEWS = {
+    "sv_se": ak.sv_cam(-1.48, -28.8, 1.1, 345, 10, 75, (1280, 800)),
+    "sv_east": ak.sv_cam(55.1, -8.8, 1.1, 289, 10, 80, (1280, 800)),   # pano yaw off ~11 deg
+    "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 280.0), (768, 768)),   # 90 m square, Esri crop
+}
+LO_MERGE = {"cf_aggregate": "cf_precast_cream", "cf_sandstone": "cf_precast_cream",
+            "cf_mullion_black": "cf_glass_dark", "cf_mullion_silver": "cf_glass_dark",
+            "cf_rooftop_mech": "cf_roof_gravel"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Storeys: F01-F03 share CHC's floor levels (CHD F04 sits on the CHC roof); F04-F06 lower.
-# [CHC fit 4.35 m; ref1 fit puts the slab coping at ~26 m]
-ZF = [0.0, 4.35, 8.7, 13.05, 16.75, 20.45, 24.15]
-SLOT_TOP = ZF[-1] + 0.3         # top of the F06 windows between the piers [seen]
-ROOF = 25.0                     # slab roof; coping at ROOF + PAR [ref1 fit ~25.4 m]
-PAR = 0.4
-TOP = ROOF + PAR
-WEST_TOP = TOP + 1.0            # west stair/core block, a little above the slab [Esri, hero]
-P1_TOP = 31.0                   # P1 top [City 3D rooftop 1138.71 m, grade 1106.9-1108.8 m; ref1]
-CORNICE = (TOP - 0.9, 0.45)     # projecting fascia over the pier tops: bottom z, depth [seen]
-CHC_TOP = 13.4                  # CHC coping (models/CHC/build.py); the F04-F06 overhang sits above
-OVER_Z0 = CHC_TOP + 0.05
-BELOW = -0.5                    # walls run below grade to hide the sloping ground
-HEIGHT = P1_TOP
+AGG, CREAM, STONE = "cf_aggregate", "cf_precast_cream", "cf_sandstone"
+GLASS, BLACK, SILVER = "cf_glass_dark", "cf_mullion_black", "cf_mullion_silver"
+GRAVEL, MECH = "cf_roof_gravel", "cf_rooftop_mech"
 
-# Slab: pier faces at v = -8.1 (SE) and +6.3 (NW); 1.45 m window slots 0.35 m deep on a
-# 3.05 m bay [plan F01/F04 saw-tooth; seen ref1, hero, fl_5858424313].
-U_W, U_E = -21.2, 20.2          # slab ends (west core / east stair)
-V_S, V_N = -8.1, 6.3
-SLOTS = [-19.6 + 3.05 * k for k in range(12)]
-SLOT_W, SLOT_D = 1.45, 0.35
+ST = 4.35                        # storey: roof deck 26.0 / 6 [lidar]; CHC uses the same 4.35 [CHC fit]
+ZF = [ST * i for i in range(7)]
+ROOF = 26.0                      # gravel roof deck [lidar 27.6 above datum]
+TOP = 26.6                       # parapet / tooth tops [inferred]
+FASCIA = (25.4, 26.2, 0.5)       # projecting fascia: bottom, top, depth [seen SV, fl]
+BELOW = -1.8                     # SE ground is 1.6 m under F01 [lidar]; walls run a little lower
+WIN = (2.1, 3.5)                 # window sill/head above each floor in the slots [seen SV detail]
 
-# East end: glass stair on the SE face, stone core behind it, both up to the slab roof; the
-# shared wall with CHC runs (u, v) (24.66, -7.0) -> (24.30, 8.7), 5 cm+ short of the CHC wall.
-E_SE, E_NE = (24.66, -7.0), (24.30, 8.7)
-V_STAIR = -7.0
-V_CORE_N = 8.7
-U_NBUMP = 17.0                  # NE core bump on the NW face [plan F01, OSM]
-U_P1E = 28.1                    # F04-F06 overhang and P1 east face, over the CHC roof [plan]
-V_P1S, V_P1N = -1.0, 8.1
+# Slab: slot plane v -7.65 (SE) / 5.95 (NW), piers 0.4 proud; 1.4 m slots on a 3.05 m bay [plan]
+U_W, U_E = -21.3, 20.1
+V_S, V_N = -7.65, 5.95
+PIER_D, SLOT_W = 0.4, 1.4
+SE_SLOTS = [-18.85 + 3.05 * k for k in range(12)]      # slot centres [plan F01 saw-tooth]
+NW_SLOTS = [-15.8 + 3.05 * k for k in range(12)]       # [plan F04 saw-tooth, approx.]
 
-# West end: stair/core block; its west face stops 5 cm short of CHE (CHE wall at u = -25.7).
-U_WW = -25.65
-V_WS, V_WN = -4.4, 9.3
-U_WBUMP = -18.4                 # NW bump of the west core [plan F04, OSM]
-V_VEST = 12.3                   # F01 vestibule on the NW side [plan F01]
+# West core (glass stair on its SE face) [plan F04, seen SV]; west face 5 cm short of CHE.
+U_WW, V_WS, V_WN, U_WB = -25.65, -4.3, 9.3, -18.6
+U_VEST, V_VEST = -21.1, 12.3     # F01 vestibule NW of the core [plan F01]
 
-PIER = (0.90, 0.87, 0.80)       # beige exposed-aggregate piers [seen]
-BEIGE = (0.92, 0.89, 0.82)      # window slots [seen]
-STONE = (0.66, 0.63, 0.58)      # split-face stone on the east core [seen]
-LIGHT = (0.88, 0.88, 0.87)      # light-grey panels of the F04-F06 overhang [seen ref1, hero]
-GLASS = (0.85, 0.88, 0.9)
+# East core: glass stair on the SE face, stone behind; F04-F06 overhang over the CHC roof and the
+# P1 stone tower above [plan F04/P1, seen SV, ref1, fl]. East line stays 5+ cm off CHC.
+E_SE, E_NE = (24.66, -7.1), (24.30, 7.65)
+V_STAIR, V_P1S, V_CORE_N = -7.1, -1.0, 7.65
+U_CORE_W, U_P1E = 19.8, 28.1
+OVER_Z0 = 13.45                  # overhang soffit, just above the CHC roof (CHC coping 13.4)
+P1_ROOF, P1_TOP = 29.9, 30.2     # [lidar 31.8-31.9 above datum]
+
+PIER = (0.93, 0.92, 0.88)        # light grey-beige precast piers and fascia [seen SV, ref1]
+PANEL = (0.76, 0.8, 0.84)         # aggregate spandrel panels: grey-beige, less orange than the texture [seen SV]
+STONE_T = (0.62, 0.56, 0.5)      # brown-grey split-face stone [seen]
+LIGHT = (0.9, 0.9, 0.88)         # light panels of the overhang [seen SV east]
 
 
-def ring(pts):
-    return mk.ring([xy(u, v) for u, v in pts])
+HALVES = sorted(ZF[1:6] + [z + ST / 2 for z in ZF[:6]])   # transoms: floors and mid-storeys
 
 
-def wall(B, a, b):
-    return mk.Wall(B, xy(*a), xy(*b))
+def e_at(v):
+    return E_SE[0] + (E_NE[0] - E_SE[0]) * (v - E_SE[1]) / (E_NE[1] - E_SE[1])
 
 
-def bands(W, u0, u1, z0, z1, tile, tint):
-    """Wall patch from z0 to z1; tiles stack on their own height."""
-    W.quad(u0, u1, z0, z1, tile, tint=tint, stack=tile in mk.TRIM["tiles"])
+def within(zs, z0, z1):
+    return [z for z in zs if z0 + 0.1 < z < z1 - 0.1]
 
 
-def slotted(B, W, slots, z0):
-    """Pier facade: solid piers on the wall line, recessed window slots (u ranges on W)."""
-    edges = [0.0] + [x for s in slots for x in s] + [W.L]
-    for i in range(0, len(edges), 2):                       # piers between the slots
-        W.quad(edges[i], edges[i + 1], z0, TOP, "cream", tint=PIER)
-    d = (W.d[0], W.d[1], 0)
-    for a, b in slots:
-        W.quad(a, b, SLOT_TOP, TOP, "cream", tint=PIER)     # fascia above the slot
-        W.quad(a, b, z0, ZF[0], "cream", off=-SLOT_D, tint=BEIGE)
-        for k in range(6):
-            W.quad(a, b, ZF[k], ZF[k + 1], "ribbon_window", off=-SLOT_D, tint=BEIGE)
-        W.quad(a, b, ZF[6], SLOT_TOP, "cream", off=-SLOT_D, tint=BEIGE)
-        for u, s in ((a, 1), (b, -1)):                      # jambs face into the slot
-            pts = [W.p(u, 0, z0), W.p(u, -SLOT_D, z0), W.p(u, -SLOT_D, SLOT_TOP), W.p(u, 0, SLOT_TOP)]
-            B.face(pts, B.uv_flat("cream", pts), PIER, facing=tuple(c * s for c in d))
-        W.hquad(a, b, -SLOT_D, 0, SLOT_TOP, "cream", up=False)   # soffit
-    W.box(0, W.L, CORNICE[0], TOP, 0, CORNICE[1], "cream")
+def slab_face(K, w, centres, b1, tall_top):
+    """Pier/slot facade on the slot plane: piers (lo), panels + recessed windows per storey,
+    fascia with a tooth over every pier, wall line up to TOP between the teeth."""
+    slots = sorted((c - SLOT_W / 2, c + SLOT_W / 2) for c in centres)
+    edges = [0.0] + [x for s in slots for x in s] + [w.L]
+    z_pier = FASCIA[0] + 0.1                                   # into the fascia (no shared plane)
+    with K.tinted(PIER):
+        for a, b in zip(edges[::2], edges[1::2]):
+            w.box(K, "lo", CREAM, a, b, BELOW, z_pier, 0, PIER_D)
+            w.box(K, "lo", CREAM, a, b, FASCIA[1] - 0.01, TOP - 0.02, 0, FASCIA[2])   # tooth
+        w.box(K, "lo", CREAM, 0, w.L, FASCIA[0], FASCIA[1], 0, FASCIA[2])
+        for a, b in zip(edges[1::2], edges[2::2]):             # wall line between the teeth
+            w.quad(K, "lo", CREAM, a, b, FASCIA[1], TOP)
+    for i, (a, b) in enumerate(slots):
+        rows = [(z + WIN[0], z + WIN[1]) for z in ZF[:6]]
+        if tall_top:
+            rows[-1] = (ZF[5] + 1.5, ZF[5] + WIN[1])           # taller F06 windows [seen fl, ref1]
+        if b1 and 2 <= i <= 9:
+            rows.insert(0, (-1.25, -0.45))                     # B1 windows over the low SE grade [seen SV]
+        with K.tinted(PANEL):
+            ak.punched(K, w, BELOW, z_pier, AGG, [(a + 0.08, b - 0.08, z0, z1) for z0, z1 in rows], GLASS,
+                       depth=0.15, mullion=0.7, frame=BLACK, sill=AGG, u0=a, u1=b, mtag="hi")
 
 
-def box_walls(B, pts, z0, z1, tiles, skip=()):
-    """Walls of a CCW (u, v) ring; tiles[i] = (tile, tint) per edge, edges in skip omitted."""
-    for i, (a, b) in enumerate(zip(pts, pts[1:] + pts[:1])):
-        if i not in skip:
-            bands(wall(B, a, b), 0, None, z0, z1, *tiles[i])
+def stone_wall(K, w, z0, z1, u0=0.0, u1=None):
+    with K.tinted(STONE_T):
+        w.quad(K, "lo", STONE, u0, w.L if u1 is None else u1, z0, z1)
+
+
+def glazed(K, w, z0, z1, frame, jamb, mat, tint, transoms, mullion=1.3):
+    """Full-height glazed stair: curtain between solid jambs, solid band above and below."""
+    with K.tinted(tint):
+        w.quad(K, "lo", mat, 0, jamb, BELOW, TOP)
+        w.quad(K, "lo", mat, w.L - jamb, w.L, BELOW, TOP)
+        w.quad(K, "lo", mat, jamb, w.L - jamb, BELOW, z0)
+        w.quad(K, "lo", mat, jamb, w.L - jamb, z1, TOP)
+    ak.curtain(K, w, z0, z1, GLASS, frame, jamb, w.L - jamb, mullion=mullion, transoms=within(transoms, z0, z1))
 
 
 def build():
-    B = mk.Builder()
+    K = ak.Kit()
+    K.tint[GRAVEL] = (0.85, 0.84, 0.82)
+    floors, halves = ZF[1:6], HALVES
 
-    # Main block: slab + east stair/core, grade to the slab coping.
-    main = [(U_W, V_S), (U_E, V_S), (U_E, V_STAIR), E_SE, E_NE, (U_NBUMP, V_CORE_N),
-            (U_NBUMP, V_N), (U_WBUMP, V_N), (U_WBUMP, V_WN), (U_W, V_WN)]
-    W = [wall(B, a, b) for a, b in zip(main, main[1:] + main[:1])]
-    slotted(B, W[0], [(s - U_W, s - U_W + SLOT_W) for s in SLOTS], BELOW)
-    slotted(B, W[6], [(U_NBUMP - s - SLOT_W, U_NBUMP - s) for s in SLOTS[1:]], BELOW)
-    bands(W[1], 0, None, BELOW, TOP, "cream_precast", PIER)                 # step to the stair
-    st = W[2]                                                               # glass stair, SE face
-    bands(st, 0, 0.5, BELOW, TOP, "brick_buff", STONE)
-    bands(st, st.L - 0.5, st.L, BELOW, TOP, "brick_buff", STONE)
-    bands(st, 0.5, st.L - 0.5, BELOW, ZF[1], "storefront", (1, 1, 1))
-    bands(st, 0.5, st.L - 0.5, ZF[1], TOP, "curtain_grey", GLASS)
-    bands(W[3], 0, None, BELOW, TOP, "brick_buff", STONE)                  # east face (over CHC)
-    cn = W[4]                                                               # NE core, NW face
-    bands(cn, 0, 2.0, BELOW, TOP, "brick_buff", STONE)
-    bands(cn, 2.0, 4.6, BELOW, TOP, "curtain_grey", GLASS)
-    bands(cn, 4.6, None, BELOW, TOP, "brick_buff", STONE)
-    bands(W[5], 0, None, BELOW, TOP, "brick_buff", STONE)
-    for i in (7, 8, 9):                                                     # west-core bump, slab end
-        bands(W[i], 0, None, BELOW, TOP, "cream_precast", PIER)
-    mk.parapet(B, ring(main), ROOF, h=PAR, t=0.3, outer=None, inner="cream", cap="concrete",
-               roof="roof_gravel")
+    # Slab faces [plan, seen SV 2026-05 (SE), fl 2011 (NW)].
+    slab_face(K, W((U_W, V_S), (U_E, V_S)), [c - U_W for c in SE_SLOTS], True, True)
+    slab_face(K, W((U_CORE_W, V_N), (U_WB, V_N)), [U_CORE_W - c for c in NW_SLOTS], False, True)
+    with K.tinted(PIER):                                        # slab ends, NW bump of the west core
+        W((U_W, V_WS), (U_W, V_S)).quad(K, "lo", CREAM, 0, V_WS - V_S, BELOW, TOP)
+        W((U_E, V_S), (U_E, V_STAIR)).quad(K, "lo", CREAM, 0, V_STAIR - V_S, BELOW, TOP)
+        W((U_WB, V_N), (U_WB, V_WN)).quad(K, "lo", CREAM, 0, V_WN - V_N, BELOW, TOP)
 
-    # West stair/core block; its SE face below the slab coping is inside the main block.
-    wc = [(U_WW, V_WS), (U_W, V_WS), (U_W, V_WN), (U_WW, V_WN)]
-    cream = ("cream_precast", PIER)
-    box_walls(B, wc, BELOW, WEST_TOP, [cream] * 4, skip=(1,))
-    bands(wall(B, wc[1], wc[2]), 0, None, TOP, WEST_TOP, *cream)
-    B.poly(ring(wc), WEST_TOP, "roof_gravel")
-    vest = [(U_WW, V_WN), (U_W, V_WN), (U_W, V_VEST), (U_WW, V_VEST)]     # F01 vestibule
-    box_walls(B, vest, BELOW, ZF[1], [cream, cream, ("storefront", (1, 1, 1)), cream], skip=(0,))
-    B.poly(ring(vest), ZF[1], "roof_gravel")
+    # West core: glass stair on the SE face (silver frames), cream precast elsewhere [seen SV, inferred].
+    glazed(K, W((U_WW, V_WS), (U_W, V_WS)), 0.0, 25.2, SILVER, 0.45, CREAM, (1, 1, 1), halves, 1.4)
+    W((U_WW, V_WN), (U_WW, V_WS)).quad(K, "lo", CREAM, 0, V_WN - V_WS, BELOW, TOP)
+    wn = W((U_WB, V_WN), (U_WW, V_WN))
+    wn.quad(K, "lo", CREAM, 0, wn.L, BELOW, TOP)
+    # F01 vestibule [plan F01]: glazed NW front [inferred].
+    vest = R([(U_WW, V_WN), (U_VEST, V_WN), (U_VEST, V_VEST), (U_WW, V_VEST)])
+    vw = ak.walls(vest)
+    vw[1].quad(K, "lo", CREAM, 0, vw[1].L, BELOW, 4.0)
+    vw[3].quad(K, "lo", CREAM, 0, vw[3].L, BELOW, 4.0)
+    vw[2].quad(K, "lo", CREAM, 0, vw[2].L, BELOW, 0.0)
+    vw[2].quad(K, "lo", CREAM, 0, vw[2].L, 3.3, 4.0)
+    ak.curtain(K, vw[2], 0.0, 3.3, GLASS, SILVER, mullion=1.5, transoms=[2.6])
+    ak.parapet(K, vest, 3.7, 0.3, CREAM, CREAM, GRAVEL)
 
-    # F04-F06 overhang above the CHC roof; west face is against the core (hidden).
-    def e_at(v):
-        return E_SE[0] + (E_NE[0] - E_SE[0]) * (v - E_SE[1]) / (E_NE[1] - E_SE[1])
-    ov = [(e_at(V_P1S), V_P1S), (U_P1E, V_P1S), (U_P1E, V_P1N), (e_at(V_P1N), V_P1N)]
-    lt = ("stucco", LIGHT)
-    box_walls(B, ov, OVER_Z0, TOP, [lt] * 4, skip=(3,))
-    B.poly(ring(ov), OVER_Z0, "grey_mid", up=False)
+    # East glass stair on the SE face (black frames) between stone jambs [seen ref1, SV].
+    glazed(K, W((U_E, V_STAIR), E_SE), 0.0, 25.4, BLACK, 0.5, STONE, STONE_T, halves, 1.15)
+    ov_s = (e_at(V_P1S), V_P1S)
+    stone_wall(K, W(E_SE, ov_s), BELOW, TOP)                    # east face of the stair [seen SV]
+    stone_wall(K, W(ov_s, E_NE), BELOW, OVER_Z0 + 0.3)          # behind CHC (hidden)
+    # Overhang over CHC: light panels SE/E [seen SV east], stone on the NW [seen fl].
+    for w in (W(ov_s, (U_P1E, V_P1S)), W((U_P1E, V_P1S), (U_P1E, V_CORE_N))):
+        with K.tinted(LIGHT):
+            w.quad(K, "lo", CREAM, 0, w.L, OVER_Z0, ROOF)
+            for z in floors[3:]:
+                ak.band(K, w, z - 0.05, z + 0.05, 0.04, CREAM, 0.02, w.L - 0.02)
+        stone_wall(K, w, ROOF, P1_TOP)
+    K.poly("lo", CREAM, R([ov_s, (U_P1E, V_P1S), (U_P1E, V_CORE_N), E_NE]), OVER_Z0, up=False)
+    # NW face of the east core and P1: stone with a full-height glass strip [seen fl].
+    wcn = W((U_P1E, V_CORE_N), (U_CORE_W, V_CORE_N))
+    g0, g1, gz0, gz1 = wcn.L - 3.8, wcn.L - 0.8, 4.4, 29.0      # strip at u 20.6..23.6
+    stone_wall(K, wcn, OVER_Z0, P1_TOP, 0, U_P1E - E_NE[0])
+    stone_wall(K, wcn, BELOW, P1_TOP, U_P1E - E_NE[0], g0)
+    stone_wall(K, wcn, BELOW, P1_TOP, g1, wcn.L)
+    stone_wall(K, wcn, BELOW, gz0, g0, g1)
+    stone_wall(K, wcn, gz1, P1_TOP, g0, g1)
+    ak.curtain(K, wcn, gz0, gz1, GLASS, BLACK, g0, g1, mullion=1.5, transoms=within(halves + [27.5], gz0, gz1))
+    stone_wall(K, W((U_CORE_W, V_CORE_N), (U_CORE_W, V_N)), BELOW, P1_TOP)
+    # P1 above the roof: west and SE faces, louvred plant panel at its SW corner [seen ref1, SV].
+    stone_wall(K, W((U_CORE_W, V_N), (U_CORE_W, V_P1S)), ROOF, P1_TOP)
+    p1s = W((U_CORE_W, V_P1S), ov_s)
+    stone_wall(K, p1s, ROOF, P1_TOP)
+    with K.tinted((0.55, 0.5, 0.45)):
+        p1s.box(K, "md", MECH, 0.4, 3.4, ROOF + 0.6, P1_TOP - 0.6, 0, 0.05)
+        for z in [ROOF + 0.8 + 0.25 * i for i in range(10)]:
+            p1s.box(K, "hi", MECH, 0.4, 3.4, z, z + 0.04, 0.05, 0.14)
+    p1 = R([(U_CORE_W, V_P1S), (U_P1E, V_P1S), (U_P1E, V_CORE_N), (U_CORE_W, V_CORE_N)])
+    ak.parapet(K, p1, P1_ROOF, P1_TOP - P1_ROOF, STONE, STONE, GRAVEL, t=0.25)
 
-    # P1: stone stair/lift tower over the east core and the overhang, louvred box at its SW
-    # corner [seen ref1, fl_5858424313].
-    p1 = [(U_E, V_P1S), (U_P1E, V_P1S), (U_P1E, V_P1N), (U_E, V_P1N)]
-    box_walls(B, p1, TOP, P1_TOP, [("brick_buff", STONE)] * 4)
-    B.poly(ring(p1), P1_TOP, "roof_membrane")
-    lv = wall(B, p1[0], p1[1])
-    lv.quad(0.2, 3.0, TOP + 0.3, P1_TOP - 0.3, "louvre_mech", off=0.03, tint=(0.6, 0.6, 0.6))
-    return mk.finish(B, CODE)
+    # Main roof: gravel inside a cream coping [seen Esri]; one ring for slab, cores and stair.
+    roof = R([(U_W, V_S), (U_E, V_S), (U_E, V_STAIR), E_SE, ov_s, (U_CORE_W, V_P1S), (U_CORE_W, V_N),
+              (U_WB, V_N), (U_WB, V_WN), (U_WW, V_WN), (U_WW, V_WS), (U_W, V_WS)])
+    ak.parapet(K, roof, ROOF, TOP - ROOF, CREAM, CREAM, GRAVEL)
+    # Long glazed ridge strip on the slab roof, SE of the centre line, framed by cross bars [seen Esri].
+    ak.skylight(K, R([(-13.0, -2.7), (16.5, -2.7), (16.5, -1.3), (-13.0, -1.3)]), ROOF, 0.45, GLASS, CREAM)
+    sw = W((-13.0, -2.7), (16.5, -2.7))
+    for k in range(1, 20):
+        u = k * sw.L / 20
+        sw.box(K, "hi", CREAM, u - 0.12, u + 0.12, ROOF + 0.44, ROOF + 0.52, -1.4, 0, back=True)
+    # NE F01 bump on the east core [plan F01].
+    nb = R([(U_CORE_W + 0.1, V_CORE_N), (E_NE[0], V_CORE_N), (E_NE[0], 8.9), (U_CORE_W + 0.1, 8.9)])
+    for w in ak.walls(nb)[1:]:
+        stone_wall(K, w, BELOW, 4.2)
+    K.poly("lo", GRAVEL, nb, 4.2)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm_crosscheck="way/4973053 (Craigie Hall, whole complex)",
-                         footprint="UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
-                         notes="Block D only; ends 5 cm short of CHE (W) and CHC (E); "
-                               "F04-F06 overhang sits above the CHC roof.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Craigie Hall Block D", storeys=6,
+                  osm_crosscheck="way/4973053 (Craigie Hall, whole complex)",
+                  footprint="UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
+                  notes="Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 "
+                        "overhang and P1 sit above the CHC roof (soffit 13.45 m).")
 
 
 if __name__ == "__main__":
