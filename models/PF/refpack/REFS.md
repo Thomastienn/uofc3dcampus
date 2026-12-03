@@ -9,7 +9,7 @@ Marks: **[seen]** = visible in a listed photo. **[plan]** = read from the
 floor plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4976658
-(51.0774158, -114.1269645), z = 0 at the F01 floor.
+(51.0774158, -114.1269645), z = 0 at the SW plaza grade (NRCan HRDEM 1105.74 m asl); S/E grade +1.6 m, N +4.7 m.
 
 ## Photos
 
@@ -18,16 +18,22 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 | ../refs/ref1_aerial.jpg | CC BY 2.5 (Qyd, Wikimedia Commons) | winter oblique aerial from the SSW, ~36 deg down, 400 x 260 crop | SW end and the SE face of the bar: 4 storeys of salmon brick down to a light F01-F02 base on the SW head and the SE face SW half; NE half: lower brick terraces (podium + F03) in front of the bar's SE face; light grey roofs; sloped green glazing on the bar's NW side (SW half) and on the NE half roof; round rooftop units on the SW half; Education Tower and EDC beside it |
 | ../refs/view_only/vo_ucalgary_hero.jpg | all rights reserved (UCalgary / Dave Brown) | SW end (frontal) + SE face receding right, from the SSW at ~4 m, ~30 m | 4 storeys. F01-F02: light warm-grey precast frame (piers + deep beam) with large recessed glazing and a 2-storey glazed entrance recess 12-16 m from the W corner. F03-F04: pink-beige brick (mean RGB about 204,178,165) with 8 punched blue-green windows per row on the end face, equal storey pitch. SE face: precast colonnade under brick, 4 storeys for ~50 m, then a lower 3-storey brick wing at far right (NE half) |
 | ../refs/view_only/vo_ancillary.jpg | all rights reserved (UCalgary Ancillary) | SW end, frontal, from the plaza | confirms 8 windows per row, precast F01-F02 with a recessed glazed entrance, flat plaza at grade |
+| ../refs/view_only/vo_sv_sw.jpg | Google Street View 2014, view only | SW end from the plaza pano (model -55.4,-68.2), heading 35 | salmon-pink brick F03-F04, 8 punched blue-green windows per row, light precast base with glazed entrance; no red-brown brick, no grey ribbon bands |
+| ../refs/view_only/vo_sv_se.jpg | Google Street View 2026 (UC Geospatial), view only | SE base | cream precast frame F01-F02 with teal glazing under the brick |
 | ../refs/view_only/vo_esri_aerial.jpg | Esri terms | roof, top-down | roofs on three levels match the plan outlines within ~1-2 m; two green glazed skylights; small rooftop units; level-02 link S to EDC |
 
 Not PF: `vo_kv_205625743.jpg` (KartaView, geotag 90 m S of PF, heading unreliable) shows the
 salmon fan-shaped Murray Fraser Hall, not PF. The other UCalgary hero images in `view_only/`
 are interiors or graphics.
 
-Coverage per face: SW end [seen: ref1, hero, ancillary]; SE face, both halves [seen: ref1,
+Coverage per face: SW end [seen: ref1, hero, ancillary, SV 2014]; SE face, both halves [seen: ref1,
 hero]; roof [seen: ref1, Esri]; NW face and NE end [inferred] (no photo found).
 
-Photo-measured heights: hero (camera fitted on the bar's S and W corners) shows F03 and F04
+Heights (current): NRCan HRDEM 1 m LiDAR (`models/_tools/lidar_heights.py PF`): podium roof 10.9, F03 roof 15.3,
+bar roof 19.7 (SW part) and 21.1 (NE of ~74 m along), NE ridge skylight to 25.4, NW sloped glazing
+16-24.3, rooftop units ~22. These replace the photo-measured heights below (which were ~4 m low).
+
+Old photo-measured heights: hero (camera fitted on the bar's S and W corners) shows F03 and F04
 with equal storey pitch, 4.0 m each when the roof is at 16.5 m and the brick starts at 8.5 m;
 the precast base below is at least as tall as the two brick storeys (ground cut off), so
 F01 + F02 = 8.5 m is kept. ref1 (camera fitted on 5 bar points, rms 5 px, ~2.2 px/m) agrees
@@ -49,29 +55,19 @@ Placement: F01/F02 footprints match OSM (IoU 0.91, centroid offset (-2.6,-0.9) m
 the extra links). F03/F04 lie inside OSM and agree with the aerial roof steps. No correction
 applied.
 
-## Massing summary
+## Massing summary (build.py, archkit)
 
-- **Podium F01-F02** [plan, seen]: OSM ring, z 0-8.5. Where the 4-storey walls rise flush from
-  the ground (bar SW head, SE 29 deg wall, NE end) the base is light precast with punched and
-  recessed glazing [seen SW, SE; NE end inferred]; a 2-storey glazed entrance on the SW end,
-  u 12-16.5 m of the S edge [seen hero]. Where the podium stands free with a terrace above
-  (SE side of the NE half, NW side) it is salmon brick with punched windows and a brick parapet
-  to 9.3 [seen SE ref1 + hero far right; NW inferred].
-- **F03** [plan, seen]: the F03 outline, z 8.5-12.5, salmon brick [seen ref1, hero].
-- **Bar F04** [plan, seen]: 23.7 x 116 m at 44 deg, 4 storeys, z to 16.5, parapet to 17.3,
-  brick F03-F04 [seen].
-- **Storey heights**: F03, F04 4.0 m [seen, hero ratio]; F01 4.5 + F02 4.0 [inferred split,
-  total consistent with hero and ref1].
-- **Colours**: brick `brick_punched_buff` tinted (0.93, 0.9, 1.0) toward the hero's pink-beige;
-  roofs `roof_membrane` x 0.86 light grey [seen ref1, Esri].
-- **Skylights** [seen aerial, ref1]: sloped glazing on the bar's NW face over the F03 roof, along
-  19-39 m from the SW corner, 5 m deep; raised glazed box 19 x 7 x 1.6 m on the bar roof,
-  along 73-92 m, 6-13 m in from the SE edge.
-- **Links** [plan]: level-02 bridge S to EDC (z 4.5-8.5, curtain_grey, cladding [inferred]);
-  F01 W link and N stub as 1-storey precast boxes [inferred height].
+- **Podium F01-F02** [plan, seen]: OSM ring, z 0-10.8 (F02 at 5.4 [inferred]). Light precast with
+  recessed glazing where the bar/F03 walls rise flush; 2-storey glazed SW entrance u 12-16.5 m
+  [seen hero, SV]. Elsewhere salmon brick with punched windows, brick parapet +0.6.
+- **F03**: F03 outline, z 10.8-15.2, salmon brick. **Bar**: SW part to 19.6, NE part (past 74 m) to 21.0 [lidar].
+- **Colours**: `cf_brick_buff` tinted (1.0, 0.9, 0.97) toward the salmon-pink seen [SV, hero].
+  The audit's "deep red-brown brick with grey ribbon windows" is not borne out by SV 2014/2026.
+- **Skylights** [ref1, Esri, lidar]: NW sloped glazing along 20-43 m; NE gabled roof light along
+  75-95 m by the SE edge; two round rooftop units.
+- **Links**: level-02 pedway S to EDC (z 5.4-9.8, precast [inferred cladding]).
 
 ## Not modelled
 
-Column notches of the F01 colonnade, round rooftop units (seen ref1, small), the raised plaza
-and railing W of the SW entrance, entrance canopies and signs (unseen
-positions), the B1 level.
+F01 W link to Murray Fraser Hall (the "white glazed SW box": no photo evidence) and the N stub
+(F01 only, N grade +4.7 m), column notches, raised plaza and railing, canopies and signs, B1.

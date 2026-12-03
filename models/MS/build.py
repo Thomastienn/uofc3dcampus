@@ -49,7 +49,7 @@ CORE_UP = 1.5                   # E/W end cores rise above the parapet [seen E]
 Z_POD = 4.8                     # N corridor band / E wing roof
 HEIGHT = Z_PH
 
-PINK = (0.97, 0.87, 0.93)       # pinkish-beige precast [seen]
+PINK = (0.93, 0.9, 0.92)        # warm grey-beige precast, browner than pink [seen SV 2023 N]
 ROOF = (0.74, 0.7, 0.64)       # tan roof panels [seen]
 # Penthouse: the old P1 sheet placement. The fixed layout.json moves P1 4.3 m W, which drops the
 # City 3D roof max (-2, -3) and the fitted drone point (1.1, -3.5) off the box, so it is kept here.
