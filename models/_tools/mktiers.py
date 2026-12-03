@@ -1,7 +1,7 @@
 """hi/md/lo LOD tiers and <CODE>.blend for modelkit models (one trim material, models/_tools/TEMPLATE.md).
 
 mk.Builder stores B.tag on every face it makes ("lo": all tiers, "md": md and hi, "hi": hi only), as
-the int face attribute `tier`. After mk.finish(B, code):
+the int face attribute `tier` (`with mt.tier(B, "md"): ...` sets it for a block). After mk.finish(B, code):
 
     bud, lods = mt.export(obj, out, code, max_tris, max_bytes)
     mk.write_meta(out, code, O, height, bud, refs, lods=lods, ...)
@@ -11,6 +11,7 @@ hi object; the `tier` attribute marks what md/lo drop).
 shortcut: md/lo keep the AO baked on hi, so dropped detail still shades them; bake per tier if it shows.
 """
 
+import contextlib
 import os
 
 import bmesh
@@ -19,6 +20,16 @@ import bpy
 import modelkit as mk
 
 LIMITS = {"md": 12_000, "lo": 3_000}    # triangles, as archkit.LIMITS
+
+
+@contextlib.contextmanager
+def tier(B, tag):
+    """Faces B makes inside the block get LOD tier `tag`; the old B.tag comes back after."""
+    old, B.tag = B.tag, tag
+    try:
+        yield
+    finally:
+        B.tag = old
 
 
 def tier_object(obj, tier):

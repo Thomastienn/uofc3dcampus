@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.dirname(HERE)
 ROOT = os.path.dirname(MODELS)
 sys.path.insert(0, os.path.join(MODELS, "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 # ------------------------------------------------------------- frame ----
@@ -60,13 +61,12 @@ def frame(folder, way):
 
 
 def run(code, out, O, build, height, refs, cameras, render, **extra):
-    """Standard pipeline: build, export, meta, keep work.blend, render."""
+    """Standard pipeline: build, export hi/md/lo and <CODE>.blend (models/_tools/mktiers.py), meta, render."""
     import bpy
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(out, f"{code}.glb"))
-    meta = mk.write_meta(out, code, O, height, mk.budget(path, 10000, 250_000), refs, **extra)
-    keep_blend(out)
+    bud, lods = mt.export(obj, out, code, 10000, 250_000)
+    meta = mk.write_meta(out, code, O, height, bud, refs, lods=lods, **extra)
     if render:
         mk.render_setup()
         mk.render(os.path.join(out, "renders", "overview.png"), mk.overview_cam(O, height), (960, 720))
@@ -114,7 +114,8 @@ def wall_base(W, skirt, top, tint=WALL):
 
 
 def pier(W, u, z0, z1, w=0.45, d=0.25):
-    W.box(max(u - w / 2, 0), min(u + w / 2, W.L), z0, z1, 0, d, PIER)
+    with mt.tier(W.B, "md"):
+        W.box(max(u - w / 2, 0), min(u + w / 2, W.L), z0, z1, 0, d, PIER)
 
 
 def long_face(W, skirt):
@@ -124,7 +125,8 @@ def long_face(W, skirt):
     bay = W.L / n
     for i in range(n):
         u0, u1 = i * bay + 0.38, (i + 1) * bay - 0.38
-        W.quad(u0, u1, 0.2, 0.95, "glass_black", off=0.03)
+        with mt.tier(W.B, "md"):
+            W.quad(u0, u1, 0.2, 0.95, "glass_black", off=0.03)
         for z0, z1 in sill_rows():
             window(W, u0, u1, z0, z1)
     for i in range(n + 1):
@@ -134,11 +136,12 @@ def long_face(W, skirt):
 def panel_strip(W, u0, u1, z0=BASE):
     """Red / dark / teal infill panels of the stair glazing [seen vo_ucal_ka_exterior]."""
     mid = (u0 + u1) / 2
-    for k in range(14):
-        za, zb = z0 + (ROOF - z0) * k / 14, z0 + (ROOF - z0) * (k + 1) / 14
-        for (a, b), c in zip(((u0, mid), (mid, u1)), PANELS[k % len(PANELS)]):
-            W.quad(a + 0.05, b - 0.05, za + 0.07, zb - 0.07, "neutral" if c == RED else "glass_pale",
-                   off=0.05, tint=c, fit=True)
+    with mt.tier(W.B, "md"):
+        for k in range(14):
+            za, zb = z0 + (ROOF - z0) * k / 14, z0 + (ROOF - z0) * (k + 1) / 14
+            for (a, b), c in zip(((u0, mid), (mid, u1)), PANELS[k % len(PANELS)]):
+                W.quad(a + 0.05, b - 0.05, za + 0.07, zb - 0.07, "neutral" if c == RED else "glass_pale",
+                       off=0.05, tint=c, fit=True)
     W.quad(u0, u1, z0, ROOF, "grey_dark", off=0.025)
 
 
@@ -161,8 +164,9 @@ def short_face(W, skirt):
 def louvres(W, z0, z1, n=3):
     gap = (W.L - 1.2) / n
     for i in range(n):
-        W.quad(0.6 + i * gap + 0.25, 0.6 + (i + 1) * gap - 0.25, z0, z1, "louvre_mech", off=0.03,
-               tint=(0.7, 0.7, 0.7), fit=True)
+        with mt.tier(W.B, "hi"):
+            W.quad(0.6 + i * gap + 0.25, 0.6 + (i + 1) * gap - 0.25, z0, z1, "louvre_mech", off=0.03,
+                   tint=(0.7, 0.7, 0.7), fit=True)
 
 
 def junction_face(W, skirt, door):
@@ -220,7 +224,8 @@ def hall(B, pts, skirt, core, wings, ends, long, doors, plant, pent_top=PENT_TOP
     pent = [(cx + (x - cx) * 0.68, cy + (y - cy) * 0.68) for x, y in hexa]
     mk.extrude(B, pent, [(CORE_TOP - 0.2, pent_top, "cream_precast", WALL)], roof="roof_gravel")
     for x, y, w, d, a, top in plant:
-        mk.prism(B, mk.rect(x, y, w, d, a), pent_top, top, "louvre_mech", "grey_mid")
+        with mt.tier(B, "md"):
+            mk.prism(B, mk.rect(x, y, w, d, a), pent_top, top, "louvre_mech", "grey_mid")
 
 
 # ------------------------------------------------------------- BUILD ----

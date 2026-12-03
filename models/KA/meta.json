@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 2,
   "osm": "way/25619423",
+  "lods": {
+    "md": {
+      "file": "KA_md.glb",
+      "triangles": 2019,
+      "bytes": 36640,
+      "bytes_with_texture": 196772,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "KA_lo.glb",
+      "triangles": 991,
+      "bytes": 21400,
+      "bytes_with_texture": 181532,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Kananaskis Hall",
   "levels": {
     "roof_z": 20.9,
