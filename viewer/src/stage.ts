@@ -6,6 +6,8 @@ import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { apart, grow } from "./map/declutter";
 import { terrain, type TerrainFile } from "./map/terrain";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
+import { sunShadows } from "./shadows";
+import { skyEnvironment } from "./sky";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -23,7 +25,7 @@ export function stage(app: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: LEVELS[level].msaa && dprOf(level) < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(dprOf(level));
   renderer.setSize(innerWidth, innerHeight);
-  // the scene is static, so the sun's shadow map renders only when exteriors load or toggle, not every frame
+  // the scene is static, so the sun's shadow map renders only when exteriors load or toggle or the shadow fit moves, not every frame
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   // Neutral keeps colours close to sRGB but stops sunlit faces clipping to white
@@ -49,11 +51,6 @@ export function stage(app: HTMLElement) {
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyTex;
-  // the sky also lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
-  const envTex = skyTex.clone();
-  envTex.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
-  scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
   scene.fog = fog;
@@ -72,14 +69,11 @@ export function stage(app: HTMLElement) {
   sun.shadow.mapSize.setScalar(LEVELS[level].shadow);
   sun.shadow.bias = -0.0005;
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
-  scene.add(sun);
-  /** Fit the sun's shadow camera to a square of half-size r around the origin. */
-  function fitShadow(r: number) {
-    sun.position.setLength(r * 2);
-    Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 });
-    sun.shadow.camera.updateProjectionMatrix();
-    if (ground3d.flat) shadowCatcher.scale.setScalar(r * 2);
-  }
+  scene.add(sun, sun.target); // the target moves with the shadow fit
+  const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
+  // a physical sky lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
+  scene.environment = skyEnvironment(renderer, sun.position);
+  scene.environmentIntensity = 0.25; // the hemisphere light already gives the ambient; this mostly adds reflections; more tints the floor plans blue
   // ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
   shadowCatcher.position.y = 0.03;
@@ -176,7 +170,8 @@ export function stage(app: HTMLElement) {
     },
     /** Sun shadows and fog for a campus of radius span. */
     fit(span: number) {
-      fitShadow(span * 1.2);
+      shadows.fit(span * 1.2);
+      if (ground3d.flat) shadowCatcher.scale.setScalar(span * 2.4);
       Object.assign(fog, { near: span * 2, far: span * 6 });
     },
     /** The Quality setting: saved, unless ?quality= is in the URL, and applied now. */
@@ -196,6 +191,7 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
+        if (shadows.frame(now, level === "high")) redraw();
         if (!dirty) return void (rendered = false);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);
