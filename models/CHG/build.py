@@ -1,111 +1,150 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""CHG (Craigie Hall Block G, University Theatre) exterior with real depth and library PBR
+materials (models/_tools/REMODEL.md). Sources and marks: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/CHG/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: CHG.blend, CHG.glb (hi), CHG_md.glb, CHG_lo.glb, meta.json, renders/.
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
+REFS = 1                         # committable reference photos in refs/
 CAMERAS = {
     # Qyd aerial crop, oblique from the SSW; too blurry for point picking, so a manual camera.
     "ref1_qyd_aerial": (((-119.0, -444.0, 386.0), (2.0, 0.0, 5.0), 250.0), (750, 475)),
-    # view-only: dbo789 2008 photo from the CHD tower, looking NNW; Esri vertical view
-    "vo_flickr_2400495490": (((38.0, -62.0, 24.0), (7.0, 39.0, 0.0), 30.0), (1024, 768)),
-    "vo_esri": (((0.0, -0.5, 900.0), (0.0, 0.0, 0.0), 450.0), (768, 768)),
 }
-
+VIEWS = {
+    # Street View pano NW of the N arm (Jul 2019, TFDL "Choose UCalgary" set; listed at (0.9, 45.1),
+    # placed by eye ~22 m W from the wall-top elevation angle), screenshots 1280 x 577
+    "vo_sv_n_170": ak.sv_cam(-19.3, 36.4, 2.6, 170, 10, 60, (1280, 577)),
+    "vo_sv_n_160z": ak.sv_cam(-19.3, 36.4, 2.6, 160, 12, 40, (1280, 577)),
+    "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 36.0 * 700 / 90), (768, 768)),
+}
+LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark"}
 
 # -------------------------------------------------------------------- BUILD ----
-# University Theatre (Craigie Hall Block G). Board-formed grey concrete, nearly blank walls.
-# Footprint: plan floor 01 outline (data/layout.json placement; matches OSM way/4976659
-# "University Theatre" at IoU ~0.88), cut 5 cm short of the CHF floor 01/02 outlines.
-FP = [
-    (10.79, 14.07), (12.67, 15.11), (15.39, 8.77), (19.45, 3.06), (17.66, 2.07), (27.78, -15.62),
-    (28.19, -15.4), (28.41, -15.79), (13.84, -24.02), (13.62, -23.63), (14.01, -23.4), (9.59, -15.66),
-    (4.26, -18.15), (4.17, -16.89), (-1.54, -17.8), (-1.27, -16.58), (-7.0, -15.88), (-6.42, -14.81),
-    (-10.16, -11.81), (-23.65, -19.43), (-25.64, -15.95), (-29.61, -8.69), (-15.8, -0.9), (-16.1, 2.1),
-    (-17.34, 2.16), (-15.0, 7.41), (-16.2, 7.8), (-12.5, 12.21), (-13.54, 12.92), (-8.68, 16.21),
-    (-13.1, 23.94), (-13.5, 23.72), (-13.73, 24.11), (0.85, 32.34), (1.07, 31.95), (0.67, 31.72),
-]
-# Stage house + backstage box, NE side (Esri roof parapet line + 2008 rooftop photo), City 3D max.
-STAGE = [
-    (12.67, 15.11), (15.39, 8.77), (19.45, 3.06), (17.66, 2.07), (27.78, -15.62), (28.19, -15.4),
-    (28.41, -15.79), (13.84, -24.02), (13.62, -23.63), (14.01, -23.4), (9.59, -15.66), (8.9, -15.98),
-    (-3.59, 29.83), (0.85, 32.34), (1.07, 31.95), (0.67, 31.72), (10.79, 14.07),
-]
-# Auditorium fan (plan seating, Esri semicircular roof), minus a 5 cm gap to STAGE.
-HALL = [
-    (4.26, -18.15), (4.17, -16.89), (-1.54, -17.8), (-1.27, -16.58), (-4.7, -16.16), (-7.94, -13.59),
-    (-10.89, -9.75), (-12.84, -5.05), (-13.5, 0.0), (-12.84, 5.05), (-10.89, 9.75), (-7.79, 13.79),
-    (-3.75, 16.89), (-0.48, 18.24), (8.86, -16.0),
+# Plan floor 01 outline (data/layout.json placement), 0.5 m plan notches dropped, split by the
+# LiDAR roof steps: HALL = auditorium + W lobby (one 10 m volume), LOW = N office arm + stage
+# and backstage (E), LINK = SW corridor to CHF. NE faces abut TFDL (built against them).
+HALL = [(-16.1, 2.1), (-15.8, -0.9), (-10.16, -11.81), (-6.42, -14.81), (-7.0, -15.88), (-1.27, -16.58),
+        (-1.54, -17.8), (4.17, -16.89), (4.26, -18.15), (9.59, -15.66), (10.5, -17.25), (12.6, -8.0),
+        (13.0, -3.0), (11.0, 3.0), (6.0, 11.0), (-8.68, 16.21), (-13.54, 12.92), (-12.5, 12.21),
+        (-16.2, 7.8), (-15.0, 7.41), (-17.34, 2.16)]
+LOW = [(-13.5, 24.0), (-8.68, 16.21), (6.0, 11.0), (11.0, 3.0), (13.0, -3.0), (12.6, -8.0), (10.5, -17.25),
+       (13.84, -24.02), (28.41, -15.79), (17.66, 2.07), (19.45, 3.06), (15.39, 8.77), (12.67, 15.11),
+       (10.79, 14.07), (0.85, 32.34)]
+LINK = [(-10.16, -11.81), (-15.8, -0.9), (-29.61, -8.69), (-23.65, -19.43)]
+
+# z 0 = 1109.02 m asl (LiDAR datum + 0.4, N plaza floor level); ground +0.4 N to -0.5 E.
+Z_G = -0.7                        # walls start below the lowest grade
+Z_LOW, Z_LINK = 7.8, 8.1          # parapet tops [lidar 8.2 / 8.5 above datum]
+Z_FLARE, Z_HALL = 8.8, 9.7        # hall wall top / flared fascia top [lidar 10.1]
+FLARE = 0.5                       # flare reach [inferred from vo_sv_n_160z]
+ARC_C, ARC_R = (2.14, 1.28), 19.5  # hall facets: least-squares circle R 18.7, outer steps at 19.5 [plan]
+CONC, COPE, ROOF = "cf_concrete_board", "cf_concrete_grey", "cf_roof_grey"
+TONE = (0.95, 0.94, 0.92)          # warm light-grey board-formed concrete [seen]
+
+# Doors: (point on an outer wall, width, height, material).
+DOORS = [
+    ((-9.9, 18.18), 1.8, 2.3, "cf_metal_dark"),     # N arm W face, exit stair 127Y [plan]
+    ((8.4, -16.22), 1.8, 2.3, "cf_metal_dark"),     # S face, exit stair 105Y [plan]
+    ((-16.17, 4.79), 1.8, 2.3, "cf_metal_dark"),    # W lobby face [inferred]
+    ((25.16, -17.63), 2.8, 3.6, "cf_ribbed_dark"),  # SE stage end, loading door [seen 2008]
 ]
 
-Z_GRADE = -0.8      # ground falls ~1 m to the SE (City 3D: 1109.30 N, 1108.27 SE)
-Z_LOW = 8.0         # lobby, north office arm, W link to CHF: 2 storeys (OSM building:levels=2)
-Z_HALL = 9.5        # auditorium roof [inferred]
-Z_STAGE = 11.0      # OSM height=11.5; City rooftop ~11.9 m above z 0; 2008 photo SE face ~10-11 m
-HEIGHT = Z_STAGE
-CONC = (0.70, 0.75, 0.75)   # grey-green board-formed concrete
+
+def flared(ring, d, cap=2.0):
+    """Fascia rim: the stepped W/S facets (> 17.5 m from ARC_C) meet one smooth arc [sat];
+    elsewhere offset_ring with mitres capped at cap * d, so acute plan corners do not spike."""
+    out = []
+    for p, q in zip(ring, ak.offset_ring(ring, d)):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        r = ((p[0] - ARC_C[0]) ** 2 + (p[1] - ARC_C[1]) ** 2) ** 0.5
+        if r > 17.5:
+            k = max(ARC_R, r + 0.3) / r
+            out.append((ARC_C[0] + (p[0] - ARC_C[0]) * k, ARC_C[1] + (p[1] - ARC_C[1]) * k))
+            continue
+        k = min(1.0, cap * d / max((dx * dx + dy * dy) ** 0.5, 1e-9))
+        out.append((p[0] + dx * k, p[1] + dy * k))
+    return out
+
+
+def outer_wall(K, w, z0, z1):
+    """Blank board-formed wall, with any DOORS on it punched in; construction joint at 6 m [seen]."""
+    ops = []
+    for (x, y), wd, h, m in DOORS:
+        if ak.on_ring((x, y), [w.a, w.p(w.L, 0, 0)[:2]], 0.1, closed=False):
+            u = (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
+            ops.append((u - wd / 2, u + wd / 2, z0, h, m))
+    if ops:
+        ak.punched(K, w, z0, z1, CONC, ops, "cf_glass_dark", depth=0.2)
+    else:
+        w.quad(K, "lo", CONC, 0, w.L, z0, z1)
+    if w.L > 2.0:
+        ak.band(K, w, 5.95, 6.05, 0.02, CONC, 0.05, w.L - 0.05)
 
 
 def build():
-    fp, stage, hall = mk.ring(FP), mk.ring(STAGE), mk.ring(HALL)
-    B = mk.Builder()
-    rng = random.Random(7)
-    bands = [(Z_GRADE, 0.0, "concrete_board", CONC), (0.0, Z_LOW - 0.4, "concrete_board", CONC),
-             (Z_LOW - 0.4, Z_LOW, "dark_band", (0.75, 0.75, 0.75))]
-    mk.extrude(B, fp, bands, roof="roof_membrane", rng=rng, jit=(0.93, 1.0))
-    mk.extrude(B, hall, [(Z_LOW, Z_HALL - 0.4, "concrete_board", CONC),
-                         (Z_HALL - 0.4, Z_HALL, "dark_band", (0.75, 0.75, 0.75))], roof="roof_membrane", rng=rng, jit=(0.9, 1.0))
-    mk.extrude(B, stage, [(Z_LOW, Z_STAGE - 0.4, "concrete_board", CONC),
-                          (Z_STAGE - 0.4, Z_STAGE, "dark_band", (0.75, 0.75, 0.75))], roof="roof_membrane", rng=rng, jit=(0.9, 1.0))
-    W = mk.walls(B, fp)
-    for w in W:
-        ax, ay = w.a[0], w.a[1]
-        bx, by = ax + w.d[0] * w.L, ay + w.d[1] * w.L
-        # north office arm (rooms 122-125 / 222A-C): punched windows on both storeys [inferred]
-        if min(ay, by) > 14.0 and w.L > 3.0:
-            for z0 in (0.0, 4.0):
-                w.quad(0.6, w.L - 0.6, z0 + 0.1, z0 + 3.9, "precast_punched_25", off=0.03, tint=CONC)
-        # SE stage face: loading door [seen 2008 photo]
-        if abs(ax - 13.84) < 0.1 and abs(ay + 24.02) < 0.1:
-            w.quad(11.6, 14.4, Z_GRADE, 3.6, "garage_door", off=0.03, fit=True)
-        # W curved lobby face: theatre entrance [inferred]
-        if abs(ax + 15.0) < 0.1 and abs(ay - 7.41) < 0.1:
-            w.quad(0.3, w.L - 0.3, 0.0, 3.6, "storefront", off=0.03)
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint[CONC] = TONE
+    K.tint[COPE] = (0.9, 0.88, 0.85)
+    hall, low, link = mk.ring(HALL), mk.ring(LOW), mk.ring(LINK)
+    # low volumes: walls except where the hall rises from them, parapet + roof
+    for ring, top in ((low, Z_LOW), (link, Z_LINK)):
+        for w in ak.walls(ring):
+            if not ak.on_ring(w.p(w.L / 2, 0, 0)[:2], hall):
+                outer_wall(K, w, Z_G, top)
+        ak.parapet(K, ring, top - 0.4, 0.4, CONC, COPE, ROOF)
+    # hall: full-height walls outside, upper walls over the low roofs, flared fascia all round
+    for w in ak.walls(hall):
+        mid = w.p(w.L / 2, 0, 0)[:2]
+        if ak.on_ring(mid, low):
+            w.quad(K, "lo", CONC, 0, w.L, Z_LOW, Z_FLARE)
+        elif ak.on_ring(mid, link):
+            w.quad(K, "lo", CONC, 0, w.L, Z_LINK, Z_FLARE)
+        else:
+            outer_wall(K, w, Z_G, Z_FLARE)
+    rim = flared(hall, FLARE)
+    ak.loft(K, "lo", CONC, hall, Z_FLARE, rim, Z_HALL)
+    # coping from the rim back over the wall line (ak.parapet's fixed t leaves gaps over the steps)
+    inner, lip, zr = ak.offset_ring(hall, -0.3), ak.offset_ring(rim, 0.04), Z_HALL - 0.3
+    for w in ak.walls(inner):
+        w.quad(K, "lo", CONC, 0, w.L, zr, Z_HALL, facing=-1)
+    for w in ak.walls(lip):
+        w.quad(K, "lo", COPE, 0, w.L, Z_HALL - 0.1, Z_HALL)
+    for i in range(len(hall)):
+        j = (i + 1) % len(hall)
+        K.face("lo", COPE, [(*lip[i], Z_HALL), (*lip[j], Z_HALL), (*inner[j], Z_HALL), (*inner[i], Z_HALL)], (0, 0, 1))
+        K.face("lo", COPE, [(*lip[i], Z_HALL - 0.1), (*lip[j], Z_HALL - 0.1), (*rim[j], Z_HALL - 0.1),
+                            (*rim[i], Z_HALL - 0.1)], (0, 0, -1))
+    K.poly("lo", ROOF, inner, zr)
+    # roof hardware [sat]: hatches, exhaust fans, a vent box on the stage roof
+    for x, y in ((-4.0, 2.0), (4.0, -9.0)):
+        ak.prism(K, mk.rect(x, y, 1.0, 1.0), Z_HALL - 0.3, Z_HALL + 0.35, COPE, "cf_metal_dark", tag="hi")
+    for x, y in ((-8.0, -6.0), (2.0, 6.0), (6.0, -3.0)):
+        ak.prism(K, ak.circle((x, y), 0.45, 8), Z_HALL - 0.3, Z_HALL + 0.5, "cf_rooftop_mech",
+                 "cf_rooftop_mech", tag="hi")
+    ak.prism(K, mk.rect(18.5, -17.0, 1.6, 1.2, 30), Z_LOW - 0.4, Z_LOW + 0.5, "cf_rooftop_mech",
+             "cf_rooftop_mech", tag="hi")
+    ak.prism(K, mk.rect(-2.0, 24.0, 1.0, 1.0), Z_LOW - 0.4, Z_LOW + 0.25, COPE, "cf_metal_dark", tag="hi")
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         footprint="plan floor 01 outline (data/layout.json), cross-checked with OSM way/4976659 University Theatre (ODbL), IoU ~0.88",
-                         notes="Craigie Hall Block G = University Theatre; stops 5 cm short of CHF; stage box extent and hall height inferred")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Craigie Hall Block G (University Theatre)", storeys=2,
+                  footprint="plan floor 01 outline (data/layout.json); OSM way/4976659 University Theatre (ODbL) cross-check, IoU ~0.88",
+                  notes="NE faces abut TFDL, SW link wall abuts CHF; roof levels from NRCan HRDEM 2020 LiDAR")
 
 
 if __name__ == "__main__":
