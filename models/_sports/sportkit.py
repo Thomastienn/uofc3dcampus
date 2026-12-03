@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(MODELS, "_tools"))
 import archkit as ak  # noqa: E402
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 # viewer projection (viewer/src/campus/model.ts, scripts/build_layout.py)
@@ -103,6 +104,7 @@ class Site:
                 self.K.face(self.tag, sw if sw.startswith("cf_") else MATS[sw], pts, out)
             return
         B = self.B
+        B.tag = self.tag
         pts = [tuple(float(c) for c in p) for p in pts]
         uv = B.uv_flat(sw, pts) or [(0.5, sum(B.strip(sw)) / 2)] * len(pts)
         f = B.face(pts, uv, tint, out)
@@ -170,7 +172,7 @@ class Site:
         a top rail and rails at the fractions in `rails`, one straight tube per side. The fabric is left
         out (an opaque sheet would hide the pitch), so it reads as a see-through fence. Returns post xy."""
         pts = list(pts) + ([pts[0]] if closed else [])
-        posts = []
+        posts, tag, self.tag = [], self.tag, "md"           # LOD: fences drop out of lo
         for a, b in zip(pts[:-1], pts[1:]):
             n = max(1, math.ceil(math.dist(a, b) / step))
             posts += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
@@ -181,6 +183,7 @@ class Site:
             posts.append(pts[-1])
         for x, y in posts:
             self.bar((x, y, self.foot(x, y)), (x, y, self.gz(x, y) + h), post, sw, tint, caps=(False, True))
+        self.tag = tag
         return posts
 
     def kerb(self, pts, h=0.3, t=0.2, sw="concrete", tint=(0.92, 0.92, 0.9)):
@@ -235,7 +238,9 @@ class Site:
         for k in range(lamps):
             lc = c + s * (-w / 2 + w * (k + 0.5) / lamps) + f * 0.25 + np.array([0, 0, -0.15])
             yaw = math.degrees(math.atan2(s[1], s[0]))
+            tag, self.tag = self.tag, "hi"                   # LOD: lamp boxes only on hi
             self.box(lc, (0.6, 0.45, 0.5), yaw, "metal_light", GALV, bottom=True)
+            self.tag = tag
         return zt
 
     def bleacher(self, a, b, rows, run=0.75, rise=0.4, sw="metal_light", tint=GALV):
@@ -293,7 +298,7 @@ def pitch_ends(S, ring_ll):
 
 # ------------------------------------------------------------------ run ----
 def run(code, out, S, height, refs, name, osm, cams, render=True, **extra):
-    """Finish, export, budget, meta and renders for a site built into S.B."""
+    """Finish, export (hi/md/lo by S.tag, .blend: models/_tools/mktiers.py), budget, meta and renders for a site built into S.B."""
     lift = -FILL                          # mk.bake_ao puts its ground plane at z = 0: bake at the fill
     for v in S.B.bm.verts:
         v.co.z += lift
@@ -301,9 +306,9 @@ def run(code, out, S, height, refs, name, osm, cams, render=True, **extra):
     for v in obj.data.vertices:
         v.co.z -= lift
     obj.data.update()
-    path = mk.export_glb(obj, os.path.join(out, f"{code}.glb"))
+    bud, lods = mt.export(obj, out, code, 3000)
     O = {"centroid_latlon": [round(S.lat0, 7), round(S.lon0, 7)], "osm": {"id": osm} if osm else None}
-    meta = mk.write_meta(out, code, O, height, mk.budget(path, 3000, 250_000), refs, name=name,
+    meta = mk.write_meta(out, code, O, height, bud, refs, lods=lods, name=name,
                          levels={"pitch_fill_z": FILL, "terrain_m_at_origin": round(S.t0, 2),
                                  "note": "objects stand on data/terrain.json, relative to the origin"},
                          **extra)

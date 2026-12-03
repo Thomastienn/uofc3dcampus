@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/492187652",
+  "lods": {
+    "md": {
+      "file": "STR_ENG_COURT_md.glb",
+      "triangles": 1630,
+      "bytes": 21208,
+      "bytes_with_texture": 181340,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_ENG_COURT_lo.glb",
+      "triangles": 1630,
+      "bytes": 21208,
+      "bytes_with_texture": 181340,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Engineering south courtyard: terrace wall and seat walls",
   "note": "measured from Apple Look Around (view only), about 0.5-1 m; west bank stairs and handrails not modelled"
 }

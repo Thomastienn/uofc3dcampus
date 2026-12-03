@@ -23,7 +23,25 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/35961873",
+  "lods": {
+    "md": {
+      "file": "STR_LINK_KNB_md.glb",
+      "triangles": 110,
+      "bytes": 4872,
+      "bytes_with_texture": 165004,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_LINK_KNB_lo.glb",
+      "triangles": 110,
+      "bytes": 4872,
+      "bytes_with_texture": 165004,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": null,
-  "ground_floor_z": -1.56,
+  "ground_floor_z": -1.12,
   "notes": "Glazed one-storey link; only its north-west face was seen at street level."
 }

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/605381836",
+  "lods": {
+    "md": {
+      "file": "STR_HUT_OVAL_W_md.glb",
+      "triangles": 306,
+      "bytes": 9428,
+      "bytes_with_texture": 169560,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_HUT_OVAL_W_lo.glb",
+      "triangles": 306,
+      "bytes": 9428,
+      "bytes_with_texture": 169560,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": null,
   "ground_floor_z": -2.24,
   "notes": "One-storey painted block building on a slope; the street (west) face is taller."

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": null,
+  "lods": {
+    "md": {
+      "file": "STR_TANKS_EEEL_md.glb",
+      "triangles": 240,
+      "bytes": 6480,
+      "bytes_with_texture": 166612,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_TANKS_EEEL_lo.glb",
+      "triangles": 240,
+      "bytes": 6480,
+      "bytes_with_texture": 166612,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Air-intake towers north of EEEL",
   "source": "Esri World Imagery and Google Street View (view-only)"
 }

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/10139147845",
+  "lods": {
+    "md": {
+      "file": "STR_EEEL_ARCHES_md.glb",
+      "triangles": 2696,
+      "bytes": 40304,
+      "bytes_with_texture": 200436,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_EEEL_ARCHES_lo.glb",
+      "triangles": 2696,
+      "bytes": 40304,
+      "bytes_with_texture": 200436,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "EEEL stone arches and north canopy walkway",
   "osm_ways": {
     "canopy": "way/1041852407"

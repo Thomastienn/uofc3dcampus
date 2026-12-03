@@ -6,8 +6,8 @@
   ],
   "height_m": 1.65,
   "triangles": 110,
-  "bytes": 4436,
-  "bytes_with_texture": 164568,
+  "bytes": 4512,
+  "bytes_with_texture": 164644,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,7 +23,25 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/1323546557",
+  "lods": {
+    "md": {
+      "file": "STR_DOCK_ENC_md.glb",
+      "triangles": 110,
+      "bytes": 4516,
+      "bytes_with_texture": 164648,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_DOCK_ENC_lo.glb",
+      "triangles": 110,
+      "bytes": 4516,
+      "bytes_with_texture": 164648,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": null,
-  "ground_floor_z": -0.85,
+  "ground_floor_z": -1.5,
   "notes": "Loading-dock canopy on posts; the dock yard below the viewer ground is not modelled."
 }

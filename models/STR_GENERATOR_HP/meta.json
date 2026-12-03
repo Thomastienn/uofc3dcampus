@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/1323883975",
+  "lods": {
+    "md": {
+      "file": "STR_GENERATOR_HP_md.glb",
+      "triangles": 42,
+      "bytes": 2864,
+      "bytes_with_texture": 162996,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_GENERATOR_HP_lo.glb",
+      "triangles": 42,
+      "bytes": 2864,
+      "bytes_with_texture": 162996,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Diesel standby generator (Yamnuska Hall lot)",
   "operator": "University of Calgary"
 }

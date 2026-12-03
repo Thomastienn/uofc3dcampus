@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/189431065",
+  "lods": {
+    "md": {
+      "file": "SPT_FIELD_6_md.glb",
+      "triangles": 1434,
+      "bytes": 20004,
+      "bytes_with_texture": 180136,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "SPT_FIELD_6_lo.glb",
+      "triangles": 594,
+      "bytes": 10912,
+      "bytes_with_texture": 171044,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Hawkings Field (Field 6)",
   "levels": {
     "pitch_fill_z": -0.91,
