@@ -1,32 +1,28 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""RT (Reeve Theatre) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/RT/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: RT.blend, RT.glb (hi), RT_md.glb, RT_lo.glb, meta.json, renders/.
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
+REFS = 1                         # committable reference photos in refs/ (ref1_qyd_aerial.jpg)
 
 
 def closer(fit, c=(5.0, 3.0, 10.0), dist=400.0):
-    """Coplanar fits leave distance and lens ambiguous: slide the camera along its ray to
-    `dist` from c and scale the lens to keep the image (stays inside the render clip range)."""
+    """Coplanar fits leave distance and lens ambiguous: slide the camera along its ray to `dist`
+    from c and scale the lens to keep the image (stays inside the render clip range)."""
     v = [a - b for a, b in zip(fit["loc"], c)]
     k = dist / sum(x * x for x in v) ** 0.5
     return dict(fit, loc=[b + x * k for b, x in zip(c, v)], target=[b + x * k - (l - t) for b, x, l, t in
@@ -34,103 +30,199 @@ def closer(fit, c=(5.0, 3.0, 10.0), dist=400.0):
 
 
 CAMERAS = {
-    # Qyd aerial from the S: drum roof corners only (coplanar, so a guess start; distance is loose)
+    # Qyd aerial crop from the S (refs/ref1_qyd_aerial.jpg): drum roof corners, as fitted for the old model.
     "ref1_qyd_aerial": (closer(mk.fit_camera(
-        [(-5.7, 14.2, 14.4), (16.8, 18.3, 14.4), (-12.1, 2.9, 14.4), (22.8, 6.4, 14.4), (-5.1, -10.5, 14.4), (11.3, -10.4, 14.4)],
+        [(-5.7, 14.2, 14.4), (16.8, 18.3, 14.4), (-12.1, 2.9, 14.4), (22.8, 6.4, 14.4), (-5.1, -10.5, 14.4),
+         (11.3, -10.4, 14.4)],
         [(280, 224), (480, 228), (232, 276), (524, 280), (284, 324), (416, 340)], (768, 480),
         guess=((-252, -693, 516), (5, 3, 8), 400))), (768, 480)),
-    # UC hero photo (view-only, cmp goes to renders/view_only/): N entrance from the loop road.
-    # Hand-set (point fits ran off to infinity): horizon from a 1.6 m eye, base N wall width.
-    "view_only/hero_n": (((10.0, 72.0, 1.6), (15.0, 0.0, 18.4), 23.0), (1080, 723)),
 }
-
+# UC Geospatial photo spheres (Jun-Jul 2026), screenshots 1280 x 577 in refs/view_only/. Pano xy from the
+# URL lat/lon, z = LiDAR ground at the pano + 3.0 m (brick/fascia/grade proportions in svs1 put the lens
+# about 3 m up). The E pano sits 7 m N of its URL position: placed from the bearings of the drum's E facet
+# hips in vo_sv1 (user photo spheres are placed by hand).
+SV = (1280, 577)
+VIEWS = {
+    "vo_sv1": ak.sv_cam(31.3, 16.5, 2.95, 260, 5, 90, SV),    # E lawn: NE wall, link, drum
+    "vo_sv1b": ak.sv_cam(31.3, 16.5, 2.95, 215, 8, 90, SV),   # E lawn looking SW
+    "vo_svn1": ak.sv_cam(2.3, 34.67, 2.71, 180, 5, 90, SV),     # N entrance canopy from the loop road
+    "vo_svs1": ak.sv_cam(4.73, -34.15, 2.61, 0, 5, 90, SV),     # S wings from the S path
+    "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 315.0), (768, 768)),   # vs refs/view_only/vo_esri_z20.jpg
+}
+LO_MERGE = {"cf_glass_clear": "cf_ribbed_dark", "cf_mullion_black": "cf_ribbed_dark", "cf_cedar": "cf_brick_buff",
+            "cf_ribbed_silver": "cf_brick_buff", "cf_roof_gravel": "cf_roof_white"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Reeve Theatre (1981, Hugh McMillan Architect). One-storey brick base round a faceted
-# theatre drum clad in grey ribbed metal. Heights: City of Calgary 3D Buildings struct 1557110
-# (ground 1108.3-1108.8 m, rooftop 1123.3 m, so about 14.5-15 m) and the UC hero photo.
-import math  # noqa: E402
+# Reeve Theatre (1981, Hugh McMillan Architect). One-storey buff-brick base with a dark ribbed fascia,
+# a tall brick SW wing, and the theatre drum: steep dark ribbed-metal facets up to a light ridged roof.
+# z = 0 is 1108.67 m asl (LiDAR datum + 0.33 m, N entrance level), the same as CHE's z = 0, so the
+# CHE-RT link meets at the same heights. Heights: NRCan HRDEM 1 m LiDAR (2020) [lidar].
+Z0 = -0.5                       # walls start below the lowest grade (SW -0.4)
+Z_BRICK = 2.9                   # brick top, dark ribbed fascia above [seen sv1, svs1]
+Z_ROOF = 3.85                   # base roof, LiDAR 4.1-4.2 m over datum [lidar]; same as the CHE link roof
+Z_FASCIA = Z_ROOF + 0.35        # fascia / parapet top
+Z_WING, Z_WING_TOP = 7.5, 7.8   # SW wing roof (LiDAR 7.8-7.9) and coping [lidar]
+Z_FRIEZE = 6.4                  # SW wing: brick to here, light ribbed frieze above [seen svs1]
+Z_LOBBY = 5.9                   # raised N lobby roof (LiDAR 5.5-6.5 among trees) [lidar, sat]
+FRIEZE = (0.93, 0.86, 0.72)     # tan ribbed metal
 
-Z_BASE = 3.9                    # base roof (gravel) behind a 0.4 m fascia [seen, UC photo]
-Z_BRICK = 3.4                   # brick up to the dark metal fascia [seen]
-Z_EAVE = 5.5                    # drum walls go vertical to here, then lean in [seen, UC photo]
-Z_TOP = 14.4                    # flat drum roof [City 3D rooftop 1123.3 m]
-LEAN = 2.2                      # inward lean of the drum facets, m [Esri roof]
-HEIGHT = Z_TOP + 0.6            # roof hatches
-BRICK = (0.62, 0.50, 0.42)
-METAL = (0.44, 0.45, 0.48)
-
-# Base: OSM way/25619429 united with the RT half of the one-storey link to Craigie Hall
-# (OSM way/35961860, cut halfway between the two buildings); see refpack/REFS.md.
-BASE = [(-14.71, 21.36), (14.82, 27.39), (16.01, 25.25), (21.42, 28.18), (24.77, 21.98), (19.43, 18.96),
-        (26.44, 6.2), (19.06, -1.98), (19.07, -27.81), (1.0, -27.9), (1.05, -24.68), (-16.01, -24.62),
+# OSM way/25619429 (CW as stored); party walls with the Rozsa Centre (RC models them) get no facade.
+PARTY = [(-15.85, -6.52), (-19.3, -4.02), (-17.48, 3.48), (-11.57, 14.4), (-13.81, 16.73), (-14.71, 21.36)]
+# Base = OSM minus the SW wing; its edge along the wing runs 0.1 m inside the wing.
+BASE = [(-14.71, 21.36), (6.73, 25.73), (14.82, 27.39), (16.1, 25.1), (19.5, 18.83), (26.44, 6.2), (19.06, -1.98),
+        (19.07, -27.81), (1.0, -27.9), (1.02, -26.31), (1.05, -24.68), (3.4, -24.68), (3.4, -11.5),
         (-15.85, -6.52), (-19.3, -4.02), (-17.48, 3.48), (-11.57, 14.4), (-13.81, 16.73)]
-# Party wall with the Rozsa Centre (RC models this wall): no RT wall faces here.
-PARTY = {(-14.71, 21.36), (-13.81, 16.73), (-11.57, 14.4), (-17.48, 3.48), (-19.3, -4.02)}
-# Drum foot at Z_EAVE, hand-fitted inside the base; its top is this ring offset LEAN inward,
-# which matches the light roof in Esri imagery (IoU 0.88).
-DRUM = [(-7.1, 16.2), (18.0, 20.8), (25.4, 6.0), (18.6, -1.6), (12.6, -12.6), (-6.4, -12.7), (-14.6, 2.9)]
-HATCHES = [(-1.4, 8.9, 2.4, 1.6), (12.2, 10.6, 2.4, 1.6), (4.6, -1.9, 2.4, 1.6), (16.2, 1.8, 1.2, 1.2)]  # [Esri]
+# SW wing (studio 122): OSM S and W walls, E wall at x 3.5 [lidar, sat]; N edge under the drum facets.
+WING = [(-16.01, -24.62), (1.05, -24.68), (3.5, -24.68), (3.5, -11.5), (-15.85, -6.52), (-16.07, -15.36)]
+# Link to Craigie Hall, RT half (OSM way/35961860), cut where CHE's half starts (CHE/build.py LINK).
+LINK = [(16.1, 25.1), (21.42, 28.18), (24.77, 21.98), (19.5, 18.83)]
+# Drum: roof edge = LiDAR 11 m contour pushed out 0.3 m; foot = that ring offset 3.1 m, clipped
+# 0.35 m inside the base walls on the E (steeper facets there) [lidar]. Same vertex order.
+TOP = [(-11.3, 15.07), (14.38, 20.12), (19.47, 16.17), (22.53, 2.92), (8.33, -13.2), (-8.38, -12.59), (-17.34, 2.79)]
+FOOT = [(-13.2, 17.55), (15.09, 23.11), (20.28, 16.69), (22.92, 2.82), (9.55, -16.05), (-10.02, -15.33),
+        (-20.52, 2.68)]
+# Drum roof: two planes meeting in a NNW-SSE ridge (LiDAR fits, rms 0.07 / 0.04 m) [lidar]
+PLANE_E = (14.247, -0.110, -0.067)
+PLANE_W = (14.613, 0.116, 0.064)
+HATCHES = [(-3.4, 9.5, 3.0, 2.0), (11.5, 11.0, 2.5, 2.0), (7.9, 9.5, 1.0, 1.0), (3.2, -1.1, 3.0, 2.0),
+           (14.8, 2.7, 1.0, 1.0)]   # [sat, shifted onto the LiDAR roof]
+WING_UNITS = [(-3.4, -14.9, 3.6, 1.4, 1.0, (0.7, 0.5, 0.38)), (-5.4, -19.0, 1.7, 1.2, 0.8, (1, 1, 1)),
+              (-5.2, -21.6, 2.2, 2.2, 0.8, (1, 1, 1))]                  # [sat]
+BASE_UNITS = [(4.6, -23.1, 1.3, 2.2), (7.4, -25.4, 1.7, 1.3), (12.3, -21.1, 2.5, 0.8)]   # [sat]
 
 
-def slope_face(B, pts, tile, tint, z0, z1):
-    """Leaning quad: U along the bottom edge at real tile width, V stretched z0..z1."""
-    w = mk.TRIM["tiles"][tile]["width_m"]
-    dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
-    n = math.hypot(dx, dy)
-    b, t = B.strip(tile)
-    uvs = [(((p[0] - pts[0][0]) * dx + (p[1] - pts[0][1]) * dy) / n / w, b + (t - b) * (p[2] - z0) / (z1 - z0))
-           for p in pts]
-    B.face(pts, uvs, tint, facing=(dy, -dx, 0.3))
+def ridge_gap(p):
+    """E plane minus W plane at p: the roof is the lower one, the ridge is where this is 0."""
+    return sum((e - w) * c for e, w, c in zip(PLANE_E, PLANE_W, (1.0, p[0], p[1])))
+
+
+def z_roof(x, y):
+    return min(a + b * x + c * y for a, b, c in (PLANE_E, PLANE_W))
+
+
+def same(p, q):
+    return abs(p[0] - q[0]) < 0.02 and abs(p[1] - q[1]) < 0.02
+
+
+def edge(W, a, b):
+    """Index of the wall in W running between a and b (either way)."""
+    for i, w in enumerate(W):
+        e = (w.a[0] + w.t[0] * w.L, w.a[1] + w.t[1] * w.L)
+        if (same(w.a, a) and same(e, b)) or (same(w.a, b) and same(e, a)):
+            return i
+    raise KeyError((a, b))
+
+
+def u_at(w, x):
+    """u along wall w where it passes x."""
+    return (x - w.a[0]) / w.t[0]
+
+
+def fascia(K, w, z0):
+    """Dark ribbed fascia standing 0.12 m proud from z0 to just under the coping."""
+    w.quad(K, "lo_only", "cf_ribbed_dark", 0, w.L, z0, Z_FASCIA)
+    w.box(K, "md", "cf_ribbed_dark", 0, w.L, z0, Z_FASCIA - 0.03, 0, 0.12)
+
+
+def drum(K):
+    """Leaning ribbed facets from the base roof to the ridged roof; ridge points added to both rings."""
+    top, foot = mk.ring(TOP), mk.ring(FOOT)
+    T, F = [], []
+    n = len(top)
+    for i in range(n):
+        j = (i + 1) % n
+        T.append((*top[i], z_roof(*top[i])))
+        F.append(foot[i])
+        da, db = ridge_gap(top[i]), ridge_gap(top[j])
+        if da * db < 0:                                    # the ridge crosses this roof edge
+            s = da / (da - db)
+            p = tuple(top[i][k] + (top[j][k] - top[i][k]) * s for k in (0, 1))
+            T.append((*p, z_roof(*p)))
+            F.append(tuple(foot[i][k] + (foot[j][k] - foot[i][k]) * s for k in (0, 1)))
+    m = len(T)
+    with K.tinted((0.78, 0.78, 0.8)):
+        for i in range(m):
+            j = (i + 1) % m
+            out = (F[j][1] - F[i][1], F[i][0] - F[j][0], 0)
+            K.face("lo", "cf_ribbed_dark", [(*F[i], Z_ROOF), (*F[j], Z_ROOF), T[j], T[i]], out)
+    a, b = [i for i, p in enumerate(T) if abs(ridge_gap(p)) < 1e-6]
+    with K.tinted((0.66, 0.69, 0.7)):
+        K.face("lo", "cf_roof_white", T[a:b + 1], (0, 0, 1))
+        K.face("lo", "cf_roof_white", T[b:] + T[:a + 1], (0, 0, 1))
+    for x, y, w, d in HATCHES:
+        z = z_roof(x, y)
+        ak.prism(K, mk.rect(x, y, w, d, -12.0), z - 0.3, z + 0.6, "cf_ribbed_silver", "cf_ribbed_silver", tag="hi")
 
 
 def build():
-    fp = mk.ring(BASE)
-    B = mk.Builder()
-    rng = random.Random(1)
-    # Base: brown brick, dark ribbed fascia, gravel roof [seen S; other faces inferred]
-    for W in mk.walls(B, fp):
-        b = (W.a[0] + W.d[0] * W.L, W.a[1] + W.d[1] * W.L)
-        if W.a in PARTY and tuple(round(c, 2) for c in b) in PARTY:
+    K = ak.Kit()
+    K.tint["cf_brick_buff"] = (0.6, 0.62, 0.54)      # muted brown-buff [seen]
+    base, wing, link = mk.ring(BASE), mk.ring(WING), mk.ring(LINK)
+    WB = ak.walls(base)
+    skip = {edge(WB, a, b) for a, b in zip(PARTY, PARTY[1:])}
+    skip |= {edge(WB, a, b) for a, b in (((1.05, -24.68), (3.4, -24.68)), ((3.4, -24.68), (3.4, -11.5)),
+                                         ((3.4, -11.5), (-15.85, -6.52)), ((16.1, 25.1), (19.5, 18.83)))}
+    north = WB[edge(WB, (6.73, 25.73), (-14.71, 21.36))]
+    glazed = WB[edge(WB, (19.5, 18.83), (26.44, 6.2))]
+    for i, w in enumerate(WB):
+        if i in skip or w is north or w is glazed:
             continue
-        k = rng.uniform(0.92, 1.0)
-        W.quad(0, None, 0, Z_BRICK, "brick_buff", tint=tuple(c * k for c in BRICK))
-        W.quad(0, None, Z_BRICK, Z_BASE + 0.4, "dark_band")
-    mk.parapet(B, fp, Z_BASE, h=0.4, t=0.3, outer=None, inner="grey_dark", cap="grey_dark", roof="roof_gravel")
-    # Entrance: glazed lobby front under the "REEVE THEATRE" sign on the N wall, below the drum's
-    # NE corner [seen]; a second glazed door bay near the NW end [seen]
-    n = next(W for W in mk.walls(B, fp) if W.a == (14.82, 27.39))
-    n.quad(1.0, 8.0, 0, Z_BRICK, "storefront", off=0.03, fit=True)
-    n.quad(24.0, 26.5, 0, 2.8, "storefront", off=0.03, fit=True)
-    # Drum: short vertical skirt, then leaning ribbed-metal facets to a flat roof [seen S, Esri]
-    E = mk.ring(DRUM)
-    T = mk.offset_ring(E, -LEAN)
-    mk.extrude(B, E, [(Z_BASE, Z_EAVE, "ribbed_metal", METAL)], roof=None)
-    for i in range(len(E)):
-        j = (i + 1) % len(E)
-        k = rng.uniform(0.94, 1.0)
-        slope_face(B, [(*E[i], Z_EAVE), (*E[j], Z_EAVE), (*T[j], Z_TOP), (*T[i], Z_TOP)], "ribbed_metal",
-                   tuple(c * k for c in METAL), Z_EAVE, Z_TOP)
-    B.poly(T, Z_TOP, "roof_membrane", tint=(0.82, 0.83, 0.85))
-    for x, y, w, d in HATCHES:
-        mk.prism(B, mk.rect(x, y, w, d, 10.0), Z_TOP, Z_TOP + 0.6, "metal_panel_h", top="metal_light")
-    return mk.finish(B, CODE)
+        w.quad(K, "lo", "cf_brick_buff", 0, w.L, Z0, Z_BRICK)
+        fascia(K, w, Z_BRICK)
+    # N front: storefront entrance under a deep canopy on cedar posts [seen svn1, svn2]
+    ua, ub = sorted((u_at(north, 3.5), u_at(north, -4.0)))
+    ak.punched(K, north, Z0, Z_BRICK, "cf_brick_buff", [(ua, ub, Z0, 2.6, "cf_glass_clear")], "cf_glass_clear",
+               depth=0.3, mullion=1.2)
+    fascia(K, north, Z_BRICK)
+    north.box(K, "md", "cf_mullion_black", ua, ub, 2.55, 2.65, -0.3, -0.24)   # door head
+    c0, c1 = sorted((u_at(north, 4.0), u_at(north, -4.5)))
+    ak.canopy(K, north, c0, c1, 3.7, 3.5, "cf_ribbed_dark", thick=1.0, soffit="cf_cedar", tag="md")
+    for u in (c0 + 0.3, (c0 + c1) / 2, c1 - 0.3):
+        north.box(K, "md", "cf_cedar", u - 0.18, u + 0.18, Z0, 2.7, 3.0, 3.36, back=True)
+    # NE wall: brick on the washroom half, glazed corridor on the N half, deeper fascia [seen sv1]
+    ug = 0.55 * glazed.L
+    glazed.quad(K, "lo", "cf_brick_buff", 0, ug, Z0, 2.7)
+    ak.curtain(K, glazed, Z0, 2.7, "cf_glass_clear", "cf_mullion_black", u0=ug, mullion=1.6, transoms=[2.3])
+    fascia(K, glazed, 2.7)
+    ak.parapet(K, base, Z_ROOF, Z_FASCIA - Z_ROOF, "cf_ribbed_dark", "cf_ribbed_dark", "cf_roof_gravel", t=0.3)
+    # SW wing: tall buff brick, tan ribbed frieze, gravel roof [seen svs1, lidar]
+    for w in ak.walls(wing):
+        e = (w.a[0] + w.t[0] * w.L, w.a[1] + w.t[1] * w.L)
+        low = not (w.a[0] < 1.1 and e[0] < 1.1)                # E side and N edge rise from the base roof
+        w.quad(K, "lo", "cf_brick_buff", 0, w.L, Z_ROOF - 0.15 if low else Z0, Z_FRIEZE)
+        with K.tinted(FRIEZE):
+            w.quad(K, "lo_only", "cf_ribbed_silver", 0, w.L, Z_FRIEZE, Z_WING_TOP)
+            w.box(K, "md", "cf_ribbed_silver", 0, w.L, Z_FRIEZE, Z_WING_TOP - 0.03, 0, 0.1)
+    with K.tinted(FRIEZE):
+        ak.parapet(K, wing, Z_WING, Z_WING_TOP - Z_WING, "cf_ribbed_silver", "cf_ribbed_silver", "cf_roof_gravel",
+                   t=0.25)
+    # raised N lobby roof behind the N wall [sat, lidar; sides inferred]
+    lobby = mk.rect(2.4, 21.33, 14.8, 5.45, 11.5)
+    ak.prism(K, lobby, Z_ROOF - 0.1, Z_LOBBY, "cf_ribbed_dark")
+    with K.tinted((0.5, 0.5, 0.52)):
+        K.poly("lo", "cf_roof_white", lobby, Z_LOBBY)
+    drum(K)
+    # link half: glazed corridor, dark ribbed fascia (matches CHE's half) [seen sv1b, CHE]
+    WL = ak.walls(link)
+    for a, b in ((LINK[0], LINK[1]), (LINK[2], LINK[3])):
+        w = WL[edge(WL, a, b)]
+        ak.curtain(K, w, -0.3, 2.7, "cf_glass_clear", "cf_mullion_black", mullion=1.6, transoms=[2.3])
+        w.quad(K, "lo", "cf_ribbed_dark", 0, w.L, 2.7, Z_FASCIA)
+    ak.parapet(K, link, Z_ROOF, Z_FASCIA - Z_ROOF, "cf_ribbed_dark", "cf_ribbed_dark", "cf_roof_gravel", t=0.2)
+    # rooftop units [sat]
+    for x, y, w, d, h, tint in WING_UNITS:
+        with K.tinted(tint):
+            ak.prism(K, mk.rect(x, y, w, d, -3.0), Z_WING, Z_WING + h, "cf_ribbed_silver", "cf_ribbed_silver", tag="hi")
+    for x, y, w, d in BASE_UNITS:
+        ak.prism(K, mk.rect(x, y, w, d), Z_ROOF, Z_ROOF + 0.7, "cf_ribbed_silver", "cf_ribbed_silver", tag="hi")
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         osm="way/25619429", name="Reeve Theatre", osm_link="way/35961860 (RT half)",
-                         notes="Heights from City of Calgary 3D Buildings and one ground photo; N, E, W faces inferred")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Reeve Theatre", storeys=1, osm_link="way/35961860 (RT half)",
+                  notes="Heights and drum roof planes from NRCan HRDEM LiDAR (2020); facades from UC Geospatial "
+                        "Street View (Jun-Jul 2026) on the N, E and S; W wall is the party wall with RC.")
 
 
 if __name__ == "__main__":

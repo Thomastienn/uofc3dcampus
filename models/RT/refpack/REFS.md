@@ -2,77 +2,77 @@
 
 Reeve Theatre, University of Calgary, 210 University Court NW (building 28). Completed March
 1981. Architect: Hugh McMillan Architect Ltd. (UCalgary facilities page). Drama department
-studio theatre: a faceted theatre drum over a one-storey brick base.
+studio theatre: a faceted theatre drum over a one-storey brick base, with a taller brick SW wing.
 
-Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from the floor
-plans in `plans/`. **[inferred]** = deduced, not seen.
+Marks: **[seen]** visible in a listed photo or Street View screenshot (date given). **[lidar]**
+NRCan HRDEM 1 m (2020). **[sat]** Esri World Imagery z20. **[plan]** UCalgary F01-F03 plans in
+`plans/`. **[inferred]** deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/25619429
-(51.0762834, -114.1308586). z = 0 is the ground floor.
+(51.0762834, -114.1308586). z = 0 is 1108.67 m asl = LiDAR datum (1108.34) + 0.33 m, the N
+entrance grade. This is the same absolute level as CHE's z = 0, so the CHE-RT link halves meet.
 
-## Photos
+## Sources
 
 See `../refs/SOURCES.md` for URLs and licences.
 
-| File | Licence | Face / viewpoint | Used for |
+| File | Date | Face / viewpoint | Used for |
 |---|---|---|---|
-| ../refs/ref1_qyd_aerial.jpg | CC BY 2.5 | Oblique aerial from the S, winter, before the drum was re-clad | Drum roof outline, S/W drum faces, S wing roofs; cmp `renders/cmp_ref1_qyd_aerial.jpg` |
-| view_only/vo_uc_hero.jpg | All rights reserved | N entrance front from the loop road, ~70 m, autumn | Base height, fascia, entrance, drum lean and cladding; cmp `renders/view_only/cmp_hero_n.jpg` |
-| view_only/vo_esri.jpg | Esri, view only | Vertical | Drum top polygon, roof hatches, base roof extent |
+| ../refs/ref1_qyd_aerial.jpg (CC BY 2.5) | 2000s | Oblique aerial from the S | drum outline; cmp `renders/cmp_ref1_qyd_aerial.jpg` |
+| view_only/vo_sv1.png, vo_sv1b.png | Jul 2026 | UC Geospatial photo sphere on the E lawn, h 260 / 215 | NE wall, link, drum E facets, brick and fascia heights |
+| view_only/vo_svn1.png, vo_svn2.png | Jun 2026 | Photo sphere on the N loop road, h 180 / 150 | N entrance canopy, posts, N wall |
+| view_only/vo_svs1.png, vo_svs.png, vo_svs2.png | May-Jul 2026 | Photo sphere S of the wings, h 0 (the other two: earlier agent, headings unknown) | SW wing frieze, SE wing fascia |
+| view_only/vo_esri_z20.jpg | current Esri | Vertical | drum roof, hatches, wing roof units, lobby roof |
+| view_only/lidar.* | 2020 | DSM/DTM | every height, drum outline, roof planes |
 
-## Neighbours
-
-- **Rozsa Centre (RC, modelled)** shares the whole W wall (OSM vertices (-14.7, 21.4) to
-  (-19.3, -4.0)). RT builds no wall faces on that party wall; RC's walls cover it. The F01
-  plan's W wing (x -25..-15, y 3..16, about 140 m2) lies inside RC's OSM footprint and is not
-  modelled by RT.
-- **Craigie Hall** (not modelled yet) is NE. The one-storey link (OSM way/35961860, 125 m2,
-  rooms in the RT F01 plan) is cut halfway between the two buildings; RT models the 43 m2 half
-  next to RT.
-
-## Footprint and plans
-
-- Base = OSM way/25619429 united with the link half. Plan F01 vs OSM IoU 0.846 only because
-  the plan also covers the RC W wing and the whole link; the plan matches OSM elsewhere
-  (centroid offset 0.5 m, 2.1 m). No correction applied: the build uses OSM.
-- F02 (241 m2) and F03 (206 m2) are narrow diagonal technical galleries / control rooms inside
-  the drum [plan]; they do not change the exterior. The F03 sheet sits about 4 m W and 5 m N
-  of the F02 strip (centroid offset -3.8, 5.1 vs OSM); it is not used, so it is not corrected.
-- City of Calgary 3D Buildings struct 1557110 polygon matches the F01 plan outline (includes
-  RC W wing and the link), rooftop 1123.31 m vs ground 1108.3-1108.8 m: top about 14.5-15 m.
+The E photo sphere's URL position (29.8, 9.7) does not fit the photo: the bearings of the drum's
+E facet hips place it at (31.3, 16.5) (hand-placed user photo sphere). Lens heights in all
+three spheres read about 3 m above grade (brick, fascia and grade lines in svs1).
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| Base: one storey, flat gravel roof at 3.9 m, dark ribbed fascia to 4.3 m | brick 0-3.4 m | [seen] N; S, E, link [inferred] |
-| Drum foot ring (7 sides) inside the base, vertical skirt 3.9-5.5 m | `DRUM` in build.py | [inferred] from Esri + photo |
-| Drum facets lean 2.2 m inward from 5.5 m to the flat roof at 14.4 m | top ring = Esri light roof, IoU 0.88 | [seen] N/NE (photo lean), roof [seen Esri] |
-| Roof hatches, 4 boxes 0.6 m | positions from Esri | [seen] |
-| Total height 15.0 m (hatches) | City rooftop 14.5-15.0 m, OSM height 14.5 | [seen data] |
+| Base: brick 0-2.9 m, dark ribbed fascia 2.9-4.2 m, gravel roof 3.85 m | LiDAR 4.1-4.2 over datum | [lidar] [seen E, S, N] |
+| SW wing (studio 122): brick to 6.4 m, tan ribbed frieze to 7.8 m, roof 7.5 m | LiDAR 7.8-7.9 | [lidar] [seen S] |
+| Wing E wall at x 3.5 (the OSM step at x 1.0 is only the low S part) | LiDAR 7.5 vs 4.2 edge | [lidar, sat] |
+| Drum roof edge: LiDAR 11 m contour + 0.3 m, 7 sides | `TOP` | [lidar] |
+| Drum foot: roof edge offset 3.1 m, clipped inside the base walls on the E | `FOOT` | [lidar]; facet run [inferred] |
+| Drum roof: two planes, ridge NNW-SSE; 14.4 m at the ridge, 13.3 W edge, 11.0-11.4 NE/E | fits rms 0.07 / 0.04 m | [lidar] [sat crease] |
+| Roof hatches, 5 boxes 0.6 m | sat positions shifted 1.5 m W / 1 m N onto the LiDAR roof | [sat] |
+| Raised N lobby roof 5.9 m behind the N wall, x -5..10 | LiDAR 5.5-6.5 among trees, dark box in sat | [sat, lidar]; sides [inferred] |
+| Link to Craigie Hall, RT half: roof 3.85 m | matches CHE/build.py LINK | [lidar] [seen sv1] |
+| Rooftop units on the wing and SE roof | sat | [sat]; heights [inferred] |
 
-The 2000s Qyd aerial shows tan vertical drum walls; the current (2020) photo shows grey
-ribbed metal facets leaning inward. The model follows the current photo.
+Satellite roof outlines lean (the drum top shows about 2 m off the LiDAR edge on the N and W):
+LiDAR wins.
 
 ## Faces
 
-- **N (entrance)** [seen, view-only photo]: brown brick base, dark ribbed fascia, glazed lobby
-  front under the "REEVE THEATRE" sign below the drum's NE corner, a glazed door bay near the NW
-  end; drum N facet with a dark vertical louvre panel (not modelled).
-- **S** [seen, aerial only, low detail]: S wing roofs at base height; base wall material
-  [inferred] same brick and fascia.
-- **E / SE** [inferred]: brick base, drum facets; hidden by trees in every photo found.
-- **W**: party wall with RC; the drum above RC's roof [seen aerial].
-- **Link to Craigie Hall** [inferred]: same base height and finishes.
+- **N (entrance)** [seen Jun 2026, partly behind trees]: buff brick, dark ribbed fascia; deep flat
+  canopy x -4.5..4 with a dark ribbed fascia (carries "REEVE THEATRE" letters, not modelled) on
+  brown posts; glazed entrance front x -4..3.5 under it. No other N windows seen. The
+  cream-framed glazed doors W of the canopy in svn1 belong to the Rozsa Centre.
+- **NE wall** [seen Jul 2026]: brick on the S 55 % (washrooms [plan]), glazed corridor wall with
+  black mullions and a transom on the N 45 %, dark fascia from 2.7 m.
+- **Link** [seen Jul 2026, CHE]: glazed corridor, dark ribbed fascia; RT models its half only,
+  no wall on the cut (CHE's half starts 5 cm past it).
+- **SE wall, E wall, SE wing S wall** [seen SE/S Jul 2026; E wall behind trees, inferred]: brick
+  and fascia, no windows.
+- **SW wing S and W walls** [seen S]: tall buff brick, light tan ribbed frieze; W wall [inferred].
+- **W**: party walls with RC (OSM vertices (-15.85, -6.52) to (-14.71, 21.36)); no RT facade.
+  The W drum facet foot runs over RC's roof.
+- **Drum facets** [seen E, S]: steep dark ribbed metal, vertical ribs.
 
-## Materials (shared trim, tints only darken)
+## Known gaps
 
-| Part | Tile | Tint |
-|---|---|---|
-| Base walls | brick_buff | (0.62, 0.50, 0.42) +- jitter |
-| Fascia | dark_band | none |
-| Entrance glazing | storefront | none |
-| Drum walls and facets | ribbed_metal | (0.44, 0.45, 0.48) |
-| Drum roof | roof_membrane | (0.82, 0.83, 0.85) |
-| Base roof | roof_gravel | none |
-| Hatches | metal_panel_h / metal_light | none |
+- Facet slope uses one run (3.1 m) everywhere except where clipped on the E.
+- Entrance glazing rhythm, canopy depth and post count are approximate (trees).
+- No signage text, downspouts or facet hip flashings.
+
+## Materials
+
+cf_brick_buff (tint 0.6, 0.62, 0.54), cf_ribbed_dark (fascia, facets, canopy), cf_ribbed_silver
+(tan frieze tint, hatches, units), cf_glass_clear, cf_mullion_black, cf_cedar (posts, canopy
+soffit), cf_roof_gravel (base, wing, link), cf_roof_white tinted grey (drum roof, lobby roof).
+lo: glass and mullions onto ribbed_dark, cedar and silver onto brick, gravel onto roof_white.
