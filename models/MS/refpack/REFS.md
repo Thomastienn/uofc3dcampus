@@ -53,7 +53,7 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 
 ## Materials
 
-- Pinkish-beige precast, fine panel joints: `cream_precast` tinted (0.97, 0.87, 0.93) [seen].
+- Pinkish-beige precast, fine panel joints: `cream_precast` tinted (0.93, 0.9, 0.92), warm grey-beige [seen; SV 2023 from the N, pano 51.0808976,-114.1275357].
 - Long N/S faces: small punched windows, `precast_punched_25` per storey [seen N oblique; S inferred].
 - Roof: tan panels in a 2 x 4 grid, `roof_membrane` tinted [seen].
 - N band: `storefront` (tall glazing, dark fascia) [seen interior]. E wing: `ribbon_window`
