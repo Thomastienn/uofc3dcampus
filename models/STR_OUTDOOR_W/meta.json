@@ -1,0 +1,29 @@
+{
+  "building": "STR_OUTDOOR_W",
+  "centroid_latlon": [
+    51.077,
+    -114.136
+  ],
+  "height_m": 31.0,
+  "triangles": 5982,
+  "bytes": 105940,
+  "bytes_with_texture": 266072,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": null,
+  "name": "Outdoor features (west campus)",
+  "note": "positions from OpenStreetMap and Apple Look Around triangulation; patio layout from a UCalgary news photo (its compass orientation inferred); sources in refs/SOURCES.md",
+  "credit": "(c) OpenStreetMap contributors"
+}
