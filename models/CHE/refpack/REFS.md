@@ -1,43 +1,59 @@
 # CHE (Craigie Hall Block E) reference pack
 
-Marks: [seen] in a photo, [plan] from the floor plans, [inferred] deduced, not seen.
+Marks: [seen] in a photo or Street View, [plan] floor plans, [lidar] NRCan HRDEM 1 m (2020),
+[sat] Esri World Imagery, [OSM], [inferred] deduced, not seen.
+
+## Sources and dates
+- Street View, UC Geospatial panoramas dated Jul 2026 (Google Maps, view only): pano 51.076371,
+  -114.1304324 (SW lawn, model (-17.2, -7.4)): SW face and RT link (sv1, sv1b, sv1c, sv1d); pano
+  51.0761539, -114.1301745 (under the bridge, model (0.9, -31.6)): S entrance, bridge soffit (sv3*);
+  pano 51.0761107, -114.1300453 (model (9.9, -36.6)): bridge and SE end (sv6, sv6b). No pano in the
+  NE (south) courtyard: probed ~16 points, none found.
+- UCalgary news photo of the south courtyard (2022, view only): NE face, in shade.
+- Qyd aerial (Wikimedia Commons, CC BY 2.5, undated, older): massing, penthouse (ref1).
+- Esri World Imagery z20 (view only, date unknown, leans ~3 m NE): roofs.
+- NRCan HRDEM LiDAR 2020 (`refs/view_only/lidar_heights.txt`): datum 1107.22 m asl; main roof
+  10.3 m, penthouse 14.7 m, RT link roof 5.3 m, bridge roof 9.4 m over datum.
 
 ## Frame and footprint
-- Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of the CHE plan outlines
-  (no per-block OSM ring), centroid_latlon 51.0764383, -114.1301872. z = 0 is the floor 01 level.
-- Footprint: floor 02 plan outline from `data/layout.json` [plan]. F01 is the same bar (area 863.5 vs
-  864.6 m2); F02 is used for the full height because it carries the fins on the SW wall too. The NE wall
-  matches OSM way/4973053 within ~0.3 m; Esri roofs match after the ~3 m NE lean. No plan sheet offset
-  was applied.
-- Siblings: CHD abuts the E wall from (11, -1) to (18, -13); CHF abuts the NW end. CHE is the F02
-  outline minus the CHD and CHF floor 01/02 outlines grown by 5 cm (3.8 m2 removed); the penthouse is
-  cut the same way against CHD. CHC and CHG do not touch CHE.
-- RT link (OSM way/35961860): RT models its half up to its cut edge; CHE models the rest from 5 cm past
-  that edge, running 0-0.5 m into the CHE wall (hidden), 0.37 m clear of CHF.
-- Bridge to the Art Building (OSM way/1323994778): landing W of the S end plus the deck, cut halfway
-  between the CHE S corner and the AB end at (7.2, -38.5). AB does not model it.
+- Origin: vertex-mean centroid of the CHE plan outlines (no per-block OSM ring), centroid_latlon
+  51.0764383, -114.1301872. z = 0 = floor 01 = datum + 1.45 m (NE/SW lawn level) [lidar, seen sv1].
+- The bar is drawn on its own grid: a along the long axis (bearing 151 deg), o across (+o = NE).
+- Footprint: the F02 plan outline [plan] regularised: long walls at o = +-9.45 (flat bays), SE end
+  a = 20.2, NW end a = -27.5 / -24.2 with the CHF jog at a = -28.37 (old model's 5 cm cut kept).
+- Shared walls: CHD abuts the NE wall from a ~8.4 to the SE corner (party wall, plain stucco);
+  CHF abuts the NW end (party walls, plain). RT link (OSM way/35961860) and the bridge to the Art
+  Building (OSM way/1323994778): CHE halves modelled, same rings as the old model.
 
 ## Massing
-| Part | Footprint | z (m) | Mark |
-|---|---|---|---|
-| Main bar, 2 storeys | E ring | -1.0 .. 8.7, parapet to 9.2 | storeys [seen ref1]; storey 4.35 m [inferred, as CHC] |
-| Plinth (ground falls N to S) | E ring | -1.0 .. 0 | [city ground points; inferred split] |
-| Penthouse | P1 plan | 8.7 .. 13.0 | [plan] outline, [seen ref1, Esri shadow] height ~4 m |
-| RT link half | OSM | -1.0 .. 4.3 | [OSM] 1 level; height matched to RT [inferred] |
-| Bridge half | OSM | 3.75 .. 7.95 (deck on F02, 4.35) | [OSM, Esri, seen ref1 roof]; on F02: OSM level=1, F02 corridor 201Z to the root, road clearance (see BR_AB_CHE REFS); soffit and roof offsets [inferred] |
-| Basement B1 | larger than F01 to the S | below grade | not modelled [plan] |
+| Part | z (m) | Mark |
+|---|---|---|
+| Main bar, 2 storeys | base -1.5, roof 8.85, parapet/fins 9.3 | [lidar] roof; storeys [seen sv1] |
+| Penthouse, a -8.1..19.3, o -1.8..8.6 | 8.85 .. 12.9, parapet 13.25 | [plan P1, lidar, sat]; set back 0.85 m from the NE fins [inferred] |
+| RT link half | -0.3 .. 3.85, fascia to 4.2 | [OSM, lidar, seen sv1b] |
+| Bridge half (landing + deck) | soffit 3.0, glass 4.9-6.9, roof 7.9 | [OSM, lidar]; bands [seen sv6]; deck on F02 |
+| Ground | NE/SW lawn ~0, S end -0.9, SE -1.45, under bridge -1.3 | [lidar] |
 
 ## Faces
-- NE (courtyard): white precast fins with dark grey angled bays, one window per storey [seen
-  vo_uc_southcourt, view only]. Modelled as the plan sawtooth: short faces cream_precast, bays
-  precast_punched_40 tinted dark grey.
-- SW (Reeve Theatre / bridge side): same fin rhythm [seen ref1, blurry]; ground-floor details [inferred].
-- NW end (against CHF) and SE end (bridge, against CHD): plain cream precast [inferred].
-- Penthouse: plain cream with a louvre band on the long walls [massing seen ref1; louvres inferred].
-- Roofs: gravel main roof, membrane penthouse roof [Esri, colours inferred].
-- Link half: brown brick with dark fascia, copied from RT's half [inferred].
-- Bridge half: cream fascia over a window ribbon [inferred; only its roof is seen].
+- SW (Jul 2026) [seen sv1, sv1b, sv1c, sv1d]: sawtooth of 3.04 m bays [plan]: each bay a blank
+  angled panel and a flat window panel, separated by white smooth fins; one window per storey per
+  window bay (about 1.05 x 1.6 m, white frames, transom). Panels pale yellow-cream pebble-dash
+  (cf_stucco, tinted). Thin light coping. 13 bays + plain NW stretch behind the RT link.
+- NE [seen UCalgary 2022, shade only]: same fin rhythm, 9 bays; the S part is CHD's party wall.
+  Bay count and windows [inferred] from the SW face.
+- SE end [seen sv6, sv6b]: same sawtooth, blank (no windows), two dark mesh grilles in adjacent
+  bays near the middle; 5 bays [count inferred, ~11 fins seen].
+- S end under the bridge landing [seen sv3b]: recessed dark entrance with steps; door size [inferred].
+- NW end: party walls with CHF [inferred finish].
+- Penthouse: plain cream walls, white coping [inferred; not visible from any pano]; roof door on
+  the NW wall [inferred].
+- Roofs: tan membrane on the main roof and penthouse, a few small hatches [sat]; gravel on the
+  link and bridge [sat].
+- RT link [seen sv1b]: glazed corridor walls with black mullions, dark ribbed fascia.
+- Bridge [seen sv6, sv3]: cream concrete lower and upper fascias, glass ribbon with dark mullions,
+  brown ribbed soffit, square cream columns (positions [inferred] from sv3b and sv6).
 
-## Heights
-City 3D has one structure (1557113) for all of Craigie Hall; its rooftop is the CHD tower, so heights
-come from the Qyd aerial fit (ref1, rms 7.3 px) and the CHC storey height.
+## Known gaps
+- Window size and the window-bay/blank-bay assignment (flat vs angled) are estimated from oblique
+  panos; the real sawtooth is a plan simplification.
+- Horizontal panel joints of the pebble-dash panels not modelled.

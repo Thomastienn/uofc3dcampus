@@ -4,27 +4,58 @@
     51.0764383,
     -114.1301872
   ],
-  "height_m": 13.0,
-  "triangles": 984,
-  "bytes": 26760,
-  "bytes_with_texture": 186892,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 13.25,
+  "triangles": 4822,
+  "bytes": 85092,
+  "bytes_with_texture": 155584,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_clear",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_ribbed_dark",
+    "cf_roof_gravel",
+    "cf_roof_white",
+    "cf_stucco",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "CHE_md.glb",
+      "triangles": 3912,
+      "bytes": 73172,
+      "bytes_with_texture": 143664,
+      "draw_calls": 8,
+      "materials": [
+        "cf_glass_clear",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_ribbed_dark",
+        "cf_roof_gravel",
+        "cf_roof_white",
+        "cf_stucco",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "CHE_lo.glb",
+      "triangles": 1666,
+      "bytes": 33544,
+      "bytes_with_texture": 49288,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_clear",
+        "cf_roof_white",
+        "cf_stucco"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": null,
   "name": "Craigie Hall Block E",
+  "storeys": 2,
   "osm_link": "way/35961860 (CHE half)",
   "osm_bridge": "way/1323994778 (CHE half)",
-  "notes": "Footprint from the F02 plan outline (layout.json), cut 5 cm short of CHD and CHF; storey heights inferred from CHC and the Qyd aerial; City 3D has one structure for all of Craigie Hall"
+  "notes": "No per-block OSM ring: footprint from the F02 plan sawtooth (layout.json) regularised to 3.04 m bays; heights from NRCan HRDEM LiDAR (2020); facades from UC Geospatial Street View (Jul 2026). Party walls with CHD (NE wall, S part) and CHF (NW end)."
 }
