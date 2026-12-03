@@ -50,7 +50,9 @@ NP = 92                          # pleated panels per row (~1.67 m) [seen: beaks
 BEAK = 0.5                       # outward kink of each panel
 KINK = 0.85                      # odd panels kink this far above the storey line [seen]
 RECESS = 1.5                     # ground-storey glazing behind the skin line
-HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6   # HNSC wing on the NW face (models/HNSC: parapet 20.5)
+# HNSC wing on the NW face. models/HNSC parapet is 20.5 in this frame (same viewer base); 20.6 is the
+# skin storey line just above it. The 2020 LiDAR predates HNSC (cleared site, crane): no check there.
+HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6
 
 
 def radius(z):
