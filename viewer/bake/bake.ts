@@ -1,10 +1,10 @@
 // Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
-// Run after build_layout.py: node bake/bake.ts (reruns scripts/build_graph.py first if data/graph/ is stale)
+// Run after build_layout.py: node bake/bake.ts (reruns scripts/build_graph.py first if its inputs changed)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
@@ -28,16 +28,9 @@ const layout: { buildings: Record<string, LayoutEntry> } = read("layout.json");
 const entries = index.buildings.filter((b) => layout.buildings[b.id]);
 const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
 
-// data/graph/ is gitignored and built from the files below: rebuild it when any is newer, so nodes never sit at an old layout
-const ROOT = new URL("../../", import.meta.url).pathname;
-const age = (f: string) => (existsSync(f) ? statSync(f).mtimeMs : -Infinity);
-const graphIn = [...["layout.json", "campus.json", "osm.json", "osm_paths.json", ...entries.map((b) => b.file)].map((f) => DATA + f),
-  ...["build_graph.py", "build_layout.py"].map((f) => ROOT + "scripts/" + f)];
-const graphOut = [...entries.map((b) => `graph/${b.id}.json`), "graph/campus.json"].map((f) => DATA + f);
-if (Math.min(...graphOut.map(age)) < Math.max(...graphIn.map(age))) {
-  console.log("data/graph/ is older than its inputs: running scripts/build_graph.py");
-  execFileSync("python3", [ROOT + "scripts/build_graph.py"], { stdio: "inherit" }); // throws on failure: never bake a stale graph
-}
+// data/graph/ is gitignored: build_graph.py rebuilds it when its inputs' content hash differs from the last build's,
+// so nodes never sit at an old layout. Throws on failure: never bake a stale graph
+execFileSync("python3", [new URL("../../scripts/build_graph.py", import.meta.url).pathname, "--if-changed"], { stdio: "inherit" });
 const campus: Campus = {
   placedIds: new Set(placed.flatMap((b) => b.ids)),
   placedBoxes: placed.map((b) => {

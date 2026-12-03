@@ -181,3 +181,26 @@ def test_treads_in_a_corridor_are_steps():
     walk = [e for e in g["edges"] if e["kind"] == "walk" and pt[e["from"]][1] < 2 and pt[e["to"]][1] < 2]
     steps = [e for e in walk if not e["accessible"]]
     assert len(steps) == 1 and min(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0]) <= 15 <= max(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0])
+
+
+def test_if_changed_stamp_follows_content_not_timestamps(tmp_path, monkeypatch):
+    """--if-changed: touching a file keeps the graph fresh; changing its content or losing an output does not."""
+    import json, os
+    (tmp_path / "graph").mkdir()
+    (tmp_path / "layout.json").write_text(json.dumps({"buildings": {"AA": {}}}))
+    (tmp_path / "campus.json").write_text(json.dumps({"buildings": [{"id": "AA", "file": "AA.json"}]}))
+    (tmp_path / "AA.json").write_text("{}")
+    for f in ("AA", "campus"):
+        (tmp_path / "graph" / f"{f}.json").write_text("{}")
+    monkeypatch.setattr(bg, "DATA", tmp_path)
+    monkeypatch.setattr(bg, "STAMP", tmp_path / "graph" / "inputs.sha256")
+    assert not bg.fresh()  # never built
+    bg.STAMP.write_text(bg.inputs_hash())
+    assert bg.fresh()
+    os.utime(tmp_path / "AA.json", (1e9, 2e9))  # touched, same bytes
+    assert bg.fresh()
+    (tmp_path / "AA.json").write_text('{"floors": []}')
+    assert not bg.fresh()
+    bg.STAMP.write_text(bg.inputs_hash())
+    (tmp_path / "graph" / "AA.json").unlink()
+    assert not bg.fresh()
