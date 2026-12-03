@@ -337,18 +337,6 @@
    "source": "Campus map points"
   },
   {
-   "id": "tim-hortons-express-mh",
-   "name": "Tim Hortons Express",
-   "kind": "cafe",
-   "b": "MH",
-   "floorId": "MH/F02",
-   "room": null,
-   "x": -74.4,
-   "z": -39.4,
-   "precision": "point",
-   "source": "OpenStreetMap points"
-  },
-  {
    "id": "umi-sushi-express-mh",
    "name": "Umi Sushi Express",
    "kind": "food",
@@ -402,11 +390,11 @@
    "kind": "cafe",
    "b": "MSC",
    "floorId": "MSC/F01",
-   "room": null,
-   "x": -163.4,
-   "z": -32.4,
-   "precision": "point",
-   "source": "Campus map points"
+   "room": "176B",
+   "x": -166.0,
+   "z": -23.9,
+   "precision": "room",
+   "source": "Food outlets"
   },
   {
    "id": "the-den-mh",
@@ -445,15 +433,15 @@
    "source": "Campus map points"
   },
   {
-   "id": "chaiiwala-of-london-msc",
-   "name": "Chaiiwala of London",
-   "kind": "cafe",
-   "b": "MSC",
-   "floorId": null,
-   "room": null,
-   "x": -124.2,
-   "z": -21.6,
-   "precision": "building",
+   "id": "just-chicken-mh",
+   "name": "Just Chicken",
+   "kind": "food",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "298D",
+   "x": -67.5,
+   "z": -70.2,
+   "precision": "room",
    "source": "Food outlets"
   },
   {
@@ -702,10 +690,10 @@
    "kind": "shop",
    "b": "MH",
    "floorId": "MH/F01",
-   "room": null,
-   "x": -64.3,
-   "z": -57.3,
-   "precision": "point",
+   "room": "134",
+   "x": -60.4,
+   "z": -56.7,
+   "precision": "room",
    "source": "Campus map points"
   },
   {
@@ -733,8 +721,8 @@
    "source": "Student service rooms"
   },
   {
-   "id": "i-d-a-varsity-drugstore-msc",
-   "name": "I.D.A. Varsity Drugstore",
+   "id": "i-d-a-varsity-pharmacy-msc",
+   "name": "I.D.A. Varsity Pharmacy",
    "kind": "shop",
    "b": "MSC",
    "floorId": "MSC/F02",
@@ -745,15 +733,15 @@
    "source": "Student service rooms"
   },
   {
-   "id": "rbc-royal-bank-branch-msc",
-   "name": "RBC Royal Bank (branch)",
+   "id": "rbc-on-campus-msc",
+   "name": "RBC On Campus",
    "kind": "atm",
    "b": "MSC",
    "floorId": "MSC/F01",
-   "room": null,
-   "x": -99.5,
-   "z": -58.7,
-   "precision": "point",
+   "room": "197",
+   "x": -101.9,
+   "z": -61.6,
+   "precision": "room",
    "source": "Campus map points"
   },
   {
@@ -1309,6 +1297,30 @@
    "source": "Campus map points"
   },
   {
+   "id": "clubs-east-mh",
+   "name": "Clubs East",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "130",
+   "x": -60.2,
+   "z": -67.3,
+   "precision": "room",
+   "source": "Campus map points"
+  },
+  {
+   "id": "clubs-west-msc",
+   "name": "Clubs West",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": null,
+   "x": -162.0,
+   "z": -29.6,
+   "precision": "point",
+   "source": "Campus map points"
+  },
+  {
    "id": "q-centre-mh",
    "name": "Q Centre",
    "kind": "service",
@@ -1677,6 +1689,102 @@
    "room": "294C",
    "x": -100.0,
    "z": -54.7,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-msc-249c-msc",
+   "name": "Food court seating (MSC 249C)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249C",
+   "x": -119.4,
+   "z": -4.9,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-msc-289-msc",
+   "name": "Food court seating (MSC 289)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "289",
+   "x": -147.0,
+   "z": -52.7,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-msc-258-msc",
+   "name": "Food court seating (MSC 258)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "258",
+   "x": -109.3,
+   "z": 12.6,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-201a-mh",
+   "name": "Food court seating (MH 201A)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "201A",
+   "x": -90.2,
+   "z": -62.2,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-201b-mh",
+   "name": "Food court seating (MH 201B)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "201B",
+   "x": -77.9,
+   "z": -64.8,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-201c-mh",
+   "name": "Food court seating (MH 201C)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "201C",
+   "x": -61.8,
+   "z": -73.2,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-115b-mh",
+   "name": "Food court seating (MH 115B)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "115B",
+   "x": -94.4,
+   "z": -66.0,
+   "precision": "room",
+   "source": "Study and eating areas"
+  },
+  {
+   "id": "food-court-seating-mh-115d-mh",
+   "name": "Food court seating (MH 115D)",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "115D",
+   "x": -89.6,
+   "z": -60.7,
    "precision": "room",
    "source": "Study and eating areas"
   },

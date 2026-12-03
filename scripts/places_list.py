@@ -108,17 +108,17 @@ PLACES = [
     food("Mr. Pretzels", "Mr. Pretzels", "", "MH", "02"),
     food("Noodle & Grill Express", "Noodle & Grill Express", "", "MSC", "02"),
     food("True Eats", "True Eats", "", "MH", "02"),
-    food("Tim Hortons", "Tim Horton's", "", "MH", "02", "cafe"),
-    room("Tim Hortons Express", "cafe", "MH", "02", None, "food", ("osm", "n301299599")),
+    food("Tim Hortons", "Tim Horton's", "", "MH", "02", "cafe"),  # one counter (2022 photospheres); OSM's "Express" was a duplicate
     food("Umi Sushi Express", "Umi Sushi Express", "", "MSC", "02"),
     food("Jugo Juice", "Jugo Juice", "", "MH", "01"),
     food("OPA! of Greece", "OPA! of Greece", "", "MH", "01"),
     food("Subway", "Subway", "MH", "MH", "01"),
-    food("Starbucks", "Starbucks", "MSC", "MSC", "01", "cafe"),
+    # the glass-box cafe on the 176 rooms (Study Spaces: 176A/176Z its seating, 180Z "near Starbucks")
+    room("Starbucks", "cafe", "MSC", "01", "176B", "food", ("map", "Food_Services_Points", "Starbucks", "MSC")),
     food("The Den", "The Den", "", "MH", "01"),
     room("The Black Lounge", "food", "MH", "02", None, "food", ("osm", "n196626183")),
     food("Last Defence Lounge", "Last Defence Lounge (LDL)", "", "MSC", "03"),
-    room("Chaiiwala of London", "cafe", "MSC", None, None, "food"),
+    room("Just Chicken", "food", "MH", "02", "298D", "food", ("map", "Food_Services_Points", "Just Chicken", "")),
     # food and coffee elsewhere
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "TFDL", "TFDL", "01", "cafe"),
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "ICT", "ICT", "01", "cafe"),
@@ -143,13 +143,13 @@ PLACES = [
     room("UCalgary Bookstore", "shop", "MSC", "01", "170", "welcome",
          ("map", "University_Services_Points", "Bookstore", "")),
     retail("Bound & Copied", "Bound & Copied", "MSC", "01"),
-    retail("Dopamine Dreams", "Dopamine Dreams", "MH", "01"),
+    room("Dopamine Dreams", "shop", "MH", "01", "134", "map", ("map", "Retail_Services", "Dopamine Dreams", "")),  # unit #134
     retail("Tri Hub Swimwear & Multisport", "Tri Hub Swimwear & Multisport", "MSC", "01"),
     room("Stör", "shop", "MSC", "02", "278", "welcome", ("map", "Retail_Services", "The Stor", "")),
-    room("I.D.A. Varsity Drugstore", "shop", "MSC", "02", "291", "welcome",
+    room("I.D.A. Varsity Pharmacy", "shop", "MSC", "02", "291", "welcome",
          ("map", "Retail_Services", "IDA Varsity Drugstore", "")),
     # banks and ATMs
-    service("RBC Royal Bank (branch)", "Royal Bank of Canada", level="01", kind="atm"),
+    service("RBC On Campus", "Royal Bank of Canada", b="MSC", level="01", room="197", kind="atm"),  # advice space, ATM inside
     service("BMO ATM", "Bank of Montreal", level="01", kind="atm"),  # two points on the map
     *[room(f"{bank} ATM", "atm", "MH", "02", None, "tenants", ("osm", node))
       for bank, node in (("RBC", "n12251409187"), ("CIBC", "n12251409195"), ("Scotiabank", "n12251423805"),
@@ -197,6 +197,8 @@ PLACES = [
     service("SU Health and Dental Plan Office", "SU Health and Dental Office", b="MSC", level="03", room="352"),
     service("Dental Choice", "Dental Choice", b="MSC", level="03", room="360"),
     service("FYidoctors (optometrist)", "FYidoctors", level="01"),
+    service("Clubs East", "Clubs East", b="MH", level="01", room="130"),
+    service("Clubs West", "Clubs West", b="MSC", level="02", room="279"),
     service("Q Centre", "Q Centre", b="MH", level="02", room="210A"),
     service("Volunteer Services", "Volunteer Services", b="MH", level="02", room="225Z"),
     service("Campus Food Bank", "Campus Food Bank", b="MH", level="02", room="225Z"),
@@ -227,7 +229,12 @@ PLACES = [
         ("Study area (ST 138)", "ST", "1", "138"), ("Study area (TFDL 260)", "TFDL", "2", "260"),
         ("Student work area (EDT 202)", "EDT", "2", "202"),
         ("Food court seating (MH 215)", "MH", "2", "215"), ("Food court seating (MSC 249)", "MSC", "2", "249"),
-        ("Food court seating (MSC 294C)", "MSC", "2", "294C"), ("Eating area (ICT 136C)", "ICT", "1", "136C"),
+        ("Food court seating (MSC 294C)", "MSC", "2", "294C"), ("Food court seating (MSC 249C)", "MSC", "2", "249C"),
+        ("Food court seating (MSC 289)", "MSC", "2", "289"), ("Food court seating (MSC 258)", "MSC", "2", "258"),
+        ("Food court seating (MH 201A)", "MH", "2", "201A"), ("Food court seating (MH 201B)", "MH", "2", "201B"),
+        ("Food court seating (MH 201C)", "MH", "2", "201C"), ("Food court seating (MH 115B)", "MH", "1", "115B"),
+        ("Food court seating (MH 115D)", "MH", "1", "115D"),
+        ("Eating area (ICT 136C)", "ICT", "1", "136C"),
         ("Eating area (EEEL 112)", "EEEL", "1", "112"), ("Eating area (MFH 154)", "MFH", "1", "154"),
         ("Eating area (KNA 102D)", "KNA", "1", "102D"))],
     # Foothills campus
