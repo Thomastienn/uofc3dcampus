@@ -42,9 +42,10 @@ PAVER = (0.56, 0.45, 0.41)
 def unit(W, u, z):
     """One window unit: tall pale pane over a dark panel, narrow vent over a red square."""
     W.quad(u, u + 0.85, z + 0.8, z + 2.6, "metal_light", off=0.08, tint=PALE)
-    W.quad(u, u + 0.85, z + 0.15, z + 0.8, "neutral", off=0.08, tint=DARKP)
-    W.quad(u + 0.97, u + 1.37, z + 0.6, z + 2.6, "glass_black", off=0.08)
-    W.quad(u + 0.97, u + 1.37, z + 0.15, z + 0.6, "neutral", off=0.08, tint=RED)
+    with rk.mt.tier(W.B, "md"):                          # lo keeps only the pale pane
+        W.quad(u, u + 0.85, z + 0.15, z + 0.8, "neutral", off=0.08, tint=DARKP)
+        W.quad(u + 0.97, u + 1.37, z + 0.6, z + 2.6, "glass_black", off=0.08)
+        W.quad(u + 0.97, u + 1.37, z + 0.15, z + 0.6, "neutral", off=0.08, tint=RED)
 
 
 def panel_face(W, rng, z_from=lambda x: 0.0):
@@ -73,8 +74,9 @@ def curtain_face(W):
         z = GROUND_H + s * STOREY
         W.quad(0, None, z, z + STOREY, "spandrel_band", tint=(0.90, 0.96, 1.0))
     W.quad(0, None, Z_ROOF, TOP_WALL, "neutral", tint=(0.55, 0.57, 0.60))
-    for u in rk.bays(W.L, 6.0):
-        W.box(u - 0.2, u + 0.2, 0.0, GROUND_H - 0.2, 0.0, 0.45, "concrete")
+    with rk.mt.tier(W.B, "md"):
+        for u in rk.bays(W.L, 6.0):
+            W.box(u - 0.2, u + 0.2, 0.0, GROUND_H - 0.2, 0.0, 0.45, "concrete")
 
 
 def end_face(W):
@@ -143,7 +145,8 @@ def build(B, site):
     # brown walkway pavers round each bar roof and the plant at the two junctions [seen satellite]
     for cx, cy, w, d in ((-10.8, 15.1, 78.0, 11.6), (5.4, -26.7, 76.0, 11.6)):
         for sx, sy, sw, sd in ((0, d / 2, w, 0.8), (0, -d / 2, w, 0.8), (-w / 2, 0, 0.8, d - 0.8), (w / 2, 0, 0.8, d - 0.8)):
-            B.poly(mk.rect(cx + sx, cy + sy, sw, sd), Z_ROOF + 0.06, "neutral", tint=PAVER)
+            with rk.mt.tier(B, "md"):
+                B.poly(mk.rect(cx + sx, cy + sy, sw, sd), Z_ROOF + 0.06, "neutral", tint=PAVER)
     for cx, cy, w, d, h in ((-1.8, 15.0, 7.0, 3.0, 1.8), (2.0, 9.0, 3.0, 8.0, PEN_H),
                             (-1.8, -21.0, 3.0, 8.0, PEN_H), (-1.8, -27.5, 6.5, 3.0, 1.6)):
         mk.prism(B, mk.rect(cx, cy, w, d), Z_ROOF, Z_ROOF + h, "ribbed_metal", top="metal_light")
