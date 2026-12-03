@@ -1,81 +1,74 @@
 # ST reference pack
 
-Science Theatres, University of Calgary (completed September 1970, per the UCalgary facilities
-page). Lecture-theatre building at 618 Campus Place NW, between Mathematical Sciences (NW),
-Biological Sciences (NE), Science A (SW) and Social Sciences (S). Architect McMillan Long &
-Associates, contractor Cana Construction (UCalgary facilities page, via web search).
+Science Theatres, University of Calgary (completed 1970, McMillan Long & Associates; UCalgary
+facilities page). Lecture-theatre building enclosed by Mathematical Sciences (N and NW),
+Biological Sciences (E, skybridge `BR_BI_ST`), Social Sciences (S) and Science A (SW).
 
-Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from the floor
-plans in `plans/`. **[inferred]** = deduced, not seen.
+Marks: **[seen]** visible in a listed photo, **[lidar]** NRCan HRDEM 1 m (2020), **[sat]** Esri
+World Imagery, **[plan]** UCalgary floor plans in `plans/`, **[inferred]** deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4976776
-(51.0796186, -114.1269431). z = 0 is the floor of storey 01.
+(51.0796186, -114.1269431). z = 0 = floor 01 = deck of the elevated walkway from MS, 1110.7 m ASL
+(`data/terrain.json` base 1.4 + 1109.3). LiDAR heights convert as z = (height over its datum
+1106.09 m) - 4.6.
 
-## Photos
+## Sources and dates
 
-Committable: **none**. See `../refs/SOURCES.md` (the two Commons photos are interiors).
+All view-only (`../refs/view_only/`, gitignored); full list with URLs in `../refs/SOURCES.md`.
+No free-licence exterior photo of ST exists (searched Commons, Flickr, KartaView in the earlier
+pass; the Commons files named after ST are interiors).
 
-View only (`../refs/view_only/`, gitignored):
+| File | Source | Date | Shows |
+|---|---|---|---|
+| sv_nw_140.png, sv_nw_se.png, sv_nw_s.png, sv_nw_185.png, sv_p8_s.png | Google Maps photo spheres by UC Geospatial, on the walkway between MS and ST | Jul 2026 | N-wing theatre N face, glazed link to MS, low N wing |
+| sv_n_s.png | same contributor, N of the N wing | Jul 2026 | low N wing behind trees |
+| sv_ee_w.png, sv_ee_sw.png, sv_e2_w.png, sv_se.png | same contributor, E and SE of ST | Jun-Jul 2026 | BR_BI_ST skybridge, SS; ST hidden by trees |
+| vo_drone_full.jpg / vo_drone.jpg (crop) | UCalgary facilities page hero drone panorama | 2020 | roofs and E side from about 100 m up |
+| sat/mosaic.jpg | Esri World Imagery z19, 3x3 tiles | undated | roof shapes, skylights, upstands (leans ~0.25 m per m height to the W) |
+| lidar.npz, lidar_heights.txt, lidar.png | `lidar_heights.py` (NRCan HRDEM 2020) | 2020 | all heights |
 
-| File | Source | Author | Licence | Viewpoint | Features |
-|---|---|---|---|---|---|
-| vo_ucalgary_drone.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/science-theatres (hero image DJI_0866-Pano) | University of Calgary | All rights reserved | Drone, from E, ~100 m up, looking W | Tan roofs of the theatre block with ridge lines and curved concrete upstands, flat skylight box, lower flat roof to the W with pyramid skylights, beige concrete walls, SS tower at left, MS at right |
-| vo_drone_full.jpg | Same drone image, full 5492 x 3462 original (`/sites/default/files/2020-06/DJI_0866-Pano (1) Science Theatres.jpg`) | University of Calgary | All rights reserved | As above | Used for the cmp: crop 1900x800+1700+2450 shows two separate theatre lobes with low-slope faceted roofs rising W, curved concrete upstands, a podium/terrace E and S of the lobes, a small hip-roofed S box, flat N wing |
-| vo_esri_sat.jpg | Esri World Imagery export, 160 x 160 m around the centroid, north up | Esri and partners | Proprietary (view only) | Vertical | Roof zones, skylights, shadow of the theatre block on the W roof; SS tower leans over the S edge |
-
-Height data (not a photo): City of Calgary Open Data "3D Buildings - Citywide" (cchr-krqg,
-Open Government Licence - City of Calgary), struct 1557075 = ST: ground 1105.27 m ASL at about
-(-63, -5) (W face) to 1110.74 m at about (-20, 29) (N edge, toward MS); rooftop max 1120.83 m at
-about (-5, 10) (N lobe, by the skylight). 3TM coordinates converted to the model frame by hand.
-
-Searched (second pass): KartaView (13 photos within 150 m, 87 within 260 m; the 4 facing ST
-show only roads and trees: kv_*.jpg), Commons geosearch 500 m (32 files; the CC0/CC BY-SA ones
-near ST show Social Sciences, a bridge and other buildings, not ST: c_*.jpg), Flickr search
-pages (interiors only), Bing images (blocked), UCalgary hero images of BI, SS, SB (ST not
-visible: vo_bi_drone, vo_ss_hero, vo_sb_hero), many web searches. ST is enclosed by MS, BI, SA
-and SS and screened by trees; no ground-level exterior photo was found under any licence.
-
-Coverage per face:
-
-| Face | Committable | View only |
-|---|---|---|
-| N | 0 | 0 (roof edge in satellite; N wing roof in drone) |
-| E | 0 | 1 (drone, oblique from above, cmp in `../renders/view_only/cmp_vo_drone.jpg`) |
-| S | 0 | 0 (S box roof in drone) |
-| W | 0 | 0 |
-| Roof | 0 | 2 (drone, satellite) + City 3D max height |
-
-## Plans (`plans/`)
-
-Source: `data/ST.json` (UCalgary wayfinding PDF), floors 01 and B1. `extract_plans.py`:
-01 outline/OSM IoU 0.91, plan footprint/OSM IoU 0.893, centroid offset (1.56, -1.97) m.
-The plan outline adds corridor 103Z (about 45 m long, 4-5 m wide) running ENE to Biological
-Sciences, and a SW bulge toward Science A. The satellite shows no roof on the corridor line
-(trees and paths), so it is a tunnel or below grade [inferred] and is not modelled. The
-footprint uses the OSM ring.
-
-| Level | Area m² | z (m) |
-|---|---|---|
-| 01 | 5587 | 0.0 (about 1106.5 m ASL [inferred] from the E/W grade) to 6.0 (low ring) / 10.5-13.6 (theatres) |
-| B1 | 5015 | -4.0 to 0.0, not modelled |
+Street View: Google car coverage does not reach ST; the UC Geospatial spheres do. Their GPS is
+loose: the walkway sphere tagged (-18.7, 43.9) only matches from (-19, 52), and the W-side
+spheres open indoors.
 
 ## Massing (model)
 
-| Part | Outline | Height (z, m) | Mark |
+| Part | Outline | z (m) | Mark |
 |---|---|---|---|
-| W low block | OSM ring W of the line (-17, 28.7) to (-4, -22.2) | roof 6.0, parapet 6.6 | footprint [plan]/OSM; height [inferred] from the satellite shadow of the lobes (4-6 m) and the drone step (about one storey below the lobe edge) |
-| Podium | theatre part of the OSM ring | 6.0 / 6.6 | [seen] drone (terrace E and S of the lobes); height [inferred] = W block |
-| N and S theatre lobes | theatre ring, edges < 3 m dropped, inset 4 m except the W edge, split at y = 6 | walls to 10.5, upstand 11.1, faceted roof rising W to 13.6 | two lobes, faceted roofs, curved upstands [seen] drone + satellite; edge height [seen] drone (about 4.5 m of wall above the terrace); seam y and lobe outlines simplified |
-| N wing (x -11..12, y 28..47) | OSM | 6.0 / 6.6 | flat roof [seen] satellite + drone, height [inferred] |
-| S box (x -2..19, y -33..-19) | OSM | eaves 6.0, hip to 7.5 | hipped low roof [seen] drone, heights [inferred] |
-| Skylight box | 5.5 x 8 m at (-9, 16) on the N lobe | top 14.3 | [seen] drone, satellite; top = City 3D max 1120.83 m ASL |
-| Pyramid skylight | 5.2 m at (-52, 4) on the W roof | +2.0 | [seen] satellite, drone |
-| Entrances (storefront) | N wing N face, W block W face, podium E face | 3.6 | [inferred] |
+| Podium | OSM ring minus N wing and S box | roof 4.9, parapet 5.4, walls from -5.5 | roof [lidar 4.9-5.0], gravel [sat] |
+| Theatre lobes | LiDAR z = 6 contour (two lobes, E notch down to the podium) | walls from 3.0; roof plane 7.83 - 0.047x - 0.01y (8.6 W edge to 6.8 E edge), 0.6 upstand | [lidar] fit rms 0.2 m; shape [sat, drone] |
+| Lobe dividers | two parallel upstands, x -1.5 to 11, y 8-11 | 0.6 over the roof | [sat, drone] |
+| Skylight box | 8.4 x 3.6 m at (-5.6, 14), axis -64 deg | clerestory 7.7-9.85, metal roof to 10.15 | [sat, drone], top [lidar 10.2] |
+| N wing | OSM ring N of y 28-30 | roof 3.0, parapet 3.5 | [lidar 2.8-3.6] |
+| N-wing theatre | W part of the N wing (x -11.9 to 2) | roof plane 9.21 - 0.27x - 0.119y (8.6 at the NW corner to 4.5 at x 2) | [lidar] rms 0.5 m, slope [seen SV] |
+| S box | OSM bulge x -2 to 19, y -33 to -19 | eaves 5.6, hip to 7.2 | [lidar 6.3-7.3], hip [drone] |
+| Pyramid skylight | 4.8 m square at (-48.5, 3), 30 deg | curb 0.4, rise 1.4 | [sat] (position corrected for lean) |
+| Roof vent | 1.3 m at (-31, 11) | 0.8 | [sat] |
 
-Ground: about 1105.3 m (W) to 1106.8 m (E, S) and 1110.7 m at the N edge (City 3D). The model
-keeps z = 0 flat; the N side sits about 4 m into rising ground [inferred] (not modelled).
+Grade [lidar]: walkway deck z 0 (N); ground W -5.0 (service road), S -4 to -2, E -3.2, under the
+walkway and N of the N wing -3.5. Walls run down to z -5.5 everywhere.
 
-Simplifications: walls are windowless board-formed beige concrete [inferred] from the drone
-(wall colour) and the building type; no wall of ST is seen at ground level. The second pyramid
-skylight in the drone (behind, near MS) could not be placed and is not modelled. Roofs use the
-`cream` swatch tinted tan instead of `roof_gravel`, which streaks when stretched.
+## Facades
+
+| Face | Model | Mark |
+|---|---|---|
+| All walls | khaki exposed-aggregate concrete (`cf_aggregate`, tinted) | colour and texture [seen SV] |
+| N, glazed link to MS (x -22 to -11, y 28.8) | dark glass with bronze mullions z -0.3 to 2.7, dark ribbed fascia 2.7-3.9, concrete above | [seen SV Jul 2026] |
+| N-wing theatre N face | raked top rising W, deep full-height slot near the NW corner | [seen SV]; rounded top corner not modelled |
+| Low N wing W face | row of dark windows under a concrete fascia, between piers | [seen SV]; N and E faces copied [inferred] |
+| N lobe NE corner | dark glazed band under the upstand | [seen drone], height [inferred] |
+| W, SW, S, E podium walls | blank concrete | [inferred]: never seen at ground level |
+| N podium W of x -22 | party wall with MS | [lidar, sat] |
+
+## Plans (`plans/`)
+
+`data/ST.json` floors 01 and B1: 01 outline/OSM IoU 0.91. B1 lies at the lower grade W, S, E
+(about z -4.5), so B1 is a partly exposed storey there [inferred from lidar grade]. Corridor 103Z
+on the 01 plan is the BI skybridge (modelled as `BR_BI_ST`, not here).
+
+## Known gaps
+
+- W, S and E elevations are unknown: no openings, loading doors or entrances modelled there.
+- Lobe roofs are one plane; the real roofs are faceted (ridge lines in sat and drone).
+- Rounded parapet corners and curved upstands are drawn as straight segments.
+- Second pyramid skylight seen in the drone near MS not placed.
