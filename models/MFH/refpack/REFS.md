@@ -1,87 +1,84 @@
 # MFH reference pack
 
 Murray Fraser Hall, University of Calgary, 2800 University Way NW (building 42). Faculty of Law;
-completed 1993 as Professional Faculties Building Block B (contractor PCL-Maxam), renamed in 1998.
-Sources: `../refs/SOURCES.md`.
+completed 1993 as Professional Faculties Building Block B, renamed in 1998. No renovation of the
+exterior found up to late 2026 (the Sep 2026 photo spheres match the ~2020 UCalgary hero).
+Sources and credits: `../refs/SOURCES.md`.
 
-## Photos
+## Sources and dates
 
-| File | Licence | View | What it shows |
+| Ref | Date | View | Use |
 |---|---|---|---|
-| ../refs/ref1_aerial.jpg | CC BY 2.5 (Qyd) | winter oblique aerial from the SSW, ~16 deg elevation | S and SW faces, fan plan curving to the NW, light roofs, 4 storeys over a taller base |
-| view_only/vo_uc_hero.jpg | all rights reserved | from the ESE at ~37 m (camera fitted, rms 10.5 px) | E face frontal, S face receding left: salmon-pink brick, square teal windows, white precast colonnade along S F01, white 2-storey portal on the E face (F01 + F02), F04 wall curving back above the S face |
-| view_only/vo_swann.jpg | all rights reserved | from the NE across the lawn | NE side: light precast F01 with one row of big dark windows and a precast parapet; F02, F03 and F04 curved terrace walls of blank red-pink brick with cream caps, caged ladders between terraces; N tip block with windows on F02-F04 and a raised mass on top |
-| view_only/kv_131275065.jpg | KartaView CC BY-SA, kept view only | under the level-02 pedway, looking E | pedway: thick concrete deck (5 m clearance over a sunken ramp), brick walls with large two-pane windows above |
-| view_only/kv_100414401.jpg | KartaView CC BY-SA, kept view only | from the E at ~95 m | E face top and the curved F04 wall, same as the hero |
-| view_only/vo_esri.jpg | Esri, view only | near-vertical, leaning ~8 m E at roof height | F04 fan roof with a curved SE edge, three curved terraces stepping down to the NE, stair penthouse at the N tip, rooftop units, paved E plaza with a round skylight, pedway to CHC |
+| ../refs/ref1_aerial.jpg (CC BY 2.5) | before 2008, winter | oblique aerial from the SSW | massing, fan plan; cmp `renders/cmp_ref1_aerial.jpg` |
+| view_only/sv_se2.png (UC Geospatial photo sphere) | Sep 2026 | SE corner from the S walk | S colonnade, E face brick and windows |
+| view_only/sv_nw4.png (UC Geospatial) | Sep 2026 | from the NW, MacKimmie side | NW face, SW face, pedway to CHC |
+| view_only/sv_ne3.png (UC Geospatial) | Jul 2026 | from the NE lawn | F01 NE side, terraces, N tip |
+| view_only/sv_s1.png (UC Geospatial) | Sep 2026 | S face behind trees | colonnade piers, tall glazing |
+| view_only/vo_uc_hero.jpg (UCalgary) | ~2020 | from the ESE | E face window pairs, light precast base and portal |
+| view_only/vo_swann.jpg (UCalgary) | Oct 2021 | NE across Swann Mall | terrace walls, cream cap bands, N tip mass |
+| view_only/vo_esri.jpg (Esri) | recent | top | roofs, terraces, penthouse, units, plaza planter |
+| view_only/lidar_* (NRCan HRDEM) | 2020 | DSM/DTM | every height below |
 
-## Plans (`plans/`)
+Street View: no Google car panoramas around MFH (pedestrian campus); the UC Geospatial photo
+spheres worked in headless Chrome. Their reported positions are 8-15 m off against the model, so
+the cameras in build.py `VIEWS` were moved by eye.
 
-`python3 -I models/_tools/extract_plans.py MFH` (storey guess 4.0 m, overridden in build.py).
+## Frame and heights
 
-| Level | Area m2 | Outline vs OSM IoU | Notes |
-|---|---|---|---|
-| B2, B1 | 875, 413 | 0.25, 0.13 | basements, not modelled |
-| 01 | 3930 | 0.733 | OSM ring plus rooms under the E plaza (x 23..52, y -23..21); W, SW and S edges match OSM within ~1 m |
-| M1 | 1137 | 0.30 | mezzanine inside the tall F01, not modelled separately |
-| 02 | 2511 | 0.716 | setback from the NE arc; column notches along the S face; SW pedway toward Craigie Hall C |
-| 03 | 2093 | 0.641 | further setback NE; 1 interior hole (ignored, roofed) |
-| 04 | 1583 | 0.489 | fan between two concentric arcs, top roof; 1 interior hole (ignored) |
+z = 0 = F01 floor at the E forecourt = viewer base for MFH (`data/terrain.json` -3.5, 1105.8 m asl),
+0.15 m above the LiDAR datum. All heights [lidar] unless marked. (The old model used z = 0 at
+1108.2 m, 2.4 m higher.)
 
-Placement: the low IoUs come from the setbacks and the plaza rooms, not from an offset.
-No correction applied.
+| Part | z | Note |
+|---|---|---|
+| ground E forecourt / S walk / N lawn / W | 0.0 / 1.3-1.6 / 2.5 / 2.2 | ramp under the pedway 0.2-0.6 |
+| E plaza deck (over F01 rooms) | 3.7 | DSM 3.7-4.3, DTM interpolated under it |
+| F01 roof terraces (NE lecture wing, SW corner) | 6.35 | F01 holds a mezzanine (M1) |
+| F02 roof terraces | 10.75 | |
+| F03 roof terraces | 15.15 | |
+| F04 main roof | 19.55 | parapets +0.65 [inferred from edge cells 19.9-20.5] |
+| stair penthouse N tip | 22.9 | 5 x 4.5 m [Esri; size inferred] |
+| floors F02 / F03 / F04 | 6.0 / 10.4 / 14.8 | [inferred]: 4.4 m storeys under the roofs |
+| pedway to CHC | soffit 5.0, deck 6.0, roof 8.7 | kept equal to models/BR_CHC_MFH; LiDAR and City 3D put the pedway roof at ~11.0 |
 
-## Heights
+## Plans
 
-Z = 0 at F01, taken as about 1108.2 m (the SE plaza ground, City 3D grd_elev_max 1108.44).
-City of Calgary 3D Buildings: struct 1557106 (MFH + plaza rooms) rooftop 1125.76 m, ground
-1105.38-1108.44 m; struct 4897 (pedway) rooftop 1116.89 m.
+`refpack/plans/` from `extract_plans.py MFH`. OSM way/4976657 = F01 outline. F02, F03 simplified
+from the plan outlines (column notches dropped, F02 E-entrance notch at y -16..-12 dropped, F02
+pedway stub removed: the pedway is its own part). F04 = plan outline (fan between two arcs).
+Plan/OSM IoU 0.49-0.73 comes from the setbacks, not from an offset.
 
-- Top of parapet 17.55 m [City 3D: 1125.76 - 1108.2 = 17.6].
-- F01 = 1.7 x an upper storey [seen hero, window-row spacing on the E face]: F01 top 6.0,
-  F02 9.55, F03 13.1, F04 16.65, parapet 0.9.
-- Pedway roof 8.7 [City 3D 1116.89]; concrete deck 5.0-6.0.
-- Ground falls ~3 m to the E (plaza rooms) and to the SW ramp under the pedway [City 3D, KartaView]:
-  walls run down to z -1.5, the plaza block to -2.5.
+## Faces
 
-## Per face
+- **S face** (y -35.7): F01 light precast colonnade, 1.2 m piers 0.4 m proud every 6.5 m with
+  tall dark glazing and a transom [seen sv_se2, sv_s1, hero; plan notches]. F02-F03 brick with
+  pairs of 2-pane windows [seen hero, sv_se2]. F04 curves back (outer arc) [plan, seen hero].
+  The SW corner x -26..-11 is F01 only, with terraces stepping up [lidar, Esri].
+- **E face** (x 22.7): F01 precast with piers [plan notches]; cream band at the F02 floor; F02-F04
+  brick, window pairs [seen hero, sv_se2]. The white portal frame in the hero is not modelled
+  (plain base) [simplified].
+- **SW face**: F01 precast with windows, F02-F03 straight brick with window pairs, F04 arc
+  [seen sv_nw4]. The pedway joins at F02.
+- **NW face**: brick, mostly blank, one stacked window per floor near the W corner [seen sv_nw4];
+  F01 precast [seen sv_nw4].
+- **NE terraces** (inner arcs over the lecture theatres): brick, cream cap band and cream coping;
+  sparse windows: one per facet on F04, every other facet on F03, none on F02 [seen sv_ne3, Swann;
+  exact positions inferred]. Caged ladders not modelled.
+- **F01 NE / N wing**: tan precast, big 3 m windows, one per arc facet [seen sv_ne3, Swann].
+- **E plaza**: raised paved deck at 3.7 on the F01 rooms, concrete walls, railing, round planter
+  [lidar, Esri; wall finish and railing inferred].
+- **Roof**: light grey membrane, cream coping, four rooftop units [Esri; sizes inferred], brick
+  stair penthouse at the N tip [Esri, lidar, Swann].
 
-**E face (x = 23, y -36..-12)** - F01 tall glazing [seen hero]; F02 white precast portal frame
-over the whole F02 E wall [seen hero]; F03-F04 brick with punched windows [seen hero, kv]. N of
-y = -12 the lower F01/F02 part steps back [seen hero, plan].
+## Materials
 
-**S face (y = -36)** - F01 white colonnade with dark glazing [seen hero, aerial]; F02-F03 straight
-brick face with windows; F04 wall curves back from the SE corner [seen hero, kv, Esri].
+cf_brick_red tinted (1.0, 0.82, 0.84) toward the salmon-pink brick; cf_precast_cream (piers,
+coping, bands) and a darker tan tint for the F01 walls; cf_glass_green tinted dark teal;
+cf_mullion_black; cf_roof_white tinted light grey; cf_concrete_grey (plaza walls, pedway deck);
+cf_pavement (plaza); cf_rooftop_mech. The lo tier merges to brick, cream, glass.
 
-**SW face** - brick with rows of windows on F02-F04 [seen Esri oblique, aerial]; F01 1-storey
-corner x -26..-11 [seen aerial].
+## Known gaps
 
-**NE side (curved terraces over the lecture theatres)** - F01 light precast with one row of big
-windows [seen Swann]; F02, F03, F04 arcs are blank brick with cream caps [seen Swann, Esri].
-F02 has a few low windows in places [seen Swann, not modelled].
-
-**N tip (x -23..-11, y 9..19)** - brick with windows on F02-F04 [seen Swann]; stair penthouse
-about 5 x 4.5 x 3 m on the F04 roof [seen Esri box, Swann; size inferred].
-
-**NW face (-43,3)-(-23,14)** - [inferred] brick with windows like the SW face (only its top edge
-is seen in Esri).
-
-**E plaza rooms (x 23..52)** - paved plaza with a round skylight on top [seen Esri]. Modelled as a
-low concrete block z -2.5..0.4; its exposed E wall height and top level are [inferred]. Its N tip
-stops 0.6 m short of the PF ground link (PF models that link).
-
-**SW pedway at level 02** - City 3D outline (3.6 m wide, ~13.8 m long to CHC). Only the MFH half
-is modelled (ends ~6.9 m short of CHC, CHC models none of it). Concrete deck fascia and brick with
-large windows [seen KartaView]; the CHC half is unseen.
-
-**Roofs** - light membrane, parapets with a cream cap [seen aerial, Esri]; small rooftop units
-not modelled.
-
-## Tiles
-
-F01 `precast_punched_60` x 0.97 (white frame + glazing, one row, not stacked); F02 E wall same
-(portal); F02-F04 windowed walls `precast_punched_25` x (1.0, 0.80, 0.76) salmon-pink; NE terrace
-walls and penthouse `brick_buff` x (1.0, 0.78, 0.80); parapets `stucco` pink or `cream_precast`;
-plinth, pedway deck, plaza `concrete`; roofs `roof_membrane`. Flush faces (S, E, SW) carry no
-parapet band on the lower floor, so no coplanar overlap. No tile for brick with square windows in
-pairs: tinted light precast stands in.
+- Pedway roof 2.3 m lower than LiDAR (kept to match BR_CHC_MFH).
+- E face portal frame, E entrance recess, caged ladders and signage not modelled.
+- ref1_aerial camera fit is rough (near-orthographic photo, few points).
