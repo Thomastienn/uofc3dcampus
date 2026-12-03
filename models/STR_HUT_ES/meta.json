@@ -1,31 +1,53 @@
 {
   "building": "STR_HUT_ES",
   "centroid_latlon": [
-    51.0803995,
+    51.0803729,
     -114.1287054
   ],
-  "height_m": 4.9,
-  "triangles": 32,
-  "bytes": 2612,
-  "bytes_with_texture": 162744,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 5.72,
+  "triangles": 388,
+  "bytes": 10540,
+  "bytes_with_texture": 21186,
+  "draw_calls": 4,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_skylight",
+    "cf_mullion_silver"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "STR_HUT_ES_md.glb",
+      "triangles": 388,
+      "bytes": 10540,
+      "bytes_with_texture": 21186,
+      "draw_calls": 4,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_skylight",
+        "cf_mullion_silver"
+      ]
+    },
+    "lo": {
+      "file": "STR_HUT_ES_lo.glb",
+      "triangles": 24,
+      "bytes": 4444,
+      "bytes_with_texture": 15090,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_skylight"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
-  "osm": "way/1326192792",
+  "osm": "way/1326192793",
   "name": "Glass house east of Earth Science",
   "osm_ways": {
-    "north_part": "way/1326192792",
-    "south_part": "way/1326192793"
+    "glass_house": "way/1326192793",
+    "north_part_not_modelled": "way/1326192792"
   }
 }

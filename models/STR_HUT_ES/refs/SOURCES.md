@@ -13,4 +13,4 @@ Searched: Google Street View coverage layer (photos fetched as view-only thumbna
 ## Data
 
 - OpenStreetMap way/1326192792, way/1326192793 (ODbL, (c) OpenStreetMap contributors).
-- Footprint: both OSM ways, outer corners (ODbL).
+- Footprint: OSM way/1326192793 outer corners (ODbL).
