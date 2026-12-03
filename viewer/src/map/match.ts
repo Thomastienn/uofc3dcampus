@@ -1,6 +1,7 @@
 // Fuzzy search scoring the way fzf (and Telescope's fzf sorter) does it, so results rank best first: "ES" puts Earth
 // Sciences (ES) on top, "machall" finds MacEwan Hall, and a match with long gaps ("lot" in Life Sciences Innovation
-// Hub) ranks far below a tight one ("Lot 10"). Pure, so it can be tested.
+// Hub) ranks far below a tight one ("Lot 10"). Plus VS Code's rule that a match starts at a word. Pure, so it can be
+// tested.
 
 // fzf's constants (junegunn/fzf, src/algo/algo.go)
 const MATCH = 16, GAP_START = -3, GAP_EXTEND = -1, BOUNDARY = 8, CAMEL = BOUNDARY + GAP_EXTEND, CONSECUTIVE = -(GAP_START + GAP_EXTEND), FIRST_MULT = 2;
@@ -27,30 +28,35 @@ function bonus(t: string, i: number) {
   return p === 0 && c !== 0 ? BOUNDARY : (p === 1 && c === 2) || (p !== 0 && p !== 3 && c === 3) ? CAMEL : 0;
 }
 
-/** fzf v1: the first in-order match of term, shrunk from its end to the shortest window, then scored. 0: no match. */
+/** Score rows, reused across calls: search scores ~20k keys per key press. */
+let H = [0], C = [0], P = [0], D = [0];
+/** fzf v2 (its default): the best-scoring in-order match of term, not the first one, so "lot" in "Lost & Lot" takes
+ *  the tight "Lot". As in VS Code and clangd, the term's first letter must start a word (a boundary or camel bonus):
+ *  "lo" does not find "Taylor" or "Block". 0: no match. */
 function termScore(term: string, text: string, t: string): number {
-  let k = 0, end = -1;
-  for (let i = 0; i < t.length && end < 0; i++) if (t[i] === term[k] && ++k === term.length) end = i;
-  if (end < 0) return 0;
-  let start = end;
-  for (let i = end, j = term.length - 1; j >= 0; i--) if (t[i] === term[j]) (start = i), j--;
-  let score = 0, run = 0, first = 0, gap = false;
-  for (let i = start, j = 0; i <= end; i++) {
-    if (t[i] !== term[j]) {
-      score += gap ? GAP_EXTEND : GAP_START;
-      (gap = true), (run = 0), (first = 0);
-      continue;
-    }
-    let b = bonus(text, i);
-    if (run === 0) first = b;
-    else {
-      if (b >= BOUNDARY && b > first) first = b;
-      b = Math.max(b, first, CONSECUTIVE);
-    }
-    score += MATCH + (j === 0 ? b * FIRST_MULT : b);
-    (gap = false), run++, j++;
+  const n = t.length, m = term.length;
+  for (let i = 0, k = 0; k < m; i++, k++) if ((i = t.indexOf(term[k], i)) < 0) return 0; // not even in order
+  if (H.length < n) (H = Array(n)), (C = Array(n)), (P = Array(n)), (D = Array(n));
+  for (let j = 0; j < n; j++) {
+    const b = t[j] === term[0] ? bonus(text, j) : 0;
+    (H[j] = b > 0 ? MATCH + b * FIRST_MULT : -Infinity), (C[j] = b);
   }
-  return score;
+  for (let i = 1; i < m; i++) {
+    [P, H] = [H, P], ([D, C] = [C, D]);
+    let gap = -Infinity; // best of P[k] for k < j - 1, less its gap to j
+    for (let j = 0; j < n; j++) {
+      if (j >= 2) gap = Math.max(gap + GAP_EXTEND, P[j - 2] + GAP_START);
+      if (j < i || t[j] !== term[i]) { (H[j] = -Infinity), (C[j] = 0); continue; }
+      const b = bonus(text, j), viaGap = gap + MATCH + b;
+      let first = D[j - 1];
+      if (b >= BOUNDARY && b > first) first = b;
+      const viaRun = P[j - 1] + MATCH + Math.max(b, first, CONSECUTIVE); // fzf: a run keeps its first letter's bonus
+      (H[j] = Math.max(viaRun, viaGap)), (C[j] = viaRun >= viaGap ? first : b);
+    }
+  }
+  let best = 0;
+  for (let j = m - 1; j < n; j++) best = Math.max(best, H[j]);
+  return best;
 }
 
 /** How well text matches query, higher better, 0 for no match. Like fzf, each word of the query matches on its own

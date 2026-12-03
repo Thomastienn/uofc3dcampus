@@ -24,7 +24,7 @@ const name = (h: Hit) => ("id" in h ? h.id : spotName(h));
 const names = (q: string) => s.search(q).map(name);
 
 test("search ranks like fzf: tight matches first, scattered ones last, misses out", () => {
-  assert.deepEqual(names("lot"), ["Lot 10", "LSIH", "Alberta Innovates"], "one Lot 10 though added twice; scattered last");
+  assert.deepEqual(names("lot"), ["Lot 10", "LSIH"], "one Lot 10 though added twice; scattered last; none in Alberta Innovates");
   assert.deepEqual(names("statio"), ["University station"]);
   assert.deepEqual(names("interna"), ["International House"]);
   assert.equal(names("ES")[0], "ES");
@@ -32,11 +32,13 @@ test("search ranks like fzf: tight matches first, scattered ones last, misses ou
   assert.deepEqual(names("machall"), ["MH"]);
   assert.deepEqual(names("es 162"), ["ES 162"]);
   assert.deepEqual(names(" "), []);
+  assert.equal(names("lo")[0], "Lot 10", "a name beats a category word: the washroom's \"loo\" comes after");
 });
 
 test("category words find their kind, nearest first; stop numbers find their stop", () => {
   assert.deepEqual(names("coffee"), ["Good Earth", "Tim Hortons"]);
   assert.deepEqual(names("toilet"), ["ES 170"]);
+  assert.equal(names("loo")[0], "ES 170", "the whole category word beats letters scattered over names");
   assert.deepEqual(names("5408"), ["Bus Terminal"]);
   assert.equal((s.search("coffee")[0] as PoiRef).sub, "Café · ES floor 01 · 80 m");
 });
