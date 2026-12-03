@@ -5,9 +5,9 @@
     -114.1401178
   ],
   "height_m": 18.0,
-  "triangles": 1722,
-  "bytes": 22792,
-  "bytes_with_texture": 182924,
+  "triangles": 1750,
+  "bytes": 23388,
+  "bytes_with_texture": 183520,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "SPT_FIELD_6_md.glb",
-      "triangles": 1434,
-      "bytes": 20004,
-      "bytes_with_texture": 180136,
+      "triangles": 1462,
+      "bytes": 20656,
+      "bytes_with_texture": 180788,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_FIELD_6_lo.glb",
-      "triangles": 594,
-      "bytes": 10912,
-      "bytes_with_texture": 171044,
+      "triangles": 622,
+      "bytes": 11616,
+      "bytes_with_texture": 171748,
       "draw_calls": 1,
       "materials": 1
     }

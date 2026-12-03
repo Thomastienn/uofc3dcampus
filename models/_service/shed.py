@@ -1,7 +1,7 @@
 """Gable-roofed metal service shed (GS, MF): ridge north-south, ribbed siding, dark eave trim.
 
 Footprint centred on the model origin, z = 0 at the ground floor (data/terrain.json has a base for
-both codes). Exported through models/_residence/reskit.py, which also keeps work.blend.
+both codes). Exported through models/_residence/reskit.py, which also keeps <CODE>.blend.
 """
 
 import math
