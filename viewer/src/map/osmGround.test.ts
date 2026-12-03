@@ -30,7 +30,7 @@ test("bakeOsmGround splits far features into separate tiles", () => {
     trees: [[51.078, -114.13]],
     stops: [], stations: [], trainStops: [], lots: [],
   });
-  assert.equal(tiles.length, 2);
+  assert.equal(tiles.length, 3); // two map tiles and the fences' own batch
   assert.ok(tiles.every((b) => b.fillPos.length > 0));
   assert.deepEqual(trees.map((v) => v + 0), [0, 0]);
 });

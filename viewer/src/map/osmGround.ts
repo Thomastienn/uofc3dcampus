@@ -1,7 +1,8 @@
 // OpenStreetMap ground (data/osm_ground.json from scripts/fetch_osm.py ground) -> world-space batches and tree points.
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
 import type { Color, Point } from "../../../schema/floorplan";
-import { Batch, inside } from "../geometry.ts";
+import { Batch, inside, triangulate } from "../geometry.ts";
+import { bands, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, treads } from "./outdoor.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
@@ -26,6 +27,7 @@ export const WIDTH: Record<string, number> = {
   busway: 7, service: 4.5, steps: 2, pedestrian: 4,
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
+const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
 const TREE_STEP = 14; // m between scattered trees in wooded areas
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
@@ -38,7 +40,7 @@ const LAT0 = 51.078, LON0 = -114.13, R = 6371008.8, RAD = Math.PI / 180;
 export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R * Math.cos(LAT0 * RAD), -(lat - LAT0) * RAD * R];
 
 export interface OsmGround {
-  areas: { kind: MapKind; rings: number[][][] }[];
+  areas: { osm?: string; kind: MapKind; rings: number[][][] }[];
   lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][] }[];
   trees: number[][];
   stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
@@ -47,6 +49,8 @@ export interface OsmGround {
   lots: { at: number[]; name: string }[];
   /** Street furniture on the core main campus; kind = models/_props/<kind>.glb, dir = bearing it faces (degrees) or null. */
   props?: { kind: string; at: number[]; dir: number | null }[];
+  /** Mapped fences on the core main campus; type = OSM fence_type. */
+  barriers?: { type: string | null; line: number[][] }[];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
@@ -209,16 +213,23 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
     at(rs[0][0]).fill(rs, k.y, rgb(k.color));
+    const paving = PAVING[a.osm ?? ""];
+    if (paving) for (const p of bands(triangulate(rs), paving.amp)) at(rs[0][0]).fill([p], k.y + 0.01, rgb(paving.color));
     if (a.kind === "wood") trees.push(...scatter(rs));
     if (a.kind === "parking") cars.push(...park(rs, segs));
   }
-  for (const { pts, w, kind } of lines) {
+  for (const { pts, w, kind, highway } of lines) {
     const k = MAP_KINDS[kind];
     const b = at(pts[0]);
     for (const q of ribbon(pts, w)) b.fill([q], k.y, rgb(k.color));
+    if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  return { tiles: [...tiles.values()], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: props(doc.props ?? [], [...segsOf("road"), ...segsOf("path")]) };
+  // every fence in one batch of its own (upright, so not draped): one draw call
+  const fences = new Batch(identity);
+  const mapped = (doc.barriers ?? []).map((f) => ({ line: f.line, ...(FENCE_TYPES[f.type ?? ""] ?? FENCE) }));
+  for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
+  return { tiles: [...tiles.values(), fences], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
+    props: props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]) };
 }

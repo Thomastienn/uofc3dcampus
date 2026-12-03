@@ -3,7 +3,8 @@
     flatpak run org.blender.Blender -b --factory-startup --python models/_props/build_props.py
 
 Writes models/_props/<kind>.glb (modelkit: one mesh, the shared trim material, swatches tinted by
-vertex colour, Draco) and renders/overview.png. Kinds are the ones scripts/fetch_osm.py prop() emits.
+vertex colour, Draco) and renders/overview.png. Kinds are the ones scripts/fetch_osm.py prop() emits, plus the two
+shelters viewer/src/map/outdoor.ts places by hand.
 Blender frame: +X right, +Y back, +Z up, origin on the ground at the footprint centre. The front
 (a sitter's view, a lamp arm, a board face) points -Y, which the glTF export turns into three.js +z,
 the way main.ts turns stops and props. Sizes and looks: refpack/REFS.md.
@@ -201,10 +202,46 @@ def help_phone(B):
     cyl(B, 0, 0, [(0.11, 2.45), (0.11, 2.7)], "white", BLUE, n=8)
 
 
+GLASS = (0.68, 0.8, 0.86)       # pale blue panes (opaque: the props share one material)
+FRAME = (0.45, 0.47, 0.5)       # grey shelter frames
+BROWN = (0.36, 0.28, 0.22)      # dark brown roof and fascia
+
+
+def pay_shelter(B):
+    """Parking pay shelter (Lot 32): glass booth 3 x 2 m, curved grey roof, red 'pay here' band both sides, grey pay
+    cabinet and two yellow bollards in front. No lettering."""
+    for x in (-1.45, 1.45):
+        for y in (-0.95, 0.95):
+            box(B, x - 0.05, x + 0.05, y - 0.05, y + 0.05, 0, 2.2, "white", FRAME)
+    box(B, -1.41, 1.41, 0.93, 0.97, 0.15, 2.02, "white", GLASS, bottom=True)                # back pane
+    for x in (-1.45, 1.45):
+        box(B, x - 0.02, x + 0.02, -0.91, 0.91, 0.15, 2.03, "white", GLASS, bottom=True)
+    for y in (-0.99, 0.99):
+        box(B, -1.53, 1.53, y - 0.03, y + 0.03, 2.0, 2.29, "white", RED, bottom=True)
+    arc = lambda x: [(x, -1.15, 2.27), (x, -0.55, 2.55), (x, 0.55, 2.55), (x, 1.15, 2.27)]
+    solid(B, [arc(-1.6), arc(1.6)], "white", FRAME, caps=(True, True))
+    box(B, -0.35, 0.35, 0.35, 0.75, 0, 1.6, "metal_light", ONE)                           # pay cabinet
+    for x in (-1.2, 1.2):
+        cyl(B, x, -1.5, [(0.09, 0), (0.09, 0.9)], "white", YELLOW, n=6)
+
+
+def brown_shelter(B):
+    """Solid shelter by Collegiate Blvd: 7.5 x 3.8 m (OSM way/272968617), glass long sides, grey end walls, flat dark brown
+    roof with a deep fascia, about 3 m tall."""
+    for x in (-3.55, 3.55):
+        box(B, x - 0.1, x + 0.1, -1.7, 1.7, 0, 2.47, "concrete", ONE)
+    for y in (-1.65, 1.65):
+        box(B, -3.47, 3.47, y - 0.03, y + 0.03, 0.2, 2.46, "white", GLASS, bottom=True)
+        for x in (-1.75, 0.0, 1.75):
+            box(B, x - 0.05, x + 0.05, y - 0.06, y + 0.06, 0, 2.49, "white", BROWN)
+    box(B, -3.75, 3.75, -1.9, 1.9, 2.45, 3.0, "white", BROWN, bottom=True)
+
+
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": lambda B: bench(B, back=False),
          "bike_rack": bike_rack, "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket,
          "hydrant": hydrant, "info_board": info_board, "guidepost": guidepost, "flagpole": flagpole, "firepit": firepit,
-         "bbq": bbq, "bike_repair": bike_repair, "drinking_water": drinking_water, "help_phone": help_phone}
+         "bbq": bbq, "bike_repair": bike_repair, "drinking_water": drinking_water, "help_phone": help_phone,
+         "pay_shelter": pay_shelter, "brown_shelter": brown_shelter}
 MAX_TRIS = 160
 
 
