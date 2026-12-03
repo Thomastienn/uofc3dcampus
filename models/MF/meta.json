@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/652311075",
+  "lods": {
+    "md": {
+      "file": "MF_md.glb",
+      "triangles": 448,
+      "bytes": 9100,
+      "bytes_with_texture": 169232,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "MF_lo.glb",
+      "triangles": 448,
+      "bytes": 9100,
+      "bytes_with_texture": 169232,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Materials Handling",
   "ground_floor_z": 0.0,
   "notes": "Gable metal shed with roof plant; size from the floor plan, centred on the OSM way. East, south and west walls are plain (not visible in imagery)."
