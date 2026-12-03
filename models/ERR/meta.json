@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/23647426",
+  "lods": {
+    "md": {
+      "file": "ERR_md.glb",
+      "triangles": 720,
+      "bytes": 15608,
+      "bytes_with_texture": 175740,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ERR_lo.glb",
+      "triangles": 720,
+      "bytes": 15608,
+      "bytes_with_texture": 175740,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "notes": "Energy Resources Research Building. No free photos found; massing from Esri shadows and one view-only KartaView frame (N wing W face). Most faces inferred."
 }
