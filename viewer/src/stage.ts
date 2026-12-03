@@ -5,6 +5,7 @@ import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { apart, grow } from "./map/declutter";
 import { terrain, type TerrainFile } from "./map/terrain";
+import { post } from "./post";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { ui } from "./ui/store";
 
@@ -61,6 +62,7 @@ export function stage(app: HTMLElement) {
   // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
+  const frame = post(renderer, scene, camera);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
@@ -126,6 +128,7 @@ export function stage(app: HTMLElement) {
     camera.aspect = innerWidth / innerHeight;
     fitInsets();
     renderer.setSize(innerWidth, innerHeight);
+    frame.fit();
     labels.setSize(innerWidth, innerHeight);
     redraw();
   });
@@ -178,6 +181,7 @@ export function stage(app: HTMLElement) {
     fit(span: number) {
       fitShadow(span * 1.2);
       Object.assign(fog, { near: span * 2, far: span * 6 });
+      frame.clip(span * 2);
     },
     /** The Quality setting: saved, unless ?quality= is in the URL, and applied now. */
     setQuality(q: Quality) {
@@ -202,7 +206,7 @@ export function stage(app: HTMLElement) {
         rendered = true;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
-        renderer.render(scene, camera);
+        frame.render(level === "high");
         labelCamera.copy(camera, false).updateProjectionMatrix();
         labels.render(scene, labelCamera);
         declutter();
