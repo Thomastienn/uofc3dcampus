@@ -22,5 +22,23 @@
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
-  "osm": "way/271935828"
+  "osm": "way/271935828",
+  "lods": {
+    "md": {
+      "file": "GR_md.glb",
+      "triangles": 1370,
+      "bytes": 21720,
+      "bytes_with_texture": 181852,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "GR_lo.glb",
+      "triangles": 1370,
+      "bytes": 21720,
+      "bytes_with_texture": 181852,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  }
 }
