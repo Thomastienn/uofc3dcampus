@@ -14,6 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import modelkit as mk  # noqa: E402
+import mktiers as mt  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -29,7 +30,8 @@ CAMERAS = {
 
 # -------------------------------------------------------------------- BUILD ----
 DECK = 0.9                      # platform top above ground
-APEX_Y, APEX_Z = -0.6, 4.75     # roof ridge line
+RISE = 0.8                      # shell lifted to LiDAR (HRDEM 2020: ridge 5.3-5.8, slopes ~1 m over the old 4.75 shell)
+APEX_Y, APEX_Z = -0.6, 4.75 + RISE     # roof ridge line
 T = 0.2                         # roof shell thickness
 HEIGHT = APEX_Z
 
@@ -40,7 +42,7 @@ YE = [-6.0, -6.2, -6.5, -6.65, -6.6, -6.2, -5.95]
 SOUTH_WALL = [(-5.58, -4.7), (-4.4, -5.15), (-2.4, -5.92), (0.06, -6.27), (2.46, -6.19),
               (4.95, -5.5), (5.73, -5.27)]      # floor plan outline
 # South slope, apex to eave: fraction of the run, height.
-SF, SZ = [0.0, 0.31, 0.64, 1.0], [APEX_Z, 4.45, 3.85, 2.95]
+SF, SZ = [0.0, 0.31, 0.64, 1.0], [APEX_Z, 4.45 + RISE, 3.85 + RISE, 2.95 + RISE]
 
 WHITE = (0.93, 0.94, 0.94)
 WOOD = (1.0, 0.76, 0.59)       # brown stained boards (2023 panorama), on the board tile
@@ -62,8 +64,8 @@ def north_profile(x, inner=False):
     """North base to ridge: the white shell wraps down to the deck. [(y, z)], base first."""
     yn = at(x, YN)
     if inner:
-        return [(yn - T, DECK - 0.03), (yn - T, 2.35), (yn - 0.71, 3.36), (yn - 1.75, 4.15)]
-    return [(yn, DECK - 0.03), (yn, 2.4), (yn - 0.55, 3.5), (yn - 1.7, 4.35)]
+        return [(yn - T, DECK - 0.03), (yn - T, 2.35 + RISE), (yn - 0.71, 3.36 + RISE), (yn - 1.75, 4.15 + RISE)]
+    return [(yn, DECK - 0.03), (yn, 2.4 + RISE), (yn - 0.55, 3.5 + RISE), (yn - 1.7, 4.35 + RISE)]
 
 
 def south_z(f):
@@ -255,11 +257,14 @@ def access(B):
         prof += [(-6.17 if i == 1 else x, DECK - i * rise), (x - run, DECK - i * rise)]
     prof += [(-6.2 - 4 * run, 0.003)]
     prism_y(B, prof, -4.1, -2.65, "concrete", (0.9, 0.86, 0.8))
+    B.tag = "md"
     for y in (-4.05, -2.7):
         rail(B, (-6.15 - 4 * run, y, rise), (-6.14, y, DECK), 3)
+    B.tag = "lo"
     # concrete ramp at the north-west, down to the sidewalk
     prism_y(B, [(-11.4, 0.006), (-6.16, 0.006), (-6.16, DECK - 0.008), (-11.4, 0.03)], 2.15, 3.55, "white", (0.86, 0.86, 0.84))
     for y in (2.2, 3.5):
+        B.tag = "md"
         rail(B, (-11.2, y, 0.06), (-6.13, y, DECK - 0.01), 6)
     # deck guards: west front beside the stairs, north-west corner, south-east end
     rail(B, (-6.12, -5.28, DECK), (-6.12, -4.16, DECK), 3)
@@ -273,13 +278,17 @@ def build():
     end_wall(B, -4.4, -5.17, -1)       # 2 cm proud of the south wall: no shared edge
     end_wall(B, 4.95, -5.52, 1)
     south_wall(B)
+    B.tag = "md"                       # lo (3k tris) drops openings, railings, bed strips
     west_end(B)
+    B.tag = "lo"
     solid(B, 4.92, 6.2, -3.05, -0.5, DECK - 0.015, DECK + 3.0, "concrete_board", WOOD)   # east bump-out (plan only)
     deck(B)
     access(B)
+    B.tag = "md"
     # six pale strips in the bed south of the deck (aerial; use unknown, kept flat)
     for x in (-5.7, -3.95, -2.1, -0.15, 1.55, 3.5):
         solid(B, x - 0.4, x + 0.4, -8.2, -5.2, 0.003, 0.09, "concrete")
+    B.tag = "lo"
     open_swatch_uvs(B)
     return mk.finish(B, CODE)
 
@@ -299,10 +308,9 @@ def open_swatch_uvs(B):
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          notes="Floor level in the model: deck 0.9 m above ground. See refpack/REFS.md.")
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "work.blend"), compress=True)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

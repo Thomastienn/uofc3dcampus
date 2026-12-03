@@ -4,10 +4,10 @@
     51.0747623,
     -114.1439867
   ],
-  "height_m": 21.1,
-  "triangles": 426,
-  "bytes": 10824,
-  "bytes_with_texture": 170956,
+  "height_m": 23.3,
+  "triangles": 464,
+  "bytes": 11824,
+  "bytes_with_texture": 171956,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/26809277",
-  "notes": "No free photos; view-only refs. Plan sheets 01-04 sit on OSM; P1 sheet shifted (+7.6,+0.3) m onto the roof view."
+  "lods": {
+    "md": {
+      "file": "CDC_md.glb",
+      "triangles": 464,
+      "bytes": 11832,
+      "bytes_with_texture": 171964,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CDC_lo.glb",
+      "triangles": 464,
+      "bytes": 11832,
+      "bytes_with_texture": 171964,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
+  "notes": "No free photos; view-only refs. Plan sheets 01-04 sit on OSM; penthouse + monitor placed from LiDAR."
 }
