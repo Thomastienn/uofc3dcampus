@@ -4,24 +4,54 @@
     51.0801868,
     -114.13032
   ],
-  "height_m": 35.0,
-  "triangles": 1219,
-  "bytes": 29820,
-  "bytes_with_texture": 189952,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 42.0,
+  "triangles": 5965,
+  "bytes": 89564,
+  "bytes_with_texture": 184206,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_buff",
+    "cf_glass_green",
+    "cf_glass_skylight",
+    "cf_metal_silver",
+    "cf_mullion_silver",
+    "cf_roof_gravel",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "ICT_md.glb",
+      "triangles": 5845,
+      "bytes": 85356,
+      "bytes_with_texture": 177358,
+      "draw_calls": 7,
+      "materials": [
+        "cf_brick_buff",
+        "cf_glass_green",
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_mullion_silver",
+        "cf_roof_gravel",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "ICT_lo.glb",
+      "triangles": 1151,
+      "bytes": 25276,
+      "bytes_with_texture": 69174,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_roof_gravel"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 5,
   "osm": "way/1174102420",
-  "name": "Information and Communication Technology"
+  "name": "Information and Communications Technology",
+  "storeys": 7
 }
