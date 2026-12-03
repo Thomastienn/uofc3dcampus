@@ -1,8 +1,8 @@
-"""STN_UNIVERSITY: University CTrain station (Calgary, Crowchild Trail NW median) on the shared
-trim sheet. Built from models/_tools/build_template.py; references in refpack/REFS.md.
+"""STN_UNIVERSITY: University CTrain station (Calgary, Crowchild Trail NW median) with library PBR
+materials in three LOD tiers (models/_tools/REMODEL.md); references in refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/STN_UNIVERSITY/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/STN_UNIVERSITY/build.py")["main"]()
 
 No floor plans: every footprint comes from OpenStreetMap (refpack/osm_overpass.json, ODbL).
 Frame: +X east, +Y north, +Z up, metres; origin = vertex-mean centroid of platform way/206185225,
@@ -15,11 +15,11 @@ import math
 import os
 import sys
 
-import bmesh
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -53,10 +53,14 @@ GIRDER = 1.0            # deck structure depth -> underside 5.1 m above road and
 RAIL_H = 1.1            # railing height
 ENV_HALF, ENV_TOP = 1.5, GROUND + 4.5    # train dynamic envelope (half width, top)
 
-BLUE = (0.42, 0.56, 0.78)           # blue metal roofs and siding (tints only darken)
-ROOF_TINT = (0.48, 0.62, 0.86)
-YELLOW = (1.0, 0.8, 0.1)
-GREY_CONC = (0.85, 0.85, 0.85)
+# ----------------------------------------------------------- materials ----
+CONC, PAVE, BRICK = "cf_concrete_grey", "cf_pavement", "cf_brick_red"
+BLUE_M, WHITE, GLASS = "cf_ribbed_silver", "cf_trim_white", "cf_glass_clear"   # BLUE_M: blue-tinted roofs, siding
+MUL, DARK = "cf_mullion_silver", "cf_trim_dark"                                # frames, railings; benches
+LO_MERGE = {PAVE: CONC, WHITE: CONC, GLASS: BLUE_M, MUL: BLUE_M, DARK: BLUE_M}  # lo: concrete, brick, blue metal
+BLUE = (0.5, 0.68, 1.0)             # blue metal roofs and siding (tints only darken)
+YELLOW = (1.0, 0.8, 0.1)            # tactile strips on trim white
+PLINTH = (0.8, 0.8, 0.8)
 
 
 # ---------------------------------------------------------------- frame ----
@@ -139,60 +143,55 @@ def clip(poly, a, n, half):
     return out
 
 
-# -------------------------------------------------------------- helpers ----
-def tface(B, pts, tile, tint=(1, 1, 1), facing=None, udir=None):
-    """Planar polygon (3D pts) on a swatch, or on a stretchable tile: U at real scale along udir
-    (default: the first edge), V spread across the face."""
-    uvs = B.uv_flat(tile, pts)
-    if uvs is None:
-        T = mk.TRIM["tiles"][tile]
-        b, t = B.strip(tile)
-        Pm = np.array(pts, float)
-        u = _unit(np.r_[udir, 0, 0][:3] if udir is not None else Pm[1] - Pm[0])
-        nrm = _unit(np.cross(Pm[1] - Pm[0], Pm[2] - Pm[0]))
-        w = np.cross(nrm, u)
-        us = Pm @ u / T["width_m"]
-        us -= math.floor(us.min())
-        ws = Pm @ w
-        fr = (ws - ws.min()) / (np.ptp(ws) or 1)
-        uvs = [(float(a), b + float(k) * (t - b)) for a, k in zip(us, fr)]
-    f = B.face([tuple(map(float, p)) for p in pts], uvs, tint, facing)
-    if len(pts) > 4:
-        bmesh.ops.triangulate(B.bm, faces=[f])
+# ------------------------------------------- local helpers (kit gaps) ----
+# archkit has no sloped walkway, sloped railing or stair flight between two 3D points
+# (ak.stairs / ak.railing work off one level), so these stay local.
+def rect(s0, s1, v0, v1):
+    """CCW ring of an (s, v) rectangle and its walls by side: 'n', 's' (along D), 'w', 'e' (along N)."""
+    ring = mk.ring([P(s0, v0), P(s1, v0), P(s1, v1), P(s0, v1)])
+    ws = {}
+    for w in ak.walls(ring):
+        a, b = float(np.dot(w.n, D)), float(np.dot(w.n, N))
+        ws["s" if a > 0.7 else "n" if a < -0.7 else "e" if b > 0 else "w"] = w
+    return ring, ws
 
 
-def _out(a, b):
-    """Horizontal right-hand normal of a->b (outward for CCW rings)."""
-    d = _unit(np.subtract(b[:2], a[:2]))
-    return (float(d[1]), float(-d[0]), 0.0)
+def deck(K, ring, z0, z1, tag="lo"):
+    """Walkway plate: concrete edges and soffit, paving on top."""
+    with K.tinted(PLINTH):
+        ak.prism(K, ring, z0, z1, CONC, tag=tag)
+        K.poly(tag, CONC, ring, z0, up=False)
+    K.poly(tag, PAVE, ring, z1)
 
 
-def rail(B, pts3, h=RAIL_H, tile="metal_light", t=0.05, tint=(1, 1, 1)):
-    """Railing / thin wall along a 3D polyline (base points), both faces, t thick."""
-    for a, b in zip(pts3[:-1], pts3[1:]):
-        n = np.array(_out(a, b))
-        for s in (1, -1):
-            o = n * s * t / 2
-            q = [np.add(a, o), np.add(b, o), np.add(b, o) + (0, 0, h), np.add(a, o) + (0, 0, h)]
-            tface(B, q, tile, tint, facing=tuple(n * s))
+def rail3(K, pts3, h=RAIL_H, post=1.5, t=0.05):
+    """Sloped railing (hi): a t x t top bar following a 3D base polyline at +h, posts every ~post m."""
+    up = np.array([0.0, 0.0, 1.0])
+    for j, (a, b) in enumerate(zip(pts3[:-1], pts3[1:])):
+        d = _unit(np.subtract(b[:2], a[:2]))
+        n = np.array([d[1], -d[0], 0.0]) * t / 2                      # horizontal side offset
+        ca, cb = ([q - n, q + n, q + n + up * t, q - n + up * t] for q in (np.add(a, (0, 0, h - t)), np.add(b, (0, 0, h - t))))
+        for i, f in ((0, (0, 0, -1)), (1, n), (2, (0, 0, 1)), (3, -n)):
+            K.face("hi", MUL, [ca[i], cb[i], cb[(i + 1) % 4], ca[(i + 1) % 4]], f)
+        k = max(1, round(math.dist(a[:2], b[:2]) / post))
+        for i in range(k + (j == len(pts3) - 2)):
+            p = np.add(a, np.subtract(b, a) * i / k)
+            w = ak.Wall(tuple(p[:2]), tuple(p[:2] + d * 0.04))
+            w.box(K, "hi", MUL, -0.02, 0.02, p[2], p[2] + h - t, -0.02, 0.02, back=True)   # centred: off riser planes
 
 
-def slab(B, sections, thick, top="concrete", side="white", bottom="grey_mid", rails=(True, True),
-         side_tint=(1, 1, 1), floor=None):
-    """Sloped or curved walkway: sections = [(left, right)] 3D top-surface points in walking order.
-    floor: clamp the underside to >= floor."""
-    lo = lambda p: (p[0], p[1], max(p[2] - thick, floor) if floor is not None else p[2] - thick)
-    for (l0, r0), (l1, r1) in zip(sections[:-1], sections[1:]):
-        tface(B, [r0, r1, l1, l0], top, facing=(0, 0, 1), udir=np.subtract(r0, l0))
-        tface(B, [lo(l0), lo(l1), lo(r1), lo(r0)], bottom, facing=(0, 0, -1))
-        dl = _out(l1, l0)                       # left edge faces away from the right edge
-        tface(B, [lo(l1), lo(l0), l0, l1], side, side_tint, facing=dl)
-        dr = _out(r0, r1)
-        tface(B, [lo(r0), lo(r1), r1, r0], side, side_tint, facing=dr)
-    if rails[0]:
-        rail(B, [l for l, _ in sections])
-    if rails[1]:
-        rail(B, [r for _, r in sections])
+def walkway(K, secs, thick, tag, floor=FOUND):
+    """Sloped or curved walkway: secs = [(left, right)] 3D top-surface points in walking order;
+    underside clamped to >= floor; railings (hi) on both edges."""
+    lo = lambda p: (p[0], p[1], max(p[2] - thick, floor))
+    for (l0, r0), (l1, r1) in zip(secs[:-1], secs[1:]):
+        K.face(tag, PAVE, [r0, r1, l1, l0], (0, 0, 1))
+        with K.tinted(PLINTH):
+            K.face(tag, CONC, [lo(l0), lo(l1), lo(r1), lo(r0)], (0, 0, -1))
+            K.face(tag, CONC, [lo(l1), lo(l0), l0, l1], (*np.subtract(l0, r0)[:2], 0))
+            K.face(tag, CONC, [lo(r0), lo(r1), r1, r0], (*np.subtract(r0, l0)[:2], 0))
+    rail3(K, [l for l, _ in secs])
+    rail3(K, [r for _, r in secs])
 
 
 def straight(a, b, w):
@@ -203,127 +202,155 @@ def straight(a, b, w):
             ((b[0] + n[0], b[1] + n[1], b[2]), (b[0] - n[0], b[1] - n[1], b[2]))]
 
 
-def column(B, c, w, d, z0, z1, angle=0.0, tile="concrete", tint=GREY_CONC):
-    mk.extrude(B, mk.ring(mk.rect(c[0], c[1], w, d, angle)), [(z0, z1, tile, tint)], roof=None)
+def flight(K, lo, hi, w, riser=0.17):
+    """Stair from centre lo up to centre hi (3D): sloped mass (md) plus steps (hi) standing on its
+    slope (each riser foot and tread end on the slope line, so no face shares its plane)."""
+    secs = straight(lo, hi, w)
+    walkway(K, secs, 0.4, "md")
+    (l0, r0), (l1, r1) = secs
+    n = max(1, round((hi[2] - lo[2]) / riser))
+    at = lambda p, q, i, z: (p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, z)
+    back, left, right = (*np.subtract(lo, hi)[:2], 0), (*np.subtract(l0, r0)[:2], 0), (*np.subtract(r0, l0)[:2], 0)
+    for i in range(n):
+        z0, z1 = lo[2] + (hi[2] - lo[2]) * i / n, min(lo[2] + (hi[2] - lo[2]) * (i + 1) / n, hi[2] - 0.01)   # top tread under the landing
+        a, b = at(l0, l1, i, z0), at(r0, r1, i, z0)
+        a1, b1, a2, b2 = at(l0, l1, i, z1), at(r0, r1, i, z1), at(l0, l1, i + 1, z1), at(r0, r1, i + 1, z1)
+        K.face("hi", PAVE, [a, b, b1, a1], back)                       # riser
+        K.face("hi", PAVE, [a1, b1, b2, a2], (0, 0, 1))                # tread
+        with K.tinted(PLINTH):
+            K.face("hi", CONC, [a, a1, a2], left)
+            K.face("hi", CONC, [b, b1, b2], right)
 
 
-def hip(B, s0, s1, v0, v1, z0, rise, tile="metal_seam", tint=ROOF_TINT, hip_s0=True, hip_s1=True, fascia=0.25):
-    """Hip roof over the (s, v) rectangle, eaves at z0 with a white fascia; ridge along s.
-    A non-hipped end gets a gable."""
-    box_walls(B, s0, s1, v0, v1, [(z0 - fascia, z0, "white")])
-    h = (v1 - v0) / 2
-    vm = (v0 + v1) / 2
-    r0, r1 = s0 + (h if hip_s0 else 0), s1 - (h if hip_s1 else 0)
+def column(K, c, w, d, z0, z1, angle=0.0, tag="md"):
+    with K.tinted(PLINTH):
+        ak.prism(K, mk.ring(mk.rect(c[0], c[1], w, d, angle)), z0, z1, CONC, tag=tag)
+
+
+def hip(K, s0, s1, v0, v1, z0, rise, hip_s0=True, fascia=0.25):
+    """Blue hip roof over the (s, v) rectangle, eaves at z0, white soffit (lo) and fascia (md);
+    ridge along s. hip_s0=False: the north end stops flat against a taller wall (no gable face)."""
+    h, vm, zr = (v1 - v0) / 2, (v0 + v1) / 2, z0 + rise
+    r0, r1 = s0 + (h if hip_s0 else 0), s1 - h
     p = lambda s, v, z: (*P(s, v), z)
-    zr = z0 + rise
-    tface(B, [p(s0, v0, z0), p(s1, v0, z0), p(r1, vm, zr), p(r0, vm, zr)], tile, tint, facing=(0, 0, 1), udir=D)   # west slope
-    tface(B, [p(s1, v1, z0), p(s0, v1, z0), p(r0, vm, zr), p(r1, vm, zr)], tile, tint, facing=(0, 0, 1), udir=D)   # east slope
-    for s, r, k in ((s0, r0, -1), (s1, r1, 1)):
-        face = (float(D[0] * k), float(D[1] * k), 0.0 if r == s else 0.5)
-        tri = [p(s, v0, z0), p(r, vm, zr), p(s, v1, z0)] if k < 0 else [p(s, v1, z0), p(r, vm, zr), p(s, v0, z0)]
-        tface(B, tri, tile if r != s else "white", tint if r != s else (1, 1, 1), facing=face, udir=N)
-    B.poly([P(s0, v0), P(s1, v0), P(s1, v1), P(s0, v1)], z0 - fascia, "white", up=False)   # soffit
+    with K.tinted(BLUE):
+        K.face("lo", BLUE_M, [p(s0, v0, z0), p(s1, v0, z0), p(r1, vm, zr), p(r0, vm, zr)], (0, 0, 1))
+        K.face("lo", BLUE_M, [p(s1, v1, z0), p(s0, v1, z0), p(r0, vm, zr), p(r1, vm, zr)], (0, 0, 1))
+        K.face("lo", BLUE_M, [p(s1, v0, z0), p(r1, vm, zr), p(s1, v1, z0)], (*D, 0.5))
+        if hip_s0:
+            K.face("lo", BLUE_M, [p(s0, v0, z0), p(r0, vm, zr), p(s0, v1, z0)], (*-D, 0.5))
+    ring, ws = rect(s0, s1, v0, v1)
+    K.poly("lo", WHITE, ring, z0, up=False)
+    for side, w in ws.items():
+        if side != "n" or hip_s0:
+            w.box(K, "md", WHITE, -0.05, w.L, z0 - fascia, z0, 0, 0.05, back=True)
 
 
-def box_walls(B, s0, s1, v0, v1, bands):
-    """Walls of an (s, v) rectangle, bands [(z0, z1, tile[, tint])]."""
-    ring = mk.ring([P(s0, v0), P(s1, v0), P(s1, v1), P(s0, v1)])
-    mk.extrude(B, ring, bands, roof=None)
-    return ring
+def bench(K, s, v):
+    """Platform bench (hi): seat, back, two legs, long side along s."""
+    w = ak.Wall(P(s - 0.9, v), P(s + 0.9, v))
+    w.box(K, "hi", DARK, 0, 1.8, PLAT + 0.42, PLAT + 0.47, -0.22, 0.22, back=True)
+    w.box(K, "hi", DARK, 0, 1.8, PLAT + 0.47, PLAT + 0.85, 0.16, 0.21, back=True)
+    for u in (0.12, 1.62):
+        w.box(K, "hi", DARK, u, u + 0.06, PLAT, PLAT + 0.42, -0.2, 0.2, back=True)
 
 
 # ---------------------------------------------------------------- BUILD ----
-HEIGHT = 11.0           # main ridge of the headhouse roof
 ZE = 8.7                # headhouse upper eave (~8.2 m above the platform, scaled from ref1/ref2) [seen]
 
 
-def platform(B):
+def platform(K):
     ring = mk.ring(xy(PLATFORM))
     for a, m in ENV:                                         # stay >= 1.5 m from both tracks
         ring = clip(ring, a, m, ENV_HALF + 0.01)
     ring = mk.ring(ring)
-    B.poly(ring, PLAT, "concrete")
-    mk.extrude(B, ring, [(FOUND, PLAT, "concrete", (0.78, 0.78, 0.78))], roof=None)
+    K.poly("lo", PAVE, ring, PLAT)
+    with K.tinted(PLINTH):
+        ak.prism(K, ring, FOUND, PLAT, CONC)
     ss = [sv(p)[0] for p in ring]
     s0, s1 = min(ss) + 0.3, max(ss) - 0.3
-    for side in (1, -1):                                     # yellow tactile edge strips
-        a, b = clampv(P(s0, 20 * side)), clampv(P(s1, 20 * side))
-        k = -0.6 * side
-        a2, b2 = (a[0] + N[0] * k, a[1] + N[1] * k), (b[0] + N[0] * k, b[1] + N[1] * k)
-        B.poly([a, b, b2, a2] if side < 0 else [a, a2, b2, b], PLAT + 0.01, "neutral", tint=YELLOW)
-    rail(B, [(*clampv(p), PLAT) for p in xy(1449726007)])    # railing across the north end
+    with K.tinted(YELLOW):
+        for side in (1, -1):                                 # tactile edge strips
+            a, b = clampv(P(s0, 20 * side)), clampv(P(s1, 20 * side))
+            k = -0.6 * side
+            a2, b2 = (a[0] + N[0] * k, a[1] + N[1] * k), (b[0] + N[0] * k, b[1] + N[1] * k)
+            K.poly("md", WHITE, mk.ring([a, b, b2, a2]), PLAT + 0.015)
+    ak.railing(K, [clampv(p) for p in xy(1449726007)], PLAT, MUL, RAIL_H)    # across the north end
+    return s1
 
 
-def headhouse(B):
+def headhouse(K):
     """University station building (way/197609299): two-storey headhouse on the north 22 m of the
     island (upper storey = bridge-level concourse), single-storey brick wing to the south."""
     ss = [sv(p)[0] for p in xy(STATION)]
     sN, sS = min(ss), max(ss)                       # -7.5 .. 32.6 (OSM roof outline)
     sMid = 14.1                                     # end of the wide (two-storey) part in OSM
-    # lower storey under the upper box, and the south wing
-    box_walls(B, sN + 0.3, sMid, VC - 3.0, VC + 3.0, [(PLAT, 3.3, "brick_punched_red")])
-    box_walls(B, sMid, sS - 0.8, VC - 2.6, VC + 2.6, [(PLAT, 3.3, "brick_punched_red")])
-    hip(B, sMid, sS, VC - 3.7, VC + 3.7, 3.3, 1.6, hip_s0=False)
-    # upper storey: blue siding band, glazing from deck level, white fascia
-    sb0, sb1, half = sN + 0.3, sMid, 3.9
-    box_walls(B, sb0, sb1, VC - half, VC + half,
-              [(3.3, 3.8, "white"), (3.8, DECK + 0.1, "metal_seam", BLUE), (DECK + 0.1, ZE - 0.4, "glass_pale"),
-               (ZE - 0.4, ZE, "white")])
-    B.poly([P(sb0, VC - half), P(sb1, VC - half), P(sb1, VC + half), P(sb0, VC + half)], 3.3, "white", up=False)
-    hip(B, sN - 0.4, sMid + 0.7, VC - 5.0, VC + 5.0, ZE, 2.3)
-    # west cross gable with the arched window [seen, ref2]
-    c, w, zp = sb0 + 8.2, 3.8, ZE + 2.2           # gable bay a third of the way from the north end [seen ref2]
-    vo = VC - 5.0
-    slope = 2.3 / 5.0
-    vi = vo + (zp - ZE) / slope
+    # brick lower storey under the upper box, and the south wing (its north wall is inside the box)
+    win = lambda w: ak.grid(ak.spaced(w.L, 1.1, 2.6, 0.8), [(PLAT + 0.9, PLAT + 2.2)])
+    for (s0, s1, half), skip in (((sN + 0.3, sMid, 3.0), ""), ((sMid, sS - 0.8, 2.6), "n")):
+        for side, w in rect(s0, s1, VC - half, VC + half)[1].items():
+            if side in "ew":
+                ak.punched(K, w, PLAT, 3.3, BRICK, win(w), GLASS, depth=0.12, sill=CONC)
+            elif side != skip:
+                w.quad(K, "lo", BRICK, 0, w.L, PLAT, 3.3)
+    hip(K, sMid, sS, VC - 3.7, VC + 3.7, 3.3, 1.6, hip_s0=False)
+    # upper storey: white band, blue siding, glazing from deck level (frames md, mullions hi), white band
+    ring, ws = rect(sN + 0.3, sMid, VC - 3.9, VC + 3.9)
+    z0, z1 = DECK + 0.1, ZE - 0.4
+    for w in ws.values():
+        w.quad(K, "lo", WHITE, 0, w.L, 3.3, 3.8)
+        with K.tinted(BLUE):
+            w.quad(K, "lo", BLUE_M, 0, w.L, 3.8, z0)
+        ak.curtain(K, w, z0, z1, GLASS, MUL, mullion=w.L)
+        ak.piers(K, w, [u for u, _ in ak.spaced(w.L, 0.0, 1.5, 0.7)], 0.05, z0 + 0.06, z1 - 0.06, 0.08, MUL, tag="hi")
+        w.quad(K, "lo", WHITE, 0, w.L, z1, ZE)
+    K.poly("lo", WHITE, ring, 3.3, up=False)       # soffit of the overhang
+    hip(K, sN - 0.4, sMid + 0.7, VC - 5.0, VC + 5.0, ZE, 2.3)
+    # west cross gable with the arched window [seen, ref2], a third of the way from the north end
+    c, w, zp = sN + 0.3 + 8.2, 3.8, ZE + 2.2
+    vo, west = VC - 5.0, (*-N, 0)
+    vi = vo + (zp - ZE) / (2.3 / 5.0)
     p = lambda s, v, z: (*P(s, v), z)
-    tface(B, [p(c + w, vo + 0.05, ZE), p(c, vo + 0.05, zp), p(c - w, vo + 0.05, ZE)], "white",
-          facing=(*(-N), 0))
-    tface(B, [p(c + w * 0.8, vo, ZE), p(c, vo, zp - 0.4), p(c - w * 0.8, vo, ZE)], "glass_pale",
-          facing=(*(-N), 0), udir=D)
-    for k in (-1, 1):
-        q = [p(c, vo - 0.3, zp), p(c, vi, zp), p(c + k * (w + 0.3), vi, ZE - 0.15), p(c + k * (w + 0.3), vo - 0.3, ZE - 0.15)]
-        tface(B, q if k > 0 else q[::-1], "metal_seam", ROOF_TINT, facing=(0, 0, 1), udir=N)
+    K.face("lo", WHITE, [p(c + w, vo + 0.05, ZE), p(c, vo + 0.05, zp), p(c - w, vo + 0.05, ZE)], west)
+    K.face("lo", GLASS, [p(c + w * 0.8, vo, ZE), p(c, vo, zp - 0.4), p(c - w * 0.8, vo, ZE)], west)
+    with K.tinted(BLUE):
+        for k in (-1, 1):
+            K.face("lo", BLUE_M, [p(c, vo - 0.3, zp), p(c, vi, zp), p(c + k * (w + 0.3), vi, ZE - 0.15),
+                                  p(c + k * (w + 0.3), vo - 0.3, ZE - 0.15)], (0, 0, 1))
 
 
-def shelter(B):
-    """Glass waiting shelter with a blue hip roof (way/197609298)."""
-    pts = xy(SHELTER)[:-1]
-    s = [sv(p) for p in pts]
+def shelter(K):
+    """Glass waiting shelter (way/197609298): glass (lo), frames (md), blue hip roof."""
+    s = [sv(p) for p in xy(SHELTER)[:-1]]
     s0, s1 = min(a for a, _ in s), max(a for a, _ in s)
     v0, v1 = min(b for _, b in s), max(b for _, b in s)
-    box_walls(B, s0, s1, v0, v1, [(PLAT, 2.9, "glass_pale")])
-    hip(B, s0 - 0.3, s1 + 0.3, v0 - 0.3, v1 + 0.3, 2.9, 0.9)
+    for w in rect(s0, s1, v0, v1)[1].values():
+        ak.curtain(K, w, PLAT, 2.9, GLASS, MUL, mullion=1.2, transoms=[PLAT + 0.9])
+    hip(K, s0 - 0.3, s1 + 0.3, v0 - 0.3, v1 + 0.3, 2.9, 0.9)
+    return s0, s1, (v0 + v1) / 2
 
 
-def bridge(B):
+def bridge(K):
     """Pedestrian bridge over both Crowchild carriageways and the tracks (man_made=bridge way/1329935728):
     deck, girders, railings, piers, west switchback stairs and spiral ramp, east stair and ramp."""
     pick = lambda *pts: [min(xy(BRIDGE), key=lambda q: math.dist(q, p)) for p in pts]   # snap to OSM nodes
-    deck = pick((-28.0, -7.0), (-8.3, 3.0), (-8.8, 4.0), (-6.9, 5.0), (-5.2, 5.9), (-0.8, 8.0), (0.7, 8.8),
-                (2.5, 9.7), (3.0, 10.5), (24.8, 21.3), (27.3, 22.6), (25.4, 26.0), (23.4, 25.0), (1.4, 14.1),
-                (-11.8, 7.4), (-30.9, -2.1), (-36.1, -4.6), (-39.4, -6.3), (-44.4, -8.7), (-41.8, -13.7),
-                (-38.7, -12.0), (-33.8, -9.7), (-32.6, -9.3))
-    ring = mk.ring(deck)
-    B.poly(ring, DECK, "concrete")
-    B.poly(ring, DECK - GIRDER, "grey_mid", up=False)
-    for W in mk.walls(B, ring):
-        W.quad(0, None, DECK - GIRDER, DECK, "cream_precast", tint=GREY_CONC)
+    plate = pick((-28.0, -7.0), (-8.3, 3.0), (-8.8, 4.0), (-6.9, 5.0), (-5.2, 5.9), (-0.8, 8.0), (0.7, 8.8),
+                 (2.5, 9.7), (3.0, 10.5), (24.8, 21.3), (27.3, 22.6), (25.4, 26.0), (23.4, 25.0), (1.4, 14.1),
+                 (-11.8, 7.4), (-30.9, -2.1), (-36.1, -4.6), (-39.4, -6.3), (-44.4, -8.7), (-41.8, -13.7),
+                 (-38.7, -12.0), (-33.8, -9.7), (-32.6, -9.3))
+    deck(K, mk.ring(plate), DECK - GIRDER, DECK)
     n = {k: v for k, v in zip(("sw", "hh0", "hh1", "hh2", "hh3", "hh4", "hh5", "hh6", "se0", "el0", "el1", "el2",
-                               "el3", "nm", "nw0", "nw1", "wl0", "wl1", "wl2", "wl3", "wl4", "wl5", "wl6"), deck)}
-    d3 = lambda *keys: [(*n[k], DECK) for k in keys]
-    rail(B, d3("el3", "nm", "nw0", "nw1", "wl0", "wl1"))     # north edge (stair B lands at wl2)
-    rail(B, d3("wl2", "wl3"))
-    rail(B, d3("wl4", "wl5", "wl6", "sw", "hh0"))             # south edge to the headhouse
-    rail(B, d3("hh6", "se0", "el0"))
-    rail(B, d3("el1", "el2"))
-    # piers: west landing, median between SB Crowchild and the west track, between the east track
-    # and NB Crowchild, east landing [inferred positions, kept off the roads and the envelope]
+                               "el3", "nm", "nw0", "nw1", "wl0", "wl1", "wl2", "wl3", "wl4", "wl5", "wl6"), plate)}
+    for keys in (("el3", "nm", "nw0", "nw1", "wl0", "wl1"), ("wl2", "wl3"),    # north edge (stair B lands at wl2)
+                 ("wl4", "wl5", "wl6", "sw", "hh0"), ("hh6", "se0", "el0"), ("el1", "el2")):
+        ak.railing(K, [n[k] for k in keys], DECK, MUL, RAIL_H)
+    # piers (main structure, lo): west landing, median between SB Crowchild and the west track, between
+    # the east track and NB Crowchild, east landing [inferred positions, kept off the roads and the envelope]
     axis = math.degrees(math.atan2(n["el3"][1] - n["nw1"][1], n["el3"][0] - n["nw1"][0]))
     for c in ((-12.9, 4.8), (5.5, 13.8)):
-        column(B, c, 0.9, 3.0, FOUND, DECK - GIRDER, axis)
+        column(K, c, 0.9, 3.0, FOUND, DECK - GIRDER, axis, "lo")
     for c in ((-41.6, -10.6), (-34.6, -7.2), (25.6, 23.8)):
-        column(B, c, 0.8, 0.8, FOUND, DECK - GIRDER, axis)
+        column(K, c, 0.8, 0.8, FOUND, DECK - GIRDER, axis, "lo")
 
     # west switchback stair (steps ways 197609430/433 then 47470804/197609434) and its mid landing
     zm = (GROUND + DECK) / 2
@@ -331,18 +358,16 @@ def bridge(B):
         return tuple(np.mean([xy(a)[0], xy(b)[0]], axis=0)), tuple(np.mean([xy(a)[-1], xy(b)[-1]], axis=0))
     a0, a1 = mid(197609430, 197609433)                     # bottom (ground, west) -> top (mid landing)
     b0, b1 = mid(47470804, 197609434)                      # bottom (mid landing) -> top (deck, west tip)
-    slab(B, straight((*a0, GROUND), (*a1, zm), 3.0), 0.4, floor=FOUND)
-    slab(B, straight((*b0, zm), (*b1, DECK), 3.0), 0.4)
-    landing = mk.ring(pick((-36.1, -4.6), (-39.2, 1.7), (-40.3, 2.3), (-41.0, 2.5), (-41.5, 2.4), (-42.9, 1.8),
-                           (-41.6, -1.9), (-39.4, -6.3)))
-    B.poly(landing, zm, "concrete")
-    B.poly(landing, zm - 0.4, "grey_mid", up=False)
-    mk.extrude(B, landing, [(zm - 0.4, zm, "white")], roof=None)
-    rail(B, [(*q, zm) for q in pick((-36.1, -4.6), (-39.2, 1.7), (-41.0, 2.5), (-42.9, 1.8))])
+    flight(K, (*a0, GROUND), (*a1, zm), 3.0)
+    flight(K, (*b0, zm), (*b1, DECK), 3.0)
+    landing = pick((-36.1, -4.6), (-39.2, 1.7), (-40.3, 2.3), (-41.0, 2.5), (-41.5, 2.4), (-42.9, 1.8),
+                   (-41.6, -1.9), (-39.4, -6.3))
+    deck(K, mk.ring(landing), zm - 0.4, zm)
+    ak.railing(K, pick((-36.1, -4.6), (-39.2, 1.7), (-41.0, 2.5), (-42.9, 1.8)), zm, MUL, RAIL_H)
     for c in ((-40.2, 1.0), (-38.4, -3.6)):
-        column(B, c, 0.5, 0.5, FOUND, zm - 0.4)
+        column(K, c, 0.5, 0.5, FOUND, zm - 0.4)
 
-    # spiral ramp (cycleway way/1329935727): 2 turns, clockwise down from the landing to the ground
+    # spiral ramp (cycleway way/1329935727): 2 turns, clockwise down from the landing to the ground (lo)
     sp = np.array(xy(1329935727))
     C = sp.mean(axis=0)
     r_mid = float(np.mean(np.linalg.norm(sp - C, axis=1)))
@@ -355,58 +380,55 @@ def bridge(B):
         z = DECK - (DECK - GROUND) * i / nseg
         cs, sn = math.cos(a), math.sin(a)
         secs.append(((C[0] + r_out * cs, C[1] + r_out * sn, z), (C[0] + r_in * cs, C[1] + r_in * sn, z)))  # clockwise: outer edge on the left
-    slab(B, secs, 0.35, floor=FOUND)
+    walkway(K, secs, 0.35, "lo")
     # the spiral's top section ends on the landing's south edge (OSM), so no connector is needed
     for k in range(4):                                     # columns through both turns
         a = a_top - 2 * math.pi * (k + 0.5) / 4
         frac = ((a_top - a) / (2 * math.pi)) / turns       # first (upper) turn at this angle
         z_top = DECK - (DECK - GROUND) * frac - 0.35
-        column(B, (C[0] + r_mid * math.cos(a), C[1] + r_mid * math.sin(a)), 0.5, 0.5, FOUND, z_top)
+        column(K, (C[0] + r_mid * math.cos(a), C[1] + r_mid * math.sin(a)), 0.5, 0.5, FOUND, z_top)
 
     # east stair north to Castle Road (steps way/206185226) and ramp south (way/19151034)
     st = xy(206185226)                                     # bottom (north) -> top (landing)
-    slab(B, straight((*st[1], DECK), (*st[0], GROUND), 2.4), 0.4, floor=FOUND)
+    flight(K, (*st[0], GROUND), (*st[1], DECK), 2.4)
     rp = xy(19151034)                                      # top (landing) -> bottom (south)
-    ramp = straight((*rp[0], DECK), (*rp[1], GROUND), 2.6)
-    slab(B, ramp, 0.5, floor=FOUND)
+    walkway(K, straight((*rp[0], DECK), (*rp[1], GROUND), 2.6), 0.5, "lo")
     for f in (0.25, 0.55):
         c = np.add(rp[0], np.subtract(rp[1], rp[0]) * f)
         z = DECK - (DECK - GROUND) * f - 0.5
-        column(B, c, 0.6, 1.6, FOUND, z, math.degrees(math.atan2(*(np.subtract(rp[1], rp[0]))[::-1])))
+        column(K, c, 0.6, 1.6, FOUND, z, math.degrees(math.atan2(*(np.subtract(rp[1], rp[0]))[::-1])))
 
 
-def railings(B):
+def railings(K):
     """Metal railings between the tracks north of the platform (barrier=fence ways), at track level."""
     for w in RAILINGS[:-1]:
-        rail(B, [(*clampv(p), GROUND) for p in xy(w)])
+        ak.railing(K, [clampv(p) for p in xy(w)], GROUND, MUL, RAIL_H)
 
 
 def build():
-    B = mk.Builder()
-    platform(B)
-    headhouse(B)
-    shelter(B)
-    bridge(B)
-    railings(B)
-    check_envelope(B)
-    return B
+    K = ak.Kit()
+    s_end = platform(K)
+    headhouse(K)
+    s0, s1, vm = shelter(K)
+    for s in (s0 - 2.5, s1 + 2.5, s1 + 12.0, s_end - 6.0):           # benches on the open platform [inferred]
+        bench(K, s, vm)
+    bridge(K)
+    railings(K)
+    check_envelope(K)
+    return K
 
 
-def check_envelope(B):
+def check_envelope(K):
     """No vertex below 4.5 m above rail may sit within 1.5 m of a track centre line (OSM polylines)."""
-    tracks = [np.array(xy(w)) for w in (TRK_W, TRK_E)]
-    bad = []
-    for v in B.bm.verts:
-        if v.co.z >= ENV_TOP - 1e-3:
-            continue
-        p = np.array(v.co[:2])
-        for t in tracks:
-            a, b = t[:-1], t[1:]
+    pts = np.array([p for fs in K.parts.values() for f in fs for p in f])
+    pts = pts[pts[:, 2] < ENV_TOP - 1e-3, :2]
+    near = np.zeros(len(pts), bool)
+    for t in (np.array(xy(w)) for w in (TRK_W, TRK_E)):
+        for a, b in zip(t[:-1], t[1:]):
             ab = b - a
-            k = np.clip(np.einsum("ij,ij->i", p - a, ab) / np.einsum("ij,ij->i", ab, ab), 0, 1)
-            if np.min(np.linalg.norm(p - a - ab * k[:, None], axis=1)) < ENV_HALF - 1e-3:
-                bad.append(tuple(round(c, 2) for c in v.co))
-    assert not bad, f"geometry inside the train envelope: {bad[:8]}"
+            k = np.clip((pts - a) @ ab / (ab @ ab), 0, 1)
+            near |= np.linalg.norm(pts - a - k[:, None] * ab, axis=1) < ENV_HALF - 1e-3
+    assert not near.any(), f"geometry inside the train envelope: {np.round(pts[near][:8], 2).tolist()}"
 
 
 # ---------------------------------------------------------------- cameras ----
@@ -414,45 +436,45 @@ CAMERAS = {
     "walk_sw": (((-60.0, -45.0, 1.2), (0.0, -5.0, 4.0), 24.0), (960, 540)),
     "map_ne": (((150.0, 120.0, 110.0), (0.0, -10.0, 0.0), 35.0), (960, 640)),
 }
-VIEW_ONLY = {   # cameras matched by eye to view-only photos: renders/view_only/, never committed
+VIEWS = {   # cameras matched by eye to view-only photos: renders/view_only/, only with MK_CAMS
     "ref1_bridge_s": (((-16.0, -0.6, DECK + 1.6), (20.3, -35.0, DECK + 7.7), 28.0), (1280, 853)),
     "ref2_west": (((-33.0, -16.0, 6.5), (3.6, -7.2, 5.0), 35.0), (720, 403)),
 }
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    B = build()
-    # mk.bake_ao puts its ground plane at z = 0; our street is z = -0.5, so bake 0.5 m higher
-    for v in B.bm.verts:
-        v.co.z -= GROUND
-    obj = mk.finish(B, CODE)
-    for v in obj.data.vertices:
-        v.co.z += GROUND
-    obj.data.update()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         name="University station",
-                         osm_ways={"platform": "way/206185225", "station_building": "way/197609299",
-                                   "bridge": "way/1329935728", "shelter": "way/197609298",
-                                   "spiral_ramp": "way/1329935727", "east_ramp": "way/19151034",
-                                   "east_steps": "way/206185226",
-                                   "west_steps": ["way/197609430", "way/197609433", "way/47470804", "way/197609434"],
-                                   "railings": [f"way/{w}" for w in RAILINGS],
-                                   "tracks": ["way/1225411175", "way/1225411154"]},
-                         levels={"street_and_rail_z": GROUND, "platform_z": PLAT, "deck_z": DECK,
-                                 "foundation_z": FOUND})
-    if render:
-        ground, _ = mk.render_setup()
-        ground.location.z = GROUND + 0.02           # render ground at street level
-        overview = ((-120.0, -110.0, 80.0), (0.0, -8.0, 3.0), 35.0)
-        mk.render(os.path.join(OUT, "renders", "overview.png"), overview, (960, 640))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-        for name, (cam, size) in VIEW_ONLY.items():
-            mk.render(os.path.join(OUT, "renders", "view_only", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    # modelkit's AO and render grounds sit at z = 0; our street is z = -0.5: lift each tier 0.5 m
+    # while its AO bakes, and drop the render ground to street level (local wrappers, restored after).
+    bake, setup = mk.bake_ao, mk.render_setup
+
+    def bake_at_street(ob, *a, **kw):
+        ob.location.z = -GROUND
+        try:
+            return bake(ob, *a, **kw)
+        finally:
+            ob.location.z = 0.0
+
+    def setup_at_street(*a, **kw):
+        objs = setup(*a, **kw)
+        objs[0].location.z = GROUND + 0.02
+        return objs
+
+    mk.bake_ao, mk.render_setup = bake_at_street, setup_at_street
+    try:
+        return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                      name="University station",
+                      osm_ways={"platform": "way/206185225", "station_building": "way/197609299",
+                                "bridge": "way/1329935728", "shelter": "way/197609298",
+                                "spiral_ramp": "way/1329935727", "east_ramp": "way/19151034",
+                                "east_steps": "way/206185226",
+                                "west_steps": ["way/197609430", "way/197609433", "way/47470804", "way/197609434"],
+                                "railings": [f"way/{w}" for w in RAILINGS],
+                                "tracks": ["way/1225411175", "way/1225411154"]},
+                      levels={"street_and_rail_z": GROUND, "platform_z": PLAT, "deck_z": DECK,
+                              "foundation_z": FOUND})
+    finally:
+        mk.bake_ao, mk.render_setup = bake, setup
 
 
 if __name__ == "__main__":
