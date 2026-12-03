@@ -19,14 +19,15 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no free-licence photo of the re-clad tower (refs/SOURCES.md)
+DZ = 0.36                        # viewer base - height datum below (m)
 CAMERAS = {}
 # View-only (Google Street View, UC Geospatial, Jul 2026): 1280x800 screenshots in refs/view_only/.
-# Camera z = LiDAR ground at the pano + 2.5 m - 2.0 m (z 0 = datum + 2.0).
+# Camera z = LiDAR ground at the pano + 2.5 m - 2.0 m (heights here: 0 = datum + 2.0), then - DZ.
 VIEWS = {
-    "vo_svC": ak.sv_cam(64.6, -131.6, 1.1, 330.0, 15.0, 45.0, (1280, 800)),
-    "vo_svA": ak.sv_cam(58.0, 124.6, 3.6, 190.0, 22.0, 75.0, (1280, 800)),
+    "vo_svC": ak.sv_cam(64.6, -131.6, 1.1 - DZ, 330.0, 15.0, 45.0, (1280, 800)),
+    "vo_svA": ak.sv_cam(58.0, 124.6, 3.6 - DZ, 190.0, 22.0, 75.0, (1280, 800)),
     # Knippers Helbig photo (all rights reserved), long lens from the ENE; hand-set camera from the old model
-    "vo_kh_142621": (((166.3, 35.3, 1.6), (-3.3, 47.2, 34.0), 25.0), (1920, 810)),
+    "vo_kh_142621": (((166.3, 35.3, 1.6 - DZ), (-3.3, 47.2, 34.0 - DZ), 25.0), (1920, 810)),
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 262.0), (512, 512)),
 }
 LO_MERGE = {"cf_glass_dark": "cf_glass_blue", "cf_mullion_silver": "cf_concrete_grey",
@@ -37,7 +38,8 @@ LO_MERGE = {"cf_glass_dark": "cf_glass_blue", "cf_mullion_silver": "cf_concrete_
 # added (16), re-clad in a double skin whose outer layer is pleated blue glass: each storey-high
 # panel kinks out at its bottom centre ("beak"), rows staggered by half a panel (diamond lattice).
 # Footprint: rounded square fitted to OSM way/4973052 in the tower axes. Heights: NRCan LiDAR 2020,
-# z 0 = datum + 2.0 m (ground on the E, S and W sides).
+# in this file above datum + 2.0 m = 1108.44 m asl (ground on the E, S and W sides). build() lowers the
+# model by DZ so z 0 = 1108.8 m asl, the viewer base (F01 flush with HNSC F1, data/floor_levels.json).
 ANG = math.radians(29.8)         # tower axes (OSM NW face)
 U_EXT, V_EXT = (-19.0, 21.04), (-22.26, 17.44)   # OSM extents along / across the axes
 F1 = 5.0                         # recessed ground storey (colonnade)
@@ -50,7 +52,10 @@ NP = 92                          # pleated panels per row (~1.67 m) [seen: beaks
 BEAK = 0.5                       # outward kink of each panel
 KINK = 0.85                      # odd panels kink this far above the storey line [seen]
 RECESS = 1.5                     # ground-storey glazing behind the skin line
-HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6   # HNSC wing on the NW face (models/HNSC: parapet 20.5)
+# HNSC wing on the NW face. models/HNSC parapet is 20.5 above the shared viewer base, so 20.5 + DZ here;
+# HNSC_TOP is 0.1 over it. Skin rows up to the storey line 20.6 here (20.24 after the shift) are left
+# out over HNSC; the next row overlaps its parapet. The 2020 LiDAR predates HNSC (cleared site, crane).
+HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6 + DZ
 
 
 def radius(z):
@@ -196,13 +201,36 @@ def build():
     skin(K)
     ground(K)
     roof(K)
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so its old z 0 meets it (as ENB)."""
+    obj.location.z += DZ
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -DZ                     # render ground at the old z 0
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="MacKimmie Tower", storeys=16,
-                  notes="2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.44 m asl")
+                  notes="2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.8 m asl (viewer base)")
 
 
 if __name__ == "__main__":

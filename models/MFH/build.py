@@ -32,7 +32,7 @@ BASE = [-0.6, 6.0, 10.4, 14.8]   # wall bottom of F01 (below grade), F02, F03, F
 ROOF = [6.35, 10.75, 15.15, 19.55]
 PAR = 0.65                       # parapet above each roof
 PLAZA_Z = 3.7                    # E plaza deck over the F01 rooms [lidar 3.7-4.3]
-BRICK, CREAM, GLASS = "cf_brick_red", "cf_precast_cream", "cf_glass_green"
+BRICK, CREAM, GLASS = "cf_brick_buff", "cf_precast_cream", "cf_glass_green"
 TAN = (0.93, 0.89, 0.84)         # F01 precast walls a shade darker than the piers [seen NE pano, Swann]
 
 # Simplified plan outlines (column notches dropped; F02 without the pedway or the E-entrance notch).
@@ -44,7 +44,7 @@ F03 = [(-19.0, 8.9), (-22.5, 14.4), (-43.2, 2.6), (-26.7, -26.2), (-19.8, -22.6)
        (1.2, 3.3), (-5.5, 8.1), (-10.7, 13.6)]
 # Pedway to Craigie Hall C, MFH half: same outline and levels as models/BR_CHC_MFH (which continues it SW).
 PED = [(-27.5, -22.5), (-33.85, -25.45), (-32.05, -28.55), (-25.7, -25.6)]
-PED_Z = (5.0, 6.0, 8.7)          # soffit, deck, roof as BR_CHC_MFH (LiDAR roof is ~11.0: see REFS.md)
+PED_Z = (5.0, 6.0, 11.1)         # soffit, deck, roof as BR_CHC_MFH [roof: lidar 11.1, City 3D 1116.89 m asl]
 # Rooms under the E plaza [plan F01]; W edges 0.3 m inside the MFH walls, N tip short of the PF link.
 PLAZA = [(22.2, -21.9), (27.6, -22.0), (28.0, -23.4), (27.9, -7.8), (44.6, -1.8), (47.1, -8.8),
          (51.9, -4.5), (47.2, 0.7), (38.9, 15.0), (36.1, 20.0), (30.4, 17.8), (23.5, 16.4),
@@ -197,7 +197,7 @@ def pedway(K):
         if w.L < 5:
             continue                              # SW end (BR_CHC_MFH continues) and the NE end inside MFH
         w.quad(K, "lo", "cf_concrete_grey", 0, w.L, soffit, deck)
-        ops = [(a, b, deck + 0.6, roof - 0.5) for a, b in ak.spaced(w.L, 1.8, 2.6, 0.5)]
+        ops = [(a, b, deck + 1.0, roof - 1.5) for a, b in ak.spaced(w.L, 1.8, 2.6, 0.5)]   # brick above and below [seen sv_nw4]
         windows(K, w, deck, roof, BRICK, ops, mullion=0.9)
     K.poly("lo", "cf_roof_white", ped, roof)
     K.poly("lo", "cf_concrete_grey", ped, soffit, up=False)
@@ -226,7 +226,7 @@ def roof_parts(K):
 
 def build():
     K = ak.Kit()
-    K.tint[BRICK] = (1.0, 0.82, 0.84)            # pinkish red brick [seen SE/NW panos, hero]
+    K.tint[BRICK] = (1.0, 0.9, 0.95)             # salmon brick: buff tinted, red is too orange [seen NE/NW panos 1:0.78:0.63]
     K.tint[GLASS] = (0.7, 0.8, 0.8)              # dark teal glass [seen panos]
     K.tint["cf_roof_white"] = (0.82, 0.82, 0.8)  # light grey membrane [seen Esri]
     floors(K)

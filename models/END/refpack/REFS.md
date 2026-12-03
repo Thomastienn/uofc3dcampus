@@ -9,7 +9,8 @@ The N face (parking lot) and the W face (service lane) are the visible ones.
 Marks: **[seen]** in a listed photo (all view-only), **[lidar]** NRCan HRDEM, **[sat]** Esri,
 **[plan]** UCalgary plans, **[inferred]** deduced, not seen.
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493218
-(51.080514, -114.132644). z 0 = F01 floor (as ENA/ENB/ENC: the complex's entrance level).
+(51.080514, -114.132644). Heights here are above END's F01 ledge = N grade + 3.0 = 1114.04 m asl. build() lowers the
+model by DZ 1.46, so glb z 0 = the EN F01 viewer base 1115.5 m asl: roof 13.34, N grade -4.46, B1 wall foot -4.76.
 
 ## Sources and dates
 
@@ -29,7 +30,7 @@ headless Chrome). No user photo spheres near END; both panos are Google's own.
 |---|---|---|
 | Footprint | OSM rectangle trimmed to x -13.35..17.33, y -8.50..14.29 (5-8 cm clear of CCIT, ENE, ENG, ENC) | [plan] IoU 0.91-0.94 |
 | Roof | 14.8 (membrane 17.8 m over the N wall base, 475 m2 peak) | [lidar] |
-| N grade | -3.0: B1 shows ~3.0 m under the F01 ledge, 1/6 of grade-to-top in both panos | [seen] |
+| N grade | -3.0: B1 shows ~3.0 m under the F01 ledge, 1/6 of grade-to-top in both panos; B1 walls run to -3.3, the lowest N/W grade | [seen]; [lidar] DTM N -3.0..-3.1, W -2.9..-3.27 |
 | Storeys | F01-F03 at 4.93 m (roof / 3); B1 floor ~ -4.5 (half sunk) | [lidar] + [seen] count |
 | Parapet | top 15.4; fin heads 0.12 m above it | [seen]; height [inferred] (lidar shows no step) |
 | Machine room | x -11.0..-5.9, y -2.9..0.6, 1.3 m | [sat] + [lidar] +1 m |
@@ -59,14 +60,18 @@ render ground to the N grade so B1 shows).
 - `cmp_vo_sv_nw.jpg`: NW lane pano, camera (-24.0, 34.2, -1.7), hfov 75. N/W corner, blue W face and
   B1 line up.
 - `cmp_vo_top.jpg`: vertical render vs Esri; outline, roof split and units match after the ~3 m lean.
-  Esri shows the roof reaching x ~18.8 (OSM 18.3); the model stops at 17.33 for ENG/ENC.
+  Esri shows the roof reaching x ~18.8 (OSM 18.3), but LiDAR puts the step up to ENG/ENC at x 17.4-17.9
+  (DSM 18.2 at x 16.5, 21 at ~17.7, 23-24 from x 18.5, at y -4..10): the Esri edge is lean/shadow, the
+  model keeps x 17.33.
+- `cmp_vo_sv_nw.jpg` also sets the W cladding tint: steel navy (photo hue ~211, render ~215).
 
 ## Neighbours / shared walls
 
-- z 0 = F01 as the complex. With the LiDAR heights END's top is 15.4 (was 12.6); ENE's north wing
-  (LiDAR ~11.4) is ~4 m below END, so END's S wall shows above ENE (F03 windows modelled).
+- In the EN frame (z 0 = 1115.5 m asl) END's roof is 13.34, top 13.94 (before the DZ fix: 14.8 / 15.4); ENE's north wing
+  (roof 9.7) is 3.6 m below END, so END's S wall shows above ENE (F03 windows modelled). Rechecked:
+  DSM 17.6-17.8 over END's S strip vs 11.9 over ENE's north wing (y -14), 15.4 at x 8 [lidar].
 - CCIT link roof ~8.9 at y -1.3..2.4 against END's W face.
-- B1 (z < 0) is below the viewer's flat ground; kept for the cmps.
+- B1 reaches the N and W grade in the viewer (glb z -4.76).
 
 ## Known gaps
 

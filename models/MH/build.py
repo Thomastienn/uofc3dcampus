@@ -20,15 +20,16 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
+DZ = 0.35                        # viewer base - height datum below (m)
 
 # ref1 (Daderot, CC0): E face of the 2002 hall wing from the E lawn, hand-placed (ground there z 0.9).
-CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3), (50.0, 6.0, 8.9), 35.0), (768, 512))}
+CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3 - DZ), (50.0, 6.0, 8.9 - DZ), 35.0), (768, 512))}
 # View-only checks (UC Geospatial photo spheres in Google Maps, Jun/Jul 2026; Esri imagery): never
 # committed. Position from the pano URL; z = LiDAR ground at the pano + 2.5 m.
-VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9, 340, 10, 75, (768, 480)),
-         "vo_sv_s4": ak.sv_cam(16.5, -41.3, 2.9, 300, 20, 60, (768, 480)),
-         "vo_sv_nw": ak.sv_cam(-39.9, 27.9, 5.8, 150, 5, 75, (768, 480)),
-         "vo_sv_ne": ak.sv_cam(68.3, 37.5, 4.9, 225, 5, 75, (768, 480)),
+VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 340, 10, 75, (768, 480)),
+         "vo_sv_s4": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 300, 20, 60, (768, 480)),
+         "vo_sv_nw": ak.sv_cam(-39.9, 27.9, 5.8 - DZ, 150, 5, 75, (768, 480)),
+         "vo_sv_ne": ak.sv_cam(68.3, 37.5, 4.9 - DZ, 225, 5, 75, (768, 480)),
          "vo_top": (((-10.0, -5.0, 700.0), (-10.0, -4.999, 0.0), 194.0), (768, 600))}
 LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_concrete_grey": "cf_precast_cream",
             "cf_ribbed_dark": "cf_glass_blue", "cf_mullion_black": "cf_glass_blue",
@@ -38,8 +39,10 @@ LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_concrete_grey": "cf_precast_
 # MacEwan Hall: 1967 cream precast block in the west, on MSC's grid (rotated 28.8 deg), with a 31 m
 # square upper block, a green hipped atrium roof and metal-roofed cores; the 2002 hall wing in the
 # east: split-face buff block lobby walls in a sawtooth with glazed returns around a dark
-# standing-seam hall box. z = 0 = floor 01 = MSC F1 (1109.25 m HRDEM); heights are NRCan HRDEM
-# 2020 DSM + 0.2 m [lidar] unless marked.
+# standing-seam hall box. Heights in this file are above MSC F1 (1109.25 m HRDEM): NRCan HRDEM 2020
+# DSM + 0.2 m [lidar] unless marked. build() lowers the model by DZ so z 0 = floor 01 = 1109.6 m, the
+# viewer base (data/floor_levels.json: 01 doors at grade, 0.25-0.36 above 1109.3); grade() keeps the
+# ground-floor openings at or above that floor.
 CREAM, BLOCK, PANEL = "cf_precast_cream", "cf_sandstone", "cf_concrete_grey"
 GLASS, MULL, SEAM = "cf_glass_blue", "cf_mullion_black", "cf_ribbed_dark"
 ROOF, METAL = "cf_roof_gravel", "cf_ribbed_silver"
@@ -145,9 +148,10 @@ SW_PIERS = (-12.8, -8.75)        # u of the tall piers at the SW hall-wing entra
 
 def grade(p):
     """Ground beside the walls: plane fitted to the HRDEM DTM 2.5 m outside the footprint (rms 0.7 m);
-    the site rises ~3.5 m to the N. Walls start at z 0 (buried part hidden); openings start here."""
+    the site rises ~3.5 m to the N. Walls start at z 0 (buried part hidden); openings start here, at
+    floor 01 (DZ) at the least."""
     g = 1.81 - 0.0149 * p[0] + 0.0437 * p[1]
-    return 0.0 if g < 0.6 else min(g, 3.8)
+    return DZ if g < 0.6 else min(g, 3.8)
 
 
 def zone_at(p):
@@ -326,7 +330,30 @@ def build():
     upper(K)
     hall(K)
     details(K)
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so its old z 0 meets it (as ENB)."""
+    obj.location.z += DZ
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -DZ                     # render ground at the old z 0
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
@@ -334,7 +361,7 @@ def main(render=True):
     cams = {"overview": (ak.overview(K, 150.0, 35.0), (640, 480)), **CAMERAS}   # from the SSE: MSC hides the SW
     return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, cams, render, views=VIEWS,
                   osm="way/521659157", name="MacEwan Hall", storeys=3,
-                  notes="z 0 = floor 01 = MSC F1 (1109.25 m, NRCan HRDEM 2020); heights from HRDEM LiDAR; "
+                  notes="z 0 = floor 01 = 1109.6 m (viewer base, NRCan HRDEM 2020 at the doors); heights from HRDEM LiDAR; "
                         "facades from UC Geospatial Street View spheres (Jun-Jul 2026) and a CC0 photo.")
 
 

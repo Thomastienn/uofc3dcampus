@@ -41,7 +41,7 @@ Photos and URLs: `refs/SOURCES.md`. Plan plots: `plans/*.png`, `plans/outlines.j
 - White penthouse over the SW half, about one tall storey (5.0 m), 1.2 m behind the SE face,
   along 0.6-16 m from the S corner, 6 m deep, louvre on its SE face, guard rail in front
   (rail not modelled) [seen ref1, hero; position from ref1 fit and Esri].
-- Theatre wing roof 6.0 m [inferred: Esri shadow shows it lower than the F02 roof].
+- Theatre wing roof 4.35 m, coping 4.95 m [lidar: DSM peak 1113.0 m asl over 317 m2; CHC z 0 = 1108.7 m].
 - B1 not exposed on the SE face [seen]. Ground of the complex falls 1.9 m (City data); B1 may be
   partly exposed on the NE or NW sides [inferred, not modelled].
 - City 3D struct 1557113 covers the whole complex (rooftop = CHD tower), so it gives no CHC height.

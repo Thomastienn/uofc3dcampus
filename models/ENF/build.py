@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -123,6 +124,20 @@ def long_face(K, w, zb, floors):
     ak.band(K, w, FASCIA, TOP - 0.03, PIER_D + 0.02, CREAM)                 # plain top band
 
 
+class Lettering:
+    """lettering.letters() draws into an mk.Builder; this forwards its faces to the Kit as one material."""
+
+    def __init__(self, K, mat, tag="hi"):
+        self.K, self.mat, self.tag = K, mat, tag
+
+    def uv_flat(self, sw, q):
+        return None                                   # archkit sets the UVs itself
+
+    def face(self, q, uv, tint, facing):
+        with self.K.tinted(tint):
+            self.K.face(self.tag, self.mat, q, facing)
+
+
 def blank(K, w, zb, z1, doors=()):
     """Blank precast wall (E/W ends, bumps), optional doors (u0, u1, z0, z1, material)."""
     if doors:
@@ -158,6 +173,11 @@ def build():
             blank(K, w, Z_W - 0.6, ROOF if w.L < 5 else TOP, doors)   # W bump: P1 prism goes on up
         elif s == "E":
             blank(K, w, -0.3, TOP)
+            if w.L > 10:     # school name high on the S part of the E face (ref1); plain text, md + hi
+                # (ported from fbc7345, placed on ref1): the round logo N of the text is not drawn
+                for text, z, h in (("Schulich", 11.3, 0.8), ("School of Engineering", 10.4, 0.45)):
+                    letters(Lettering(K, "cf_metal_white", "md"), text, w.p(3.6, 0.03, z), h, right=w.t,
+                            tint=(0.25, 0.28, 0.38), max_w=6.0)
         else:                                             # bump sides
             mx = w.p(w.L / 2, 0, 0)[0]
             blank(K, w, Z_W - 0.6 if mx < 0 else -0.3, ROOF if mx < 0 else TOP)

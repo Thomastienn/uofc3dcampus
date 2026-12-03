@@ -6,6 +6,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: ENB.blend, ENB.glb (hi), ENB_md.glb, ENB_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -18,9 +19,12 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # committable reference photos in refs/
+# Heights in this file are above grade (LiDAR datum + 0.15 = 1111.15 m asl). build() lowers the model by F01
+# so z 0 = floor 01 = 1115.5 m asl, the datum of ENA, ENC, ENG (data/terrain.json places all EN* there).
+F01 = 4.35
 CAMERAS = {}                     # overview set in main() (from the NE: the S and W faces are party walls)
 # view-only Street View (UC Geospatial photo spheres, Jul 2026), refs/view_only/sv_ne2.png; vo_top vs vo_esri_top.jpg
-VIEWS = {"vo_sv_ne": ak.sv_cam(30.76, 36.78, 1.92, 225.96, 7.25, 47.5, (1280, 720)),   # fitted, rms 2.8 px
+VIEWS = {"vo_sv_ne": ak.sv_cam(30.76, 36.78, 1.92 - F01, 225.96, 7.25, 47.5, (1280, 720)),   # fitted, rms 2.8 px
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.01, 0.0), 485.0), (512, 512))}
 LO_MERGE = {"cf_stucco": "cf_aggregate", "cf_precast_cream": "cf_aggregate", "cf_concrete_grey": "cf_aggregate",
             "cf_ribbed_silver": "cf_roof_white", "cf_rooftop_mech": "cf_roof_white"}
@@ -35,7 +39,10 @@ XW, XE, YS, YN = -23.35, 15.25, -11.25, 12.12
 ROOF, PTOP = 17.6, 18.3          # E half (F01-F03) roof / parapet top [lidar 17.8 / 18.2-18.4]
 F4X, F4Y = -4.2, 6.8             # F04 block: x XW..F4X, y YS..F4Y [lidar; plan says -5.2, 6.05]
 ROOF4, PTOP4 = 23.2, 24.1        # [lidar 23.3 / 24.0-24.4]
-PHX, PHY, PH = -11.8, 1.3, 30.2  # plant penthouse x XW..PHX, y YS..PHY, roof [lidar 30.3]; continues W into ENC
+# plant penthouse x XW..PHX, y PHS..PHY, top (26.0 above F01, as ENC's part) [lidar shoulders]: one box with
+# ENC's part W of XW; its S strip stands on ENG's roof (18.6 above F01)
+PHX, PHS, PHY, PH = -12.63, -13.43, 0.92, 30.35
+ENG_ROOF = 18.6 + F01
 TIERS = (5.3, 9.4, 13.6)          # N-face window sills [seen sv, fitted camera]
 CORNER = 0.8                     # cream corner pilaster at the NE corner [seen]
 TAN = (0.80, 0.78, 0.71)         # E-face stucco [seen, sv]
@@ -95,13 +102,21 @@ def corner(K, we, wn):
     wn.quad(K, "lo_only", "cf_precast_cream", 0, CORNER, 0, PTOP)
 
 
-def upper(K, ring, z_e, z_w, ztop, mat, east_x, north_y):
-    """Block on a lower roof: its E and N walls start at z_e (on that roof), its S and W walls at
-    z_w (on the lower parapet top, in the same planes as the walls below)."""
-    for w in ak.walls(ring):
-        (ax, ay, _), (bx, by, _) = w.p(0, 0, 0), w.p(w.L, 0, 0)
-        on_new = abs(ax - east_x) + abs(bx - east_x) < 0.02 or abs(ay - north_y) + abs(by - north_y) < 0.02
-        w.quad(K, "lo", mat, 0, w.L, z_e if on_new else z_w, ztop)
+def parapet_open(K, ring, z_roof, h, mat, coping, roof, skip, t=0.3):
+    """ak.parapet with no parapet on edge `skip` (the roof runs on into the neighbour's model) and no
+    lip. Rectangles only. shortcut: kit gap (no open edges), drop if ak.parapet gains them."""
+    n, zt = len(ring), z_roof + h
+    a, b = ring[skip], ring[(skip + 1) % n]
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    inner = list(mk.offset_ring(ring, -t))
+    inner[skip] = (a[0] + d[0] * t, a[1] + d[1] * t)
+    inner[(skip + 1) % n] = (b[0] - d[0] * t, b[1] - d[1] * t)
+    for i in range(n):
+        if i != skip:
+            j = (i + 1) % n
+            ak.Wall(inner[i], inner[j]).quad(K, "lo", mat, 0, math.dist(inner[i], inner[j]), z_roof, zt, facing=-1)
+            K.face("lo", coping, [(*ring[i], zt), (*ring[j], zt), (*inner[j], zt), (*inner[i], zt)], (0, 0, 1))
+    K.poly("lo", roof, inner, z_roof)
 
 
 def build():
@@ -126,10 +141,16 @@ def build():
         w.quad(K, "lo", "cf_ribbed_silver", 0, w.L, PTOP, PTOP4)
     ak.parapet(K, f4, ROOF4, PTOP4 - ROOF4, "cf_ribbed_silver", "cf_precast_cream", "cf_roof_white")
 
-    # plant penthouse on F04, louvred metal [lidar]; its W part is ENC's
-    ph = [(PHX, YS), (PHX, PHY), (XW, PHY), (XW, YS)]
-    upper(K, ph, ROOF4, PTOP4, PH, "cf_rooftop_mech", PHX, PHY)
-    K.poly("lo", "cf_roof_white", ph, PH)
+    # plant penthouse on F04, louvred metal [lidar]; open to ENC's part on its W edge
+    ph = [(PHX, PHS), (PHX, PHY), (XW, PHY), (XW, PHS)]
+    pe, pn, pw, ps = ak.walls(ph)
+    for w in (pe, pn, ps):
+        w.quad(K, "lo", "cf_rooftop_mech", 0, w.L, ENG_ROOF - 0.1, PH)
+    pw.quad(K, "lo", "cf_rooftop_mech", 0, PHY - YS, PTOP4, PH)              # above F04's W wall, same plane
+    pw.quad(K, "lo", "cf_rooftop_mech", PHY - YS, pw.L, ENG_ROOF - 0.1, PH)  # over ENG's roof
+    K.poly("lo", "cf_rooftop_mech", [(PHX, PHS), (PHX, YS), (XW, YS), (XW, PHS)], ENG_ROOF - 0.1, up=False)
+    with K.tinted((0.86, 0.86, 0.85)):                  # roof shade of ENC's part
+        parapet_open(K, ph, PH - 0.4, 0.4, "cf_rooftop_mech", "cf_rooftop_mech", "cf_roof_white", skip=2)
 
     # rooftop units and ducts [lidar; Esri]
     for r, z0, z1 in ((mk.rect(-10.1, 7.8, 11.8, 1.2), ROOF, 19.6),        # duct along F04's N wall
@@ -139,10 +160,33 @@ def build():
                       (mk.rect(12.0, -7.0, 1.0, 8.0), ROOF, 18.6),
                       (mk.rect(9.75, -2.0, 2.5, 8.0), ROOF, 19.4),          # air handler
                       (mk.rect(2.0, -3.5, 2.0, 5.0), ROOF, 18.6),
-                      (mk.rect(-18.0, -6.0, 4.0, 4.0), PH, 31.6)):         # unit on the penthouse
+                      (mk.rect(-18.0, -6.0, 4.0, 4.0), PH - 0.4, 31.75)):  # unit on the penthouse
         ak.prism(K, mk.ring(r), z0, z1, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
     ak.cylinder(K, (10.0, 0.5), 0.6, 19.4, 21.6, "cf_rooftop_mech", top="cf_rooftop_mech", n=10, tag="hi")
+    for fs in K.parts.values():                       # z 0 = F01 (see F01)
+        fs[:] = [[(x, y, z - F01) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so it sits at grade (-F01), as ENG does."""
+    obj.location.z += F01
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= F01
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -F01                     # render ground at grade
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):

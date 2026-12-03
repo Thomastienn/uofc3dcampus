@@ -4,10 +4,10 @@
     51.0774957,
     -114.1289058
   ],
-  "height_m": 69.0,
+  "height_m": 68.64,
   "triangles": 10062,
-  "bytes": 210500,
-  "bytes_with_texture": 231464,
+  "bytes": 210592,
+  "bytes_with_texture": 231556,
   "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
@@ -22,8 +22,8 @@
     "md": {
       "file": "MT_md.glb",
       "triangles": 9634,
-      "bytes": 202420,
-      "bytes_with_texture": 223384,
+      "bytes": 202576,
+      "bytes_with_texture": 223540,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
@@ -38,8 +38,8 @@
     "lo": {
       "file": "MT_lo.glb",
       "triangles": 2422,
-      "bytes": 35408,
-      "bytes_with_texture": 50502,
+      "bytes": 35524,
+      "bytes_with_texture": 50618,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
@@ -53,5 +53,5 @@
   "osm": "way/4973052",
   "name": "MacKimmie Tower",
   "storeys": 16,
-  "notes": "2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.44 m asl"
+  "notes": "2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.8 m asl (viewer base)"
 }

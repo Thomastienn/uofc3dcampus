@@ -59,7 +59,9 @@ WING = [(-16.56, 6.8), (-44.1, 12.72), (-53.36, 34.72), (-39.59, 42.83), (-13.42
         (-4.63, 48.74), (-29.76, 38.16)]
 SW = [(-12.56, -2.69), (-25.46, -8.03), (-22.54, -13.3), (5.36, -61.52), (6.69, -63.51),
       (29.95, -50.96), (29.64, -50.53), (10.9, -58.42)]
-PEDWAY = [(18.37, 10.9), (44.5, 23.6), (42.6, 27.2), (16.77, 14.7)]   # level-02 bridge to MacKimmie Block [plan]
+# Level-02 bridge to MacKimmie Block (now HNSC) [plan]; the E end runs 0.1 m into the HNSC wall
+# (side rays on HNSC.glb placed by meta.json origins hit it at (45.15, 23.92) and (43.09, 27.44)).
+PEDWAY = [(18.37, 10.9), (45.24, 23.96), (43.18, 27.48), (16.77, 14.7)]
 # Tower wall u-ranges that run down to grade (the rest starts on the podium roof) [plan, seen].
 TO_GRADE = {"S": [(20.33, 33.77)], "E": [(0.0, 1e9)], "N": [(0.0, 6.6)], "W": []}
 ENTRANCE = (34.05, 44.37)        # W face under the tower between the wing and the SW strip
@@ -193,11 +195,7 @@ def pedway(K):
         with K.tinted(DARK):
             w.quad(K, "lo", MUL, 0, w.L, F02 - 0.4, F02 + 0.4)
             w.quad(K, "lo", MUL, 0, w.L, F02 + 3.6, F02 + 4.3)
-    end = ak.Wall(PEDWAY[1], PEDWAY[2])                                  # far end, in case MacKimmie stops short
-    end.quad(K, "lo", CLEAR, 0, end.L, F02 + 0.4, F02 + 3.6)
     with K.tinted(DARK):
-        for z0, z1 in ((F02 - 0.4, F02 + 0.4), (F02 + 3.6, F02 + 4.3)):
-            end.quad(K, "lo", MUL, 0, end.L, z0, z1)
         K.poly("lo", ROOF, PEDWAY, F02 + 4.3)
         K.poly("lo", MUL, PEDWAY, F02 - 0.4, up=False)
 

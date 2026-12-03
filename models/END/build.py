@@ -19,15 +19,16 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no free-licence photo of END exists (refs/SOURCES.md)
+DZ = 1.46                        # model lowered by DZ: z 0 = EN F01 viewer base (see BUILD)
 CAMERAS = {}                     # overview set in main() (from the NW: the N and W faces are the visible ones)
 # View-only cmps (renders/view_only/, via render_views()): Google Street View panos (2025-26) and the Esri roof.
 # Pano thumbnails 1024 x 768; thumbfov is the horizontal fov, so vfov = 2 atan(0.75 tan(hfov / 2)).
 # Camera positions solved from the NW corner (fin top and F01 ledge) at the given heading/pitch; they
 # sit 3-4 m from the pano lat/lon (N lot 51.0808419,-114.1326767; NW lane 51.0807897,-114.1329741).
 VIEWS = {
-    "vo_sv_n": ak.sv_cam(-5.0, 36.8, -0.6, 200, 12, 73.74, (1024, 768)),    # pano B0cEgk7I.., N lot
-    "vo_sv_ne": ak.sv_cam(-5.0, 36.8, -0.6, 150, 12, 73.74, (1024, 768)),
-    "vo_sv_nw": ak.sv_cam(-24.0, 34.2, -1.7, 160, 22, 59.8, (1024, 768)),   # pano wJOEpugw.., NW lane
+    "vo_sv_n": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 200, 12, 73.74, (1024, 768)),    # pano B0cEgk7I.., N lot
+    "vo_sv_ne": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 150, 12, 73.74, (1024, 768)),
+    "vo_sv_nw": ak.sv_cam(-24.0, 34.2, -1.7 - DZ, 160, 22, 59.8, (1024, 768)),   # pano wJOEpugw.., NW lane
     "vo_top": (((-1.9, 4.8, 700.0), (-1.9, 4.81, 0.0), 350.0), (768, 768)),  # Esri z20 mosaic, 72 m
 }
 # lo: 3 materials (precast, glass, metal); roofs read as light grey metal from above
@@ -39,9 +40,11 @@ LO_MERGE = {"cf_concrete_grey": "cf_aggregate", "cf_rooftop_mech": "cf_aggregate
 # W x -13.35 (CCIT link ends -13.40), S y -8.50 (ENE -8.56), E x 17.33 (ENG 17.41, ENC 17.53).
 X0, X1, YS, Y0 = -13.35, 17.33, -8.50, 14.29
 # Heights [lidar]: roof membrane 17.8 m over the N wall base (HRDEM 2020). Street View (two panos):
-# the B1 wall shows ~3.0 m above the N grade under the F01 ledge, 1/6 of grade-to-top. So z 0 = F01 =
-# N grade + 3.0 (B1 floor ~ -4.5, half sunk, as ENC's), roof 14.8, 3 storeys of 4.93.
-GR = -3.0                        # N and W grade
+# the B1 wall shows ~3.0 m above the N grade under the F01 ledge, 1/6 of grade-to-top. Heights in this
+# file are above that ledge = N grade (1111.04 m asl) + 3.0 = 1114.04 m asl (B1 floor ~ -4.5, half sunk,
+# as ENC's), roof 14.8 (1128.84 asl), 3 storeys of 4.93. build() lowers the model by DZ so z 0 = the EN
+# F01 viewer base 1115.5 m asl (data/terrain.json, data/floor_levels.json): roof 13.34, N grade -4.46.
+GR = -3.3                        # B1 wall foot: lowest N / W grade [lidar: N -3.0..-3.1, W -2.9..-3.27]
 ROOF = 14.8
 H = ROOF / 3
 TOP = ROOF + 0.6                 # parapet fascia top [seen: thin band over F03; lidar shows no step]
@@ -51,7 +54,7 @@ P, A, PH0 = 3.19, 0.37, -11.3
 FIN_W, FIN_D = 0.25, 0.42
 WIN_W, SILL, HEAD = 0.9, 1.2, 3.7   # one tall window on each V face [seen]
 BEIGE = (0.9, 0.86, 0.82)         # exposed-aggregate precast, tan
-BLUE = (0.22, 0.4, 0.8)         # W face ribbed metal overcladding [seen 2025-26]
+BLUE = (0.08, 0.3, 0.56)         # W face ribbed metal overcladding, steel navy [seen 2025-26, matched to p1 pano]
 CMU = (0.93, 0.93, 0.91)         # B1 grey block
 FIN = (1.0, 0.95, 0.88)          # fins and the F01 ledge: smooth precast, lighter than the panels [seen]
 ROOF_SPLIT = 7.5                 # Esri: pale membrane W of x 7.5, grey E of it
@@ -177,7 +180,30 @@ def build():
     for c, w, d, h in (((0.5, 8.0), 2.0, 1.6, 1.0), ((7.0, -0.5), 2.5, 1.4, 1.0), ((-3.5, 5.0), 1.0, 1.0, 0.6),
                        ((12.0, 3.0), 1.2, 1.2, 0.7)):
         ak.prism(K, mk.rect(*c, w, d), ROOF, ROOF + h, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    for fs in K.parts.values():                       # z 0 = EN F01 viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so it meets the B1 wall foot (as ENB)."""
+    obj.location.z += DZ - GR
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ - GR
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = GR - DZ                 # render ground at the B1 wall foot, B1 shows
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
@@ -189,10 +215,10 @@ def main(render=True):
 
 
 def render_views(names=None):
-    """View-only cmps after main(render=False): render_setup's ground sits at z 0, which would hide B1,
-    so drop it to the N grade. names: subset of VIEWS (default all)."""
+    """View-only cmps after main(render=False); render_setup puts the ground at the B1 wall foot.
+    names: subset of VIEWS (default all)."""
     ak.show_tier("hi")
-    mk.render_setup()[0].location.z = GR
+    mk.render_setup()
     for n, (cam, size) in VIEWS.items():
         if not names or n in names:
             mk.render(os.path.join(OUT, "renders", "view_only", f"{n}.png"), cam, size)

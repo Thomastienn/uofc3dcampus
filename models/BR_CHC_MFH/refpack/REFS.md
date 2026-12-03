@@ -25,15 +25,17 @@ No committable photo found (Commons geosearch 200 m: none of the pedway).
   0-0.7 m in front of the wing face (small pocket seen only from above) and above the wing roof.
 - The CHC model sits about 3-4 m SE of where OSM puts the Craigie Hall end of the bridge, so the
   CHC wing face, not the OSM end, sets the length (12.6 m on the N edge, 8.2 m on the S edge).
-- Levels from MFH's half: soffit MFH z 5.0, deck MFH 02 z 6.0, roof MFH z 8.7 (City 3D rooftop
-  1116.89 m) [MFH]. CHC's F02 floor is 0.45 m lower in the viewer (CHC z 4.35, base -2.4 vs
-  MFH 6.0, base -3.6) [CHC, MFH]: not shown, the step is inside CHC.
+- Levels from MFH's half: soffit MFH z 5.0, deck MFH 02 z 6.0, roof MFH z 11.1 [lidar: DSM
+  11.0-11.3 m along the whole bridge; City 3D rooftop 1116.89 m = MFH z 11.09]. In the viewer
+  CHC's F02 floor is 1.25 m higher than the deck (CHC z 4.35 on base -0.6 vs MFH 6.0 on base
+  -3.5) [CHC, MFH]: not shown, the step is inside CHC. The CHC wing roof is 1113.0 m [lidar], so
+  the closed far end stands ~3.5 m above it.
 - Deck 6.0 m over the viewer ground at the origin; real ground under it 1106.1-1108.5 m ASL
   (1 m DTM).
 
 ## Faces
 
-- Concrete slab edge, then salmon-pink precast with large windows, as MFH's half [MFH: seen
+- Concrete slab edge, then salmon brick (1 m) / large windows / brick (1.5 m), as MFH's half [MFH: seen
   KartaView 131275065]; brick-red edge in the Esri image [seen Esri].
 - Roof: membrane [seen Esri, MFH]. Soffit concrete [inferred].
 

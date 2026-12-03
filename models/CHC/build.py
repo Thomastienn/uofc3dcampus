@@ -39,7 +39,7 @@ CAMERAS = {
 # (outlines.json). The plans match OSM way/4973053 "Craigie Hall" along every CHC wall.
 Z1, Z2, Z3 = 4.35, 8.7, 13.0   # F02 floor, F03 floor, main roof [ref1 fit: coping 13.4 m, 3 storeys]
 PAR = 0.4                       # coping band above the top windows [seen]
-Z_WING = 6.0                    # lecture-theatre wing roof [inferred: Esri shadow, lower than F02 roof]
+Z_WING = 4.95                   # lecture-theatre wing coping: roof 4.35 [lidar 1113.0 m asl] + 0.6 parapet
 PH = (Z3, Z3 + 5.0)             # white penthouse, about one tall storey [seen ref1, hero; Esri]
 HEIGHT = PH[1]
 GAP = 0.05                      # stand-off from the CHD wall (no coplanar faces)

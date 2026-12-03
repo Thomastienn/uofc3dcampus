@@ -39,7 +39,7 @@ z = 0 = F01 floor at the E forecourt = viewer base for MFH (`data/terrain.json` 
 | F04 main roof | 19.55 | parapets +0.65 [inferred from edge cells 19.9-20.5] |
 | stair penthouse N tip | 22.9 | 5 x 4.5 m [Esri; size inferred] |
 | floors F02 / F03 / F04 | 6.0 / 10.4 / 14.8 | [inferred]: 4.4 m storeys under the roofs |
-| pedway to CHC | soffit 5.0, deck 6.0, roof 8.7 | kept equal to models/BR_CHC_MFH; LiDAR and City 3D put the pedway roof at ~11.0 |
+| pedway to CHC | soffit 5.0, deck 6.0, roof 11.1 | roof [lidar 11.1 along its length; City 3D 1116.89 m]; same levels as models/BR_CHC_MFH |
 
 ## Plans
 
@@ -72,13 +72,13 @@ Plan/OSM IoU 0.49-0.73 comes from the setbacks, not from an offset.
 
 ## Materials
 
-cf_brick_red tinted (1.0, 0.82, 0.84) toward the salmon-pink brick; cf_precast_cream (piers,
+cf_brick_buff tinted (1.0, 0.9, 0.95) for the salmon brick (cf_brick_red read too orange; photo
+brick r:g:b about 1 : 0.78 : 0.63 [sv_ne3, sv_nw4]); cf_precast_cream (piers,
 coping, bands) and a darker tan tint for the F01 walls; cf_glass_green tinted dark teal;
 cf_mullion_black; cf_roof_white tinted light grey; cf_concrete_grey (plaza walls, pedway deck);
 cf_pavement (plaza); cf_rooftop_mech. The lo tier merges to brick, cream, glass.
 
 ## Known gaps
 
-- Pedway roof 2.3 m lower than LiDAR (kept to match BR_CHC_MFH).
 - E face portal frame, E entrance recess, caged ladders and signage not modelled.
 - ref1_aerial camera fit is rough (near-orthographic photo, few points).

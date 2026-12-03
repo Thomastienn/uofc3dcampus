@@ -9,7 +9,8 @@ and the E 20 m of the N face (to the plaza) are seen from the ground.
 Marks: **[seen]** in a listed photo, **[lidar]** NRCan HRDEM, **[sat]** Esri imagery,
 **[plan]** `plans/`, **[inferred]** deduced, not seen.
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493216
-(51.0806847, -114.1314659). z 0 = grade on the E and N sides = LiDAR datum (1111.00 m) + 0.15 m.
+(51.0806847, -114.1314659). Heights in build.py and below are above grade on the E and N sides = LiDAR datum (1111.00 m) + 0.15 m;
+build() lowers the model by 4.35 so the exported z 0 = floor 01 = 1115.5 m asl, as ENA, ENC, ENG.
 
 ## Sources (all view-only, `../refs/view_only/`; credits in `../refs/SOURCES.md`)
 
@@ -32,8 +33,8 @@ beyond its N end. The 2016 UCalgary photo the old pack used for the N face is no
 | Footprint | OSM ring squared off: x -23.35..15.25, y -11.25..12.12 (5 cm inside ENC's E wall and ENA's N wall) | OSM; plan IoU 0.90 |
 | E half (F01-F03) | roof 17.6, parapet top 18.3 | [lidar 17.8 / 18.2-18.4]; 3 storeys of ~5.8 m [plan count] |
 | F04 | x -23.35..-4.2, y -11.25..6.8; roof 23.2, parapet top 24.1 | [lidar]; plan says E edge -5.2, N edge 6.05 (LiDAR edges used) |
-| Plant penthouse | x -23.35..-11.8, y -11.25..1.3, roof 30.2; continues W over ENC (x to ~-40) | [lidar 30.3]; not in the plans; ENC owns the W part |
-| Penthouse unit | 4 x 4 m at (-18, -6), top 31.6 | [lidar 31.8, sat] |
+| Plant penthouse | x -23.35..-12.63, y -13.43..0.92, top 30.35 (26.0 above F01, = ENC's part), roof 29.95; one box with ENC's part W of XW; S strip over ENG's roof | [lidar shoulders, merged EN DSM]; not in the plans |
+| Penthouse unit | 4 x 4 m at (-18, -6), top 31.75 | [lidar 31.8, sat] |
 | E-half roof plant | duct along F04's N wall (top 19.6), ducts 1 m high, air handler at (9.75, -2) top 19.4, stack at (10, 0.5) top 21.6 | [lidar] heights and positions, [sat] layout, sizes approximate |
 | B1, B2 | below grade, not modelled | [plan] |
 

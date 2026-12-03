@@ -1,6 +1,16 @@
 // Building exterior models: meta.json validation and map placement. Pure (no DOM), used by models.ts and exterior.ts.
 import type { BuildingModel } from "../../../schema/model";
 
+/** Cache key for glTF material i: its JSON with each texture index swapped for the image URL and sampler, so the
+ *  same material in two files (whose image lists differ) gets one key, and two materials that differ never share. */
+export function materialKey(json: { materials: object[]; textures?: { source?: number; sampler?: number; extensions?: { EXT_texture_webp?: { source: number } } }[]; samplers?: object[] }, images: (string | undefined)[], i: number) {
+  const tex = (t: number) => {
+    const x = json.textures?.[t];
+    return `${images[x?.extensions?.EXT_texture_webp?.source ?? x?.source ?? -1]}#${JSON.stringify(json.samplers?.[x?.sampler ?? -1] ?? null)}`;
+  };
+  return JSON.stringify(json.materials[i], (k, v) => (k === "index" && typeof v === "number" ? tex(v) : v));
+}
+
 // shortcut: copies of scripts/build_layout.py LAT0/LON0/EARTH_R, update both together
 const LAT0 = 51.078, LON0 = -114.13, EARTH_R = 6371008.8;
 const RAD = Math.PI / 180;

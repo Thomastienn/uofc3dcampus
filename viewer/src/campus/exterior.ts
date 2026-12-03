@@ -11,25 +11,33 @@ import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
-import { modelPosition } from "./model";
+import { materialKey, modelPosition } from "./model";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
 const loader = new GLTFLoader().setDRACOLoader(draco);
 
 // All models share one trim sheet: load each material and its textures once, not once per building.
-// shortcut: keyed by material name + texture URLs, so two models must not reuse a name with other factors
 const materials = new Map<string, Promise<THREE.Material>>();
-loader.register((parser) => ({
-  name: "shared_materials",
-  loadMaterial(i: number) {
-    const base = new URL(parser.options.path, location.href);
-    const images = (parser.json.images ?? []).map((im: { uri?: string }) => im.uri && new URL(im.uri, base).href);
-    const key = `${parser.json.materials[i].name}|${images.join("|")}`;
-    if (!materials.has(key)) materials.set(key, parser.loadMaterial(i));
-    return materials.get(key)!;
-  },
-}));
+type Registry = { get(k: string): unknown; add(k: string, v: unknown): void };
+const copies = new Map<string, unknown>();
+loader.register((parser) => {
+  // GLTFLoader copies a material for meshes with vertex colours (the baked AO), keyed by its uuid but cached per file:
+  // keep those copies across files too, or every building gets its own
+  const p = parser as unknown as { cache: Registry }, own = p.cache;
+  const copy = (k: string) => k.startsWith("ClonedMaterial:");
+  p.cache = { ...own, get: (k) => (copy(k) ? copies.get(k) : own.get(k)), add: (k, v) => void (copy(k) ? copies.set(k, v) : own.add(k, v)) };
+  return {
+    name: "shared_materials",
+    loadMaterial(i: number) {
+      const base = new URL(parser.options.path, location.href);
+      const images = (parser.json.images ?? []).map((im: { uri?: string }) => im.uri && new URL(im.uri, base).href);
+      const key = materialKey(parser.json, images, i);
+      if (!materials.has(key)) materials.set(key, parser.loadMaterial(i));
+      return materials.get(key)!;
+    },
+  };
+});
 
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {

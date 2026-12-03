@@ -35,3 +35,4 @@ KartaView API around the W lot (only sequence 552537 is near ENE).
 Footprint: OpenStreetMap way/270493221 "Engineering Block E", (c) OpenStreetMap contributors, ODbL.
 Floor plans: data/ENE.json (c) University of Calgary; its pages hold no plan geometry and the floors
 have no layout placement, so no plan plots exist.
+Heights: NRCan HRDEM 1 m DSM/DTM (LiDAR Calgary West 2020), Open Government Licence - Canada (north wing roof).

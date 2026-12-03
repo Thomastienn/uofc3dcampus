@@ -36,7 +36,7 @@ No Street View or free photo covers the NW face west of the core or the west cor
 | West core | u -25.65..-21.3, v -4.3..9.3, NW bump to u -18.6 | to 26.6 | [plan F04] [lidar 25.6-25.9] |
 | F01 vestibule | u -25.65..-21.1, v 9.3..12.3 | 0..4.0 | [plan F01] height [inferred] |
 | East core + glass stair | u 19.8..24.66, v -7.1..7.65 | to 26.6 | [plan F04] [lidar 27.7] |
-| F04-F06 overhang over CHC | u 24.6..28.1, v -1.0..7.65 | 13.45..26.0 | [plan F04-F06]; soffit [inferred] above CHC roof (13.1 z [lidar]) |
+| F04-F06 overhang over CHC | u 24.6..28.1, v -1.0..7.65 | 13.02..26.0 | [plan F04-F06]; walls start 2 cm above the CHC roof (13.0), no gap [seen SV east] |
 | P1 stone tower | u 19.8..28.1, v -1.0..7.65 | 26.0..30.2 | [plan P1] [lidar 31.8 above datum] |
 | NE F01 bump | u 19.9..24.3, v 7.65..8.9 | 0..4.2 | [plan F01] height [inferred] |
 
@@ -70,8 +70,9 @@ line, u -13..16.5 [sat]; P1 roof gravel [inferred].
 
 - CHE (W): CHD west face at u -25.65, 5 cm short of the CHE wall (u -25.7) [plan].
 - CHC (NE): CHD east line (24.66, -7.1) -> (24.30, 7.65) stays 5+ cm inside the shared line;
-  the overhang soffit is at 13.45 m, over the CHC roof (old CHC coping 13.4 m; LiDAR CHC roof
-  ~13.1 m in this frame). CHC's white penthouse (~18.3 m) stands SE of the overhang, not under it.
+  the overhang walls start at 13.02 m, 2 cm above the CHC roof (13.0; LiDAR ~13.1), with no
+  soffit face, so no slit shows between them. LiDAR puts the P1/overhang edges ~1.8 m further E and
+  S than the plan, but CHC's own SE/NE faces read 1-2.5 m outward too (blur, lean): plan kept. CHC's white penthouse (~18.3 m) stands SE of the overhang, not under it.
 - RT link touches CHE/CHF, not CHD. No CHF/CHG link meets a CHD wall.
 
 ## Cameras and comparisons
@@ -88,4 +89,4 @@ line, u -13..16.5 [sat]; P1 roof gravel [inferred].
 
 - Panel joints, the pier chamfers and the door details are not modelled.
 - NW slot positions are approximate; the west core's W/NW faces and the vestibule are inferred.
-- The overhang soffit depends on CHC's roof height; recheck when CHC is remodelled.
+- The overhang base depends on CHC's roof height (13.0); recheck if CHC's roof moves.
