@@ -23,9 +23,18 @@ test("outlets show only the gear their business certainly has", () => {
     ["Carl's Jr.", "food", "drinks kitchen"], ["Tim Hortons", "cafe", "bakes coffee urns"], ["Starbucks", "cafe", "coffee pastry"],
     ["Subway", "food", "drinks sandwich"], ["Dairy Queen / Orange Julius", "food", "juice softserve"], ["Umi Sushi Express", "food", "sushi"],
     ["Jugo Juice", "food", "juice"], ["Canadian Pizza Unlimited", "food", "oven"], ["OPA! of Greece", "food", "gyro"],
-    ["Freshco Poke", "food", ""], ["Coffee Company", "cafe", "coffee"],
+    ["Freshco Poke", "food", ""], ["Coffee Company", "cafe", "coffee"], ["Cinnzeo", "food", "coffee pastry"],
   ];
   for (const [name, kind, want] of expected) assert.equal(gear(fit(name, kind)), want, name);
+});
+
+test("The Landing: two buffet stations by the wall nearest its point, no kitchen or name board, tables clear of them", () => {
+  const out = fit("The Landing", "food", 20, 20), m = (k: string) => out.filter((p) => p.model === k);
+  assert.equal(gear(out), "sandwich");
+  assert.equal(m("counter").length, 2);
+  assert.equal(m("fascia").length, 0);
+  for (const p of out) assert.ok(inside([p.x, p.z], square(20, 20)), p.model);
+  for (const t of m("table")) for (const c of m("counter")) assert.ok(Math.hypot(t.x - c.x, t.z - c.z) > 3);
 });
 
 test("lounges, shops and bank machines get their own fit-out inside the room", () => {

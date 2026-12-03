@@ -4,7 +4,7 @@
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
-import { backDepth, brandColour, FOOD_SIZE, isLounge, isSelfServe, lounge, outlet, selfServe, shop, type Kit } from "./foodProps.ts";
+import { backDepth, brandColour, FOOD_SIZE, isLounge, isSelfServe, lounge, outlet, selfServe, servery, shop, type Kit } from "./foodProps.ts";
 import { BOOK_SIZE } from "./bookstoreProps.ts";
 import { obb } from "./props.ts";
 import { isRec } from "./recProps.ts";
@@ -112,12 +112,18 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
         if (area(s.poly) <= STALL_MAX || isSelfServe(p))
           return (isSelfServe(p) ? selfServe : outlet)(kit, p, f, a, -d / 2 + 0.4, Math.max(-d / 2 + 1.8, d / 2 - 1.2), Math.max(1.2, Math.min(4, slot - 0.5)), s.poly);
         if (isLounge(p)) return lounge(kit, p, f, a, slot, d, s.poly);
-        const cw = Math.min(5.4, slot * 0.6), back = backDepth(kit, f, a, cw, d, 1.7, s.poly), from = back + 2.5; // seating starts here
-        outlet(kit, p, f, a, back, back + 1.7, cw, s.poly);
-        if (!/landing/i.test(p.name)) return; // only the dining hall certainly seats people in the counter's own room
-        const seats: Frame = { ...f, ...(([px, pz]) => ({ x: px, z: pz }))(world(f, a, (from + d / 2) / 2)) };
-        let n = 0;
-        grid(seats, slot, d / 2 - from, 2.8, 2.8, (u, v) => void (n < 12 && put("table", seats, u, v, s.poly) && n++));
+        if (/landing/i.test(p.name)) { // the dining hall: stations at the map point, tables over the rest of the hall
+          const wl = nearestWall([p.x, p.z], [s.poly]);
+          const st = wl ? servery(kit, { x: wl.q[0], z: wl.q[1], ux: wl.nx, uz: wl.nz }, s.poly) : [];
+          const seats: Frame = { ...f, ...(([px, pz]) => ({ x: px, z: pz }))(world(f, a, 0)) };
+          let n = 0;
+          return grid(seats, slot, d, 2.8, 2.8, (u, v) => {
+            const q = world(seats, u, v);
+            if (n < 12 && st.every(([x, z]) => Math.hypot(q[0] - x, q[1] - z) > 3) && put("table", seats, u, v, s.poly)) n++;
+          });
+        }
+        const cw = Math.min(5.4, slot * 0.6), back = backDepth(kit, f, a, cw, d, 1.7, s.poly);
+        outlet(kit, p, f, a, back, back + 1.7, cw, s.poly); // only the dining hall certainly seats people in the counter's own room
       } else if (p.kind === "shop") {
         shop(kit, p, f, a, slot, d, s.poly);
       } else if (isSeating(p) || /q centre/i.test(p.name)) { // Q Centre: a lounge, no service desk confirmed
