@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 2,
   "osm": null,
+  "lods": {
+    "md": {
+      "file": "CHC_md.glb",
+      "triangles": 426,
+      "bytes": 11700,
+      "bytes_with_texture": 171832,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CHC_lo.glb",
+      "triangles": 426,
+      "bytes": 11700,
+      "bytes_with_texture": 171832,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
   "footprint": "UCalgary plan outlines CHC F01-F03 placed by data/layout.json",
   "notes": "Block C only; SW wall 5 cm short of CHD. MFH owns the level-02 pedway."

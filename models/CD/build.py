@@ -14,7 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_residence"))
 import reskit as rk  # noqa: E402
-from reskit import mk  # noqa: E402
+from reskit import mk, mt  # noqa: E402
 
 GROUND_H, STOREY, N, PAR = 3.8, 3.3, 5, 0.5          # 5 storeys [osm, seen]
 Z_ROOF = GROUND_H + (N - 1) * STOREY
@@ -41,10 +41,13 @@ def level(s):
 
 def window(W, u, s, w=1.5):
     """Punched window with a white frame and a blue head."""
-    z = level(s) + 0.95
-    rk.window(W, u - w / 2, z, w, 1.65, frame=WHITE, rim=0.08, swatch="metal_light", glass=GLASS)
-    W.quad(u - w / 2 - 0.12, u + w / 2 + 0.12, z + 1.73, z + 1.98, "neutral", off=0.04, tint=BLUE)
-    W.quad(u - 0.035, u + 0.035, z, z + 1.65, "neutral", off=0.11, tint=WHITE)
+    z, a, h, rim = level(s) + 0.95, u - w / 2, 1.65, 0.08
+    with mt.tier(W.B, "md"):                   # LOD: lo keeps the glass only (frame as rk.window draws it)
+        W.quad(a - rim, a + w + rim, z - rim, z + h + rim, "neutral", off=0.04, tint=WHITE)
+    W.quad(a, a + w, z, z + h, "metal_light", off=0.08, tint=GLASS)
+    with mt.tier(W.B, "md"):
+        W.quad(u - w / 2 - 0.12, u + w / 2 + 0.12, z + 1.73, z + 1.98, "neutral", off=0.04, tint=BLUE)
+        W.quad(u - 0.035, u + 0.035, z, z + 1.65, "neutral", off=0.11, tint=WHITE)
 
 
 def bay(W, c, w=3.2):
@@ -56,10 +59,11 @@ def bay(W, c, w=3.2):
         z0 = level(s) + (0.5 if s == 0 else 0.75)
         z1 = min(level(s + 1) - 0.25, top - 0.25)
         W.quad(u0 + 0.15, u1 - 0.15, z0, z1, "metal_light", off=0.64, tint=GLASS)
-        for k in (-0.55, 0.55):
-            W.quad(c + k - 0.04, c + k + 0.04, z0, z1, "neutral", off=0.68, tint=WHITE)
-        if s:
-            W.box(u0 - 0.12, u1 + 0.12, level(s) - 0.1, level(s) + 0.12, 0.6, 0.85, "white")
+        with mt.tier(W.B, "md"):               # LOD: lo drops bay mullions and slab edges
+            for k in (-0.55, 0.55):
+                W.quad(c + k - 0.04, c + k + 0.04, z0, z1, "neutral", off=0.68, tint=WHITE)
+            if s:
+                W.box(u0 - 0.12, u1 + 0.12, level(s) - 0.1, level(s) + 0.12, 0.6, 0.85, "white")
     W.box(u0 - 0.2, u1 + 0.2, top, top + 0.15, 0.0, 1.35, "metal_light")
 
 
@@ -81,7 +85,10 @@ def face(W):
     if rk.facing(W) == "S" and ENTRY_X[0] < mid[0] < ENTRY_X[1] and -5 < mid[1] < -4:
         stair_grid(W)
         return
-    W.quad(0, None, 0, TOP_WALL, "brick_buff", tint=BUFF, stack=True)
+    with mt.tier(W.B, "md"):                   # LOD: lo has one flat brick-coloured quad per wall
+        W.quad(0, None, 0, TOP_WALL, "brick_buff", tint=BUFF, stack=True)
+    with mt.tier(W.B, "lo_only"):
+        W.quad(0, None, 0, TOP_WALL, "neutral", tint=(0.73, 0.67, 0.57))    # mean of brick_buff x BUFF
     W.quad(0, None, TOP_WALL - 0.3, TOP_WALL, "neutral", off=0.04, tint=WHITE)
     if 8.5 < W.L < 10.5:
         # bay stack: middle of most projections, to one side west of the entrance [seen]
@@ -142,7 +149,8 @@ def build(B, site):
         B.face(pts, B.uv_flat("glass_black", pts))
     for x, y in ((-45.0, 8.0), (-45.0, -14.0), (-30.0, 1.0), (14.0, 1.0), (32.0, -15.0), (47.0, 27.0)):
         k = rng.uniform(0.6, 0.9)
-        mk.prism(B, mk.rect(x, y, k, k), Z_ROOF, Z_ROOF + 0.9, "ribbed_metal", top="metal_light")
+        with mt.tier(B, "md"):
+            mk.prism(B, mk.rect(x, y, k, k), Z_ROOF, Z_ROOF + 0.9, "ribbed_metal", top="metal_light")
 
 
 NOTES = ("OSM: 5 levels, 20 m. Faces other than the south entrance front are partly inferred. "

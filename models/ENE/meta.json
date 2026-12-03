@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/270493221",
+  "lods": {
+    "md": {
+      "file": "ENE_md.glb",
+      "triangles": 531,
+      "bytes": 13796,
+      "bytes_with_texture": 173928,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ENE_lo.glb",
+      "triangles": 531,
+      "bytes": 13796,
+      "bytes_with_texture": 173928,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Engineering Block E"
 }

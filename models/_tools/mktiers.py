@@ -7,7 +7,8 @@ the int face attribute `tier` (`with mt.tier(B, "md"): ...` sets it for a block)
     mk.write_meta(out, code, O, height, bud, refs, lods=lods, ...)
 
 writes <CODE>.glb (hi), <CODE>_md.glb, <CODE>_lo.glb (archkit LIMITS on md/lo) and <CODE>.blend (the
-hi object; the `tier` attribute marks what md/lo drop).
+hi object; the `tier` attribute marks what md/lo drop). "lo_only" faces (flat stand-ins for md/hi detail)
+are split off by mk.finish into the object <CODE>_lo_only, which only the lo glb gets.
 shortcut: md/lo keep the AO baked on hi, so dropped detail still shades them; bake per tier if it shows.
 """
 
@@ -40,6 +41,9 @@ def tier_object(obj, tier):
     lay = bm.faces.layers.int["tier"]
     top = ("lo", "md", "hi").index(tier)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[lay] > top], context="FACES")
+    extra = bpy.data.objects.get(f"{obj.name}_lo_only")
+    if tier == "lo" and extra:
+        bm.from_mesh(extra.data)                            # appends
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(f"{obj.name}_{tier}", me)

@@ -15,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import mathutils  # noqa: E402
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -128,10 +129,11 @@ def build():
     mk.parapet(B, fp, Z6, h=1.1, t=0.25, outer="cream_precast", inner="concrete", cap="concrete", roof="concrete")
 
     # stair towers on the deck faces; the SE mid tower is glazed (dark) in the aerials
-    for k, (ring, d) in enumerate(zip(stairs, STAIR_SHIFT)):
-        r = mk.offset_ring(mk.ring(shifted(ring, (d[0], d[1]))), 0.3)
-        mk.prism(B, r, 0.0, Z6 + 3.2, "curtain_grey" if k == 1 else "cream_precast", top="concrete",
-                 tint=(1, 1, 1) if k == 1 else SPANDREL)
+    with mt.tier(B, "md"):                      # LOD: lo drops stair towers and monitors (3k budget)
+        for k, (ring, d) in enumerate(zip(stairs, STAIR_SHIFT)):
+            r = mk.offset_ring(mk.ring(shifted(ring, (d[0], d[1]))), 0.3)
+            mk.prism(B, r, 0.0, Z6 + 3.2, "curtain_grey" if k == 1 else "cream_precast", top="concrete",
+                     tint=(1, 1, 1) if k == 1 else SPANDREL)
 
     # Art Building level 6 on the top deck, level 7 studio box over its SW part
     # level 6 reads as one more cream band over a dark window band (UCalgary aerial); only the box is brown
@@ -142,9 +144,10 @@ def build():
     mk.parapet(B, box7, ZR, h=0.6, t=0.3, outer="neutral", inner="grey_mid", cap="grey_mid", roof="roof_membrane")
 
     # sawtooth roof monitors, (t, n, length) read off the Esri roof [seen]: 4 long SW, 3 + 1 short NE
-    for t0, n0, ln in ((-12.5, -1.5, 16), (-12.0, -8.0, 16), (-11.5, -14.5, 16), (-11.5, -23.0, 16),
-                       (8.0, 2.5, 12), (8.0, -2.5, 12), (8.5, -7.5, 12), (12.0, -13.5, 7)):
-        sawtooth(B, t0 + DT7, n0, ln)
+    with mt.tier(B, "md"):
+        for t0, n0, ln in ((-12.5, -1.5, 16), (-12.0, -8.0, 16), (-11.5, -14.5, 16), (-11.5, -23.0, 16),
+                           (8.0, 2.5, 12), (8.0, -2.5, 12), (8.5, -7.5, 12), (12.0, -13.5, 7)):
+            sawtooth(B, t0 + DT7, n0, ln)
     # exhaust stacks near the box SW edge: the city rooftop high point (28.2 m) [seen, Esri + city]
     mk.prism(B, mk.rect(*xy(-27.0 + DT7, 7.0), 3.0, 6.0, ANG), ZR, HEIGHT, "louvre_mech", top="grey_mid")
     return mk.finish(B, CODE)
@@ -154,8 +157,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          notes="OSM way/4970205 footprint (ODbL); F06 outline shifted (0.4, 0.55) m onto the F05 stair notches; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred")
     if render:
         mk.render_setup()

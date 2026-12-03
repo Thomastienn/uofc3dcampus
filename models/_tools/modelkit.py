@@ -109,7 +109,7 @@ class Builder:
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.col = self.bm.loops.layers.float_color.new("Col")
         self.tier = self.bm.faces.layers.int.new("tier")     # LOD tier of each face (models/_tools/mktiers.py)
-        self.tag = "lo"                                      # tier of the next faces: "lo" | "md" | "hi"
+        self.tag = "lo"                                      # tier of the next faces: "lo" | "md" | "hi" | "lo_only"
 
     def strip(self, tile):
         """Blender-space V range (bottom, top) of a strip; glTF V is flipped."""
@@ -118,7 +118,7 @@ class Builder:
 
     def face(self, pts, uvs, tint=(1, 1, 1), facing=None):
         f = self.bm.faces.new([self.bm.verts.new(p) for p in pts])
-        f[self.tier] = ("lo", "md", "hi").index(self.tag)
+        f[self.tier] = ("lo", "md", "hi", "lo_only").index(self.tag)
         c = (*[lin(t) for t in tint], 1.0)
         for loop, uv in zip(f.loops, uvs):
             loop[self.uv].uv = uv
@@ -307,7 +307,14 @@ def material():
 
 
 def finish(B, name):
-    """Builder -> one merged mesh object with the single trim material, linked to the scene."""
+    """Builder -> one merged mesh object with the single trim material, linked to the scene.
+    Faces tagged "lo_only" go to a second object <name>_lo_only (mktiers adds it to lo only)."""
+    lo_only = [f for f in B.bm.faces if f[B.tier] == 3]
+    if lo_only:                                          # split first: the main mesh bakes as without them
+        ebm = B.bm.copy()
+        lay = ebm.faces.layers.int["tier"]
+        bmesh.ops.delete(ebm, geom=[f for f in ebm.faces if f[lay] != 3], context="FACES")
+        bmesh.ops.delete(B.bm, geom=lo_only, context="FACES")
     bmesh.ops.remove_doubles(B.bm, verts=B.bm.verts, dist=0.001)
     mesh = bpy.data.meshes.new(name)
     B.bm.to_mesh(mesh)
@@ -317,6 +324,15 @@ def finish(B, name):
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
     bake_ao(obj)
+    if lo_only:
+        em = bpy.data.meshes.new(f"{name}_lo_only")
+        ebm.to_mesh(em)
+        ebm.free()
+        em.materials.append(mesh.materials[0])
+        em.color_attributes.active_color_name = "Col"
+        eo = bpy.data.objects.new(em.name, em)
+        bpy.context.scene.collection.objects.link(eo)
+        bake_ao(eo)
     return obj
 
 

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/392876765",
+  "lods": {
+    "md": {
+      "file": "AU_md.glb",
+      "triangles": 1801,
+      "bytes": 35376,
+      "bytes_with_texture": 195508,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "AU_lo.glb",
+      "triangles": 1801,
+      "bytes": 35376,
+      "bytes_with_texture": 195508,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Aurora Hall",
   "levels": {
     "level2_z": 3.2,

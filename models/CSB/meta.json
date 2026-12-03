@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/307470161",
+  "lods": {
+    "md": {
+      "file": "CSB_md.glb",
+      "triangles": 642,
+      "bytes": 14792,
+      "bytes_with_texture": 174924,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CSB_lo.glb",
+      "triangles": 642,
+      "bytes": 14792,
+      "bytes_with_texture": 174924,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "notes": "No free-licence photo found; massing from OSM, 2020 plan, Esri aerial and view-only photos. NW addition is outside the OSM way."
 }
