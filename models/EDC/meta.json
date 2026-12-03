@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/4973050",
+  "lods": {
+    "md": {
+      "file": "EDC_md.glb",
+      "triangles": 1292,
+      "bytes": 16672,
+      "bytes_with_texture": 176804,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "EDC_lo.glb",
+      "triangles": 1292,
+      "bytes": 16672,
+      "bytes_with_texture": 176804,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Education Classroom Block",
   "notes": "F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01"
 }

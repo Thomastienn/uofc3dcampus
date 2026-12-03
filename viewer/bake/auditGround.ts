@@ -98,7 +98,7 @@ for (const code of readdirSync(ROOT + "models").sort()) {
 
 // ---- c. nav graph ----
 const graphs = new Map<string, NavGraph>();
-for (const f of readdirSync(ROOT + "data/graph")) graphs.set(f.replace(/\.json$/, ""), read(`data/graph/${f}`));
+for (const f of readdirSync(ROOT + "data/graph")) if (f !== "inputs.json") graphs.set(f.replace(/\.json$/, ""), read(`data/graph/${f}`)); // inputs.json: build_graph.py stamp
 const campus = graphs.get("campus")!;
 const nodes = new Map<string, NavNode>();
 for (const g of graphs.values()) for (const n of g.nodes) nodes.set(n.id, n);
