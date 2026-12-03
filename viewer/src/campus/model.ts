@@ -1,5 +1,22 @@
 // Building exterior models: meta.json validation and map placement. Pure (no DOM), used by models.ts and exterior.ts.
 import type { BuildingModel } from "../../../schema/model";
+import type { Level } from "../quality";
+
+/** A manifest entry with its lighter level-of-detail tiers (meta.json `lods`), site-relative .glb URLs. */
+export type TieredModel = BuildingModel & { lods?: { md?: string; lo?: string } };
+
+/** The .glb for a graphics level: high hi, medium md, low lo; a missing tier falls back to hi. */
+export const tierUrl = (m: TieredModel, l: Level) => (l === "medium" ? m.lods?.md : l === "low" ? m.lods?.lo : undefined) ?? m.url;
+
+/** Cache key for glTF material i: its JSON with each texture index swapped for the image URL and sampler, so the
+ *  same material in two files (whose image lists differ) gets one key, and two materials that differ never share. */
+export function materialKey(json: { materials: object[]; textures?: { source?: number; sampler?: number; extensions?: { EXT_texture_webp?: { source: number } } }[]; samplers?: object[] }, images: (string | undefined)[], i: number) {
+  const tex = (t: number) => {
+    const x = json.textures?.[t];
+    return `${images[x?.extensions?.EXT_texture_webp?.source ?? x?.source ?? -1]}#${JSON.stringify(json.samplers?.[x?.sampler ?? -1] ?? null)}`;
+  };
+  return JSON.stringify(json.materials[i], (k, v) => (k === "index" && typeof v === "number" ? tex(v) : v));
+}
 
 // shortcut: copies of scripts/build_layout.py LAT0/LON0/EARTH_R, update both together
 const LAT0 = 51.078, LON0 = -114.13, EARTH_R = 6371008.8;
@@ -28,7 +45,7 @@ const num = (v: unknown, min: number, max = Infinity) => typeof v === "number" &
 const int = (v: unknown) => num(v, 1) && Number.isInteger(v);
 
 /** Validate `models/<dir>/meta.json`; throws with the file and field on bad data. */
-export function parseMeta(dir: string, meta: unknown): BuildingModel {
+export function parseMeta(dir: string, meta: unknown): TieredModel {
   const m = meta as Record<string, unknown>;
   const fail = (why: string): never => {
     throw new Error(`models/${dir}/meta.json: ${why}`);
@@ -45,6 +62,12 @@ export function parseMeta(dir: string, meta: unknown): BuildingModel {
   if (!int(m.bytes)) fail(`bytes ${JSON.stringify(m.bytes)}`);
   if (m.osm != null && typeof m.osm !== "string") fail(`osm ${JSON.stringify(m.osm)}`);
   if (m.name != null && typeof m.name !== "string") fail(`name ${JSON.stringify(m.name)}`);
+  const lods: Record<string, string> = {};
+  for (const [tier, l] of Object.entries((m.lods ?? {}) as Record<string, { file?: unknown }>)) {
+    if (tier !== "md" && tier !== "lo") fail(`lods.${tier}: tiers are md and lo`);
+    if (typeof l?.file !== "string" || !/^[\w-]+\.glb$/.test(l.file)) fail(`lods.${tier}.file ${JSON.stringify(l?.file)}`);
+    lods[tier] = `/models/${dir}/${l.file}`;
+  }
   return {
     code: dir,
     url: `/models/${dir}/${dir}.glb`,
@@ -54,5 +77,6 @@ export function parseMeta(dir: string, meta: unknown): BuildingModel {
     bytes: m.bytes as number,
     approx: !m.osm,
     ...(m.name ? { name: m.name as string } : {}),
+    ...(Object.keys(lods).length ? { lods } : {}),
   };
 }

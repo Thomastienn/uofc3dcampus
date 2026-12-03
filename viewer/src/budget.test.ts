@@ -76,6 +76,7 @@ function campus() {
   const { models }: { models: { triangles: number }[] } = JSON.parse(readFileSync(DATA + "models.json", "utf8"));
   for (const m of models) (geometry += m.triangles * 3 * 32), drawCalls++;
   for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
+    if (/_(md|lo)\.glb$/.test(f)) continue; // a client fetches one tier per model; hi is the largest
     const st = statSync(DATA + "models/" + f);
     if (st.isFile()) download += st.size;
   }

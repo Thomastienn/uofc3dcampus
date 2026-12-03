@@ -1,11 +1,11 @@
 // Offline: models/<CODE>/meta.json -> data/models.json (ModelManifest), and copy what the viewer
-// fetches (the .glb files and the textures they reference) into data/models/, so vite
+// fetches (the .glb files of every LOD tier and the textures they reference) into data/models/, so vite
 // serves and builds them from its public dir. Run: node bake/models.ts
 // Directories starting with "_" and model variants without <CODE>/<CODE>.glb are skipped.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
-import type { BuildingModel, ModelManifest } from "../../schema/model";
-import { parseMeta } from "../src/campus/model.ts";
+import type { ModelManifest } from "../../schema/model";
+import { parseMeta, type TieredModel } from "../src/campus/model.ts";
 
 const MODELS = new URL("../../models/", import.meta.url).pathname;
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -18,7 +18,7 @@ function externalUris(glb: Buffer, file: string): string[] {
 }
 
 rmSync(DATA + "models", { recursive: true, force: true }); // generated: drop models that were removed
-const models: BuildingModel[] = [];
+const models: TieredModel[] = [];
 const copy = new Set<string>();
 /** A .glb and the files it references, which must exist inside models/. */
 function copyGlb(glb: string) {
@@ -37,8 +37,9 @@ for (const dir of readdirSync(MODELS).sort()) {
   }
   const meta = `${MODELS}${dir}/meta.json`;
   if (!existsSync(meta)) throw new Error(`models/${dir}/meta.json missing`);
-  models.push(parseMeta(dir, JSON.parse(readFileSync(meta, "utf8"))));
-  copyGlb(`${MODELS}${dir}/${dir}.glb`);
+  const model = parseMeta(dir, JSON.parse(readFileSync(meta, "utf8")));
+  models.push(model);
+  for (const url of [model.url, ...Object.values(model.lods ?? {})]) copyGlb(MODELS + url.slice("/models/".length)); // hi, md, lo tiers
 }
 // the train map/dressing.ts puts at stations: not a building, so no meta.json and not in the manifest
 if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");

@@ -55,7 +55,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <SegmentedControlItem value="high" label="High" />
           <SegmentedControlItem value="low" label="Low" />
         </SegmentedControl>
-        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
+        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges and building detail change after a reload.</Text>
       </Section>
       <Section title="Map key">
         {Object.values(MAP_KINDS).map((k) => (

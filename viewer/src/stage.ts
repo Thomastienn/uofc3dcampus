@@ -186,6 +186,8 @@ export function stage(app: HTMLElement) {
       ui.set({ quality: q });
       setLevel(startLevel(q, phone));
     },
+    /** The graphics level now (exterior models load at its tier). */
+    level: () => level,
     /** Loading is done: start sampling frame times for auto quality. */
     measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
