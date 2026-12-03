@@ -18,7 +18,7 @@ export const CAP = { stall: 6, basin: 4, table: 36, long_table: 60 };
 export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill", ...Object.keys(BOOK_SIZE)]);
 /** Footprint [across, deep] of each model, m. */
 export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7],
-  long_table: [1.8, 1.6], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
+  long_table: [1.8, 1.6], stool_table: [1.7, 1.7], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
 
 // m2, a smaller washroom may be a single or accessible room (the SU gender-inclusive guide's reach 13.9 m2): no cubicles
 const MULTI = 14;

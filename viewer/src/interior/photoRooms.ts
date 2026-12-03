@@ -5,7 +5,7 @@ import type { Point } from "../../../schema/floorplan";
 /** Eating areas with long parallel rows of tables with fixed stools, by building and room. */
 export const LONG_ROWS = new Set(["MSC 249", "MSC 294C", "MH 215"]);
 
-type Model = "cafe_table" | "high_table" | "steel_counter" | "planter" | "palm" | "indoor_tree";
+type Model = "stool_table" | "cafe_table" | "high_table" | "steel_counter" | "planter" | "palm" | "indoor_tree";
 /** Model, x, z, rot. */
 export type Spot = [Model, number, number, number];
 
@@ -31,6 +31,12 @@ export const PHOTO_ROOMS: Record<string, { in: Point; spots: Spot[] }> = {
       ...[[15.3, -343], [19.3, -343], [21.7, -343], [15.3, -340.6], [19.3, -340.7]].map(([x, z]): Spot => ["high_table", x, z, 0]),
       ["steel_counter", 15.3, -334.2, 0],
     ],
+  },
+  // eating area KNA 102D by Good Earth: square tables with four attached swivel stools, one row along the narrow west part
+  "KNA/F01": {
+    in: [-196, 74],
+    spots: [[-203.5, 66.5], [-202.4, 68.4], [-201.3, 70.3], [-200.2, 72.2], [-199.1, 74.1], [-198, 76], [-197.2, 73], [-196.1, 74.9],
+      [-195, 76.8], [-195.3, 71.9], [-194.2, 73.8], [-193.1, 75.7]].map(([x, z]): Spot => ["stool_table", x, z, Math.PI / 6]),
   },
   // Administration atrium (AD 109): planting along both long walls
   "AD/F01": {
