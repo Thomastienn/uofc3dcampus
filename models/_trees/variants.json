@@ -1,0 +1,154 @@
+[
+  {
+    "kind": "blue_spruce",
+    "weight": 14,
+    "scale": [
+      0.5,
+      1.2
+    ]
+  },
+  {
+    "kind": "white_spruce",
+    "weight": 11,
+    "scale": [
+      0.55,
+      1.2
+    ]
+  },
+  {
+    "kind": "lodgepole_pine",
+    "weight": 5,
+    "scale": [
+      0.7,
+      1.15
+    ]
+  },
+  {
+    "kind": "scots_pine",
+    "weight": 4,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "siberian_larch",
+    "weight": 2,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "green_ash",
+    "weight": 14,
+    "scale": [
+      0.6,
+      1.2
+    ]
+  },
+  {
+    "kind": "trembling_aspen",
+    "weight": 11,
+    "scale": [
+      0.6,
+      1.2
+    ]
+  },
+  {
+    "kind": "american_elm",
+    "weight": 9,
+    "scale": [
+      0.6,
+      1.15
+    ]
+  },
+  {
+    "kind": "balsam_poplar",
+    "weight": 7,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "columnar_aspen",
+    "weight": 4,
+    "scale": [
+      0.7,
+      1.1
+    ]
+  },
+  {
+    "kind": "schubert_chokecherry",
+    "weight": 5,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "crabapple",
+    "weight": 5,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "amur_maple",
+    "weight": 3,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "littleleaf_linden",
+    "weight": 3,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "mountain_ash",
+    "weight": 3,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "bur_oak",
+    "weight": 2,
+    "scale": [
+      0.6,
+      1.2
+    ]
+  },
+  {
+    "kind": "magpie_spruce",
+    "weight": 0.5,
+    "scale": [
+      0.8,
+      1.1
+    ]
+  },
+  {
+    "kind": "snag",
+    "weight": 0.5,
+    "scale": [
+      0.7,
+      1.2
+    ]
+  },
+  {
+    "kind": "plains_cottonwood",
+    "weight": 0.3,
+    "scale": [
+      0.9,
+      1.1
+    ]
+  }
+]
