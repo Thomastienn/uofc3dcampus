@@ -4,23 +4,54 @@
     51.0774957,
     -114.1289058
   ],
-  "height_m": 68.7,
-  "triangles": 2452,
-  "bytes": 38944,
-  "bytes_with_texture": 199076,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 69.0,
+  "triangles": 10062,
+  "bytes": 210500,
+  "bytes_with_texture": 231464,
+  "draw_calls": 7,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "MT_md.glb",
+      "triangles": 9634,
+      "bytes": 202420,
+      "bytes_with_texture": 223384,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "MT_lo.glb",
+      "triangles": 2422,
+      "bytes": 35408,
+      "bytes_with_texture": 50502,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
-  "osm": "way/4973052"
+  "osm": "way/4973052",
+  "name": "MacKimmie Tower",
+  "storeys": 16,
+  "notes": "2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.44 m asl"
 }
