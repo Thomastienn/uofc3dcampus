@@ -15,7 +15,7 @@ import { lotRef, searchable, stationRef, stopRef } from "./poi";
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw } = st;
   const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
-  addAll(ground, head.ground.map((p) => mesh(buf, body, p)));
+  addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
   const paint = (g: THREE.BufferGeometry, hex: number) => {
     const c = new THREE.Color(hex);
     return g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));

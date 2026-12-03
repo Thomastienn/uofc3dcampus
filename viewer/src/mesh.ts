@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { buffers, type Part } from "./bin";
 import { wallQuads } from "./geometry";
+import { litGround } from "./look";
 
 export const mats = {
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
@@ -10,6 +11,8 @@ export const mats = {
   // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
   shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
   block: new THREE.MeshLambertMaterial({ color: 0xc9c9c9 }),
+  /** fills on the ground (map, building pads): lit on high (look.ts); flat shading as fills have no normals */
+  ground: litGround({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
 };
 
 /** Object3D.add() with no arguments logs an error, so skip empty batches. */
@@ -19,7 +22,8 @@ export function release(this: { array: unknown }) {
   this.array = null;
 }
 
-export function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
+/** `onGround`: a ground fill, lit and shadowed on high. */
+export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false): THREE.Object3D {
   const g = new THREE.BufferGeometry();
   const { pos, col, index } = buffers(buf, body, p);
   const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
@@ -29,8 +33,9 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D {
   if (wall) g.computeVertexNormals();
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
   for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) (a as THREE.BufferAttribute).onUpload(release);
-  const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, mats[p.mat]);
+  const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, onGround && p.mat === "fill" ? mats.ground : mats[p.mat]);
   o.castShadow = p.mat === "block";
+  o.receiveShadow = onGround;
   o.position.fromArray(p.o);
   o.scale.fromArray(p.s);
   return Object.assign(o, { name: p.name });
