@@ -5,9 +5,9 @@
     -114.1324377
   ],
   "height_m": 1.96,
-  "triangles": 736,
-  "bytes": 21396,
-  "bytes_with_texture": 181528,
+  "triangles": 7416,
+  "bytes": 180400,
+  "bytes_with_texture": 340532,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": null,
+  "lods": {
+    "md": {
+      "file": "ART_KNA_DINO_md.glb",
+      "triangles": 3892,
+      "bytes": 103604,
+      "bytes_with_texture": 263736,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_KNA_DINO_lo.glb",
+      "triangles": 1652,
+      "bytes": 49740,
+      "bytes_with_texture": 209872,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Dinosaur statue (Kinesiology entrance)",
   "note": "position from a 2025 UCalgary photo fitted to the paving, about 1.5 m"
 }
