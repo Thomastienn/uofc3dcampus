@@ -1,0 +1,48 @@
+# Campus trees: species, sizes, sources
+
+Stylised low-poly models made in code (`build_trees.py`); no images or meshes from these sources are stored.
+Heights, forms and colours come from the references below and general botanical descriptions of each species;
+"H" is the modelled mature height, the viewer scales each tree by its `variants.json` range.
+
+| Kind | Species | H (m) | Form used | Weight |
+|---|---|---|---|---|
+| `blue_spruce` | Colorado blue spruce, *Picea pungens* | 13 | broad dense cone to the ground, silvery blue-grey | 14 |
+| `white_spruce` | white spruce, *Picea glauca* (native) | 15 | narrow cone, dark blue-green | 11 |
+| `lodgepole_pine` | lodgepole pine, *Pinus contorta* var. *latifolia* (Alberta's tree) | 15 | long bare trunk, narrow crown on top | 5 |
+| `scots_pine` | Scots pine, *Pinus sylvestris* | 13 | orange upper bark, flat irregular pads | 4 |
+| `siberian_larch` | Siberian larch, *Larix sibirica* | 14 | airy cone, soft light green | 2 |
+| `green_ash` | green ash, *Fraxinus pennsylvanica* | 12 | irregular rounded oval | 14 |
+| `trembling_aspen` | trembling aspen, *Populus tremuloides* (native) | 13 | slim white trunk, narrow oval crown | 11 |
+| `american_elm` | American elm, *Ulmus americana* (incl. Brandon elm) | 16 | vase: forked limbs, wide arching top | 9 |
+| `balsam_poplar` | balsam / hybrid (Northwest) poplar, *Populus balsamifera* and hybrids | 18 | tall upright oval, dark glossy leaves | 7 |
+| `columnar_aspen` | Swedish columnar aspen, *Populus tremula* 'Erecta' | 11 | ~2 m wide column | 4 |
+| `schubert_chokecherry` | Schubert chokecherry, *Prunus virginiana* 'Schubert' | 7 | oval, purple-maroon summer leaves | 5 |
+| `crabapple` | flowering crabapple, *Malus* hybrids | 5.5 | low round spreading, red fruit | 5 |
+| `amur_maple` | Amur maple, *Acer ginnala* | 5 | multi-stem, rounded | 3 |
+| `littleleaf_linden` | littleleaf linden, *Tilia cordata* | 10 | dense pyramidal oval, dark green | 3 |
+| `mountain_ash` | European mountain ash, *Sorbus aucuparia* | 8 | upright oval, orange berry clusters | 3 |
+| `bur_oak` | bur oak, *Quercus macrocarpa* | 11 | stout trunk, crooked limbs, broad crown | 2 |
+| `magpie_spruce` | egg: white spruce with a black-billed magpie's domed stick nest | 15 | | 0.5 |
+| `snag` | egg: dead standing tree (wildlife snag), woodpecker hole | 10 | | 0.5 |
+| `plains_cottonwood` | egg: lone giant plains cottonwood, *Populus deltoides* (Bow / Elbow river valleys) | 24 | | 0.3 |
+
+Weights follow Calgary's public tree inventory (Colorado spruce and green ash lead by a wide margin, poplars
+and aspen next) and the campus' native aspen and spruce stands.
+
+## References (consulted, not stored)
+
+- City of Calgary, Top Tree Species for Calgary (species suited to Calgary, mature sizes, e.g. Schubert
+  chokecherry 8 m x 5 m): https://www.calgary.ca/csps/parks/planning-and-operations/tree-management/top-tree-species-for-calgary.html
+- City of Calgary, Caring for our urban forest: https://calgary.ca/trees
+- saadiqm.com, "Calgary trees" (analysis of the City's public tree open data: Colorado spruce and green ash
+  most common): https://saadiqm.com/2019/01/17/calgary-trees.html
+- University of Calgary, Main Campus Grounds (thousands of trees, 50+ species):
+  https://ucalgary.ca/facilities/buildings-grounds/grounds
+- UCalgary News, "University's tree cloning program takes root" (campus aspen and spruce, *Populus tremuloides*):
+  https://ucalgary.ca/news/universitys-tree-cloning-program-takes-root
+- AASHE STARS, University of Calgary OP-10 grounds report (campus tree inventory, American elm):
+  https://reports.aashe.org/institutions/university-of-calgary-ab/report/2018-12-13/OP/grounds/OP-10
+- Government of Alberta, Shelterbelt Varieties for Alberta - Chokecherry (4-8 m, 5 m spread):
+  https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/agdex988
+- University of Saskatchewan Gardening, Columnar Swedish aspen and Trembling aspen:
+  https://gardening.usask.ca/articles-and-lists/articles-plant-descriptions/trees/columnar-swedish-aspen.php
