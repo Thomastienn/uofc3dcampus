@@ -113,7 +113,7 @@ def low_parts(B):
     sp = mk.ring([(-32.5, -29.1), (-11.3, -29.1), (-11.3, Y0), (-32.5, Y0)])
     mk.extrude(B, sp, [(0, 5.0, "storefront")], roof=None)
     mk.extrude(B, mk.offset_ring(sp, 0.3), [(5.0, 5.6, "white")], roof="roof_membrane")
-    berm(B)
+    berm(B, x0=-32.5)                                   # west of this is the raised canopy walk (models/STR_EEEL_ARCHES)
     # exit stair to the north [plan 01/B1], NE service block [plan B1 + sat]
     mk.prism(B, mk.ring([(33.9, Y1), (36.8, Y1), (36.8, 24.2), (33.9, 24.2)]), 0, 3.0, "concrete_board", top="concrete")
     mk.prism(B, mk.ring([(58.4, 10.9), (72.3, 11.0), (72.3, 24.4), (58.4, 24.3)]), 0, 4.0, "concrete_board", top="roof_gravel")
