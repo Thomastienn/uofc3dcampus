@@ -22,7 +22,7 @@ test("outlets show only the gear their business certainly has", () => {
   const expected: [string, Place["kind"], string][] = [
     ["Carl's Jr.", "food", "drinks kitchen"], ["Tim Hortons", "cafe", "bakes coffee urns"], ["Starbucks", "cafe", "coffee pastry"],
     ["Subway", "food", "drinks sandwich"], ["Dairy Queen / Orange Julius", "food", "juice softserve"], ["Umi Sushi Express", "food", "sushi"],
-    ["Jugo Juice", "food", "juice"], ["Konz Pizza", "food", "oven"], ["OPA! of Greece", "food", "gyro"],
+    ["Jugo Juice", "food", "juice"], ["Canadian Pizza Unlimited", "food", "oven"], ["OPA! of Greece", "food", "gyro"],
     ["Freshco Poke", "food", ""], ["Coffee Company", "cafe", "coffee"],
   ];
   for (const [name, kind, want] of expected) assert.equal(gear(fit(name, kind)), want, name);

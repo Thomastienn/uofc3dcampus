@@ -123,7 +123,6 @@ PLACES = [
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "TFDL", "TFDL", "01", "cafe"),
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "ICT", "ICT", "01", "cafe"),
     room("Good Earth Coffeehouse", "cafe", "EDC", None, None, "food"),
-    food("Konz Pizza", "Konz Pizza", "", "ICT", "01"),
     food("The Market (Phil & Sebastian)", "The Market (Phil & Sebastian Coffee)", "", "MTH", "2", "cafe"),
     food("The Exchange (D.O.P.)", "The Exchange (D.O.P.)", "", "MTH", "2"),
     food("The Hot Seat", "The Hot Seat", "", "MTH", "2"),
