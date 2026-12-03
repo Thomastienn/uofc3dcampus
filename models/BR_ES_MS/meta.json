@@ -4,23 +4,47 @@
     51.0801008,
     -114.1285598
   ],
-  "height_m": 5.06,
-  "triangles": 12,
-  "bytes": 2128,
-  "bytes_with_texture": 162260,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 7.28,
+  "triangles": 428,
+  "bytes": 12568,
+  "bytes_with_texture": 63882,
+  "draw_calls": 5,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_roof_gravel",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "BR_ES_MS_md.glb",
+      "triangles": 408,
+      "bytes": 12204,
+      "bytes_with_texture": 63518,
+      "draw_calls": 5,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_roof_gravel",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "BR_ES_MS_lo.glb",
+      "triangles": 48,
+      "bytes": 4940,
+      "bytes_with_texture": 15586,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_trim_dark"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/4973044",
   "name": "Earth Sciences - Mathematical Sciences link",
@@ -29,9 +53,9 @@
     "MS": "01"
   },
   "levels": {
-    "soffit_z": -0.74,
-    "deck_z": 0.06,
-    "roof_z": 5.06,
-    "viewer_ground_y_at_origin": -2.76
+    "soffit_z": 3.33,
+    "deck_z": 3.83,
+    "roof_z": 7.23,
+    "viewer_ground_y_at_origin": -2.33
   }
 }

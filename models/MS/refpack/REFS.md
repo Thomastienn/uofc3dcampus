@@ -33,8 +33,7 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 - 8 storeys B1 + 01-07 (facilities page "3 + 5 floors") [plan]. Storey 4.2 m, main roof z 29.4,
   parapet 0.8 m: solved from the drone (penthouse about 5.8 m above the roof, core 26.9 m above
   the E wing roof) and the dataset max [seen, measured].
-- E wing and N band roofs z 4.8, W link roof z 5.0 (link dataset roof 1116.7 m = z 6.3 at its
-  far W end) [inferred from drone + dataset].
+- E wing and N band roofs z 4.8 [inferred from drone + dataset].
 
 ## Massing
 
@@ -47,8 +46,7 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
   drone + satellite; P1/P2 low IoU is expected for a roof box]. Blank precast [seen].
 - N corridor band (y 8.5..14.8) and E wing (x 39..45): OSM footprint at 1 storey [plan + seen].
 - N vestibule (F01 room 1042, x -2..5, y 15..21): glass box to z 4.0 [plan; glass inferred].
-- W link to Earth Sciences: only the E half (x -48..-33.7) is modelled [plan]; glazed like the
-  N band [inferred]; its base runs down to the lower W grade.
+- W link to Earth Sciences: modelled whole in models/BR_ES_MS (raised over Campus Pl NW).
 - B1 beyond F01 to the E (x 45..50) and the curved B1 N edge are below grade: not modelled.
 
 ## Materials
