@@ -5,9 +5,9 @@
     -114.1306174
   ],
   "height_m": 3.35,
-  "triangles": 310,
-  "bytes": 8772,
-  "bytes_with_texture": 168904,
+  "triangles": 3992,
+  "bytes": 86788,
+  "bytes_with_texture": 246920,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/12232405960",
+  "lods": {
+    "md": {
+      "file": "ART_BEAR_md.glb",
+      "triangles": 1992,
+      "bytes": 47628,
+      "bytes_with_texture": 207760,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_BEAR_lo.glb",
+      "triangles": 696,
+      "bytes": 20132,
+      "bytes_with_texture": 180264,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Bear",
   "artist": "Brian Cooley"
 }

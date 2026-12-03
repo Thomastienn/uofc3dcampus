@@ -26,7 +26,7 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 
 | Item | Value | Source |
 |---|---|---|
-| Height | 20 m | [seen] (everydaytourist: 20 m, six storeys) |
+| Height | 20 m, kept | [seen] (everydaytourist: 20 m, six storeys). Checked 2026-12: NRCan 1 m LiDAR DSM peaks at 19 m within 3 m of the origin, but spruces stand close by; UC Geospatial Jun 2026 pano 51.0777446,-114.1350889 h327 against walkers near the feet gives about 16 m (camera height unknown). Not clear enough to change. |
 | Colour | signal red paint, `neutral` x (0.86, 0.17, 0.15) | [seen] |
 | Pipes | radius 0.2 m, 6 sides; rungs 0.12 m | [seen] size against people (spire2) |
 | Tower | 4 nested inverted-U frames, apexes 20 / 16 / 12 / 8 m, base half-widths 4.5 / 3.5 / 2.6 / 1.8 m, planes at azimuth 0 / 35 / -30 / 60 deg | silhouette [seen]; plan footprint ~6 x 9 m [seen, aerials]; exact frame count and angles [inferred] |
