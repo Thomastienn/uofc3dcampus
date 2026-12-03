@@ -132,7 +132,7 @@ def s_block(K):
     um = -1.6 - (-21.5)
     cwall(K, w[2], MID, ROOF + 0.6, 0, um, bands=bands, vents=vents[2:])
     cwall(K, w[2], G_S, ROOF + 0.6, um, w[2].L, bands=[(-0.9, 0.15)] + bands, vents=vents)
-    # W face (u from y -14.1 southwards): END (roof z 14.8) covers y -25.1..-31.8; wall above 13.4 runs on inside END, hidden
+    # W face (u from y -14.1 southwards): END (roof z 13.34, parapet 13.94) covers y -25.1..-31.8 below 13.4
     ue = -14.1 - (-25.1)
     cwall(K, w[3], G_S, ROOF + 0.6, 0, ue, bands=[(-0.9, 0.15)] + bands, vents=vents)
     cwall(K, w[3], 13.4, ROOF + 0.6, ue, w[3].L, bands=bands[-2:])
