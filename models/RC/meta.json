@@ -4,25 +4,55 @@
     51.0764773,
     -114.131518
   ],
-  "height_m": 16.4,
-  "triangles": 432,
-  "bytes": 14144,
-  "bytes_with_texture": 174276,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 16.3,
+  "triangles": 2871,
+  "bytes": 65080,
+  "bytes_with_texture": 202788,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_mullion_silver",
+    "cf_ribbed_silver",
+    "cf_roof_gravel",
+    "cf_rooftop_mech",
+    "cf_sandstone",
+    "cf_stucco",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "RC_md.glb",
+      "triangles": 1961,
+      "bytes": 47708,
+      "bytes_with_texture": 185416,
+      "draw_calls": 7,
+      "materials": [
+        "cf_glass_dark",
+        "cf_mullion_silver",
+        "cf_ribbed_silver",
+        "cf_roof_gravel",
+        "cf_sandstone",
+        "cf_stucco",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "RC_lo.glb",
+      "triangles": 1009,
+      "bytes": 25008,
+      "bytes_with_texture": 38944,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_ribbed_silver",
+        "cf_stucco"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 2,
   "osm": "way/4976661",
   "name": "Rozsa Centre",
-  "notes": "Ridge from City of Calgary 3D Buildings (struct 1557108); eave/apex heights from an aerial fit; W side checked against KartaView frames"
+  "storeys": 1,
+  "notes": "Heights from NRCan HRDEM 1 m LiDAR (2020); roofs from Esri imagery and a UCalgary aerial; W/SW faces from KartaView; E, S and NE window layout inferred"
 }

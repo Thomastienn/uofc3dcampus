@@ -1,79 +1,80 @@
 # RC reference pack
 
 Rozsa Centre, University of Calgary, 206 University Court NW (opened 1997). Architect: Culham
-Pedersen Valentine. Contractor: Stuart Olson. Music performance and teaching building:
-Eckhardt-Gramatté Hall (383 seats, with a balcony), Husky Oil Great Hall, Evans Room.
+Pedersen Valentine. Music performance and teaching building: Eckhardt-Gramatté Hall (the big
+gabled box), Husky Oil Great Hall (the NW wing), Evans Room. No exterior renovation found in
+news or ucalgary.ca pages up to late 2026, so the 2012 aerial and the 2018 street frame still apply.
 
-Marks: **[seen]** = visible in a listed photo (aerials, plus KartaView street frames of the W side). **[plan]** = read from the
-plans in `plans/`. **[inferred]** = deduced, not seen.
+Marks: **[lidar]** = NRCan HRDEM 1 m DSM/DTM (2020). **[sat]** = Esri World Imagery (vertical).
+**[seen]** = visible in a listed photo. **[plan]** = UCalgary floor plans / campus map.
+**[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4976661
-(51.0764773, -114.131518). z = 0 is floor 01 (ground).
+(51.0764773, -114.131518). z = 0 = N entrance grade = LiDAR datum (1107.80 m) + 1.5 m.
 
-## Photos
+## Sources (see `../refs/SOURCES.md`)
 
-See `../refs/SOURCES.md`. Committable: ref1_qyd_aerial.jpg (Qyd, CC BY 2.5, winter aerial from
-the S/SSW, low resolution); ref2_kv_229548021.jpg (KartaView, CC BY-SA 4.0, street frame from the
-road SW of the building: W pavilion, Great Hall gable). View only: vo1_uc_aerial.jpg (UCalgary
-oblique aerial from the W, the main source for massing), KartaView frames kv/ (W and NW side).
-No ground photo of the E/NE (service yard, Craigie Hall side) or S (parking) faces was found.
+| Source | Date | Shows |
+|---|---|---|
+| ref1_qyd_aerial.jpg (Commons, CC BY 2.5) | winter, 2000s | S and W faces, hall roof, low resolution |
+| ref2_kv_229548021.jpg (KartaView, CC BY-SA 4.0) | 2018-04-19 | W pavilion, wing SW gable, tan base, window grid |
+| UCalgary aerial from the W (view only) | 2012-08 | all roofs, NW wing face, pavilion, octagon, S block SW face |
+| Esri World Imagery (view only) | recent | roof layout and colours |
+| NRCan HRDEM LiDAR (view only) | 2020 | every height and the ground slope |
+| Google Street View | tried 2026-12 | failed: every pano near RC rendered black in agent-browser (headless and headed); no UC Geospatial photo sphere near RC on the coverage layer; the pano thumbnail endpoint returned 403 (not bypassed) |
 
-## Heights (City of Calgary "3D Buildings - Citywide", struct_id 1557108)
+## Heights [lidar]
 
-- One structure covers the whole OSM footprint. Ground 1107.30 m (S tip, near (6, -44)) to
-  1109.19 m (NE edge, near (13, 15)); rooftop 1125.55 m, located exactly at the NNW end of the
-  modelled hall ridge (-3.4, 0.0). Floor 01 taken at the N entrance grade (~1109.1 m), so the hall
-  ridge is 16.4 m (was 17.0) [City 3D].
-- Grade falls ~1.9 m to the S: walls start at z = -2.0 so the S side does not float [City 3D].
+- Ground: N, NW, W 0; E -0.3 to -0.7; S tip -1.4. Walls start at a fitted grade plane
+  `0.00106 x + 0.01845 y - 0.50` (rms 0.26 m) minus 0.3 m. Kit renders sit on z 0, so the S
+  grade drop shows only in the viewer.
+- Ring flat gravel roofs 4.8 (DSM peak, 640 m2), parapet top 5.4.
+- Hall: walls t = +-12.5 m about the ridge, gable part s = +-16 m; eave 9.6, ridge 16.3 (DSM
+  ridge 16.2-16.4 for 30 m). Beyond each gable a full-width lean-to roof falls from 9.6 to 5.4
+  over 5.5 m (DSM is constant across the width there and falls 0.8 m per m along the axis).
+- Great Hall wing: walls on the OSM NW face, 15.1 m deep; eave 5.6, ridge 9.7 (DSM 9.2-9.7).
+- W pavilion (whole OSM cross): roof 5.9, parapet 6.6 (DSM 6.2-6.7 on the arms); square
+  pyramid 7 m, apex 9.1 at (-27.85, 2.85).
+- Link between pavilion and wing: roof 5.8, parapet 6.3 (DSM 6.2-6.4).
+- N entrance octagon: parapet 6.3; square pyramid 5 m, apex 9.4.
+- E block against the Reeve Theatre (x > 21.4, y -18.5..-3.5): roof 6.4, parapet 6.8.
+- NE entrance link (x > 21.4, y > -3.5): roof 3.4 (DSM 3.3-3.6), parapet 3.7.
 
-## Plans and placement
+## Plans and placement [plan]
 
-- Floor 01 outline vs OSM IoU 0.924: placement fine; the model uses the OSM footprint [plan].
-- Floor B1 (z -4..0) is the hall floor (stalls) plus stage/backstage; it is fully below ground
-  in the aerials, so it is not modelled. Its rotated rectangle gives the hall walls' axis
-  (-60.3 deg) and the stalls' width [plan].
-- Floor 02 is only the U-shaped hall balcony (96 m2). Its sheet is a small crop; it sits ~5 m
-  off the B1 hall axis (IoU 0.03 with OSM). Interior only, ignored.
-
-## Massing
-
-- One/two-storey ring on the whole OSM footprint, flat gravel roofs with white coping,
-  parapet top 7.0 m [seen roof; height 7.0 checked in KartaView ref2, +-0.7 m].
-- Concert hall box rising out of the ring: 38 x 21 m rectangle centred (4.0, -13.0), long axis
-  -60.3 deg (NNW-SSE), white walls 6.4-10.4 m, light standing-seam metal roof hipped at both
-  ends (hip depth 4 m), ridge 16.4 m [ridge City 3D; eave 10.4 m from a joint camera + height fit
-  to the UC aerial with the ridge held, 7 points, rms 10 px; was 11.0]. The hip at the SSE end is read from the Esri strip
-  and the Qyd photo [seen, low confidence].
-- Husky Oil Great Hall wing on the NW edge: 23 x 12 m, gabled standing-seam roof, ridge along
-  the wing (29.9 deg), eave 7.6 m, ridge 11.5 m, gable triangles at both ends [seen UC aerial].
-- Octagonal pyramid skylight over the round N entrance (centre 4.6, 22.0), apex 10.2 m
-  [seen Esri + UC aerial; apex from the aerial fit].
-- Square W pavilion (centre -27.5, 2.6, 7.6 m square on the wing axis): a white cube standing
-  ~1 m above the ring parapet (top 8.0 m), standing-seam pyramid, apex 10.4 m [seen KartaView
-  ref2 + UC aerial fit; was a pyramid on the common roof, apex 9.6]. Ratio apex rise / wall in
-  ref2 is 0.3, consistent with these heights.
-- Ring parapet top 7.0 m: the walls either side of the pavilion in ref2 read ~6.5-7 m against
-  the 8 m pavilion [seen, +-0.7 m].
+- Floor 01 vs OSM IoU 0.924: OSM footprint used. The OSM E part (x > 21.4) belongs to the RC
+  way although the plan greys it out (Reeve Theatre side); kept at its LiDAR heights.
+- B1 = hall stalls and stage, below ground; 02 = hall balcony only. Not modelled.
+- Entrances from the campus map markers: NE beside the octagon (main), W in the link notch,
+  E through the NE glazed link.
 
 ## Faces
 
-- NW / W / SW faces (Great Hall wing and pavilion, along the road): near-blank white panels
-  with horizontal reveals, tan/stone base ~1 m, only a few tall narrow windows [seen KartaView
-  frames + UC aerial]. Modelled plain (stucco over the tan base); walls facing W (normal x
-  < -0.3) no longer get the punched-window band.
-- S face (towards the parking lot): white one-storey wall with a few windows and doors
-  [seen Qyd aerial, very low resolution].
-- E / NE faces (towards Craigie Hall and the service yard): [inferred] same white panels and
-  tan base.
-- Window layout on the S, E and NE faces: [inferred]. Long walls (> 12 m) not facing W get a
-  punched-window band (the UC aerial shows a row of small windows on the S block).
-- Ground slope: 1.9 m fall to the S [City 3D]; no exposed basement storey seen [inferred].
-- Link to Craigie Hall on the E side: not modelled beyond the OSM footprint [inferred].
+- Walls everywhere: white panels with horizontal reveal lines over a tan block base ~1.4 m
+  [seen ref2, UC aerial]. Coping white [seen].
+- NW (wing road face): clerestory ribbon under the eave, three pairs of tall narrow windows
+  [seen UC aerial; count inferred].
+- Wing SW gable end: one gridded window at base height [seen ref2]. Gable triangles white [seen].
+- W pavilion: blank faces with one tall slot on each long face [seen UC aerial].
+- WSW faces on University Gate: two pairs of tall windows (hall side), two double windows (S
+  block) [seen UC aerial, low detail]; SW service door [inferred].
+- S/SSE faces (parking): double windows [seen ref1 at very low resolution; layout inferred].
+- NE face to the plaza: two double windows [inferred]. Main entrance doors and canopy on the
+  short ENE wall beside the octagon [plan; look inferred].
+- Octagon: tall lobby windows on its long facets [seen UC aerial].
+- E faces against the Reeve Theatre: blank [inferred, hidden].
+- Rooftop: a few vents and hatches only [seen UC aerial]; positions [inferred].
 
 ## Materials
 
-- Walls: white precast/EIFS panels -> `stucco` x (0.97, 0.97, 0.95) [seen].
-- Base band: tan stone/concrete -> `neutral` x (0.74, 0.68, 0.58) [seen, aerial].
-- Hall roof: near-white standing seam -> `metal_seam` x 0.97 [seen]. Wing and pyramids:
-  blue-grey standing seam -> `metal_seam` x (0.80, 0.83, 0.88) [seen].
-- Flat roofs: `roof_gravel` [seen Esri].
+- Walls `cf_stucco`; base `cf_sandstone` x (0.86, 0.80, 0.70); coping, fascias, canopy
+  `cf_trim_white`; flat roofs `cf_roof_gravel`; hall roof `cf_ribbed_silver`; wing and pyramid
+  roofs `cf_ribbed_silver` x (0.84, 0.88, 0.96) (blue-grey) [seen]; glass `cf_glass_dark`,
+  frames `cf_mullion_silver`; vents `cf_rooftop_mech`.
+
+## Known gaps
+
+- No ground photo of the E, NE or S faces; window layout there is inferred.
+- ref2 suggests the pavilion core rises a little above its W arm; LiDAR puts the arms at the
+  same level (the W arm is under trees), so the whole cross is one block.
+- Hall roof seams and wall panel joints come from textures only.
