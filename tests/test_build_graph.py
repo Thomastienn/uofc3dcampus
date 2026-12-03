@@ -183,8 +183,8 @@ def test_treads_in_a_corridor_are_steps():
     assert len(steps) == 1 and min(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0]) <= 15 <= max(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0])
 
 
-def test_if_changed_stamp_follows_content_not_timestamps(tmp_path, monkeypatch):
-    """--if-changed: touching a file keeps the graph fresh; changing its content or losing an output does not."""
+def test_check_names_inputs_changed_in_content_not_timestamps(tmp_path, monkeypatch):
+    """--check: a touched file is not stale; changed content, a missing output or no stamp are, by name."""
     import json, os
     (tmp_path / "graph").mkdir()
     (tmp_path / "layout.json").write_text(json.dumps({"buildings": {"AA": {}}}))
@@ -193,14 +193,12 @@ def test_if_changed_stamp_follows_content_not_timestamps(tmp_path, monkeypatch):
     for f in ("AA", "campus"):
         (tmp_path / "graph" / f"{f}.json").write_text("{}")
     monkeypatch.setattr(bg, "DATA", tmp_path)
-    monkeypatch.setattr(bg, "STAMP", tmp_path / "graph" / "inputs.sha256")
-    assert not bg.fresh()  # never built
-    bg.STAMP.write_text(bg.inputs_hash())
-    assert bg.fresh()
+    monkeypatch.setattr(bg, "STAMP", tmp_path / "graph" / "inputs.json")
+    assert bg.stale() == ["no build stamp"]
+    bg.STAMP.write_text(json.dumps(bg.input_hashes()))
+    assert bg.stale() == []
     os.utime(tmp_path / "AA.json", (1e9, 2e9))  # touched, same bytes
-    assert bg.fresh()
+    assert bg.stale() == []
     (tmp_path / "AA.json").write_text('{"floors": []}')
-    assert not bg.fresh()
-    bg.STAMP.write_text(bg.inputs_hash())
-    (tmp_path / "graph" / "AA.json").unlink()
-    assert not bg.fresh()
+    (tmp_path / "graph" / "campus.json").unlink()
+    assert bg.stale() == ["AA.json", "graph/campus.json missing"]

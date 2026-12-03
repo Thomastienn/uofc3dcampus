@@ -1,7 +1,7 @@
 """Indoor navigation graph per building -> data/graph/<ID>.json (schema/floorplan.ts NavGraph).
 
 Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layout.json)
-       python3 scripts/build_graph.py --if-changed   (bake: rebuild all only when an input's content changed)
+       python3 scripts/build_graph.py --check   (bake: names inputs changed since the last build, exit 3 if any)
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
@@ -36,7 +36,7 @@ import build_layout  # noqa: E402  lat/lon -> world metres
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-STAMP = DATA / "graph" / "inputs.sha256"  # inputs_hash() of the last full build
+STAMP = DATA / "graph" / "inputs.json"  # {input file: sha256} the graph was last built from
 
 WALK = {"corridor"}
 STEP = 0.4  # m, outline sampling for the medial axis
@@ -404,30 +404,33 @@ def campus(graphs, ys, ways):
     return {"nodes": g.nodes, "edges": g.edges}, snapped, len(exits)
 
 
-def inputs_hash():
-    """sha256 over the content of every file the graph is built from, this script and build_layout.py included."""
+def input_hashes():
+    """{file name: sha256} of every file the graph is built from, this script and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    h = hashlib.sha256()
-    for f in [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json")] + \
-             [DATA / b["file"] for b in index] + [Path(__file__), Path(build_layout.__file__)]:
-        h.update(f.name.encode() + b"\0" + (f.read_bytes() if f.exists() else b"missing") + b"\0")
-    return h.hexdigest()
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json")] + \
+        [DATA / b["file"] for b in index] + [Path(__file__), Path(build_layout.__file__)]
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
-def fresh():
-    """True when the last full build used inputs with the same content and none of its outputs is gone."""
-    if not STAMP.exists() or STAMP.read_text() != inputs_hash():
-        return False
+def stale():
+    """Why data/graph/ may not match its inputs: files whose content changed since the build, missing outputs."""
+    if not STAMP.exists():
+        return ["no build stamp"]
+    old, new = json.loads(STAMP.read_text()), input_hashes()
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     ids = [b["id"] for b in json.loads((DATA / "campus.json").read_text())["buildings"] if b["id"] in layout]
-    return all((DATA / "graph" / f"{i}.json").exists() for i in ids + ["campus"])
+    return sorted(k for k in new.keys() | old.keys() if new.get(k) != old.get(k)) + \
+        [f"graph/{i}.json missing" for i in ids + ["campus"] if not (DATA / "graph" / f"{i}.json").exists()]
 
 
 def main(ids):
-    stamp = inputs_hash()
-    STAMP.unlink(missing_ok=True)  # a partial or crashed build leaves no stamp: the next --if-changed rebuilds
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
+    stamp = input_hashes()
+    if ids:  # only the rebuilt buildings' files are current; shared inputs keep their old hash until a full build
+        old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
+        stamp = {**old, **{(DATA / b["file"]).name: stamp[(DATA / b["file"]).name] for b in index if b["id"] in ids}}
+    STAMP.unlink(missing_ok=True)  # a crashed build leaves no stamp, so --check reports it
     (DATA / "graph").mkdir(exist_ok=True)
     paths = DATA / "osm_paths.json"
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
@@ -463,13 +466,13 @@ def main(ids):
           + ", ".join("-".join(sorted(k)) + (f" x{v}" if v > 1 else "") for k, v in sorted(links.items(), key=lambda t: sorted(t[0]))))
     if no_exit:
         print("no exit (ground floor has no corridors):", ", ".join(no_exit))
-    if not ids:
-        STAMP.write_text(stamp)
+    STAMP.write_text(json.dumps(stamp, indent=0, sort_keys=True))
 
 
 if __name__ == "__main__":
-    args = set(sys.argv[1:])
-    if "--if-changed" in args and fresh():
-        print("data/graph/ is up to date (inputs unchanged)")
-    else:
-        main(args - {"--if-changed"})
+    if sys.argv[1:] == ["--check"]:
+        why = stale()
+        print(f"data/graph/ is stale, changed since its last build: {', '.join(why)}. Rebuild (python3 scripts/build_graph.py "
+              "[ID ...], 4-7 min for all) if the change can move rooms, corridors, doors or links" if why else "data/graph/ is up to date")
+        sys.exit(3 if why else 0)
+    main(set(sys.argv[1:]))
