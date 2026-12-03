@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/273190755",
+  "lods": {
+    "md": {
+      "file": "IH_md.glb",
+      "triangles": 3177,
+      "bytes": 65020,
+      "bytes_with_texture": 225152,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "IH_lo.glb",
+      "triangles": 1910,
+      "bytes": 42780,
+      "bytes_with_texture": 202912,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "International House",
   "levels": {
     "level2_z": 4.2,
