@@ -4,10 +4,10 @@
     51.1596201,
     -114.2145404
   ],
-  "height_m": 13.8,
-  "triangles": 198,
-  "bytes": 6524,
-  "bytes_with_texture": 166656,
+  "height_m": 15.7,
+  "triangles": 217,
+  "bytes": 7236,
+  "bytes_with_texture": 167368,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/307470170",
+  "lods": {
+    "md": {
+      "file": "HDL_md.glb",
+      "triangles": 217,
+      "bytes": 7244,
+      "bytes_with_texture": 167376,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "HDL_lo.glb",
+      "triangles": 217,
+      "bytes": 7244,
+      "bytes_with_texture": 167376,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Taylor Family High Density Library",
   "footprint": "plan F02 outer ring (OSM way/307470170 is ODbL, used for the origin)",
   "notes": "Spy Hill campus. No free-licence photos found; massing from view-only photos and satellite."

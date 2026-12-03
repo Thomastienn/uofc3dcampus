@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -33,19 +34,21 @@ CAMERAS = {
 # Footprint: plan F02 outer ring (outlines.json), not OSM. Satellite proportions match the
 # plan (wing depth 24 m, main block depth 42.6 m), OSM is 3.5 m short on the wing.
 # Below the L2 slab the ring has the NE loading recess and the N entrance inset (plan F01).
-H = 11.4                        # roof of both parts (satellite shadows are equal) [seen]
+# Roofs step up southward in three strips (Esri shadows; NRCan HRDEM 2020 LiDAR heights).
+H_WING, H_MID, H_S = 12.0, 12.7, 13.5   # wing, storage block north strip, south strip [LiDAR]
+Y_STEP = -20.8                  # mid/south strip edge, at the E notch (Esri, LiDAR rows) [seen]
 L2 = 5.0                        # wing level 2 / loading recess soffit [seen, approx]
-HEIGHT = H + 2.4                # top of the rooftop unit
+HEIGHT = 15.7                   # top of the rooftop unit [LiDAR 15.7]
 
 GREY = (0.80, 0.81, 0.83)       # light grey metal panels of the storage block (neutral x tint)
 DARK = (0.36, 0.37, 0.40)       # charcoal standing-seam metal of the wing (metal_seam x tint)
 ORANGE = (0.95, 0.58, 0.24)     # orange horizontal cladding at the entrance (neutral x tint)
 
-HI = [(-51.5, 2.5), (-51.2, -39.2), (55.7, -38.4), (55.6, -20.7), (47.2, -20.8), (47.2, -19.6),
+HI = [(-51.5, 2.5), (-51.33, Y_STEP), (-51.2, -39.2), (55.7, -38.4), (55.6, -20.7), (47.2, -20.8), (47.2, -19.6),
       (55.6, -19.2), (55.4, 3.4), (26.8, 3.2), (26.8, 5.7), (24.3, 5.7), (24.1, 27.3),
       (-33.6, 26.8), (-33.5, 2.7)]
-LO = HI[:11] + [(24.2, 18.8), (13.8, 18.8), (13.7, 27.2), (3.5, 27.1), (3.5, 25.0), (0.6, 25.0),
-                (0.6, 26.9)] + HI[12:]
+LO = HI[:12] + [(24.2, 18.8), (13.8, 18.8), (13.7, 27.2), (3.5, 27.1), (3.5, 25.0), (0.6, 25.0),
+                (0.6, 26.9)] + HI[13:]
 
 # North face windows, read from the CANA phase II photo (published mirrored): x model.
 # Upper row z 5.6-8.6, lower row z 0.5-3.8. Pixel spans of the 588 px wing (57.7 m).
@@ -64,6 +67,11 @@ def _wall_tile(W):
     return ("metal_seam", DARK) if mid_y > 3.6 else ("neutral", GREY)
 
 
+def _roof_z(W):
+    mid_y = W.a[1] + W.d[1] * W.L / 2
+    return H_WING if mid_y > 3.6 else H_S if mid_y < Y_STEP + 0.3 else H_MID
+
+
 def _windows(W, spans, z0, z1):
     """Window quads on wall W at world-x spans (wall runs along x)."""
     for xa, xb in spans:
@@ -75,11 +83,17 @@ def _windows(W, spans, z0, z1):
 def build():
     B = mk.Builder()
     hi, lo = mk.ring(HI), mk.ring(LO)
-    for ring, z0, z1 in ((lo, -0.5, L2), (hi, L2, H)):
+    for ring, z0, z1 in ((lo, -0.5, L2), (hi, L2, None)):
         for W in mk.walls(B, ring):
             tile, tint = _wall_tile(W)
-            W.quad(0, None, z0, z1, tile, tint=tint, stack=tile == "neutral")
-    B.poly(hi, H, "roof_membrane", tint=(0.85, 0.85, 0.86))
+            W.quad(0, None, z0, z1 or _roof_z(W), tile, tint=tint, stack=tile == "neutral")
+    roof = (0.85, 0.85, 0.86)
+    B.poly(HI[9:], H_WING, "roof_membrane", tint=roof)
+    B.poly(HI[:2] + HI[5:10] + HI[14:], H_MID, "roof_membrane", tint=roof)
+    B.poly(HI[1:6], H_S, "roof_membrane", tint=roof)
+    # north-facing steps between the strips
+    mk.Wall(B, HI[9], HI[14]).quad(0, None, H_WING, H_MID, "neutral", tint=GREY)
+    mk.Wall(B, HI[5], HI[1]).quad(0, None, H_MID, H_S, "neutral", tint=GREY)
     # soffits over the NE loading recess and the N entrance inset
     B.poly([(24.2, 18.8), (24.1, 27.3), (13.7, 27.2), (13.8, 18.8)], L2, "grey_dark", up=False)
     B.poly([(3.5, 25.0), (3.5, 27.1), (0.6, 26.9), (0.6, 25.0)], L2, "grey_dark", up=False)
@@ -114,7 +128,7 @@ def build():
     # storage block west part north face: small glazed bit at the W end [seen, far]
     wall_at(lo, (-33.5, 2.7)).quad(13.0, 17.5, 0.0, 3.6, "glass_pale", off=0.03)
     # rooftop unit on the middle strip, east end (satellite) [seen, view-only]
-    mk.prism(B, mk.rect(41.0, -13.6, 14.0, 9.6, 0.0), H, H + 2.4, "ribbed_metal", top="roof_membrane",
+    mk.prism(B, mk.rect(41.0, -13.6, 14.0, 9.6, 0.0), H_MID, HEIGHT, "ribbed_metal", top="roof_membrane",
              tint=(0.8, 0.8, 0.8))
     return mk.finish(B, CODE)
 
@@ -123,8 +137,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="Taylor Family High Density Library", footprint="plan F02 outer ring (OSM way/307470170 is ODbL, used for the origin)",
                          notes="Spy Hill campus. No free-licence photos found; massing from view-only photos and satellite.")
     if render:
