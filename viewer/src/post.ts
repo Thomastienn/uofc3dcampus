@@ -12,6 +12,8 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   ao.output = GTAOPass.OUTPUT.Off; // compute the AO only; the quad below lays it over the canvas
   // as the scene's double-sided meshes (map fills, some exteriors' inward faces): front-only, AO would see what is behind them
   ao.normalMaterial.side = THREE.DoubleSide;
+  // normals from depth, not the normal pass: map fills and floor tops have no normal attribute (mesh.ts), which read as fully occluded
+  for (const m of [ao.gtaoMaterial, ao.pdMaterial]) (m.defines.NORMAL_VECTOR_TYPE = 0), (m.needsUpdate = true);
   // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades
   // 8 samples at CSS-pixel resolution (below): with its depth and normal pass redrawing the scene, AO costs ~+10-20 ms on an iGPU
   ao.updateGtaoMaterial({ radius: 5, thickness: 5, samples: 8 });
