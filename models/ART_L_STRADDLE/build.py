@@ -1,7 +1,7 @@
-"""ART_L_STRADDLE: "L-Straddle", Marc Mellon: life-size bronze of a young gymnast holding a straddle
-L-support on a pommel horse, beside the walk from the Olympic Arch to Kinesiology
-(OSM node/2762720959). References in refpack/REFS.md. Only a close-up of the head was found, so
-the pose, the plinth and the orientation are [inferred] from the title and the description.
+"""ART_L_STRADDLE: "L-Straddle", Marc Mellon: bronze of a young gymnast holding a straddle L-support
+on a bar carried by one dark square post, on the grass at the south face of the glass link by the
+Kinesiology door (OSM node/2762720959 is about 12 m ESE; moved after two Street View panos, see
+refpack/REFS.md). The figure is neutral and simple: no face or hair detail.
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_L_STRADDLE/build.py"); result = ns["main"]()
@@ -11,7 +11,6 @@ Frame: +X east, +Y north, +Z up, metres; z = 0 ground; origin = centroid_latlon 
 
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -19,6 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -61,92 +61,64 @@ def box(c, size, yaw=0.0):
     return out
 
 
-def ring(c, r, z, n=8, rot=0.0):
-    """n points of a horizontal circle; r may be (rx, ry)."""
-    rx, ry = (r, r) if np.isscalar(r) else r
-    return [(c[0] + rx * math.cos(rot + 2 * math.pi * k / n), c[1] + ry * math.sin(rot + 2 * math.pi * k / n), z)
-            for k in range(n)]
-
-
-def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
-    """Round pipe of n sides along a 3D polyline (parallel-transport frames, no twist)."""
-    P = np.array(pts, float)
-    m = len(P)
-    T = [P[min(i + 1, m - 1)] - P[max(i - 1, 0)] for i in range(m)]
-    T = [t / np.linalg.norm(t) for t in T]
-    U = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < 0.9 else (1, 0, 0))
-    rings = []
-    for i in range(m):
-        U = U - np.dot(U, T[i]) * T[i]
-        U /= np.linalg.norm(U)
-        V = np.cross(T[i], U)
-        rings.append([P[i] + r * (math.cos(2 * math.pi * k / n) * U + math.sin(2 * math.pi * k / n) * V) for k in range(n)])
-    for i in range(m - 1):
-        c = (P[i] + P[i + 1]) / 2
-        for k in range(n):
-            q = [rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]]
-            face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    if caps:
-        face(B, rings[0], sw, tint, out=tuple(-T[0]))
-        face(B, rings[-1], sw, tint, out=tuple(T[-1]))
-
-
-O = {"centroid_latlon": [51.0780992, -114.1325428], "osm": {"id": "node/2762720959"}}
+O = {"centroid_latlon": [51.078151, -114.132694], "osm": {"id": "node/2762720959"}}   # moved, see REFS.md
 REFS = 0                        # committable reference photos in refs/ (all photos are view-only)
 EXTRA = {"name": "L-Straddle", "artist": "Marc Mellon"}
 
 # ---------------------------------------------------------------- BUILD ----
-BRONZE = (0.62, 0.5, 0.36)      # sRGB tint on `metal_light` (192): dark grey-brown bronze [seen, ref lstraddle]
-HEIGHT = 2.28                   # top of the head [inferred]
-SPAN = 2.0
-YAW = -60.0                     # horse axis along the walk, degrees CCW from east [inferred, aerial]
-PLINTH = 0.2                    # [inferred]
-TOP = PLINTH + 1.15             # pommel horse top: competition height 1.15 m [inferred]
+BRONZE = (0.62, 0.5, 0.36)      # sRGB tint on `metal_light` (192): dark grey-brown bronze [seen]
+DARK = (0.3, 0.3, 0.32)         # post and plinth: dark grey [seen, SV 2014]
+YAW = 11.0                      # bar axis +u, degrees CCW from east; the legs point -u (WSW) [seen, SV]
+TOP = 1.2                       # top of the bar above the grass [seen, SV scale]
+HEIGHT = TOP + 0.84             # top of the head [seen, SV scale]
+SPAN = 1.5                      # bar length [seen, SV scale]
+TRIS = {"hi": 4000, "md": 2000, "lo": 700}
 
 
 def P(u, v, z):
-    """(u along the horse, v across it, z) -> model."""
+    """(u along the bar, v across it, z) -> model."""
     a = math.radians(YAW)
     return (u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z)
 
 
-def build(B):
-    hull(B, [P(u, v, z) for u in (-1.0, 1.0) for v in (-0.45, 0.45) for z in (0, PLINTH)], "concrete")
-    hull(B, [P(u, v, z) for u in (-0.8, 0.8) for v in (-0.18, 0.18) for z in (TOP - 0.3, TOP)], "metal_light", BRONZE)
-    for s in (-1, 1):                                       # splayed legs of the horse
-        hull(B, [P(s * 0.45 + du, dv, TOP - 0.3) for du in (-0.1, 0.1) for dv in (-0.1, 0.1)] +
-             [P(s * 0.6 + du, dv, PLINTH) for du in (-0.08, 0.08) for dv in (-0.28, 0.28)], "metal_light", BRONZE)
-        hull(B, [P(s * 0.2 + du, dv, TOP + dz) for du in (-0.03, 0.03) for dv in (-0.15, 0.15) for dz in (0, 0.12)],
-             "metal_light", BRONZE)                         # pommels
-    zh, zs = TOP + 0.17, TOP + 0.6                          # hips, shoulders
-    hull(B, [P(x, y, zh) for x, y, _ in ring((0, 0.02), (0.15, 0.09), 0, 6)] +
-         [P(x, y, zs) for x, y, _ in ring((0, -0.02), (0.19, 0.09), 0, 6)], "metal_light", BRONZE)   # torso
-    hull(B, [P(x, y, z) for x, y, z in ring((0, -0.03), 0.05, zs - 0.02, 5) + ring((0, -0.03), (0.09, 0.1), zs + 0.14, 6) +
-             ring((0, -0.03), (0.09, 0.1), zs + 0.24, 6) + ring((0, -0.03), 0.05, zs + 0.33, 5)],
-         "metal_light", BRONZE)                             # neck and head
+def figure_balls():
+    """Girl in a straddle L-support facing -u: straight arms on the bar, upright torso, legs forward."""
+    T = TOP
+    b = bk.tube([(0.27, 0, T + 0.10, 0.10), (0.22, 0, T + 0.30, 0.10), (0.15, 0, T + 0.47, 0.115)])   # torso, leaning forward
+    b += bk.tube([(0.13, 0, T + 0.52, 0.05), (0.10, 0, T + 0.63, 0.045)])                           # neck
+    b += bk.ball((0.07, 0, T + 0.72), 0.095)                                                          # head
     for s in (-1, 1):
-        pipe(B, [P(s * 0.2, 0, TOP + 0.12), P(s * 0.2, -0.01, zs - 0.04)], 0.045, "metal_light", BRONZE, n=5)   # arms
-        a = math.radians(35 * s)                            # straddle legs, horizontal, forward (+v)
-        pipe(B, [P(s * 0.08, 0.05, zh + 0.02), P(s * 0.08 + 0.85 * math.sin(a), 0.05 + 0.85 * math.cos(a), zh + 0.12)],
-             0.065, "metal_light", BRONZE, n=5)
+        b += bk.tube([(0.15, s * 0.15, T + 0.50, 0.045), (0.15, s * 0.17, T + 0.25, 0.035),
+                      (0.15, s * 0.18, T + 0.05, 0.03)])                                              # straight arm
+        b += bk.ball((0.15, s * 0.18, T + 0.03), 0.04)                                                # hand on the bar
+        b += bk.tube([(0.24, s * 0.07, T + 0.12, 0.075), (0.0, s * 0.11, T + 0.16, 0.06),
+                      (-0.20, s * 0.14, T + 0.18, 0.045), (-0.36, s * 0.16, T + 0.19, 0.032),
+                      (-0.46, s * 0.17, T + 0.19, 0.022)])                                            # leg, toes pointed
+    return b
 
 
-CAMERAS = {"walk_s": (((1.5, -4.5, 1.6), (0.0, 0.0, 1.5), 35.0), (960, 640))}
+def build(B, tier):
+    hull(B, [P(u, v, z) for u in (0.17, 0.83) for v in (-0.33, 0.33) for z in (-0.2, 0.08)], "grey_dark", DARK)
+    hull(B, box(P(0.5, 0, (0.08 + TOP - 0.15) / 2), (0.14, 0.14, TOP - 0.23), YAW), "grey_dark", DARK)   # post
+    hull(B, box(P(0, 0, TOP - 0.075), (SPAN, 0.12, 0.15), YAW), "metal_light", BRONZE)                     # bar
+    v, f = bk.blob(figure_balls(), TRIS[tier])
+    bk.add(B, v, f, lambda c, n: BRONZE, tile="metal_light", xform=lambda p: P(*p))
+
+
+CAMERAS = {"sv2014": (((1.75, -9.0, 2.5), (0.0, 0.0, 1.45), 120.0), (600, 500)),     # pano A, see REFS.md
+           "side": (((-3.6, -2.4, 1.7), (0.0, 0.0, 1.3), 40.0), (960, 640))}
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=12_000, max_bytes=400_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)   # hi/md/lo glbs + <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2
         mk.render(os.path.join(OUT, "renders", "overview.png"),
-                  ((-r * 0.75, -r * 0.95, r * 0.6), (0.0, 0.0, HEIGHT * 0.4), 35.0), (960, 640))
+                  ((-r * 0.75, -r * 0.95, r * 0.6), (0.0, 0.0, HEIGHT * 0.5), 35.0), (960, 640))
         for name, (cam, size) in CAMERAS.items():
             mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
     return meta

@@ -4,7 +4,15 @@ Tags: [osm] from OpenStreetMap, [seen] in a photo or aerial, [inferred] deduced,
 
 ## Identification
 
-Named in OSM. everydaytourist.ca: Marc Mellon, bronze, a gymnast on a pommel horse whose body forms an "L", on the walk from the Olympic Arch to Kinesiology A. Only a close-up of the head was found.
+Named in OSM. everydaytourist.ca: Marc Mellon, bronze, a young gymnast (a girl) whose body forms an "L", on the walk from the Olympic Arch to Kinesiology A. Google Street View (2014) shows the whole piece: she holds a straddle L-support on a bar, not a pommel horse.
+
+## Position
+
+Two Street View panos, viewed only (Google, all rights reserved, nothing stored in the repo):
+- A at 51.0780699,-114.1326694, heading 349: the statue stands in front of the glass link (STR_LINK_KNB), about 9 m away (bar length and ground angle).
+- B at 51.0778819,-114.1324077, heading 326: the statue next to the glass link, right of door 376 and beside the Kinesiology Complex sign.
+
+The two rays cross at about 51.078151,-114.132694, 9.1 m along ray A. The OSM node lies 9.4 m from A at bearing 70, so it is not the object in view. centroid_latlon moved there, about 12 m WNW of the OSM node.
 
 ## OpenStreetMap (ODbL, (c) OpenStreetMap contributors)
 
@@ -25,10 +33,12 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 | Item | Value | Source |
 |---|---|---|
 | Material | bronze: `metal_light` x (0.62, 0.5, 0.36) | [seen] |
-| Pose | straddle L-support: arms straight on the pommels, legs horizontal and spread 70 deg | [inferred] from the title |
-| Pommel horse | 1.6 x 0.36 m body, top 1.15 m above the plinth, splayed legs, two pommels | [inferred] competition size |
-| Plinth | 2.0 x 0.9 x 0.2 m concrete | [inferred] |
-| Height | 2.28 m (top of the head) | [inferred] |
-| Orientation | horse along the walk (-60 deg from east) | [inferred] |
+| Pose | straddle L-support: straight arms on the bar, torso leaning forward, legs forward and slightly spread, toes pointed; no face detail | [seen] SV pano A |
+| Bar | 1.5 x 0.12 x 0.15 m bronze, top 1.2 m above the grass | [seen] SV, scale from the bar |
+| Post | one dark square post (0.14 m) under the bar, off centre | [seen] SV |
+| Plinth | low dark square pad under the post | [seen] SV, size [inferred] |
+| Height | 2.04 m (top of the head, 0.84 m above the bar) | [seen] SV scale |
+| Orientation | bar across view A (11 deg CCW from east), legs to the WSW | [seen] SV |
+| Organic figure | metaball blob (models/_tools/blobkit.py), hi/md/lo tiers | |
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.
