@@ -53,7 +53,12 @@ LAT0, LON0 = 51.078, -114.13  # world origin (main campus), x east, y south
 MAIN_Y = (-1500.0, 1000.0)  # m, main campus band; groups outside it (Foothills, Spy Hill...) keep the bbox anchor
 EARTH_R = 6371008.8  # m
 STOREY = 4.0  # m between floors when FLOOR_Y has no entry
-FLOOR_Y = {}  # floor id -> m above its building's ground floor, where the plans' storey count is wrong
+FLOOR_Y = {  # floor id -> m above its building's ground floor, where the plans' storey count is wrong
+    # MacKimmie (MFH): floor 01 is 6.0 m tall with M1 inside it (photo fit, models/MFH); 4.0 m storeys above
+    "MFH/FM1": 2.8, "MFH/F02": 6.0, "MFH/F03": 10.0, "MFH/F04": 14.0,
+    # Administration (AB): 2.9 m parkade storeys (north doors on 02 2.8 m above the 01 doors; DSM roof fits F07)
+    **{f"AB/F0{n}": round(2.9 * (n - 1), 2) for n in range(2, 8)},
+}
 
 
 def centre(bb):
