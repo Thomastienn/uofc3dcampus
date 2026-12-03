@@ -18,6 +18,7 @@ import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { stat } from "../analytics";
 import { siteOf, unnamedSite } from "../campus/sites";
+import { matchScore, ranked } from "../map/match";
 import { actions, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 
 const media = (q: string) => {
@@ -88,7 +89,7 @@ export function App() {
 function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
-  const buildings = n ? [...actions.searchBuildings(q), ...s.buildings.filter((b) => norm(b.id + b.name).includes(n)).slice(0, 5).map((b) => ({ ...b, sub: [b.id, siteOf(b.id)].filter(Boolean).join(" · ") }))] : [];
+  const buildings = n ? [...actions.searchBuildings(q), ...ranked(s.buildings, (b) => Math.max(matchScore(q, b.id), matchScore(q, b.name)), 5).map((b) => ({ ...b, sub: [b.id, siteOf(b.id)].filter(Boolean).join(" · ") }))] : [];
   const rooms = n ? actions.search(q) : [];
   const hits = buildings.length + rooms.length;
   // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
