@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 2,
   "osm": "node/2762720954",
+  "lods": {
+    "md": {
+      "file": "ART_UCALGARY_ARCH_md.glb",
+      "triangles": 184,
+      "bytes": 4172,
+      "bytes_with_texture": 164304,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_UCALGARY_ARCH_lo.glb",
+      "triangles": 184,
+      "bytes": 4172,
+      "bytes_with_texture": 164304,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "The Arch (University of Calgary Arch)",
   "artist": "Bob Loov, Brian Hope",
   "year": 1967

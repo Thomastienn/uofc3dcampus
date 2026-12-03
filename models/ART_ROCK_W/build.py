@@ -97,7 +97,7 @@ EXTRA = {"name": "The Rock (painted)", "note": "at the OSM node; a ~1.5 m painte
 
 # ---------------------------------------------------------------- BUILD ----
 SIZE = (1.0, 0.9, 1.3)          # width, depth, height: upright egg [seen, UC Geospatial Jul 2026 pano
-                                # 51.0779871,-114.1306081 h44, against the bike rack]
+                                # 51.0779871,-114.1307081 h44, against the bike rack]
 YAW = -30.0                     # long axis, degrees CCW from east [seen, aerial]
 HEIGHT = SIZE[2]
 SPAN = SIZE[0]

@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762619790",
+  "lods": {
+    "md": {
+      "file": "ART_GARDEN_OF_LEARNING_md.glb",
+      "triangles": 544,
+      "bytes": 11324,
+      "bytes_with_texture": 171456,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_GARDEN_OF_LEARNING_lo.glb",
+      "triangles": 544,
+      "bytes": 11324,
+      "bytes_with_texture": 171456,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Garden of Learning",
   "artist": "Katie Ohe",
   "year": 1996
