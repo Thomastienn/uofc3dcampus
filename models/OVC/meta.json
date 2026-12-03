@@ -4,23 +4,54 @@
     51.0712608,
     -114.1221265
   ],
-  "height_m": 11.0,
-  "triangles": 180,
-  "bytes": 6640,
-  "bytes_with_texture": 166772,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 12.3,
+  "triangles": 1704,
+  "bytes": 43380,
+  "bytes_with_texture": 69908,
+  "draw_calls": 7,
+  "materials": [
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_pavement",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "OVC_md.glb",
+      "triangles": 1062,
+      "bytes": 31736,
+      "bytes_with_texture": 58264,
+      "draw_calls": 7,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_pavement",
+        "cf_precast_cream",
+        "cf_roof_white",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "OVC_lo.glb",
+      "triangles": 374,
+      "bytes": 13124,
+      "bytes_with_texture": 20802,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
-  "osm": "way/4987383"
+  "osm": "way/4987383",
+  "name": "Olympic Volunteer Centre",
+  "storeys": 2,
+  "notes": "Sloping roof and canopy heights from NRCan HRDEM LiDAR; facades from Street View 2023-24"
 }

@@ -1,147 +1,272 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""AD (Administration Building) exterior with real depth and library PBR materials
+(models/_tools/REMODEL.md). Sources and marks: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/AD/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: AD.blend, AD.glb (hi), AD_md.glb, AD_lo.glb, meta.json, renders/.
 """
 
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 3                        # committable reference photos in refs/
+REFS = 3                         # committable reference photos in refs/ (none shows the exterior well)
+LO_MERGE = {"cf_metal_white": "cf_precast_cream", "cf_sandstone": "cf_precast_cream",
+            "cf_mullion_silver": "cf_glass_dark", "cf_glass_skylight": "cf_glass_dark",
+            "cf_rooftop_mech": "cf_roof_white"}
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-# No fit: no free photo shows AD's exterior with 6 sure points (ref1/ref3 are interiors,
-# ref2 shows the roof far off, mostly behind trees).
-CAMERAS = {}
+LAT0, LON0 = O["centroid_latlon"]
+Z0 = 0.85                        # floor 01 above the LiDAR datum (entrance ground W +0.86, E +0.19) [lidar]
 
+
+def ll(lat, lon):
+    return ((lon - LON0) * 111320 * math.cos(math.radians(LAT0)), (lat - LAT0) * 110540)
+
+
+def sv(lat, lon, ground, heading, pitch=5, vfov=90):
+    """Street View screenshot (1600 x 1000, Google's fov is vertical) -> camera at 768 x 480.
+    z = LiDAR ground at the pano (above datum) + 2.5 m, shifted to the model z."""
+    return ak.sv_cam(*ll(lat, lon), ground - Z0 + 2.5, heading, pitch, vfov, (768, 480))
+
+
+CAMERAS = {}                     # no committable exterior photo (ref1, ref3 interiors; ref2 roof far off)
+# View-only checks (Google Street View, UC Geospatial Jun-Jul 2026; Esri imagery): renders/view_only/.
+VIEWS = {"sv_w": sv(51.0780941, -114.1277721, 0.28, 60),
+         "sv_sw": sv(51.0777786, -114.1274563, -0.10, 40),
+         "sv_n": sv(51.0787976, -114.1276403, 0.30, 150),
+         "vo_top": (((0.0, 3.2, 700.0), (0.0, 3.201, 0.0), 223.8), (768, 768)),
+         "close_w": (((-42.3, 4.8, 2.0), (-33.1, 17.0, 4.0), 24.0), (768, 480))}
 
 # -------------------------------------------------------------------- BUILD ----
-# Walls sit on the floor 02 plan outline (clean 92.6 x 43.1 m rectangle); the OSM ring
-# way/4973043 (ODbL) is about 1.2 m larger all round, which is the roof overhang [plan+sat].
-WALL = [(-4.71, 54.25), (-42.31, 33.03), (3.77, -47.55), (41.38, -26.33)]
-# Enclosed bridge to the north at floor 01 level (floor 01 plan); base points pushed 0.5 m
-# into the main block so its end wall does not z-fight the main facade.
-BRIDGE = [(2.09, 41.19), (11.84, 46.71), (18.53, 70.93), (12.01, 82.92), (15.67, 85.19),
-          (16.77, 84.37), (24.06, 71.62), (20.59, 59.14), (25.6, 57.8), (24.19, 52.69),
-          (19.19, 54.03), (16.24, 43.32), (4.65, 36.76)]
-# Entrance recesses in the floor 01 plan (notch mid-points) [plan]
-DOORS = [(-31.5, 18.8), (-1.1, -35.9), (34.0, -16.2)]
-# Atrium: floor 02 hole (38.7 x 11.9 m), roofed by a glazed barrel vault [ref1, sat]
-ATRIUM_C = (-1.615, 5.37)
-DL = (0.496, -0.867)            # long axis, towards SSE
-DW = (-0.869, -0.490)           # short axis
-VAULT_L, VAULT_W, VAULT_RISE, CURB = 40.0, 9.0, 2.5, 0.6
+# Walls on the floor 02 plan outline, a clean 92.6 x 43.1 m rectangle (floor 01 is the same
+# line except three entrance notches); the OSM ring way/4973043 is the roof overhang [plan, lidar].
+WALL = [(-4.71, 54.25), (-42.31, 33.03), (3.77, -47.55), (41.38, -26.33)]   # N, W, S, E corners (CCW)
+C = (-0.47, 3.35)                # centre; axes: T along the building (to SSE), N across (to WSW)
+T, NV = (0.4966, -0.8683), (-0.8683, -0.4966)
+# Enclosed bridge to Social Sciences at floor 01 level [plan 01, lidar roof, ref3 interior]; its
+# base points sit 0.5 m inside the ENE wall so its end does not z-fight the facade.
+BRIDGE = [(15.7, 85.2), (12.0, 82.9), (18.5, 70.9), (11.8, 46.7), (2.07, 41.15), (4.67, 36.75),
+          (16.2, 43.3), (19.2, 54.0), (24.2, 52.7), (25.2, 57.6), (25.6, 57.8), (20.6, 59.1),
+          (24.1, 71.6), (16.8, 84.4), (16.4, 84.0)]
 
-Z_F2 = 4.5                      # 2 storeys [view-only photo]; heights [inferred]
-Z_EAVE = 9.0
-Z_FASCIA = 9.5                  # thin white fascia over a sloped soffit [view-only photo]
-Z_ROOF = 9.8
-OVERHANG = 1.2                  # wall ring to OSM ring
-CORNER = 10.2                   # corner block length, corner to entrance recess [plan]
-HEIGHT = Z_ROOF + CURB + VAULT_RISE
+# Heights, model z (floor 01 = 0) [lidar roof 9.5 m above datum; storey lines from Street View 2026]
+BASE = -1.0                      # walls run below grade (ground -0.15 W, -0.85 E)
+PLINTH = 0.6                     # rubble sandstone plinth top [seen sv_e]
+SILL, HEAD1 = 1.1, 3.1           # ground-floor windows
+SILL2, HEAD2 = 5.0, 7.2          # upper windows; panel above them to the wall head
+WALL_TOP = 7.85                  # wall head; sloped soffit rises out to the fascia
+SOFFIT, ROOF = 8.35, 8.65        # fascia bottom, roof [lidar 9.5 - Z0]
+EAVE = 1.2                       # overhang [OSM ring, lidar edges]
+CANOPY = 3.3
 
-
-def pt(u, w):
-    """Point at u along the atrium axis and w across it."""
-    return (ATRIUM_C[0] + DL[0] * u + DW[0] * w, ATRIUM_C[1] + DL[1] * u + DW[1] * w)
+PANEL = (0.74, 0.81, 0.83)       # pale blue-grey spandrel panels [seen]
+DARK = (0.32, 0.33, 0.35)        # dark fascia / frames on mullion silver
+BAY_W, DEPTH = 2.5, 0.2
 
 
-def vault(B):
-    z0 = Z_ROOF + CURB
-    base = mk.ring([pt(-VAULT_L / 2, -VAULT_W / 2), pt(VAULT_L / 2, -VAULT_W / 2),
-                    pt(VAULT_L / 2, VAULT_W / 2), pt(-VAULT_L / 2, VAULT_W / 2)])
-    mk.extrude(B, base, [(Z_ROOF, z0, "metal_light")], roof=None)
-    n = 5
-    prof = [(VAULT_W / 2 * math.cos(math.pi * i / n), VAULT_RISE * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    T = mk.TRIM["tiles"]["curtain_clear"]
-    b, t = B.strip("curtain_clear")
-    U = VAULT_L / T["width_m"]
-    for (w0, h0), (w1, h1) in zip(prof, prof[1:]):
-        p = [(*pt(-VAULT_L / 2, w0), z0 + h0), (*pt(VAULT_L / 2, w0), z0 + h0),
-             (*pt(VAULT_L / 2, w1), z0 + h1), (*pt(-VAULT_L / 2, w1), z0 + h1)]
-        nw = (w0 + w1) / 2
-        B.face(p, [(0, b), (U, b), (U, t), (0, t)], facing=(DW[0] * nw, DW[1] * nw, (h0 + h1) / 2 + 0.01))
-    for s in (-1, 1):            # gable ends: fan of glass triangles
-        u = s * VAULT_L / 2
-        c = (*pt(u, 0), z0)
-        for (w0, h0), (w1, h1) in zip(prof, prof[1:]):
-            tri = [c, (*pt(u, w0), z0 + h0), (*pt(u, w1), z0 + h1)]
-            B.face(tri, B.uv_flat("glass_black", tri), facing=(DL[0] * s, DL[1] * s, 0))
+def uv(u, v):
+    """Point at u along the building axis and v across it."""
+    return (C[0] + T[0] * u + NV[0] * v, C[1] + T[1] * u + NV[1] * v)
 
 
-def roof_box(B, u, w, L, W, h, tile):
-    r = mk.ring([pt(u - L / 2, w - W / 2), pt(u + L / 2, w - W / 2), pt(u + L / 2, w + W / 2), pt(u - L / 2, w + W / 2)])
-    mk.prism(B, r, Z_ROOF, Z_ROOF + h, tile)
+def uvring(pts):
+    return mk.ring([uv(u, v) for u, v in pts])
+
+
+# ------------------------------------------------- local helpers (kit gaps) ----
+def md_only(K, fn, *a, recolor=None, **kw):
+    """Run a kit helper but drop its lo_only stand-ins (punched fills the span between the
+    first and last opening with the opening material, wrong for a pier-and-bay facade).
+    recolor: {(tag, material): rgb} tint for just the faces it adds with that key."""
+    before = {k: len(v) for k, v in K.parts.items()}
+    fn(K, *a, **kw)
+    for k in list(K.parts):
+        n = before.get(k, 0)
+        if k[0] == "lo_only":
+            del K.parts[k][n:]
+            del K.cols[k][n:]
+        elif recolor and k in recolor:
+            K.cols[k][n:] = [recolor[k]] * (len(K.cols[k]) - n)
+
+
+def flat(K, w, z0, z1, mat, rects):
+    """lo stand-in: the wall u 0..L, z0..z1 tiled with non-overlapping rects (u0, u1, za, zb, mat, tint)."""
+    zs = sorted({z0, z1, *(z for r in rects for z in r[2:4] if z0 < z < z1)})
+    for za, zb in zip(zs, zs[1:]):
+        u = 0.0
+        for r in sorted(r for r in rects if r[2] <= za and r[3] >= zb):
+            w.quad(K, "lo_only", mat, u, r[0], za, zb)
+            with K.tinted(r[5]):
+                w.quad(K, "lo_only", r[4], r[0], r[1], za, zb)
+            u = r[1]
+        w.quad(K, "lo_only", mat, u, w.L, za, zb)
+
+
+def windows(K, w, u0, u1, rows, panes, lo):
+    """Glass in a bay recess, 3 cm proud of its back panel (md), frames round each window and
+    `panes` - 1 mullions (hi); lo stand-in rects appended to `lo`."""
+    o = -DEPTH + 0.03
+    for za, zb in rows:
+        w.quad(K, "md", "cf_glass_dark", u0, u1, za, zb, o=o)
+        lo.append((u0, u1, za, zb, "cf_glass_dark", (1, 1, 1)))
+        with K.tinted((0.95, 0.95, 0.95)):
+            for a, b, c, d in ((u0, u1, za, za + 0.06), (u0, u1, zb - 0.06, zb),
+                               (u0, u0 + 0.06, za + 0.06, zb - 0.06), (u1 - 0.06, u1, za + 0.06, zb - 0.06)):
+                w.box(K, "hi", "cf_mullion_silver", a, b, c, d, o, o + 0.05)
+            for i in range(1, panes):
+                uc = u0 + i * (u1 - u0) / panes
+                w.box(K, "hi", "cf_mullion_silver", uc - 0.03, uc + 0.03, za + 0.06, zb - 0.06, o, o + 0.06)
+
+
+def facade(K, w, bays, plinth_gaps=()):
+    """Cream precast wall with recessed bays (u0, u1, kind): 'win' two window rows over panels,
+    'tall' two-storey glass, 'door' entrance with curtain glazing over a canopy."""
+    ops, lo = [], []
+    for u0, u1, kind in bays:
+        if kind == "door":
+            ops.append((u0, u1, 0.0, WALL_TOP, "cf_glass_dark"))
+            lo.append((u0, u1, 0.0, WALL_TOP, "cf_glass_dark", (1, 1, 1)))
+            o = -DEPTH
+            with K.tinted((0.95, 0.95, 0.95)):
+                for i in range(1, 4):            # curtain grid above the canopy [seen sv_w]
+                    uc = u0 + i * (u1 - u0) / 4
+                    w.box(K, "hi", "cf_mullion_silver", uc - 0.04, uc + 0.04, 0.0, WALL_TOP, o, o + 0.08)
+                for z in (2.4, CANOPY + 0.4, 4.5, 5.4, 6.3, HEAD2):
+                    w.box(K, "hi", "cf_mullion_silver", u0, u1, z - 0.04, z + 0.04, o, o + 0.06)
+            with K.tinted((0.97, 0.97, 0.95)):
+                ak.canopy(K, w, u0 - 0.8, u1 + 0.8, CANOPY, 2.4, "cf_metal_white", thick=0.35)
+            continue
+        ops.append((u0, u1, SILL, WALL_TOP, "cf_metal_white"))
+        rows = [(SILL + 0.05, HEAD2)] if kind == "tall" else [(SILL + 0.05, HEAD1), (SILL2, HEAD2)]
+        sub = []
+        windows(K, w, u0 + 0.08, u1 - 0.08, rows, max(2, round((u1 - u0) / 1.3)), sub)
+        lo += split_panel(u0, u1, sub)
+    md_only(K, ak.punched, w, BASE, WALL_TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH,
+            recolor={("md", "cf_metal_white"): PANEL})      # recess back panels only, not the soffit
+    flat(K, w, BASE, WALL_TOP, "cf_precast_cream", lo)
+    u = 0.0                                      # plinth band between entrances [seen sv_e]
+    with K.tinted((0.78, 0.74, 0.7)):
+        for a, b in [*plinth_gaps, (w.L, w.L)]:
+            ak.band(K, w, BASE, PLINTH, 0.08, "cf_sandstone", u, a)
+            u = b
+
+
+def split_panel(u0, u1, sub):
+    """lo rects of one window bay: panel bands between the window rows."""
+    zs = [SILL] + [z for r in sub for z in r[2:4]] + [WALL_TOP]
+    out = [(u0, u1, a, b, "cf_metal_white", PANEL) for a, b in zip(zs[::2], zs[1::2]) if b > a]
+    return out + [(u0, u1, r[2], r[3], r[4], r[5]) for r in sub]
 
 
 def build():
-    wall = mk.ring(WALL)
-    eave = mk.offset_ring(wall, OVERHANG)
-    B = mk.Builder()
-    rng = random.Random(1)
-    # plinth (exposed basement wall) [view-only photo]
-    mk.extrude(B, wall, [(-0.7, 0, "concrete_board", (0.75, 0.74, 0.72))], roof=None)
-    for W in mk.walls(B, wall):
-        for z0, z1 in ((0, Z_F2), (Z_F2, Z_EAVE)):
-            k = rng.uniform(0.92, 1.0)
-            if W.L < 60:         # ends: white-framed window pairs over blue-grey panels [view-only photo, S end; N end inferred]
-                W.quad(0, None, z0, z1, "precast_punched_60", tint=(0.86 * k, 0.9 * k, 0.94 * k))
-                continue
-            # long faces: 10.2 m white-panel corner blocks (corner to entrance recess) with one
-            # glazed bay [view-only photo, WSW face S corner; other corners inferred], tall
-            # white-framed windows between [view-only photo, far; inferred]
-            for u0, u1 in ((0, CORNER), (W.L - CORNER, W.L)):
-                W.quad(u0, u1, z0, z1, "panel_white", tint=(k, k, k))
-                c = u0 + CORNER - 3.0 if u0 == 0 else u0 + 3.0
-                W.quad(c - 1.75, c + 1.75, z0, z1, "glass_blue", off=0.03, tint=(0.6, 0.65, 0.7))
-            W.quad(CORNER, W.L - CORNER, z0, z1, "precast_punched_40", tint=(k, k, k))
-    for d in DOORS:              # entrances at the floor 01 plan recesses [plan]
-        W = min(mk.walls(B, wall), key=lambda W: abs((d[0] - W.a[0]) * W.n[0] + (d[1] - W.a[1]) * W.n[1]))
-        u = W.u_of(d)
-        W.quad(u - 4.5, u + 4.5, 0, Z_F2, "storefront", off=0.03)
-    # deep white overhanging roof: soffit, fascia, membrane roof [view-only photo, sat]
-    for i in range(len(wall)):   # soffit rises from the wall head to the thin fascia
-        j = (i + 1) % len(wall)
-        p = [(*wall[i], Z_EAVE), (*wall[j], Z_EAVE), (*eave[j], Z_FASCIA), (*eave[i], Z_FASCIA)]
-        B.face(p, B.uv_flat("white", p), facing=(0, 0, -1))
-    mk.extrude(B, eave, [(Z_FASCIA, Z_ROOF, "white")], roof="roof_membrane")
-    vault(B)
-    # roof units north and south of the vault [sat, approximate]
-    roof_box(B, -24.0, -5.0, 6.0, 5.0, 1.5, "louvre_mech")
-    roof_box(B, 27.0, 0.0, 4.0, 12.0, 1.2, "louvre_mech")
-    # enclosed glazed bridge at floor 01 level [ref3 interior, plan, sat]; support band [inferred]
-    mk.extrude(B, mk.ring(BRIDGE), [(-1.0, 0, "dark_band"), (0, 3.4, "spandrel_band", (0.8, 0.72, 0.62)),
-                                    (3.4, 4.0, "white")], roof="roof_membrane")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint["cf_roof_white"] = (0.76, 0.77, 0.77)          # light grey membrane [sat]
+    ring = WALL
+    wl = ak.walls(ring)
+    # long faces: 20-bay grid, 2.5 m window bays between ~2.1 m cream piers [seen sv_w, sv_e, sv_sw]
+    for i, doors, tall in ((1, (4, 17), (16,)), (3, (3,), (4,))):
+        w = wl[i]
+        P = w.L / 20
+        bays, gaps = [], []
+        for k in range(1, 20):
+            uc = k * P
+            if k in doors:
+                bays.append((uc - 2.0, uc + 2.0, "door"))
+                gaps.append((uc - 2.0, uc + 2.0))
+            else:
+                bays.append((uc - BAY_W / 2, uc + BAY_W / 2, "tall" if k in tall else "win"))
+        facade(K, w, bays, gaps)
+    # end faces: blank 8 m corners, four ribbon-window bays between thin piers [seen sv_n; SSE inferred]
+    for i in (0, 2):
+        w = wl[i]
+        s = (w.L - 16.0) / 4
+        facade(K, w, [(8.0 + j * s + 0.22, 8.0 + (j + 1) * s - 0.22, "win") for j in range(4)])
+    # roof: sloped white soffit, thin dark fascia, flat membrane roof [seen sv; lidar; sat]
+    eave = mk.offset_ring(ring, EAVE)
+    for j in range(4):
+        a, b = ring[j], ring[(j + 1) % 4]
+        K.face("lo", "cf_metal_white", [(*a, WALL_TOP), (*b, WALL_TOP), (*eave[(j + 1) % 4], SOFFIT), (*eave[j], SOFFIT)],
+               (0, 0, -1))
+    with K.tinted(DARK):
+        ak.prism(K, eave, SOFFIT, ROOF, "cf_mullion_silver")
+    K.poly("lo", "cf_roof_white", eave, ROOF)
+    roof_top(K)
+    bridge(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                          osm="way/4973043",
-                          notes="2 storeys + basement. Heights inferred from a view-only photo: F02 4.5 m, eave 9.0 m, fascia top 9.8 m, atrium vault to 12.9 m. Walls on floor 02 plan outline; OSM ring = roof overhang. Bridge from floor 01 plan.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def roof_top(K):
+    # glazed barrel vault over the atrium: U -25.5..23, centred V -1.5, 11.5 m wide, curb 0.5 m,
+    # ridge 11.35 [lidar 12.2 - Z0; sat]
+    a, b = uv(-25.5, -1.5), uv(23.0, -1.5)
+    W, z = 11.5, ROOF + 0.5
+    curb = uvring([(-25.5 - 0.1, -1.5 - W / 2 - 0.1), (23.1, -1.5 - W / 2 - 0.1), (23.1, -1.5 + W / 2 + 0.1),
+                   (-25.6, -1.5 + W / 2 + 0.1)])
+    with K.tinted((0.85, 0.85, 0.85)):
+        ak.prism(K, curb, ROOF, z, "cf_metal_white", "cf_metal_white")
+    rise, n = 2.2, 6
+    ak.vault(K, a, b, W, z + 0.01, rise, "cf_glass_skylight", n=n)
+    vw = ak.Wall(a, b)                           # glazing ribs and purlins (hi)
+    prof = [(W / 2 * math.cos(math.pi * k / n), z + 0.01 + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    with K.tinted((0.9, 0.9, 0.9)):
+        for m in range(1, 20):
+            u = vw.L * m / 20
+            for (o0, z0), (o1, z1) in zip(prof, prof[1:]):
+                d = math.hypot(o1 - o0, z1 - z0)
+                no = ((z1 - z0) / d, -(o1 - o0) / d)       # outward in (o, z)
+                no = no if no[1] >= 0 else (-no[0], -no[1])
+                q = [(o + no[0] * 0.05, zz + no[1] * 0.05) for o, zz in ((o0, z0), (o1, z1))]
+                K.face("hi", "cf_mullion_silver", [vw.p(u - 0.06, q[0][0], q[0][1]), vw.p(u + 0.06, q[0][0], q[0][1]),
+                                                   vw.p(u + 0.06, q[1][0], q[1][1]), vw.p(u - 0.06, q[1][0], q[1][1])],
+                       (vw.n[0] * no[0], vw.n[1] * no[0], no[1]))
+    # penthouse W of the vault's N end and a long unit across the S end [lidar 11.1 - Z0; sat]
+    top = ROOF + 1.6
+    for r in (uvring([(-33.5, 1.5), (-26.0, 1.5), (-26.0, 5.0), (-21.5, 5.0), (-21.5, 11.5), (-33.5, 11.5)]),
+              uvring([(28.5, -7.5), (34.5, -7.5), (34.5, 11.5), (28.5, 11.5)])):
+        ak.prism(K, r, ROOF, top, "cf_rooftop_mech")
+        with K.tinted((0.55, 0.56, 0.58)):          # dark tops [sat]
+            K.poly("lo", "cf_rooftop_mech", r, top)
+    for u, v in ((-11.5, -9.5), (2.0, 7.0), (15.0, -12.0)):     # small units [sat, approximate]
+        ak.prism(K, uvring([(u - 0.8, v - 0.8), (u + 0.8, v - 0.8), (u + 0.8, v + 0.8), (u - 0.8, v + 0.8)]),
+                 ROOF, ROOF + 1.0, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+
+
+def bridge(K):
+    ring = mk.ring(BRIDGE)
+    zf, zg, zh, zr = -0.6, 0.9, 3.2, 3.6     # roof 3.6 [lidar 4.45 - Z0]; low wall, glass [ref3]
+    for w in ak.walls(ring):
+        with K.tinted((0.8, 0.8, 0.78)):
+            w.quad(K, "lo", "cf_precast_cream", 0, w.L, zf, zg)
+        if w.L > 2.0:
+            md_only(K, ak.curtain, w, zg, zh, "cf_glass_dark", "cf_mullion_silver", mullion=1.5,
+                    bar=(0.08, 0.08), recolor={("md", "cf_mullion_silver"): DARK})
+        else:
+            w.quad(K, "lo", "cf_glass_dark", 0, w.L, zg, zh)
+        with K.tinted(DARK):
+            w.quad(K, "lo", "cf_mullion_silver", 0, w.L, zh, zr)
+    K.poly("lo", "cf_roof_white", ring, zr)
+    with K.tinted((0.6, 0.6, 0.6)):
+        K.poly("lo", "cf_precast_cream", ring, zf, up=False)
+        for x, y in ((17.9, 63.0), (18.6, 74.0)):              # supports over the dip [inferred]
+            ak.prism(K, mk.rect(x, y, 0.6, 0.6, 15), -4.5, zf, "cf_precast_cream", tag="hi")
+
+
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Administration Building", storeys=2,
+                  notes="2 storeys + basement. Heights from NRCan HRDEM LiDAR (roof 8.65 m, vault ridge 11.35 m "
+                        "above floor 01), facades from Google Street View (UC Geospatial, Jun-Jul 2026), roof "
+                        "from Esri imagery. Walls on the floor 02 plan outline; OSM ring = roof overhang. "
+                        "SSE face inferred. See refpack/REFS.md")
 
 
 if __name__ == "__main__":

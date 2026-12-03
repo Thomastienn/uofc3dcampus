@@ -1,68 +1,85 @@
 # CHF reference pack
 
 Craigie Hall Block F, University of Calgary (blocks F and G completed March 1966). Long
-two-storey wing over a basement on the W side of the Craigie Hall complex: offices in the NW
-part, room 101 under the raked hall 202 in the SE part. CHG (University Theatre) links to its
-E side, CHE joins its SE end, the one-storey RT link (OSM way/35961860) reaches its SE end.
+two-storey bar on the W side of the Craigie Hall complex: offices in the NW part, room 101 under
+the raked hall 202 in the SE part. CHG (University Theatre) links to its E face, CHE abuts most
+of its SE end, the one-storey RT link (OSM way/35961860) reaches its SE corner (left to CHE/RT).
 
-Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from the floor
-plans in `plans/`. **[inferred]** = deduced, not seen.
+Marks: **[seen]** = visible in a listed photo, **[plan]** = UCalgary floor plans (`plans/`),
+**[lidar]** = NRCan HRDEM 2020, **[sat]** = Esri World Imagery, **[inferred]** = deduced, not seen.
 
-Model frame: metres, +X east, +Y north. No per-block OSM ring, so the origin is the
-centroid of the plan outlines (51.0768819, -114.130663), as written by
-`models/_tools/extract_plans.py` (same convention as CHG and CHC). z = 0 is floor 01.
+Model frame: metres, +X east, +Y north. No per-block OSM ring, so the origin is the centroid of
+the plan outlines (51.0768819, -114.130663), same as CHC/CHD/CHE/CHG. z = 0 is floor 01.
 
-## Photos
+## Sources and dates
 
 Full list with URLs and licences: `../refs/SOURCES.md`.
 
-| File | Licence | Face / viewpoint | Used for |
-|---|---|---|---|
-| ../refs/ref1_kv_131271777.jpg | CC BY-SA 4.0 (KartaView) | W face, SE hall part; from the W walk, ~20 m | cmp, wall height, pilaster rhythm |
-| ../refs/ref2_kv_225111615.jpg | CC BY-SA 4.0 (KartaView) | W face, NW office part, oblique from the SW walk | cmp, window storey |
-| view_only/kv_225111611.jpg | CC BY-SA 4.0 (KartaView) | W face at the hall/office junction | facade detail |
-| view_only/c_UofC-Aerial.JPG | CC BY 2.5 (Qyd) | Whole complex from the SSW, winter aerial | massing, single roof level |
-| view_only/vo_esri.jpg | Esri, view only | roof, top-down | roof outline and level, view-only cmp |
+| Source | Date | Shows |
+|---|---|---|
+| ../refs/ref1_kv_131271777.jpg (KartaView, CC BY-SA 4.0) | 2017-09-25 | W face, hall part: blank aggregate panels between broad fins, ~9 m tall; cmp |
+| ../refs/ref2_kv_225111615.jpg (KartaView, CC BY-SA 4.0) | 2018-04-09 | W face, office part, oblique: thin pilasters, floor 02 windows; cmp |
+| view_only/kv_225111611.jpg (KartaView, CC BY-SA 4.0) | 2018-04-09 | W office face close: white-framed window with a transom, deep reveal, panel joints |
+| view_only/vo_esri.jpg (Esri) | imagery date unknown, fetched 2026-12 | roof: one level, 4 joints, 2 hatches |
+| view_only/lidar_* (NRCan HRDEM) | 2020 | roof 8.9 m above the ground datum, flat ground |
+| Google Street View | tried 2026-12 | pano found on University Ct NW, viewer rendered black in the headless browser: not used |
 
-## Footprint and storeys
+No newer photo found; no renovation of the CHF exterior is reported, so the 2017-18 photos are
+taken as current.
 
-- Footprint [plan]: floor 01 outline from `data/CHF.json` placed by `data/layout.json`,
-  simplified 0.3 m. 96.7 % of it lies inside OSM way/4973053 "Craigie Hall"; Esri roof matches
-  within ~2 m (roof lean). No offset correction needed. Floors 01 and 02 differ by < 5 m2, so
-  one outline serves both.
-- Sibling boundaries: cut 5 cm short of the CHG plan outlines (link on the E side,
-  (1.8, 9.5)-(6.4, 1.5)) and the CHE plan outlines (SE corner near (18, -25)). The RT link
-  (way/35961860) Craigie half runs along the CHE W face and only touches CHF at a 3 m stretch of
-  its SE end (0.36 m gap), so it is left to CHE / RT, not modelled here.
-- Storeys [plan]: B1, 01, 02. B1 is fully below grade on the W walk [seen: no basement windows].
-- Heights: wall top ~9 m above the W walk [seen, KartaView camera check, +-1 m]. Floor 02 at
-  4.2 m, roof deck 8.4 m, parapet top 9.0 m [inferred split]. One roof level end to end
-  [seen Esri, Qyd aerial]. City 3D data has no separate CHF structure.
+## Massing
+
+| Part | Value | Mark |
+|---|---|---|
+| Footprint | plan floor 01 outline (layout.json), 62.9 x 15.4 m bar, bearing ~150 deg | [plan] |
+| E face of the hall part | plan zigzag (0.35 m steps) straightened; steps read as fins | [plan] |
+| W junction recess | 0.7-1.0 m deep, 4.8 m long, both floors | [plan] [sat] |
+| Floor 02 | 4.3 m | [inferred] |
+| Roof membrane | 8.7 m (DSM peak 8.9 m above datum, floor 01 ~0.15 m above datum) | [lidar] |
+| Parapet top | 9.15 m, thin cream coping flush with the pilasters | [lidar] [seen] |
+| Plinth | walls start at -0.3 m; ground within +-0.1 m on all sides | [lidar] |
 
 ## Faces
 
-### W face (long, facing the walk and the parking loop)
-- NW office part: exposed-aggregate beige precast panels between light pilasters on ~3 m bays
-  [seen]; one punched window per bay on floor 02 [seen]; floor 01 blank [seen partly, trees].
-- Small jog at the hall/office junction around (-8, -3) [plan, seen in Esri].
-- SE hall part: blank beige precast, no windows, pilasters on a ~2.4 m rhythm [seen].
+### W face, office part (B (-23.78, 23.08) to the junction)
+- Warm beige exposed-aggregate precast panels; thin light pilasters (0.3 m wide, 0.25 m deep)
+  on 9 bays of ~3.05 m [seen].
+- One window per bay on floor 02, 1.2 x 2.0 m (z 5.5-7.5), white frame with a transom, 0.2 m
+  reveal [seen]. Floor 01 blank [seen partly, trees].
 
-### NW end (facing the plaza N of the complex)
-- Same precast with punched windows on both storeys [inferred]. Door position unknown, not modelled.
+### W junction recess
+- Glazed entrance pair under a dark canopy off corridor 111Z, window above [plan, inferred].
 
-### E face (courtyard side, towards CHG and CHE)
-- Office part: punched windows on both storeys [inferred]. Hall part: blank precast; the
-  floor 01 wall steps in short zigzags [plan] [inferred blank].
+### W face, hall part
+- Blank aggregate panels between broad fins (0.6 m wide, 0.45 m deep) every ~2.5 m [seen].
 
-### SE end (towards the RT link and CHE)
-- Blank beige precast [inferred; hidden by a spruce in ref1].
+### NW end (plaza)
+- Pilasters on 5 bays; windows on floors 01 and 02, blank stair bay at the W corner (stair
+  128Y), exit door next to it [inferred].
+
+### E face
+- Office part (courtyard, trees): 7 pilaster bays, windows on both floors [inferred].
+- At the CHG link (from (7.9, -1.2) to (1.9, 9.5)): party wall, blank quad; only the 1 m above
+  the 8.0 m link roof shows [plan, CHG model].
+- Hall part: blank with fins like the W face [plan zigzag, blank inferred].
+
+### SE end
+- CHE abuts it 0.35 m away from (11.7, -29.6) to the E corner; first 4.8 m exposed. Blank
+  [inferred].
 
 ### Roof
-- Flat membrane roof with a low parapet, one level [seen Esri]. The 4 transverse joints and small
-  roof hatches visible in Esri are not modelled.
+- Light grey membrane, one level [lidar, sat]; transverse joints at 16, 32, 35.5 and 50 m along
+  the bar from the W corner and two small hatches near (-1.7, 6.6) and (-2.7, 0.2) [sat,
+  corrected for the ~2 m NE lean].
 
-## Trim tiles
+## Materials
 
-- `cream_precast` tinted beige for the blank panels, `precast_punched_25` for windowed storeys,
-  `white` swatch boxes for pilasters, `cream` parapet cap, `roof_membrane`. No exposed-aggregate
-  tile exists; the tinted cream precast stands in for it.
+`cf_aggregate` tinted warm beige (panels, parapet), `cf_precast_cream` (pilasters, fins,
+coping, sills), `cf_glass_dark` (windows, entrance), `cf_trim_white` (window transoms),
+`cf_trim_dark` (entrance canopy), `cf_roof_grey`, `cf_rooftop_mech` (hatches).
+
+## Known gaps
+
+- NW end, E face and SE end not seen in any photo: windows, doors and fins there are inferred.
+- Floor 02 height and window sill/head heights eyeballed from oblique photos (+-0.3 m).
+- Panel joints (horizontal lines on the aggregate panels) not modelled.

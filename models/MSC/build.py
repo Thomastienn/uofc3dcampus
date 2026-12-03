@@ -1,195 +1,300 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""MSC (MacEwan Student Centre) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
-Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/MSC/build.py")["main"]()
+Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path);
+MSC_VIEW_ONLY=1 also renders the Street View / satellite check cameras (renders/*.png, gitignored).
+Outputs in OUT: MSC.blend, MSC.glb (hi), MSC_md.glb, MSC_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
+REFS = 1                         # committable reference photos in refs/
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-CAMERAS = {}
-# ref1 (Msc_summer.jpg, 300x400): SE glass drum with stair tower SE2 at right. Only silhouette
-# points are visible (no fixed corners), so this is a hand-placed camera, not a fit.
-_C, _N, _E = (9.8, -35.2), (0.482, -0.876), (0.876, 0.482)
-CAMERAS["ref1_msc_summer"] = (((_C[0] + _N[0] * 20 + _E[0] * 3, _C[1] + _N[1] * 20 + _E[1] * 3, 1.6),
-                              (_C[0] + _E[0] * 1.5, _C[1] + _E[1] * 1.5, 2.9), 48.0), (300, 400))
-# View-only checks (renders/*.png are gitignored; cmps go to renders/view_only/): hand-placed.
-# vo_fl_6040430028 (Flickr hhs, 1024x768): SE face, frontal from the lawn, ~50 m.
-CAMERAS["vo_fl_6040430028"] = (((34.1, -81.4, 1.6), (12.4, -33.8, 2.2), 35.0), (1024, 768))
-# vo_cana_7-0004 (CANA aerial, 1398x1063): SE face and roofs from the E, c. 1987.
-CAMERAS["vo_cana_7-0004"] = (((180.0, -84.2, 133.0), (8.0, -22.0, 4.0), 50.0), (1398, 1063))
+# Building grid frame: the plan is laid out on a grid rotated 28.8 deg from east. u runs along
+# the long SE/NW walls (towards NE), v towards NW. Every ring below is in (u, v); L() turns a
+# point into the model frame (x east, y north, origin = OSM vertex centroid).
+_A = math.atan2(0.482, 0.876)
+EU, EV = (math.cos(_A), math.sin(_A)), (-math.sin(_A), math.cos(_A))
+GRID_DEG = math.degrees(_A)
 
+
+def L(u, v):
+    return (u * EU[0] + v * EV[0], u * EU[1] + v * EV[1])
+
+
+def ring(pts):
+    assert mk.area(pts) > 0, "(u, v) rings are CCW"       # rotation keeps the order, so edge i matches
+    return [L(*p) for p in pts]
+
+
+# Cameras: name -> ((loc, target, lens_mm) or fit dict, (w, h)).
+# ref1 (Msc_summer.jpg, 300x400, public domain, c. 2005): SE glass drum with tower SE2 at right.
+# Hand-placed from the drum width (155 px), drum-tower angle and the horizon; no fixed corners to fit.
+# The photo predates the renovation: its drum is about 10 m tall, today's (LiDAR 2020, Street View) 12.9 m.
+CAMERAS = {"ref1_msc_summer": (((*L(-19.16, -51.34), 1.6), (*L(-6.47, -35.89), 4.34), 48.0), (300, 400))}
+
+
+def _sv(x, y, heading, pitch, vfov, z=2.5):
+    """Street View screenshot (1600 x 1000; Google's `fov` is vertical) -> camera at 768 x 480."""
+    h, p = math.radians(heading), math.radians(pitch)
+    d = (math.sin(h) * math.cos(p), math.cos(h) * math.cos(p), math.sin(p))
+    lens = 18.0 / (1.6 * math.tan(math.radians(vfov) / 2))
+    return (((x, y, z), (x + 50 * d[0], y + 50 * d[1], z + 50 * d[2]), lens), (768, 480))
+
+
+# View-only checks (Google Street View 2022/2026, Esri imagery): refs/view_only/, never committed.
+# Position from the panorama URL; z = LiDAR ground at the panorama + 2.5 m (the URL altitude is
+# 1-2 m higher, probably a different datum).
+VIEW_ONLY = {"vo_sv_se_g": _sv(29.4, -55.8, 300, 22, 60, 4.6), "vo_sv_nw2": _sv(-54.2, 37.2, 140, 18, 60, 4.9),
+             "vo_sv_n2": _sv(-0.5, 64.8, 175, 18, 60, 5.2),
+             "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 194.0), (768, 768)),
+             "vo_se_high": (((70.0, -120.0, 60.0), (2.0, -10.0, 6.0), 35.0), (768, 480))}
+if os.environ.get("MSC_VIEW_ONLY"):
+    CAMERAS.update(VIEW_ONLY)
+LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_rooftop_mech": "cf_roof_grey",
+            "cf_glass_dark": "cf_glass_blue", "cf_mullion_bronze": "cf_glass_blue",
+            "cf_mullion_silver": "cf_glass_blue"}
 
 # -------------------------------------------------------------------- BUILD ----
-# MacEwan Student Centre (1987, Maurice Sunderland Architecture): terraced 4-storey block.
-# F1/F2 cream precast with ribbon windows; F3 and F4 have a sloped glazed band on every
-# outer wall and a dark fascia; half-round concrete stair towers and glass drum entrances
-# on the NW and SE faces; oval vault skylight on the F4 roof. See refpack/REFS.md.
-import math  # noqa: E402
+# MacEwan Student Centre (1987, Maurice Sunderland Architecture): terraced cream precast block.
+# Every outer edge: F1 glazing recessed behind cream piers under a deep cream band, F2 ribbon
+# window, cream band; F3 and F4 rise from a cream upstand as glazing leaning in under a bronze
+# fascia. Half-round concrete stair towers and glass drums mark the SE and NW entrances; oval
+# vault skylight on the F4 roof. See refpack/REFS.md.
+CREAM, CONC, ROOF = "cf_precast_cream", "cf_concrete_grey", "cf_roof_grey"
+GLASS, DARK = "cf_glass_blue", "cf_glass_dark"
+BRONZE, SILVER, MECH = "cf_mullion_bronze", "cf_mullion_silver", "cf_rooftop_mech"
 
-# Floor levels F1..F4 and the F4 roof. Roof 17.7 m = City of Calgary 3D Buildings rooftop 1129.63
-# minus SE entrance grade 1111.94 (struct 1557090); F2/F3 lines from the SE wing bands in the photos.
-Z = [0.0, 4.5, 8.9, 13.3, 17.7]
-TOWER_TOP, DRUM_TOP = 12.3, 9.2     # stair towers / glass drums (+0.5 m cap) [seen, SE photos]
-MH_GAP = 0.05                       # keep clear of MacEwan Hall walls on the NE side
-SKY_TOP = Z[4] + 2.4
-HEIGHT = SKY_TOP
-WARM = (0.9, 0.86, 0.78)           # beige precast, darker than the trim white (SE photos)
-CONC = (0.8, 0.82, 0.86)           # light grey board-formed concrete of the stair towers
+# Heights: NRCan HRDEM 1 m DSM (2020) minus the SE plaza grade 1109.25 m [lidar].
+Z1, Z2, Z3, Z4, ROOF4 = 0.0, 4.5, 8.9, 12.9, 17.3   # floors F1-F4 and the F4 roof
+SOFFIT = 3.4                     # F1 glazing head under the deep cream band [seen]
+RIB = (5.2, 7.6)                 # F2 ribbon window [seen]
+UPSTAND, LEAN, FASCIA = 0.9, 1.3, 0.6   # F3/F4 cream upstand, sloped glazing lean, bronze fascia
+RECESS = 1.2                     # F1 glazing behind the pier line
+TOWER_TOP, DRUM_TOP, BAY_TOP = 16.1, 12.3, 12.9
+MH_GAP = 0.05                    # keep clear of MacEwan Hall (separate model) on the NE side
 
-N_SE = (0.482, -0.876)              # outward normal of the SE face; NW face is -N_SE
+# Rings in (u, v), split where a storey above starts or stops, so that an edge is either wholly
+# shared with the storey above or not at all [OSM, lidar, satellite].
+R1 = [(-45.6, -34.1), (-41.0, -34.1), (-21.2, -34.1), (-21.2, -35.6), (2.3, -35.6), (2.3, -33.6), (27.0, -33.6),
+      (29.5, -33.6), (48.9, -33.6), (48.6, -23.0), (47.7, 9.0), (37.8, 9.0), (37.8, 23.3), (36.6, 23.3),
+      (36.6, 26.8), (26.7, 26.8), (26.7, 38.3), (21.0, 38.3), (-1.9, 38.3), (-18.0, 38.3), (-22.6, 38.3),
+      (-22.6, 37.6), (-46.4, 37.6), (-46.4, 8.0), (-45.6, 8.0), (-45.6, 6.0)]
+# F2: F1 minus the E-corner patio on the F1 roof.
+PATIO = [(29.5, -33.6), (48.9, -33.6), (48.6, -23.0), (38.5, -23.0), (38.5, -10.0), (29.5, -10.0)]
+R2 = R1[:8] + [(29.5, -10.0), (38.5, -10.0), (38.5, -23.0), (48.6, -23.0)] + R1[10:]
+# F3: lower are the SW F2 terrace, a notch on the SW and the NE wing (F2 roof with dome and pyramid).
+R3 = [(-41.0, -34.1), (-21.2, -34.1), (-21.2, -35.6), (2.3, -35.6), (2.3, -33.6), (27.0, -33.6), (27.0, -2.0),
+      (21.0, -2.0), (21.0, 38.3), (-1.9, 38.3), (-18.0, 38.3), (-22.6, 38.3), (-22.6, 37.6), (-46.4, 37.6),
+      (-46.4, 8.0), (-45.6, 8.0), (-45.6, 6.0), (-30.0, 6.0), (-30.0, -3.0), (-41.0, -3.0)]
+# F4: cross-shaped top storey.
+R4 = [(-35.8, -28.2), (20.3, -28.2), (20.3, -5.5), (10.5, -5.5), (10.5, 29.0), (-27.8, 29.0), (-27.8, -5.5),
+      (-35.8, -5.5)]
 
-# Rings simplified from OSM (F1, F2) and the plan outlines (F3, F4); stair bumps removed
-# (the towers are separate prisms). F2 is flush with the F1 cream band (photos), so it reuses
-# the OSM ring except the E corner, where an open patio sits on the F1 roof (aerial, satellite).
-F1 = [(58.9, -5.6), (39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9),
-      (-58.4, 9.5), (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3),
-      (21.8, 38.6), (29.0, 26.0), (37.3, 30.9), (52.2, 5.4)]
-F2 = [(39.5, -16.4), (-22.9, -51.5), (-24.1, -50.7), (-43.3, -15.6), (-44.7, -14.9), (-58.4, 9.5),
-      (-57.7, 11.0), (4.5, 46.0), (5.4, 45.5), (10.6, 36.2), (18.4, 40.7), (19.6, 40.3), (21.8, 38.6),
-      (29.0, 26.0), (37.3, 30.9), (44.1, 19.1), (38, 13), (27, 7)]
-F3 = [(-57, 10), (-44, -14), (-29, -6), (-22, -19), (-32, -25), (-19, -47), (34, -17), (22, 5),
-      (12, 0), (4, 13), (11, 17), (-1, 38), (-14, 30), (-17, 32)]
-F4 = [(-12, 27), (-17, 24), (-29, 18), (-34, 15), (-38, 12), (-39, 10), (-22, -18), (-29, -22),
-      (-29, -24), (-20, -40), (-18, -41), (-6, -34), (0, -31), (11, -24), (16, -21), (28, -14),
-      (29, -12), (19, 4), (17, 5), (11, 1), (-5, 29), (-8, 30)]
-
-# (tip-circle centre, outward normal sign) of the half-round stair towers, from the OSM bumps.
-TOWERS = [((0.9, -42.6), 1), ((19.0, -32.5), 1), ((-36.4, 25.7), -1), ((-18.4, 35.9), -1)]
-DRUMS = [((9.8, -35.2), 3.9), ((-27.4, 28.9), 3.8)]     # glass drums: centre, radius (SE: photo width)
-
-
-def circle(c, r, n=16, a0=0.0):
-    return [(c[0] + r * math.cos(a0 + 2 * math.pi * i / n), c[1] + r * math.sin(a0 + 2 * math.pi * i / n))
-            for i in range(n)]
+# Half-round stair towers: semicircle centre, outward v sign (OSM bumps). Glass drums: centre, radius.
+TOWERS = [((-18.9, -38.0), -1), ((1.85, -37.65), -1), ((-20.3, 40.0), 1), ((0.25, 40.45), 1)]
+DRUMS = [((-8.65, -35.75), 3.65), ((-10.15, 38.25), 3.75)]
+BAYS = [((-21.2, -35.6), (2.3, -35.6)), ((-1.9, 38.3), (-18.0, 38.3))]   # entrance curtain walls between towers
 
 
-def stadium(c, sgn, r=2.5, back=4.8, n=8):
-    """Half-round tower: semicircle around c on the outward side, straight sides back into the building."""
-    nx, ny = N_SE[0] * sgn, N_SE[1] * sgn
-    a = math.atan2(ny, nx)
-    arc = [(c[0] + r * math.cos(a - math.pi / 2 + math.pi * i / n), c[1] + r * math.sin(a - math.pi / 2 + math.pi * i / n))
-           for i in range(n + 1)]
-    bx, by = c[0] - nx * back, c[1] - ny * back
-    tx, ty = -ny, nx
-    return mk.ring(arc + [(bx - tx * r, by - ty * r), (bx + tx * r, by + ty * r)][::-1])
+def circle(c, r, n=16):
+    return [(c[0] + r * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
-def loft(B, lo, zlo, hi, zhi, tile, tint=(1, 1, 1)):
-    """Sloped band between two matching CCW rings (sloped glazing, vault)."""
-    b, t = B.strip(tile)
-    w = mk.TRIM["tiles"][tile]["width_m"]
-    u = 0.0
+def stadium(c, sgn, r=2.35, back=8.0, n=8):
+    """Half-round tower plan (u, v), CCW: semicircle on the outward side, straight sides back into the building."""
+    arc = [(c[0] + sgn * r * math.cos(math.pi * i / n), c[1] + sgn * r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    return arc + [(c[0] - sgn * r, c[1] - sgn * back), (c[0] + sgn * r, c[1] - sgn * back)]
+
+
+def inside(p, poly):
+    hit = False
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 > p[1]) != (y1 > p[1]) and p[0] < x0 + (p[1] - y0) * (x1 - x0) / (y1 - y0):
+            hit = not hit
+    return hit
+
+
+def on_ring(p, pts, tol=0.05, closed=True):
+    """p (u, v) lies on an edge of the (u, v) polyline pts."""
+    for a, b in zip(pts, pts[1:] + (pts[:1] if closed else [])):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]) < tol:
+            return True
+    return False
+
+
+def edges(pts):
+    """(wall in the model frame, edge midpoint in (u, v)) per edge; rings pulled MH_GAP in."""
+    w = ak.walls(ak.offset_ring(ring(pts), -MH_GAP))
+    return [(w[i], ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) for i, (a, b) in enumerate(zip(pts, pts[1:] + pts[:1]))]
+
+
+def skipped(mid):
+    """Edge hidden inside a stair tower, or replaced by an entrance curtain wall."""
+    return any(inside(mid, stadium(c, s)) for c, s in TOWERS) or any(on_ring(mid, list(b), closed=False) for b in BAYS)
+
+
+def loft(K, tag, mat, lo, zlo, hi, zhi):
+    """Sloped band between two matching CCW rings (model frame), facing out."""
     for i in range(len(lo)):
         j = (i + 1) % len(lo)
-        ex, ey = lo[j][0] - lo[i][0], lo[j][1] - lo[i][1]
-        L = math.hypot(ex, ey)
-        if L < 0.05:
+        dx, dy = lo[j][0] - lo[i][0], lo[j][1] - lo[i][1]
+        K.face(tag, mat, [(*lo[i], zlo), (*lo[j], zlo), (*hi[j], zhi), (*hi[i], zhi)], (dy, -dx, 0))
+
+
+def slope_bars(K, lo, zlo, hi, zhi, pitch=1.6, mat=BRONZE, tag="hi"):
+    """Glazing bars on a loft(): an 8 cm strip 3 cm proud of the glass every `pitch` m."""
+    rise, sl = zhi - zlo, math.hypot(LEAN, zhi - zlo)
+    for i in range(len(lo)):
+        j = (i + 1) % len(lo)
+        n_ = int(math.dist(lo[i], lo[j]) // pitch)
+        if n_ < 1:
             continue
-        U0, U1 = u / w, (u + L) / w
-        u += L
-        B.face([(*lo[i], zlo), (*lo[j], zlo), (*hi[j], zhi), (*hi[i], zhi)],
-               [(U0, b), (U1, b), (U1, t), (U0, t)], tint, facing=(ey, -ex, 0.2 * L))
+        w, wi = ak.Wall(lo[i], lo[j]), ak.Wall(hi[i], hi[j])
+        nn = (w.n[0] * rise / sl, w.n[1] * rise / sl, LEAN / sl)
+        for m in range(1, n_ + 1):
+            p = [*w.p(w.L * m / (n_ + 1), 0, 0)[:2], zlo]
+            q = [*w.p(w.L * m / (n_ + 1), -LEAN, 0)[:2], zhi]          # straight up the slope
+            s_ = (q[0] - wi.a[0]) * wi.t[0] + (q[1] - wi.a[1]) * wi.t[1]
+            if not 0.1 < s_ < wi.L - 0.1:                               # past a mitred corner
+                continue
+            pts = [[c + nn[k] * 0.03 + s * (*w.t, 0)[k] * 0.04 for k, c in enumerate(e)]
+                   for e, s in ((p, -1), (p, 1), (q, 1), (q, -1))]
+            K.face(tag, mat, pts, nn)
 
 
-def terrace_storey(B, ring, z0, z1, slope=1.2):
-    """Setback storey: cream upstand, sloped glazing leaning in, dark fascia, roof."""
-    inner = mk.offset_ring(ring, -slope)
-    mk.extrude(B, ring, [(z0, z0 + 0.9, "cream_precast", WARM)], roof=None)
-    B.ribbon(ring, inner, z0 + 0.9, "cream", up=True)
-    loft(B, inner, z0 + 0.9, mk.offset_ring(ring, -slope - 1.3), z1 - 0.7, "glass_blue", (0.85, 0.9, 1.0))
-    top = mk.offset_ring(ring, -slope - 1.3)
-    mk.extrude(B, top, [(z1 - 0.7, z1, "dark_band", (0.75, 0.6, 0.5))], roof="roof_membrane")
+def storey_f1(K):
+    """F1: glazing recessed behind cream piers under a deep cream band; patio edges get a coping."""
+    win = ak.walls(ak.offset_ring(ak.offset_ring(ring(R1), -MH_GAP), -RECESS))
+    for i, (w, mid) in enumerate(edges(R1)):
+        if skipped(mid):
+            continue
+        g = win[i]
+        w.quad(K, "lo_only", DARK, 0, w.L, Z1, SOFFIT)
+        g.quad(K, "md", DARK, 0, g.L, Z1, SOFFIT)
+        K.face("md", CREAM, [w.p(0, 0, SOFFIT), w.p(w.L, 0, SOFFIT), g.p(g.L, 0, SOFFIT), g.p(0, 0, SOFFIT)], (0, 0, -1))
+        for u0, u1 in ak.spaced(g.L, 0.06, 1.5, 0.3):
+            g.box(K, "md", BRONZE, u0, u1, Z1, SOFFIT, 0, 0.06)
+        if g.L > 1.0:
+            g.box(K, "md", BRONZE, 0, g.L, 2.35, 2.42, 0, 0.05)                    # transom
+        for u0, u1 in ak.spaced(w.L, 0.6, 7.5, 0.8):
+            w.box(K, "md", CREAM, u0, u1, Z1, SOFFIT + 0.05, -RECESS, -0.03)       # piers (top hidden in the band)
+        w.quad(K, "lo", CREAM, 0, w.L, SOFFIT, Z2)
+        if not on_ring(mid, R2):                                                    # patio edge: coping
+            w.box(K, "hi", BRONZE, -0.02, w.L + 0.02, Z2 - 0.12, Z2 + 0.06, -0.3, 0.04, back=True)
+
+
+def storey_f2(K):
+    """F2: cream wall with a recessed ribbon window; a coping where no F3 wall continues the face."""
+    for w, mid in edges(R2):
+        if skipped(mid):
+            continue
+        ops = [(0.6, w.L - 0.6, *RIB)] if w.L > 2.4 else []
+        ak.punched(K, w, Z2, Z3, CREAM, ops, DARK, depth=0.15, mullion=1.5, frame=BRONZE, sill=CREAM)
+        if not on_ring(mid, R3):
+            w.box(K, "hi", BRONZE, -0.02, w.L + 0.02, Z3 - 0.1, Z3 + 0.25, -0.3, 0.04, back=True)
+
+
+def terrace(K, pts, z0, z_top):
+    """F3/F4: cream upstand, glazing leaning in by LEAN, bronze fascia, flat roof."""
+    zs, zf = z0 + UPSTAND, z_top - FASCIA
+    for w, mid in edges(pts):
+        if not skipped(mid):
+            w.quad(K, "lo", CREAM, 0, w.L, z0, zs)
+    outer = ak.offset_ring(ring(pts), -MH_GAP)
+    inner = ak.offset_ring(outer, -LEAN)
+    loft(K, "lo", GLASS, outer, zs, inner, zf)
+    slope_bars(K, outer, zs, inner, zf)
+    ak.prism(K, inner, zf, z_top, BRONZE)
+    K.poly("lo", ROOF, inner, z_top)
+
+
+def towers_drums(K):
+    for c, s in TOWERS:
+        ak.prism(K, ring(stadium(c, s)), 0, TOWER_TOP, CONC, CONC)
+    for c, r in DRUMS:
+        cyl = ring(circle(c, r))
+        ak.prism(K, cyl, 0, DRUM_TOP, GLASS)
+        ak.prism(K, ring(circle(c, r + 0.15)), DRUM_TOP, DRUM_TOP + 0.75, SILVER, ROOF)   # top clear of the F3 roof
+        for w in ak.walls(cyl):                                     # a mullion per facet, 5 transoms
+            w.box(K, "md", SILVER, -0.04, 0.04, 0, DRUM_TOP, 0, 0.08)
+            for z in (0.05, 2.9, 5.5, 8.1, 10.7):
+                w.box(K, "md", SILVER, 0.04, w.L - 0.04, z, z + 0.08, 0, 0.06)
+        m = L(*c)
+        ak.prism(K, mk.rect(m[0], m[1], 0.16, 0.16), DRUM_TOP + 0.6, DRUM_TOP + 3.6, SILVER, SILVER, tag="hi")   # mast
+    for a, b in BAYS:
+        w = ak.Wall(L(*a), L(*b))
+        ak.curtain(K, w, 0, BAY_TOP, GLASS, SILVER, mullion=1.5, transoms=[SOFFIT, 6.6, 9.8])
+        w.box(K, "md", SILVER, 0, w.L, BAY_TOP, BAY_TOP + 0.15, -0.6, 0.12, back=True)
+
+
+def vault(half_w, half_l=15.75, c=(-9.25, 2.0), n=8):
+    """Stadium ring (model frame) of the F4 vault skylight, long axis along v."""
+    pts = [(c[0] + half_w * math.cos(math.pi * i / n), c[1] + half_l + half_w * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    pts += [(c[0] - half_w * math.cos(math.pi * i / n), c[1] - half_l - half_w * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    return ring(pts)
+
+
+def roofs(K):
+    K.poly("lo", ROOF, ak.offset_ring(ring(R2), -MH_GAP), Z3)
+    K.poly("lo", ROOF, ak.offset_ring(ring(PATIO), -MH_GAP), Z2 + 0.01)
+    # Vault skylight over the atria: 8.5 x 40 m, ridge 20.3 m [lidar, satellite].
+    v0, v1, v2 = vault(4.25), vault(3.1), vault(1.3)
+    ak.prism(K, v0, ROOF4, ROOF4 + 0.4, BRONZE)
+    loft(K, "lo", GLASS, v0, ROOF4 + 0.4, v1, ROOF4 + 2.0)
+    loft(K, "lo", GLASS, v1, ROOF4 + 2.0, v2, ROOF4 + 2.9)
+    K.poly("lo", GLASS, v2, ROOF4 + 2.9)
+    # Glass dome and pyramid skylight on the NE wing's F2 roof [satellite, lidar].
+    d = (33.8, 2.4)
+    ak.prism(K, ring(circle(d, 4.2, 12)), Z3, Z3 + 0.5, BRONZE)
+    prof = [(4.2, 0.5), (3.6, 1.7), (2.4, 2.8), (0.9, 3.3)]
+    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+        loft(K, "lo", GLASS, ring(circle(d, r0, 12)), Z3 + z0, ring(circle(d, r1, 12)), Z3 + z1)
+    K.poly("lo", GLASS, ring(circle(d, 0.9, 12)), Z3 + 3.3)
+    p = L(32.8, 20.8)
+    ak.skylight(K, mk.rect(p[0], p[1], 7.0, 7.0, GRID_DEG), Z3, 0.4, GLASS, BRONZE, rise=2.0, tag="lo")
+    # Raised roof block on the NE wing (10.8 m) [lidar].
+    ak.prism(K, ring([(28.0, 7.0), (37.2, 7.0), (37.2, 13.0), (28.0, 13.0)]), Z3, 10.8, MECH, ROOF)
+    # Rooftop units on the F4 roof [satellite, lidar; sizes inferred].
+    for u, v, a, b, h in [(3.0, -15.0, 5.0, 3.0, 1.1), (-16.0, -15.0, 2.2, 2.2, 0.9), (0.0, 20.0, 2.2, 2.2, 0.9),
+                          (-20.0, 12.0, 3.0, 1.8, 0.8), (2.0, 5.0, 1.8, 1.8, 0.8), (-27.0, -20.0, 2.0, 1.5, 0.7)]:
+        q = L(u, v)
+        ak.prism(K, mk.rect(q[0], q[1], a, b, GRID_DEG), ROOF4, ROOF4 + h, MECH, MECH, tag="hi")
+    # Rail along the open SE and NE edges of the patio.
+    rail = ak.offset_ring(ring(PATIO), -0.3)
+    ak.railing(K, rail[:3], Z2 + 0.01, SILVER)
 
 
 def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-    f1, f2 = (mk.offset_ring(mk.ring(r), -MH_GAP) for r in (F1, F2))
-    f3, f4 = (mk.ring(r) for r in (F3, F4))
-    # F1: dark glazing recessed 1.5 m behind the column line, under a deep cream band (photos);
-    # no sill at z = 0 so nothing is coplanar with the viewer's ground.
-    f1in = mk.offset_ring(f1, -1.5)
-    mk.extrude(B, f1in, [(Z[0], 3.2, "curtain_grey", (0.8, 0.8, 0.8))], roof=None)
-    B.ribbon(f1, f1in, 3.2, "white", up=False)
-    mk.extrude(B, f1, [(3.2, Z[1], "cream_precast", WARM)], roof="roof_membrane", rng=rng, jit=(0.95, 1.0))
-    # F2: cream band, continuous blue ribbon window, cream band (SE wing in the photos).
-    mk.extrude(B, f2, [(Z[1], 5.2, "cream_precast", WARM), (5.2, 7.6, "glass_blue", (0.8, 0.85, 0.9)),
-                       (7.6, Z[2], "cream_precast", WARM)], roof="roof_membrane", rng=rng, jit=(0.94, 1.0))
-    terrace_storey(B, f3, Z[2], Z[3])
-    terrace_storey(B, f4, Z[3], Z[4])
-    # Oval vault skylight over the two atria (satellite).
-    c, ax, a, bb = (-4.7, -2.1), math.radians(-59.3), 20.0, 5.2
-
-    def oval(da, db, n=20):
-        ca, sa = math.cos(ax), math.sin(ax)
-        return mk.ring([(c[0] + (a - da) * math.cos(t) * ca - (bb - db) * math.sin(t) * sa,
-                         c[1] + (a - da) * math.cos(t) * sa + (bb - db) * math.sin(t) * ca)
-                        for t in (2 * math.pi * i / n for i in range(n))])
-    mk.extrude(B, oval(0, 0), [(Z[4], Z[4] + 0.4, "metal_light")], roof=None)
-    loft(B, oval(0, 0), Z[4] + 0.4, oval(1.5, 2.6), Z[4] + 1.8, "glass_blue")
-    loft(B, oval(1.5, 2.6), Z[4] + 1.8, oval(2.2, 4.4), SKY_TOP, "glass_blue")
-    B.poly(oval(2.2, 4.4), SKY_TOP, "glass_black")
-    # Glass dome and pyramid skylight on the F2 roof (satellite).
-    d0 = circle((28.5, 18.4), 4.2, 12)
-    mk.extrude(B, d0, [(Z[2], Z[2] + 0.5, "metal_light")], roof=None)
-    loft(B, d0, Z[2] + 0.5, circle((28.5, 18.4), 3.0, 12), Z[2] + 1.8, "glass_blue")
-    loft(B, circle((28.5, 18.4), 3.0, 12), Z[2] + 1.8, circle((28.5, 18.4), 1.2, 12), Z[2] + 2.5, "glass_blue")
-    B.poly(circle((28.5, 18.4), 1.2, 12), Z[2] + 2.5, "glass_black")
-    sq = mk.rect(18.7, 34.0, 8.0, 8.0, 29.5)
-    mk.extrude(B, sq, [(Z[2], Z[2] + 0.4, "metal_light")], roof=None)
-    loft(B, sq, Z[2] + 0.4, mk.rect(18.7, 34.0, 0.6, 0.6, 29.5), Z[2] + 2.4, "glass_blue")
-    # Entrance bays between the stair towers: glass curtain wall from the ground up to the F3
-    # fascia, standing forward of the F3 terrace (SE photos; NW bay mirrored).
-    for (wa, wb), sgn, (ta, tb) in ((((-22.9, -51.5), (39.5, -16.4)), 1, (TOWERS[0][0], TOWERS[1][0])),
-                                    (((-57.7, 11.0), (4.5, 46.0)), -1, (TOWERS[3][0], TOWERS[2][0]))):
-        el = math.dist(wa, wb)
-        ed = ((wb[0] - wa[0]) / el, (wb[1] - wa[1]) / el)        # F1 wall edge: towers projected onto it
-        pa, pb = (tuple(wa[k] + ed[k] * ((t[0] - wa[0]) * ed[0] + (t[1] - wa[1]) * ed[1]) for k in (0, 1)) for t in (ta, tb))
-        W = mk.Wall(B, pa, pb)
-        W.quad(2.5, W.L - 2.5, Z[0], Z[2], "glass_blue", off=0.05, tint=(0.7, 0.75, 0.85))
-        u = ((pb[0] - pa[0]) / W.L, (pb[1] - pa[1]) / W.L)
-        bay = mk.ring([tuple(p[k] + u[k] * e - N_SE[k] * sgn * d for k in (0, 1))
-                       for p, e, d in ((pa, 2.5, -0.05), (pb, -2.5, -0.05), (pb, -2.5, 2.6), (pa, 2.5, 2.6))])
-        mk.extrude(B, bay, [(Z[2], Z[3] - 0.7, "glass_blue", (0.8, 0.85, 0.9)), (Z[3] - 0.7, Z[3], "dark_band", (0.75, 0.6, 0.5))],
-                   roof="roof_membrane")
-    # Stair towers (light concrete) and glass entrance drums.
-    for c0, sgn in TOWERS:
-        mk.prism(B, stadium(c0, sgn), 0.0, TOWER_TOP, "concrete", top="concrete", tint=CONC)
-    for c0, r in DRUMS:
-        mk.prism(B, circle(c0, r, 16), 0.0, DRUM_TOP, "glass_blue", top="metal_light", tint=(0.75, 0.8, 0.9))
-        mk.extrude(B, circle(c0, r + 0.15, 16), [(DRUM_TOP, DRUM_TOP + 0.5, "metal_light")], roof="roof_membrane")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint[CREAM] = (0.95, 0.93, 0.89)
+    K.tint[CONC] = (0.93, 0.92, 0.9)
+    storey_f1(K)
+    storey_f2(K)
+    terrace(K, R3, Z3, Z4)
+    terrace(K, R4, Z4, ROOF4)
+    towers_drums(K)
+    roofs(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         name="MacEwan Student Centre", storeys=4, notes="F1/F2 ring from OSM, F3-F4 from UCalgary plan outlines; roof 17.7 m from City of Calgary 3D Buildings, other heights from SE photos")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="MacEwan Student Centre", storeys=4,
+                  notes="OSM footprint; storey rings and heights from the NRCan HRDEM 1 m DSM (2020) and Esri "
+                        "imagery; facades from Google Street View (2022, 2026). See refpack/REFS.md")
 
 
 if __name__ == "__main__":

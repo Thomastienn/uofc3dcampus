@@ -10,6 +10,50 @@ plans in `plans/`. **[inferred]** = deduced, not seen. Check inferred items befo
 Model frame everywhere: metres, +X east, +Y north, origin = vertex-mean centroid of OSM
 way/539331376 (51.0774536, -114.1298882), same projection as `models/_variants/TFDL_hq/build.py`.
 
+## 2026 remodel (archkit, `../build.py`): what the model uses
+
+Marks: [seen] photo/Street View, [plan] floor plan, [lidar] NRCan HRDEM 1 m (2020), [sat] Esri
+World Imagery (post-2021: MacKimmie already reclad), [inferred] not seen.
+
+Sources added in this pass (view only, see `../refs/SOURCES.md`): Google Street View panoramas by
+UC Geospatial dated **Jun 2026** (W quad, SW plaza), **Jul 2026** (N plaza) and **Sep 2026** (E
+laneway); Esri z19 tiles; HRDEM LiDAR. No renovation of TFDL since 2011 was found; the 2026 panoramas
+match the 2011-2015 photos (only the surroundings changed: MacKimmie Tower/Block reclad 2021).
+Street View worked for W, N, NW and E; there is no coverage S or SW (Craigie Hall side).
+
+Heights [lidar]: datum 1108.34 m asl; model z = 0 = datum + 1.0 (W plaza; ground E +0.6, SE 0.0,
+so walls start at z = -0.6). LiDAR has crane jibs over the roof (MacKimmie works in 2020): ignored.
+
+| Part | Outline | z (model) | Mark |
+|---|---|---|---|
+| Podium (NW wing, SW strip, S lip) | OSM ring split at the tower faces | roof 11.0, parapet 11.6 | [lidar 12.1] |
+| Podium storeys F01/F02 | | F02 at 5.5 | [inferred] |
+| Tower F03-F06 | plan rectangle 33.8 x 104.8 m | F03 11.0, 15.6, 20.15, 24.7, roof 29.3, coping 29.6 | [lidar 30.3, plan] |
+| Penthouse (P1 main block) | P1 polygon 26 x 24 m | 29.3-33.7 | [plan, lidar 34.7] |
+| SE stair/elevator core | P1 polygon | to 34.2 | [plan, lidar 35] |
+| N mechanical box | P1 polygon 3 x 18 m | to 31.7 | [plan, lidar 32.5] |
+| Twin white ducts N and S of the penthouse, W side | traced from the satellite | 29.9-31.2 | [sat], position +-2 m |
+| Level-02 pedway to MacKimmie Block | plan F02 | 5.1-9.8 | [plan, seen sv_E5] |
+
+Faces as modelled:
+- **Tower, all faces** [seen ref1, sv_W, sv_E4]: F04-F06 random vertical strips of white panels,
+  deep-blue and light-blue glass in 0.875 m multiples, new run per storey; F03 is a continuous
+  light glass band; mullions every ~1.75 m and slab-edge transoms; thin white fins at the edges of
+  most glass strips (very visible on the E face, Sep 2026). The pattern is random, not traced.
+- **Tower to grade**: whole E face, the E 6.6 m of the N face, the E 13 m of the S face [plan, seen
+  ref1, sv_E]: the same pattern on F01-F02. Loading dock on the E laneway: not seen, not modelled.
+- **Entrance** (W face between wing and SW strip) [seen sv_W]: 2-storey glazed atrium, flat white
+  canopy at 4.2 m projecting 2.6 m, two door pairs.
+- **NW wing NW/NE faces** [seen ref1, sv_N]: 2-storey clear curtain wall, mullions 1.5 m, F02 slab band.
+- **NW wing W face + W 20 m of S face** [seen sv_W2, sv_NW2]: glass behind a stainless woven-mesh
+  screen 1.1 m proud, 4.5 m to 12.1 m, 6 m bays with dark joints and outriggers. Mesh is modelled
+  opaque (ribbed silver), the real one is see-through.
+- **SW strip (cream precast)** [seen sv_W, sv_W2]: one tall storey, two vertical slot windows on
+  the N face, blank elsewhere. The lower stone block with vertical fins S of it in sv_W2 is
+  **Craigie Hall**, not TFDL (LiDAR: ~9.5 m mass W of the OSM edge). Red banners/signage skipped.
+- **S lip and SW face** [inferred]: blank cream precast (no photo; abuts Craigie Hall G).
+- **Roofs** [sat]: grey membrane, metal copings.
+
 ## Photos
 
 Committable (free licence). ref1-ref4 already live in `../refs/` and are not copied here.
@@ -136,7 +180,7 @@ From N to S [seen, cambridge_2, ucalgary_6775, artychan_front, aerial]:
    carries **3 red vertical banners** near the N end [seen]. Vertical slot windows face the
    entrance [seen, kasian_4].
 4. **Lower block** further S: grey precast, about 1.5 storeys, with a dark vertical-slat screen
-   [seen, artychan_front]. Its exact extent along edges 15-17 is unseen.
+   [seen, artychan_front]. 2026 pass: this is Craigie Hall, outside the TFDL footprint (LiDAR).
 5. **Tower W face above the podium:** 4 storeys of a random vertical-strip pattern. Strips are
    white opaque panels and blue-tinted vision glass, in random widths (a 1.75 m module per
    TFDL_hq), staggered so no two storeys align. The lowest tower storey (F03) is mostly glass

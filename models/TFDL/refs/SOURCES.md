@@ -8,10 +8,22 @@ All downscaled to max 768 px on the long side.
 | ref2_quad.jpg | https://commons.wikimedia.org/wiki/File:TFDL_Quad_UofC.jpg | Shahroze | CC BY-SA 4.0 |
 | ref3_jgcab.jpg | https://commons.wikimedia.org/wiki/File:UCalgaryTFDL.jpg | Jgcab | CC BY-SA 4.0 |
 | ref4_oclc.jpg | https://www.flickr.com/photos/oclcpar/4352164244 | OCLC Research (photo by Günter Waibel) | CC BY 2.0 |
-| view_only/vo1_mdv.jpg | https://www.flickr.com/photos/m_d_v_c_a/5401511282 | MDV | CC BY-NC-ND 2.0, view only, not committed |
 
 ref4 is a construction-site photo: the long facade under construction (top)
-and the architect's rendering on the hoarding. vo1 shows the white fins on a
-long facade. Neither has a fitted camera.
+and the architect's rendering on the hoarding. It has no camera.
+
+Cameras: ref1 and ref2 reuse the old model's fits; ref3 was placed by eye
+(from the WNW, elevated terrace).
+
+## View only (not committed, in `view_only/`, gitignored)
+
+| What | Source | Credit | Used for |
+|---|---|---|---|
+| sv_W, sv_W2, sv_N, sv_E, sv_E4, sv_E5, sv_NW2 | Google Maps Street View (UC Geospatial panoramas, Jun-Sep 2026) | UC Geospatial / Google | W entrance, mesh screen, cream block, N face, E-face fins, pedway |
+| sat_z19.jpg | Esri World Imagery tiles, zoom 19 | Esri, Maxar, Earthstar Geographics | roof layout, ducts, roof colour |
+| lidar.npz, lidar_heights.txt, lidar.png | NRCan HRDEM 1 m LiDAR (2020), via `models/_tools/lidar_heights.py` | Natural Resources Canada, Open Government Licence - Canada | every height |
+| vo1_mdv | https://www.flickr.com/photos/m_d_v_c_a/5401511282 | MDV, CC BY-NC-ND 2.0 | fins on a long face (older pass) |
+
+Floor plans: UCalgary wayfinding plans (`data/TFDL.json`), derived plots only in `refpack/plans/`.
 
 Footprint: OpenStreetMap way/539331376, (c) OpenStreetMap contributors, ODbL.

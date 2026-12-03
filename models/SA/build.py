@@ -1,184 +1,210 @@
-"""SA (Science A) mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""SA (Science A) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
+Matches the 2025-26 envelope restoration (Street View, June-July 2026): white restored precast
+panels, recessed bay columns of light grey spandrel panels and new windows, thin dark eave.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/SA/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: SA.blend, SA.glb (hi), SA_md.glb, SA_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
+REFS = 1                         # committable reference photos in refs/
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
+# ref1 (614x768, pre-restoration but same massing): from an upper floor of Earth Sciences, NNW.
+# Points: 3rd-storey block top corners, NW roof line and lower sills at bays 0, 4, 8, 11.
 REF1_SIZE = (614, 768)
-# ref1 (614x768): from an upper floor of Earth Sciences, ~110 m NNW, looking SSE at the NW face.
-# Points: 3rd-storey block top corners, NW parapet line and lower window sills at bays 0, 4, 8, 11
-# (bay centres u = 2.38, 21.39, 40.40, 54.67 m from the NE corner).
 REF1_PTS = [((14.96, 41.11, 13.0), (98.2, 628.9)), ((2.25, 33.75, 13.0), (230.2, 628.9)),
             ((17.49, 44.09, 9.0), (76.7, 663.2)), ((0.96, 34.70, 9.0), (246.8, 663.2)),
             ((-15.57, 25.32, 9.0), (431.0, 663.2)), ((-27.98, 18.28, 9.0), (577.1, 663.2)),
             ((17.49, 44.09, 0.8), (76.7, 745.5)), ((-27.98, 18.28, 0.8), (577.1, 745.5)),
             ((0.96, 34.70, 0.8), (246.8, 745.5))]
-# View-only SE cameras (cmps go to renders/view_only/): hand-set to the UCalgary restoration
-# rendering (1920x768, from the S lawn) and the 2014 entrance photo.
-VO_CAMERAS = {"vo_se_rendering": (((-24.0, -80.0, 1.6), (-8.0, -26.0, 4.0), 20.0), (960, 384))}
 CAMERAS = {"ref1_jgcab_ms": (mk.fit_camera([w for w, _ in REF1_PTS], [p for _, p in REF1_PTS], REF1_SIZE,
                                            guess=((-62.0, 114.0, 28.0), (-7.5, 30.1, 35.3), 56.0)), REF1_SIZE)}
-
+# Street View (UC Geospatial panos, Jun-Jul 2026), 1280x800 screenshots; z = ground + 2.5 m
+VIEWS = {"vo_sv_se": ak.sv_cam(10.5, -41.3, 2.5, 318, 8, 55, (1280, 800)),
+         "vo_sv_ne": ak.sv_cam(10.5, -41.3, 2.5, 20, 8, 60, (1280, 800)),
+         "vo_sv_ent": ak.sv_cam(-18.6, -53.2, 2.5, 330, 10, 70, (1280, 800)),
+         "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 210.0), (768, 768))}   # vs Esri z20, 120 m
+LO_MERGE = {"cf_metal_silver": "cf_metal_white", "cf_mullion_silver": "cf_metal_white",
+            "cf_trim_dark": "cf_roof_white", "cf_rooftop_mech": "cf_roof_white",
+            "cf_glass_skylight": "cf_glass_dark"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Science A (1960). Two storeys over a basement on the OSM footprint under a thin projecting
-# roof slab, plus on the roof: an opaque precast 3rd-storey block at the NE end and two parallel
-# gabled greenhouse ranges (rooms 310A-D along the NW edge, and the F03 "SW arm" behind it),
-# seen in ref1 and the Esri satellite. The strip between the ranges is main roof with units.
-STOREY = 4.2                    # lab floor-to-floor; 2 storeys seen in ref1, vo photos, rendering
-N = 2
-Z_WALL = 8.6                    # top of the facade under the roof slab
-Z_ROOF = 9.0                    # top of the roof slab (ref1 fit: roof line 9.0)
-EAVE = 1.0                      # slab overhang [seen rendering, vo entrance photo]
-Z3 = 12.6                       # 3rd storey block roof; parapet top 13.0 (ref1 fit)
-GH_EAVE, GH_RIDGE = 11.4, 12.9  # NW greenhouse range [ref1]
-G2_EAVE, G2_RIDGE = 10.9, 12.2  # 2nd range [ref1: top 0.7 m above the NW range ridge line]
-Z_TIER = 14.0                   # raised rear tier of the block, louvred NW face [seen ref1]
-HEIGHT = 16.4                   # penthouse top [ref1 ~16.5]; City LiDAR max 1123.33 m ASL puts
-                                # storey 01 at ~1106.9 m ASL (ST next door: 1106.5 m)
-PIER = (0.93, 0.92, 0.88)       # light precast piers (ref1 beige in low sun, vo white-grey)
-SPANDREL = (0.62, 0.68, 0.72)   # blue-grey spandrel panel under each window [seen vo, rendering]
-BAY = 4.75                      # bay pitch on the long faces, from ref1 (16 bays on the NW face)
+# z = 0: storey 01 floor = SE grade at the main entrance (NRCan LiDAR datum + 3.6 m). The NW
+# side (parking) lies 3.6 m lower, so the basement storey is exposed there [lidar].
+ZB = -3.6                        # NW grade = bottom of the walls
+ZW = 8.5                         # top of the facade under the eave soffit
+Z_ROOF = 8.9                     # eave top / main roof [lidar 8.8-8.9]
+EAVE = 0.9                       # eave overhang [seen SV 2026]
+BAY, COL = 4.75, 2.3             # bay pitch; recessed column width [SV: column ~ pier width]
+DEPTH = 0.15                     # column recess behind the white panels
+ROWS = [(0.9, 3.4), (5.4, 7.6)]  # window sill/head per storey [SV]
+B1_ROW = (-2.8, -0.7)            # basement windows, NW face only [inferred from lidar grade]
+WHITE, GREY, GLASS, FRAME = "cf_metal_white", "cf_metal_silver", "cf_glass_dark", "cf_mullion_silver"
+MECH, ROOF, TRIM, SKY = "cf_rooftop_mech", "cf_roof_white", "cf_trim_dark", "cf_glass_skylight"
+NWN = (-0.4955, 0.8686)          # outward normal of the NW face
 
-# F03 cores (319X, 332X, 343Y) sit over the same cores on 01/02/B1 (141X, 132V, 143Y); the
-# rings below come from the F03 outline (hand-placed on the cores, within 0.15 m of layout.json).
-GH = [(2.25, 33.75), (5.96, 27.18), (-27.97, 7.99), (-31.68, 14.55)]   # 310A-D, NW range
-D = (0.8703, 0.4926)            # long axis (ENE); NWN = (-0.4926, 0.8703) across
-A2 = (-23.54, -9.69)            # SE-SW corner of the F03 "SW arm" = 2nd greenhouse range
-G2_LEN, LINK_LEN, G2_W = 36.0, 7.9, 9.7   # glass length [satellite], opaque link to the block
-BLOCK = [(14.96, 41.11), (2.14, 33.86), (19.61, 3.22), (32.43, 10.47)]  # NE 3rd storey block
-NW = (-0.4926, 0.8696)          # outward normal of the NW long face
+# building frame: u from the S corner along the long axis (NE), v across (NW)
+S, A = (-40.62, -41.27), math.radians(29.7)
+D, N = (math.cos(A), math.sin(A)), (-math.sin(A), math.cos(A))
 
 
-def along(t, s):
-    """Point t m along the 2nd range axis from A2 and s m across it (towards NW)."""
-    return (A2[0] + D[0] * t - D[1] * s, A2[1] + D[1] * t + D[0] * s)
+def uv(u, v):
+    return (S[0] + D[0] * u + N[0] * v, S[1] + D[1] * u + N[1] * v)
 
 
-def gable(B, ring, z_eave, z_ridge, tile, end):
-    """Glass gable roof on a rectangle ring whose first edge is a short end (CCW)."""
-    p = [(x, y, z_eave) for x, y in ring]
-    m0 = ((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2, z_ridge)
-    m1 = ((p[2][0] + p[3][0]) / 2, (p[2][1] + p[3][1]) / 2, z_ridge)
-    b, t = B.strip(tile)
-    L = ((p[2][0] - p[1][0]) ** 2 + (p[2][1] - p[1][1]) ** 2) ** 0.5 / mk.TRIM["tiles"][tile]["width_m"]
-    B.face([p[1], p[2], m1, m0], [(0, b), (L, b), (L, t), (0, t)], facing=(0, 0, 1))
-    B.face([p[3], p[0], m0, m1], [(0, b), (L, b), (L, t), (0, t)], facing=(0, 0, 1))
-    for tri in ([p[0], p[1], m0], [p[2], p[3], m1]):
-        B.face(tri, B.uv_flat(end, tri))
+def box(u0, u1, v0, v1):
+    """CCW ring of a building-aligned rectangle."""
+    return [uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)]
 
 
-def bays(W, tile):
-    """Bays half the pitch wide: blue-grey spandrel under a window, each storey."""
-    n = round(W.L / BAY)
-    if n < 2:
-        return
-    p = W.L / n
-    for i in range(n):
-        c = (i + 0.5) * p
-        for k in range(N):
-            z = k * STOREY
-            W.quad(c - p * 0.25, c + p * 0.25, z, z + 1.2, "neutral", off=0.04, tint=SPANDREL)
-            W.quad(c - p * 0.25, c + p * 0.25, z + 1.2, z + STOREY - 0.15, tile, off=0.04)
+def window(K, w, a, b, za, zb, o):
+    """Two-light window with a low transom: glass (md, lo_only stand-in on the face), bars."""
+    w.quad(K, "md", GLASS, a, b, za, zb, o)
+    w.quad(K, "lo_only", GLASS, a, b, za, zb, 0.04)
+    m, t = (a + b) / 2, za + 0.28 * (zb - za)
+    w.box(K, "md", FRAME, m - 0.04, m + 0.04, za, zb, o, o + 0.06)
+    w.box(K, "md", FRAME, a, m - 0.04, t - 0.03, t + 0.03, o, o + 0.05)
+    w.box(K, "md", FRAME, m + 0.04, b, t - 0.03, t + 0.03, o, o + 0.05)
+    for u0, u1, z0, z1 in ((a, a + 0.06, za, zb), (b - 0.06, b, za, zb), (a + 0.06, b - 0.06, za, za + 0.06),
+                           (a + 0.06, b - 0.06, zb - 0.06, zb)):
+        w.box(K, "hi", FRAME, u0, u1, z0, z1, o, o + 0.04)
+
+
+def facade(K, w, cols, rows):
+    """White panel wall ZB..ZW with recessed grey columns (u0, u1, z_bottom) holding windows."""
+    w.quad(K, "lo_only", WHITE, 0, w.L, ZB, ZW)
+    u, P, t, d = 0, w.p, (*w.t, 0), -DEPTH
+    for a, b, zb in cols:
+        w.quad(K, "md", WHITE, u, a, ZB, ZW)
+        w.quad(K, "md", WHITE, a, b, ZB, zb)
+        w.quad(K, "lo_only", GREY, a, b, zb, ZW, 0.02)
+        K.face("md", WHITE, [P(a, 0, zb), P(a, d, zb), P(a, d, ZW), P(a, 0, ZW)], t)
+        K.face("md", WHITE, [P(b, 0, zb), P(b, d, zb), P(b, d, ZW), P(b, 0, ZW)], tuple(-c for c in t))
+        K.face("md", WHITE, [P(a, 0, zb), P(b, 0, zb), P(b, d, zb), P(a, d, zb)], (0, 0, 1))
+        w.quad(K, "md", GREY, a, b, zb, ZW, d)
+        for za, zz in rows:
+            if za >= zb:
+                window(K, w, a + 0.1, b - 0.1, za, zz, d + 0.03)
+        u = b
+    w.quad(K, "md", WHITE, u, w.L, ZB, ZW)
+
+
+def bays(L):
+    n = max(1, round(L / BAY))
+    return [((i + 0.5) * L / n - COL / 2, (i + 0.5) * L / n + COL / 2) for i in range(n)]
+
+
+def entrance(K, w):
+    """Main entrance (3rd bay from the S corner): storefront, canopy, coloured glass mosaic above."""
+    a, b = 0.6, w.L - 0.6
+    ak.punched(K, w, ZB, ZW, WHITE, [(a, b, 0.0, 3.2, GLASS)], GLASS, depth=0.2, mullion=(b - a) / 3, frame=FRAME)
+    ak.canopy(K, w, a - 0.5, b + 0.5, 3.5, 2.2, WHITE, thick=0.25)
+    cols = [(0.85, 0.18, 0.14), (0.97, 0.78, 0.15), (0.95, 0.5, 0.15), (0.25, 0.45, 0.8), (0.35, 0.65, 0.35),
+            (1.0, 1.0, 1.0)]
+    nu, nz, z0, z1 = 4, 6, 3.9, 8.2
+    for i in range(nu):
+        for j in range(nz):
+            with K.tinted(cols[(i * 7 + j * 3) % len(cols)]):
+                w.quad(K, "lo", WHITE, a + i * (b - a) / nu, a + (i + 1) * (b - a) / nu,
+                       z0 + j * (z1 - z0) / nz, z0 + (j + 1) * (z1 - z0) / nz, 0.03)
+    for i in range(1, nu):                             # mosaic frame bars
+        uc = a + i * (b - a) / nu
+        w.box(K, "hi", FRAME, uc - 0.03, uc + 0.03, z0, z1, 0.03, 0.08)
+
+
+def greenhouse(K, ring4, eave, rise):
+    """Glass range: glazed walls with bars (curtain), gable glass roof with ridge along a -> b."""
+    for w in ak.walls(ring4):
+        ak.curtain(K, w, Z_ROOF, eave, SKY, FRAME, mullion=1.5, bar=(0.06, 0.08))
+    ak.pitched(K, ring4, eave, rise, SKY, end=SKY)
+    a, b, c, d = ring4
+    ridge = ak.Wall(((a[0] + d[0]) / 2, (a[1] + d[1]) / 2), ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2))
+    ridge.box(K, "hi", FRAME, 0, ridge.L, eave + rise, eave + rise + 0.12, -0.08, 0.08, back=True)
 
 
 def build():
-    fp = mk.ring(O["osm_footprint"])
-    B = mk.Builder()
-    rng = random.Random(1)
-    # main block: precast piers with glazed bays, thin roof slab overhanging all round
-    mk.extrude(B, fp, [(0, Z_WALL, "cream_precast", PIER)], roof=None, rng=rng, jit=(0.95, 1.0))
-    # plinth: grade falls to ~1.8 m below storey 01 at the W corner (City LiDAR 1105.1 m) [inferred]
-    mk.extrude(B, fp, [(-2.0, 0, "neutral", (0.62, 0.62, 0.6))], roof=None)
-    eave = mk.offset_ring(fp, EAVE)
-    mk.extrude(B, eave, [(Z_WALL, Z_ROOF, "neutral", (0.55, 0.56, 0.58))], roof="roof_membrane")
-    B.ribbon(eave, fp, Z_WALL, "white", up=False)
-    walls = mk.walls(B, fp)
-    se = max(walls, key=lambda w: w.L if w.n[1] < -0.5 else 0)                  # SE long face
-    # SE main entrance in the 3rd bay from the S corner [seen vo, rendering; plan notch]: the OSM
-    # vertex there leaves a 4.25 m wall, which gets storefront and canopy under a coloured glass
-    # mosaic over the upper storey (neutral tile tinted per pane)
-    ent = min(walls, key=lambda w: (w.p(w.L / 2, 0, 0)[0] + 30.55) ** 2 + (w.p(w.L / 2, 0, 0)[1] + 35.55) ** 2)
-    for W in walls:
-        if W is not ent:
-            bays(W, "curtain_grey")
-    u0, u1 = ent.L / 2 - 1.35, ent.L / 2 + 1.35
-    ent.quad(u0, u1, 0, 3.4, "storefront", off=0.04, fit=True)
-    ent.box(u0 - 0.8, u1 + 0.8, 3.4, 3.75, 0.0, 2.6, "white")
-    cols = [(0.85, 0.22, 0.16), (0.95, 0.8, 0.25), (0.3, 0.62, 0.36), (0.26, 0.45, 0.8), (0.95, 0.95, 0.95)]
-    nu, nz = 4, 6
-    for a in range(nu):
-        for b in range(nz):
-            za = 3.9 + b * (8.3 - 3.9) / nz
-            ua = u0 + a * (u1 - u0) / nu
-            ent.quad(ua, ua + (u1 - u0) / nu, za, za + (8.3 - 3.9) / nz, "neutral", off=0.05,
-                    tint=cols[rng.randrange(len(cols))])
-    # 2nd entrance [plan notch]: SE face near the E end
-    se.quad(se.L - 14.0, se.L - 9.5, 0, 3.0, "storefront", off=0.07)
-    # 3rd storey NE block: blank precast on the NW face [seen ref1], punched elsewhere [inferred]
-    blk = mk.ring(BLOCK)
-    link = mk.ring([along(G2_LEN, 0), along(G2_LEN + LINK_LEN, 0), along(G2_LEN + LINK_LEN, G2_W),
-                    along(G2_LEN, G2_W)])
-    for r in (blk, link):
-        for W in mk.walls(B, r):
-            blank = W.n[0] * NW[0] + W.n[1] * NW[1] > 0.95 or r is link
-            W.quad(0, None, Z_ROOF, Z3, "cream_precast" if blank else "precast_punched_25", tint=PIER,
-                   stack=blank)
-        mk.parapet(B, r, Z3, h=0.4, t=0.25, outer="cream_precast", inner="cream_precast",
-                   cap="grey_mid", roof="roof_membrane")
-    # raised rear tier, 3 m back from the block's NW face, louvres on its NW face [seen ref1]
-    tier = mk.offset_ring(mk.ring([(16.44, 38.5), (3.62, 31.25), (19.61, 3.22), (32.43, 10.47)]), -0.3)
-    for W in mk.walls(B, tier):
-        nw = W.n[0] * NW[0] + W.n[1] * NW[1] > 0.95
-        W.quad(0, None, Z3, Z_TIER, "louvre_mech" if nw else "cream_precast", tint=(1, 1, 1) if nw else PIER)
-    B.poly(tier, Z_TIER, "roof_membrane")
-    # penthouse on the tier [seen ref1, place from the satellite]
-    mk.prism(B, mk.ring(mk.rect(13.0, 26.0, 6.0, 5.0, 29.6)), Z_TIER, HEIGHT, "cream_precast", top="grey_mid",
-             tint=PIER)
-    # greenhouse ranges [seen ref1, satellite]: glass walls, gabled glass roofs
-    gh = mk.ring(GH)
-    g2 = mk.ring([along(0, 0), along(G2_LEN, 0), along(G2_LEN, G2_W), along(0, G2_W)])
-    for r, ze, zr in ((gh, GH_EAVE, GH_RIDGE), (g2, G2_EAVE, G2_RIDGE)):
-        mk.extrude(B, r, [(Z_ROOF, ze, "curtain_clear")], roof=None)
-        e = [(r[i - 1], r[i]) for i in range(4)]
-        k = min(range(4), key=lambda i: (e[i][0][0] - e[i][1][0]) ** 2 + (e[i][0][1] - e[i][1][1]) ** 2)
-        gable(B, r[k - 1:] + r[:k - 1], ze, zr, "glass_pale", "white")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint[GREY] = (0.92, 0.93, 0.94)
+    K.tint[ROOF] = (0.68, 0.71, 0.74)                       # light grey membrane [sat]
+    ring = mk.ring(O["osm_footprint"])
+    for w in ak.walls(ring):
+        nw = w.n[0] * NWN[0] + w.n[1] * NWN[1] > 0.95
+        if abs(w.L - 4.2) < 0.05 and w.n[1] < -0.5:      # main entrance bay (OSM wall 12)
+            entrance(K, w)
+        elif abs(w.L - 3.65) < 0.05:                      # 2nd entrance at the SE jog [plan notch, inferred]
+            ak.punched(K, w, ZB, ZW, WHITE, [(0.6, w.L - 0.6, 0.0, 2.8, GLASS)], GLASS, depth=0.2,
+                       mullion=1.2, frame=FRAME)
+            ak.canopy(K, w, 0.2, w.L - 0.2, 3.1, 1.4, WHITE, thick=0.2)
+        elif w.L > 40 and w.n[0] * D[0] + w.n[1] * D[1] < -0.95:   # SW end: blank near the S corner,
+            cs = [c if math.dist(w.a, S) < 1 else w.L - c for c in (18.5, 25.5, 32.5, 39.5)]  # wide bays [seen SV]
+            facade(K, w, sorted((c - 1.8, c + 1.8, 0.0) for c in cs), ROWS)
+        elif w.L >= 4.5:
+            zb = ZB if nw else 0.0
+            facade(K, w, [(a, b, zb) for a, b in bays(w.L)], ROWS + ([B1_ROW] if nw else []))
+        else:
+            w.quad(K, "lo", WHITE, 0, w.L, ZB, ZW)
+    # eave: thin dark fascia, white soffit, grey membrane roof
+    eave = mk.offset_ring(ring, EAVE)
+    ak.prism(K, eave, ZW, Z_ROOF, TRIM, ROOF)
+    K.poly("lo", WHITE, eave, ZW, up=False)
+
+    # NE 3rd-storey block (F03 rooms 301-317) [plan, lidar 12.5, parapet 13.0]
+    blk = box(74.4, 89.1, 8.8, 44.0)
+    for w in ak.walls(blk):
+        if w.n[0] * NWN[0] + w.n[1] * NWN[1] > 0.95:     # blank NW face [seen ref1]
+            w.quad(K, "lo", WHITE, 0, w.L, Z_ROOF, 13.0)
+        else:                                             # punched windows [inferred]
+            win = ak.grid(ak.spaced(w.L, 1.6, 3.2, 1.0), [(9.9, 11.9)])
+            ak.punched(K, w, Z_ROOF, 13.0, WHITE, win, GLASS, depth=0.15, mullion=0.8, frame=FRAME)
+    ak.parapet(K, blk, 12.5, 0.5, WHITE, TRIM, ROOF, t=0.25)
+    # raised mechanical tier with louvres [seen ref1, lidar 14.6], penthouse [lidar 15.5]
+    ak.prism(K, box(75.0, 88.6, 21.0, 33.5), 12.5, 14.6, MECH, ROOF)
+    ak.prism(K, box(82.0, 88.2, 23.0, 29.0), 14.6, 15.5, MECH, ROOF)
+    # NE mechanical box beside the block [sat pale box, lidar 13.9], louvre bands [inferred]
+    mb = box(89.2, 97.0, 6.0, 24.5)
+    ak.prism(K, mb, Z_ROOF, 13.9, MECH, ROOF)
+    for c in (3.0, 7.0, 11.0, 15.0):
+        ak.band(K, ak.walls(mb)[1], 10.0, 13.2, 0.05, TRIM, c - 1.4, c + 1.4, tag="hi")
+
+    # greenhouse ranges [seen ref1, sat; lidar ridges 13.3 and 13.8]
+    greenhouse(K, box(35.4, 74.3, 35.5, 43.8), 11.4, 1.9)
+    with K.tinted((0.7, 0.72, 0.75)):                     # shade panels on the 2nd range [seen ref1, sat]
+        greenhouse(K, box(30.5, 67.0, 18.5, 28.5), 11.2, 2.6)
+    ak.prism(K, box(67.05, 74.3, 18.5, 28.5), Z_ROOF, 12.2, WHITE, ROOF)   # opaque link
+    # long sloped skylight across the SW wing [sat, lidar top ~10.5]
+    sky = [uv(18.3, 10.4), uv(18.3, 33.7), uv(15.9, 33.7), uv(15.9, 10.4)]
+    ak.prism(K, sky, Z_ROOF, 9.5, TRIM)
+    ak.pitched(K, sky, 9.5, 1.0, SKY, end=TRIM)
+    # rooftop units [sat]
+    for u, v, a, b, h in ((40, 31.5, 2.0, 1.6, 1.4), (46, 32, 1.6, 1.6, 1.2), (52, 31.5, 2.4, 1.8, 1.5),
+                          (58, 32, 1.6, 1.4, 1.2), (64, 31.5, 2.0, 1.6, 1.4), (70, 31, 1.8, 1.8, 1.6),
+                          (26, 36, 2.2, 1.6, 1.3), (8, 38, 1.6, 1.6, 1.1), (10, 20, 1.4, 1.4, 1.0),
+                          (30, 8, 1.6, 1.4, 1.1), (48, 12, 1.6, 1.4, 1.1), (60, 10, 2.0, 1.6, 1.2),
+                          (5, 8, 1.4, 1.4, 1.0), (93, 34, 2.4, 1.8, 1.4)):
+        ak.prism(K, box(u - a / 2, u + a / 2, v - b / 2, v + b / 2), Z_ROOF, Z_ROOF + h, MECH, MECH, tag="hi")
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="F03 rings from the F03 plan; "
-                               "storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-        for name, (cam, size) in VO_CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", "view_only", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    K = build()
+    cams = {"overview": (ak.overview(K, bearing=190, elev=28), (640, 480)), **CAMERAS}   # main SE face
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, cams, render, views=VIEWS,
+                  name="Science A", storeys=3,
+                  notes="2 storeys + basement exposed on the NW (parking) side, 3rd-storey NE block; "
+                        "2025-26 envelope restoration per Street View Jun-Jul 2026; heights NRCan LiDAR")
 
 
 if __name__ == "__main__":

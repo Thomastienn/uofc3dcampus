@@ -4,24 +4,53 @@
     51.079437,
     -114.1325947
   ],
-  "height_m": 20.4,
-  "triangles": 1165,
-  "bytes": 18736,
-  "bytes_with_texture": 178868,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 21.1,
+  "triangles": 3208,
+  "bytes": 61248,
+  "bytes_with_texture": 83356,
+  "draw_calls": 7,
+  "materials": [
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_bronze",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 3,
+  "lods": {
+    "md": {
+      "file": "ENF_md.glb",
+      "triangles": 1706,
+      "bytes": 37612,
+      "bytes_with_texture": 57080,
+      "draw_calls": 6,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_bronze",
+        "cf_precast_cream",
+        "cf_roof_white",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "ENF_lo.glb",
+      "triangles": 388,
+      "bytes": 12336,
+      "bytes_with_texture": 28574,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 4,
   "osm": "way/270493220",
-  "name": "Engineering Block F"
+  "name": "Engineering Block F",
+  "storeys": 3,
+  "notes": "B1 exposed on the W face and W half of the N face; heights from NRCan HRDEM LiDAR"
 }

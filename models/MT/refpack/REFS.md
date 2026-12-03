@@ -2,70 +2,67 @@
 
 MacKimmie Tower, University of Calgary (420 Campus Lane NW). 1972 concrete library tower,
 deep-retrofitted 2017-2019 by DIALOG (climate engineer Transsolar, facade engineer Knippers
-Helbig, contractor Bird): structure kept, roof removed and two floors added (14 + 2 = 16),
-re-clad in a double-skin facade (outer skin of pleated blue glass panels ~1.2 m in front of the
-inner window wall), PV on the roof. Net-zero-carbon certified. Part of the MacKimmie Complex
-with Hunter Student Commons (HNSC, opened 2022), whose SSE wing abuts the tower's NW face.
+Helbig, contractor Bird): structure kept, two floors added (16 storeys), re-clad in a double
+skin whose outer layer is pleated blue glass ~1.2 m in front of the inner window wall, PV on the
+roof. Net-zero-carbon certified. Part of the MacKimmie Complex with Hunter Student Commons (HNSC,
+2022), whose SSE wing abuts the tower's NW face. No renovation since 2019 was found; the July 2026
+Street View panoramas show the same skin.
 
-Marks: **[seen]** = visible in a listed photo, **[plan]** = read from the floor plans,
-**[data]** = City of Calgary 3D Buildings, **[inferred]** = deduced, not seen.
+Marks: **[seen]** = visible in a listed photo or panorama, **[lidar]** = NRCan HRDEM 1 m (2020),
+**[sat]** = Esri World Imagery, **[plan]** = UCalgary floor plans, **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4973052
-(51.0774957, -114.1289058). z = 0 = F01 floor, taken as ~1108.7 m.
+(51.0774957, -114.1289058). Tower axes rotated 29.8 deg (u along the NW/SE faces, v across).
+z = 0 = LiDAR datum (1106.44 m) + 2.0 m = 1108.44 m, the ground on the E, S and W sides.
 
-## Photos
+## Sources (dates)
 
-No committable photo (see `../refs/SOURCES.md`). All photos are view-only.
-
-| File | Face / viewpoint | Features |
+| Source | Date | Shows |
 |---|---|---|
-| vo_fac_hero_048.jpg | from the E plaza, ~90 m: NE face, SE face raking at left, HNSC behind right | recessed dark ground storey with light posts; blue pleated glass skin to the top, white panel edges in a diagonal stagger; rounded vertical corners; corners round off near the top |
-| vo_kh_142621.jpg | from the ENE, ~170 m, long lens | full height; top silhouette higher at the E corner, curving down toward the N corner |
-| vo_uc_spring2023_037.jpg | from the ENE lawn behind HNSC | same top silhouette |
-| vo_uc_spring2023_010.jpg | HNSC entrance plaza, N corner low | ground storey recessed behind posts, skin starts above it |
-| vo_esri_roof.jpg | roof, oblique satellite | rounded-square rim (skin parapet), PV arrays over most of the roof, white penthouse ~6 x 16 m long along the NE/SW faces, near the centre |
-| others in SOURCES.md | skin close-ups, construction, renderings | pleated panels, 16 floors |
+| Street View `svC` (UC Geospatial pano 51.0763055,-114.1279817, h 330, vfov 45) | Jul 2026 | SE face head-on from the SSE, ~150 m; upper 2/3 above a brick building |
+| Street View `svA` (pano 51.0786229,-114.1280758, h 190, vfov 75) | Jul 2026 | NE face and N corner from the NNE, HNSC in front |
+| Street View `svN`, `svSE` | Jul 2026 / Sep 2026 | from the NW behind HNSC; SE corner top over a brick building |
+| UCalgary hero photo (`vo_fac_hero_048`) | May 2023 | NE + SE faces from the E plaza, ground storey |
+| Knippers Helbig `142621`, `142631` | ~2019 | long lens from the ENE (top silhouette); corner close-up (pleat geometry) |
+| NRCan HRDEM DSM/DTM | 2020 | every height; a construction crane (HNSC) covers the W corner |
+| Esri World Imagery z19/z20 | undated (post-2022, HNSC built) | roof: rim PV ring, walkway, PV field, white penthouse |
 
-Coverage: NE face 3+ views [seen]; SE face 1 raking view [seen]; N corner low part [seen];
-roof [seen, satellite]. **SW face and NW face above HNSC: no photo [inferred]** (same skin assumed).
+Street View worked through `agent-browser` (Google Maps `map_action=pano`); campus coverage is
+UC Geospatial walking panoramas, none on the E plaza or the SW side.
 
-## Plans
+## Massing
 
-`extract_plans.py` found no vector outlines: all 17 sheets (B1, 01-16) are `raster_only`,
-fitted onto OSM by the layout (status `placed`, residual 0.04 m). Read by eye:
+| Item | Value | Mark |
+|---|---|---|
+| Footprint | rounded square 40.0 x 39.7 m on OSM way/4973052, corner radius 3.5 m | [plan, OSM] |
+| Ground storey F01 | 0-5.0 m, dark glazing 1.5 m behind the skin line, 5 posts per face | [seen hero]; height [inferred] |
+| Skin rows | 15 x 3.9 m (F02-F16, 5.0-63.5) + parapet row to 65.8 | storey height [inferred from the total] |
+| Skin top (rim) | 65.8 | [lidar 65.5-65.9 on all sides] |
+| Roof deck / walkway | 63.6 | [lidar 63.3-64.0] |
+| PV field | 66.9-67.3, u -11..15.5, v -16..9.5, on posts | [lidar 67.3, sat]; posts [inferred] |
+| Penthouse | 5 x 15 m (u 1..6, v -10.5..4.5), top 69.0, white | [lidar 69.0, sat] |
+| NW bulkhead | u 0.5..9.5, v 11..14, top 68.4 | [lidar]; use [inferred] |
+| Top corner radii | grow from z 40 to: E 4.5, N 9, S 9, W 4.5 m | N/S/E [lidar], N [seen KH 142621], W [inferred] |
 
-| Level | Reading |
-|---|---|
-| B1 | full footprint, matches OSM; grade line drawn along the SE side [plan] |
-| 01 | enclosure on the OSM line, posts 2-4 m outside it [plan]; modelled as glazing 1.5 m behind the skin line with posts in the gap [seen] |
-| 02-13 | skin ring ~1 m outside the OSM ring, small corner radii [plan] |
-| 15 | corners chamfered ~5 m [plan] |
-| 16 | roof: rounded rim (corner radius ~6-8 m), ring of posts, central core box [plan] |
+## Facades
 
-Placement: plans 02-16 match OSM within ~1 m; no correction applied.
+- **All faces**: the same skin [seen NE, SE, N corner; SW and the NW above HNSC inferred]. Each
+  storey: ~92 panels round the tower (~1.67 m), each kinked out ~0.5 m to a point on its centre
+  line; alternate panels kink at the storey line or 0.85 m higher, so the light kink undersides
+  read as a staggered double row of white marks per storey [seen svC]. Panel pitch and kink
+  stagger measured on svC at ~0.15 m/px (approximate).
+- **Ground storey**: dark recessed glazing with mullions and a transom, light posts on the skin
+  line, skin soffit above [seen hero]. Ground drops ~3 m at the N corner (HNSC entrance plaza)
+  [lidar]; the model keeps a flat base at z 0 [inferred simplification].
+- **NW face / HNSC**: HNSC's wing covers u -10.4..11.9 up to 20.5 m (models/HNSC). The skin starts
+  at 20.6 there; a dark recessed wall 1.6 m behind the skin line fills the gap [inferred].
+- **Roof**: skin parapet with a 1.2 m silver cap carrying a ring of tilted PV modules [sat],
+  grey deck/walkway, raised dark PV field, white penthouse with louvre bands (bands [inferred]).
 
-## Massing summary (build.py)
+## Known gaps
 
-- **Footprint** [plan, OSM]: rounded square fitted to OSM way/4973052 in the tower axes
-  (29.8 deg): 40.0 x 39.7 m, corner radius 3.5 m up to z 48.
-- **Storeys**: F01 0-5.0 m, recessed 1.5 m, grey glass, 5 posts per face [seen];
-  F02-F16 15 x 4.07 m of blue glass skin [seen, storey height inferred from the total].
-- **Height** [data]: City rooftop 1177.4 m - F01 ~1108.7 m = 68.7 m = top of skin parapet;
-  roof slab 66.0 [inferred].
-- **Top**: corner radius grows to 10 m at the top (quadratic from z 48) [plan F15/F16, seen].
-- **Roof** [seen, satellite]: membrane, skin parapet 2.7 m with a 1.2 m cavity cap, PV field
-  (dark plate 0.6 m) 3.5 m in from the rim, white penthouse 16 x 6.5 x 2.5 m.
-- **HNSC junction** [OSM, models/HNSC]: the NW-face skin between u -10.4 and 11.9 starts at
-  z 20.5 (HNSC wing parapet top), so the two models do not share coplanar walls.
-
-## Open questions
-
-- **Top silhouette**: the long-lens ENE photo (vo_kh_142621) shows the top edge ~16 m lower
-  at the N corner than at the E corner, curving down. That could be a crown sloping toward
-  the NW. The F15/F16 plans show full floor plates, and the satellite shows a flat PV roof, so
-  the model keeps a flat top with larger corner rounding. Check with a photo from the W or SW.
-- **Ground**: City ground elevations run 1104.5-1109.0 m. The low point is near the N corner
-  by the HNSC wing (sunken area or entrance), so no basement storey is exposed in the model.
-  This is inferred and not checked on site.
-- The diagonal tint stagger only hints at the pleated panels. Geometry pleats would cost
-  ~6 000 triangles, so they are not modelled.
+- The pleat is simplified: real panels are storey-high diamonds with silver frames; the model
+  uses one kink per panel and no frames.
+- W corner top radius and the NW bulkhead are uncertain (crane in the 2020 LiDAR).
+- No free-licence photo exists of the re-clad tower (see `../refs/SOURCES.md`).
+- Plans (`plans/`, all `raster_only`, placed on OSM) only confirm the footprint and 16 floors.

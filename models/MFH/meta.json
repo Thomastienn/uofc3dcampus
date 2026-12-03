@@ -4,23 +4,55 @@
     51.0770985,
     -114.1283236
   ],
-  "height_m": 17.55,
-  "triangles": 937,
-  "bytes": 25700,
-  "bytes_with_texture": 185832,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 22.9,
+  "triangles": 8384,
+  "bytes": 146840,
+  "bytes_with_texture": 215342,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_concrete_grey",
+    "cf_glass_green",
+    "cf_mullion_black",
+    "cf_pavement",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "MFH_md.glb",
+      "triangles": 5834,
+      "bytes": 107964,
+      "bytes_with_texture": 173826,
+      "draw_calls": 7,
+      "materials": [
+        "cf_brick_red",
+        "cf_concrete_grey",
+        "cf_glass_green",
+        "cf_mullion_black",
+        "cf_pavement",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
+    },
+    "lo": {
+      "file": "MFH_lo.glb",
+      "triangles": 1174,
+      "bytes": 27464,
+      "bytes_with_texture": 74162,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_green",
+        "cf_precast_cream"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
-  "osm": "way/4976657"
+  "osm": "way/4976657",
+  "name": "Murray Fraser Hall",
+  "storeys": 4,
+  "notes": "F01 precast base (with mezzanine) under three brick storeys stepping back to the NE"
 }

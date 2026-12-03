@@ -4,26 +4,56 @@
     51.0782119,
     -114.1317099
   ],
-  "height_m": 20.1,
-  "triangles": 1209,
-  "bytes": 28992,
-  "bytes_with_texture": 189124,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 20.2,
+  "triangles": 9176,
+  "bytes": 143588,
+  "bytes_with_texture": 172762,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_mullion_bronze",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "MSC_md.glb",
+      "triangles": 7796,
+      "bytes": 122960,
+      "bytes_with_texture": 152134,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_mullion_bronze",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "MSC_lo.glb",
+      "triangles": 1022,
+      "bytes": 25392,
+      "bytes_with_texture": 41630,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/4973040",
   "name": "MacEwan Student Centre",
   "storeys": 4,
-  "notes": "F1/F2 ring from OSM, F3-F4 from UCalgary plan outlines; roof 17.7 m from City of Calgary 3D Buildings, other heights from SE photos"
+  "notes": "OSM footprint; storey rings and heights from the NRCan HRDEM 1 m DSM (2020) and Esri imagery; facades from Google Street View (2022, 2026). See refpack/REFS.md"
 }

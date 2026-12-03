@@ -1,62 +1,73 @@
 # TI reference pack
 
 Taylor Institute for Teaching and Learning, University of Calgary (opened April 2016) on the
-former Nickle Arts Museum site, reusing its foundations. Design architect Diamond Schmitt
-Architects, architect of record Gibbs Gage. Structural: Entuitive. Contractor: CANA.
-Two storeys, about 4 000 m2.
+former Nickle Arts Museum site. Design architect Diamond Schmitt Architects, architect of record
+Gibbs Gage. Two storeys, about 4 000 m2. No renovation found since 2016; the June 2026 UC
+Geospatial photo spheres show the same building as the 2016-2019 photos.
 
-Marks: **[seen]** = visible in a listed photo. **[plan]** = read from `plans/`.
+Marks: **[seen]** = visible in a listed photo or Street View pano (date given). **[plan]** = read
+from `plans/`. **[lidar]** = NRCan HRDEM 1 m LiDAR (2020). **[sat]** = Esri World Imagery.
 **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/539325876
-(51.0790203, -114.1312733). `build.py` also uses (u, n): u along the spine axis at 31 deg
-north of east (u grows to the ENE), n across it (n grows to the NNW).
+(51.0790203, -114.1312733). z = 0 = ground floor = LiDAR datum + 0.4 m (1113.01 m asl, NE ground);
+the SW plaza is 0.2-0.4 m lower, the street west of it ~0.9 m lower [lidar]. `build.py` also uses
+(u, n): u along the spine at 31 deg north of east (grows ENE), n across it (grows NNW).
 
-Neighbours: MacEwan Hall (MH) is the nearest model, >= 14 m from the OSM footprint; MSC >= 29 m.
-No links or pedways. No gap constraint is active.
+## Sources
 
-## Photos
-
-Committable (`../refs/`, all CC BY-SA 4.0):
-
-| File | Face / viewpoint | Camera | Features |
+| Ref | Date | View | Use |
 |---|---|---|---|
-| ref1_east.jpg | NE end from the ENE, dusk | fitted, 6 pts, rms 2.7 px | SE block NE face; NE box cantilever with light soffit |
-| ref2_sw.jpg | SW end from the street ~45 m WSW | fitted, 5 pts, rms 3.0 px | Box end, sloped wood soffit, bronze fins on the NW wing, SE block SW face, SE clerestory |
-| ref3_sw_near.jpg | SW end, closer | none | Same faces, frontal |
+| ref1_east.jpg (Commons, CC BY-SA) | ~2016 | NE end, dusk | fitted camera, rms 2.7 px |
+| ref2_sw.jpg, ref3_sw_near.jpg (KartaView, CC BY-SA) | 2017-03-18 | SW end from the street | fitted camera (ref2), rms 3.1 px |
+| view_only/sv/sv_sw_2024.png (Google Street View) | Jun 2024 | SW end from Collegiate Blvd | sv_cam, matches within ~10 px |
+| view_only/sv/sv_n_2026.png (UC Geospatial sphere) | Jun 2026 | NW face, frontal | window rhythm, panel shades |
+| view_only/sv/sv_w_2026.png (UC Geospatial sphere) | Jun 2026 | NW wing fins, NW block SW face | fins, glass behind them |
+| view_only/sv/sv_se_2026.png (UC Geospatial sphere) | Jun 2026 | SE face, behind trees | upper storey panels and slot windows |
+| view_only/sv/sv_ne_entry_2019.png (Choose UCalgary sphere) | Jul 2019 | NE entrance, NW block NE face | light accent bars, narrow windows, wood jamb |
+| view_only/lidar.* | 2020 | roofs | every roof height |
+| view_only/vo_esri_z20.png | current Esri | roof | roof layout, skylight, penthouse |
 
-View-only (`../refs/view_only/`, see `../refs/SOURCES.md`): architect (dsai.ca) north, west and
-east photos, section and site plan; Architect magazine / CANA / e-architect SW-end dusk photos;
-Esri World Imagery for the roof.
+Street View worked through agent-browser only in headed mode (headless rendered black). The
+UC Geospatial sphere positions are approximate: the sv_n / sv_w cameras do not line up (shown
+too close), so they were used by eye only.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| Footprint | F02 outline (IoU vs OSM 0.878 for the plan footprint), F01 for the ground spine | [plan] |
-| Spine strip | n 7.6-17.6, glass box u -27.8..40.7 | [plan], satellite (lean-corrected) |
-| Glass box top ZT | 14.5 m (coping). City 3D Buildings rooftop 1127.55 at the NE box minus NE ground 1113.04 | [seen] (LiDAR) |
-| Glass box soffit ZB | 5.2 m: ref2 fit 5.1-5.4, ref1 ratio, section ~0.35 ZT | [seen] |
-| SE block parapet H_SE | 11.0 m: ref1 fit 10.99, ref2 fit 11.08 (10.3 with the plaza 0.5 m low) | [seen] |
-| NW block parapet H_NW | 11.9 m: ref2 fit, fins top 11.9, wall top 12.2. A rough 4-point fit of the view-only north photo gave 9.6, so +-1 m | [seen], uncertain |
-| Second storey floor | 5.4 m | [inferred] from the window rows |
-| SE clerestory | u -5..19, n -19..4, top 14.2 m, ribbon windows under the roof | [seen] ref2, vo_arch_2016; extent from satellite with lean correction, edges +-2 m |
-| SW soffit | wood, sloping from the box edge (u -27.8, z 5.2) down to the entrance head (u -19.1, z 3.7), closed sides | [seen] ref2, vo_arch_2016, vo_dsai_west |
-| NE soffit | flat, light, at ZB | [seen] ref1 |
-| Ground entrances | storefront glazing under both cantilevers | [seen] ref1, ref2 |
-| Bronze fins | 8 fins, 0.6 m deep, on the NW wing SW face (u -20.8, n 17.8..24.9) | [seen] ref2, vo_dsai_west |
-| Ground | SW plaza ~0.5 m below the NE ground (City ground 1112.44 vs 1113.04); not modelled, z 0 = floor | [seen] (LiDAR) |
+| Footprint | F02 plan outline in (u, n); plan/OSM IoU 0.878 | [plan] |
+| Glass box | u -27.9..40.7, n 7.6..17.6, soffit 5.2, roof 14.3, coping 14.6 | [plan] [lidar 14.7 - 0.4], soffit [seen ref1/ref2 fits] |
+| NW block | u -11.2..24.0, n 17.65..36.2, SW wing u -20.8..-11.2 to n 24.9; roof 11.1, parapet 11.5 | [plan] [lidar 11.5] |
+| SE block SW strip | u -11..-3.3, roof 10.3, parapet 10.7; 1.7 m notch in the SW face | [lidar 10.7] [plan] |
+| SE block raised middle | u -3.4..16.5, roof 13.1, parapet 13.5; juts 0.9 m out of the SE face | [lidar 13.5] [plan] |
+| SE block NE strip | u 16.4..30.3, roof 11.1, parapet 11.5 | [lidar 11.5] |
+| Clerestory | ribbon windows on the middle's SW and NE faces above the low roofs | [seen ref2], NE [sat] |
+| Linear skylight | along n at u ~6.5 on the raised middle | [sat] |
+| Penthouse | stair/lift, u 15.5..22.5, n 18.6..24.4, top 12.5 | [lidar 12.4-13.0] [plan stair + lift] |
+| Rooftop units | three small boxes | [inferred] from small roof marks [sat] |
+| Spine ground storey | storefront at u -19.1 (head 3.7) and u 27.8 (to the soffit) | [plan F01] [seen ref1, ref2, sv_sw] |
+| SW soffit | wood, sloping from the box end (z 5.2) down to the entrance head (3.7) | [seen ref2, sv_sw] |
+| NE soffit | flat, light, at 5.2 | [seen ref1] |
 
 ## Faces
 
-- **NE end**: SE block NE face with window columns aligned over both storeys, ~45 % glass [seen ref1].
-  NE box end and light soffit [seen ref1]. NW block NE face [seen vo_dsai_east2].
-- **NW block NW face**: taupe panels, upper storey ~45 % glass, ground ~25 % [seen vo_dsai_north].
-- **SW end**: box end, wood soffit, entrance, fins, SE block SW face with few windows [seen ref2, ref3].
-- **SE block SE face**: [inferred], same cladding, ~30 % glass.
-- **Courtyard faces** (SE block NW face beside the spine W of the box, NW wing faces): [inferred].
-- **Cladding**: vertical metal panels in mixed warm grey-taupe shades (sunlit mean sRGB 134,122,101)
-  with small light accent panels [seen]; window positions per face are random within the measured
-  glass ratio [inferred positions].
-- **Glass box**: pale green-grey reflective glass, two storeys [seen].
-- **Not modelled**: the two translucent verandas from the site plan (not seen in photos), rooftop units.
+- **Cladding**: vertical metal panel strips ~1.2 m wide in four mixed warm grey-taupe shades,
+  short light accent bars on solid strips [seen all]. Windows recessed in one- or two-strip
+  columns, ground row 0.5-4.5, upper row 6.2 to 1.3 below the parapet top [seen sv_n, ref1];
+  the column positions are random within the measured share per face [inferred positions].
+- **NW face** (NW block): ~35 % glass ground, ~45 % upper [seen sv_n 2026].
+- **NE faces** (SE block, NW block): ~50 % glass [seen ref1, sv_ne 2019].
+- **SW faces**: SE block SW face and NW block SW end mostly solid, 10-15 % glass [seen ref2, sv_w];
+  NW wing SW face is dark glass behind 11 bronze fins 0.6 m deep [seen sv_w 2026, ref2].
+- **SE faces**: ~30 % glass, raised middle with a third window row under its parapet
+  [seen sv_se 2026 through trees; rhythm inferred].
+- **Glass box**: pale green-grey reflective glass, mullions ~1.65 m, three rows, light frame [seen].
+
+## Known gaps
+
+- Window positions per face are not mapped one by one (only the share per face).
+- The curved/swept wood soffit at the SW entrance is a flat slope here.
+- The small lower roof strip between the raised middle and the box (lidar ~12.5 at n 4-7) is
+  folded into the raised middle.
+- Grade: the render ground is flat at z 0; the SW plaza and street are lower (ref2 camera lifted 1 m).

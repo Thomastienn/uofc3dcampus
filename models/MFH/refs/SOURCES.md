@@ -28,8 +28,12 @@ kept view only (low quality, phone frames).
 | kv_205625749.jpg, kv_205625763.jpg, kv_131274757.jpg | KartaView photos (same API queries) | KartaView contributors | CC BY-SA 4.0, kept view only | glare / TFDL bridge, not MFH; not used |
 | wm1-4.jpg | Commons: MacKimmie_Library_Tower_-_University_of_Calgary_-_DSC00129.JPG, University_of_Calgary_Bridge.jpg, University_of_Calgary_Outdoor_Seating.jpg, Demo_-_University_of_Calgary_-_DSC00161.JPG (Special:FilePath, width 800) | Daderot and others | free licences | checked, do not show MFH; not used |
 | vo_esri.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export (bboxSR/imageSR 3857, 140 x 140 m around the centroid, 700 x 700) | Esri, Maxar and contributors | Esri terms, view only | roof terraces, penthouse, plaza, pedway (vo_top) |
+| sv_se2.png, sv_s1.png, sv_nw4.png, sv_ne3.png | Google Maps photo spheres (Street View user photos near 51.07668,-114.12782; 51.07654,-114.12819; 51.07725,-114.12908; 51.07742,-114.12818) | UC Geospatial (Google Maps contributor), Jul/Sep 2026 | Google terms, view only | faces S, E, SW, NW, NE; cmp cameras sv_* |
+| lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m DSM/DTM (2020), via models/_tools/lidar_heights.py | Natural Resources Canada | Open Government Licence - Canada (kept view only as rasters) | every height |
 
 ## Heights
+
+Primary: NRCan HRDEM LiDAR (above). Backup, used by the old model:
 
 City of Calgary Open Data, "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json,
 `$where=within_circle(polygon, 51.0771, -114.1283, 90)`), Open Government Licence - City of Calgary:

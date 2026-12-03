@@ -4,24 +4,53 @@
     51.0796186,
     -114.1269431
   ],
-  "height_m": 14.3,
-  "triangles": 933,
-  "bytes": 25748,
-  "bytes_with_texture": 185880,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 10.15,
+  "triangles": 1425,
+  "bytes": 38572,
+  "bytes_with_texture": 127752,
+  "draw_calls": 7,
+  "materials": [
+    "cf_aggregate",
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_dark",
+    "cf_mullion_bronze",
+    "cf_roof_gravel",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "ST_md.glb",
+      "triangles": 1295,
+      "bytes": 34916,
+      "bytes_with_texture": 121456,
+      "draw_calls": 6,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_glass_skylight",
+        "cf_metal_dark",
+        "cf_mullion_bronze",
+        "cf_roof_gravel"
+      ]
+    },
+    "lo": {
+      "file": "ST_lo.glb",
+      "triangles": 925,
+      "bytes": 24476,
+      "bytes_with_texture": 107786,
+      "draw_calls": 3,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_roof_gravel"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/4976776",
-  "notes": "Science Theatres (1970, McMillan Long & Associates). No free exterior photo found; max height from City of Calgary 3D Buildings (struct 1557075), other heights from a view-only drone photo and satellite shadows. B1 basement and tunnel 103Z not modelled."
+  "name": "Science Theatres",
+  "storeys": 2,
+  "notes": "Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; facades from Jul 2026 Street View photo spheres (N side only) and a 2020 UCalgary drone photo (E side, roofs). W, S and E walls never seen at ground level: blank concrete [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower W, S, E."
 }

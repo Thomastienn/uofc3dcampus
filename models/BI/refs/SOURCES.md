@@ -8,13 +8,13 @@ View only (`view_only/`, gitignored, never committed):
 
 | File | URL | Author | Licence | Notes |
 |---|---|---|---|---|
-| vo_esri_aerial.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer (export, bbox -114.1270,51.0789,-114.1243,51.0809) | Esri, Maxar and contributors | All rights reserved | Vertical satellite view; roof layout, penthouse position |
-| vo_esri_sq.jpg | (same, resized to 768 x 902 so metres are square) | | | For the vo_esri side-by-side |
-| vo_ucal_dji0911_full.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-03/DJI_0911-Pano-No%20Crane.jpg | University of Calgary | All rights reserved | Drone panorama (hero image of https://www.ucalgary.ca/facilities/buildings-grounds/buildings/biological-sciences), summer; NE face frontal, NW face receding, roof, penthouse, 3 corner towers |
-| vo_ucal_dji0911.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/styles/ucws_hero_cta_desktop/public/2020-03/DJI_0911-Pano-No%20Crane.jpg | University of Calgary | All rights reserved | Same, 1500 px web size |
-| vo_dji0911_crop.jpg | (crop 1000 x 600 at +1000+254 of vo_ucal_dji0911_full.jpg) | | | Image for the vo_dji0911 camera |
-| vo_ucal_dji0961_full.jpg | https://science.ucalgary.ca/sites/default/files/2019-10/DJI_0961-Pano.jpg | University of Calgary | All rights reserved | Drone panorama (on https://science.ucalgary.ca/biological-sciences/about); NE and SE faces from the E, roof close-up: paired piers, chamfered towers with dome skylights, roof pavers, olive metal penthouse |
-| vo_ucal_dji0961.jpg | https://science.ucalgary.ca/sites/default/files/styles/ucws_image_with_text_desktop/public/2019-10/DJI_0961-Pano.jpg | University of Calgary | All rights reserved | Same, 570 px web size |
+| sv_ne1.png, sv_ne1z.png, sv_ne_e.png | Google Maps Street View, pano CIABIhAH5xk-UUnBDTa8eI4mtnHw on Campus Drive NW (51.0802112, -114.1247206) | UC Geospatial (University of Calgary), via Google Maps | All rights reserved | Captured Jul 2026 (page footer "Image capture: May 2026"). NE face frontal: 6 piers (single, pair, pair, single), 5 strip-window rows over grade, tall fascia, N-bay entrance. Camera `sv_ne1` fitted to 6 pier tops + 2 row lines (rms ~2 px) |
+| sv_s1.png, sv_s2.png | Google Maps Street View, pano at (51.0794181, -114.1260358) | UC Geospatial, via Google Maps | All rights reserved | Jul 2026. S stair tower, SW face with B1 at grade, the ST pedway (separate model BR_BI_ST) |
+| sv_se1.png | Google Maps Street View, pano at (51.0793354, -114.1251688) | UC Geospatial, via Google Maps | All rights reserved | Jul 2026. SE face mostly hidden by trees |
+| vo_esri_z20.jpg, vo_top_sat.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer (tiles z20) | Esri, Maxar and contributors | All rights reserved | Vertical roof view (leans NW): penthouse, duct runs, tower domes, pier caps |
+| vo_ucal_dji0911_full.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-03/DJI_0911-Pano-No%20Crane.jpg | University of Calgary | All rights reserved | Drone pano (2020 or earlier), NE face frontal, roof, penthouse, towers |
+| vo_ucal_dji0961_full.jpg | https://science.ucalgary.ca/sites/default/files/2019-10/DJI_0961-Pano.jpg | University of Calgary | All rights reserved | Drone pano (2019), NE and SE faces from the E: deep strip-window reveals, piers, tower domes, olive ribbed penthouse, square stacks, silver ducts |
+| lidar.npz, lidar_heights.txt, lidar.png | NRCan HRDEM 1 m DSM/DTM (2020), via models/_tools/lidar_heights.py | Natural Resources Canada | Open Government Licence - Canada | All heights (see REFS.md) |
 
 Searched without a usable BI photo: Commons categories "University of Calgary" and "Buildings of the
 University of Calgary" (Daderot CC0 set DSC00129-00189 covers EEEL, ICT, ES, Science B, not BI),

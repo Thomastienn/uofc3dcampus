@@ -4,24 +4,54 @@
     51.0801556,
     -114.1320662
   ],
-  "height_m": 22.8,
-  "triangles": 291,
-  "bytes": 8440,
-  "bytes_with_texture": 168572,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 30.0,
+  "triangles": 3294,
+  "bytes": 59012,
+  "bytes_with_texture": 79976,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "ENG_md.glb",
+      "triangles": 3031,
+      "bytes": 51660,
+      "bytes_with_texture": 69984,
+      "draw_calls": 6,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_skylight",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_roof_white"
+      ]
+    },
+    "lo": {
+      "file": "ENG_lo.glb",
+      "triangles": 261,
+      "bytes": 10448,
+      "bytes_with_texture": 18126,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_clear",
+        "cf_metal_white",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/452550147",
-  "name": "Engineering Block G"
+  "name": "Engineering Block G",
+  "storeys": 5,
+  "notes": "z 0 = floor 01 (1115.5 m asl); S face rises from the sunken court at z -4.4"
 }

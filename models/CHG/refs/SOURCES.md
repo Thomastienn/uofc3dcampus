@@ -56,3 +56,18 @@ contractor pages.
   model frame.
 - University Theatre technical sheet (https://arts.ucalgary.ca/sites/default/files/teams/67/UT%20Technical%20Information.pdf,
   via web search): no fly tower, batten height 22 ft.
+
+## Added for the archkit remodel (Dec 2026)
+
+All view only, in `view_only/` (gitignored), credited here.
+
+| File | Source | Licence | Shows |
+|---|---|---|---|
+| vo_sv_n_170.png, vo_sv_n_160z.png, vo_sv_n_220.png | Google Street View pano CIHM0ogKEICAgICUzMTz1AE (user-contributed "Choose UCalgary", Jul 2019), via Google Maps | Google, view only | CHG N arm NW face (blank board-formed concrete, coping), hall W face with flared fascia behind trees |
+| vo_sv_nickle_interior.png | Google Street View pano "Nickle Galleries" (Robin, May 2022) | Google, view only | Inside TFDL: finned board-formed concrete wall, probably CHG's NE face |
+| vo_esri.jpg | Esri World Imagery export (same bbox as above), re-fetched Dec 2026 | Esri, Maxar and contributors, view only | Roofs; hall roof arc |
+| lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m DSM/DTM (2020), via `models/_tools/lidar_heights.py` | Open Government Licence - Canada | Roof levels: hall 10.1 m, N arm and stage 8.2 m, link 8.5 m above datum 1108.62 m |
+
+Street View elsewhere: Google "UC Geospatial" trekker panos (May-Jul 2026) W of CHG show only CHF
+and trees; no pano was found S or SE of CHG (several viewpoints returned no imagery). The 2019
+"University Theatre" pano is an interior.

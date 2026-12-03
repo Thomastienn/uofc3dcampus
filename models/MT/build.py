@@ -1,182 +1,208 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""MT (MacKimmie Tower) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/MT/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: MT.blend, MT.glb (hi), MT_md.glb, MT_lo.glb, meta.json, renders/.
 """
 
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
+REFS = 0                         # no free-licence photo of the re-clad tower (refs/SOURCES.md)
 CAMERAS = {}
-# View-only photo (UCalgary, all rights reserved): render + cmp go to renders/view_only/ only.
-# Points read at 760 px width and scaled to 1140: N corner skin bottom/top, HNSC E corner, E corner top.
-_S = 1140 / 760
-VO_CAMERAS = {
-    "vo_h48": (mk.fit_camera(
-        [(8.0, 24.0, 5.0), (8.0, 24.0, 68.7), (36.95, 66.6, 19.3), (36.95, 66.6, 0.0), (27.7, -8.0, 68.7)],
-        [(311 * _S, 355 * _S), (300 * _S, 80 * _S), (612 * _S, 240 * _S), (612 * _S, 375 * _S), (150 * _S, 15 * _S)],
-        (1140, 760), guess=((97.0, 29.0, 1.6), (10.0, 30.0, 25.0), 20.0)), (1140, 760)),
-    # Knippers Helbig photo (all rights reserved), long lens from the ENE: hand-set camera
-    # (bearing 78 deg, 170 m, tower 16 deg left of centre); the photo is shift-corrected, the render is not.
+# View-only (Google Street View, UC Geospatial, Jul 2026): 1280x800 screenshots in refs/view_only/.
+# Camera z = LiDAR ground at the pano + 2.5 m - 2.0 m (z 0 = datum + 2.0).
+VIEWS = {
+    "vo_svC": ak.sv_cam(64.6, -131.6, 1.1, 330.0, 15.0, 45.0, (1280, 800)),
+    "vo_svA": ak.sv_cam(58.0, 124.6, 3.6, 190.0, 22.0, 75.0, (1280, 800)),
+    # Knippers Helbig photo (all rights reserved), long lens from the ENE; hand-set camera from the old model
     "vo_kh_142621": (((166.3, 35.3, 1.6), (-3.3, 47.2, 34.0), 25.0), (1920, 810)),
+    "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 262.0), (512, 512)),
 }
-# The fit puts the camera ~2 m below z = 0 (rms ~20 px); lift it above the render ground plane.
-for _cam, _ in VO_CAMERAS.values():
-    if isinstance(_cam, dict):
-        _cam["loc"] = (_cam["loc"][0], _cam["loc"][1], max(_cam["loc"][2], 1.0))
-
+LO_MERGE = {"cf_glass_dark": "cf_glass_blue", "cf_mullion_silver": "cf_concrete_grey",
+            "cf_metal_white": "cf_roof_grey", "cf_rooftop_mech": "cf_roof_grey"}
 
 # -------------------------------------------------------------------- BUILD ----
-# MacKimmie Tower after the 2017-2019 DIALOG deep retrofit: 1972 concrete tower kept, two
-# floors added, re-clad in a double-skin glass facade (outer pleated blue-glass skin ~1.2 m in
-# front of the inner wall). Footprint: rounded square fitted to OSM way/4973052 (F02-F13 plans
-# match it); the corners round off more over the top floors (F15 plan chamfers, roof plan, photos).
-F1 = 5.0                        # recessed ground storey (colonnade), from photo proportions
-N_UP = 15                       # F02-F16 (14 original floors + 2 added)
-Z_ROOF = 66.0                   # roof slab
-HEIGHT = 68.7                   # top of the facade skin = City 3D rooftop 1177.4 - F01 ~1108.7
-UP = (Z_ROOF - F1) / N_UP       # 4.07 m
-RECESS = 1.5                    # ground-storey glazing behind the skin line
-HNSC_TOP = 20.5                 # HNSC wing parapet top; the wing covers the NW face below it
-BAY = 3.5                       # pleat bay used for the diagonal tint stagger
-ANG = math.radians(29.8)        # tower axes (OSM NW face)
+# MacKimmie Tower after the 2017-2019 DIALOG deep retrofit: 1972 concrete tower kept, two floors
+# added (16), re-clad in a double skin whose outer layer is pleated blue glass: each storey-high
+# panel kinks out at its bottom centre ("beak"), rows staggered by half a panel (diamond lattice).
+# Footprint: rounded square fitted to OSM way/4973052 in the tower axes. Heights: NRCan LiDAR 2020,
+# z 0 = datum + 2.0 m (ground on the E, S and W sides).
+ANG = math.radians(29.8)         # tower axes (OSM NW face)
 U_EXT, V_EXT = (-19.0, 21.04), (-22.26, 17.44)   # OSM extents along / across the axes
-R0, R_TOP, Z_RND = 3.5, 10.0, 48.0               # corner radius: constant, at the top, growth start
-HNSC_U = (-10.4, 11.94)         # HNSC wing ends on the NW face (u along the axes)
-ARC = 4                         # segments per corner arc
+F1 = 5.0                         # recessed ground storey (colonnade)
+Z_DECK = 63.6                    # roof deck inside the skin parapet [lidar 63.3-64.0]
+TOP = 65.8                       # top of the skin parapet [lidar rim 65.5-65.9]
+ROWS = [F1 + 3.9 * k for k in range(16)] + [TOP]   # 15 storeys F02-F16 + parapet row
+R0, Z_RND = 3.5, 40.0          # corner radius below Z_RND; it grows (quadratic) to R_TOP at the top
+R_TOP = (4.5, 9.0, 4.5, 9.0)     # E, N, W, S corners [lidar: N/S rims cut ~3 m, E ~1.4 m; W hidden by a crane]
+NP = 92                          # pleated panels per row (~1.67 m) [seen: beaks every ~3.3 m per row, two rows]
+BEAK = 0.5                       # outward kink of each panel
+KINK = 0.85                      # odd panels kink this far above the storey line [seen]
+RECESS = 1.5                     # ground-storey glazing behind the skin line
+HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6   # HNSC wing on the NW face (models/HNSC: parapet 20.5)
 
 
 def radius(z):
-    t = max(0.0, (z - Z_RND) / (HEIGHT - Z_RND))
-    return R0 + (R_TOP - R0) * t * t
+    t = max(0.0, (z - Z_RND) / (TOP - Z_RND))
+    return tuple(R0 + (r - R0) * t * t for r in R_TOP)
 
 
 def xy(u, v):
     return (u * math.cos(ANG) - v * math.sin(ANG), u * math.sin(ANG) + v * math.cos(ANG))
 
 
-def tower_ring(r, d=0.0):
-    """CCW rounded square, corner radius r, grown by d; fixed vertex count for lofting.
-    Returns (points, side) where side[i] names the side of edge i ('se','ne','nw','sw','arc')."""
+def uv(p):
+    return (p[0] * math.cos(ANG) + p[1] * math.sin(ANG), -p[0] * math.sin(ANG) + p[1] * math.cos(ANG))
+
+
+def rr_point(f, r, ue=U_EXT, ve=V_EXT):
+    """Point at perimeter fraction f (CCW from the S end of the SE side) of a rounded rectangle in the
+    tower axes; r = corner radii (E, N, W, S) or one radius."""
+    e, n, w, s_ = (r,) * 4 if isinstance(r, (int, float)) else r
+    (u0, u1), (v0, v1) = ue, ve
+    q = [math.pi * c / 2 for c in (e, n, w, s_)]
+    segs = [((u0 + s_, v0), (1, 0), u1 - u0 - s_ - e), ((u1 - e, v0 + e), -90, q[0], e),
+            ((u1, v0 + e), (0, 1), v1 - v0 - e - n), ((u1 - n, v1 - n), 0, q[1], n),
+            ((u1 - n, v1), (-1, 0), u1 - u0 - n - w), ((u0 + w, v1 - w), 90, q[2], w),
+            ((u0, v1 - w), (0, -1), v1 - v0 - w - s_), ((u0 + s_, v0 + s_), 180, q[3], s_)]
+    s = (f % 1.0) * sum(g[2] for g in segs)
+    for k, g in enumerate(segs):
+        p, d, L = g[:3]
+        if s <= L or k == 7:
+            if k % 2 == 0:
+                return xy(p[0] + d[0] * s, p[1] + d[1] * s)
+            t = math.radians(d + 90 * min(s / L, 1.0))
+            return xy(p[0] + g[3] * math.cos(t), p[1] + g[3] * math.sin(t))
+        s -= L
+
+
+def rr_ring(r, n=NP, ue=U_EXT, ve=V_EXT):
+    return [rr_point(i / n, r, ue, ve) for i in range(n)]
+
+
+def in_hnsc(p):
+    u, v = uv(p)
+    return HNSC_U[0] < u < HNSC_U[1] and v > V_EXT[1] - 1.0
+
+
+def uv_rect(u0, u1, v0, v1):
+    return [xy(u0, v0), xy(u1, v0), xy(u1, v1), xy(u0, v1)]
+
+
+def out(a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    return (dy / L, -dx / L, 0.0)
+
+
+def skin(K):
+    """Pleated outer skin, one row of NP panels per storey. Each panel kinks out to a point on its centre
+    line (at the storey line, or KINK higher on odd panels); the white underside of the kink shows as a
+    staggered double row of light marks per storey."""
+    for z0, z1 in zip(ROWS, ROWS[1:]):
+        lo, hi = rr_ring(radius(z0)), rr_ring(radius(z1))
+        for i in range(NP):
+            j = (i + 1) % NP
+            bl, br, tl, tr = lo[i], lo[j], hi[i], hi[j]
+            mid = ((bl[0] + br[0]) / 2, (bl[1] + br[1]) / 2)
+            if z1 <= HNSC_TOP + 0.05 and in_hnsc(mid):
+                continue
+            n = out(bl, br)
+            bc = (mid[0] + n[0] * BEAK, mid[1] + n[1] * BEAK, z0 + KINK * (i % 2))
+            BL, BR, TL, TR = (*bl, z0), (*br, z0), (*tl, z1), (*tr, z1)
+            K.face("md", "cf_glass_blue", [TL, BL, bc], n)
+            K.face("md", "cf_glass_blue", [TL, bc, TR], n)
+            K.face("md", "cf_glass_blue", [TR, bc, BR], n)
+            with K.tinted((0.8, 0.82, 0.85)):                                    # in shade: never as bright as the penthouse
+                K.face("md", "cf_metal_white", [BL, BR, bc], (n[0], n[1], -1))  # white kink underside
+    # lo: the same surface without the kinks
+    levels = [F1, HNSC_TOP, Z_RND, 52.0, 57.0, 61.0, TOP]
+    for z0, z1 in zip(levels, levels[1:]):
+        a, b = rr_ring(radius(z0)), rr_ring(radius(z1))
+        for i in range(NP):
+            j = (i + 1) % NP
+            if z1 <= HNSC_TOP + 0.05 and in_hnsc(((a[i][0] + a[j][0]) / 2, (a[i][1] + a[j][1]) / 2)):
+                continue
+            K.face("lo_only", "cf_glass_blue", [(*a[i], z0), (*a[j], z0), (*b[j], z1), (*b[i], z1)], out(a[i], a[j]))
+    # HNSC wing span: recessed dark wall behind the skin gap, soffit over it
+    w = ak.Wall(xy(14.4, V_EXT[1]), xy(-12.9, V_EXT[1]))
+    w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, HNSC_TOP, o=-RECESS - 0.1)
+    K.face("lo", "cf_concrete_grey", [w.p(0, 0, HNSC_TOP), w.p(w.L, 0, HNSC_TOP),
+                                      w.p(w.L, -RECESS - 0.1, HNSC_TOP), w.p(0, -RECESS - 0.1, HNSC_TOP)], (0, 0, -1))
+
+
+def ground(K):
+    """Recessed glazed ground storey, skin soffit, posts on the skin line."""
+    outer = rr_ring(R0)
+    inner = ak.offset_ring(outer, -RECESS)
+    for i in range(NP):
+        j = (i + 1) % NP
+        K.face("lo", "cf_concrete_grey", [(*outer[i], F1), (*outer[j], F1), (*inner[j], F1), (*inner[i], F1)], (0, 0, -1))
+    for w in ak.walls(inner):
+        if in_hnsc(w.p(w.L / 2, RECESS, 0)):
+            continue
+        w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, F1)
+        w.box(K, "md", "cf_mullion_silver", 0.0, 0.08, 0, F1, 0, 0.1)
+        w.box(K, "md", "cf_mullion_silver", w.L / 2 - 0.04, w.L / 2 + 0.04, 0, F1, 0, 0.1)
+        w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.02, 2.95, 3.05, 0, 0.08)
     (u0, u1), (v0, v1) = U_EXT, V_EXT
-    u0, u1, v0, v1 = u0 - d, u1 + d, v0 - d, v1 + d
-    rr = r + d
-    # straight sides as (start, end) in (u, v), CCW from the SE side; fractions along each side
-    nw_f = [(U_EXT[1] - R0 - h) / (U_EXT[1] - U_EXT[0] - 2 * R0) for h in reversed(HNSC_U)]  # fixed fractions
-    sides = [("se", (u0 + rr, v0), (u1 - rr, v0), None), ("ne", (u1, v0 + rr), (u1, v1 - rr), None),
-             ("nw", (u1 - rr, v1), (u0 + rr, v1), nw_f), ("sw", (u0, v1 - rr), (u0, v0 + rr), None)]
-    centres = [(u1 - rr, v0 + rr), (u1 - rr, v1 - rr), (u0 + rr, v1 - rr), (u0 + rr, v0 + rr)]
-    pts, tags = [], []
-    for k, (name, a, b, extra) in enumerate(sides):
-        ext = (U_EXT[1] - U_EXT[0]) if name in ("se", "nw") else (V_EXT[1] - V_EXT[0])
-        n = max(1, round((ext - 2 * R0) / BAY))        # from R0, so every ring has the same count
-        fr = [i / n for i in range(n)]
-        if extra:   # HNSC split points replace the nearest bay points
-            fr = sorted([f for f in fr if all(abs(f - e) > 0.5 / n for e in extra)] + extra)
-        for f in fr:
-            pts.append(xy(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
-            tags.append(name)
-        cu, cv = centres[k]
-        for j in range(ARC):
-            t = math.radians(-90 + 90 * k + 90 * j / ARC)
-            pts.append(xy(cu + rr * math.cos(t), cv + rr * math.sin(t)))
-            tags.append("arc")
-    return pts, tags
+    for a, b in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
+        w = ak.Wall(xy(*a), xy(*b))
+        for i in range(5):
+            u = R0 + 1.0 + (w.L - 2 * R0 - 2.0) * i / 4
+            if in_hnsc(w.p(u, 0, 0)):
+                continue
+            w.box(K, "md", "cf_concrete_grey", u - 0.35, u + 0.35, 0, F1, -1.0, -0.3, back=True)
 
 
-def loft(B, lo, hi, z0, z1, tile, tint_of, skip=lambda i, side: False, tags=None):
-    """Walls between two rings with the same vertex count (one storey band)."""
-    b, t = B.strip(tile)
-    W = mk.TRIM["tiles"][tile]["width_m"]
-    s = 0.0
-    n = len(lo)
-    for i in range(n):
-        j = (i + 1) % n
-        L = math.dist(lo[i], lo[j])
-        if not skip(i, tags[i] if tags else None):
-            k = math.floor(s / W)
-            B.face([(*lo[i], z0), (*lo[j], z0), (*hi[j], z1), (*hi[i], z1)],
-                   [(s / W - k, b), ((s + L) / W - k, b), ((s + L) / W - k, t), (s / W - k, t)], tint_of(i))
-        s += L
+def roof(K):
+    top = rr_ring(radius(TOP))
+    ak.parapet(K, top, Z_DECK, TOP - Z_DECK, "cf_concrete_grey", "cf_mullion_silver", "cf_roof_grey", t=1.2)
+    # PV modules on the parapet cap, tilted up toward the roof [sat]
+    a, b = ak.offset_ring(top, -0.15), ak.offset_ring(top, -1.05)
+    for i in range(NP):
+        j = (i + 1) % NP
+        K.face("hi", "cf_glass_dark", [(*a[i], TOP + 0.05), (*a[j], TOP + 0.05), (*b[j], TOP + 0.35), (*b[i], TOP + 0.35)], (0, 0, 1))
+        n = out(b[i], b[j])
+        K.face("hi", "cf_mullion_silver", [(*b[i], TOP), (*b[j], TOP), (*b[j], TOP + 0.35), (*b[i], TOP + 0.35)], (-n[0], -n[1], 0))
+    # raised PV field over the deck [lidar 67.3, sat], on posts
+    pv = rr_ring(3.0, 40, ue=(-11.0, 15.5), ve=(-16.0, 9.5))
+    ak.prism(K, pv, 66.9, 67.3, "cf_mullion_silver", "cf_glass_dark")
+    K.poly("lo", "cf_mullion_silver", pv, 66.9, up=False)
+    for p in pv[::4]:
+        ak.prism(K, mk.rect(p[0], p[1], 0.25, 0.25), Z_DECK, 66.9, "cf_mullion_silver", tag="md")
+    # white penthouse through the PV field [lidar 69.0, sat] and a service bulkhead on the NW side [lidar]
+    ph = uv_rect(1.0, 6.0, -10.5, 4.5)
+    ak.prism(K, ph, Z_DECK, 69.0, "cf_metal_white", "cf_metal_white")
+    ak.prism(K, uv_rect(0.5, 9.5, 11.0, 14.0), Z_DECK, 68.4, "cf_rooftop_mech", "cf_rooftop_mech")
+    for w in ak.walls(ph)[1::2]:          # louvre bands on the penthouse long sides
+        for d in (2.0, 6.5, 11.0):
+            ak.band(K, w, 67.6, 68.4, 0.05, "cf_rooftop_mech", d, d + 2.0, tag="hi")
 
 
 def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-
-    # Outer skin F02..top, lofted storey by storey so the corners can round off near the top.
-    # Blue glass; a darker diagonal stagger (one bay per storey) mimics the pleated panels.
-    zs = [F1 + k * UP for k in range(N_UP + 1)] + [HEIGHT]
-    rings = [tower_ring(radius(z)) for z in zs]
-    tags = rings[0][1]
-    nw = [i for i, tg in enumerate(tags) if tg == "nw"]
-    hnsc_edges = set(nw[1:-1]) if len(nw) > 2 else set()   # edges between the HNSC split points
-    for k in range(len(zs) - 1):
-        z0, z1 = zs[k], zs[k + 1]
-        tint = lambda i: mk.jitter(rng, 0.84, 0.89) if (i + k) % 3 == 0 else mk.jitter(rng, 0.93, 1.0)
-        if z0 < HNSC_TOP:   # NW face edges shared with the HNSC wing: only the part above its parapet
-            if z1 > HNSC_TOP:
-                loft(B, rings[k][0], rings[k + 1][0], HNSC_TOP, z1, "glass_blue", tint,
-                     skip=lambda i, side: i not in hnsc_edges)
-            loft(B, rings[k][0], rings[k + 1][0], z0, z1, "glass_blue", tint,
-                 skip=lambda i, side: i in hnsc_edges)
-        else:
-            loft(B, rings[k][0], rings[k + 1][0], z0, z1, "glass_blue", tint)
-
-    # Recessed glazed ground storey with the skin soffit above, and colonnade posts on the skin line.
-    fp = rings[0][0]
-    inner = mk.offset_ring(fp, -RECESS)
-    mk.extrude(B, inner, [(0.0, F1, "curtain_grey", (0.8, 0.8, 0.8))], roof=None)
-    B.ribbon(fp, inner, F1, "grey_mid", up=False)
-    (u0, u1), (v0, v1) = U_EXT, V_EXT
-    for a, b in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
-        W = mk.Wall(B, xy(*a), xy(*b))
-        n = 4
-        for i in range(n + 1):
-            u = R0 + 0.5 + (W.L - 2 * R0 - 1.0) * i / n
-            W.box(u - 0.35, u + 0.35, 0.0, F1, -RECESS + 0.1, -0.3, "concrete")
-
-    # Skin parapet over the double-skin cavity, roof, PV field, central penthouse (Esri imagery).
-    top = rings[-1][0]
-    mk.parapet(B, top, Z_ROOF, h=HEIGHT - Z_ROOF, t=1.2, outer=None, inner="grey_mid",
-               cap="metal_light", roof="roof_membrane")
-    pv = mk.offset_ring(top, -3.5)
-    mk.prism(B, pv, Z_ROOF, Z_ROOF + 0.6, "grey_dark", top="glass_black")
-    mk.prism(B, mk.rect(2.0, -1.0, 16.0, 6.5, -60.0), Z_ROOF, HEIGHT - 0.2, "white", top="roof_membrane")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    skin(K)
+    ground(K)
+    roof(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        mk.render(os.path.join(OUT, "renders", "overview_ne.png"), mk.overview_cam(O, HEIGHT, bearing_deg=60.0))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-        for name, (cam, size) in VO_CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", "view_only", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="MacKimmie Tower", storeys=16,
+                  notes="2019 double-skin re-clad (DIALOG); heights NRCan HRDEM LiDAR 2020, z 0 = 1108.44 m asl")
 
 
 if __name__ == "__main__":

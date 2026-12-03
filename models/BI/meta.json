@@ -4,24 +4,54 @@
     51.0799086,
     -114.1256809
   ],
-  "height_m": 28.0,
-  "triangles": 2048,
-  "bytes": 42644,
-  "bytes_with_texture": 202776,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 30.6,
+  "triangles": 8882,
+  "bytes": 124016,
+  "bytes_with_texture": 147314,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_mullion_black",
+    "cf_pavement",
+    "cf_precast_cream",
+    "cf_ribbed_dark",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "BI_md.glb",
+      "triangles": 2324,
+      "bytes": 47436,
+      "bytes_with_texture": 70734,
+      "draw_calls": 6,
+      "materials": [
+        "cf_glass_dark",
+        "cf_pavement",
+        "cf_precast_cream",
+        "cf_ribbed_dark",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "BI_lo.glb",
+      "triangles": 808,
+      "bytes": 19924,
+      "bytes_with_texture": 36134,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_pavement",
+        "cf_precast_cream"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/4973054",
-  "name": "Biological Sciences"
+  "name": "Biological Sciences",
+  "storeys": 6,
+  "notes": "z 0 = floor 01 (1109.89 m asl); B1 exposed on the SE/SW faces"
 }

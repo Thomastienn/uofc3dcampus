@@ -1,201 +1,284 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""OO (Olympic Oval) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/OO/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: OO.blend, OO.glb (hi), OO_md.glb, OO_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 5                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-CAMERAS = {}
-
+REFS = 5                         # committable reference photos in refs/
+LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_pavement": "cf_precast_cream",
+            "cf_glass_skylight": "cf_glass_clear", "cf_mullion_silver": "cf_glass_clear",
+            "cf_roof_grey": "cf_roof_white"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Olympic Oval: stadium-plan speed-skating hall under a shallow faceted precast vault,
-# 28 leaning precast buttresses, low office annex on the NE side. See refpack/REFS.md.
-import math  # noqa: E402
+# Olympic Oval: stadium-plan speed-skating hall (1987) under a faceted precast lattice vault,
+# 28 leaning precast buttresses, square-pavilion annex with glazed galleries on the NE side.
+# Heights from NRCan LiDAR (refpack/REFS.md); z = 0 is the grade at the annex entrance
+# (LiDAR datum 1109.7 m asl); the grade on the SW, S and W sides is ~1.3 m higher (berm).
+EAVE = 8.4          # top of the precast fascia at the wall [lidar]
+CROWN = 21.0        # ridge along the straight part of the hall [lidar]
+PEXP = 1.6          # roof profile z = CROWN - (CROWN - EAVE) * (1 - w / R) ** PEXP, w = distance in from the wall [lidar fit]
+RINGS = (0.0, 6.5, 13.5, 21.0, 29.0, 37.5)   # lattice rings (w); then the ridge line [sat: ~6 rows]
+GLASS0, GLASS1 = 3.4, 6.3                     # clerestory band [seen ref1, ref2]
+FASCIA_OUT = 0.35
+BUT_TOP, BUT_LOW, BUT_OUT, BUT_FOOT, BUT_W = 7.6, 5.4, 6.5, 4.6, 1.2   # leaning buttress [seen ref1, sat]
+ANNEX_ROOF, ANNEX_TOP = 6.8, 7.3              # annex parapet 7.3 [lidar]
+GAL_RIDGE, GAL_HW = 8.5, 2.6                  # glazed galleries between the pavilions [sat, sv]
+TERRACE = 0.7                                 # roof deck over the bermed rooms on the NE [lidar, plan B1]
 
-EAVE = 8.2          # top of the precast fascia [seen ref1/ref2: base 2.8 + glazing 2.8 + fascia 2.6]
-RISE = 14.5         # crown above the eave [inferred from ref2 / ref3 perspective, +-3 m]
-PROFILE = 0.85      # z = EAVE + RISE * (1 - (r/R)^2)^PROFILE
-RING_F = (1.0, 0.93, 0.83, 0.70, 0.54, 0.36, 0.18)   # roof rings as fractions of R
-BUTT_OUT = 7.5      # buttress foot distance out from the wall [seen ref1, basemap spikes]
-ANNEX_TOP = 8.0     # annex roof [inferred]
-HEIGHT = EAVE + RISE
-ROOF_TINT = (0.66, 0.67, 0.69)
-
-OVAL_IDX = list(range(0, 9)) + list(range(35, 55))     # OSM ring vertices on the oval
-ANNEX_IDX = list(range(8, 36))                          # NE annex (closes along the oval wall)
+OSM = [tuple(p) for p in O["osm_footprint"]]
+OVAL_IDX = list(range(0, 9)) + list(range(35, 55))
+ANNEX = OSM[9:35]                             # closes along the oval wall (34 -> 9)
 
 
 def stadium_fit(pts):
     """Axis centre C, unit axis d (towards SE), normal n (towards NE), half straight h, radius R."""
-    a, b = (-11.02, 37.02), (26.42, -26.27)             # OSM NE straight (vertices 7, 36)
+    a, b = OSM[7], OSM[36]                     # OSM NE straight
     L = math.dist(a, b)
     d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
     n = (-d[1], d[0])
-    cx = sum(p[0] for p in pts) / len(pts)
-    cy = sum(p[1] for p in pts) / len(pts)
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
     us = [(p[0] - cx) * d[0] + (p[1] - cy) * d[1] for p in pts]
     vs = [(p[0] - cx) * n[0] + (p[1] - cy) * n[1] for p in pts]
     R = (max(vs) - min(vs)) / 2
     vm, um = (max(vs) + min(vs)) / 2, (max(us) + min(us)) / 2
-    C = (cx + d[0] * um + n[0] * vm, cy + d[1] * um + n[1] * vm)
-    return C, d, n, (max(us) - min(us)) / 2 - R, R
+    return (cx + d[0] * um + n[0] * vm, cy + d[1] * um + n[1] * vm), d, n, (max(us) - min(us)) / 2 - R, R
 
 
-def stadium_params(h, n_straight=8, n_arc=18):
-    """CCW samples (axis u, angle) shared by every ring, so rings join with quads.
-    Runs: SW straight, SE arc, NE straight, NW arc."""
-    out = [(-h + 2 * h * i / n_straight, -math.pi / 2) for i in range(n_straight)]
-    out += [(h, -math.pi / 2 + math.pi * i / n_arc) for i in range(n_arc)]
-    out += [(h - 2 * h * i / n_straight, math.pi / 2) for i in range(n_straight)]
-    out += [(-h, math.pi / 2 + math.pi * i / n_arc) for i in range(n_arc)]
+C, D, N, H, R = stadium_fit([OSM[i] for i in OVAL_IDX])
+
+
+def W2(u, v):
+    return (C[0] + D[0] * u + N[0] * v, C[1] + D[1] * u + N[1] * v)
+
+
+def UV(p):
+    x, y = p[0] - C[0], p[1] - C[1]
+    return (x * D[0] + y * D[1], x * N[0] + y * N[1])
+
+
+def params():
+    """CCW perimeter samples (u, angle deg, buttress?) shared by every roof ring.
+    SW straight, SE arc, NE straight, NW arc; buttresses every 22 m on the straights and
+    every 20 deg on the arcs (28 perimeter beams, PCI Journal 1987). The NE straight has extra
+    samples at the annex ends (u 9.9, -6.2); its middle buttress falls inside the annex."""
+    step = 2 * H / 10
+    out = [(-H + step * k, -90.0, k % 2 == 1) for k in range(10)]
+    out += [(H, -90.0 + 10 * i, i % 2 == 1) for i in range(18)]
+    ne = [H, H - step, H - 2 * step, H - 3 * step, 9.9, -6.2, -H + 3 * step, -H + 2 * step, -H + step]
+    out += [(u, 90.0, min(abs(abs(u) - 2 * step), abs(abs(u) - 4 * step)) < 0.1) for u in ne]
+    out += [(-H, 90.0 + 10 * i, i % 2 == 1) for i in range(18)]
     return out
 
 
+PAR = params()
+NP = len(PAR)
+
+
+def pos(r, s):
+    """Perimeter sample s (fractional index) on the stadium ring of radius r."""
+    k = math.floor(s) % NP
+    f = s - math.floor(s)
+    u0, a0, _ = PAR[k]
+    u1, a1, _ = PAR[(k + 1) % NP]
+    da = (a1 - a0 + 180) % 360 - 180
+    u, a = u0 + (u1 - u0) * f, math.radians(a0 + da * f)
+    return W2(u + r * math.cos(a), r * math.sin(a))
+
+
+def zroof(w):
+    return CROWN - (CROWN - EAVE) * max(0.0, 1 - w / R) ** PEXP
+
+
+def seam(K, p, q, hw=0.1, h=0.12):
+    """Low ridge along a facet edge: the lattice joints read as lines from above [sat]."""
+    L = math.dist(p[:2], q[:2]) or 1.0
+    f = (-(q[1] - p[1]) / L * hw, (q[0] - p[0]) / L * hw)
+    for sg in (1, -1):
+        a = (p[0] + sg * f[0], p[1] + sg * f[1], p[2] + 0.05)
+        b = (q[0] + sg * f[0], q[1] + sg * f[1], q[2] + 0.05)
+        K.face("md", "cf_roof_grey", [a, b, (q[0], q[1], q[2] + h), (p[0], p[1], p[2] + h)], (sg * f[0], sg * f[1], 0.3))
+
+
+def roof(K):
+    """Faceted lattice vault: rings staggered half a step, so the facets are triangles that
+    fold at every ring (the diamond lattice in the satellite image)."""
+    ws = list(RINGS) + [R]
+    seams = []
+    for i in range(len(ws) - 1):
+        oa, ob = 0.5 * (i % 2), 0.5 * ((i + 1) % 2)
+        za, zb = zroof(ws[i]), zroof(ws[i + 1])
+        A = [(*pos(R - ws[i], k + oa), za) for k in range(NP)]
+        B = [(*pos(R - ws[i + 1], k + ob), zb) for k in range(NP)]
+        for k in range(NP):
+            k1 = (k + 1) % NP
+            if oa == 0:
+                tris = ([A[k], A[k1], B[k]], [A[k1], B[k1], B[k]])
+            else:
+                tris = ([A[k], A[k1], B[k1]], [A[k], B[k1], B[k]])
+            for t in tris:
+                K.face("lo", "cf_roof_white", t, (0, 0, 1))
+            if math.dist(A[k][:2], A[k1][:2]) > 3.0:          # no joints where the arc rings crowd round the focus
+                seams += [(A[k], B[k]), (A[k1], B[k]) if oa == 0 else (A[k], B[k1])] + ([(A[k], A[k1])] if i else [])   # eave ring: under the fascia
+    with K.tinted((0.92, 0.93, 0.94)):
+        for p, q in seams:
+            seam(K, p, q)
+
+
+def oval_walls(K):
+    ring = [pos(R, k) for k in range(NP)]
+    for k, w in enumerate(ak.walls(ring)):
+        p0, p1 = PAR[k], PAR[(k + 1) % NP]
+        in_annex = p0[1] == 90.0 and p1[1] == 90.0 and -6.3 < (p0[0] + p1[0]) / 2 < 10.0
+        w.quad(K, "lo", "cf_precast_cream", 0, w.L, GLASS1, EAVE)            # fascia plane (lo)
+        w.box(K, "md", "cf_precast_cream", -0.04, w.L + 0.04, GLASS1, EAVE, 0, FASCIA_OUT)
+        if in_annex:                                                          # hidden by the annex
+            continue
+        m0, m1 = (0.8 if p0[2] else 0.3), (0.8 if p1[2] else 0.3)
+        ak.punched(K, w, 0, GLASS1, "cf_precast_cream", [(m0, w.L - m1, GLASS0, GLASS1)], "cf_glass_clear",
+                   depth=0.22, mullion=1.6, frame="cf_mullion_silver")
+        for z in (GLASS0 + (GLASS1 - GLASS0) / 3, GLASS0 + 2 * (GLASS1 - GLASS0) / 3):   # 3 pane rows [seen ref1]
+            w.box(K, "md", "cf_mullion_silver", m0 + 0.005, w.L - m1 - 0.005, z - 0.03, z + 0.03, -0.22, -0.17)
+        with K.tinted((0.86, 0.86, 0.85)):                                  # base panel joints [seen ref1]
+            ak.piers(K, w, [(a + b) / 2 for a, b in ak.spaced(w.L, 0.05, 3.0, 1.2)], 0.05, 0, GLASS0 - 0.02, 0.02, "cf_precast_cream", tag="hi")
+
+
+def buttresses(K):
+    """Leaning precast slabs from the fascia down to a foot BUT_OUT out [seen ref1, ref2, sat]."""
+    for k, (u, a, b) in enumerate(PAR):
+        if not b:
+            continue
+        ar = math.radians(a)
+        o = (D[0] * math.cos(ar) + N[0] * math.sin(ar), D[1] * math.cos(ar) + N[1] * math.sin(ar))  # outward
+        t = (-o[1], o[0])
+        p0 = pos(R, k)
+
+        def q(sw, r, z):
+            return (p0[0] + o[0] * r + t[0] * sw, p0[1] + o[1] * r + t[1] * sw, z)
+        hw = BUT_W / 2
+        top = [q(hw, 0, BUT_TOP), q(-hw, 0, BUT_TOP), q(-hw, BUT_OUT, 0), q(hw, BUT_OUT, 0)]
+        low = [q(hw, 0, BUT_LOW), q(-hw, 0, BUT_LOW), q(-hw, BUT_FOOT, 0), q(hw, BUT_FOOT, 0)]
+        K.face("lo", "cf_concrete_grey", top, (o[0], o[1], 1))
+        K.face("lo", "cf_concrete_grey", low, (-o[0], -o[1], -1))
+        for sg in (1, -1):
+            side = [q(sg * hw, 0, BUT_LOW), q(sg * hw, 0, BUT_TOP), q(sg * hw, BUT_OUT, 0), q(sg * hw, BUT_FOOT, 0)]
+            K.face("lo", "cf_concrete_grey", side, (t[0] * sg, t[1] * sg, 0))
+
+
+def ccw(ring):
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(ring, ring[1:] + ring[:1]))
+    return list(ring) if a > 0 else list(ring[::-1])
+
+
+# annex: four square pavilions round a cross of glazed galleries crossing at G [sat]
+G = (38.3, 22.9)
+GV = UV(G)[1]
+
+
+def gal_pt(s, t):
+    """Annex point s m along D and t m along N from the gallery crossing."""
+    return (G[0] + D[0] * s + N[0] * t, G[1] + D[1] * s + N[1] * t)
+
+
+GAL_ENDS = (gal_pt(-15.2, 0), gal_pt(16.4, 0), gal_pt(0, 19.5))   # NW entrance [seen sv], SE, NE
+
+
+def annex(K):
+    ring = ccw(ANNEX)
+    for w in ak.walls(ring):
+        mid = w.p(w.L / 2, 0, 0)
+        if abs(abs(UV(mid)[1]) - R) < 1.0 and abs(UV(mid)[0]) < H:              # against the oval wall: hidden
+            continue
+        ops = []
+        for e in GAL_ENDS:                                                  # gallery gable ends: full-height glass
+            uc = (e[0] - w.a[0]) * w.t[0] + (e[1] - w.a[1]) * w.t[1]
+            off = (e[0] - w.a[0]) * w.n[0] + (e[1] - w.a[1]) * w.n[1]
+            if abs(off) < 1.5 and -GAL_HW < uc < w.L + GAL_HW:
+                ops.append((max(0.3, uc - GAL_HW), min(w.L - 0.3, uc + GAL_HW), 0.0, ANNEX_ROOF - 0.1))
+        cuts = [0.0] + [u for o in sorted(ops) for u in (o[0] - 0.5, o[1] + 0.5)] + [w.L]
+        for a, b in zip(cuts[::2], cuts[1::2]):                             # ground-floor storefront [seen sv]
+            if b - a > 4.0:
+                ops.append((a + 1.0, b - 1.0, 0.0, 3.0))
+        ak.punched(K, w, 0, ANNEX_TOP, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15,
+                   mullion=1.5, frame="cf_mullion_silver")
+        if w.L > 4.0:                                                       # precast panel joints [seen sv]
+            for z in (4.4, 5.9):
+                ak.band(K, w, z - 0.03, z + 0.03, 0.02, "cf_precast_cream", 0.0, w.L, tag="hi")
+    ak.parapet(K, ring, ANNEX_ROOF, ANNEX_TOP - ANNEX_ROOF, "cf_precast_cream", "cf_concrete_grey", "cf_roof_grey")
+    # glazed galleries: long arm from the oval wall to the NE face, cross arm NW-SE [sat]
+    arms = [((0, R - GV - 0.3), (0, 19.5)), ((-15.2, 0), (0, 0)), ((0, 0), (16.4, 0))]
+    for (s0, ta), (s1, tb) in arms:
+        p0, p1 = gal_pt(s0, ta), gal_pt(s1, tb)
+        L = math.dist(p0, p1)
+        e = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+        f = (-e[1], e[0])
+        r4 = [(p0[0] - f[0] * GAL_HW, p0[1] - f[1] * GAL_HW), (p1[0] - f[0] * GAL_HW, p1[1] - f[1] * GAL_HW),
+              (p1[0] + f[0] * GAL_HW, p1[1] + f[1] * GAL_HW), (p0[0] + f[0] * GAL_HW, p0[1] + f[1] * GAL_HW)]
+        ak.pitched(K, r4, ANNEX_ROOF, GAL_RIDGE - ANNEX_ROOF, "cf_glass_skylight", end="cf_glass_skylight")
+    # roof hatch on each pavilion [sat]
+    ang = math.degrees(math.atan2(D[1], D[0]))
+    for s, t in ((-8.8, -9.0), (-8.8, 9.0), (9.5, 9.0), (9.5, -9.0)):
+        c = gal_pt(s, t)
+        ak.prism(K, mk.rect(c[0], c[1], 1.6, 1.6, ang), ANNEX_ROOF, ANNEX_ROOF + 0.7,
+                 "cf_concrete_grey", "cf_roof_grey", tag="hi")
+
+
+def terrace(K):
+    """Paved roof deck over the bermed rooms NW of the annex (plan B1 runs out here) [sat, lidar]."""
+    ring = ccw([W2(-H, R), OSM[9], OSM[10], OSM[11], OSM[12], OSM[13], (-3.31, 64.03)])
+    K.poly("lo", "cf_pavement", ring, TERRACE)
+    for w in ak.walls(ring):
+        mid = w.p(w.L / 2, 0, 0)
+        if abs(UV(mid)[1] - R) < 1.0 or ak.on_ring(mid[:2], ANNEX, tol=0.3):   # against the oval / annex
+            continue
+        w.quad(K, "lo", "cf_concrete_grey", 0, w.L, 0, TERRACE)
+        ak.railing(K, [w.p(0.2, -0.1, 0), w.p(w.L - 0.2, -0.1, 0)], TERRACE, "cf_mullion_silver")
+
+
 def build():
-    osm = O["osm_footprint"]
-    C, d, n, h, R = stadium_fit([osm[i] for i in OVAL_IDX])
-    par = stadium_params(h)
-
-    def L2W(x, y):
-        return (C[0] + d[0] * x + n[0] * y, C[1] + d[1] * x + n[1] * y)
-
-    def P(r, k):
-        u, a = par[k]
-        return L2W(u + r * math.cos(a), r * math.sin(a))
-
-    def zr(f):
-        return EAVE + RISE * (1 - f * f) ** PROFILE
-
-    B = mk.Builder()
-    rng = random.Random(1)
-    N = len(par)
-    ring = [P(R, k) for k in range(N)]
-
-    # walls: precast base, ribbon glazing, precast fascia; blue concourse glazing on the NE straight
-    for k, W in enumerate(mk.walls(B, ring)):
-        ne = 26 <= k < 34
-        t = mk.jitter(rng, 0.93, 1.0)
-        W.quad(0, W.L, 0.0, 2.8, "cream_precast", tint=tuple(c * 0.82 for c in t))
-        W.quad(0, W.L, 2.8, 5.6, "glass_blue" if ne else "glass_pale")
-        W.quad(0, W.L, 5.6, EAVE, "cream_precast", tint=tuple(c * 0.78 for c in t))
-
-    # vault: concentric stadium rings, membrane strip with seams running down the slope
-    T = mk.TRIM["tiles"]["roof_membrane"]
-    vb, vt = B.strip("roof_membrane")
-    s = [0.0]
-    for k in range(N):
-        s.append(s[-1] + math.dist(ring[k], ring[(k + 1) % N]))
-    nr = len(RING_F) - 1
-    for i in range(nr):
-        f0, f1 = RING_F[i], RING_F[i + 1]
-        z0, z1 = zr(f0), zr(f1)
-        V0, V1 = vb + (vt - vb) * i / nr, vb + (vt - vb) * (i + 1) / nr
-        for k in range(N):
-            j = (k + 1) % N
-            U0, U1 = s[k] / T["width_m"] * 0.25, s[k + 1] / T["width_m"] * 0.25
-            kk = math.floor(U0)
-            a0, a1 = P(R * f0, k), P(R * f0, j)
-            b0, b1 = P(R * f1, k), P(R * f1, j)
-            B.face([(*a0, z0), (*a1, z0), (*b1, z1), (*b0, z1)],
-                   [(U0 - kk, V0), (U1 - kk, V0), (U1 - kk, V1), (U0 - kk, V1)],
-                   tint=ROOF_TINT, facing=(0, 0, 1))
-    B.poly([P(R * RING_F[-1], k) for k in range(N)], zr(RING_F[-1]), "roof_membrane", tint=ROOF_TINT)
-
-    # 28 leaning precast buttresses (one per perimeter beam): 9 per end arc every 20 deg
-    # [plan: basemap spikes], 5 per straight every 22 m [seen ref2 on SW; NE ones fall in the annex]
-    feet = [(cu, a0 + math.radians(10 + 20 * i)) for cu, a0 in ((h, -math.pi / 2), (-h, math.pi / 2)) for i in range(9)]
-    feet += [(-44.0 + 22.0 * i, sg * math.pi / 2) for i in range(5) for sg in (-1, 1)]
-    annex = mk.ring([osm[i] for i in ANNEX_IDX])
-    for cu, a in feet:
-        o, t = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-
-        def q(w, r, z):
-            return (*L2W(cu + o[0] * (R + r) + t[0] * w, o[1] * (R + r) + t[1] * w), z)
-        if inside(q(0, BUTT_OUT, 0)[:2], annex):
-            continue
-        top = [q(-0.6, 0, EAVE), q(0.6, 0, EAVE), q(0.6, BUTT_OUT, 0), q(-0.6, BUTT_OUT, 0)]
-        bot = [q(-0.6, 0, EAVE - 1.8), q(0.6, 0, EAVE - 1.8), q(0.6, BUTT_OUT - 1.6, 0), q(-0.6, BUTT_OUT - 1.6, 0)]
-        ow = (d[0] * o[0] + n[0] * o[1], d[1] * o[0] + n[1] * o[1])
-        tw = (d[0] * t[0] + n[0] * t[1], d[1] * t[0] + n[1] * t[1])
-        sw = B.uv_flat("concrete", top)
-        B.face(top, sw, tint=(0.95, 0.95, 0.95), facing=(ow[0], ow[1], 1))
-        B.face(bot, sw, tint=(0.8, 0.8, 0.8), facing=(-ow[0], -ow[1], -1))
-        for j, k, sg in ((0, 3, -1), (1, 2, 1)):
-            B.face([top[j], top[k], bot[k], bot[j]], sw, tint=(0.88, 0.88, 0.88), facing=(tw[0] * sg, tw[1] * sg, 0))
-
-    # NE annex: two storeys of light precast, gravel roof; its wall along the oval is skipped
-    aw = mk.walls(B, annex)
-    for W in aw:
-        if W.L < 0.05 or on_oval(W, C, d, n, h, R):
-            continue
-        W.quad(0, W.L, 0.0, 4.0, "precast_punched_40", tint=(0.95, 0.94, 0.9))
-        W.quad(0, W.L, 4.0, ANNEX_TOP - 0.6, "precast_punched_40", tint=(0.95, 0.94, 0.9))
-        W.quad(0, W.L, ANNEX_TOP - 0.6, ANNEX_TOP, "white")
-    B.poly(annex, ANNEX_TOP, "roof_gravel")
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint["cf_precast_cream"] = (0.93, 0.91, 0.86)          # warm grey-beige precast [seen ref1, sv]
+    K.tint["cf_roof_white"] = (0.74, 0.76, 0.79)              # light grey lattice vault [seen ref2, sat]
+    roof(K)
+    oval_walls(K)
+    buttresses(K)
+    annex(K)
+    terrace(K)
+    return K
 
 
-def _cams():
-    """Guess cameras (no fit: the hall has no sharp corners to pick); stadium frame."""
-    C, d, n, h, R = stadium_fit([O["osm_footprint"][i] for i in OVAL_IDX])
-    sw = (C[0] - n[0] * R, C[1] - n[1] * R)                 # SW straight, middle
-    CAMERAS["ref2_thivierr"] = (((sw[0] - n[0] * 130, sw[1] - n[1] * 130, 3.0), (sw[0], sw[1], 9.0), 26.0), (768, 573))
-    # view-only aerial (refs/view_only/vo_gec_aerial.jpg): from the NE, high
-    CAMERAS["vo_gec_aerial"] = (mk.overview_cam(O, HEIGHT, bearing_deg=95.0, elev_deg=40.0)[:2] + (50.0,), (768, 512))
+# ------------------------------------------------------------------ cameras ----
+SV = (21.8, 54.8, 2.5)          # UC Geospatial photo sphere N of the annex, Jun 2026 (refs/view_only/sv_ne*.png)
+CAMERAS = {
+    "ref2_thivierr": ((W2(-H - R - 100, 0) + (2.9,), W2(0, 0) + (7.0,), 48.0), (768, 573)),   # on the axis, NW of the NW arc [seen]
+}
+VIEWS = {
+    "vo_annex": (((-5.0, 85.0, 30.0), (35.0, 22.0, 3.0), 30.0), (1024, 640)),
+    "vo_top": (((29.5, 4.95, 700.0), (29.5, 4.951, 0.0), 87.5), (768, 768)),
+    "sv_ne": ak.sv_cam(*SV, 220, 5, 90, (1280, 800)),
+    "sv_ne150": ak.sv_cam(*SV, 150, 8, 80, (1280, 800)),
+    "sv_ne255": ak.sv_cam(*SV, 255, 8, 80, (1280, 800)),
+}
 
 
-_cams()
-
-
-def inside(pt, poly):
-    x, y = pt
-    c = False
-    for i in range(len(poly)):
-        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
-        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
-            c = not c
-    return c
-
-
-def on_oval(W, C, d, n, h, R):
-    """Wall whose midpoint sits on or inside the oval outline (hidden by the hall)."""
-    m = W.p(W.L / 2, 0, 0)
-    x = (m[0] - C[0]) * d[0] + (m[1] - C[1]) * d[1]
-    y = (m[0] - C[0]) * n[0] + (m[1] - C[1]) * n[1]
-    return math.hypot(max(abs(x) - h, 0), y) < R + 0.5
-
-
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="crown height inferred (+-3 m); eave 8.2 m seen; annex height inferred")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Olympic Oval", storeys=3,
+                  notes="heights from NRCan LiDAR 2020; z 0 = annex entrance grade, SW/S/W grade ~+1.3 m; "
+                        "buttress count from PCI Journal (28 beams); terrace deck height inferred")
 
 
 if __name__ == "__main__":

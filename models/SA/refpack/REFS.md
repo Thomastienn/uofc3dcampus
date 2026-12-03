@@ -1,72 +1,67 @@
 # SA reference pack
 
 Science A, University of Calgary (opened 1960 as the Science and Engineering Building; now
-Chemistry). 731 Campus Place NW. One of the two oldest buildings on campus.
+Chemistry). 731 Campus Place NW. One of the two oldest buildings on campus. Exterior restoration
+2025-26 (Lemay Architecture, RJC Engineers, DIALOG; CANA Construction): original precast panels
+restored and reused, wooden windows replaced (all installed Oct 2025), masonry work Nov 2025,
+completion planned Sept 2026. The massing did not change; the model follows the restored look.
 
-Marks: **[seen]** = visible in a listed photo. **[plan]** = read from `plans/`. **[inferred]** =
-deduced, not seen.
+Marks: **[seen]** = visible in a listed photo or Street View, **[lidar]** = NRCan HRDEM 2020,
+**[sat]** = Esri World Imagery, **[plan]** = `plans/`, **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4973045
-(51.079107, -114.1280777). z = 0 is the floor of storey 01.
+(51.079107, -114.1280777). z = 0 is the storey 01 floor = SE grade at the main entrance
+(LiDAR datum 1105.85 m + 3.6 m). `build.py` also uses a building frame: u from the S corner
+along the long axis (bearing ~60), v across towards the NW.
 
-## Photos
+## Sources and dates
 
-| File | Licence | Face / viewpoint | Features |
+| Source | Date | Faces | Notes |
 |---|---|---|---|
-| ../refs/ref1_jgcab_ms.jpg | CC BY-SA 4.0 (Jgcab, Commons) | NW long face plus roof; from ~110 m NNW, ~45 m up (Earth Sciences upper floor, fitted) | 2 storeys of vertical glazed bays between light precast piers, ~16 bays; roof edge band; 3rd-storey block with blank precast NW face, a raised rear tier with louvres on its NW face and a penthouse box; gabled greenhouse range along the NW edge; a 2nd, slightly taller gabled range behind it (dark shade panels on its NE half); grey membrane roofs |
-| ../refs/view_only/esri_z19.jpg | Esri World Imagery (view only) | roof, vertical | Two parallel gabled glass ranges (NW edge and the F03 "SW arm"); plain roof with units between them; NE block with a raised penthouse; NE part in a tower shadow |
-| ../refs/view_only/vo_ucalgary_se.jpg | All rights reserved (UCalgary) | SE long face, raking view from the SSW | Window over blue-grey spandrel per storey between square light precast piers; thin projecting roof slab; coloured glass mosaic bay near the SW end |
-| ../refs/view_only/vo_campus_141209.jpg | All rights reserved (UCalgary, 2014) | SE main entrance, close | "SCIENCE A" sign; glass mosaic over the upper storey; white canopy over the entrance; slab eave |
-| ../refs/view_only/vo_restoration_rendering.jpg | All rights reserved (UCalgary, 2025 restoration rendering) | SE face from the S lawn | Same massing after the 2025-26 envelope restoration (panels reused, windows replaced): mosaic + canopy entrance in the 3rd bay from the S corner, deep eave, pale spandrels |
+| Google Street View, UC Geospatial panos (view only) | Jun-Jul 2026 | SE face (3 views), SE entrance, SW end | Restoration nearly done: fencing, panels on the ground at the SW end |
+| `../refs/ref1_jgcab_ms.jpg` (CC BY-SA, Commons) | pre-2025 | NW face, roof | Old windows; massing, block, greenhouse ranges still valid |
+| UCalgary restoration rendering (view only) | Mar 2025 | SE face | Planned look; Street View 2026 shows grey (not green) spandrels |
+| Esri World Imagery z20 (view only) | undated, pre-2025 | roof | Off-nadir lean; positions taken from LiDAR instead |
+| NRCan HRDEM 1 m LiDAR | 2020 | heights | Main roof 8.9, ranges, block, tiers |
 
-Coverage: NW face 1 committable photo. SE face 3 view only (2 photos, 1 rendering). Roof: ref1 and
-satellite. NE and SW ends: no usable photo (only the SW corner edge in the rendering).
+Street View worked for the SE face and SW end. NW face (parking) and NE end: only indoor or
+unrelated panos, so they use the SE system [inferred].
 
-Searched: Commons (search, Category:Buildings of the University of Calgary incl. the Daderot CC0 set,
-UofC-Aerial.JPG: too far and snow-covered), UCalgary facilities, history, archives and news pages,
-web search (names, address, departments, restoration), KartaView (1 far photo only), Esri World
-Imagery z19. Flickr pages: bot check. Openverse skipped.
+## Massing
 
-## Heights (City of Calgary 3D Buildings, struct_id 1557076)
-
-Ground 1105.06 m (W corner) to 1110.16 m (SW end); rooftop max 1123.33 m, located near the NE end of
-the 2nd greenhouse range / NE block. ST next door has storey 01 at ~1106.5 m. Photo-measured on ref1
-(fitted camera, storey lines): roof line 9.0 m, block parapet 13.0 m, rear tier ~14.0 m, penthouse
-top ~16.5 m. Taking the LiDAR max as the penthouse top puts storey 01 at ~1106.9 m ASL, so the grade
-falls ~1.8 m below storey 01 at the W corner (plinth to -2.0 m in the model). The 1110.16 m point is
-3.3 m above storey 01; unexplained (berm, stair or noise) [inferred].
-
-## Plans (`plans/`)
-
-`extract_plans.py SA`: 01 and 02 match OSM (footprint IoU 0.92). B1 is the basement (not modelled).
-F03 (IoU 0.28, a partial roof storey): its cores (elevators 319X, 332X, stair 343Y) sit over the
-same cores on 01/02/B1 (141X, 132V, 143Y). The F03 NW edge runs 1.3 m inside the NW wall.
-
-| Level | Area m² | Use | z (m) |
+| Part | Extent | Heights (z) | Mark |
 |---|---|---|---|
-| B1 | 4641 | basement | -4.2-0 [inferred] |
-| 01 | 4188 | full footprint | 0-4.2 |
-| 02 | 4220 | full footprint | 4.2-8.4 |
-| 03 | 1461 | partial: NE block + SE strip + SW wing, greenhouse 310A-D, hatched hole | 8.4-12.6 |
+| Main block | OSM ring, 100 x 45 m | walls -3.6..8.5, eave top 8.9 | [lidar], footprint [plan IoU 0.92] |
+| Ground | SE/SW/S grade 0; NW (parking) and N grade -3.6; NE end slopes | | [lidar] |
+| Eave | 0.9 m overhang, dark fascia 8.5-8.9, white soffit | | [seen SV] |
+| NE 3rd-storey block | u 74.4-89.1, v 8.8-44.0 | roof 12.5, parapet 13.0 | [plan, lidar] |
+| Mechanical tier on the block | u 75-88.6, v 21-33.5 | 14.6 | [lidar; louvres seen ref1] |
+| Penthouse | u 82-88.2, v 23-29 | 15.5 | [lidar] |
+| NE mechanical box | u 89.2-97, v 6-24.5 | 13.9 | [lidar, sat pale box] |
+| NW greenhouse range (310A-D) | u 35.4-74.3, v 35.5-43.8 | eave 11.4, ridge 13.3 | [plan, lidar, seen ref1] |
+| 2nd greenhouse range | u 30.5-67, v 18.5-28.5 | eave 11.2, ridge 13.8; darker shade panels | [lidar, sat, seen ref1] |
+| Opaque link to the block | u 67-74.3 | 12.2 | [lidar] |
+| Sloped skylight across the SW wing | u 15.9-18.3, v 10.4-33.7 | curb 9.5, ridge 10.5 | [sat, lidar] |
+| Rooftop units | 14 boxes | 1.0-1.6 m | [sat; positions approximate] |
 
-## Massing and materials
+## Facades
 
-- Footprint: OSM ring [plan]. 2 storeys [seen ref1, vo, rendering]. Storey height 4.2 m [ref1 fit: roof line 9.0 m].
-- Facade, long faces: light precast piers with bays half the 4.75 m pitch wide; each storey a
-  1.2 m blue-grey spandrel under a window [seen NW ref1, SE vo + rendering]. NE and SW ends use the
-  same system [inferred].
-- Roof edge: thin slab (8.6-9.0 m) overhanging 1.0 m, grey fascia, light soffit [seen SE vo, rendering; NW ref1 band].
-  Roof grey membrane [seen ref1, satellite].
-- Main entrance: SE face, 3rd bay from the S corner (the 4.25 m OSM segment, plan notch): storefront,
-  white canopy, coloured glass mosaic over the upper storey [seen vo, rendering]. Second entrance
-  near the E end of the SE face [plan notch; door inferred].
-- 3rd storey NE block (rooms 301-317), parapet 13.0 m: blank precast NW face [seen ref1], punched
-  windows on the other faces [inferred]. Raised rear tier to 14.0 m, 3 m back from the NW face,
-  louvres on its NW face [seen ref1; extent to the SE inferred]. Penthouse box 6 x 5 m to 16.4 m
-  [seen ref1, place from satellite].
-- Greenhouse ranges [seen ref1, satellite]: NW range (310A-D) glass walls to 11.4 m, gable ridge
-  12.9 m; 2nd range on the F03 "SW arm" (36 x 9.7 m) to 10.9 m, ridge 12.2 m, then a 7.9 m opaque
-  link to the block [satellite; link height inferred = block].
-- The hatched F03 area between the ranges is main roof with rooftop units [satellite]; no glass house.
-- Not modelled: rooftop units, dark shade panels on the 2nd range, basement light wells, the W-corner
-  grade drop beyond the plinth.
+- **SE face** [seen SV 2026]: white restored precast panels; recessed bay columns ~2.3 m wide at a
+  4.75 m pitch. Each column, bottom up: grey panel (0-0.9), window (0.9-3.4), grey spandrel
+  (3.4-5.4), window (5.4-7.6), grey band under the eave. Windows: two lights, light frames, low
+  transom. Main entrance in the 3rd bay from the S corner: glass doors, white canopy, coloured
+  glass mosaic over the upper storey [seen SV, rendering]. Second door at the SE jog near the NE
+  block [plan notch; door inferred].
+- **SW end** [seen SV 2026, through trees]: blank white panels for ~12 m from the S corner, then
+  wider window bays (3.6 m columns, 4 bays) [bay count and width approximate].
+- **NW face**: same column system [seen ref1, pre-restoration]; basement row of windows below
+  storey 01 because grade is 3.6 m lower [lidar; windows inferred].
+- **NE end**: same column system [inferred].
+- **NE block**: blank NW face [seen ref1]; punched windows on the other faces [inferred].
+
+## Known gaps
+
+- Exact SW-end bay layout, NE end and NW face after restoration (no 2026 views).
+- Basement windows on the NW face are inferred from the grade, not seen.
+- NE block roof is simplified (the white U-shaped duct and small boxes on the satellite are left out).
+- The mosaic colours are approximate; no signage modelled.

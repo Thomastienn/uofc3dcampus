@@ -1,71 +1,80 @@
 # KNB reference pack
 
-Kinesiology Block B, University of Calgary (part of the Dr. Roger Jackson Kinesiology
-Complex, 2500 University Drive NW). Built about 1986-88 together with the attached Olympic
-Oval (OSM way/4976471, SW of KNB). Holds the fitness centre, the Jack Simpson Gymnasium and a
-gym hall with a running track on level 2. The N wing got a two-storey vertical expansion
-(new levels 3 and 4 over the existing roof deck) around 2015-16; contractor CANA.
+Kinesiology Block B, University of Calgary (part of the Dr. Roger Jackson Kinesiology Complex,
+2500 University Drive NW). Built about 1986-88 with the attached Olympic Oval. Holds the gym
+hall (fieldhouse with a running track), the Jack Simpson Gymnasium and, in the N wing, the
+Roger Jackson Centre for Health and Wellness (sport medicine). The N wing got a vertical
+expansion around 2015-16 (contractor CANA): the 4th-storey blocks at 17.7 m.
 
-Marks: **[seen]** = visible in a listed photo. **[plan]** = read from `plans/`. **[inferred]** =
-deduced, not seen.
+Marks: **[seen]** photo or Street View, **[lidar]** NRCan HRDEM 1 m (2020), **[sat]** Esri World
+Imagery top view, **[plan]** UCalgary floor plans (`plans/`), **[osm]** OSM way/816331036,
+**[inferred]** deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/816331036
-(51.0781185, -114.1337018).
+(51.0781185, -114.1337018); z = 0 = LiDAR ground datum (1109.59 m asl; ground is +0.0..0.3 on
+every side). `build.py` lays the plan out on the building grid: u along 29.7 deg (NE), v
+along 119.7 deg (NW). Plan vs OSM IoU 0.94 on every floor.
 
-## Photos
+## Sources and dates
 
-Committable (`../refs/`, see `../refs/SOURCES.md`):
-
-| File | Author | Licence | Face / viewpoint | Features |
-|---|---|---|---|---|
-| ref1_badger_n.jpg | James Badger (Flickr) | CC BY 2.0 | N wing, probably its NW/N face, from the N at ground, ~80-120 m, May 2015. Identification from the CANA crane photo (same beige banded building) [inferred] | Dark recessed glazed ground storey under a solid beige precast band; steel frame of the vertical expansion on the roof |
-| ref2_qyd_aerial_crop.jpg | Qyd (Commons) | CC BY 2.5 | Roof, high oblique aerial from the SSE, winter, ~1.5 km. Which roofs are KNB is read from the OSM neighbours (Oval at left, KNA in front) [inferred] | Flat light roofs at 3-4 levels, tall block with penthouse at the NE, large low blocks |
-
-View only (`../refs/view_only/`, gitignored, never commit):
-
-| File | Source | Licence | Features |
-|---|---|---|---|
-| vo_cana_crane.jpg | https://cana.ca/news-details/University-of-Calgary-Kinesiology-Vertical-Expansion (galleries/3-0011.jpg) | All rights reserved | N wing during the vertical expansion: cream precast horizontal bands with dark ribbon windows, 3 storeys plus roof box |
-| vo_ucalgary_1986_aerial.jpg | https://ucalgary.ca/news/newly-dubbed-dr-roger-jackson-kinesiology-complex-honours-legacy-visionary (1986 April aerial) | All rights reserved | KNB steel frame under construction next to the Oval arches; low large-span blocks |
-| vo_ucalgary_dino.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/kinesiology-complex (Landmarks_011A6462_F.jpg) | All rights reserved | Ground-level glazing and brick near the complex entrance (which block is unclear) |
-
-Coverage per face:
-
-| Face | Committable | View only |
+| Source | Date | Used for |
 |---|---|---|
-| N wing N/NW | 1 (ref1, identification inferred) | 1 (CANA) |
-| N wing NE, E podium, SE strip | 0 | 0 |
-| S lobe, SW (Oval side), W | 0 | 0 |
-| Roof | 1 (ref2, coarse) | 1 (1986 aerial) |
+| NRCan HRDEM LiDAR (`refs/view_only/lidar*`) | 2020 | every roof height |
+| Esri World Imagery z20 (`refs/view_only/sat_z20.jpg`, overlay with the footprint) | ~2023-25 | roof layout, monitors, skylights, PV, roof colour |
+| Google Street View car, Collegiate Blvd (pano HWfn1Tiv_aZJxrQSnrYL2A): `sv_n_jun2024`, `sv_n_ne`, `sv_n_sw` | Jun 2024 | N wing NW front |
+| UC Geospatial photo spheres (Google Maps): `sv_nwhall`, `sv_nwhall_far` (NW lot), `sv_e_court`, `sv_ne_wing`, `sv_e_low` (E court), `sv_sw` (SW path) | Jun-Jul 2026 | hall NW face and towers, N wing NE end, 1-storey E block, SW wall (behind trees) |
+| Google trekker (pano wM9jFwsaJxZ_9n0d1PNq9Q): `sv_se_2014` | May 2014 | SE section NE face |
+| ref1_badger_n.jpg (committable) | May 2015 | N wing during the expansion (outdated, framing guessed) |
+| ref2_qyd_aerial_crop.jpg (committable) | pre-2015 | roof layout (coarse, outdated) |
 
-Searched: Commons (geosearch 250/600 m, categories University of Calgary, Buildings of the
-University of Calgary, Olympic Oval, full-text), Flickr (text and geo search, all licences),
-UCalgary facilities, kinesiology and news pages, CANA, Architizer, web search. Openverse
-returned a Cloudflare challenge (not used). Free photos of KNB are scarce: Commons and Flickr
-hold almost only the Oval and interiors.
+Street View worked through `agent-browser` only in headed mode: headless rendered the panos
+black. Photo-sphere headings are not reliable (the cmps are off by up to ~40 deg), so the
+view-only cmps (`renders/view_only/`) are for eyeballing, not fitted. Commons geosearch (200 m)
+found no other free photo of KNB.
 
-## Plans (`plans/`)
+## Massing (u, v in m; heights m above the datum)
 
-`python3 -I models/_tools/extract_plans.py KNB`. Plan footprint vs OSM IoU 0.94 on every
-floor, centroid offset about (-0.4, 0.8) m: placement is good.
-
-| Level | Area m² | Outline [plan] | z used (m) |
+| Part | Plan (u, v) | Roof | Source |
 |---|---|---|---|
-| B1 | 6228 | basement, not modelled | -4.5-0 |
-| 01 | 9516 | whole OSM footprint (grey gym areas inside OSM are double-height spaces) | 0-4.5 |
-| 02 | 7131 | podium over most of the footprint; a 2091 m² hole is the void inside the running track; S lobe and some gyms have no level 2 | 4.5-9.0 |
-| 03 | 2781 | N wing (14 pts) and a 6-8 m wide office strip along the SE side of the gym hall | 9.0-13.0 |
-| 04 | 860 | N wing: main block plus a thin NW block | 13.0-17.0 |
+| Gym hall | u -85..13.2, v -42..19.5 | 11.7, parapet 12.2 | [osm, lidar] |
+| Hall NW face | base wall at v 24.3 to 3.6 m, dark ribbed metal curving back to v 19.5 at 11.7 | - | [seen, lidar v 21 = 8.5-9.7] |
+| Roof monitors x2 | 6 m wide at u -53.5 and -18, v -40..19.5 | 14.9 | [lidar, sat] |
+| NW towers x2 | 6.8 x 6.8 m at the monitor ends, out to v 26.3 | 16.0, pyramid skylight | [seen, lidar, sat] |
+| Tower vestibules | half-round glazed, r 2.3 m, 3 m high | - | [plan F02 bumps, seen] |
+| Link strip | u -1..13.2, v 19.5..24.4 | 9.0 | [lidar] |
+| Court block (1 storey) | u -4.8..13.2, v 24.4..38.8 | 4.8 | [lidar, osm] |
+| N wing (3 storeys) | F03 outline, NW face v 53.5 | 13.3 | [lidar, plan] |
+| N wing 4th storey | F04 blocks: u 13.2..51.7 v 8.9..27.9; u 28.3..44 v 33..53.5 | 17.7 | [lidar, plan] |
+| Raised PV array | u 32..46, v 12..19, 18.6-19.6 | - | [sat, lidar 19.4] |
+| 1-storey E block | u 13.2..55.3, v -21..27.9 | 4.7 | [lidar, osm] |
+| SE section (2 storeys) | u 13.2..52.2, v -57.6..-21; hip skylight u 21..37 v -46..-35 to 12.1 | 8.8 | [lidar, sat] |
+| S strip / S lobe | u -7..13.2 / -72..-7, to v -57.6 / -71.7 | 4.7 / 7.9 | [lidar] |
+| S lobe box | u -58..-50, v -62..-42 | 11.6 | [lidar] |
 
-## Massing used in build.py
+## Facades
 
-- Ground storey on the OSM ring 0-4.5 m, `ribbon_window` beige [plan footprint; tile inferred].
-- Level 2 on the F02 exterior (holes ignored), 4.5-9.0 m, `precast_punched_25` beige [plan; tile inferred].
-- Gym hall / fieldhouse over the track: rectangle 97 x 50.5 m at 29.7 deg, blank cream walls to 14.5 m [inferred height].
-- F03 polygons to 13.0 m, F04 polygons to 17.0 m, `ribbon_window` [plan; heights inferred, about 4.0-4.5 m storeys, ref1].
-- Mechanical penthouse 16 x 9 x 3.1 m on the N wing, louvres [inferred; ref2 shows a roof box there].
-- Parapets 0.6 m, cream with grey cap; roofs gravel (low) and membrane (high) [inferred].
+- N wing NW front (Collegiate Blvd) [seen 2024]: ground storey glazed ~1.8 m behind the face
+  under the floors above, slim round blue steel columns; beige precast with ribbon windows at
+  5.2-6.7 m and 10.6-12.1 m; a tall solid band between them carries the centre's name and crest
+  (left out: signage). Blank precast stair block at the NE end (u 38-44) [seen].
+- N wing NE end [seen 2026]: same ribbon storeys, 4 storeys on the 17.7 m block; ground storey
+  ribbons at 1.0-3.6 m [inferred height].
+- 4th-storey blocks: ribbon at 15.0-16.5 m [inferred: matches the storey rhythm; the 2016
+  levels look like the 1980s precast in Street View].
+- Gym hall NW [seen 2026]: light grey precast base with a few doors, dark horizontally ribbed
+  metal curving back to the roof, cream precast towers at the monitor ends.
+- Hall SW and SE faces: blank light precast [seen, SW only, behind trees]; pilasters every 9 m
+  [inferred].
+- 1-storey E block and court block [seen 2026]: deep precast fascia over recessed dark glazing
+  and round columns.
+- SE section NE face [seen 2014]: two ribbon storeys in light precast, aggregate plinth. Same
+  treatment on its NW face and on the S lobe SW face [inferred].
+- Shared with KNA (KNB SE faces at v -57.6 for u -7..30 and v -71.7): plain walls. The link
+  `STR_LINK_KNB` (separate model) meets the SE section NE face at v -21..-37.
 
-[inferred] items to check if better photos appear: all heights (no storey count read
-directly except the N wing's 2015 state), the fieldhouse height and outline, the cladding of
-the 2016 levels 3-4, every face except the N wing, and which roofs in ref2 are KNB.
+## Known gaps
+
+- The NW front's projecting sport-medicine entrance box, signage, bike racks: not modelled.
+- Monitor side walls are plain precast [inferred]: clerestory glazing could exist.
+- Roof units on the hall and N wing are approximate in size [sat].
+- Storey heights inside the hall/SE blocks are [inferred] from the roof levels.

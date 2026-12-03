@@ -4,24 +4,56 @@
     51.079107,
     -114.1280777
   ],
-  "height_m": 16.4,
-  "triangles": 881,
-  "bytes": 23604,
-  "bytes_with_texture": 183736,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 15.5,
+  "triangles": 11780,
+  "bytes": 180932,
+  "bytes_with_texture": 191250,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "SA_md.glb",
+      "triangles": 6766,
+      "bytes": 114100,
+      "bytes_with_texture": 124418,
+      "draw_calls": 8,
+      "materials": [
+        "cf_glass_dark",
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_roof_white",
+        "cf_rooftop_mech",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "SA_lo.glb",
+      "triangles": 672,
+      "bytes": 18864,
+      "bytes_with_texture": 26542,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/4973045",
-  "notes": "F03 rings from the F03 plan; storey 01 ~1106.9 m ASL from City LiDAR max 1123.33 m = penthouse top"
+  "name": "Science A",
+  "storeys": 3,
+  "notes": "2 storeys + basement exposed on the NW (parking) side, 3rd-storey NE block; 2025-26 envelope restoration per Street View Jun-Jul 2026; heights NRCan LiDAR"
 }

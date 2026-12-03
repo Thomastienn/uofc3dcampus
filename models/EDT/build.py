@@ -1,25 +1,25 @@
-"""EDT (Education Tower) mobile exterior on the shared trim sheet (models/_tools/TEMPLATE.md).
+"""EDT (Education Tower) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/EDT/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/EDT/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: EDT.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: EDT.blend, EDT.glb (hi), EDT_md.glb, EDT_lo.glb, meta.json, renders/.
 """
 
-import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
-
+REFS = 1                         # committable reference photos in refs/
+LO_MERGE = {"cf_mullion_black": "cf_glass_clear", "cf_metal_white": "cf_precast_cream",
+            "cf_cedar": "cf_precast_cream", "cf_rooftop_mech": "cf_precast_cream"}
 
 
 def closer(fit, centre=(4.0, -2.0, 25.0), dist=1500.0):
@@ -34,45 +34,44 @@ def closer(fit, centre=(4.0, -2.0, 25.0), dist=1500.0):
     return {**fit, "loc": loc, "target": [l + f * 50 for l, f in zip(loc, fwd)], "lens": fit["lens"] * k}
 
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-CAMERAS = {}
 # ref1 (Qyd aerial crop, 720 x 600): parapet tops W, S, E; S corner at mid height and ground.
-CAMERAS["ref1_aerial_qyd"] = (closer(mk.fit_camera(
-    [(-13.8, 5.9, 50.5), (1.9, -21.5, 50.5), (21.8, -10.3, 50.5), (1.9, -21.5, 25.0),
-     (1.9, -21.5, 0.0)],
+CAMERAS = {"ref1_aerial_qyd": (closer(mk.fit_camera(
+    [(-13.8, 5.9, 50.4), (1.9, -21.5, 50.4), (21.8, -10.3, 50.4), (1.9, -21.5, 25.0), (1.9, -21.5, 0.0)],
     [(175, 95), (345, 175), (440, 168), (321, 322), (298, 470)],
-    (720, 600), guess=((-129, -1525, 1200), (4, -2, 25), 375))), (720, 600))
-# View-only photos (all rights reserved): cmps go to renders/view_only/, never committed.
-GW, GH = 640, 640
-VO_CAMERAS = {}
-# vo_flickr_97067591 (640 x 480, from the SW over EDC): SW face seen square-on; parapet ends
-# and the same verticals 7 storeys down (24.5 m at the 0.15 m/px read from the window rows).
-VO_CAMERAS["vo_flickr_97067591"] = (mk.fit_camera(
-    [(-13.8, 5.9, 50.5), (1.9, -21.5, 50.5), (-13.8, 5.9, 26.0), (1.9, -21.5, 26.0)],
-    [(241, 132), (450, 132), (241, 295), (450, 295)],
-    (640, 480), guess=((-223, -132, 2), (-6, -8, 30), 93)), (640, 480))
-# vo_group2_restack1 (night, entrance wing SE face, square-on): placed by hand.
-VO_CAMERAS["vo_group2_restack1"] = (((-9.0, -25.5, 1.6), (-14.6, -12.5, 6.0), 30), (GW, GH))
-
+    (720, 600), guess=((-129, -1525, 1200), (4, -2, 25), 375))), (720, 600))}
+# Street View (UC Geospatial photo spheres, Jun-Jul 2026), screenshots 1600 x 1100; z = LiDAR ground + 2.5.
+VIEWS = {"sv_se": ak.sv_cam(16.61, -55.09, 1.9, 345, 22, 60, (1600, 1100)),
+         "sv_ne": ak.sv_cam(30.58, 27.72, 2.3, 229, 20, 75, (1600, 1100)),
+         "sv_w150": ak.sv_cam(-28.92, 11.56, 2.3, 150, 15, 90, (1600, 1100)),
+         "vo_top": (((4.0, -2.2, 700.0), (4.0, -2.19, 0.0), 280), (768, 768))}
 
 # -------------------------------------------------------------------- BUILD ----
-# Education Tower: 14-storey precast tower (F01-F14 plans) with a mechanical penthouse, a
-# 3-storey glazed entrance wing joining the Education Classroom Block (EDC) on the SW, and a
-# one-storey annex under the Scurfield Hall link on the NE. See refpack/REFS.md.
-Z1 = 4.25                       # ground storey (01) [inferred]; also clears EDC's link roof (4.2)
-STOREY = 3.5                    # 02-14 [inferred from City 3D height 53.6 m to the penthouse]
-ZR = Z1 + 13 * STOREY           # main roof 49.75
-PAR = 0.75
-ZW = Z1 + 2 * STOREY            # entrance wing roof (F02, F03) 11.25
-ZP = 53.6                       # penthouse roof = City of Calgary 3D rooftop - ground
-HEIGHT = ZP
-BAY = 1.75                      # window bay on the tower faces [seen vo photos, approximate]
-# F15 (penthouse) sheet is misplaced: the Esri roof puts the penthouse on the tower centre.
-F15_OFFSET = (-12.2, -2.45)
-# EDC's NE wall (its F02 outline, in this frame): EDC models its link half from this wall out
-# to 4.0 m at z 0-4.2, and its upper box behind it, so EDT stays on the NE side of it.
-EDC_P0 = (4.70, -58.47)
-EDC_N = (0.8684, 0.4959)        # unit normal, pointing NE (towards EDT)
+# 14-storey precast tower (F01-F14), mechanical penthouse, 3-storey glazed entrance wing to EDC
+# on the SW, one-storey annex under the Scurfield Hall skybridge on the NE. See refpack/REFS.md.
+Z1 = 4.25                        # ground storey; level 02 floor = BR_EDT_SH deck
+STOREY = 3.49                    # 02-14
+ZR = Z1 + 13 * STOREY            # main roof 49.6 [lidar 49.7 above datum, floor ~0.1 above it]
+TOP = 50.45                      # parapet top
+ZP = 57.7                        # penthouse roof [lidar 57.7-58.0]
+ZW, ZWT = 11.85, 12.45           # entrance wing roof, parapet top [lidar 12.5-12.6]
+ANNEX = 3.75                     # NE annex roof; BR_EDT_SH soffit sits at 3.8
+BRIDGE_Z = 7.95                  # just above BR_EDT_SH roof (7.85 in this frame)
+BAY, FIN = 3.0, 0.25             # fin pitch on every face, fin width [seen Street View]
+C = (4.0, -2.2)                  # tower centre
+A_ = (-0.497, 0.868)             # tower long axis (towards the NW end)
+B_ = (0.868, 0.497)              # across (towards the NE face)
+PRECAST = (0.97, 0.95, 0.9)
+# EDC's NE wall (its F02 outline, this frame): EDC models the ground half of the link from this
+# wall out to 4.0 m (z 0-4.2), so the wing stays NE of it.
+EDC_P0, EDC_N = (4.70, -58.47), (0.8684, 0.4959)
+
+
+def uv(u, v):
+    return (C[0] + A_[0] * u + B_[0] * v, C[1] + A_[1] * u + B_[1] * v)
+
+
+def box_uv(u0, u1, v0, v1):
+    return mk.ring([uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)])
 
 
 def edc_dist(p):
@@ -93,99 +92,176 @@ def clip(poly, dmin):
     return out
 
 
-def ring_of(level):
-    return mk.ring(O["floors"][level]["polygons"][0]["exterior"])
-
-
 def into_tower(p, d=0.5):
     """Push a point on the tower SW face d metres into the tower (hidden overlap, no seam)."""
     return (p[0] + EDC_N[0] * d, p[1] + EDC_N[1] * d)
 
 
-def punched(W, z0, z1, tile, tint):
-    """One quad per storey with BAY-wide window bays (the tile holds two 3 m bays per 6 m)."""
-    n = max(1, round(W.L / BAY))
-    b, t = W.B.strip(tile)
-    for k in range(round((z1 - z0) / STOREY) if z0 >= Z1 else 1):
-        za = z0 + k * STOREY
-        zb = min(z1, za + (STOREY if z0 >= Z1 else z1 - z0))
-        W.B.face([W.p(0, 0, za), W.p(W.L, 0, za), W.p(W.L, 0, zb), W.p(0, 0, zb)],
-                 [(0, b), (n / 2, b), (n / 2, t), (0, t)], tint)
+def side(w):
+    """Compass name of a wall from its outward normal."""
+    n = w.n
+    return max((("NE", B_), ("SW", (-B_[0], -B_[1])), ("NW", A_), ("SE", (-A_[0], -A_[1]))),
+               key=lambda s: n[0] * s[1][0] + n[1] * s[1][1])[0]
+
+
+def u_of(w, p):
+    return (p[0] - w.a[0]) * w.t[0] + (p[1] - w.a[1]) * w.t[1]
+
+
+def punched_md(K, w, z0, z1, mat, openings, glass, row_tint=(0.7, 0.7, 0.68), **kw):
+    """ak.punched without its lo_only glass ribbons (kit gap 1: they read as strip windows):
+    lo gets the plain wall plus darker cream bands over each window row instead."""
+    T = ak.Kit()
+    T.shade = K.shade
+    ak.punched(T, w, z0, z1, mat, openings, glass, **kw)
+    for key, faces in T.parts.items():
+        if key[0] != "lo_only":
+            K.parts[key] += faces
+            K.cols[key] += T.cols[key]
+    zs = sorted({z0, z1, *(z for o in openings for z in o[2:4])})
+    for za, zb in zip(zs, zs[1:]):
+        row = [o for o in openings if o[2] <= za and o[3] >= zb]
+        if not row:
+            w.quad(K, "lo_only", mat, 0, w.L, za, zb)
+            continue
+        lo, hi_ = min(o[0] for o in row), max(o[1] for o in row)
+        w.quad(K, "lo_only", mat, 0, lo, za, zb)
+        with K.tinted(row_tint):
+            w.quad(K, "lo_only", mat, lo, hi_, za, zb)
+        w.quad(K, "lo_only", mat, hi_, w.L, za, zb)
+
+
+def tower_face(K, w, skip, fin_z0):
+    """Blank end panels, fins every BAY, two narrow recessed windows per bay on every storey.
+    skip(u, z) -> True drops a window (behind the wing, annex or bridge); fin_z0(u) = fin foot."""
+    n = 10 if w.L > 27 else 5            # long faces: 0.8 m end panels; short: 3.9 m [seen]
+    e = (w.L - n * BAY) / 2
+    rows = [(0.9, 3.3)] + ak.rows(Z1, 13, STOREY, sill=1.0, head=2.6)
+    ops = [(e + i * BAY + d, e + i * BAY + d + 0.9, a, b)
+           for i in range(n) for d in (0.3, 1.8) for a, b in rows if not skip(e + i * BAY + 0.75 + d, a)]
+    punched_md(K, w, 0, TOP, "cf_precast_cream", ops, "cf_glass_clear", depth=0.22)
+    for a, b, za, zb in ops:                # transom under the upper vent pane [seen SV]
+        w.box(K, "hi", "cf_mullion_black", a, b, zb - 0.45, zb - 0.4, -0.22, -0.17)
+    for i in range(n + 1):
+        u = e + i * BAY
+        ak.piers(K, w, [u], FIN, fin_z0(u), TOP + 0.15, 0.32, "cf_precast_cream")
+
+
+def tower(K):
+    ring = mk.ring(O["floors"]["04"]["polygons"][0]["exterior"])     # 31.6 x 22.8 m
+    wing_a, wing_d = (-10.7, 0.7), (-6.1, -7.2)                      # wing on the SW face
+    annex_a, annex_b = (13.9, 3.2), (9.6, 10.6)                      # annex on the NE face
+    bridge_a, bridge_b = (11.8, 6.4), (9.4, 10.5)                    # BR_EDT_SH end (OSM 7, 5)
+    with K.tinted(PRECAST):
+        for w in ak.walls(ring):
+            s = side(w)
+            if s == "SW":
+                ua, ub = sorted((u_of(w, wing_a), u_of(w, wing_d)))
+                tower_face(K, w, lambda u, z: ua - 0.5 < u < ub + 0.5 and z < ZWT,
+                           lambda u: ZWT + 0.1 if ua - 0.2 < u < ub + 0.2 else 0.0)
+            elif s == "NE":
+                ua, ub = sorted((u_of(w, annex_a), u_of(w, annex_b)))
+                ba, bb = sorted((u_of(w, bridge_a), u_of(w, bridge_b)))
+                tower_face(K, w, lambda u, z: (ua < u < ub and z < Z1) or (ba - 0.6 < u < bb + 0.6 and z < BRIDGE_Z),
+                           lambda u: BRIDGE_Z if ba - 0.2 < u < bb + 0.2 else ANNEX + 0.05 if ua < u < ub else 0.0)
+            else:
+                tower_face(K, w, lambda u, z: False, lambda u: 0.0)
+        with K.tinted((0.95, 0.93, 0.9)):
+            ak.parapet(K, ring, ZR, TOP - ZR, "cf_precast_cream", "cf_metal_white", "cf_roof_white", t=0.3)
+
+
+def penthouse(K):
+    """Roofed NW part to 57.7, a lower step SE of it, then an open screened enclosure [lidar, Esri]."""
+    main, step, yard = box_uv(-1.5, 10.8, -5.6, 6.0), box_uv(-5.0, -1.5, -5.6, 6.0), box_uv(-11.3, -5.0, -5.6, 6.0)
+    with K.tinted((0.95, 0.95, 0.93)):
+        ak.prism(K, main, ZR, ZP, "cf_metal_white")
+        ak.prism(K, step, ZR, 54.6, "cf_metal_white")
+        ak.parapet(K, main, ZP - 0.5, 0.5, "cf_metal_white", "cf_metal_white", "cf_roof_white", t=0.2)
+        K.poly("lo", "cf_roof_white", step, 54.6)
+    for w in ak.walls(main):                # louvre bands on the long walls [inferred]
+        if side(w) in ("NE", "SW"):
+            ak.band(K, w, 51.0, 52.6, 0.05, "cf_rooftop_mech", 2.0, w.L - 2.0, tag="hi")
+    ak.prism(K, yard, ZR, 54.0, "cf_rooftop_mech")
+    ak.parapet(K, yard, ZR + 0.1, 54.0 - ZR - 0.1, "cf_rooftop_mech", "cf_metal_white", "cf_roof_white", t=0.15)
+    ak.prism(K, box_uv(-10.3, -7.8, -3.5, 3.0), ZR + 0.1, ZR + 2.0, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    ak.prism(K, box_uv(-7.2, -5.6, -4.5, -1.0), ZR + 0.1, ZR + 1.5, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    ak.prism(K, box_uv(3.0, 5.0, -1.0, 1.2), ZP, ZP + 1.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+
+
+def wing(K):
+    """Entrance wing: 2-storey curtain wall over a glazed/cedar ground floor, clipped against EDC."""
+    A, Bp, Cc, D = (-10.7, 0.7), (-24.8, -7.1), (-20.8, -15.0), (-6.1, -7.2)
+    upper = mk.ring(clip([into_tower(A), Bp, Cc, into_tower(D)], 0.05))
+    g01 = [(-10.7, 0.8), (-15.5, -1.9), (-16.0, -0.9), (-20.0, -3.2), (-20.6, -3.5),
+           (-20.1, -4.5), (-24.9, -7.2), (-20.8, -15.0), (-6.1, -7.2)]
+    ground = mk.ring(clip([into_tower(g01[0])] + g01[1:-1] + [into_tower(g01[-1])], 4.05))
+    zc0, zc1 = Z1 + 0.6, ZW - 0.2       # curtain wall between the cream beam and the fascia
+    for w in ak.walls(upper):
+        if w.L < 1.0 or abs(w.n[0] * EDC_N[0] + w.n[1] * EDC_N[1]) > 0.9 and edc_dist(w.a) > 6:
+            continue                        # inside the tower
+        with K.tinted(PRECAST):
+            if side(w) in ("NW", "SE"):
+                w.quad(K, "lo", "cf_precast_cream", 0, w.L, Z1, zc0)
+                w.quad(K, "lo", "cf_precast_cream", 0, w.L, zc1, ZWT)
+            else:
+                w.quad(K, "lo", "cf_precast_cream", 0, w.L, Z1, ZWT)
+        if side(w) in ("NW", "SE"):
+            with K.tinted((0.85, 0.88, 0.88)):
+                ak.curtain(K, w, zc0, zc1, "cf_glass_clear", "cf_mullion_black", mullion=1.25,
+                           transoms=[Z1 + STOREY + 0.3, zc0 + 0.6])
+    with K.tinted((0.9, 0.9, 0.88)):
+        K.poly("lo", "cf_precast_cream", upper, Z1, up=False)
+    with K.tinted(PRECAST):
+        ak.parapet(K, upper, ZW, ZWT - ZW, "cf_precast_cream", "cf_metal_white", "cf_roof_white", t=0.25)
+    for w in ak.walls(ground):
+        if w.L < 0.3 or abs(w.n[0] * EDC_N[0] + w.n[1] * EDC_N[1]) > 0.9 and edc_dist(w.a) > 6:
+            continue
+        if side(w) == "SE":                 # cedar slat panel, then glass doors at the tower end
+            k = w.L * 0.6
+            with K.tinted((0.8, 0.74, 0.68)):
+                w.quad(K, "lo", "cf_cedar", 0, k, 0, Z1)
+            ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", u0=k, mullion=1.2, transoms=[2.6])
+        elif side(w) == "NW" and w.L > 3:   # storefront with two door sets
+            ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", mullion=1.5, transoms=[2.6])
+            ak.canopy(K, w, 0.5, w.L - 0.5, Z1 - 0.05, 0.5, "cf_metal_white", thick=0.25)
+        else:
+            with K.tinted(PRECAST):
+                w.quad(K, "lo", "cf_precast_cream", 0, w.L, 0, Z1)
+
+
+def annex(K):
+    """One storey under the BR_EDT_SH skybridge; cream walls, doors and narrow windows [seen SV ne]."""
+    ne_in = (-B_[0], -B_[1])
+    ring = mk.ring([(13.9 + ne_in[0] * 0.5, 3.2 + ne_in[1] * 0.5), (17.5, 4.0), (12.1, 13.3),
+                    (9.6 + ne_in[0] * 0.5, 10.6 + ne_in[1] * 0.5)])
+    for w in ak.walls(ring):
+        if side(w) == "SW":
+            continue                        # inside the tower
+        ops = []
+        if side(w) == "NE":
+            ops = [(1.5 + i * 1.6, 2.2 + i * 1.6, 0.9, 3.0) for i in range(3)] + [(w.L - 3.4, w.L - 1.4, 0.0, 2.4, "cf_glass_dark")]
+        with K.tinted(PRECAST):
+            punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15)
+    with K.tinted(PRECAST):
+        ak.parapet(K, ring, ANNEX, 0.3, "cf_precast_cream", "cf_metal_white", "cf_roof_white", t=0.2)
 
 
 def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-    tower = ring_of("04")                                # 31.6 x 23 m rectangle, F04-F14
-    precast = (0.96, 0.93, 0.86)
-
-    # tower walls: punched windows on SW, SE, NE; NW end blank precast with one groove
-    for W in mk.walls(B, tower):
-        k = rng.uniform(0.95, 1.0)
-        tint = tuple(c * k for c in precast)
-        if W.n[1] > 0.8:                                 # NW end (normal ~ (-0.50, 0.87))
-            W.quad(0, None, 0, ZR, "cream_precast", tint=tint, stack=True)
-            W.quad(W.L - 2.4, W.L - 2.1, 0, ZR, "grey_mid", off=0.02)
-        else:
-            punched(W, 0, Z1, "precast_punched_25", tint)
-            punched(W, Z1, ZR, "precast_punched_25", tint)
-    mk.parapet(B, tower, ZR, h=PAR, t=0.3, outer="cream_precast", inner="concrete", cap="white",
-               roof="roof_membrane")
-
-    # penthouse: roofed NW part and an open screened enclosure SE of it (Esri roof)
-    ph = ring_of("15")
-    cx = sum(p[0] for p in ph) / len(ph) + F15_OFFSET[0]
-    cy = sum(p[1] for p in ph) / len(ph) + F15_OFFSET[1]
-    ax, bx = (-0.497, 0.868), (0.868, 0.497)            # tower long axis (NNW), across
-
-    def box(u0, u1, w):
-        return mk.ring([(cx + ax[0] * u + bx[0] * v, cy + ax[1] * u + bx[1] * v)
-                        for u, v in ((u0, -w), (u1, -w), (u1, w), (u0, w))])
-    light = (0.96, 0.96, 0.95)
-    mk.prism(B, box(-1.6, 9.6, 5.0), ZR, ZP, "metal_panel_h", top="roof_membrane", tint=light)
-    mk.parapet(B, box(-9.6, -1.7, 5.0), ZR, h=3.0, t=0.2, outer="metal_panel_h",
-               inner="metal_light", cap="white", roof=None)
-
-    # entrance wing (F02/F03 outline): glazed 2-storey curtain over a glazed ground floor.
-    # Upper part runs to EDC's wall; ground part stops 4.05 m off it (EDC models that half).
-    A, Bp, C, D = (-10.7, 0.7), (-24.8, -7.1), (-20.8, -15.0), (-6.1, -7.2)
-    upper = mk.ring(clip([into_tower(A), Bp, C, into_tower(D)], 0.05))
-    mk.extrude(B, upper, [(Z1, ZW, "curtain_clear", (0.9, 0.9, 0.9))], roof=None)
-    B.poly(upper, Z1, "concrete", up=False)
-    mk.parapet(B, upper, ZW, h=0.5, t=0.2, outer="cream_precast", inner="concrete", cap="white",
-               roof="roof_membrane")
-    g01 = [(-10.7, 0.8), (-15.5, -1.9), (-16.0, -0.9), (-20.0, -3.2), (-20.6, -3.5),
-           (-20.1, -4.5), (-24.9, -7.2), (-20.8, -15.0), (-6.1, -7.2)]
-    # F01 draws the SE side 1.7 m further out; the night photo shows it flush with the curtain
-    # wall above, so the SE side uses the F02 line (the F01 line is probably the porch edge).
-    ground = mk.ring(clip([into_tower(g01[0])] + g01[1:-1] + [into_tower(g01[-1])], 4.05))
-    mk.extrude(B, ground, [(0, Z1, "storefront")], roof="roof_membrane")
-
-    # NE annex under the Scurfield Hall link (F01); BR_EDT_SH models the link above
-    ne_in = (-0.868, -0.497)
-    annex = mk.ring([(13.9 + ne_in[0] * 0.5, 3.2 + ne_in[1] * 0.5), (17.5, 4.0), (12.1, 13.3),
-                     (9.6 + ne_in[0] * 0.5, 10.6 + ne_in[1] * 0.5)])
-    mk.prism(B, annex, 0, 3.8, "curtain_grey", top="roof_membrane", tint=(0.9, 0.9, 0.9))
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint["cf_glass_clear"] = (0.78, 0.82, 0.82)          # windows read grey-green, not teal
+    K.tint["cf_roof_white"] = (0.86, 0.85, 0.82)           # weathered membrane [Esri]
+    tower(K)
+    penthouse(K)
+    wing(K)
+    annex(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         name="Education Tower",
-                         notes="F15 penthouse moved by (-12.2, -2.45) m to the Esri roof position; "
-                               "entrance wing clipped against EDC; BR_EDT_SH models the NE link")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-        for name, (cam, size) in VO_CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", "view_only", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Education Tower", storeys=14,
+                  notes="LiDAR heights (NRCan HRDEM 2020); facades from Street View 2026; "
+                        "entrance wing clipped against EDC; BR_EDT_SH models the NE skybridge")
 
 
 if __name__ == "__main__":

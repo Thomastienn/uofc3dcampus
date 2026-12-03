@@ -8,8 +8,13 @@ View only (`view_only/`, gitignored, never committed):
 
 | File | Source | Licence | Notes |
 |---|---|---|---|
-| vo_uc_aerial.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/olympic-volunteer-centre (hero image "Aerials_MG_0999_F (1) OVC") | University of Calgary, all rights reserved | Oblique aerial from the S over the field: SE face, canopy (then red "ROGERS"), glazed F02, end drums |
-| vo_esri_z19.jpg | Esri World Imagery tiles z19 (x 95940-95943, y 175353-175356) | Esri and providers, view only | Roof layout and footprint check |
+| sv_nw.png | Google Street View, pano RCG94Pz26x6HNh294QZK_g (51.071705, -114.122458), heading 150, Jun 2024 | Google, view only | NW (parking) face, centre bay |
+| sv_w.png | Google Street View, pano OZA5TucxANxlkyA4iS2qJQ (51.0715399, -114.1230314), heading 122, Jun 2024 | Google, view only | W corner: NW and SW faces, berm |
+| sv_ne.png | Google Street View, pano oNEOpTeCjs-4ggskpE00_w (51.0717245, -114.1215655), heading 227, Jun 2023 | Google, view only | NE face |
+| sv_se_sphere.png | Google Maps photo sphere CIHM0ogKEICAgIC-lPP1dg on the McMahon field ("Choose UCalgary"), Oct 2022 | contributor / Google, view only | SE (field) face: canopy, F02 glazing, NE drum |
+| vo_uc_aerial.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/olympic-volunteer-centre (hero image "Aerials_MG_0999_F (1) OVC") | University of Calgary, all rights reserved | Oblique aerial from the S over the field: SE face, canopy (then red "ROGERS"), end drums |
+| vo_uc_reno.jpg | same UCalgary page | University of Calgary, all rights reserved | Interior of the renovated F02 hall (tall ceiling) |
+| lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m LiDAR DSM/DTM (2020), via `models/_tools/lidar_heights.py` | Open Government Licence - Canada | Roof slope, canopy crest, deck and ground levels |
 
 Footprint: OpenStreetMap way/4987383 ("Olympic Volunteer Centre"), (c) OpenStreetMap contributors, ODbL.
 Floor plans: University of Calgary (c); only derived outline plots are committed (`refpack/plans/`).

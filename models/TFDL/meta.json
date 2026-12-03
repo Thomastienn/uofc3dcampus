@@ -4,10 +4,55 @@
     51.0774536,
     -114.1298882
   ],
-  "height_m": 31.2,
-  "triangles": 4034,
-  "bytes": 45860,
-  "draw_calls": 1,
-  "texture_px": 0,
-  "refs": 4
+  "height_m": 37.7,
+  "triangles": 8207,
+  "bytes": 135924,
+  "bytes_with_texture": 158032,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_ribbed_silver",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
+  ],
+  "lods": {
+    "md": {
+      "file": "TFDL_md.glb",
+      "triangles": 4761,
+      "bytes": 83552,
+      "bytes_with_texture": 105660,
+      "draw_calls": 8,
+      "materials": [
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_ribbed_silver",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "TFDL_lo.glb",
+      "triangles": 1339,
+      "bytes": 26544,
+      "bytes_with_texture": 34222,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_white",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 4,
+  "osm": "way/539331376",
+  "name": "Taylor Family Digital Library",
+  "storeys": 6
 }

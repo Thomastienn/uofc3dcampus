@@ -1,49 +1,62 @@
 # SS (Social Sciences) reference pack
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4973042
-(51.0791267, -114.1270153). z = 0 = storey 01 floor, taken as ~1108.0 m ASL. Tags: [seen] in a
-photo, [plan] from the UCalgary floor plans, [inferred] deduced, not seen.
+(51.0791267, -114.1270153). z = 0 = NRCan HRDEM LiDAR datum 1106.58 m ASL = E-side grade, where the
+lowest window row starts (the old model used 1108.0 m, the W plaza). Tags: [seen] photo or Street
+View, [lidar] NRCan HRDEM 1 m (2020), [sat] Esri World Imagery, [plan] UCalgary floor plans,
+[text] news article, [inferred] deduced, not seen.
 
-## Plans and placement
+## Sources and dates
 
-- Storeys 02-13 share one outline: a 23.5 x 56.6 m rectangle, long axis NNW-SSE (azimuth ~150 deg).
-  Corners SW (11.0, -28.5), SE (31.5, -17.2), NE (3.7, 32.2), NW (-16.8, 20.8). [plan]
-- Storey 01 adds a one-storey podium on the W side (8-10 m deep, NW lobe to x = -28). [plan]
-- Storey 14 plan: N room block (14 x 17 m, flush with the N end and E face) and a 4 m strip at the
-  S end. [plan]. Modelled: the N block as a mechanical penthouse; the S strip is not modelled.
-- B1/B2 basements not modelled (B2 extends E under grade).
-- Plan footprint/OSM IoU 0.92 for all floors (centroid offset 0.7 m): no correction applied.
-  Floor 14 IoU 0.17 is expected (partial floor).
+- Street View (Google, "UC Geospatial" campus capture, Jun-Jul 2026): E face from the east (sv_e),
+  E face close at the N end (sv_ne), SE corner and S base (sv_se), S end PV wall (sv_s). No pano
+  shows the N end; the other campus panos found are interiors. View-only.
+- Wikimedia Commons photos by Jgcab (CC BY-SA 4.0), pre-2023: ref1 (W face from the podium), ref2
+  (W face from the plaza), ref3 (N end + W face from Mathematical Sciences), ref4 (S base), ref5
+  (window grid detail).
+- Esri World Imagery z19 tile (date unknown, after 2023: PV strips visible on the S end): roof.
+- NRCan HRDEM 1 m DSM/DTM (2020): every height below.
+- CBC 2023-01, The Gauntlet 2023-03, construction profile 2024-11: S end PV wall (1,100 m2),
+  N end "architectural metal panels resembling the PV".
 
-## Heights
+## Massing
 
-- City 3D Buildings struct 1557072: grade 1106.2 (N end) to 1109.0 (W podium tip); rooftop
-  1173.94 m ASL at (-8, 22), inside the N penthouse -> top z = 65.9. [seen, dataset]
-- 13 window rows above the podium on the W face (ref1, counted) = storeys 02-14. [seen]
-- Storey 01 = 5.0 m, storeys 02-14 = 4.25 m, roof slab 60.25, parapet band to 61.4,
-  penthouse top 65.9 (~1 storey above the roof edge, matches ref3). Storey heights are the values
-  that make the dataset roof fit, not measured. [inferred]
-- Podium roof 5.0 + 0.8 fascia. [seen ref1, height inferred]
+| Part | Plan | z (m) | Tag |
+|---|---|---|---|
+| Tower | 23.4 x 56.7 m rectangle, long axis NNW-SSE (plans 02-13, IoU 0.92 with OSM) | 0 - 61.3 roof, parapet 62.3 | [plan] [lidar] |
+| N penthouse | 14 x 15 m, flush with the N end, 5-19 m from the W face | 61.3 - 67.5, fans to ~69.8 | [lidar] [sat] |
+| S roof strip | 3.4 m x full width at the S end (plan 14 S strip) | 61.3 - 63.3 | [plan] [lidar] |
+| Roof unit | 3 x 3 m, 19-21 m from the N end | to 63.2 | [lidar] |
+| W podium | plan 01 polygon, E edge on the tower W face, stops 2.8 m short of the N end | roof 8.4, parapet 9.1 | [plan] [lidar] |
+
+Storeys: 14 window rows on the E face (B1 at E grade, 01, 02-13; plan 14 is the penthouse), 4.3 m
+each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in sv_e]. W face:
+12 rows above the podium [seen ref1: 12 + a partial row]. Ground: E/N/S +0.0-0.8, W plaza +2.2
+[lidar].
 
 ## Faces
 
-- W face (WSW): precast grid of cream frames, paired windows per bay [seen ref1, ref2, ref5].
-  Storey 01 hidden by the podium. Model: precast_punched_40 x cream per storey.
-- E face (ENE): same grid [seen ref3 Esri oblique, KartaView]. Storey 01: concrete plinth +
-  precast_punched_60. [seen KartaView, tile choice approximate]
-- S end (SSE): 2023 PV wall, dark vertical panel strips over the full height above storey 01
-  [seen view-only CBC, UCalgary hero]. Model: curtain_grey per storey. Base: brick with vines
-  [seen ref4, 2016]. 
-- N end (NNW): metal panels matching the PV wall (2023) [text source; seen only pre-2023 in ref1/ref3
-  as plain concrete]. Model: curtain_grey like the S end. [inferred look]
-- N penthouse: plain precast box flush with the N end and E face [seen ref3, Esri]. Cladding [inferred].
-- Roof: membrane, one mechanical unit near the S end [seen Esri]. Antenna at the SE corner skipped.
-- Podium: dark glazing under a concrete fascia with "SCIENCES" sign [seen ref1, ref2].
-- Entrances: N end centre and podium W face [plan recesses; doors inferred].
+- E and W (long faces): precast egg-crate, 15 bays between two solid end blades (~4.2 m) [seen
+  sv_e, ref2]; bay 3.22 m. Each bay: one deep-set opening (~2.4 x 3.05 m, reveal 0.4) with light
+  frame and centre mullion (paired windows), joints between frames [seen ref1, ref5, sv_ne].
+  Precast cream-grey; glass dark grey [seen]. E ground row at grade; door in the first bay next to
+  the SE blade [seen sv_se]. Blades: cream panels (SE blade has new smooth panels, sv_se; NW blade
+  was exposed aggregate in ref1) [seen].
+- S end: dark PV panels in ~9 vertical strips with light joints, z 7 to the coping, cream corner
+  strips [seen sv_s, sv_se, Jul 2026]. Base: weathering-steel (corten) panels to ~7 m [seen sv_se;
+  height estimated].
+- N end: dark metal panels like the S PV [text; look inferred, no current photo]. Base: cream wall
+  with a glazed entrance and canopy in the middle [plan recess; look inferred].
+- Podium: concrete base below the plaza level, glazing 2.2-6.4, deep concrete fascia to 9.1 [seen
+  ref1; heights from lidar, split inferred]. "SCIENCES" sign not modelled (no text).
+- Roof: light grey membrane [sat]; penthouse walls cream [seen ref3, sat].
 
-## Open issues
+## Known gaps
 
-- ref1 shows a narrow solid sliver left of the NW corner that a flush end wall cannot produce from
-  the fitted camera; the end walls may project as blades past the long faces. Not modelled.
-- Real bays are ~3.8 m with paired windows; the trim tile has 3 m bays.
-- ref2 (plaza) not fitted; ref3 camera is hand-placed.
+- Glazed pedestrian bridge off the S/SW (sv_se, sat) and the link to Science Theatres on the N are
+  outside the OSM footprint: not modelled.
+- Window rows on the E face could be 15 (sv_e is hard to count); 14 follows the plans.
+- Penthouse extent is from 4 m LiDAR cells: +-1 m.
+- ref1 camera: all fit points lie on the W face, fitted at a fixed 39 mm lens, rms ~7 px.
+- Street View camera at the S end pano did not line up with the screenshot (pano position or fov
+  off): used by eye only.

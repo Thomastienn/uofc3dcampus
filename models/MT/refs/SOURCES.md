@@ -14,6 +14,18 @@ the two added floors, so it was not used.
 
 ## View-only (refs/view_only/, gitignored, never commit)
 
+Re-fetched for the 2026 remodel: `vo_fac_hero_048.jpg`, `vo_kh_142621.jpg`, `vo_kh_142631.jpg`
+(rows below) plus these new view-only files:
+
+| File | URL | Author | Licence | Use |
+|---|---|---|---|---|
+| svC.png, svA.png, svN.png, svSE.png | Google Maps Street View, panos at 51.0763055,-114.1279817 / 51.0786229,-114.1280758 / 51.0782841,-114.1301205 / 51.0767357,-114.1277014 | UC Geospatial (University of Calgary) via Google | Google terms, view only | Jul/Sep 2026 facade and silhouette; cameras `vo_svC`, `vo_svA` |
+| esri_z19.jpg, esri_z19c.jpg, esri_z20.jpg, sat/ | Esri World Imagery tiles (server.arcgisonline.com .../World_Imagery/MapServer/tile/{z}/{y}/{x}), z19-20 | Esri, Maxar and contributors | Esri terms, view only | roof layout; camera `vo_top` |
+| lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m DSM/DTM (2020) via `models/_tools/lidar_heights.py` | Natural Resources Canada | Open Government Licence - Canada | every height |
+
+Commons recheck (Dec 2026): geosearch 300 m and "MacKimmie" search found only the 2007
+pre-renovation photos and CC0 2026 photos of other subjects; still no committable photo.
+
 | File | URL | Author | Licence | Use |
 |---|---|---|---|---|
 | vo_fac_hero_048.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/mackimmie-tower (hero, 2023-05/230523_Spring-Season-on-Campus-048.jpg) | University of Calgary | all rights reserved | NE face + SE face raking, from the E plaza; colonnade, skin, corner rounding; camera fit `vo_h48` |
@@ -30,6 +42,9 @@ the two added floors, so it was not used.
 | vo_esri_roof.jpg | Esri World Imagery export (server.arcgisonline.com …/World_Imagery/MapServer/export), 100 x 100 m around the centroid | Esri, Maxar and contributors | Esri terms, view only | roof: PV field, central penthouse, skin rim with rounded corners |
 
 ## Heights
+
+NRCan HRDEM 1 m LiDAR (2020), Open Government Licence - Canada: all model heights (see above).
+Backup, used by the old model only:
 
 City of Calgary Open Data, "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json),
 struct_id 2605465, Open Government Licence - City of Calgary: ground 1104.47-1109.01 m, rooftop

@@ -3,8 +3,18 @@
 Committable (free licence): none. No CC0 / CC BY / CC BY-SA / PD photo showing Engineering Block D
 was found, so `refs/` holds no images.
 
-View-only material (`view_only/`, gitignored, never committed). The first pass's files were deleted
-after its commit; this pass downloaded:
+View-only material (`view_only/`, gitignored, never committed).
+
+2026-12 remodel (archkit) used:
+
+| File | URL | Author | Licence | Used for |
+|---|---|---|---|---|
+| p2_150.jpg, p2_200.jpg | Google Maps Street View pano B0cEgk7Iw5hjfWV2phLPNA (51.0808419, -114.1326767, N parking lot, 2025), via https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=...&yaw=...&pitch=...&thumbfov=... | Google | Google terms | N face, B1, heights, camera fit |
+| th1.jpg, p1_*.jpg | Google Maps Street View pano wJOEpugwM7OOR1Y1zIKkmg (51.0807897, -114.1329741, NW service lane, 2026 watermark), same endpoint | Google | Google terms | NW corner, blue W overcladding, CCIT link |
+| esri/t_*.jpg, esri/mosaic.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/20/{y}/{x} (3 x 3 tiles around the centroid) | Esri, Maxar et al. | Esri terms | roof split, units, outline |
+| lidar.npz, lidar_heights.txt, lidar.png | NRCan HRDEM 1 m DSM/DTM (2020) via models/_tools/lidar_heights.py | Natural Resources Canada | Open Government Licence - Canada | roof level, units, neighbour heights |
+
+Earlier passes (files since deleted) used:
 
 | File | URL | Author | Licence | Used for |
 |---|---|---|---|---|
