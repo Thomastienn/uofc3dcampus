@@ -8,7 +8,7 @@ import { terrain, type TerrainFile } from "./map/terrain";
 import { post } from "./post";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
-import { skyEnvironment } from "./sky";
+import { bakeSky } from "./sky";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -52,6 +52,11 @@ export function stage(app: HTMLElement) {
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyTex;
+  // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
+  const envTex = skyTex.clone();
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+  scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
   scene.fog = fog;
@@ -73,9 +78,7 @@ export function stage(app: HTMLElement) {
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
-  // a physical sky lights the PBR exteriors, so metal and glass reflect it instead of black; prefiltered once at startup
-  scene.environment = skyEnvironment(renderer, sun.position);
-  scene.environmentIntensity = 0.25; // the hemisphere light already gives the ambient; this mostly adds reflections; more tints the floor plans blue
+  bakeSky(renderer, sun.position);
   // ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
   shadowCatcher.position.y = 0.03;

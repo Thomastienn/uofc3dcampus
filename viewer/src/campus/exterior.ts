@@ -7,6 +7,7 @@ import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?ur
 import type { BuildingModel, ModelManifest } from "../../../schema/model";
 import { searchable } from "../map/poi";
 import type { Stage } from "../stage";
+import { reflectSky } from "../sky";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { modelPosition } from "./model";
@@ -28,16 +29,23 @@ loader.register((parser) => ({
   },
 }));
 
+/** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
+async function load(url: string) {
+  const { scene } = await loader.loadAsync(url);
+  scene.traverse((o) => (o as THREE.Mesh).isMesh && reflectSky((o as THREE.Mesh).material as THREE.Material));
+  return scene;
+}
+
 /** Load one exterior, positioned in world space (glTF is x east, y up, z south like the viewer). */
 async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
-  const { scene } = await loader.loadAsync(m.url);
+  const scene = await load(m.url);
   scene.position.set(...modelPosition(m));
   scene.name = "exterior";
   return scene;
 }
 
-/** Load a .glb that is not a building (the train), with the same Draco decoder. */
-export const loadGlb = async (url: string) => (await loader.loadAsync(url)).scene;
+/** Load a .glb that is not a building (the train, interior props). */
+export const loadGlb = load;
 
 /** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
 function setTextures(root: THREE.Object3D, on: boolean) {
