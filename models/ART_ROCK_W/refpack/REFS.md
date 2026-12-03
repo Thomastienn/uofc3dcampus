@@ -23,8 +23,8 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 
 | Item | Value | Source |
 |---|---|---|
-| Plan | 1.6 x 1.4 m | [seen] Bing |
-| Height | 1.0 m | [inferred] |
-| Paint | random face colours: red (most), white, yellow, blue, black | [seen] red/green on Bing; palette [inferred] |
+| Plan | 1.0 x 0.9 m upright egg | [seen] UC Geospatial Jul 2026 pano 51.0779871,-114.1307081 h44 (bike rack for scale); Bing blob 1.6 x 1.4 m includes shadow [inferred] |
+| Height | 1.3 m | [seen] same pano |
+| Paint | white base, red and yellow bands, no text (real paint has slogans; kept generic) | [seen] white base + bands in pano; colours [inferred] |
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.
