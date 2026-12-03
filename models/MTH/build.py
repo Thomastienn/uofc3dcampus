@@ -1,10 +1,10 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""MTH (Mathison Hall) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/MTH/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+MK_CAMS=vo_sv_m2,... also renders the view-only Street View check cameras (renders/view_only/).
+Outputs in OUT: MTH.blend, MTH.glb (hi), MTH_md.glb, MTH_lo.glb, meta.json, renders/.
 """
 
 import math
@@ -14,49 +14,56 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
+REFS = 0                         # no committable photo exists (refs/SOURCES.md)
 CAMERAS = {}
 
+# View-only checks (Google Street View May 2023 / Jun 2026): .claude/model-audit/refs/kna_mth/,
+# never committed. Position from the panorama URL; z = ground + 2.5 m (E plaza 0, S street -1.8,
+# W ground -3.8, see refpack/REFS.md; m3 raised to 0.3: the render ground plane is at z 0). The refs crop the top 120 px of the 1050 x 737 viewport:
+# crop the 768 x 539 render 768x451+0+88 before comparing.
+SV = (768, 539)
+VIEWS = {"vo_sv_m2": ak.sv_cam(56.0, 34.4, 2.5, 235, 10, 80, SV),
+         "vo_sv_m3": ak.sv_cam(-41.1, -23.7, 0.3, 60, 10, 80, SV),
+         "vo_sv_m4": ak.sv_cam(32.1, -61.0, 0.7, 330, 10, 80, SV)}
+LO_MERGE = {"cf_mullion_black": "cf_glass_blue", "cf_metal_dark": "cf_metal_silver",
+            "cf_cedar": "cf_metal_silver", "cf_metal_white": "cf_metal_silver"}
 
 # -------------------------------------------------------------------- BUILD ----
-# Mathison Hall (Haskayne School of Business, 2022). See refpack/REFS.md.
+# Mathison Hall (Haskayne School of Business, 2022). See refpack/REFS.md for every mark below.
 # Local frame: a = metres along the long axis (north -> south, bearing ~151 deg),
 # e = metres across it (west -> east). World (x east, y north) = a * DA + e * DE.
 DA = (0.4904, -0.8714)
 DE = (0.8714, 0.4904)
+GLASS, FIN, PANEL, TERRA = "cf_glass_blue", "cf_mullion_black", "cf_metal_silver", "cf_metal_dark"
+CEDAR, WHITE, ROOF_M = "cf_cedar", "cf_metal_white", "cf_roof_grey"
+SAGE = (0.8, 0.84, 0.76)          # tint: grey-green panels and fins [seen m2, m3]
+DARK_T = (0.2, 0.2, 0.2)          # tint: near-black terracotta of the SW tower and NW block [seen m4]
 # Storey lines from level shift-lens fits of the SE and S photos and the frontal E photo
 # (box 1.15 x the open lower part; parapet top = 1.68 x the 9 m column bay), see REFS.md.
 Z = [0.0, 3.7, 7.4, 10.9, 14.4]
-ROOF = Z[4]
-PAR = 1.0
+ROOF, PAR = Z[4], 1.0
 GRADE = -3.8                    # ground falls to the W (W photo fit -3.8, S tower -1.9); walls reach down
-Z_W0 = -0.9                     # W face: gold fins start here, recessed dark glazing below [seen W]
+Z_W0 = -0.9                     # W face: fins start here, recessed dark glazing below [seen W, m3]
 MON = 2.6                       # sawtooth monitor peak above the roof
-HEIGHT = ROOF + MON
 A_NW = -31.8                    # W face: terracotta block north of this a [seen W photo]
-
-TERRA = (0.27, 0.25, 0.24)      # dark terracotta rainscreen, on metal_panel_h
-TIMBER = (0.80, 0.58, 0.36)     # wood soffit, on neutral
 
 
 def W(pts):
-    return mk.ring([(a * DA[0] + e * DE[0], a * DA[1] + e * DE[1]) for a, e in pts])
+    return [(a * DA[0] + e * DE[0], a * DA[1] + e * DE[1]) for a, e in pts]
 
 
 def local(p):
     return (p[0] * DA[0] + p[1] * DA[1], p[0] * DE[0] + p[1] * DE[1])
 
 
-# Lower rings (a, e). L2: F2, east face recessed to e = 18.5 (colonnade under the F3-F4 box),
-# SE box overhang recessed to a = 28.6. L1 = L2: the W face is flush (gold fins reach Z_W0).
+# Lower rings (a, e). L2: F1-F2, east face recessed to e = 18.5 (colonnade under the F3-F4 box),
+# SE box overhang recessed to a = 28.6. The W face is flush with the box.
 NORTH = [(-34.2, 18.5), (-34.18, 15.61), (-42.02, 13.78), (-41.86, -3.03), (-41.82, -7.64),
          (-38.68, -7.72), (-38.63, -10.18)]
 SOUTH = [(27.95, -17.72), (32.47, -17.74), (32.68, -7.01), (28.48, -7.0), (28.6, 18.5)]
@@ -85,16 +92,14 @@ def clear_sh(pts):
 
 NORTH = clear_sh(NORTH)
 L2 = NORTH + [(-38.37, -24.61), (27.87, -24.6)] + SOUTH
-L1 = L2
 FP = clear_sh([local(p) for p in O["osm_footprint"]])
 
 
-def face_kind(wall):
+def face_kind(w):
     """Classify a wall by its midpoint and outward normal in the local frame."""
-    m = local(wall.p(wall.L / 2, 0, 0))
-    na = wall.n[0] * DA[0] + wall.n[1] * DA[1]
-    ne = wall.n[0] * DE[0] + wall.n[1] * DE[1]
-    a, e = m
+    a, e = local(w.p(w.L / 2, 0, 0))
+    na = w.n[0] * DA[0] + w.n[1] * DA[1]
+    ne = w.n[0] * DE[0] + w.n[1] * DE[1]
     if a > 28.0 and -18.0 < e < -6.5:
         return "tower"                          # SW stair/sign tower bump
     if ne > 0.7:
@@ -106,123 +111,129 @@ def face_kind(wall):
     if na > 0.7 and -7.1 < e <= 8.0:
         return "south_glass"
     if na > 0.7 and e < -17.0:
-        return "sw_glass"                       # glazed strip west of the tower [seen S photo]
+        return "sw_glass"                       # glazed strip west of the tower [seen m4]
     if na < -0.7 or a < -38.0:
         return "north_glass" if (na < -0.7 and -3.5 < e < 14.0) else "north_dark"
     return "west"
 
 
-# tile per (kind, storey index 0..3)
-def tile_for(kind, i):
-    if kind in ("tower", "north_dark"):
-        return ("metal_panel_h", TERRA)
-    if kind in ("east", "box_s"):
-        return ("curtain_grey", (0.6, 0.6, 0.62)) if i >= 2 else ("glass_pale", (1, 1, 1))
-    if kind == "west":
-        return ("curtain_bronze", (1, 1, 1))
-    if kind == "sw_glass":
-        return ("glass_blue", (0.8, 0.8, 0.82))
-    return ("glass_pale", (1, 1, 1))            # south curtain wall, north glazing [inferred]
+def spans(w):
+    """(u0, u1, kind) along a wall; the W face splits off the NW terracotta block at a = A_NW."""
+    kind = face_kind(w)
+    a0, a1 = local(w.p(0, 0, 0))[0], local(w.p(w.L, 0, 0))[0]
+    if kind == "west" and min(a0, a1) < A_NW < max(a0, a1):
+        u = w.L * (A_NW - a0) / (a1 - a0)
+        k0, k1 = ("north_dark", kind) if a0 < A_NW else (kind, "north_dark")
+        return [(0, u, k0), (u, w.L, k1)]
+    return [(0, w.L, kind)]
 
 
-def facade(B, ring, storeys, rng):
-    for wall in mk.walls(B, ring):
-        kind = face_kind(wall)
-        # W face: split off the NW terracotta block (all storeys) at a = A_NW
-        a0, a1 = local(wall.p(0, 0, 0))[0], local(wall.p(wall.L, 0, 0))[0]
-        spans = [(0, wall.L, kind)]
-        if kind == "west" and min(a0, a1) < A_NW < max(a0, a1):
-            u = wall.L * (A_NW - a0) / (a1 - a0)
-            spans = [(0, u, "north_dark" if a0 < A_NW else kind), (u, wall.L, kind if a0 < A_NW else "north_dark")]
-        for u0, u1, kd in spans:
-            for i in storeys:
-                tile, tint = tile_for(kd, i)
-                k = rng.uniform(0.93, 1.0)
-                if kd == "west" and i == 0:     # low W ground: dark glazing, gold from Z_W0
-                    wall.quad(u0, u1, GRADE, Z_W0, "glass_pale", tint=(0.55 * k,) * 3)
-                    wall.quad(u0, u1, Z_W0, Z[1], "curtain_bronze", tint=(k,) * 3)
-                    continue
-                wall.quad(u0, u1, GRADE if i == 0 else Z[i], Z[i + 1], tile,
-                          tint=tuple(c * k for c in tint), stack=tile == "metal_panel_h")
+def grid(K, w, u0, u1, z0, z1, rows):
+    """Glass curtain wall with black mullions and transoms at the storey lines [seen m1, m4]."""
+    ak.curtain(K, w, z0, z1, GLASS, FIN, u0, u1, mullion=1.5, transoms=[z for z in rows if z0 < z < z1])
+
+
+def box_east(K, w, u0, u1, z0, z1, rng):
+    """F3-F4 box: dark glass, grey-green panels in an irregular vertical rhythm, near-black
+    vertical fins on every module line [seen m2, m4]."""
+    w.quad(K, "lo", GLASS, u0, u1, z0, z1)
+    k = max(1, round((u1 - u0) / 1.5))
+    step = (u1 - u0) / k
+    with K.tinted(SAGE):
+        for i in range(k):
+            if rng.random() < 0.4:
+                w.box(K, "md", PANEL, u0 + i * step + 0.05, u0 + (i + 1) * step - 0.05, z0, z1, 0, 0.03)
+    for i in range(k + 1):
+        uc = min(max(u0 + i * step, u0 + 0.05), u1 - 0.05)
+        w.box(K, "md", FIN, uc - 0.05, uc + 0.05, z0, z1, 0, 0.3)
+
+
+def west(K, w, u0, u1, z0, z1, rng):
+    """W face: wide grey-green fins of varied width with narrow windows between [seen m3, W]."""
+    with K.tinted((0.45, 0.45, 0.45)):
+        w.quad(K, "lo", GLASS, u0, u1, z0, z1)
+    u = u0 + 0.3
+    with K.tinted(SAGE):
+        while u < u1 - 0.8:
+            wd = min(rng.choice((1.0, 1.4, 1.8, 2.2)), u1 - 0.3 - u)
+            w.box(K, "lo", PANEL, u, u + wd, z0, z1, 0, 0.25)
+            u += wd + rng.choice((0.5, 0.7, 0.9))
+
+
+def terra(K, w, u0, u1, z0, z1):
+    with K.tinted(DARK_T):
+        w.quad(K, "lo", TERRA, u0, u1, z0, z1)
+
+
+def lower(K, rng):
+    """F1-F2 (L2 ring): glazing under the box, flush fins on the W face."""
+    for w in ak.walls(mk.ring(W(L2))):
+        for u0, u1, kind in spans(w):
+            if kind == "west":
+                with K.tinted((0.45, 0.45, 0.45)):
+                    w.quad(K, "lo", GLASS, u0, u1, GRADE, Z_W0)
+                west(K, w, u0, u1, Z_W0, ROOF + PAR, rng)     # flush with the box: one run of fins
+            elif kind in ("tower", "north_dark"):
+                terra(K, w, u0, u1, GRADE, Z[2])
+            else:
+                grid(K, w, u0, u1, GRADE, Z[2], [0.0, Z[1]])
+
+
+def box(K, rng):
+    """F3-F4 (footprint ring) up to the parapet top; the facades run over the parapet."""
+    ring = mk.ring(W(FP))
+    zt = ROOF + PAR
+    for w in ak.walls(ring):
+        for u0, u1, kind in spans(w):
+            if kind in ("east", "box_s"):
+                box_east(K, w, u0, u1, Z[2], zt, rng)
+            elif kind == "west":                # drawn full height by lower()
+                continue
+            elif kind in ("tower", "north_dark"):
+                terra(K, w, u0, u1, Z[2], zt)
+            else:
+                grid(K, w, u0, u1, Z[2], zt, [Z[3], ROOF])
+    ak.parapet(K, ring, ROOF, PAR, PANEL, FIN, ROOF_M)
+    K.poly("lo", CEDAR, mk.ring(W(SOFFIT_E)), Z[2], up=False)   # cedar soffit [seen m1, m2]
+    for k in range(7):                          # round white columns, 9 m bays [seen E, m1, m2]
+        ak.cylinder(K, W([(28.5 - 9 * k, 21.4)])[0], 0.35, -0.5, Z[2], WHITE, n=8)
+
+
+def monitors(K):
+    """Five north-light sawtooth monitors over the atrium [sat: shadow wedges]; peak [inferred],
+    not seen over the parapet from the street (consistent: they sit 22 m back from the S edge)."""
+    for k in range(5):
+        a0, a1 = -37.5 + k * 9.5, -28.0 + k * 9.5
+        n = [(*W([(a0, e)])[0], ROOF + MON) for e in (-2.5, 9.5)]
+        s = [(*W([(a1, e)])[0], ROOF + 1.0) for e in (-2.5, 9.5)]
+        b = lambda a, e: (*W([(a, e)])[0], ROOF + 0.02)
+        K.face("lo", GLASS, [b(a0, -2.5), b(a0, 9.5), n[1], n[0]], (-DA[0], -DA[1], 0))
+        K.face("lo", PANEL, [n[0], n[1], s[1], s[0]], (0, 0, 1))
+        K.face("lo", PANEL, [b(a0, -2.5), n[0], s[0], b(a1, -2.5)], (-DE[0], -DE[1], 0))
+        K.face("lo", PANEL, [b(a0, 9.5), n[1], s[1], b(a1, 9.5)], (DE[0], DE[1], 0))
+        if k == 4:                              # the others butt against the next monitor's glass
+            K.face("lo", PANEL, [b(a1, -2.5), b(a1, 9.5), s[1], s[0]], (DA[0], DA[1], 0))
 
 
 def build():
-    B = mk.Builder()
+    K = ak.Kit()
     rng = random.Random(1)
-    fp = W(FP)
-    facade(B, W(L1), [0], rng)
-    facade(B, W(L2), [1], rng)
-    facade(B, fp, [2, 3], rng)
-    # timber soffit under the east/SE box
-    B.poly(W(SOFFIT_E), Z[2], "neutral", up=False, tint=TIMBER)
-    # round white columns (as square posts) at the box edge, 9 m bays from the SE corner [seen E]
-    for k in range(7):
-        B_post(B, 28.5 - 9 * k, 21.4, Z[2])
-    mk.parapet(B, fp, ROOF, h=PAR, t=0.3, outer="grey_dark", inner="grey_mid", cap="grey_dark",
-               roof="roof_membrane")
-    # atrium: 5 north-light sawtooth monitors over the atrium (Esri satellite: shadow wedges)
-    for k in range(5):
-        a0 = -37.5 + k * 9.5
-        sawtooth(B, W([(a0, -2.5), (a0 + 9.5, -2.5), (a0 + 9.5, 9.5), (a0, 9.5)]))
-    # NW rooftop mechanical / stair penthouses [seen satellite; beige box in W photo]
-    for ring in ([(-39.0, -22.0), (-34.0, -22.0), (-34.0, -15.0), (-39.0, -15.0)],
-                 [(-33.5, -13.0), (-28.5, -13.0), (-28.5, -7.5), (-33.5, -7.5)]):
-        mk.prism(B, W(ring), ROOF, ROOF + 2.0, "louvre_mech", top="grey_mid", tint=(0.85, 0.82, 0.75))
-    return mk.finish(B, CODE)
+    lower(K, rng)
+    box(K, rng)
+    monitors(K)
+    # NW rooftop mechanical / stair penthouses [sat; beige box in the W photo]
+    with K.tinted((0.85, 0.82, 0.75)):
+        for r in ([(-39.0, -22.0), (-34.0, -22.0), (-34.0, -15.0), (-39.0, -15.0)],
+                  [(-33.5, -13.0), (-28.5, -13.0), (-28.5, -7.5), (-33.5, -7.5)]):
+            ak.prism(K, mk.ring(W(r)), ROOF, ROOF + 2.0, PANEL, PANEL)
+    return K
 
 
-def sawtooth(B, ring, lo=1.0):
-    """Monitor rising to MON at its north (-a) end, glazed there, sloping to `lo` at the south."""
-    z_lo, z_hi = ROOF + lo, ROOF + MON
-    top = []
-    for wall in mk.walls(B, ring):
-        na = wall.n[0] * DA[0] + wall.n[1] * DA[1]
-        if na < -0.7:
-            wall.quad(0, None, ROOF, z_hi, "glass_pale", tint=(0.8, 0.8, 0.8))
-            continue
-        wall.quad(0, None, ROOF, z_lo, "metal_panel_h", tint=(0.75, 0.75, 0.75))
-        if abs(na) < 0.7:                       # side: triangle up to the north end
-            un = 0.0 if local(wall.p(0, 0, 0))[0] < local(wall.p(wall.L, 0, 0))[0] else wall.L
-            us = wall.L - un
-            pts = [wall.p(un, 0, z_lo), wall.p(us, 0, z_lo), wall.p(un, 0, z_hi)]
-            B.face(pts, B.uv_flat("grey_mid", pts), facing=(wall.n[0], wall.n[1], 0))
-    # sloped top: north corners at z_hi, south corners at z_lo
-    pts = [(*p, z_hi if local(p)[0] < sum(local(q)[0] for q in ring) / 4 else z_lo) for p in ring]
-    B.face(pts, B.uv_flat("grey_mid", pts), facing=(0, 0, 1))
-
-
-def B_post(B, a, e, z1, r=0.3):
-    ring = W([(a - r, e - r), (a + r, e - r), (a + r, e + r), (a - r, e + r)])
-    for wall in mk.walls(B, ring):
-        wall.quad(0, None, GRADE, z1, "white")
-
-
-# View-only cameras (renders/ is gitignored). The architect photos use shift lenses, so each was
-# fitted as a level camera with a free vertical principal point v0 (rms 1-6 px, points in REFS.md);
-# Blender has no shift here, so the render is 2 * v0 tall and the photo frame is its top rows.
-def _level(x, y, z, yaw_deg, lens):
-    t = math.radians(yaw_deg)
-    return ((x, y, z), (x + 50 * math.cos(t), y + 50 * math.sin(t), z), lens)
-
-
-CAMERAS["vo_se"] = (_level(58.0, -39.0, 0.6, 143.0, 21.7), (768, 844))     # dsai SE dusk, 768 x 498
-CAMERAS["vo_e"] = (_level(86.9, 42.7, 6.0, -148.8, 50.4), (768, 716))  # Construction Canada E, 768 x 480
-CAMERAS["vo_w"] = (_level(-100.0, -51.0, 5.9, 29.2, 29.7), (768, 796))     # dsai W, 768 x 610
-
-
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                         notes="No free photo exists; built from view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). Plans not placed in layout.json.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  notes="No free photo exists; built from Street View (2023, 2026), view-only architect/press "
+                        "photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m "
+                        "off Scurfield Hall (its pilasters). LiDAR (2020) predates the building.")
 
 
 if __name__ == "__main__":
