@@ -4,29 +4,56 @@
     51.0806847,
     -114.1314659
   ],
-  "height_m": 17.5,
-  "triangles": 420,
-  "bytes": 10692,
-  "bytes_with_texture": 170824,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 31.6,
+  "triangles": 1832,
+  "bytes": 38496,
+  "bytes_with_texture": 121258,
+  "draw_calls": 8,
+  "materials": [
+    "cf_aggregate",
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_precast_cream",
+    "cf_ribbed_silver",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_stucco"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
+  "lods": {
+    "md": {
+      "file": "ENB_md.glb",
+      "triangles": 1694,
+      "bytes": 35228,
+      "bytes_with_texture": 117990,
+      "draw_calls": 8,
+      "materials": [
+        "cf_aggregate",
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_ribbed_silver",
+        "cf_roof_white",
+        "cf_rooftop_mech",
+        "cf_stucco"
+      ]
+    },
+    "lo": {
+      "file": "ENB_lo.glb",
+      "triangles": 234,
+      "bytes": 8696,
+      "bytes_with_texture": 55786,
+      "draw_calls": 3,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
   "osm": "way/270493216",
   "name": "Engineering Block B",
-  "plan_offset_m": [
-    0.0,
-    -0.55
-  ],
-  "notes": "E face seen (KartaView); N face precast seen view-only (probable); S, W faces inferred"
+  "storeys": 4,
+  "notes": "E and N faces from UC Geospatial Street View photo spheres (Jul 2026); heights NRCan LiDAR; S, W faces are party walls"
 }
