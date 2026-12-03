@@ -20,7 +20,11 @@ team photos (view only), all at pitch level. No photo shows the masts or the nor
 | Mast heads | 4 floodlights on a cross arm, aimed at the pitch; the aerial shows a ~2.8 m wide white head at each mast top | [aerial] |
 | Bleachers | 2 aluminium, 3 rows, outside the north fence facing south (8 m and 6 m long, ~2.8 m deep on the aerial); a 2026 photo shows aluminium bleachers behind the fence | [aerial] [seen] |
 
-Not modelled (inventory [gap] row "Field 6 north sideline huts and team benches", aerial only, no
-photo): the white hut with a grey flat-roofed annex (~18 x 4.5 m) and the shed with a fenced pad
-(~6 x 10 m) on the north sideline, and two red-topped team benches inside the north fence. The City
-of Calgary 3D Buildings dataset has no structure there either.
+| White scorer hut | gabled, ridge east-west, 3.6 x 3.0 m, 0.5 m north of the north fence; ridge 2.3 m (LiDAR DSM), eave 1.8 m | [aerial] [seen] ridge [lidar] eave [inferred] |
+| Navy shed | dark navy walls, grey gable roof, gable end to the north; 2.6 x 3.6 m; ridge 2.2 m (LiDAR 2.1 m over its pad), eave 1.7 m | [aerial] [seen] ridge [lidar] eave [inferred] |
+
+Not modelled: the flat grey area east of the white hut (the audit's "annex") is a pad, not a
+building (LiDAR 0.1 m, nothing on Street View); the shed's pad and the 1.8 m chain-link fence around
+it (its line is not clear enough); two portable toilets and a pop-up canopy (temporary); two
+red-topped team benches inside the north fence. Street View (Jun 2024) shows portable toilets where
+the east bleacher stands in the model; the bleacher is kept from the 2026 photo and the aerial.

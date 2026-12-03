@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/270510065",
+  "lods": {
+    "md": {
+      "file": "SPT_CASCADE_COURTS_md.glb",
+      "triangles": 744,
+      "bytes": 12260,
+      "bytes_with_texture": 172392,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "SPT_CASCADE_COURTS_lo.glb",
+      "triangles": 264,
+      "bytes": 5964,
+      "bytes_with_texture": 166096,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Cascade Athletic Courts",
   "levels": {
     "pitch_fill_z": -0.91,

@@ -6,10 +6,12 @@ Tags: [osm] OpenStreetMap, [city] City of Calgary 3D Buildings, [seen] in a phot
 
 OSM building=service, access=private: way/1326192792 (north, 4.5 x 5.9 m) and way/1326192793 (south, 4.5 x 8.0 m), sharing an edge. Street View from the service road shows a steel-framed glass enclosure in front of the Earth Science east facade (OSM puts it 4.5 m east of the ES footprint), mostly behind shrubs. Not a separate building with a name, so kept as a structure.
 
+Recheck 2026-12 (fix_str): Esri z20 shows the glazed frame only over the south way (1326192793); the north way is an open sunken court with concrete walls (no glazing; Street View from the north, May 2023, shows no glass there), so only the south part is modelled. LiDAR (NRCan HRDEM 2020): the glass house floor is 1106.6 m asl, 1.7 m below the road; its roof reads 6.6-7.4 m above that floor. No clipping into ES: the ES model's east face is 3.1 m west of the glass.
+
 ## Data
 
 - OpenStreetMap way/1326192792, way/1326192793 (ODbL, (c) OpenStreetMap contributors).
-- Footprint: both OSM ways, outer corners (ODbL).
+- Footprint: OSM way/1326192793 outer corners (ODbL).
 
 ## Photos and aerials (all view-only, in refs/view_only/, never committed)
 
@@ -25,9 +27,9 @@ Searched: Google Street View coverage layer (photos fetched as view-only thumbna
 
 | Item | Value | Source |
 |---|---|---|
-| Footprint | 4.5 x 13.9 m | [osm] |
+| Footprint | 4.5 x 7.9 m (south way only) | [osm], [sat] |
 | Walls | glass on a steel frame, `glass_pale`, frame line between the two OSM parts | [seen] gsv |
 | Kerb | 0.4 m concrete | [inferred] |
-| Glazing top | 4.4 m (20.7 deg above the horizon at 7 m, 2.5 m camera) | [seen] approx |
-| Roof | low glass gable, ridge 4.9 m along the long axis | [inferred]: rafters seen, pitch not |
+| Glazing top | z 5.3 over the viewer terrain at the origin (1113.5 m asl; 6.9 m above the real floor) | [lidar], [seen] gsv 17.6 deg at 9.5 m |
+| Roof | low glass gable, ridge z 5.7 along the long axis | [inferred]: rafters seen, pitch not |
 | Use (greenhouse) |  | [inferred] |

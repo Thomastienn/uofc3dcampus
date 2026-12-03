@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": null,
+  "lods": {
+    "md": {
+      "file": "STR_SHED_COURTS_md.glb",
+      "triangles": 18,
+      "bytes": 2304,
+      "bytes_with_texture": 162436,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_SHED_COURTS_lo.glb",
+      "triangles": 18,
+      "bytes": 2304,
+      "bytes_with_texture": 162436,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Storage shed north of the Cascade courts"
 }

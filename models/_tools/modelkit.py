@@ -108,6 +108,8 @@ class Builder:
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.col = self.bm.loops.layers.float_color.new("Col")
+        self.tier = self.bm.faces.layers.int.new("tier")     # LOD tier of each face (models/_tools/mktiers.py)
+        self.tag = "lo"                                      # tier of the next faces: "lo" | "md" | "hi"
 
     def strip(self, tile):
         """Blender-space V range (bottom, top) of a strip; glTF V is flipped."""
@@ -116,6 +118,7 @@ class Builder:
 
     def face(self, pts, uvs, tint=(1, 1, 1), facing=None):
         f = self.bm.faces.new([self.bm.verts.new(p) for p in pts])
+        f[self.tier] = ("lo", "md", "hi").index(self.tag)
         c = (*[lin(t) for t in tint], 1.0)
         for loop, uv in zip(f.loops, uvs):
             loop[self.uv].uv = uv

@@ -1,5 +1,5 @@
 """Shared pipeline for the residence halls that have no floor plans (CR, YA, CD, GL, OL):
-terrain grading, foundation plinth, windows, export and the kept work.blend.
+terrain grading, foundation plinth, windows, export and the kept <CODE>.blend (hi/md/lo: models/_tools/mktiers.py).
 
 Frame: +X east, +Y north, metres; origin = the OSM ring's vertex-mean centroid. The viewer stands the
 model at the terrain height of that origin (these codes have no data/terrain.json building base) and
@@ -17,6 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 for d in ("_tools", "_sports"):
     sys.path.insert(0, os.path.join(HERE, "..", d))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 from sportkit import KX, KY, LAT0, LON0, terrain_y  # noqa: E402
 
@@ -78,8 +79,7 @@ def bays(length, pitch, margin=0.0):
 
 def run(site, build, top, cameras=None, refs=0, name=None, notes="", render=True):
     """build(B, site) in the build frame; `top` = its highest z. Exports <CODE>.glb, meta.json,
-    work.blend and the renders. cameras: name -> ((loc, target, lens) in the build frame, (w, h))."""
-    import bpy
+    <CODE>_md/_lo.glb, <CODE>.blend and the renders. cameras: name -> ((loc, target, lens) in the build frame, (w, h))."""
     from mathutils import Matrix
 
     mk.reset()
@@ -87,15 +87,10 @@ def run(site, build, top, cameras=None, refs=0, name=None, notes="", render=True
     build(B, site)
     obj = mk.finish(B, site.code)
     obj.data.transform(Matrix.Translation((0, 0, site.floor)))
-    path = mk.export_glb(obj, os.path.join(site.here, f"{site.code}.glb"))
+    bud, lods = mt.export(obj, site.here, site.code)           # also <CODE>.blend
     height = top + site.floor
-    meta = mk.write_meta(site.here, site.code, site.O, height, mk.budget(path), refs, name=name,
+    meta = mk.write_meta(site.here, site.code, site.O, height, bud, refs, lods=lods, name=name,
                          ground_floor_z=round(site.floor, 2), notes=notes)
-    bpy.context.preferences.filepaths.save_version = 0          # no work.blend1
-    blend = os.path.join(site.here, "work.blend")
-    bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    bpy.ops.file.make_paths_relative()                          # textures as //../_shared/
-    bpy.ops.wm.save_mainfile(compress=True)
     if render:
         ground, _ = mk.render_setup()
         ground.location.z = site.floor

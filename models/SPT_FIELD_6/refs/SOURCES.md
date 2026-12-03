@@ -11,6 +11,10 @@ measure, never committed.
   - `godinos_team_goal_2022.jpg`: https://godinos.com/images/2022/9/1/2022_FH_Team_Photo__0003_DM.jpg (goal, fence)
   - `godinos_sideline_2026.jpg`: https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/godinos.com/images/2026/10/18/DSC01847.jpeg
   - `godinos_bleachers_2026.jpg`: https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/godinos.com/images/2026/10/17/EFH_2026-1017-CAL-314.jpg (aluminium bleachers behind the fence)
+- View only: Google Street View pano 51.0784248,-114.1399962 (Jun 2024), looking south; hut and shed,
+  `../renders/view_only/cmp_sv_n_*.jpg`.
+- Hut and shed heights: NRCan HRDEM 1 m LiDAR (Calgary West 2020, Open Government Licence - Canada),
+  DSM minus DTM, read with models/_tools/lidar_heights.py.
 - City of Calgary Open Data, 3D Buildings - Citywide (https://data.calgary.ca/resource/cchr-krqg.json):
   checked for the north sideline huts, none listed.
 - Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/terrain.ts.

@@ -5,6 +5,7 @@ import json
 import math
 import os
 
+import mktiers as mt
 import modelkit as mk
 
 _R, _RAD = 6371008.8, math.pi / 180
@@ -82,14 +83,9 @@ def pipeline(code, here, origin, osm, build, height, views, extra, render=True, 
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, code)
-    path = mk.export_glb(obj, os.path.join(out, f"{code}.glb"))
+    bud, lods = mt.export(obj, out, code, max_tris, max_bytes)
     meta = mk.write_meta(out, code, {"centroid_latlon": list(origin), "osm": {"id": osm}}, height,
-                         mk.budget(path, max_tris, max_bytes), 0, **extra)
-    mk.bpy.context.preferences.filepaths.save_version = 0
-    blend = os.path.join(out, f"{code}.blend")
-    mk.bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    mk.bpy.ops.file.make_paths_relative()
-    mk.bpy.ops.wm.save_mainfile(compress=True)
+                         bud, 0, lods=lods, **extra)
     if render:
         mk.render_setup()
         for name, cam in views.items():

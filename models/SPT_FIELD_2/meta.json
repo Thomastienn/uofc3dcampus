@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/189431070",
+  "lods": {
+    "md": {
+      "file": "SPT_FIELD_2_md.glb",
+      "triangles": 184,
+      "bytes": 4660,
+      "bytes_with_texture": 164792,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "SPT_FIELD_2_lo.glb",
+      "triangles": 184,
+      "bytes": 4660,
+      "bytes_with_texture": 164792,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Field 2",
   "levels": {
     "pitch_fill_z": -0.91,

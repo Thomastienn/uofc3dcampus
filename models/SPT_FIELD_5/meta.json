@@ -6,8 +6,8 @@
   ],
   "height_m": 15.0,
   "triangles": 496,
-  "bytes": 7764,
-  "bytes_with_texture": 167896,
+  "bytes": 7848,
+  "bytes_with_texture": 167980,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/189431067",
+  "lods": {
+    "md": {
+      "file": "SPT_FIELD_5_md.glb",
+      "triangles": 352,
+      "bytes": 6424,
+      "bytes_with_texture": 166556,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "SPT_FIELD_5_lo.glb",
+      "triangles": 352,
+      "bytes": 6424,
+      "bytes_with_texture": 166556,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Field 5",
   "levels": {
     "pitch_fill_z": -0.91,

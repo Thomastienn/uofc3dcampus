@@ -6,6 +6,8 @@ Tags: [osm] OpenStreetMap, [city] City of Calgary 3D Buildings, [seen] in a phot
 
 Not in OSM ([gap]). City 3D Buildings has a 8.8 x 8.2 m structure here with its roof 3.9 m above the ground, and both Esri and Google aerials show a blue-grey flat roof under the trees with a small red-roofed shed on its north side. No Street View, Mapillary or KartaView coverage reaches it, so no ground photo exists.
 
+Recheck 2026-12 (fix_str): an audit called the red shed invented, but Esri z19 and z20 tiles without overlays show a red-orange roof about 6.6 x 1.8-2.5 m at x -1.8..4.8, y 7.4..9.3 (in tree shadow, so easy to miss under an overlay), within ~1 m of the modelled shed. Kept.
+
 ## Data
 
 - City of Calgary "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json), Open Government Licence - City of Calgary: struct_id 1382800, ground 1108.76-1108.82 m, rooftop 1112.62 m.

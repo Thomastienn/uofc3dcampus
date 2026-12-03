@@ -1,5 +1,6 @@
 """Shared helpers for the SPT_* sports-site models (goals, fences, light masts, nets, hoops,
-bleachers), on the shared trim sheet through models/_tools/modelkit.py.
+bleachers), on the shared trim sheet through models/_tools/modelkit.py, or (Site(kit=ak.Kit()) + run_ak())
+on archkit library materials in hi/md/lo tiers (models/_tools/REMODEL.md).
 
 Each models/SPT_<SLUG>/build.py defines its site geometry and calls run(); this module only holds
 the parts that every site repeats. Run a site inside Blender (headless is fine):
@@ -18,11 +19,14 @@ import os
 import sys
 
 import bmesh
+import bpy
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(MODELS, "_tools"))
+import archkit as ak  # noqa: E402
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 # viewer projection (viewer/src/campus/model.ts, scripts/build_layout.py)
@@ -39,6 +43,9 @@ YELLOW = (1.0, 0.80, 0.10)
 RED = (0.78, 0.10, 0.12)
 ORANGE = (1.0, 0.45, 0.12)
 DARK = (0.30, 0.31, 0.33)
+# archkit sites (Site(kit=ak.Kit())): trim swatch -> library material; a "cf_*" swatch is used as is
+MATS = {"white": "cf_trim_white", "neutral": "cf_metal_white", "metal_light": "cf_metal_silver",
+        "concrete": "cf_concrete_grey"}
 
 
 # --------------------------------------------------------------- terrain ----
@@ -69,10 +76,13 @@ def _unit(v):
 class Site:
     """One sports site: a Builder, its origin, and lat/lon -> model (x, y) -> ground z."""
 
-    def __init__(self, lat0, lon0):
+    def __init__(self, lat0, lon0, kit=None):
+        """kit: an ak.Kit to build into (LOD tiers, library materials; set S.tag before each part),
+        else the old one-material trim Builder."""
         mk.reset()
         self.lat0, self.lon0 = lat0, lon0
-        self.B = mk.Builder()
+        self.K, self.tag = kit, "lo"
+        self.B = None if kit else mk.Builder()
         self.wx0, self.wz0 = (lon0 - LON0) * KX, -(lat0 - LAT0) * KY
         self.t0 = terrain_y(self.wx0, self.wz0)
 
@@ -89,7 +99,12 @@ class Site:
     # ---- faces
     def face(self, pts, sw, tint=ONE, out=None):
         """Planar polygon on a swatch (or a plain strip such as `neutral`), turned towards `out`."""
+        if self.K is not None:
+            with self.K.tinted(tint):
+                self.K.face(self.tag, sw if sw.startswith("cf_") else MATS[sw], pts, out)
+            return
         B = self.B
+        B.tag = self.tag
         pts = [tuple(float(c) for c in p) for p in pts]
         uv = B.uv_flat(sw, pts) or [(0.5, sum(B.strip(sw)) / 2)] * len(pts)
         f = B.face(pts, uv, tint, out)
@@ -157,7 +172,7 @@ class Site:
         a top rail and rails at the fractions in `rails`, one straight tube per side. The fabric is left
         out (an opaque sheet would hide the pitch), so it reads as a see-through fence. Returns post xy."""
         pts = list(pts) + ([pts[0]] if closed else [])
-        posts = []
+        posts, tag, self.tag = [], self.tag, "md"           # LOD: fences drop out of lo
         for a, b in zip(pts[:-1], pts[1:]):
             n = max(1, math.ceil(math.dist(a, b) / step))
             posts += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
@@ -168,6 +183,7 @@ class Site:
             posts.append(pts[-1])
         for x, y in posts:
             self.bar((x, y, self.foot(x, y)), (x, y, self.gz(x, y) + h), post, sw, tint, caps=(False, True))
+        self.tag = tag
         return posts
 
     def kerb(self, pts, h=0.3, t=0.2, sw="concrete", tint=(0.92, 0.92, 0.9)):
@@ -222,7 +238,9 @@ class Site:
         for k in range(lamps):
             lc = c + s * (-w / 2 + w * (k + 0.5) / lamps) + f * 0.25 + np.array([0, 0, -0.15])
             yaw = math.degrees(math.atan2(s[1], s[0]))
+            tag, self.tag = self.tag, "hi"                   # LOD: lamp boxes only on hi
             self.box(lc, (0.6, 0.45, 0.5), yaw, "metal_light", GALV, bottom=True)
+            self.tag = tag
         return zt
 
     def bleacher(self, a, b, rows, run=0.75, rise=0.4, sw="metal_light", tint=GALV):
@@ -280,7 +298,7 @@ def pitch_ends(S, ring_ll):
 
 # ------------------------------------------------------------------ run ----
 def run(code, out, S, height, refs, name, osm, cams, render=True, **extra):
-    """Finish, export, budget, meta and renders for a site built into S.B."""
+    """Finish, export (hi/md/lo by S.tag, .blend: models/_tools/mktiers.py), budget, meta and renders for a site built into S.B."""
     lift = -FILL                          # mk.bake_ao puts its ground plane at z = 0: bake at the fill
     for v in S.B.bm.verts:
         v.co.z += lift
@@ -288,9 +306,9 @@ def run(code, out, S, height, refs, name, osm, cams, render=True, **extra):
     for v in obj.data.vertices:
         v.co.z -= lift
     obj.data.update()
-    path = mk.export_glb(obj, os.path.join(out, f"{code}.glb"))
+    bud, lods = mt.export(obj, out, code, 3000)
     O = {"centroid_latlon": [round(S.lat0, 7), round(S.lon0, 7)], "osm": {"id": osm} if osm else None}
-    meta = mk.write_meta(out, code, O, height, mk.budget(path, 3000, 250_000), refs, name=name,
+    meta = mk.write_meta(out, code, O, height, bud, refs, lods=lods, name=name,
                          levels={"pitch_fill_z": FILL, "terrain_m_at_origin": round(S.t0, 2),
                                  "note": "objects stand on data/terrain.json, relative to the origin"},
                          **extra)
@@ -299,4 +317,26 @@ def run(code, out, S, height, refs, name, osm, cams, render=True, **extra):
         ground.location.z = FILL - 0.03
         for nm, (cam, size) in cams.items():
             mk.render(os.path.join(out, "renders", f"{nm}.png"), cam, size)
+    return meta
+
+
+def run_ak(code, out, S, refs, name, osm, cams, lo_merge, render=True, views=None, **extra):
+    """archkit pipeline for a site built into S.K: <CODE>.blend, hi/md/lo glbs, meta.json, renders.
+    No baked AO: bake_ao's ground plane sits at z = 0, the fill is at FILL on a sloping site.
+    cams/views and env MK_CAMS as in ak.run (views: view-only, to renders/view_only/, only when named)."""
+    O = {"centroid_latlon": [round(S.lat0, 7), round(S.lon0, 7)], "osm": {"id": osm} if osm else None}
+    meta = ak.run(S.K, code, out, O, refs, lo_merge, render=False, ao=False, name=name,
+                  levels={"pitch_fill_z": FILL, "terrain_m_at_origin": round(S.t0, 2),
+                          "note": "objects stand on data/terrain.json, relative to the origin"}, **extra)
+    if render:
+        ak.show_tier("hi")
+        ground, _ = mk.render_setup()
+        ground.location.z = FILL - 0.03
+        fmt = bpy.context.scene.render.image_settings
+        want = set(filter(None, os.environ.get("MK_CAMS", "").split(","))) or None
+        todo = [(c, "overview.jpg" if n == "overview" else f"{n}.png") for n, c in cams.items() if not want or n in want]
+        todo += [(c, f"view_only/{n}.png") for n, c in (views or {}).items() if want and n in want]
+        for (cam, size), f in todo:
+            fmt.file_format, fmt.quality = ("JPEG", 85) if f.endswith(".jpg") else ("PNG", fmt.quality)
+            mk.render(os.path.join(out, "renders", f), cam, size)
     return meta

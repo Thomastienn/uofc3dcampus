@@ -5,9 +5,9 @@
     -114.1401178
   ],
   "height_m": 18.0,
-  "triangles": 1722,
-  "bytes": 22792,
-  "bytes_with_texture": 182924,
+  "triangles": 1750,
+  "bytes": 23388,
+  "bytes_with_texture": 183520,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/189431065",
+  "lods": {
+    "md": {
+      "file": "SPT_FIELD_6_md.glb",
+      "triangles": 1462,
+      "bytes": 20656,
+      "bytes_with_texture": 180788,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "SPT_FIELD_6_lo.glb",
+      "triangles": 622,
+      "bytes": 11616,
+      "bytes_with_texture": 171748,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Hawkings Field (Field 6)",
   "levels": {
     "pitch_fill_z": -0.91,

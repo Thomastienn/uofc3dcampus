@@ -16,6 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -94,13 +95,8 @@ def main(render=True, max_tris=2000, max_bytes=250_000):
     obj = mk.finish(B, CODE)
     for v in obj.data.vertices:
         v.co.z = -0.85 if v.co.z < 0.001 else v.co.z - DROP
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
-    mk.bpy.context.preferences.filepaths.save_version = 0
-    blend = os.path.join(OUT, f"{CODE}.blend")
-    mk.bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    mk.bpy.ops.file.make_paths_relative()
-    mk.bpy.ops.wm.save_mainfile(compress=True)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         obj.location.z = DROP                     # back onto the render ground (after the save)

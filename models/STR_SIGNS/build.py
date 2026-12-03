@@ -1,14 +1,16 @@
-"""STR_SIGNS: the free-standing outdoor signs of main campus in one mesh (one draw call): entrance
-walls, pylons, building-name monoliths, the Yamnuska Hall and Child Development Centre walls, the
-EDUC cubes, two parking lot signs and the white three-pillar gate by Science A.
+"""STR_SIGNS: the free-standing outdoor signs of main campus in one model: entrance walls, pylons,
+building-name monoliths, the Yamnuska Hall and Child Development Centre walls, the EDUC cubes, two
+parking lot signs and the white two-frame memorial gate by Science A. archkit tiers (REMODEL.md):
+lo = slabs and pillars, md = panels, plaques, beds, stones and shrubs, hi = lettering, flags.
 
-Run: flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_SIGNS/build.py
+    flatpak run org.blender.Blender -b --factory-startup --python-expr \
+      "import runpy; runpy.run_path('/abs/models/STR_SIGNS/build.py')['main']()"
 
 Frame: +X east, +Y north, +Z up, metres; origin = mean of the sign positions; each sign stands on the
 viewer terrain (data/terrain.json), so rebuild if that file changes. A sign is drawn in its own frame
 (front faces -y, x to the reader's right) and then turned to its facing bearing.
-[seen] = described in the 2026 street level survey; [inferred] = my choice where it gave no value.
-No mottos, people or slogans: crests are plain squares, unread wayfinding text is plain bars.
+[seen] = in a street level view (dated where it matters); [inferred] = my choice where none gave a value.
+No mottos, inscriptions, people or slogans: crests are plain squares, unread text is plain bars.
 """
 
 import json
@@ -22,174 +24,237 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(MODELS, "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 from lettering import letters  # noqa: E402
 
-KA = runpy.run_path(os.path.join(MODELS, "KA", "build.py"))            # world(), ground(), keep_blend()
-P = runpy.run_path(os.path.join(MODELS, "_props", "build_props.py"))   # box(), cyl(), flagpole()
+KA = runpy.run_path(os.path.join(MODELS, "KA", "build.py"))            # world(), ground()
 CODE = "STR_SIGNS"
 
-RED, WHITE = (0.82, 0.07, 0.17), (1.0, 1.0, 1.0)
-BLACK, DARK, GREY = (0.12, 0.12, 0.13), (0.25, 0.25, 0.27), (0.65, 0.65, 0.65)
-BLADE, GLASS = (0.06, 0.27, 0.68), (0.45, 0.66, 0.58)
-GRAVEL, STONE, SHRUB = (0.66, 0.62, 0.55), (0.55, 0.52, 0.48), (0.24, 0.38, 0.18)
-PILLAR, INK = (0.97, 0.97, 0.95), (0.12, 0.12, 0.14)
-OFF = 0.015                     # lettering stands this far off its face
+PAINT, PRECAST, CONC = "cf_metal_white", "cf_precast_cream", "cf_concrete_grey"
+GRAVEL_M, GLASS_M, POLE, PLANT = "cf_pavement", "cf_glass_green", "cf_mullion_silver", "cf_roof_green"
+LO_MERGE = {PRECAST: PAINT, GLASS_M: PAINT, POLE: CONC}                 # lo: paint, concrete, pavement
+RED, WHITE = (0.84, 0.07, 0.17), (1.0, 1.0, 1.0)
+BLACK, DARK, GREY = (0.12, 0.12, 0.13), (0.26, 0.26, 0.28), (0.66, 0.66, 0.66)
+BLADE, GLASS = (0.06, 0.28, 0.7), (0.75, 0.9, 0.8)
+GRAVEL, STONE, SHRUB = (0.85, 0.8, 0.72), (0.75, 0.72, 0.68), (0.75, 0.9, 0.7)
+INK = (0.12, 0.12, 0.14)
+OFF = 0.015                     # panels and lettering stand this far off their face
 
 
-def box(B, x0, x1, y0, y1, z0, z1, tint):
-    P["box"](B, x0, x1, y0, y1, z0, z1, "white", tint)
+# ------------------------------------------------------------------ helpers ----
+def box(K, x0, x1, y0, y1, z0, z1, mat, tint=WHITE, tag="lo", bottom=False):
+    ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    with K.tinted(tint):
+        ak.prism(K, ring, z0, z1, mat, mat, tag)
+        if bottom:
+            K.poly(tag, mat, ring, z0, up=False)
 
 
-def panel(B, x0, x1, z0, z1, t, tint, back=False):
+def lathe(K, x, y, rz, mat, tint=WHITE, n=8, tag="md"):
+    """Stacked n-gons rz = [(r, z), ...] bottom to top (pole, bowl, shrub), flat top if r > 0."""
+    rings = [[(x + r * math.cos(2 * math.pi * (k + 0.5) / n), y + r * math.sin(2 * math.pi * (k + 0.5) / n), z)
+              for k in range(n)] for r, z in rz]
+    with K.tinted(tint):
+        for a, b in zip(rings, rings[1:]):
+            for i in range(n):
+                q = [a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]]
+                K.face(tag, mat, q, (sum(p[0] for p in q) / 4 - x, sum(p[1] for p in q) / 4 - y, 0))
+        K.face(tag, mat, rings[-1], (0, 0, 1))
+
+
+def panel(K, x0, x1, z0, z1, t, tint, back=False, tag="md"):
     """Flat patch on the front (y = -t) or back (y = +t) face; x is the reader's right on either."""
     s = -1 if back else 1
-    q = [(x * s, -(t + OFF) * s, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
-    B.face(q, B.uv_flat("white", q), tint, facing=(0, -s, 0))
+    with K.tinted(tint):
+        K.face(tag, PAINT, [(x * s, -(t + OFF) * s, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], (0, -s, 0))
 
 
-def text(B, s, x, z, h, t, tint=WHITE, max_w=None, back=False):
+class Pen:
+    """lettering.letters() writes to an mk.Builder; this takes its faces into a Kit (hi, paint)."""
+    def __init__(self, K):
+        self.K = K
+
+    def uv_flat(self, *_):
+        return None
+
+    def face(self, q, _uv, tint, facing):
+        with self.K.tinted(tint):
+            self.K.face("hi", PAINT, q, facing)
+
+
+def text(K, s, x, z, h, t, tint=WHITE, max_w=None, back=False):
     k = -1 if back else 1
-    letters(B, s, (x * k, -(t + OFF) * k, z), h, right=(k, 0), tint=tint, max_w=max_w)
+    letters(Pen(K), s, (x * k, -(t + OFF) * k, z), h, right=(k, 0), tint=tint, max_w=max_w)
 
 
-def mound(B, x, y, r, h, tint, n=6):
+def mound(K, x, y, r, h, mat, tint, n=6):
     """Boulder or shrub: a squat tapered solid sunk into the ground."""
-    P["cyl"](B, x, y, [(r, -0.2), (r * 0.95, h * 0.55), (r * 0.45, h)], "white", tint, n=n)
+    lathe(K, x, y, [(r, -0.2), (r * 0.95, h * 0.55), (r * 0.45, h)], mat, tint, n)
 
 
-BEDS = []                       # vertices of gravel beds and aprons, laid on the terrain by build()
+def bed(Kb, x0, x1, y0, y1, tint):
+    """Ground patch in 4 slices (z 0.05 top / -0.3 skirt); place() lays its corners on the terrain."""
+    with Kb.tinted(tint):
+        for i in range(4):
+            a, b = x0 + (x1 - x0) * i / 4, x0 + (x1 - x0) * (i + 1) / 4
+            Kb.poly("md", GRAVEL_M, [(a, y0), (b, y0), (b, y1), (a, y1)], 0.05)
+            for (p, q), f in ((((a, y0), (b, y0)), (0, -1, 0)), (((b, y1), (a, y1)), (0, 1, 0))):
+                Kb.face("md", GRAVEL_M, [(*p, -0.3), (*q, -0.3), (*q, 0.05), (*p, 0.05)], f)
+        for x, f in ((x0, (-1, 0, 0)), (x1, (1, 0, 0))):
+            Kb.face("md", GRAVEL_M, [(x, y0, -0.3), (x, y1, -0.3), (x, y1, 0.05), (x, y0, 0.05)], f)
 
 
-def bed(B, x0, x1, y0, y1, tint):
-    """Flat ground patch in 4 slices; its corners follow the terrain, so it does not stand up as a plinth."""
-    sect = lambda x: [(x, y0, -0.3), (x, y1, -0.3), (x, y1, 0.05), (x, y0, 0.05)]
-    n = len(B.bm.verts)
-    P["solid"](B, [sect(x0 + (x1 - x0) * i / 4) for i in range(5)], "white", tint, (True, True))
-    B.bm.verts.ensure_lookup_table()
-    BEDS.extend((v, v.co.z > 0) for v in B.bm.verts[n:])
+def flagpole(K, x, y):
+    """Aluminium flagpole, 10 m, ball finial, a 1.8 x 0.9 m red flag both sides."""
+    lathe(K, x, y, [(0.08, 0), (0.04, 10)], POLE, n=6, tag="hi")
+    lathe(K, x, y, [(0.07, 10), (0.07, 10.12), (0.0, 10.18)], POLE, n=6, tag="hi")
+    for s in (-1, 1):
+        with K.tinted(RED):
+            K.face("hi", PAINT, [(x + 0.05, y + s * 0.01, 8.95), (x + 1.85, y + s * 0.01, 8.95),
+                                 (x + 1.85, y + s * 0.01, 9.85), (x + 0.05, y + s * 0.01, 9.85)], (0, s, 0))
 
 
 # --------------------------------------------------------------------- signs ----
-def main_entrance(B):
-    box(B, -5.0, 5.0, -0.22, 0.22, -0.4, 1.6, BLACK)                    # 10 x 1.6 m wall [seen]
-    panel(B, -4.55, -3.65, 0.4, 1.3, 0.22, RED)                         # crest position
-    text(B, "University of Calgary", 0.65, 0.86, 0.42, 0.22, max_w=7.6)
-    text(B, "2500 University Drive NW", 0.65, 0.38, 0.24, 0.22, max_w=7.6)
-    bed(B, -5.6, 5.6, -2.8, -0.15, GRAVEL)                              # gravel bed in front [seen]
+def main_entrance(K, Kb):
+    box(K, -5.0, 5.0, -0.22, 0.22, -0.4, 1.6, PAINT, BLACK)               # 10 x 1.6 m wall [seen]
+    panel(K, -4.55, -3.65, 0.4, 1.3, 0.22, RED)                          # crest position
+    text(K, "University of Calgary", 0.65, 0.86, 0.42, 0.22, max_w=7.6)
+    text(K, "2500 University Drive NW", 0.65, 0.38, 0.24, 0.22, max_w=7.6)
+    bed(Kb, -5.6, 5.6, -2.8, -0.15, GRAVEL)                              # gravel bed in front [seen]
     for x, y, r in ((-4.6, -1.0, 0.5), (-2.9, -0.8, 0.4), (2.7, -0.9, 0.45), (4.5, -1.1, 0.55)):
-        mound(B, x, y, r, 0.55, SHRUB, n=7)
+        mound(K, x, y, r, 0.55, PLANT, SHRUB, n=7)
     for x, y, r in ((-1.9, -2.0, 0.45), (1.5, -2.2, 0.35), (3.6, -2.3, 0.4)):
-        mound(B, x, y, r, 0.45, STONE)
-    P["cyl"](B, -0.2, -1.8, [(0.28, 0.04), (0.55, 0.45), (0.62, 0.55)], "white", PILLAR, n=10)  # planter bowl
-    for x in (-3.0, 0.0, 3.0):                                          # three flagpoles behind [seen]
-        move(B, lambda: P["flagpole"](B), Matrix.Translation((x, 4.5, 0)))
+        mound(K, x, y, r, 0.45, CONC, STONE)
+    lathe(K, -0.2, -1.8, [(0.28, 0.04), (0.55, 0.45), (0.62, 0.55)], PRECAST, n=10)   # planter bowl
+    for x in (-3.0, 0.0, 3.0):                                           # three flagpoles behind [seen]
+        flagpole(K, x, 4.5)
 
 
-def avenue_wall(B):
-    box(B, -4.5, 4.5, -0.25, 0.25, -0.4, 1.6, BLACK)                    # 8-10 x 1.6 m [seen]
-    box(B, -4.55, 4.55, -0.29, 0.29, -0.4, 0.2, RED)                    # red base and cap strip [seen]
-    box(B, -4.52, 4.52, -0.27, 0.27, 1.58, 1.72, RED)
-    panel(B, -4.1, -3.25, 0.5, 1.35, 0.25, RED)
-    text(B, "UNIVERSITY OF CALGARY", 0.55, 0.95, 0.36, 0.25, max_w=7.0)
-    text(B, "2500 University Dr NW", 0.55, 0.47, 0.24, 0.25, max_w=7.0)
-    bed(B, -5.2, 5.2, -2.2, -0.2, GRAVEL)                               # rock bed [seen]
+def avenue_wall(K, Kb):
+    box(K, -4.5, 4.5, -0.25, 0.25, -0.4, 1.6, PAINT, BLACK)              # 8-10 x 1.6 m [seen]
+    box(K, -4.55, 4.55, -0.29, 0.29, -0.4, 0.2, PAINT, RED, "md")        # red base and cap strip [seen]
+    box(K, -4.52, 4.52, -0.27, 0.27, 1.58, 1.72, PAINT, RED)
+    panel(K, -4.1, -3.25, 0.5, 1.35, 0.25, RED)
+    text(K, "UNIVERSITY OF CALGARY", 0.55, 0.95, 0.36, 0.25, max_w=7.0)
+    text(K, "2500 University Dr NW", 0.55, 0.47, 0.24, 0.25, max_w=7.0)
+    bed(Kb, -5.2, 5.2, -2.2, -0.2, GRAVEL)                               # rock bed [seen]
     for x, y, r in ((-4.2, -1.4, 0.6), (-2.0, -1.1, 0.4), (0.4, -1.6, 0.5), (2.5, -1.0, 0.35), (4.4, -1.5, 0.65)):
-        mound(B, x, y, r, r * 1.1, STONE)
+        mound(K, x, y, r, r * 1.1, CONC, STONE)
 
 
-def entry_pylon(B):
-    box(B, -0.55, 0.55, -0.15, 0.15, -0.3, 3.5, BLACK)                  # 3.5 x 1.1 m slab [seen]
-    for back in (False, True):                                          # text not read: bars
-        panel(B, -0.43, -0.2, 3.05, 3.3, 0.15, RED, back)
+def entry_pylon(K, Kb):
+    """Black slab with a red edge on a grey concrete base, lettered both faces [seen, Jul 2026 / May 2021]."""
+    box(K, -0.6, 0.6, -0.2, 0.2, -0.3, 0.45, CONC, GREY)
+    box(K, -0.55, 0.55, -0.15, 0.15, 0.45, 3.5, PAINT, BLACK)
+    for x0 in (-0.6, 0.55):                                              # red edges [seen]
+        box(K, x0, x0 + 0.05, -0.15, 0.15, 0.45, 3.5, PAINT, RED, "md")
+    for back in (False, True):                                           # text not read: bars
+        panel(K, -0.43, -0.2, 3.05, 3.3, 0.15, RED, back)
         for i, w in enumerate((0.8, 0.55, 0.72, 0.45, 0.66, 0.5, 0.74)):
-            panel(B, -0.43, -0.43 + w, 2.62 - i * 0.28, 2.7 - i * 0.28, 0.15, WHITE, back)
+            panel(K, -0.43, -0.43 + w, 2.62 - i * 0.28, 2.7 - i * 0.28, 0.15, WHITE, back, "hi")
 
 
 def monolith(lines, h=2.2, w=0.75, mark="square"):
     """White building-name slab on a dark base, both faces lettered [seen]."""
-    def draw(B):
-        box(B, -w / 2 - 0.02, w / 2 + 0.02, -0.1, 0.1, -0.3, 0.28, DARK)
-        box(B, -w / 2, w / 2, -0.08, 0.08, 0.28, h, PILLAR)
+    def draw(K, Kb):
+        box(K, -w / 2 - 0.02, w / 2 + 0.02, -0.1, 0.1, -0.3, 0.28, PAINT, DARK)
+        box(K, -w / 2, w / 2, -0.08, 0.08, 0.28, h, PRECAST)
         for back in (False, True):
             if mark == "square":
-                panel(B, -w / 2 + 0.07, -w / 2 + 0.21, h - 0.24, h - 0.1, 0.08, RED, back)
+                panel(K, -w / 2 + 0.07, -w / 2 + 0.21, h - 0.24, h - 0.1, 0.08, RED, back)
             elif mark == "strip":
-                panel(B, -w / 2, w / 2, h - 0.18, h - 0.03, 0.08, RED, back)
+                panel(K, -w / 2, w / 2, h - 0.18, h - 0.03, 0.08, RED, back)
             for i, s in enumerate(lines):
-                text(B, s, 0, h - 0.55 - i * 0.16, 0.09, 0.08, INK, max_w=w - 0.1, back=back)
+                text(K, s, 0, h - 0.55 - i * 0.16, 0.09, 0.08, INK, max_w=w - 0.1, back=back)
     return draw
 
 
-def yamnuska(B):
-    box(B, -5.0, 5.0, -0.2, 0.2, -0.4, 3.0, RED)                        # about 10 x 3 m [seen]
-    panel(B, -4.55, -3.15, 0.85, 2.25, 0.2, WHITE)                      # white square at the left [seen]
-    text(B, "YAMNUSKA HALL", 0.9, 1.2, 0.72, 0.2, max_w=7.2)
+def yamnuska(K, Kb):
+    box(K, -5.0, 5.0, -0.2, 0.2, -0.4, 3.0, PAINT, RED)                  # about 10 x 3 m [seen]
+    panel(K, -4.55, -3.15, 0.85, 2.25, 0.2, WHITE)                       # white square at the left [seen]
+    text(K, "YAMNUSKA HALL", 0.9, 1.2, 0.72, 0.2, max_w=7.2)
 
 
-def child_centre(B):
-    box(B, -3.55, 3.55, -0.1, 0.1, -0.3, 0.12, DARK)
-    for i in range(5):                                                  # frosted green glass screen [seen]
-        box(B, -3.5 + i * 1.4 + 0.02, -3.5 + (i + 1) * 1.4 - 0.02, -0.04, 0.04, 0.12, 2.5, GLASS)
-    panel(B, -3.2, -2.75, 1.75, 2.2, 0.04, RED)
-    text(B, "Child Development Centre", 0.2, 1.3, 0.3, 0.04, max_w=5.8)
-    text(B, "3820 24 Ave NW", 0.2, 0.75, 0.2, 0.04)
-    move(B, lambda: monolith(["Child", "Development", "Centre"], mark="none")(B),   # white pylon in front [seen]
-         Matrix.Translation((3.9, -2.2, 0)))
+def child_centre(K, Kb):
+    box(K, -3.55, 3.55, -0.1, 0.1, -0.3, 0.12, PAINT, DARK)
+    for i in range(5):                                                   # frosted green glass screen [seen]
+        box(K, -3.5 + i * 1.4 + 0.02, -3.5 + (i + 1) * 1.4 - 0.02, -0.04, 0.04, 0.12, 2.5, GLASS_M, GLASS)
+    panel(K, -3.2, -2.75, 1.75, 2.2, 0.04, RED)
+    text(K, "Child Development Centre", 0.2, 1.3, 0.3, 0.04, max_w=5.8)
+    text(K, "3820 24 Ave NW", 0.2, 0.75, 0.2, 0.04)
+    sub = ak.Kit()                                                       # white pylon in front [seen]
+    monolith(["Child", "Development", "Centre"], mark="none")(sub, None)
+    merge(K, sub, Matrix.Translation((3.9, -2.2, 0)))
 
 
-def educ(B):
-    for i, ch in enumerate("EDUC"):                                     # red cubes about 1 m [seen]
+def educ(K, Kb):
+    for i, ch in enumerate("EDUC"):                                      # red cubes about 1 m [seen, Jul 2026]
         x = -1.8 + i * 1.2
-        box(B, x - 0.5, x + 0.5, -0.5, 0.5, -0.2, 1.0, RED)
-        text(B, ch, x, 0.2, 0.62, 0.5)
+        box(K, x - 0.5, x + 0.5, -0.5, 0.5, -0.2, 1.0, PAINT, RED)
+        text(K, ch, x, 0.2, 0.62, 0.5)
 
 
-def lot12(B):
-    box(B, -0.04, 0.04, -0.04, 0.04, -0.3, 1.1, GREY)
-    box(B, -0.23, 0.23, -0.04, 0.04, 1.1, 3.0, BLADE)                   # blue blade about 3 m [seen]
+def lot12(K, Kb):
+    box(K, -0.04, 0.04, -0.04, 0.04, -0.3, 1.1, POLE, GREY, "md")
+    box(K, -0.23, 0.23, -0.04, 0.04, 1.1, 3.0, PAINT, BLADE, bottom=True)   # blue blade about 3 m [seen]
     for back in (False, True):
-        text(B, "P", 0, 2.55, 0.32, 0.04, back=back)
-        for i, w in enumerate((0.32, 0.26, 0.3, 0.22)):                 # rule text
-            panel(B, -0.16, -0.16 + w, 2.28 - i * 0.16, 2.33 - i * 0.16, 0.04, WHITE, back)
-        text(B, "Lot 12", 0, 1.35, 0.11, 0.04, max_w=0.38, back=back)
+        text(K, "P", 0, 2.55, 0.32, 0.04, back=back)
+        for i, w in enumerate((0.32, 0.26, 0.3, 0.22)):                  # rule text
+            panel(K, -0.16, -0.16 + w, 2.28 - i * 0.16, 2.33 - i * 0.16, 0.04, WHITE, back, "hi")
+        text(K, "Lot 12", 0, 1.35, 0.11, 0.04, max_w=0.38, back=back)
 
 
-def lot54(B):
-    box(B, -0.04, 0.04, -0.04, 0.04, -0.3, 1.2, GREY)
-    box(B, -0.31, 0.31, -0.04, 0.04, 1.2, 2.05, BLADE)                  # blue square-topped sign [seen]
+def lot54(K, Kb):
+    box(K, -0.04, 0.04, -0.04, 0.04, -0.3, 1.2, POLE, GREY, "md")
+    box(K, -0.31, 0.31, -0.04, 0.04, 1.2, 2.05, PAINT, BLADE, bottom=True)  # blue square-topped sign [seen]
     for back in (False, True):
-        text(B, "P", 0, 1.64, 0.32, 0.04, back=back)
-        text(B, "Reserved", 0, 1.47, 0.09, 0.04, max_w=0.54, back=back)
-        text(B, "Lot 54", 0, 1.28, 0.12, 0.04, max_w=0.54, back=back)
+        text(K, "P", 0, 1.64, 0.32, 0.04, back=back)
+        text(K, "Reserved", 0, 1.47, 0.09, 0.04, max_w=0.54, back=back)
+        text(K, "Lot 54", 0, 1.28, 0.12, 0.04, max_w=0.54, back=back)
 
 
-def gate(B):
-    """Three square white pillars with ball finials under a slightly arched lintel; blank dark panels."""
-    arch = lambda x: 2.75 + 0.35 * (1 - (x / 3.55) ** 2)
-    for x in (-3.2, 0.0, 3.2):
-        top = arch(x) + 0.45
-        box(B, x - 0.25, x + 0.25, -0.25, 0.25, -0.3, top, PILLAR)
-        P["cyl"](B, x, 0, [(0.07, top), (0.2, top + 0.12), (0.2, top + 0.24), (0.06, top + 0.36)], "white", PILLAR, n=8,
-                 caps=(False, True))
-    sect = lambda x: [(x, y, arch(x) + z) for y, z in ((-0.17, 0), (0.17, 0), (0.17, 0.34), (-0.17, 0.34))]
-    P["solid"](B, [sect(-3.55 + 7.1 * i / 8) for i in range(9)], "white", PILLAR, (True, True))
-    for x in (-1.6, 1.6):
-        box(B, x - 1.36, x + 1.36, -0.05, 0.05, 0.75, 2.3, DARK)
-    bed(B, -4.2, 4.2, -1.9, 1.5, GREY)                                  # grey paver apron [seen]
-    for x, y, r in ((5.0, 0.1, 0.55), (6.1, -0.7, 0.4)):                # boulders to the east [seen]
-        mound(B, x, y, r, r * 1.2, STONE)
+# memorial gate [seen, SV Jul 2026 and May 2014]: two white post-and-lintel frames side by side, 2 pillars
+# (left) and 3 pillars (right), flat lintels under an overhanging cap, two black plaques in every bay and a
+# white ring standing between the frames. The lintel inscription and plaque texts are left blank (content rules).
+GATE_FRAMES = ((-3.2, -1.4), (0.2, 1.8, 3.4))      # pillar centres; 7.3 m overall matches the aerial
+PIL, LINTEL, CAP = 0.36, (3.25, 3.6), (3.6, 3.72)  # pillar side; lintel and cap z [seen: plaque top at 0.69 of the lintel]
+RING_C, RING_R, RING_Y = (-0.6, 3.7), 0.65, 0.45   # ring centre (x, z), radius, set back behind the lintels [seen; post inferred]
+
+
+def gate(K, Kb):
+    for xs in GATE_FRAMES:
+        for x in xs:
+            box(K, x - PIL / 2, x + PIL / 2, -PIL / 2, PIL / 2, -0.3, LINTEL[0], PRECAST)
+        x0, x1 = xs[0] - PIL / 2 - 0.3, xs[-1] + PIL / 2 + 0.3
+        box(K, x0, x1, -0.2, 0.2, LINTEL[0], LINTEL[1], PRECAST, bottom=True)
+        box(K, x0 - 0.12, x1 + 0.12, -0.28, 0.28, CAP[0], CAP[1], PRECAST, bottom=True)
+        for a, b in zip(xs, xs[1:]):                                     # two blank plaques per bay
+            m = (a + b) / 2
+            for p0, p1 in ((a + PIL / 2 + 0.04, m - 0.03), (m + 0.03, b - PIL / 2 - 0.04)):
+                box(K, p0, p1, -0.05, 0.05, 0.8, 2.25, PAINT, BLACK, "md", bottom=True)
+    cx, cz = RING_C                                                      # flat ring, 12 segments, on a slim post
+    seg = [(cx + r * math.cos(2 * math.pi * k / 12), cz + r * math.sin(2 * math.pi * k / 12))
+           for k in range(12) for r in (RING_R, RING_R - 0.12)]
+    for k in range(12):
+        (ax, az), (bx, bz), (cx2, cz2), (dx, dz) = seg[2 * k], seg[(2 * k + 2) % 24], seg[(2 * k + 3) % 24], seg[2 * k + 1]
+        for y, f in ((RING_Y - 0.04, -1), (RING_Y + 0.04, 1)):
+            K.face("md", PRECAST, [(ax, y, az), (bx, y, bz), (cx2, y, cz2), (dx, y, dz)], (0, f, 0))
+    box(K, cx - 0.06, cx + 0.06, RING_Y - 0.04, RING_Y + 0.04, -0.3, cz - RING_R + 0.02, PRECAST, tag="md")
+    bed(Kb, -4.2, 4.4, -1.9, 1.5, GREY)                                  # grey paver apron [seen]
+    for x, y, r in ((5.2, 0.1, 0.55), (6.3, -0.7, 0.4)):                 # boulders to the east [seen]
+        mound(K, x, y, r, r * 1.2, CONC, STONE)
 
 
 # key: (lat, lon, facing bearing of the front, draw)
 SITES = {
     "main_entrance": (51.07492, -114.12823, 195, main_entrance),        # OSM node/5517415709; facing [inferred]
     "avenue_wall": (51.08174, -114.12733, 15, avenue_wall),             # faces about NNE [seen]
-    "pylon_east": (51.07540, -114.12317, 180, entry_pylon),             # OSM node/5517415707
-    "pylon_west": (51.07453, -114.13114, 180, entry_pylon),             # OSM node/5517415710
+    "pylon_east": (51.07540, -114.12317, 90, entry_pylon),              # OSM node/5517415707; faces E [seen, Jul 2026]
+    "pylon_west": (51.07453, -114.13114, 270, entry_pylon),             # OSM node/5517415710; faces W [seen, May 2021]
     # monoliths: positions [seen], taylor moved 1.7 m out of the OSM footprint; facing the walk beside them [inferred]
     "eeel": (51.08082, -114.12995, 180, monolith(["Energy Environment", "Experiential", "Learning"])),
-    "science_a": (51.07890, -114.12762, 294, monolith(["Science A"])),
+    "science_a": (51.07890, -114.12762, 220, monolith(["Science A"])),   # face to the SW [seen, Jul 2026]
     "taylor": (51.079236, -114.13089, 331, monolith(["Taylor Institute", "for Teaching", "and Learning"])),
     "scurfield": (51.07775, -114.12455, 341, monolith([], mark="strip")),                 # text not read
     "murray_fraser": (51.07742, -114.12790, 61, monolith([], mark="strip")),             # text not read
@@ -197,21 +262,21 @@ SITES = {
     "kinesiology": (51.07743, -114.13219, 248, monolith(["Kinesiology"], h=2.5, w=0.65, mark="none")),
     "yamnuska_wall": (51.07480, -114.13785, 180, yamnuska),
     "child_centre": (51.07450, -114.14335, 180, child_centre),
-    "educ": (51.07712, -114.12663, 270, educ),                          # faces west [seen]
+    "educ": (51.07712, -114.12663, 90, educ),                           # letters face E [seen, Jul 2026]
     "lot12": (51.07959, -114.13438, 90, lot12),                         # read from the east [seen]
     "lot54": (51.07570, -114.14250, 180, lot54),                        # facing the road [inferred]
-    "gate": (51.07884, -114.12779, 165, gate),                          # faces S to SSE [seen]
+    "gate": (51.07884, -114.12779, 160, gate),                          # lintels run at bearing 70 [sat]
 }
 
 
 # ------------------------------------------------------------------ pipeline ----
-def move(B, draw, m):
-    """Run draw() and transform only the vertices it added."""
-    n = len(B.bm.verts)
-    draw()
-    B.bm.verts.ensure_lookup_table()
-    for v in B.bm.verts[n:]:
-        v.co = m @ Vector(v.co)
+def merge(K, sub, m, lay=None):
+    """Copy sub's faces into K through matrix m; lay(x, y, z_local) -> z sets heights (beds on the terrain)."""
+    for key, faces in sub.parts.items():
+        for f, col in zip(faces, sub.cols[key]):
+            pts = [m @ Vector(p) for p in f]
+            K.parts[key].append([(p.x, p.y, lay(p.x, p.y, q[2]) if lay else p.z) for p, q in zip(pts, f)])
+            K.cols[key].append(col)
 
 
 def inside(p, ring):
@@ -226,33 +291,63 @@ def build(centre):
     cx, cy = KA["world"](*centre)
     base = KA["ground"](cx, cy)
     outlines = json.load(open(os.path.join(MODELS, "..", "data", "osm.json")))["buildings"]
-    B = mk.Builder()
+    K = ak.Kit()
     for key, (lat, lon, bearing, draw) in SITES.items():
         for code, b in outlines.items():
             assert not inside((lat, lon), b["ring"]), f"{key} is inside building {code}"
         x, y = KA["world"](lat, lon)
         m = Matrix.Translation((x - cx, y - cy, KA["ground"](x, y) - base)) @ Matrix.Rotation(math.radians(180 - bearing), 4, "Z")
-        BEDS.clear()
-        move(B, lambda: draw(B), m)
-        for v, top in BEDS:
-            v.co.z = KA["ground"](cx + v.co.x, cy + v.co.y) - base + (0.05 if top else -0.3)
-    B.bm.normal_update()
-    return mk.finish(B, CODE)
+        sub, beds = ak.Kit(), ak.Kit()
+        draw(sub, beds)
+        merge(K, sub, m)
+        merge(K, beds, m, lambda px, py, z: KA["ground"](cx + px, cy + py) - base + (0.05 if z > 0 else -0.3))
+    return K
 
 
-def main():
-    mk.reset()
+def site_xy(key, centre):
+    (x, y), (cx, cy) = KA["world"](*SITES[key][:2]), KA["world"](*centre)
+    return x - cx, y - cy, KA["ground"](x, y) - KA["ground"](cx, cy)
+
+
+class _Ops:
+    """bpy.ops for archkit, its glTF export at 18-bit Draco positions: the signs span 1.4 km (14 bits: 9 cm steps)."""
+    def __getattr__(self, name):
+        return getattr(mk.bpy.ops, name)
+
+    class export_scene:
+        @staticmethod
+        def gltf(**kw):
+            return mk.bpy.ops.export_scene.gltf(**kw, export_draco_position_quantization=18)
+
+
+class _Bpy:
+    ops = _Ops()
+
+    def __getattr__(self, name):
+        return getattr(mk.bpy, name)
+
+
+def main(render=True):
     centre = [round(sum(s[i] for s in SITES.values()) / len(SITES), 7) for i in (0, 1)]
-    obj = build(centre)
-    path = os.path.join(HERE, f"{CODE}.glb")
-    mk.export_glb(obj, path, export_draco_position_quantization=18)     # 1.5 km wide: 14 bits would be 9 cm steps
-    zs = [v.co.z for v in obj.data.vertices]
-    meta = mk.write_meta(HERE, CODE, {"centroid_latlon": centre}, max(zs), mk.budget(path, 20000, 250_000), 0,
-                         sites={k: [s[0], s[1]] for k, s in SITES.items()},
-                         note="Positions: OpenStreetMap (ODbL) nodes and a 2026 street level survey (UC Geospatial "
-                              "panoramas and Apple Look Around, view only, nothing stored). Terrain: NRCan HRDEM.")
-    KA["keep_blend"](HERE)
-    print("SIGNS", {k: meta[k] for k in ("triangles", "bytes", "height_m")})
+    K = build(centre)
+    gx, gy, gz = site_xy("gate", centre)
+    cams = {"overview": (((gx - 4.0, gy - 13.0, gz + 3.5), (gx, gy, gz + 1.8), 30.0), (640, 480))}
+    views = {}                                                           # Street View panos, ground + 2.5 m
+    for name, key, (lat, lon), hdg in (("sv_gate", "gate", (51.0787457, -114.12776), 330),
+                                       ("sv_pylon_w", "pylon_west", (51.07446, -114.13109), 0)):
+        (px, py), (cx, cy) = KA["world"](lat, lon), KA["world"](*centre)
+        z = KA["ground"](px, py) - KA["ground"](cx, cy) + 2.5
+        views[name] = ak.sv_cam(px - cx, py - cy, z, hdg, 0, 75, (640, 380))
+    ak.bpy = _Bpy()
+    try:
+        meta = ak.run(K, CODE, HERE, {"centroid_latlon": centre, "osm": None}, 0, LO_MERGE, cams, render, ao=False,
+                      views=views, sites={k: [s[0], s[1]] for k, s in SITES.items()},
+                      note="Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View incl. "
+                           "UC Geospatial 2026 panoramas, view only, nothing stored). Terrain: NRCan HRDEM.")
+    finally:
+        ak.bpy = mk.bpy
+    print("SIGNS", {k: meta[k] for k in ("triangles", "bytes", "height_m")}, meta["lods"])
+    return meta
 
 
 if __name__ == "__main__":
