@@ -158,7 +158,7 @@ PLACES = [
     # gym and recreation
     room("Fitness Centre", "gym", "KNB", "01", "155", "living", ("osm", "n3835030368")),
     room("Gold Fitness Alcove", "gym", "KNA", "01", "109A", "living"),
-    room("Racquet Centre", "gym", "KNA", "01", "169", "living", ("osm", "n3836767672")),
+    room("Racquet Centre", "gym", "KNB", "01", "160Z", "almap"),  # the corridor between the courts (2026 racquet map)
     room("Aquatic Centre", "gym", "KNA", "01", None, "almap", ("osm", "n3836767673")),
     room("Climbing Wall", "gym", "KNB", "B1", "80", "climb"),
     room("Bouldering Wall", "gym", "KNA", "B1", "62", "almap"),  # number matched by shape, see the research note

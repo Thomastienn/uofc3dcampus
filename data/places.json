@@ -865,16 +865,16 @@
    "source": "Recreation facility rooms"
   },
   {
-   "id": "racquet-centre-kna",
+   "id": "racquet-centre-knb",
    "name": "Racquet Centre",
    "kind": "gym",
-   "b": "KNA",
-   "floorId": "KNA/F01",
-   "room": "169",
-   "x": -245.1,
-   "z": 73.1,
+   "b": "KNB",
+   "floorId": "KNB/F01",
+   "room": "160Z",
+   "x": -250.4,
+   "z": 41.4,
    "precision": "room",
-   "source": "Recreation facility rooms"
+   "source": "Recreation floor maps"
   },
   {
    "id": "aquatic-centre-kna",

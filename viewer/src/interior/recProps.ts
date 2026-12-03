@@ -67,8 +67,9 @@ export const REC: Spot[] = [
   { floor: "OO/FB1", room: "70", model: "rec_oval", loose: true },
 ];
 
-/** A recreation place whose room the table above fits out, so placeProps only hangs its name. */
-export const isRec = (p: Place) => p.kind === "gym" && /gym$|fitness|climbing|bouldering|aquatic|oval|gymnastics/i.test(p.name);
+/** A recreation place whose room the table above fits out (or a studio, court corridor or training room, which has no
+ *  service desk [spaces photos, racquet map]), so placeProps only hangs its name. */
+export const isRec = (p: Place) => p.kind === "gym" && /gym$|fitness|climbing|bouldering|aquatic|oval|gymnastics|studio|wrestling|racquet/i.test(p.name);
 
 /** As in placeProps: origin (x, z), local +z = unit (ux, uz), local x = (uz, -ux). */
 interface Frame { x: number; z: number; ux: number; uz: number }

@@ -139,7 +139,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     if (!w || w.d > 12) return;
     const f: Frame = { x: w.q[0], z: w.q[1], ux: w.nx, uz: w.nz };
     if (p.kind === "food" || p.kind === "cafe") outlet(kit, p, f, 0, 0.4, 1.8, 2.4, null);
-    else if (isSeating(p)) header(p, f, 0, 1.6, 2);
+    else if (isSeating(p) || isRec(p)) header(p, f, 0, 1.6, 2);
     else put("desk", f, 0, 1.1, null), header(p, f, 0, 1.6, 2);
   };
 
