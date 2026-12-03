@@ -1,9 +1,9 @@
-// What the map under the plans cannot get from OpenStreetMap or a flat fill: fences, stair treads, banded paving and the
+// What the map under the plans cannot get from OpenStreetMap or a flat fill: fences, stair treads, plaza paving and the
 // furniture placed by hand from the outdoor survey (docs/research/outdoor-ground.md). Pure: osmGround.ts bakes it.
 import * as THREE from "three";
 import type { Point } from "../../../schema/floorplan";
 import type { Batch } from "../geometry";
-import { slice, type Terrain } from "./terrain.ts";
+import type { Terrain } from "./terrain.ts";
 
 /** A fence: its line as [lat, lon], height (m) and colour. */
 export interface Fence { line: number[][]; h: number; color: number }
@@ -43,35 +43,12 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "pay_shelter", at: [51.076583, -114.123007], dir: 128 },
 ];
 
-/** OSM plaza paving; amp = wave height (m) of banded pavers, 0 for straight bands, null for a plain fill.
- *  The survey gives no bearing: bands run east-west. */
-export const PAVING: Record<string, { color: number; amp: number | null }> = {
-  "relation/18157471": { color: 0xd3d1cc, amp: 1 }, // Swann Mall, TFDL, Murray Fraser side, MacHall: wavy greys
-  // buff plazas: plain, regular stripes read as crosswalks from above and photos show no such pattern
-  "relation/18376160": { color: 0xe3d6bb, amp: null }, // EEEL
-  "relation/18157389": { color: 0xe3d6bb, amp: null }, // Engineering courtyard and south walk
-  "relation/18112239": { color: 0xded0b8, amp: null }, // Kinesiology east
+/** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */
+export const PAVING: Record<string, number> = {
+  "relation/18376160": 0xe3d6bb, // EEEL
+  "relation/18157389": 0xe3d6bb, // Engineering courtyard and south walk
+  "relation/18112239": 0xded0b8, // Kinesiology east
 };
-const BAND = 1.2, WAVE = 16, SEG = 3; // m: band width, wavelength, straight piece of a wave
-
-/** Every second BAND-wide stripe of the triangles, as convex polygons; amp bends the stripes into a sine along x. */
-export function bands(tris: Point[][], amp: number): Point[][] {
-  const out: Point[][] = [];
-  /** Cut along the lines f = whole number, whatever the sign of f. */
-  const cuts = (poly: Point[], f: (p: Point) => number) => {
-    const lo = Math.floor(Math.min(...poly.map(f)));
-    return slice(poly, (p) => f(p) - lo, Infinity) as Point[][];
-  };
-  const mid = (p: Point[], k: 0 | 1) => p.reduce((s, q) => s + q[k], 0) / p.length;
-  const wave = (x: number) => amp * Math.sin((2 * Math.PI * x) / WAVE);
-  for (const t of tris)
-    for (const slab of amp ? cuts(t, ([x]) => x / SEG) : [t]) {
-      const i = Math.floor(mid(slab, 0) / SEG), a = wave(i * SEG), b = wave((i + 1) * SEG);
-      const v = ([x, z]: Point) => (z + a + ((b - a) * (x - i * SEG)) / SEG) / BAND; // linear within the slab
-      for (const p of cuts(slab, v)) if (Math.floor(p.reduce((s, q) => s + v(q), 0) / p.length) & 1) out.push(p);
-    }
-  return out;
-}
 
 const GOING = 0.6, TREAD = 0.22; // m: spacing and depth of the drawn step edges (wider than real, to read from above)
 

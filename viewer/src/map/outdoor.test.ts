@@ -1,20 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Batch } from "../geometry.ts";
-import { bands, fence, treads } from "./outdoor.ts";
+import { fence, treads } from "./outdoor.ts";
 import { terrain } from "./terrain.ts";
-
-const area = (p: [number, number][]) => Math.abs(p.reduce((s, [x, z], i) => s + x * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * z, 0)) / 2;
-
-test("bands cover half of a plaza, straight or wavy, on both sides of the origin", () => {
-  const square: [number, number][][] = [[[-12, -12], [12, -12], [12, 12]], [[-12, -12], [12, 12], [-12, 12]]];
-  for (const amp of [0, 1]) {
-    const out = bands(square, amp);
-    const share = out.reduce((s, p) => s + area(p), 0) / (24 * 24);
-    assert.ok(share > 0.45 && share < 0.55, `${amp}: ${share}`);
-    assert.ok(out.flat().every(([x, z]) => Math.abs(x) <= 12 + 1e-9 && Math.abs(z) <= 12 + 1e-9));
-  }
-});
 
 test("treads step evenly along a stair, carrying on round a corner", () => {
   const t = treads([[0, 0], [1.5, 0], [1.5, 1.5]], 2);
