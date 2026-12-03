@@ -38,7 +38,6 @@ test("lounges, shops and bank machines get their own fit-out inside the room", (
   assert.equal(gear(quick), "coffee fridge shelf");
   assert.ok(!quick.some((p) => p.model === "counter" || p.model === "register"));
   assert.ok(fit("I.D.A. Varsity Drugstore", "shop", 10, 9).some((p) => p.model === "pharmacy"));
-  assert.ok(fit("UCalgary Bookstore", "shop", 16, 18).some((p) => p.model === "bookshelf"));
   assert.ok(!fit("Dopamine Dreams", "shop", 12, 12).some((p) => p.model === "shelf"));
   assert.ok(fit("Doucette Library", "service", 12, 12).some((p) => p.model === "bookshelf"));
   assert.ok(!fit("Taylor Family Digital Library", "service", 12, 12).some((p) => p.model === "bookshelf"));

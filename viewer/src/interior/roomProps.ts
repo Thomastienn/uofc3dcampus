@@ -9,11 +9,13 @@ import type { Place } from "../map/places.ts";
 import { LONG_ROWS, PHOTO_ROOMS, type Spot } from "./photoRooms.ts";
 import { nearestWall } from "./placeProps.ts";
 import { obb } from "./props.ts";
+import { BOOK_SIZE } from "./bookstoreProps.ts";
 
 /** Most of each fixture in one room: the one place to cap density. */
 export const CAP = { stall: 6, basin: 4, table: 36, long_table: 60 };
-/** Instanced campus-wide, not per CELL square: a few thousand light instances for one draw call per model. */
-export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill"]);
+/** Instanced campus-wide, not per CELL square: a few thousand light instances for one draw call per model. The bookstore's
+ * fixtures all stand in one room. */
+export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill", ...Object.keys(BOOK_SIZE)]);
 /** Footprint [across, deep] of each model, m. */
 export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7],
   long_table: [1.8, 1.6], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
