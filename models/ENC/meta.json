@@ -4,24 +4,56 @@
     51.0808702,
     -114.1317785
   ],
-  "height_m": 21.5,
-  "triangles": 356,
-  "bytes": 9844,
-  "bytes_with_texture": 169976,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 29.0,
+  "triangles": 2604,
+  "bytes": 49712,
+  "bytes_with_texture": 100270,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_brown",
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_skylight",
+    "cf_metal_silver",
+    "cf_mullion_silver",
+    "cf_roof_white",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "ENC_md.glb",
+      "triangles": 2128,
+      "bytes": 42408,
+      "bytes_with_texture": 92966,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_brown",
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_skylight",
+        "cf_metal_silver",
+        "cf_mullion_silver",
+        "cf_roof_white",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "ENC_lo.glb",
+      "triangles": 382,
+      "bytes": 12732,
+      "bytes_with_texture": 27826,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/1174097740",
-  "name": "Engineering Block C"
+  "name": "Engineering Block C",
+  "storeys": 6,
+  "notes": "B1 + F01-F04 curtain-wall block, B1 hall, 2016 lecture theatre; z 0 = F01"
 }
