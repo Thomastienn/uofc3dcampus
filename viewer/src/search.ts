@@ -17,8 +17,14 @@ const TAGS: Record<string, string[]> = {};
 for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(w);
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(w);
 
-/** One thing search can list: its keys folded once (match.ts), where it is, and how to make its result at a distance. */
-interface Entry { keys: Prepared[]; x: number; z: number; make: (m: number) => Hit }
+/** A category word scores one word-start bonus (match.ts) under the same match in a name, as Algolia ranks a match in a
+ *  more important field first: the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats a
+ *  name that only has its letters scattered. */
+const TAG_PENALTY = 8;
+
+/** One thing search can list: its names and category words folded once (match.ts), where it is, and how to make its
+ *  result at a distance. */
+interface Entry { keys: Prepared[]; tags: Prepared[]; x: number; z: number; make: (m: number) => Hit }
 
 /** target: the view's centre on the ground, where distances measure from when nothing else says. */
 export function campusSearch(campus: CampusScene, target: () => { x: number; z: number }) {
@@ -48,20 +54,21 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}`;
     if (now === stamp) return entries;
     (stamp = now), (entries = []);
-    const add = (keys: string[], x: number, z: number, make: (m: number) => Hit) => entries.push({ keys: keys.map(prep), x, z, make });
+    const add = (keys: string[], tags: string[], x: number, z: number, make: (m: number) => Hit) =>
+      entries.push({ keys: keys.map(prep), tags: tags.map(prep), x, z, make });
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
     for (const b of bs) {
       const [x, z] = b.entry.center, mw = microwaves.get(b.id);
-      add([b.id, b.name, ...(mw ? TAGS.microwave : [])], x, z,
+      add([b.id, b.name], mw ? TAGS.microwave : [], x, z,
         (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }));
-      for (const f of b.floors) for (const r of f.rooms) add([`${b.id} ${r[0]}`, ...(r[4] ? TAGS.washroom : [])], r[1], r[2], (m) => {
+      for (const f of b.floors) for (const r of f.rooms) add([`${b.id} ${r[0]}`], r[4] ? TAGS.washroom : [], r[1], r[2], (m) => {
         const s = ref(b, f, r);
         return s.note ? { ...s, note: s.note + away(m) } : s;
       });
     }
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
-    for (const p of places) add([p.name, p.sub.split(" · ")[0], ...(TAGS[p.kind] ?? [])], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
-    for (const w of amenities?.water ?? []) add([w.name, "Drinking water", ...TAGS.water], w.x, w.z, (m) => {
+    for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind] ?? [], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
     });
@@ -74,6 +81,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     for (const e of pool()) {
       let s = 0;
       for (const k of e.keys) s = Math.max(s, matchScore(q, k));
+      for (const k of e.tags) s = Math.max(s, matchScore(q, k) - TAG_PENALTY);
       if (s > 0) hits.push([e, s, Math.hypot(e.x - ax, e.z - az)]);
     }
     return hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, MAX).map(([e, , m]) => e.make(m));
