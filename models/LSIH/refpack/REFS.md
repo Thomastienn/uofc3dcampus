@@ -1,79 +1,78 @@
 # LSIH reference pack
 
 Life Sciences Innovation Hub, University Research Park, 3655 36 St NW, Calgary. Built for Shell
-Canada as the Shell Technology Centre Calgary (research labs and pilot plants, about three decades
-in use). Gifted/sold to the University of Calgary in 2018, opened as the hub in summer 2019 (Innovate
-Calgary). About 127 000 sq ft. The main atrium entrance is named the Shell Atrium. Architect unknown.
+Canada as the Shell Technology Centre Calgary (research labs and pilot plants). Passed to the
+University of Calgary in 2018, opened as the hub in 2019 (Innovate Calgary). About 127 000 sq ft.
+Architect unknown. No exterior renovation found after 2019; the Jul 2026 Street View matches the
+2019 news photos.
 
-Marks: **[seen]** = visible in a listed photo. **[plan]** = read from the floor plans.
-**[inferred]** = deduced, not seen.
+Marks: **[seen]** = visible in a listed photo or Street View pano. **[lidar]** = NRCan HRDEM 1 m
+(2020). **[sat]** = Esri World Imagery. **[plan]** = UCalgary floor plans. **[inferred]** = deduced.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/33531167
-(51.0846849, -114.1399851). z = 0 = floor 01.
+(51.0846849, -114.1399851). z = 0 = floor 01 = LiDAR datum + 1.0 m (1109.99 m asl). The ground is
++0.5 (S) to +1.0 (N) above the datum, so walls start at z = -0.6.
 
-## Photos
+## Sources (all view only: `../refs/view_only/`, gitignored, credits in `../refs/SOURCES.md`)
 
-No free-licence photo exists that we could find (2026-11 re-search: UCalgary news, Shell, Innovate
-Calgary, Calgary Economic Development, CBC, Wikimedia geosearch, KartaView, Panoramax, web search).
-So there are no committable refs and no fitted cameras. Trees surround the site: KartaView passes on
-the nearby roads (CC BY-SA) do not show it. All public photos are from the north / north-east.
-View-only material (gitignored, `../refs/view_only/`, URLs in `../refs/SOURCES.md`):
-
-| File | Face / viewpoint | Features |
+| File | What | Date |
 |---|---|---|
-| vo1_ucalgary_shell_sign.jpg (also vo3, vo7 same spot) | Bar NE face + N wing, from the entrance sign ~150 m NNE, winter / summer | Red-brown brick, one dark ribbon per storey, deep brick parapet, dark vertical-rib penthouse screen, N wing in front with recessed dark glazed ground storey behind square brick piers |
-| vo4_uc_2645.jpg | N wing NE face frontal + bar behind at left, from the north drive ~50 m | 3 ribbon rows on the bar, N wing: brick piers / dark glazing, dark band under the floor-2 ribbon, 1.5 m brick parapet |
-| vo_aerial_esri.jpg | Roof, nadir | Part layout, penthouse/mechanical well on the bar with equipment, gravel S block roof with vents |
-| City of Calgary 3D Buildings (cchr-krqg, struct 1382320) | Heights | Roof max 1127.19 m at (-29.8, 17.8) = W end of the penthouse; ground 1108.80 at (-13.9, -36.5) to 1110.15 at (11.4, -37.3) along the S face |
+| sv_ne.png, sv_ne_z.png | Google Street View car pano at (72.6, 69.3), 36 St NW / Research Way, looking SW: bar NE face, N wing, penthouse screen, stacks | Jul 2026 |
+| sv_n.png, sv_w.png | same pano, other headings (roads, trees) | Jul 2026 |
+| sv_e*.png, sv_se.png | Google Street View car pano at (72.1, 0.4) on 36 St NW, looking W: bar E end, E strip, partly behind trees | Jul 2026 |
+| esri_z19.png | roof layout and colour | Esri imagery, undated |
+| lidar.npz, lidar.png, lidar_heights.txt | heights | 2020 |
 
-View-only comparisons (hand-placed cameras, not fitted): `../renders/view_only/cmp_vo1.jpg`
-(cam (129, 127, 1.6) -> (14, 11, 8), 60 mm) and `cmp_vo4.jpg` ((22, 82, 1.5) -> (-8, 30, 6), 24 mm).
-Silhouette, storey count, ribbon rhythm and the N wing colonnade match; scale within ~10 %.
+No free-licence (CC0 / CC BY / CC BY-SA / PD) photo exists, so nothing is committed under `refs/`
+and there are no committable cmps. Trees and parking lots hide the S, SW and W faces from every
+public road; no photo or pano shows them.
+
+View-only cmps: `../renders/view_only/cmp_sv_ne_z.jpg` (best), `cmp_sv_ne.jpg`, `cmp_sv_e_265.jpg`.
+Cameras are `ak.sv_cam` at the pano positions (z = LiDAR ground + 2.5 m, shifted to the model z).
+sv_ne_z uses the URL vfov 30 and lines up within a few px (N wing piers, stacks, bar coping).
 
 ## Plans and placement
 
-- F01 (`plans/01.png`) is the only floor in `data/layout.json`. Its raster fits OSM well; the
-  footprint is OSM way/33531167 (4 394 m2) [plan].
-- F02, F03, F04 are raster screenshots not in layout.json. Their grey ghost of the full footprint
-  shows they sit in a different frame from F01's fit: **scale 0.96 about the origin, then shift
-  (+1.0, +3.5) m** puts the ghost onto OSM. Their dark linework, closed and clipped to OSM, gives
-  `plans/upper_rings.json` (plot: `plans/upper_rings.png`): F02 2 670 m2, F03 2 065 m2, F04 645 m2.
-- B1 (basement) is ignored (below ground).
+- Footprint: OSM way/33531167 (4 394 m2); the F01 plan fits it [plan].
+- F02-F04 are raster only: scaled 0.96 and shifted (+1.0, +3.5) m onto OSM, their linework gives
+  `plans/upper_rings.json`: F02 2 670 m2, F03 2 065 m2, F04 645 m2 (mechanical well outline).
+- build.py splits the footprint by hand into bar / N wing / W lobe / S block / E strip / high bay /
+  dock along the F02/F03 outlines, snapped to OSM and the LiDAR steps.
 
-## Massing
+## Massing (z above floor 01)
 
-| Part | Floors | Roof z (m) | Source |
+| Part | Floors | Roof / coping z | Source |
 |---|---|---|---|
-| S block (lab / pilot-plant wing), E strip (x > 41), S vestibule to y = -50 | 01 | 4.5 | [plan] F02 ghost only; aerial shadow short |
-| N wing (Shell Atrium), W rounded lobe, E block | 01-02 | 8.7, parapet to 10.2 | [plan] F02; [seen] vo1, vo4 (N wing 2 storeys) |
-| Central NW-SE bar | 01-03 | 12.9, parapet to 14.9 | [plan] F03; [seen] vo1, vo4 (3 ribbon rows) |
-| Mechanical penthouse on the bar | 04 | 17.2 | [plan] F04 outline; [seen] vo1, aerial; City 3D roof max |
+| S lab block, E strip | 1 | 4.5 / 5.1 | [lidar] 5.5 peak (752 m2); gravel [sat] |
+| N wing (Shell Atrium), W rounded lobe | 2 | 9.2 / 9.6-9.9 | [lidar] 10.3 peak; [seen sv_ne_z] |
+| Central NW-SE bar | 3 | 13.9 / 14.9 | [lidar] 15.3 peak, coping ridge 14.5; [seen] |
+| High bay on the S block | tall 1 | 9.9 / 10.4 | [lidar] grid 10.7 |
+| S loading dock | 1 | 3.0 / 3.3 | [lidar] grid 1.8-2.7; [sat] |
+| Mechanical well on the bar (F04) | - | screen 18.3, units 17.4 | [lidar] ridge 18.9, peak 17.5 (248 m2); [seen sv_ne_z] |
+| Three exhaust stacks mid-well | - | 21.0 | [seen sv_ne_z] ~2.4 m over the screen; hollow, so the DSM misses them |
 
-- Storey pitch 4.2 m upper [seen vo1: 75 px pitch]; ground 4.5 m [inferred, hidden by trees].
-- Ribbon window 1.7 m tall (sill 1.0, head 2.7), brick spandrel 2.5 m [seen vo1, 30 / 45 px].
-- Bar parapet 2.0 m: window head to coping 3.5 m (63 px) [seen vo1]. N wing parapet 1.5 m [seen vo4,
-  ratio to its ribbon].
-- Penthouse top 17.2 m = City 3D 1127.19 m minus floor 01 ~1110.0 m; vo1 shows ~1.5 m of it over the
-  parapet, consistent with a ~10 m setback [seen vo1 + City 3D; floor 01 level inferred].
-- Walls run 1.2 m below z = 0 (plinth) because the ground falls 1.35 m west along the S face (City 3D).
+- Floor-to-floor 4.6 m (decks 4.5 / 9.3 / 14.3 in the LiDAR) [lidar].
+- One ribbon window per storey, sill 1.0, head 2.7 above each floor [seen sv_e_265].
+- The LiDAR shows a mass up to z 22.7 at (-25..-11, 9..18), the NW end of the well. The Jul 2026
+  pano should show it over the screen and does not, so it is not modelled (removed after 2020?).
 
 ## Faces
 
-- Bar NE face: red-brown brick, one dark ribbon window per storey [seen vo1, vo4].
-- N wing ESE / NE / N faces: ground storey of dark glazing behind square brick piers (~4.5 m bays),
-  dark 0.9 m beam band above it, dark band under the floor-2 ribbon [seen vo1, vo4; bay count approx,
-  N face only partly seen].
-- E block NE end: brick with ribbons, steps down from the bar [seen vo1, not modelled in detail].
-- Bar SW face, W lobe W/SW faces, E block E face, S block, S vestibule, all S/W faces: same brick and
-  ribbon windows [inferred, no photo exists]. Loading docks on the S block likely, not modelled [inferred].
-- Roofs: gravel on the 1-storey parts [seen aerial], membrane on the 2-/3-storey parts and the
-  penthouse [inferred]; 1-storey roofs have no parapet [inferred].
-- Penthouse walls: dark vertical-rib metal screen [seen vo1]. The aerial suggests an open mechanical
-  well with equipment rather than a closed box; modelled as a closed prism [inferred].
+- Bar NE face: red-brown brick, one dark ribbon per storey, deep brick band to the coping, dark
+  ribbed screen and stacks visible above [seen sv_ne_z, Jul 2026].
+- N wing E / NE / N faces: two-storey brick piers (~3.8 m bays, 1.0 m wide), dark glazing recessed
+  1.2 m with a dark spandrel at floor 2, brick fascia to the coping, roof railing [seen sv_ne_z].
+  N face bay count [inferred].
+- Bar E end and E strip: brick, ribbon per storey, one-storey strip in front [seen sv_e_265, trees].
+- Bar SW face, W lobe, S block, high bay, dock and every S / W face: same brick and ribbons
+  [inferred, no photo]. High bay blank with an overhead door on its S face [inferred].
+- Roofs: light grey membrane on the bar, N wing and W lobe; gravel with small vents on the S block
+  [sat]. Mechanical well: dark vertical-rib screen, open well with units and three stacks [sat, seen].
+- Colours: brick tinted muted red-brown, glass dark grey [seen]; roofs tinted cool grey [sat].
 
-## Tiles
+## Known gaps
 
-`brick_red` (tint 0.82/0.66/0.62) for spandrels, parapets and plinth, `curtain_grey` (tint 0.55) in the
-1.7 m ribbon band, `storefront` (tint 0.6) + `brick` swatch piers + `dark_band` for the N wing
-colonnade, `ribbed_metal` dark (0.3) for the penthouse screen, `roof_gravel`, `roof_membrane`. No
-dedicated dark-ribbon-in-brick tile exists; it is faked with three bands.
+- Bar NE face: the pano shows ~1 m more brick between the top ribbon and the coping than the
+  model. The E face matches, so all faces keep one ribbon level.
+- Bar E face: the 1.5 m jog at (41.5, -11.4) splits the ribbon in two; the pano reads it as one run.
+- Entrance doors, signage and the flag pole are not modelled.

@@ -4,23 +4,56 @@
     51.0846849,
     -114.1399851
   ],
-  "height_m": 17.2,
-  "triangles": 1466,
-  "bytes": 40692,
-  "bytes_with_texture": 200824,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 21.0,
+  "triangles": 7701,
+  "bytes": 125288,
+  "bytes_with_texture": 207952,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_glass_clear",
+    "cf_glass_spandrel",
+    "cf_mullion_black",
+    "cf_ribbed_dark",
+    "cf_roof_gravel",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "LSIH_md.glb",
+      "triangles": 3485,
+      "bytes": 71940,
+      "bytes_with_texture": 154604,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_clear",
+        "cf_glass_spandrel",
+        "cf_mullion_black",
+        "cf_ribbed_dark",
+        "cf_roof_gravel",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "LSIH_lo.glb",
+      "triangles": 2087,
+      "bytes": 45344,
+      "bytes_with_texture": 84700,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_clear",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
-  "osm": "way/33531167"
+  "osm": "way/33531167",
+  "name": "Life Sciences Innovation Hub",
+  "storeys": 3,
+  "notes": "former Shell Technology Centre Calgary; heights from NRCan HRDEM LiDAR"
 }
