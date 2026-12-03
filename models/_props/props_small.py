@@ -1,11 +1,14 @@
-"""Small ground kinds: bollard, waste_basket, hydrant, drinking_water, bbq, firepit, bike_rack, bike_repair.
+"""Small ground kinds: bollard, bollard_steel, waste_basket, hydrant, drinking_water, bbq, firepit, bike_rack, bike_repair.
 Sizes and looks: refpack/REFS.md. Frame as propkit (front -Y)."""
 
 import math
 
 import propshapes as ps
-from propparts import (ASH, BLACK, BLACK_DK, CHAR, CONCRETE, CREAM, GALV, STEEL, WHITE, YELLOW, obox, rtube, ycyl)
+from propparts import (ASH, BLACK, BLACK_DK, CHAR, CONCRETE, CREAM, GALV, STEEL, WHITE, YELLOW, front, obox, rtube, ycyl)
 
+LABEL_GREY = ("white", (0.78, 0.79, 0.80))
+LABEL_BLUE = ("white", (0.15, 0.40, 0.75))
+LABEL_GREEN = ("white", (0.25, 0.60, 0.30))
 BOWL = ("metal_light", (0.55, 0.56, 0.58))
 
 
@@ -19,14 +22,26 @@ def bollard(P):
                caps=(False, False))
 
 
+def bollard_steel(P):
+    """Slim stainless bollard 0.11 m across, 1.0 m, domed top (EEEL north plaza, Street View 2022)."""
+    ps.cyl(P.lo_only, 0, 0, [(0.055, 0), (0.055, 1.0)], STEEL, n=4)
+    ps.cyl(P.md_only, 0, 0, [(0.055, 0), (0.055, 0.97), (0.03, 1.0)], STEEL, n=8)
+    ps.cyl(P.hi, 0, 0, [(0.055, 0), (0.055, 0.96), (0.048, 0.98), (0.03, 0.995), (0.01, 1.0)], STEEL, n=12)
+
+
 def waste_basket(P):
-    """Black steel slatted bin 0.5 m across, 0.97 m: base ring, vertical slats, dark throw opening under a domed hood."""
-    ps.cyl(P.lo_only, 0, 0, [(0.25, 0), (0.25, 0.88), (0.12, 0.96)], BLACK, n=6)
-    for B, n, rings in ((P.md_only, 10, [(0.25, 0), (0.25, 0.06), (0.24, 0.07), (0.24, 0.82), (0.255, 0.83), (0.255, 0.88),
-                                        (0.27, 0.9), (0.1, 0.97)]),
-                        (P.hi, 16, [(0.25, 0), (0.25, 0.06), (0.24, 0.07), (0.24, 0.82), (0.255, 0.83), (0.255, 0.88),
-                                    (0.27, 0.885), (0.27, 0.905), (0.2, 0.95), (0.09, 0.97)])):
-        ps.cyl(B, 0, 0, rings, lambda k, i: BLACK_DK if k == 4 or (k == 2 and i % 2) else BLACK, n=n)
+    """Black four-stream waste and recycling cabinet 2.0 x 0.6 x 1.18 m (EEEL, Taylor Institute): lid with a lip over
+    four bays split by dark gaps, a dark throw slot under the lid and a coloured label panel per bay (grey, blue,
+    blue, green). No lettering."""
+    ps.box(P.lo, -1.0, 1.0, -0.3, 0.3, 0, 1.12, BLACK)
+    ps.box(P.md, -1.03, 1.03, -0.33, 0.33, 1.12, 1.18, BLACK, bottom=True)                   # lid lip
+    q = front(-1.0, 1.0, 0, 1.12, -0.3)
+    for k, look in enumerate((LABEL_GREY, LABEL_BLUE, LABEL_BLUE, LABEL_GREEN)):
+        u = k / 4
+        ps.patch(P.md, q, u + 0.03, u + 0.22, 0.6, 0.78, look)                                # label panel
+        ps.patch(P.hi, q, u + 0.04, u + 0.21, 0.85, 0.94, BLACK_DK)                           # throw slot
+        if k:
+            ps.patch(P.hi, q, u - 0.004, u + 0.004, 0.02, 1.0, BLACK_DK)                     # gap between bays
 
 
 def hydrant(P):

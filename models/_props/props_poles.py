@@ -1,9 +1,13 @@
 """Pole and pylon kinds: lamp, road_lamp, flagpole, bus_sign, guidepost, info_board, help_phone.
 Sizes and looks: refpack/REFS.md. Frame as propkit (front -Y)."""
 
+import math
+
 import propshapes as ps
-from propparts import (BLACK, BLACK_DK, BLUE_LIGHT, BUILDING, CONCRETE, CREAM, GALV, LAMP_LENS, LAWN, POLE_GREY, RED,
-                       TRANSIT_BLUE, WATER, WHITE, back, both, front, rtube, ycyl)
+from propparts import (BLACK, BLACK_DK, BUILDING, CREAM, GALV, LAMP_LENS, LAWN, POLE_GREY, RED,
+                       TRANSIT_BLUE, WATER, WHITE, back, both, front, obox, rtube, ycyl)
+
+PHONE_GREY = ("white", (0.80, 0.81, 0.82))   # help-phone pylon
 
 
 def lamp(P):
@@ -89,23 +93,17 @@ def bus_sign(P):
 
 
 def guidepost(P):
-    """Wayfinding pylon 0.4 x 0.2 x 2.4 m: concrete plinth, dark chamfered body, red cap, light panels front and back
-    with abstract direction lines (no lettering)."""
-    sq = lambda z: [(-0.2, -0.1, z), (0.2, -0.1, z), (0.2, 0.1, z), (-0.2, 0.1, z)]
-    ps.solid(P.lo_only, [sq(0), sq(2.1), sq(2.4)], lambda k, i: RED if k > 0 else BLACK)
-    ps.box(P.md, -0.23, 0.23, -0.13, 0.13, 0, 0.08, CONCRETE)
-    c = 0.025
-    sec = lambda z, w=0.2, d=0.1: [(-w + c, -d, z), (w - c, -d, z), (w, -d + c, z), (w, d - c, z), (w - c, d, z),
-                                   (-w + c, d, z), (-w, d - c, z), (-w, -d + c, z)]
-    ps.solid(P.md, [sec(0.07), sec(2.1)], BLACK, caps=(False, False))
-    ps.solid(P.md, [sec(2.1), sec(2.12, 0.21, 0.11), sec(2.4, 0.21, 0.11)], RED)
-    lines = [(0.1, 0.8, 0.78, 0.82), (0.1, 0.65, 0.68, 0.72), (0.1, 0.75, 0.56, 0.60), (0.1, 0.55, 0.44, 0.48),
-             (0.1, 0.7, 0.32, 0.36), (0.1, 0.6, 0.20, 0.24)]
-    both(P.md, -0.15, 0.15, 1.1, 2.0, -0.1, 0.1, [(0, 1, 0, 1, CREAM)])
-    both(P.md, -0.15, 0.15, 1.1, 2.0, -0.1, 0.1, [(0, 1, 0.9, 1.0, RED)], off=0.008)
-    both(P.hi, -0.15, 0.15, 1.1, 2.0, -0.1, 0.1,
-         [(u0, u1, v0, v1, BLACK) for u0, u1, v0, v1 in lines] + [(0.82, 0.92, v0, v1, RED) for _, _, v0, v1 in lines],
-         off=0.008)
+    """Wayfinding fingerpost 3.0 m (Scurfield / EEEL plazas): slim black pole with a cap, five white finger arms
+    0.7 m long stacked 2.2-2.85 m, each pointing its own way. No lettering."""
+    ps.cyl(P.lo_only, 0, 0, [(0.04, 0), (0.04, 3.0)], BLACK, n=4)
+    ps.cyl(P.md_only, 0, 0, [(0.045, 0), (0.04, 2.98), (0.03, 3.0)], BLACK, n=6)
+    ps.cyl(P.hi, 0, 0, [(0.07, 0), (0.07, 0.02), (0.045, 0.03), (0.04, 2.97), (0.05, 2.98), (0.05, 3.0), (0.02, 3.02)],
+           BLACK, n=10)
+    for k, deg in enumerate((15, 160, 70, 235, 300)):
+        a, z = math.radians(deg), 2.2 + 0.16 * k
+        cx, cy = 0.38 * math.cos(a), 0.38 * math.sin(a)
+        obox(P.lo_only if k in (0, 1, 3) else P.scratch, cx, cy, z, z + 0.11, 0.68, 0.03, a, WHITE, bottom=True)
+        obox(P.md, cx, cy, z, z + 0.11, 0.68, 0.03, a, WHITE, bottom=True)
 
 
 def info_board(P):
@@ -131,21 +129,16 @@ def info_board(P):
 
 
 def help_phone(P):
-    """Emergency (blue-light) phone pylon, 2.75 m: dark chamfered column, red call panel with speaker and button to the
-    front, white band, blue light with a dark cap on top."""
-    ps.box(P.lo_only, -0.17, 0.17, -0.13, 0.13, 0, 2.45, BLACK)
-    ps.box(P.lo_only, -0.14, 0.14, -0.15, -0.12, 1.05, 1.65, RED, bottom=True)
-    ps.cyl(P.lo_only, 0, 0, [(0.11, 2.45), (0.11, 2.7)], BLUE_LIGHT, n=4)
-    c = 0.03
-    sec = lambda z, w=0.17, d=0.13: [(-w + c, -d, z), (w - c, -d, z), (w, -d + c, z), (w, d - c, z), (w - c, d, z),
-                                     (-w + c, d, z), (-w, d - c, z), (-w, -d + c, z)]
-    ps.solid(P.md, [sec(0), sec(2.4), sec(2.45, 0.15, 0.11)], BLACK)
-    ps.box(P.md, -0.14, 0.14, -0.15, -0.12, 1.05, 1.65, RED, bottom=True)
-    for B, n in ((P.md_only, 6), (P.hi, 12)):
-        ps.cyl(B, 0, 0, [(0.1, 2.45), (0.1, 2.68)], BLUE_LIGHT, n=n, caps=(False, False))
-        ps.cyl(B, 0, 0, [(0.12, 2.68), (0.12, 2.71), (0.05, 2.75)], BLACK, n=n, caps=(True, True))
-    q = front(-0.14, 0.14, 1.05, 1.65, -0.15)
-    ps.patch(P.hi, q, 0.2, 0.8, 0.62, 0.9, BLACK_DK)                                       # speaker grille
-    ycyl(P.hi, 0, 1.22, 0.04, -0.148, -0.17, CREAM, n=8)                                   # call button
-    ps.patch(P.hi, front(-0.11, 0.11, 1.8, 1.9, -0.13), 0, 1, 0, 1, WHITE)                 # white band front and back
-    ps.patch(P.hi, back(-0.11, 0.11, 1.8, 1.9, 0.13), 0, 1, 0, 1, WHITE)
+    """Emergency 'ASSISTANCE' phone pylon 2.0 m (EEEL, Lot 32): light-grey square post 0.26 m, blue head box 0.2 m tall
+    and a little proud with a white handset mark on each face, dark speaker and button panel under it to the front.
+    The side lettering is left out."""
+    ps.box(P.lo, -0.13, 0.13, -0.13, 0.13, 0, 1.8, PHONE_GREY)
+    ps.box(P.lo, -0.14, 0.14, -0.14, 0.14, 1.8, 2.0, TRANSIT_BLUE, bottom=True)
+    ps.patch(P.md, front(-0.09, 0.09, 1.45, 1.72, -0.13), 0, 1, 0, 1, BLACK_DK)              # speaker and button panel
+    ycyl(P.hi, 0, 1.52, 0.03, -0.134, -0.15, CREAM, n=8)                                     # call button
+    w, h = (-0.14, 0.14), (1.8, 2.0)
+    faces = [front(*w, *h, -0.14), back(*w, *h, 0.14), [(0.14, -0.14, 1.8), (0.14, 0.14, 1.8), (0.14, 0.14, 2.0),
+             (0.14, -0.14, 2.0)], [(-0.14, 0.14, 1.8), (-0.14, -0.14, 1.8), (-0.14, -0.14, 2.0), (-0.14, 0.14, 2.0)]]
+    for q in faces:                                                                          # handset mark: a 'C'
+        for u0, u1, v0, v1 in ((0.3, 0.42, 0.32, 0.68), (0.3, 0.7, 0.68, 0.8), (0.3, 0.7, 0.2, 0.32)):
+            ps.patch(P.hi, q, u0, u1, v0, v1, WHITE)

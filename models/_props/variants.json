@@ -82,5 +82,17 @@
   {
     "kind": "shelter_bench",
     "weight": 1
+  },
+  {
+    "kind": "bollard_steel",
+    "weight": 1
+  },
+  {
+    "kind": "patio_table",
+    "weight": 1
+  },
+  {
+    "kind": "lounger",
+    "weight": 1
   }
 ]

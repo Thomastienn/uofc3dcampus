@@ -28,20 +28,45 @@ export const FENCES: Fence[] = [
   { h: 1.2, color: 0x3f6b4a, line: [[51.0782, -114.12433], [51.07814, -114.12427], [51.07807, -114.12446], [51.07813, -114.12451], [51.0782, -114.12433]] },
 ];
 
+/** Main-campus bike racks from University of Calgary ArcGIS Parking_Bike_View_Public FeatureServer (2026), less those
+ *  within 10 m of an OSM or placed rack and two that fall well inside a building (Crowsnest, Oval north entrance). */
+const UC_RACKS = [
+  [51.079543, -114.132044], [51.080067, -114.131846], [51.079965, -114.131393], [51.080054, -114.130653],
+  [51.08037, -114.131244], [51.0808, -114.1313], [51.078565, -114.124838], [51.076786, -114.127018],
+  [51.077722, -114.12625], [51.079155, -114.129476], [51.079269, -114.130032], [51.079983, -114.130132],
+  [51.078428, -114.134205], [51.0776, -114.1349], [51.077432, -114.135086], [51.077309, -114.130294],
+  [51.078321, -114.128754], [51.076648, -114.1294], [51.076574, -114.12861], [51.07694, -114.127879],
+  [51.077015, -114.128061], [51.078332, -114.127657], [51.077695, -114.127118], [51.080159, -114.132688],
+  [51.080372, -114.132649], [51.080678, -114.132541], [51.07889, -114.135445], [51.079572, -114.140384],
+  [51.07608, -114.139431], [51.075701, -114.137864], [51.075674, -114.137542], [51.074649, -114.137256],
+  [51.075203, -114.135932], [51.075545, -114.135398], [51.075369, -114.135201], [51.075744, -114.136467],
+  [51.075387, -114.134582], [51.075034, -114.133878], [51.075069, -114.13331], [51.075149, -114.132656],
+  [51.0764, -114.1292], [51.079944, -114.123559], [51.075934, -114.129921], [51.082406, -114.130504],
+];
+
 /** Street furniture OSM does not have (kinds and dir as in OsmGround.props). */
 export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
-  { kind: "flagpole", at: [51.07758, -114.12785], dir: 180 }, // Swann Mall south of Administration, +-20 m
-  { kind: "help_phone", at: [51.07656, -114.122975], dir: 128 }, // Lot 32, just clear of the pay shelter
+  { kind: "flagpole", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
+  { kind: "help_phone", at: [51.076558, -114.123038], dir: 128 }, // Lot 32, at the pay shelter's SW end (Street View)
   { kind: "help_phone", at: [51.08098, -114.13028], dir: null }, // EEEL west side
-  { kind: "bike_rack", at: [51.07925, -114.1309], dir: null }, // Taylor Institute walk
-  // Scurfield Hall east patio, about 12 x 10 m
-  { kind: "picnic_table", at: [51.07765, -114.12424], dir: 90 },
-  { kind: "picnic_table", at: [51.07759, -114.12424], dir: 90 },
-  { kind: "bench_backless", at: [51.07765, -114.12419], dir: 90 },
-  { kind: "bench_backless", at: [51.07759, -114.12419], dir: 90 },
+  { kind: "bike_rack", at: [51.079309, -114.130782], dir: null }, // Taylor Institute east entrance (UC ArcGIS)
+  // Scurfield Hall east patio (Street View, Esri aerial): two long tables with benches, four loungers on the NW edge
+  { kind: "patio_table", at: [51.0776848, -114.1242174], dir: 149 },
+  { kind: "patio_table", at: [51.0776605, -114.1241996], dir: 149 },
+  { kind: "lounger", at: [51.0776958, -114.1242798], dir: 149 },
+  { kind: "lounger", at: [51.0777028, -114.1242606], dir: 149 },
+  { kind: "lounger", at: [51.0777101, -114.1242397], dir: 149 },
+  { kind: "lounger", at: [51.0777176, -114.1242189], dir: 149 },
   // Lot 32's pay station on its OSM footprint way/1353419647 (the brown hut by Collegiate Blvd is in models/STR_OUTDOOR_W)
   { kind: "pay_shelter", at: [51.076583, -114.123007], dir: 128 },
+  ...UC_RACKS.map((at) => ({ kind: "bike_rack", at, dir: null })),
 ];
+
+/** OSM props left out, as "lat,lon": the two MSC picnic tables are indoor food-court seating (Street View 2018). */
+export const DROPPED = new Set(["51.078166,-114.1311025", "51.078149,-114.1310887"]);
+
+/** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */
+export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 
 /** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */
 export const PAVING: Record<string, number> = {

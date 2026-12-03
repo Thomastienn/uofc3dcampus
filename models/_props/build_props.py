@@ -17,16 +17,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "_tools")]
 import propkit as pk  # noqa: E402
 from props_poles import bus_sign, flagpole, guidepost, help_phone, info_board, lamp, road_lamp  # noqa: E402
-from props_seats import bench, bench_backless, picnic_table, shelter_bench  # noqa: E402
+from props_seats import bench, bench_backless, lounger, patio_table, picnic_table, shelter_bench  # noqa: E402
 from props_shelters import bus_shelter, pay_shelter  # noqa: E402
-from props_small import (bbq, bike_rack, bike_repair, bollard, drinking_water, firepit, hydrant,  # noqa: E402
+from props_small import (bbq, bike_rack, bike_repair, bollard, bollard_steel, drinking_water, firepit, hydrant,  # noqa: E402
                          waste_basket)
 
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": bench_backless, "bike_rack": bike_rack,
          "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket, "hydrant": hydrant,
          "info_board": info_board, "guidepost": guidepost, "flagpole": flagpole, "firepit": firepit, "bbq": bbq,
          "bike_repair": bike_repair, "drinking_water": drinking_water, "help_phone": help_phone,
-         "pay_shelter": pay_shelter, "bus_shelter": bus_shelter, "bus_sign": bus_sign, "shelter_bench": shelter_bench}
+         "pay_shelter": pay_shelter, "bus_shelter": bus_shelter, "bus_sign": bus_sign, "shelter_bench": shelter_bench,
+         "bollard_steel": bollard_steel, "patio_table": patio_table, "lounger": lounger}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm or a flag; the bench sits at the shelter's origin
