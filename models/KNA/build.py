@@ -1,151 +1,280 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""KNA (Kinesiology Block A) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/KNA/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+MK_CAMS=vo_sv_c,... also renders the view-only Street View check cameras (renders/view_only/).
+Outputs in OUT: KNA.blend, KNA.glb (hi), KNA_md.glb, KNA_lo.glb, meta.json, renders/.
 """
 
-import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                        # committable reference photos in refs/
+REFS = 1                         # committable reference photos in refs/
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
+# Building grid: long axis u at bearing 150 deg (towards SE), short axis v at bearing 60 deg
+# (towards the NE plaza), both along the OSM walls. Rings below are in (u, v); L() maps to the
+# model frame (x east, y north, origin = OSM vertex centroid).
+U, V = (0.5, -0.866), (0.866, 0.5)
+
+
+def L(u, v):
+    return (u * U[0] + v * V[0], u * U[1] + v * V[1])
+
+
+def ring(pts):
+    return [L(*p) for p in pts]
+
+
 # ref1_aerial: 460x300 crop of the Commons original, camera set by hand (too coarse for 6 sure points).
 CAMERAS = {"ref1_aerial": (((426.0, -1068.0, 860.0), (-25.0, 20.0, 8.0), 290.0), (768, 501))}
 
 
+# View-only checks (Google Street View 2019-2026): .claude/model-audit/refs/kna_mth/, never committed.
+# Position from the panorama URL, z = LiDAR ground + 2.5 m. The refs crop the top 120 px of the
+# 1050 x 737 viewport: crop the 768 x 539 render 768x451+0+88 before comparing.
+SV = (768, 539)
+VIEWS = {"vo_sv_c": ak.sv_cam(-93.5, -22.6, 2.9, 50, 5, 60, SV), "vo_sv_d": ak.sv_cam(-92.9, 12.6, 2.7, 95, 5, 60, SV),
+         "vo_sv_g": ak.sv_cam(30.3, -61.6, 2.3, 320, 5, 75, SV), "vo_sv_i": ak.sv_cam(50.0, 55.3, 3.0, 225, 5, 75, SV),
+         "vo_top": (((-5.0, 0.0, 700.0), (-5.0, 0.001, 0.0), 120.0), (768, 768))}
+LO_MERGE = {"cf_brick_brown": "cf_precast_cream", "cf_roof_grey": "cf_precast_cream",
+            "cf_mullion_silver": "cf_glass_clear", "cf_glass_skylight": "cf_glass_clear"}
+
 # -------------------------------------------------------------------- BUILD ----
-# Massing rings in the model frame (m, +X east, +Y north), derived once with shapely from
-# outlines.json + OSM (ODbL): courtyard = way/1320026143, RED/GOLD = building:part ways
-# 749349006 / 749349007, F2 = floor 02 plan outline from the old (misplaced) layout.json shifted
-# (-32.95, +0.6) m onto the floor 01 / B1 pool wing, cleaned and clipped to OSM. The fixed layout
-# puts floor 02 about 6 m further SW (SW wall on the OSM wall); F2 is kept because the Esri-traced
-# pool box below is fitted to it. ROOF0/ROOF1 = OSM footprint minus the courtyard, split in two simple polygons.
+# One-storey base on the whole OSM footprint; a 2-storey wing over the pool and its N office bar;
+# the pool hall above it, a monoslope roof between steep ribbed-metal sides; the Red and Gold gyms
+# (1962, re-clad 2015) at the SE. See refpack/REFS.md for every mark below.
+CREAM, BRICK, RIB = "cf_precast_cream", "cf_brick_brown", "cf_ribbed_silver"
+GLASS, TRANS, FRAME, ROOF = "cf_glass_clear", "cf_glass_skylight", "cf_mullion_silver", "cf_roof_grey"
+TAN = (0.86, 0.77, 0.62)          # tint: tan precast fascia over the W face [seen c, d]
+GREY = (0.78, 0.78, 0.76)         # tint: grey concrete piers / plinth [seen d, g]
+POOL_RIB = (0.66, 0.6, 0.54)      # tint: brown-grey ribbed metal of the pool hall [seen c, d; sat]
+GYM_RIB = (0.55, 0.6, 0.56)       # tint: grey-green vertical ribbed metal of the gyms [seen f, g]
+DARK = (0.42, 0.42, 0.42)         # tint: dark ribbed canopies and gym coping [seen d, i]
+
+# Heights: NRCan HRDEM 1 m DSM (2020) minus datum 1109.08 m (floor 01) [lidar].
+Z_BASE, Z_WING, Z_ANNEX, Z_GYM = 4.9, 8.3, 7.0, 10.8
+Z_POOL, U_POOL, U_LOW = 18.6, -50.3, -0.5     # pool roof: 18.6 m at u = -50.3 falling to Z_WING at u = -0.5
+
+# Rings (u, v), traced on the LiDAR height map inside the OSM footprint [lidar, osm].
+WING = [(-68.5, -56.9), (-55.6, -56.9), (-55.4, -58.6), (16.7, -58.6), (16.8, -16.5), (-25.0, -16.5),
+        (-25.0, -0.5), (-52.0, -0.5), (-52.0, 23.0), (-68.2, 23.0), (-68.2, 6.4)]
+ANNEX = [(-51.8, -0.8), (-25.2, -0.8), (-25.2, 17.0), (-51.8, 17.0)]   # 7.0 m roof N of the wing
+# pool hall: top edge of the sides (sloped roof) and their foot on the wing roof; the sides lean in
+# and run out at the SE end where the roof comes down to the wing roof [lidar; seen c, d]
+TOP = [(U_POOL, -53.3), (U_LOW, -53.3), (U_LOW, -19.6), (U_POOL, -19.6)]
+FOOT = [(-55.5, -56.3), (U_LOW, -53.3), (U_LOW, -19.6), (-55.5, -16.5)]
+# wing roof: the wing minus the pool foot, as two simple polygons
+WING_ROOF = [[(-68.5, -56.9), (-55.5, -56.9), (-55.5, 23.0), (-68.2, 23.0), (-68.2, 6.4)],
+             [FOOT[0], (-55.5, -56.9), (-55.4, -58.6), (16.7, -58.6), (16.8, -16.5), (-25.0, -16.5),
+              (-25.0, -0.5), (-52.0, -0.5), (-52.0, 23.0), (-55.5, 23.0), FOOT[3], FOOT[2], FOOT[1]]]
+# Courtyard way/1320026143, gyms building:part ways 749349006 (Red) / 749349007 (Gold), base roof =
+# OSM footprint minus the courtyard in two simple polygons (model frame, x, y) [osm]
 COURT = [(-6.4, 61.3), (14.8, 73.3), (18.8, 66.3), (-2.4, 54.2)]
-F2 = [(-9.0, 70.8), (-0.3, 55.8), (-18.8, 45.2), (-6.6, 24.2), (-24.6, 13.7), (-10.7, -10.2), (-13.6, -11.7), (-7.2, -23.1), (-30.1, -35.2), (-31.2, -35.8), (-30.7, -36.7), (-34.4, -38.8), (-68.2, 19.3), (-69.5, 18.6), (-72.8, 24.3), (-71.4, 25.1), (-75.8, 32.6)]
 RED = [(21.5, -37.2), (10.0, -43.7), (7.3, -38.5), (8.7, -37.7), (-8.0, -9.0), (28.7, 11.8), (47.8, -21.2), (22.0, -36.0)]
 GOLD = [(28.7, 11.8), (51.2, 24.5), (65.5, -0.4), (67.8, 0.8), (72.7, -8.1), (47.8, -21.2)]
 ROOF0 = [(19.4, 89.7), (26.7, 76.8), (27.0, 75.7), (16.8, 69.8), (14.8, 73.3), (-6.4, 61.3), (-4.3, 57.7), (-76.8, 15.8), (-78.5, 18.7), (-77.1, 19.7), (-83.5, 30.9), (-28.5, 62.2), (-35.4, 74.7), (-3.2, 93.0), (3.9, 80.9)]
-ROOF1 = [(30.3, 64.6), (26.8, 60.5), (23.5, 63.4), (22.7, 62.5), (34.3, 41.9), (33.3, 41.4), (44.1, 22.2), (50.6, 26.1), (65.7, -0.0), (67.9, 1.2), (73.1, -8.2), (58.5, -16.5), (58.1, -15.8), (48.2, -21.4), (22.3, -36.2), (22.4, -37.0), (9.9, -44.1), (6.9, -38.4), (8.2, -37.6), (-8.2, -9.2), (-13.2, -11.8), (-6.8, -23.2), (-40.2, -42.4), (-31.2, -58.3), (-28.8, -58.9), (-26.9, -57.9), (-23.5, -58.6), (-22.2, -60.4), (-23.1, -63.4), (-24.9, -64.5), (-28.0, -63.7), (-28.8, -62.2), (-32.6, -61.2), (-76.8, 15.8), (-4.3, 57.7), (-3.2, 55.6), (-2.4, 54.2), (18.8, 66.3), (16.8, 69.8), (27.0, 75.7)]
-
-Z1 = 5.0                        # one-storey base (gym-building ground floor) [inferred]
-Z_F2 = 9.5                      # pool hall + north office bar, 2 storeys [plan: floor 02]
-Z_GYM = 10.5                    # Red / Gold gym boxes, double height [inferred]
-Z_POOL = 18.5                   # pool hall box: City of Calgary 3D Buildings rooftop 1127.65 m at
-                                # (-43, 34), floor 01 taken as ~1109.1 m (ground 1106.6-1110.1)
-HEIGHT = Z_POOL
-SANDSTONE = (0.88, 0.76, 0.70)   # tint: buff brick towards the mixed pink-tan brick [view-only photo]
-TAN = (0.80, 0.74, 0.68)          # tint: gym masonry, tan-brown in the aerial [ref1]
-ROOF_SEAM = (0.62, 0.58, 0.54)    # tint: brown-grey standing-seam pool roof [Esri imagery]
-
-# building grid: long axis U at bearing 150 deg, short axis V at bearing 60 deg (OSM walls)
-U, V = (0.5, -0.866), (0.866, 0.5)
-
-
-def uv(u, v):
-    return (u * U[0] + v * V[0], u * U[1] + v * V[1])
-
-
-# pool hall box (50 m pool + deck), traced on Esri imagery: metal roof u -52.5..-3, membrane
-# roof u -3..16.4 at the same height (its W roof edge leans exactly like the metal roof's; one
-# box in ref1). W and S walls 0.3 m inside the floor-02 walls (v = -49.3, u = 16.4): no shared plane
-POOL = [uv(-52.5, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-52.5, -17.2)]
-POOL_SEAM = [uv(-52.5, -49.0), uv(-3.0, -49.0), uv(-3.0, -17.2), uv(-52.5, -17.2)]
-POOL_FLAT = [uv(-3.0, -49.0), uv(16.1, -49.0), uv(16.1, -17.2), uv(-3.0, -17.2)]
-# main entrance: three glass barrel-vault bays side by side along the plaza (NE) wall, arched glass
-# fronts facing the plaza, 0.2 m proud of that OSM wall (v = 50.8) [roofs seen, Esri and Google
-# aerials; arched glass front seen, view-only photos]
+ROOF1 = [(30.3, 64.6), (26.8, 60.5), (23.5, 63.4), (22.7, 62.5), (34.3, 41.9), (33.3, 41.4), (44.1, 22.2), (50.6, 26.1), (65.7, -0.0), (67.9, 1.2), (73.1, -8.2), (58.5, -16.5), (58.1, -15.8), (48.2, -21.4), (22.3, -36.2), (22.4, -37.0), (9.9, -44.1), (6.9, -38.4), (8.2, -37.6), (-8.2, -9.2), (-13.2, -11.8), (-6.8, -23.2), (-40.2, -42.4), (-31.2, -58.3), (-32.6, -61.2), (-76.8, 15.8), (-4.3, 57.7), (-3.2, 55.6), (-2.4, 54.2), (18.8, 66.3), (16.8, 69.8), (27.0, 75.7)]
+# glazed corner boxes of the gyms: (u0, u1, v0, v1) [seen g: Red S corner; seen h (2014): Gold E corner]
+BOXES = [(36.5, 43.6, -13.6, 0.5), (32.9, 43.6, 46.0, 59.5)]
+# the plaza entrance: three glass barrel vaults [sat; seen i: arched glass front, white frame]
 VAULT_U, VAULT_V, VAULT_R, VAULT_WALL = (-38.85, -30.95, -23.05), (43.5, 51.0), 3.75, 3.5
+SCREEN_U, SCREEN_Z = (-19.3, 3.5), 6.4   # dark screen on the plaza wall [seen i; lidar]
+SLOTS_V = (8.0, 22.0, 36.0)       # narrow dark window slots in the gym SE face [seen e, f; spacing inferred]
 
 
-def facing(W):
-    """Compass bearing of a wall's outward normal (0 = north, 90 = east)."""
-    return math.degrees(math.atan2(W.n[0], W.n[1])) % 360
+def no_hut(pts):
+    """The glazed tunnel stair hut off the SW finger is drawn by models/STR_OUTDOOR_W."""
+    return [p for p in pts if not (-28.5 < p[0] < -22 and -65 < p[1] < -57)]
 
 
-def vault(B, a, b, r, zw, n=6):
-    """Barrel vault on a rectangle a->b of half-width r: glass side walls 0..zw, curved metal
-    roof in n facets, glass arched gables at both ends."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L = math.hypot(dx, dy)
-    ex, ey = dx / L, dy / L
-    nx, ny = ey, -ex                                   # right of a->b
-    side = lambda p, s: (p[0] + s * r * nx, p[1] + s * r * ny)
-    mk.Wall(B, side(a, 1), side(b, 1)).quad(0, None, 0, zw, "curtain_clear")   # outward = right
-    mk.Wall(B, side(b, -1), side(a, -1)).quad(0, None, 0, zw, "curtain_clear")
-    arc = [(math.cos(math.pi * i / n), zw + r * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    pt = lambda p, c, z: (p[0] + c * r * nx, p[1] + c * r * ny, z)
-    for (c0, z0), (c1, z1) in zip(arc, arc[1:]):
-        B.face([pt(a, c0, z0), pt(b, c0, z0), pt(b, c1, z1), pt(a, c1, z1)],
-               B.uv_flat("metal_light", range(4)))
-    for p, sgn in ((a, -1), (b, 1)):                  # gables: glass arch above the side walls
-        poly = [pt(p, c, z) for c, z in arc]
-        B.face(poly, B.uv_flat("glass_black", poly), facing=(sgn * ex, sgn * ey, 0))
-        W = mk.Wall(B, side(p, sgn), side(p, -sgn))
-        W.quad(0, None, 0, zw, "curtain_clear")
+def uv_of(p):
+    return (p[0] * U[0] + p[1] * U[1], p[0] * V[0] + p[1] * V[1])
+
+
+def side(w):
+    """Facing of a wall in the grid: 'sw', 'ne', 'nw' or 'se'."""
+    nu, nv = w.n[0] * U[0] + w.n[1] * U[1], w.n[0] * V[0] + w.n[1] * V[1]
+    if abs(nv) >= abs(nu):
+        return "ne" if nv > 0 else "sw"
+    return "se" if nu > 0 else "nw"
+
+
+def in_box(w):
+    u, v = uv_of(w.p(w.L / 2, 0, 0))
+    return any(u0 <= u <= u1 and v0 <= v <= v1 for u0, u1, v0, v1 in BOXES)
+
+
+def glass_box(K, w, z0, z1):
+    """Gym corner box: clear glazing at street level, translucent panels above [seen g, h]."""
+    zc = max(z0, min(3.6, z1))
+    if zc > z0:
+        ak.curtain(K, w, z0, zc, GLASS, FRAME, mullion=1.5)
+    if z1 > zc:
+        ak.curtain(K, w, zc, z1, TRANS, FRAME, mullion=1.5, transoms=[z for z in (5.4, 7.2, 9.0) if zc < z < z1])
+
+
+def gym_face(K, w, z0, z1):
+    """Gym SE face: grey-green vertical ribs over a light concrete plinth, narrow dark slots [seen e, f, g]."""
+    if z0 < 1.8:
+        with K.tinted(GREY):
+            w.quad(K, "lo", CREAM, 0, w.L, z0, 1.8)
+    with K.tinted(GYM_RIB):
+        w.quad(K, "lo", RIB, 0, w.L, max(z0, 1.8), z1)
+    for sv in SLOTS_V:
+        a, b = uv_of(w.p(0, 0, 0))[1], uv_of(w.p(w.L, 0, 0))[1]
+        if min(a, b) + 1 < sv < max(a, b) - 1:
+            uc = (sv - a) / (b - a) * w.L
+            with K.tinted(DARK):
+                w.quad(K, "md", GLASS, uc - 0.6, uc + 0.6, max(z0, 2.0), min(z1, 9.0), o=0.03)
+
+
+def screen(K, w):
+    """Dark glazed screen on the plaza wall between the vaults and the gym, its roof sloping back
+    2 m to the base roof [seen i; lidar: 6.4 m at the wall falling to 5.0 m 2 m in]."""
+    a, b = uv_of(w.p(0, 0, 0))[0], uv_of(w.p(w.L, 0, 0))[0]
+    u0, u1 = sorted((min(max((u - a) / (b - a) * w.L, 0), w.L) for u in SCREEN_U))
+    if u1 - u0 < 1:
+        return
+    z0, z1 = Z_BASE, SCREEN_Z
+    with K.tinted(DARK):
+        ak.curtain(K, w, z0, z1, GLASS, FRAME, u0, u1, mullion=1.2)
+        K.face("md", RIB, [w.p(u0, 0, z1), w.p(u1, 0, z1), w.p(u1, -2, z0 + 0.05), w.p(u0, -2, z0 + 0.05)], (0, 0, 1))
+        for u, f in ((u0, -1), (u1, 1)):
+            K.face("md", RIB, [w.p(u, 0, z0), w.p(u, 0, z1), w.p(u, -2, z0 + 0.05)], (w.t[0] * f, w.t[1] * f, 0))
+
+
+def base(K):
+    """One-storey base on the OSM footprint, faced per side."""
+    gyms = [mk.ring(RED), mk.ring(GOLD)]
+    for w in ak.walls(mk.ring(no_hut(O["osm_footprint"]))):
+        s, (um, vm) = side(w), uv_of(w.p(w.L / 2, 0, 0))
+        if in_box(w):                          # gym corner glass boxes [seen g, h]
+            glass_box(K, w, 0, Z_BASE)
+        elif s == "sw" and um < 17:              # W face: storefront, ribbed canopy, brick + piers [seen c, d]
+            ak.curtain(K, w, 0, 3.2, GLASS, FRAME, mullion=1.6)
+            w.quad(K, "lo", BRICK, 0, w.L, 3.2, Z_BASE)
+            with K.tinted(DARK):
+                ak.canopy(K, w, 0, w.L, 3.6, 1.8, RIB, thick=0.45, tag="md")
+            with K.tinted(GREY):
+                ak.piers(K, w, [(a + b) / 2 for a, b in ak.spaced(w.L, 0.8, 7.2, 1.0)], 0.8, 3.2, 6.3, 0.25, CREAM)
+        elif s == "nw" and w.L > 8:            # NW entrances: glazing under a dark canopy [seen a, b]
+            with K.tinted(TAN):
+                w.quad(K, "lo", CREAM, 0, w.L, 3.2, Z_BASE)
+            ak.curtain(K, w, 0, 3.2, GLASS, FRAME, mullion=1.6)
+            with K.tinted(DARK):
+                ak.canopy(K, w, 0.5, w.L - 0.5, 3.4, 1.5, RIB, thick=0.25, tag="md")
+        elif s == "ne" and um > 3 and vm > 50:  # Gold gym N face to the ground: brick [seen i]
+            w.quad(K, "lo", BRICK, 0, w.L, 0, Z_BASE)
+        elif s == "ne":                         # plaza: white precast, dark window strip [seen i]
+            ak.ribbon(K, w, 0, Z_BASE, CREAM, [(1.0, 2.5)], GLASS, mullion=1.6, frame=FRAME)
+            if vm > 45:
+                screen(K, w)
+        elif s == "se" and um > 36 and vm > -14:
+            gym_face(K, w, 0, Z_BASE)
+        else:                                   # [inferred]
+            w.quad(K, "lo", CREAM, 0, w.L, 0, Z_BASE)
+    for r in (ROOF0, ROOF1):
+        K.poly("lo", ROOF, mk.ring(no_hut(r)), Z_BASE)
+    court = mk.ring(COURT)                      # courtyard: inward walls, glazing strip [inferred]
+    for w in ak.walls(court[::-1]):
+        ak.ribbon(K, w, 0, Z_BASE, CREAM, [(0.9, 3.0)], GLASS, mullion=1.6, frame=FRAME)
+    with K.tinted(GREY):
+        K.poly("lo", CREAM, court, 0.02)
+    return gyms
+
+
+def wing(K):
+    for w in ak.walls(ring(WING)):
+        if side(w) == "sw":                     # brick to 6.3 m, tan fascia above [seen c, d]
+            w.quad(K, "lo", BRICK, 0, w.L, Z_BASE, 6.3)
+            with K.tinted(TAN):
+                w.box(K, "lo", CREAM, 0, w.L, 6.3, Z_WING, 0, 0.4)
+        else:                                   # tan fascia [seen b; others inferred]
+            with K.tinted(TAN):
+                w.quad(K, "lo", CREAM, 0, w.L, Z_BASE, Z_WING)
+    for r in WING_ROOF:
+        K.poly("lo", ROOF, ring(r), Z_WING)
+    with K.tinted(TAN):
+        ak.prism(K, ring(ANNEX), Z_BASE, Z_ANNEX, CREAM)
+    K.poly("lo", ROOF, ring(ANNEX), Z_ANNEX)
+
+
+def pool(K):
+    """Monoslope ribbed-metal roof between steep ribbed sides [lidar; seen c, d; sat: ribs run NW-SE,
+    a light band at the low SE end]."""
+    zt = lambda u: Z_WING + (Z_POOL - Z_WING) * (U_LOW - u) / (U_LOW - U_POOL)
+    P = lambda p, z: (*L(*p), z)
+    t, f = TOP, FOOT
+    T = [P(p, zt(p[0])) for p in t]
+    F = [P(p, Z_WING) for p in f]
+    with K.tinted(POOL_RIB):
+        K.face("lo", RIB, [F[0], T[1], T[0]], (*L(0, -1), 0.3))           # SW side, runs out at the SE end
+        K.face("lo", RIB, [F[3], T[3], T[2]], (*L(0, 1), 0.3))            # NE side
+        K.face("lo", RIB, [F[0], F[3], T[3], T[0]], (*L(-1, 0), 0.4))     # NW end
+        uw = -6.0
+        K.face("lo", RIB, [T[0], P((uw, -53.3), zt(uw)), P((uw, -19.6), zt(uw)), T[3]], (0.1, 0, 1))
+    K.face("lo", CREAM, [P((uw, -53.3), zt(uw)), T[1], T[2], P((uw, -19.6), zt(uw))], (0.1, 0, 1))
+
+
+def gyms(K, rings):
+    """Red and Gold gyms over the base: SE face ribbed, N and NW faces brick with a dark coping."""
+    shared = lambda w, other: all(ak.on_ring(w.p(u, 0, 0)[:2], other, tol=0.2) for u in (0, w.L))
+    for r, other, roof_tint in ((rings[0], rings[1], (0.82, 0.8, 0.78)), (rings[1], rings[0], (1, 1, 1))):
+        for w in ak.walls(r):
+            if shared(w, other):
+                continue
+            s = side(w)
+            if in_box(w):
+                glass_box(K, w, Z_BASE, Z_GYM)
+            elif s in ("se", "sw"):             # SE [seen e, f, g]; SW above the base [inferred]
+                gym_face(K, w, Z_BASE, Z_GYM)
+            else:                               # brick, dark sloped ribbed coping [seen i; NW inferred]
+                w.quad(K, "lo", BRICK, 0, w.L, Z_BASE, Z_GYM - 0.9)
+                with K.tinted(DARK):
+                    w.quad(K, "lo", RIB, 0, w.L, Z_GYM - 0.9, Z_GYM, o=0.0)
+                    w.box(K, "md", RIB, 0, w.L, Z_GYM - 0.9, Z_GYM - 0.75, 0, 0.5)
+        with K.tinted(roof_tint):               # Red: gravel, Gold: grey membrane [sat]
+            K.poly("lo", ROOF, r, Z_GYM)
+
+
+def vaults(K):
+    for u in VAULT_U:
+        a, b = L(u, VAULT_V[0]), L(u, VAULT_V[1])
+        ak.vault(K, a, b, 2 * VAULT_R, VAULT_WALL, VAULT_R, FRAME, end=GLASS)
+        w = ak.Wall(a, b)
+        for o in (-VAULT_R, VAULT_R):          # glass side walls up to the springing line
+            ak.Wall(w.p(0, o, 0)[:2], w.p(w.L, o, 0)[:2]).quad(K, "lo", GLASS, 0, w.L, 0, VAULT_WALL,
+                                                                facing=1 if o > 0 else -1)
+        fr = ak.Wall(w.p(w.L, VAULT_R, 0)[:2], w.p(w.L, -VAULT_R, 0)[:2])
+        ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, mullion=1.25)
+        for u0 in (0, fr.L - 0.2):             # white jambs of the arched front [seen i]
+            fr.box(K, "md", CREAM, u0, u0 + 0.2, 0, VAULT_WALL, 0, 0.2)
 
 
 def build():
-    # the tunnel stair hut at the end of the south-west finger is glazed and low: models/STR_OUTDOOR_W draws it
-    no_hut = lambda pts: [p for p in pts if not (-28.5 < p[0] < -22 and -65 < p[1] < -57)]
-    fp = mk.ring(no_hut(O["osm_footprint"]))
-    B = mk.Builder()
-    rng = random.Random(1)
-    # base storey: light precast with punched windows, dark fascia
-    mk.extrude(B, fp, [(0, 3.8, "precast_punched_25"), (3.8, Z1, "dark_band")], roof=None, rng=rng, jit=(0.9, 1.0))
-    for r in (ROOF0, ROOF1):
-        B.poly(mk.ring(no_hut(r)), Z1, "roof_gravel")
-    # courtyard (way/1320026143): inward walls, paved floor
-    court = mk.ring(COURT)
-    for W in mk.walls(B, court[::-1]):
-        W.quad(0, None, 0, 3.8, "ribbon_window")
-        W.quad(0, None, 3.8, Z1, "dark_band")
-    B.poly(court, 0.02, "concrete")
-    # pool hall + north bar: mixed pink-tan brick (plaque photo) as tinted buff brick;
-    # gyms: tan masonry boxes with a clerestory band [aerial, clerestory per the 2015 renewal]
-    mk.extrude(B, mk.ring(F2), [(Z1, Z_F2 - 0.8, "brick_buff", SANDSTONE), (Z_F2 - 0.8, Z_F2, "dark_band")], roof="roof_membrane", rng=rng, jit=(0.92, 1.0))
-    for r in (RED, GOLD):
-        mk.extrude(B, mk.ring(r), [(Z1, 6.7, "brick_buff", TAN), (6.7, Z_GYM - 0.6, "ribbon_window"), (Z_GYM - 0.6, Z_GYM, "dark_band")], roof="roof_gravel" if r is RED else "roof_membrane", rng=rng, jit=(0.88, 1.0))  # gravel Red / membrane Gold [Esri imagery]
-    # pool hall box: brick, high clerestory (seen inside, view-only photo), standing-seam roof
-    pool = mk.ring(POOL)
-    mk.extrude(B, pool, [(Z_F2, Z_POOL - 4.3, "brick_buff", SANDSTONE), (Z_POOL - 4.3, Z_POOL - 0.5, "ribbon_window"), (Z_POOL - 0.5, Z_POOL, "dark_band")], roof=None, rng=rng, jit=(0.9, 1.0))
-    B.poly(mk.ring(POOL_SEAM), Z_POOL, "metal_seam", tint=ROOF_SEAM)
-    B.poly(mk.ring(POOL_FLAT), Z_POOL, "roof_membrane")
-    for u in VAULT_U:
-        vault(B, uv(u, VAULT_V[0]), uv(u, VAULT_V[1]), VAULT_R, VAULT_WALL)
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    rings = base(K)
+    wing(K)
+    pool(K)
+    gyms(K, rings)
+    vaults(K)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
-                          notes="Pool hall box 18.5 m (City of Calgary 3D Buildings rooftop). Base 5.0 m, north bar 9.5 m, Red/Gold gyms 10.5 m inferred. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL).")
-    mk.bpy.context.preferences.filepaths.save_version = 0
-    mk.bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{CODE}.blend"), compress=True)
-    mk.bpy.ops.file.make_paths_relative()
-    mk.bpy.ops.wm.save_mainfile(compress=True)
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  notes="Heights from NRCan HRDEM 2020 DSM: base 4.9, wing 8.3, annex 7.0, gyms 10.8, pool "
+                        "roof 18.6 falling to 8.3 SE. Courtyard way/1320026143, gym parts way/749349006, "
+                        "way/749349007 (ODbL).")
 
 
 if __name__ == "__main__":
