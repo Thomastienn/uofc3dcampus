@@ -17,7 +17,6 @@ YELLOW = ("white", (0.97, 0.80, 0.18))       # bollards, hydrants (OSM colour=ye
 RED = ("white", (0.82, 0.07, 0.17))          # UCalgary red: wayfinding headers, flag
 WHITE = ("white", ONE)
 CREAM = ("white", (0.93, 0.92, 0.86))        # sign and map faces
-BLUE_LIGHT = ("white", (0.35, 0.55, 0.98))   # emergency phone light
 GALV = ("metal_light", ONE)                  # galvanized / aluminium
 STEEL = ("metal_light", (0.82, 0.83, 0.85))  # brushed stainless
 CONCRETE = ("concrete", ONE)

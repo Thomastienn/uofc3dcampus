@@ -1,4 +1,4 @@
-"""Seating kinds: bench, bench_backless, picnic_table, shelter_bench. Sizes and looks: refpack/REFS.md.
+"""Seating kinds: bench, bench_backless, picnic_table, shelter_bench, patio_table, lounger. Sizes and looks: refpack/REFS.md.
 Frame as propkit (front -Y: the way a sitter faces)."""
 
 import propshapes as ps
@@ -88,3 +88,37 @@ def shelter_bench(P):
         ps.box(P.hi, x - 0.025, x + 0.025, 0.26, 0.64, 0.40, 0.445, SH_FRAME, bottom=True)   # seat rail
         ps.box(P.hi, x - 0.02, x + 0.02, 0.62, 0.67, 0.30, 0.45, SH_FRAME, bottom=True)      # wall bracket
         ps.box(P.hi, x - 0.08, x + 0.08, 0.32, 0.58, 0, 0.012, SH_FRAME)                     # foot plate
+
+
+COMPOSITE = ("white", (0.62, 0.62, 0.61))       # grey composite patio furniture (Scurfield Hall)
+COMPOSITE_DK = ("white", (0.52, 0.52, 0.51))
+
+
+def patio_table(P):
+    """Scurfield Hall patio table (Street View 2023, Esri aerial): grey composite top 4.8 x 0.8 m at 0.76 m on three
+    leg frames, and a separate 4.8 m backless bench 0.35 m wide each side, seat 0.46 m."""
+    ps.box(P.lo_only, -2.4, 2.4, -0.4, 0.4, 0.71, 0.76, COMPOSITE, bottom=True)
+    ps.box(P.md_only, -2.4, 2.4, -0.4, 0.4, 0.71, 0.76, COMPOSITE, bottom=True)
+    slats(P.hi, -2.4, 2.4, -0.4, 0.4, 0.71, 0.76, 5, 0.015, (COMPOSITE, COMPOSITE_DK))
+    for s in (-1, 1):
+        y0, y1 = sorted((s * 0.6, s * 0.95))
+        ps.box(P.lo_only, -2.4, 2.4, y0, y1, 0.41, 0.46, COMPOSITE, bottom=True)
+        ps.box(P.md_only, -2.4, 2.4, y0, y1, 0.41, 0.46, COMPOSITE, bottom=True)
+        slats(P.hi, -2.4, 2.4, y0, y1, 0.41, 0.46, 2, 0.015, (COMPOSITE, COMPOSITE_DK))
+        for x in (-2.0, 0.0, 2.0):
+            ps.box(P.md, x - 0.04, x + 0.04, y0 + 0.05, y1 - 0.05, 0, 0.41, COMPOSITE_DK)        # bench leg
+    for x in (-2.0, 0.0, 2.0):
+        ps.box(P.lo_only, x - 0.04, x + 0.04, -0.3, 0.3, 0, 0.71, lambda k, i: COMPOSITE_DK if i in (1, 3) else None)
+        ps.box(P.md, x - 0.04, x + 0.04, -0.3, 0.3, 0, 0.71, COMPOSITE_DK)                       # table leg frame
+
+
+def lounger(P):
+    """Scurfield Hall patio lounger (Street View 2023, Esri aerial): grey composite reclining chair 2.0 x 0.7 m, flat bed
+    at 0.36 m on two side rails, backrest at the +Y end raised to 0.95 m; front -Y is the way the sitter faces."""
+    ps.box(P.lo_only, -0.35, 0.35, -1.0, 0.35, 0.3, 0.36, COMPOSITE, bottom=True)
+    ps.box(P.md_only, -0.35, 0.35, -1.0, 0.35, 0.3, 0.36, COMPOSITE, bottom=True)
+    slats(P.hi, -0.35, 0.35, -1.0, 0.35, 0.3, 0.36, 6, 0.02, (COMPOSITE, COMPOSITE_DK))
+    tilted_slats(P.lo, -0.35, 0.35, (0.35, 0.36), (0.85, 0.95), 0.05, 1, 0, (COMPOSITE,))
+    for x in (-0.31, 0.31):
+        ps.box(P.lo_only, x - 0.03, x + 0.03, -0.95, 0.8, 0, 0.3, lambda k, i: COMPOSITE_DK if i in (1, 3) else None)
+        ps.box(P.md, x - 0.03, x + 0.03, -0.95, 0.8, 0, 0.3, COMPOSITE_DK)                       # side rail
