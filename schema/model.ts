@@ -29,4 +29,6 @@ export interface BuildingModel {
 export interface ModelManifest {
   formatVersion: 1;
   models: BuildingModel[];
+  /** URLs of the lighter tiers that exist, e.g. "/models/AB/AB_md.glb", "/models/AB/AB_lo.glb"; quality.ts tierUrl picks from them. */
+  tiers: string[];
 }

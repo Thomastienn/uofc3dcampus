@@ -1,5 +1,5 @@
 // Offline: models/<CODE>/meta.json -> data/models.json (ModelManifest), and copy what the viewer
-// fetches (the .glb files and the textures they reference) into data/models/, so vite
+// fetches (the .glb files, their _md/_lo tiers and the textures they reference) into data/models/, so vite
 // serves and builds them from its public dir. Run: node bake/models.ts
 // Directories starting with "_" and model variants without <CODE>/<CODE>.glb are skipped.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,6 +19,7 @@ function externalUris(glb: Buffer, file: string): string[] {
 
 rmSync(DATA + "models", { recursive: true, force: true }); // generated: drop models that were removed
 const models: BuildingModel[] = [];
+const tiers: string[] = [];
 const copy = new Set<string>();
 /** A .glb and the files it references, which must exist inside models/. */
 function copyGlb(glb: string) {
@@ -39,6 +40,11 @@ for (const dir of readdirSync(MODELS).sort()) {
   if (!existsSync(meta)) throw new Error(`models/${dir}/meta.json missing`);
   models.push(parseMeta(dir, JSON.parse(readFileSync(meta, "utf8"))));
   copyGlb(`${MODELS}${dir}/${dir}.glb`);
+  for (const t of ["_md", "_lo"]) {
+    if (!existsSync(`${MODELS}${dir}/${dir}${t}.glb`)) continue;
+    copyGlb(`${MODELS}${dir}/${dir}${t}.glb`);
+    tiers.push(`/models/${dir}/${dir}${t}.glb`);
+  }
 }
 // the train map/dressing.ts puts at stations: not a building, so no meta.json and not in the manifest
 if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");
@@ -51,7 +57,7 @@ for (const f of copy) {
   mkdirSync(dirname(to), { recursive: true });
   cpSync(f, to);
 }
-const manifest: ModelManifest = { formatVersion: 1, models };
+const manifest: ModelManifest = { formatVersion: 1, models, tiers };
 writeFileSync(DATA + "models.json", JSON.stringify(manifest));
 const sum = (k: "triangles" | "bytes") => models.reduce((s, m) => s + m[k], 0);
-console.log(models.length, "models,", sum("triangles"), "triangles,", (sum("bytes") / 2 ** 20).toFixed(2), "MB glb,", copy.size - models.length, "shared files");
+console.log(models.length, "models,", sum("triangles"), "triangles,", (sum("bytes") / 2 ** 20).toFixed(2), "MB glb,", copy.size - models.length - tiers.length, "shared files,", tiers.length, "md/lo tiers");

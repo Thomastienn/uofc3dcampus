@@ -25,6 +25,12 @@ export const readQuality = (search: string, saved: string | null): Quality => {
 export const startLevel = (q: Quality, phone: boolean): Level => (q === "auto" ? (phone ? "medium" : "high") : q);
 export const lower = (l: Level): Level => (l === "high" ? "medium" : "low");
 
+/** The .glb to load at level l: `<name>_md.glb` (medium) or `<name>_lo.glb` (low) when `tiers` lists it, else the high one, url. */
+export function tierUrl(url: string, l: Level, tiers: ReadonlySet<string>) {
+  const t = url.replace(/\.glb$/, l === "medium" ? "_md.glb" : "_lo.glb");
+  return l !== "high" && tiers.has(t) ? t : url;
+}
+
 /** Median frame time over this many frames rendered back to back (the camera moving). */
 const FRAMES = 60;
 /** ms: a median above this (under 40 fps) steps auto down a level. */
