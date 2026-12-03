@@ -4,34 +4,58 @@
     51.0794988,
     -114.1264717
   ],
-  "height_m": 4.8,
-  "triangles": 32,
-  "bytes": 2644,
-  "bytes_with_texture": 162776,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 6.79,
+  "triangles": 804,
+  "bytes": 19628,
+  "bytes_with_texture": 70942,
+  "draw_calls": 5,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_roof_gravel",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "BR_BI_ST_md.glb",
+      "triangles": 764,
+      "bytes": 18688,
+      "bytes_with_texture": 70002,
+      "draw_calls": 5,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_roof_gravel",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "BR_BI_ST_lo.glb",
+      "triangles": 64,
+      "bytes": 5492,
+      "bytes_with_texture": 16138,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_trim_dark"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/35961877",
   "name": "Science Theatres - Biological Sciences pedway",
   "joins": {
-    "ST": "01 (corridor 103Z)",
-    "BI": "01"
+    "BI": "01",
+    "ST": "01 (corridor 103Z; ST F01 is 0.7 m higher in the viewer, step hidden in ST)"
   },
   "levels": {
-    "soffit_z": -0.3,
-    "deck_z": 0.6,
-    "roof_z": 4.8,
-    "viewer_ground_y_at_origin": -3.2
+    "soffit_z": 2.69,
+    "deck_z": 3.19,
+    "roof_z": 6.74,
+    "viewer_ground_y_at_origin": -2.49
   }
 }

@@ -36,7 +36,7 @@ CAMERAS["vo_drone"] = (mk.fit_camera(_DRONE_W, _DRONE_PX, (686, 800), guess=((48
 # Mathematical Sciences (lower 3 floors 1969, upper 5 floors 1972): 8-storey precast slab
 # (B1 + 01-07) on the F02 outline, blank E/W end cores with a glazed stair slit, small punched
 # windows on the long N/S faces, roof penthouse (P1/P2 outline), 1-storey glazed corridor band
-# on the N side and a 1-storey E wing (OSM footprint), half of the W link toward Earth Sciences.
+# on the N side and a 1-storey E wing (OSM footprint). The W link to Earth Sciences is BR_ES_MS.
 # z = 0 is storey 01 at about 1110.4 m ASL (E/N grade). The W grade drops to 1106.4 m, which
 # exposes B1 on the W face. Penthouse top 1145.57 m ASL = z 35.2 (City of Calgary 3D Buildings,
 # struct 1557074); main roof from the view-only drone photo (refpack/REFS.md).
@@ -47,7 +47,6 @@ PAR = 0.8                       # parapet
 Z_PH = 35.2                     # penthouse top (dataset max)
 CORE_UP = 1.5                   # E/W end cores rise above the parapet [seen E]
 Z_POD = 4.8                     # N corridor band / E wing roof
-Z_LINK = 5.0                    # W link roof
 HEIGHT = Z_PH
 
 PINK = (0.97, 0.87, 0.93)       # pinkish-beige precast [seen]
@@ -119,24 +118,11 @@ def podium(B, rng, tw):
              "curtain_clear", top="concrete")
 
 
-def link(B):
-    """E half of the F01 link to Earth Sciences (room 1082); its E end is inside MS: no wall."""
-    r = mk.ring([(-48.0, 8.7), (-33.7, 8.7), (-33.7, 13.8), (-48.0, 13.8)])
-    for W in mk.walls(B, r):
-        if W.n[0] > 0.9:
-            continue
-        z0 = ground(min(W.a[0], W.p(W.L, 0, 0)[0])) - 0.4
-        W.quad(0, None, z0, 0.0, "cream_precast", tint=PINK, stack=True)
-        W.quad(0, None, 0.0, Z_LINK, "storefront")
-    B.poly(r, Z_LINK, "roof_gravel", tint=ROOF)
-
-
 def build():
     B = mk.Builder()
     rng = random.Random(1)
     tw = tower(B, rng)
     podium(B, rng, tw)
-    link(B)
     return mk.finish(B, CODE)
 
 
@@ -149,7 +135,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
                          notes="Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; "
                                "penthouse top from City of Calgary 3D Buildings (struct 1557074), main roof and facades "
                                "from a view-only UCalgary drone photo and satellite. S and W faces inferred. "
-                               "B1 exposed on the W face (W grade 4 m lower). Only the E half of the W link is modelled.")
+                               "B1 exposed on the W face (W grade 4 m lower). The W link to Earth Sciences is BR_ES_MS.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

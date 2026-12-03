@@ -8,31 +8,29 @@ way/35961877: building=bridge, building:min_level=1, building:levels=2, min_heig
 | File | Source | Licence | Shows |
 |---|---|---|---|
 | ../refs/view_only/vo_esri_sat.jpg, vo_esri_sat_zoom.jpg | Esri World Imagery, 90 m and 44 m squares | proprietary, view only | Roof bar ST-BI with a raised edge and a joint, its shadow, the service lane passing under it |
+| Google Street View May 2023, 51.07932,-114.12644 heading 330 | Google | view only | Pedway raised on light concrete columns over the plaza/service lane, light concrete deck band, dark-framed glazing, dark fascia |
 | refpack/osm.json | OpenStreetMap way/35961877 | ODbL | Footprint |
 | UCalgary detour notice CMR220018 (2023, PDF) | live-ucalgary.ucalgary.ca | read only | "BI Floor 01 ... through pedway 103Z" |
 
-No ground photo found (ST REFS: ST is screened by trees; Commons geosearch 200 m finds only
-interiors of other buildings).
 
 ## Massing
 
 - Footprint = OSM ring: 12 m W leg from the ST E wall, a bend, then 45 m ENE to the BI SW wall,
-  4.8-5.2 m wide [osm, seen Esri]. Both OSM ends lie on the neighbour walls (rays on ST.glb /
-  BI.glb hit within 0.1 m); each end runs 0.15 m on. Ends open.
-- Deck = BI 01 (z 0 in BI frame) [web notice]. ST end: ST 01 is 0.6 m lower in the viewer
-  (base -3.2 vs -2.6), so the deck meets the ST wall 0.6 m above ST 01 [inferred]; one storey,
-  ribbon glazing 3.8 m, fascia to 4.2 m [inferred]. Base wall runs down to 0.3 m under the ST pad.
-- **Real height differs.** The Esri image shows a service lane passing under the bar, and the
-  1 m DTM gives 1106.0-1106.8 m ASL along it, while BI 01 is 1110.8 m (BI REFS): the real deck is
-  about 4 m over the lane. The viewer stands BI on its low S-corner grade (base -2.6 = 1106.7 m),
-  so a deck at BI 01 lands at grade. This model follows the viewer floors, so it reads as a
-  corridor at grade. ST REFS assumed a tunnel; the Esri roof and shadow and OSM say bridge.
+  4.8-5.2 m wide [osm, seen Esri]. Both ends run 0.15 m into the walls, open.
+- Deck = BI F01 as the viewer draws it (layout.json) [web notice: pedway 103Z, BI floor 01]. ST F01
+  is 0.7 m higher in the viewer: step hidden in ST [inferred].
+- Raised on columns [seen SV]. Deck-relative levels from the SV proportions (band 27 : glazing 85 :
+  fascia 20 px, glazing ~2.6 m): soffit -0.5, band top +0.33, glazing head +2.93, roof +3.55.
+  Real soffit ~4 m over the lane (DTM 1106.0-1106.8 m vs BI 01 1110.8 m); the 16 m viewer terrain
+  gives only 2.6-3.2 m at the columns.
+- Columns 0.6 m square: a pair across the deck at the bend and a pair ~18.5 m on, located by
+  rays from the SV pano [seen SV]. Columns further toward BI are not seen: left out.
 - OSM min_height 8 is not used: it fits neither the DTM nor BI 01 [inferred].
 
 ## Faces
 
-- Knee wall, strip glazing, cream fascia (`ribbon_window`, `cream_precast`), beige to match
-  BI and ST [inferred: no wall seen]. Roof gravel with a raised edge [seen Esri].
+- Light concrete deck band, dark glazing in black frames (~2 m bays), dark fascia [seen SV];
+  gravel roof with a raised edge [seen Esri].
 
 ## How z = 0 is set
 
