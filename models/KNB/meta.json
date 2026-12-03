@@ -4,24 +4,54 @@
     51.0781185,
     -114.1337018
   ],
-  "height_m": 20.1,
-  "triangles": 1453,
-  "bytes": 35932,
-  "bytes_with_texture": 196064,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 19.6,
+  "triangles": 8296,
+  "bytes": 131692,
+  "bytes_with_texture": 153800,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_dark",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "KNB_md.glb",
+      "triangles": 7240,
+      "bytes": 109476,
+      "bytes_with_texture": 128944,
+      "draw_calls": 6,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_dark",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
+    },
+    "lo": {
+      "file": "KNB_lo.glb",
+      "triangles": 1380,
+      "bytes": 32792,
+      "bytes_with_texture": 49030,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 2,
   "osm": "way/816331036",
-  "name": "Kinesiology Block B"
+  "name": "Kinesiology Block B",
+  "storeys": 4,
+  "notes": "Gym hall with two roof monitors and a curved ribbed NW face; N wing 3 storeys plus 2016 4th-storey blocks. Shares its SE walls with KNA."
 }
