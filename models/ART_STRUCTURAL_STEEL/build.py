@@ -11,7 +11,6 @@ Frame: +X east, +Y north, +Z up, metres; z = 0 ground; origin = centroid_latlon 
 
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -19,6 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -61,88 +61,70 @@ def box(c, size, yaw=0.0):
     return out
 
 
-def ring(c, r, z, n=8, rot=0.0):
-    """n points of a horizontal circle; r may be (rx, ry)."""
-    rx, ry = (r, r) if np.isscalar(r) else r
-    return [(c[0] + rx * math.cos(rot + 2 * math.pi * k / n), c[1] + ry * math.sin(rot + 2 * math.pi * k / n), z)
-            for k in range(n)]
-
-
-def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
-    """Round pipe of n sides along a 3D polyline (parallel-transport frames, no twist)."""
-    P = np.array(pts, float)
-    m = len(P)
-    T = [P[min(i + 1, m - 1)] - P[max(i - 1, 0)] for i in range(m)]
-    T = [t / np.linalg.norm(t) for t in T]
-    U = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < 0.9 else (1, 0, 0))
-    rings = []
-    for i in range(m):
-        U = U - np.dot(U, T[i]) * T[i]
-        U /= np.linalg.norm(U)
-        V = np.cross(T[i], U)
-        rings.append([P[i] + r * (math.cos(2 * math.pi * k / n) * U + math.sin(2 * math.pi * k / n) * V) for k in range(n)])
-    for i in range(m - 1):
-        c = (P[i] + P[i + 1]) / 2
-        for k in range(n):
-            q = [rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]]
-            face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    if caps:
-        face(B, rings[0], sw, tint, out=tuple(-T[0]))
-        face(B, rings[-1], sw, tint, out=tuple(T[-1]))
-
-
 O = {"centroid_latlon": [51.0792513, -114.1323288], "osm": {"id": "node/2762720966"}}
 REFS = 0                        # committable reference photos in refs/ (none found)
 EXTRA = {"name": "Structural Steel", "note": "placed on the Esri aerial position, 2.7 m WNW of the OSM node"}
 
 # ---------------------------------------------------------------- BUILD ----
-YELLOW = (1.0, 0.78, 0.12)      # sRGB tint on `neutral`: safety yellow [seen, Esri aerial]
-HEIGHT = 3.3                    # [inferred: Ellifritt sculptures are ~3-3.7 m; aerial shadow ~2x lamp ratio]
-SPAN = 3.6
-YAW = -8.0                      # grid rotation, degrees CCW from east [seen, aerial]
-G = 0.65                        # half spacing of the "#" grid [seen, ~1.3 m on the aerial]
-ZB = 2.55                       # beam underside [inferred]
+YELLOW = (1.0, 0.78, 0.12)      # sRGB tint on `neutral`: safety yellow [seen, Esri aerial, SV 2026]
+DARK = (0.22, 0.22, 0.24)       # plaque lectern [seen, SV 2026]
+HEIGHT = 3.3                    # top of the truss [seen, SV 2026 scale: column ~0.3 m]
+SPAN = 2.7                      # E-W reach of the beams [seen, SV 2026]
+YAW = -8.0                      # beam plane, degrees CCW from east [seen, aerial]
 
 
-def beam(B, a, b, d=0.35, w=0.18):
-    """Wide-flange member a->b as a box (flange w, depth d)."""
-    a, b = np.array(a, float), np.array(b, float)
+def ibeam(B, a, b, d=0.3, w=0.2, t=0.03):
+    """Wide-flange member a->b: two flanges (w wide) and a web, depth d; web vertical for level members."""
+    a, b = np.array(P(*a), float), np.array(P(*b), float)
     u = (b - a) / np.linalg.norm(b - a)
-    side = np.cross((0, 0, 1), u) if abs(u[2]) < 0.9 else np.array([1.0, 0, 0])
+    side = np.cross((0, 0, 1), u) if abs(u[2]) < 0.9 else np.array(P(1.0, 0, 0))
     side /= np.linalg.norm(side)
     up = np.cross(u, side)
-    hull(B, [p + sw * side * w / 2 + su * up * d / 2 for p in (a, b) for sw in (-1, 1) for su in (-1, 1)],
-         "neutral", YELLOW)
+    for o, hw, hd in ((up * (d - t) / 2, w / 2, t / 2), (-up * (d - t) / 2, w / 2, t / 2), (0 * up, t / 2, d / 2 - t)):
+        hull(B, [p + o + sw * side * hw + su * up * hd for p in (a, b) for sw in (-1, 1) for su in (-1, 1)],
+             "neutral", YELLOW)
 
 
 def P(x, y, z):
+    """(x along the beam plane, y toward its back (north), z) -> model."""
     a = math.radians(YAW)
     return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z)
 
 
 def build(B):
-    hull(B, box((0, 0, 0.075), (3.4, 3.4, 0.15), YAW), "concrete")          # slab [inferred]
-    z = ZB + 0.175
-    for s in (-1, 1):
-        beam(B, P(-1.8, s * G, z), P(1.8, s * G, z))                         # E-W pair
-        beam(B, P(s * G, -1.8, z + 0.36), P(s * G, 1.8, z + 0.36))           # N-S pair, framing on top
-    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        beam(B, P(sx * G, sy * G, 0.15), P(sx * G, sy * G, HEIGHT), d=0.25, w=0.25)   # columns
-    beam(B, P(G, -G, 1.4), P(1.8, -G, z - 0.2), d=0.15, w=0.15)              # knee brace [inferred]
-    beam(B, P(-G, G, 1.4), P(-G, 1.8, z + 0.16), d=0.15, w=0.15)
+    """Central column with a deep girder and stubs at ~1.1 m, a beam at ~2.1 m and a truss on top
+    [seen, UC Geospatial SV Jul 2026 from the south; x measured against the 0.3 m column]."""
+    hull(B, box(P(0, 0, -0.1), (1.6, 1.4, 0.24), YAW), "concrete")                      # paving pad
+    hull(B, box(P(0, 0, 0.04), (0.6, 0.6, 0.04), YAW), "neutral", YELLOW)               # base plate
+    ibeam(B, (0, 0, 0.06), (0, 0, 3.05), 0.3, 0.3)                                       # column
+    hull(B, box(P(0, 0, 3.06), (0.4, 0.4, 0.03), YAW), "neutral", YELLOW)               # cap plate
+    ibeam(B, (-1.42, 0.3, 1.12), (1.27, 0.3, 1.12), 0.5, 0.25)                           # level 1 girder
+    ibeam(B, (-0.5, -0.8, 0.96), (-0.5, 0.18, 0.96), 0.22, 0.15)                         # stub toward the walk
+    hull(B, box(P(0, -0.22, 1.1), (0.4, 0.15, 0.35), YAW), "neutral", YELLOW)           # connection plates
+    ibeam(B, (-0.3, -0.15, 1.15), (-0.12, -0.15, 2.0), 0.15, 0.12)                       # brace
+    ibeam(B, (-1.3, 0.22, 2.08), (1.24, 0.22, 2.08), 0.25, 0.18)                         # level 2 beam
+    hull(B, box(P(0.07, -0.2, 2.33), (0.4, 0.25, 0.3), YAW), "neutral", YELLOW)         # level 2 bracket
+    for a, b in (((-0.95, 0.22, 2.2), (-0.95, 0.22, 3.0)), ((0.65, 0.22, 2.2), (0.65, 0.22, 3.2)),
+                 ((0.0, 0.22, 2.2), (-1.2, 0.22, 3.3)), ((0.1, 0.22, 2.2), (1.17, 0.22, 2.65)),
+                 ((-0.3, 0.22, 2.95), (1.17, 0.22, 3.25))):
+        ibeam(B, a, b, 0.15, 0.12)                                                       # truss on top
+    hull(B, box(P(-0.6, -1.3, 0.45), (0.06, 0.06, 0.9), YAW), "grey_dark", DARK)        # lectern post
+    hull(B, [P(-0.6 + dx, -1.3 + dy, 0.9 + 0.35 * dy) for dx in (-0.25, 0.25) for dy in (-0.17, 0.17)] +
+         [P(-0.6 + dx, -1.3 + dy, 0.93 + 0.35 * dy) for dx in (-0.25, 0.25) for dy in (-0.17, 0.17)],
+         "grey_dark", DARK)                                                              # plaque, no text
 
 
-CAMERAS = {"walk_sw": (((-7.0, -8.0, 1.6), (0.0, 0.0, 1.8), 30.0), (960, 640))}
+CAMERAS = {"sv2026": (((0.85, -14.4, 1.9), (0.0, 0.0, 1.65), 90.0), (900, 632))}     # UC Geospatial pano
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=3000, max_bytes=250_000):
     mk.reset()
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2

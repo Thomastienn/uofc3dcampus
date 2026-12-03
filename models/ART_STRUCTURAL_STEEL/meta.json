@@ -5,9 +5,9 @@
     -114.1323288
   ],
   "height_m": 3.3,
-  "triangles": 132,
-  "bytes": 5108,
-  "bytes_with_texture": 165240,
+  "triangles": 444,
+  "bytes": 12464,
+  "bytes_with_texture": 172596,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762720966",
+  "lods": {
+    "md": {
+      "file": "ART_STRUCTURAL_STEEL_md.glb",
+      "triangles": 444,
+      "bytes": 12472,
+      "bytes_with_texture": 172604,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_STRUCTURAL_STEEL_lo.glb",
+      "triangles": 444,
+      "bytes": 12472,
+      "bytes_with_texture": 172604,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Structural Steel",
   "note": "placed on the Esri aerial position, 2.7 m WNW of the OSM node"
 }
