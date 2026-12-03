@@ -1,87 +1,37 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { ModelManifest } from "../../../schema/model";
 import { readBin, type Part } from "../bin";
 import type { Tags } from "../campus/tags";
 import { loadGlb } from "../campus/exterior";
-import { cell } from "../geometry";
+import { CELL, cell, WIDE_CELL } from "../geometry";
 import { addAll, mesh } from "../mesh";
+import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import type { PoiRef } from "../ui/store";
-import type { Marks } from "./osmGround";
+import { MAP_KINDS, type Marks } from "./osmGround";
 import { lotRef, searchable, stationRef, stopRef } from "./poi";
+import { hash, pick, type Variant } from "./variants";
+
+/** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
+ *  property_boundary), which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
+const SINK = -0.5;
+
+/** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
+interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
 
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. `add`: the places search finds. */
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
-  const { renderer, ground, redraw } = st;
-  const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin");
+  const { renderer, ground, redraw, level, onLevel } = st;
+  const [{ buf, head, body }, tiers] = await Promise.all([
+    readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin"),
+    fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
+  ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
-  const paint = (g: THREE.BufferGeometry, hex: number) => {
-    const c = new THREE.Color(hex);
-    return g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => [c.r, c.g, c.b]).flat(), 3));
-  };
-  const tree = mergeGeometries([
-    paint(new THREE.ConeGeometry(2.6, 6, 6).translate(0, 5, 0), 0x5f8f4e),
-    paint(new THREE.CylinderGeometry(0.25, 0.3, 2.2, 5).translate(0, 1.1, 0), 0x7a5c43),
-  ]);
   const m = new THREE.Object3D();
-  /** One instanced mesh per CELL-metre square, each with its own bounding sphere, so the camera culls the squares it cannot see. */
-  const instance = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; z: number; turn: number; size?: number; color?: THREE.Color }[]) => {
-    const cells = new Map<string, typeof at>();
-    for (const a of at) {
-      const k = cell(a.x, a.z);
-      if (!cells.has(k)) cells.set(k, []);
-      cells.get(k)!.push(a);
-    }
-    for (const list of cells.values()) {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach(({ x, z, turn, size = 1, color }, i) => {
-        m.position.set(x, st.y(x, z) - 0.5, z);
-        m.rotation.y = turn;
-        m.scale.setScalar(size);
-        m.updateMatrix();
-        im.setMatrixAt(i, m.matrix);
-        if (color) im.setColorAt(i, color);
-      });
-      im.computeBoundingSphere();
-      im.castShadow = true;
-      ground.add(im);
-    }
-  };
-  instance(tree, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.trees.length / 2 }, (_, i) => {
-    const [x, z] = [head.trees[2 * i], head.trees[2 * i + 1]];
-    const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233)); // stable per tree: size and turn
-    return { x, z, turn: r * 6.28, size: 0.75 + r * 0.6 };
-  }));
-  // body painted white so the instance colour tints it; the dark cabin reads as windows
-  const car = mergeGeometries([
-    paint(new THREE.BoxGeometry(4.4, 0.8, 1.8).translate(0, 0.55, 0), 0xffffff),
-    paint(new THREE.BoxGeometry(2.4, 0.65, 1.6).translate(-0.2, 1.27, 0), 0x3a4048),
-  ]);
-  const paints = [0xf2f2f2, 0x1e1f22, 0xa9adb3, 0x6b6f75, 0x9c2a2a, 0x2c4a7a].map((h) => new THREE.Color(h));
-  instance(car, new THREE.MeshLambertMaterial({ vertexColors: true }), Array.from({ length: head.cars.length / 3 }, (_, i) => {
-    const [x, z, turn] = head.cars.slice(3 * i, 3 * i + 3);
-    return { x, z, turn, color: paints[Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233)) * paints.length)] }; // stable per car
-  }));
-  // bus stops face the road (local +z): a glass shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
-  const sign = () => [
-    paint(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 6).translate(0, 1.4, 0), 0x6b6f75),
-    paint(new THREE.BoxGeometry(0.45, 0.55, 0.04).translate(0, 2.55, 0.06), 0x1f5fae),
-  ];
-  const glass = 0xa9c8d8, frame = 0x4a5058;
-  const shelter = mergeGeometries([
-    paint(new THREE.BoxGeometry(3.8, 0.12, 1.7).translate(0, 2.5, 0), frame),
-    paint(new THREE.BoxGeometry(3.6, 2.2, 0.05).translate(0, 1.25, -0.7), glass),
-    ...[-1, 1].map((sx) => paint(new THREE.BoxGeometry(0.05, 2.2, 1.2).translate(sx * 1.78, 1.25, -0.1), glass)),
-    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => paint(new THREE.BoxGeometry(0.08, 2.5, 0.08).translate(sx * 1.8, 1.25, sz * 0.75), frame)),
-    ...sign().map((g) => g.translate(2.4, 0, 0.3)),
-  ]);
-  const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
   const { stops, stations, lots, trains } = head.marks;
   add(searchable(head.marks, []));
-  instance(shelter, lambert, stops.filter((s) => s.shelter));
-  instance(paint(new THREE.BoxGeometry(2.2, 0.08, 0.4).translate(0, 0.45, -0.45), 0x8a6a4a), lambert, stops.filter((s) => s.shelter && s.bench));
-  instance(mergeGeometries(sign()), lambert, stops.filter((s) => !s.shelter));
   // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
   const CW = 64, CH = 80, COLS = 32;
   const atlas = document.createElement("canvas");
@@ -111,7 +61,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const uv = g.attributes.uv;
     for (let k = 0; k < uv.count; k++)
       uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
-    m.position.set(s.x, st.y(s.x, s.z) - 0.5, s.z);
+    m.position.set(s.x, st.y(s.x, s.z) + SINK, s.z);
     m.rotation.y = s.turn;
     m.updateMatrix();
     // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
@@ -127,28 +77,87 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   for (const l of lots) tags.poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
   for (const s of stations) tags.poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
   tags.zoom();
+  redraw();
+
+  /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
+  const placed = new Map<string, THREE.InstancedMesh[]>();
+  /** A kind at the level's tier (models.ts lists the _md/_lo tiers): its one mesh with the node transform baked in. */
+  const model = async (url: string) => {
+    const root = await loadGlb(tierUrl(url, level(), tiers));
+    const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
+    root.updateMatrixWorld();
+    return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: one.material as THREE.Material };
+  };
+  /** Place copies of url's model, one instanced mesh per `square`-metre square, each with its own bounding sphere, so the camera culls
+   *  the squares it cannot see. `copies(geo)`: where, given the model's geometry. */
+  const instance = async (url: string, copies: (geo: THREE.BufferGeometry) => At[], square = CELL) => {
+    const k = await model(url).catch((e) => console.warn("no model", url, e));
+    if (!k) return;
+    const cells = new Map<string, At[]>();
+    for (const a of copies(k.geo)) {
+      const c = cell(a.x, a.z, square);
+      if (!cells.has(c)) cells.set(c, []);
+      cells.get(c)!.push(a);
+    }
+    for (const list of cells.values()) {
+      const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
+      list.forEach(({ x, z, turn, size = 1, color, y = SINK }, i) => {
+        m.position.set(x, st.y(x, z) + y, z);
+        m.rotation.y = turn;
+        m.scale.setScalar(size);
+        m.updateMatrix();
+        im.setMatrixAt(i, m.matrix);
+        if (color) im.setColorAt(i, color);
+      });
+      im.computeBoundingSphere();
+      im.castShadow = true;
+      ground.add(im);
+      placed.set(url, [...(placed.get(url) ?? []), im]);
+    }
+  };
+  /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
+  const family = async <A extends { x: number; z: number }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL) => {
+    if (!at.length) return;
+    const kinds: Variant[] = await (await fetch(`/models/${name}/variants.json`)).json();
+    const by = new Map<Variant, A[]>();
+    for (const a of at) {
+      const v = pick(kinds, hash(a.x, a.z));
+      by.set(v, [...(by.get(v) ?? []), a]);
+    }
+    await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size)));
+  };
+  const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
+  await Promise.all([
+    // most trees and cars stand on OSM fills, not plans: on the grass (a trunk sinks into paving unseen) and the lot's parking fill
+    family("_trees", xz(head.trees, 2), ({ scale: [lo, hi] = [1, 1] }, { x, z }) =>
+      ({ x, z, turn: hash(x, z, 1) * 6.28, size: lo + hash(x, z, 2) * (hi - lo), y: MAP_KINDS.grass.y }), WIDE_CELL),
+    // osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
+    // The body is near-white, so the instance colour paints it; kinds without paints keep their own livery
+    family("_vehicles", xz(head.cars, 3), ({ paints }, a) => ({ ...a, turn: a.turn + Math.PI / 2, y: MAP_KINDS.parking.y,
+      color: paints && new THREE.Color(paints[Math.floor(hash(a.x, a.z, 1) * paints.length)]) }), WIDE_CELL),
+    // bus stops face the road (local +z): a shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
+    instance("/models/_props/bus_shelter.glb", () => stops.filter((s) => s.shelter)),
+    instance("/models/_props/shelter_bench.glb", () => stops.filter((s) => s.shelter && s.bench)),
+    instance("/models/_props/bus_sign.glb", () => stops.filter((s) => !s.shelter)),
+    // street furniture: flat x, z, turn per copy, front along local +z
+    ...Object.entries(head.props ?? {}).map(([kind, xzt]) => instance(`/models/_props/${kind}.glb`, () => xz(xzt, 3))),
+    // trains: one car lies along local +x, three cars of one kind per train
+    family("_transit", trains, (_, t, geo) => {
+      const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);
+      return [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }));
+    }),
+  ]);
   renderer.shadowMap.needsUpdate = true;
   redraw();
-  // street furniture: models/_props/<kind>.glb (copied by models.ts), flat x, z, turn per copy, front along local +z
-  await Promise.all(Object.entries(head.props ?? {}).map(async ([kind, xzt]) => {
-    const root = await loadGlb(`/models/_props/${kind}.glb`).catch((e) => console.warn("no prop model", kind, e));
-    const one = root?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
-    if (!one) return;
-    root!.updateMatrixWorld();
-    instance(one.geometry.clone().applyMatrix4(one.matrixWorld), one.material as THREE.Material,
-      Array.from({ length: xzt.length / 3 }, (_, i) => ({ x: xzt[3 * i], z: xzt[3 * i + 1], turn: xzt[3 * i + 2] })));
-  }));
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
-  // trains: models/_transit/ctrain.glb (copied by models.ts), one car along local +x, three cars per train
-  const train = await loadGlb("/models/_transit/ctrain.glb").catch((e) => console.warn("no train model", e));
-  const car1 = train?.getObjectByProperty("isMesh", true) as THREE.Mesh | undefined;
-  if (!car1) return;
-  train!.updateMatrixWorld();
-  const geo = car1.geometry.clone().applyMatrix4(car1.matrixWorld);
-  geo.computeBoundingBox();
-  const len = geo.boundingBox!.max.x - geo.boundingBox!.min.x;
-  instance(geo, car1.material as THREE.Material, trains.flatMap((t) => [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }))));
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
+  // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
+  onLevel(() => {
+    for (const [url, ims] of placed)
+      model(url).then(({ geo, mat }) => {
+        const old = ims[0].geometry;
+        for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
+        old.dispose();
+        renderer.shadowMap.needsUpdate = true;
+        redraw();
+      }, (e) => console.warn("no model", url, e));
+  });
 }

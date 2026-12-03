@@ -6,13 +6,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Prop } from "../../schema/floorplan";
-import { CELL } from "./geometry.ts";
+import { CELL, cell, WIDE_CELL } from "./geometry.ts";
 import { ATLAS_W, packSigns } from "./interior/placeSigns.ts";
 import { ROOM_MODELS } from "./interior/roomProps.ts";
 import { stairPieces } from "./interior/stair.ts";
+import { hash, pick, type Variant } from "./map/variants.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
-const BUDGET = { gpuMB: 250, downloadMB: 15, drawCalls: 2000 };
+// download 15 -> 16 MB: the map's tree, car and train kinds (hi tiers) add ~0.7 MB
+const BUDGET = { gpuMB: 250, downloadMB: 16, drawCalls: 2000 };
 // shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
@@ -27,6 +29,15 @@ const MB = 2 ** 20;
 
 interface Part { mat: string; len: number; col?: number; n?: number }
 
+/** map/dressing.ts instances a family's kind (picked by weight from each position) once per WIDE_CELL square it has copies in. */
+function kindSquares(family: string, flat: number[], n: number) {
+  const kinds: Variant[] = JSON.parse(readFileSync(`${DATA}models/${family}/variants.json`, "utf8"));
+  return new Set(Array.from({ length: flat.length / n }, (_, i) => {
+    const [x, z] = [flat[n * i], flat[n * i + 1]];
+    return pick(kinds, hash(x, z)).kind + cell(x, z, WIDE_CELL);
+  })).size;
+}
+
 /** GPU bytes of an index of n over v vertices. */
 const indexBytes = (n: number, v: number) => n * (v > 65535 ? 4 : 2);
 
@@ -37,11 +48,11 @@ function campus() {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
     const buf = gunzipSync(gz);
-    // osm.bin (the map under the plans) has no floors; its trees, cars, shelters, stop signs, sign faces, trains and each prop kind are one mesh each
+    // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
     const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[]; cars?: number[]; marks?: object; props?: object } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
-    if (head.trees) drawCalls++;
-    if (head.cars) drawCalls++;
-    if (head.marks) drawCalls += 4; // shelters, stop signs, sign faces, trains
+    if (head.trees) drawCalls += kindSquares("_trees", head.trees, 2);
+    if (head.cars) drawCalls += kindSquares("_vehicles", head.cars, 3);
+    if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
     if (head.props) drawCalls += Object.keys(head.props).length; // street furniture: one instanced mesh per kind
     const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts);
     for (const p of [...head.ground, ...floorParts]) {
