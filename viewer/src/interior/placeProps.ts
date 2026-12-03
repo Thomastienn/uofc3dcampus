@@ -157,6 +157,8 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       atms.push(world(f, a, 0.35));
       put("atm_bank", f, a, 0.35, null, { c: brandColour(p.name) ?? "#8e9295" });
       sign(p, f, a, 0.5, 0.9, 1.66); // on top of the machine
+      if (/rbc on campus/i.test(p.name) && s) // advice space with high tables (MacHall photos)
+        for (const u of [-0.9, 0.9]) if (clear(f, a + u, 1.8, s.poly)) put("high_table", f, a + u, 1.8, null);
     } else if (isRec(p) && s) { // recProps.ts fits out the room
       const { f, d } = room(s);
       header(p, f, 0, -d / 2 + (/climbing/i.test(p.name) ? 2.1 : 0.3), 3);

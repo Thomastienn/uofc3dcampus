@@ -51,6 +51,7 @@ const KIT = [
   "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
   "long_table", "cafe_table", "high_table", "steel_counter", "planter", "palm", "indoor_tree",
   "sandwich", "sushi", "bakes", "softserve", "oven", "drinks", "juice", "urns", "wok", "gyro", "bar", "fridge", "pharmacy", "atm_bank",
+  "steam", "bake_rack", "bar_stool",
   ...Object.keys(REC_SIZE),
   ...ROOM_MODELS,
 ];

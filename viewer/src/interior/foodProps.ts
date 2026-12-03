@@ -18,7 +18,7 @@ export interface Kit {
 export const FOOD_SIZE: Record<string, [number, number]> = {
   sandwich: [0.7, 0.4], sushi: [0.7, 0.4], bakes: [0.7, 0.4], softserve: [0.7, 0.4],
   oven: [1.8, 0.65], drinks: [1.8, 0.65], juice: [1.8, 0.65], urns: [1.8, 0.65], wok: [1.8, 0.65], gyro: [1.8, 0.65], bar: [1.8, 0.65],
-  fridge: [0.75, 0.7], pharmacy: [1.2, 0.55], atm_bank: [0.7, 0.65],
+  fridge: [0.75, 0.7], pharmacy: [1.2, 0.55], atm_bank: [0.7, 0.65], steam: [1.4, 0.6], bake_rack: [1.8, 0.5], bar_stool: [0.45, 0.45],
 };
 
 /** main: sign, counter front and backdrop; trim: stripes; back: back-line models, one each; top: display on the counter;
@@ -29,27 +29,29 @@ const s = (main: string, trim: string, back: string[] = [], top?: string, face?:
 const plain = (back?: string[], top?: string) => s("#54585a", "#c9ccce", back, top);
 /** First match on the place's name wins. */
 const STYLES: [RegExp, Style][] = [
-  [/carl/i, s("#b3122a", "#ffc72c", ["kitchen", "drinks"])],
+  [/carl/i, s("#1e1e1e", "#ffc72c", ["kitchen", "drinks"])], // black fascia (MacHall photos)
   [/^a&w/i, s("#c75b12", "#5a3418", ["kitchen", "drinks"])],
   [/tim hortons/i, s("#a20a29", "#eadfca", ["urns", "coffee"], "bakes")],
   [/starbucks/i, s("#00704a", "#e8e2d4", ["coffee"], "pastry")],
   [/good earth/i, s("#c94a38", "#2b2b2b", ["coffee"], "pastry")],
   [/subway/i, s("#00703c", "#f2b900", ["drinks"], "sandwich")],
-  [/dairy queen/i, s("#c8102e", "#0063a6", ["juice"], "softserve")],
+  [/dairy queen/i, s("#0063a6", "#c8102e", ["juice"], "softserve")], // blue (MacHall photos)
   [/domino/i, s("#006491", "#e31837", ["oven"])],
   [/pizza/i, plain(["oven"])],
   [/exchange/i, s("#2a8fb0", "#c9a878", [], undefined, "#b89466")], // blue tile wall, wood counter
   [/the market/i, s("#8a6a45", "#e8e4dc", ["coffee", "juice"], "pastry")],
   [/quick eats/i, s("#1f7478", "#d9c3a0")],
-  [/hot seat|landing|korean|noodle/i, plain(["kitchen"])],
+  [/korean/i, plain([], "steam")], // steam-table buffet, no griddle (MacHall photos)
+  [/hot seat|landing|noodle/i, plain(["kitchen"])],
+  [/just chicken/i, plain(["kitchen", "drinks"])],
   [/^opa/i, plain(["gyro"])],
   [/sushi/i, plain([], "sushi")],
   [/jugo/i, s("#2f2f2f", "#f3ece0", ["juice"])],
   [/blendz/i, plain(["coffee", "juice"])],
-  [/chai/i, plain(["urns"])],
   [/pretzel|cinnzeo/i, plain(["oven"], "bakes")],
   [/dim sum/i, plain(["wok"])],
-  [/kobe|poke|true eats|bake chef/i, plain()], // equipment unconfirmed: counter and name only
+  [/bake chef/i, plain(["bake_rack", "bake_rack"])], // two bakery cases (MacHall photos)
+  [/kobe|poke|true eats/i, plain()], // equipment unconfirmed: counter and name only
   [/lounge|the den/i, s("#2c2a29", "#b8863b", ["bar"])],
   [/ucalgary book|medical book/i, s("#a6192e", "#ffcd00")],
   [/copied/i, s("#3f6491", "#d9b878", [], undefined, "#c9a66b")], // blue walls, tan counter
@@ -116,10 +118,13 @@ export function backDepth(k: Kit, f: Frame, a: number, w: number, d: number, gap
 
 export const isLounge = (p: Place) => /lounge|the den/i.test(p.name);
 
-/** A lounge: bar on the back wall, tables in front. Booths, stools and machines are not confirmed, so none. */
+/** A lounge: bar on the back wall, tables in front; bar stools only at Last Defence Lounge (photos). Booths and machines are not
+ * confirmed, so none. */
 export function lounge(k: Kit, p: Place, f: Frame, a: number, w: number, d: number, poly: Point[]) {
   const bw = Math.min(5.4, w * 0.5), back = backDepth(k, f, a, bw, d, 1.5, poly), front = back + 1.5;
   outlet(k, p, f, a, back, front, bw, poly);
+  if (/last defence/i.test(p.name)) // about ten stools along the bar, backs to the room
+    for (let u = -bw / 2 + 0.45; u <= bw / 2 - 0.45; u += 0.55) k.put("bar_stool", f, a + u, front + 0.65, poly, { turn: Math.PI });
   let n = 0;
   for (let c = front + 2.4; c <= d / 2 - 1.5 && n < 12; c += 2.8)
     for (let u = -w / 2 + 1.6; u <= w / 2 - 1.6 && n < 12; u += 2.8) if (k.clear(f, a + u, c) && k.put("table", f, a + u, c, poly)) n++;
