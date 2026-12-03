@@ -2,8 +2,7 @@
 // residences (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
 import { siteOf } from "../campus/sites.ts";
 import type { PoiRef } from "../ui/store.ts";
-import { away, nearest, type Credit } from "./amenities.ts";
-import { matchScore, ranked } from "./match.ts";
+import type { Credit } from "./amenities.ts";
 
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
@@ -30,33 +29,11 @@ export function placeRef(p: Place): PoiRef {
   return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined };
 }
 
-/** Upper case without accents, spaces or punctuation, so "carls" finds Carl's Jr. and "stor" finds Stör. */
-const plain = (s: string) => s.normalize("NFKD").toUpperCase().replace(/[^A-Z0-9&]/g, "");
-
-const WORDS: Record<string, PlaceKind[]> = {
+/** Words a kind is also found by, e.g. "coffee" for a café (search.ts). */
+export const WORDS: Record<string, PlaceKind[]> = {
   food: ["food", "cafe"], eat: ["food", "cafe"], lunch: ["food", "cafe"], restaurant: ["food"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
   shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], fitness: ["gym"], recreation: ["gym"],
   service: ["service"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], housing: ["residence"],
 };
-
-/** The kinds a query names (any case or accent, plural too) or starts (3+ letters). */
-export function kindsOf(q: string): PlaceKind[] {
-  const s = q.normalize("NFKD").replace(/\p{M}/gu, "").trim().toLowerCase().replace(/\s+/g, " ");
-  const exact = WORDS[s] ?? WORDS[s.replace(/s$/, "")];
-  if (exact) return exact;
-  return s.length < 3 ? [] : [...new Set(Object.keys(WORDS).filter((w) => w.startsWith(s)).flatMap((w) => WORDS[w]))];
-}
-
-/** Places of a kind the query names, plus the 10 places whose name matches it best (match.ts) and the 10 nearest of the kind, nearest first from at,
- *  with their distance. */
-export function findPlaces(all: PoiRef[], query: string, at: [number, number]): PoiRef[] {
-  const q = plain(query), kinds: string[] = kindsOf(query);
-  if (!q) return [];
-  const xz = (p: PoiRef): [number, number] => [p.x, p.z];
-  const top = (f: (p: PoiRef) => boolean) => nearest(all.filter(f), at, xz).map(([p]) => p);
-  const byName = ranked(nearest(all, at, xz, all.length).map(([p]) => p), (p) => matchScore(query, p.name), 10);
-  const hits = [...new Set([...byName, ...top((p) => kinds.includes(p.kind))])];
-  return nearest(hits, at, xz, hits.length).map(([p, m]) => ({ ...p, sub: p.sub + away(m) }));
-}

@@ -1,4 +1,4 @@
-// Amenities search finds by keyword: washrooms (floor-plan spaces), drinking water and microwaves (data/amenities.json).
+// Amenities search finds: washrooms (floor-plan spaces), drinking water and microwaves (data/amenities.json).
 // Pure (no DOM, no three.js) so it can be tested.
 import { buildingId } from "../campus/floors.ts";
 import type { PoiRef } from "../ui/store.ts";
@@ -15,18 +15,12 @@ export interface Amenities {
 }
 
 export type Amenity = "washroom" | "water" | "microwave";
-const WORDS: Record<string, Amenity> = {
+/** Words an amenity is also found by, e.g. "toilet" for a washroom (search.ts). */
+export const WORDS: Record<string, Amenity> = {
   toilet: "washroom", washroom: "washroom", bathroom: "washroom", restroom: "washroom", wc: "washroom", loo: "washroom",
   water: "water", fountain: "water", "water fountain": "water", refill: "water", drink: "water", "drinking water": "water", bottle: "water",
   microwave: "microwave",
 };
-
-/** The amenity a query names (any case, plural too) or starts (3+ letters, e.g. "toi"), else null. */
-export function amenityOf(q: string): Amenity | null {
-  const s = q.trim().toLowerCase().replace(/\s+/g, " ");
-  const word = WORDS[s.replace(/s$/, "")] ? s.replace(/s$/, "") : s.length >= 3 && Object.keys(WORDS).find((w) => w.startsWith(s));
-  return word ? WORDS[word] : null;
-}
 
 /** Items nearest first from at (straight line, horizontal metres), at most n, each with its distance. */
 export function nearest<T>(items: T[], at: [number, number], xz: (t: T) => [number, number], n = 10): [T, number][] {

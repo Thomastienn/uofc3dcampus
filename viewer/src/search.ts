@@ -1,33 +1,35 @@
-// Room and place search: map places (poi.ts) and campus places (map/places.ts) collected as the map, models and data load,
-// the loaded floors' rooms, and the nearest washrooms, water points and microwaves for an amenity word (map/amenities.ts).
+// Search, fzf style: every building, loaded room, map place (poi.ts, map/places.ts) and water point is a few lines of
+// text scored by match.ts; best first, the nearer one first on a tie. A kind's category words (WORDS in map/places.ts
+// and map/amenities.ts) are part of its text, so "coffee" finds cafés and "toilet" washrooms.
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
-import { allGenderSet, amenityOf, away, nearest, washroomNote, waterRef, type Amenities, type Amenity } from "./map/amenities";
-import { position } from "./map/gps";
-import { findPlaces, isPlace } from "./map/places";
-import { findPois, norm } from "./map/poi";
-import { ui, type PoiRef, type RoomRef, type Spot } from "./ui/store";
+import { siteOf } from "./campus/sites.ts";
+import { allGenderSet, away, washroomNote, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/amenities.ts";
+import { position } from "./map/gps.ts";
+import { matchScore, prep, type Prepared } from "./map/match.ts";
+import { WORDS as PLACE_WORDS } from "./map/places.ts";
+import { ui, type Hit, type PoiRef, type RoomRef } from "./ui/store.ts";
 
-/** target: the view's centre on the ground, where "nearest" measures from when nothing else says. */
+/** Results shown at most. */
+const MAX = 50;
+/** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe; each its own key, so no match spans two. */
+const TAGS: Record<string, string[]> = {};
+for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(w);
+for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(w);
+
+/** One thing search can list: its keys folded once (match.ts), where it is, and how to make its result at a distance. */
+interface Entry { keys: Prepared[]; x: number; z: number; make: (m: number) => Hit }
+
+/** target: the view's centre on the ground, where distances measure from when nothing else says. */
 export function campusSearch(campus: CampusScene, target: () => { x: number; z: number }) {
-  /** Map places search finds (poi.ts), filled as the map and the models load. */
-  const places: PoiRef[] = [];
+  /** Map places search finds (poi.ts), filled as the map and the models load; one per kind, name and spot. */
+  const places: PoiRef[] = [], seen = new Set<string>();
   let amenities: Amenities | null = null, allGender = new Set<string>();
 
   const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef =>
     ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0], ...(r[4] && { note: washroomNote(allGender, b.id, r[0]) }) });
 
-  /** Rooms matching q (building code plus room, or the room alone), at most 30. */
-  function searchRooms(query: string): RoomRef[] {
-    const q = norm(query), hits: RoomRef[] = [];
-    if (q) for (const b of campus.buildings()) for (const f of b.floors) for (const r of f.rooms) {
-      if (hits.length >= 30) return hits;
-      if (norm(b.id + r[0]).includes(q) || norm(r[0]).startsWith(q)) hits.push(ref(b, f, r));
-    }
-    return hits;
-  }
-
-  /** Where "nearest" measures from: the GPS fix on campus, else the picked place, the selected building, the view's centre. */
+  /** Where distances measure from: the GPS fix on campus, else the picked place, the selected building, the view's centre. */
   function origin(): [number, number] {
     const { gps, place } = ui.get(), p = position();
     if (gps.fixed && !gps.msg && p) return [p.x, p.z];
@@ -39,36 +41,55 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return [t.x, t.z];
   }
 
-  /** Nearest washrooms or water points, with their distance. */
-  function searchAmenity(kind: Amenity): Spot[] {
-    const at = origin();
-    if (kind === "water")
-      return nearest(amenities?.water ?? [], at, (w) => [w.x, w.z]).map(([w, m]) => {
-        const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
-        return { ...p, sub: p.sub + away(m) };
+  /** Everything search can list, built again only when buildings, places or amenities come in: search scores ~20k rooms
+   *  on every key press. */
+  let entries: Entry[] = [], stamp = "";
+  function pool(): Entry[] {
+    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}`;
+    if (now === stamp) return entries;
+    (stamp = now), (entries = []);
+    const add = (keys: string[], x: number, z: number, make: (m: number) => Hit) => entries.push({ keys: keys.map(prep), x, z, make });
+    const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
+    for (const b of bs) {
+      const [x, z] = b.entry.center, mw = microwaves.get(b.id);
+      add([b.id, b.name, ...(mw ? TAGS.microwave : [])], x, z,
+        (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }));
+      for (const f of b.floors) for (const r of f.rooms) add([`${b.id} ${r[0]}`, ...(r[4] ? TAGS.washroom : [])], r[1], r[2], (m) => {
+        const s = ref(b, f, r);
+        return s.note ? { ...s, note: s.note + away(m) } : s;
       });
-    if (kind !== "washroom") return [];
-    const all = [...campus.buildings()].flatMap((b) => b.floors.flatMap((f) => f.rooms.filter((r) => r[4]).map((r) => [b, f, r] as const)));
-    return nearest(all, at, ([, , r]) => [r[1], r[2]]).map(([[b, f, r], m]) => {
-      const s = ref(b, f, r);
-      return { ...s, note: s.note + away(m) };
+    }
+    // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
+    for (const p of places) add([p.name, p.sub.split(" · ")[0], ...(TAGS[p.kind] ?? [])], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const w of amenities?.water ?? []) add([w.name, "Drinking water", ...TAGS.water], w.x, w.z, (m) => {
+      const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
+      return { ...p, sub: p.sub + away(m) };
     });
+    return entries;
+  }
+
+  function search(q: string): Hit[] {
+    if (!q.trim()) return [];
+    const [ax, az] = origin(), hits: [e: Entry, score: number, m: number][] = [];
+    for (const e of pool()) {
+      let s = 0;
+      for (const k of e.keys) s = Math.max(s, matchScore(q, k));
+      if (s > 0) hits.push([e, s, Math.hypot(e.x - ax, e.z - az)]);
+    }
+    return hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, MAX).map(([e, , m]) => e.make(m));
   }
 
   return {
     ref,
-    add: (p: PoiRef[]) => void places.push(...p),
+    search,
+    /** OSM maps some places twice, and the models may add theirs again: one per kind, name and spot. */
+    add: (ps: PoiRef[]) => {
+      for (const p of ps) {
+        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}`;
+        if (!seen.has(k)) seen.add(k), places.push(p);
+      }
+    },
     /** data/amenities.json; without it washrooms still list, with no gender. */
     setAmenities: (a: Amenities) => void ((amenities = a), (allGender = allGenderSet(a))),
-    search(q: string): Spot[] {
-      const a = amenityOf(q);
-      const others = places.filter((p) => !isPlace(p));
-      return [...(a ? searchAmenity(a) : []), ...findPlaces(places, q, origin()), ...findPois(others, q), ...searchRooms(q)];
-    },
-    buildings(q: string) {
-      if (amenityOf(q) !== "microwave" || !amenities) return [];
-      const bs = amenities.microwave.flatMap((m) => { const b = campus.buildingOf(m.b); return b ? [{ b, note: m.note }] : []; });
-      return nearest(bs, origin(), (x) => x.b.entry.center).map(([{ b, note }, m]) => ({ id: b.id, name: b.name, sub: `Microwaves · ${note}${away(m)}` }));
-    },
   };
 }

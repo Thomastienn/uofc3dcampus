@@ -1,27 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allGenderSet, amenityOf, nearest, washroomNote, waterRef, type Amenities } from "./amenities.ts";
-
-test("amenityOf reads the whole query, any case, plural too", () => {
-  assert.equal(amenityOf("Toilets"), "washroom");
-  assert.equal(amenityOf(" WC "), "washroom");
-  assert.equal(amenityOf("restrooms"), "washroom");
-  assert.equal(amenityOf("Drinking  water"), "water");
-  assert.equal(amenityOf("bottles"), "water");
-  assert.equal(amenityOf("microwaves"), "microwave");
-  assert.equal(amenityOf("toilet paper"), null);
-  assert.equal(amenityOf("AD 100"), null);
-  assert.equal(amenityOf(""), null);
-});
-
-test("amenityOf finds an amenity from the first 3+ letters", () => {
-  assert.equal(amenityOf("toi"), "washroom");
-  assert.equal(amenityOf("Wash"), "washroom");
-  assert.equal(amenityOf("wat"), "water");
-  assert.equal(amenityOf("mic"), "microwave");
-  assert.equal(amenityOf("wa"), null);
-  assert.equal(amenityOf("to"), null);
-});
+import { allGenderSet, nearest, washroomNote, waterRef, type Amenities } from "./amenities.ts";
 
 test("nearest sorts by straight-line distance and caps the list", () => {
   const pts: [number, number][] = [[30, 40], [0, 1], [3, 4], [100, 0]];

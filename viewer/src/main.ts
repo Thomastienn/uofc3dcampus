@@ -300,7 +300,6 @@ async function main() {
 
 bind({
   search: search.search,
-  searchBuildings: search.buildings,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: (from, to) => (stat("route", { from: spotName(from), to: spotName(to), prefs: presetOf(ui.get().prefs) }), route.to(from, to)),
   here: () => {

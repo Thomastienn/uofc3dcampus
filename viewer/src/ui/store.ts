@@ -37,6 +37,11 @@ export interface PoiRef {
 /** What search finds and what the pin, Directions and routes take. */
 export type Spot = RoomRef | PoiRef;
 /** "AB 100" for a room, its name for a map place. */
+/** A building search finds. */
+export interface BuildingHit { id: string; name: string; sub: string }
+/** What search lists: a building, room or place. */
+export type Hit = Spot | BuildingHit;
+export const isSpot = (h: Hit): h is Spot => !("id" in h);
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
 /** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
@@ -83,9 +88,7 @@ export interface UIState {
 }
 
 export interface Actions {
-  search(q: string): Spot[];
-  /** Buildings an amenity query names (microwaves), nearest first. */
-  searchBuildings(q: string): { id: string; name: string; sub: string }[];
+  search(q: string): Hit[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
