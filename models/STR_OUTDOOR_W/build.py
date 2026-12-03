@@ -410,9 +410,9 @@ def main(render=True, max_tris=16000, max_bytes=250_000):
         mk.render_setup()
         for name, (_, ll, d) in VIEWS.items():
             x, y = at(*ll)
-            z = ground(x, y)
+            obj.location.z = -ground(x, y)          # this item's lawn onto the render ground (after the save)
             mk.render(os.path.join(OUT, "renders", f"{name}.png"),
-                      ((x + d * 0.7, y - d * 0.65, z + d * 0.45), (x, y, z + (12 if name == "mast" else 1)), 35.0), (640, 440))
+                      ((x + d * 0.7, y - d * 0.65, d * 0.45), (x, y, 12 if name == "mast" else 1), 35.0), (640, 440))
     print("MODEL", meta)
     return meta
 
