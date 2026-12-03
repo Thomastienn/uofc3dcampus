@@ -48,8 +48,10 @@ export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`)
 export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside: number; stairs: number }
 
 export interface UIState {
-  /** Progress while buildings load or a floor plan renders; "" when idle. */
+  /** Progress while a floor plan renders; "" when idle. */
   loading: string;
+  /** Buildings loaded of total while the campus starts (total 0 before the list is in); null once they are all in. */
+  boot: { done: number; total: number } | null;
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
@@ -118,7 +120,8 @@ export interface Actions {
 }
 
 let state: UIState = {
-  loading: "Loading…",
+  loading: "",
+  boot: { done: 0, total: 0 },
   error: "",
   buildings: [],
   building: null,

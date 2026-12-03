@@ -185,7 +185,7 @@ Depth comes from Astryx's layered shadows; surfaces have no borders against the 
 
 ### Shadow Vocabulary
 - **Medium** (`--shadow-med`): every persistent floating surface.
-- **Low** (`--shadow-low`): the loading and error status card.
+- **Low** (`--shadow-low`): the floor-render and error status card.
 - **High** (`--shadow-high`): a hovered building tag and the picked room pin. Building and POI tags rest on medium; room tags are flat.
 
 ### Named Rules
@@ -218,6 +218,9 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 
 ### Route Panel
 Route summary in Body Large with secondary lines for the buildings passed and what it walks ("370 m outside · 2 floors by stairs"); on desktop a ghost chevron folds the card to that summary. Under it, alternatives as a compact list (Lucide thermometer-sun, stairs-arrow-up-right) with their trade-off, then a full-width preset segmented control (Best, Indoors, Easy, Step-free) and a secondary "Adjust" collapsible holding three log-scale sliders (value as the slider's description, no value column) and a Slow / Normal / Fast pace control. On phones the sheet swipes down to its peek, never closed: only the X ends a route. Then a playback row (primary Play, fill slider, ghost speed "1×"), a secondary progress line, and a full-width Map / Follow / Walk segmented control with a supporting hint under it.
+
+### Loading Card
+While the buildings load, a white wash (card white at 45%) lies over the map without taking the pointer, so the campus fills in visibly behind it and can be panned. A medium-elevation card sits at the bottom centre, max 25rem (phones: bottom left, leaving a 48 px gutter for Locate me). It holds a corridor-shaped route from a hollow start ring to a route-orange destination dot: a muted dashed track that marches, and the 5 px orange line drawing along it with the share of buildings in. Under it "Loading campus" (semibold) and "N of M buildings" (secondary, tabular), then a Lucide lightbulb, a random feature tip from `viewer/src/ui/tips.ts` (rotates every 7 s) and a ghost Next tip button. Wash and card fade out (400 ms ease-out, the card sinks 0.5rem) once every building is in; reduced motion drops the march and the transitions.
 
 ### Map Layer
 - **Building tags:** white card chip (`--color-background-card`), full pill, 1.5rem tall, medium shadow (high on hover), bold code. Within 400 m of the camera the full name follows in secondary text, medium weight, max 12rem with ellipsis.
