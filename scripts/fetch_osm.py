@@ -204,6 +204,15 @@ def prop(e):
     return {"kind": kind, "at": [c["lat"], c["lon"]], "dir": bearing(t)}
 
 
+def fence(e):
+    """OSM way -> mapped fence {osm, type, line} on the core main campus, or None. type is fence_type (chain_link, wire...)."""
+    t = e.get("tags", {})
+    line = [[p["lat"], p["lon"]] for p in e.get("geometry", [])]
+    if t.get("barrier") != "fence" or t.get("indoor") == "yes" or not line or not all(in_core(*p) for p in line):
+        return None
+    return {"osm": f"way/{e['id']}", "type": t.get("fence_type"), "line": line}
+
+
 def stitch(parts):
     """Way geometries ([[lat, lon]...]) -> closed rings, joining ways that share end points."""
     parts, rings = [list(p) for p in parts], []
@@ -258,14 +267,17 @@ def ground():
     sel = "".join(f"nwr[{k}={v}](area.c);" for k, v in [*PROP_TAGS, ("tourism", "information")])
     props = [p for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;({sel});out center;")
              if (p := prop(e)) and in_core(*p["at"])]
+    barriers = [f for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;way[barrier=fence](area.c);out geom;")
+                if (f := fence(e))]
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
            "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
                    "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus "
-                   "(dir: bearing it faces, or null)",
-           "areas": areas, "lines": lines, "trees": trees, **marks, "props": props}
+                   "(dir: bearing it faces, or null); barriers: fence lines on the core main campus",
+           "areas": areas, "lines": lines, "trees": trees, **marks, "props": props,
+           "barriers": barriers}
     (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees,",
-          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), "and", len(props), "props to data/osm_ground.json")
+          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), len(props), "props and", len(barriers), "fences to data/osm_ground.json")
 
 
 if __name__ == "__main__":
