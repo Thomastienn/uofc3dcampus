@@ -43,12 +43,14 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "pay_shelter", at: [51.076583, -114.123007], dir: 128 },
 ];
 
-/** OSM plaza areas with banded pavers; amp = wave height (m), 0 for straight bands. The survey gives no bearing: bands run east-west. */
-export const PAVING: Record<string, { color: number; amp: number }> = {
+/** OSM plaza paving; amp = wave height (m) of banded pavers, 0 for straight bands, null for a plain fill.
+ *  The survey gives no bearing: bands run east-west. */
+export const PAVING: Record<string, { color: number; amp: number | null }> = {
   "relation/18157471": { color: 0xd3d1cc, amp: 1 }, // Swann Mall, TFDL, Murray Fraser side, MacHall: wavy greys
-  "relation/18376160": { color: 0xe3d6bb, amp: 0 }, // EEEL: buff and grey
-  "relation/18157389": { color: 0xe3d6bb, amp: 0 }, // Engineering courtyard and south walk
-  "relation/18112239": { color: 0xded0b8, amp: 0 }, // Kinesiology east: tan and grey
+  // buff plazas: plain, regular stripes read as crosswalks from above and photos show no such pattern
+  "relation/18376160": { color: 0xe3d6bb, amp: null }, // EEEL
+  "relation/18157389": { color: 0xe3d6bb, amp: null }, // Engineering courtyard and south walk
+  "relation/18112239": { color: 0xded0b8, amp: null }, // Kinesiology east
 };
 const BAND = 1.2, WAVE = 16, SEG = 3; // m: band width, wavelength, straight piece of a wave
 
