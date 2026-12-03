@@ -21,6 +21,17 @@ left out, and a counter or a name sign alone is acceptable. Photos were viewed f
 | Taylor Family Digital Library floor 1, Business and Health Sciences libraries | desk only | TFDL books are mostly on upper floors; no current shelving evidence for the other two | <https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/>, <https://library.ucalgary.ca/business> |
 | Good Earth, Jugo Juice colours | sign and panels | chain logo / site icon | <https://goodearthcoffeehouse.com/>, <https://jugojuice.com/> |
 
+## Seating and planting seen in photos
+
+Furnished from photos instead of the generic table grid (`viewer/src/interior/photoRooms.ts`, models from
+`models/_interior/build_seating.py`). Positions are approximate (EEEL 112 about 3 m) and counts are chosen to fit.
+
+| Room | Shown | Evidence | Left out |
+|------|-------|----------|----------|
+| MacHall food court: MSC 249, MSC 294C, MH 215 | long parallel rows of grey-beige tables with a dark edge and fixed backless black stools | 2015 and 2016 photos and a virtual-tour thumbnail; no photo is tied to one room, so row direction (the room's long axis) and counts are assumed | planters with trees, red-brown round columns, waste stations: positions unknown |
+| EEEL 112 | low white tables with white shell chairs (red-brown pads) to the west, high tables with orange bar stools to the north-east, one stainless bar-height counter unit to the south | one public photo; the room match is inferred from the plan | square concrete columns: not in the floor plan, positions along the wall unknown |
+| AD 109 (Administration atrium) | low planting beds along both long walls, with one palm and three indoor trees (which beds hold them is assumed) | photos of the atrium | seats, lamp posts, deck, statues: positions unknown |
+
 ## Choices without a source
 
 - Equipment kept on business type alone: coffee machines at cafes, pastry cases at Starbucks and Good Earth, urns and

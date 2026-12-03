@@ -85,10 +85,11 @@ becomes a search place, as the `ART_` models do. Heights and levels are OSM tags
 
 ## Not checked, or left out on purpose
 
-- OSM way/605381836 (19 x 23 m hut west of the Oval, 51.07653, -114.13648), way/1323546557
-  (saw-tooth wing west of ENC) and way/35961873 (link east of KNB) have no OSM id in any model.
-  Plan outlines of OO, ENC and KNB cover 92 %, 42 % and 83 % of them. Look at the `.glb` files before
-  adding anything.
+- Checked 2026-12-02 and modelled: `GS`, `MF` (row 33), way/605381836 (`STR_HUT_OVAL_W`),
+  way/1323546557 (loading-dock canopy, `STR_DOCK_ENC`), way/35961873 (`STR_LINK_KNB`).
+- Checked and not modelled: way/1325584702 (`level=-1`, gravel roof at grade beside the Olympic Oval),
+  way/1326192796 (open steel frame north of ST, use unconfirmed), way/1303614746 (small shed east of MF),
+  fenced equipment pad east of way/605381836, generator enclosures by the ENC dock.
 - Not listed: religious and ceremonial sites, political or advertising items, commercial kiosks,
   indoor art, University District (west of the cut), McMahon Stadium and other land off campus.
 - A third-party tender listing (March 2026) mentions two new residence buildings. No UCalgary
