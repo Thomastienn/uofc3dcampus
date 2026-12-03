@@ -4,10 +4,7 @@ import type { BuildingModel } from "../../../schema/model";
 import { modelPosition } from "../campus/model.ts";
 import type { Marks } from "./osmGround.ts";
 import type { PoiRef } from "../ui/store.ts";
-import { matchScore, ranked } from "./match.ts";
 
-/** Search key: upper case without spaces or dashes. */
-export const norm = (s: string) => s.toUpperCase().replace(/[\s-]+/g, "");
 /** Metres from the campus centre (the world origin) a place may be to be searchable; the map reaches downtown. */
 const REACH = 1500;
 const MODEL_KINDS: Record<string, PoiRef["kind"]> = { ART: "art", SPT: "sport" };
@@ -39,13 +36,4 @@ export function searchable(marks: Marks, models: BuildingModel[]): PoiRef[] {
     const k = `${p.kind}|${p.name}|${p.sub}`;
     return Math.hypot(p.x, p.z) <= REACH && !seen.has(k) && !!seen.add(k);
   });
-}
-
-/** Places whose name matches q (match.ts), or bus stops whose stop number starts with it; best first, at most 10. */
-export function findPois(all: PoiRef[], query: string): PoiRef[] {
-  const q = norm(query);
-  if (!q) return [];
-  // sub is "Bus stop <ref>[ · Routes …]", a ref like "6855|9797" when OSM merged stops
-  const stop = (p: PoiRef) => p.kind === "stop" && !!/^Bus stop (\S+)/.exec(p.sub)?.[1].split(/[|;]/).some((r) => r.startsWith(q));
-  return ranked(all, (p) => (stop(p) ? Infinity : matchScore(query, p.name)), 10);
 }

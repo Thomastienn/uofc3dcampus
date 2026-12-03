@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { CampusScene } from "./campus/scene";
+import { campusSearch } from "./search.ts";
+import { spotName, type Hit, type PoiRef } from "./ui/store.ts";
+
+const building = (id: string, name: string, x: number, rooms: [string, number, number, string, 1?][] = []) =>
+  ({ id, name, entry: { center: [x, 0] }, floors: [{ id: `${id}/F01`, level: "01", rooms }] });
+const campus = { buildings: () => [
+  building("ES", "Earth Sciences", 100, [["162", 100, 0, "n1"], ["170", 101, 0, "n2", 1]]),
+  building("LSIH", "Life Sciences Innovation Hub", 50),
+  building("ENG", "Engineering Block G", 300), building("ENA", "Engineering Block A", 20),
+  building("MH", "MacEwan Hall", 200),
+], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
+const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
+const place = (kind: string, name: string, sub: string, x: number) => ({ kind, name, sub, x, z: 0 }) as Parameters<typeof s.add>[0][number];
+s.add([
+  place("lot", "Lot 10", "Parking", 400), place("lot", "Lot 10", "Parking", 400), place("lot", "Alberta Innovates", "Parking", 90),
+  place("art", "L-Straddle", "Public art", 30), place("station", "University station", "Train station", 500),
+  place("residence", "International House", "Residence", 600), place("cafe", "Tim Hortons", "Café · MSC floor 01", 250),
+  place("cafe", "Good Earth", "Café · ES floor 01", 80), place("stop", "Bus Terminal", "Bus stop 5408 · Routes 9", 700),
+]);
+const name = (h: Hit) => ("id" in h ? h.id : spotName(h));
+const names = (q: string) => s.search(q).map(name);
+
+test("search ranks like fzf: tight matches first, scattered ones last, misses out", () => {
+  assert.deepEqual(names("lot"), ["Lot 10", "LSIH", "Alberta Innovates"], "one Lot 10 though added twice; scattered last");
+  assert.deepEqual(names("statio"), ["University station"]);
+  assert.deepEqual(names("interna"), ["International House"]);
+  assert.equal(names("ES")[0], "ES");
+  assert.equal(names("eng")[0], "ENG");
+  assert.deepEqual(names("machall"), ["MH"]);
+  assert.deepEqual(names("es 162"), ["ES 162"]);
+  assert.deepEqual(names(" "), []);
+});
+
+test("category words find their kind, nearest first; stop numbers find their stop", () => {
+  assert.deepEqual(names("coffee"), ["Good Earth", "Tim Hortons"]);
+  assert.deepEqual(names("toilet"), ["ES 170"]);
+  assert.deepEqual(names("5408"), ["Bus Terminal"]);
+  assert.equal((s.search("coffee")[0] as PoiRef).sub, "Café · ES floor 01 · 80 m");
+});

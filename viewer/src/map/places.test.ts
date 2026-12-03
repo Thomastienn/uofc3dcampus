@@ -1,23 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { findPlaces, isPlace, kindsOf, placeRef, type Place, type Places } from "./places.ts";
+import { isPlace, placeRef, type Place, type Places } from "./places.ts";
 
 const place = (o: Partial<Place>): Place => ({ name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
-
-test("kindsOf: category words, plurals, accents and starts of words", () => {
-  assert.deepEqual(kindsOf("Food"), ["food", "cafe"]);
-  assert.deepEqual(kindsOf("coffee"), ["cafe"]);
-  assert.deepEqual(kindsOf("Café"), ["cafe"]);
-  assert.deepEqual(kindsOf("ATMs"), ["atm"]);
-  assert.deepEqual(kindsOf("bank"), ["atm"]);
-  assert.deepEqual(kindsOf("gym"), ["gym"]);
-  assert.deepEqual(kindsOf("shops"), ["shop"]);
-  assert.deepEqual(kindsOf("vend"), ["vending"]);
-  assert.deepEqual(kindsOf("resid"), ["residence"]);
-  assert.deepEqual(kindsOf("at"), []);
-  assert.deepEqual(kindsOf("tim hortons"), []);
-});
 
 test("placeRef says what is known about where it is", () => {
   assert.equal(placeRef(place({})).sub, "Food · MSC floor 02");
@@ -30,27 +16,6 @@ test("placeRef says what is known about where it is", () => {
   const r = placeRef(place({ b: null, floorId: null }));
   assert.equal(r.sub, "Food · floor not known");
   assert.equal(r.floorId, undefined);
-});
-
-test("findPlaces: category and name matches, nearest first with distance", () => {
-  const all = [
-    placeRef(place({ name: "Carl's Jr.", x: 50 })),
-    placeRef(place({ name: "Stör", kind: "shop", x: 20 })),
-    placeRef(place({ name: "Campus Food Bank", kind: "service", x: 30 })),
-    placeRef(place({ name: "BMO ATM", kind: "atm", x: 5 })),
-  ];
-  const names = (q: string) => findPlaces(all, q, [0, 0]).map((p) => p.name);
-  assert.deepEqual(names("bank"), ["BMO ATM", "Campus Food Bank"]);
-  assert.deepEqual(names("carls"), ["Carl's Jr."]);
-  assert.deepEqual(names("stor"), ["Stör"]);
-  assert.deepEqual(names(" "), []);
-  assert.equal(findPlaces(all, "atm", [0, 0])[0].sub, "ATM or bank · MSC floor 02 · 5 m");
-});
-
-test("findPlaces keeps a far name match beside a full category", () => {
-  const cafes = Array.from({ length: 12 }, (_, i) => placeRef(place({ name: `Cafe ${i}`, kind: "cafe", x: i })));
-  const far = placeRef(place({ name: "Coffee Company", kind: "cafe", x: 900 }));
-  assert.equal(findPlaces([...cafes, far], "coffee", [0, 0]).at(-1)!.name, "Coffee Company");
 });
 
 test("every place in data/places.json is a place on a floor campus.json has, or on none", () => {

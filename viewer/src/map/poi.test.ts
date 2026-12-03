@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BuildingModel } from "../../../schema/model";
-import { findPois, searchable } from "./poi.ts";
+import { searchable } from "./poi.ts";
 
 const stop = (name: string, ref: string | null, routes: string | null, x = 0) => ({ x, z: 0, turn: 0, name, ref, routes, shelter: false, bench: false });
 const model = (code: string, name?: string): BuildingModel =>
@@ -25,16 +25,6 @@ test("searchable: stops, stations, lots, art and sports near campus, each once",
   ]);
   assert.equal(all[0].sub, "Bus stop 5408 · Routes 9, 20");
   assert.equal(all[1].sub, "Bus stop · Routes 9");
-});
-
-test("findPois matches names without spaces or case, and stop numbers by prefix", () => {
-  const names = (q: string) => findPois(all, q).map((p) => p.name);
-  assert.deepEqual(names("lot 10"), ["Lot 10"]);
-  assert.deepEqual(names("rock"), ["The Rock (painted)"]);
-  assert.deepEqual(names("540"), ["University of Calgary Bus Terminal"]);
-  assert.deepEqual(names("6751"), ["Brentwood LRT Station"], "second of a merged ref");
-  assert.deepEqual(names("9"), [], "route numbers are not stop numbers");
-  assert.deepEqual(names(" "), []);
 });
 
 test("residence models are places; with none there are none", () => {
