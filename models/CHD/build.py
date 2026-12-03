@@ -96,7 +96,7 @@ U_VEST, V_VEST = -21.1, 12.3     # F01 vestibule NW of the core [plan F01]
 E_SE, E_NE = (24.66, -7.1), (24.30, 7.65)
 V_STAIR, V_P1S, V_CORE_N = -7.1, -1.0, 7.65
 U_CORE_W, U_P1E = 19.8, 28.1
-OVER_Z0 = 13.45                  # overhang soffit, just above the CHC roof (CHC coping 13.4)
+OVER_Z0 = 13.02                  # overhang walls start on the CHC roof (13.0): no gap under it [seen SV east]
 P1_ROOF, P1_TOP = 29.9, 30.2     # [lidar 31.8-31.9 above datum]
 
 PIER = (0.93, 0.92, 0.88)        # light grey-beige precast piers and fascia [seen SV, ref1]
@@ -195,7 +195,6 @@ def build():
             for z in floors[3:]:
                 ak.band(K, w, z - 0.05, z + 0.05, 0.04, CREAM, 0.02, w.L - 0.02)
         stone_wall(K, w, ROOF, P1_TOP)
-    K.poly("lo", CREAM, R([ov_s, (U_P1E, V_P1S), (U_P1E, V_CORE_N), E_NE]), OVER_Z0, up=False)
     # NW face of the east core and P1: stone with a full-height glass strip [seen fl].
     wcn = W((U_P1E, V_CORE_N), (U_CORE_W, V_CORE_N))
     g0, g1, gz0, gz1 = wcn.L - 3.8, wcn.L - 0.8, 4.4, 29.0      # strip at u 20.6..23.6
@@ -241,7 +240,7 @@ def main(render=True):
                   osm_crosscheck="way/4973053 (Craigie Hall, whole complex)",
                   footprint="UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
                   notes="Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 "
-                        "overhang and P1 sit above the CHC roof (soffit 13.45 m).")
+                        "overhang and P1 stand on the CHC roof (walls from 13.02 m, no soffit).")
 
 
 if __name__ == "__main__":

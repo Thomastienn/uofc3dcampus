@@ -5,9 +5,9 @@
     -114.1296185
   ],
   "height_m": 30.2,
-  "triangles": 7300,
-  "bytes": 117040,
-  "bytes_with_texture": 297884,
+  "triangles": 7298,
+  "bytes": 116996,
+  "bytes_with_texture": 297840,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "CHD_md.glb",
-      "triangles": 3922,
-      "bytes": 70900,
-      "bytes_with_texture": 251744,
+      "triangles": 3920,
+      "bytes": 70852,
+      "bytes_with_texture": 251696,
       "draw_calls": 8,
       "materials": [
         "cf_aggregate",
@@ -39,9 +39,9 @@
     },
     "lo": {
       "file": "CHD_lo.glb",
-      "triangles": 2106,
-      "bytes": 39792,
-      "bytes_with_texture": 92250,
+      "triangles": 2104,
+      "bytes": 39716,
+      "bytes_with_texture": 92174,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
@@ -57,5 +57,5 @@
   "storeys": 6,
   "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
   "footprint": "UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
-  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 overhang and P1 sit above the CHC roof (soffit 13.45 m)."
+  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 overhang and P1 stand on the CHC roof (walls from 13.02 m, no soffit)."
 }

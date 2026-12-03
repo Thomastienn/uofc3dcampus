@@ -110,7 +110,7 @@ def roof_line(K, u, half=0.2, h=0.12):
 
 def build():
     K = ak.Kit()
-    K.tint["cf_aggregate"] = (0.93, 0.88, 0.78)          # warm beige aggregate [seen]
+    K.tint["cf_aggregate"] = (1.0, 0.95, 0.93)           # light grey-beige aggregate [seen ref1: lit panel 186,175,163]
     K.tint["cf_precast_cream"] = (0.97, 0.95, 0.9)
     ring = mk.ring(RING)
     w = ak.walls(ring)

@@ -111,7 +111,7 @@ def push(p, q, d):
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Craigie Hall C - Murray Fraser Hall pedway"
-JOINS = {"MFH": "02", "CHC": "02 (deck 0.45 m above the CHC F02 floor; lands on the CHC lecture-theatre wing)"}
+JOINS = {"MFH": "02", "CHC": "02 (deck 1.25 m below the CHC F02 floor; abuts the CHC lecture-theatre wing face)"}
 CONTEXT = ("MFH", "CHC")        # neighbour models shown in the renders (not exported)
 # MFH models the NE part of the pedway (models/MFH/build.py PED, MFH frame). This model runs from its SW
 # end edge on along the same axis until each long edge meets the CHC lecture-theatre wing
@@ -124,9 +124,10 @@ NE_FACE = (nb("CHC", 5.41, 23.31), nb("CHC", 13.78, 9.36))
 BUMP = (nb("CHC", 17.31, 11.35), nb("CHC", 16.48, 12.8))
 SOFFIT = nbz("MFH", 5.0)        # MFH pedway slab underside (MFH Z1 - 1.0)
 DECK = nbz("MFH", 6.0)          # MFH 02 floor (Z1)
-ROOF = nbz("MFH", 8.7)          # MFH ZPED (City 3D struct 4897 rooftop)
+ROOF = nbz("MFH", 11.1)         # MFH PED_Z roof (LiDAR 11.1; City 3D struct 4897 rooftop 1116.89 m)
 HEIGHT = ROOF
 PINK = (1.0, 0.80, 0.76)        # MFH salmon precast, as its half [seen KartaView in MFH REFS]
+BRICK = (1.0, 0.9, 0.95)        # MFH brick tint (cf_brick_buff in models/MFH/build.py)
 
 
 def meet(p, a, b, into=0.1):
@@ -141,7 +142,9 @@ def build():
     a2, b2 = meet(A, *NE_FACE), meet(Bm, *BUMP)
     tube(B, [A, a2, b2, Bm], [(Bm, A)], [
         (SOFFIT, DECK, "concrete"),                        # slab edge, as MFH's half
-        (DECK, ROOF, "precast_punched_60", PINK),          # brick-red walls with large windows [seen Esri, MFH REFS]
+        (DECK, DECK + 1.0, "brick_buff", BRICK),           # salmon brick below and above the windows [seen MFH sv_nw4]
+        (DECK + 1.0, ROOF - 1.5, "precast_punched_60", PINK),   # large windows [seen Esri, MFH REFS]
+        (ROOF - 1.5, ROOF, "brick_buff", BRICK),
     ], SOFFIT, ROOF, roof=("roof_membrane", (1, 1, 1)))
     return mk.finish(B, CODE)
 

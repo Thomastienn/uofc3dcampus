@@ -4,10 +4,10 @@
     51.0768576,
     -114.1288158
   ],
-  "height_m": 8.7,
-  "triangles": 16,
-  "bytes": 2124,
-  "bytes_with_texture": 162256,
+  "height_m": 11.1,
+  "triangles": 28,
+  "bytes": 2404,
+  "bytes_with_texture": 162536,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,12 +26,12 @@
   "name": "Craigie Hall C - Murray Fraser Hall pedway",
   "joins": {
     "MFH": "02",
-    "CHC": "02 (deck 0.45 m above the CHC F02 floor; lands on the CHC lecture-theatre wing)"
+    "CHC": "02 (deck 1.25 m below the CHC F02 floor; abuts the CHC lecture-theatre wing face)"
   },
   "levels": {
     "soffit_z": 5.0,
     "deck_z": 6.0,
-    "roof_z": 8.7,
-    "viewer_ground_y_at_origin": -3.6
+    "roof_z": 11.1,
+    "viewer_ground_y_at_origin": -3.5
   }
 }
