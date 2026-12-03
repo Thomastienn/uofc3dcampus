@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/165680964",
+  "lods": {
+    "md": {
+      "file": "YA_md.glb",
+      "triangles": 4899,
+      "bytes": 60180,
+      "bytes_with_texture": 220312,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "YA_lo.glb",
+      "triangles": 1817,
+      "bytes": 24744,
+      "bytes_with_texture": 184876,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Yamnuska Hall",
   "ground_floor_z": -1.19,
   "notes": "OSM: 7 levels, 18 m; modelled 21.7 m parapet from 7 storeys in photos. North wing, courtyard faces and most heights are inferred. The north entrance is set at the uphill ground. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."

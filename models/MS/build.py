@@ -14,6 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -130,8 +131,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          notes="Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; "
                                "penthouse top from City of Calgary 3D Buildings (struct 1557074), main roof and facades "
                                "from a view-only UCalgary drone photo and satellite. S and W faces inferred. "

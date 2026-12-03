@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/1316801140",
+  "lods": {
+    "md": {
+      "file": "MS_md.glb",
+      "triangles": 557,
+      "bytes": 16212,
+      "bytes_with_texture": 176344,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "MS_lo.glb",
+      "triangles": 557,
+      "bytes": 16212,
+      "bytes_with_texture": 176344,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "notes": "Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; penthouse top from City of Calgary 3D Buildings (struct 1557074), main roof and facades from a view-only UCalgary drone photo and satellite. S and W faces inferred. B1 exposed on the W face (W grade 4 m lower). The W link to Earth Sciences is BR_ES_MS."
 }

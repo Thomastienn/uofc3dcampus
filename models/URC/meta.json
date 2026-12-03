@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/23647430",
+  "lods": {
+    "md": {
+      "file": "URC_md.glb",
+      "triangles": 1106,
+      "bytes": 23832,
+      "bytes_with_texture": 183964,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "URC_lo.glb",
+      "triangles": 924,
+      "bytes": 20840,
+      "bytes_with_texture": 180972,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "notes": "ex Esso/Imperial Oil Research Centre (1990); no free photos; heights from a view-only photo fit and City of Calgary 3D Buildings"
 }

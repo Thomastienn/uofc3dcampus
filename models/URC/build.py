@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -129,13 +130,16 @@ def build():
              (f[3], 17.4, "precast_punched_60"), (17.4, Z_ROOF, "cream_precast")]
     mk.extrude(B, main, bands, roof=None, rng=rng, jit=(0.93, 1.0))
     mk.parapet(B, main, Z_ROOF, h=PARAPET, outer="cream_precast", inner="white", cap="white", roof="roof_membrane")
+    B.tag = "md"                # LOD: skylights and roof plant drop out of lo
     for x0, x1, y0, y1 in SKYLIGHTS:
         mk.prism(B, box_xy(x0, x1, y0, y1), Z_ROOF, Z_ROOF + 0.8, "metal_light", top="curtain_grey")
+    B.tag = "lo"
     for x0, x1, y0, y1, z in PENTHOUSES:
         mk.prism(B, box_xy(x0, x1, y0, y1), Z_ROOF, z, "cream_precast", top="roof_membrane")
     for x0, x1, y0, y1, z in PLANT:
         z0 = max([p[4] for p in PENTHOUSES if p[0] <= x0 and x1 <= p[1] and p[2] <= y0 and y1 <= p[3]] or [Z_ROOF])
-        mk.prism(B, box_xy(x0, x1, y0, y1), z0, z, "louvre_mech", top="metal_light", tint=(0.9, 0.9, 0.9))
+        with mt.tier(B, "md"):
+            mk.prism(B, box_xy(x0, x1, y0, y1), z0, z, "louvre_mech", top="metal_light", tint=(0.9, 0.9, 0.9))
     for g in N_GLAZING:
         sloped_glazing(B, *g)
 
@@ -144,8 +148,9 @@ def build():
     mk.prism(B, box_xy(9.4, 14.0, 44.0, 49.5), 0.0, 11.5, "curtain_grey", top="metal_light")
     red_arch(B, 8.6, 14.8, 49.9, 12.0)                 # clear of the vestibule face (z-fight)
     mk.prism(B, box_xy(10.0, 16.0, 49.6, 65.0), 3.4, 3.8, "metal_light", top="curtain_grey")
-    red_arch(B, 9.2, 16.8, 57.0, 6.0)
-    red_arch(B, 9.2, 16.8, 62.5, 6.0)
+    with mt.tier(B, "md"):
+        red_arch(B, 9.2, 16.8, 57.0, 6.0)
+        red_arch(B, 9.2, 16.8, 62.5, 6.0)
     red_portal(B, main, 29.0, 38.0, -51.8)   # W end [seen CANA photo + Esri]
     red_portal(B, main, 11.0, 20.0, 68.2)    # E end [Esri red roof edge; face inferred]
 
@@ -162,8 +167,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          osm="way/23647430", notes="ex Esso/Imperial Oil Research Centre (1990); no free photos; heights from a view-only photo fit and City of Calgary 3D Buildings")
     if render:
         mk.render_setup()

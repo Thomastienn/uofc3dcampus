@@ -14,6 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -171,12 +172,14 @@ def build():
         B.face(q, B.uv_flat("metal_light", q), facing=(*out[:2], 0.5))
 
     # Three tilted skylight drums ("vessels"); Esri positions corrected for the image lean.
+    B.tag = "md"                # LOD: rooftop lanterns drop out of lo
     for x, y in ((9.9, 0.8), (18.5, 6.0), (29.9, 12.0)):
         oct8 = [(x + 3.0 * math.cos(math.pi * j / 4 + 0.39), y + 3.0 * math.sin(math.pi * j / 4 + 0.39)) for j in range(8)]
         mk.prism(B, oct8, Z_ROOF, Z_ROOF + 2.5, "metal_light", top="glass_black")
 
     # Open steel roof trellis over the whole bar (not the wing), one sloped plane: edge beams,
     # cross beams every ~8 m, two long purlins, posts down to the parapet at the corners.
+    B.tag = "lo"
     (u0, u1), (v0, v1) = TR_U, TR_V
     e = 0.35
     for a, b, c, d in ((u0, u1, v0, v0 + e), (u0, u1, v1 - e, v1), (u0, u0 + e, v0, v1), (u1 - e, u1, v0, v1)):
@@ -198,8 +201,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

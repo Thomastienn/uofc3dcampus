@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/307470165",
+  "lods": {
+    "md": {
+      "file": "QB_md.glb",
+      "triangles": 158,
+      "bytes": 5404,
+      "bytes_with_texture": 165536,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "QB_lo.glb",
+      "triangles": 158,
+      "bytes": 5404,
+      "bytes_with_texture": 165536,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Quarantine Barn",
   "notes": "Spy Hill campus. No free-licence photo; massing from view-only panoramas and aerial. West and south faces and all heights are approximate. The yard pens are not modelled."
 }

@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -98,14 +99,17 @@ def build():
     ws.quad(0.3, ws.L - 0.3, 4.0, 7.8, "ribbon_window", off=0.03, tint=BEIGE)
     ws.quad(0.3, ws.L - 0.3, 0.2, 3.8, "ribbon_window", off=0.03, tint=BEIGE)
     we = wall_near(B, wing, (45.6, 10.0))                      # wing east face: loading doors
+    B.tag = "md"                                               # LOD: loading doors and portal frame drop out of lo
     for u in (14.0, 30.0):
         we.quad(u, u + 4.0, 0.0, 4.5, "garage_door", off=0.03, fit=True)
 
     # entrance (L2 at grade on the south): red portal frame + glazed lobby, west block south face
     W = wall_near(B, bar, (-17.0, -3.7))
     u0, u1 = 0.6, 14.6                                         # red leg at the x -9.4 step (hero photo)
+    B.tag = "lo"
     W.box(0.0, W.L - 0.05, 0.0, 4.0, 0.0, 5.0, "concrete")  # grade terrace (L1 below grade); 5 cm off the step wall
     W.quad(u0, u1, 4.0, 7.0, "storefront", off=0.03)
+    B.tag = "md"
     W.box(u0 - 0.3, u1 + 0.3, 7.0, 7.9, 0.0, 0.6, "white")    # box() takes swatches only
     W.quad(u0 - 0.3, u1 + 0.3, 7.0, 7.9, "neutral", off=0.62, tint=RED)
     W.quad(u1 - 0.3, u1 + 0.3, 4.0, 7.0, "neutral", off=0.62, tint=RED)
@@ -116,8 +120,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS,
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                           notes="Rings use OSM + plan features (F03 east end; F07 penthouse sheet still misplaced, "
                                 "shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; "
                                 "penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed "

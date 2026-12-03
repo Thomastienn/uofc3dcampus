@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KA = runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))
 mk = KA["mk"]
+mt = KA["mt"]
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 from lettering import letters  # noqa: E402
 
@@ -71,8 +72,10 @@ def bands(W, u0, u1):
             mid, end = a + p + (bay - p) / 2, a + bay - 0.05
             for b, c in ((a + p, mid - 0.15), (mid + 0.15, end)):
                 W.quad(b, c, z0, z1, "glass_pale", off=0.03, tint=(0.78, 0.86, 0.86), fit=True)
-            W.quad(mid - 0.15, mid + 0.15, z0, z1, "neutral", off=0.03, tint=SLATE)
-        W.box(u0 + 0.05, u1 - 0.05, z0 - 0.22, z0 - 0.04, 0, 0.32, "white")
+            with mt.tier(W.B, "md"):
+                W.quad(mid - 0.15, mid + 0.15, z0, z1, "neutral", off=0.03, tint=SLATE)
+        with mt.tier(W.B, "md"):
+            W.box(u0 + 0.05, u1 - 0.05, z0 - 0.22, z0 - 0.04, 0, 0.32, "white")
 
 
 def ground_glass(W, u0, u1):
@@ -96,7 +99,8 @@ def stair_glass(W, u0, u1):
         W.quad(u0, u1, z1 - 0.35, z1, "neutral", tint=SLATE)
     W.quad(u0, u1, G + 6 * STOREY, TOP, "metal_panel_h", tint=SLATE)
     if u1 - u0 > 1.0:
-        W.box((u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, 0.0, FASCIA, 0, 0.08, "metal_light")
+        with mt.tier(W.B, "hi"):
+            W.box((u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, 0.0, FASCIA, 0, 0.08, "metal_light")
 
 
 def end_wall(W):
@@ -135,8 +139,9 @@ def build():
             elif i == 31:
                 ground_stone(W, u0, u1, blank_end=1)        # windowless slate beside the north doors [survey 2026]
                 W.quad(u1 - 5.4, u1 - 0.4, 1.8, 2.5, "white", off=0.03, tint=CREAM_SIGN)
-                letters(B, "International House", W.p(u1 - 2.9, 0.045, 1.98), 0.32, right=W.d,
-                        tint=(0.2, 0.2, 0.22), max_w=4.6)
+                with mt.tier(B, "md"):
+                    letters(B, "International House", W.p(u1 - 2.9, 0.045, 1.98), 0.32, right=W.d,
+                            tint=(0.2, 0.2, 0.22), max_w=4.6)
             else:
                 ground_stone(W, u0, u1)
 
@@ -150,7 +155,8 @@ def build():
     B.poly(mk.ring([R.a, R.p(R.L, 0, 0)[:2], b, W.p(W.L - OPEN, 0, 0)[:2]]), G - 0.001, "concrete", up=False)
     for u in (W.L - OPEN + 3.5, W.L - OPEN + 8.0, W.L - 0.5):
         x, y = W.p(u, -0.5, 0)[:2]
-        mk.prism(B, mk.rect(x, y, 0.55, 0.55, math.degrees(math.atan2(W.d[1], W.d[0]))), SKIRT, G, "concrete", "concrete")
+        with mt.tier(B, "md"):
+            mk.prism(B, mk.rect(x, y, 0.55, 0.55, math.degrees(math.atan2(W.d[1], W.d[0]))), SKIRT, G, "concrete", "concrete")
 
     mk.parapet(B, ring, TOP - 0.3, h=0.3, t=0.3, outer=None, inner="metal_light", cap="grey_mid",
                roof="roof_membrane")

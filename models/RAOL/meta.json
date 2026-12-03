@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/171846799",
+  "lods": {
+    "md": {
+      "file": "RAOL_md.glb",
+      "triangles": 860,
+      "bytes": 21520,
+      "bytes_with_texture": 181652,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "RAOL_lo.glb",
+      "triangles": 860,
+      "bytes": 21520,
+      "bytes_with_texture": 181652,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Rothney Astrophysical Observatory Lab",
   "notes": "Rothney Astrophysical Observatory, Priddis. Two roof domes, with the container, low enclosure and 3.3 m dish beside the lab. Modelled as one storey: the walk-out basement windows on the south slope are not shown because the map ground there is flat. East face inferred."
 }
