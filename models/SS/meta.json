@@ -4,10 +4,10 @@
     51.0791267,
     -114.1270153
   ],
-  "height_m": 69.8,
+  "height_m": 65.68,
   "triangles": 13224,
-  "bytes": 184892,
-  "bytes_with_texture": 210554,
+  "bytes": 185512,
+  "bytes_with_texture": 211174,
   "draw_calls": 8,
   "materials": [
     "cf_glass_dark",
@@ -23,8 +23,8 @@
     "md": {
       "file": "SS_md.glb",
       "triangles": 9878,
-      "bytes": 140640,
-      "bytes_with_texture": 166302,
+      "bytes": 141024,
+      "bytes_with_texture": 166686,
       "draw_calls": 8,
       "materials": [
         "cf_glass_dark",
@@ -40,8 +40,8 @@
     "lo": {
       "file": "SS_lo.glb",
       "triangles": 436,
-      "bytes": 13740,
-      "bytes_with_texture": 25530,
+      "bytes": 13816,
+      "bytes_with_texture": 25606,
       "draw_calls": 2,
       "materials": [
         "cf_glass_dark",
@@ -54,5 +54,5 @@
   "osm": "way/4973042",
   "name": "Social Sciences",
   "storeys": 14,
-  "notes": "Social Sciences (1969): 14-storey precast egg-crate slab (15 paired-window bays per long face between solid end blades), end walls reclad 2023 (S: PV, N: dark metal panels), one-storey W podium. z0 = 1106.58 m ASL (E grade, LiDAR datum); heights from NRCan HRDEM 2020."
+  "notes": "Social Sciences (1969): 14-storey precast egg-crate slab (15 paired-window bays per long face between solid end blades), end walls reclad 2023 (S: PV, N: dark metal panels), one-storey W podium. z0 = floor 01 = 1110.7 m ASL (viewer base; E grade at B1 is z -4.12); heights from NRCan HRDEM 2020."
 }

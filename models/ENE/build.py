@@ -22,14 +22,14 @@ REFS = 1                        # committable reference photos in refs/
 # -------------------------------------------------------------------- BUILD ----
 # Engineering Block E (1964). OSM way/270493221 only: data/ENE.json has no plan geometry and no
 # layout placement. Three parts (see refpack/REFS.md):
-#   north wing  y > -14.9: sawtooth W face, 3 storeys, top 12.6 = END's (same cladding and floors)
+#   north wing  y > -14.9: sawtooth W face, 3 window rows, roof 9.7 [lidar], 3.6 m under END's roof
 #   south part  y < -14.9: Esri W-wall lean 3.6 m = ENF's 3.5 m for its 14.0 m -> top 14.4
 #   upper box   over the S half of the south part, set back ~4 m from W and ~3 m from E: Esri roof
 #               leans 1.7 m S (ENF: 1.15 m for 14 m) -> top ~19.6; hidden from the S by ENF's P1 box
 # The cream "SCHULICH" end wall with the loading door seen from the W parking lot is ENF's W end,
 # not ENE (KartaView 105702079/81, renders/view_only/ctx_*).
-N_STOREY = 4.0                  # as END (plan)
-N_ROOF = 3 * N_STOREY           # 12.0
+# NRCan HRDEM 2020 DSM: flat 1125.24 m asl over 797 m2 = 9.7 above z 0 (viewer base 1115.5) [lidar]
+N_ROOF = 9.7
 S_ROOF = 13.8                   # south part roof; 3 storeys of 4.6 as ENF (F02 4.6, F03 9.2)
 BOX_TOP = 19.6                  # upper box roof (Esri lean, +-1.5 m)
 PARA = 0.6

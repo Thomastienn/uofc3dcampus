@@ -39,7 +39,7 @@ The Esri image matches it. Nodes shared with ENG (link and E edge) are moved 8-1
 | Item | Value | Mark |
 |---|---|---|
 | Footprint | OSM ring, split at y -14.9 (Esri roof step; the ENG link lands on it) | [seen] aerial |
-| North wing (y > -14.9, sawtooth W face) | 3 storeys x 4.0, roof 12.0, parapet top 12.6 = END's (was 12.3) | 3 storeys [seen] ref1; storey height [inferred] from END's plan (same 1960s cladding, continuous floors); Esri lean not readable here (ENG shadow) |
+| North wing (y > -14.9, sawtooth W face) | 3 window rows, roof 9.7, parapet top 10.3 (was 12.0 / 12.6) | 3 rows [seen] ref1; roof [lidar] NRCan HRDEM 2020 DSM 1125.24 m asl, flat (+-0.1) over 797 m2, 3.6 m under END's and the south part's roofs (1128.8); z 0 = 1115.5 m asl (viewer base). The south part reads 13.3 and the upper box 19.1 [lidar], 0.5 m under the Esri-lean values kept here |
 | South part (y -14.9..-58.8) | 3 storeys x 4.6 (as ENF), roof 13.8, parapet top 14.4 (was 12.3 for y > -40.5 and 15.6 S of it) | [seen] Esri: W-wall lean 3.6 m vs ENF's 3.5 m for 14.0 m in the same image |
 | Upper box | x -3.7..16.1, y -39.4..S wall, top 19.6 | [seen] Esri roof (lean-corrected); height from its 1.7 m S lean (ENF 1.15 m / 14 m) and the E-W lean, +-1.5 m. Probably the lecture theatres [inferred]. ENF's P1 east box (19.4) stands right S of it |
 | Rooftop units | 6 x 2.5 x 1.5 m on the south part, N of the box | [seen] aerial; size [inferred] |
@@ -57,7 +57,7 @@ The Esri image matches it. Nodes shared with ENG (link and E edge) are moved 8-1
 
 Shapely on the glbs in the ENE frame (work/check.py, not committed): gap to END 0.076 m, ENF
 0.070 m, ENG 0.053 m, CCIT 12.6 m; no footprint overlap; no coplanar overlapping triangles. ENE's N
-parapet top equals END's (12.6) with the walls 7.6 cm apart, so the caps do not overlap.
+parapet top (10.3, LiDAR) sits under END's, with the walls 7.6 cm apart.
 
 ## ref1 camera
 

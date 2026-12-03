@@ -4,10 +4,10 @@
     51.0762834,
     -114.1308586
   ],
-  "height_m": 14.7,
+  "height_m": 14.97,
   "triangles": 1475,
-  "bytes": 43600,
-  "bytes_with_texture": 144286,
+  "bytes": 43716,
+  "bytes_with_texture": 144402,
   "draw_calls": 8,
   "materials": [
     "cf_brick_buff",
@@ -23,8 +23,8 @@
     "md": {
       "file": "RT_md.glb",
       "triangles": 873,
-      "bytes": 30052,
-      "bytes_with_texture": 130738,
+      "bytes": 30100,
+      "bytes_with_texture": 130786,
       "draw_calls": 8,
       "materials": [
         "cf_brick_buff",
@@ -40,8 +40,8 @@
     "lo": {
       "file": "RT_lo.glb",
       "triangles": 357,
-      "bytes": 13588,
-      "bytes_with_texture": 68780,
+      "bytes": 13644,
+      "bytes_with_texture": 68836,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",
@@ -56,5 +56,5 @@
   "name": "Reeve Theatre",
   "storeys": 1,
   "osm_link": "way/35961860 (RT half)",
-  "notes": "Heights and drum roof planes from NRCan HRDEM LiDAR (2020); facades from UC Geospatial Street View (Jun-Jul 2026) on the N, E and S; W wall is the party wall with RC."
+  "notes": "Heights and drum roof planes from NRCan HRDEM LiDAR (2020); facades from UC Geospatial Street View (Jun-Jul 2026) on the N, E and S; W wall is the party wall with RC. z 0 = 1108.4 m asl (viewer base)."
 }

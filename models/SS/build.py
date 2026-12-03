@@ -24,9 +24,12 @@ LO_MERGE = {"cf_trim_dark": "cf_glass_dark", "cf_glass_spandrel": "cf_glass_dark
 
 # -------------------------------------------------------------------- BUILD ----
 # Social Sciences (1969): 14-storey precast slab tower, end walls reclad 2023 (S: PV, N: dark metal
-# panels), one-storey W podium. z = 0 = LiDAR datum 1106.58 m ASL = E-side grade, where the lowest
-# window row starts (Street View 2026); the W plaza is ~2 m higher. Heights from NRCan HRDEM (2020):
-# roof 61.3, parapet 62.3, N penthouse 67.5, S roof strip 63.3, podium 9.1 (refpack/REFS.md).
+# panels), one-storey W podium. Heights in this file are above the LiDAR datum 1106.58 m ASL = E-side
+# grade, where the lowest window row starts (B1, Street View 2026); the W plaza is ~2 m higher. Heights
+# from NRCan HRDEM (2020): roof 61.3, parapet 62.3, N penthouse 67.5, S roof strip 63.3, podium 9.1
+# (refpack/REFS.md). build() lowers the model by DZ so z 0 = floor 01 = 1110.7 m ASL, the viewer base
+# (data/terrain.json, data/floor_levels.json); the B1 storey on the E side still reaches grade (z -DZ).
+DZ = 4.12
 ST, NR, Z0 = 4.3, 14, 0.3        # storey, window rows on the E face, first floor line
 ROOF, TOP = 61.3, 62.3
 POD_ROOF, POD_TOP = 8.4, 9.1
@@ -151,7 +154,30 @@ def build():
         ak.prism(K, r, 67.5, 69.8, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
     ak.prism(K, rect_uv(18.5, 21.5, 10.5, 13.5), ROOF, 63.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
     podium(K)
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so its old z 0 meets it (as ENB)."""
+    obj.location.z += DZ
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -DZ                     # render ground at the old z 0
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 # ---------------------------------------------------------------- cameras ----
@@ -159,9 +185,9 @@ CAMERAS = {}
 # ref1_nw (576 x 768): fitted with scipy at a fixed 39 mm (phone lens) on 12 W-face points (the grid
 # edge at seven frame tops, four coping bay joints, the NW blade top; rms 7 px). All the points are on
 # one plane, so mk.fit_camera drifted to a 58 mm lens below ground.
-CAMERAS["ref1_nw"] = ({"loc": (-45.875, -27.993, 9.297), "euler": (2.035, -0.185, -0.983), "lens": 39.0}, (576, 768))
+CAMERAS["ref1_nw"] = ({"loc": (-45.875, -27.993, 9.297 - DZ), "euler": (2.035, -0.185, -0.983), "lens": 39.0}, (576, 768))
 # View-only: Street View 2026 of the E face from the east; roof straight down vs the Esri z19 tile.
-VIEWS = {"sv_e": ak.sv_cam(86.1, 6.7, 2.1, 250, 15, 90, (1280, 800)),
+VIEWS = {"sv_e": ak.sv_cam(86.1, 6.7, 2.1 - DZ, 250, 15, 90, (1280, 800)),
          "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}
 
 
@@ -169,7 +195,7 @@ def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Social Sciences",
                   storeys=14, notes="Social Sciences (1969): 14-storey precast egg-crate slab (15 paired-window bays "
                   "per long face between solid end blades), end walls reclad 2023 (S: PV, N: dark metal panels), "
-                  "one-storey W podium. z0 = 1106.58 m ASL (E grade, LiDAR datum); heights from NRCan HRDEM 2020.")
+                  "one-storey W podium. z0 = floor 01 = 1110.7 m ASL (viewer base; E grade at B1 is z -4.12); heights from NRCan HRDEM 2020.")
 
 
 if __name__ == "__main__":

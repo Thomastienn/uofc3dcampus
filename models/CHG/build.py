@@ -19,6 +19,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
+DZ = -0.62                       # viewer base - height datum below (m)
 CAMERAS = {
     # Qyd aerial crop, oblique from the SSW; too blurry for point picking, so a manual camera.
     "ref1_qyd_aerial": (((-119.0, -444.0, 386.0), (2.0, 0.0, 5.0), 250.0), (750, 475)),
@@ -26,8 +27,8 @@ CAMERAS = {
 VIEWS = {
     # Street View pano NW of the N arm (Jul 2019, TFDL "Choose UCalgary" set; listed at (0.9, 45.1),
     # placed by eye ~22 m W from the wall-top elevation angle), screenshots 1280 x 577
-    "vo_sv_n_170": ak.sv_cam(-19.3, 36.4, 2.6, 170, 10, 60, (1280, 577)),
-    "vo_sv_n_160z": ak.sv_cam(-19.3, 36.4, 2.6, 160, 12, 40, (1280, 577)),
+    "vo_sv_n_170": ak.sv_cam(-19.3, 36.4, 2.6 - DZ, 170, 10, 60, (1280, 577)),
+    "vo_sv_n_160z": ak.sv_cam(-19.3, 36.4, 2.6 - DZ, 160, 12, 40, (1280, 577)),
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 36.0 * 700 / 90), (768, 768)),
 }
 LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark"}
@@ -45,7 +46,8 @@ LOW = [(-13.5, 24.0), (-8.68, 16.21), (6.0, 11.0), (11.0, 3.0), (13.0, -3.0), (1
        (10.79, 14.07), (0.85, 32.34)]
 LINK = [(-10.16, -11.81), (-15.8, -0.9), (-29.61, -8.69), (-23.65, -19.43)]
 
-# z 0 = 1109.02 m asl (LiDAR datum + 0.4, N plaza floor level); ground +0.4 N to -0.5 E.
+# Heights in this file are above 1109.02 m asl (LiDAR datum + 0.4, N plaza floor level); ground +0.4 N to
+# -0.5 E. build() lowers the model by DZ so z 0 = 1108.4 m asl, the viewer base (data/terrain.json).
 Z_G = -0.7                        # walls start below the lowest grade
 Z_LOW, Z_LINK = 7.8, 8.1          # parapet tops [lidar 8.2 / 8.5 above datum]
 Z_FLARE, Z_HALL = 8.8, 9.7        # hall wall top / flared fascia top [lidar 10.1]
@@ -137,14 +139,37 @@ def build():
     ak.prism(K, mk.rect(18.5, -17.0, 1.6, 1.2, 30), Z_LOW - 0.4, Z_LOW + 0.5, "cf_rooftop_mech",
              "cf_rooftop_mech", tag="hi")
     ak.prism(K, mk.rect(-2.0, 24.0, 1.0, 1.0), Z_LOW - 0.4, Z_LOW + 0.25, COPE, "cf_metal_dark", tag="hi")
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so its old z 0 meets it (as ENB)."""
+    obj.location.z += DZ
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -DZ                     # render ground at the old z 0
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Craigie Hall Block G (University Theatre)", storeys=2,
                   footprint="plan floor 01 outline (data/layout.json); OSM way/4976659 University Theatre (ODbL) cross-check, IoU ~0.88",
-                  notes="NE faces abut TFDL, SW link wall abuts CHF; roof levels from NRCan HRDEM 2020 LiDAR")
+                  notes="NE faces abut TFDL, SW link wall abuts CHF; roof levels from NRCan HRDEM 2020 LiDAR; z 0 = 1108.4 m asl (viewer base)")
 
 
 if __name__ == "__main__":

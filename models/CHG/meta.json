@@ -4,10 +4,10 @@
     51.0770468,
     -114.1302109
   ],
-  "height_m": 10.2,
+  "height_m": 10.82,
   "triangles": 836,
-  "bytes": 27440,
-  "bytes_with_texture": 117106,
+  "bytes": 27392,
+  "bytes_with_texture": 117058,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_board",
@@ -21,8 +21,8 @@
     "md": {
       "file": "CHG_md.glb",
       "triangles": 730,
-      "bytes": 23968,
-      "bytes_with_texture": 113634,
+      "bytes": 23996,
+      "bytes_with_texture": 113662,
       "draw_calls": 5,
       "materials": [
         "cf_concrete_board",
@@ -35,8 +35,8 @@
     "lo": {
       "file": "CHG_lo.glb",
       "triangles": 488,
-      "bytes": 17176,
-      "bytes_with_texture": 93556,
+      "bytes": 17120,
+      "bytes_with_texture": 93500,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_board",
@@ -51,5 +51,5 @@
   "name": "Craigie Hall Block G (University Theatre)",
   "storeys": 2,
   "footprint": "plan floor 01 outline (data/layout.json); OSM way/4976659 University Theatre (ODbL) cross-check, IoU ~0.88",
-  "notes": "NE faces abut TFDL, SW link wall abuts CHF; roof levels from NRCan HRDEM 2020 LiDAR"
+  "notes": "NE faces abut TFDL, SW link wall abuts CHF; roof levels from NRCan HRDEM 2020 LiDAR; z 0 = 1108.4 m asl (viewer base)"
 }

@@ -19,6 +19,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/ (ref1_qyd_aerial.jpg)
+DZ = -0.27                       # viewer base - height datum below (m)
 
 
 def closer(fit, c=(5.0, 3.0, 10.0), dist=400.0):
@@ -44,10 +45,10 @@ CAMERAS = {
 # hips in vo_sv1 (user photo spheres are placed by hand).
 SV = (1280, 577)
 VIEWS = {
-    "vo_sv1": ak.sv_cam(31.3, 16.5, 2.95, 260, 5, 90, SV),    # E lawn: NE wall, link, drum
-    "vo_sv1b": ak.sv_cam(31.3, 16.5, 2.95, 215, 8, 90, SV),   # E lawn looking SW
-    "vo_svn1": ak.sv_cam(2.3, 34.67, 2.71, 180, 5, 90, SV),     # N entrance canopy from the loop road
-    "vo_svs1": ak.sv_cam(4.73, -34.15, 2.61, 0, 5, 90, SV),     # S wings from the S path
+    "vo_sv1": ak.sv_cam(31.3, 16.5, 2.95 - DZ, 260, 5, 90, SV),    # E lawn: NE wall, link, drum
+    "vo_sv1b": ak.sv_cam(31.3, 16.5, 2.95 - DZ, 215, 8, 90, SV),   # E lawn looking SW
+    "vo_svn1": ak.sv_cam(2.3, 34.67, 2.71 - DZ, 180, 5, 90, SV),     # N entrance canopy from the loop road
+    "vo_svs1": ak.sv_cam(4.73, -34.15, 2.61 - DZ, 0, 5, 90, SV),     # S wings from the S path
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 315.0), (768, 768)),   # vs refs/view_only/vo_esri_z20.jpg
 }
 LO_MERGE = {"cf_glass_clear": "cf_ribbed_dark", "cf_mullion_black": "cf_ribbed_dark", "cf_cedar": "cf_brick_buff",
@@ -56,8 +57,9 @@ LO_MERGE = {"cf_glass_clear": "cf_ribbed_dark", "cf_mullion_black": "cf_ribbed_d
 # -------------------------------------------------------------------- BUILD ----
 # Reeve Theatre (1981, Hugh McMillan Architect). One-storey buff-brick base with a dark ribbed fascia,
 # a tall brick SW wing, and the theatre drum: steep dark ribbed-metal facets up to a light ridged roof.
-# z = 0 is 1108.67 m asl (LiDAR datum + 0.33 m, N entrance level), the same as CHE's z = 0, so the
-# CHE-RT link meets at the same heights. Heights: NRCan HRDEM 1 m LiDAR (2020) [lidar].
+# Heights in this file are above 1108.67 m asl (LiDAR datum + 0.33 m, N entrance level), as CHE's heights,
+# so the CHE-RT link meets at the same heights. Heights: NRCan HRDEM 1 m LiDAR (2020) [lidar]. build()
+# lowers the model by DZ so z 0 = 1108.4 m asl, the viewer base (data/terrain.json).
 Z0 = -0.5                       # walls start below the lowest grade (SW -0.4)
 Z_BRICK = 2.9                   # brick top, dark ribbed fascia above [seen sv1, svs1]
 Z_ROOF = 3.85                   # base roof, LiDAR 4.1-4.2 m over datum [lidar]; same as the CHE link roof
@@ -282,14 +284,37 @@ def build():
                 seams(K, x, y, w, d, -3.0, Z_WING + h)                # 3 panels [sat]
     for x, y, w, d in BASE_UNITS:
         ak.prism(K, mk.rect(x, y, w, d), Z_ROOF, Z_ROOF + 0.7, "cf_ribbed_silver", "cf_ribbed_silver", tag="hi")
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so its old z 0 meets it (as ENB)."""
+    obj.location.z += DZ
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= DZ
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = -DZ                     # render ground at the old z 0
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Reeve Theatre", storeys=1, osm_link="way/35961860 (RT half)",
                   notes="Heights and drum roof planes from NRCan HRDEM LiDAR (2020); facades from UC Geospatial "
-                        "Street View (Jun-Jul 2026) on the N, E and S; W wall is the party wall with RC.")
+                        "Street View (Jun-Jul 2026) on the N, E and S; W wall is the party wall with RC. z 0 = 1108.4 m asl (viewer base).")
 
 
 if __name__ == "__main__":
