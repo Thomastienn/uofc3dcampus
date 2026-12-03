@@ -62,12 +62,13 @@ def check_variants(variants, kinds, family):
             raise ValueError(f"bad variant {v}")
 
 
-def check_frame(corners, name):
-    """Origin on the ground at the footprint (bbox) centre: lowest point at z = 0, centre near the origin."""
+def check_frame(corners, name, centred=True):
+    """Origin on the ground at the footprint (bbox) centre: lowest point at z = 0, centre near the origin.
+    centred=False (a pivot kind: lamp arm, flag, a part placed at another model's origin) checks z only."""
     xs, ys, zs = zip(*corners)
     size = max(max(xs) - min(xs), max(ys) - min(ys))
     c = ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2)
-    if abs(min(zs)) > 0.01 or math.hypot(*c) > 0.15 * size:
+    if abs(min(zs)) > 0.01 or (centred and math.hypot(*c) > 0.15 * size):
         raise ValueError(f"{name}: origin off the ground centre (min z {min(zs):.3f}, bbox centre {c})")
 
 
@@ -108,9 +109,10 @@ def overview(grid, path):
     mk.render(path, ((-0.25 * R, cy - R, 0.35 * R), (0, cy, 0.3 * h), 35.0), (960, 540))
 
 
-def run(here, kinds, variants, family=None, render=True):
+def run(here, kinds, variants, family=None, render=True, pivots=()):
     """kinds: {kind: draw(P)}. Writes <kind>.glb / _md / _lo, variants.json, <family>.blend (collection per
-    kind, child collections <kind>_hi/_md/_lo, opens on hi) and renders/overview.png. Raises if over budget."""
+    kind, child collections <kind>_hi/_md/_lo, opens on hi) and renders/overview.png. Raises if over budget.
+    pivots: kinds whose origin is a pivot, not the bbox centre (check_frame centred=False)."""
     family = family or os.path.basename(os.path.normpath(here)).lstrip("_")
     check_variants(variants, kinds, family)
     ak.reset()
@@ -129,7 +131,7 @@ def run(here, kinds, variants, family=None, render=True):
                 bpy.data.materials.remove(old)
             scene.collection.objects.unlink(obj)
             collection(f"{kind}_{tier}", kc).objects.link(obj)
-            check_frame(obj.bound_box, obj.name)
+            check_frame(obj.bound_box, obj.name, kind not in pivots)
             b = check_glb(mk.export_glb(obj, glb_path(here, kind, tier)), family, tier)
             report.setdefault(kind, {})[tier] = (b["triangles"], b["bytes"])
             row.append(obj)
@@ -166,6 +168,7 @@ def _selfcheck():
     check_frame(car, "car")
     assert _raises(check_frame, [(x, y + 2, z) for x, y, z in car], "shifted")
     assert _raises(check_frame, [(x, y, z + 0.3) for x, y, z in car], "floating")
+    check_frame([(x, y + 2, z) for x, y, z in car], "pivot", centred=False)
     with tempfile.TemporaryDirectory() as d:                 # budget raises on a glb over the tier limit
         f = os.path.join(d, "x.glb")
         mk.write_glb(f, {"meshes": [{"primitives": [{"indices": 0}]}], "accessors": [{"count": 3 * 41}]}, b"")

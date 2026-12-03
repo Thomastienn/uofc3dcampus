@@ -26,7 +26,8 @@ of `modelkit.py` (Builder, shared trim material, AO bake, Draco export, `mk.budg
   `"scale": [min, max]`. Every built kind must be listed exactly once (`pk.check_variants`).
 - Frame: Blender +X right, +Y back, +Z up, metres; origin on the ground at the footprint centre
   (`pk.check_frame`: lowest point z = 0, bbox centre within 15 % of the size); the front points
-  -Y (three.js +z). Exception: a C-Train car lies along +X.
+  -Y (three.js +z). Exception: a C-Train car lies along +X. Kinds passed as `pk.run(..., pivots=...)`
+  keep their origin at a pivot (a pole under a lamp arm or flag, another model's origin) and skip the centre test.
 - Vehicles: the paint is the near-white `white` swatch with no tint; the viewer multiplies the
   whole model by the instance colour, so glass, tyres and trim must be dark to stay dark.
   Fixed-livery kinds (bus, taxi) are coloured in the model and use a white instance colour
