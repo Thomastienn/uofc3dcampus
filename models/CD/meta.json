@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 2,
   "osm": "way/25619413",
+  "lods": {
+    "md": {
+      "file": "CD_md.glb",
+      "triangles": 7468,
+      "bytes": 131052,
+      "bytes_with_texture": 291184,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CD_lo.glb",
+      "triangles": 2898,
+      "bytes": 51808,
+      "bytes_with_texture": 211940,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Cascade Hall",
   "ground_floor_z": -1.15,
   "notes": "OSM: 5 levels, 20 m. Faces other than the south entrance front are partly inferred. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
