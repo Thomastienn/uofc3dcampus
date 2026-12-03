@@ -21,7 +21,7 @@ from pathlib import Path
 from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_graph import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
+from nav_geometry import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
