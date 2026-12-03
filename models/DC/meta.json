@@ -23,5 +23,23 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/25603078",
+  "lods": {
+    "md": {
+      "file": "DC_md.glb",
+      "triangles": 1052,
+      "bytes": 16896,
+      "bytes_with_texture": 177028,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "DC_lo.glb",
+      "triangles": 1052,
+      "bytes": 16896,
+      "bytes_with_texture": 177028,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "notes": "Irregular octagon from the OSM way edge lines plus wing and annexes (IoU 0.987 vs OSM); drum from Esri satellite; height from City of Calgary 3D Buildings struct 1383020; F01 plan sheet within ~0.4 m of OSM, unused."
 }
