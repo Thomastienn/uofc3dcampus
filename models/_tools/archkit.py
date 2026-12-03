@@ -16,6 +16,8 @@ import numpy as np
 
 import modelkit as mk
 from archgeo import *  # noqa: F401,F403  (the geometry API: Kit, Wall, walls, punched, curtain, ...)
+from archshapes import *  # noqa: F401,F403  (circle, half_round, stadium, loft, dome, vault, cylinder, ...)
+from archcams import overview, sv_cam  # noqa: F401
 
 try:
     import bmesh
@@ -124,8 +126,11 @@ def to_blender(K):
         me.from_pydata(verts, [], polys)
         me.uv_layers.new(name="UVMap")
         col = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
-        tint = [mk.lin(c) for c in K.tint.get(mat, (1, 1, 1))]
-        col.data.foreach_set("color", np.tile([*tint, 1.0], len(me.loops)).astype(np.float32))
+        tint = K.tint.get(mat, (1, 1, 1))
+        shades = K.cols.get((tag, mat), [])
+        shades = shades + [(1, 1, 1)] * (len(faces) - len(shades))    # faces appended to K.parts directly
+        rgba = [[mk.lin(t * s) for t, s in zip(tint, sh)] + [1.0] for sh in shades]
+        col.data.foreach_set("color", np.repeat(np.array(rgba, np.float32), [len(f) for f in faces], 0).ravel())
         me.color_attributes.active_color_name = "Col"
         me.materials.append(material(mat))
         bm = bmesh.new()
@@ -260,9 +265,12 @@ def budget(path, tier):
 
 
 # ------------------------------------------------------------- pipeline ----
-def run(K, code, out, outlines, refs=0, lo_merge=None, cameras=None, render=True, ao=True, **extra):
+def run(K, code, out, outlines, refs=0, lo_merge=None, cameras=None, render=True, ao=True, views=None, **extra):
     """Kit -> <CODE>.blend, <CODE>.glb (hi), <CODE>_md.glb, <CODE>_lo.glb, meta.json, renders/.
-    cameras: name -> ((loc, target, lens) or mk.fit_camera dict, (w, h)). Raises if over budget."""
+    cameras: name -> ((loc, target, lens) or mk.fit_camera dict, (w, h)), rendered to renders/<name>.png;
+    "overview" (default ak.overview(K)) goes to renders/overview.jpg. views: view-only cameras, rendered
+    to renders/view_only/<name>.png only when named in env MK_CAMS=name1,name2 (which also limits
+    `cameras` to those names). Raises if over budget."""
     reset()
     to_blender(K)
     show_tier("hi")                                # the .blend opens on the hi tier
@@ -278,10 +286,15 @@ def run(K, code, out, outlines, refs=0, lo_merge=None, cameras=None, render=True
             "refs": refs, "osm": (outlines.get("osm") or {}).get("id"), **extra}
     with open(os.path.join(out, "meta.json"), "w") as f:
         json.dump(meta, f, indent=2)
+    want = set(filter(None, os.environ.get("MK_CAMS", "").split(","))) or None
+    cams = {"overview": (overview(K), (640, 480)), **(cameras or {})}
+    todo = [(n, c, "overview.jpg" if n == "overview" else f"{n}.png") for n, c in cams.items() if not want or n in want]
+    todo += [(n, c, f"view_only/{n}.png") for n, c in (views or {}).items() if want and n in want]
     if render:
         show_tier("hi")
         mk.render_setup()
-        mk.render(os.path.join(out, "renders", "overview.png"), mk.overview_cam(outlines, height))
-        for name, (cam, size) in (cameras or {}).items():
-            mk.render(os.path.join(out, "renders", f"{name}.png"), cam, size)
+        fmt = bpy.context.scene.render.image_settings
+        for name, (cam, size), f in todo:
+            fmt.file_format, fmt.quality = ("JPEG", 85) if f.endswith(".jpg") else ("PNG", fmt.quality)
+            mk.render(os.path.join(out, "renders", f), cam, size)
     return meta

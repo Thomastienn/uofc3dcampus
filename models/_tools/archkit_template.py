@@ -19,7 +19,8 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # committable reference photos in refs/
-CAMERAS = {}                     # name -> ((loc, target, lens) or mk.fit_camera dict, (w, h))
+CAMERAS = {}                     # name -> ((loc, target, lens) or mk.fit_camera dict, (w, h)); committable photos
+VIEWS = {}                       # same, view-only photos: rendered to renders/view_only/ when named in MK_CAMS
 LO_MERGE = {"cf_trim_dark": "cf_brick_red", "cf_glass_spandrel": "cf_glass_blue"}   # lo tier: at most 3 materials
 
 # -------------------------------------------------------------------- BUILD ----
@@ -44,7 +45,8 @@ def build():
     w[1].quad(K, "lo", "cf_brick_red", 0, w[1].L, ROOF, TOP)   # parapet band above the curtain wall
     w[3].quad(K, "lo", "cf_brick_red", 0, w[3].L, 0, TOP)       # blank wall
     for side in (0, 2):
-        ak.piers(K, w[side], [0.35, w[side].L - 0.35], 0.7, 0, TOP - 0.1, 0.2, "cf_brick_red")
+        with K.tinted((0.8, 0.78, 0.76)):                     # piers a shade darker, same material
+            ak.piers(K, w[side], [0.35, w[side].L - 0.35], 0.7, 0, TOP - 0.1, 0.2, "cf_brick_red")
         ak.band(K, w[side], STOREY - 0.3, STOREY, 0.08, "cf_concrete_grey", 0.7, w[side].L - 0.7)
     ak.parapet(K, ring, ROOF, TOP - ROOF, "cf_brick_red", "cf_trim_dark", "cf_roof_gravel")
     ak.prism(K, mk.rect(2, 1, 5, 3), ROOF, ROOF + 2.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
@@ -53,7 +55,7 @@ def build():
 
 
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render)
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS)
 
 
 if __name__ == "__main__":

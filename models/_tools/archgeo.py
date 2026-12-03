@@ -17,6 +17,7 @@ LOD tags (one per face; a tier draws the tags listed in archkit.TIERS):
 
 import math
 from collections import defaultdict
+from contextlib import contextmanager
 
 TAGS = ("lo", "md", "hi", "lo_only")
 SPANDREL = "cf_glass_spandrel"
@@ -34,11 +35,23 @@ def newell(pts):
 
 class Kit:
     """Faces grouped by (tag, material). `tint[material] = (r, g, b)` darkens that material on this
-    building only (sRGB multiplier <= 1, stored in vertex colour COLOR_0 with the baked AO)."""
+    building only; `with K.tinted((r, g, b)):` darkens just the faces added inside it, on top
+    (sRGB multipliers <= 1, stored in vertex colour COLOR_0; the baked AO multiplies on top)."""
 
     def __init__(self):
         self.parts = defaultdict(list)
+        self.cols = defaultdict(list)                  # per-face sRGB multiplier, parallel to parts
         self.tint = {}
+        self.shade = (1.0, 1.0, 1.0)
+
+    @contextmanager
+    def tinted(self, rgb):
+        """Faces added inside get this multiplier (nested blocks multiply): two shades of one material."""
+        old, self.shade = self.shade, tuple(a * b for a, b in zip(self.shade, rgb))
+        try:
+            yield
+        finally:
+            self.shade = old
 
     def face(self, tag, mat, pts, facing=None):
         assert tag in TAGS, tag
@@ -49,6 +62,7 @@ class Kit:
         if facing is not None and sum(a * b for a, b in zip(n, facing)) < 0:
             pts = pts[::-1]
         self.parts[(tag, mat)].append(pts)
+        self.cols[(tag, mat)].append(self.shade)
 
     def poly(self, tag, mat, ring2d, z, up=True):
         self.face(tag, mat, [(x, y, z) for x, y in ring2d], (0, 0, 1 if up else -1))
@@ -309,6 +323,10 @@ def _selfcheck():
     parapet(K, sq, 8, 1, "wall", "cope", "roof")
     pitched(K, sq, 9, 3, "tile", "wall", hip=True)
     assert abs(K.top(("lo",)) - 12) < 1e-9
+    with K.tinted((0.5, 1, 1)), K.tinted((1, 0.5, 1)):
+        K.poly("lo", "roof", sq, 13)
+    assert K.cols[("lo", "roof")][-1] == (0.5, 0.5, 1) and K.shade == (1, 1, 1)
+    assert all(len(K.cols[k]) == len(fs) for k, fs in K.parts.items())
     print("archgeo self-check ok:", {f"{t}.{m}": len(fs) for (t, m), fs in sorted(K.parts.items())})
 
 
