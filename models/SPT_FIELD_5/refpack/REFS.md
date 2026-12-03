@@ -5,16 +5,14 @@
 | Item | Value | Mark |
 |---|---|---|
 | Pitch outline | way/189431067 (Field 5, sport=soccer, lit=yes) | [osm] |
-| Goals | one full-size portable goal (7.32 x 2.44 m, 2 m deep at the ground, top stays to 0.8 m) centred on each short edge of the OSM outline, mouth into the pitch | [inferred] |
+| Goals | one full-size portable goal (7.32 x 2.44 m, 2 m deep at the ground, top stays to 0.8 m) per end, mouth into the pitch. East: on the painted goal line, lat 51.0763953 lon -114.1396629, 7.8 m inside the OSM east edge. West: on the midpoint of the OSM west edge (the aerial puts it ~2 m further west, off the drawn fill) | [aerial] east [osm] west |
 | Goal size | frames on the aerial measure ~7.5 m wide = full-size goals | [aerial] |
 | Frame | white square tubes, no net | [inferred] |
 
-On the aerial a full-size goal stands ~7 m inside the east edge (mouth west) and a frame stands at
-the west edge.
-
 The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
-0.91 m under the terrain) with no line markings, so the goals sit on the drawn ends rather than where
-the aerial caught them. Goals are portable: their real position changes with the season.
+0.91 m under the terrain) with no line markings. The painted pitch on the aerial is shorter than the
+OSM outline, so the east goal stands inside the drawn east end. The aerial east goal is ~3 m deep at
+the ground; the model keeps 2 m. Goals are portable: their real position changes with the season.
 
 ## Light poles
 
