@@ -21,7 +21,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
   const y = baseY(b.id, entry.center[0], entry.center[1]);
   const pad = new THREE.Group(); // the plan's ground (roads, neighbours) at the building's ground floor
   pad.position.y = y;
-  addAll(pad, head.ground.map((p) => mesh(buf, body, p)));
+  addAll(pad, head.ground.map((p) => mesh(buf, body, p, true)));
   ground.add(pad);
   const group = new THREE.Group();
   group.position.y = y;

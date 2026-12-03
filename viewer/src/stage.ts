@@ -6,6 +6,7 @@ import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { apart, grow } from "./map/declutter";
 import { terrain, type TerrainFile } from "./map/terrain";
 import { post } from "./post";
+import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky } from "./sky";
@@ -68,7 +69,8 @@ export function stage(app: HTMLElement) {
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
-  scene.add(new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2));
+  const hemi = new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
   // ~38 degrees up: longer shadows show building height
   sun.position.set(-300, 280, 200);
@@ -79,7 +81,7 @@ export function stage(app: HTMLElement) {
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
   bakeSky(renderer, sun.position);
-  // ground fills are unlit (MeshBasicMaterial), so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
+  // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3 }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
@@ -95,7 +97,8 @@ export function stage(app: HTMLElement) {
     shadowCatcher.geometry.dispose();
     shadowCatcher.geometry = g;
     // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it
-    const hills = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (land.material as THREE.MeshBasicMaterial).color }));
+    const hills = new THREE.Mesh(g, litGround({ color: LAND }));
+    hills.receiveShadow = true;
     hills.position.y = -1;
     ground.add(hills);
   }
@@ -104,9 +107,20 @@ export function stage(app: HTMLElement) {
   scene.add(ground);
   // base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting.
   // Coloured as unmapped ground (verges, lawns the map has no area for), not the haze, so a gap does not look like a hole
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd9dfcc, depthWrite: false }));
+  const LAND = 0xd9dfcc;
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), litGround({ color: LAND, depthWrite: false }));
+  land.receiveShadow = true;
   land.renderOrder = -1;
   ground.add(land);
+  /** High lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky: sunlit ground
+   *  about as bright as the flat colour, shade and shadows deeper. Lower levels keep the flat map look. */
+  function look(high: boolean) {
+    lightGround(high);
+    shadowCatcher.visible = !high;
+    hemi.intensity = high ? 1.1 : 2.2;
+    sun.intensity = high ? 3.3 : 1.6;
+  }
+  look(level === "high");
 
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
@@ -135,6 +149,7 @@ export function stage(app: HTMLElement) {
   /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
   function setLevel(l: Level) {
     level = l;
+    look(l === "high");
     for (const f of levelChanged) f(l);
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
@@ -205,7 +220,7 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
-        if (!dirty) return void (rendered = false);
+        if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);
         rendered = true;
