@@ -4,10 +4,10 @@
     51.0762834,
     -114.1308586
   ],
-  "height_m": 14.58,
-  "triangles": 941,
-  "bytes": 31432,
-  "bytes_with_texture": 132118,
+  "height_m": 14.7,
+  "triangles": 1475,
+  "bytes": 43600,
+  "bytes_with_texture": 144286,
   "draw_calls": 8,
   "materials": [
     "cf_brick_buff",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "RT_md.glb",
-      "triangles": 831,
-      "bytes": 28548,
-      "bytes_with_texture": 129234,
+      "triangles": 873,
+      "bytes": 30052,
+      "bytes_with_texture": 130738,
       "draw_calls": 8,
       "materials": [
         "cf_brick_buff",

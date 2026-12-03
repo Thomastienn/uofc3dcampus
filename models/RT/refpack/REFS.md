@@ -62,13 +62,29 @@ LiDAR wins.
 - **SW wing S and W walls** [seen S]: tall buff brick, light tan ribbed frieze; W wall [inferred].
 - **W**: party walls with RC (OSM vertices (-15.85, -6.52) to (-14.71, 21.36)); no RT facade.
   The W drum facet foot runs over RC's roof.
-- **Drum facets** [seen E, S]: steep dark ribbed metal, vertical ribs.
+- **Drum facets** [seen E, S]: steep dark ribbed metal, vertical ribs (texture, not geometry); hip
+  flashings (md) [seen sv1, sv1b, sat]; dark trim round the roof edge (hi) [sat band, sv1 lip].
+
+## hi / md detail
+
+| Item | Tier | Mark |
+|---|---|---|
+| Hip flashing caps on the drum (not at the two ridge kinks) | md | [seen sv1, sat] |
+| Drum roof-edge trim, 0.3 m | hi | [sat dark band]; profile [inferred] |
+| Metal cap over the dark fascia and the wing frieze | hi | [seen svs1] |
+| Exposed concrete footing at grade on brick walls, to 0.25 m (wing 0.1 m) | hi | [seen svs1 SE wall]; on the other walls [inferred] |
+| Wall louvre with a hood on the wing S wall, x -3.5, 0.9 x 0.7 m at 2.65-3.35 m | hi | [seen svs1, placed by sv_cam match] |
+| Dark kerb under the NE corridor glass, to 0.35 m | hi | [seen sv1] |
+| Drum hatches: curb, overhanging lid, big ones in 3 panels; brown wing unit in 3 panels | hi | [sat]; lid overhang [inferred] |
+
+Not modelled: the "REEVE THEATRE" letters (signage), red fire connections, a small sign, a
+possible mid rail in the corridor glass (reads as a reflection; CHE's link half has none).
 
 ## Known gaps
 
 - Facet slope uses one run (3.1 m) everywhere except where clipped on the E.
 - Entrance glazing rhythm, canopy depth and post count are approximate (trees).
-- No signage text, downspouts or facet hip flashings.
+- No signage text or downspouts (none seen).
 
 ## Materials
 
