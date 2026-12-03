@@ -5,9 +5,9 @@
     -114.1294343
   ],
   "height_m": 32.0,
-  "triangles": 246,
-  "bytes": 7248,
-  "bytes_with_texture": 167380,
+  "triangles": 270,
+  "bytes": 7608,
+  "bytes_with_texture": 167740,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
