@@ -10,11 +10,11 @@ Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json
 import math
 import os
 import random
-import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 from lettering import letters  # noqa: E402
 
@@ -120,10 +120,11 @@ def build():
 
     # Pilasters [plan: F02/F03 wall notches every 12 m from u = 8.9].
     bay = [8.9 + 12 * k for k in range(6)]
-    pilasters(nw, bay)
-    pilasters(se, bay)
-    pilasters(ne, [11.9, 23.8, 35.7])
-    pilasters(sw, [11.9, 23.8, 35.7])
+    with mt.tier(B, "md"):
+        pilasters(nw, bay)
+        pilasters(se, bay)
+        pilasters(ne, [11.9, 23.8, 35.7])
+        pilasters(sw, [11.9, 23.8, 35.7])
 
     # Atrium skylight: glazed gable over v 0..11.9 along the whole length [plan F03/F04 holes].
     h = LEN / 2 - 0.3
@@ -142,12 +143,14 @@ def build():
     for u in (44.0, 57.8):
         tbox(se, u - 0.55, u + 0.55, 0.0, 5.3, 2.1, 3.2, RED)
         for z in (3.6, 5.0):
-            tbox(se, u - 0.1, u + 0.1, z, z + 0.15, 0.6, 2.1, RED)
+            with mt.tier(B, "md"):
+                tbox(se, u - 0.1, u + 0.1, z, z + 0.15, 0.6, 2.1, RED)
     se.box(47.6, 54.8, 3.6, 5.2, 0.03, 0.6, "grey_dark")      # HASKAYNE sign box       # HASKAYNE sign box
 
     # name on the NE (east) face, second-storey band, with the small red square [2026 survey]
-    letters(B, "Scurfield Hall", ne.p(17.9, 0.03, 4.45), 0.55, right=ne.d, tint=GREY_INK, max_w=9.0)
-    letters(B, "Haskayne School of Business", ne.p(17.9, 0.03, 3.7), 0.34, right=ne.d, tint=GREY_INK, max_w=9.0)
+    with mt.tier(B, "hi"):
+        letters(B, "Scurfield Hall", ne.p(17.9, 0.03, 4.45), 0.55, right=ne.d, tint=GREY_INK, max_w=9.0)
+        letters(B, "Haskayne School of Business", ne.p(17.9, 0.03, 3.7), 0.34, right=ne.d, tint=GREY_INK, max_w=9.0)
     ne.quad(12.7, 13.2, 4.45, 4.95, "white", off=0.03, tint=RED)
 
     return mk.finish(B, CODE)
@@ -157,9 +160,8 @@ def build():
 def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))["keep_blend"](OUT)
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
+    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
