@@ -22,7 +22,7 @@ const atmLook = (name: string): [string, number, number] =>
 /** Footprint [across, deep] of each model, m. counter and fascia are 1 m modules stretched across. */
 export const SIZE: Record<string, [number, number]> = {
   counter: [1, 0.7], fascia: [1, 0.1], kitchen: [1.8, 0.65], coffee: [1.8, 0.65], desk: [1.8, 1.25], table: [1.7, 1.7],
-  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], ...FOOD_SIZE, ...BOOK_SIZE,
+  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], copier: [0.65, 0.7], ...FOOD_SIZE, ...BOOK_SIZE,
 };
 
 interface Space { id: string; kind: string; poly: Point[] }
