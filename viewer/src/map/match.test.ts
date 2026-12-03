@@ -1,22 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EXACT, INSIDE, LETTERS, matchScore, ranked, START, WORD } from "./match.ts";
+import { matchScore, ranked } from "./match.ts";
 
-test("matchScore: whole, start, word start, inside, letters in order", () => {
-  assert.equal(matchScore("es", "ES"), EXACT);
-  assert.equal(matchScore("earth", "Earth Sciences"), START);
-  assert.equal(matchScore("sciences", "Earth Sciences"), WORD);
-  assert.equal(matchScore("es", "Biological Sciences"), INSIDE);
-  assert.equal(matchScore("machall", "MacEwan Hall"), LETTERS);
-  assert.equal(matchScore("Mac Hall", "MacEwan Hall"), LETTERS);
-  assert.equal(matchScore("carls", "Carl's Jr."), START);
-  assert.equal(matchScore("stor", "Stör"), EXACT);
-  assert.equal(matchScore("ewh", "MacEwan Hall"), 0, "letters must start at a word");
-  assert.equal(matchScore("mh", "MacEwan Hall"), 0, "letters need 3+");
+const top = (q: string, names: string[]) => ranked(names, (n) => matchScore(q, n));
+
+test("matchScore: letters in order, any case or accent, every word of the query", () => {
+  assert.ok(matchScore("machall", "MacEwan Hall") > 0);
+  assert.ok(matchScore("hall mac", "MacEwan Hall") > 0);
+  assert.ok(matchScore("carls", "Carl's Jr.") > 0);
+  assert.ok(matchScore("stor", "Stör") > 0);
+  assert.equal(matchScore("hall zz", "MacEwan Hall"), 0);
+  assert.equal(matchScore("lab", "Hall"), 0);
   assert.equal(matchScore(" ", "MacEwan Hall"), 0);
 });
 
-test("ranked: best first, ties in order, capped", () => {
-  const names = ["Biological Sciences", "Social Sciences", "Earth Sciences", "ES", "Administration"];
-  assert.deepEqual(ranked(names, (n) => matchScore("es", n), 3), ["ES", "Biological Sciences", "Social Sciences"]);
+test("ranking: tight and word-start matches beat scattered ones", () => {
+  assert.deepEqual(top("lot", ["Life Sciences Innovation Hub", "Lot 10"]), ["Lot 10", "Life Sciences Innovation Hub"]);
+  assert.deepEqual(top("es", ["Energy Resources Research Building", "Biological Sciences", "Earth Sciences", "ES"])[0], "ES");
+  assert.deepEqual(top("eng", ["Energy Environment Experiential Learning", "Engineering Block A"])[0], "Engineering Block A");
+  assert.deepEqual(top("eng", ["Engineering Block A", "ENG"])[0], "ENG", "a tie goes to the shorter");
+  assert.deepEqual(top("tfdl", ["Taylor Family High Density Library", "TFDL"])[0], "TFDL");
+});
+
+test("ranked: drops misses, ties keep their order, capped", () => {
+  assert.deepEqual(ranked(["Lot 2", "Lot 1", "Hall"], (n) => matchScore("lot", n), 1), ["Lot 2"]);
 });
