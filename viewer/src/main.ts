@@ -84,7 +84,7 @@ const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 ui.set({ dev });
 const layer = (l: Layer) => ui.get().layers[l];
-/** Progress text while loading or rendering; "" hides it. */
+/** Progress text while a floor plan renders; "" hides it. */
 const status = (loading: string) => ui.set({ loading });
 
 function setVisible(name: string, on: boolean) {
@@ -285,13 +285,14 @@ async function main() {
       console.error(b.id, err); // one bad file must not stop the campus from loading
     }
     redraw(); // also on failure: its ground patches may be in
-    status(`Loading buildings ${++done} of ${entries.length}`);
+    ui.set({ boot: { done: ++done, total: entries.length } });
   });
+  ui.set({ boot: { done, total: entries.length } });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
-  status("");
+  ui.set({ boot: null });
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
@@ -332,4 +333,4 @@ bind({
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });
-main().then(st.measure, (e) => (console.error(e), ui.set({ loading: "", error: `The campus failed to load: ${e}` })));
+main().then(st.measure, (e) => (console.error(e), ui.set({ boot: null, error: `The campus failed to load: ${e}` })));
