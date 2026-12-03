@@ -18,3 +18,4 @@ Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
 | https://www.ucalgary.ca/ancillary/residence/live-us/places-live/graduate/crowsnest-hall (hero photo) | University of Calgary | Both slabs from the SE: east ends, accent bands, base, heights |
 | Esri World Imagery tiles, zoom 20 | Esri, Maxar and partners | Roof ducts, east roof bays, link and pod |
 | KartaView photos 105705957, 51943522 | KartaView contributors | Cross-check of colours (not committed) |
+| Apple Look Around (maps.apple.com web page), Collegiate Blvd south of the hall | Apple | South entrance passage and ramp (view only, nothing stored) |
