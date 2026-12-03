@@ -4,23 +4,56 @@
     51.080514,
     -114.132644
   ],
-  "height_m": 15.1,
-  "triangles": 162,
-  "bytes": 4508,
-  "bytes_with_texture": 164640,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 18.6,
+  "triangles": 2894,
+  "bytes": 57096,
+  "bytes_with_texture": 120702,
+  "draw_calls": 8,
+  "materials": [
+    "cf_aggregate",
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_roof_grey",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "END_md.glb",
+      "triangles": 2036,
+      "bytes": 45452,
+      "bytes_with_texture": 109058,
+      "draw_calls": 8,
+      "materials": [
+        "cf_aggregate",
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_roof_grey",
+        "cf_roof_white",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "END_lo.glb",
+      "triangles": 772,
+      "bytes": 18628,
+      "bytes_with_texture": 64500,
+      "draw_calls": 3,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_metal_silver"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
-  "osm": "way/270493218"
+  "osm": "way/270493218",
+  "name": "Engineering Block D",
+  "storeys": 4,
+  "notes": "B1 exposed on N and W; serrated precast N face; W face overclad in blue ribbed metal"
 }

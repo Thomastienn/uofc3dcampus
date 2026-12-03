@@ -1,68 +1,76 @@
 # END reference pack
 
 Engineering Block D, Schulich School of Engineering, University of Calgary. 1960s block of the
-original engineering complex (concrete panelling installed on Blocks C and D in 1966, UCalgary
-news). Three storeys (F01-F03) over B1, which stands above grade on the N and W faces, and a partial B2. Neighbours: ENE abuts the
-south face, ENG (2016) and ENC stand against the east face, CCIT's link meets the west face at
-y -1.3..2.4 (modelled by CCIT). The north face and most of the west face are free.
+original engineering complex (concrete panelling on Blocks C and D in 1966, UCalgary news). B1 shows
+above grade on the N and W, then three storeys F01-F03. Neighbours: ENE abuts the S face (x > -3.2),
+ENG and ENC stand against the E face, CCIT's link meets the W face at y -1.3..2.4 (modelled by CCIT).
+The N face (parking lot) and the W face (service lane) are the visible ones.
 
-Marks: **[seen]** in a listed photo (all view-only: vo = view_only/), **[plan]** from plans,
-**[inferred]** deduced, not seen.
+Marks: **[seen]** in a listed photo (all view-only), **[lidar]** NRCan HRDEM, **[sat]** Esri,
+**[plan]** UCalgary plans, **[inferred]** deduced, not seen.
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493218
-(51.080514, -114.132644). z 0 = F01 floor.
+(51.080514, -114.132644). z 0 = F01 floor (as ENA/ENB/ENC: the complex's entrance level).
 
-## Photos
+## Sources and dates
 
-| File | Licence | Viewpoint | Shows |
+| File (refs/view_only/) | Date | Viewpoint | Shows |
 |---|---|---|---|
-| vo_esri_top.jpg | view only | vertical (EPSG:3857 export, 0.1 m/px); roofs lean east | flat roof: pale membrane W of x ~7.5, darker grey E of it; elevator machine room; W wall lean 2.9-3.2 m |
-| vo_uc_image-20-aerial_view.jpg | view only | 1983 aerial from the NNW, full 3187 x 2482 | N face: 3 window rows between vertical precast piers, top fascia band; W end wall blank grey precast (a few small stair windows, now behind the CCIT link); flat roof with small units; NW corner ~17 m from grade to parapet |
-| ad_dwg6_large.jpg, ad_dwg7_large.jpg | view only | DSAI elevations and sections of Block G | END only as a cut-out in the Block G W elevation; not used for numbers |
+| p2_150.jpg, p2_200.jpg | Google pano 2025 | N parking lot, pano B0cEgk7Iw5hjfWV2phLPNA (51.0808419, -114.1326767), looking SSE / SSW | whole N face, B1, NE end at the glass block |
+| p1_up.jpg, p1_135.jpg, p1_175.jpg, th1.jpg | Google pano, 2026 watermark | NW service lane, pano wJOEpugwM7OOR1Y1zIKkmg (51.0807897, -114.1329741), looking SSE | NW corner, W face, CCIT link |
+| esri/mosaic.jpg | Esri World Imagery z20 (undated, 2020s) | vertical, roofs lean ~3 m east | roof split, units, stains |
+| lidar.npz, lidar_heights.txt | HRDEM 1 m, 2020 | | roof level, units, neighbours' heights |
 
-Coverage: N face 1 view-only (1983); W face 1 view-only (1983) + Esri lean; roof Esri (2010s) and 1983;
-S face (x -13.35..-3.2, the part not covered by ENE) none; E face none (hidden by ENG/ENC).
-No committable photo exists, so `refs/` has no images and no camera is fitted to a committed photo.
-
-## Plans
-
-`python3 -I models/_tools/extract_plans.py END`: F01, F02, F03, B1 outlines match OSM, IoU 0.91-0.94,
-no offset applied. B2 IoU 0.49 is not a placement error: B2 covers only the south half
-(y -8.5..3.3). The F01-F03 north wall is serrated: shallow V bays with thin fins every 3.19 m
-(x -11.3 + 3.19 k).
+Street View worked through the pano thumbnail endpoint (the interactive viewer rendered black in
+headless Chrome). No user photo spheres near END; both panos are Google's own.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| Footprint | OSM rectangle x -13.4..18.3, y -8.6..14.3, trimmed to x -13.35..17.33, y -8.50..14.29 to keep 5-8 cm clear of CCIT (x -13.40), ENE (y -8.56), ENG (x 17.41) and ENC (x 17.53) | [plan] + neighbours' glbs |
-| Storeys | F01-F03 x 4.0 m, roof 12.0, parapet 0.6 (top 12.6); B1 -4.5..0 exposed on the N and W faces | count [seen] 1983 (3 rows over a lower storey on the W); total height [seen]: (a) 1983 aerial, NW corner vertical 245 px vs the roof edges (affine scale 14.4 px/m) -> 17 m grade to parapet; the camera fit is best at top 12.6 / grade -4.5 (rms 5.0 px vs 6.8 px for the old 11.4 / -1.0); (b) Esri W-wall lean 2.9-3.2 m at ENC's 0.18 m/m -> 16-18 m. Grade at B1 (-4.5) matches ENC's N grade. Storey split 4.0 m [inferred] from ENC/ENB (same 1966 panels) |
-| N fins | 9 fins 0.24 x 0.35 m, B1 to parapet top | [plan] serrations, [seen] 1983 piers; the V bays are omitted |
-| B1 storey | N face: punched precast as above (darker); W, S, E: concrete | position [seen] (grade); N-face B1 windows [inferred] (trees in 1983) |
-| Elevator machine room | x -11.0..-5.9, y -2.9..0.6, 3.1 m above the roof (top 15.1) | position [seen] Esri, lean-corrected, over the plan lift core; height [inferred] |
-| Roof | membrane, pale W of x 7.5, grey E of it | [seen] Esri |
-| B2 | below grade, not modelled | [plan] |
+| Footprint | OSM rectangle trimmed to x -13.35..17.33, y -8.50..14.29 (5-8 cm clear of CCIT, ENE, ENG, ENC) | [plan] IoU 0.91-0.94 |
+| Roof | 14.8 (membrane 17.8 m over the N wall base, 475 m2 peak) | [lidar] |
+| N grade | -3.0: B1 shows ~3.0 m under the F01 ledge, 1/6 of grade-to-top in both panos | [seen] |
+| Storeys | F01-F03 at 4.93 m (roof / 3); B1 floor ~ -4.5 (half sunk) | [lidar] + [seen] count |
+| Parapet | top 15.4; fin heads 0.12 m above it | [seen]; height [inferred] (lidar shows no step) |
+| Machine room | x -11.0..-5.9, y -2.9..0.6, 1.3 m | [sat] + [lidar] +1 m |
+| Exhaust fan / stack | (1.2, -0.3), base 2.4 x 2.6 x 1.2, stack to 3.8 m over the roof | [lidar] peak +4 m, [sat] |
+| Units | (0.5, 8.0) exhaust with stain, (7.0, -0.5), two small | [sat] + [lidar] |
+| Roof finish | pale membrane W of x 7.5, grey E of it | [sat] |
 
-## Materials
+## Facades
 
-| Face | Tile | Mark |
+| Face | Description | Mark |
 |---|---|---|
-| N | precast_punched_25 tinted (0.86, 0.82, 0.75) as ENE, concrete fins, cream_precast parapet band | [seen] 1983 (light precast, narrow windows between piers) |
-| W | cream_precast, blank; concrete B1 | [seen] 1983 |
-| S (exposed W part), E | precast_punched_25 as N | [inferred] |
-| Roof | roof_membrane (E part tinted grey), grey_mid cap, concrete parapet inner face; machine room cream_precast | [seen] Esri |
+| N F01-F03 | exposed-aggregate tan precast in shallow V bays 3.19 m wide, 0.37 m deep, a smooth light fin (0.25 x 0.42 m) at each valley; F02 bays shifted half a bay, so fins and window pairs stagger storey to storey; one tall narrow window (0.9 x 2.5 m) on each V face, the pair close at the peak; plain fascia over F03 with the fin heads poking up | [seen] both panos, bay pitch [plan] F01 serrations |
+| N B1 | light grey concrete block, a few small windows high in the wall, light precast ledge under F01 | [seen]; window positions approx |
+| W | blue horizontally ribbed metal overcladding, full height, thin white reveals at the floor lines; a row of 5 slit windows (F02, y 3-7) and one window on F03 (y ~1) | [seen] 2026 pano; slit positions approx |
+| S | x < -3.2 faces a courtyard; ENE covers the rest up to ~11.4 | flat precast with window pairs [inferred], ENE height [lidar] |
+| E | hidden by ENG and ENC | plain [inferred] |
 
-## Cameras / cmps (all view-only, `renders/view_only/`)
+## Cmps (view only, `renders/view_only/`)
 
-- `cmp_vo_top.jpg`: near-vertical render vs Esri. Roof outline, the pale/grey split (render 21.2 / 9.5 m,
-  Esri 20.7 m pale) and the machine room match after the ~3 m east lean.
-- `cmp_vo_1983.jpg`, `ovl_vo_1983.jpg`: mk.fit_camera on 6 points of the 1983 aerial (px at 1140 x 888:
-  NE top (17.33, 14.29, 12.6) -> (447.1, 466.8); NW top (-13.35, 14.29, 12.6) -> (583.8, 490.1);
-  SW top (-13.35, -8.5, 12.6) -> (646.7, 480.0); SE top (17.33, -8.5, 12.6) -> (525.8, 447.8);
-  NW base z -4.5 -> (583.8, 577.7); SW base z -4.5 -> (647.4, 555.2)), rms 5.0 px. Outline, roof and
-  W wall line up in the 50 % overlay.
+Render with `ns = runpy.run_path(build.py); ns["main"](render=False); ns["render_views"]()` (drops the
+render ground to the N grade so B1 shows).
 
-## Neighbours
+- `cmp_vo_sv_n.jpg`, `cmp_vo_sv_ne.jpg`: N lot pano. Camera solved from the NW corner fin top and
+  F01 ledge (heading/pitch from the thumbnail request, hfov 90): (-5.0, 36.8, -0.6), 3 m from the
+  pano lat/lon. Corner, B1 share and bay rhythm match; the render reads ~8 % taller than the photo
+  (LiDAR roof kept).
+- `cmp_vo_sv_nw.jpg`: NW lane pano, camera (-24.0, 34.2, -1.7), hfov 75. N/W corner, blue W face and
+  B1 line up.
+- `cmp_vo_top.jpg`: vertical render vs Esri; outline, roof split and units match after the ~3 m lean.
+  Esri shows the roof reaching x ~18.8 (OSM 18.3); the model stops at 17.33 for ENG/ENC.
 
-- ENE: END's parapet top is 12.6 m (roof 12.0), not 10.8/11.4. ENE's 12.3 m north wall is now 0.3 m
-  below END's top instead of 0.9 m above it.
-- ENF stands ~120 m south (centroid), with ENE between; no END wall faces ENF.
+## Neighbours / shared walls
+
+- z 0 = F01 as the complex. With the LiDAR heights END's top is 15.4 (was 12.6); ENE's north wing
+  (LiDAR ~11.4) is ~4 m below END, so END's S wall shows above ENE (F03 windows modelled).
+- CCIT link roof ~8.9 at y -1.3..2.4 against END's W face.
+- B1 (z < 0) is below the viewer's flat ground; kept for the cmps.
+
+## Known gaps
+
+- No free-licence photo: refs/ has no committable images and no committed cmp.
+- Library ribbed metal runs vertical: the W face uses blue-tinted cf_metal_silver plus geometric
+  horizontal ribs (hi only).
+- Window heights, the S face and the E face are [inferred].
