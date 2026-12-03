@@ -1,6 +1,7 @@
 """Indoor navigation graph per building -> data/graph/<ID>.json (schema/floorplan.ts NavGraph).
 
 Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layout.json)
+       python3 scripts/build_graph.py --if-changed   (bake: rebuild all only when an input's content changed)
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
@@ -19,6 +20,7 @@ Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.js
 end of one building meets a corridor of another on the same storey (bridges, tunnels).
 """
 
+import hashlib
 import json
 import math
 import sys
@@ -34,6 +36,7 @@ import build_layout  # noqa: E402  lat/lon -> world metres
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+STAMP = DATA / "graph" / "inputs.sha256"  # inputs_hash() of the last full build
 
 WALK = {"corridor"}
 STEP = 0.4  # m, outline sampling for the medial axis
@@ -401,7 +404,28 @@ def campus(graphs, ys, ways):
     return {"nodes": g.nodes, "edges": g.edges}, snapped, len(exits)
 
 
+def inputs_hash():
+    """sha256 over the content of every file the graph is built from, this script and build_layout.py included."""
+    index = json.loads((DATA / "campus.json").read_text())["buildings"]
+    h = hashlib.sha256()
+    for f in [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json")] + \
+             [DATA / b["file"] for b in index] + [Path(__file__), Path(build_layout.__file__)]:
+        h.update(f.name.encode() + b"\0" + (f.read_bytes() if f.exists() else b"missing") + b"\0")
+    return h.hexdigest()
+
+
+def fresh():
+    """True when the last full build used inputs with the same content and none of its outputs is gone."""
+    if not STAMP.exists() or STAMP.read_text() != inputs_hash():
+        return False
+    layout = json.loads((DATA / "layout.json").read_text())["buildings"]
+    ids = [b["id"] for b in json.loads((DATA / "campus.json").read_text())["buildings"] if b["id"] in layout]
+    return all((DATA / "graph" / f"{i}.json").exists() for i in ids + ["campus"])
+
+
 def main(ids):
+    stamp = inputs_hash()
+    STAMP.unlink(missing_ok=True)  # a partial or crashed build leaves no stamp: the next --if-changed rebuilds
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     (DATA / "graph").mkdir(exist_ok=True)
@@ -439,7 +463,13 @@ def main(ids):
           + ", ".join("-".join(sorted(k)) + (f" x{v}" if v > 1 else "") for k, v in sorted(links.items(), key=lambda t: sorted(t[0]))))
     if no_exit:
         print("no exit (ground floor has no corridors):", ", ".join(no_exit))
+    if not ids:
+        STAMP.write_text(stamp)
 
 
 if __name__ == "__main__":
-    main(set(sys.argv[1:]))
+    args = set(sys.argv[1:])
+    if "--if-changed" in args and fresh():
+        print("data/graph/ is up to date (inputs unchanged)")
+    else:
+        main(args - {"--if-changed"})
