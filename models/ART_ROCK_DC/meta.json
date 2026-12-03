@@ -1,0 +1,29 @@
+{
+  "building": "ART_ROCK_DC",
+  "centroid_latlon": [
+    51.0760746,
+    -114.1341301
+  ],
+  "height_m": 0.55,
+  "triangles": 54,
+  "bytes": 3616,
+  "bytes_with_texture": 163748,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/12259750121",
+  "name": "The Rock (painted, Dining Centre)",
+  "note": "at the OSM node; shape from Apple Look Around",
+  "credit": "(c) OpenStreetMap contributors"
+}
