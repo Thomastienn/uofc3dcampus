@@ -1,82 +1,76 @@
 # EDT reference pack
 
 Education Tower, University of Calgary, building 19 (Werklund School of Education). 1960s
-precast tower, one of the first main-campus buildings; interior restacked 2016 (GROUP2), exterior
-unchanged. Joined to the Education Classroom Block (EDC) on the SW by a glazed entrance wing and
-to Scurfield Hall (SH) on the NE by a level-2 link.
+precast tower; interior restacked 2016 (GROUP2), exterior unchanged as of the 2026 Street View.
+Joined to the Education Classroom Block (EDC) on the SW by a glazed entrance wing and to
+Scurfield Hall on the NE by the level-2 skybridge `models/BR_EDT_SH` (not modelled here).
 
-Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from the floor
-plans in `plans/`. **[inferred]** = deduced, not seen. View-only photos are marked (vo).
+Marks: **[seen]** visible in a photo, **[lidar]** NRCan HRDEM 2020 DSM, **[sat]** Esri aerial,
+**[plan]** UCalgary floor plans, **[inferred]** deduced. (vo) = view-only source.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4973049
-(51.0770662, -114.126119). z = 0 is the ground floor (01).
+(51.0770662, -114.126119). z = 0 = ground floor (01), ~0.1 m above the LiDAR datum.
+Tower axes: long axis 29.8 deg W of N; u along it (NW +), v across (NE +), centre (4.0, -2.2).
 
-## Photos
+## Sources and dates
 
-| File | Licence | Face / viewpoint | Features |
-|---|---|---|---|
-| ../refs/ref1_aerial_qyd.jpg | CC BY 2.5 | SW + SE faces and roof; winter aerial from the SSW | Cream precast tower, punched-window grid on both faces, flat roof, white penthouse box, EDC in front, SH link at right |
-| ../refs/view_only/vo_esri_aerial.jpg (vo) | Esri | Roof top-down (tower leans NW in the image) | Roof membrane with a perimeter path; penthouse ~19 x 10 m: roofed NW part with a vent, open screened enclosure SE of it; NE and SE faces with window grid |
-| ../refs/view_only/vo_flickr_97067591.jpg (vo) | all rights reserved | SW face square-on, from the SW over EDC | ~17-18 window bays, fins rising slightly above the parapet, penthouse and antennas |
-| ../refs/view_only/vo_ucal_hero_davebrown.jpg (vo) | all rights reserved | From below at one corner | Blank white end face with one vertical groove; long face with fins and punched windows |
-| ../refs/view_only/vo_group2_restack1.jpg (vo) | all rights reserved | Entrance wing SE face, night | Glazed ground floor with two door sets, 2-storey curtain wall above, flush |
-| ../refs/view_only/vo_flickr_50420182436.jpg (vo) | all rights reserved | Two faces from below (identity probable) | Same punched-window precast grid |
-
-Coverage per face:
-
-| Face | Committable | View only |
+| Source | Date | Shows |
 |---|---|---|
-| SW (long, 31.6 m) | 1 (ref1) | 1 (flickr 97067591) |
-| SE (short, 23 m) | 1 (ref1) | 1 (Esri, oblique) |
-| NE (long) | 0 | 1 (Esri, oblique) |
-| NW (short) | 0 | 1 (hero; face identity [inferred]) |
-| Roof | 1 (ref1) | 1 (Esri) |
-| Entrance wing SE | 0 | 1 (GROUP2 night) |
-| Entrance wing NW, NE annex | 0 | 0 |
-
-## Plans (`plans/`)
-
-`python3 -I models/_tools/extract_plans.py EDT`. Source `data/EDT.json` (UCalgary wayfinding).
-Plan/OSM IoU: 01 0.899, 02-03 0.935, 04-14 0.773 (the tower rectangle alone; OSM also holds the
-wing and the NE annex, so this is expected), 15 0.099, B1 0.616 (the basement runs SW under EDC).
-"footprint/OSM 0.72" is the union with B1, not a placement error. 01-14 sit on OSM within ~0.5 m:
-**no correction** (unlike EDC F04).
-
-| Level | Use |
-|---|---|
-| B1 | basement, not modelled |
-| 01 | tower + wing + NE annex (9.6..17.5, 3.2..13.3) + small NW vestibule on the wing |
-| 02, 03 | tower + wing (rectangle 16 x 9 m between the tower SW face and EDC) |
-| 04-14 | tower rectangle 31.6 x 23.0 m, long axis 29.8 deg W of N |
-| 15 | penthouse 19.2 x 10 m. **Misplaced**: centroid (15.7, 1.05), partly outside the tower. The Esri roof puts it on the tower centre, so build.py moves it by **(-12.2, -2.45) m** to (3.5, -1.4) |
+| ../refs/ref1_aerial_qyd.jpg (CC BY 2.5) | ~2006, winter | SW + SE faces, roof, penthouse from the SSW |
+| Street View sv_se (vo), UC Geospatial photo sphere | Jul 2026 | SE face square-on, wing SE face, plaza |
+| Street View sv_ne (vo), UC Geospatial | Jun 2026 | NE face, skybridge, ground floor under it |
+| Street View sv_w / sv_w150 (vo), UC Geospatial | Jun 2026 | SW face above the wing, wing NW face, terrace |
+| Street View NW side (vo) | Jun 2026 | blocked by spruces; one pano rendered black |
+| Esri World Imagery (vo) | recent | roof, penthouse, NE/SE faces (leaning) |
+| NRCan HRDEM 1 m LiDAR (vo) | 2020 | all heights |
+| Floor plans `data/EDT.json` | current | footprint, storeys, perimeter offices on all 4 faces |
 
 ## Massing
 
-- Storeys: 14 above grade (F01-F14) [plan]. Total height to the penthouse top 53.6 m [City 3D].
-  Ground storey 4.25 m and 13 x 3.5 m above [inferred]: main roof 49.75 m, parapet 0.75 m.
-  3.5 m agrees with the window-row pitch vs face width in vo flickr 97067591 (0.15 m/px).
-- Tower faces SW, SE, NE: light cream precast, one narrow punched window per 1.75 m bay, every
-  storey [seen ref1, vo]; drawn with `precast_punched_25` compressed to 1.75 m bays. Bay width
-  approximate [seen vo]. Fins above the parapet not modelled.
-- NW end face: blank precast with one vertical groove [seen vo hero]. Which end the hero shows is
-  [inferred]: SW, SE and NE all show windows in ref1/Esri, so the blank end must be NW.
-- Ground storey of the tower: same window grid as above [inferred].
-- Penthouse: roofed NW part 11.2 x 10 m to 53.6 m, open screened enclosure 7.9 x 10 m, 3 m walls
-  [seen Esri, ref1]; wall heights [inferred]; light metal walls [inferred, white in ref1].
-- Roof: membrane [seen Esri].
-- Entrance wing (F02/F03 outline): 2-storey curtain wall 4.25-11.25 m on a glazed ground floor
-  [seen vo GROUP2 on SE; NW face inferred], roof 11.25 m with 0.5 m parapet [inferred]. The SE
-  ground line follows F02, not F01 (F01 is 1.7 m further out; the photo shows it flush).
-- **EDC overlap**: EDC already models a 1-storey "link" 0-4.2 m high from its NE wall out to 4.0 m,
-  which is really the SW end of this wing. EDT's wing therefore stops 0.05 m off EDC's wall above
-  4.25 m and 4.05 m off it below; no shared volume, no coplanar faces.
-- NE annex under the SH link: one storey to 3.8 m, grey glazing [plan; height and cladding
-  inferred]. The skybridge itself is `models/BR_EDT_SH`; its soffit rests on this annex roof.
+| Part | Value | Mark |
+|---|---|---|
+| Tower | 31.6 x 22.8 m, F01-F14 | [plan] |
+| Ground storey | 4.25 m (= BR_EDT_SH deck) | [inferred] |
+| Upper storeys | 13 x 3.49 m, roof 49.6 | [lidar 49.7] |
+| Parapet top | 50.45 | [inferred] |
+| Penthouse, roofed NW part | u -1.5..10.8, v -5.6..6.0, roof 57.7 | [lidar 57.7-58.0, sat] |
+| Penthouse step SE of it | u -5..-1.5, roof 54.6 | [lidar 55-56 ramp; shape inferred] |
+| Screened yard | u -11.3..-5, screens to 54.0, open top, units inside | [lidar 53-54, sat] |
+| Entrance wing | roof 11.85, parapet 12.45 | [lidar 12.5-12.6] |
+| NE annex under skybridge | roof 3.75 (BR_EDT_SH soffit 3.8) | [plan; height inferred] |
+
+The old model's penthouse top (53.6 m, City 3D point) was the yard screens; LiDAR puts the
+roofed part 4 m higher. ref1 (~2006) shows a lower-looking penthouse; LiDAR (2020) trusted.
+
+## Facades (all four faces alike) [seen SE, NE, SW; NW inferred]
+
+- Light cream precast; full-height precast fins every 3.0 m, 0.25 m wide, 0.32 m deep, from
+  the ground to just above the parapet [seen].
+- Two narrow windows per fin bay (0.9 m wide, 1.5 m apart), every storey: sill 1.0, head 2.6
+  on F02-F14; taller ground windows 0.9-3.3 [seen]; recessed ~0.22 m [inferred]; glass grey-green.
+- Long faces (NE, SW): 10 bays, 0.8 m end panels. Short faces (SE, NW): 5 bays, 3.9 m blank end
+  panels [seen SE; NW inferred from the plan offices and symmetry].
+- SW face: no windows behind the wing (z < 12.45); NE face: no ground windows behind the annex,
+  none at level 02 where the skybridge enters (u 19.4-24.1); fins there start above the
+  annex / bridge roof.
+- Faceted precast spandrel panels and corner grooves: not modelled.
+
+## Entrance wing [seen SE Jul 2026, NW Jun 2026]
+
+- Upper: 2-storey curtain wall (black mullions ~1.25 m, two transoms) between a cream beam
+  (4.25-4.85) and a cream fascia (11.65-12.45).
+- SE ground: cedar slat panel (signage omitted) then glazed doors near the tower.
+- NW ground: glazed storefront, two door sets, small canopy [canopy inferred].
+- Clipped against EDC: upper part stops 0.05 m off EDC's NE wall, ground part 4.05 m off it
+  (EDC models that half of the link).
+
+## Roof [sat, lidar]
+
+Light membrane, penthouse light metal walls (louvre bands on the long walls [inferred]),
+vent on the penthouse roof, two units in the yard [inferred size].
 
 ## Cameras
 
-ref1: fitted from 5 points (3 parapet corners W, S, E; S corner at 25 m and at ground), rms
-12.3 px. Near-affine view: the fit runs out to ~3.9 km with a long lens, so `closer()` slides
-the camera along its axis to 1.5 km and shortens the lens to match (beyond the 3000 m clip).
-vo flickr 97067591: 4 coplanar points on the SW face, rms 0.3 px (guess-driven).
-vo GROUP2: camera placed by hand.
+ref1: fitted from 5 points, slid to 1.5 km by `closer()`. Street View cameras via `ak.sv_cam`
+(headings corrected by eye; photo-sphere positions are approximate, so scale differs).
+`vo_top`: straight down from 700 m for the roof check.
