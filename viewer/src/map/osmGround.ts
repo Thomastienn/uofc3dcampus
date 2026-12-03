@@ -2,7 +2,7 @@
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
 import type { Color, Point } from "../../../schema/floorplan";
 import { Batch, inside } from "../geometry.ts";
-import { fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, treads } from "./outdoor.ts";
+import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
@@ -153,11 +153,13 @@ const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
  *  it steps off the nearest path or road and faces it. Bollards stay where mapped: they stand in the way on purpose. */
 export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Record<string, number[]> {
   const out: Record<string, number[]> = {};
-  for (const { kind, at, dir } of items) {
-    if (MODELLED.has(at.join())) continue;
+  const [la0, la1, lo0, lo1] = STEEL_BOLLARDS;
+  for (const { kind: k, at, dir } of items) {
+    if (MODELLED.has(at.join()) || DROPPED.has(at.join())) continue;
+    const kind = k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k;
     const p = project(at);
     const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
-      : kind === "bollard" ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
+      : kind.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
     (out[kind] ??= []).push(x, z, turn);
   }
   return out;

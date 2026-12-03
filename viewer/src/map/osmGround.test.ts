@@ -97,3 +97,14 @@ test("props keep a tagged direction, else step off the nearest path and face it;
 test("furniture a model draws is not drawn twice", () => {
   assert.deepEqual(props([{ kind: "bike_rack", at: [51.0773352, -114.1323016], dir: null }, { kind: "bike_repair", at: [51.07735, -114.1323308], dir: null }], []), {});
 });
+
+test("the MSC food-court tables are dropped and EEEL plaza bollards are steel, stood where mapped", () => {
+  const p = props([
+    { kind: "picnic_table", at: [51.078166, -114.1311025], dir: null },
+    { kind: "bollard", at: [51.08072, -114.1299], dir: null },
+    { kind: "bollard", at: [51.078, -114.13], dir: null },
+  ], []);
+  assert.deepEqual(Object.keys(p).sort(), ["bollard", "bollard_steel"]);
+  const [x, z] = project([51.08072, -114.1299]);
+  assert.deepEqual(p.bollard_steel, [Math.round(x * 10) / 10, Math.round(z * 10) / 10, 0]);
+});
