@@ -83,3 +83,6 @@ ground-floor projection on the SE face. No photo shows it: ref1-3 (~2006), the a
 and the UCalgary photo (~2015-2020) all show the entrance and ground glazing directly under the
 upper floors. It is left out. If a newer photo shows an annex (it may be tied to Mathison Hall,
 opened 2022, 60 m S), add a 1-storey box from the OSM ring.
+
+NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (2026 street level
+survey, view only; height and position along the face inferred).

@@ -10,11 +10,13 @@ Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json
 import math
 import os
 import random
+import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import modelkit as mk  # noqa: E402
+from lettering import letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -47,6 +49,7 @@ HEIGHT = Z_ROOF + 2.5           # skylight ridge
 CREAM = (0.93, 0.92, 0.88)      # precast spandrel / pilaster tint
 GLASS = (0.72, 0.74, 0.74)      # greyer than glass_pale, matches ref1
 RED = (0.80, 0.14, 0.16)        # entrance portal (white swatch x tint)
+GREY_INK = (0.35, 0.36, 0.38)   # wall lettering
 
 
 def L(u, v):
@@ -142,6 +145,11 @@ def build():
             tbox(se, u - 0.1, u + 0.1, z, z + 0.15, 0.6, 2.1, RED)
     se.box(47.6, 54.8, 3.6, 5.2, 0.03, 0.6, "grey_dark")      # HASKAYNE sign box       # HASKAYNE sign box
 
+    # name on the NE (east) face, second-storey band, with the small red square [2026 survey]
+    letters(B, "Scurfield Hall", ne.p(17.9, 0.03, 4.45), 0.55, right=ne.d, tint=GREY_INK, max_w=9.0)
+    letters(B, "Haskayne School of Business", ne.p(17.9, 0.03, 3.7), 0.34, right=ne.d, tint=GREY_INK, max_w=9.0)
+    ne.quad(12.7, 13.2, 4.45, 4.95, "white", off=0.03, tint=RED)
+
     return mk.finish(B, CODE)
 
 
@@ -150,6 +158,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
+    runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))["keep_blend"](OUT)
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
     if render:
         mk.render_setup()

@@ -8,10 +8,13 @@ Run inside Blender (headless is fine), from any .blend:
 import math
 import os
 import runpy
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KA = runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))
 mk = KA["mk"]
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+from lettering import letters  # noqa: E402
 
 CODE = "IH"
 NAME = "International House"
@@ -25,6 +28,7 @@ TOP = 23.0
 LOW = 4.0                       # low part at the south-east corner [DSM about 3-5]
 
 WHITE = (0.97, 0.96, 0.93)
+CREAM_SIGN = (0.9, 0.87, 0.78)  # pale name band
 YELLOW, ORANGE = (0.98, 0.66, 0.03), (0.90, 0.40, 0.12)
 STONE = (0.42, 0.43, 0.45)
 SLATE = (0.55, 0.58, 0.64)
@@ -77,10 +81,10 @@ def ground_glass(W, u0, u1):
     W.quad(u0, u1, SKIRT, 0.0, "concrete_board", tint=STONE, stack=True)
 
 
-def ground_stone(W, u0, u1, windows=True):
+def ground_stone(W, u0, u1, windows=True, blank_end=0):
     W.quad(u0, u1, SKIRT, G, "concrete_board", tint=STONE, stack=True)
     n = int((u1 - u0) // 4.5)
-    for i in range(n if windows else 0):
+    for i in range(n - blank_end if windows else 0):
         c = u0 + (i + 0.5) * (u1 - u0) / n
         W.quad(c - 1.1, c + 1.1, 1.1, 3.0, "glass_pale", off=0.03, tint=(0.7, 0.78, 0.8), fit=True)
 
@@ -128,6 +132,11 @@ def build():
                 ground_glass(W, 4.0, u1)
             elif i in GLASS_FRONT:
                 ground_glass(W, u0, u1)
+            elif i == 31:
+                ground_stone(W, u0, u1, blank_end=1)        # windowless slate beside the north doors [survey 2026]
+                W.quad(u1 - 5.4, u1 - 0.4, 1.8, 2.5, "white", off=0.03, tint=CREAM_SIGN)
+                letters(B, "International House", W.p(u1 - 2.9, 0.045, 1.98), 0.32, right=W.d,
+                        tint=(0.2, 0.2, 0.22), max_w=4.6)
             else:
                 ground_stone(W, u0, u1)
 
