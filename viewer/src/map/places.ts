@@ -3,7 +3,7 @@
 import { siteOf } from "../campus/sites.ts";
 import type { PoiRef } from "../ui/store.ts";
 import { away, nearest, type Credit } from "./amenities.ts";
-import { LETTERS, matchScore } from "./match.ts";
+import { matchScore, ranked } from "./match.ts";
 
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
@@ -49,15 +49,14 @@ export function kindsOf(q: string): PlaceKind[] {
   return s.length < 3 ? [] : [...new Set(Object.keys(WORDS).filter((w) => w.startsWith(s)).flatMap((w) => WORDS[w]))];
 }
 
-/** Places of a kind the query names, plus places whose name matches it (match.ts): the 10 nearest of each, nearest first from at,
+/** Places of a kind the query names, plus the 10 places whose name matches it best (match.ts) and the 10 nearest of the kind, nearest first from at,
  *  with their distance. */
 export function findPlaces(all: PoiRef[], query: string, at: [number, number]): PoiRef[] {
   const q = plain(query), kinds: string[] = kindsOf(query);
   if (!q) return [];
   const xz = (p: PoiRef): [number, number] => [p.x, p.z];
   const top = (f: (p: PoiRef) => boolean) => nearest(all.filter(f), at, xz).map(([p]) => p);
-  // letters-in-order matches only when nothing matches better, so they do not crowd near ones in ahead of a real match
-  const score = (p: PoiRef) => matchScore(query, p.name), best = Math.max(0, ...all.map(score));
-  const hits = [...new Set([...top((p) => score(p) > LETTERS || (best === LETTERS && score(p) > 0)), ...top((p) => kinds.includes(p.kind))])];
+  const byName = ranked(nearest(all, at, xz, all.length).map(([p]) => p), (p) => matchScore(query, p.name), 10);
+  const hits = [...new Set([...byName, ...top((p) => kinds.includes(p.kind))])];
   return nearest(hits, at, xz, hits.length).map(([p, m]) => ({ ...p, sub: p.sub + away(m) }));
 }

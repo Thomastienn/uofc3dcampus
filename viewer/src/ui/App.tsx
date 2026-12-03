@@ -32,6 +32,9 @@ const useNarrow = media("(max-width: 640px)");
 const SHEET_CHROME = 56;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Best name match first, fzf style (match.ts); results found by meaning ("coffee", "washroom", a stop number) match
+ *  no name, so they go first in the order search gave them. */
+const best = <T,>(q: string, items: T[], names: (x: T) => string[]) => ranked(items, (x) => Math.max(...names(x).map((n) => matchScore(q, n))) || Infinity);
 const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
@@ -89,9 +92,11 @@ export function App() {
 function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
-  const buildings = n ? [...actions.searchBuildings(q), ...ranked(s.buildings, (b) => Math.max(matchScore(q, b.id), matchScore(q, b.name)), 5).map((b) => ({ ...b, sub: [b.id, siteOf(b.id)].filter(Boolean).join(" · ") }))] : [];
-  const rooms = n ? actions.search(q) : [];
-  const hits = buildings.length + rooms.length;
+  const buildings = n ? [...actions.searchBuildings(q), ...ranked(s.buildings, (b) => Math.max(matchScore(q, b.id), matchScore(q, b.name)), 10).map((b) => ({ ...b, sub: [b.id, siteOf(b.id)].filter(Boolean).join(" · ") }))] : [];
+  // one list, as fzf ranks it, so a tight place match ("Lot 10" for "lot") beats a scattered building one
+  const all = best(q, [...buildings.map((b) => ({ b })), ...(n ? actions.search(q) : []).map((r) => ({ r }))],
+    (x) => ("b" in x ? [x.b.id, x.b.name] : [spotName(x.r)]));
+  const hits = all.length;
   // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
   useEffect(() => {
     if (!n) return;
@@ -114,11 +119,10 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">
-              {buildings.map((b) => (
-                <ListItem key={b.id} label={b.name} description={b.sub} startContent={<Building2 size={18} />}
-                  onClick={() => (stat("pick", { q: q.slice(0, 64), to: b.id }), actions.selectBuilding(b.id), done())} />
-              ))}
-              {rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => (stat("pick", { q: q.slice(0, 64), to: spotName(r) }), actions.pickRoom(r), done())} />)}
+              {all.map((x) => "b" in x ? (
+                <ListItem key={x.b.id} label={x.b.name} description={x.b.sub} startContent={<Building2 size={18} />}
+                  onClick={() => (stat("pick", { q: q.slice(0, 64), to: x.b.id }), actions.selectBuilding(x.b.id), done())} />
+              ) : <SpotItem key={spotKey(x.r)} r={x.r} onPick={() => (stat("pick", { q: q.slice(0, 64), to: spotName(x.r) }), actions.pickRoom(x.r), done())} />)}
             </List>
           )}
         </VStack>
@@ -167,7 +171,7 @@ function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
 
 function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void; onStart: (from: Spot) => void }) {
   const [q, setQ] = useState("");
-  const rooms = norm(q) ? actions.search(q) : [];
+  const rooms = norm(q) ? best(q, actions.search(q), (r) => [spotName(r)]) : [];
   // worked out once on open, so a new fix does not reorder the list under the user's finger
   const [near, setNear] = useState<Spot[]>([]);
   const [here] = useState(actions.here);

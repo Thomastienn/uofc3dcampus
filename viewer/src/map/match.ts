@@ -1,33 +1,62 @@
-// How well a search query matches a name, so results rank best first: "ES" puts Earth Sciences (ES) on top and
-// "machall" finds MacEwan Hall. Pure, so it can be tested.
+// Fuzzy search scoring the way fzf (and Telescope's fzf sorter) does it, so results rank best first: "ES" puts Earth
+// Sciences (ES) on top, "machall" finds MacEwan Hall, and a match with long gaps ("lot" in Life Sciences Innovation
+// Hub) ranks far below a tight one ("Lot 10"). Pure, so it can be tested.
 
-/** Score tiers, best first; 0 is no match. */
-export const EXACT = 5, START = 4, WORD = 3, INSIDE = 2, LETTERS = 1;
+// fzf's constants (junegunn/fzf, src/algo/algo.go)
+const MATCH = 16, GAP_START = -3, GAP_EXTEND = -1, BOUNDARY = 8, CAMEL = BOUNDARY + GAP_EXTEND, CONSECUTIVE = -(GAP_START + GAP_EXTEND), FIRST_MULT = 2;
 
-/** Words in upper case without accents or punctuation: "Carl's Jr." -> ["CARLS", "JR"]. */
-const words = (s: string) => s.normalize("NFKD").toUpperCase().replace(/[\p{M}'’]/gu, "").split(/[^A-Z0-9&]+/).filter(Boolean);
-
-/** How text matches query: the whole of it, its start, a word's start, inside it, or (3+ letters) its letters in order
- *  from a word's start, as "machall" in "MacEwan Hall". */
-export function matchScore(query: string, text: string): number {
-  const q = words(query).join(""), ws = words(text), t = ws.join("");
-  if (!q || !t) return 0;
-  if (t === q) return EXACT;
-  if (t.startsWith(q)) return START;
-  const starts = ws.map((_, i) => ws.slice(0, i).join("").length);
-  if (starts.some((i) => t.startsWith(q, i))) return WORD;
-  if (t.includes(q)) return INSIDE;
-  return q.length >= 3 && starts.some((i) => t[i] === q[0] && inOrder(q, t, i)) ? LETTERS : 0;
+/** Without accents or apostrophes, so "carls" finds Carl's Jr. and "stor" finds Stör; case kept for camelCase. */
+const fold = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu, "");
+/** 0: space or punctuation, 1: lower case, 2: upper case, 3: digit. */
+const kind = (c: string | undefined) => (!c || !/[\p{L}\p{N}]/u.test(c) ? 0 : /\p{N}/u.test(c) ? 3 : c === c.toLowerCase() ? 1 : 2);
+/** fzf's bonus for a match at t[i]: after a space or punctuation (a word start), at a lower-to-upper or letter-to-digit step. */
+function bonus(t: string, i: number) {
+  const p = kind(t[i - 1]), c = kind(t[i]);
+  return p === 0 && c !== 0 ? BOUNDARY : (p === 1 && c === 2) || (p !== 0 && p !== 3 && c === 3) ? CAMEL : 0;
 }
 
-/** q's letters appear in t in order from index i. */
-function inOrder(q: string, t: string, i: number) {
-  let k = 0;
-  for (; i < t.length && k < q.length; i++) if (t[i] === q[k]) k++;
-  return k === q.length;
+/** fzf v1: the first in-order match of term, shrunk from its end to the shortest window, then scored. 0: no match. */
+function termScore(term: string, text: string): number {
+  const t = text.toLowerCase();
+  let k = 0, end = -1;
+  for (let i = 0; i < t.length && end < 0; i++) if (t[i] === term[k] && ++k === term.length) end = i;
+  if (end < 0) return 0;
+  let start = end;
+  for (let i = end, j = term.length - 1; j >= 0; i--) if (t[i] === term[j]) (start = i), j--;
+  let score = 0, run = 0, first = 0, gap = false;
+  for (let i = start, j = 0; i <= end; i++) {
+    if (t[i] !== term[j]) {
+      score += gap ? GAP_EXTEND : GAP_START;
+      (gap = true), (run = 0), (first = 0);
+      continue;
+    }
+    let b = bonus(text, i);
+    if (run === 0) first = b;
+    else {
+      if (b >= BOUNDARY && b > first) first = b;
+      b = Math.max(b, first, CONSECUTIVE);
+    }
+    score += MATCH + (j === 0 ? b * FIRST_MULT : b);
+    (gap = false), run++, j++;
+  }
+  return score;
+}
+
+/** How well text matches query, higher better, 0 for no match. Like fzf, each word of the query matches on its own
+ *  ("hall mac" finds MacEwan Hall) and all must match. */
+export function matchScore(query: string, text: string): number {
+  const terms = fold(query).toLowerCase().split(/\s+/).filter(Boolean), t = fold(text);
+  if (!terms.length) return 0;
+  let sum = 0;
+  for (const term of terms) {
+    const s = termScore(term, t);
+    if (!s) return 0;
+    sum += s;
+  }
+  return sum - t.length / 1e4; // fzf's default tiebreak: the shorter text wins an equal match
 }
 
 /** Items scoring above 0, best first (ties keep their order), at most n. */
-export function ranked<T>(items: T[], score: (x: T) => number, n: number): T[] {
+export function ranked<T>(items: T[], score: (x: T) => number, n = Infinity): T[] {
   return items.map((x) => [x, score(x)] as const).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([x]) => x);
 }
