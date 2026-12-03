@@ -96,6 +96,11 @@ def grid_face(K, w, u0, u1, z0, z1, louvres=False):
     for i in range(k + 1):
         uc = min(max(u0 + i * (u1 - u0) / k, u0 + 0.06), u1 - 0.06)
         w.box(K, "md", MULL, uc - 0.06, uc + 0.06, z0, z1, 0, 0.14)
+    for za, zb in zip(zs, zs[1:]):          # opaque silver panel every 3rd module [seen d155, badger, sv 2026]
+        if not any(a <= za and b >= zb for a, b in spd):
+            for i in range(2, k, 3):
+                ua, ub = u0 + i * (u1 - u0) / k, u0 + (i + 1) * (u1 - u0) / k
+                w.box(K, "md", SILVER, ua + 0.04, ub - 0.04, za, zb, 0, 0.03)
     for z in sorted({z for s in spd for z in s}):
         w.box(K, "md", MULL, u0, u1, z - 0.04, z + 0.04, 0, 0.1)
     for f in [z0] + [f for f in FLOORS if z0 < f < z1]:     # white light-shelf band [seen d155]
@@ -237,7 +242,7 @@ def build():
     K = ak.Kit()
     K.tint[BLOCK] = (0.85, 0.83, 0.78)                       # grey-tan split-face block [seen sv 2026]
     K.tint[ROOFM] = (0.92, 0.9, 0.86)
-    K.tint[GLASS] = (0.82, 0.95, 0.88)                       # pale green vision glass [seen]
+    K.tint[GLASS] = (0.72, 0.72, 0.66)                       # pale grey-green vision glass, not teal [seen d155, badger]
     tower(K)
     roof(K)
     wing(K)

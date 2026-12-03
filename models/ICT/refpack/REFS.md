@@ -51,7 +51,8 @@ d155 seems to show 7 rows above the W colonnade. The curtain wall has two light 
 ## Faces
 
 - **W face** (x -22.1): curtain wall, pale green vision glass, blue-grey spandrel panels at each
-  slab, white light-shelf band, wide silver mullion caps every 1.5 m, small red-framed operable
+  slab, white light-shelf band, wide silver mullion caps every 1.5 m, an opaque silver panel in
+  every 3rd module (md/hi; same on the E face) [seen d155, badger, SV 2026], small red-framed operable
   vents (not modelled) [seen d155, SV 2026]. F01 colonnade y -14.3..5.9, glazing set back 1.2 m,
   4 silver columns, entrance doors [plan, seen SV 2026]. Parapet band at the top [seen].
 - **E face** (x 15): same grid plus deep horizontal sunshade louvres at each floor [seen SV 2026].
