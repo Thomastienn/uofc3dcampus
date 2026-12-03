@@ -9,6 +9,7 @@
 //  [fitness] active-living.ucalgary.ca/facilities/fitness-centres: 200 m track, functional equipment upstairs at its west end
 //  [aquatic] active-living.ucalgary.ca/facilities/aquatic-centre
 //  [oval]    en.wikipedia.org/wiki/Olympic_Oval
+//  [climb]   outdoor-centre.ucalgary.ca/climbingbouldering-wall: "Our 13m indoor climbing wall", and its photos
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
@@ -16,8 +17,9 @@ import { obb } from "./props.ts";
 
 /** Footprint [across, deep] of each model, m. */
 export const REC_SIZE: Record<string, [number, number]> = {
-  rec_cardio: [3.4, 2.6], rec_machines: [3.4, 2.6], rec_free: [3.4, 2.6], rec_func: [3.4, 2.6],
-  rec_mirror: [2, 0.34], rec_barre: [2, 0.34], rec_boulder: [4, 2], rec_climb: [2, 1.9],
+  rec_treadmills: [3.6, 2], rec_ellipticals: [3.6, 2], rec_bikes: [3.6, 1.4],
+  rec_machines: [3.4, 2.6], rec_free: [3.4, 2.6], rec_func: [3.4, 2.6],
+  rec_mirror: [2, 0.34], rec_barre: [2, 0.34], rec_boulder: [4, 2], rec_climb: [14, 1.9], rec_climb_top: [14, 1.5],
   rec_redgym: [32, 41.6], rec_goldgym: [23.4, 33.6], rec_jackgym: [43.2, 50], rec_squash: [6.3, 9.7], rec_racquet: [6, 12.1],
   rec_pool: [19, 51], rec_track: [80, 69], rec_oval: [82, 186], rec_gymnastics: [19, 34.4], rec_wrestling: [11, 21.6],
 };
@@ -33,6 +35,8 @@ export type Spot = { floor: string; room: string } & (
   | { seats: Point }); // spectator rows, `seats` = plan direction away from what they watch
 
 const each = (floor: string, rooms: string, what: object) => rooms.split(" ").map((room) => ({ floor, room, ...what }) as Spot);
+/** One straight row of a module along KNB 154 (plan point `at`, `d` m deep), facing its south-west window wall. */
+const row = (model: string, at: Point, d: number): Spot => ({ floor: "KNB/F01", room: "154", fill: [model], area: { at, dir: [-0.866, 0.5], w: 44, d } });
 
 export const REC: Spot[] = [
   // gyms [map, spaces]
@@ -48,7 +52,9 @@ export const REC: Spot[] = [
   // its former west courts, now strength space [racquet]; the plan still draws their walls
   ...each("KNB/F01", "170 171 172 173 174 175 176 177", { fill: ["rec_free", "rec_machines"] }),
   // fitness [map, fitness, spaces]
-  { floor: "KNB/F01", room: "154", fill: ["rec_cardio", "rec_machines", "rec_cardio", "rec_free"] },
+  // main floor [fitness photos]: long rows of one cardio machine facing the south-west windows, a walkway, then strength
+  row("rec_treadmills", [373.5, 288.6], 2), row("rec_ellipticals", [381.1, 284.2], 2), row("rec_ellipticals", [388.7, 279.8], 2),
+  row("rec_bikes", [395.5, 275.9], 1.4), row("rec_machines", [404.4, 270.8], 2.6), row("rec_free", [413.5, 265.5], 2.6),
   { floor: "KNA/F01", room: "109A", fill: ["rec_func"] }, // Gold Fitness Alcove: functional and circuit
   { floor: "KNA/FB1", room: "17", fill: ["rec_free"] }, // High Performance weight room [spaces photo]
   // 200 m track around the opening over Jack Simpson, and the functional area at its west end [fitness]
@@ -56,7 +62,9 @@ export const REC: Spot[] = [
   { floor: "KNB/F02", room: "260", fill: ["rec_func", "rec_free"], area: { at: [226.6, 403.5], dir: [0.495, 0.869], w: 7.6, d: 26 } },
   // gymnastics, climbing, bouldering, wrestling [map]
   { floor: "KNB/FB1", room: "92", model: "rec_gymnastics", at: [157.5, 326], dir: [-0.485, -0.875] },
-  { floor: "KNB/FB1", room: "80A", wall: "rec_climb" },
+  // the 13 m roped wall [climb]: its lower storey in 80A and the rest in the open room above, on one line
+  { floor: "KNB/FB1", room: "80A", model: "rec_climb", at: [341.27, 472.56], dir: [0.866, -0.5], loose: true },
+  { floor: "KNB/F01", room: "180O", model: "rec_climb_top", at: [313.01, 487.81], dir: [0.866, -0.5], loose: true },
   { floor: "KNA/FB1", room: "62", wall: "rec_boulder" }, // [map] draws it unnumbered; its strip, end stair and neighbours match this room
   { floor: "KNA/FB1", room: "13", model: "rec_wrestling", at: [383.9, 404.2], dir: [-0.5, -0.866] },
   // studios with mirrored walls, and barres in the auxiliary studio [spaces]
@@ -67,8 +75,9 @@ export const REC: Spot[] = [
   { floor: "OO/FB1", room: "70", model: "rec_oval", loose: true },
 ];
 
-/** A recreation place whose room the table above fits out, so placeProps only hangs its name. */
-export const isRec = (p: Place) => p.kind === "gym" && /gym$|fitness|climbing|bouldering|aquatic|oval|gymnastics/i.test(p.name);
+/** A recreation place whose room the table above fits out (or a studio, court corridor or training room, which has no
+ *  service desk [spaces photos, racquet map]), so placeProps only hangs its name. */
+export const isRec = (p: Place) => p.kind === "gym" && /gym$|fitness|climbing|bouldering|aquatic|oval|gymnastics|studio|wrestling|racquet/i.test(p.name);
 
 /** As in placeProps: origin (x, z), local +z = unit (ux, uz), local x = (uz, -ux). */
 interface Frame { x: number; z: number; ux: number; uz: number }

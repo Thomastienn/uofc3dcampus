@@ -81,6 +81,22 @@ def long_table(M):
             disc(M, (x, y, 0.45), "z", 0.17, 0.05, "black")
 
 
+# ---------------------------------------------------------------- KNA 102D ----
+def stool_table(M):
+    """Square charcoal table with four round grey swivel stools on arms of its steel frame, one per side (Good Earth
+    Kinesiology photo, 2025)."""
+    M.box(-0.4, 0.4, -0.4, 0.4, 0.71, 0.75, "dark")
+    disc(M, (0, 0, 0.36), "z", 0.04, 0.7, "steel", n=8)                       # pedestal
+    for a in (0, math.pi / 2):
+        c, s = math.cos(a), math.sin(a)
+        bar(M, (-0.62 * c, -0.62 * s, 0.22), (0.62 * c, 0.62 * s, 0.22), 0.045, "steel")
+    for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
+        x, y = 0.62 * math.cos(a), 0.62 * math.sin(a)
+        disc(M, (x, y, 0.11), "z", 0.025, 0.22, "steel", n=6)                 # foot under the arm end
+        disc(M, (x, y, 0.33), "z", 0.025, 0.22, "steel", n=6)
+        disc(M, (x, y, 0.465), "z", 0.18, 0.05, "mid", n=12)
+
+
 # ---------------------------------------------------------------- EEEL 112 ----
 def cafe_table(M):
     """Small low white-topped table with two white shell chairs: thin metal legs, red-brown seat pads."""
@@ -155,7 +171,7 @@ def indoor_tree(M):
     spindle(M, (0.25, 0.1, 1.5), (0.3, 0.12, 2.6), 0.45, 0.45, "leaf_b")
 
 
-MODELS = (long_table, cafe_table, high_table, steel_counter, planter, palm, indoor_tree)
+MODELS = (long_table, stool_table, cafe_table, high_table, steel_counter, planter, palm, indoor_tree)
 
 
 def main():

@@ -28,7 +28,7 @@ test("a venue lies along the room's long axis and is left out where it does not 
 });
 
 test("wall modules stand side by side along the long wall", () => {
-  const out = items(run(5, 16, { wall: "rec_climb" }));
+  const out = items(run(5, 16, { wall: "rec_mirror" }));
   assert.equal(out.length, 7);
   assert.equal(new Set(out.map((p) => p.x)).size, 1);
 });

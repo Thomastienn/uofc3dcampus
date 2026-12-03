@@ -72,6 +72,11 @@
    "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/"
   },
   {
+   "what": "Google Maps place pins",
+   "source": "Google Maps",
+   "url": "https://www.google.com/maps"
+  },
+  {
    "what": "Bennett Jones Law Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/law"
@@ -589,16 +594,16 @@
    "source": "Campus map points"
   },
   {
-   "id": "good-earth-coffeehouse-knb",
+   "id": "good-earth-coffeehouse-kna",
    "name": "Good Earth Coffeehouse",
    "kind": "cafe",
-   "b": "KNB",
-   "floorId": null,
+   "b": "KNA",
+   "floorId": "KNA/F01",
    "room": null,
-   "x": -259.5,
-   "z": 1.1,
-   "precision": "building",
-   "source": "Good Earth in Kinesiology"
+   "x": -193.0,
+   "z": 66.9,
+   "precision": "point",
+   "source": "Google Maps place pins"
   },
   {
    "id": "domino-s-yamnuska-hall",
@@ -865,16 +870,16 @@
    "source": "Recreation facility rooms"
   },
   {
-   "id": "racquet-centre-kna",
+   "id": "racquet-centre-knb",
    "name": "Racquet Centre",
    "kind": "gym",
-   "b": "KNA",
-   "floorId": "KNA/F01",
-   "room": "169",
-   "x": -245.1,
-   "z": 73.1,
+   "b": "KNB",
+   "floorId": "KNB/F01",
+   "room": "160Z",
+   "x": -250.4,
+   "z": 41.4,
    "precision": "room",
-   "source": "Recreation facility rooms"
+   "source": "Recreation floor maps"
   },
   {
    "id": "aquatic-centre-kna",
