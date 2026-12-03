@@ -1,0 +1,7 @@
+{
+  "note": "Confirmed step-free ramps: exit or building_link edges between these two floors stay step-free though they climb more than 0.5 m. Read by scripts/build_graph.py (RAMPS) and viewer/bake/auditGround.ts.",
+  "ramps": [
+    {"floors": ["MH/F01", "SB/F01"], "rise": 1.1,
+     "why": "sloped outdoor walk with handrails from the SB plaza to the MH NE door (Indoor Routes map dashed link; Google Maps photo spheres, reference only)"}
+  ]
+}

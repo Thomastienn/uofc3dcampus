@@ -11,7 +11,8 @@ Points are world metres [x east, z south] (the viewer's ground plane), so floors
 - stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`
 Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
-  without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it)
+  without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it);
+  a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
@@ -50,9 +51,15 @@ SNAP = 60.0  # m, farthest an exit may be from a walkway
 LINK_GAP = 6.0  # m, corridor dead end to another building's corridor counted as a bridge/tunnel
 SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
 FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-free without a confirmed ramp
-# confirmed step-free ramps: add frozenset((from id, to id)) of an exit or building_link edge climbing past FLAT,
-# and "from>to" to RAMPS in viewer/bake/auditGround.ts so its guard allows it
-RAMPS = set()
+# confirmed step-free ramps (data/ramps.json, which viewer/bake/auditGround.ts also reads): {floor id, floor id} whose
+# exit or building_link edges stay step-free past FLAT
+RAMPS = {frozenset(r["floors"]) for r in json.loads((DATA / "ramps.json").read_text())["ramps"]}
+# floors linked as one storey though their layout y differ, in place of a same-y link between those floors' buildings:
+# Indoor Routes map "Uneven Building Connection"s, and the CHC-MFH pedway (MFH F02 is 6.0 m up, FLOOR_Y)
+UNEVEN = {frozenset(("MFH/F01", "MT/FB1")), frozenset(("AD/F01", "PF/F02")), frozenset(("AB/F04", "CHE/F02")),
+          frozenset(("CHC/F02", "MFH/F02"))}
+DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
+NO_EXIT = {"EDC"}  # doors are on 01, drawn as one room without corridors or stairs: entered from EDT and PF instead
 DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that building
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
 
@@ -313,14 +320,27 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     return rooms
 
 
-def build(bid, d, entry, doors=()):
+def build(bid, d, entry, doors=(), heights=None):
+    """Graph of one building. heights (world {floor id: y}, ground(x, z)): its floor 01 height is measured, so an
+    OSM door opens on the floor with corridors nearest the ground there if within DOOR_FIT (B1 doors downhill)."""
     g = Graph()
     xf = entry["floors"]
     floors = sorted((f for f in d["floors"] if f["id"] in xf and f["spaces"]), key=lambda f: f["order"])
     # exits on the lowest floor from the ground up with corridors (SS, AB: floor 01 is a sliver with none)
-    walk = [xf[f["id"]]["y"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
-    ground = min([y for y in walk if y >= 0] or walk or [0])
-    per_floor = [(f, build_floor(g, f, xf[f["id"]], xf[f["id"]]["y"] == ground, doors)) for f in floors]
+    walk = [f["id"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
+    ground = min([y for y in (xf[f]["y"] for f in walk) if y >= 0] or [xf[f]["y"] for f in walk] or [0])
+    on = {f["id"]: doors for f in floors if xf[f["id"]]["y"] == ground}
+    if heights and doors and walk:
+        world, y = heights
+        home, on = next(iter(on)), {}
+        near = {f["id"]: shapely.union_all([polygon(xf[f["id"]], s["polygon"]) for s in f["spaces"]
+                                            if s["kind"] in WALK and len(s["polygon"]) > 2]) for f in floors}
+        for q in doors:  # half DOOR_REACH from a corridor's outline: its centreline is then within DOOR_REACH
+            fit = [f for f in walk if abs(world[f] - y(*q)) <= DOOR_FIT and near[f].distance(Point(q)) < DOOR_REACH / 2]
+            on.setdefault(min(fit, key=lambda f: abs(world[f] - y(*q))) if fit else home, []).append(q)
+    if bid in NO_EXIT:
+        on = {}
+    per_floor = [(f, build_floor(g, f, xf[f["id"]], f["id"] in on, on.get(f["id"], ()))) for f in floors]
     for kind, acc in (("stair", False), ("elevator", True)):
         # each floor to the next one up that has any: a mezzanine without stairs doesn't break the shaft
         shafts = [[(p, n, xf[f["id"]]["y"]) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind]
@@ -339,7 +359,8 @@ def build(bid, d, entry, doors=()):
 def climb(a, b, rise):
     """Facts of an edge a -> b that climbs `rise` m: the rise, and not step-free past FLAT unless a confirmed ramp."""
     rise = float(rise)  # node points can be numpy floats, whose bools json cannot write
-    return {"rise": round(rise, 2), "accessible": abs(rise) <= FLAT or frozenset((a, b)) in RAMPS}
+    ramp = frozenset(n.rsplit("/", 1)[0] for n in (a, b)) in RAMPS  # node id -> its floor id
+    return {"rise": round(rise, 2), "accessible": abs(rise) <= FLAT or ramp}
 
 
 def campus(graphs, ys, ways, world, ground):
@@ -348,6 +369,14 @@ def campus(graphs, ys, ways, world, ground):
     (floor heights ys {floor id: m above its building's ground floor} within SAME_Y). Exit and building_link edges
     get their climb(): world {floor id: world y} on the building side, ground(x, z) at the walkway."""
     g = Graph()
+    partner = {(f, o.split("/")[0]) for p in UNEVEN for f, o in (tuple(p), tuple(p)[::-1])}
+
+    def storey(a, b):
+        """Floors a, b of two buildings are linked: an UNEVEN pair, else within SAME_Y unless UNEVEN pairs them otherwise."""
+        if frozenset((a, b)) in UNEVEN:
+            return True
+        return abs(ys[a] - ys[b]) <= SAME_Y and (a, b.split("/")[0]) not in partner and (b, a.split("/")[0]) not in partner
+
     for w in ways:
         pts = build_layout.to_world(w["ring"])
         prev = g.node("outdoor", pts[0], "outdoor", nid=f"osm/{w['nodes'][0]}")
@@ -405,7 +434,7 @@ def campus(graphs, ys, ways, world, ground):
             continue
         p = Point(n["point"])
         near = [corr[j] for j in ctree.query(p, predicate="dwithin", distance=LINK_GAP)]
-        near = [(o, m) for o, m, _ in near if o != bid and abs(ys[m["floorId"]] - ys[n["floorId"]]) <= SAME_Y]
+        near = [(o, m) for o, m, _ in near if o != bid and storey(n["floorId"], m["floorId"])]
         if not near:
             continue
         o, m = min(near, key=lambda t: p.distance(Point(t[1]["point"])))
@@ -420,6 +449,10 @@ def main(ids):
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     (DATA / "graph").mkdir(exist_ok=True)
+    tf = DATA / "terrain.json"
+    t = json.loads(tf.read_text()) if tf.exists() else None
+    world, ground = terrain.floor_heights(t, layout), terrain.ground(t)
+    measured = json.loads((DATA / "floor_levels.json").read_text())["buildings"]
     paths = DATA / "osm_paths.json"
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
     entrances = [Point(p) for p in build_layout.to_world(osm["entrances"])] if osm["entrances"] else []
@@ -435,7 +468,8 @@ def main(ids):
                 graphs[b["id"]] = json.loads(path.read_text())
             continue
         doors = [(p.x, p.y) for p in entrances if b["id"] in rims and rims[b["id"]].distance(p) < DOOR_OSM]
-        graph, lonely = build(b["id"], json.loads((DATA / b["file"]).read_text()), layout[b["id"]], doors)
+        graph, lonely = build(b["id"], json.loads((DATA / b["file"]).read_text()), layout[b["id"]], doors,
+                              (world, ground) if b["id"] in measured else None)
         graphs[b["id"]] = graph
         path.write_text(json.dumps(graph, separators=(",", ":")))
         doors = [n for n in graph["nodes"] if n["kind"] == "door"]
@@ -446,9 +480,7 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    tf = DATA / "terrain.json"
-    t = json.loads(tf.read_text()) if tf.exists() else None
-    graph, snapped, exits = campus(placed, ys, ways, terrain.floor_heights(t, layout), terrain.ground(t))
+    graph, snapped, exits = campus(placed, ys, ways, world, ground)
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))

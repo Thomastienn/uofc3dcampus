@@ -18,7 +18,8 @@ const OUT = process.argv[2] ?? `${tmpdir()}/ground_audit.json`, TOP = Number(pro
 const FLAG = 0.5; // m off the ground, or between floors a link joins
 const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const BAND = 0.1; // m above max(lowest vertex, local 0): a model's footprint edges
-const RAMPS = new Set<string>(); // "from>to" of confirmed step-free ramps, as RAMPS in scripts/build_graph.py
+// confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
+const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
 
 const T = terrain(read("data/terrain.json") as TerrainFile);
 const baseY = (code: string, x: number, z: number) => T.base(code) ?? T.y(x, z); // stage.ts baseY
@@ -126,7 +127,7 @@ const nearest = ([x, z]: number[]) =>
 const links = new Map<string, { floors: string; edges: number; at: string; ys: string; diff: number }>(), exitEdges = [], slopes = [], unmarked = [];
 for (const e of campus.edges) {
   const a = nodes.get(e.from)!, b = nodes.get(e.to)!, rise = nodeY(b) - nodeY(a);
-  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !RAMPS.has(`${e.from}>${e.to}`))
+  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !RAMPS.has([a.floorId, b.floorId].sort().join("|")))
     unmarked.push({ from: e.from, to: e.to, kind: e.kind, rise: e.rise ?? null, worldRise: r2(rise), accessible: e.accessible });
   if (e.kind === "building_link") { // one row per pair of floors: a corridor end often links several times
     const [p, q] = [a, b].sort((m, n) => (m.floorId < n.floorId ? -1 : 1)), k = `${p.floorId}-${q.floorId}`, l = links.get(k);

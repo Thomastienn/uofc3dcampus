@@ -164,6 +164,20 @@ def test_exits_on_the_floor_at_ground_height():
     assert {n["floorId"] for n in g["nodes"] if n["kind"] == "exit"} == {"B/FG1"}
 
 
+def test_measured_building_doors_open_on_the_floor_nearest_the_ground():
+    """Floor 01 measured at 6 m: a door on 2.2 m ground is a B1 door; one on 10 m ground fits no floor: stays on 01."""
+    d = {"floors": [floor("B/FB1", -1), floor("B/F01", 1)]}
+    world = {"B/FB1": 2.0, "B/F01": 6.0}
+    g, _ = bg.build("B", d, entry(d), [(0.0, -1.0), (31.0, 19.0)], (world, lambda x, z: 2.2 if x < 15 else 10.0))
+    assert [n["floorId"] for n in g["nodes"] if n["kind"] == "exit"] == ["B/FB1", "B/F01"]
+    bg.NO_EXIT.add("B")
+    try:
+        g, _ = bg.build("B", d, entry(d), [(0.0, -1.0)], (world, lambda x, z: 2.2))
+        assert not any(n["kind"] == "exit" for n in g["nodes"])
+    finally:
+        bg.NO_EXIT.discard("B")
+
+
 def test_doors_only_where_the_plan_draws_no_wall():
     """Rooms drawn 0.2 m off the corridor (a wall); one reaches it over 1 m (the plan's door), one never does."""
     f = {"id": "B/F01", "order": 1, "spaces": [
@@ -207,7 +221,18 @@ def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_fre
     try:
         assert bg.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
     finally:
-        bg.RAMPS.clear()
+        bg.RAMPS.discard(frozenset(("a", "b")))
+    assert frozenset(("MH/F01", "SB/F01")) in bg.RAMPS  # data/ramps.json
+
+
+def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
+    """Routes map 'MFH01 to MT B1': the listed floors link, the same-y pair of those buildings does not."""
+    graphs, ways = two_buildings()
+    ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
+    monkeypatch.setattr(bg, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
+    g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0)
+    links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
+    assert links == [("A/F01/n1", "B/F02/n0")]
 
 
 # terrain.ts y() at these points on the same grid (node, viewer/src/map/terrain.ts): both triangles, a grid point, clamped
