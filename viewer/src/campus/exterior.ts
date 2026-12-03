@@ -6,12 +6,14 @@ import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import type { BuildingModel, ModelManifest } from "../../../schema/model";
 import { searchable } from "../map/poi";
+import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { modelPosition } from "./model";
 
-const draco = new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
+const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
+let draco = newDraco();
 const loader = new GLTFLoader().setDRACOLoader(draco);
 
 // All models share one trim sheet: load each material and its textures once, not once per building.
@@ -29,10 +31,11 @@ loader.register((parser) => ({
 }));
 
 /** Load one exterior, positioned in world space (glTF is x east, y up, z south like the viewer). */
-async function loadExterior(m: BuildingModel): Promise<THREE.Object3D> {
-  const { scene } = await loader.loadAsync(m.url);
+async function loadExterior(m: BuildingModel, url: string): Promise<THREE.Object3D> {
+  const { scene } = await loader.loadAsync(url);
   scene.position.set(...modelPosition(m));
   scene.name = "exterior";
+  scene.userData.url = url;
   return scene;
 }
 
@@ -51,13 +54,36 @@ function setTextures(root: THREE.Object3D, on: boolean) {
   });
 }
 
-/** Stop the Draco workers once every model is in. */
-const doneLoading = () => draco.dispose();
+/** Stop the Draco workers once every model is in; the fresh decoder starts them again if a tier swap needs them. */
+function doneLoading() {
+  draco.dispose();
+  loader.setDRACOLoader((draco = newDraco()));
+}
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
   const all = new Map<string, THREE.Object3D>();
+  /** The lighter tiers that exist (models.json), for tierUrl. */
+  let tiers = new Set<string>();
+  /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown. */
+  async function place(m: BuildingModel) {
+    const url = tierUrl(m.url, level(), tiers);
+    const old = all.get(m.code);
+    if (old?.userData.url === url) return;
+    try {
+      const o = await loadExterior(m, url);
+      o.position.y = baseY(m.code, o.position.x, o.position.z);
+      setTextures(o, textures());
+      o.traverse((c) => (c.castShadow = c.receiveShadow = true));
+      if (old) scene.remove(old), old.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // materials are shared, kept
+      all.set(m.code, o);
+      scene.add(o);
+      shown();
+    } catch (err) {
+      console.error(m.code, url, err);
+    }
+  }
   return {
     /** The building's exterior model is shown. */
     visible: (code: string) => !!all.get(code)?.visible,
@@ -67,28 +93,21 @@ export function campusExteriors({ scene, baseY }: Stage, textures: () => boolean
     textures(on: boolean) {
       for (const o of all.values()) setTextures(o, on);
     },
-    /** Exterior models, nearest the campus centre first; a model that fails keeps the building's shell. `map`: loadMap, which also
-     * decodes Draco. `add` gets the models as search places. */
+    /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
+     * `map`: loadMap, which also decodes Draco. `add` gets the models as search places. */
     async load(map: Promise<unknown>, add: (places: PoiRef[]) => void) {
-      const { models }: ModelManifest = await (await fetch("/models.json")).json();
-      add(searchable({ stops: [], stations: [], lots: [], trains: [] }, models));
+      const manifest: ModelManifest = await (await fetch("/models.json")).json();
+      tiers = new Set(manifest.tiers);
+      add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
-      const jobs = [...models].sort((a, b) => dist(a) - dist(b)).map((m) => async () => {
-        try {
-          const o = await loadExterior(m);
-          o.position.y = baseY(m.code, o.position.x, o.position.z);
-          all.set(m.code, o);
-          setTextures(o, textures());
-          o.traverse((c) => (c.castShadow = c.receiveShadow = true));
-          scene.add(o);
-          shown();
-        } catch (err) {
-          console.error(m.code, err);
-        }
-      });
-      await pool(jobs, 2);
-      await map; // its train model needs the Draco workers doneLoading stops
-      doneLoading();
+      const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
+      const loaded = pool(models.map((m) => () => place(m)), 2)
+        .then(() => map) // its train model needs the Draco workers doneLoading stops
+        .then(doneLoading);
+      // a level change (Auto step-down, the Settings choice) swaps each model to its tier: after loading, one pass at a time
+      let swaps = loaded.catch(() => {}); // load()'s caller reports a failed load
+      onLevel(() => (swaps = swaps.then(() => pool(models.map((m) => () => place(m)), 2)).then(doneLoading)));
+      await loaded;
     },
   };
 }

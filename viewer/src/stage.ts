@@ -130,9 +130,12 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
+  /** Called on each level change (campus/exterior.ts swaps model tiers). */
+  const levelChanged: ((l: Level) => void)[] = [];
   /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
   function setLevel(l: Level) {
     level = l;
+    for (const f of levelChanged) f(l);
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
     sun.shadow.map?.dispose();
@@ -186,6 +189,9 @@ export function stage(app: HTMLElement) {
       ui.set({ quality: q });
       setLevel(startLevel(q, phone));
     },
+    /** The graphics level in use, and a call on each change. */
+    level: () => level,
+    onLevel: (f: (l: Level) => void) => void levelChanged.push(f),
     /** Loading is done: start sampling frame times for auto quality. */
     measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */

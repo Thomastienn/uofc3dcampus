@@ -73,11 +73,12 @@ function campus() {
     drawCalls++;
   }
   // exterior models (run `npm run models`): one draw call each, worst case unindexed float pos + normal + uv
-  const { models }: { models: { triangles: number }[] } = JSON.parse(readFileSync(DATA + "models.json", "utf8"));
+  const { models, tiers }: { models: { triangles: number }[]; tiers: string[] } = JSON.parse(readFileSync(DATA + "models.json", "utf8"));
   for (const m of models) (geometry += m.triangles * 3 * 32), drawCalls++;
+  const lighter = new Set(tiers); // a _md/_lo tier is fetched instead of its high model, never with it
   for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
     const st = statSync(DATA + "models/" + f);
-    if (st.isFile()) download += st.size;
+    if (st.isFile() && !lighter.has("/models/" + f)) download += st.size;
   }
   // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
