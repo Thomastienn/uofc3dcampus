@@ -10,6 +10,7 @@ on their data/terrain.json bases, so neighbour heights convert as base(code) + z
 """
 
 import json
+import math
 import os
 import runpy
 
@@ -41,8 +42,11 @@ def nbz(code, z):
 SOFFIT = nbz("EDT", 3.8)        # rests on the roof of EDT's annex under the bridge [EDT/build.py]; osm min_height 3.66
 DECK = nbz("EDT", 4.25)         # EDT level 02 floor
 ROOF = 6.25 - G0                # DSM: flat bridge roof at viewer y 5.9-6.5
-SILL, HEAD = DECK + 0.95, DECK + 2.75       # ribbon window [inferred]
-CREAM = (0.93, 0.92, 0.88)      # SH's precast tint
+FASCIA = ROOF - 0.4             # flat dark roof edge [seen, zone survey Jun 2026]
+FRAME = (0.55, 0.5, 0.45)       # dark bronze/black glazing frames [seen]
+# slim concrete columns [seen]; positions at the bends and mid-leg, clear of EDT's annex [inferred]
+COLUMNS = [(-6.5, 0.8), (-0.4, 3.6), (4.6, -3.2), (15.6, 2.3)]
+COLUMN_R = 0.22
 INTO_SH = 0.25                  # SH's wall is 0.06 m past the OSM end; EDT's wall is 0.35 m inside it
 EDT_END, SH_END = (5, 7), (13, 0)           # OSM vertex ids across each end
 RING = [0, 2, 3, 5, 7, 11, 12, 13]          # Z-shaped plan, CCW [osm, Esri aerial]
@@ -66,14 +70,14 @@ def build():
         if (i, j) in (EDT_END, SH_END):     # open ends: inside the two buildings
             continue
         W = mk.Wall(B, ring[k], ring[(k + 1) % len(ring)])
-        W.quad(0, None, SOFFIT, SILL, "cream_precast", tint=CREAM)
-        W.quad(0, None, SILL, HEAD, "curtain_grey", tint=(0.8, 0.82, 0.84))
-        W.quad(0, None, HEAD, ROOF, "cream_precast", tint=CREAM)
-        n = max(1, round(W.L / 3.0))
-        for m in range(n + 1):              # precast posts between the windows
-            u = min(max(W.L * m / n, 0.2), W.L - 0.2)
-            W.quad(u - 0.15, u + 0.15, SILL, HEAD, "cream", off=0.04)
-    B.poly(ring, ROOF, "roof_membrane", tint=(0.8, 0.82, 0.84))
+        W.quad(0, None, SOFFIT, DECK, "concrete")    # pale floor slab edge
+        W.quad(0, None, DECK, FASCIA, "curtain_bronze", tint=FRAME)
+        W.quad(0, None, FASCIA, ROOF, "dark_band")
+    B.poly(ring, ROOF, "roof_membrane", tint=(0.55, 0.56, 0.58))
+    for x, y in COLUMNS:
+        foot = KA["ground"](OX + x, OY + y) - G0 - 0.4
+        mk.prism(B, mk.ring([(x + COLUMN_R * math.cos(a * math.pi / 4), y + COLUMN_R * math.sin(a * math.pi / 4))
+                             for a in range(8)]), foot, SOFFIT, "concrete", top=None)
     B.poly(ring, SOFFIT, "concrete", up=False)
     for x, y in ((-15.2, -3.6), (-0.6, 0.2), (20.3, 6.2)):     # roof hatches [Esri aerial]
         mk.prism(B, mk.rect(x, y, 1.2, 1.2, 29), ROOF, ROOF + 0.35, "metal_light", "grey_mid")
