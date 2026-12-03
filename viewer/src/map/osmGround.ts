@@ -214,7 +214,8 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     const k = MAP_KINDS[a.kind];
     at(rs[0][0]).fill(rs, k.y, rgb(k.color));
     const paving = PAVING[a.osm ?? ""];
-    if (paving) for (const p of bands(triangulate(rs), paving.amp)) at(rs[0][0]).fill([p], k.y + 0.01, rgb(paving.color));
+    if (paving?.amp === null) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving.color));
+    else if (paving) for (const p of bands(triangulate(rs), paving.amp)) at(rs[0][0]).fill([p], k.y + 0.01, rgb(paving.color));
     if (a.kind === "wood") trees.push(...scatter(rs));
     if (a.kind === "parking") cars.push(...park(rs, segs));
   }
