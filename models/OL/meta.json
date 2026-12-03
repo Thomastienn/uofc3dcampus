@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/25619421",
+  "lods": {
+    "md": {
+      "file": "OL_md.glb",
+      "triangles": 2638,
+      "bytes": 66708,
+      "bytes_with_texture": 226840,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "OL_lo.glb",
+      "triangles": 2638,
+      "bytes": 66708,
+      "bytes_with_texture": 226840,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Olympus Hall",
   "ground_floor_z": -1.18,
   "notes": "OSM: 4 levels, 13 m: modelled as a 4-level north wing with 3-storey wings elsewhere. Bay and window positions are generated from the footprint. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
