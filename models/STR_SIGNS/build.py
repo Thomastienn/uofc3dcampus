@@ -191,9 +191,9 @@ SITES = {
     "eeel": (51.08082, -114.12995, 180, monolith(["Energy Environment", "Experiential", "Learning"])),
     "science_a": (51.07890, -114.12762, 294, monolith(["Science A"])),
     "taylor": (51.079236, -114.13089, 331, monolith(["Taylor Institute", "for Teaching", "and Learning"])),
-    "scurfield": (51.07775, -114.12455, 341, monolith(["Scurfield Hall"], mark="strip")),
-    "murray_fraser": (51.07742, -114.12790, 61, monolith(["Murray Fraser", "Hall"], mark="strip")),  # name [inferred]
-    "yamnuska_ne": (51.07556, -114.13712, 270, monolith(["Yamnuska Hall"], w=0.7)),                  # name [inferred]
+    "scurfield": (51.07775, -114.12455, 341, monolith([], mark="strip")),                 # text not read
+    "murray_fraser": (51.07742, -114.12790, 61, monolith([], mark="strip")),             # text not read
+    "yamnuska_ne": (51.07556, -114.13712, 270, monolith([], w=0.7)),                              # text not read
     "kinesiology": (51.07743, -114.13219, 248, monolith(["Kinesiology"], h=2.5, w=0.65, mark="none")),
     "yamnuska_wall": (51.07480, -114.13785, 180, yamnuska),
     "child_centre": (51.07450, -114.14335, 180, child_centre),
