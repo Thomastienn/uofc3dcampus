@@ -4,24 +4,56 @@
     51.0781224,
     -114.1271246
   ],
-  "height_m": 12.9,
-  "triangles": 217,
-  "bytes": 7772,
-  "bytes_with_texture": 167904,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 11.41,
+  "triangles": 7452,
+  "bytes": 121796,
+  "bytes_with_texture": 227008,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_sandstone"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "AD_md.glb",
+      "triangles": 2198,
+      "bytes": 48740,
+      "bytes_with_texture": 153952,
+      "draw_calls": 8,
+      "materials": [
+        "cf_glass_dark",
+        "cf_glass_skylight",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_white",
+        "cf_rooftop_mech",
+        "cf_sandstone"
+      ]
+    },
+    "lo": {
+      "file": "AD_lo.glb",
+      "triangles": 1176,
+      "bytes": 24524,
+      "bytes_with_texture": 40762,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 3,
   "osm": "way/4973043",
-  "notes": "2 storeys + basement. Heights inferred from a view-only photo: F02 4.5 m, eave 9.0 m, fascia top 9.8 m, atrium vault to 12.9 m. Walls on floor 02 plan outline; OSM ring = roof overhang. Bridge from floor 01 plan."
+  "name": "Administration Building",
+  "storeys": 2,
+  "notes": "2 storeys + basement. Heights from NRCan HRDEM LiDAR (roof 8.65 m, vault ridge 11.35 m above floor 01), facades from Google Street View (UC Geospatial, Jun-Jul 2026), roof from Esri imagery. Walls on the floor 02 plan outline; OSM ring = roof overhang. SSE face inferred. See refpack/REFS.md"
 }
