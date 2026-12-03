@@ -4,27 +4,54 @@
     51.0768819,
     -114.130663
   ],
-  "height_m": 9.0,
-  "triangles": 917,
-  "bytes": 19836,
-  "bytes_with_texture": 179968,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 9.4,
+  "triangles": 1732,
+  "bytes": 42312,
+  "bytes_with_texture": 103832,
+  "draw_calls": 7,
+  "materials": [
+    "cf_aggregate",
+    "cf_glass_dark",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "CHF_md.glb",
+      "triangles": 1034,
+      "bytes": 27608,
+      "bytes_with_texture": 86488,
+      "draw_calls": 5,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "CHF_lo.glb",
+      "triangles": 216,
+      "bytes": 9360,
+      "bytes_with_texture": 56450,
+      "draw_calls": 3,
+      "materials": [
+        "cf_aggregate",
+        "cf_glass_dark",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 2,
   "osm": null,
   "name": "Craigie Hall Block F",
   "osm_context": "way/4973053 (Craigie Hall, all blocks; cross-check)",
-  "footprint": "plan floor 01 outline (layout.json), cut 5 cm short of CHE and CHG",
-  "notes": "West face from KartaView photos; NW end and E face inferred; height ~9 m from a camera check"
+  "footprint": "plan floor 01 outline (layout.json); party walls with CHG (E link) and CHE (SE end)",
+  "storeys": 2,
+  "notes": "W face from KartaView photos (2017-18); NW end, E face and entrance inferred; heights from NRCan LiDAR"
 }
