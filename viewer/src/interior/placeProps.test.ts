@@ -26,6 +26,12 @@ test("a gym place only gets its name board: recProps.ts fits out the room", () =
   assert.deepEqual(out.flatMap((p) => (p.kind === "sign" ? [p.text] : [])), ["Gold Gym"]);
 });
 
+test("study and lounge places get no hanging name board, in a room or not: the map label names them", () => {
+  const p = place("Study area (ST 138)", "service", [3, 3]);
+  assert.deepEqual(placeProps(floor(square(6, 6)), x, null, [p]), []);
+  assert.deepEqual(placeProps(floor(square(6, 6), "corridor"), x, null, [p]), []);
+});
+
 test("machines at one spot stand apart against the wall", () => {
   const out = placeProps(floor(square(20, 4), "corridor"), x, null, [place("TD ATM", "atm", [10, 0.5]), place("RBC ATM", "atm", [10, 0.5])]);
   const [a, b] = items(out);

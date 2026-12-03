@@ -121,7 +121,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       } else if (p.kind === "shop") {
         shop(kit, p, f, a, slot, d, s.poly);
       } else if (isSeating(p) || /q centre/i.test(p.name)) { // Q Centre: a lounge, no service desk confirmed
-        header(p, f, a, Math.min(d / 2 - 1.4, 1.5), Math.min(2.6, Math.max(1.2, slot - 0.3))); // tables: roomProps.ts
+        // no hanging name board: none seen at study and lounge spaces, the map label names them; tables: roomProps.ts
       } else {
         const front = Math.min(d / 2 - 1.4, 1.5);
         put("desk", f, a, front, null, { turn: 0 });
@@ -139,7 +139,7 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     if (!w || w.d > 12) return;
     const f: Frame = { x: w.q[0], z: w.q[1], ux: w.nx, uz: w.nz };
     if (p.kind === "food" || p.kind === "cafe") outlet(kit, p, f, 0, 0.4, 1.8, 2.4, null);
-    else if (isSeating(p)) header(p, f, 0, 1.6, 2);
+    else if (isSeating(p)) return; // map label only, as in fit()
     else put("desk", f, 0, 1.1, null), header(p, f, 0, 1.6, 2);
   };
 
