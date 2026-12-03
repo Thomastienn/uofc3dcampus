@@ -39,9 +39,8 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "picnic_table", at: [51.07759, -114.12424], dir: 90 },
   { kind: "bench_backless", at: [51.07765, -114.12419], dir: 90 },
   { kind: "bench_backless", at: [51.07759, -114.12419], dir: 90 },
-  // shelters on their OSM footprints: way/1353419647 is Lot 32's pay station, way/272968617 the brown hut by Collegiate Blvd
+  // Lot 32's pay station on its OSM footprint way/1353419647 (the brown hut by Collegiate Blvd is in models/STR_OUTDOOR_W)
   { kind: "pay_shelter", at: [51.076583, -114.123007], dir: 128 },
-  { kind: "brown_shelter", at: [51.078352, -114.13601], dir: 29 },
 ];
 
 /** OSM plaza areas with banded pavers; amp = wave height (m), 0 for straight bands. The survey gives no bearing: bands run east-west. */

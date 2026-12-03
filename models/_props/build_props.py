@@ -204,7 +204,6 @@ def help_phone(B):
 
 GLASS = (0.68, 0.8, 0.86)       # pale blue panes (opaque: the props share one material)
 FRAME = (0.45, 0.47, 0.5)       # grey shelter frames
-BROWN = (0.36, 0.28, 0.22)      # dark brown roof and fascia
 
 
 def pay_shelter(B):
@@ -225,23 +224,11 @@ def pay_shelter(B):
         cyl(B, x, -1.5, [(0.09, 0), (0.09, 0.9)], "white", YELLOW, n=6)
 
 
-def brown_shelter(B):
-    """Solid shelter by Collegiate Blvd: 7.5 x 3.8 m (OSM way/272968617), glass long sides, grey end walls, flat dark brown
-    roof with a deep fascia, about 3 m tall."""
-    for x in (-3.55, 3.55):
-        box(B, x - 0.1, x + 0.1, -1.7, 1.7, 0, 2.47, "concrete", ONE)
-    for y in (-1.65, 1.65):
-        box(B, -3.47, 3.47, y - 0.03, y + 0.03, 0.2, 2.46, "white", GLASS, bottom=True)
-        for x in (-1.75, 0.0, 1.75):
-            box(B, x - 0.05, x + 0.05, y - 0.06, y + 0.06, 0, 2.49, "white", BROWN)
-    box(B, -3.75, 3.75, -1.9, 1.9, 2.45, 3.0, "white", BROWN, bottom=True)
-
-
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": lambda B: bench(B, back=False),
          "bike_rack": bike_rack, "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket,
          "hydrant": hydrant, "info_board": info_board, "guidepost": guidepost, "flagpole": flagpole, "firepit": firepit,
          "bbq": bbq, "bike_repair": bike_repair, "drinking_water": drinking_water, "help_phone": help_phone,
-         "pay_shelter": pay_shelter, "brown_shelter": brown_shelter}
+         "pay_shelter": pay_shelter}
 MAX_TRIS = 160
 
 
