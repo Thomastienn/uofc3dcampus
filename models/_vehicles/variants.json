@@ -1,14 +1,317 @@
 [
   {
-    "kind": "sedan",
-    "weight": 30,
+    "kind": "pickup_full",
+    "weight": 20,
     "paints": [
+      "#f2f2f2",
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#2f3d33",
+      "#7a6a55"
+    ]
+  },
+  {
+    "kind": "suv_compact",
+    "weight": 18,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#3a4a5c"
+    ]
+  },
+  {
+    "kind": "sedan",
+    "weight": 14,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b"
+    ]
+  },
+  {
+    "kind": "suv_mid",
+    "weight": 10,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#4a3a33"
+    ]
+  },
+  {
+    "kind": "crossover_sub",
+    "weight": 9,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#1f5fa8",
+      "#c8601e",
+      "#3b5a45"
+    ]
+  },
+  {
+    "kind": "pickup_mid",
+    "weight": 8,
+    "paints": [
+      "#f2f2f2",
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#2f3d33",
+      "#7a6a55",
+      "#c8601e",
+      "#5b6340"
+    ]
+  },
+  {
+    "kind": "hatchback",
+    "weight": 6,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#1f5fa8",
+      "#b0202a"
+    ]
+  },
+  {
+    "kind": "suv_full",
+    "weight": 5,
+    "paints": [
+      "#f2f2f2",
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#2f3d33",
+      "#7a6a55"
+    ]
+  },
+  {
+    "kind": "minivan",
+    "weight": 5,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b"
+    ]
+  },
+  {
+    "kind": "ev_crossover",
+    "weight": 3,
+    "paints": [
+      "#f2f2f2",
+      "#f2f2f2",
+      "#1e1f22",
+      "#5b5f63",
+      "#a7aaad",
+      "#2a4e8a",
+      "#9b1c22"
+    ]
+  },
+  {
+    "kind": "cargo_van",
+    "weight": 2.5,
+    "paints": [
+      "#f2f2f2",
+      "#f2f2f2",
+      "#f2f2f2",
+      "#f2f2f2",
+      "#f2f2f2",
+      "#f2f2f2",
+      "#a7aaad",
+      "#1e1f22",
+      "#5b5f63"
+    ]
+  },
+  {
+    "kind": "wagon",
+    "weight": 1.5,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#3b5a45"
+    ]
+  },
+  {
+    "kind": "coupe",
+    "weight": 1.5,
+    "paints": [
+      "#f2f2f2",
+      "#e6e4dc",
+      "#1e1f22",
+      "#2b2d31",
+      "#a7aaad",
+      "#5b5f63",
+      "#3f4347",
+      "#24364f",
+      "#8e1b1b",
+      "#1f5fa8",
+      "#d9b52a",
+      "#c8601e"
+    ]
+  },
+  {
+    "kind": "lifted_4x4",
+    "weight": 1.5,
+    "paints": [
+      "#1e1f22",
+      "#f2f2f2",
+      "#5b5f63",
+      "#3f4347",
+      "#8e1b1b",
+      "#c8601e",
+      "#5b6340",
+      "#d9b52a",
+      "#1f5fa8"
+    ]
+  },
+  {
+    "kind": "service_pickup",
+    "weight": 1.2
+  },
+  {
+    "kind": "cube_van",
+    "weight": 1
+  },
+  {
+    "kind": "security_car",
+    "weight": 1
+  },
+  {
+    "kind": "utility_cart",
+    "weight": 0.8
+  },
+  {
+    "kind": "convertible",
+    "weight": 0.8,
+    "paints": [
+      "#8e1b1b",
+      "#8e1b1b",
       "#f2f2f2",
       "#1e1f22",
       "#a7aaad",
       "#5b5f63",
-      "#24364f",
-      "#8e1b1b"
+      "#1f5fa8"
     ]
+  },
+  {
+    "kind": "microcar",
+    "weight": 0.6,
+    "paints": [
+      "#f2f2f2",
+      "#1e1f22",
+      "#a7aaad",
+      "#8e1b1b",
+      "#d9b52a",
+      "#3f8a8a"
+    ]
+  },
+  {
+    "kind": "muscle_car",
+    "weight": 0.5,
+    "paints": [
+      "#c8601e",
+      "#d9b52a",
+      "#2f5a3a",
+      "#1e1f22",
+      "#8e1b1b",
+      "#1f3f8a",
+      "#f2f2f2"
+    ]
+  },
+  {
+    "kind": "beetle",
+    "weight": 0.4,
+    "paints": [
+      "#e8dcb8",
+      "#8fb3cf",
+      "#a52a2a",
+      "#e0c040",
+      "#f2f2f2",
+      "#5f8a5a"
+    ]
+  },
+  {
+    "kind": "camper_van",
+    "weight": 0.4,
+    "paints": [
+      "#f2f2f2",
+      "#9aab8a",
+      "#d07a2c",
+      "#3f8a8a",
+      "#e8dcb8"
+    ]
+  },
+  {
+    "kind": "dinos_car",
+    "weight": 0.3
+  },
+  {
+    "kind": "gullwing",
+    "weight": 0.2
   }
 ]

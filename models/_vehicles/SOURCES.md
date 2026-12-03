@@ -1,0 +1,22 @@
+# Vehicle references and credits
+
+All vehicle kinds are generic low-poly shapes drawn in code (`build_vehicles.py`, `kinds_*.py`). No
+images, logos, badges, names or lettering are stored or reproduced. The references below were used
+only for proportions, frequencies and colours.
+
+- **Dimensions** (length, width, height, wheelbase, tyre size) are class averages taken from the
+  manufacturers' published specification sheets and the Wikipedia articles for representative 2020s
+  models of each class. The class examples are named in the comments of each kind. Classic and
+  easter-egg kinds (the 60s/70s fastback, the beetle-style car, the 80s stainless gull-wing car, the
+  camper van) follow the published dimensions of their well-known period counterparts.
+- **Kind weights** (`variants.json`) roughly follow the Canadian and Alberta light-vehicle mix, which
+  is dominated by pickups and SUVs/crossovers. Sources: Statistics Canada new motor vehicle sales
+  (table 20-10-0001) and the yearly Canadian best-seller lists in the automotive press. Passenger
+  cars are weighted a little higher than new-sales figures, because a university lot holds many
+  older student cars.
+- **Paint palettes** follow the Axalta Global Automotive Color Popularity Report (North America):
+  mostly white, black, grey and silver, some blue and red, and rare green, orange and yellow.
+- **Campus kinds** carry no university marks or lettering. The facilities cart and pickup are
+  plain white with amber beacons and a reflective stripe. The security car is white with red trim
+  in the University of Calgary red. The Dinos car uses the colours of the University of Calgary
+  Dinos athletics teams, red and gold.
