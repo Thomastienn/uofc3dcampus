@@ -99,13 +99,15 @@ def vault(B, a, b, r, zw, n=6):
 
 
 def build():
-    fp = mk.ring(O["osm_footprint"])
+    # the tunnel stair hut at the end of the south-west finger is glazed and low: models/STR_OUTDOOR_W draws it
+    no_hut = lambda pts: [p for p in pts if not (-28.5 < p[0] < -22 and -65 < p[1] < -57)]
+    fp = mk.ring(no_hut(O["osm_footprint"]))
     B = mk.Builder()
     rng = random.Random(1)
     # base storey: light precast with punched windows, dark fascia
     mk.extrude(B, fp, [(0, 3.8, "precast_punched_25"), (3.8, Z1, "dark_band")], roof=None, rng=rng, jit=(0.9, 1.0))
     for r in (ROOF0, ROOF1):
-        B.poly(mk.ring(r), Z1, "roof_gravel")
+        B.poly(mk.ring(no_hut(r)), Z1, "roof_gravel")
     # courtyard (way/1320026143): inward walls, paved floor
     court = mk.ring(COURT)
     for W in mk.walls(B, court[::-1]):

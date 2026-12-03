@@ -218,34 +218,36 @@ def pay_shelter(B):
 
 # ----------------------------------------------- tunnel stair pavilion ----
 def pavilion(B):
-    # hexagonal hut, 3.5 m sides, one face normal on bearing 104; centre triangulated from three views
-    F = Frame(51.0764032, -114.1332628, 104, FLOOR_PAD)          # u+ = bearing 104, v+ = bearing 194
+    # square hut with cut corners (3.4 and 1.7 m sides, as on the Kananaskis-side floor plan outline), one long
+    # face normal on bearing 104; centre triangulated from three views
+    F = Frame(51.0764029, -114.1332609, 104, FLOOR_PAD)          # u+ = bearing 104, v+ = bearing 194
     tan, glass, roof = (0.72, 0.65, 0.54), (0.20, 0.24, 0.23), (0.40, 0.35, 0.30)
-    R = 3.5
+    R = 2.9                                                      # half width across the long faces
 
-    def hexa(r, z):
-        return circle(F, 0, 0, r, z, 6, math.pi / 6)
+    def octa(r, z):
+        a, b = r, 1.7 * r / R
+        return [F.p(u, v, z) for u, v in ((a, -b), (a, b), (b, a), (-b, a), (-a, b), (-a, -b), (-b, -a), (b, -a))]
 
-    hull(B, hexa(R + 0.05, -0.8) + hexa(R + 0.05, 0.5), (0.76, 0.73, 0.68))         # concrete base
-    hull(B, hexa(R - 0.1, 0.5) + hexa(R - 0.1, 3.5), glass)
-    low, high = hexa(R - 0.07, 0), hexa(R - 0.07, 3.5)
-    for i in range(6):
-        a, b = np.array(low[i]), np.array(low[(i + 1) % 6])
-        for t, r in ((0.0, 0.1), (0.5, 0.045)):                                    # corner posts, mullions
+    hull(B, octa(R + 0.05, -0.8) + octa(R + 0.05, 0.5), (0.76, 0.73, 0.68))         # concrete base
+    hull(B, octa(R - 0.1, 0.5) + octa(R - 0.1, 3.5), glass)
+    low, high = octa(R - 0.07, 0), octa(R - 0.07, 3.5)
+    for i in range(8):
+        a, b = np.array(low[i]), np.array(low[(i + 1) % 8])
+        for t, r in ((0.0, 0.1), (0.5, 0.045))[:2 - i % 2]:           # corner posts; long faces have a mullion
             p = a + (b - a) * t
             bar(B, p + (0, 0, 0.45), p + (0, 0, 3.52), r, tan)
         for z in (0.52, 1.45, 2.55, 3.46):
             bar(B, a + (0, 0, z), b + (0, 0, z), 0.05, tan)
-    hull(B, hexa(R + 0.35, 3.45) + hexa(R + 0.35, 3.65) + hexa(R * 0.62, 4.15), roof)  # ribbed skirt roof
-    hull(B, hexa(R * 0.58, 4.1) + hexa(R * 0.58, 4.4), roof)
-    hull(B, hexa(R * 0.66, 4.38) + [F.p(0, 0, 5.15)], roof)
+    hull(B, octa(R + 0.35, 3.45) + octa(R + 0.35, 3.65) + octa(R * 0.62, 4.15), roof)  # ribbed skirt roof
+    hull(B, octa(R * 0.58, 4.1) + octa(R * 0.58, 4.4), roof)
+    hull(B, octa(R * 0.66, 4.38) + [F.p(0, 0, 5.15)], roof)
     for (z0, r0), (z1, r1) in (((3.67, R + 0.36), (4.17, R * 0.62)), ((4.4, R * 0.66), (5.17, 0.02))):
-        p, q = hexa(r0, z0), hexa(r1, z1)
-        for i in range(6):
-            for k in range(5 if z0 < 4 else 3):                                  # standing seams
-                t = k / (5 if z0 < 4 else 3)
-                a = np.array(p[i]) + (np.array(p[(i + 1) % 6]) - np.array(p[i])) * t
-                b = np.array(q[i]) + (np.array(q[(i + 1) % 6]) - np.array(q[i])) * t
+        p, q = octa(r0, z0), octa(r1, z1)
+        for i in range(8):
+            for k in range(4 if i % 2 == 0 else 2):                                  # standing seams
+                t = k / (4 if i % 2 == 0 else 2)
+                a = np.array(p[i]) + (np.array(p[(i + 1) % 8]) - np.array(p[i])) * t
+                b = np.array(q[i]) + (np.array(q[(i + 1) % 8]) - np.array(q[i])) * t
                 bar(B, a, b, 0.03, (0.30, 0.26, 0.22))
 
 
