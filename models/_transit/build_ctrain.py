@@ -1,254 +1,143 @@
-"""Low-poly Calgary CTrain Siemens S200 car (one double-ended, single-articulated car).
+"""Calgary CTrain light-rail cars running on the Red Line today, one kind per car type, three LOD tiers.
 
-    flatpak run org.blender.Blender -b --factory-startup --python models/_transit/build_ctrain.py
+    flatpak run org.blender.Blender -b --factory-startup --python "$PWD/models/_transit/build_ctrain.py"
 
-Writes models/_transit/ctrain.glb (one mesh, one white material, vertex colours COLOR_0, Draco)
-and renders/ctrain_oblique.png + renders/ctrain_side.png.
-Blender frame: +X along the car, +Y across, +Z up, z=0 top of rail. glTF export turns it
-into three.js: length +X, width Z, Y up. Sources: SOURCES.md.
+Writes models/_transit/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, transit.blend and
+renders/overview.png (propkit, models/_tools/PROPS.md), then copies the most common kind to ctrain.glb /
+ctrain_md.glb / ctrain_lo.glb, the file the viewer loads until it reads variants.json.
+Frame: +X along the car, +Y across, +Z up, origin at the car centre on top of rail. Shared geometry:
+carbody.py. Liveries are plain colours only (no logos, numbers or ad wraps). Sources: SOURCES.md.
 """
 
-import json
 import os
-import struct
-
-import bmesh
-import bpy
+import shutil
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "ctrain.glb")
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+sys.path.insert(0, HERE)
+import propkit as pk  # noqa: E402
+import propshapes as ps  # noqa: E402
+import carbody as cb  # noqa: E402
+from carbody import GLASS, SEAM, LAMP  # noqa: E402
 
-# ------------------------------------------------------------------ dimensions ----
-L_COUPLERS = 25.8   # m, length over couplers: Siemens Calgary S200 data sheet
-HALF_BODY = 12.35   # m, half carbody length; couplers stick ~0.55 m out (estimated from photos)
-WIDTH = 2.654       # m, carbody width: Siemens data sheet
-FLOOR = 0.99        # m, high floor above top of rail: Siemens data sheet
-ROOF = 3.40         # m, carbody roof; folded pantograph top 3.854 m (data sheet), roof from photos
-PANTO_TOP = 3.854   # m, height with pantograph locked down: Siemens data sheet
-WHEELBASE = 1.8     # m, truck wheelbase: Siemens data sheet
-GAUGE = 1.435       # m, track gauge: Siemens data sheet
-DOOR_W = 1.3        # m, door leaf pair width, estimated from photos
-DOORS_X = (1.8, 7.0)  # m, door centres from car centre on each half (4 doors per side: data sheet)
-TRUCK_X = 9.3       # m, power truck centre from car centre (estimated from photos)
-W2 = WIDTH / 2
+ONE = ps.ONE
+RED = ("white", (0.85, 0.07, 0.19))           # Calgary Transit red
+ROOF = ("grey_mid", ONE)
+TAIL = ("white", (0.55, 0.05, 0.06))
 
-
-def lin(v):
-    return (v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-
-
-# sRGB palette read off reference photos
-PALETTE = {
-    "red": (0.78, 0.09, 0.13),      # Calgary Transit red: lower stripe, cab hood, front corners
-    "white": (0.92, 0.92, 0.90),    # belt band under the windows
-    "silver": (0.62, 0.63, 0.65),   # lower skirt panel
-    "glass": (0.05, 0.06, 0.08),    # black window band + windscreen
-    "door": (0.22, 0.23, 0.25),     # door leaves (dark grey, lighter than glass)
-    "roof": (0.72, 0.73, 0.74),     # light grey roof
-    "black": (0.07, 0.07, 0.07),    # underframe, front lower nose, bogies, couplers, bellows
-    "hvac": (0.50, 0.51, 0.53),     # roof HVAC housings
-    "panto": (0.16, 0.16, 0.18),    # pantograph
-}
-COL = {k: (*[lin(c) for c in v], 1.0) for k, v in PALETTE.items()}
-
-# Half cross-section (|y|, z), bottom to roof edge; band i = between point i and i+1.
-PROFILE = [(1.22, 0.35), (1.30, 0.85), (W2, 1.20), (W2, 1.60), (1.30, 3.05), (1.20, 3.30), (0.95, ROOF)]
-BANDS = ["silver", "red", "white", "glass", "glass", "roof"]   # side bands; then roof top
-# Stations along +X (mirrored): (x, width scale, rake: x pull-back per z above window sill)
-STATIONS = [(0.0, 0.88), (0.35, 1.0), (DOORS_X[0] - DOOR_W / 2, 1.0), (DOORS_X[0] + DOOR_W / 2, 1.0),
-            (DOORS_X[1] - DOOR_W / 2, 1.0), (DOORS_X[1] + DOOR_W / 2, 1.0), (10.0, 1.0),
-            (11.3, 1.0), (11.95, 1.0), (HALF_BODY, 0.86)]
-RAKE = 0.22         # m, windscreen top sits this far behind the nose (photos)
+# ---------------------------------------------------------------- Siemens SD160 (series 5-8) ----
+# Calgary SD160 series 5-7 (2201-2272) and SD160NG series 8 (2301-2338) in the red and cream "wave" livery.
+# Datasheet: 24.82 m over couplers, 2.654 m wide, 3.84 m pantograph locked down, floor 0.985 m, 1.8 m
+# truck wheelbase; positions below measured off the Siemens SD160 side elevation (51.5 px/m).
+SD160 = cb.Car(L=24.82, width=2.654, H=11.62, roof=3.45, panto_top=3.84, floor=0.985, sill=1.75, head=2.86,
+               door_top=3.02, doors=(3.15, 9.64), door_w=1.44, truck_x=7.65, cab_x=10.71,
+               windows=((0.80, 2.10), (4.18, 5.46), (5.75, 7.06), (7.31, 8.61)),
+               skirt_z=0.98, skirt_amp=0.05, red_z=1.40, red_amp=0.07, rake=0.20,
+               nose_d=((0.6, 1.0, 0.0), (0.3, 0.985, 0.05), (0.12, 0.955, 0.13), (0.0, 0.92, 0.24)))
+CREAM = ("white", (0.99, 0.95, 0.87))
+TAN = ("white", (0.68, 0.63, 0.55))
 
 
-def band_colour(xa, xb, band):
-    """Colour of the side quad between stations xa < xb (|x|), band index (6 = roof top)."""
-    if xa < 0.35:
-        return "black"                                   # articulation bellows
-    door = any(abs((xa + xb) / 2 - d) < DOOR_W / 2 for d in DOORS_X)
-    if door and band in (1, 2, 3):
-        return "door"
-    if xa >= 11.95:                                     # cab corner: red frame, glass above
-        return {0: "black", 1: "red", 2: "red", 3: "glass", 4: "glass"}.get(band, "red")
-    if xa >= 10.0 and band >= 5:
-        return "red"                                    # red cab hood over the roof
-    if xa >= 11.3 and band == 2:
-        return "red"                                    # red stripe sweeps up at the cab
-    return BANDS[band] if band < 6 else "roof"
+def sd160_side(xm, band):
+    if band == "win" and xm > SD160.cab_x:
+        return GLASS                                  # cab side window
+    return {"tuck": SEAM, "skirt": TAN, "red": RED, "shoulder": RED, "roofside": RED, "roof": ROOF}.get(band, CREAM)
 
 
-def ring(x, s, sign):
-    """Closed loop of profile points at station x: right side bottom->top, left top->bottom."""
-    nose = abs(x) >= HALF_BODY - 1e-6
-    pts = []
-    for y, z in PROFILE:
-        dx = -RAKE * min(1.0, max(0.0, (z - 1.6) / (ROOF - 1.6))) if nose else 0.0
-        pts.append((sign * (abs(x) + dx), -y * s, z))
-    return pts + [(px, -py, pz) for px, py, pz in reversed(pts)]
+def sd160_front(band):
+    return {"tuck": SEAM, "skirt": TAN, "red": RED, "upper": RED, "shoulder": RED, "roofside": RED}.get(band, CREAM)
 
 
-class Mesh:
-    def __init__(self):
-        self.bm = bmesh.new()
-        self.col = self.bm.loops.layers.float_color.new("Col")
-
-    def face(self, pts, colour):
-        f = self.bm.faces.new([self.bm.verts.new(p) for p in pts])
-        for lp in f.loops:
-            lp[self.col] = COL[colour]
-        return f
-
-    def hexa(self, c, colour):
-        """8 corners, order: bottom (x0y0, x1y0, x1y1, x0y1), then top in the same order."""
-        for q in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-            self.face([c[i] for i in q], colour)
-
-    def box(self, x0, x1, y0, y1, z0, z1, colour):
-        self.hexa([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-                   (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], colour)
-
-
-def build():
-    M = Mesh()
-    n = len(PROFILE)
+def sd160(P):
+    car = SD160
+    rings = draw(P, car, sd160_side, sd160_front, lo_win=GLASS, door_glass=(1.65, 2.75), panto_x=0.45,
+                 lo_boxes=((9.0, 10.95, 0.85, 0.38),), md_boxes=((7.2, 8.8, 0.70, 0.25), (4.3, 5.9, 0.60, 0.14)))
     for sign in (1, -1):
-        for (xa, sa), (xb, sb) in zip(STATIONS, STATIONS[1:]):
-            ra, rb = ring(xa, sa, sign), ring(xb, sb, sign)
-            loop = len(ra)
-            for i in range(loop):             # side bands, roof top, bottom
-                j = (i + 1) % loop
-                if i < n - 1:
-                    c = band_colour(xa, xb, i)
-                elif i == n - 1:
-                    c = band_colour(xa, xb, 6)
-                elif i == loop - 1:
-                    c = "black"
-                else:
-                    c = band_colour(xa, xb, loop - 2 - i)
-                M.face([ra[i], rb[i], rb[j], ra[j]], c)
-        # nose: horizontal strips between the left and right profile points
-        front = ring(HALF_BODY, STATIONS[-1][1], sign)
-        nose = ["black", "black", "black", "glass", "red", "red"]
-        for i in range(n - 1):
-            a, b = front[i], front[i + 1]
-            M.face([a, b, front[-2 - i], front[-1 - i]], nose[i])
-        M.box(sign * HALF_BODY - 0.05 * sign, sign * L_COUPLERS / 2, -0.30, 0.30, 0.45, 0.85, "black")
-        # roof HVAC unit on each half
-        M.box(sign * 6.2, sign * 8.6, -0.8, 0.8, ROOF - 0.02, ROOF + 0.30, "hvac")
-    # trucks: two side frames (stand on the rail, z=0) + bolster
-    for x in (-TRUCK_X, 0.0, TRUCK_X):
-        hl = WHEELBASE / 2 + 0.45
-        for y in (-GAUGE / 2 - 0.05, GAUGE / 2 + 0.05):
-            M.box(x - hl, x + hl, y - 0.07, y + 0.07, 0.0, 0.75, "black")
-        M.box(x - 0.35, x + 0.35, -GAUGE / 2, GAUGE / 2, 0.35, 0.60, "black")
-    # pantograph (folded) on the +X half: base frame, slanted arm, collector head
-    px = 3.0
-    M.box(px - 0.9, px + 0.9, -0.6, 0.6, ROOF - 0.02, ROOF + 0.14, "hvac")
-    arm = [(px - 0.8, -0.35, ROOF + 0.14), (px - 0.6, -0.35, ROOF + 0.14), (px - 0.6, 0.35, ROOF + 0.14),
-           (px - 0.8, 0.35, ROOF + 0.14), (px + 0.9, -0.35, PANTO_TOP - 0.12), (px + 1.1, -0.35, PANTO_TOP - 0.12),
-           (px + 1.1, 0.35, PANTO_TOP - 0.12), (px + 0.9, 0.35, PANTO_TOP - 0.12)]
-    M.hexa(arm, "panto")
-    M.box(px + 0.85, px + 1.15, -0.95, 0.95, PANTO_TOP - 0.12, PANTO_TOP, "panto")
-
-    bm = M.bm
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mesh = bpy.data.meshes.new("ctrain")
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.color_attributes.active_color_name = "Col"
-    mat = bpy.data.materials.new("ctrain")
-    mat.use_backface_culling = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (1, 1, 1, 1)
-    bsdf.inputs["Roughness"].default_value = 0.6
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "Col"
-    nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
-    mesh.materials.append(mat)
-    obj = bpy.data.objects.new("ctrain", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    return obj
+        q = lambda band: cb.front_quad(rings, sign, cb.BANDS.index(band))
+        ps.patch(P.md, q("win"), 0.07, 0.93, 0.06, 0.97, GLASS)                 # windscreen
+        ps.patch(P.hi, q("upper"), 0.22, 0.78, 0.15, 0.85, GLASS)               # destination sign
+        for u0, u1, look in ((0.06, 0.15, LAMP), (0.16, 0.21, TAIL), (0.79, 0.84, TAIL), (0.85, 0.94, LAMP)):
+            ps.patch(P.hi, q("red"), u0, u1, 0.15, 0.60, look)                  # head and tail lamps
+        x0, x1 = sorted((sign * (car.H - 0.06), sign * (car.H + 0.10)))
+        ps.box(P.hi, x0, x1, -1.10, 1.10, cb.ZB + 0.03, 0.72, ("metal_light", (0.7, 0.7, 0.7)), bottom=True)   # anti-climber
+        for sy in (-1, 1):                                                          # mirror / camera pods
+            x0, x1 = sorted((sign * (car.H - 0.75), sign * (car.H - 0.50)))
+            ps.box(P.hi, x0, x1, *sorted((sy * (car.W - 0.02), sy * (car.W + 0.14))), 2.92, 3.06, CREAM, bottom=True)
 
 
-def export(obj):
-    """Same glTF settings as models/_tools/modelkit.export_glb, minus its texture rewrite."""
-    bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.export_scene.gltf(
-        filepath=OUT, export_format="GLB", use_selection=True, export_apply=True,
-        export_yup=True, export_image_format="NONE", export_vertex_color="NAME", export_vertex_color_name="Col",
-        export_all_vertex_colors=False,
-        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10,
-        export_draco_texcoord_quantization=16, export_draco_color_quantization=8)
+# ---------------------------------------------------------------- Siemens S200 ----
+# Calgary S200 (2401-2469 and the newer cars of the same type), "The Mask" cab, red/silver/black livery.
+# Datasheet: 25.80 m over couplers, 2.654 m wide, 3.854 m pantograph locked down, floor 0.99 m;
+# positions measured off the Siemens S200 side elevation (47.5 px/m).
+S200 = cb.Car(L=25.80, width=2.654, H=12.04, roof=3.42, panto_top=3.854, floor=0.99, sill=1.62, head=2.84,
+              door_top=3.05, doors=(3.0, 7.95), door_w=1.40, truck_x=7.6, cab_x=10.84,
+              windows=((1.0, 2.15), (4.1, 5.43), (5.68, 6.9), (8.78, 10.1)),
+              skirt_z=1.0, skirt_amp=0.06, red_z=1.30, red_amp=0.10, rake=0.50,
+              nose_d=((1.3, 1.0, 0.0), (0.8, 0.99, 0.03), (0.4, 0.965, 0.10), (0.15, 0.935, 0.22), (0.0, 0.90, 0.34)))
+SILVER = ("metal_light", (0.85, 0.85, 0.85))
+WHITE = ("white", (0.96, 0.96, 0.96))
+DARK = ("grey_dark", (0.55, 0.55, 0.55))
 
 
-def check():
-    """Read the glb back and assert the viewer contract."""
-    data = open(OUT, "rb").read()
-    jlen = struct.unpack("<I", data[12:16])[0]
-    js = json.loads(data[20:20 + jlen])
-    prims = [p for m in js["meshes"] for p in m["primitives"]]
-    acc = js["accessors"]
-    tris = sum(acc[p["indices"]]["count"] // 3 for p in prims)
-    lo, hi = acc[prims[0]["attributes"]["POSITION"]]["min"], acc[prims[0]["attributes"]["POSITION"]]["max"]
-    rep = {"triangles": tris, "bytes": len(data), "min": lo, "max": hi,
-           "size_LxHxW": [round(hi[i] - lo[i], 3) for i in range(3)]}
-    assert len(js["meshes"]) == 1 and len(prims) == 1, "one mesh, one primitive"
-    assert len(js.get("materials", [])) == 1 and not js.get("textures") and not js.get("images"), "one material, no textures"
-    assert "COLOR_0" in prims[0]["attributes"], "COLOR_0 missing"
-    assert "KHR_draco_mesh_compression" in js.get("extensionsUsed", []), "draco missing"
-    assert tris <= 1500 and len(data) < 60_000, f"over budget: {rep}"
-    assert abs(lo[0] + hi[0]) < 0.01 and abs(lo[2] + hi[2]) < 0.01 and abs(lo[1]) < 0.01, f"frame off: {rep}"
-    assert abs(hi[0] - lo[0] - L_COUPLERS) < 0.01, f"length off: {rep}"
-    print("CTRAIN", json.dumps(rep))
+def s200_side(xm, band):
+    if xm > S200.cab_x:                               # red hood and frame around the cab side window
+        return {"tuck": SEAM, "skirt": SILVER, "win": GLASS}.get(band, RED)
+    return {"tuck": SEAM, "skirt": SILVER, "red": RED, "belt": WHITE, "roof": ROOF}.get(band, DARK)
 
 
-def render(obj):
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 24
-    scene.cycles.use_denoising = True
-    scene.render.resolution_x, scene.render.resolution_y = 768, 432
-    scene.view_settings.view_transform = "Standard"
-    world = bpy.data.worlds.new("w")
-    world.color = (0.55, 0.6, 0.65)
-    scene.world = world
-    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 3.5
-    sun.rotation_euler = (0.7, 0.3, 0.6)
-    scene.collection.objects.link(sun)
-    gm = bpy.data.meshes.new("ground")
-    gm.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
-    ground = bpy.data.objects.new("ground", gm)
-    gmat = bpy.data.materials.new("ground")
-    gmat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.14, 0.1, 1)
-    gm.materials.append(gmat)
-    scene.collection.objects.link(ground)
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    from mathutils import Vector
-    shots = {"ctrain_oblique": ((22, -14, 9), (2.0, 0, 1.0), "PERSP", 35),
-             "ctrain_side": ((0, -60, 1.9), (0, 0, 1.9), "ORTHO", 27.5)}
-    for name, (loc, tgt, kind, k) in shots.items():
-        cam.location = loc
-        cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-        cam.data.type = kind
-        if kind == "ORTHO":
-            cam.data.ortho_scale = k
-        else:
-            cam.data.lens = k
-        scene.render.filepath = os.path.join(HERE, "renders", name + ".png")
-        bpy.ops.render.render(write_still=True)
+def s200_front(band):
+    return {"tuck": SEAM, "win": GLASS, "shoulder": RED, "roofside": RED}.get(band, DARK)
 
 
-for block in list(bpy.data.objects):
-    bpy.data.objects.remove(block)
-car = build()
-export(car)
-check()
-render(car)
+def s200(P):
+    car = S200
+    rings = draw(P, car, s200_side, s200_front, lo_win=DARK, door_glass=(1.40, 2.90), panto_x=0.50,
+                 lo_boxes=((4.6, 5.7, 0.80, 0.33),),
+                 md_boxes=((6.2, 7.0, 0.60, 0.22), (7.9, 8.7, 0.60, 0.20), (9.3, 10.1, 0.60, 0.20)))
+    cb.side_rect(P.hi, car, car.cab_x - 0.12, car.cab_x, car.sill - 0.30, cb.EAVE, RED)   # red frame behind the cab
+    for sign in (1, -1):
+        q = lambda band: cb.front_quad(rings, sign, cb.BANDS.index(band))
+        ps.patch(P.hi, q("upper"), 0.28, 0.72, 0.20, 0.85, GLASS)               # destination sign
+        for u0, u1 in ((0.10, 0.27), (0.73, 0.90)):
+            ps.patch(P.hi, q("belt"), u0, u1, 0.30, 0.70, LAMP)                 # LED headlamps
+        for u0, u1 in ((0.0, 0.16), (0.84, 1.0)):
+            ps.patch(P.hi, q("skirt"), u0, u1, 0.0, 1.0, SILVER)                # silver bumper corners
+        ps.patch(P.hi, q("red"), 0.30, 0.70, 0.20, 0.80, SEAM)                  # coupler pocket
+
+
+# ---------------------------------------------------------------- shared drawing ----
+def draw(P, car, side, front, lo_win, door_glass, lo_boxes, md_boxes, panto_x):
+    """Tiers: lo = shaped body, truck blocks, big roof units; md = lofted livery body, windows, door glass,
+    roof equipment, truck blocks, pantograph block; hi = md + door gaps, real trucks and pantograph."""
+    cb.body(P.lo_only, car, lambda xm, b: lo_win if b == "win" else side(xm, b),
+            lambda b: GLASS if b == "win" else front(b), lo=True)
+    for B in (P.lo_only, P.md_only):
+        cb.trucks_box(B, car)
+    cb.couplers(P.lo, car)
+    cb.roof_boxes(P.lo, car, lo_boxes)
+
+    rings = cb.body(P.md, car, side, front)
+    cb.windows(P.md, car)
+    cb.doors(P.md, car, door_glass)
+    cb.roof_boxes(P.md, car, md_boxes)
+    ps.box(P.md_only, panto_x - 0.12, panto_x + 2.12, -0.50, 0.50, car.roof - 0.02, car.roof + 0.30, ("grey_dark", ONE))
+    ps.box(P.md_only, panto_x + 1.47, panto_x + 1.77, -0.90, 0.90, car.roof + 0.28, car.panto_top, ("grey_dark", ONE),
+           bottom=True)                                                       # pantograph block and head
+
+    cb.door_gaps(P.hi, car)
+    cb.trucks(P.hi, car)
+    cb.pantograph(P.hi, car, panto_x)
+    return rings
+
+
+KINDS = {"sd160": sd160, "s200": s200}
+# Fleet share, Dec 2026: SD160 series 5-7 (72) + series 8 (37 after one loss) vs. S200 (69 + the first of
+# 40 newer S200-type cars entering service from mid 2026). U2s (32 left, retiring by 2028) are not modelled.
+VARIANTS = [{"kind": "sd160", "weight": 109}, {"kind": "s200", "weight": 75}]
+LEGACY = "sd160"                                  # copied to ctrain*.glb: the most common car
+
+if __name__ == "__main__":
+    pk.run(HERE, KINDS, VARIANTS)
+    for tier in pk.ORDER:
+        shutil.copyfile(pk.glb_path(HERE, LEGACY, tier), pk.glb_path(HERE, "ctrain", tier))
