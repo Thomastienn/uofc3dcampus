@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 3,
   "osm": "way/270493215",
+  "lods": {
+    "md": {
+      "file": "CCIT_md.glb",
+      "triangles": 604,
+      "bytes": 17292,
+      "bytes_with_texture": 177424,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CCIT_lo.glb",
+      "triangles": 604,
+      "bytes": 17292,
+      "bytes_with_texture": 177424,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Calgary Centre for Innovative Technology",
   "notes": "Plan sheets 03 and P1 nudged ~0.9 m onto OSM in build.py. Heights from KartaView S-face photos (ratios); north and east faces inferred."
 }
