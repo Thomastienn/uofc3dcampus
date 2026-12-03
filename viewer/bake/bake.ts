@@ -1,7 +1,7 @@
 // Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
-// Run after build_layout.py: node bake/bake.ts (reruns scripts/build_graph.py first if its inputs changed)
+// Run after build_layout.py: node bake/bake.ts [--strict] (--strict: fail if data/graph/ is stale, else warn)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,9 +28,14 @@ const layout: { buildings: Record<string, LayoutEntry> } = read("layout.json");
 const entries = index.buildings.filter((b) => layout.buildings[b.id]);
 const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
 
-// data/graph/ is gitignored: build_graph.py rebuilds it when its inputs' content hash differs from the last build's,
-// so nodes never sit at an old layout. Throws on failure: never bake a stale graph
-execFileSync("python3", [new URL("../../scripts/build_graph.py", import.meta.url).pathname, "--if-changed"], { stdio: "inherit" });
+// data/graph/ is gitignored and slow to build (4-7 min), so bake only checks it: build_graph.py --check names the inputs whose
+// content changed since the last build. Dev warns (rebuild if the change can move nodes); --strict (npm run build) fails
+try {
+  execFileSync("python3", [new URL("../../scripts/build_graph.py", import.meta.url).pathname, "--check"], { stdio: "inherit" });
+} catch (e) {
+  if (process.argv.includes("--strict")) throw e;
+  console.warn("WARNING: baking with a nav graph built from older inputs (see above)");
+}
 const campus: Campus = {
   placedIds: new Set(placed.flatMap((b) => b.ids)),
   placedBoxes: placed.map((b) => {
