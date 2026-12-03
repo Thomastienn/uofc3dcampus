@@ -189,4 +189,6 @@ export function quantize(v: number[], axis: number[]) {
 
 /** Instanced meshes (map, props) are split into CELL-metre squares, each with its own bounding sphere, so the camera culls the squares it cannot see. */
 export const CELL = 300;
-export const cell = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+/** Coarser squares for the map's many-kind families (cars, trees): one instanced mesh per kind per square, so 300 m squares made ~1400. */
+export const WIDE_CELL = 1000;
+export const cell = (x: number, z: number, size = CELL) => `${Math.floor(x / size)},${Math.floor(z / size)}`;

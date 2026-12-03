@@ -46,12 +46,18 @@ for (const dir of readdirSync(MODELS).sort()) {
     tiers.push(`/models/${dir}/${dir}${t}.glb`);
   }
 }
-// the train map/dressing.ts puts at stations: not a building, so no meta.json and not in the manifest
-if (existsSync(MODELS + "_transit/ctrain.glb")) copy.add(MODELS + "_transit/ctrain.glb");
 // interior props interior/propMeshes.ts instances per floor (models/_interior/build_interior.py), no textures
 for (const f of readdirSync(MODELS + "_interior")) if (f.endsWith(".glb")) copy.add(MODELS + "_interior/" + f);
-// street furniture map/dressing.ts instances on the map (models/_props/build_props.py), one model per kind
-if (existsSync(MODELS + "_props")) for (const f of readdirSync(MODELS + "_props")) if (f.endsWith(".glb")) copyGlb(MODELS + "_props/" + f);
+// families map/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
+for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
+  const list = `${MODELS}${fam}/variants.json`;
+  if (!existsSync(list)) continue;
+  copy.add(list);
+  for (const { kind } of JSON.parse(readFileSync(list, "utf8")) as { kind: string }[]) {
+    copyGlb(`${MODELS}${fam}/${kind}.glb`);
+    for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}${fam}/${kind}${t}.glb`), tiers.push(`/models/${fam}/${kind}${t}.glb`);
+  }
+}
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });
@@ -60,4 +66,4 @@ for (const f of copy) {
 const manifest: ModelManifest = { formatVersion: 1, models, tiers };
 writeFileSync(DATA + "models.json", JSON.stringify(manifest));
 const sum = (k: "triangles" | "bytes") => models.reduce((s, m) => s + m[k], 0);
-console.log(models.length, "models,", sum("triangles"), "triangles,", (sum("bytes") / 2 ** 20).toFixed(2), "MB glb,", copy.size - models.length - tiers.length, "shared files,", tiers.length, "md/lo tiers");
+console.log(models.length, "models,", sum("triangles"), "triangles,", (sum("bytes") / 2 ** 20).toFixed(2), "MB glb,", copy.size - models.length - tiers.length, "other files (textures, map kinds),", tiers.length, "md/lo tiers");
