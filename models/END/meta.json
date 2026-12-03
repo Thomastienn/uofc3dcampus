@@ -6,8 +6,8 @@
   ],
   "height_m": 18.6,
   "triangles": 2894,
-  "bytes": 57096,
-  "bytes_with_texture": 120702,
+  "bytes": 56600,
+  "bytes_with_texture": 120206,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
@@ -23,8 +23,8 @@
     "md": {
       "file": "END_md.glb",
       "triangles": 2036,
-      "bytes": 45452,
-      "bytes_with_texture": 109058,
+      "bytes": 45388,
+      "bytes_with_texture": 108994,
       "draw_calls": 8,
       "materials": [
         "cf_aggregate",

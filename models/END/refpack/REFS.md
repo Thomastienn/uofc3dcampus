@@ -59,12 +59,16 @@ render ground to the N grade so B1 shows).
 - `cmp_vo_sv_nw.jpg`: NW lane pano, camera (-24.0, 34.2, -1.7), hfov 75. N/W corner, blue W face and
   B1 line up.
 - `cmp_vo_top.jpg`: vertical render vs Esri; outline, roof split and units match after the ~3 m lean.
-  Esri shows the roof reaching x ~18.8 (OSM 18.3); the model stops at 17.33 for ENG/ENC.
+  Esri shows the roof reaching x ~18.8 (OSM 18.3), but LiDAR puts the step up to ENG/ENC at x 17.4-17.9
+  (DSM 18.2 at x 16.5, 21 at ~17.7, 23-24 from x 18.5, at y -4..10): the Esri edge is lean/shadow, the
+  model keeps x 17.33.
+- `cmp_vo_sv_nw.jpg` also sets the W cladding tint: steel navy (photo hue ~211, render ~215).
 
 ## Neighbours / shared walls
 
 - z 0 = F01 as the complex. With the LiDAR heights END's top is 15.4 (was 12.6); ENE's north wing
-  (LiDAR ~11.4) is ~4 m below END, so END's S wall shows above ENE (F03 windows modelled).
+  (LiDAR ~11.4) is ~4 m below END, so END's S wall shows above ENE (F03 windows modelled). Rechecked:
+  DSM 17.6-17.8 over END's S strip vs 11.9 over ENE's north wing (y -14), 15.4 at x 8 [lidar].
 - CCIT link roof ~8.9 at y -1.3..2.4 against END's W face.
 - B1 (z < 0) is below the viewer's flat ground; kept for the cmps.
 

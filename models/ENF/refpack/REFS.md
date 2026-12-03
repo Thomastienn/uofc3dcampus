@@ -46,7 +46,7 @@ N face (exposed parts x -25.1..-5.6 and 21.5..29.3): no usable photo.
 | S | piers 0.3 x 0.45 every ~1.5 m (plan sawtooth); F02/F03 windows 1.04 x 2.7 in two of four bays (pairs flank every other pier); the top 1.0-1.3 m of each storey leans back 0.35 m (the lit sloped panels); plain 1.2 m top band flush with the piers; F01 blank (top of the double-height B1 lab) | [seen] ref1, ref2; window counts approximate |
 | N exposed parts | same as S plus F01 windows; B1 blank on the NW part | [inferred] from the 01 plan |
 | N against ENE | plain wall, hidden by ENE | [plan] |
-| E, E bump | blank precast, panel joints every ~2.4 m (round logo not modelled) | [seen] |
+| E, E bump | blank precast, panel joints every ~2.4 m; school name in plain lettering on the S part (u 3.6, z 10.4-12.1, md + hi; round logo N of it not drawn) | [seen] |
 | W, W bump | blank precast with joints; overhead loading door (y -9.3..-5.5) and a man door at yard level; roof guardrail on the S part | [seen] ref4; door sizes [inferred] |
 | P1 boxes | plain precast, joints every ~3 m, low parapet | [seen] S and E sides; N, W [inferred] |
 | Colour | cf_precast_cream tint (0.74, 0.76, 0.81): sunlit wall ~1 : 0.96 : 0.86 | [seen] |
