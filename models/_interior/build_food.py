@@ -262,7 +262,49 @@ def atm_bank(M):
     M.box(-0.3, 0.3, -0.268, -0.248, 1.48, 1.6, "lit")
 
 
-MODELS = (sandwich, sushi, bakes, softserve, oven, drinks, juice, urns, wok, gyro, bar_back, fridge, pharmacy, atm_bank)
+# ------------------------------------------------- MacEwan photos (2018-2022), docs/research/indoor-accuracy-food.md ----
+def steam(M):
+    """Steam-table buffet on a counter, 1.4 x 0.6: eight food pans in a steel well under a sloped glass sneeze guard."""
+    M.box(-0.7, 0.7, -0.3, 0.3, 0, 0.12, "steel")
+    for i, colour in enumerate(("orange", "green", "meat", "yellow", "red", "cream", "crust", "green")):
+        x, y = -0.66 + (i % 4) * 0.33, -0.24 + (i // 4) * 0.26
+        M.box(x, x + 0.3, y, y + 0.22, 0.115, 0.14, colour, skip=("-z",))
+    for x in (-0.68, 0.68):
+        bar(M, (x, 0.1, 0.12), (x, 0.1, 0.5), 0.025, "steel")
+    M.box(-0.7, 0.7, -0.12, 0.25, 0.49, 0.5, "glass", mat=1)                  # top shelf
+    M.face([(-0.7, -0.3, 0.3), (0.7, -0.3, 0.3), (0.7, -0.12, 0.5), (-0.7, -0.12, 0.5)], "glass", (0, -0.74, 0.67), mat=1)
+
+
+def bake_rack(M):
+    """Full-height baked-goods case on a back wall, 1.8 x 0.5: wood frame, glass front, five shelves of baked goods."""
+    M.box(-0.9, 0.9, -0.25, 0.25, 0, 0.3, "wood")
+    for x in (-0.9, 0.9):
+        M.box(x - 0.03, x + 0.03, -0.25, 0.25, 0, 2.2, "wood")
+    M.box(-0.9, 0.9, 0.22, 0.25, 0.3, 2.2, "cream")
+    M.box(-0.93, 0.93, -0.27, 0.25, 2.2, 2.45, "wood")                         # top rail
+    for t in range(5):
+        z = 0.42 + t * 0.36
+        M.box(-0.87, 0.87, -0.2, 0.22, z - 0.02, z, "steel")
+        for k in range(7):
+            post(M, -0.72 + k * 0.24, 0.0, z, z + 0.07, 0.075, ("bread", "crust", "pink", "bread", "cream", "crust", "bread")[(k + t) % 7], 8)
+    M.face([(-0.87, -0.24, 0.32), (0.87, -0.24, 0.32), (0.87, -0.24, 2.18), (-0.87, -0.24, 2.18)], "glass", (0, -1, 0), mat=1)
+
+
+def bar_stool(M):
+    """Bar stool, 0.45 x 0.45: black metal legs and foot ring, wood seat at 0.76 m, low back (back toward +Y)."""
+    for x in (-0.18, 0.18):
+        for y in (-0.18, 0.18):
+            bar(M, (x, y, 0), (x * 0.8, y * 0.8, 0.74), 0.03, "black")
+    for a, b in (((-0.17, -0.17), (0.17, -0.17)), ((0.17, -0.17), (0.17, 0.17)), ((0.17, 0.17), (-0.17, 0.17)), ((-0.17, 0.17), (-0.17, -0.17))):
+        bar(M, (*a, 0.28), (*b, 0.28), 0.02, "black")
+    M.box(-0.2, 0.2, -0.2, 0.2, 0.74, 0.78, "bamboo")
+    for x in (-0.16, 0.16):
+        bar(M, (x, 0.17, 0.74), (x, 0.19, 1.0), 0.025, "black")
+    M.box(-0.19, 0.19, 0.17, 0.21, 0.92, 1.02, "bamboo")
+
+
+MODELS = (sandwich, sushi, bakes, softserve, oven, drinks, juice, urns, wok, gyro, bar_back, fridge, pharmacy, atm_bank,
+          steam, bake_rack, bar_stool)
 NAMES = {"bar_back": "bar"}  # "bar" is build_places' square tube
 
 
