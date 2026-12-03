@@ -28,6 +28,19 @@ def test_two_rooms_split_at_doorway_and_walls_found():
     assert len(rooms) == 2 and "101" in rooms  # the unlabelled room stays, as an int key (walkable)
 
 
+def test_outdoor_area_closed_by_light_site_lines_is_cut_by_allowed():
+    """A plaza drawn in light grey next to the building joins its outline; the footprint mask drops it."""
+    img = np.full((140, 340, 3), 255, np.uint8)
+    cv2.rectangle(img, (20, 20), (220, 120), (0, 0, 0), 2)
+    cv2.rectangle(img, (220, 20), (320, 120), (200, 200, 200), 2)  # light site line: planter / plaza edge
+    rooms, _ = tr.trace(img, {"101": (120, 70), "125V": (270, 70)}, MPX)
+    assert "125V" in rooms  # without a mask the plaza is a room
+    allowed = np.zeros(img.shape[:2], bool)
+    allowed[:, :230] = True
+    rooms, _ = tr.trace(img, {"101": (120, 70), "125V": (270, 70)}, MPX, allowed)
+    assert set(rooms) == {"101"} and max(x for x, _ in rooms["101"]) <= 230 + tr.GROW_M / MPX  # + GROW_M
+
+
 def test_stair_with_no_free_floor_still_gets_a_shaft():
     """A stair well drawn as dense treads has no free floor, but its number still makes a space."""
     img = np.full((140, 240, 3), 255, np.uint8)

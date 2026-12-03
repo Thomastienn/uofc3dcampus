@@ -15,7 +15,9 @@ those spaces have no labelId and their centroid is where OCR read the number. So
 - walls: long straight ink lines (walls, partitions; furniture edges are shorter), as segments.
 """
 
+import functools
 import json
+import math
 import re
 import subprocess
 import sys
@@ -24,9 +26,12 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import shapely
 from scipy import ndimage
+from shapely.geometry import Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_layout  # noqa: E402
 from parse_floorplans import ROOM_LABEL, SUFFIX_KIND, area_centroid, rnd  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -42,6 +47,7 @@ SHAFT_M = 3.0  # stairs/elevators also cover this square on their number: wells 
                # the number sits in the same spot every storey, so the floors' shafts overlap (build_graph links)
 HALL_M2 = 4.0  # unlabelled free floor kept as a walkable space when its core (floor shrunk by DOOR_M) is this big
 OUTLINE_GAP_M = 2.0  # entrances and gaps in the outer wall up to this wide still close the building outline
+CLIP_M = 1.5  # above ground, floor counts only this near an OSM building: light site lines (MTH plaza) enclose outdoor areas too
 OCR_WORD = re.compile(r"^(\d?)\d\d[A-Z]{0,2}$")  # "34", "124VA", "300RF"; group 1 is the storey digit
 
 
@@ -87,8 +93,9 @@ def ocr_labels(img):
     return {t: ps[0] for t, ps in found.items() if len(ps) == 1}  # read in two places: one is a misread
 
 
-def trace(img, labels, mpx):
-    """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel.
+def trace(img, labels, mpx, allowed=None):
+    """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel; allowed: bool mask of where
+    the building may be (None = anywhere).
     -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     ink = gray < INK
@@ -96,6 +103,8 @@ def trace(img, labels, mpx):
     # building = biggest blob of linework, door gaps closed, holes filled
     lab, n = ndimage.label(cv2.morphologyEx((gray < LINE).astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
     inside = ndimage.binary_fill_holes(lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1) if n else ~ink
+    if allowed is not None:
+        inside &= allowed
 
     free &= inside
     cores = cv2.erode(free.astype(np.uint8), disk(DOOR_M, mpx)) > 0
@@ -147,6 +156,13 @@ def trace(img, labels, mpx):
     return rooms, walls
 
 
+@functools.cache
+def footprints():
+    """Every OSM building ring in world metres, merged and grown by CLIP_M (neighbours too: links run into them)."""
+    rings = json.loads((DATA / "osm.json").read_text())["buildings"].values()
+    return shapely.union_all([Polygon(build_layout.to_world(b["ring"])).buffer(0) for b in rings]).buffer(CLIP_M)
+
+
 def trace_floor(floor, fit):
     """Writes spaces + walls into a raster floor; False when it has no image or room numbers (vector or OCR)."""
     im = next((p for p in floor["primitives"] if p["kind"] == "image"), None)
@@ -176,7 +192,16 @@ def trace_floor(floor, fit):
         label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
     if not labels:
         return False
-    rooms, walls = trace(crop, labels, fit["mpp"] * ta / W)
+    allowed = None
+    if fit["y"] >= 0:  # basements may reach past the building above
+        c, s, (ox, oy), m = math.cos(fit.get("rot", 0)), math.sin(fit.get("rot", 0)), fit["origin"], fit["mpp"]
+        px = lambda ring: np.int32([to_px((c * (x - ox) + s * (y - oy)) / m, (c * (y - oy) - s * (x - ox)) / m) for x, y in ring.coords])
+        allowed = np.zeros(crop.shape[:2], np.uint8)
+        for g in shapely.get_parts(footprints()):
+            cv2.fillPoly(allowed, [px(g.exterior)], 1)
+            cv2.fillPoly(allowed, [px(h) for h in g.interiors], 0)
+        allowed = allowed > 0
+    rooms, walls = trace(crop, labels, fit["mpp"] * ta / W, allowed)
 
     spaces = []
     for name, poly in rooms.items():
