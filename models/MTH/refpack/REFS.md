@@ -26,8 +26,13 @@ within 400 m, all 2016-2018, before construction). All references are view-only:
 | W | DSAI west-exterior (frontal, winter), DSAI west detail, UCalgary 2021 construction photo |
 | N | none (faces SH across a 3-8 m gap) |
 | Roof | Esri World Imagery, 0.15 m/px |
+| E, W, S | Google Street View May 2023 m1-m4 (`.claude/model-audit/refs/kna_mth/`, never committed) |
 
-Comparisons (view-only): `renders/view_only/cmp_vo_se.jpg`, `cmp_vo_e.jpg`, `cmp_vo_w.jpg`.
+Street View panoramas (model frame x, y; heading): m1 (24.4, 19.3) under the E colonnade,
+too close to use; m2 (56.0, 34.4; 235) E face from the NE; m3 (-41.1, -23.7; 60) W face;
+m4 (32.1, -61.0; 330) S face. Comparisons (view-only): `renders/view_only/cmp_m2.jpg`,
+`cmp_m3.jpg`, `cmp_m4.jpg`. The m3 camera sits at z 0.3, not ground + 2.5 (-1.3), because
+the render ground plane is at z 0.
 
 ## Placement
 
@@ -69,31 +74,30 @@ ground level rests on one photo and is the least certain number here.
 | F3-F4 box | full footprint, overhangs the E colonnade and the SE corner by ~3.5 m | [seen] E, S, SE |
 | E colonnade | F1-F2 glazing recessed to e = 18.5; columns at e = 21.4, a = 28.5 - 9k (7) | [seen] E (bays match TM-F to 2 px) |
 | SE overhang | F1-F2 recessed to a = 28.6 under the box (e 8-22) | [seen] S, SE |
-| W face | flush; gold fins from z -0.9 to the parapet, dark recessed glazing below | [seen] W |
+| W face | flush; fins from z -0.9 to the parapet (sage-grey in m3, gold in the DSAI winter photo), dark recessed glazing below | [seen] W, m3 |
 | NW block | terracotta, a < -31.8 on the W face, full height | [seen] W |
 | SW tower | OSM bump a 28-32.7, e -17.7..-7, full height, dark terracotta, sign | [seen] S, SE |
 | Atrium monitors | 5 north-light sawtooths, 9.5 x 12 m, a -37.5..10, e -2.5..9.5 | plan [seen] satellite; peak 2.6 m above roof [inferred]: not seen over the parapet in any ground photo |
 | Rooftop units | 2 boxes at the NW, 2 m tall | [seen] satellite, W photo (beige top) |
 | Link to SH | part of the OSM ring, 0.65 m off SH | [seen] satellite |
 
-## Faces and tiles
+## Faces and materials (archkit)
 
-| Face | Tile | Mark |
+| Face | Build | Mark |
 |---|---|---|
-| E F3-F4, SE box | `curtain_grey` x 0.6 (dark glass, dark fins) | [seen] |
-| E F1-F2, SE under the box | `glass_pale` | [seen] (F2 sawtooth flattened) |
-| Soffit under the box | `neutral` tinted timber | [seen] |
-| W, all storeys | `curtain_bronze` (gold angled fins + glass), below z -0.9 dark `glass_pale` | [seen] |
-| S curtain section (e -7..8) | `glass_pale`, 4 storeys | [seen] |
-| S glazed strip W of the tower | `glass_blue` | [seen] TM-1 |
-| SW tower, NW block | `metal_panel_h` x (0.27, 0.25, 0.24) for dark terracotta | [seen] |
-| N faces | terracotta, `glass_pale` in the middle | [inferred] |
-| Parapet | `grey_dark` swatch | [inferred] |
+| E F3-F4, SE box | dark `glass_blue`, sage `metal_silver` panel strips, black fins 0.1 x 0.3 m every ~1.5 m (md) | [seen] m2 |
+| E F1-F2, SE under the box | `glass_blue` curtain, `mullion_black`, storey transoms | [seen] m2 |
+| Soffit under the box | `cedar` | [seen] |
+| Colonnade columns | 7 `metal_white` cylinders | [seen] m1, m2 |
+| W, all storeys | sage `metal_silver` vertical fins 1.0-2.2 m wide, 0.5-0.9 m gaps, over darkened glass | [seen] m3 (reads sage/grey, not gold) |
+| S curtain section | `glass_blue` curtain, black mullions | [seen] m4 |
+| SW tower, NW block | `metal_dark` tinted 0.2 (near-black terracotta) | [seen] m4 |
+| N faces | terracotta, glass in the middle | [inferred] |
+| Parapet | sage panel, black coping | [inferred] |
+| Atrium monitors | glazed north face, panel ends, `roof_grey` slopes | [seen] Esri |
 
-## Missing trim tiles (faked)
+The audit asked to drop the 5 tilted roof slabs. Esri World Imagery shows 5 north-light
+monitors at the plan position, so they stay; their 2.6 m peak is still [inferred].
 
-- Dark terracotta rainscreen: `metal_panel_h` darkened by vertex colour.
-- Angled gold fin facade (W): `curtain_bronze` (flat; no fin depth).
-- Dark vertical-fin glass box (E): `curtain_grey` darkened; fins are not modelled, and the
-  tile reads more horizontal than the real vertical glass/panel rhythm.
-- Timber soffit: `neutral` tinted warm.
+lo merges `mullion_black` into `glass_blue` and `metal_dark`, `cedar`, `metal_white` into
+`metal_silver`.

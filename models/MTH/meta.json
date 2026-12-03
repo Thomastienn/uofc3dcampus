@@ -5,23 +5,51 @@
     -114.1246649
   ],
   "height_m": 17.0,
-  "triangles": 465,
-  "bytes": 13356,
-  "bytes_with_texture": 173488,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 3061,
+  "bytes": 57632,
+  "bytes_with_texture": 70136,
+  "draw_calls": 7,
+  "materials": [
+    "cf_cedar",
+    "cf_glass_blue",
+    "cf_metal_dark",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_black",
+    "cf_roof_grey"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "MTH_md.glb",
+      "triangles": 3061,
+      "bytes": 57632,
+      "bytes_with_texture": 70136,
+      "draw_calls": 7,
+      "materials": [
+        "cf_cedar",
+        "cf_glass_blue",
+        "cf_metal_dark",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_roof_grey"
+      ]
+    },
+    "lo": {
+      "file": "MTH_lo.glb",
+      "triangles": 717,
+      "bytes": 19460,
+      "bytes_with_texture": 27138,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_roof_grey"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/990520245",
-  "notes": "No free photo exists; built from view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). Plans not placed in layout.json."
+  "notes": "No free photo exists; built from Street View (2023, 2026), view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). LiDAR (2020) predates the building."
 }

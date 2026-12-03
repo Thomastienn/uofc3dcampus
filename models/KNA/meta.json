@@ -4,24 +4,52 @@
     51.0769599,
     -114.1328741
   ],
-  "height_m": 18.5,
-  "triangles": 632,
-  "bytes": 19820,
-  "bytes_with_texture": 179952,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 18.6,
+  "triangles": 5733,
+  "bytes": 93764,
+  "bytes_with_texture": 144876,
+  "draw_calls": 7,
+  "materials": [
+    "cf_brick_brown",
+    "cf_glass_clear",
+    "cf_glass_skylight",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_ribbed_silver",
+    "cf_roof_grey"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "KNA_md.glb",
+      "triangles": 5733,
+      "bytes": 93764,
+      "bytes_with_texture": 144876,
+      "draw_calls": 7,
+      "materials": [
+        "cf_brick_brown",
+        "cf_glass_clear",
+        "cf_glass_skylight",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_ribbed_silver",
+        "cf_roof_grey"
+      ]
+    },
+    "lo": {
+      "file": "KNA_lo.glb",
+      "triangles": 635,
+      "bytes": 18548,
+      "bytes_with_texture": 32978,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_clear",
+        "cf_precast_cream",
+        "cf_ribbed_silver"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "relation/18112238",
-  "notes": "Pool hall box 18.5 m (City of Calgary 3D Buildings rooftop). Base 5.0 m, north bar 9.5 m, Red/Gold gyms 10.5 m inferred. OSM height=27.5 not used. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL)."
+  "notes": "Heights from NRCan HRDEM 2020 DSM: base 4.9, wing 8.3, annex 7.0, gyms 10.8, pool roof 18.6 falling to 8.3 SE. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL)."
 }
