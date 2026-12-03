@@ -3,8 +3,8 @@
   railing and glass doors; south wall with windows) and a concrete block bench;
 - the ground apron with steel grates between PF and EDC (OSM way near 51.07708, -114.12678), no lettering;
 - the steel pipe-and-plate sculpture on the lawn east of Administration (OSM node/2762619929).
-Geometry from Apple Look Around panoramas (view only, nothing stored), about 0.5-1 m. The apron's red,
-orange and yellow paint is from a July 2026 survey report: which panel has which colour is inferred.
+Geometry from Apple Look Around panoramas (view only, nothing stored), about 0.5-1 m. A July 2026 survey
+reports paint on the apron; its layout is unknown, so the panels are plain concrete.
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_MFH_COURT/build.py
 
@@ -27,7 +27,6 @@ ART = (51.0786479, -114.1275916)         # centre
 BEIGE, BEIGE2, PIER = (0.55, 0.50, 0.41), (0.62, 0.56, 0.46), (0.66, 0.60, 0.50)
 GLASS, FRAME, METAL, BRICK = (0.10, 0.14, 0.16), (0.78, 0.79, 0.79), (0.62, 0.64, 0.66), (0.48, 0.28, 0.21)
 CONC, KERB, GRATE, STONE = (0.46, 0.46, 0.45), (0.66, 0.66, 0.64), (0.14, 0.15, 0.16), (0.56, 0.48, 0.36)
-PAINT = ((0.55, 0.13, 0.09), (0.76, 0.36, 0.07), (0.83, 0.63, 0.12))
 STEEL, RUSTY = (0.075, 0.068, 0.064), (0.16, 0.12, 0.10)
 # court, metres from ORIGIN [seen]
 EAST_X, CORNER_Y, NORTH_Y = 25.7, 9.2, 31.6
@@ -94,7 +93,7 @@ def apron(B):
     def P(s, t, h):
         return (*pt(s, t), od.ground(ORIGIN, *pt(s, t)) + h)
 
-    # lengths along the axis from the centre [seen]: grates, and painted concrete panels between them
+    # lengths along the axis from the centre [seen]: grates, and concrete panels between them
     grates = ((-5.6, -3.7), (0.15, 1.25), (1.55, 2.75))
     cuts = (-6.9, -5.6, -3.7, -2.55, -1.4, -0.4, 0.15, 1.25, 1.55, 2.75, 4.0, 5.4, 6.9)
     S = [-7.1] + list(cuts) + [7.1]                                          # outer strips are the kerb
@@ -105,9 +104,8 @@ def apron(B):
                 tint = KERB
             elif (s0, s1) in grates:
                 tint = GRATE
-            else:                                                            # painted blocks, some panels left bare
-                k = i + (j > 2 + i % 3)
-                tint = CONC if k % 4 == 3 else PAINT[k % 3]
+            else:
+                tint = CONC
             od.face(B, [P(s0, t0, 0.09), P(s1, t0, 0.09), P(s1, t1, 0.09), P(s0, t1, 0.09)], tint, (0, 0, 1))
     rim = [(s, T[0]) for s in S] + [(S[-1], t) for t in T[1:]] + [(s, T[-1]) for s in S[-2::-1]] + [(S[0], t) for t in T[-2:0:-1]]
     for a, b in zip(rim, rim[1:] + rim[:1]):                                 # skirt down into the terrain
@@ -178,8 +176,8 @@ def main(render=True):
          "art": ((sx - 12, sy + 1, sz + 3.5), (sx, sy, sz + 0.3), 40.0)},
         {"name": "MFH sunken court walls, PF-EDC grate apron, steel sculpture east of Administration",
          "osm_ways": {"sculpture": "node/2762619929"},
-         "note": "from Apple Look Around (view only), about 0.5-1 m; apron paint colours per a July 2026 report, "
-                 "their arrangement inferred; court paving, planting and ramps not modelled"},
+         "note": "from Apple Look Around (view only), about 0.5-1 m; apron paint (unknown layout) not modelled; "
+                 "court paving, planting and ramps not modelled"},
         render=render)
 
 

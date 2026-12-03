@@ -20,8 +20,8 @@ export const FENCES: Fence[] = [
   { h: 1.1, color: 0x7d838a, line: [[51.081498, -114.13], [51.081503, -114.12976], [51.081533, -114.12942], [51.081603, -114.12883], [51.081731, -114.12826], [51.081892, -114.12775], [51.081956, -114.12757]] },
   // Lot 54, galvanised chain-link round the compound: the OSM parking ring way/25619406
   { h: 2, color: 0x9aa0a6, line: [[51.07622, -114.1422], [51.07578, -114.1422], [51.07578, -114.14232], [51.07572, -114.14232], [51.07572, -114.14306], [51.07622, -114.14306], [51.07622, -114.1422]] },
-  // Field 1 perimeter, grey chain-link: the OSM pitch ring way/189431061 (seen from the north road only)
-  { h: 1.35, color: 0x8f959b, line: [[51.07825, -114.13887], [51.07782, -114.13857], [51.07816, -114.1373], [51.07859, -114.13759], [51.07825, -114.13887]] },
+  // Field 1, grey chain-link: only the road (north) side of the OSM pitch ring way/189431061 was seen
+  { h: 1.35, color: 0x8f959b, line: [[51.07859, -114.13759], [51.07825, -114.13887]] },
   // Child Care Centre yard, black chain-link: west side of the OSM grounds way/119065140
   { h: 1.5, color: 0x2b2d30, line: [[51.07858, -114.12479], [51.07856, -114.12484], [51.07848, -114.12496], [51.07843, -114.12499], [51.07835, -114.12498], [51.07829, -114.12494], [51.07823, -114.12488]] },
   // west playground, green chain-link: OSM way/1552357218
