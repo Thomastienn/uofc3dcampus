@@ -5,6 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_graph as bg  # noqa: E402
+import nav_building  # noqa: E402
+import nav_campus  # noqa: E402
+import nav_geometry  # noqa: E402
 import terrain  # noqa: E402
 
 
@@ -71,10 +74,10 @@ def test_rooms_stairs_and_floors_all_connect():
 
 def test_corridor_centreline_stays_inside():
     part = bg.Polygon(box(0, 0, 30, 2)).union(bg.Polygon(box(28, 0, 30, 20)))
-    segs = bg.skeleton(part)
+    segs = nav_geometry.skeleton(part)
     assert segs
     for p, q in segs:
-        assert part.contains(bg.LineString([p, q]))
+        assert part.contains(nav_geometry.LineString([p, q]))
     ys = [p[1] for p, q in segs if p[0] < 20]
     assert all(abs(y - 1) < 0.3 for y in ys)  # middle of the 2 m corridor, within the simplify tolerance
 
@@ -95,7 +98,7 @@ def two_buildings():
     }
     lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
     ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
-    ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * bg.OUT_MIN * bg.OUT_SEG)]},
+    ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * nav_campus.OUT_MIN * nav_campus.OUT_SEG)]},
             {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
     return graphs, ways
 
@@ -110,7 +113,7 @@ def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
     out = [e for e in g["edges"] if e["from"] == "A/F01/x"]
     assert len(out) == 1 and abs(out[0]["meters"] - 4) < 0.05  # past the nearer stub, to the walkway's first node
     assert (out[0]["rise"], out[0]["accessible"]) == (0.0, True)
-    assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * bg.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit
+    assert sum(e["kind"] == "walk" for e in g["edges"]) == 2 * nav_campus.OUT_MIN + 1  # the walkway in OUT_SEG edges, plus the exit
 
 
 def test_stairs_skip_a_floor_without_stairs():
@@ -170,12 +173,12 @@ def test_measured_building_doors_open_on_the_floor_nearest_the_ground():
     world = {"B/FB1": 2.0, "B/F01": 6.0}
     g, _ = bg.build("B", d, entry(d), [(0.0, -1.0), (31.0, 19.0)], (world, lambda x, z: 2.2 if x < 15 else 10.0))
     assert [n["floorId"] for n in g["nodes"] if n["kind"] == "exit"] == ["B/FB1", "B/F01"]
-    bg.NO_EXIT.add("B")
+    nav_building.NO_EXIT.add("B")
     try:
         g, _ = bg.build("B", d, entry(d), [(0.0, -1.0)], (world, lambda x, z: 2.2))
         assert not any(n["kind"] == "exit" for n in g["nodes"])
     finally:
-        bg.NO_EXIT.discard("B")
+        nav_building.NO_EXIT.discard("B")
 
 
 def test_doors_only_where_the_plan_draws_no_wall():
@@ -237,20 +240,20 @@ def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_fre
     assert (link["from"], link["to"], link["rise"], link["accessible"]) == ("A/F01/n1", "B/F01/n0", 4.6, False)
     out = next(e for e in g["edges"] if e["from"] == "A/F01/x")
     assert (out["rise"], out["accessible"]) == (-2.0, False)
-    assert bg.climb("a", "b", 0.5) == {"rise": 0.5, "accessible": True}
-    bg.RAMPS.add(frozenset(("a", "b")))
+    assert nav_campus.climb("a", "b", 0.5) == {"rise": 0.5, "accessible": True}
+    nav_campus.RAMPS.add(frozenset(("a", "b")))
     try:
-        assert bg.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
+        assert nav_campus.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
     finally:
-        bg.RAMPS.discard(frozenset(("a", "b")))
-    assert frozenset(("MH/F01", "SB/F01")) in bg.RAMPS  # data/ramps.json
+        nav_campus.RAMPS.discard(frozenset(("a", "b")))
+    assert frozenset(("MH/F01", "SB/F01")) in nav_campus.RAMPS  # data/ramps.json
 
 
 def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
     """Routes map 'MFH01 to MT B1': the listed floors link, the same-y pair of those buildings does not."""
     graphs, ways = two_buildings()
     ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
-    monkeypatch.setattr(bg, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
+    monkeypatch.setattr(nav_campus, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
     g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0)
     links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
     assert links == [("A/F01/n1", "B/F02/n0")]

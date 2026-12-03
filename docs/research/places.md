@@ -33,7 +33,7 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
 ## How a place is positioned
 
 - `room`: the printed room number is the `Space.label` of exactly one room in `data/<b>.json`. `x, z` is
-  the room centroid through the layout transform (`build_graph.to_world`, the same as the viewer's
+  the room centroid through the layout transform (`nav_geometry.to_world`, the same as the viewer's
   `toWorld`).
 - `point`: a point from the campus map or OSM, inside the OSM campus grounds (way 4814074) or inside the
   footprint of one of our buildings (the other campuses), projected with `build_layout.to_world`. A room is never inferred from a point.
