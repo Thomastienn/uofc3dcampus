@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "way/307470167",
+  "lods": {
+    "md": {
+      "file": "GA_md.glb",
+      "triangles": 64,
+      "bytes": 3544,
+      "bytes_with_texture": 163676,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "GA_lo.glb",
+      "triangles": 64,
+      "bytes": 3544,
+      "bytes_with_texture": 163676,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Spy Hill Garage",
   "notes": "Spy Hill campus. No free-licence photo; massing from view-only panoramas and aerial. North, east and south faces are plain (not seen close). Heights are approximate."
 }
