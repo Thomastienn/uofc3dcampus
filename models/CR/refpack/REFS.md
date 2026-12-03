@@ -20,6 +20,12 @@ Graduate residence north of Kinesiology. No floor plans. Marks: [seen] in a phot
 | Link, pod | grey glass below grey panels [inferred]; the pod's logo sign is left out on purpose |
 | Roofs | parapet, ducts, air handlers, orange east bay roofs [seen aerial]; heights [inferred]; screen frames left out |
 
+## South entrance
+- Open ground passage on round columns at the south slab's SW corner, up to the pod; long railed ramp
+  rising from Collegiate Blvd to it; steps and landing to the ramp's west (OSM way/990215701)
+  [seen: Apple Look Around and the outdoor zone survey]. Passage depth 5 m, column count, ramp length
+  and width, step count [inferred]. The pod's sign is still left out.
+
 ## Placement
 No data/terrain.json building base for CR, so the viewer stands the model on the terrain at its origin.
 The ground floor sits at the 10th percentile of the visible ground around the walls and a plinth runs

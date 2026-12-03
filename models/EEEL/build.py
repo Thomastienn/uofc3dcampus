@@ -9,6 +9,7 @@ Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json
 
 import os
 import random
+import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,14 +82,38 @@ def tower(B, rng):
     B.ribbon(outer, fp, ROOF, "grey_dark", up=False)
 
 
+# North side: grass berm over the one-storey part of plan 01, not a solid wing [seen, zone survey].
+# Cross-section (y, z), outer edge to tower wall; vertical steps are slate. Heights [inferred].
+BERM = [(21.1, 0.0), (21.1, 0.7), (19.4, 1.4), (19.4, 1.75), (19.0, 1.75), (17.2, 2.5), (17.2, 2.85),
+        (16.8, 2.85), (Y1, 3.6)]
+GRASS, SLATE, STONE = (0.38, 0.45, 0.28), (0.42, 0.43, 0.46), (0.25, 0.25, 0.27)
+
+
+def berm(B, x0=X0, x1=-8.0):
+    def face(pts, tint, facing):
+        B.face(pts, B.uv_flat("white", pts), tint, facing=facing)
+
+    for k, ((ya, za), (yb, zb)) in enumerate(zip(BERM, BERM[1:])):
+        quad = [(x0, ya, za), (x1, ya, za), (x1, yb, zb), (x0, yb, zb)]
+        if ya == yb:                                      # base, then two stacked-slate ledges
+            if k == 0:
+                face(quad, STONE, (0, 1, 0))
+            else:
+                zm = (za + zb) / 2
+                for z0, z1, t in ((za, zm, STONE), (zm, zb, SLATE)):
+                    face([(x0, ya, z0), (x1, ya, z0), (x1, ya, z1), (x0, ya, z1)], t, (0, 1, 0))
+        else:                                             # grass slope or ledge top
+            face(quad, SLATE if za == zb else GRASS, (0, 0, 1))
+            for x, s in ((x0, -1), (x1, 1)):              # end caps
+                face([(x, ya, 0), (x, yb, 0), (x, yb, zb), (x, ya, za)], GRASS, (s, 0, 0))
+
+
 def low_parts(B):
     # south entrance pavilion, one storey [plan 01, seen]
     sp = mk.ring([(-32.5, -29.1), (-11.3, -29.1), (-11.3, Y0), (-32.5, Y0)])
     mk.extrude(B, sp, [(0, 5.0, "storefront")], roof=None)
     mk.extrude(B, mk.offset_ring(sp, 0.3), [(5.0, 5.6, "white")], roof="roof_membrane")
-    # north one-storey wing [plan 01 + sat roof; walls inferred]
-    nw = mk.ring([(-57.7, 15.4), (-33.0, 15.4), (-33.0, Y1), (-8.0, Y1), (-8.0, 21.1), (-57.7, 21.1)])
-    mk.prism(B, nw, 0, 4.5, "curtain_grey", top="roof_gravel")
+    berm(B)
     # exit stair to the north [plan 01/B1], NE service block [plan B1 + sat]
     mk.prism(B, mk.ring([(33.9, Y1), (36.8, Y1), (36.8, 24.2), (33.9, 24.2)]), 0, 3.0, "concrete_board", top="concrete")
     mk.prism(B, mk.ring([(58.4, 10.9), (72.3, 11.0), (72.3, 24.4), (58.4, 24.3)]), 0, 4.0, "concrete_board", top="roof_gravel")
@@ -122,10 +147,12 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
     mk.reset()
     obj = build()
     path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
+    runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))["keep_blend"](OUT)
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS)
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
+        mk.render(os.path.join(OUT, "renders", "north.png"), ((-75.0, 62.0, 18.0), (-30.0, 15.0, 3.0), 35.0), (960, 640))
         for name, (cam, size) in CAMERAS.items():
             mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
     return meta
