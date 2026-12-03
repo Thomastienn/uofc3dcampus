@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/171846800",
+  "lods": {
+    "md": {
+      "file": "RAOIC_md.glb",
+      "triangles": 543,
+      "bytes": 15044,
+      "bytes_with_texture": 175176,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "RAOIC_lo.glb",
+      "triangles": 543,
+      "bytes": 15044,
+      "bytes_with_texture": 175176,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Rothney Astrophysical Observatory Interpretive Centre",
   "notes": "Rothney Astrophysical Observatory, Priddis. Includes the neighbouring telescope dome, its sheds and the roll-off shed. East face openings and heights are approximate or inferred. No concrete pads or fence."
 }
