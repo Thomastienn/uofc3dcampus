@@ -5,9 +5,9 @@
     -114.1345229
   ],
   "height_m": 4.0,
-  "triangles": 232,
-  "bytes": 7292,
-  "bytes_with_texture": 167424,
+  "triangles": 3484,
+  "bytes": 47672,
+  "bytes_with_texture": 207804,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 0,
   "osm": "node/2762720970",
+  "lods": {
+    "md": {
+      "file": "ART_SPEED_SKATER_md.glb",
+      "triangles": 1324,
+      "bytes": 22264,
+      "bytes_with_texture": 182396,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_SPEED_SKATER_lo.glb",
+      "triangles": 244,
+      "bytes": 7660,
+      "bytes_with_texture": 167792,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Speed Skater (Le Patineur de vitesse)",
   "artist": "Germain Bergeron",
   "note": "placed on the Esri aerial position, 15.3 m NE of the OSM node"
