@@ -3,8 +3,7 @@
     flatpak run org.blender.Blender -b --factory-startup --python /abs/path/models/_interior/build_food.py
 
 Generic low-poly equipment: no logos or text (the viewer draws the name signs and the brand-coloured panels).
-Same pipeline and frame as build_interior.py. "white" parts of atm_bank take a per-instance
-tint in the viewer. Writes models/_interior/<name>.glb, food.blend (all models laid out for hand editing; a rebuild
+Same pipeline and frame as build_interior.py. Writes models/_interior/<name>.glb, food.blend (all models laid out for hand editing; a rebuild
 overwrites it) and renders/food.png.
 """
 
@@ -248,18 +247,20 @@ def pharmacy(M):
 
 
 def atm_bank(M):
-    """Indoor bank machine, 0.7 x 0.65, 1.65 high: the cabinet takes the bank's colour as a tint."""
-    M.box(-0.34, 0.34, -0.25, 0.31, 0.08, 1.65, "white")
-    M.box(-0.32, 0.32, -0.23, 0.29, 0, 0.085, "black")
-    M.box(-0.28, 0.28, -0.265, -0.248, 0.95, 1.42, "dark")
-    M.box(-0.2, 0.2, -0.272, -0.262, 1.06, 1.36, "lit")
-    M.box(-0.3, 0.3, -0.33, -0.248, 0.87, 0.93, "steel")
+    """Freestanding bank machine, 0.7 x 0.65, 1.5 high, untinted grey (MacHall photos 2025). The viewer adds the bank's
+    topper and side panels as paint boxes (placeProps.ts)."""
+    M.box(-0.32, 0.32, -0.3, 0.3, 0, 0.08, "black")                 # plinth
+    M.box(-0.35, 0.35, -0.2, 0.325, 0.08, 1.5, "frame")             # cabinet
+    M.box(-0.3, 0.3, -0.3, -0.2, 0.08, 0.9, "steel")                # safe door
+    M.box(-0.3, 0.3, -0.38, -0.2, 0.9, 0.98, "steel")               # keypad shelf
     for k in range(9):
-        x, y = -0.18 + (k % 3) * 0.055, -0.32 + (k // 3) * 0.022
-        M.box(x, x + 0.04, y, y + 0.016, 0.928, 0.942, "dark")
-    M.box(0.08, 0.2, -0.272, -0.262, 0.98, 1.0, "black")
-    M.box(-0.17, 0.17, -0.26, -0.248, 0.7, 0.76, "black")
-    M.box(-0.3, 0.3, -0.268, -0.248, 1.48, 1.6, "lit")
+        x, y = -0.18 + (k % 3) * 0.055, -0.36 + (k // 3) * 0.022
+        M.box(x, x + 0.04, y, y + 0.016, 0.978, 0.99, "dark")
+    M.box(-0.3, 0.3, -0.26, -0.2, 0.98, 1.5, "steel")               # screen hood
+    M.box(-0.2, 0.2, -0.27, -0.26, 1.08, 1.38, "black")
+    M.box(-0.18, 0.18, -0.275, -0.27, 1.1, 1.36, "lit")             # screen
+    M.box(0.12, 0.24, -0.268, -0.26, 1.0, 1.04, "black")            # card slot
+    M.box(-0.17, 0.17, -0.31, -0.3, 0.72, 0.78, "black")            # cash slot
 
 
 # ------------------------------------------------- MacEwan photos (2018-2022), docs/research/indoor-accuracy-food.md ----

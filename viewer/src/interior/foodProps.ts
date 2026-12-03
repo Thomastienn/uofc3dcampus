@@ -62,7 +62,7 @@ const STYLES: [RegExp, Style][] = [
   [/drug|pharm|^stör|swim|sport/i, plain()],
   [/^bmo/i, s("#0075be", "#e31837")],
   [/^rbc/i, s("#005daa", "#ffd200")],
-  [/^cibc/i, s("#8b1d41", "#d9b145")],
+  [/^cibc/i, s("#c41f3e", "#d9b145")], // red ATM topper and panels (MacHall photo 2025)
   [/^scotia/i, s("#c4122f", "#f4f4f2")],
   [/^td /i, s("#2a7a2a", "#f4f4f2")],
 ];
