@@ -33,7 +33,7 @@ committable cmp exists; view-only cmps are in `renders/view_only/`.
 | Part | Outline | Heights |
 |---|---|---|
 | S block | OSM x -42.2..-1.6, y -14.1..-31.8 [plan, OSM] | B1 + F01-F04 [plan]; roof 18.8, parapet 19.4 [lidar 25.0]; storeys 4.7 [inferred: roof / 4] |
-| Plant penthouse | x -24.3..-1.6, y -18.8..-31.75 [lidar]; continues E into ENB and S into ENG | roof 26.0 [lidar 32.2] |
+| Plant penthouse | x -22.57..-1.5, y -33.93..-19.58 [lidar shoulders, merged EN DSM]; one roof with ENB's part E of x -1.5 (no parapet on that seam); S strip stands 2.1 m out over ENG's roof (18.6) | top 26.0, roof 25.6 [lidar 32.2] |
 | Exhaust stacks | two ~2.5 m fans on a plant box at x -27, y -26 / -29 [sat, lidar] | to 29.0 [lidar 35.3] |
 | Middle (B1 hall) | x -21.5..8.45, y -14.1..27 [OSM] | roof 0.5 [lidar 6.7], fascia to 1.2 [inferred] |
 | Loading-dock canopy | sawtooth W edge x -32..-21.55, y -14..29.5 [sat, lidar]; not in OSM or plans | roof -0.2 [lidar 6.0] |

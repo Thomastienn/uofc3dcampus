@@ -39,9 +39,10 @@ LO_MERGE = {"cf_mullion_silver": "cf_metal_white", "cf_concrete_grey": "cf_metal
 GR = -4.4                        # sunken south court (B1 walks out onto it)
 ROOF, TOP = 18.6, 19.8           # main roof, glass/coping top
 PH = 27.0                        # mustard penthouse top (solar array on it)
-YS, YN, XE = -8.9, 45.3, 36.4    # S face; N wall (ENC from 45.4); E party wall (ENA from 36.45)
+YS, YN, XE = -8.9, 47.1, 36.4    # S face; N wall (OSM; ENC's S face 47.19, ENB's 47.24); E party wall (ENA from 36.45)
 XWN = -23.0                      # W wall north of the lean (END from -23.08)
-PH_S, PH_N, PH_E = -5.0, 21.0, 30.5   # penthouse S, N, E faces [lidar + sat]
+PH_S, PH_N, PH_E = -3.4, 17.4, 29.35  # penthouse S, N, E faces [lidar shoulders; sat roofs lean ~5 m E]
+LEAN_N = 21.0                    # N end of the W lean; it runs on past the penthouse to the main roof [lidar]
 XL = -17.5                       # SW link E face = W end of the court
 XP = 25.6                        # SE pavilion W face = E end of the court
 PAV_TOP, LINK_TOP = 14.7, 13.4
@@ -52,7 +53,7 @@ STONE = (0.42, 0.42, 0.43)       # dark grey stone walls in the court [seen]
 
 
 def xlean(z):
-    """W face y YS..PH_N: one glass plane leaning in, x -26.7 at z 9.7 to x -18.9 at z 27 [lidar]."""
+    """W face y YS..LEAN_N: one glass plane leaning in, x -26.7 at z 9.7 to x -18.9 at z 27 [lidar]."""
     return -26.7 + 0.451 * (z - 9.7)
 
 
@@ -65,11 +66,11 @@ def strip(K, tag, mat, p, q, side, nrm, width, proud=0.04):
 
 
 def lean_face(K):
-    """W face y YS..PH_N: leaning glass, mustard top over the penthouse, glazing bars."""
+    """W face y YS..LEAN_N: leaning glass, mustard top over the penthouse, glazing bars."""
     zg = 22.6                                     # mustard band above (sat: 2 m wide strip)
     m = (1 + 0.451 ** 2) ** 0.5
     n = (-1 / m, 0.0, 0.451 / m)
-    for y0, y1, zt in ((YS, PH_S, TOP), (PH_S, PH_N, PH)):
+    for y0, y1, zt in ((YS, PH_S, TOP), (PH_S, PH_N, PH), (PH_N, LEAN_N, TOP)):
         zb = min(zg, zt)
         K.face("lo", GLASS, [(xlean(L0), y1, L0), (xlean(L0), y0, L0), (xlean(zb), y0, zb), (xlean(zb), y1, zb)], n)
         if zt > zg:
@@ -84,9 +85,9 @@ def lean_face(K):
             if z < zb:
                 strip(K, "md", "cf_mullion_silver", (xlean(z), y0, z), (xlean(z), y1, z), (0, 0, 1), n, 0.1, 0.03)
     # wall below the lean (inside ENE) and the end caps
-    ak.Wall((xlean(L0), PH_N), (xlean(L0), YS)).quad(K, "lo", "cf_concrete_grey", 0, PH_N - YS, GR, L0)
+    ak.Wall((xlean(L0), LEAN_N), (xlean(L0), YS)).quad(K, "lo", "cf_concrete_grey", 0, LEAN_N - YS, GR, L0)
     zx = 9.7 + (XWN + 26.7) / 0.451               # where the lean passes x -23
-    K.face("lo", GLASS, [(xlean(L0), PH_N, L0), (XWN, PH_N, L0), (XWN, PH_N, zx)], (0, 1, 0))
+    K.face("lo", GLASS, [(xlean(L0), LEAN_N, L0), (XWN, LEAN_N, L0), (XWN, LEAN_N, zx)], (0, 1, 0))
 
 
 def blade(K, w, u, z0, z1, phase, width=0.6, out=0.36, n=6):
@@ -134,11 +135,11 @@ def main_block(K):
     with K.tinted((0.85, 0.85, 0.83)):
         ak.Wall((XE, YS), (XE, YN)).quad(K, "lo", "cf_concrete_grey", 0, YN - YS, GR, TOP)
         ak.Wall((XE, YN), (XWN, YN)).quad(K, "lo", "cf_concrete_grey", 0, XE - XWN, GR, TOP)
-        ak.Wall((XWN, YN), (XWN, PH_N)).quad(K, "lo", "cf_concrete_grey", 0, YN - PH_N, GR, 13.2)
+        ak.Wall((XWN, YN), (XWN, LEAN_N)).quad(K, "lo", "cf_concrete_grey", 0, YN - LEAN_N, GR, 13.2)
     # W face north of the lean, above END/ENE: glazed like the lean [inferred]
-    wn = ak.Wall((XWN, YN), (XWN, PH_N))
+    wn = ak.Wall((XWN, YN), (XWN, LEAN_N))
     ak.curtain(K, wn, 13.2, TOP, GLASS, "cf_mullion_silver", 0, wn.L, mullion=1.6, transoms=[18.4])
-    roof = [(-22.0, YS), (XE, YS), (XE, YN), (XWN, YN), (XWN, PH_N), (-22.0, PH_N)]
+    roof = [(-22.0, YS), (XE, YS), (XE, YN), (XWN, YN), (XWN, LEAN_N), (-22.0, LEAN_N)]
     ak.parapet(K, roof, ROOF, TOP - ROOF, "cf_metal_white", "cf_metal_white", "cf_roof_white")
 
 
@@ -159,10 +160,10 @@ def penthouse(K):
     K.cols[("lo", "cf_roof_white")][-1] = (1.0, 1.0, 1.0)   # the roof inside stays white [sat]
     # solar array: rows of panels tilted to the south (hi) [seen sat]
     for x0, x1 in ((-15.0, 5.0), (7.0, 28.5)):
-        for j in range(8):
+        for j in range(6):
             y, z = PH_S + 2.0 + j * 2.9, PH - 0.3
             K.face("hi", "cf_glass_dark", [(x0, y, z), (x1, y, z), (x1, y + 1.7, z + 0.7), (x0, y + 1.7, z + 0.7)], (0, -0.4, 1))
-    for cx, cy, a, b in ((-12.0, 17.5, 3.0, 2.0), (22.0, 17.5, 4.0, 2.5)):
+    for cx, cy, a, b in ((-12.0, PH_N - 3.5, 3.0, 2.0), (22.0, PH_N - 3.5, 4.0, 2.5)):
         ak.prism(K, mk.rect(cx, cy, a, b), PH - 0.6, PH + 1.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
 
 

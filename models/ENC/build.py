@@ -8,6 +8,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: ENC.blend, ENC.glb (hi), ENC_md.glb, ENC_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -52,7 +53,10 @@ MIDDLE = [(-21.5, -14.1), (-1.6, -14.1), (-1.6, -8.38), (8.45, -8.36), (8.45, 26
 E_STRIP = [(8.45, -8.36), (17.19, -8.35), (17.17, -2.47), (20.21, -2.47), (20.2, 4.28), (17.29, 4.28),
            (17.28, 8.68), (8.45, 8.69)]
 BOX = [(8.45, 8.71), (31.78, 8.71), (31.73, 36.99), (8.45, 36.95)]
-PENT = [(-24.3, -31.75), (-1.6, -31.75), (-1.6, -18.8), (-24.3, -18.8)]       # [lidar edges]
+# Plant penthouse, one box with ENB's part E of x -1.5 (ENB's W wall, 1 cm off): its S face stands 2.1 m
+# out over ENG's roof [lidar shoulders, merged ENA-ENG-ENB-ENC DSM]
+PENT = [(-22.57, -33.93), (-1.5, -33.93), (-1.5, -19.58), (-22.57, -19.58)]
+ENG_ROOF = 18.6                  # ENG's main roof under the penthouse's S strip (models/ENG)
 # Loading-dock canopy W of the middle: not in OSM or the plans [aerial outline, lidar 6.0, SV]
 DOCK = [(-27.0, -14.0), (-21.55, -14.0), (-21.55, 29.5), (-27.0, 29.5), (-32.0, 21.5), (-27.5, 15.0),
         (-32.0, 5.0), (-27.0, -1.0)]
@@ -102,6 +106,23 @@ def rim(K, w, z_roof, top, mat, t=0.3):
     K.face("lo", mat, [w.p(0, -t, top), w.p(w.L, -t, top), w.p(w.L, 0, top), w.p(0, 0, top)], (0, 0, 1))
 
 
+def parapet_open(K, ring, z_roof, h, mat, coping, roof, skip, t=0.3):
+    """ak.parapet with no parapet on edge `skip` (the roof runs on into the neighbour's model) and no
+    lip. Rectangles only. shortcut: kit gap (no open edges), drop if ak.parapet gains them."""
+    n, zt = len(ring), z_roof + h
+    a, b = ring[skip], ring[(skip + 1) % n]
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    inner = list(mk.offset_ring(ring, -t))
+    inner[skip] = (a[0] + d[0] * t, a[1] + d[1] * t)
+    inner[(skip + 1) % n] = (b[0] - d[0] * t, b[1] - d[1] * t)
+    for i in range(n):
+        if i != skip:
+            j = (i + 1) % n
+            ak.Wall(inner[i], inner[j]).quad(K, "lo", mat, 0, math.dist(inner[i], inner[j]), z_roof, zt, facing=-1)
+            K.face("lo", coping, [(*ring[i], zt), (*ring[j], zt), (*inner[j], zt), (*inner[i], zt)], (0, 0, 1))
+    K.poly("lo", roof, inner, z_roof)
+
+
 def s_block(K):
     """1960s block re-clad in a full-height curtain wall (2016 CNRL complex) [seen SV N, NW, W]."""
     w = ak.walls(S_BLK)
@@ -111,7 +132,7 @@ def s_block(K):
     um = -1.6 - (-21.5)
     cwall(K, w[2], MID, ROOF + 0.6, 0, um, bands=bands, vents=vents[2:])
     cwall(K, w[2], G_S, ROOF + 0.6, um, w[2].L, bands=[(-0.9, 0.15)] + bands, vents=vents)
-    # W face (u from y -14.1 southwards): END (roof z 13.3) covers y -25.1..-31.8 below 13.4
+    # W face (u from y -14.1 southwards): END (roof z 14.8) covers y -25.1..-31.8; wall above 13.4 runs on inside END, hidden
     ue = -14.1 - (-25.1)
     cwall(K, w[3], G_S, ROOF + 0.6, 0, ue, bands=[(-0.9, 0.15)] + bands, vents=vents)
     cwall(K, w[3], 13.4, ROOF + 0.6, ue, w[3].L, bands=bands[-2:])
@@ -122,9 +143,10 @@ def s_block(K):
     ak.parapet(K, S_BLK, ROOF, 0.6, "cf_metal_silver", "cf_trim_dark", "cf_roof_white")
     # plant penthouse (continues into ENB and ENG) [lidar 32.2, SV: light grey panels, louvre]
     with K.tinted((0.92, 0.92, 0.92)):
-        ak.prism(K, PENT, ROOF, PH, "cf_metal_silver")
-    ak.parapet(K, PENT, PH - 0.4, 0.4, "cf_metal_silver", "cf_trim_dark", "cf_roof_white")
-    pn = ak.walls(PENT)[2]                                        # N face, u from x -1.6 westwards
+        ak.prism(K, PENT, ENG_ROOF - 0.1, PH, "cf_metal_silver")
+    parapet_open(K, PENT, PH - 0.4, 0.4, "cf_metal_silver", "cf_trim_dark", "cf_roof_white", skip=1)
+    K.poly("lo", "cf_metal_silver", [(x, min(y, -31.75)) for x, y in PENT], ENG_ROOF - 0.1, up=False)  # S overhang
+    pn = ak.walls(PENT)[2]                                        # N face, u from x -1.5 westwards
     pn.quad(K, "hi", "cf_trim_dark", 8.0, 14.0, 22.6, 24.6, o=0.03)
     for z in (22.8, 23.2, 23.6, 24.0, 24.4):
         ak.band(K, pn, z, z + 0.08, 0.12, "cf_metal_silver", 8.0, 14.0, tag="hi")
@@ -134,7 +156,7 @@ def s_block(K):
         ak.cylinder(K, (-27.2, y), 1.25, ROOF + 2.4, 29.0, "cf_metal_silver", "cf_trim_dark", n=12, tag="md")
     ak.prism(K, mk.rect(-34.5, -25.5, 6.0, 3.0), ROOF, ROOF + 1.8, "cf_metal_silver", "cf_metal_silver", tag="hi")
     ak.prism(K, mk.rect(-38.5, -29.5, 3.0, 3.0), ROOF, ROOF + 1.2, "cf_metal_silver", "cf_metal_silver", tag="hi")
-    ak.prism(K, mk.rect(-5.5, -24.5, 2.5, 5.0), PH, PH + 1.3, "cf_metal_silver", "cf_metal_silver", tag="hi")
+    ak.prism(K, mk.rect(-5.5, -24.5, 2.5, 5.0), PH - 0.4, PH + 1.3, "cf_metal_silver", "cf_metal_silver", tag="hi")
 
 
 def middle(K):

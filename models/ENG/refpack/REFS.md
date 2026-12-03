@@ -32,10 +32,10 @@ pavilion W face well covered; W lean face only from the satellite + LiDAR; N and
 | Item | Value | Mark |
 |---|---|---|
 | Sunken court | z -4.4, x -17.5..25.6, y -8.9..-27 | [lidar] DTM; [seen] |
-| Main block | x -23..36.4, y -8.9..45.3; roof 18.6, glass/coping top 19.8 | [lidar]; N wall at ENC's S edge (45.4), E at ENA's clip (36.45), W at END (-23.08) |
+| Main block | x -23..36.4, y -8.9..47.1; roof 18.6, glass/coping top 19.8 | [lidar]; N wall on the OSM line, 9 cm short of ENC's S face (47.19) and ENB's (47.24); E at ENA's clip (36.45), W at END (-23.08) |
 | Storeys | B1 (court) + 01-04 at 4.6 m | [plan] [seen] 5 glass rows from the court |
-| W lean face, y -8.9..21 | one glass plane leaning in, x -26.7 at z 9.7 to x -18.9 at z 27; starts above ENE's roof (12.0); mustard over 22.6 | [lidar] 7 m ramp in the DSM; [sat] glass strip + 2 m mustard strip; leaning SW corner [seen w1] |
-| Penthouse | x lean..30.5, y -5..21, top 27.0 (roof 26.4 + 0.6 parapet), mustard metal, solar array | [lidar] [sat] [seen w1, ref1] |
+| W lean face, y -8.9..21 (to the penthouse top over y -3.4..17.4) | one glass plane leaning in, x -26.7 at z 9.7 to x -18.9 at z 27; starts above ENE's roof (12.0); mustard over 22.6 | [lidar] 7 m ramp in the DSM; [sat] glass strip + 2 m mustard strip; leaning SW corner [seen w1] |
+| Penthouse | x lean..29.35, y -3.4..17.4, top 27.0 (roof 26.4 + 0.6 parapet), mustard metal, solar array | [lidar shoulders] [sat: 20 m deep, roof leans ~5 m E] [seen w1, ref1] |
 | Atrium skylight | x -14.5..32.5, y 31.5..43.5, mono-pitch glass 24.0 (S) to 22.2 (N), glazed clerestory | [lidar] [sat] |
 | Roof plant | 2 x 3 exhaust fans at y 22.8 (x -1 to 30.0, x 12.5 to 24.0), 4 units 1.8 m at y 28 | [sat]; heights [lidar] (stack 30.4); sizes [inferred] |
 | SE pavilion | x 25.6..35 (36.4 north of y -17.95), y -27.3..-8.9, top 14.7 | [lidar] |
@@ -63,6 +63,8 @@ penthouse SW top (-18.9, -5, 27) -> (523.5, 275); SE top (30.5, -5, 27) -> (659.
 (30.5, 21, 27) -> (717, 247.5); S face W top (-22.15, -8.9, 19.8) -> (505.5, 296.5). Result loc
 (82.9, -101.9, 1.7), target (12.1, -73.8, 26.1), 16.1 mm. The old model's fit used wrong heights
 (penthouse 22.5).
+The penthouse moved to y -3.4..17.4, x ..29.35 (LiDAR, 2026-12); the camera was kept: on the new
+corners it misses by 0.9, 0.8, 10.8 (NE top) and 3.8 px, rms 5.8 px.
 
 ## Known gaps
 
