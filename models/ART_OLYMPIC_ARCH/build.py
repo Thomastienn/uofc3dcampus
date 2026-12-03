@@ -1,6 +1,6 @@
 """ART_OLYMPIC_ARCH: the Olympic Arch (TransCanada PipeLines Arch), Colette Whiten, Paul Kipps and
-Jack Diamond, 1988: a bowed weathering-steel plate arching over the walk, pushed up by four
-life-size bronze figures at its feet, on a concrete pad; in front of the Kinesiology complex
+Jack Diamond, 1988: a bowed weathering-steel plate arching over the walk, pushed up by three
+life-size bronze figures at each foot, on low concrete pads; in front of the Kinesiology complex
 (OSM way/1303614748, tourism=artwork, area 10 x 6 m = the pad). References in refpack/REFS.md.
 
 Run inside Blender (headless is fine), from any .blend:
@@ -11,7 +11,6 @@ Frame: +X east, +Y north, +Z up, metres; z = 0 ground; origin = centroid_latlon 
 
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -19,6 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -61,52 +61,21 @@ def box(c, size, yaw=0.0):
     return out
 
 
-def ring(c, r, z, n=8, rot=0.0):
-    """n points of a horizontal circle; r may be (rx, ry)."""
-    rx, ry = (r, r) if np.isscalar(r) else r
-    return [(c[0] + rx * math.cos(rot + 2 * math.pi * k / n), c[1] + ry * math.sin(rot + 2 * math.pi * k / n), z)
-            for k in range(n)]
-
-
-def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
-    """Round pipe of n sides along a 3D polyline (parallel-transport frames, no twist)."""
-    P = np.array(pts, float)
-    m = len(P)
-    T = [P[min(i + 1, m - 1)] - P[max(i - 1, 0)] for i in range(m)]
-    T = [t / np.linalg.norm(t) for t in T]
-    U = np.cross(T[0], (0, 0, 1) if abs(T[0][2]) < 0.9 else (1, 0, 0))
-    rings = []
-    for i in range(m):
-        U = U - np.dot(U, T[i]) * T[i]
-        U /= np.linalg.norm(U)
-        V = np.cross(T[i], U)
-        rings.append([P[i] + r * (math.cos(2 * math.pi * k / n) * U + math.sin(2 * math.pi * k / n) * V) for k in range(n)])
-    for i in range(m - 1):
-        c = (P[i] + P[i + 1]) / 2
-        for k in range(n):
-            q = [rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]]
-            face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    if caps:
-        face(B, rings[0], sw, tint, out=tuple(-T[0]))
-        face(B, rings[-1], sw, tint, out=tuple(T[-1]))
-
-
-_PAD = ((-2.92, 4.77), (-2.29, -5.1), (2.92, -4.77), (2.29, 5.1))   # way/1303614748 in this frame [osm]
 O = {"centroid_latlon": [51.0773785, -114.1319095], "osm": {"id": "way/1303614748"}}
 REFS = 0                        # committable reference photos in refs/ (all photos are view-only)
 EXTRA = {"name": "Olympic Arch", "artist": "Colette Whiten, Paul Kipps, Jack Diamond"}
 
 # ---------------------------------------------------------------- BUILD ----
 CORTEN = (0.42, 0.29, 0.23)     # sRGB tint on `neutral`: rusted weathering steel [seen]
-BRONZE = (0.5, 0.55, 0.45)      # sRGB tint on `metal_light`: green-grey bronze figures [seen]
+BRONZE = (0.42, 0.5, 0.44)      # sRGB tint on `metal_light`: dark green-patina bronze figures [seen, SV 2014]
 HEIGHT = 4.5                    # apex [seen, ref arch1, people for scale]
 SPAN = 10.0
 HALF = 3.0                      # feet +-3.0 m along the pad axis [seen, aerials]
-DEPTH = 4.0                     # plate width along the walk [seen: 4.3-4.7 m on Esri and Bing; ref arch1
-                                # has ~15 people standing under it]
+WIDTH = 4.0                     # plate width [seen: 4.3-4.7 m on Esri and Bing; SV 2014 north foot ~3.9 m]
 T = 0.06                        # plate thickness [inferred]
 AX = np.array([-0.0637, 0.998])          # pad long axis (N-S, 3.7 deg west of north) [osm]
 AC = np.array([AX[1], -AX[0]])           # across: along the E-W walk
+TRIS = {"hi": 1200, "md": 600, "lo": 280}   # per figure
 
 
 def P(s, w, z):
@@ -114,9 +83,24 @@ def P(s, w, z):
     return (*(s * AX + w * AC), z)
 
 
-def build(B):
-    hull(B, [P(*p, z) for p in ((-4.95, -2.92), (4.95, -2.92), (4.95, 2.92), (-4.95, 2.92)) for z in (0, 0.1)], "concrete")
-    n = 12
+def figure_balls():
+    """Bent-over figure pushing the plate, ~1.4 m: a = outward from the foot, c across, z up."""
+    b = bk.tube([(0.75, 0, 0.9, 0.12), (0.45, 0, 1.12, 0.14), (0.18, 0, 1.26, 0.15)])   # torso, leaning in
+    b += bk.tube([(0.12, 0, 1.3, 0.05), (0.04, 0, 1.36, 0.05)]) + bk.ball((-0.02, 0, 1.38), 0.11)   # neck, head
+    for s in (-1, 1):
+        b += bk.tube([(0.2, s * 0.17, 1.27, 0.05), (-0.05, s * 0.2, 1.2, 0.04), (-0.24, s * 0.22, 1.12, 0.035)])  # arm
+        b += bk.ball((-0.26, s * 0.22, 1.12), 0.045)                                                         # hand
+    b += bk.tube([(0.75, 0.1, 0.9, 0.085), (0.6, 0.12, 0.5, 0.06), (0.55, 0.13, 0.1, 0.045)])   # front leg, bent
+    b += bk.tube([(0.75, -0.1, 0.9, 0.085), (0.98, -0.1, 0.5, 0.06), (1.2, -0.12, 0.1, 0.045)])  # back leg, braced
+    for a, c in ((0.6, 0.13), (1.27, -0.12)):
+        b += bk.tube([(a - 0.05, c, 0.05, 0.045), (a - 0.17, c, 0.05, 0.04)])                     # feet
+    return b
+
+
+def build(B, tier):
+    for s in (-1, 1):                                  # a low concrete pad under each foot [seen, SV 2014]
+        hull(B, [P(s * (HALF + ds), w, z) for ds in (-1.0, 2.0) for w in (-2.92, 2.92) for z in (-0.1, 0.1)], "concrete")
+    n = 16
     curve = []                                         # bow: round crown, straight splayed legs [seen, ref arch1]
     for i in range(n + 1):
         t = -1 + 2 * i / n
@@ -127,37 +111,29 @@ def build(B):
         outer = [(s0 + nrm[0] * T / 2, z0 + nrm[1] * T / 2), (s1 + nrm[0] * T / 2, z1 + nrm[1] * T / 2)]
         inner = [(s0 - nrm[0] * T / 2, z0 - nrm[1] * T / 2), (s1 - nrm[0] * T / 2, z1 - nrm[1] * T / 2)]
         on = tuple(nrm[0] * AX) + (nrm[1],)
-        face(B, [P(s, -DEPTH / 2, z) for s, z in outer] + [P(s, DEPTH / 2, z) for s, z in outer[::-1]], "neutral", CORTEN, out=on)
-        face(B, [P(s, -DEPTH / 2, z) for s, z in inner] + [P(s, DEPTH / 2, z) for s, z in inner[::-1]], "neutral", CORTEN,
-             out=tuple(-c for c in on))
-        for w in (-DEPTH / 2, DEPTH / 2):              # plate edges
-            face(B, [P(*outer[0][:1], w, outer[0][1]), P(outer[1][0], w, outer[1][1]), P(inner[1][0], w, inner[1][1]),
-                     P(inner[0][0], w, inner[0][1])], "neutral", CORTEN, out=(*(np.sign(w) * AC), 0))
-    for s in (-1, 1):                                  # four crouching figures pushing the feet [seen]
-        for w in (-1.1, 1.1):
-            f = s * (HALF + 0.55)                      # hips, outside the foot
-            hull(B, [P(f + s * dx, w + dw, z) for dx in (-0.2, 0.2) for dw in (-0.2, 0.2) for z in (0.1, 0.5)],
-                 "metal_light", BRONZE)                # legs, folded
-            hull(B, [P(f + s * 0.05 + s * dx, w + dw, 0.45) for dx in (-0.18, 0.18) for dw in (-0.22, 0.22)] +
-                 [P(s * (HALF - 0.05) + s * dx, w + dw, 0.95) for dx in (-0.12, 0.12) for dw in (-0.24, 0.24)],
-                 "metal_light", BRONZE)                # torso leaning into the plate
-            hull(B, [P(s * (HALF - 0.15), w + dw, z) for dw in (-0.1, 0.1) for z in (0.95, 1.17)] +
-                 [P(s * (HALF + 0.05), w, 1.07)], "metal_light", BRONZE)   # head
-            pipe(B, [P(s * (HALF + 0.05), w + 0.2 * np.sign(w), 0.9), P(s * (HALF - 0.35), w + 0.25 * np.sign(w), 1.35)],
-                 0.06, "metal_light", BRONZE, n=5)     # arm on the plate
+        lo, hi = (-WIDTH / 2,) * 2, (WIDTH / 2,) * 2
+        face(B, [P(s, w, z) for (s, z), w in zip(outer, lo)] + [P(s, w, z) for (s, z), w in zip(outer[::-1], hi[::-1])],
+             "neutral", CORTEN, out=on)
+        face(B, [P(s, w, z) for (s, z), w in zip(inner, lo)] + [P(s, w, z) for (s, z), w in zip(inner[::-1], hi[::-1])],
+             "neutral", CORTEN, out=tuple(-c for c in on))
+        for w, sg in ((lo, -1), (hi, 1)):              # plate edges
+            face(B, [P(outer[0][0], w[0], outer[0][1]), P(outer[1][0], w[1], outer[1][1]), P(inner[1][0], w[1], inner[1][1]),
+                     P(inner[0][0], w[0], inner[0][1])], "neutral", CORTEN, out=(*(sg * AC), 0))
+    v, f = bk.blob(figure_balls(), TRIS[tier])
+    for s in (-1, 1):                                  # three bronze figures pushing at each foot [seen, SV 2014]
+        for c, da in ((-1.2, 0.0), (0.0, 0.15), (1.2, 0.0)):
+            bk.add(B, v, f, lambda q, nn: BRONZE, "metal_light",
+                   lambda q, s=s, c=c, da=da: P(s * (HALF + q[0] + da), c + s * q[1], q[2] + 0.1))
 
 
-CAMERAS = {"walk_e": (((10.0, 0.6, 1.6), (0.0, 0.0, 2.2), 30.0), (960, 640))}
+CAMERAS = {"sv2014": (((16.8, -5.5, 2.5), (0.85, 0.3, 2.0), 24.0), (900, 632))}     # SV May 2014 pano, see REFS.md
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=12_000, max_bytes=400_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    path = mk.export_glb(obj, os.path.join(OUT, f"{CODE}.glb"))
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, mk.budget(path, max_tris, max_bytes), REFS, **EXTRA)
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)   # hi/md/lo glbs + <CODE>.blend
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         r = max(HEIGHT, SPAN) * 2.2
