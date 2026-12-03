@@ -6,7 +6,7 @@
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
 import type { Place } from "../map/places.ts";
-import { LONG_ROWS, PHOTO_ROOMS, type Spot } from "./photoRooms.ts";
+import { LONG_ROWS, PHOTO_ROOMS } from "./photoRooms.ts";
 import { nearestWall } from "./placeProps.ts";
 import { obb } from "./props.ts";
 import { BOOK_SIZE } from "./bookstoreProps.ts";
@@ -140,11 +140,11 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   const isHall = ({ s, poly }: (typeof spaces)[number]) => s.kind === "room" && seats.some((p) => inside([p.x, p.z], poly));
 
   /** Whether free-standing furniture fits in the room: off its walls by `off`, its doors, walking lines and pillars. */
-  const standing = ({ s, poly }: (typeof spaces)[number], off: number) => {
+  const standing = ({ s, poly }: (typeof spaces)[number], off: number, walk = true) => {
     const walls = poly.flatMap((p, i) => along(p, poly[(i + 1) % poly.length]));
     const routes = line(edges.filter((e) => e.from === s.id || e.to === s.id));
     return (r: Rect) => clear({ ...r, hw: r.hw + off, hd: r.hd + off }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
-      && !routes.some((o) => gap(o, r) < WALK) && !pillars.some((o) => overlap(r, o));
+      && !(walk && routes.some((o) => gap(o, r) < WALK)) && !pillars.some((o) => overlap(r, o));
   };
 
   const hall = (o: (typeof spaces)[number]) => {
@@ -166,8 +166,8 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   };
 
   /** Each spot as photographed, left out if the plan has a wall, door, walking line or pillar there. */
-  const photo = (o: (typeof spaces)[number], spots: Spot[]) => {
-    const fits = standing(o, 0);
+  const photo = (o: (typeof spaces)[number], { spots, open }: (typeof PHOTO_ROOMS)[string]) => {
+    const fits = standing(o, 0, !open);
     for (const [model, px, pz, turn] of spots) {
       const [w, d] = SIZE[model], r: Rect = { x: px, z: pz, ux: Math.sin(turn), uz: Math.cos(turn), hw: w / 2, hd: d / 2 };
       if (fits(r)) out.push(...runs(model, [r], w));
@@ -177,7 +177,7 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   const shot = PHOTO_ROOMS[floor.id];
   for (const o of spaces) {
     if (o.s.kind === "washroom") washroom(o);
-    else if (shot && inside(shot.in, o.poly)) photo(o, shot.spots);
+    else if (shot && inside(shot.in, o.poly)) photo(o, shot);
     else if (isHall(o)) hall(o);
   }
 

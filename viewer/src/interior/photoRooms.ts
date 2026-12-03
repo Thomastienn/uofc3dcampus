@@ -21,8 +21,9 @@ function planting([ax, az]: Point, [bx, bz]: Point, tall: Record<number, Model>)
   });
 }
 
-/** By floor id: a point inside the room, and what stands in it. */
-export const PHOTO_ROOMS: Record<string, { in: Point; spots: Spot[] }> = {
+/** By floor id: a point inside the room, and what stands in it; `open`: the spots may stand on the graph's walking lines,
+ *  which in a room with many doors fan out over the whole floor. */
+export const PHOTO_ROOMS: Record<string, { in: Point; spots: Spot[]; open?: boolean }> = {
   // eating area: low tables to the west, high tables to the north-east, one stainless counter to the south
   "EEEL/F01": {
     in: [16, -339.1],
@@ -32,11 +33,13 @@ export const PHOTO_ROOMS: Record<string, { in: Point; spots: Spot[] }> = {
       ["steel_counter", 15.3, -334.2, 0],
     ],
   },
-  // eating area KNA 102D by Good Earth: square tables with four attached swivel stools, one row along the narrow west part
+  // eating area KNA 102D by Good Earth: rows of square tables with four attached swivel stools [Good Earth Kinesiology
+  // photo, 2025], three by three over its wide south part on a 2.2 m pitch; the narrow west part is a passage
   "KNA/F01": {
     in: [-196, 74],
-    spots: [[-203.5, 66.5], [-202.4, 68.4], [-201.3, 70.3], [-200.2, 72.2], [-199.1, 74.1], [-198, 76], [-197.2, 73], [-196.1, 74.9],
-      [-195, 76.8], [-195.3, 71.9], [-194.2, 73.8], [-193.1, 75.7]].map(([x, z]): Spot => ["stool_table", x, z, Math.PI / 6]),
+    open: true,
+    spots: [[-198.9, 72.6], [-197.8, 74.5], [-196.7, 76.4], [-197, 71.5], [-195.9, 73.4], [-194.8, 75.3], [-195.1, 70.4], [-194, 72.3],
+      [-192.9, 74.2]].map(([x, z]): Spot => ["stool_table", x, z, Math.PI / 6]),
   },
   // Administration atrium (AD 109): planting along both long walls
   "AD/F01": {
