@@ -32,7 +32,7 @@ function cut(poly: V[], f: (p: V) => number): [V[], V[]] {
 }
 
 /** Cut a polygon along the lines f(p) = k for whole k in 0..n-1 (f linear): the pieces in order. */
-function slice(poly: V[], f: (p: V) => number, n: number): V[][] {
+export function slice(poly: V[], f: (p: V) => number, n: number): V[][] {
   const fs = poly.map(f);
   const out: V[][] = [];
   let rest = poly;

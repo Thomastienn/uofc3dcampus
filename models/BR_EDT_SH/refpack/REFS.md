@@ -32,8 +32,8 @@ terrain pad); the 1 m DTM shows about -2.4 at the SH end.
 | Part | Status |
 |---|---|
 | Z-shaped plan, flat grey roof with three small hatches, ends at both walls | [seen] OSM, Esri aerial (view only); hatch positions approximate |
-| Cream precast bands, continuous window with posts | **[inferred]**: no usable photo of the bridge walls was found; colour follows the two buildings |
-| No columns under the bridge | [inferred] none visible from above; not verified |
+| Glazed all round in dark bronze/black frames, flat dark roof edge, pale concrete floor slab | [seen] outdoor zone survey, ground-level imagery dated Jun 2026 (view only, nothing stored) |
+| Slim concrete columns under the free spans | [seen] same survey; **positions and count [inferred]** (bends, mid-leg, clear of EDT's annex) |
 
 `ref1_aerial_qyd` uses SH's fitted camera moved into this frame; in the winter photo the bridge
 itself is mostly in shadow and behind trees.

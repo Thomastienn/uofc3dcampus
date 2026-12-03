@@ -45,7 +45,9 @@ Tags: [seen] in a photo, [plan] from the UCalgary plans or architect drawings, [
 
 ### North (long face)
 - [inferred] plain pale curtain wall, no sunshades. No photo found.
-- One-storey wing x -57.7..-8.0, y up to 21.1 [plan 01 + sat roof]; walls [inferred] grey glass, height 4.5 m [inferred].
+- Grass berm with stacked slate ledges on a dark stone base, x -56.9..-8.0, out to y 21.1, where
+  plan 01 shows the one-storey part; no solid wing [seen: UCalgary pages, outdoor zone survey, view
+  only]. Ledge count and heights (top 3.6 m) [inferred].
 - Exit stair box x 33.9..36.8 to y 24.2, 3 m [plan 01/B1; height inferred].
 
 ## Roof

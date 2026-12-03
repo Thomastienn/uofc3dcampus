@@ -1,0 +1,97 @@
+{
+  "building": "STR_SIGNS",
+  "centroid_latlon": [
+    51.0773092,
+    -114.1313288
+  ],
+  "height_m": 7.28,
+  "triangles": 11134,
+  "bytes": 154008,
+  "bytes_with_texture": 314140,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": null,
+  "sites": {
+    "main_entrance": [
+      51.07492,
+      -114.12823
+    ],
+    "avenue_wall": [
+      51.08174,
+      -114.12733
+    ],
+    "pylon_east": [
+      51.0754,
+      -114.12317
+    ],
+    "pylon_west": [
+      51.07453,
+      -114.13114
+    ],
+    "eeel": [
+      51.08082,
+      -114.12995
+    ],
+    "science_a": [
+      51.0789,
+      -114.12762
+    ],
+    "taylor": [
+      51.079236,
+      -114.13089
+    ],
+    "scurfield": [
+      51.07775,
+      -114.12455
+    ],
+    "murray_fraser": [
+      51.07742,
+      -114.1279
+    ],
+    "yamnuska_ne": [
+      51.07556,
+      -114.13712
+    ],
+    "kinesiology": [
+      51.07743,
+      -114.13219
+    ],
+    "yamnuska_wall": [
+      51.0748,
+      -114.13785
+    ],
+    "child_centre": [
+      51.0745,
+      -114.14335
+    ],
+    "educ": [
+      51.07712,
+      -114.12663
+    ],
+    "lot12": [
+      51.07959,
+      -114.13438
+    ],
+    "lot54": [
+      51.0757,
+      -114.1425
+    ],
+    "gate": [
+      51.07884,
+      -114.12779
+    ]
+  },
+  "note": "Positions: OpenStreetMap (ODbL) nodes and a 2026 street level survey (UC Geospatial panoramas and Apple Look Around, view only, nothing stored). Terrain: NRCan HRDEM."
+}
