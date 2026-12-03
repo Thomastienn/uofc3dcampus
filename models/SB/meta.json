@@ -4,24 +4,56 @@
     51.0794614,
     -114.1293176
   ],
-  "height_m": 29.5,
-  "triangles": 1698,
-  "bytes": 39156,
-  "bytes_with_texture": 199288,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 31.8,
+  "triangles": 6174,
+  "bytes": 105020,
+  "bytes_with_texture": 209770,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "SB_md.glb",
+      "triangles": 5922,
+      "bytes": 101096,
+      "bytes_with_texture": 205846,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_red",
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_roof_grey",
+        "cf_rooftop_mech"
+      ]
+    },
+    "lo": {
+      "file": "SB_lo.glb",
+      "triangles": 1482,
+      "bytes": 33516,
+      "bytes_with_texture": 80214,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_dark",
+        "cf_precast_cream"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/539325875",
-  "name": "Science B"
+  "name": "Science B",
+  "storeys": 6,
+  "notes": "z0 = S plaza lobby floor (HRDEM 1111.2 m asl); N grade +0.8, SE tip -6"
 }
