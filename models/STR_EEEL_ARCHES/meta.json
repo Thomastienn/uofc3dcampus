@@ -1,0 +1,31 @@
+{
+  "building": "STR_EEEL_ARCHES",
+  "centroid_latlon": [
+    51.08075,
+    -114.12992
+  ],
+  "height_m": 6.1,
+  "triangles": 2696,
+  "bytes": 40296,
+  "bytes_with_texture": 200428,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/10139147845",
+  "name": "EEEL stone arches and north canopy walkway",
+  "osm_ways": {
+    "canopy": "way/1041852407"
+  },
+  "note": "measured from Apple Look Around (view only), about 0.5 m; glass wind screen of the canopy not modelled"
+}

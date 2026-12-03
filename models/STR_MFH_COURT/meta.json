@@ -1,0 +1,31 @@
+{
+  "building": "STR_MFH_COURT",
+  "centroid_latlon": [
+    51.0772,
+    -114.12818
+  ],
+  "height_m": 7.0,
+  "triangles": 1882,
+  "bytes": 28240,
+  "bytes_with_texture": 188372,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/2762619929",
+  "name": "MFH sunken court walls, PF-EDC grate apron, steel sculpture east of Administration",
+  "osm_ways": {
+    "sculpture": "node/2762619929"
+  },
+  "note": "from Apple Look Around (view only), about 0.5-1 m; apron paint colours per a July 2026 report, their arrangement inferred; court paving, planting and ramps not modelled"
+}
