@@ -13,11 +13,16 @@ import { isSeating } from "./roomProps.ts";
 const STALL_MAX = 130; // m2, a food room up to this is one counter outlet; larger may be a lounge or dining hall
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)
 const ATM_GAP = 1; // m, between machine centres
+/** Topper colour, topper height and side panel height (m, 0: grey sides) per bank, from the MacHall photos (Apr, Aug 2025):
+ * CIBC red lower sides and tall topper, RBC navy wrap, Scotiabank red, TD grey with a green cube. Others: topper only. */
+const atmLook = (name: string): [string, number, number] =>
+  /^cibc/i.test(name) ? [brandColour(name)!, 0.7, 0.85] : /^rbc/i.test(name) ? ["#1c2a4a", 0.45, 1.42]
+    : /^scotia/i.test(name) ? [brandColour(name)!, 0.45, 1.42] : [brandColour(name) ?? "#8e9295", 0.4, 0];
 
 /** Footprint [across, deep] of each model, m. counter and fascia are 1 m modules stretched across. */
 export const SIZE: Record<string, [number, number]> = {
   counter: [1, 0.7], fascia: [1, 0.1], kitchen: [1.8, 0.65], coffee: [1.8, 0.65], desk: [1.8, 1.25], table: [1.7, 1.7],
-  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], ...FOOD_SIZE, ...BOOK_SIZE,
+  shelf: [1.2, 0.55], rack: [1.4, 0.6], bookshelf: [1, 0.4], copier: [0.65, 0.7], ...FOOD_SIZE, ...BOOK_SIZE,
 };
 
 interface Space { id: string; kind: string; poly: Point[] }
@@ -162,8 +167,11 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
       // several machines at one spot stand side by side along the wall
       const a = [0, 1, -1, 2, -2, 3, -3].map((k) => k * ATM_GAP).find((a) => !atms.some((q) => Math.hypot(q[0] - world(f, a, 0.35)[0], q[1] - world(f, a, 0.35)[1]) < ATM_GAP - 0.05)) ?? 0;
       atms.push(world(f, a, 0.35));
-      put("atm_bank", f, a, 0.35, null, { c: brandColour(p.name) ?? "#8e9295" });
-      sign(p, f, a, 0.5, 0.9, 1.66); // on top of the machine
+      const [c, top, side] = atmLook(p.name);
+      put("atm_bank", f, a, 0.35, null);
+      put("paint", f, a, 0.3, null, { y: 1.5, w: 0.62, h: top, d: 0.5, c }); // topper box
+      if (side) for (const u of [-0.36, 0.36]) put("paint", f, a + u, 0.29, null, { y: 0.08, w: 0.02, h: side, d: 0.52, c });
+      sign(p, f, a, 0.56, 0.58, 1.5 + (top - 0.36) / 2); // on the topper's front
       if (/rbc on campus/i.test(p.name) && s) // advice space with high tables (MacHall photos)
         for (const u of [-0.9, 0.9]) if (clear(f, a + u, 1.8, s.poly)) put("high_table", f, a + u, 1.8, null);
     } else if (isRec(p) && s && s.kind !== "corridor") { // recProps.ts fits out the room

@@ -34,7 +34,7 @@ test("study and lounge places get no hanging name board, in a room or not: the m
 
 test("machines at one spot stand apart against the wall", () => {
   const out = placeProps(floor(square(20, 4), "corridor"), x, null, [place("TD ATM", "atm", [10, 0.5]), place("RBC ATM", "atm", [10, 0.5])]);
-  const [a, b] = items(out);
+  const [a, b] = items(out).filter((p) => p.model === "atm_bank");
   assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 0.9);
   assert.equal(a.z, 0.35);
 });

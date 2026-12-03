@@ -70,6 +70,8 @@ SOURCES = {
     "dtc-about": ("Downtown Campus cafe", "UCalgary Downtown Campus: About", f"{DTC}/about"),
     "dtc-students": ("Downtown Campus student spaces and desks", "UCalgary Downtown Campus: Student resources",
                      f"{DTC}/student-resources"),
+    "printshop": ("Campus Print Shop room", "UCalgary Campus Print Shop: \"EDT 003\", basement", f"{UC}/printshop"),
+    "skate": ("Olympic Oval Skate Shop", "UCalgary Olympic Oval: Skate Shop", "https://oval.ucalgary.ca/skate-shop"),
 }
 
 
@@ -174,6 +176,7 @@ PLACES = [
         ("Thrive Studio", "KNB", "01", "186"), ("Movement Studio", "KNB", "B1", "70"),
         ("High Performance Studio", "KNA", "B1", "17"), ("Wrestling Room", "KNA", "B1", "13"))],
     poi("Olympic Oval", "Olympic Oval", "OO"),
+    room("Olympic Oval Skate Shop", "shop", "OO", None, None, "skate"),  # inside the Oval; its room is not published
     room("Active Living Client Services", "service", "KNA", "01", "104", "clients"),
     # libraries
     ("Taylor Family Digital Library", "service", "TFDL", "01", None,
@@ -192,6 +195,7 @@ PLACES = [
     room("Centre for Career and Personal Development", "service", "MSC", "01", "188", "career"),
     room("Life Design Hub", "service", "MSC", "01", "171", "career"),
     room("Campus Security", "service", "MSC", "02", "260", "unicard"),
+    room("Campus Print Shop", "service", "EDT", "B1", "03", "printshop"),  # the plans print basement rooms with two digits
     service("Students' Union Office", "Students' Union Office", b="MSC", level="02", room="251"),
     service("Info Centre / Lost & Found", "Info Centre / Lost & Found", b="MSC", level="02", room="281"),
     service("SU Health and Dental Plan Office", "SU Health and Dental Office", b="MSC", level="03", room="352"),

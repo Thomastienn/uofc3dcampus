@@ -54,10 +54,13 @@ test("lounges, shops and bank machines get their own fit-out inside the room", (
   assert.ok(!quick.some((p) => p.model === "counter" || p.model === "register"));
   assert.ok(fit("I.D.A. Varsity Drugstore", "shop", 10, 9).some((p) => p.model === "pharmacy"));
   assert.ok(!fit("Dopamine Dreams", "shop", 12, 12).some((p) => p.model === "shelf"));
+  assert.equal(fit("Bound & Copied", "shop", 10, 9).filter((p) => p.model === "copier").length, 2);
   assert.ok(fit("Doucette Library", "service", 12, 12).some((p) => p.model === "bookshelf"));
   assert.ok(!fit("Taylor Family Digital Library", "service", 12, 12).some((p) => p.model === "bookshelf"));
-  const atm = fit("TD ATM", "atm").find((p) => p.model === "atm_bank")!;
-  assert.equal(atm.c, brandColour("TD ATM"));
+  const td = fit("TD ATM", "atm");
+  assert.ok(td.some((p) => p.model === "atm_bank"));
+  assert.deepEqual(td.filter((p) => p.model === "paint").map((p) => p.c), [brandColour("TD ATM")]); // topper only, grey sides
+  assert.equal(fit("CIBC ATM", "atm").filter((p) => p.model === "paint").length, 3);
 });
 
 test("every model has a glb and every tinted kind always carries a tint", () => {
@@ -65,5 +68,5 @@ test("every model has a glb and every tinted kind always carries a tint", () => 
   const places: Place[] = (JSON.parse(readFileSync(new URL("../../../data/places.json", import.meta.url), "utf8")) as Places).places;
   for (const p of places.filter((p) => p.kind === "food" || p.kind === "cafe" || p.kind === "shop" || p.kind === "atm"))
     for (const item of fit(p.name, p.kind, 12, 12))
-      if (["paint", "atm_bank"].includes(item.model)) assert.match(item.c ?? "", /^#[0-9a-f]{6}$/, `${p.name} ${item.model}`);
+      if (item.model === "paint") assert.match(item.c ?? "", /^#[0-9a-f]{6}$/, `${p.name} ${item.model}`);
 });

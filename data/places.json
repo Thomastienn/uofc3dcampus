@@ -170,6 +170,16 @@
    "what": "Downtown Campus student spaces and desks",
    "source": "UCalgary Downtown Campus: Student resources",
    "url": "https://www.ucalgary.ca/downtown-campus/student-resources"
+  },
+  {
+   "what": "Campus Print Shop room",
+   "source": "UCalgary Campus Print Shop: \"EDT 003\", basement",
+   "url": "https://www.ucalgary.ca/printshop"
+  },
+  {
+   "what": "Olympic Oval Skate Shop",
+   "source": "UCalgary Olympic Oval: Skate Shop",
+   "url": "https://oval.ucalgary.ca/skate-shop"
   }
  ],
  "places": [
@@ -1062,6 +1072,18 @@
    "source": "Campus map points"
   },
   {
+   "id": "olympic-oval-skate-shop-oo",
+   "name": "Olympic Oval Skate Shop",
+   "kind": "shop",
+   "b": "OO",
+   "floorId": null,
+   "room": null,
+   "x": -401.3,
+   "z": 109.0,
+   "precision": "building",
+   "source": "Olympic Oval Skate Shop"
+  },
+  {
    "id": "active-living-client-services-kna",
    "name": "Active Living Client Services",
    "kind": "service",
@@ -1228,6 +1250,18 @@
    "z": 7.3,
    "precision": "room",
    "source": "Campus Security and Unicard"
+  },
+  {
+   "id": "campus-print-shop-edt",
+   "name": "Campus Print Shop",
+   "kind": "service",
+   "b": "EDT",
+   "floorId": "EDT/FB1",
+   "room": "03",
+   "x": 282.7,
+   "z": 114.9,
+   "precision": "room",
+   "source": "Campus Print Shop room"
   },
   {
    "id": "students-union-office-msc",

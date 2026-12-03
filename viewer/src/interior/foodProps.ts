@@ -62,7 +62,7 @@ const STYLES: [RegExp, Style][] = [
   [/drug|pharm|^stör|swim|sport/i, plain()],
   [/^bmo/i, s("#0075be", "#e31837")],
   [/^rbc/i, s("#005daa", "#ffd200")],
-  [/^cibc/i, s("#8b1d41", "#d9b145")],
+  [/^cibc/i, s("#c41f3e", "#d9b145")], // red ATM topper and panels (MacHall photo 2025)
   [/^scotia/i, s("#c4122f", "#f4f4f2")],
   [/^td /i, s("#2a7a2a", "#f4f4f2")],
 ];
@@ -179,11 +179,7 @@ export function shop(k: Kit, p: Place, f: Frame, a: number, w: number, d: number
     const u = a + (r - (rows - 1) / 2) * 2;
     for (let c = -d / 2 + 1, i = 0; c <= d / 2 - (books ? 4 : 2.4); c += 1.35, i++) {
       if (!copy || r > 0) k.put(stock[r % stock.length], f, u, c, poly, { turn: Math.PI / 2 });
-      else if (i % 2 === 0 && i < 6 && k.clear(f, u, c, poly)) { // self-serve copiers: body, scanner lid, paper tray
-        paint(k, f, u, c, 0, 0.7, 0.95, 0.65, "#d9dde2");
-        paint(k, f, u, c - 0.05, 0.95, 0.72, 0.16, 0.55, "#3a3d40");
-        paint(k, f, u + 0.45, c, 0.65, 0.22, 0.05, 0.42, "#f4f4f2");
-      }
+      else if (i % 2 === 0 && i < 4 && k.clear(f, u, c, poly)) k.put("copier", f, u, c, poly, { turn: Math.PI / 2 }); // self-serve copiers (SU page), two
     }
   }
   if (/^stör/i.test(p.name)) // drink fridges on the back wall

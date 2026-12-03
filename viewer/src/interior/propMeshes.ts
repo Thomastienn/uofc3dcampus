@@ -48,7 +48,7 @@ const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as fa
 /** Glbs under /models/_interior: the interior props and the place fit-outs (build_places.py, build_food.py). */
 const KIT = [
   "door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign",
-  "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk",
+  "counter", "fascia", "register", "kitchen", "coffee", "pastry", "table", "shelf", "rack", "bookshelf", "desk", "copier",
   "long_table", "stool_table", "cafe_table", "high_table", "steel_counter", "planter", "palm", "indoor_tree",
   "sandwich", "sushi", "bakes", "softserve", "oven", "drinks", "juice", "urns", "wok", "gyro", "bar", "fridge", "pharmacy", "atm_bank",
   "steam", "bake_rack", "bar_stool",

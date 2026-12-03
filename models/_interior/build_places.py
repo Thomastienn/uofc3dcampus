@@ -228,7 +228,24 @@ def desk(M):
     M.box(-0.5, -0.1, 0.82, 0.88, 0.515, 1.0, "seat")
 
 
-MODELS = (counter, fascia, register, kitchen, coffee, pastry, table, shelf, rack, bookshelf, desk)
+
+def copier(M):
+    """Self-serve copier, 0.65 x 0.7, 1.2 high: paper drawers, print body, output bay, scanner and lid, control panel."""
+    M.box(-0.3, 0.3, -0.3, 0.32, 0, 0.08, "black")                  # base
+    M.box(-0.32, 0.32, -0.32, 0.34, 0.08, 0.6, "housing")           # paper drawers
+    for z in (0.25, 0.42):
+        M.box(-0.32, 0.32, -0.325, -0.32, z - 0.006, z, "black")    # drawer gaps
+    for z in (0.18, 0.35, 0.52):
+        M.box(-0.1, 0.1, -0.335, -0.32, z, z + 0.025, "dark")       # handles
+    M.box(-0.32, 0.32, -0.32, 0.34, 0.6, 0.75, "housing")           # print engine
+    M.box(-0.32, 0.32, 0.1, 0.34, 0.75, 0.95, "housing")            # back column under the scanner
+    M.box(-0.3, 0.3, -0.3, 0.1, 0.75, 0.76, "steel_dk")             # output tray in the bay
+    M.box(-0.32, 0.32, -0.32, 0.34, 0.95, 1.08, "housing")          # scanner
+    M.box(-0.31, 0.31, -0.31, 0.33, 1.08, 1.13, "leaf")             # lid / feeder
+    M.box(0.06, 0.3, -0.42, -0.3, 1.0, 1.06, "dark")                # control panel
+    M.box(0.1, 0.24, -0.4, -0.32, 1.06, 1.065, "screen")
+
+MODELS = (counter, fascia, register, kitchen, coffee, pastry, table, shelf, rack, bookshelf, desk, copier)
 
 
 
