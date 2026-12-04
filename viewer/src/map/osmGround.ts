@@ -3,6 +3,7 @@
 import type { Color, Point } from "../../../schema/floorplan";
 import { Batch, inside } from "../geometry.ts";
 import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
+import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
@@ -28,6 +29,7 @@ export const WIDTH: Record<string, number> = {
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
+const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const TREE_STEP = 14; // m between scattered trees in wooded areas
 const TREE_DUP = 4; // m: an OSM tree this close to a LiDAR top is that tree
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
@@ -42,7 +44,7 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][] }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][] }[];
+  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean }[];
   trees: number[][];
   stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { at: number[]; name: string | null }[];
@@ -54,6 +56,10 @@ export interface OsmGround {
   barriers?: { type: string | null; line: number[][] }[];
   /** LiDAR tree tops (data/trees.json from scripts/fetch_trees.py): [lat, lon, height m, kind ("c", "b" or a models/_trees kind)]. */
   lidar?: [number, number, number, string][];
+  /** Road marks on the main campus (scripts/osm_roads.py): painted crosswalks, traffic signals, stop / yield signs; dir in degrees or null. */
+  crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
+  signals?: { at: number[]; dir: number | null }[];
+  signs?: { kind: string; at: number[]; dir: number | null }[];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
@@ -241,12 +247,17 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     if (a.kind === "wood") wood.push(...scatter(rs));
     if (a.kind === "parking") cars.push(...park(rs, segs));
   }
-  for (const { pts, w, kind, highway } of lines) {
+  for (const { pts, w, kind, highway, crossing } of lines) {
     const k = MAP_KINDS[kind];
     const b = at(pts[0]);
-    for (const q of ribbon(pts, w)) b.fill([q], k.y, rgb(k.color));
+    // a crosswalk's footway goes under the road, so its paint shows instead of a path-coloured strip
+    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : k.y, rgb(k.color));
     if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
+  const lanes = lines.filter((l) => l.kind === "road").flatMap(({ pts, w, oneway }) => pts.slice(1).map((b, i): Lane => [pts[i], b, w / 2, !!oneway]));
+  const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
+    signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
+  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call
@@ -255,5 +266,5 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
   const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
   return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]) };
+    props: { ...props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
 }
