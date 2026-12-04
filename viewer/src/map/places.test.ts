@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { isPlace, placeRef, type Place, type Places } from "./places.ts";
 
-const place = (o: Partial<Place>): Place => ({ name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
+const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
 
 test("placeRef says what is known about where it is", () => {
   assert.equal(placeRef(place({})).sub, "Food · MSC floor 02");

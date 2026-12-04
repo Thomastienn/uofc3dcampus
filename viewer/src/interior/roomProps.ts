@@ -1,24 +1,21 @@
-// Furniture of the rooms of one floor whose use the data shows: washroom fixtures (Space.kind), tables in the listed
-// food court and eating areas of data/places.json, the rooms seen in photos (photoRooms.ts), and the confirmed-floor refill
-// stations of data/amenities.json. Models from models/_interior/build_rooms.py, build_seating.py (and build_places.py's
-// table). Pure, run offline by bake.ts.
+// Furniture of the rooms of one floor whose use the data shows: washroom fixtures (Space.kind), the rooms seen in photos
+// (photoRooms.ts), and the confirmed-floor refill stations of data/amenities.json. Models from
+// models/_interior/build_rooms.py, build_seating.py. Places' own furniture is authored (authored.ts). Pure, run offline by bake.ts.
 // Layouts are generic, or from photos with approximate positions: nothing is surveyed. Visual only: navigation ignores them.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
-import { LONG_ROWS, PHOTO_ROOMS } from "./photoRooms.ts";
+import { PHOTO_ROOMS } from "./photoRooms.ts";
 import { nearestWall } from "./placeProps.ts";
-import { obb } from "./props.ts";
 import { BOOK_SIZE } from "./bookstoreProps.ts";
 
 /** Most of each fixture in one room: the one place to cap density. */
-export const CAP = { stall: 6, basin: 4, table: 36, long_table: 60 };
+export const CAP = { stall: 6, basin: 4 };
 /** Instanced campus-wide, not per CELL square: a few thousand light instances for one draw call per model. The bookstore's
  * fixtures all stand in one room. */
 export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill", ...Object.keys(BOOK_SIZE)]);
 /** Footprint [across, deep] of each model, m. */
-export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37], table: [1.7, 1.7],
-  long_table: [1.8, 1.6], stool_table: [1.7, 1.7], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
+export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37],
+  stool_table: [1.7, 1.7], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
 
 // m2, a smaller washroom may be a single or accessible room (the SU gender-inclusive guide's reach 13.9 m2): no cubicles
 const MULTI = 14;
@@ -26,17 +23,10 @@ const PER_STALL = 4; // m2 of washroom for each cubicle
 const AISLE = 0.5; // m, free floor in front of a fixture
 const DOOR_CLEAR = 0.9; // m, from a door or opening to any fixture
 const WALK = 0.3; // m, either side of a walking line of the graph
-const PITCH = 2.8; // m, between table centres
-const LONG_PITCH = [2, 2.4]; // m, between long_table centres along a row, and between rows
-const TABLE_GAP = 0.4; // m, from a table's footprint to a wall
 const SNAP = 4; // m, a refill station farther from every wall than this is not placed
 
 /** A footprint: centre, local +z = unit (ux, uz) (the front), local x = (uz, -ux), half sizes. */
 interface Rect { x: number; z: number; ux: number; uz: number; hw: number; hd: number }
-/** A listed place that is seating (UCalgary study and eating spaces), not a desk. */
-export const isSeating = (p: Place) => p.kind === "service" && /seating|eating area|study area|study centre|reading room|lounge|student work area/i.test(p.name);
-/** Seating the Study Spaces layer calls food facility seating. Its other areas name chairs, cubicles or nothing: no tables. */
-const hasTables = (p: Place) => isSeating(p) && /^(food court seating|eating area)/i.test(p.name);
 export interface Water { floorId: string | null; x: number; z: number; floorConfirmed: boolean }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -80,7 +70,7 @@ function runs(model: string, rects: Rect[], step: number): Prop[] {
   });
 }
 
-export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places: Place[], water: Water[], taken: Prop[] = []): Prop[] {
+export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, water: Water[], taken: Prop[] = []): Prop[] {
   const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
     const poly = s.polygon.map((p) => toWorld(x, p[0], p[1]));
     return { s, poly, a: area(poly) };
@@ -135,34 +125,12 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
     fill("basin", Math.max(1, Math.min(CAP.basin, stalls)));
   };
 
-  const seats = places.filter((p) => p.floorId === floor.id && p.precision !== "building" && hasTables(p));
-  /** A room that holds a listed eating area. */
-  const isHall = ({ s, poly }: (typeof spaces)[number]) => s.kind === "room" && seats.some((p) => inside([p.x, p.z], poly));
-
   /** Whether free-standing furniture fits in the room: off its walls by `off`, its doors, walking lines and pillars. */
   const standing = ({ s, poly }: (typeof spaces)[number], off: number, walk = true) => {
     const walls = poly.flatMap((p, i) => along(p, poly[(i + 1) % poly.length]));
     const routes = line(edges.filter((e) => e.from === s.id || e.to === s.id));
     return (r: Rect) => clear({ ...r, hw: r.hw + off, hd: r.hd + off }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
       && !(walk && routes.some((o) => gap(o, r) < WALK)) && !pillars.some((o) => overlap(r, o));
-  };
-
-  const hall = (o: (typeof spaces)[number]) => {
-    const long = seats.some((p) => LONG_ROWS.has(`${p.b} ${p.room}`) && inside([p.x, p.z], o.poly));
-    const model = long ? "long_table" : "table", [step, pitch] = long ? LONG_PITCH : [PITCH, PITCH];
-    let b = obb(o.poly);
-    if (long && b.d > b.w) b = { ...b, ux: -b.uz, uz: b.ux, w: b.d, d: b.w }; // rows along the long axis
-    const fits = standing(o, TABLE_GAP), nz = Math.floor(b.d / pitch), hw = SIZE[model][0] / 2, hd = SIZE[model][1] / 2;
-    const rects: Rect[] = [];
-    for (let j = 0; j < nz; j++)
-      // along each row: slide past walls, doors and walking lines, then keep the pitch
-      for (let a = -b.w / 2 + hw; a <= b.w / 2 - hw && rects.length < CAP[model]; ) {
-        const c = (j - (nz - 1) / 2) * pitch;
-        const r: Rect = { x: b.x + a * b.uz + c * b.ux, z: b.z - a * b.ux + c * b.uz, ux: b.ux, uz: b.uz, hw, hd };
-        if (fits(r)) rects.push(r), (a += step);
-        else a += 0.1;
-      }
-    out.push(...runs(model, rects, step));
   };
 
   /** Each spot as photographed, left out if the plan has a wall, door, walking line or pillar there. */
@@ -178,7 +146,6 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, places
   for (const o of spaces) {
     if (o.s.kind === "washroom") washroom(o);
     else if (shot && inside(shot.in, o.poly)) photo(o, shot);
-    else if (isHall(o)) hall(o);
   }
 
   // refill stations back onto the wall nearest their mapped point, which may sit beside the wall or mid-floor

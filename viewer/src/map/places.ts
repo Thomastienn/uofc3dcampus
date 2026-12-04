@@ -13,7 +13,7 @@ export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
 
 /** One entry of data/places.json (scripts/fetch_places.py). x, z: world metres; precision "building": the building's centre. */
 export interface Place {
-  name: string; kind: Exclude<PlaceKind, "residence">; b: string | null; floorId: string | null; room: string | null;
+  id: string; name: string; kind: Exclude<PlaceKind, "residence">; b: string | null; floorId: string | null; room: string | null;
   x: number; z: number; precision: "room" | "point" | "building";
 }
 export interface Places { formatVersion: 1; credits: Credit[]; places: Place[] }

@@ -1,0 +1,30 @@
+{
+  "area": "food_other",
+  "places": [
+    {
+      "id": "quick-eats-mth",
+      "room": "224",
+      "frame": { "origin": [350.84, 115.3], "rot": 299.2 },
+      "refs": [
+        { "url": "https://livewirecalgary.com/2023/11/08/ucalgary-launches-first-of-its-kind-autonomous-food-retailer/", "shows": "panorama from the entrance: teal wall and coffee counter left, two glass-door fridges back-left, wood back wall with the logo, 'stock up' snack unit right, exit gate back right (photo Aryn Toombs, LiveWire Calgary)" },
+        { "url": "https://news.ucalgary.ca/news/haskayne-school-business-collaborates-dop-and-phil-sebastian-bring-new-dining-experience-students", "shows": "the glass front with the etched logo, looking in: menu screen over the counter, the 'refuel' and 'refresh' fridges, logo on the wood wall (photo Riley Brandt, University of Calgary)" }
+      ],
+      "notes": "Store laid out from the entrance at door n698 (x 4.9) looking in along -x: back wall at x 0, left side z 9.8, right side z 5.2. The plan's room 224 is longer than the store (its real partition is not on the plan), so the store's place along z is a guess around the place point; sizes are scaled from the fridges (2.0 m). Left out: the 12 ceiling cameras, the glass front and its etched logo, the menu text.",
+      "items": [
+        { "model": "paint", "x": 0.03, "z": 7.5, "rot": 90, "w": 4.6, "h": 2.9, "d": 0.05, "c": "#bdbcab", "note": "light wood back wall" },
+        { "model": "paint", "x": 1.5, "z": 9.82, "w": 3.0, "h": 2.9, "d": 0.05, "c": "#236269", "note": "teal left wall" },
+        { "model": "qe_fridge", "x": 0.5, "z": 9.0, "rot": 90, "n": 2, "step": 0.78, "note": "refuel, refresh" },
+        { "model": "qe_counter", "x": 1.65, "z": 9.47, "rot": 180 },
+        { "model": "paint", "x": 1.65, "z": 9.78, "y": 1.6, "w": 1.1, "h": 0.65, "d": 0.03, "c": "#1c2a44", "note": "menu screen" },
+        { "model": "qe_shelf", "x": 3.2, "z": 5.47, "refs": [0] },
+        { "model": "paint", "x": 1.2, "z": 6.0, "w": 0.15, "h": 1.0, "d": 0.3, "c": "#b5b8ba", "refs": [0], "note": "exit gate post" }
+      ],
+      "signs": [
+        { "text": "quick eats", "x": 0.07, "z": 7.5, "rot": 90, "y": 1.5, "w": 1.1, "c": "#bdbcab" },
+        { "text": "refuel", "x": 0.92, "z": 9.39, "rot": 90, "y": 1.75, "w": 0.6, "c": "#2d2a26" },
+        { "text": "refresh", "x": 0.92, "z": 8.61, "rot": 90, "y": 1.75, "w": 0.6, "c": "#2d2a26" },
+        { "text": "stock up", "x": 3.2, "z": 5.71, "y": 2.4, "w": 1.0, "c": "#494849", "refs": [0] }
+      ]
+    }
+  ]
+}
