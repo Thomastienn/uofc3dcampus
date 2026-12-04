@@ -1,0 +1,122 @@
+"""STR_MFH_CIRCLE: the round planter plaza between Murray Fraser Hall, the Administration Building and
+Professional Faculties (OSM node/2762720947 marks the plain white stone in it; no inscription is modelled):
+- the round central planter with its low concrete rim, shrubs and the white stone;
+- the tall curved planter on the west with ornamental grasses and two timber-topped bench ledges facing the centre;
+- the low curved shrub planter on the south-east and the thin seat-high wall on the east.
+Geometry from Apple Look Around panoramas (view only, nothing stored) and Esri imagery, about 0.3-0.5 m.
+See refpack/REFS.md.
+
+    flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_MFH_CIRCLE/build.py
+
+Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon at the centre of the round planter; the
+plaza is level (terrain within 0.05 m over the circle).
+"""
+
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
+import outdoor as od  # noqa: E402
+
+CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
+ORIGIN = (51.0771518, -114.127861)
+# colours sampled from the Look Around photos (sRGB), lit/shade averaged
+WALL, RIM, SOIL = (0.72, 0.63, 0.58), (0.66, 0.62, 0.57), (0.36, 0.31, 0.26)
+TIMBER, GRASS, SHRUB, STONE = (0.80, 0.73, 0.63), (0.64, 0.60, 0.38), (0.30, 0.38, 0.20), (0.80, 0.80, 0.79)
+
+
+def sector(B, r0, r1, a0, a1, z0, z1, tint, step=8.0, sides="tioe"):
+    """Annular sector r0..r1 between angles a0..a1 (degrees from +X, counter-clockwise), in ~step-degree pieces;
+    `sides` picks the faces: t top, i inner, o outer, e ends (no shared faces between pieces)."""
+    n = max(1, math.ceil(abs(a1 - a0) / step))
+    at = lambda r, a, z: (r * math.cos(a), r * math.sin(a), z)
+    angs = [math.radians(a0 + (a1 - a0) * k / n) for k in range(n + 1)]
+    for a, b in zip(angs, angs[1:]):
+        m = (a + b) / 2
+        if "t" in sides:
+            od.face(B, [at(r0, a, z1), at(r1, a, z1), at(r1, b, z1), at(r0, b, z1)], tint, (0, 0, 1))
+        if "o" in sides:
+            od.face(B, [at(r1, a, z0), at(r1, b, z0), at(r1, b, z1), at(r1, a, z1)], tint, (math.cos(m), math.sin(m), 0))
+        if "i" in sides and r0 > 0:
+            od.face(B, [at(r0, a, z0), at(r0, b, z0), at(r0, b, z1), at(r0, a, z1)], tint, (-math.cos(m), -math.sin(m), 0))
+    if "e" in sides:
+        for a, sgn in ((angs[0], -1), (angs[-1], 1)):
+            od.face(B, [at(r0, a, z0), at(r1, a, z0), at(r1, a, z1), at(r0, a, z1)], tint,
+                    (-math.sin(a) * sgn * (1 if a1 > a0 else -1), math.cos(a) * sgn * (1 if a1 > a0 else -1), 0))
+
+
+def planter(B, r0, r1, a0, a1, h, rim, plant, ph, every):
+    """Curved planter: rim walls on both edges, closed ends, soil 0.1 under the rim, tufts of `plant` (md tier)."""
+    tint = RIM if h < 0.6 else WALL
+    sector(B, r0, r0 + rim, a0, a1, 0, h, tint, sides="tio")
+    sector(B, r1 - rim, r1, a0, a1, 0, h, tint, sides="tio")
+    sector(B, r0, r1, a0, a1, 0, h, tint, sides="e")
+    sector(B, r0 + rim, r1 - rim, a0, a1, 0, h - 0.1, SOIL, sides="t")
+    with mt.tier(B, "md"):
+        rows = 2 if r1 - r0 > 2 else 1
+        w = min(0.3, (r1 - r0) / (2 * rows) - rim)
+        for j in range(rows):
+            r = r0 + (r1 - r0) * (j + 0.5) / rows
+            n = max(1, round(math.radians(abs(a1 - a0)) * r / every))
+            for i in range(n):
+                a = math.radians(a0 + (a1 - a0) * (i + 0.5 * (1 + j % 2) / 1.5) / n)
+                tuft(B, r * math.cos(a), r * math.sin(a), h - 0.1, w, ph * (0.85 + 0.3 * ((i * 7 + j) % 3) / 2), plant)
+
+
+def tuft(B, x, y, z, w, h, tint):
+    """Clump: grass splays wider at the top, shrubs narrow."""
+    s = w * (1.3 if tint == GRASS else 0.45)
+    lo = [(x - w, y - w, z), (x + w, y - w, z), (x + w, y + w, z), (x - w, y + w, z)]
+    hi = [(x - s, y - s, z + h), (x + s, y - s, z + h), (x + s, y + s, z + h), (x - s, y + s, z + h)]
+    od.face(B, hi, tint, (0, 0, 1))              # no bottom: it sits on the soil
+    for i, out in enumerate(((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
+        j = (i + 1) % 4
+        od.face(B, [lo[i], lo[j], hi[j], hi[i]], tint, out)
+
+
+def bench(B, r0, r1, a0, a1):
+    """Concrete ledge 0.42 high with a timber top, along the inside of the tall planter."""
+    sector(B, r0, r1, a0, a1, 0, 0.42, WALL, sides="ie")       # its back is the planter wall
+    sector(B, r0 - 0.03, r1, a0, a1, 0.42, 0.47, TIMBER, sides="tie")
+
+
+def build(B):
+    # tall west planter: wall face at r 5.5, back at r 7.9, ~1.0 m high, 137-235 deg [sat + seen mem_2, mem2_1]
+    planter(B, 5.5, 7.9, 137, 235, 1.0, 0.25, GRASS, 0.8, 1.0)
+    bench(B, 5.0, 5.5, 141, 183)
+    bench(B, 5.0, 5.5, 187, 231)
+    # round central planter, r 3.3, low rim [sat + seen], white stone inside it at (0.5, -2.25) [sat + seen]
+    sector(B, 3.0, 3.3, 0, 360, 0, 0.45, RIM, 10, "tio")
+    for k in range(36):                          # soil disc as a fan
+        od.face(B, [(0, 0, 0.35)] + [(3.0 * math.cos(j * math.pi / 18), 3.0 * math.sin(j * math.pi / 18), 0.35) for j in (k, k + 1)],
+                SOIL, (0, 0, 1))
+    with mt.tier(B, "md"):
+        for x, y in ((-1.4, 1.2), (0.4, 1.8), (1.6, 0.6), (-1.6, -0.6), (0.0, 0.0), (1.4, -1.2), (-0.6, -1.7)):
+            tuft(B, x, y, 0.35, 0.45, 0.6, SHRUB)
+        tuft(B, -0.4, 0.9, 0.35, 0.3, 1.1, GRASS)
+    od.hexa(B, [(-0.1, -2.55, 0.3), (1.1, -2.5, 0.3), (1.15, -1.95, 0.3), (-0.05, -2.0, 0.3)],
+            [(0.05, -2.45, 0.72), (0.95, -2.42, 0.78), (1.0, -2.05, 0.75), (0.1, -2.1, 0.7)], STONE)
+    # low south-east shrub planter, r 5.8-7.6, -90..-22 deg [sat + seen mem2_1]
+    planter(B, 5.8, 7.6, -90, -22, 0.45, 0.2, SHRUB, 0.55, 1.2)
+    # thin seat-high wall on the east, r 7.2-7.6, -22..35 deg [sat + seen mem2_1]
+    sector(B, 7.2, 7.6, -22, 35, 0, 0.45, RIM)
+
+
+def main(render=True):
+    return od.pipeline(
+        CODE, HERE, ORIGIN, "node/2762720947", build, 1.9,
+        {"overview": ((-14.0, -16.0, 10.0), (0.0, 0.0, 0.0), 30.0),
+         "circle_N": ((-4.0, -9.4, 1.7), (-0.5, 6.0, 0.3), 13.0),      # Look Around 51.07706,-114.12793 heading N
+         "bench_S": ((-1.0, 4.6, 1.7), (-5.0, -7.0, 0.3), 13.0)},      # Look Around 51.07722,-114.1279 heading S
+        {"name": "Circle plaza between MFH, Administration and PF: planters, bench ledges, white stone",
+         "osm_ways": {"stone": "node/2762720947"},
+         "note": "Apple Look Around (view only) and Esri imagery, about 0.3-0.5 m; paving rings, bollard lights "
+                 "and the stone's surface detail not modelled"},
+        render=render)
+
+
+if __name__ == "__main__":
+    main()

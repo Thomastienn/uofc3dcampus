@@ -64,7 +64,9 @@ def long_face(W, n, bands, rng, porch=0.0):
     for s in range(1, n + 1):
         for u in cols:
             green = rng.random() < 0.45
-            rk.window(W, u - 0.75, sill(s), 1.5, 1.65, frame=DARK, off=0.04, rim=0.08,
+            with rk.mt.tier(W.B, "md"):                 # lo keeps only the glass
+                W.quad(u - 0.83, u + 0.83, sill(s) - 0.08, sill(s) + 1.73, "neutral", off=0.08, tint=DARK)
+            rk.window(W, u - 0.75, sill(s), 1.5, 1.65, off=0.04,
                       swatch="metal_light" if green else "glass_black",
                       glass=(0.50, 0.66, 0.62) if green else (1, 1, 1))
     for u in (c for c in cols[1::3] if c - 1.9 >= porch):   # ground-floor glazing groups [seen S, inferred elsewhere]
@@ -127,12 +129,14 @@ def porch(B, site):
     """Open ground passage on round columns under the south slab."""
     (x0, y0), x1 = SOUTH[0], SOUTH[0][0] + PORCH_W
     y1 = y0 + PORCH_D
-    for a, b in (((x0, y1), (x1, y1)), ((x1, y1), (x1, y0))):       # glazed back and east side
-        mk.Wall(B, a, b).quad(0, None, 0, GROUND_H, "curtain_grey")
+    back = mk.Wall(B, (x0, y1), (x1, y1))
+    back.quad(0, 4.3, 0, GROUND_H, "neutral", tint=RUST)               # brown wall with a door west of the middle column [seen]
+    back.quad(4.3, None, 0, GROUND_H, "curtain_grey")                   # glazed east of it [seen]
+    mk.Wall(B, (x1, y1), (x1, y0)).quad(0, None, 0, GROUND_H, "curtain_grey")
     floor = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     B.poly(floor, 0.0, "concrete")
     B.poly(floor, GROUND_H, "concrete", up=False)
-    for x, y in ((x0 + 0.4, y0 + 0.4), (x0 + 4.3, y0 + 0.4), (x0 + 0.4, y1 - 0.4)):   # [count inferred]
+    for x, y in ((x0 + 0.4, y0 + 0.4), (x0 + 4.3, y0 + 0.4)):          # the two front columns [seen]
         column(B, x, y, 0.0, GROUND_H)
 
 
@@ -157,7 +161,7 @@ def entrance(B, site):
             y = ya + 0.1 + (yb - ya - 0.2) * k / 10
             solid(B, x - 0.04, x + 0.04, y - 0.04, y + 0.04, slope(y) + 1.0, slope(y) + 1.0, slope(y) - 0.05,
                   "metal_light")
-        for h, t in ((1.05, 0.07), (0.55, 0.04)):                  # top and middle rail
+        for h, t in ((1.05, 0.07), (0.15, 0.04)):                  # top and bottom rail [seen]; pickets left out
             beam(B, x, ya, yb, foot + h, h, t)
     sx0, sx1, sa, sb = STEPS
     low = site.ground(sx0, sa)

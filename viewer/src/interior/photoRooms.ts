@@ -2,9 +2,6 @@
 // World metres. Only objects the photos show; positions are about +/-3 m and counts are chosen to fit.
 import type { Point } from "../../../schema/floorplan";
 
-/** Eating areas with long parallel rows of tables with fixed stools, by building and room. */
-export const LONG_ROWS = new Set(["MSC 249", "MSC 294C", "MH 215"]);
-
 type Model = "stool_table" | "cafe_table" | "high_table" | "steel_counter" | "planter" | "palm" | "indoor_tree";
 /** Model, x, z, rot. */
 export type Spot = [Model, number, number, number];

@@ -4,10 +4,10 @@
     51.07993,
     -114.13171
   ],
-  "height_m": 5.7,
-  "triangles": 1630,
-  "bytes": 21204,
-  "bytes_with_texture": 181336,
+  "height_m": 3.79,
+  "triangles": 2063,
+  "bytes": 28224,
+  "bytes_with_texture": 188356,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,21 +26,21 @@
   "lods": {
     "md": {
       "file": "STR_ENG_COURT_md.glb",
-      "triangles": 1630,
-      "bytes": 21208,
-      "bytes_with_texture": 181340,
+      "triangles": 659,
+      "bytes": 12672,
+      "bytes_with_texture": 172804,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_ENG_COURT_lo.glb",
-      "triangles": 1630,
-      "bytes": 21208,
-      "bytes_with_texture": 181340,
+      "triangles": 473,
+      "bytes": 9476,
+      "bytes_with_texture": 169608,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "Engineering south courtyard: terrace wall and seat walls",
-  "note": "measured from Apple Look Around (view only), about 0.5-1 m; west bank stairs and handrails not modelled"
+  "note": "positions from imagery/OSM/LiDAR, sizes from Apple Look Around (view only), about 0.5 m; stairs behind the wing and the west bank stairs not modelled"
 }

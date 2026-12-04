@@ -276,8 +276,8 @@ export interface RingProp {
   kind: "void" | "shaft";
   ring: Point[];
 }
-/** Fit-out of a place (viewer/src/interior/placeProps.ts): one model, placed like a box prop; `w` stretches a 1 m
- *  module across, `h` and `d` size a "paint" box (foodProps.ts), `c` is a "#rrggbb" tint multiplied into the model.
+/** Fit-out of a place (data/interiors via viewer/src/interior/authored.ts, and placeProps.ts): one model, placed like a box
+ *  prop; `w`, `h`, `d` scale it along its x, y, z (metres for a "paint" box), `c` is a "#rrggbb" tint multiplied into the model.
  *  `n` copies stand `step` metres apart along local x, centred on (x, z). */
 export interface ItemProp {
   kind: "item";
@@ -293,7 +293,8 @@ export interface ItemProp {
   n?: number;
   step?: number;
 }
-/** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. `place` picks the colour. */
+/** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. Ground colour `c` ("#rrggbb"),
+ *  else one per `place` kind. */
 export interface SignProp {
   kind: "sign";
   text: string;
@@ -303,6 +304,7 @@ export interface SignProp {
   rot: number;
   y: number;
   w: number;
+  c?: string;
 }
 /** A painted floor line (court markings), w across by d along. */
 export interface LineProp {

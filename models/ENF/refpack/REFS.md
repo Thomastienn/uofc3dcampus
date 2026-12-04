@@ -60,3 +60,5 @@ dashcams sit at z ~-0.8, lifted to 0.1 over the render ground. ref4: GPS fix, ya
 lifted from the lot (z -2.6), so B1 is cut off. The LiDAR heights put the roofline ~1 m higher than
 the old photo fit (parapet 14.0): visible in cmp_ref1; LiDAR trusted. vo_top against the Esri crop
 (renders/view_only/cmp_vo_top.jpg): footprint, P1 boxes and units match once the lean is allowed for.
+
+E face school name re-checked 2026-12-03 (Google Street View, view only): uppercase SCHULICH over School of Engineering in warm grey; the round gear logo to its right is not drawn. https://www.google.com/maps/@51.07946,-114.1317293,1118a,15y,263h,112t

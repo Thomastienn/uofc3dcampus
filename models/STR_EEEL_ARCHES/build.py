@@ -1,6 +1,6 @@
 """STR_EEEL_ARCHES: the five low stone arches in the planting of the EEEL south plaza (by OSM
 node/10139147845) and the canopy walkway on the building's north side (OSM way/1041852407).
-Geometry measured from Apple Look Around panoramas (view only, nothing stored), about 0.5 m.
+Geometry measured from Apple Look Around panoramas (view only, kept outside the repo) and LiDAR, about 0.5 m.
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_EEEL_ARCHES/build.py
 
@@ -14,6 +14,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
+import modelkit as mk  # noqa: E402
 import outdoor as od  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -21,14 +23,20 @@ ORIGIN = (51.08075, -114.12992)
 SPAN, RISE, THICK = 4.7, 1.4, 0.62
 R = ((SPAN / 2) ** 2 + RISE ** 2) / (2 * RISE)
 ZC = RISE - R
-# east foot x, south face y [seen]: three staggered north of the shared street, two further east (rougher fit)
-ARCHES = ((0.05, -0.30), (1.9, 1.28), (-0.5, 3.15), (22.1, -1.35), (20.5, 0.35))
-SLATE, DARK, TAN, RUST = (0.42, 0.44, 0.45), (0.16, 0.17, 0.17), (0.62, 0.52, 0.36), (0.50, 0.28, 0.15)
-# canopy walkway: posts, roof extent and terrace [seen]; roof size also OSM (about 24 x 6 m)
-CX0, CX1, WALL_Y, ROOF_Y = -25.0, 0.0, 53.1, 59.5
+# east foot x, south face y [seen; sat + LiDAR]: three staggered north of the shared street, two further east
+# (east pair placed from the LiDAR hump at x 17-24 and the satellite, about 1 m)
+ARCHES = ((0.05, -0.30), (1.9, 1.28), (-0.5, 3.15), (23.3, -1.35), (21.7, 0.35))
+SLATE, DARK, TAN, RUST = (0.45, 0.51, 0.53), (0.16, 0.17, 0.17), (0.50, 0.45, 0.36), (0.42, 0.30, 0.20)
+# canopy walk on the north side [seen, Look Around 2025]: thin white roof with wood soffit on white
+# square posts, a glazed one-storey room under it, a two-tier light stone plinth (dark top course)
+# wrapping the west end, stairs to the doors at the east end, grassed stone terraces east of them.
+# Heights from LiDAR: roof top 4.0 m, sidewalk -1.0 m relative to the plaza origin; roof ~25 x 7 m (OSM).
+CX0, CX1, WALL_Y, ROOF_Y = -24.8, 0.9, 53.1, 60.3
 POSTS = (-22.3, -19.2, -16.0, -12.8, -9.6, -6.5, -2.8)
-POST_Y, DECK, SOFFIT, TOP = 58.7, 1.2, 5.4, 6.1
-BRICK, WHITE, GREY, WOOD = (0.27, 0.27, 0.28), (0.82, 0.83, 0.83), (0.62, 0.64, 0.66), (0.55, 0.36, 0.18)
+POST_Y, GLASS_Y, DOOR_Y = 59.7, 58.9, 56.4
+SIDE, DECK, SOFFIT, TOP = -1.0, -0.05, 3.55, 4.0
+STONE, COPE, GRASS = (0.66, 0.66, 0.65), (0.34, 0.35, 0.37), (0.36, 0.46, 0.27)
+WHITE, WOOD = (0.86, 0.87, 0.87), (0.55, 0.36, 0.18)
 
 
 def band(B, rng, xc, y0, y1, r_out, r_in, n, tint, jit):
@@ -66,31 +74,40 @@ def arches(B):
         band(B, rng, xc, ys + 0.09, y1 - 0.09, R - 0.73, 0, 6, RUST, 0.2)            # brown infill
 
 
-def stairs(B, x0, x1):
-    """Six steps up to the walk from the north, as one open-bottomed shell."""
-    tint = (0.46, 0.46, 0.47)
-    ys = [60.4 - 0.35 * i for i in range(6)] + [WALL_Y]
-    z = -0.4
-    for i in range(6):
-        h, a, b = 0.2 * (i + 1), ys[i], ys[i + 1]
-        od.face(B, [(x0, a, z), (x1, a, z), (x1, a, h), (x0, a, h)], tint, (0, 1, 0))
-        od.face(B, [(x0, a, h), (x1, a, h), (x1, b, h), (x0, b, h)], tint, (0, 0, 1))
-        for x, s in ((x0, -1), (x1, 1)):
-            od.face(B, [(x, a, -0.4), (x, b, -0.4), (x, b, h), (x, a, h)], tint, (s, 0, 0))
-        z = h
-    od.face(B, [(x0, WALL_Y, -0.4), (x1, WALL_Y, -0.4), (x1, WALL_Y, z), (x0, WALL_Y, z)], tint, (0, -1, 0))
+def stairs(B, x0, x1, y_front, n=6, run=0.3):
+    """n steps from the sidewalk up to the deck, as one open-bottomed shell."""
+    ys = [y_front - run * i for i in range(n)] + [DOOR_Y]
+    z = SIDE - 0.5
+    for i in range(n):
+        h, a, b = SIDE + (DECK - SIDE) * (i + 1) / n, ys[i], ys[i + 1]
+        od.face(B, [(x0, a, z), (x1, a, z), (x1, a, h), (x0, a, h)], STONE, (0, 1, 0))
+        od.face(B, [(x0, a, h), (x1, a, h), (x1, b, h), (x0, b, h)], STONE, (0, 0, 1))
+        od.face(B, [(x0, a, SIDE - 0.5), (x0, b, SIDE - 0.5), (x0, b, h), (x0, a, h)], STONE, (-1, 0, 0))
+        z = h                                              # east side: hidden by the terraces
+
+
+def tier(B, x0, x1, y1, top, grass=False, y0=WALL_Y):
+    """Stone block from the tower wall to y1 with a dark top course on its north face."""
+    od.box(B, x0, x1, y0, y1, SIDE - 0.5, top, STONE, top=not grass)
+    if grass:
+        od.face(B, [(x0, y0, top), (x1, y0, top), (x1, y1, top), (x0, y1, top)], GRASS, (0, 0, 1))
+    with mt.tier(B, "hi"):
+        od.face(B, [(x0, y1 + 0.01, top - 0.13), (x1, y1 + 0.01, top - 0.13), (x1, y1 + 0.01, top), (x0, y1 + 0.01, top)], COPE, (0, 1, 0))
 
 
 def canopy(B):
-    # raised walk with a stepped slate-brick ledge toward 32 Ave
-    for i, (z0, z1) in enumerate(((-0.4, 0.4), (0.4, 0.8), (0.8, DECK))):
-        d = 0.02 * i
-        od.box(B, -24.0 + d, -1.8 - d, WALL_Y + d, 60.4 - 0.3 * i, z0 - d, z1, tuple(v * (1 + 0.12 * i) for v in BRICK), bottom=i > 0)
-    stairs(B, -26.8, -23.99)
-    stairs(B, -1.81, 1.2)
+    mid = (SIDE + DECK) / 2
+    tier(B, -26.0, -2.4, 61.3, mid)
+    tier(B, -25.4, -2.37, 60.65, DECK, y0=WALL_Y + 0.03)  # 3 cm proud of the lower tier's end: no z-fight
+    stairs(B, -2.4, 0.9, 61.9)
+    tier(B, 0.9, 6.0, 62.2, mid, grass=True)                 # terraces in front of the brick block
+    tier(B, 0.93, 5.97, 61.4, 0.0, grass=True, y0=WALL_Y + 0.03)
+    ring = [(-24.0, WALL_Y), (0.9, WALL_Y), (0.9, DOOR_Y), (-2.6, DOOR_Y), (-2.6, GLASS_Y), (-24.0, GLASS_Y)]
+    for W in mk.walls(B, ring)[2:]:                          # tower and brick block hide the first two
+        W.quad(0, None, DECK, SOFFIT, "storefront", fit=True)
     od.box(B, CX0, CX1, WALL_Y, ROOF_Y, SOFFIT, TOP, WHITE, bottom=True, under=WOOD)
     for x in POSTS:
-        od.box(B, x - 0.14, x + 0.14, POST_Y - 0.14, POST_Y + 0.14, DECK - 0.02, SOFFIT + 0.02, GREY)
+        od.box(B, x - 0.18, x + 0.18, POST_Y - 0.18, POST_Y + 0.18, DECK - 0.02, SOFFIT + 0.02, WHITE)
 
 
 def build(B):
@@ -101,9 +118,9 @@ def build(B):
 def main(render=True):
     return od.pipeline(
         CODE, HERE, ORIGIN, "node/10139147845", build, TOP,
-        {"overview": ((16.0, -18.0, 8.0), (3.0, 2.0, 0.5), 35.0), "canopy": ((-34.0, 78.0, 6.0), (-12.0, 57.0, 2.5), 35.0)},
+        {"overview": ((16.0, -18.0, 8.0), (3.0, 2.0, 0.5), 35.0), "arches": ((2.8, 0.9, 2.0), (-6.0, 1.0, -0.9), 12.0), "canopy": ((-5.6, 70.0, 1.3), (-3.0, 50.0, 3.6), 17.0), "canopy_w": ((-16.0, 64.5, 1.0), (-40.0, 61.0, 0.6), 16.0)},
         {"name": "EEEL stone arches and north canopy walkway", "osm_ways": {"canopy": "way/1041852407"},
-         "note": "measured from Apple Look Around (view only), about 0.5 m; glass wind screen of the canopy not modelled"},
+         "note": "measured from Apple Look Around (view only) and LiDAR, about 0.5 m; roof beams and door detail not modelled"},
         render=render)
 
 

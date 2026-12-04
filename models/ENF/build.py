@@ -181,9 +181,9 @@ def build():
             blank(K, w, -0.3, TOP)
             if w.L > 10:     # school name high on the S part of the E face (ref1); plain text, md + hi
                 # (ported from fbc7345, placed on ref1): the round logo N of the text is not drawn
-                for text, z, h in (("Schulich", 11.3, 0.8), ("School of Engineering", 10.4, 0.45)):
+                for text, z, h in (("SCHULICH", 11.3, 0.8), ("School of Engineering", 10.4, 0.45)):   # [SV 2026]
                     letters(Lettering(K, "cf_metal_white", "md"), text, w.p(3.6, 0.03, z), h, right=w.t,
-                            tint=(0.25, 0.28, 0.38), max_w=6.0)
+                            tint=(0.5, 0.47, 0.4), max_w=6.0)     # warm grey [sampled (90,81,65) in shade]
         else:                                             # bump sides
             mx = w.p(w.L / 2, 0, 0)[0]
             blank(K, w, Z_W - 0.6 if mx < 0 else -0.3, ROOF if mx < 0 else TOP)

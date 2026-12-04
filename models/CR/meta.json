@@ -5,9 +5,9 @@
     -114.1350187
   ],
   "height_m": 38.75,
-  "triangles": 3978,
-  "bytes": 54904,
-  "bytes_with_texture": 215036,
+  "triangles": 3964,
+  "bytes": 54744,
+  "bytes_with_texture": 214876,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -23,6 +23,24 @@
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
   "refs": 1,
   "osm": "way/265524575",
+  "lods": {
+    "md": {
+      "file": "CR_md.glb",
+      "triangles": 3964,
+      "bytes": 54752,
+      "bytes_with_texture": 214884,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "CR_lo.glb",
+      "triangles": 2812,
+      "bytes": 36848,
+      "bytes_with_texture": 196980,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
   "name": "Crowsnest Hall",
   "ground_floor_z": -1.25,
   "notes": "OSM parts: north slab 11 levels/40 m, south slab 7 levels/25 m, link and pod 1 level. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
