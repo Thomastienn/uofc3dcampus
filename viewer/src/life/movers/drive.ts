@@ -2,7 +2,7 @@
 // and amber at the signal junctions, on the same clock the lights show (light/signals.ts). Pure (no three.js).
 import { AMBER, CYCLE, GREEN } from "../light/junctions.ts";
 import { base, BUSY, pickNext, SPEED, type Graph } from "./graph.ts";
-import { sample } from "./path.ts";
+import { sample, type Path } from "./path.ts";
 
 /** One car: its edge (-1: off the map, parked) and the one it turns onto next, m along its edge, speed m/s, lane pick, rank against
  *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose. */
@@ -22,8 +22,33 @@ export function light(t: number, off: number, ns: boolean) {
   return u < GREEN ? 0 : u < GREEN + AMBER ? 1 : 2;
 }
 
-const o = [0, 0, 0, 0], q = [0, 0, 0, 0];
-const NONE: Car[] = [];
+const o = [0, 0, 0, 0];
+// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out)
+const tops: Record<string, number> = {}, ends = new WeakMap<Path, number[]>();
+const topOf = (hw: string) => (tops[hw] ??= SPEED[base(hw)]);
+function end(p: Path) {
+  let d = ends.get(p);
+  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
+  return d;
+}
+/** The search grid over a graph's roads: per cell the first and last car in it (their index, -1: none), each car linking to the next
+ *  in its cell, in the order they were put. Flat arrays: finding the cars round a point is most of a frame's work here. */
+interface Cells { x0: number; z0: number; w: number; h: number; head: Int32Array; tail: Int32Array }
+const grids = new WeakMap<Graph, Cells>();
+let next = new Int32Array(0);
+function cells(g: Graph) {
+  let c = grids.get(g);
+  if (c) return c;
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const e of g.edges) for (let i = 0; i < e.p.pts.length; i += 2) {
+    (x0 = Math.min(x0, e.p.pts[i])), (x1 = Math.max(x1, e.p.pts[i])), (z0 = Math.min(z0, e.p.pts[i + 1])), (z1 = Math.max(z1, e.p.pts[i + 1]));
+  }
+  // two cells round the roads: a car drives a lane's width off its line
+  (x0 = Math.floor(x0 / CELL) - 2), (z0 = Math.floor(z0 / CELL) - 2);
+  const w = Math.max(1, Math.floor(x1 / CELL) + 3 - x0), h = Math.max(1, Math.floor(z1 / CELL) + 3 - z0);
+  grids.set(g, (c = { x0, z0, w, h, head: new Int32Array(w * h), tail: new Int32Array(w * h) }));
+  return c;
+}
 function pose(g: Graph, c: Car) {
   const E = g.edges[c.e], off = E.lanes[c.lane % E.lanes.length];
   sample(E.p, c.s, o);
@@ -37,23 +62,32 @@ const reach = (v: number, d: number) => Math.sqrt(v * v + 2 * BRAKE * Math.max(0
 /** Moves the cars on by dt s at clock t: js the signal junctions ([x, z, offset, r]), level the rush level (cars ranked under it drive,
  *  joining at the map's edge; the rest finish their trip there), rnd a [0, 1) source for turns and entries. */
 export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: number, level: number, rnd = Math.random) {
-  const grid = new Map<number, Car[]>(), key = (x: number, z: number) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
-  const put = (c: Car) => grid.get(key(c.x, c.z))?.push(c) ?? grid.set(key(c.x, c.z), [c]);
-  for (const c of cars) if (c.e >= 0) (pose(g, c), put(c));
+  const { x0, z0, w, h, head, tail } = cells(g);
+  head.fill(-1);
+  if (next.length < cars.length) next = new Int32Array(cars.length);
+  const put = (i: number) => {
+    const c = cars[i], a = Math.max(0, Math.min(w - 1, Math.floor(c.x / CELL) - x0)), b = Math.max(0, Math.min(h - 1, Math.floor(c.z / CELL) - z0)), k = a * h + b;
+    if (head[k] < 0) head[k] = i;
+    else next[tail[k]] = i;
+    (tail[k] = i), (next[i] = -1);
+  };
+  for (let i = 0; i < cars.length; i++) if (cars[i].e >= 0) (pose(g, cars[i]), put(i));
   // one list reused for every search (each caller is done with it before the next): this runs per car per frame
   const found: Car[] = [];
   const near = (x: number, z: number) => {
     found.length = 0;
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of grid.get(key(x + i * CELL, z + j * CELL)) ?? NONE) found.push(b);
+    const cx = Math.floor(x / CELL) - x0, cz = Math.floor(z / CELL) - z0;
+    for (let a = Math.max(0, cx - 1); a <= cx + 1 && a < w; a++) for (let b = Math.max(0, cz - 1); b <= cz + 1 && b < h; b++) for (let k = head[a * h + b]; k >= 0; k = next[k]) found.push(cars[k]);
     return found;
   };
-  for (const c of cars) {
+  for (let i = 0; i < cars.length; i++) {
+    const c = cars[i];
     if (c.e < 0) {
-      if (c.rank < level && enter(g, c, near, rnd)) put(c); // in the grid now, so a second car waits its turn
+      if (c.rank < level && enter(g, c, near, rnd)) put(i); // in the grid now, so a second car waits its turn
       continue;
     }
     const E = g.edges[c.e];
-    let top = SPEED[base(E.hw)], cross = false, held = false;
+    let top = topOf(E.hw), cross = false, held = false;
     // down its road: stop lines (a car too near to stop for an amber goes on), the turn onto the next edge
     for (let k = 0, e = c.e, d0 = -c.s; k < 2 && e >= 0 && d0 < LOOK; k++, d0 += g.edges[e].p.len, e = c.n) {
       for (const st of g.edges[e].stops) {
@@ -62,8 +96,7 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
         top = Math.min(top, reach(0, d - 1));
       }
       if (k || c.n < 0) continue;
-      sample(E.p, E.p.len, o), sample(g.edges[c.n].p, 0, q);
-      const cos = o[2] * q[2] + o[3] * q[3];
+      const out = end(E.p), into = end(g.edges[c.n].p), cos = out[2] * into[0] + out[3] * into[1];
       if (cos < 0.95) top = Math.min(top, reach(4 + 9 * Math.max(0, cos) ** 2, E.p.len - c.s));
     }
     // the car in front in its lane; two cars that both see the other in front (crossing, merging): the higher rank goes first
