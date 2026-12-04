@@ -49,7 +49,7 @@ SIGNS = dict(front=dict(y=-6.10 - OFF, x=(-1.00, 1.00), z=(2.57, 2.81)),
 # Liveries: body (roof and front colour), side bands (z0, z1, look) along the flat side, rear bands (z0, z1, half
 # width, look), rear top colour, lettering on both sides ((text, cap height, y centre, baseline z) or None).
 REGULAR = dict(roof=RED, bands=((0.34, 1.09, TAUPE), (1.09, 1.24, RED), (2.60, 2.92, RED)),
-               rear=((0.58, 0.95, 1.24, TAUPE), (1.09, 1.24, 0.96, RED)), top=RED, letters=("Calgary Transit", 0.15, -1.60, 2.69), lo=WHITE)
+               rear=((0.58, 0.95, 1.24, TAUPE), (1.09, 1.24, 0.96, RED)), top=RED, letters=None, lo=RED)  # a wordmark is over the 600-tri budget
 MAX = dict(roof=ORANGE, bands=((1.24, PANES[0], ORANGE), (PANES[1], 2.92, ORANGE), (0.62, 0.68, ORANGE)),
            rear=((1.40, 2.76, 1.24, ORANGE),), top=ORANGE, letters=("MAX", 0.40, 3.20, 2.47), lo=ORANGE)
 

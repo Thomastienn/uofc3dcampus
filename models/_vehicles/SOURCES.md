@@ -23,5 +23,9 @@ only for proportions, frequencies and colours.
 - **City bus** (`build_bus.py`, `city_bus.glb`, driven by `viewer/src/life/movers/buses.ts`) is a generic
   40 ft low-floor transit bus. Its dimensions come from the New Flyer Xcelsior XD40 and Nova Bus LFS
   specification sheets: 12.2 x 2.59 x 3.2 m, a 7.1 m wheelbase and 22.5 in tyres. Calgary Transit runs
-  mostly these two models. The livery is only a white body with a red band, in the style of Calgary
-  Transit. It has no logo, fleet number, route sign or advertising.
+  mostly these two models. Two liveries, from public photos of Calgary Transit buses in service: the
+  regular one (red front and roof, white sides, black window band, red stripe, warm grey skirt; Calgary
+  Transit red is Pantone 186) and the MAX Orange wrap from the 2019 MAX launch (`city_bus_max.glb`:
+  orange upper body and roof, "MAX" on both sides). Route numbers and destinations are drawn by the viewer
+  (`viewer/src/life/movers/signs.ts`) on dark sign panels front, kerb side and rear; timetable from the
+  Calgary Transit 2025 System Map. No fleet numbers or advertising.
