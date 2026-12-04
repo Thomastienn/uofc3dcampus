@@ -104,8 +104,8 @@ def doors(B):
         od.box(B, FX - 0.04, FX + 0.02, y0, y1, z0 - 0.1, z0 + 2.2, DOOR)
         with mt.tier(B, "md"):
             for c in slots:
-                od.face(B, [(FX - 0.045, c - 0.05, z0 + 1.2), (FX - 0.045, c + 0.05, z0 + 1.2),
-                            (FX - 0.045, c + 0.05, z0 + 1.95), (FX - 0.045, c - 0.05, z0 + 1.95)], GLASS, (-1, 0, 0))
+                od.face(B, [(FX - 0.055, c - 0.05, z0 + 1.2), (FX - 0.055, c + 0.05, z0 + 1.2),
+                            (FX - 0.055, c + 0.05, z0 + 1.95), (FX - 0.055, c - 0.05, z0 + 1.95)], GLASS, (-1, 0, 0))
         with mt.tier(B, "hi"):
             od.box(B, FX - 0.08, FX - 0.04, y1 - 0.2, y1 - 0.14, z0 + 0.95, z0 + 1.15, METAL, bottom=True)
 
