@@ -58,8 +58,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       entries.push({ keys: keys.map(prep), tags: tags.map(prep), x, z, make });
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
     for (const b of bs) {
-      const [x, z] = b.entry.center, mw = microwaves.get(b.id);
-      add([b.id, b.name], mw ? TAGS.microwave : [], x, z,
+      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id);
+      // its campus too: "foothills" lists the Foothills buildings
+      add(site ? [b.id, b.name, site] : [b.id, b.name], mw ? TAGS.microwave : [], x, z,
         (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }));
       for (const f of b.floors) for (const r of f.rooms) add([`${b.id} ${r[0]}`], r[4] ? TAGS.washroom : [], r[1], r[2], (m) => {
         const s = ref(b, f, r);

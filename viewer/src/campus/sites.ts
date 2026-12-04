@@ -15,3 +15,13 @@ export function unnamedSite(b: string, name: string) {
   const site = siteOf(b);
   return site && !name.includes(site.split(" ")[0]) ? site : undefined;
 }
+
+export const MAIN = "Main campus";
+/** Campuses the map can jump to (Settings), the main one first. */
+export const CAMPUSES = [MAIN, ...new Set(Object.values(SITES))];
+
+/** The middle of points (world metres) and the farthest one's distance from it. */
+export function around(ps: [number, number][]) {
+  const x = ps.reduce((s, p) => s + p[0], 0) / ps.length, z = ps.reduce((s, p) => s + p[1], 0) / ps.length;
+  return { x, z, r: Math.max(...ps.map((p) => Math.hypot(p[0] - x, p[1] - z))) };
+}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CampusIndex } from "../../../schema/floorplan";
-import { siteOf, unnamedSite } from "./sites.ts";
+import { around, CAMPUSES, MAIN, siteOf, unnamedSite } from "./sites.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 
@@ -24,4 +24,14 @@ test("every building placed over 1.5 km from the main campus has a campus", () =
     const far = buildings[id] && Math.hypot(...buildings[id].center) > 1200;
     assert.equal(!!siteOf(id), far, id);
   }
+});
+
+test("the campuses list the main one first, each once", () => {
+  assert.equal(CAMPUSES[0], MAIN);
+  assert.deepEqual(CAMPUSES, [MAIN, "Foothills campus", "Spy Hill campus", "Downtown campus", "Rothney Observatory"]);
+});
+
+test("around: the middle of the points and the farthest one's distance", () => {
+  assert.deepEqual(around([[0, 0], [6, 8]]), { x: 3, z: 4, r: 5 });
+  assert.deepEqual(around([[2, 3]]), { x: 2, z: 3, r: 0 });
 });

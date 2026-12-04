@@ -5,6 +5,7 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
+import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
 import { loadMap } from "./map/ground/dressing";
 import { campusBox, position } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
@@ -207,7 +208,7 @@ function showExteriors() {
 
 function select(id: string | null, frame = true) {
   const current = campus.select(id);
-  if (current) tags.rooms(current);
+  if (current) tags.rooms(current), saveCampus(siteOf(current.id) ?? MAIN);
   showExteriors();
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
@@ -270,6 +271,21 @@ function addPlaces(places: PoiRef[]) {
   tags.places(places.filter(isPlace));
 }
 
+// ---------- campuses ----------
+
+/** The campus last picked or opened a building on, saved across reloads: the map starts there. */
+const CAMPUS_KEY = "campus";
+/** Where each campus is framed (world metres), set once the layout is in. */
+let campusViews: Record<string, { x: number; z: number; r: number }> = {};
+const saveCampus = (c: string) => (localStorage.setItem(CAMPUS_KEY, c), ui.set({ campus: c }));
+/** Frame campus c, easing there over ms (0 jumps); an unknown campus does nothing. */
+function goToCampus(c: string, ms = 1200) {
+  const v = campusViews[c];
+  if (!v) return;
+  saveCampus(c);
+  look(new THREE.Vector3(v.x, st.y(v.x, v.z), v.z), Math.max(v.r, 100) * 1.4, ms); // one lone building still gets room
+}
+
 const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 
 // ---------- routing ----------
@@ -329,7 +345,13 @@ async function main() {
   const box = campusBox(xs);
   gps.setCampus(box);
   track.setCampus(box);
-  look(new THREE.Vector3(0, 0, 0), span * 1.4);
+  campusViews = { [MAIN]: { x: 0, z: 0, r: span } }; // about the layout's origin, as before
+  for (const c of CAMPUSES.slice(1)) {
+    const at = entries.filter((b) => siteOf(b.id) === c).map((b) => layout.buildings[b.id].center);
+    if (at.length) campusViews[c] = around(at);
+  }
+  const saved = localStorage.getItem(CAMPUS_KEY) ?? "";
+  goToCampus(campusViews[saved] ? saved : MAIN, 0);
   st.fit(span);
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
@@ -384,6 +406,7 @@ bind({
   setRoutePrefs: (p, pace) => route.setPrefs(p, pace),
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
+  setCampus: (c) => (select(null, false), goToCampus(c)),
   showFloor,
   setLayer,
   setLabels,

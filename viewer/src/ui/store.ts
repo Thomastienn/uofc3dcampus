@@ -57,6 +57,8 @@ export interface UIState {
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
+  /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
+  campus: string;
   /** Selected building and its floors, top floor first. */
   building: { id: string; name: string; floors: { id: string; level: string }[] } | null;
   floor: string | null;
@@ -115,6 +117,8 @@ export interface Actions {
   setRoutePrefs(prefs: Prefs, pace: Pace): void;
   clearPlace(): void;
   selectBuilding(id: string | null): void;
+  /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
+  setCampus(c: string): void;
   showFloor(id: string | null): void;
   setLayer(l: Layer, on: boolean): void;
   setLabels(l: Labels): void;
@@ -143,6 +147,7 @@ let state: UIState = {
   switching: null,
   error: "",
   buildings: [],
+  campus: "",
   building: null,
   floor: null,
   place: null,
