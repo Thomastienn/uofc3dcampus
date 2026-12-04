@@ -37,6 +37,7 @@ TOP = ROOF + 0.7                              # 26.5 top of fascia / roof surfac
 HEIGHT = TOP + 5.5                            # atrium monitor top
 GREEN = (0.45, 0.85, 0.12)                    # lime panels: tint the neutral tile
 SOUTH, EAST, NORTH, WEST = range(4)
+ZP = -1.4                                     # plinth bottom: LiDAR grade falls to -0.9 NW of the tower, -1.3 N of the berm
 
 # Fit from points on the committed 768 px photo (roof corners from the overhang, SE base).
 _F150 = mk.fit_camera([(X1 + OV, Y0 - OV, TOP), (X1 + OV, Y1 + OV, TOP), (X0 - OV, Y0 - OV, TOP), (X1, Y0, 0),
@@ -60,6 +61,8 @@ def tower(B, rng):
         up = "curtain_clear" if i in (EAST, WEST) else "glass_pale"           # square grid on the ends
         for k in range(4):
             W.quad(0, None, G + k * S, G + (k + 1) * S, up, tint=mk.jitter(rng, 0.93, 1.0))
+        if i in (NORTH, WEST):                                                # concrete plinth where grade drops [lidar]
+            W.quad(0, None, ZP, 0, "concrete")
     # silver louvre band over the upper ~half of every storey, dark glass below [seen, SV Jul 2026];
     # the ends stay plain curtain wall: the east end's silver shimmer in SV is the diagonal fin screen.
     # Two of the south bands (x 17..31) and one above the south pavilion are lime green.
@@ -82,7 +85,7 @@ def tower(B, rng):
 
 # North side: grass berm over the one-storey part of plan 01, not a solid wing [seen, zone survey].
 # Cross-section (y, z), outer edge to tower wall; vertical steps are slate. Heights [inferred].
-BERM = [(21.1, 0.0), (21.1, 0.7), (19.4, 1.4), (19.4, 1.75), (19.0, 1.75), (17.2, 2.5), (17.2, 2.85),
+BERM = [(21.1, ZP), (21.1, 0.7), (19.4, 1.4), (19.4, 1.75), (19.0, 1.75), (17.2, 2.5), (17.2, 2.85),
         (16.8, 2.85), (Y1, 3.6)]
 GRASS, SLATE, STONE = (0.38, 0.45, 0.28), (0.42, 0.43, 0.46), (0.25, 0.25, 0.27)
 
@@ -103,7 +106,7 @@ def berm(B, x0=X0, x1=-8.0):
         else:                                             # grass slope or ledge top
             face(quad, SLATE if za == zb else GRASS, (0, 0, 1))
             for x, s in ((x0, -1), (x1, 1)):              # end caps
-                face([(x, ya, 0), (x, yb, 0), (x, yb, zb), (x, ya, za)], GRASS, (s, 0, 0))
+                face([(x, ya, ZP), (x, yb, ZP), (x, yb, zb), (x, ya, za)], GRASS, (s, 0, 0))
 
 
 def low_parts(B):

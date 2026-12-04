@@ -37,12 +37,13 @@ CAMERAS = {
 # -------------------------------------------------------------------- BUILD ----
 # Plan outlines sit 0.6 m east of OSM way/539325873 (same size); shift them west onto OSM.
 DX = -0.6
-POD1, POD2 = 4.5, 4.1            # podium storeys (F01, F02) [inferred heights]
+POD1, POD2 = 4.5, 4.5            # podium storeys (F01, F02); roof 9.0 [lidar 9.0, F01 at datum + 4.36]
+B1, ZB = -4.4, -4.8              # B1 floor = Campus Place ground E of the tower [lidar -4.4..-4.6]; walls stop 0.4 below
 TOWER_N, STOREY = 8, 3.95        # F03-F10 [plan count; height inferred from photos]
 POD = POD1 + POD2                # podium roof / tower F03 floor
 ROOF = POD + TOWER_N * STOREY    # tower roof
 PAR = 0.8                        # tower parapet
-P1_H = 4.2                       # dark mechanical penthouse [seen ref3]
+P1_H = 5.8                       # dark mechanical penthouse [seen ref3]; roof 46.4 [lidar]
 CORE_H = 6.6                     # cream stair/lift core above the roof [seen ref3]
 HEIGHT = ROOF + CORE_H
 BEIGE = (0.95, 0.89, 0.80)       # warm precast [seen ref1-3]
@@ -92,6 +93,17 @@ def build():
         W.quad(u0, u1, 0.0, 3.6, "storefront", off=0.03)
         W.box(u0 - 0.5, u1 + 0.5, 3.6, 4.0, 0.0, 1.8, "grey_dark")
     mk.prism(B, R(E_VEST), 0, 3.6, "storefront", top="roof_gravel")
+    # B1 and plinth below F01 [lidar, ground-fit]: the ground falls from -0.7 (W, N) to -4.4 on the E side
+    # (Campus Place), where B1 stands at grade under the bridge to MS; its E faces carry the punched rows
+    # of the floors above [seen ref1, rows run to the base]. Other faces: plain precast base, mostly buried.
+    for ring, punched in ((podium, "precast_punched_40"), (tower, "precast_punched_25")):
+        for W in mk.walls(B, ring):
+            if W.n[0] > 0.7:
+                W.quad(0, None, B1, 0, punched, tint=BEIGE, stack=True)
+                W.quad(0, None, ZB, B1, "cream_precast", tint=BEIGE)
+            else:
+                W.quad(0, None, ZB, 0, "cream_precast", tint=BEIGE, stack=True)
+    mk.extrude(B, R(E_VEST), [(ZB, 0, "cream_precast", BEIGE)], roof=None)   # vestibule base under the bridge landing
 
     # tower: full height from the ground on W, N, E; rows of narrow punched windows; the 25 % punched
     # tile keeps the light tone (ribbon_window read too dark) [seen ref1, ref3, hero]
@@ -122,6 +134,22 @@ def build():
     # P1 mechanical penthouse: dark ribbed cladding [seen ref3, Esri roof]
     mk.prism(B, R(P1), ROOF, ROOF + P1_H, "ribbed_metal", top="roof_membrane", tint=(0.32, 0.31, 0.3))
     return mk.finish(B, CODE)
+
+
+_bake_ao = mk.bake_ao
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0, which would shade the exposed E B1 as if buried;
+    lift the model so B1 sits on it (as ENB does). The buried W/N base gets light AO, unseen."""
+    obj.location.z -= B1
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z += B1
+
+
+mk.bake_ao = bake_ao
 
 
 # ----------------------------------------------------------------- pipeline ----
