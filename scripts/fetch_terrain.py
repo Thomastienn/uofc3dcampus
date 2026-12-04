@@ -7,8 +7,8 @@ Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP 
 - grid: heights (decimetres above datumM) every STEP m in world metres (x east, z south, build_layout.py origin),
   row by row from (x0, z0); the viewer draws the ground on it and drapes the map over it
 - buildings: y of each building's ground floor (models and floors stand on it): measured in data/floor_levels.json,
-  else from the 1 m data; grid points within PAD of a footprint are set to it, so the slope does not cut through its
-  ground-floor plan
+  else from the 1 m data; grid points within PAD of a footprint are set to the nearest footprint's, so the slope does
+  not cut through its ground-floor plan
 Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
 """
 
@@ -27,11 +27,15 @@ DATA = ROOT / "data"
 DTM = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dtm.tif"
 NEAR = 2000.0  # m from the origin: main campus, Foothills, the Oval
 MARGIN = 450.0  # m past the footprints: fetch_osm.py GROUND_RADIUS (400 m) map, and some
-STEP = 16  # m, viewer grid cell: 8 m makes the draped map ~1 M triangles, past the 15 MB phone download budget
+# m, viewer grid cell. 12 m halves the float under buildings (1 m DTM samples 1567 -> 885) but drapes the map into
+# 670 k triangles (16 m: 542 k), osm.bin +0.57 MB gzipped, with the download already past budget.test.ts; 8 m ~1 M
+STEP = 16
 RIM = 2.0  # m outside the walls, where the base height is sampled
 BASE_PCT = 10  # percentile of the ground around the walls taken as the base
 PAD = STEP  # m around a footprint levelled to its base
-DROP = 1.0  # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1)
+# m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
+# 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
+DROP = 0.75
 
 
 def base(h, x0, z0, ring):
@@ -44,6 +48,21 @@ def base(h, x0, z0, ring):
     v = [h[int(p.y - z0), int(p.x - x0)] for p in pts if 0 <= p.y - z0 < h.shape[0] and 0 <= p.x - x0 < h.shape[1]]
     v = [x for x in v if np.isfinite(x)]
     return float(np.percentile(v, BASE_PCT)) if v else None
+
+
+def pads(cells, gx, gz, near, bases, measured):
+    """Level the grid around the footprints: a point within PAD of footprints takes the base of the nearest one, so
+    touching buildings each stand on their own base up to the line between them (the lower base everywhere floated
+    the higher one's edge). cells, bases: metres above datumM; returns a copy."""
+    out, dist = cells.copy(), np.full(cells.shape, np.inf)
+    for k, y in bases.items():
+        d = shapely.distance(near[k], shapely.points(gx, gz))
+        w = (d <= PAD) & (d < dist)
+        # a measured base can stand a storey above the real ground on the downhill side: keep that ground, not a
+        # plinth over the building's lower doors (an estimated base is the low ground already)
+        keep = (cells < y - DROP) & (k in measured)
+        out, dist = np.where(w & ~keep, y, np.where(w, cells, out)), np.where(w, d, dist)
+    return out
 
 
 def main():
@@ -81,14 +100,7 @@ def main():
     measured = {k: round(v["floor01_y"] - one(k), 1) for k, v in levels.items() if k in near}
     bases |= measured
     gx, gz = np.meshgrid(x0 + (np.arange(nx) + 0.5) * STEP, z0 + (np.arange(nz) + 0.5) * STEP)
-    pad = np.full(cells.shape, np.inf)
-    for k, y in bases.items():  # touching buildings: the lower base, so neither ground floor is buried
-        # a measured base can stand a storey above the real ground on the downhill side: keep that ground, not a
-        # plinth over the building's lower doors (an estimated base is the low ground already)
-        keep = (cells < y + datum - DROP) & (k in measured)
-        pad = np.where(shapely.contains_xy(near[k].buffer(PAD), gx, gz) & ~keep, np.minimum(pad, y + datum), pad)
-    cells = np.where(np.isfinite(pad), pad, cells)
-    grid = np.round((cells - datum) * 10).astype(int)
+    grid = np.round(pads(cells - datum, gx, gz, near, bases, measured) * 10).astype(int)
     doc = {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada",
            "note": "heights: decimetres above datumM, row by row (z, then x) at x0 + (i + 0.5) * step, z0 + (j + 0.5) * step; "
                    "buildings: ground-floor y in metres above datumM",
