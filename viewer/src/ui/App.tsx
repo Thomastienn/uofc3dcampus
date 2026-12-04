@@ -45,7 +45,12 @@ export function App() {
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | null>(null);
 
-  const panel = s.route ? <RoutePanel s={s} narrow={narrow} />
+  /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
+  const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
+  // a GPS start is where you were then: route on from where you are now
+  const instead = (r: NonNullable<UIState["route"]>, to: Spot) => actions.route("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from, to);
+  const panel = over ? <PlacePanel place={s.place!} onDirections={() => instead(over, s.place!)} onBack={actions.clearPlace} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
     : s.building ? <BuildingPanel b={s.building} />
@@ -75,7 +80,7 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
+  const close = () => (over ? actions.clearPlace() : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
 
   return (
     <>
@@ -94,7 +99,7 @@ export function App() {
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
-          purpose={s.route ? "form" : "info"}>
+          purpose={s.route && !over ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -158,12 +163,14 @@ function Status({ s }: { s: UIState }) {
   );
 }
 
-function PlacePanel({ place, onDirections }: { place: Spot; onDirections: () => void }) {
+/** onBack: picked while a route is on, so Directions keeps the route's start. */
+function PlacePanel({ place, onDirections, onBack }: { place: Spot; onDirections: () => void; onBack?: () => void }) {
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={spotSub(place)} onClose={actions.clearPlace} />
       <HStack gap={2}>
-        <Button size={size} label="Directions" variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
+        <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
+        {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
     </VStack>
   );
