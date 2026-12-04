@@ -13,6 +13,7 @@ of `modelkit.py` (Builder, shared trim material, AO bake, Draco export, `mk.budg
 | trees | `models/_trees/` | `build_trees.py` | 1500 / 400 / 80 |
 | props (street furniture) | `models/_props/` | `build_props.py` | 800 / 250 / 60 |
 | transit (C-Train car) | `models/_transit/` | `build_ctrain.py` | 10000 / 3000 / 500 |
+| animals (lawn wildlife) | `models/_animals/` | `build_animals.py` | 800 / 350 / 150 |
 
 - Per kind: `<kind>.glb` (hi), `<kind>_md.glb`, `<kind>_lo.glb`. Each is ONE mesh, ONE primitive,
   ONE material (modelkit's shared trim material, colours in vertex colour COLOR_0), Draco, at

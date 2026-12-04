@@ -6,8 +6,7 @@ import type { Stage } from "../../stage";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { daylight, season, sunAt, winter } from "../clock";
 import { lookDate, onClock } from "../hooks";
-import { fleet, movers } from "../movers/movers";
-import { goose, gopher, hare, magpie } from "./bodies";
+import { fleet, glbMesh, movers } from "../movers/movers";
 import { wander, type Gait, type Lawn } from "./wander";
 
 /** Open lawns (OSM grass less paths and roads), centre x, z and radius in m, by the largest circle each holds (2026 OSM). */
@@ -17,7 +16,8 @@ const LAWNS: Lawn[] = [
 ];
 
 interface Species {
-  body: () => THREE.BufferGeometry;
+  /** Model in models/_animals (build_animals.py), life size, front local +z, feet at y 0. */
+  kind: "gopher" | "magpie" | "hare" | "goose";
   gait: Gait;
   /** Lawn index and how many on it. */
   on: [number, number][];
@@ -29,39 +29,37 @@ interface Species {
 
 const SPECIES: Species[] = [
   { // Richardson's ground squirrels: up from hibernation in spring, back down by fall; sit up on their haunches to look round
-    body: gopher, gait: { speed: 3, reach: 5, rest: 9, hop: 0.03, hops: 6 },
+    kind: "gopher", gait: { speed: 3, reach: 5, rest: 9, hop: 0.03, hops: 6 },
     on: [[0, 3], [1, 2], [2, 2], [4, 2], [7, 3]],
     out: (d, light) => light > 0.3 && (season(d) === "spring" || season(d) === "summer"),
     pose: (s) => -1.1 * Math.min(1, s * 3),
   },
   { // black-billed magpies: all year, by day; hop about and peck
-    body: magpie, gait: { speed: 1.2, reach: 4, rest: 5, hop: 0.06, hops: 3 },
+    kind: "magpie", gait: { speed: 1.2, reach: 4, rest: 5, hop: 0.06, hops: 3 },
     on: [[0, 2], [3, 1], [5, 1], [7, 2]],
     out: (_, light) => light > 0.3,
     pose: (s, seed) => 0.7 * Math.max(0, Math.sin(s * 3 + seed)) ** 6,
   },
   { // white-tailed jackrabbits: all year, day and night; long bounds, then sit a good while
-    body: hare, gait: { speed: 4, reach: 8, rest: 14, hop: 0.25, hops: 2.5 },
+    kind: "hare", gait: { speed: 4, reach: 8, rest: 14, hop: 0.25, hops: 2.5 },
     on: [[2, 1], [5, 1], [6, 1], [7, 2]],
     out: () => true,
     pose: () => 0,
   },
   { // Canada geese: spring to fall, by day; a slow graze
-    body: goose, gait: { speed: 0.4, reach: 4, rest: 10, hop: 0, hops: 0 },
+    kind: "goose", gait: { speed: 0.4, reach: 4, rest: 10, hop: 0, hops: 0 },
     on: [[0, 4]],
     out: (d, light) => light > 0.3 && season(d) !== "winter",
     pose: (s, seed) => 0.35 * Math.min(1, s) * 0.5 * (1 + Math.sin(s * 0.4 + seed)),
   },
 ];
 const HARE_COAT = { summer: new THREE.Color(0x8c7c68), winter: new THREE.Color(0xf2f2f0) };
+/** Over life size, as the birds (movers/birds.ts): true size is a speck from the usual camera height. */
+const SIZE = 1.5;
 
 export function animals(st: Stage) {
   const m = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, "YXZ");
-  const herds = SPECIES.map((sp) => {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const n = sp.on.reduce((a, [, k]) => a + k, 0);
-    return { sp, mat, n, im: fleet(sp.body(), mat, n), each: sp.on.flatMap(([l, k]) => Array.from({ length: k }, () => LAWNS[l])) };
-  });
+  const herds: { sp: Species; n: number; im: THREE.InstancedMesh; each: Lawn[] }[] = [];
   const g = movers(st, "animals", (t) => {
     for (const { sp, im, each } of herds) {
       if (!im.count) continue;
@@ -77,16 +75,27 @@ export function animals(st: Stage) {
       im.instanceMatrix.needsUpdate = true;
     }
   });
-  for (const h of herds) g.add(h.im);
   const update = () => {
     const d = lookDate(), light = daylight(sunAt(d).elevation);
-    for (const h of herds) h.im.count = h.sp.out(d, light) ? h.n : 0;
-    herds.find((h) => h.sp.body === hare)!.mat.color.copy(winter(d) > 0.5 ? HARE_COAT.winter : HARE_COAT.summer);
+    for (const h of herds) {
+      h.im.count = h.sp.out(d, light) ? h.n : 0;
+      // the jackrabbit model is near-white: its instance colour is the coat, white in winter
+      if (h.sp.kind === "hare") for (let i = 0; i < h.n; i++) h.im.setColorAt(i, winter(d) > 0.5 ? HARE_COAT.winter : HARE_COAT.summer);
+      if (h.im.instanceColor) h.im.instanceColor.needsUpdate = true;
+    }
     st.redraw();
   };
-  update();
-  setInterval(update, 60e3);
-  onClock(update);
+  Promise.all(SPECIES.map((sp) => glbMesh(`/models/_animals/${sp.kind}.glb`))).then((ms) => {
+    ms.forEach(({ geo, mat }, k) => {
+      const sp = SPECIES[k], n = sp.on.reduce((a, [, c]) => a + c, 0);
+      const im = fleet(geo.scale(SIZE, SIZE, SIZE), mat, n);
+      herds.push({ sp, n, im, each: sp.on.flatMap(([l, c]) => Array.from({ length: c }, () => LAWNS[l])) });
+      g.add(im);
+    });
+    update();
+    setInterval(update, 60e3);
+    onClock(update);
+  });
   const at = new THREE.Matrix4();
   return {
     /** ?dev: where the k-th animal out is (counting round all species), or null with none showing. */
