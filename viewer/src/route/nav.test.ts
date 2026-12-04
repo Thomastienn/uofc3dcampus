@@ -146,3 +146,16 @@ test("landmarks built once stay exact: same costs as plain Dijkstra on every pre
     else assert.ok(Math.abs(x - y) < 1e-3 * (1 + y), `${x} vs ${y}`);
   }
 });
+
+test("avoided nodes price the edges between them up, so the route goes around; still a route when there is no other way", () => {
+  // A -> B -> D is 2 m; A -> C -> D is 10 m; B -> E a dead end
+  const nav: NavGraph = {
+    nodes: [node("A"), node("B", "F1", 0, "corridor"), node("C"), node("D"), node("E")],
+    edges: [edge("A", "B", 1), edge("B", "D", 1), edge("A", "C", 5), edge("C", "D", 5), edge("B", "E", 1)],
+  };
+  const go = navigator(nav), ids = (avoid: string[], to = "D") => go(at("A"), at(to), best, new Set(avoid))!.nodes.map((n) => n.id);
+  assert.deepEqual(ids([]), ["A", "B", "D"]);
+  assert.deepEqual(ids(["A", "B"]), ["A", "C", "D"]);
+  assert.deepEqual(ids(["B"]), ["A", "B", "D"]); // one node is no edge: nothing avoided
+  assert.deepEqual(ids(["B", "E"], "E"), ["A", "B", "E"]);
+});
