@@ -2,11 +2,11 @@
 // Canada geese, each out in its season and time of day. Kept sparse on purpose (about two dozen in all), so it reads as a
 // campus, not a zoo. Each species is one instanced draw call; they wander (wander.ts) and stand frozen where the scene holds still.
 import * as THREE from "three";
-import type { Stage } from "../../stage";
-import { MAP_KINDS } from "../../map/ground/osmGround";
-import { daylight, season, sunAt, winter } from "../clock";
-import { lookDate, onClock } from "../hooks";
-import { fleet, glbMesh, movers } from "../movers/movers";
+import type { Stage } from "../stage";
+import { MAP_KINDS } from "../map/ground/osmGround";
+import { daylight, season, sunAt, winter } from "./clock";
+import { lookDate, onClock } from "./hooks";
+import { fleet, glbMesh, movers } from "./movers/movers";
 import { wander, type Gait, type Lawn } from "./wander";
 
 /** Open lawns (OSM grass less paths and roads), centre x, z and radius in m, by the largest circle each holds (2026 OSM). */

@@ -1,4 +1,4 @@
-"""Lawn animals for the main campus (viewer life/animals/animals.ts): Richardson's ground squirrel, black-billed magpie,
+"""Lawn animals for the main campus (viewer life/animals.ts): Richardson's ground squirrel, black-billed magpie,
 white-tailed jackrabbit and Canada goose. Life size; the viewer scales them up to read from afar. Each body is one
 metaball surface (models/_tools/blobkit.py) decimated per tier, with legs, bills, ears and eyes as small hulls.
 
