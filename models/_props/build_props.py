@@ -22,6 +22,10 @@ from props_shelters import bus_shelter, pay_shelter  # noqa: E402
 from props_traffic import ped_signal, signal_mast, stop_sign, yield_sign  # noqa: E402
 from props_small import (bbq, bike_rack, bike_repair, bollard, bollard_steel, drinking_water, firepit, hydrant,  # noqa: E402
                          waste_basket)
+from props_lamps import lamp_arc_campaign, lamp_arc_red, lamp_banner_om, lamp_banner_oy, lamp_banner_rr  # noqa: E402
+from props_stone import boulder, boulder_pale, boulder_plaque, planter_round, seat_arch, seat_block, stone_block  # noqa: E402
+from props_campus import (ash_post, bench_block, bench_grey, bench_grey_long, bin_single, bin_twin, chair_adirondack,  # noqa: E402
+                          grit_box, table_red)
 
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": bench_backless, "bike_rack": bike_rack,
          "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket, "hydrant": hydrant,
@@ -29,11 +33,17 @@ KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless":
          "bike_repair": bike_repair, "drinking_water": drinking_water, "help_phone": help_phone,
          "pay_shelter": pay_shelter, "bus_shelter": bus_shelter, "bus_sign": bus_sign, "shelter_bench": shelter_bench,
          "bollard_steel": bollard_steel, "patio_table": patio_table, "lounger": lounger,
-         "signal_mast": signal_mast, "ped_signal": ped_signal, "stop_sign": stop_sign, "yield_sign": yield_sign}
+         "signal_mast": signal_mast, "ped_signal": ped_signal, "stop_sign": stop_sign, "yield_sign": yield_sign,
+         "lamp_banner_om": lamp_banner_om, "lamp_banner_oy": lamp_banner_oy, "lamp_banner_rr": lamp_banner_rr,
+         "lamp_arc_red": lamp_arc_red, "lamp_arc_campaign": lamp_arc_campaign, "stone_block": stone_block,
+         "seat_arch": seat_arch, "boulder": boulder, "boulder_pale": boulder_pale, "boulder_plaque": boulder_plaque,
+         "planter_round": planter_round, "seat_block": seat_block, "bench_grey": bench_grey,
+         "bench_grey_long": bench_grey_long, "bench_block": bench_block, "bin_twin": bin_twin, "bin_single": bin_single,
+         "grit_box": grit_box, "ash_post": ash_post, "chair_adirondack": chair_adirondack, "table_red": table_red}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm, a flag, a signal arm or a sign; the bench sits at the shelter's origin
-PIVOTS = ("road_lamp", "flagpole", "shelter_bench", "signal_mast", "ped_signal", "stop_sign", "yield_sign")
+PIVOTS = ("road_lamp", "lamp_arc_red", "lamp_arc_campaign", "flagpole", "shelter_bench", "signal_mast", "ped_signal", "stop_sign", "yield_sign")
 
 if __name__ == "__main__":
     pk.run(HERE, KINDS, VARIANTS, pivots=PIVOTS)
