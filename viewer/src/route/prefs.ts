@@ -52,10 +52,10 @@ export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: keyof Pref
 /** The Prefs of an alternative, or null when these already avoid it that hard. */
 export const harder = (p: Prefs, key: keyof Prefs): Prefs | null => (p[key] >= HARD ? null : { ...p, [key]: HARD });
 
-/** Walking pace in metres a minute, for the minutes shown. */
+/** Walking pace in metres a minute, for the minutes shown; `s`: seconds on stairs and elevators, the same at any pace. */
 export const PACES = { slow: 60, normal: 80, fast: 100 } as const;
 export type Pace = keyof typeof PACES;
-export const minutes = (m: number, pace: Pace) => Math.max(1, Math.round(m / PACES[pace]));
+export const minutes = (m: number, pace: Pace, s = 0) => Math.max(1, Math.round(m / PACES[pace] + s / 60));
 
 /** Prefs before any are saved: Indoors in winter, else Best. */
 export const defaultPrefs = (winter: boolean) => (winter ? PRESETS.find((p) => p.id === "warm")!.prefs : BEST);

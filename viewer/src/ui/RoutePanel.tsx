@@ -53,7 +53,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
         <HStack gap={2} vAlign="start">
           <StackItem size="fill">
             <VStack gap={0.5}>
-              <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
+              <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace, r.seconds)} min walk · ${Math.round(r.meters)} m`}</Text>
               {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
             </VStack>
           </StackItem>
@@ -77,8 +77,8 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
 function Alternatives({ s }: { s: UIState }) {
   const r = s.route!;
   if (!r.alts?.length) return null;
-  const extra = (m: number) => {
-    const d = minutes(m, s.pace) - minutes(r.meters!, s.pace), dm = Math.round(m - r.meters!);
+  const extra = (m: number, sec: number) => {
+    const d = minutes(m, s.pace, sec) - minutes(r.meters!, s.pace, r.seconds), dm = Math.round(m - r.meters!);
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
@@ -88,7 +88,7 @@ function Alternatives({ s }: { s: UIState }) {
         {r.alts.map((a) => {
           const gain = a.outside < r.outside! ? `${Math.round(r.outside! - a.outside)} m less outside` : `${plural(r.stairs! - a.stairs, "floor")} less by stairs`;
           const Icon = a.outside < r.outside! ? ThermometerSun : StairsArrowUpRight;
-          return <ListItem key={a.label} label={a.label} description={`${extra(a.meters)} · ${gain}`} startContent={<Icon size={18} />}
+          return <ListItem key={a.label} label={a.label} description={`${extra(a.meters, a.seconds)} · ${gain}`} startContent={<Icon size={18} />}
             endContent={<ChevronRight size={18} />} onClick={() => actions.setRoutePrefs(a.prefs, s.pace)} />;
         })}
       </List>
