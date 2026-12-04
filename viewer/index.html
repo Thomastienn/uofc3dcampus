@@ -32,37 +32,22 @@
         pointer-events: none;
       }
       .boot-panel {
-        width: min(352px, 100%);
-        padding: 12px 12px 16px;
-        border-radius: 20px;
+        width: min(320px, 100%);
+        padding: 16px;
+        border-radius: 12px;
         background: #fff;
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(40 30 20 / 0.18);
         transition: scale 500ms cubic-bezier(0.16, 1, 0.3, 1);
       }
       #boot[data-leaving] .boot-panel { scale: 0.97; }
-      .boot-map { display: block; width: 100%; height: auto; border-radius: 12px; background: #eef1ea; }
-      .boot-map * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-      /* building footprints: dashed until the route passes them, then solid; in the models phase they rise */
-      .boot-map rect {
-        fill: rgb(255 255 255 / 0);
-        stroke: #c5cabf;
-        stroke-width: 1.25;
-        stroke-dasharray: 3 3;
-        transition: fill 300ms, stroke-dasharray 300ms, translate 600ms cubic-bezier(0.34, 1.4, 0.64, 1), filter 600ms;
-        transition-delay: 0ms, 0ms, var(--d), var(--d);
-      }
-      .boot-map rect.lit { fill: #fff; stroke-dasharray: none; }
-      #boot[data-phase="models"] .boot-map rect { translate: 0 -3px; filter: drop-shadow(0 3px 1.5px rgb(60 70 50 / 0.28)); }
-      .boot-track { stroke: #ebcdc3; stroke-width: 2.5; stroke-dasharray: 1.5 5; animation: boot-march 900ms linear infinite; }
-      .boot-line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 500ms cubic-bezier(0.16, 1, 0.3, 1); }
-      .boot-start { fill: #fff !important; stroke: var(--accent); stroke-width: 2.5; }
-      .boot-end { fill: var(--accent) !important; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3)); }
-      .boot-row { display: flex; align-items: baseline; gap: 8px; margin: 14px 4px 0; }
+      .boot-row { display: flex; align-items: center; gap: 8px; }
+      .boot-spin { flex: none; width: 16px; height: 16px; border: 2px solid #e5e5e5; border-top-color: var(--accent); border-radius: 50%; animation: boot-spin 800ms linear infinite; }
       .boot-label { flex: 1; font-size: 15px; font-weight: 600; }
       .boot-count { color: #474747; font-variant-numeric: tabular-nums; }
-      .boot-tip { display: flex; gap: 8px; margin: 8px 4px 0; min-height: 2.9em; color: #474747; text-wrap: pretty; }
-      .boot-tip svg { flex: none; width: 16px; height: 16px; margin-top: 0.15em; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-      @keyframes boot-march { to { stroke-dashoffset: -6.5; } }
+      .boot-bar { height: 4px; margin-top: 12px; border-radius: 2px; background: #eee; overflow: hidden; }
+      .boot-bar div { height: 100%; width: 0; background: var(--accent); transition: width 300ms ease-out; }
+      .boot-tip { margin: 12px 0 0; color: #474747; text-wrap: pretty; }
+      @keyframes boot-spin { to { rotate: 1turn; } }
       @media (prefers-reduced-motion: reduce) {
         #boot, #boot * { transition: none !important; animation: none !important; }
       }
@@ -70,27 +55,11 @@
   </head>
   <body>
     <div id="app"></div>
-    <div id="boot" data-phase="buildings">
+    <div id="boot">
       <div class="boot-panel" role="progressbar" aria-label="Loading the campus">
-        <svg class="boot-map" viewBox="0 0 320 112" aria-hidden="true">
-          <rect x="22" y="18" width="52" height="30" rx="3" style="--d:0ms" data-at="0.12" />
-          <rect x="22" y="64" width="40" height="30" rx="3" style="--d:60ms" data-at="0.10" />
-          <rect x="96" y="14" width="44" height="40" rx="3" style="--d:120ms" data-at="0.36" />
-          <rect x="104" y="70" width="54" height="26" rx="3" style="--d:180ms" data-at="0.41" />
-          <rect x="168" y="16" width="60" height="30" rx="3" style="--d:240ms" data-at="0.63" />
-          <rect x="186" y="62" width="40" height="34" rx="3" style="--d:300ms" data-at="0.66" />
-          <rect x="250" y="22" width="48" height="28" rx="3" style="--d:360ms" data-at="0.89" />
-          <rect x="246" y="70" width="52" height="26" rx="3" style="--d:420ms" data-at="0.88" />
-          <path class="boot-track" d="M12 56H86V62H164V54H238V60H304" />
-          <path class="boot-line" d="M12 56H86V62H164V54H238V60H304" pathLength="1" />
-          <circle class="boot-start" cx="12" cy="56" r="4.5" />
-          <circle class="boot-end" cx="304" cy="60" r="6" />
-        </svg>
-        <div class="boot-row"><span class="boot-label">Loading campus</span><span class="boot-count"></span></div>
-        <p class="boot-tip">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>
-          <span></span>
-        </p>
+        <div class="boot-row"><span class="boot-spin"></span><span class="boot-label">Loading campus</span><span class="boot-count"></span></div>
+        <div class="boot-bar"><div></div></div>
+        <p class="boot-tip"></p>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
