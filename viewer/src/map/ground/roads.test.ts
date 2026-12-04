@@ -44,6 +44,19 @@ test("signs and ped poles stand off the road", () => {
   assert.ok(peds[0][1] * peds[1][1] < 0); // one each side
 });
 
+test("a ped pole by a cross road slides along the kerb off it", () => {
+  const peds = pedPoles([0, 7], null, lanes); // a crosswalk on the north-south road just south of the east-west one
+  assert.equal(peds.length, 2);
+  for (const [x, z] of peds) assert.ok(!onRoad([x, z], lanes));
+});
+
+test("mast pole: a far corner all road falls back onto the divided cross road's median", () => {
+  // one-way carriageways at x = -8 and 4 (6 m wide, median -5..1), a wide frontage road over the far right corner
+  const divided: Lane[] = [[[-8, -50], [-8, 50], 3, true], [[4, 50], [4, -50], 3, true], [[18, -30], [18, 40], 11, false], ...ew];
+  const [x, z] = mast([-20, 0], [1, 0], divided)!;
+  assert.ok(x > -4.7 && x <= 0.7 && z > 5, `${x} ${z}`);
+});
+
 test("approaches: every way into a junction node, one way roads only inwards", () => {
   assert.equal(approaches([0, 0], lanes).length, 4);
   assert.deepEqual(approaches([0, 0], [[[-50, 0], [0, 0], 5, true], [[0, 0], [50, 0], 5, true]]), [[1, 0]]);

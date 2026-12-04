@@ -61,7 +61,7 @@ export function traffic(st: Stage) {
         const v = pickTree(kinds, x, z), paint = v.paints?.[Math.floor(hash(x, z, 1) * v.paints.length)];
         // evenly round the loop, jittered under a gap's worth, so cars at one speed never close up
         const car = {
-          p, s0: ((j + 0.6 * hash(x, z, 2)) * 2 * p.len) / counts[i], v: SPEED[roads[i].hw], off: carLane(roads[i].hw, roads[i].bus),
+          p, s0: ((j + 0.6 * hash(x, z, 2)) * 2 * p.len) / counts[i], v: SPEED[roads[i].hw], off: carLane(roads[i].hw, roads[i].w, roads[i].bus),
           // rank: below the rush level it drives; golden-ratio spaced so each road keeps its share at any level
           rank: (j * 0.618034 + hash(x, z, 3)) % 1, half: -1, on: false, color: paint ? new THREE.Color(paint) : undefined,
         };
