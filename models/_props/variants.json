@@ -94,5 +94,21 @@
   {
     "kind": "lounger",
     "weight": 1
+  },
+  {
+    "kind": "signal_mast",
+    "weight": 1
+  },
+  {
+    "kind": "ped_signal",
+    "weight": 1
+  },
+  {
+    "kind": "stop_sign",
+    "weight": 1
+  },
+  {
+    "kind": "yield_sign",
+    "weight": 1
   }
 ]
