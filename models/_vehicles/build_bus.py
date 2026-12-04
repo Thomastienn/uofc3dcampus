@@ -1,4 +1,4 @@
-"""Calgary Transit 12 m low-floor city bus for the moving traffic (viewer life/buses.ts), three LOD tiers.
+"""Calgary Transit 12 m low-floor city bus for the moving traffic (viewer life/movers/buses.ts), three LOD tiers.
 
     flatpak run org.blender.Blender -b --factory-startup --python "$PWD/models/_vehicles/build_bus.py"
 

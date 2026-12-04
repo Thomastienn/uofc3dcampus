@@ -1,0 +1,212 @@
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { ModelManifest } from "../../../../schema/model";
+import { readBin, type Part } from "../../bin";
+import type { Tags } from "../../campus/tags";
+import { loadGlb } from "../../campus/exterior";
+import { dressed, surface } from "../../life/hooks";
+import { gotLines, type MoverLines } from "../../life/movers/lines";
+import { reflectSky } from "../../sky";
+import { CELL, cell, WIDE_CELL } from "../../geometry";
+import { addAll, mesh } from "../../mesh";
+import { LEVELS, tierUrl, type Level } from "../../quality";
+import type { Stage } from "../../stage";
+import type { PoiRef } from "../../ui/store";
+import { MAP_KINDS, type Marks } from "./osmGround";
+import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
+import { ladder, treeBatch } from "./treeBatch";
+import { hash, pickTree, type Variant } from "./variants";
+
+/** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
+ *  property_boundary), which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
+const SINK = -0.5;
+
+/** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
+interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
+/** 0..1 per spot: a copy draws at a level while this is under the level's share (LEVELS), so a lower level shows a subset of a higher one. */
+const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
+
+/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
+ *  instanced per map square. `add`: the places search finds. */
+export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
+  const { renderer, ground, redraw, level, onLevel } = st;
+  const [{ buf, head, body }, tiers] = await Promise.all([
+    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines }>("/bin/osm.bin"),
+    fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
+  ]);
+  addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
+  gotLines(head.movers); // life/movers/train.ts and traffic.ts drive on these
+  const m = new THREE.Object3D();
+  const { stops, stations, lots, trains } = head.marks;
+  add(searchable(head.marks, []));
+  // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
+  const CW = 64, CH = 80, COLS = 32;
+  const atlas = document.createElement("canvas");
+  atlas.width = CW * COLS;
+  atlas.height = CH * Math.ceil(stops.length / COLS);
+  const c = atlas.getContext("2d")!;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const faces = stops.map((s, i) => {
+    const [cx, cy] = [(i % COLS) * CW, Math.floor(i / COLS) * CH];
+    c.fillStyle = "#1f5fae";
+    c.fillRect(cx, cy, CW, CH);
+    c.fillStyle = "#fff";
+    c.fillRect(cx, cy, CW, 14);
+    c.fillStyle = "#1f5fae";
+    c.font = "bold 11px system-ui";
+    c.fillText("BUS", cx + CW / 2, cy + 7.5);
+    c.fillStyle = "#fff";
+    const routes = s.routes?.split(", ") ?? [];
+    const rows = Array.from({ length: Math.ceil(routes.length / 3) }, (_, k) => routes.slice(3 * k, 3 * k + 3).join(" ")).slice(0, 3);
+    c.font = `bold ${rows.length > 2 ? 13 : 17}px system-ui`;
+    rows.forEach((r, k) => c.fillText(r, cx + CW / 2, cy + 40 + (k - (rows.length - 1) / 2) * (rows.length > 2 ? 14 : 18), CW - 6));
+    c.font = "bold 11px system-ui";
+    if (s.ref) c.fillText(`#${s.ref}`, cx + CW / 2, cy + CH - 8, CW - 6);
+    // plane uv 0..1 -> this cell; CanvasTexture flips y, so v = 1 is the canvas top
+    const g = new THREE.PlaneGeometry(0.43, 0.53);
+    const uv = g.attributes.uv;
+    for (let k = 0; k < uv.count; k++)
+      uv.setXY(k, (cx + uv.getX(k) * CW) / atlas.width, 1 - (cy + (1 - uv.getY(k)) * CH) / atlas.height);
+    m.position.set(s.x, st.y(s.x, s.z) + SINK, s.z);
+    m.rotation.y = s.turn;
+    m.updateMatrix();
+    // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
+    return g.translate(s.shelter ? 2.4 : 0, 2.55, (s.shelter ? 0.3 : 0) + 0.085).applyMatrix4(m.matrix);
+  });
+  if (faces.length) {
+    const tex = new THREE.CanvasTexture(atlas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
+    ground.add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
+  }
+  for (const s of stops) tags.poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
+  for (const l of lots) tags.poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
+  for (const s of stations) tags.poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
+  tags.zoom();
+  redraw();
+
+  /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
+  const placed = new Map<string, THREE.InstancedMesh[]>();
+  /** Thinned instanced meshes: their copies sorted by `thin` (u), so the level's share is the first `count` of them. */
+  const thinned: { im: THREE.InstancedMesh; u: number[]; share: (l: Level) => number }[] = [];
+  const show = ({ im, u, share }: (typeof thinned)[number]) => {
+    im.count = u.filter((v) => v < share(level())).length;
+    im.computeBoundingSphere();
+  };
+  /** A kind at the level's tier (models.ts lists the _md/_lo tiers): its one mesh with the node transform baked in. */
+  const model = async (url: string, l = level()) => {
+    const root = await loadGlb(tierUrl(url, l, tiers));
+    const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
+    root.updateMatrixWorld();
+    // its own copy of the shared material, so life/ can sway trees or wave flags without moving the buildings that share it
+    const mat = surface(reflectSky((one.material as THREE.Material).clone()));
+    return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat };
+  };
+  /** Place copies of url's model, one instanced mesh per `square`-metre square, each with its own bounding sphere, so the camera culls
+   *  the squares it cannot see. `copies(geo)`: where, given the model's geometry; `share`: the part drawn at a level, else all. */
+  const instance = async (url: string, copies: (geo: THREE.BufferGeometry) => At[], square = CELL, share?: (l: Level) => number) => {
+    const k = await model(url).catch((e) => console.warn("no model", url, e));
+    if (!k) return;
+    const cells = new Map<string, At[]>();
+    for (const a of copies(k.geo)) {
+      const c = cell(a.x, a.z, square);
+      if (!cells.has(c)) cells.set(c, []);
+      cells.get(c)!.push(a);
+    }
+    for (const list of cells.values()) {
+      if (share) list.sort((a, b) => thin(a) - thin(b));
+      const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
+      list.forEach(({ x, z, turn, size = 1, color, y = SINK }, i) => {
+        m.position.set(x, st.y(x, z) + y, z);
+        m.rotation.y = turn;
+        m.scale.setScalar(size);
+        m.updateMatrix();
+        im.setMatrixAt(i, m.matrix);
+        if (color) im.setColorAt(i, color);
+      });
+      im.computeBoundingSphere();
+      if (share) {
+        thinned.push({ im, u: list.map(thin), share });
+        show(thinned[thinned.length - 1]);
+      }
+      im.castShadow = true;
+      ground.add(im);
+      placed.set(url, [...(placed.get(url) ?? []), im]);
+    }
+    dressed(url, placed.get(url)!);
+  };
+  /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
+  const family = async <A extends { x: number; z: number; want?: string }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL, share?: (l: Level) => number) => {
+    if (!at.length) return;
+    const kinds: Variant[] = await (await fetch(`/models/${name}/variants.json`)).json();
+    const by = new Map<Variant, A[]>();
+    for (const a of at) {
+      const v = pickTree(kinds, a.x, a.z, a.want);
+      by.get(v)?.push(a) ?? by.set(v, [a]);
+    }
+    await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size, share)));
+  };
+  const trees = Array.from({ length: head.trees.length / 4 }, (_, i) =>
+    ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
+  /** Trees (treeBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change.
+   *  A LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size. */
+  let forest: THREE.BatchedMesh | undefined;
+  const plant = async () => {
+    if (!trees.length) return;
+    const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
+    const steps = ladder(level());
+    const shown = trees.filter((t) => thin(t) < LEVELS[level()].trees);
+    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l)))));
+    const index = new Map(kinds.map((v, i) => [v, i]));
+    const b = treeBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, shown.map(({ x, z, h, want }) => {
+      const v = pickTree(kinds, x, z, want);
+      const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
+      // on the grass: a trunk sinks into paving unseen
+      return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.grass.y, z, turn: hash(x, z, 1) * 6.28,
+        size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
+    }), steps);
+    for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
+    if (forest) ground.remove(forest), forest.dispose();
+    ground.add((forest = b));
+    dressed("/models/_trees/batch.glb", [b]); // no single kind: life/nature/trees.ts tells conifers by colour
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  };
+  const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
+  await Promise.all([
+    // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill
+    plant().catch((e) => console.warn("no trees", e)),
+    // osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
+    // The body is near-white, so the instance colour paints it; kinds without paints keep their own livery
+    family("_vehicles", xz(head.cars, 3), ({ paints }, a) => ({ ...a, turn: a.turn + Math.PI / 2, y: MAP_KINDS.parking.y,
+      color: paints && new THREE.Color(paints[Math.floor(hash(a.x, a.z, 1) * paints.length)]) }), WIDE_CELL, (l) => LEVELS[l].cars),
+    // bus stops face the road (local +z): a shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
+    instance("/models/_props/bus_shelter.glb", () => stops.filter((s) => s.shelter)),
+    instance("/models/_props/shelter_bench.glb", () => stops.filter((s) => s.shelter && s.bench)),
+    instance("/models/_props/bus_sign.glb", () => stops.filter((s) => !s.shelter)),
+    // street furniture: flat x, z, turn per copy, front along local +z
+    ...Object.entries(head.props ?? {}).map(([kind, xzt]) => instance(`/models/_props/${kind}.glb`, () => xz(xzt, 3))),
+    // trains: one car lies along local +x, three cars of one kind per train
+    family("_transit", trains, (_, t, geo) => {
+      const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);
+      return [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }));
+    }),
+  ]);
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
+  // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
+  onLevel(() => {
+    plant().catch((e) => console.warn("no trees", e));
+    thinned.forEach(show);
+    for (const [url, ims] of placed)
+      model(url).then(({ geo, mat }) => {
+        const old = ims[0].geometry;
+        for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
+        old.dispose();
+        dressed(url, ims);
+        renderer.shadowMap.needsUpdate = true;
+        redraw();
+      }, (e) => console.warn("no model", url, e));
+  });
+}

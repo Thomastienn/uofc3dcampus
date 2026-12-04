@@ -1,0 +1,41 @@
+// Winter on high: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
+// roads and paths stay plowed and open water freezes pale. One shader edit at load, no per-frame cost.
+import type { Stage } from "../../stage";
+import { sceneDate, winter } from "../clock";
+import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
+import { onSurface, patch } from "../hooks";
+import { frozen, GROUND_GLSL } from "./kinds";
+
+const deep = winter(sceneDate(location.search));
+/** Snow cover 0..1, 0 below high; how frozen water is 0..1 (water.ts stills its ripples). */
+export const snowU = { value: 0 }, frozenU = { value: frozen(deep) };
+/** Snow's colour, linear: a little blue in the white. */
+export const SNOW = "vec3(0.86, 0.9, 0.97)";
+
+export function snow(st: Stage) {
+  if (!deep) return;
+  const set = () => void (snowU.value = st.level() === "high" ? deep : 0);
+  set();
+  st.onLevel(set);
+  onSurface((m) => patch(m, "snow", (s) => {
+    world(s);
+    Object.assign(s.uniforms, { lifeSnow: snowU, lifeFrozen: frozenU });
+    fragDecl(s, "uniform float lifeSnow;", "uniform float lifeFrozen;", GROUND_GLSL);
+    afterNormal(s, `if (lifeSnow > 0.0) {
+      float a = lifeSnow;
+      #ifdef LIT
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), lifeIsWater(lifeBase) * lifeFrozen);
+        a *= mix(0.1, 1.0, lifeIsSoft(lifeBase)) * (1.0 - lifeIsWater(lifeBase)); // plowed: odd patches only
+      #endif
+      // ~20 m patches covering about share a, edges broken up at ~4 m
+      float n = texture2D(lifeNoise, vLifeW.xz / 23.0).r + 0.1 * (texture2D(lifeNoise, vLifeW.xz / 3.7).r - 0.5);
+      float q = mix(${noiseAt(0.99)}, ${noiseAt(0.01)}, a);
+      float k = smoothstep(0.65, 0.85, inverseTransformDirection(normal, viewMatrix).y) * smoothstep(q, q + 0.03, n);
+      diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, k);
+      #ifdef STANDARD
+        metalnessFactor *= 1.0 - k;
+        roughnessFactor = mix(roughnessFactor, 0.9, k);
+      #endif
+    }`);
+  }));
+}

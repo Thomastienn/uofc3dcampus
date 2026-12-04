@@ -7,7 +7,7 @@ import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { Stage } from "../stage";
-import { waterRef, type Amenities } from "../map/amenities";
+import { waterRef, type Amenities } from "../map/places/amenities";
 import type { PoiRef } from "../ui/store";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */

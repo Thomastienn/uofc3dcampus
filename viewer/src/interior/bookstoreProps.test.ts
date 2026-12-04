@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Floor, ItemProp, NavGraph, Prop } from "../../../schema/floorplan";
 import { inside, toWorld } from "../geometry.ts";
-import type { Place, Places } from "../map/places.ts";
+import type { Place, Places } from "../map/places/places.ts";
 import { BOOK_SIZE, ENTRANCE, LAYOUT } from "./bookstoreProps.ts";
 import { placeProps } from "./placeProps.ts";
 

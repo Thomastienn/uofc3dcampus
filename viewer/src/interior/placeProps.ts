@@ -3,7 +3,7 @@
 // Positions are approximate: no source says where the furniture really stands. Visual only: navigation ignores it.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { backDepth, brandColour, FOOD_SIZE, isLounge, isSelfServe, lounge, outlet, selfServe, servery, shop, type Kit } from "./foodProps.ts";
 import { BOOK_SIZE } from "./bookstoreProps.ts";
 import { obb } from "./props.ts";

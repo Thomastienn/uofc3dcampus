@@ -11,14 +11,14 @@ import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/flo
 import { binWriter, type BinFloor, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
-import { bakeOsmGround } from "../src/map/osmGround.ts";
-import { moverLines } from "../src/life/lines.ts";
-import type { Places } from "../src/map/places.ts";
+import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
+import { moverLines } from "../src/life/movers/lines.ts";
+import type { Places } from "../src/map/places/places.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { recProps } from "../src/interior/recProps.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
-import { terrain } from "../src/map/terrain.ts";
+import { terrain } from "../src/map/ground/terrain.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));

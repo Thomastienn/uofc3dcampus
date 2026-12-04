@@ -17,7 +17,7 @@ export function bakeSky(renderer: THREE.WebGLRenderer, sun: THREE.Vector3) {
   u.cloudCoverage.value = 0.3; // clouds in glass reflections too; baked once, so free per frame
   const pmrem = new THREE.PMREMGenerator(renderer);
   // 256 px, the PMREM minimum, like scene.environment: the shader's ENVMAP_MAX_LOD comes from that one and must fit both
-  baked?.dispose(); // life/daylight.ts re-bakes as the sun moves
+  baked?.dispose(); // life/light/daylight.ts re-bakes as the sun moves
   baked = pmrem.fromScene(new THREE.Scene().add(sky));
   skyMap.value = baked.texture;
   pmrem.dispose();

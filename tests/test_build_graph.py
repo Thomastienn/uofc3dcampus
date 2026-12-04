@@ -304,7 +304,7 @@ def test_deck_profile_takes_the_lowest_smooth_reading_and_caps_the_slope():
     assert osm_decks.profile([1.0, 2.0], [False, False]) == [None, None]
 
 
-# terrain.ts y() at these points on the same grid (node, viewer/src/map/terrain.ts): both triangles, a grid point, clamped
+# terrain.ts y() at these points on the same grid (node, viewer/src/map/ground/terrain.ts): both triangles, a grid point, clamped
 GRID = {"x0": 0, "z0": 0, "step": 10, "nx": 3, "nz": 3, "heights": [0, 10, 30, 50, 20, 70, 90, 40, 100]}
 TS_Y = [((5, 5), 0), ((12, 8), 1), ((8, 12), 2.6), ((17.5, 21), 4.7), ((24, 13), 6), ((-30, 40), 9), ((100, -7), 3),
         ((15, 15), 2), ((25, 25), 10)]

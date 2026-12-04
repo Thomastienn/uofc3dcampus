@@ -69,7 +69,7 @@ The guide is hardcoded in the script (`ALL_GENDER`); it is not parsed at runtime
 ## Water
 
 - Projection: `build_layout.to_world` (equirectangular around `LAT0, LON0 = 51.078, -114.13`, x east,
-  z south), the same function the viewer copies for map places (`viewer/src/map/osmGround.ts`). Check:
+  z south), the same function the viewer copies for map places (`viewer/src/map/ground/osmGround.ts`). Check:
   OSM footprint bbox centres against `data/layout.json` building centres differ by about 1 m (TFDL,
   ICT, MTH, HNSC, PP, CDC) and 5 m for MSC.
 - UCalgary map: the "Bottle refilling Stations at UCalgary" folder holds 34 points. One is spelt

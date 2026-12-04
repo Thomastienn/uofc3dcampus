@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { apart, grow } from "./map/declutter";
-import { terrain, type TerrainFile } from "./map/terrain";
+import { apart, grow } from "./map/places/declutter";
+import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
@@ -189,9 +189,9 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
-    /** The lights, fog and sun shadows, for life/daylight.ts; HAZE is the daytime fog and horizon colour. */
+    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
-    /** The cloudy sky (sky.ts), which life/daylight.ts tints by the time of day on high. */
+    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
     clouds,
     /** Run f every frame on high (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),

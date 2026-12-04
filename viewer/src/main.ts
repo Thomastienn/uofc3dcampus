@@ -5,12 +5,12 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
-import { loadMap } from "./map/dressing";
-import { campusBox, inBox, onPosition, position } from "./map/gps";
-import { levelOf } from "./map/floorTrack";
-import { locator } from "./map/here";
-import { floorWatch } from "./map/floorWatch";
-import { roomsNearYou } from "./map/nearRooms";
+import { loadMap } from "./map/ground/dressing";
+import { campusBox, inBox, onPosition, position } from "./map/location/gps";
+import { levelOf } from "./map/location/floorTrack";
+import { locator } from "./map/location/here";
+import { floorWatch } from "./map/location/floorWatch";
+import { roomsNearYou } from "./map/location/nearRooms";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -22,12 +22,12 @@ import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
-import { life } from "./life";
-import type { TerrainFile } from "./map/terrain";
+import { life } from "./life/life";
+import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
-import type { Amenities, Credit } from "./map/amenities";
-import { isPlace, placeRef, type Places } from "./map/places";
+import type { Amenities, Credit } from "./map/places/amenities";
+import { isPlace, placeRef, type Places } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -38,7 +38,7 @@ import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
-import "./map/places.css";
+import "./map/places/places.css";
 
 interface Layout {
   buildings: Record<string, LayoutEntry>;
@@ -59,7 +59,7 @@ const views = routeViews(camera, () => walker.current!, () => walker.place(), ca
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
-/** GPS you-are-here dot (map/here.ts). */
+/** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
   walker.frame(dt);
@@ -81,7 +81,7 @@ const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
 const graph = dev ? devGraph(st, campus, navGraph) : null;
-/** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/floorWatch.ts). */
+/** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
@@ -175,7 +175,7 @@ async function showFloor(floorId: string | null) {
 
 /** Map and campus places, loaded rooms and amenities search finds (search.ts). */
 const search = campusSearch(campus, () => controls.target);
-/** Directions: numbered rooms near the fix to start from (map/nearRooms.ts). */
+/** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
