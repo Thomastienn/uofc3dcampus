@@ -29,6 +29,17 @@ def style(t):
     return MARKINGS.get(m)
 
 
+def road_tags(t):
+    """Road way tags -> the line fields the viewer sizes it by: oneway, and lanes and width (m) when tagged as plain numbers."""
+    out = {"oneway": True} if t.get("oneway") == "yes" else {}
+    for k, cast in (("lanes", int), ("width", float)):
+        try:
+            out[k] = cast(t[k])
+        except (KeyError, ValueError):  # missing, or "2;3", "7 m"...
+            pass
+    return out
+
+
 def road_marks(nodes, ways, keep, roads):
     """nodes: {id: node element} (highway=crossing|traffic_signals|stop|give_way), ways: way elements with nodes and geometry,
     keep(lat, lon): area filter, roads: car road highway classes.
@@ -83,4 +94,6 @@ if __name__ == "__main__":  # self-check, no network
     assert s == [{"at": [51.0, -113.998], "dir": 270.0}], s
     assert g == [{"kind": "stop_sign", "at": [51.0, -114.0], "dir": 90.0}], g
     assert style({"crossing": "unmarked"}) is None and style({"crossing:markings": "surface"}) is None
+    assert road_tags({"oneway": "yes", "lanes": "2", "width": "7.5"}) == {"oneway": True, "lanes": 2, "width": 7.5}
+    assert road_tags({"lanes": "2;3", "width": "7 m"}) == {}
     print("ok")
