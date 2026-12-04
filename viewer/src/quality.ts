@@ -1,7 +1,7 @@
 // Graphics quality: the saved setting (Very low, Low, Medium, High, Auto) and ?quality= in the URL, which wins and is not saved.
 // High, Medium and Low have the same features at falling quality; Low holds still (no frames but on a change). Very low is the map
 // alone: no textures, trees, cars or sky effects. Auto starts at the device's level (or the one it settled on last time) and steps
-// down while frames run slow, up while they run fast, timed only while the camera moves once loading is done.
+// down while frames run slow, timed only while the camera moves once loading is done. It never steps up: each step loads models.
 import type { ModelKind } from "./ui/models.ts";
 
 export type Quality = "auto" | Level;
@@ -35,13 +35,12 @@ export const readQuality = (search: string, saved: string | null): Quality => {
 /** Where a setting starts: auto where it settled last time (learned), else medium on phones and high on the rest. */
 export const startLevel = (q: Quality, phone: boolean, learned?: Level): Level => (q === "auto" ? (learned ?? (phone ? "medium" : "high")) : q);
 export const lower = (l: Level): Level => ORDER[Math.max(0, ORDER.indexOf(l) - 1)];
-export const higher = (l: Level): Level => ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(l) + 1)];
 
-/** Where auto settled on this device, and the highest level it may try (one below any it left for running slow). */
+/** Where auto settled on this device (older saves add ",<cap>" after it, ignored). */
 export const AUTO_KEY = "quality.auto";
-export function readAuto(saved: string | null): { level?: Level; cap: Level } {
-  const [l, c] = (saved ?? "").split(",") as Level[];
-  return { level: ORDER.includes(l) ? l : undefined, cap: ORDER.includes(c) ? c : "high" };
+export function readAuto(saved: string | null): Level | undefined {
+  const l = (saved ?? "").split(",")[0] as Level;
+  return ORDER.includes(l) ? l : undefined;
 }
 
 /** The .glb to load at level l: `<name>_md.glb` (medium) or `<name>_lo.glb` (low, very low) when `tiers` lists it, else the high one, url. */
@@ -52,24 +51,17 @@ export function tierUrl(url: string, l: Level, tiers: ReadonlySet<string>) {
 
 /** Median frame time over this many frames rendered back to back (the camera moving). */
 const FRAMES = 60;
-/** ms: a median above this (under 40 fps) counts toward stepping auto down a level; under FAST (about 55 fps and up) toward up. */
-export const SLOW = 25, FAST = 18;
-/** Medians in a row (60 camera-moving frames each) that step auto down, or up: up waits longer, as each step loads models. */
-const DOWN = 2, UP = 5;
+/** ms: a median above this (under 40 fps) counts toward stepping auto down a level. */
+export const SLOW = 25;
+/** Slow medians in a row (60 camera-moving frames each) that step auto down. */
+const DOWN = 2;
 
-/** Auto's steps for medians of frames at level l: the level to switch to, or null to stay. It never goes back up to a level
- *  it left for running slow: cap() is the highest it may try, to keep for next time. */
-export function autoPilot(cap: Level) {
-  let slow = 0, fast = 0;
-  return {
-    cap: () => cap,
-    next(median: number, l: Level): Level | null {
-      slow = median > SLOW ? slow + 1 : 0;
-      fast = median < FAST ? fast + 1 : 0;
-      if (slow >= DOWN && l !== "verylow") return (slow = fast = 0), (cap = lower(l));
-      if (fast >= UP && ORDER.indexOf(l) < ORDER.indexOf(cap)) return (slow = fast = 0), higher(l);
-      return null;
-    },
+/** Auto's steps for medians of frames at level l: the level below after DOWN slow medians in a row, else null to stay. */
+export function autoPilot() {
+  let slow = 0;
+  return (median: number, l: Level): Level | null => {
+    slow = median > SLOW ? slow + 1 : 0;
+    return slow >= DOWN && l !== "verylow" ? ((slow = 0), lower(l)) : null;
   };
 }
 
