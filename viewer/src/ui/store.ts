@@ -97,6 +97,8 @@ export interface Actions {
   nearYou(): Spot[];
   clearNear(): void;
   clearRoute(): void;
+  /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
+  avoidAhead(): void;
   /** Save route preferences and pace; a route on screen is found again. */
   setRoutePrefs(prefs: Prefs, pace: Pace): void;
   clearPlace(): void;
