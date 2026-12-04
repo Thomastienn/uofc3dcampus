@@ -1,322 +1,340 @@
-"""CSSH (Cenovus Spo'pi Solar House) mobile exterior on the shared trim sheet. See refpack/REFS.md.
+"""CSSH: Cenovus Spo'pi Solar House exterior (Team Canada "TRTL", Solar Decathlon 2011), archkit
+(models/_tools/REMODEL.md). Sources and what each part comes from: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/CSSH/build.py"); result = ns["main"]()
-Outputs in OUT: CSSH.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/CSSH/build.py")["main"]()
+Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
+Frame: metres, +X east, +Y north, origin = OSM centroid, z = 0 ground. Deck (floor) at z = 0.9.
 """
 
+import math
 import os
 import sys
 
-import bpy
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
-import mktiers as mt  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # no freely licensed photo found
-
-# View-only comparisons (renders/*.png are not committed): name -> ((loc, target, lens_mm), (w, h)).
-CAMERAS = {
-    "view_w": (((-36.7, 7.5, 2.5), (-6.5, 0.5, 2.5), 72), (900, 600)),
-    "view_sw": (((-15.0, -12.0, 2.2), (-2.0, -2.0, 2.2), 38), (900, 600)),
-}
-
+REFS = 0                         # no committable photos (all view-only, see refs/SOURCES.md)
+CAMERAS = {}
+# View-only cameras (renders/view_only/, MK_CAMS=sw,sat): Flickr 2014 SW photo; Esri z20 3x3 mosaic.
+VIEWS = {"sw": ({"loc": (-14.096, -10.869, 1.502), "euler": (1.5969, -0.075, -0.958), "lens": 45.4}, (768, 504)),
+         "sat": (((-3.19, -8.301, 1000.0), (-3.19, -8.3, 0.0), 499.8), (768, 768))}
+LO_MERGE = {"cf_cedar": "cf_concrete_board", "cf_trim_dark": "cf_concrete_board",
+            "cf_glass_dark": "cf_glass_blue", "cf_glass_clear": "cf_glass_blue",
+            "cf_mullion_silver": "cf_glass_blue"}
 
 # -------------------------------------------------------------------- BUILD ----
-DECK = 0.9                      # platform top above ground
-RISE = 0.8                      # shell lifted to LiDAR (HRDEM 2020: ridge 5.3-5.8, slopes ~1 m over the old 4.75 shell)
-APEX_Y, APEX_Z = -0.6, 4.75 + RISE     # roof ridge line
-T = 0.2                         # roof shell thickness
-HEIGHT = APEX_Z
-
-# Roof stations west to east: x, north wall y, south eave y. -4.4 and 4.95 are the recessed end walls.
-XS = [-5.65, -4.4, -2.4, 0.2, 2.4, 4.95, 6.28]
-YN = [2.45, 2.75, 3.15, 3.45, 3.05, 2.4, 2.0]
-YE = [-6.0, -6.2, -6.5, -6.65, -6.6, -6.2, -5.95]
-SOUTH_WALL = [(-5.58, -4.7), (-4.4, -5.15), (-2.4, -5.92), (0.06, -6.27), (2.46, -6.19),
-              (4.95, -5.5), (5.73, -5.27)]      # floor plan outline
-# South slope, apex to eave: fraction of the run, height.
-SF, SZ = [0.0, 0.31, 0.64, 1.0], [APEX_Z, 4.45 + RISE, 3.85 + RISE, 2.95 + RISE]
-
-WHITE = (0.93, 0.94, 0.94)
-WOOD = (1.0, 0.76, 0.59)       # brown stained boards (2023 panorama), on the board tile
-WOOD_DARK = (0.80, 0.62, 0.49)
-
-# PV array: 7 columns x 5 rows on the south slope (aerial); 3 dark units across the ridge.
-PV_X = np.linspace(-5.5, 6.15, 8)
-PV_F = np.linspace(0.20, 0.975, 6)
-SKY_X = np.linspace(-0.55, 1.8, 4)
-SKY_S, SKY_N = 0.18, 0.22       # extent down the south / north slope
-GX, GF = 0.035, 0.006           # half gap between modules (m, slope fraction)
+DECK = 0.9                       # floor / deck level: 4 steps up in the SW photo
+T = 0.25                         # shell thickness at the end rims
+RIM_W, RIM_E = -5.65, 6.25       # shell end rims (sat roof x -5.6..6.2)
+WALL_W, WALL_E = -4.4, 4.95      # recessed cedar end walls (floor plan)
+PV_X = [-5.3 + i * (6.07 + 5.3) / 7 for i in range(8)]     # 7 PV columns (sat)
+STATIONS = sorted({RIM_W, WALL_W, RIM_E, WALL_E, *PV_X})
+# north foot: plan mid-house; rounded in at the end rims (SW photo, 2011 east elevation)
+NX, NY = [-5.65, -4.4, -2.4, 0.2, 2.4, 4.95, 6.25], [1.2, 2.3, 3.15, 3.45, 3.05, 2.2, 1.0]
+SOUTH = [(-5.58, -4.7), (-2.43, -5.92), (0.06, -6.27), (2.46, -6.19), (5.73, -5.27), (6.0, -5.19)]  # plan
+EAVE_OUT = 0.3                   # shell eave past the south wall
+PV_OUT = 0.2                     # PV past the eave
+CEDAR_END = (0.94, 0.72, 0.35)   # recessed end walls, sampled #934E16
+CEDAR_SOFFIT = (1.0, 0.86, 0.58)  # underside of the shell at the ends, #9C5E27
+BOARDS = (1.0, 0.95, 0.8)        # weathered vertical south boards #B6A080 (texture is horizontal)
+DECK_COL = (0.82, 0.78, 0.7)
+STEP_COL = (0.8, 0.8, 0.8)       # grey steps #80817D
 
 
-def at(x, table):
-    return float(np.interp(x, XS, table))
+def interp(x, xs, ys):
+    if x <= xs[0]:
+        return ys[0]
+    for i in range(1, len(xs)):
+        if x <= xs[i]:
+            f = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+            return ys[i - 1] + f * (ys[i] - ys[i - 1])
+    return ys[-1]
 
 
-def north_profile(x, inner=False):
-    """North base to ridge: the white shell wraps down to the deck. [(y, z)], base first."""
-    yn = at(x, YN)
-    if inner:
-        return [(yn - T, DECK - 0.03), (yn - T, 2.35 + RISE), (yn - 0.71, 3.36 + RISE), (yn - 1.75, 4.15 + RISE)]
-    return [(yn, DECK - 0.03), (yn, 2.4 + RISE), (yn - 0.55, 3.5 + RISE), (yn - 1.7, 4.35 + RISE)]
+def y_wall(x):
+    return interp(x, [p[0] for p in SOUTH], [p[1] for p in SOUTH])
 
 
-def south_z(f):
-    return float(np.interp(f, SF, SZ))
+def y_eave(x):
+    return y_wall(x) - EAVE_OUT
 
 
-def under_south(x, y):
-    return south_z((y - APEX_Y) / (at(x, YE) - APEX_Y)) - T
+def y_ridge(x):                  # LiDAR ridge y -1.0 mid-house, further south at the end rims (photos)
+    return -1.0 - 0.8 * ((x - 0.5) / 6) ** 2
 
 
-def face(B, pts, tile, tint=(1, 1, 1), facing=None):
-    uvs = B.uv_flat(tile, pts)
-    if uvs is None:
-        w = mk.TRIM["tiles"][tile]["width_m"]
-        b, t = B.strip(tile)
-        uvs = [(0.1, b), (0.1 + 1 / w, b), (0.1 + 1 / w, t), (0.1, t)][:len(pts)]
-    return B.face(pts, uvs, tint, facing)
+def z_ridge(x):                  # LiDAR ridge 5.5 m mid-house, ~4.2 m at the west rim (SW photo)
+    return 5.5 - 0.03 * (x - 1.0) ** 2
 
 
-def board_face(B, pts, along, z, tint):
-    """Wood boards on the board-formed tile. along = metres along the wall per point (< 4.8 m span),
-    z = heights. Vertical boards: the tile is turned a quarter."""
-    b, t = B.strip("concrete_board")
-    k = min(along)
-    uvs = [(h / 4.8, b + min((a - k) / 2.4, 1.0) * (t - b)) for a, h in zip(along, z)]
-    B.face(pts, uvs, tint)
+def z_eave(x):                   # SW photo: eave 2.34 m over the deck at the west corner
+    return 3.65 - 0.012 * (x - 1.0) ** 2
 
 
-def flat_boards(B, pts, tint, axis):
-    """Horizontal boards on a vertical face; axis = 0 (face along x) or 1 (along y)."""
-    b, t = B.strip("concrete_board")
-    z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts)
-    uvs = [(p[axis] / 4.8, b + (p[2] - z0) / max(z1 - z0, 2.4) * (t - b)) for p in pts]
-    return B.face(pts, uvs, tint)
+def profile(x):
+    """Outer shell section at x, north foot -> ridge -> south eave: [(y, z)]. North: superellipse
+    (LiDAR section x = 1), south: 1 small facet + 5 PV rows easing down to the eave."""
+    yn, ya, za, ye, ze = interp(x, NX, NY), y_ridge(x), z_ridge(x), y_eave(x), z_eave(x)
+    y0 = min(-1.9, ya - 0.3)     # PV top edge (sat)
+    pts = [(ya + (yn - ya) * s, DECK + (za - DECK) * (1 - s ** 2.75) ** (1 / 2.75)) for s in (1, .9, .72, .45, .2)]
+    pts.append((ya, za))
+    for i in range(6):
+        y = y0 + (ye - y0) * i / 5
+        pts.append((y, za - (za - ze) * ((ya - y) / (ya - ye)) ** 1.6))
+    return pts
 
 
-def solid(B, x0, x1, y0, y1, z0, z1, tile, tint=(1, 1, 1)):
-    """Closed axis-aligned box, normals out."""
-    c = lambda i, j, k: ((x0, x1)[i], (y0, y1)[j], (z0, z1)[k])
-    for axis in range(3):
-        for s in (0, 1):
-            idx = []
-            for a, b in ((0, 0), (1, 0), (1, 1), (0, 1)):
-                v = [a, b]
-                v.insert(axis, s)
-                idx.append(v)
-            n = [0, 0, 0]
-            n[axis] = 1 if s else -1
-            pts = [c(*v) for v in idx]
-            if tile == "concrete_board" and axis < 2:
-                f = flat_boards(B, pts, tint, 1 - axis)
-                f.normal_update()
-                if f.normal.dot(n) < 0:
-                    f.normal_flip()
-            else:
-                face(B, pts, "neutral" if tile == "concrete_board" else tile, tint, facing=n)
+def normals(prof):
+    """Outward (up) unit normals per vertex of a north -> south section."""
+    seg = []
+    for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+        dy, dz = y1 - y0, z1 - z0
+        L = math.hypot(dy, dz)
+        seg.append((dz / L, -dy / L))
+    out = []
+    for i in range(len(prof)):
+        a, b = seg[max(i - 1, 0)], seg[min(i, len(seg) - 1)]
+        n = (a[0] + b[0], a[1] + b[1])
+        L = math.hypot(*n)
+        out.append((n[0] / L, n[1] / L))
+    return out
 
 
-def prism_y(B, profile, y0, y1, tile, tint):
-    """Closed solid from an (x, z) profile extruded along y (stairs, ramp)."""
-    a = [B.bm.verts.new((x, y0, z)) for x, z in profile]
-    b = [B.bm.verts.new((x, y1, z)) for x, z in profile]
-    n = len(profile)
-    fs = [B.bm.faces.new(a), B.bm.faces.new(b[::-1])]
-    fs += [B.bm.faces.new((a[i], b[i], b[(i + 1) % n], a[(i + 1) % n])) for i in range(n)]
-    mk.bmesh.ops.recalc_face_normals(B.bm, faces=fs)
-    uv, col = mk.TRIM["swatches"][tile]["uv"], (*[mk.lin(t) for t in tint], 1.0)
-    for f in fs:
-        for loop in f.loops:
-            loop[B.uv].uv = (uv[0], 1 - uv[1])
-            loop[B.col] = col
-    mk.bmesh.ops.triangulate(B.bm, faces=fs[:2])
+def inner(prof):
+    return [(y - T * ny, z - T * nz) for (y, z), (ny, nz) in zip(prof, normals(prof))]
 
 
-def rail(B, a, b, posts):
-    """Black railing from a to b (xyz at walking level): top rail, mid rail, posts."""
-    a, b = np.array(a, float), np.array(b, float)
-    for i in range(posts):
-        p = a + (b - a) * i / (posts - 1)
-        solid(B, p[0] - 0.025, p[0] + 0.025, p[1] - 0.025, p[1] + 0.025, p[2] - 0.04, p[2] + 1.0, "grey_dark")
-    d = (b - a) / np.linalg.norm(b - a)
-    side = np.cross(d, (0, 0, 1))
-    side *= 0.035 / np.linalg.norm(side)
-    for h, t in ((1.0, 0.07), (0.18, 0.04)):
-        q = [p + (0, 0, h + dz) + s * side for p in (a - d * 0.045, b + d * 0.045) for dz in (0, t) for s in (-1, 1)]
-        for ids in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-            pts = [tuple(q[i]) for i in ids]
-            mid = np.mean(pts, axis=0) - np.mean(q, axis=0)
-            face(B, pts, "grey_dark", facing=tuple(mid))
+def quad3(K, tag, mat, a, b, c, d, facing):
+    """Possibly non-planar quad as two triangles (fixed diagonal a-c)."""
+    K.face(tag, mat, [a, b, c], facing)
+    K.face(tag, mat, [a, c, d], facing)
 
 
-def roof(B):
-    """One closed shell; the PV modules are cells of its outer surface, so nothing floats."""
-    xs = sorted(set(XS) | {round(float(v + s * GX), 3) for g in (PV_X, SKY_X) for v in g for s in (-1, 1)
-                           if XS[0] < v + s * GX < XS[-1]})
-    fs = sorted(set(SF) | {SKY_S} | {round(float(v + s * GF), 4) for v in PV_F for s in (-1, 1) if 0 < v + s * GF < 1})
-
-    def section(x, inner):
-        n = north_profile(x, inner)
-        ridge = (APEX_Y, APEX_Z - (T if inner else 0))
-        y3, z3 = n[-1]
-        g = SKY_N          # extra vertex where the ridge units end on the north slope
-        n = n + [(APEX_Y + g * (y3 - APEX_Y), ridge[1] + g * (z3 - ridge[1])), ridge]
-        s = [(APEX_Y + f * (at(x, YE) - APEX_Y), south_z(f) - (T if inner else 0)) for f in fs[1:]]
-        return [(x, y, z) for y, z in n + s]
-
-    out, inn = [section(x, False) for x in xs], [section(x, True) for x in xs]
-    RIDGE = 5                      # index of the ridge point in a section
-
-    def inside(grid, v):
-        return any(grid[i] + GX < v < grid[i + 1] - GX for i in range(len(grid) - 1))
-
-    for i in range(len(xs) - 1):
-        xm = (xs[i] + xs[i + 1]) / 2
-        for j in range(len(out[0]) - 1):
-            dark = False
-            if j == RIDGE - 1:
-                dark = inside(SKY_X, xm)
-            elif j >= RIDGE:
-                fm = (fs[j - RIDGE] + fs[j - RIDGE + 1]) / 2
-                dark = (fm < SKY_S and inside(SKY_X, xm)) or (
-                    inside(PV_X, xm) and any(PV_F[k] + GF < fm < PV_F[k + 1] - GF for k in range(5)))
-            q = [out[i][j], out[i + 1][j], out[i + 1][j + 1], out[i][j + 1]]
-            face(B, q, "glass_black" if dark else "neutral", (1, 1, 1) if dark else WHITE, facing=(0, -0.2 if j >= RIDGE else 0.2, 1))
-            q = [inn[i][j], inn[i + 1][j], inn[i + 1][j + 1], inn[i][j + 1]]
-            face(B, q, "neutral", WOOD, facing=(0, 0.2 if j >= RIDGE else -0.2, -1))   # wood soffit
-        for j, n in ((0, (0, 0, -1)), (len(out[0]) - 1, (0, -1, 0))):                  # base and eave edge
-            face(B, [out[i][j], out[i + 1][j], inn[i + 1][j], inn[i][j]], "neutral", WHITE, facing=n)
-    for i, n in ((0, (-1, 0, 0)), (len(xs) - 1, (1, 0, 0))):                           # arched end frames
-        for j in range(len(out[0]) - 1):
-            face(B, [out[i][j], out[i][j + 1], inn[i][j + 1], inn[i][j]], "neutral", WHITE, facing=n)
+def strip(K, tag, mat, x0, p0, x1, p1, down=False):
+    """Surface between sections p0 at x0 and p1 at x1 (same length), facing up/out or down/in."""
+    n0 = normals(p0)
+    for j in range(len(p0) - 1):
+        f = (0, (n0[j][0] + n0[j + 1][0]) / 2, (n0[j][1] + n0[j + 1][1]) / 2)
+        quad3(K, tag, mat, (x0, *p0[j]), (x0, *p0[j + 1]), (x1, *p1[j + 1]), (x1, *p1[j]),
+              tuple(-v for v in f) if down else f)
 
 
-def end_wall(B, x, wall_y, sign):
-    """Recessed arched end wall, horizontal boards, filling the shell down to the deck."""
-    prof = north_profile(x, True) + [(APEX_Y, APEX_Z - T)]
-    prof += [(APEX_Y + f * (at(x, YE) - APEX_Y), south_z(f) - T) for f in SF[1:]
-             if APEX_Y + f * (at(x, YE) - APEX_Y) > wall_y]
-    prof += [(wall_y, under_south(x, wall_y))]
-    pts = [(x, prof[0][0], DECK - 0.02)] + [(x, y, z + 0.03) for y, z in prof[1:]] + [(x, wall_y, DECK - 0.02)]
-    f = flat_boards(B, pts, WOOD, 1)
-    if f.normal.x * sign < 0:
-        f.normal_flip()
-    mk.bmesh.ops.triangulate(B.bm, faces=[f])
+def bar(K, tag, mat, p0, p1, w, h=None, caps=True):
+    """Rectangular tube p0 -> p1 (railings, brackets, PV rails)."""
+    h = h or w
+    d = [b - a for a, b in zip(p0, p1)]
+    L = math.sqrt(sum(v * v for v in d))
+    d = [v / L for v in d]
+    s = (d[1], -d[0], 0.0) if abs(d[2]) < 0.99 else (1.0, 0.0, 0.0)
+    ls = math.hypot(s[0], s[1])
+    s = (s[0] / ls, s[1] / ls, 0.0)
+    u = (s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0])
+
+    def c(p, i, j):
+        return tuple(p[k] + s[k] * w / 2 * i + u[k] * h / 2 * j for k in range(3))
+    ring = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+    for k in range(4):
+        (i0, j0), (i1, j1) = ring[k], ring[(k + 1) % 4]
+        f = tuple(s[m] * (i0 + i1) + u[m] * (j0 + j1) for m in range(3))
+        K.face(tag, mat, [c(p0, i0, j0), c(p1, i0, j0), c(p1, i1, j1), c(p0, i1, j1)], f)
+    if caps:
+        K.face(tag, mat, [c(p0, i, j) for i, j in ring], tuple(-v for v in d))
+        K.face(tag, mat, [c(p1, i, j) for i, j in ring], tuple(d))
 
 
-def south_wall(B):
-    """Curved south wall with vertical boards, following the plan, up into the roof."""
-    run = 0.0
-    for (ax, ay), (bx, by) in zip(SOUTH_WALL, SOUTH_WALL[1:]):
-        L = float(np.hypot(bx - ax, by - ay))
-        pts = [(ax, ay, DECK - 0.02), (bx, by, DECK - 0.02), (bx, by, under_south(bx, by) + 0.03),
-               (ax, ay, under_south(ax, ay) + 0.03)]
-        board_face(B, pts, [0, L, L, 0], [p[2] for p in pts], WOOD)
-        run += L
-    # glazed door pair toward the east end (2014 photo)
-    W = mk.Wall(B, SOUTH_WALL[4], SOUTH_WALL[5])
-    W.box(0.25, 2.05, DECK - 0.01, DECK + 2.2, -0.03, 0.04, "metal_light")
-    for u in (0.32, 1.18):
-        W.box(u, u + 0.8, DECK + 0.1, DECK + 2.12, 0.02, 0.06, "glass_black")
+def cuboid(K, tag, mat, x0, x1, y0, y1, z0, z1, skip=()):
+    fs = {"-x": ([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], (-1, 0, 0)),
+          "+x": ([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], (1, 0, 0)),
+          "-y": ([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], (0, -1, 0)),
+          "+y": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)),
+          "-z": ([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1)),
+          "+z": ([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1))}
+    for k, (pts, f) in fs.items():
+        if k not in skip:
+            K.face(tag, mat, pts, f)
 
 
-def west_end(B):
-    solid(B, -5.55, -4.37, -2.45, -0.45, DECK - 0.015, DECK + 3.0, "concrete_board", WOOD)      # boarded bump-out
-    solid(B, -5.59, -5.52, -1.95, -0.95, DECK + 2.02, DECK + 2.55, "metal_light")               # its high window
-    solid(B, -5.61, -5.57, -1.89, -1.01, DECK + 2.08, DECK + 2.49, "glass_black")
-    for y0, z0, z1 in ((-1.15, 0.65, 1.45), (-1.65, 0.65, 1.15)):                               # electrical boxes
-        solid(B, -5.68, -5.53, y0, y0 + 0.32, DECK + z0, DECK + z1, "grey_mid")
-    solid(B, -4.45, -4.37, -3.8, -2.78, DECK - 0.01, DECK + 2.18, "metal_light")         # glass door
-    solid(B, -4.47, -4.43, -3.68, -2.9, DECK + 0.12, DECK + 2.06, "glass_black")
-    solid(B, -4.45, -4.37, 1.12, 1.88, DECK + 0.85, DECK + 2.05, "metal_light")          # tall window
-    solid(B, -4.47, -4.43, 1.2, 1.8, DECK + 0.93, DECK + 1.97, "glass_black")
+def opening(K, x, side, y0, y1, z0, z1, glass, tag="md"):
+    """Window/door on an end wall (plane x, facing side = -1 west / +1 east): grey frame + glass."""
+    f = (side, 0, 0)
+    K.face(tag, "cf_mullion_silver", [(x + side * 0.02, y, z) for y, z in
+                                      ((y0 - .06, z0), (y1 + .06, z0), (y1 + .06, z1 + .06), (y0 - .06, z1 + .06))], f)
+    K.face(tag, glass, [(x + side * 0.035, y, z) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))], f)
 
 
-def deck(B):
-    ring = mk.ring([(-6.2, -5.35), (-2.45, -6.7), (0.06, -7.0), (2.5, -6.92), (5.9, -6.0), (6.45, -5.6),
-                    (6.45, 2.0), (5.0, 2.5), (2.4, 3.15), (0.2, 3.55), (-2.4, 3.25), (-4.4, 2.9), (-6.2, 2.85)])
-    mk.extrude(B, ring, [(0.0, DECK, "concrete_board", WOOD_DARK)], roof=None)
-    B.poly(ring, DECK, "neutral", tint=(0.66, 0.58, 0.50))
-    B.poly(ring, 0.0, "grey_dark", up=False)
+def railing(K, base, h=1.0, gap=0.13):
+    """Black railing on a 3D base polyline: posts at vertices, top + bottom rail, balusters."""
+    def lift(p, dz):
+        return (p[0], p[1], p[2] + dz)
+    for p in base:
+        bar(K, "hi", "cf_trim_dark", p, lift(p, h), 0.06)
+    for a, b in zip(base, base[1:]):
+        bar(K, "hi", "cf_trim_dark", lift(a, h - 0.05), lift(b, h - 0.05), 0.05)
+        bar(K, "hi", "cf_trim_dark", lift(a, 0.1), lift(b, 0.1), 0.04)
+        n = int(math.dist(a[:2], b[:2]) / gap)
+        for i in range(1, n):
+            p = tuple(a[k] + (b[k] - a[k]) * i / n for k in range(3))
+            bar(K, "hi", "cf_trim_dark", lift(p, 0.12), lift(p, h - 0.07), 0.02, caps=False)
 
 
-def access(B):
-    # stairs at the south-west, down toward the west
-    run, rise = 0.28, DECK / 5
-    prof = [(-6.17, 0.003)]
-    for i in range(1, 5):
-        x = -6.2 - (i - 1) * run
-        prof += [(-6.17 if i == 1 else x, DECK - i * rise), (x - run, DECK - i * rise)]
-    prof += [(-6.2 - 4 * run, 0.003)]
-    prism_y(B, prof, -4.1, -2.65, "concrete", (0.9, 0.86, 0.8))
-    B.tag = "md"
-    for y in (-4.05, -2.7):
-        rail(B, (-6.15 - 4 * run, y, rise), (-6.14, y, DECK), 3)
-    B.tag = "lo"
-    # concrete ramp at the north-west, down to the sidewalk
-    prism_y(B, [(-11.4, 0.006), (-6.16, 0.006), (-6.16, DECK - 0.008), (-11.4, 0.03)], 2.15, 3.55, "white", (0.86, 0.86, 0.84))
-    for y in (2.2, 3.5):
-        B.tag = "md"
-        rail(B, (-11.2, y, 0.06), (-6.13, y, DECK - 0.01), 6)
-    # deck guards: west front beside the stairs, north-west corner, south-east end
-    rail(B, (-6.12, -5.28, DECK), (-6.12, -4.16, DECK), 3)
-    rail(B, (-6.12, 1.4, DECK), (-6.12, 2.0, DECK), 2)
-    rail(B, (3.4, -6.64, DECK), (5.88, -5.93, DECK), 5)
+def end_wall(K, x, side, y_s, y_n, openings):
+    """Recessed cedar end wall under the shell: deck up to the shell underside."""
+    prof = inner(profile(x))
+    top = [p for p in prof if y_s < p[0] < y_n]
+    for y in (y_n, y_s):         # clip the underside at the wall ends
+        for (ya, za), (yb, zb) in zip(prof, prof[1:]):
+            if (ya - y) * (yb - y) <= 0 and ya != yb:
+                z = za + (zb - za) * (y - ya) / (yb - ya)
+                top = [(y, z)] + top if y == y_n else top + [(y, z)]
+                break
+    with K.tinted(CEDAR_END):
+        K.face("lo", "cf_cedar", [(x, y_s, DECK), (x, y_n, DECK)] + [(x, y, z) for y, z in top], (side, 0, 0))
+    for o in openings:
+        opening(K, x, side, *o)
+
+
+def shell(K):
+    secs = {x: profile(x) for x in STATIONS}
+    with K.tinted((0.96, 0.95, 0.92)):
+        for x0, x1 in zip(STATIONS, STATIONS[1:]):
+            strip(K, "lo", "cf_metal_white", x0, secs[x0], x1, secs[x1])
+            i0, i1 = inner(secs[x0])[-1], inner(secs[x1])[-1]
+            o0, o1 = secs[x0][-1], secs[x1][-1]
+            # south fascia (eave edge) and dark soffit back to the wall top
+            quad3(K, "md", "cf_metal_white", (x0, *i0), (x1, *i1), (x1, *o1), (x0, *o0), (0, -1, 0))
+            K.face("md", "cf_trim_dark", [(x0, *i0), (x0, y_wall(x0), z_eave(x0) - 0.05),
+                                          (x1, y_wall(x1), z_eave(x1) - 0.05), (x1, *i1)], (0, 0, -1))
+    # rims: thick grey-white band at both ends, plus the column down to the deck at the south corner
+    with K.tinted((0.95, 0.9, 0.82)):
+        for x, side in ((RIM_W, -1), (RIM_E, 1)):
+            o, i = secs[x], inner(secs[x])
+            for j in range(len(o) - 1):
+                K.face("lo", "cf_metal_white", [(x, *o[j]), (x, *o[j + 1]), (x, *i[j + 1]), (x, *i[j])], (side, 0, 0))
+            yw = y_wall(x)
+            xa, xb = (x, x + 0.3) if side < 0 else (x - 0.3, x)
+            cuboid(K, "lo", "cf_metal_white", xa, xb, yw - 0.3, yw, DECK, i[-1][1] + 0.05, skip=("-z", "+z"))
+    # cedar underside between each rim and its recessed end wall
+    with K.tinted(CEDAR_SOFFIT):
+        for x0, x1 in ((RIM_W, WALL_W), (WALL_E, RIM_E)):
+            xs = [x for x in STATIONS if x0 <= x <= x1]
+            for a, b in zip(xs, xs[1:]):
+                strip(K, "md", "cf_cedar", a, inner(secs[a]), b, inner(secs[b]), down=True)
+
+
+def pv(K):
+    """7 x 5 modules on the south slope (sat, 2011 photos), overhanging the eave, silver rails."""
+    def row_pts(x):
+        p = profile(x)[6:]           # y = -1.9 .. eave, 6 points
+        (y0, z0), (y1, z1) = p[-2], p[-1]
+        L = math.hypot(y1 - y0, z1 - z0)
+        return p[:-1] + [(y1 + (y1 - y0) / L * PV_OUT, z1 + (z1 - z0) / L * PV_OUT)]
+    for x0, x1 in zip(PV_X, PV_X[1:]):
+        a, b = row_pts(x0 + 0.03), row_pts(x1 - 0.03)
+        for j in range(5):
+            quad3(K, "lo", "cf_glass_blue", (x0 + .03, a[j][0], a[j][1] + .12), (x0 + .03, a[j + 1][0], a[j + 1][1] + .12),
+                  (x1 - .03, b[j + 1][0], b[j + 1][1] + .12), (x1 - .03, b[j][0], b[j][1] + .12), (0, -0.3, 1))
+    for x in PV_X:                  # silver rails between and beside the columns
+        r = row_pts(x)
+        for (ya, za), (yb, zb) in zip(r, r[1:]):
+            bar(K, "hi", "cf_mullion_silver", (x, ya, za + .1), (x, yb, zb + .1), 0.05, 0.06, caps=False)
+    for x in [PV_X[0] + 0.5 + i * 1.0 for i in range(11)]:     # white brackets under the PV overhang
+        y1, z1 = profile(x)[-1]
+        bar(K, "hi", "cf_metal_white", (x, y1 + 0.1, z1 - 0.1), (x, y1 - PV_OUT + 0.05, z1 - 0.02), 0.05, 0.12)
+
+
+def skylights(K):
+    """3 dark panes astride the ridge, x -0.55..1.8, y -0.3..-1.9 (sat)."""
+    def z_at(x, y):
+        p = profile(x)
+        for (ya, za), (yb, zb) in zip(p, p[1:]):
+            if yb <= y <= ya:
+                return za + (zb - za) * (y - ya) / (yb - ya)
+    for k in range(3):
+        x0 = -0.55 + k * 0.8
+        x1 = x0 + 0.7
+        ys = (-0.3, -1.0, -1.9)
+        for ya, yb in zip(ys, ys[1:]):
+            K.face("md", "cf_glass_dark", [(x0, ya, z_at(x0, ya) + .08), (x0, yb, z_at(x0, yb) + .08),
+                                           (x1, yb, z_at(x1, yb) + .08), (x1, ya, z_at(x1, ya) + .08)], (0, 0, 1))
+
+
+def south_wall(K):
+    """Weathered vertical boards (plan polyline) with the glass door pair and two windows (2011
+    rendering + 2011/2014 photos; positions approximate). Top follows the sloping eave."""
+    ops = {1: [(0.05, 0.95, DECK + 0.02, DECK + 2.2, "cf_glass_clear"), (1.0, 1.9, DECK + 0.02, DECK + 2.2, "cf_glass_clear")],  # sill above the deck
+           2: [(0.15, 1.05, DECK + 0.9, DECK + 2.2), (1.3, 2.2, DECK + 0.9, DECK + 2.2)]}
+    for i, w in enumerate(ak.walls(SOUTH)[:-1]):
+        x0, x1 = SOUTH[i][0], SOUTH[i + 1][0]
+        t0, t1 = z_eave(x0) - 0.05, z_eave(x1) - 0.05
+        zm = min(t0, t1)
+        with K.tinted(BOARDS):
+            ak.punched(K, w, DECK, zm, "cf_concrete_board", ops.get(i, []), "cf_glass_dark", depth=0.12,
+                       frame="cf_mullion_silver")
+            K.face("lo", "cf_concrete_board", [w.p(0, 0, zm), w.p(w.L, 0, zm), w.p(w.L, 0, t1), w.p(0, 0, t0)],
+                   (*w.n, 0))
+    # wing walls: back faces of the south wall west of / east of the recessed end walls
+    with K.tinted(CEDAR_END):
+        for xa, xb in ((SOUTH[0][0], WALL_W), (WALL_E, SOUTH[-1][0])):
+            ya, yb = y_wall(xa), y_wall(xb)
+            K.face("md", "cf_cedar", [(xa, ya, DECK), (xb, yb, DECK), (xb, yb, z_eave(xb) - 0.3),
+                                      (xa, ya, z_eave(xa) - 0.3)], (0, 1, 0))
+
+
+def ends(K):
+    # west: door in the recess, weathered cedar box with a high window and the grey service panels
+    end_wall(K, WALL_W, -1, y_wall(WALL_W), interp(WALL_W, NX, NY), [(-3.95, -2.95, DECK, DECK + 2.1, "cf_glass_clear")])
+    cuboid(K, "lo", "cf_cedar", -5.5, WALL_W, -2.45, -0.42, DECK, 3.6, skip=("+x", "-z"))
+    cuboid(K, "md", "cf_metal_white", -5.53, WALL_W, -2.48, -0.39, 3.6, 3.7, skip=("+x",))
+    opening(K, -5.5, -1, -2.08, -0.78, DECK + 1.65, DECK + 2.2, "cf_glass_dark")
+    cuboid(K, "hi", "cf_mullion_silver", -5.62, -5.5, -1.4, -0.9, 1.65, 2.35, skip=("+x",))      # panel
+    cuboid(K, "hi", "cf_mullion_silver", -5.6, -5.5, -0.75, -0.5, 1.6, 2.0, skip=("+x",))        # meter
+    # east (2011 elevation photo): tall narrow window mid-box, square window north of it, door south of it
+    end_wall(K, WALL_E, 1, y_wall(WALL_E), interp(WALL_E, NX, NY),
+             [(-4.35, -3.4, DECK, DECK + 2.1, "cf_glass_clear"), (0.3, 1.0, DECK + 1.2, DECK + 1.9, "cf_glass_dark")])
+    cuboid(K, "lo", "cf_cedar", WALL_E, 6.05, -3.05, -0.5, DECK, 3.45, skip=("-x", "-z"))
+    cuboid(K, "md", "cf_metal_white", WALL_E, 6.08, -3.08, -0.47, 3.45, 3.55, skip=("-x",))
+    opening(K, 6.05, 1, -1.94, -1.66, DECK + 0.05, DECK + 2.05, "cf_glass_dark")
+
+
+DECK_RING = [(-6.2, 1.6), (-6.2, -5.6), (-2.75, -6.95), (0.0, -7.36), (2.6, -7.28), (6.3, -6.25), (6.3, 2.0),
+             (4.95, 2.4), (2.4, 3.05), (0.2, 3.45), (-2.4, 3.15), (-4.4, 2.75), (-5.65, 2.45)]
+
+
+def deck(K):
+    with K.tinted(DECK_COL):
+        K.poly("lo", "cf_concrete_board", DECK_RING, DECK)
+        for w in ak.walls(DECK_RING):
+            w.quad(K, "lo", "cf_concrete_board", 0, w.L, 0.0, DECK)
+    sw = ak.Wall((-6.2, -2.75), (-6.2, -4.15))                 # SW steps down west to the path
+    with K.tinted(STEP_COL):
+        ak.stairs(K, sw, 0, 1.4, 0.0, DECK - 0.18, 4, "cf_concrete_board", run=0.3, tag="hi")
+    for y in (-2.78, -4.12):
+        railing(K, [(-7.25, y, 0.18), (-6.2, y, DECK)])
+    railing(K, [(-6.2, -4.12, DECK), (-6.17, -5.4, DECK)])
+    railing(K, [(-6.17, 0.8, DECK), (-6.17, 1.6, DECK), (-5.7, 2.35, DECK)])            # NW, partly seen
+    railing(K, [(5.0, -6.55, DECK), (6.27, -6.22, DECK), (6.27, -5.4, DECK)])           # SE, far right
 
 
 def build():
-    B = mk.Builder()
-    roof(B)
-    end_wall(B, -4.4, -5.17, -1)       # 2 cm proud of the south wall: no shared edge
-    end_wall(B, 4.95, -5.52, 1)
-    south_wall(B)
-    B.tag = "md"                       # lo (3k tris) drops openings, railings, bed strips
-    west_end(B)
-    B.tag = "lo"
-    solid(B, 4.92, 6.2, -3.05, -0.5, DECK - 0.015, DECK + 3.0, "concrete_board", WOOD)   # east bump-out (plan only)
-    deck(B)
-    access(B)
-    B.tag = "md"
-    # six pale strips in the bed south of the deck (aerial; use unknown, kept flat)
-    for x in (-5.7, -3.95, -2.1, -0.15, 1.55, 3.5):
-        solid(B, x - 0.4, x + 0.4, -8.2, -5.2, 0.003, 0.09, "concrete")
-    B.tag = "lo"
-    open_swatch_uvs(B)
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    shell(K)
+    pv(K)
+    skylights(K)
+    south_wall(K)
+    ends(K)
+    deck(K)
+    return K
 
 
-def open_swatch_uvs(B):
-    """Swatch faces map to one point; spread them 3 px inside the swatch so the QA gate sees UV area."""
-    r = 3 / mk.TRIM["size"][1]
-    for f in B.bm.faces:
-        uvs = [loop[B.uv].uv.copy() for loop in f.loops]
-        if all((u - uvs[0]).length < 1e-6 for u in uvs):
-            for i, loop in enumerate(f.loops):
-                a = 2 * np.pi * i / len(uvs)
-                loop[B.uv].uv = (uvs[0].x + r * np.cos(a), uvs[0].y + r * np.sin(a))
-
-
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
-                         notes="Floor level in the model: deck 0.9 m above ground. See refpack/REFS.md.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  notes="Floor level in the model: deck 0.9 m above ground (z = 0).")
 
 
 if __name__ == "__main__":

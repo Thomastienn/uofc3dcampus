@@ -4,40 +4,38 @@
     51.077,
     -114.136
   ],
-  "height_m": 31.02,
-  "triangles": 6006,
-  "bytes": 155960,
-  "bytes_with_texture": 181972,
-  "draw_calls": 6,
+  "height_m": 25.52,
+  "triangles": 5302,
+  "bytes": 137984,
+  "bytes_with_texture": 153050,
+  "draw_calls": 5,
   "materials": [
     "cf_concrete_grey",
     "cf_glass_clear",
     "cf_glass_dark",
     "cf_pavement",
-    "cf_stucco",
     "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "STR_OUTDOOR_W_md.glb",
-      "triangles": 2568,
-      "bytes": 71748,
-      "bytes_with_texture": 97760,
-      "draw_calls": 6,
+      "triangles": 2140,
+      "bytes": 58912,
+      "bytes_with_texture": 73978,
+      "draw_calls": 5,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_clear",
         "cf_glass_dark",
         "cf_pavement",
-        "cf_stucco",
         "cf_trim_white"
       ]
     },
     "lo": {
       "file": "STR_OUTDOOR_W_lo.glb",
-      "triangles": 1316,
-      "bytes": 39724,
-      "bytes_with_texture": 44494,
+      "triangles": 1176,
+      "bytes": 35324,
+      "bytes_with_texture": 40094,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",
@@ -50,6 +48,6 @@
   "refs": 0,
   "osm": null,
   "name": "Outdoor features (west campus)",
-  "note": "positions from OpenStreetMap and Apple Look Around triangulation; patio layout from a UCalgary news photo (its compass orientation inferred); sources in refs/SOURCES.md",
+  "note": "positions from OpenStreetMap and Apple Look Around triangulation; looks from Google Street View (Jul 2026) and Apple Look Around; mast height from LiDAR; sources in refs/SOURCES.md",
   "credit": "(c) OpenStreetMap contributors"
 }

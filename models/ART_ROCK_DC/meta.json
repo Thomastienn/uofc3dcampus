@@ -4,10 +4,10 @@
     51.0760746,
     -114.1341301
   ],
-  "height_m": 0.55,
-  "triangles": 54,
-  "bytes": 3616,
-  "bytes_with_texture": 163748,
+  "height_m": 0.95,
+  "triangles": 56,
+  "bytes": 3544,
+  "bytes_with_texture": 163676,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,22 +26,22 @@
   "lods": {
     "md": {
       "file": "ART_ROCK_DC_md.glb",
-      "triangles": 54,
-      "bytes": 3620,
-      "bytes_with_texture": 163752,
+      "triangles": 56,
+      "bytes": 3552,
+      "bytes_with_texture": 163684,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_ROCK_DC_lo.glb",
-      "triangles": 54,
-      "bytes": 3620,
-      "bytes_with_texture": 163752,
+      "triangles": 56,
+      "bytes": 3552,
+      "bytes_with_texture": 163684,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "The Rock (painted, Dining Centre)",
-  "note": "at the OSM node; shape from Apple Look Around",
+  "note": "at the OSM node; shape, size and paint from Google Street View (May 2026)",
   "credit": "(c) OpenStreetMap contributors"
 }

@@ -2,35 +2,50 @@
 
 Visual model only; no navigation or routing data was changed. Footprint: OSM way/106778987
 (`refpack/osm.json`), tags `bridge=yes`, `building:min_level=1`, `min_height=3.66`.
+Rebuilt 2026-12-03 from Street View and LiDAR; the 2026-12-02 version was guessed.
 
-This link used to be part of `models/SH`. It was removed there, because SH stands on a lower
-terrain base (-3.9) than EDT (-1.6): the viewer drew the link from y 0.0 to 4.4, cutting
-through EDT's 1-storey annex under it (top y 2.2) and about 1.8 m below the LiDAR roof.
+## References (all view only, seen 2026-12-03)
 
-## Heights (deck-relative; deck = EDT F02 as the viewer draws it, layout.json)
+| Id | Source | Where (lat, lon) | Shows |
+|---|---|---|---|
+| A | Google Street View car, May 2023, pano `fsVjR5Lnv8RtPpj-ZF5tJw`: https://www.google.com/maps/@51.0770042,-114.1256816,3a,70y,10h,98t/data=!3m4!1e1!3m2!1sfsVjR5Lnv8RtPpj-ZF5tJw!2e0 | 51.0770054, -114.125678 (S of the bend) | E-leg S face, middle leg, corner 12, columns, downpipes, beams |
+| B | Google Street View car, May 2023, pano `kBSo_Pho4BA7AqlXvclSXA`: https://www.google.com/maps/@51.0773333,-114.1259706,3a,60y,165h,96t/data=!3m4!1e1!3m2!1skBSo_Pho4BA7AqlXvclSXA!2e0 | 51.0773333, -114.1259706 (N, by EDT) | W-leg N face, EDT join, corner 3, columns |
+| D | UC Geospatial photosphere, Jun 2026, Google Maps | 51.0773992, -114.125621, heading 200 | E-leg N face |
+| E | UC Geospatial photosphere, Jun 2026, Google Maps | 51.0771057, -114.1258188, heading 60 | under the W leg: soffit, portal beams, "MAXIMUM CLEARANCE 3.66 m" sign |
+| F | UC Geospatial photosphere, Jun 2026, Google Maps | 51.0769625, -114.1252691, heading 320 | E leg from the SE, SH join, E-leg columns |
+| S | Esri World Imagery z20 tiles x 191871-191873, y 350681-350683 | - | plan, roof colour, 3 roof hatches |
+| L | NRCan HRDEM 1 m DSM/DTM (local/ground) | - | roof and ground heights |
 
-| Level | z - deck | Source |
+The old notes' pano at 51.07701,-114.12568 heading 330 has no imagery. View-only cmps:
+`renders/view_only/cmp_sv_a2_1.jpg`, `cmp_sv_b2_1.jpg` (`MK_VIEWS=1` renders the matching cameras).
+
+## Heights (frame z; z 0 = viewer terrain at the origin; ground 0 under the W leg, -0.5..-0.7 under the E leg)
+
+| Level | z | Source |
 |---|---|---|
-| Roof | +3.65 | [DSM] NRCan HRDEM 1 m surface, flat bridge roof viewer y 5.9-6.5 over all three legs (LiDAR 2020) |
-| Glazing head | +3.0 | [seen SV May 2023] band 18 : glazing 47 : fascia 12 px, glazing ~2.5 m |
-| Band top | +0.5 | same |
-| Soffit | -0.45 | = top of EDT's annex under the bridge (EDT z 3.8); OSM `min_height=3.66` |
+| Roof | 8.1 (W + middle legs) | [lidar] DSM flat 8.1 |
+| E-leg fall | 0 at the 12-2 line, -0.034 m/m toward SH (-0.54..-0.66 at the SH end) | [lidar] DSM 8.0-8.1 at s 2-4, 7.55 at s 22; SH F02 is lower |
+| Glazing head | 7.5 (dark fascia 0.6 m above) | [seen] A ratios against the 8.1 roof |
+| Sill / dark sill rail | 5.1 / 4.95-5.1 | [seen] A, B |
+| Soffit | 4.2 (concrete band 4.2-4.95) | [seen] A; clear height 3.9 under the W leg fits the posted 3.66 m [seen] E |
+| deck_z in meta | 4.32 = EDT F02 as the viewer draws it | kept for viewer/bake/auditGround.ts, not a measured floor |
 
-## Ends
-
-- **EDT**: the tower wall in the model lies 0.35 m inside the OSM end, so the walls run into it.
-- **SH**: walls run 0.25 m past the OSM end into SH's south-west wall (checked by ray casts).
-  **Unsure:** SH F02 is 0.9 m lower than EDT F02 in the viewer, so the flat deck meets the SH
-  wall above SH F02. The DSM puts SH's real roof at about y 16.2 against 12.4 in the SH model,
-  so the SH model probably stands low on its base; that was not changed here.
-
-## What each part rests on
+## Parts
 
 | Part | Status |
 |---|---|
-| Z-shaped plan, flat grey roof with three small hatches, ends at both walls | [seen] OSM, Esri aerial (view only); hatch positions approximate |
-| Black-framed glazing (~2 m bays), black fascia, light concrete deck band | [seen] Google Street View May 2023, 51.07701,-114.12568 heading 330 (view only) |
-| Thick square concrete pillars (0.8 m): S face of the W leg near EDT, a pair across the W leg, inner bend, SW and NW corners of the SH leg | [seen] same SV; positions from rays off the pano, about +-1 m |
+| Z plan, ends at both walls | [osm] [sat]; EDT wall 0.35 m inside the OSM end, walls run 0.25 m into SH |
+| Tall single panes, no transoms, black frames, ~2 m bays (13 on the E-leg S face, 4 on the middle W face) | [seen] A, B |
+| Opaque dark panel 0.6 m each side of every corner | [seen] A, B |
+| Dark fascia (cf_trim_dark), black frames (cf_mullion_black), light grey concrete band and soffit, grey roof | [seen] A, B (sampled #3A3E44, #121216-#2A2F36, #969084), roof [sat] #B3BDB6 |
+| 12 square 0.5 m concrete columns, aligned with the legs, ~0.45 m inside the faces | [seen] A, B, E, F; positions by rays, +-0.7 m; E-leg N column at s ~23 seen only from F |
+| Concrete beams under the soffit between column pairs across a leg | [seen] A, E; across-leg pairing [inferred] for the E leg |
+| Black downpipes beside 6 columns | [seen] A, B, F |
+| 3 roof hatches | [sat], sizes [inferred] |
+| Left out | clearance sign, Werklund name sign (signage) |
 
-`ref1_aerial_qyd` uses SH's fitted camera moved into this frame; in the winter photo the bridge
-itself is mostly in shadow and behind trees.
+## Credits
+
+Google Street View imagery (c) Google, May 2023; UC Geospatial photospheres via Google Maps, Jun 2026;
+Esri World Imagery (c) Esri and its providers; NRCan HRDEM, Open Government Licence - Canada;
+OpenStreetMap contributors, ODbL. Aerial ref1: Qyd, CC BY 2.5 (refs/SOURCES.md).

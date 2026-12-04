@@ -4,10 +4,10 @@
     51.0771925,
     -114.1257113
   ],
-  "height_m": 8.32,
-  "triangles": 916,
-  "bytes": 23120,
-  "bytes_with_texture": 40854,
+  "height_m": 8.45,
+  "triangles": 1068,
+  "bytes": 27336,
+  "bytes_with_texture": 45070,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "BR_EDT_SH_md.glb",
-      "triangles": 856,
-      "bytes": 21612,
-      "bytes_with_texture": 39346,
+      "triangles": 960,
+      "bytes": 25044,
+      "bytes_with_texture": 42778,
       "draw_calls": 6,
       "materials": [
         "cf_concrete_grey",
@@ -35,9 +35,9 @@
     },
     "lo": {
       "file": "BR_EDT_SH_lo.glb",
-      "triangles": 96,
-      "bytes": 6308,
-      "bytes_with_texture": 16954,
+      "triangles": 180,
+      "bytes": 8380,
+      "bytes_with_texture": 19026,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
@@ -55,9 +55,9 @@
     "SH": "02 (SH F02 is 0.9 m lower in the viewer: the deck meets the SH wall above it, see REFS)"
   },
   "levels": {
-    "soffit_z": 3.87,
+    "soffit_z": 4.2,
     "deck_z": 4.32,
-    "roof_z": 7.97,
+    "roof_z": 8.1,
     "viewer_ground_y_at_origin": -1.72
   }
 }

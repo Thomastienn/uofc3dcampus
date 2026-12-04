@@ -1,18 +1,20 @@
 # ART_KNA_DINO reference pack: dinosaur statue at the Kinesiology entrance
 
-Tags: [osm] from OpenStreetMap, [seen] in a photo or aerial, [inferred] deduced, not seen. Sources:
-`../refs/SOURCES.md`.
+Tags: [osm] from OpenStreetMap, [seen] in a photo or pano, [inferred] deduced, not seen. Sources:
+`../refs/SOURCES.md`. Credits: University of Calgary (photos), UC Geospatial (Street View panos),
+OpenStreetMap contributors.
 
-The statue is in all three photos (2015, 2019, 2025), so it is a permanent fixture. It is not in
-OpenStreetMap. No public page found names it, its maker or its date. The red and yellow T. rex
-matches the Dinos athletics colours [inferred].
+The statue is in photos from 2015, 2019 and 2025 and in two 2026 panos, so it is a permanent fixture. It is
+not in OpenStreetMap. No public page found names it, its maker or its date.
 
 | Item | Value | Source |
 |---|---|---|
-| Position | 51.0774258, -114.1324377: north-west of the entrance arch, about 1 m out from the glass, under the crabapple | [seen] IMG_0252: a camera fitted to the bike stand feet (residual about 1 px) projects the base onto the paving; about 1.5 m |
-| Height | 2.25 m to the top of the head | [seen] same fit gives 2.28 m |
-| Heading | nose 20 deg east of north | [seen] by eye across the three photos and the May 2014 Street View (pano 51.0773979,-114.1322804, heading 283) |
-| Colour | red body; yellow belly from the jaw to under the tail; white teeth and eyes | [seen] |
-| Pose | near-upright smooth body, big round head, jaw open with a white tooth row, thick thighs, three white toe claws, short arms; tail sweeps down and curls along the ground round the far side, tip beside the feet | [seen] 2014 SV; the far side [inferred] |
-| Base | low round pale concrete pad, about 1.56 m across, 0.12 m high | [seen] 2014 SV; size [inferred] |
-| Plaque | thin post with a tilted pale panel on the plaza side; its text is not modelled | [seen] |
+| Position | 51.0774258, -114.1324377: north-west of the entrance, about 1 m out from the glass wall | [seen] photos and panos; wall [osm] |
+| Heading | faces 60 deg (north-east), away from the glass wall | [seen] front-on from the NE pano; [osm] wall bearing 150.6 |
+| Height | about 2.1 m from the base top to the top of the head; base 0.12 m | [seen] NE pano (410 px at 14.9 m), checked against the plaque in the 2019 photo |
+| Material, colour | glossy painted fibreglass: red body, yellow stripe from throat to groin, yellow under the tail, white teeth and eyes, black pupils | [seen]; colours sampled from IMG_0252 |
+| Pose | cartoon T. rex, torso leaning about 45 deg, thick neck, big boxy head, jaw open with upper and lower tooth rows, brow bumps, small arms held forward, massive haunches, legs splayed, three white toe claws per foot | [seen] |
+| Tail | goes down behind, curls round the statue's left side along the ground, tip rises beside the left foot | [seen] 2015 and 2019 photos |
+| Base | low irregular round pale concrete pad, about 1.5 m across, 0.12 m high | [seen]; size [inferred] from the feet |
+| Plaque | grey tilted panel on a thin post in front of the belly; text not modelled | [seen]; text unreadable |
+| Body width | torso narrower than deep (about 0.4 m) | [seen] NE pano front view |

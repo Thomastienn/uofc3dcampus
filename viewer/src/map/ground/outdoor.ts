@@ -58,6 +58,8 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "lounger", at: [51.0777176, -114.1242189], dir: 149 },
   // Lot 32's pay station on its OSM footprint way/1353419647 (the brown hut by Collegiate Blvd is in models/STR_OUTDOOR_W)
   { kind: "pay_shelter", at: [51.076583, -114.123007], dir: 128 },
+  // Lot 11's pay station, same design, on its OSM footprint way/1353419628 (Street View Jul 2026)
+  { kind: "pay_shelter", at: [51.079041, -114.135603], dir: 252 },
   ...UC_RACKS.map((at) => ({ kind: "bike_rack", at, dir: null })),
 ];
 

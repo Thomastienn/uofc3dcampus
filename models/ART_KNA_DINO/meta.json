@@ -4,10 +4,10 @@
     51.0774258,
     -114.1324377
   ],
-  "height_m": 1.96,
-  "triangles": 7416,
-  "bytes": 180400,
-  "bytes_with_texture": 340532,
+  "height_m": 1.89,
+  "triangles": 4980,
+  "bytes": 121128,
+  "bytes_with_texture": 281260,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,21 +26,21 @@
   "lods": {
     "md": {
       "file": "ART_KNA_DINO_md.glb",
-      "triangles": 3892,
-      "bytes": 103604,
-      "bytes_with_texture": 263736,
+      "triangles": 2756,
+      "bytes": 73228,
+      "bytes_with_texture": 233360,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_KNA_DINO_lo.glb",
-      "triangles": 1652,
-      "bytes": 49740,
-      "bytes_with_texture": 209872,
+      "triangles": 1176,
+      "bytes": 36116,
+      "bytes_with_texture": 196248,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "Dinosaur statue (Kinesiology entrance)",
-  "note": "position from a 2025 UCalgary photo fitted to the paving, about 1.5 m"
+  "note": "position from photos and the OSM wall 1.4 m south-west, about 1 m"
 }
