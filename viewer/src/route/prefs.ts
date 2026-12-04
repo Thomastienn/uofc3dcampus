@@ -19,8 +19,8 @@ export const BEST: Prefs = { outdoor: 0, stairs: 0, rooms: Infinity };
 export const PRESETS: { id: string; label: string; prefs: Prefs }[] = [
   { id: "best", label: "Best", prefs: BEST },
   { id: "warm", label: "Indoors", prefs: { ...BEST, outdoor: toK(0.75) } },
-  { id: "easy", label: "Easy", prefs: { ...BEST, stairs: toK(0.75) } },
-  { id: "stepfree", label: "Step-free", prefs: { ...BEST, stairs: Infinity } },
+  { id: "easy", label: "Fewer stairs", prefs: { ...BEST, stairs: toK(0.75) } },
+  { id: "stepfree", label: "Accessible", prefs: { ...BEST, stairs: Infinity } },
 ];
 /** The preset these Prefs are, or "custom". */
 export const presetOf = (p: Prefs) =>
@@ -40,7 +40,7 @@ export const roomsSay = (k: number) =>
     : `Stays in corridors, even when that's up to ${times(1 + k)} longer`;
 /** Stairs slider in words: what a floor of them is worth in walking (nav.ts prices a 4 m storey at 12 m). */
 export const stairsSay = (k: number) =>
-  k === Infinity ? "Never takes stairs (step-free)"
+  k === Infinity ? "Never takes stairs or steps"
     : k < 0.05 ? "No preference: stairs when shorter"
     : `Takes stairs only if they save ${Math.round(12 * (1 + k))} m of walking a floor`;
 
