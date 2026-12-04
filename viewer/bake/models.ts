@@ -64,8 +64,14 @@ for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
     for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}${fam}/${kind}${t}.glb`), tiers.push(`/models/${fam}/${kind}${t}.glb`);
   }
 }
-// the buses life/movers/buses.ts drives (models/_vehicles/build_bus.py): full tier only (movers show on high), kept out of variants.json so parked cars skip them
-for (const b of ["city_bus", "city_bus_max"]) copyGlb(`${MODELS}_vehicles/${b}.glb`);
+// the buses life/movers/buses.ts drives (models/_vehicles/build_bus.py): the kinds and sign panels of buses.json at three tiers,
+// kept out of variants.json so parked cars skip them
+const buses = `${MODELS}_vehicles/buses.json`;
+copy.add(buses);
+for (const kind of Object.keys((JSON.parse(readFileSync(buses, "utf8")) as { kinds: object }).kinds)) {
+  copyGlb(`${MODELS}_vehicles/${kind}.glb`);
+  for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}_vehicles/${kind}${t}.glb`), tiers.push(`/models/_vehicles/${kind}${t}.glb`);
+}
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

@@ -24,8 +24,23 @@ const OTHER = [30, 30, 30, 30, 30, 30, 30];
 /** Twice real life, so buses are seen. */
 export const BUSIER = 2;
 
-/** The route number a bus shows: MAX Orange is 303. */
-export const routeNumber = (ref: string) => (ref === "MO" ? "303" : ref);
+/** Which buses (models/_vehicles/buses.json kinds) a route runs, by share: Calgary Transit's active 40 ft fleet as seen in service
+ *  in Nov 2026 (transit55.ca: about 347 Nova LFS CNG, 137 Xcelsior XD40, 122 D40LF and D40LFR, 87 Nova LFS diesel). MAX Orange
+ *  runs XD60 artics and Nova CNGs; 40 sometimes a community shuttle.
+ *  shortcut: one city-wide mix; garages run their own models on their own routes, so a per-route roster would be truer */
+const FLEET: Record<string, [string, number][]> = {
+  all: [["bus_nova_cng", 347], ["bus_xd40", 137], ["bus_d40lf", 122], ["bus_nova", 87]],
+  MO: [["bus_xd60_front", 60], ["bus_nova_cng", 40]],
+  "40": [["bus_nova_cng", 50], ["bus_xd40", 20], ["bus_arboc", 30]],
+};
+
+/** The bus kind ref's u-th bus is (u in 0..1, spread evenly over its buses). */
+export function busKind(ref: string, u: number) {
+  const mix = FLEET[ref] ?? FLEET.all, sum = mix.reduce((n, [, w]) => n + w, 0);
+  let x = u * sum;
+  for (const [kind, w] of mix) if ((x -= w) < 0) return kind;
+  return mix[mix.length - 1][0];
+}
 
 /** Which HEADWAY column runs at date (local time), or -1: no service 1:00 to 5:00.
  *  shortcut: statutory holidays run as weekdays; a holiday list would give them the Sunday column */
