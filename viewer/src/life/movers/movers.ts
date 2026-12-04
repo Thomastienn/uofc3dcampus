@@ -5,9 +5,9 @@ import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 
 /** A group in kind's part (stage.ts), shown only from st.animate while that part shows, and hidden on every level change until the
- *  next frame. Where the scene holds still (dt 0) it stands frozen, or hides if `holds` is false. step(t, dt) moves it each frame it
+ *  next frame. Where the scene holds still (dt 0) it stands frozen. step(t, dt) moves it each frame it
  *  shows; show(on) hears each switch. */
-export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number) => void, show?: (on: boolean) => void, holds = true) {
+export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number) => void, show?: (on: boolean) => void) {
   const g = new THREE.Group();
   g.visible = false;
   const part = st.part(kind);
@@ -17,7 +17,7 @@ export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number)
     g.visible = on;
     show?.(on);
   };
-  st.animate((t, dt) => (set(part.visible && (holds || dt > 0)), g.visible && step(t, dt)));
+  st.animate((t, dt) => (set(part.visible), g.visible && step(t, dt)));
   st.onLevel(() => set(false));
   return g;
 }
