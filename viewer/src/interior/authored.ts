@@ -38,6 +38,8 @@ export interface InteriorFile { area: string; places: AuthoredPlace[] }
 /** Footprint of a model in its own frame: x and z bounds, m. */
 export type Bounds = { min: number[]; max: number[] };
 
+/** Lowest top (m) an item may have: campus/plans.ts lays the selected floor's plan, opaque room fills, at y 0.12. */
+export const MIN_TOP = 0.14;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const rad = (deg = 0) => (deg * Math.PI) / 180;
 const area = (r: Point[]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0)) / 2;
@@ -101,7 +103,8 @@ export function footprint(it: AuthoredItem, f: RoomFrame, b: Bounds): Point[][] 
   });
 }
 
-/** Props of the entries on this floor, and warnings for items whose footprint leaves their room (unless loose). */
+/** Props of the entries on this floor, and warnings for items whose footprint leaves their room (unless loose) or whose top
+ *  stays under the plan overlay (MIN_TOP). */
 export function authoredProps(floor: Floor, x: Xform, entries: AuthoredPlace[], places: Map<string, Place>, models: Map<string, Bounds>) {
   const props: Prop[] = [], warnings: string[] = [];
   for (const e of entries.filter((e) => floorOf(e, places) === floor.id)) {
@@ -111,6 +114,8 @@ export function authoredProps(floor: Floor, x: Xform, entries: AuthoredPlace[], 
       const [wx, wz] = toFrame(f, it.x, it.z), b = models.get(it.model);
       if (room && b && !it.loose && footprint(it, f, b).some((c) => c.some((q) => !inside(q, room.poly))))
         warnings.push(`${e.id} item ${i} ${it.model} at (${it.x}, ${it.z}): leaves room ${room.s.label ?? room.s.id} (fix, or mark loose)`);
+      const top = b && (it.y ?? 0) + (it.h ?? 1) * b.max[1];
+      if (top !== undefined && top < MIN_TOP) warnings.push(`${e.id} item ${i} ${it.model}: top ${r2(top)} m is hidden under the plan overlay (raise to >= ${MIN_TOP})`);
       const o: ItemProp = { kind: "item", model: it.model, x: r2(wx), z: r2(wz), rot: Math.round(rad(f.rot + (it.rot ?? 0)) * 1000) / 1000 };
       for (const k of ["y", "w", "h", "d", "c", "n", "step"] as const) if (it[k] !== undefined) Object.assign(o, { [k]: it[k] });
       props.push(o);

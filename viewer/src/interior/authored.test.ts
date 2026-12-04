@@ -51,3 +51,10 @@ test("an item leaving its room is warned about unless loose; other floors' entri
   assert.deepEqual(authoredProps(floor, x, [{ ...out, items: [{ ...out.items[0], loose: true }] }], places, models).warnings, []);
   assert.deepEqual(authoredProps(floor, x, [{ ...out, floor: "X/F02" }], places, models).props, []);
 });
+
+test("an item whose top stays under the plan overlay is warned about", () => {
+  const paint = new Map<string, Bounds>([["paint", { min: [-0.5, 0, -0.5], max: [0.5, 1, 0.5] }]]);
+  const flat = (y: number, h: number) => authoredProps(floor, x, [entry({ items: [{ model: "paint", x: 5, z: 3, y, h }] })], places, paint).warnings;
+  assert.match(flat(0, 0.1)[0], /hidden under the plan overlay/);
+  assert.deepEqual(flat(0.1, 0.04), []);
+});
