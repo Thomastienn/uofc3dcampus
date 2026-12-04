@@ -725,6 +725,307 @@
           "c": "#35211B"
         }
       ]
+    },
+    {
+      "id": "td-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcrFNZNWWRU0IK9jZowOmrh_aaSSINkBllIF2f6vTFcIi-bSHjjFzQz8VCMA-g-vpp2pKvYZttXvvKEnAcMbe3iXYAfijZgfhMgZO05ku8HXOWx2LfQgBYN8zXm16GPXLYUe03iSw",
+          "shows": "Google Maps cover photo of the TD ATMs (MacHall): two light grey free-standing ATMs side by side against the wall, a green TD Canada Trust board on the wall above each (Google Maps contributor)"
+        }
+      ],
+      "notes": "Two machines as in the photo, about 1.2 m apart, centred on the place point (x 2.45). Exact spot along the corridor wall approximate. Left out: the bins next to them.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": 1.85,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "mh_atm",
+          "x": 3.05,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 1.85,
+          "z": 0.03,
+          "rot": 0,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.6,
+          "d": 0.04,
+          "c": "#2C8C3C",
+          "note": "green TD board"
+        },
+        {
+          "model": "paint",
+          "x": 3.05,
+          "z": 0.03,
+          "rot": 0,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.6,
+          "d": 0.04,
+          "c": "#2C8C3C",
+          "note": "green TD board"
+        }
+      ],
+      "signs": [
+        {
+          "text": "TD Canada Trust",
+          "x": 1.85,
+          "z": 0.06,
+          "rot": 0,
+          "y": 1.92,
+          "w": 0.75,
+          "c": "#2C8C3C"
+        },
+        {
+          "text": "TD Canada Trust",
+          "x": 3.05,
+          "z": 0.06,
+          "rot": 0,
+          "y": 1.92,
+          "w": 0.75,
+          "c": "#2C8C3C"
+        }
+      ]
+    },
+    {
+      "id": "cibc-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe9Ai7sxV7dKgq7cPODXMhQB1ZntafYR5nctst8YtD37l-rs2uYgiVUwzhzQXdHR5UjS-Js7sDzRmH14OKNu59wB0zLHMZ_gOgqlTcALV1AD4mhpPzQfKhKez7CXwc30y-Cg8rqMQ",
+          "shows": "Google Maps cover photo of the CIBC ATM (MacHall corridor), at an angle down the corridor: one free-standing ATM against the wall with a red lit CIBC header box on top (Google Maps contributor)"
+        }
+      ],
+      "notes": "One machine at the place point. The other ATM in the foreground of the photo has no readable bank name, so it is not authored.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": 0.17,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 0.17,
+          "z": 0.4,
+          "rot": 0,
+          "y": 1.67,
+          "w": 0.7,
+          "h": 0.45,
+          "d": 0.6,
+          "c": "#B0262C",
+          "note": "red lit CIBC header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "CIBC",
+          "x": 0.17,
+          "z": 0.71,
+          "rot": 0,
+          "y": 1.75,
+          "w": 0.5,
+          "c": "#B0262C"
+        }
+      ]
+    },
+    {
+      "id": "rbc-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf9FRLDs6raymt0WUcpinV3GYLFOvb8GGk2_0o_zp90jgxebwVsuUaOJboxfuW4AegyFXmCGBxikz6b-laeMeu1PKi0yfAUolOmvD4eKo9w7iNiSxxbbZInioWv4BYJsfDPSB4",
+          "shows": "Google Maps cover photo of the RBC ATM (MacHall): one free-standing navy kiosk with a lit ATM header box on top (Google Maps contributor)"
+        }
+      ],
+      "notes": "One navy kiosk at the place point, against the corridor wall (spot approximate). Body tinted navy. Left out: bins and the laundry rack in the photo.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": -4.7,
+          "z": 0.47,
+          "rot": 0,
+          "note": "navy ATM kiosk",
+          "c": "#6C7AA8"
+        },
+        {
+          "model": "paint",
+          "x": -4.7,
+          "z": 0.4,
+          "rot": 0,
+          "y": 1.67,
+          "w": 0.7,
+          "h": 0.45,
+          "d": 0.6,
+          "c": "#1D2C5E",
+          "note": "navy lit ATM header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "ATM",
+          "x": -4.7,
+          "z": 0.71,
+          "rot": 0,
+          "y": 1.75,
+          "w": 0.45,
+          "c": "#1D2C5E"
+        },
+        {
+          "text": "RBC Royal Bank",
+          "x": -4.7,
+          "z": 0.79,
+          "rot": 0,
+          "y": 0.45,
+          "w": 0.5,
+          "c": "#1D2C5E"
+        }
+      ]
+    },
+    {
+      "id": "bmo-atm-msc",
+      "frame": {
+        "origin": [
+          -153.3,
+          -38.1
+        ],
+        "rot": 29.4
+      },
+      "room": "180Y",
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfvtFwK9UFkopdYmWIUrZf6Iq7VuJEuTwY9RtunF2uZTgMB-cxL-c64iiXWRuPzXl-bn54Il1jdV1K3Hd3g81CxsdyJ9kQ1lC6KHiAMz8kfeET7aeJqY3XnRcEl78HYfPdwOJX4",
+          "shows": "Google Maps cover photo of two BMO ATMs (plus code 3VH9+76, which lands next to the MSC level 1 point, not MacHall): two ATMs set into a blue wall surround, a white lit BMO header over each, wood posts between (Google Maps contributor)"
+        }
+      ],
+      "notes": "Frame x along the plan wall of room 174, machines face 180Y (-z). Blue surround drawn as a box in front of the wall (the machines are set into it in the photo); bay width 1.1 m from the photo, position along the wall approximate. The machines are loose: in the photo they go through the wall, so their backs leave 180Y.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0,
+          "z": -0.3,
+          "rot": 180,
+          "y": 0,
+          "w": 2.3,
+          "h": 2.2,
+          "d": 0.5,
+          "c": "#1F4FA0",
+          "note": "blue wall surround"
+        },
+        {
+          "model": "mh_atm",
+          "x": -0.55,
+          "z": -0.27,
+          "rot": 180,
+          "loose": true,
+          "note": "machine set into the surround"
+        },
+        {
+          "model": "mh_atm",
+          "x": 0.55,
+          "z": -0.27,
+          "rot": 180,
+          "loose": true,
+          "note": "machine set into the surround"
+        },
+        {
+          "model": "paint",
+          "x": -0.55,
+          "z": -0.59,
+          "rot": 180,
+          "y": 0,
+          "w": 0.9,
+          "h": 0.9,
+          "d": 0.04,
+          "c": "#1F4FA0",
+          "note": "blue panel under the machine"
+        },
+        {
+          "model": "paint",
+          "x": 0.55,
+          "z": -0.59,
+          "rot": 180,
+          "y": 0,
+          "w": 0.9,
+          "h": 0.9,
+          "d": 0.04,
+          "c": "#1F4FA0",
+          "note": "blue panel under the machine"
+        },
+        {
+          "model": "paint",
+          "x": -0.55,
+          "z": -0.57,
+          "rot": 180,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.5,
+          "d": 0.04,
+          "c": "#F2F2EE",
+          "note": "white lit header"
+        },
+        {
+          "model": "paint",
+          "x": 0.55,
+          "z": -0.57,
+          "rot": 180,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.5,
+          "d": 0.04,
+          "c": "#F2F2EE",
+          "note": "white lit header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "BMO",
+          "x": -0.55,
+          "z": -0.6,
+          "rot": 180,
+          "y": 2.05,
+          "w": 0.6,
+          "c": "#F2F2EE"
+        },
+        {
+          "text": "BMO",
+          "x": 0.55,
+          "z": -0.6,
+          "rot": 180,
+          "y": 2.05,
+          "w": 0.6,
+          "c": "#F2F2EE"
+        }
+      ]
     }
   ]
 }
