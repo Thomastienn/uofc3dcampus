@@ -50,8 +50,6 @@ export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
   loading: string;
-  /** Buildings loaded of total while the campus starts (total 0 before the list is in); null once they are all in. */
-  boot: { done: number; total: number } | null;
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
@@ -121,7 +119,6 @@ export interface Actions {
 
 let state: UIState = {
   loading: "",
-  boot: { done: 0, total: 0 },
   error: "",
   buildings: [],
   building: null,

@@ -35,6 +35,8 @@ import { stat } from "./analytics";
 import { presetOf } from "./route/prefs";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import "./style.css";
+import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
+import { boot } from "./boot";
 import "./map/places.css";
 
 interface Layout {
@@ -285,14 +287,14 @@ async function main() {
       console.error(b.id, err); // one bad file must not stop the campus from loading
     }
     redraw(); // also on failure: its ground patches may be in
-    ui.set({ boot: { done: ++done, total: entries.length } });
+    boot.progress(++done, entries.length);
   });
-  ui.set({ boot: { done, total: entries.length } });
+  boot.progress(done, entries.length);
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
+  setTimeout(boot.done, 20_000); // the loader also waits for the models, but never blocks a slow network forever
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
-  ui.set({ boot: null });
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
@@ -333,4 +335,4 @@ bind({
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });
-main().then(st.measure, (e) => (console.error(e), ui.set({ boot: null, error: `The campus failed to load: ${e}` })));
+main().then(() => (boot.done(), st.measure()), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` })));
