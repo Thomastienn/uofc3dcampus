@@ -12,7 +12,8 @@ Marks: **[seen]** = visible in a listed photo (all view-only, see `../refs/SOURC
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/990520245
 (51.0767346, -114.1246649). `build.py` works in a local frame: a = along the long axis
 (N -> S, unit (0.4904, -0.8714)), e = across it (W -> E, unit (0.8714, 0.4904)).
-Footprint: a -41.3..32.7, e -24.6..22.3 (about 74 x 47 m). z = 0 = F1 floor = the east plaza.
+Footprint: a -41.3..32.7, e -24.6..22.3 (about 74 x 47 m). z = 0 = F1 floor = the W ground, flush with SH 01 (viewer base -2.3).
+The E plaza is one storey up at E0 = 3.8 (2026 fix; the frame before that put z 0 on the E plaza).
 
 ## Photos
 
@@ -31,8 +32,8 @@ within 400 m, all 2016-2018, before construction). All references are view-only:
 Street View panoramas (model frame x, y; heading): m1 (24.4, 19.3) under the E colonnade,
 too close to use; m2 (56.0, 34.4; 235) E face from the NE; m3 (-41.1, -23.7; 60) W face;
 m4 (32.1, -61.0; 330) S face. Comparisons (view-only): `renders/view_only/cmp_m2.jpg`,
-`cmp_m3.jpg`, `cmp_m4.jpg`. The m3 camera sits at z 0.3, not ground + 2.5 (-1.3), because
-the render ground plane is at z 0.
+`cmp_m3.jpg`, `cmp_m4.jpg`. Cameras sit about 2.5 m above the local ground: m2 6.3 (E plaza),
+m3 2.5 (W road), m4 4.5 (S street).
 
 ## Placement
 
@@ -60,21 +61,30 @@ vertical principal point and the unknown heights as extra parameters (plan point
 | TM-1 (S, frontal) | 11 | 6.7 | 15.1 (box), tower ground 1.8 m lower | 7.3 |
 | DSAI W (frontal) | 6 (W face ends, NW block edge) | 0.1 | 19.2 above the W ground | - |
 
-Adopted: storeys Z = 0 / 3.7 / 7.4 / 10.9 / 14.4 (roof), parapet 1.0 to 15.4 [seen].
-Ground falls from the E plaza (0) to about -1.9 at the SW tower and -3.8 along the W face;
-the walls run down to z = -3.8 (hidden below the viewer's ground on the E side). The W
-ground level rests on one photo and is the least certain number here.
+Adopted: storeys Z = E0 + 0 / 3.7 / 7.4 / 10.9 / 14.4 (roof), with E0 = 3.8, parapet 1.0 to
+19.2 [seen]. Ground falls from the E plaza (3.8) to about 2 at the SW tower and 0 along the
+W face. The W ground is at z 0: the W face has a walk-out lower storey with doors at grade
+[m3], and the flush join to SH 01 (doors at viewer -2.3 = z 0) agrees. SH F02 (+4.0) matches
+the E plaza. Walls and columns run down to z = -3.8 (FOOT) because the viewer terrain still
+shows the 2020 LiDAR construction dig (DTM -4.9..-5.1 datum at the E columns, about -2.8..-0.5
+inside the footprint). The E side has a terracotta plinth from -3.8 to E0 [TM-1 S photo].
+
+Ground check (gfcheck, 2026): the 48 old model-fault floats (max gap 2.17 m) were all the
+bases of E colonnade columns a = -7.5/-16.5/-25.5, which ended at -0.5 above the dig.
+They are dig artefacts: the real plaza is at the column base level. The columns now run
+to FOOT, so modelFault = 0.
 
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
-| Storeys | 4 above the E plaza | [seen] |
-| Roof / parapet | flat, 14.4 m, parapet to 15.4 m | [seen] satellite + photo fits |
+| Storeys | 4 above the E plaza; W walk-out storey below the fins | [seen] |
+| SW covered passage | F1 recess a 12..27.95, e -24.6..-17.72, cedar soffit at z 2.9 (2.9 m clear), glass entrance wall facing W, terracotta N end, 2 white columns 9 m apart on the W line. Carries OSM covered footways 1303967831 / 1353551627 | [seen] m3 (recess, columns, soffit, doors), m4 (people under the SW strip); N end and door layout [inferred] |
+| Roof / parapet | flat, 14.4 m above the E plaza (z 18.2), parapet to z 19.2 | [seen] satellite + photo fits |
 | F3-F4 box | full footprint, overhangs the E colonnade and the SE corner by ~3.5 m | [seen] E, S, SE |
 | E colonnade | F1-F2 glazing recessed to e = 18.5; columns at e = 21.4, a = 28.5 - 9k (7) | [seen] E (bays match TM-F to 2 px) |
 | SE overhang | F1-F2 recessed to a = 28.6 under the box (e 8-22) | [seen] S, SE |
-| W face | flush; fins from z -0.9 to the parapet (sage-grey in m3, gold in the DSAI winter photo), dark recessed glazing below | [seen] W, m3 |
+| W face | flush; fins from z 2.9 (E0 - 0.9) to the parapet (sage-grey in m3, gold in the DSAI winter photo), dark recessed glazing below | [seen] W, m3 |
 | NW block | terracotta, a < -31.8 on the W face, full height | [seen] W |
 | SW tower | OSM bump a 28-32.7, e -17.7..-7, full height, dark terracotta, sign | [seen] S, SE |
 | Atrium monitors | 5 north-light sawtooths, 9.5 x 12 m, a -37.5..10, e -2.5..9.5 | plan [seen] satellite; peak 2.6 m above roof [inferred]: not seen over the parapet in any ground photo |
