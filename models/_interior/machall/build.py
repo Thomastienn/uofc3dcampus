@@ -2,13 +2,15 @@
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/path/models/_interior/machall/build.py
 
-Only the fixtures the photos show and that paint boxes cannot draw: glass food cases, a steam table, ATMs, bar stools.
+Only the fixtures the photos show and that paint boxes cannot draw: glass food cases, a steam table, ATMs, bar stools,
+backless high stools.
 Counters, walls, fascias and menu screens are "paint" boxes in the JSON, coloured per outlet. Drink coolers reuse
 food_other's qe_fridge (same black glass-door cooler). Colours sampled from the photos (magick -crop ... -scale 1x1).
 Same frame and pipeline as ../build_interior.py (+X across, -Y front, +Z up, origin on the floor).
 Writes <name>.glb here, machall.blend (all models laid out for hand editing; a rebuild overwrites it) and renders/.
 """
 
+import math
 import os
 import sys
 
@@ -27,6 +29,8 @@ PALETTE = {
     "mh_atm": "C9CCCE",      # ATM fascia (TD / BMO photos, light grey steel)
     "mh_screen": "1F3A55",   # ATM / card reader screens
     "mh_stool": "2E2C2B",    # Last Defence Lounge bar stools (photo 2B2A29)
+    "mh_hframe": "E6E4DF",   # RBC On Campus high stool frame (white; legs too thin to sample cleanly)
+    "mh_hseat": "575D68",    # RBC On Campus high stool seat (photo 575D68)
 }
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
 FOOD = ("mh_food", "mh_greens", "mh_pastry")
@@ -97,7 +101,24 @@ def mh_stool(M):
     M.box(-0.19, 0.19, 0.17, 0.2, 0.78, 1.05, "mh_stool")                        # back
 
 
-MODELS = (mh_case_top, mh_case_tall, mh_hotwell, mh_atm, mh_stool)
+def mh_hstool(M):
+    """Backless high stool, 0.4 x 0.4 x 0.75: white frame (tint it per place), four legs, foot ring, round grey seat."""
+    for x in (-0.13, 0.11):   # legs inside the seat octagon (apothem 0.185) so their tops touch it
+        for y in (-0.13, 0.11):
+            M.box(x, x + 0.02, y, y + 0.02, 0, 0.7, "mh_hframe", skip=("-z", "+z"))
+    M.box(-0.11, 0.11, -0.13, -0.11, 0.28, 0.3, "mh_hframe", skip=("-x", "+x"))   # foot ring, ends glued to the legs
+    M.box(-0.11, 0.11, 0.11, 0.13, 0.28, 0.3, "mh_hframe", skip=("-x", "+x"))
+    M.box(-0.13, -0.11, -0.11, 0.11, 0.28, 0.3, "mh_hframe", skip=("-y", "+y"))
+    M.box(0.11, 0.13, -0.11, 0.11, 0.28, 0.3, "mh_hframe", skip=("-y", "+y"))
+    ring = [(0.2 * math.cos(math.pi * (2 * i + 1) / 8), 0.2 * math.sin(math.pi * (2 * i + 1) / 8)) for i in range(8)]
+    M.face([(x, y, 0.75) for x, y in ring], "mh_hseat", (0, 0, 1))
+    M.face([(x, y, 0.7) for x, y in ring], "mh_hseat", (0, 0, -1))
+    for i in range(8):
+        (x0, y0), (x1, y1) = ring[i], ring[(i + 1) % 8]
+        M.face([(x0, y0, 0.7), (x1, y1, 0.7), (x1, y1, 0.75), (x0, y0, 0.75)], "mh_hseat", (x0 + x1, y0 + y1, 0))
+
+
+MODELS = (mh_case_top, mh_case_tall, mh_hotwell, mh_atm, mh_stool, mh_hstool)
 
 
 def main():
@@ -115,7 +136,7 @@ def main():
         stats[build.__name__] = bi.check(path)
         objs.append(obj)
     for i, obj in enumerate(objs):
-        obj.location = (i * 1.8 - 3.6, 0, 0)
+        obj.location = (i * 1.8 - 4.5, 0, 0)
     scene = bpy.context.scene
     scene.render.resolution_x, scene.render.resolution_y = 900, 500
     bi.render(cam, os.path.join(HERE, "renders", "machall.png"), (-3.5, -8, 3.0), (0, 0, 0.8), lens=35)

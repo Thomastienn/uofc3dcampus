@@ -1731,6 +1731,528 @@
           "c": "#D9A72A"
         }
       ]
+    },
+    {
+      "id": "jugo-juice-mh",
+      "frame": {
+        "origin": [
+          -42,
+          -86.59
+        ],
+        "rot": 0
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_ZTaG16S1tzzq_KAGFZGeRoBHJrf75dbM_8hlVB8I3slpYXFHsFgtKPYNldXAuIwqqt3GkojaW8dvkiEC-0Q3W12t1KryHRzRFT3eNWj4sL6AcLIyDYHqYJGfvPMd4oqU1SwumzcUdctd",
+          "shows": "Google Maps photo of Jugo Juice (MacHall level 1), straight on from the corridor: orange fascia with purple JUGO JUICE letters, counter of terrazzo-look and dark wood panels, a lit grab-and-go case with a black base left of centre, three blue menu screens, a steel two-door fridge and the blender counter behind (Google Maps contributor)"
+        }
+      ],
+      "notes": "Straight-on photo; parts placed at their fractions of the opening over the plan's 3.9 m front (the photo, scaled from the 0.95 m counter, suggests a wider opening, so widths are approximate). Depths behind the counter approximate. Left out: blenders, cups, the till, menu content, colour tiles on the side wall.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.695,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.41,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#5B3C20",
+          "note": "terrazzo-look counter panel"
+        },
+        {
+          "model": "paint",
+          "x": 1.335,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.31,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#3A200E",
+          "note": "dark wood counter panel"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 0.705,
+          "z": 0.45,
+          "rot": 180,
+          "w": 0.94,
+          "h": 1.1,
+          "note": "lit grab-and-go case"
+        },
+        {
+          "model": "paint",
+          "x": -0.255,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.93,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#3A200E",
+          "note": "dark wood counter panel"
+        },
+        {
+          "model": "paint",
+          "x": -1.23,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.02,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#5B3C20",
+          "note": "terrazzo-look counter panel"
+        },
+        {
+          "model": "paint",
+          "x": 0.08,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 3.64,
+          "h": 0.04,
+          "d": 0.62,
+          "c": "#3A3634",
+          "note": "dark counter top"
+        },
+        {
+          "model": "paint",
+          "x": 0.76,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.34,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.07,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 2.0,
+          "rot": 180,
+          "y": 0,
+          "w": 0.48,
+          "h": 1.97,
+          "d": 0.7,
+          "c": "#5F5B5C",
+          "note": "steel two-door fridge"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 0.08,
+          "rot": 180,
+          "y": 2.05,
+          "w": 3.9,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#76400C",
+          "note": "orange fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "JUGO JUICE",
+          "x": -0.01,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.2,
+          "w": 1.9,
+          "c": "#3E2466"
+        }
+      ]
+    },
+    {
+      "id": "rbc-on-campus-msc",
+      "frame": {
+        "origin": [
+          -100.88,
+          -61.01
+        ],
+        "rot": -105.2
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfecWyqXT3kFlmZkMR3TzLebqKlLOiZQbbIt416SA5bARvsE_9Dk1D2gWotHe3J7jwYjO3QS76e0vrN4D5rPiEu1NU_qAhScDFu0KMoO9KSJ_hVM56pON0guiXNMe0-4jI09PdJEw",
+          "shows": "Google Maps photo of RBC On Campus (MSC level 1) from the corridor: glass corner office, blue rear wall, a lit portrait display, a round wood high table with two white high stools, and a blue ATM surround with a white ATM header in the open right-hand face (Google Maps contributor)"
+        }
+      ],
+      "notes": "Corner storefront: the glass face is the apex (0.27, 3.56) to (-2.82, 0.47) edge, the open face with the ATM is apex to (1.79, 2.04); items there face out at rot 45. Positions along the open face read from the photo, depths approximate. Left out: the multilingual welcome banner, the display's ad text, the grey chair, laptops, the wall TV, the ceiling camera and exit sign.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 0.06,
+          "rot": 0,
+          "y": 0,
+          "w": 3.6,
+          "h": 2.6,
+          "d": 0.04,
+          "c": "#182A44",
+          "note": "blue rear wall"
+        },
+        {
+          "model": "mh_atm",
+          "x": 1.08,
+          "z": 1.97,
+          "rot": 45,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 0.73,
+          "z": 1.62,
+          "rot": 45,
+          "y": 0,
+          "w": 1.0,
+          "h": 1.95,
+          "d": 0.1,
+          "c": "#225296",
+          "note": "blue ATM surround, back"
+        },
+        {
+          "model": "paint",
+          "x": 0.63,
+          "z": 2.14,
+          "rot": 45,
+          "y": 0,
+          "w": 0.12,
+          "h": 1.95,
+          "d": 0.6,
+          "c": "#225296",
+          "note": "blue ATM surround, left side"
+        },
+        {
+          "model": "paint",
+          "x": 1.25,
+          "z": 1.52,
+          "rot": 45,
+          "y": 0,
+          "w": 0.12,
+          "h": 1.95,
+          "d": 0.6,
+          "c": "#225296",
+          "note": "blue ATM surround, right side"
+        },
+        {
+          "model": "paint",
+          "x": 1.05,
+          "z": 1.94,
+          "rot": 45,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.35,
+          "d": 0.85,
+          "c": "#BFC3CB",
+          "note": "white ATM header"
+        },
+        {
+          "model": "paint",
+          "x": -0.15,
+          "z": 2.14,
+          "rot": 45,
+          "y": 0.45,
+          "w": 0.65,
+          "h": 1.75,
+          "d": 0.08,
+          "c": "#99D7FB",
+          "note": "lit portrait display (ad text left out)"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 2.79,
+          "rot": 45,
+          "y": 1.0,
+          "w": 0.75,
+          "h": 0.04,
+          "d": 0.5,
+          "c": "#BCA890",
+          "note": "high table top"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 2.79,
+          "rot": 45,
+          "y": 0,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.06,
+          "c": "#95754B",
+          "note": "wood table post"
+        },
+        {
+          "model": "mh_hstool",
+          "x": 0.51,
+          "z": 2.89,
+          "rot": 0,
+          "note": "white high stool"
+        },
+        {
+          "model": "mh_hstool",
+          "x": 0.47,
+          "z": 2.09,
+          "rot": 0,
+          "note": "white high stool"
+        }
+      ],
+      "signs": [
+        {
+          "text": "ATM",
+          "x": 1.36,
+          "z": 2.25,
+          "rot": 45,
+          "y": 2.12,
+          "w": 0.5,
+          "c": "#225296"
+        }
+      ]
+    },
+    {
+      "id": "starbucks-msc",
+      "frame": {
+        "origin": [
+          -166.73,
+          -25.16
+        ],
+        "rot": 30
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLegxp7Qdef4GklFekON-vc4FntmaS2_3ym-o5c5QGS3VOrsVhVfYSxPoqH8ebNIDUzfzcmXg2wgTdVdEBp1AsP1HdRcmiHMBXauJ2Ik_B03cX4YgTfgId8kO6D1VueDj03VaOzoDw",
+          "shows": "Google Maps cover photo of Starbucks (MSC): tall glass corner front between dark wood posts with round logos and vertical CAFE STARBUCKS lettering, four black bar stools with low backs and two round high tables by the window, a dark service counter with five menu screens and a black-and-white mural behind (owner / professional photo)"
+        }
+      ],
+      "notes": "Professional cover photo; it may show another branch, so treat as approximate. Front x 3.45 (viewer's left post) to -3.45 (corner post); the side face runs back from the corner. Positions behind the glass read through perspective, approximate. Left out: the round logos and vertical lettering (no vertical text), pastries, menu content, the wood wall left of the store (outside the unit).",
+      "items": [
+        {
+          "model": "paint",
+          "x": 3.2,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.5,
+          "h": 3.2,
+          "d": 0.5,
+          "c": "#2B3440",
+          "note": "dark wood post"
+        },
+        {
+          "model": "paint",
+          "x": -3.2,
+          "z": 0.25,
+          "rot": 180,
+          "y": 0,
+          "w": 0.5,
+          "h": 3.2,
+          "d": 0.5,
+          "c": "#2B3440",
+          "note": "dark wood corner post"
+        },
+        {
+          "model": "paint",
+          "x": -3.2,
+          "z": 1.5,
+          "rot": 180,
+          "y": 0,
+          "w": 0.5,
+          "h": 3.2,
+          "d": 0.5,
+          "c": "#2B3440",
+          "note": "dark wood side post"
+        },
+        {
+          "model": "mh_stool",
+          "x": 0.77,
+          "z": 0.5,
+          "rot": 180,
+          "note": "black bar stool with low back"
+        },
+        {
+          "model": "mh_stool",
+          "x": -0.13,
+          "z": 0.5,
+          "rot": 180,
+          "note": "black bar stool with low back"
+        },
+        {
+          "model": "mh_stool",
+          "x": -0.9,
+          "z": 0.5,
+          "rot": 180,
+          "note": "black bar stool with low back"
+        },
+        {
+          "model": "mh_stool",
+          "x": -2.1,
+          "z": 0.5,
+          "rot": 180,
+          "note": "black bar stool with low back"
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 0.9,
+          "rot": 180,
+          "y": 1.0,
+          "w": 0.6,
+          "h": 0.04,
+          "d": 0.6,
+          "c": "#2B2B2B",
+          "note": "round high table top"
+        },
+        {
+          "model": "paint",
+          "x": -1.4,
+          "z": 0.9,
+          "rot": 180,
+          "y": 1.0,
+          "w": 0.6,
+          "h": 0.04,
+          "d": 0.6,
+          "c": "#2B2B2B",
+          "note": "round high table top"
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 0.9,
+          "rot": 180,
+          "y": 0,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.06,
+          "c": "#2B2B2B",
+          "note": "table post"
+        },
+        {
+          "model": "paint",
+          "x": -1.4,
+          "z": 0.9,
+          "rot": 180,
+          "y": 0,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.06,
+          "c": "#2B2B2B",
+          "note": "table post"
+        },
+        {
+          "model": "paint",
+          "x": -1.25,
+          "z": 2.4,
+          "rot": 180,
+          "y": 0,
+          "w": 3.5,
+          "h": 1.0,
+          "d": 0.6,
+          "c": "#1E2326",
+          "note": "dark service counter"
+        },
+        {
+          "model": "paint",
+          "x": -0.3,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.45,
+          "h": 0.35,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.8,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.45,
+          "h": 0.35,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.3,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.45,
+          "h": 0.35,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.8,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.45,
+          "h": 0.35,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.3,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.45,
+          "h": 0.35,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.4,
+          "z": 2.9,
+          "rot": 180,
+          "y": 2.1,
+          "w": 5.2,
+          "h": 1.0,
+          "d": 0.06,
+          "c": "#B2ABA1",
+          "note": "black-and-white mural"
+        }
+      ],
+      "signs": []
     }
   ]
 }
