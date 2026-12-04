@@ -2,6 +2,7 @@
 import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
 import { night } from "./light/night";
+import { signals } from "./light/signals";
 import { snow } from "./nature/snow";
 import { trees } from "./nature/trees";
 import { flags } from "./nature/flags";
@@ -16,6 +17,7 @@ import { birds } from "./movers/birds";
 export function life(st: Stage) {
   timeOfDay(st);
   night(st);
+  signals(st);
   snow(st);
   trees(st);
   flags(st);
