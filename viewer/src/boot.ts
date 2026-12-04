@@ -6,14 +6,11 @@ const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
 $(".boot-tip").textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 
 export const boot = {
-  /** `done` of `total` buildings in fills the bar; all in switches the label to the models phase. */
+  /** `done` of `total` buildings in fills the bar. */
   progress(done: number, total: number) {
     const p = total ? done / total : 0;
     $(".boot-bar div").style.width = `${p * 100}%`;
     $(".boot-panel").setAttribute("aria-valuenow", `${Math.round(p * 100)}`);
-    const models = done === total;
-    $(".boot-label").textContent = models ? "Adding 3D models" : "Loading buildings";
-    $(".boot-count").textContent = models ? "" : `${done} of ${total}`;
   },
   /** Fade the screen out and drop it. */
   done() {
