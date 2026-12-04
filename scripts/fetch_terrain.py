@@ -36,6 +36,12 @@ PAD = STEP  # m around a footprint levelled to its base
 # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
+# built over since the 2020 LiDAR: world box (x0, z0, x1, z1) -> finished grade in m above datumM; the DTM there is
+# the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
+FILLS = {
+    "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
+    "MTH": ((352, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH); plaza = SH/MTH floor 01
+}
 
 
 def base(h, x0, z0, ring):
@@ -48,6 +54,15 @@ def base(h, x0, z0, ring):
     v = [h[int(p.y - z0), int(p.x - x0)] for p in pts if 0 <= p.y - z0 < h.shape[0] and 0 <= p.x - x0 < h.shape[1]]
     v = [x for x in v if np.isfinite(x)]
     return float(np.percentile(v, BASE_PCT)) if v else None
+
+
+def fill(h, x0, z0, datum):
+    """Raise the 1 m ground in FILLS to at least its finished grade (h: metres above sea level, row = z, col = x)."""
+    h = h.copy()
+    for (a, b, c, d), y in FILLS.values():
+        win = h[int(b - z0):int(d - z0), int(a - x0):int(c - x0)]
+        win[...] = np.fmax(win, y + datum)
+    return h
 
 
 def pads(cells, gx, gz, near, bases, measured):
@@ -91,6 +106,7 @@ def main():
         h = vrt.read(1, out_dtype="float32")  # row r = world z0 + r + 0.5, column c = x0 + c + 0.5
     print(f"read {w} x {hgt} m, {np.isnan(h).mean():.1%} without data")
     datum = round(float(h[int(-z0), int(-x0)]), 1)  # ground at the origin is y = 0
+    h = fill(h, x0, z0, datum)
     cells = np.nanmean(h.reshape(nz, STEP, nx, STEP), axis=(1, 3))  # one height per cell, at its centre
     cells = np.where(np.isfinite(cells), cells, datum)  # shortcut: a hole in the LiDAR is drawn at the datum
     bases = {k: round(v - datum, 1) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}

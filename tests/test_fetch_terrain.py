@@ -20,3 +20,16 @@ def test_pads_nearest_footprint_wins_and_low_ground_keeps():
     cells[gx > 2.5 * s] = -3.0
     out = ft.pads(cells, gx, gz, near, {"A": 5.0, "B": 1.0}, {"B"})
     assert out.tolist() == [0, 0, 5, 5, 5, 5, 5, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3]
+
+
+def test_fill_raises_only_the_pit():
+    h = np.full((200, 200), 100.0)
+    h[50:60, 50:60] = 95.0  # dig
+    h[70, 70] = 105.0  # higher ground stays
+    old = ft.FILLS
+    ft.FILLS = {"X": ((40, 40, 80, 80), -1.0)}
+    try:
+        out = ft.fill(h, 0, 0, 100.0)
+    finally:
+        ft.FILLS = old
+    assert out[55, 55] == 99.0 and out[70, 70] == 105.0 and out[10, 10] == 100.0 and h[55, 55] == 95.0
