@@ -10,6 +10,7 @@ import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
+import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 
@@ -161,14 +162,18 @@ export function stage(app: HTMLElement) {
   const levelChanged: OnLevel[] = [];
   /** Level changes still loading: the UI shows `switching` and auto quality does not sample until they settle. */
   let switches = 0;
+  /** The switch bar of the latest change (ui/fakeProgress.ts). */
+  let bar: ReturnType<typeof fakeProgress> | undefined;
   /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
   function setLevel(l: Level) {
     level = l;
     look(l === "high");
     scene.background = skyFor(l);
     switches++;
-    ui.set({ switching: 0 });
-    Promise.allSettled(levelChanged.map((f) => f(l, (switching) => ui.set({ switching })))).then(() => {
+    bar?.stop();
+    const b = (bar = fakeProgress((switching) => ui.set({ switching })));
+    Promise.allSettled(levelChanged.map((f) => f(l, b.set))).then(() => {
+      b.stop();
       if (--switches) return;
       sample = frameSampler(); // drop frames timed before the switch
       ui.set({ switching: null });
