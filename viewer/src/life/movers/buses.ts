@@ -46,9 +46,10 @@ export function buses(st: Stage) {
     bus.forEach((r, i) => {
       const p = path(r.pts), trip = roundTrip(p.len, r.there, r.back, SPEED[r.hw] ?? 10, A, DWELL);
       // evenly round the lap: buses on one route share a schedule, so they never close up; at least 2, one each way
-      const n = Math.max(2, Math.round(trip.time / EVERY));
+      // each route its own phase, else every bus starts at a route end (mostly the map's edge) at load
+      const n = Math.max(2, Math.round(trip.time / EVERY)), ph = (i * 0.618034) % 1;
       for (let k = 0; k < n; k++) {
-        all.push({ p, ...trip, off: busLane(r.hw, r.w), t0: (k * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
+        all.push({ p, ...trip, off: busLane(r.hw, r.w), t0: ((k + ph) * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
       }
     });
     im = fleet(geo, mat, all.length);
