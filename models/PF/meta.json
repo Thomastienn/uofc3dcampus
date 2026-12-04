@@ -4,10 +4,10 @@
     51.0774158,
     -114.1269645
   ],
-  "height_m": 25.2,
-  "triangles": 6178,
-  "bytes": 108708,
-  "bytes_with_texture": 175690,
+  "height_m": 23.34,
+  "triangles": 6188,
+  "bytes": 109160,
+  "bytes_with_texture": 176142,
   "draw_calls": 7,
   "materials": [
     "cf_brick_buff",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "PF_md.glb",
-      "triangles": 6154,
-      "bytes": 106932,
-      "bytes_with_texture": 173914,
+      "triangles": 6164,
+      "bytes": 107404,
+      "bytes_with_texture": 174386,
       "draw_calls": 6,
       "materials": [
         "cf_brick_buff",
@@ -36,9 +36,9 @@
     },
     "lo": {
       "file": "PF_lo.glb",
-      "triangles": 942,
-      "bytes": 25120,
-      "bytes_with_texture": 85014,
+      "triangles": 950,
+      "bytes": 25192,
+      "bytes_with_texture": 85086,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",
@@ -52,5 +52,5 @@
   "osm": "way/4976658",
   "name": "Professional Faculties",
   "storeys": 4,
-  "notes": "z0 = SW plaza grade (HRDEM 1105.74 m asl); S/E grade +1.6, N +4.7"
+  "notes": "z0 = floor 01 (1107.6 m asl, viewer base); SW court -1.9, S/E grade -0.3, N +2.8"
 }

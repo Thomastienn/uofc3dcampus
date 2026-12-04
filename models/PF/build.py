@@ -23,10 +23,13 @@ REFS = 1                        # committable reference photos in refs/
 # PF (1994): 2-storey parallelogram podium (OSM way/4976658), a third storey on the F03 outline and
 # a 4-storey bar (F04 rectangle, 44 deg) corner to corner on top. Salmon brick with punched blue-green
 # windows; light precast F01-F02 base where the 4-storey walls rise flush from grade [seen SV 2014 SW,
-# SV 2026 SE/NW, hero]. Heights: NRCan HRDEM 1 m LiDAR (2020), z = 0 is the SW plaza grade (1105.74 m asl).
-POD, F3R, BAR_SW, BAR_NE = 10.8, 15.2, 19.6, 21.0   # roofs [lidar peaks 10.9, 15.3, 19.7, 21.1]
+# SV 2026 SE/NW, hero]. Heights: NRCan HRDEM 1 m LiDAR (2020), z = 0 is floor 01 at 1107.6 m asl (viewer base,
+# data/terrain.json PF -1.7): with it the roofs fall on a 4.48 m storey pitch (podium = 03, F03 roof = 04).
+Z0 = 1.86                                          # floor 01 above the SW court grade (1105.74 m asl) [lidar]
+POD, F3R, BAR_SW, BAR_NE = (h - Z0 for h in (10.8, 15.2, 19.6, 21.0))  # roofs [lidar 10.9, 15.3, 19.7, 21.1 over the court]
 PAR = 0.6                                          # parapet [inferred]
-F2 = 5.4                                           # F02 floor, half the podium [inferred]
+F2 = POD / 2                                       # F02 floor, half the podium [inferred; pedway roof lidar 8.7-9.2]
+ZB = -2.0                                          # podium wall foot: SW court / MFH forecourt -1.9 [lidar], buried elsewhere
 STEP = 74.0                                        # bar roof steps up NE of this, m along the bar [lidar]
 BRICK, PRE, GLASS, FRAME = "cf_brick_buff", "cf_precast_cream", "cf_glass_green", "cf_mullion_silver"
 ROOFG, SKY, MECH = "cf_roof_grey", "cf_glass_skylight", "cf_rooftop_mech"
@@ -34,6 +37,7 @@ LO_MERGE = {ROOFG: PRE, MECH: PRE, SKY: GLASS, FRAME: GLASS}
 SALMON = (1.0, 0.9, 0.97)                          # buff brick toward the salmon-pink seen [SV, hero]
 WIN, PITCH = 1.9, 2.95                             # brick windows: 8 per row on the 23.7 m SW end [hero]
 ENTRY = (12.0, 16.5)                               # SW 2-storey glazed entrance, u on the S edge [hero]
+ENTRY_Z = -1.6                                     # its sill: court ground at the doors -1.8..-1.5 [lidar]
 
 # Bar frame: A = S corner, AB the SE face (116 m), AD the SW end (23.7 m) [plan F04].
 A, B, C, D = (-30.7, -52.2), (52.7, 28.4), (36.1, 45.3), (-47.4, -35.2)
@@ -49,12 +53,12 @@ def lerp(p, q, t):
 
 
 # ref1_aerial (CC BY 2.5): winter oblique from the SSW; fitted on the bar's roof corners + S corner at grade.
-_A_W = [(*A, BAR_SW + PAR), (*D, BAR_SW + PAR), (*B, BAR_NE + PAR), (*C, BAR_NE + PAR), (*A, 0.2)]
+_A_W = [(*A, BAR_SW + PAR), (*D, BAR_SW + PAR), (*B, BAR_NE + PAR), (*C, BAR_NE + PAR), (*A, 0.2 - Z0)]
 _A_PX = [(120, 180), (80, 150), (276, 75), (245, 55), (122, 218)]
 CAMERAS = {"ref1_aerial": (mk.fit_camera(_A_W, _A_PX, (400, 260), guess=(
-    (-252.9, -1105.5, 826.1), (-243.5, -1066.0, 796.8), 280.0), iters=8), (400, 260))}
+    (-252.9, -1105.5, 826.1 - Z0), (-243.5, -1066.0, 796.8 - Z0), 280.0), iters=8), (400, 260))}
 # Street View, view only: 2014 SW plaza looking NE at the SW end; 2026 UC Geospatial at the SE base.
-VIEWS = {"vo_sv_sw": ak.sv_cam(-55.4, -68.2, 4.9, 35, 5, 75, (800, 562)),
+VIEWS = {"vo_sv_sw": ak.sv_cam(-55.4, -68.2, 4.9 - Z0, 35, 5, 75, (800, 562)),
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 150.0), (768, 768))}
 
 
@@ -102,12 +106,12 @@ def podium(K, fp, uppers):
         spans = free_spans(w, uppers)
         if sum(b - a for a, b in spans) < 0.5 * w.L:
             # light precast base under the flush 4-storey walls: big recessed windows, 2 rows [seen SV SE, hero]
-            ops = [(a, b, z0, z1) for a, b in ak.spaced(w.L, 2.6, 3.2, 0.6) for z0, z1 in ((1.0, 4.2), (F2 + 1.0, F2 + 4.2))]
+            ops = [(a, b, f + 0.8, f + 3.6) for a, b in ak.spaced(w.L, 2.6, 3.2, 0.6) for f in (0.0, F2)]
             if abs(w.p(0, 0, 0)[0] + 43.0) + abs(w.p(0, 0, 0)[1] + 39.3) < 2.0 and w.L > ENTRY[1]:
-                ops = [o for o in ops if o[1] < ENTRY[0] - 0.3 or o[0] > ENTRY[1] + 0.3] + [(*ENTRY, 0, 9.6)]
-            ak.punched(K, w, 0, POD, PRE, ops, GLASS, depth=0.3, mullion=1.3, frame=FRAME)
+                ops = [o for o in ops if o[1] < ENTRY[0] - 0.3 or o[0] > ENTRY[1] + 0.3] + [(*ENTRY, ENTRY_Z, POD - 1.2)]
+            ak.punched(K, w, ZB, POD, PRE, ops, GLASS, depth=0.3, mullion=1.3, frame=FRAME)
         else:                       # free-standing podium under a terrace: brick, punched [seen SV NW, hero right]
-            brick_wall(K, w, 0, POD, (0.0, F2))
+            brick_wall(K, w, ZB, POD, (0.0, F2))
         parapet(K, w, POD, spans)
     K.poly("lo", ROOFG, fp, POD)
 
@@ -124,7 +128,7 @@ def upper(K, ring, z0, z1, floors, taller, skip=()):
 
 def skylights(K):
     # NW atrium: sloped green glazing from the F03 roof up over the bar's NW edge, along 20-43 m [ref1, lidar 16-24.3]
-    foot, head, ztop = 28.0, 16.0, 24.3
+    foot, head, ztop = 28.0, 16.0, 24.3 - Z0
     a0, a1 = 20.0, 43.0
     pts = lambda al: [(*P(al, foot), F3R), (*P(al, 23.7), F3R), (*P(al, 23.7), BAR_SW), (*P(al, head), BAR_SW),
                       (*P(al, head), ztop)]
@@ -137,8 +141,8 @@ def skylights(K):
     ak.prism(K, [P(75, 0.6), P(95, 0.6), P(95, 8.6), P(75, 8.6)], BAR_NE, BAR_NE + 0.6, PRE, tag="hi")
     ak.pitched(K, [P(75, 0.6), P(95, 0.6), P(95, 8.6), P(75, 8.6)], BAR_NE + 0.6, 3.6, SKY, tag="hi")
     # round rooftop units on the SW half [ref1, lidar 21.3-22.0]
-    ak.cylinder(K, P(65, 12.5), 1.8, BAR_SW, 22.0, MECH, MECH, n=10, tag="md")
-    ak.cylinder(K, P(57, 7.7), 1.2, BAR_SW, 21.3, MECH, MECH, n=8, tag="md")
+    ak.cylinder(K, P(65, 12.5), 1.8, BAR_SW, 22.0 - Z0, MECH, MECH, n=10, tag="md")
+    ak.cylinder(K, P(57, 7.7), 1.2, BAR_SW, 21.3 - Z0, MECH, MECH, n=8, tag="md")
 
 
 def build():
@@ -161,7 +165,7 @@ def build():
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Professional Faculties",
-                  storeys=4, notes="z0 = SW plaza grade (HRDEM 1105.74 m asl); S/E grade +1.6, N +4.7")
+                  storeys=4, notes="z0 = floor 01 (1107.6 m asl, viewer base); SW court -1.9, S/E grade -0.3, N +2.8")
 
 
 if __name__ == "__main__":
