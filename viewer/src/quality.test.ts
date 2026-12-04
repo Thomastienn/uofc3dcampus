@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPilot, frameSampler, higher, lower, readAuto, readQuality, startLevel, tierUrl } from "./quality.ts";
+import { autoPilot, frameSampler, lower, readAuto, readQuality, startLevel, tierUrl } from "./quality.ts";
 
 test("the URL wins over the saved setting; junk falls back to auto", () => {
   assert.equal(readQuality("?dev&quality=low", "high"), "low");
@@ -19,32 +19,26 @@ test("auto starts where it settled, else phones at medium and the rest at high; 
   assert.equal(startLevel("auto", true, "low"), "low");
   assert.equal(startLevel("high", true, "low"), "high");
   assert.equal(lower(lower(lower(lower("high")))), "verylow");
-  assert.equal(higher(higher(higher(higher("verylow")))), "high");
 });
 
-test("the saved auto state reads back; junk gives no level and no cap", () => {
-  assert.deepEqual(readAuto("low,medium"), { level: "low", cap: "medium" });
-  assert.deepEqual(readAuto(null), { level: undefined, cap: "high" });
-  assert.deepEqual(readAuto("ultra,x"), { level: undefined, cap: "high" });
+test("the saved auto level reads back, older saves too; junk gives none", () => {
+  assert.equal(readAuto("low"), "low");
+  assert.equal(readAuto("low,medium"), "low");
+  assert.equal(readAuto(null), undefined);
+  assert.equal(readAuto("ultra,x"), undefined);
 });
 
-test("auto steps down after slow medians in a row, up after more fast ones, never back to a level it left", () => {
-  const p = autoPilot("high");
-  assert.equal(p.next(30, "high"), null); // one slow stretch (a route, a load) is not enough
-  assert.equal(p.next(16, "high"), null);
-  assert.equal(p.next(30, "high"), null);
-  assert.equal(p.next(30, "high"), "medium");
-  assert.equal(p.cap(), "medium");
-  for (let i = 0; i < 10; i++) assert.equal(p.next(10, "medium"), null); // fast, but high was too slow
-  assert.equal(p.next(30, "low"), null);
-  assert.equal(p.next(30, "low"), "verylow");
-  for (let i = 0; i < 10; i++) assert.equal(p.next(10, "verylow"), null); // low was too slow too
-  assert.equal(p.next(30, "verylow"), null);
-  assert.equal(p.next(30, "verylow"), null); // the bottom
-  const q = autoPilot("high");
-  for (let i = 0; i < 4; i++) assert.equal(q.next(16, "medium"), null);
-  assert.equal(q.next(16, "medium"), "high");
-  assert.equal(q.next(16, "high"), null); // the top
+test("auto steps down after slow medians in a row and never up", () => {
+  const p = autoPilot();
+  assert.equal(p(30, "high"), null); // one slow stretch (a route, a load) is not enough
+  assert.equal(p(16, "high"), null);
+  assert.equal(p(30, "high"), null);
+  assert.equal(p(30, "high"), "medium");
+  for (let i = 0; i < 10; i++) assert.equal(p(10, "medium"), null); // fast does not step up
+  assert.equal(p(30, "low"), null);
+  assert.equal(p(30, "low"), "verylow");
+  assert.equal(p(30, "verylow"), null);
+  assert.equal(p(30, "verylow"), null); // the bottom
 });
 
 test("the sampler gives the median of each 60 frames, then starts again", () => {

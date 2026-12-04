@@ -22,7 +22,7 @@ export function stage(app: HTMLElement) {
   // graphics quality (quality.ts): the level caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
   let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
-  let level = startLevel(quality, phone, learned.level);
+  let level = startLevel(quality, phone, learned);
   const dprOf = (l: Level) => Math.min(devicePixelRatio, LEVELS[l].dpr);
   ui.set({ quality });
   // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
@@ -196,15 +196,15 @@ export function stage(app: HTMLElement) {
    *  or a floor plan loads, so load hitches do not step auto. Where auto settles is kept for next time. */
   let measuring = false;
   let sample = frameSampler();
-  const pilot = autoPilot(learned.cap);
+  const pilot = autoPilot();
   function measure(ms: number) {
     const median = sample(ms);
     if (median === null) return;
-    const to = quality === "auto" ? pilot.next(median, level) : null;
+    const to = quality === "auto" ? pilot(median, level) : null;
     if (to) {
       setLevel(to);
       try {
-        localStorage.setItem(AUTO_KEY, `${to},${pilot.cap()}`);
+        localStorage.setItem(AUTO_KEY, to);
       } catch {} // storage blocked: auto just starts over next time
     }
     ui.set({ gfx: `${level} · ${median.toFixed(1)} ms` });

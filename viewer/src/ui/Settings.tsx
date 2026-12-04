@@ -71,7 +71,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <SegmentedControlItem value="high" label="High" />
           <SegmentedControlItem value="auto" label="Auto" />
         </SegmentedControl>
-        <Text type="supporting" color="secondary">Auto picks the quality from how smoothly the map moves. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
+        <Text type="supporting" color="secondary">Auto lowers the quality when the map moves slowly. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
         <Switch label="Moving scenery" value={s.motion} onChange={actions.setMotion} labelPosition="start" labelSpacing="spread" width="100%" />
         {(Object.entries(CLOCK_KINDS) as [keyof typeof CLOCK_KINDS, string][]).map(([k, label]) => (
           <Switch key={k} label={label} value={s.clock[k]} onChange={(on) => actions.setClock({ ...s.clock, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
