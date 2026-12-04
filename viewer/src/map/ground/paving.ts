@@ -25,8 +25,8 @@ export interface Paving {
   tones: number[];
 }
 
-const SWANN = [0xbebeab, 0x888983]; // Swann Mall walk bands, light 1.2 m / dark 0.5 m
-const ENG = [0xcbced0, 0x94979c]; // Engineering NE walk, sunlit
+const SWANN = [0xbebeab, 0x9a9b94]; // Swann Mall walk bands, light 1.2 m / dark 0.5 m (dark lifted from 0x888983 so it does not read as paint)
+const ENG = [0xcbced0, 0xa4a7ab]; // Engineering NE walk, sunlit (dark lifted from 0x94979c)
 
 export const PAVINGS: Paving[] = [
   { name: "MacEwan Hall south plaza", look: "strips", bearing: 67, unit: 0.75, seg: 6, share: 0.34, tones: [0xd6d6d4, 0xbdbfc2, 0xadafb3], // sunlit
@@ -36,7 +36,7 @@ export const PAVINGS: Paving[] = [
       [51.078163, -114.130268]],
     [[51.078269, -114.130045], [51.078374, -114.130026], [51.078438, -114.129877], [51.078421, -114.129728], [51.078315, -114.129728],
       [51.078257, -114.12984], [51.078239, -114.12997]]] },
-  { name: "EEEL shared street", look: "strips", bearing: 90, unit: 0.6, seg: 8, share: 0.4, tones: [0xc3c4bd, 0x9d9f95, 0x727065],
+  { name: "EEEL shared street", look: "strips", bearing: 90, unit: 0.6, seg: 8, share: 0.4, tones: [0xc3c4bd, 0xa5a79d, 0x8a887e],
     rings: [[[51.080829, -114.130319], [51.080829, -114.129207], [51.080737, -114.129207], [51.080725, -114.129464], [51.080719, -114.129584],
       [51.08065, -114.129584], [51.080644, -114.129464], [51.080546, -114.129464], [51.080546, -114.13042], [51.08065, -114.13042],
       [51.08065, -114.130227], [51.080719, -114.130227], [51.080731, -114.130319]]] },
@@ -88,7 +88,7 @@ export const PAVING_GLSL = {
     float pavHash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }`,
   body: `#ifdef USE_COLOR
     {
-      vec3 k = vColor * 255.0;
+      vec3 k = vColor.rgb * 255.0; // vec4 when the batch carries alpha
       int i = int(k.b + 0.5) - 1;
       if (abs(k.r - 1.0) < 0.4 && abs(k.g - 2.0) < 0.4 && i >= 0 && i < ${PAVINGS.length}) {
         vec4 a = pav[i * 4], t0 = pav[i * 4 + 1], t1 = pav[i * 4 + 2], t2 = pav[i * 4 + 3];
