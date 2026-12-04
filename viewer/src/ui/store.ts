@@ -134,6 +134,8 @@ export interface Actions {
   record(): void;
   /** ?dev: fly to the next bus on the road. */
   nextBus(): void;
+  /** ?dev: fly to the next animal out on the lawns. */
+  nextAnimal(): void;
 }
 
 let state: UIState = {
