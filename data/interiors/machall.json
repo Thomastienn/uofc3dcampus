@@ -1,4 +1,730 @@
 {
   "area": "machall",
-  "places": []
+  "places": [
+    {
+      "id": "a-w-msc",
+      "frame": {
+        "origin": [
+          -95.13,
+          -30.4
+        ],
+        "rot": 29.9
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLebVcyXey2j8jdnFFSdYSnuS1z9j9wVYmgMJDDkeK_lUCfbnUvqAuc2-yPBLF4_OmrDzGU_2sSAUd6vbphKRNhIwVJGl6P9DlTbcF3nf50YH1Nw9ZxWGsT7Qs-K-S96Yz-jkHyo",
+          "shows": "Google Maps cover photo of A&W (MSC food court), taken from the seating facing the counter: wood counters left and right, black order counter in the middle, orange tile back wall with two menu screens, light fascia with the A&W board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Counter run over the plan's 3.85 m front wall (x -3.08..0.77); parts split at their fractions of the opening in the photo. The photo, scaled from the 0.95 m counter, suggests a wider opening (about 5.7 m), so widths are approximate. Depths behind the counter (back wall, screens) are guesses from perspective, +-0.5 m. Left out: the slogan arrow (advertising), menu content, small kitchen equipment.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.06,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.42,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#563520",
+          "note": "left wood counter"
+        },
+        {
+          "model": "paint",
+          "x": -1.57,
+          "z": 0.35,
+          "rot": 180,
+          "y": 0,
+          "w": 1.84,
+          "h": 1.1,
+          "d": 0.7,
+          "c": "#121312",
+          "note": "black order counter (stands proud of the wood ones)"
+        },
+        {
+          "model": "paint",
+          "x": -2.79,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.58,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#563520",
+          "note": "right wood counter"
+        },
+        {
+          "model": "paint",
+          "x": -1.16,
+          "z": 2.2,
+          "rot": 180,
+          "y": 0,
+          "w": 3.8,
+          "h": 2.6,
+          "d": 0.06,
+          "c": "#D15042",
+          "note": "orange tile back wall"
+        },
+        {
+          "model": "paint",
+          "x": -1.14,
+          "z": 2.15,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.36,
+          "z": 2.15,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.155,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.65,
+          "w": 3.85,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#F1EFEB",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "A&W",
+          "x": -2.46,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.8,
+          "w": 0.75,
+          "c": "#E44530"
+        }
+      ]
+    },
+    {
+      "id": "dairy-queen-orange-julius-msc",
+      "frame": {
+        "origin": [
+          -123.04,
+          -32.45
+        ],
+        "rot": -149.9
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe0I3lSRGIjIJkobC8LvMg7vHKOVN5LzsC1fYD-kSB0fFFn4riBwTeoa_jE3UvRFZn42Y089T0lOZkYCeeI1oikxkoof02RojDcXsq8d6cfVcndhJakb9lclkbH-jxn9uczhH8",
+          "shows": "Google Maps cover photo of Dairy Queen / Orange Julius (MSC food court), straight on: wood counter across the whole glazed opening, blue fascia with the DQ and Orange Julius boards, a row of small lit menu boards over the kitchen (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -1.68..2.08). Counter across it as in the photo; menu boards as one strip, depth behind the counter approximate. Left out: kitchen equipment, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.2,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 3.6,
+          "h": 1.0,
+          "d": 0.6,
+          "c": "#86452E",
+          "note": "counter"
+        },
+        {
+          "model": "paint",
+          "x": 0.2,
+          "z": 2.2,
+          "rot": 180,
+          "y": 2.1,
+          "w": 3.0,
+          "h": 0.3,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "row of small lit menu boards"
+        },
+        {
+          "model": "paint",
+          "x": 0.205,
+          "z": 0.12,
+          "rot": 180,
+          "y": 2.6,
+          "w": 3.75,
+          "h": 0.6,
+          "d": 0.06,
+          "c": "#425291",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "DQ",
+          "x": 1.3,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.72,
+          "w": 0.8,
+          "c": "#425291"
+        },
+        {
+          "text": "Orange Julius",
+          "x": -0.65,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.72,
+          "w": 1.6,
+          "c": "#425291"
+        }
+      ]
+    },
+    {
+      "id": "bake-chef-co-msc",
+      "frame": {
+        "origin": [
+          -119.05,
+          -35.14
+        ],
+        "rot": -150
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfcPCIX8t3Bp0OSNT9EdX9oFuYGmTmAvNi0rdIkrPDa3l3oA8MeG0l2n17EIjG9HIy-Nel4fhicssmuq6Gic2tZmRHsPPKovlpG21uTspm2_fLNrNIR4MQ2FOk_-nt6c28fr7z5",
+          "shows": "Google Maps cover photo of Bake Chef Co. (MSC food court), straight on: wood counter across the opening, a tall 4-tier bakery case at the front, a small 3-tier case on the counter left of it, three menu screens above (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -0.74..2.94); case and screen positions at their fractions of the opening in the photo (+-0.3 m). Left out: the cooler at the back, menu content, kitchen items.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.1,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 3.6,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#481E04",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 1.48,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.1
+        },
+        {
+          "model": "mh_case_top",
+          "x": 2.45,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 0.7,
+          "h": 1.4
+        },
+        {
+          "model": "paint",
+          "x": 2.4,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.85,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.2,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.15,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 3.1,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#A08A5A",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Bake Chef",
+          "x": 1.9,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.7,
+          "w": 1.4,
+          "c": "#A08A5A"
+        },
+        {
+          "text": "Vietnamese Sub",
+          "x": 0.25,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.7,
+          "w": 1.6,
+          "c": "#A08A5A"
+        }
+      ]
+    },
+    {
+      "id": "freshco-poke-msc",
+      "frame": {
+        "origin": [
+          -112.9,
+          -38.38
+        ],
+        "rot": -150.3
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLffIZANOmXKFpkI-w60q929LOAvbxCq-tPfmAGXtf4QX7uH8QDayO4FTNR9sw3Gx1aG-YatnoKSqkHoZpTGKyiUXpoxSe4JECksCjngyrMm9K9A_-IeTmeimX_mI9WXwA95sBdd",
+          "shows": "Google Maps cover photo of Freshco Poke (MSC food court), from the seating at an angle: wood counter, two steel-fronted glass food cases at the front, navy patterned fascia with the Freshco Poke board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Seen from the seating the frame +x is on the left; Coffee Company is right of the opening. Counter set back (z 0.65) past the wall bump at x 0.53..1.57; counter run approximate (photo at an angle, whole front x -3.1..4.25 of the plan's 7.5 m front); the two cases placed from their fractions of the run, +-0.4 m. Left out: the fascia pattern, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.575,
+          "z": 0.65,
+          "rot": 180,
+          "y": 0,
+          "w": 7.35,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#4B3021",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 2.4,
+          "z": 0.62,
+          "rot": 180,
+          "w": 1.3,
+          "c": "#d8d8d8"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -0.3,
+          "z": 0.62,
+          "rot": 180,
+          "w": 0.8,
+          "c": "#d8d8d8"
+        },
+        {
+          "model": "paint",
+          "x": 0.575,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.5,
+          "w": 7.35,
+          "h": 0.7,
+          "d": 0.06,
+          "c": "#343760",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Freshco Poke",
+          "x": -0.4,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.8,
+          "c": "#343760"
+        }
+      ]
+    },
+    {
+      "id": "noodle-grill-express-msc",
+      "frame": {
+        "origin": [
+          -103.71,
+          -25.44
+        ],
+        "rot": 30
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeo2DnqTKV0OrT1B9_KboZ6UA7G0LbG2ReC9BmzP3PIoWNjhdRqZY-T0Qdw0hCyt3nTAW6rgrbd1Ftk9f-8zAxqrAjHKZyH_AWapQZ0v3cDHemU6MNdRCUX1FdKGm9uRdb5t-CF",
+          "shows": "Google Maps cover photo of Noodle & Grill Express (MSC food court), straight on: wood counter across the opening, two glass hot cases on the counter, three menu screens, a glass-door drinks cooler at the right end, light fascia with the name board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -3.98..2.15); cases, screens and cooler at their fractions of the opening in the photo (+-0.3 m). The cooler reuses food_other's qe_fridge (same black glass-door cooler). Left out: the green tile pattern of the back wall, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 4.7,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#713D20",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_top",
+          "x": 0.34,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 0.8
+        },
+        {
+          "model": "mh_case_top",
+          "x": -0.78,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 1.3
+        },
+        {
+          "model": "paint",
+          "x": -1.23,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.98,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.65,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.68,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.65,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -3.25,
+          "z": 0.65,
+          "rot": 180
+        },
+        {
+          "model": "paint",
+          "x": -1.1,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 5.7,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#C9BE8C",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Noodle & Grill Express",
+          "x": -0.63,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 2.6,
+          "c": "#C9BE8C"
+        },
+        {
+          "text": "Vietnamese Cuisine",
+          "x": -3.03,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.4,
+          "c": "#C9BE8C"
+        }
+      ]
+    },
+    {
+      "id": "la-fe-dim-sum-msc",
+      "frame": {
+        "origin": [
+          -99.06,
+          -28.13
+        ],
+        "rot": 30.5
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdMFQi3dO_WWg1l4AEAeokyuxZjQvcmzf_DrmFaV_bHdUtOcc2WknrLf9mb2DR21XtkZc8Ku8LmYnrcHcuGMyEoc92QuO4anLMg-U1vII00B4DtVZhp3VwYQ8UHaNM7c7MXlJmqr-QWvE-o",
+          "shows": "Google Maps cover photo of La Fe Dim Sum next to Noodle & Grill (MSC food court): wood counter with a glass hot case on it, two menu screens above, black fascia with the La Fe Dim Sum board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -1.35..0.60, narrower than it looks in the photo); case and screens placed from the photo, approximate. Left out: menu content, wall decorations.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.375,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.85,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#35251B",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_top",
+          "x": -0.25,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 1.2
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.8,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.375,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 1.95,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#1A1A1C",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "La Fe Dim Sum",
+          "x": -0.38,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.6,
+          "c": "#1A1A1C"
+        }
+      ]
+    },
+    {
+      "id": "umi-sushi-express-mh",
+      "frame": {
+        "origin": [
+          -80.47,
+          -58.7
+        ],
+        "rot": -150.2
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcFgiBcFyNy4IV2OPgVrkFfDLvyhZ8XxMG23ybPeENBtFCU-yibuPIIoxVhw7RrmVBB4SWqw6O2aE4B0PTqQZbFtrQWCwdix6yHhXYm1nmAe1ilR-IRyHtPgNAdFT0pJU-O0z_G",
+          "shows": "Google Maps cover photo of Umi Sushi Express (MacHall), straight on: dark wood counter on the left with a green back wall, a two-part refrigerated sushi case with a wood front on the right, five menu screens over it, dark brick fascia with the name (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -2.89..2.54); counter, case and screens at their fractions of the opening in the photo (+-0.3 m). Left out: condiment shelf, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.175,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 2.65,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#35211B",
+          "note": "left counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -0.8,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.25,
+          "c": "#8a6a55",
+          "note": "sushi case, wood front"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -2.1,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.25,
+          "c": "#8a6a55",
+          "note": "sushi case, wood front"
+        },
+        {
+          "model": "paint",
+          "x": 1.15,
+          "z": 2.0,
+          "rot": 180,
+          "y": 0,
+          "w": 2.6,
+          "h": 2.4,
+          "d": 0.06,
+          "c": "#5B6D26",
+          "note": "green back wall"
+        },
+        {
+          "model": "paint",
+          "x": -0.35,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.95,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.55,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.15,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.7,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.45,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.175,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.5,
+          "w": 5.43,
+          "h": 0.7,
+          "d": 0.06,
+          "c": "#35211B",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Umi Sushi Express",
+          "x": -0.75,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 2.2,
+          "c": "#35211B"
+        }
+      ]
+    }
+  ]
 }
