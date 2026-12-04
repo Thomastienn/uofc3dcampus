@@ -92,7 +92,8 @@ test("preferring outside takes a longer way outdoors over a shorter one inside, 
   const go = navigator(nav), ids = (outdoor: number) => go(at("A"), at("B"), { ...best, outdoor })!.nodes.map((n) => n.id);
   assert.deepEqual(ids(0), ["A", "C", "B"]);
   assert.deepEqual(ids(-0.4), ["A", "O", "B"]); // 16 x 0.6 = 9.6 < 10
-  assert.equal(go(at("A"), at("B"), { ...best, outdoor: -0.9 })!.cost, 8); // clamped to 16 x OUTSIDE_MIN
+  assert.ok(Math.abs(go(at("A"), at("B"), { ...best, outdoor: -0.95 })!.cost - 16 / 9) < 1e-6); // clamped to 16 x OUTSIDE_MIN
+  assert.deepEqual(ids(0.5), ["A", "C", "B"]); // back on the usual landmarks after prefer-outside
 });
 
 test("each pref tips the route at its ratio, Never drops the edges, and outside and stairs are counted", () => {
@@ -144,7 +145,7 @@ test("landmarks built once stay exact: same costs as plain Dijkstra on every pre
           : edge(`n${i}`, `n${j}`, 1 + rnd() * 9, rnd() < 0.2 ? { room: true } : {}));
   const nav: NavGraph = { nodes, edges }, shared = navigator(nav), out = (id: string) => nodes[+id.slice(1)].floorId === "outdoor";
   const none = { k: 0, node: new Uint32Array(0), dist: new Float32Array(0) };
-  const ks = [0, 0.3, 2, 8, Infinity], kOut = [...ks, -0.2, -0.5]; // only outdoor goes negative (prefer outside)
+  const ks = [0, 0.3, 2, 8, Infinity], kOut = [...ks, -0.2, -8 / 9]; // only outdoor goes negative (prefer outside)
   for (let q = 0; q < 70; q++) {
     const p: Prefs = { outdoor: kOut[q % 7], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
     const w = edges.flatMap((e): [number, number, number][] => {

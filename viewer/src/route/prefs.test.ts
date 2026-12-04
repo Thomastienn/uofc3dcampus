@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { OUTSIDE_MIN } from "./nav.ts";
 import { BEST, defaultPrefs, harder, insideSay, minutes, PRESETS, presetOf, readRoute, roomsSay, SLIDER_MAX, SLIDER_MIN, stairsSay, toK, toSlider } from "./prefs.ts";
 
 test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step past, round-trips on every step", () => {
@@ -9,9 +10,9 @@ test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step 
   assert.equal(toK(SLIDER_MAX), Infinity);
   for (let i = 0; i <= 21; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05)); // 0.05 * i is not exact; snapping makes it so
   assert.equal(toSlider(100), 1); // past 800% but not Never
-  for (let i = -6; i < 0; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05));
+  for (let i = -20; i < 0; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05));
   assert.equal(toSlider(-0.99), SLIDER_MIN);
-  assert.ok(toK(SLIDER_MIN) >= -0.5); // nav.ts OUTSIDE_MIN: never below the landmarks' pricing
+  assert.ok(toK(SLIDER_MIN) >= OUTSIDE_MIN - 1 - 1e-12); // never below the landmarks' pricing
 });
 
 test("presets are found again from slider values, anything else is custom", () => {
@@ -22,7 +23,8 @@ test("presets are found again from slider values, anything else is custom", () =
 test("labels and alternatives", () => {
   assert.equal(insideSay(0), "No preference: shortest way, inside or out");
   assert.equal(insideSay(toK(0.5)), "Stays inside, even when that's up to 3× longer");
-  assert.equal(insideSay(toK(SLIDER_MIN)), "Goes outside, even when that's up to 1.9× longer");
+  assert.equal(insideSay(toK(SLIDER_MIN)), "Goes outside, even when that's up to 9× longer");
+  assert.equal(insideSay(toK(-0.5)), "Goes outside, even when that's up to 3× longer");
   assert.equal(insideSay(Infinity), "Never goes outside");
   assert.equal(roomsSay(Infinity), "Through rooms only when there's no other way");
   assert.equal(stairsSay(toK(0.5)), "Takes stairs only if they save 36 m of walking a floor");

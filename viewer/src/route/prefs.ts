@@ -4,8 +4,8 @@ import { OUTSIDE_MIN, type Prefs } from "./nav.ts";
 
 /** Slider position 0..1 maps to k = 0%..800% on a log scale (k = 9^v - 1, 200% at the middle), in 20 steps; one step past 1 is Never.
  *  Log because a detour is felt as a ratio: 0 to 50% matters, 750% to 800% does not. Snapped to a step so presets compare equal.
- *  Only the outdoor slider goes below 0, to SLIDER_MIN (k = -48%: outside counts as half, so prefers outside). */
-export const SLIDER_STEP = 0.05, SLIDER_MAX = 1 + SLIDER_STEP, SLIDER_MIN = -6 * SLIDER_STEP;
+ *  Only the outdoor slider goes below 0, to SLIDER_MIN (-1, the mirror of 1: outside counts as 1/9, so up to 9× longer to stay out). */
+export const SLIDER_STEP = 0.05, SLIDER_MAX = 1 + SLIDER_STEP, SLIDER_MIN = -1;
 export const toK = (v: number) => {
   const i = Math.round(v / SLIDER_STEP);
   return i > 1 / SLIDER_STEP ? Infinity : 9 ** (i * SLIDER_STEP) - 1;
