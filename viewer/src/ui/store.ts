@@ -80,6 +80,8 @@ export interface UIState {
   explode: number;
   /** Graphics setting (quality.ts). */
   quality: Quality;
+  /** The Moving scenery switch (stage.ts setMotion, saved across reloads): off holds the scene still on every level. */
+  motion: boolean;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
   gfx: string;
   /** ?dev in the URL: graph layer, legend and counts. */
@@ -93,7 +95,7 @@ export interface UIState {
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
   /** Data sources to credit (amenities.json, places.json). */
   credits: Credit[];
-  /** The scene's clock on high (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season below high. */
+  /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
   mood: { night: boolean; season: Season | null };
 }
 
@@ -121,6 +123,7 @@ export interface Actions {
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setQuality(q: Quality): void;
+  setMotion(on: boolean): void;
   setPlaying(on: boolean): void;
   scrub(s: number): void;
   nextSpeed(): void;
@@ -150,6 +153,7 @@ let state: UIState = {
   clock: { time: true, seasons: true },
   explode: 1,
   quality: "auto",
+  motion: true,
   gfx: "",
   dev: false,
   navKey: [],

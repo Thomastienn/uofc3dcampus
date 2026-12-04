@@ -23,7 +23,7 @@ const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the c
 interface Drawn { im: THREE.InstancedMesh; i: number; x: number; z: number; y: number; fresh: boolean }
 
 export function traffic(st: Stage) {
-  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1;
+  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false;
   const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
   const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
   /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
@@ -33,7 +33,9 @@ export function traffic(st: Stage) {
   setInterval(tick, 60e3);
   const group = movers(st, "traffic", (t, dt) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
-    if (!g) return;
+    // held still (dt 0): place the cars once, not on every frame that renders
+    if (!g || (!dt && held)) return;
+    held = !dt;
     if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js);
     drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
     const k = 1 - Math.exp(-EASE * dt);

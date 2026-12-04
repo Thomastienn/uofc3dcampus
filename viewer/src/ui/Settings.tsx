@@ -66,16 +66,18 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       <Section title="Graphics">
         <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
           isDisabled={s.switching !== null} disabledMessage="Switching graphics…">
+          <SegmentedControlItem value="verylow" label="Very low" />
           <SegmentedControlItem value="low" label="Low" />
           <SegmentedControlItem value="medium" label="Medium" />
           <SegmentedControlItem value="high" label="High" />
           <SegmentedControlItem value="auto" label="Auto" />
         </SegmentedControl>
-        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
+        <Text type="supporting" color="secondary">Auto picks the quality from how smoothly the map moves. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
+        <Switch label="Moving scenery" value={s.motion} onChange={actions.setMotion} labelPosition="start" labelSpacing="spread" width="100%" />
         {(Object.entries(CLOCK_KINDS) as [keyof typeof CLOCK_KINDS, string][]).map(([k, label]) => (
           <Switch key={k} label={label} value={s.clock[k]} onChange={(on) => actions.setClock({ ...s.clock, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
         ))}
-        <Text type="supporting" color="secondary">On High, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
+        <Text type="supporting" color="secondary">Above Very low, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
       </Section>
       {!touch && (
         <Section title="Drone view">

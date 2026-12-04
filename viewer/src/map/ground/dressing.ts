@@ -159,6 +159,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
    *  A LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size. */
   let forest: THREE.BatchedMesh | undefined;
   const plant = async () => {
+    if (!LEVELS[level()].trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!trees.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps = ladder(level());
@@ -187,6 +188,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
    *  osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
    *  The body is near-white, so the instance colour paints it; kinds without paints keep their own livery. */
   const park = async () => {
+    if (!LEVELS[level()].cars) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), redraw());
     if (!parked) return;
     const kinds: Variant[] = await (await fetch("/models/_vehicles/variants.json")).json();
     const steps = ladder(level());

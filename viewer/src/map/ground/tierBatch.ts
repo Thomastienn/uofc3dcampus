@@ -2,10 +2,10 @@ import * as THREE from "three";
 import type { Level } from "../../quality";
 
 /** m from the camera out to which a tree or parked car draws at a tier: full models up close, _md to the middle distance, _lo beyond. */
-export const TIER_UNTIL: Record<Level, number> = { high: 150, medium: 600, low: Infinity };
+export const TIER_UNTIL: Record<Level, number> = { high: 150, medium: 600, low: Infinity, verylow: Infinity };
 const ORDER: Level[] = ["high", "medium", "low"];
-/** The tiers a copy steps down through with distance at quality level l: l's own, then each lower one. */
-export const ladder = (l: Level) => ORDER.slice(ORDER.indexOf(l));
+/** The tiers a copy steps down through with distance at quality level l: l's own, then each lower one (very low draws low's). */
+export const ladder = (l: Level) => ORDER.slice(ORDER.indexOf(l === "verylow" ? "low" : l));
 /** Index into steps (a ladder) for a copy d m from the camera. */
 export function tierAt(d: number, steps: Level[]) {
   let i = 0;

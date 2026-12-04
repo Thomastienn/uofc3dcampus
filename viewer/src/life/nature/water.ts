@@ -6,7 +6,7 @@ import { onSurface, patch } from "../hooks";
 import { GROUND_GLSL } from "./kinds";
 import { frozenU } from "./snow";
 
-/** Seconds, advanced on high only. */
+/** Seconds, advanced while the scene moves. */
 const timeU = { value: 0 };
 
 export function water(st: Stage) {

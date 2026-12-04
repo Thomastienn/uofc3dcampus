@@ -4,9 +4,10 @@ import { loadGlb } from "../../campus/exterior";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 
-/** A group in kind's part (stage.ts), shown only from st.animate (high, motion allowed) while that part shows, and hidden on every level
- *  change, so it is gone on medium and low and under reduced motion. step(t, dt) moves it each frame it shows; show(on) hears each switch. */
-export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number) => void, show?: (on: boolean) => void) {
+/** A group in kind's part (stage.ts), shown only from st.animate while that part shows, and hidden on every level change until the
+ *  next frame. Where the scene holds still (dt 0) it stands frozen, or hides if `holds` is false. step(t, dt) moves it each frame it
+ *  shows; show(on) hears each switch. */
+export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number) => void, show?: (on: boolean) => void, holds = true) {
   const g = new THREE.Group();
   g.visible = false;
   const part = st.part(kind);
@@ -16,12 +17,12 @@ export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number)
     g.visible = on;
     show?.(on);
   };
-  st.animate((t, dt) => (set(part.visible), part.visible && step(t, dt)));
+  st.animate((t, dt) => (set(part.visible && (holds || dt > 0)), g.visible && step(t, dt)));
   st.onLevel(() => set(false));
   return g;
 }
 
-/** A model's one mesh with its node transform baked in, at the full tier (movers show on high only), as map/dressing.ts model() does. */
+/** A model's one mesh with its node transform baked in, at the full tier, as map/dressing.ts model() does. */
 export async function glbMesh(url: string) {
   const root = await loadGlb(url);
   const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;

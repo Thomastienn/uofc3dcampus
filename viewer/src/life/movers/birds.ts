@@ -1,4 +1,5 @@
-// A few small flocks of magpie-dark birds circling over campus (high only): wings flap in the vertex shader, now and then they glide.
+// A few small flocks of magpie-dark birds circling over campus while the scene moves (stopped in mid-air they would look stuck):
+// wings flap in the vertex shader, now and then they glide.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { patch } from "../hooks";
@@ -50,5 +51,5 @@ export function birds(st: Stage) {
         im.setMatrixAt(i, m);
       }
     im.instanceMatrix.needsUpdate = true;
-  }).add(im);
+  }, undefined, false).add(im);
 }

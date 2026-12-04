@@ -1,7 +1,8 @@
-// Trees on high: broadleaf crowns turn gold through the fall (Calgary's aspens and ash) and drop to a sparse twiggy crown, conifers
+// Trees on every level but very low: broadleaf crowns turn gold through the fall (Calgary's aspens and ash) and drop to a sparse twiggy crown, conifers
 // hold snow in winter, and every tree leans in a gusty wind. Leaves and trunk share one mesh and material, told apart by colour (kinds.ts);
 // evergreens by a per-vertex flag dressing.ts sets.
 import * as THREE from "three";
+import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
@@ -11,14 +12,14 @@ import { SNOW } from "./snow";
 
 const date = sceneDate(location.search);
 const { gold, drop } = autumn(bare(date)), snowy = winter(date);
-/** Season edits on (1, high, Seasons switch on and a season to show) or off; sway on (1, while animating on high) or off; wind time, s. */
+/** Season edits on (1, not very low, Seasons switch on and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
 
 export function trees(st: Stage) {
   const set = () => {
     const d = lookDate(); // the shader's season is the real date's (below); the Seasons switch only turns it off
-    onU.value = st.level() === "high" && (bare(d) > 0 || winter(d) > 0) ? 1 : 0;
+    onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0) ? 1 : 0;
     swayU.value = 0;
     st.redraw();
   };
@@ -29,8 +30,8 @@ export function trees(st: Stage) {
   const done = new WeakSet<THREE.Material>();
   onDressed((url, ims) => {
     const m = ims[0]?.material;
-    // below high the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
-    if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || st.level() !== "high") return;
+    // on very low the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
+    if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !LEVELS[st.level()].scenery) return;
     done.add(m);
     patch(m, "trees", (s) => {
       world(s);

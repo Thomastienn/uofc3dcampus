@@ -6,6 +6,8 @@ import { surface } from "./life/hooks";
 
 const lit: THREE.Material[] = [];
 let on = false;
+/** Unlit ground's light colour: white by day; life/light/daylight.ts dims and tints it with the time of day, as lights do the lit ground. */
+export const groundTint = { value: new THREE.Color(1, 1, 1) };
 
 // tiling value noise, sampled at two scales below (blobs ~6 m and ~0.6 m) so its repeat does not show
 const N = 64;
@@ -22,11 +24,12 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
   m.onBeforeCompile = (s) => {
     s.uniforms.grain = { value: grain };
     s.uniforms.pav = { value: PAVING_UNIFORM };
+    s.uniforms.cfGroundTint = groundTint;
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vXZ;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vXZ;\nuniform sampler2D grain;\n${PAVING_GLSL.decl}`)
+      .replace("#include <common>", `#include <common>\nvarying vec2 vXZ;\nuniform sampler2D grain;\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         ${PAVING_GLSL.body}
         #ifdef LIT
@@ -38,7 +41,7 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
           vec3 hue = mix(vec3(1.06, 1.03, 0.86), vec3(0.93, 1.0, 1.03), tint) * (0.93 + 0.14 * blade);
           diffuseColor.rgb *= mix(vec3(1.0), hue, lawn);
         #endif`)
-      .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\n#endif\n#include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
   };
   if (on) m.defines = { LIT: "" };
   lit.push(m);

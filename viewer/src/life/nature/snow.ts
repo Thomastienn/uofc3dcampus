@@ -1,5 +1,6 @@
-// Winter on high: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
+// Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
 // roads and paths stay plowed and open water freezes pale. One shader edit at load, no per-frame cost.
+import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
@@ -7,7 +8,7 @@ import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { frozen, GROUND_GLSL } from "./kinds";
 
 const deep = winter(sceneDate(location.search));
-/** Snow cover 0..1, 0 below high or with Seasons off; how frozen water is 0..1 (water.ts stills its ripples). */
+/** Snow cover 0..1, 0 on very low or with Seasons off; how frozen water is 0..1 (water.ts stills its ripples). */
 export const snowU = { value: 0 }, frozenU = { value: frozen(deep) };
 /** Snow's colour, linear: a little blue in the white. */
 export const SNOW = "vec3(0.86, 0.9, 0.97)";
@@ -17,7 +18,7 @@ export function snow(st: Stage) {
   // the shaders are edited only if the real date has snow; the Seasons switch (lookDate) takes it away or gives it back
   const set = () => {
     const w = winter(lookDate());
-    snowU.value = st.level() === "high" ? w : 0;
+    snowU.value = LEVELS[st.level()].scenery ? w : 0;
     frozenU.value = frozen(w);
     st.redraw();
   };
