@@ -11,6 +11,9 @@ viewer terrain (data/terrain.json), so rebuild if that file changes. A sign is d
 (front faces -y, x to the reader's right) and then turned to its facing bearing.
 [seen] = in a street level view (dated where it matters); [inferred] = my choice where none gave a value.
 No mottos, inscriptions, people or slogans: crests are plain squares, unread text is plain bars.
+Credits: v2 monoliths (eeel, science_a, taylor, macewan_hall, science_b, ict, msc_west, engineering) from Apple Look Around
+2025 panoramas and Esri World Imagery, viewed only (survey local/streetscape/survey.json, 2026-12-03); building names as on
+the signs (UCalgary exterior signage standard 5.13.4.4 building identification).
 """
 
 import json
@@ -32,6 +35,7 @@ KA = runpy.run_path(os.path.join(MODELS, "KA", "build.py"))            # world()
 CODE = "STR_SIGNS"
 
 PAINT, PRECAST, CONC = "cf_metal_white", "cf_precast_cream", "cf_concrete_grey"
+SMOOTH = "cf_trim_white"  # v2 slabs show no panel seams
 GRAVEL_M, GLASS_M, POLE, PLANT = "cf_pavement", "cf_glass_green", "cf_mullion_silver", "cf_roof_green"
 LO_MERGE = {PRECAST: PAINT, GLASS_M: PAINT, POLE: CONC}                 # lo: paint, concrete, pavement
 RED, WHITE = (0.84, 0.07, 0.17), (1.0, 1.0, 1.0)
@@ -83,9 +87,9 @@ class Pen:
             self.K.face("hi", PAINT, q, facing)
 
 
-def text(K, s, x, z, h, t, tint=WHITE, max_w=None, back=False):
+def text(K, s, x, z, h, t, tint=WHITE, max_w=None, back=False, align="CENTER"):
     k = -1 if back else 1
-    letters(Pen(K), s, (x * k, -(t + OFF) * k, z), h, right=(k, 0), tint=tint, max_w=max_w)
+    letters(Pen(K), s, (x * k, -(t + OFF) * k, z), h, right=(k, 0), tint=tint, max_w=max_w, align=align)
 
 
 def mound(K, x, y, r, h, mat, tint, n=6):
@@ -167,6 +171,50 @@ def monolith(lines, h=2.2, w=0.75, mark="square"):
                 panel(K, -w / 2, w / 2, h - 0.18, h - 0.03, 0.08, RED, back)
             for i, s in enumerate(lines):
                 text(K, s, 0, h - 0.55 - i * 0.16, 0.09, 0.08, INK, max_w=w - 0.1, back=back)
+    return draw
+
+
+# v2 building monolith, the campus standard in 2025 imagery (survey 2026-12-03: MH, SB, ICT, EN, EEEL, Taylor, ST/SS seen): white slab
+# with a thin dark top cap on a dark blue-grey base on a light concrete pad, crest and wordmark at the top left, a red tab wrapping
+# the left edge level with the first name line, the name left aligned and the code in grey boxes. Sizes from the photos against the
+# 0.45 m base [seen]; text heights [seen, scaled]. Crest and wordmark are plain shapes.
+V2_SLAB, V2_TAB, V2_BASE, V2_CAP = (0.91, 0.92, 0.92), (0.66, 0.21, 0.22), (0.2, 0.25, 0.29), (0.35, 0.41, 0.41)
+V2_PAD, V2_BOX, V2_INK = (0.59, 0.61, 0.6), (0.6, 0.63, 0.65), (0.23, 0.25, 0.27)
+CAP_H, PITCH, BOX = 0.055, 0.09, 0.08                                  # refs: a 16-letter line spans ~3/4 of the slab
+
+
+def monolith_v2(blocks, h=2.2, w=0.75, d=0.22):
+    """blocks: [(name lines, code, red tab), ...] top to bottom; ([], None, False) is an unread name (plain bars)."""
+    def draw(K, Kb):
+        t, top = d / 2, h - 0.05
+        box(K, -w / 2 - 0.12, w / 2 + 0.12, -t - 0.12, t + 0.12, -0.3, 0.08, CONC, V2_PAD, "md")
+        box(K, -w / 2 + 0.01, w / 2 - 0.01, -t + 0.01, t - 0.01, -0.3, 0.53, SMOOTH, V2_BASE)
+        box(K, -w / 2, w / 2, -t, t, 0.53, top, SMOOTH, V2_SLAB)
+        box(K, -w / 2 - 0.005, w / 2 + 0.005, -t - 0.005, t + 0.005, top, h, SMOOTH, V2_CAP)
+        x0 = -w / 2 + 0.1
+        for back in (False, True):
+            panel(K, x0, x0 + 0.06, top - 0.2, top - 0.12, t, V2_TAB, back)               # crest
+            for i, bw in enumerate((0.2, 0.13)):                                           # wordmark
+                panel(K, x0 + 0.08, x0 + 0.08 + bw, top - 0.15 - i * 0.04, top - 0.13 - i * 0.04, t, V2_INK, back)
+        z = top - 0.6                                                                      # top of the first name line (refs: ~40% down)
+        for lines, code, tab in blocks:
+            lines = lines or ["", "", ""]
+            if tab:
+                box(K, -w / 2 - 0.008, -w / 2 + 0.06, -t - 0.008, t + 0.008, z - 0.06, z + 0.005, PAINT, V2_TAB, "md")
+            for back in (False, True):
+                for i, s in enumerate(lines):
+                    zb = z - CAP_H - i * PITCH
+                    if s:
+                        text(K, s, x0, zb, CAP_H, t, V2_INK, max_w=w - 0.16, back=back, align="LEFT")
+                    else:
+                        panel(K, x0, x0 + (0.42, 0.3, 0.36)[i], zb, zb + CAP_H, t, V2_INK, back, "hi")
+                if code:
+                    zb = z - len(lines) * PITCH - 0.02 - BOX
+                    for j, ch in enumerate(code):
+                        bx = x0 + j * (BOX + 0.01)
+                        panel(K, bx, bx + BOX, zb, zb + BOX, t, V2_BOX, back)
+                        text(K, ch, bx + BOX / 2, zb + (BOX - CAP_H) / 2, CAP_H, t + 0.004, back=back)
+            z -= len(lines) * PITCH + (BOX + 0.09 if code else 0.06)
     return draw
 
 
@@ -252,10 +300,19 @@ SITES = {
     "avenue_wall": (51.08174, -114.12733, 15, avenue_wall),             # faces about NNE [seen]
     "pylon_east": (51.07540, -114.12317, 90, entry_pylon),              # OSM node/5517415707; faces E [seen, Jul 2026]
     "pylon_west": (51.07453, -114.13114, 270, entry_pylon),             # OSM node/5517415710; faces W [seen, May 2021]
-    # monoliths: positions [seen], taylor moved 1.7 m out of the OSM footprint; facing the walk beside them [inferred]
-    "eeel": (51.08082, -114.12995, 180, monolith(["Energy Environment", "Experiential", "Learning"])),
-    "science_a": (51.07890, -114.12762, 220, monolith(["Science A"])),   # face to the SW [seen, Jul 2026]
-    "taylor": (51.079236, -114.13089, 331, monolith(["Taylor Institute", "for Teaching", "and Learning"])),
+    # monoliths: positions [seen]; facing the walk beside them [inferred]. Not seen in 2025 imagery, so kept as they were: scurfield,
+    # murray_fraser, yamnuska_ne, kinesiology (survey 2026-12-03)
+    # v2 [seen, Apple Look Around 2025]; taylor stands on the grass tip N of the entrance (its shadow on Esri), facing E
+    "eeel": (51.08082, -114.12995, 180, monolith_v2([(["Energy Environment", "Experiential", "Learning Building"], "EEEL", True)])),
+    "science_a": (51.07890, -114.12762, 220, monolith_v2([(["Science Theatres"], "ST", True),     # this face reads two buildings
+                                                          (["Social Sciences", "Tower"], "SS", False)])),
+    "taylor": (51.07936, -114.13086, 90, monolith_v2([(["Taylor Institute", "for Teaching", "and Learning"], "TI", True)], w=0.6)),
+    "macewan_hall": (51.07836, -114.13022, 140, monolith_v2([(["MacEwan Hall"], "MH", True)])),
+    "science_b": (51.07917, -114.12916, 150, monolith_v2([(["Science B", "Building"], "SB", True)])),  # +-3 m, 1 m S out of the OSM overhang
+    "ict": (51.08042, -114.13012, 250, monolith_v2([(["Information and", "Communication", "Technology"], "ICT", True)], w=0.7)),
+    "msc_west": (51.07853, -114.13243, 238, monolith_v2([([], None, True)], w=0.7)),   # seen edge-on: text unread, facing approx
+    "engineering": (51.080824, -114.131082, 190, monolith_v2([(["Canadian Natural", "Resources Limited", "Engineering", "Complex"],
+                                                                "EN", True), (["Schulich School of", "Engineering"], None, False)])),
     "scurfield": (51.07775, -114.12455, 341, monolith([], mark="strip")),                 # text not read
     "murray_fraser": (51.07742, -114.12790, 61, monolith([], mark="strip")),             # text not read
     "yamnuska_ne": (51.07556, -114.13712, 270, monolith([], w=0.7)),                              # text not read
@@ -338,12 +395,17 @@ def main(render=True):
         (px, py), (cx, cy) = KA["world"](lat, lon), KA["world"](*centre)
         z = KA["ground"](px, py) - KA["ground"](cx, cy) + 2.5
         views[name] = ak.sv_cam(px - cx, py - cy, z, hdg, 0, 75, (640, 380))
+    for key in ("eeel", "science_a", "taylor", "macewan_hall", "engineering", "science_b"):  # v2 close-ups beside the refs
+        x, y, z = site_xy(key, centre)
+        b = math.radians(SITES[key][2] - 15)                             # 3.2 m out, a little to the reader's left
+        views[f"v2_{key}"] = ak.sv_cam(x + 3.2 * math.sin(b), y + 3.2 * math.cos(b), z + 1.3, SITES[key][2] + 165, 0, 45, (380, 520))
     ak.bpy = _Bpy()
     try:
         meta = ak.run(K, CODE, HERE, {"centroid_latlon": centre, "osm": None}, 0, LO_MERGE, cams, render, ao=False,
                       views=views, sites={k: [s[0], s[1]] for k, s in SITES.items()},
                       note="Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View incl. "
-                           "UC Geospatial 2026 panoramas, view only, nothing stored). Terrain: NRCan HRDEM.")
+                           "UC Geospatial 2026 panoramas, Apple Look Around 2025 and Esri World Imagery for the v2 "
+                           "monoliths; view only, nothing stored). Terrain: NRCan HRDEM.")
     finally:
         ak.bpy = mk.bpy
     print("SIGNS", {k: meta[k] for k in ("triangles", "bytes", "height_m")}, meta["lods"])
