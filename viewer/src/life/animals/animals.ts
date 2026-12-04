@@ -1,0 +1,88 @@
+// A few animals on the main campus lawns: ground squirrels, magpies, a white-tailed jackrabbit or two and a small gaggle of
+// Canada geese, each out in its season and time of day. Kept sparse on purpose (about two dozen in all), so it reads as a
+// campus, not a zoo. Each species is one instanced draw call; they wander (wander.ts) and stand frozen where the scene holds still.
+import * as THREE from "three";
+import type { Stage } from "../../stage";
+import { MAP_KINDS } from "../../map/ground/osmGround";
+import { daylight, season, sunAt, winter } from "../clock";
+import { lookDate, onClock } from "../hooks";
+import { fleet, movers } from "../movers/movers";
+import { goose, gopher, hare, magpie } from "./bodies";
+import { wander, type Gait, type Lawn } from "./wander";
+
+/** Open lawns (OSM grass less paths and roads), centre x, z and radius in m, by the largest circle each holds (2026 OSM). */
+const LAWNS: Lawn[] = [
+  [171, 327, 30], [426, -3, 20], [-229, -241, 19], [-266, -331, 20], [405, -182, 17], [-135, 350, 15], [316, -63, 17],
+  [-612, 81, 55], // the open field west of the residences
+];
+
+interface Species {
+  body: () => THREE.BufferGeometry;
+  gait: Gait;
+  /** Lawn index and how many on it. */
+  on: [number, number][];
+  /** Out at this date (the scene's, as the Time of day and Seasons switches pin it). */
+  out: (d: Date, light: number) => boolean;
+  /** Nose-down tilt (rad, negative sits up) while still, s into its stop; seed varies it per animal. */
+  pose: (still: number, seed: number) => number;
+}
+
+const SPECIES: Species[] = [
+  { // Richardson's ground squirrels: up from hibernation in spring, back down by fall; sit up on their haunches to look round
+    body: gopher, gait: { speed: 3, reach: 5, rest: 9, hop: 0.03, hops: 6 },
+    on: [[0, 3], [1, 2], [2, 2], [4, 2], [7, 3]],
+    out: (d, light) => light > 0.3 && (season(d) === "spring" || season(d) === "summer"),
+    pose: (s) => -1.1 * Math.min(1, s * 3),
+  },
+  { // black-billed magpies: all year, by day; hop about and peck
+    body: magpie, gait: { speed: 1.2, reach: 4, rest: 5, hop: 0.06, hops: 3 },
+    on: [[0, 2], [3, 1], [5, 1], [7, 2]],
+    out: (_, light) => light > 0.3,
+    pose: (s, seed) => 0.7 * Math.max(0, Math.sin(s * 3 + seed)) ** 6,
+  },
+  { // white-tailed jackrabbits: all year, day and night; long bounds, then sit a good while
+    body: hare, gait: { speed: 4, reach: 8, rest: 14, hop: 0.25, hops: 2.5 },
+    on: [[2, 1], [5, 1], [6, 1], [7, 2]],
+    out: () => true,
+    pose: () => 0,
+  },
+  { // Canada geese: spring to fall, by day; a slow graze
+    body: goose, gait: { speed: 0.4, reach: 4, rest: 10, hop: 0, hops: 0 },
+    on: [[0, 4]],
+    out: (d, light) => light > 0.3 && season(d) !== "winter",
+    pose: (s, seed) => 0.35 * Math.min(1, s) * 0.5 * (1 + Math.sin(s * 0.4 + seed)),
+  },
+];
+const HARE_COAT = { summer: new THREE.Color(0x8c7c68), winter: new THREE.Color(0xf2f2f0) };
+
+export function animals(st: Stage) {
+  const m = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, "YXZ");
+  const herds = SPECIES.map((sp) => {
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const n = sp.on.reduce((a, [, k]) => a + k, 0);
+    return { sp, mat, n, im: fleet(sp.body(), mat, n), each: sp.on.flatMap(([l, k]) => Array.from({ length: k }, () => LAWNS[l])) };
+  });
+  const g = movers(st, "animals", (t) => {
+    for (const { sp, im, each } of herds) {
+      if (!im.count) continue;
+      each.forEach((l, i) => {
+        const seed = 31 * SPECIES.indexOf(sp) + i;
+        const p = wander(l, sp.gait, seed, t);
+        e.set(p.still < 0 ? 0 : sp.pose(p.still, seed), p.heading, 0);
+        // on the grass fill, as the map's trees stand (map/ground/dressing.ts)
+        im.setMatrixAt(i, m.makeRotationFromEuler(e).setPosition(p.x, st.y(p.x, p.z) + MAP_KINDS.grass.y + p.lift, p.z));
+      });
+      im.instanceMatrix.needsUpdate = true;
+    }
+  });
+  for (const h of herds) g.add(h.im);
+  const update = () => {
+    const d = lookDate(), light = daylight(sunAt(d).elevation);
+    for (const h of herds) h.im.count = h.sp.out(d, light) ? h.n : 0;
+    herds.find((h) => h.sp.body === hare)!.mat.color.copy(winter(d) > 0.5 ? HARE_COAT.winter : HARE_COAT.summer);
+    st.redraw();
+  };
+  update();
+  setInterval(update, 60e3);
+  onClock(update);
+}
