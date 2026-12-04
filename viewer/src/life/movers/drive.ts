@@ -1,0 +1,112 @@
+// Cars driving the road graph (graph.ts) for traffic.ts: each holds its speed, slowing for turns, for the car ahead and for red
+// and amber at the signal junctions, on the same clock the lights show (light/signals.ts). Pure (no three.js).
+import { AMBER, CYCLE, GREEN } from "../light/junctions.ts";
+import { base, BUSY, pickNext, SPEED, type Graph } from "./graph.ts";
+import { sample } from "./path.ts";
+
+/** One car: its edge (-1: off the map, parked) and the one it turns onto next, m along its edge, speed m/s, lane pick, rank against
+ *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose. */
+export interface Car { e: number; n: number; s: number; v: number; lane: number; rank: number; wait: number; ghost: number; still: number; x: number; z: number; dx: number; dz: number }
+
+const ACCEL = 2.5, BRAKE = 3, HARD = 7; // m/s²: pulling away, braking as planned, the most a car brakes to stop for an amber
+const LOOK = 90, AHEAD = 28, CELL = 24; // m: how far down its road a car looks; for a car in front; the search grid
+const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5; // m: front to front when stopped behind a car, and the least it closes to; a car
+// within LANE of its line is in its lane; one under SIDE behind it is beside it
+// s: stood still this long for a crossing car (a jam at a junction), a car drives through them for PUSH s; held up by cars QUIT s
+// (a red light's queue moves every cycle), it leaves the road and comes back in at the map's edge
+const STUCK = 10, PUSH = 3, QUIT = 45;
+
+/** 0 green, 1 amber, 2 red for traffic on a junction with clock offset off at t s; ns: on the north-south heads (signals.ts vert). */
+export function light(t: number, off: number, ns: boolean) {
+  const u = (((t + off + (ns ? 0 : CYCLE / 2)) % CYCLE) + CYCLE) % CYCLE;
+  return u < GREEN ? 0 : u < GREEN + AMBER ? 1 : 2;
+}
+
+const o = [0, 0, 0, 0], q = [0, 0, 0, 0];
+function pose(g: Graph, c: Car) {
+  const E = g.edges[c.e], off = E.lanes[c.lane % E.lanes.length];
+  sample(E.p, c.s, o);
+  // right of travel (dx, dz) with x east and z south is (-dz, dx)
+  (c.x = o[0] - o[3] * off), (c.z = o[1] + o[2] * off), (c.dx = o[2]), (c.dz = o[3]);
+}
+
+/** The highest speed from which a car brakes to v within d m. */
+const reach = (v: number, d: number) => Math.sqrt(v * v + 2 * BRAKE * Math.max(0, d));
+
+/** Moves the cars on by dt s at clock t: js the signal junctions ([x, z, offset, r]), level the rush level (cars ranked under it drive,
+ *  joining at the map's edge; the rest finish their trip there), rnd a [0, 1) source for turns and entries. */
+export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: number, level: number, rnd = Math.random) {
+  const grid = new Map<number, Car[]>(), key = (x: number, z: number) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+  const put = (c: Car) => grid.get(key(c.x, c.z))?.push(c) ?? grid.set(key(c.x, c.z), [c]);
+  for (const c of cars) if (c.e >= 0) (pose(g, c), put(c));
+  const near = (x: number, z: number) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => grid.get(key(x + i * CELL, z + j * CELL)) ?? []));
+  for (const c of cars) {
+    if (c.e < 0) {
+      if (c.rank < level && enter(g, c, near, rnd)) put(c); // in the grid now, so a second car waits its turn
+      continue;
+    }
+    const E = g.edges[c.e];
+    let top = SPEED[base(E.hw)], cross = false, held = false;
+    // down its road: stop lines (a car too near to stop for an amber goes on), the turn onto the next edge
+    for (let k = 0, e = c.e, d0 = -c.s; k < 2 && e >= 0 && d0 < LOOK; k++, d0 += g.edges[e].p.len, e = c.n) {
+      for (const st of g.edges[e].stops) {
+        const d = d0 + st.s;
+        if (d < -1.5 || d > LOOK || !light(t, js[st.j]?.[2] ?? 0, st.ns) || (c.v > 0.5 && d < (c.v * c.v) / (2 * HARD))) continue;
+        top = Math.min(top, reach(0, d - 1));
+      }
+      if (k || c.n < 0) continue;
+      sample(E.p, E.p.len, o), sample(g.edges[c.n].p, 0, q);
+      const cos = o[2] * q[2] + o[3] * q[3];
+      if (cos < 0.95) top = Math.min(top, reach(4 + 9 * Math.max(0, cos) ** 2, E.p.len - c.s));
+    }
+    // the car in front in its lane; two cars that both see the other in front (crossing, merging): the higher rank goes first
+    c.ghost -= dt;
+    for (const b of near(c.x + c.dx * AHEAD / 2, c.z + c.dz * AHEAD / 2)) {
+      if (b === c || b.e < 0) continue; // b.e < 0: left the map this frame
+      // in its lane on this edge or the one it turns onto: m ahead along the road, however it bends or the lanes shift there
+      const L = g.edges[b.e].lanes.length, on = b.e === c.e ? b.s - c.s : b.e === c.n ? E.p.len - c.s + b.s : -1;
+      let a = on, h = 1;
+      if (b.lane % L === c.lane % L && (on > 0 || (on === 0 && b.rank < c.rank))) {
+        if (a > AHEAD) continue;
+      } else {
+        // anyone else in front: crossing or merging from another road; one behind it on its road never holds it up
+        if (b.e === c.e ? b.s <= c.s : b.n === c.e) continue;
+        const rx = b.x - c.x, rz = b.z - c.z;
+        (a = rx * c.dx + rz * c.dz), (h = c.dx * b.dx + c.dz * b.dz);
+        // side by side (a hair behind counts): the tie-break below drops one back
+        if (a < -SIDE || a > AHEAD || Math.abs(rx * c.dz - rz * c.dx) > LANE || h < -0.3) continue;
+        if ((h < 0.5 && c.ghost > 0) || (-(rx * b.dx + rz * b.dz) > -SIDE && Math.abs(rx * b.dz - rz * b.dx) < LANE && b.rank < c.rank)) continue;
+      }
+      // nearer than GAP: slower than the car in front, so the gap opens again
+      const vb = Math.max(0, b.v * h), v = a > GAP ? reach(vb, a - GAP) : (vb * Math.max(0, a - CLOSE)) / (GAP - CLOSE);
+      if (v < top) (top = v), (cross = h < 0.5), (held = true);
+    }
+    // jam breakers: through a crossing car after STUCK s; off the road after QUIT s held by any (a full loop of short oneways)
+    c.wait = c.v < 0.2 && cross ? c.wait + dt : 0;
+    if (c.wait > STUCK) (c.ghost = PUSH), (c.wait = 0);
+    c.still = c.v < 0.2 && held ? c.still + dt : 0;
+    if (c.still > QUIT) {
+      (c.e = -1), (c.still = 0);
+      continue;
+    }
+    c.v = Math.min(top, c.v + ACCEL * dt);
+    c.s += c.v * dt;
+    for (let hops = 0; c.e >= 0 && c.s > g.edges[c.e].p.len && hops < 8; hops++) {
+      c.s -= g.edges[c.e].p.len;
+      (c.e = c.n), (c.n = c.e < 0 ? -1 : pickNext(g, c.e, rnd()));
+    }
+    if (c.e >= 0) pose(g, c);
+  }
+}
+
+/** Brings a parked car in at a random map-edge entry (busier roads more often), if no car is on its first metres. */
+function enter(g: Graph, c: Car, near: (x: number, z: number) => Car[], rnd: () => number) {
+  const e = g.entries[Math.floor(rnd() * g.entries.length)];
+  // a quiet road's entry lets cars in less often than the trunk's (BUSY.trunk 4), so the side streets do not fill up and lock
+  if (e === undefined || rnd() * BUSY.trunk > BUSY[base(g.edges[e].hw)]) return false;
+  sample(g.edges[e].p, 0, o);
+  if (near(o[0], o[1]).some((b) => Math.hypot(b.x - o[0], b.z - o[1]) < GAP * 2)) return false;
+  Object.assign(c, { e, n: pickNext(g, e, rnd()), s: 0, v: SPEED[base(g.edges[e].hw)], wait: 0, ghost: 0, still: 0 });
+  pose(g, c);
+  return true;
+}

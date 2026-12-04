@@ -6,13 +6,14 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { INSTANCE } from "../glsl.ts";
 import { onDressed, patch } from "../hooks.ts";
-import { CYCLE, junctions } from "./junctions.ts";
+import { AMBER, CYCLE, GREEN, junctions } from "./junctions.ts";
 
-/** One side's turn, s: green, then amber, then all red; the cross street gets the other half. Ped walk and flashing hand end
- *  inside the green, the hand stays solid from then on. */
-export const GREEN = 24, AMBER = 4, WALK = 7, FLASH = 15;
+/** Ped walk and flashing hand, s: they end inside the green (junctions.ts), the hand stays solid from then on. */
+const WALK = 7, FLASH = 15;
 const MAX = 64; // shortcut: junctions past 64 take the nearest kept one's offset; raise MAX (and the uniform array) if the map grows
 
+/** The junctions the lenses run on, for the cars to stop at (movers/traffic.ts); n counts the changes. */
+export const lights = { js: [] as number[][], n: 0 };
 const timeU = { value: 0 }, countU = { value: 0 };
 const juncU = { value: Array.from({ length: MAX }, () => new THREE.Vector3()) };
 const LIT = "vec3(1.0, 0.04, 0.02) * 3.0, vec3(1.0, 0.42, 0.02) * 3.0, vec3(0.05, 1.0, 0.55) * 2.5, vec3(1.0, 0.3, 0.04) * 2.5, vec3(0.85, 0.92, 1.0) * 2.0";
@@ -60,6 +61,7 @@ export function signals(st: Stage) {
     const js = junctions(xz).slice(0, MAX);
     js.forEach(([x, z, o], i) => juncU.value[i].set(x, z, o));
     countU.value = js.length;
+    Object.assign(lights, { js, n: lights.n + 1 });
     st.redraw();
     const mat = ims[0]?.material;
     if (!(mat instanceof THREE.Material) || done.has(mat)) return;
