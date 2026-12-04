@@ -83,9 +83,9 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const alts = ALTERNATIVES.flatMap(({ label, key }) => {
       const p = harder(prefs, key), r = p && find(a, z, p, avoid);
       const better = r && (key === "outdoor" ? r.outside < found.outside - 20 : r.stairs < found.stairs);
-      return better ? [{ label, prefs: p, meters: r.meters, outside: r.outside, stairs: r.stairs }] : [];
+      return better ? [{ label, prefs: p, meters: r.meters, seconds: r.seconds, outside: r.outside, stairs: r.stairs }] : [];
     });
-    ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters, outside: found.outside, stairs: found.stairs, alts,
+    ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters, seconds: found.seconds, outside: found.outside, stairs: found.stairs, alts,
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);

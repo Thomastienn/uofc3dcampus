@@ -47,7 +47,7 @@ export const isSpot = (h: Hit): h is Spot => !("id" in h);
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
 /** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
-export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside: number; stairs: number }
+export interface RouteAlt { label: string; prefs: Prefs; meters: number; seconds: number; outside: number; stairs: number }
 
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
@@ -65,7 +65,7 @@ export interface UIState {
   /** Room or place picked in search or on the map. */
   place: Spot | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and alternatives that avoid one thing harder. */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; seconds?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** Walking pace for the minutes shown. */

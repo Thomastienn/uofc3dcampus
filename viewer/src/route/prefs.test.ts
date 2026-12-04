@@ -32,6 +32,7 @@ test("labels and alternatives", () => {
   assert.equal(harder({ ...BEST, stairs: Infinity }, "stairs"), null);
   assert.equal(minutes(400, "normal"), 5);
   assert.equal(minutes(10, "fast"), 1);
+  assert.equal(minutes(400, "normal", 60), 6); // a minute on stairs and elevators on top
 });
 
 test("readRoute: saved Never comes back as Infinity, bad or missing values fall back to the defaults", () => {
