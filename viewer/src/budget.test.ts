@@ -14,7 +14,8 @@ import { pickTree, type Variant } from "./map/variants.ts";
 
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 // download 15 -> 16 MB: the map's tree, car and train kinds (hi tiers) add ~0.7 MB
-const BUDGET = { gpuMB: 250, downloadMB: 16, drawCalls: 2000 };
+// download 16 -> 18 MB: campus grew to 125 models (~17.3 MB); 18 leaves room for the life/ movers
+const BUDGET = { gpuMB: 250, downloadMB: 18, drawCalls: 2000 };
 // shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px

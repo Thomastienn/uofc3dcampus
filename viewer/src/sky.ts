@@ -5,6 +5,7 @@ import { Sky } from "three/addons/objects/Sky.js";
 
 /** The sky PMREM every reflectSky material samples; set by bakeSky. */
 const skyMap = { value: null as THREE.Texture | null };
+let baked: THREE.WebGLRenderTarget | null = null;
 
 /** Prefilter a clear sky lit from `sun` (a direction, like the sun light's position) for reflectSky. */
 export function bakeSky(renderer: THREE.WebGLRenderer, sun: THREE.Vector3) {
@@ -16,7 +17,9 @@ export function bakeSky(renderer: THREE.WebGLRenderer, sun: THREE.Vector3) {
   u.cloudCoverage.value = 0.3; // clouds in glass reflections too; baked once, so free per frame
   const pmrem = new THREE.PMREMGenerator(renderer);
   // 256 px, the PMREM minimum, like scene.environment: the shader's ENVMAP_MAX_LOD comes from that one and must fit both
-  skyMap.value = pmrem.fromScene(new THREE.Scene().add(sky)).texture;
+  baked?.dispose(); // life/daylight.ts re-bakes as the sun moves
+  baked = pmrem.fromScene(new THREE.Scene().add(sky));
+  skyMap.value = baked.texture;
   pmrem.dispose();
   sky.geometry.dispose();
   sky.material.dispose();

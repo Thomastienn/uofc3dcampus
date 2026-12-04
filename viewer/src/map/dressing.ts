@@ -5,6 +5,7 @@ import { readBin, type Part } from "../bin";
 import type { Tags } from "../campus/tags";
 import { loadGlb } from "../campus/exterior";
 import { dressed, surface } from "../life/hooks";
+import { gotLines, type MoverLines } from "../life/lines";
 import { reflectSky } from "../sky";
 import { CELL, cell, WIDE_CELL } from "../geometry";
 import { addAll, mesh } from "../mesh";
@@ -27,10 +28,11 @@ interface At { x: number; z: number; turn: number; size?: number; color?: THREE.
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw, level, onLevel } = st;
   const [{ buf, head, body }, tiers] = await Promise.all([
-    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin"),
+    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines }>("/bin/osm.bin"),
     fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
   ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
+  gotLines(head.movers); // life/train.ts and traffic.ts drive on these
   const m = new THREE.Object3D();
   const { stops, stations, lots, trains } = head.marks;
   add(searchable(head.marks, []));

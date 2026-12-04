@@ -191,6 +191,8 @@ export function stage(app: HTMLElement) {
     renderer, labels, scene, camera, controls,
     /** The lights, fog and sun shadows, for life/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
+    /** The cloudy sky (sky.ts), which life/daylight.ts tints by the time of day on high. */
+    clouds,
     /** Run f every frame on high (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
