@@ -9,13 +9,13 @@ import { EYE } from "../camera/walkView";
 import type { walkClip } from "../interior/walkClip";
 import type { Stage } from "../stage";
 import { ui, type View } from "../ui/store";
-import { blueDot } from "../map/here";
+import { blueDot } from "../map/location/here";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
 import { heading, track, type Track } from "./walk";
 
-const WALK_SPEED = 1.4; // m/s: average walking pace
-const SPEEDS = [0.5, 1, 2, 4];
+const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
+const SPEEDS = [0.5, 1, 2, 4, 8];
 
 /** What playback drives: the camera, route line, minimap and walk cut-aways, and the map's selection. */
 interface PlaybackHooks {

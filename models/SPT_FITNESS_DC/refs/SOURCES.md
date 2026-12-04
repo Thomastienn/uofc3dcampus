@@ -9,4 +9,4 @@ measure, never committed.
 - View only (c) University of Calgary, https://active-living.ucalgary.ca/facilities/outdoor-active-facilities/outdoor-fitness-area:
   - `ucalgary_fitness_area.jpg` (the rig), `ucalgary_fitness_sign.jpg` (the sign).
 - View only: UC Geospatial 360 imagery in Google Maps (Jul 2026), pano 51.0760227,-114.1344291, `renders/view_only/cmp_sv_se.jpg`.
-- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/terrain.ts.
+- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/ground/terrain.ts.

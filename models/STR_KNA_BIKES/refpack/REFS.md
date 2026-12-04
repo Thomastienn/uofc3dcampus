@@ -3,7 +3,7 @@
 Tags: [osm] from OpenStreetMap, [seen] in a photo or aerial, [inferred] deduced, not seen. Sources:
 `../refs/SOURCES.md`.
 
-This model replaces the two generic street props at those OSM nodes (viewer/src/map/osmGround.ts `MODELLED`).
+This model replaces the two generic street props at those OSM nodes (viewer/src/map/ground/osmGround.ts `MODELLED`).
 
 | Item | Value | Source |
 |---|---|---|

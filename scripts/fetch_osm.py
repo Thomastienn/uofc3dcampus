@@ -18,6 +18,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from osm_roads import road_marks, road_tags
+
 ROOT = Path(__file__).resolve().parent.parent
 OVERPASS = "https://overpass-api.de/api/interpreter"
 
@@ -176,6 +178,11 @@ def in_core(lat, lon):
     return lon > (-114.1412 if lat < 51.0797 else -114.1405)
 
 
+def on_main(lat, lon):
+    """Core main campus and its edge roads (32 Ave NW, Crowchild Trail, 24 Ave NW): in_core() less Foothills and downtown."""
+    return in_core(lat, lon) and 51.0715 < lat < 51.0845 and lon < -114.1165
+
+
 def bearing(t):
     """direction or orientation tag -> degrees clockwise from north, or None (missing or not a single bearing)."""
     v = (t.get("direction") or t.get("orientation") or "").split(";")[0].strip().upper()
@@ -241,14 +248,18 @@ def ground():
          f"way[landuse]{a};way[leisure]{a};way[natural]{a};way[amenity~\"parking\"]{a};way[highway]{a};way[railway]{a};"
          f"way[place=square]{a};way[waterway=riverbank]{a};"
          f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place)$\"~\".\"]{a};"
-         f"node[natural=tree]{a};node[highway=bus_stop]{a};node[railway~\"^(station|stop)$\"]{a};node[amenity=parking][name]{a};);out geom;")
+         f"node[natural=tree]{a};node[highway=bus_stop]{a};node[railway~\"^(station|stop)$\"]{a};node[amenity=parking][name]{a};"
+         f"node[highway~\"^(crossing|traffic_signals|stop|give_way)$\"]{a};);out geom;")
     areas, lines, trees = [], [], []
     marks = {"stops": [], "stations": [], "trainStops": [], "lots": []}
+    road_nodes, ways = {}, []
     for e in overpass(q):
         t = e.get("tags", {})
         if m := marker(e):
             marks[m[0]].append(m[1])
         if e["type"] == "node":
+            if t.get("highway") in ("crossing", "traffic_signals", "stop", "give_way"):
+                road_nodes[e["id"]] = e
             if t.get("natural") == "tree":
                 trees.append([e["lat"], e["lon"]])
             continue
@@ -260,13 +271,17 @@ def ground():
             if k and rings:
                 areas.append({"osm": f"relation/{e['id']}", "kind": k, "rings": rings})
             continue
+        ways.append(e)
         g = [[p["lat"], p["lon"]] for p in e["geometry"]]
         closed = g[0] == g[-1] and len(g) >= 4
         k = area_kind(t) if closed and (t.get("highway") is None or t.get("area") == "yes") else None
         if k:
             areas.append({"osm": f"way/{e['id']}", "kind": k, "rings": [g]})
         elif lk := line_kind(t):
-            lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g})
+            lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g,
+                          **(road_tags(t) if lk == "road" else {}),
+                          **({"crossing": True} if t.get("footway") == "crossing" else {})})
+    crossings, signals, signs = road_marks(road_nodes, ways, on_main, ROADS)
     sel = "".join(f"nwr[{k}={v}](area.c);" for k, v in [*PROP_TAGS, ("tourism", "information")])
     props = [p for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;({sel});out center;")
              if (p := prop(e)) and in_core(*p["at"])]
@@ -275,12 +290,14 @@ def ground():
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
            "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
                    "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus "
-                   "(dir: bearing it faces, or null); barriers: fence lines on the core main campus",
+                   "(dir: bearing it faces, or null); barriers: fence lines on the core main campus; crossings, signals, signs: "
+                   "on core main campus roads (scripts/osm_roads.py)",
            "areas": areas, "lines": lines, "trees": trees, **marks, "props": props,
-           "barriers": barriers}
+           "barriers": barriers, "crossings": crossings, "signals": signals, "signs": signs}
     (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees,",
-          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), len(props), "props and", len(barriers), "fences to data/osm_ground.json")
+          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), len(props), "props and", len(barriers), "fences,",
+          len(crossings), "crossings,", len(signals), "signals and", len(signs), "signs to data/osm_ground.json")
 
 
 if __name__ == "__main__":

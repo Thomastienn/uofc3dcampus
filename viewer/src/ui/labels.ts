@@ -10,22 +10,27 @@ export type LabelKind = keyof typeof LABEL_KINDS;
 export type Labels = Record<LabelKind, boolean>;
 export const LABELS_KEY = "campusfinder.labels";
 
-const kinds = Object.keys(LABEL_KINDS) as LabelKind[];
-const labels = (on: (k: LabelKind) => boolean) => Object.fromEntries(kinds.map((k) => [k, on(k)])) as Labels;
-
-/** Every category on or off: the Labels switch. */
-export const allLabels = (on: boolean) => labels(() => on);
-/** The Labels switch shows on while any category is. */
-export const anyLabels = (l: Labels) => kinds.some((k) => l[k]);
-
-/** Saved switches from read() (JSON); a kind missing or not a boolean is on, and so is all of it when read() throws or the JSON is bad. */
-export function readLabels(read: () => string | null): Labels {
-  let v: unknown;
-  try {
-    v = JSON.parse(read() ?? "{}");
-  } catch {
-    v = {};
-  }
-  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-  return labels((k) => (typeof o[k] === "boolean" ? (o[k] as boolean) : true));
+/** Helpers for a set of category switches saved as one JSON object: the labels here, the models in models.ts. */
+export function switches<K extends string>(names: Record<K, string>) {
+  const kinds = Object.keys(names) as K[];
+  const of = (on: (k: K) => boolean) => Object.fromEntries(kinds.map((k) => [k, on(k)])) as Record<K, boolean>;
+  return {
+    /** Every category on or off: the group's main switch. */
+    all: (on: boolean) => of(() => on),
+    /** Saved switches from read() (JSON); a kind missing or not a boolean is on, and so is all of it when read() throws or the JSON is bad. */
+    read(read: () => string | null) {
+      let v: unknown;
+      try {
+        v = JSON.parse(read() ?? "{}");
+      } catch {
+        v = {};
+      }
+      const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+      return of((k) => (typeof o[k] === "boolean" ? (o[k] as boolean) : true));
+    },
+  };
 }
+
+const label = switches(LABEL_KINDS);
+export const allLabels: (on: boolean) => Labels = label.all;
+export const readLabels: (read: () => string | null) => Labels = label.read;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Floor } from "../../../schema/floorplan";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { nearestWall, placeProps } from "./placeProps.ts";
 
 const x = { origin: [0, 0], mpp: 1, rotation: 0 } as never;

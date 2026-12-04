@@ -3,7 +3,7 @@
 // Pure, run offline by bake.ts.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { BOOK_SIZE, bookstore } from "./bookstoreProps.ts";
 
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)

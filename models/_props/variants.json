@@ -94,5 +94,105 @@
   {
     "kind": "lounger",
     "weight": 1
+  },
+  {
+    "kind": "signal_mast",
+    "weight": 1
+  },
+  {
+    "kind": "ped_signal",
+    "weight": 1
+  },
+  {
+    "kind": "stop_sign",
+    "weight": 1
+  },
+  {
+    "kind": "yield_sign",
+    "weight": 1
+  },
+  {
+    "kind": "lamp_banner_om",
+    "weight": 1
+  },
+  {
+    "kind": "lamp_banner_oy",
+    "weight": 1
+  },
+  {
+    "kind": "lamp_banner_rr",
+    "weight": 1
+  },
+  {
+    "kind": "lamp_arc_red",
+    "weight": 1
+  },
+  {
+    "kind": "lamp_arc_campaign",
+    "weight": 1
+  },
+  {
+    "kind": "stone_block",
+    "weight": 1
+  },
+  {
+    "kind": "seat_arch",
+    "weight": 1
+  },
+  {
+    "kind": "boulder",
+    "weight": 1
+  },
+  {
+    "kind": "boulder_pale",
+    "weight": 1
+  },
+  {
+    "kind": "boulder_plaque",
+    "weight": 1
+  },
+  {
+    "kind": "planter_round",
+    "weight": 1
+  },
+  {
+    "kind": "seat_block",
+    "weight": 1
+  },
+  {
+    "kind": "bench_grey",
+    "weight": 1
+  },
+  {
+    "kind": "bench_grey_long",
+    "weight": 1
+  },
+  {
+    "kind": "bench_block",
+    "weight": 1
+  },
+  {
+    "kind": "bin_twin",
+    "weight": 1
+  },
+  {
+    "kind": "bin_single",
+    "weight": 1
+  },
+  {
+    "kind": "grit_box",
+    "weight": 1
+  },
+  {
+    "kind": "ash_post",
+    "weight": 1
+  },
+  {
+    "kind": "chair_adirondack",
+    "weight": 1
+  },
+  {
+    "kind": "table_red",
+    "weight": 1
   }
 ]

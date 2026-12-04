@@ -3,7 +3,7 @@
 // Pure: bake.ts turns the entries into props.json items, scripts/indoor.ts shows them for authoring.
 import type { Floor, ItemProp, Point, Prop, SignProp } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 
 /** A source the author viewed: what it shows (and roughly where the photo was taken from). */
 export interface Ref { url: string; shows: string }

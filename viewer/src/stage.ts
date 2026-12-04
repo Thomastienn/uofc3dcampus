@@ -3,13 +3,15 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { apart, grow } from "./map/declutter";
-import { terrain, type TerrainFile } from "./map/terrain";
+import { apart, grow } from "./map/places/declutter";
+import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
-import { bakeSky } from "./sky";
+import { bakeSky, cloudySky } from "./sky";
+import { fakeProgress } from "./ui/fakeProgress";
+import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -52,7 +54,10 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = skyTex;
+  // low keeps the flat gradient; medium and high get clouds (setLevel swaps them)
+  const clouds = cloudySky();
+  const skyFor = (l: Level) => (l === "low" ? skyTex : clouds);
+  scene.background = skyFor(level);
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
   const envTex = skyTex.clone();
   envTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -112,6 +117,9 @@ export function stage(app: HTMLElement) {
   land.receiveShadow = true;
   land.renderOrder = -1;
   ground.add(land);
+  /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
+  const parts = new Map<ModelKind, THREE.Group>();
+  const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
   /** High lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky: sunlit ground
    *  about as bright as the flat colour, shade and shadows deeper. Lower levels keep the flat map look. */
   function look(high: boolean) {
@@ -122,6 +130,10 @@ export function stage(app: HTMLElement) {
   }
   look(level === "high");
 
+  /** Per-frame motion (life/: wind, water, traffic...): on high only, and not under reduced motion; while any runs, every frame renders,
+   *  so high's idle supersampling stops. t: seconds since start, dt: seconds since the last frame. */
+  const motion: ((t: number, dt: number) => void)[] = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
   const redraw = () => (dirty = true);
@@ -144,13 +156,28 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  /** Called on each level change (campus/exterior.ts swaps model tiers). */
-  const levelChanged: ((l: Level) => void)[] = [];
+  /** Called on each level change (campus/exterior.ts swaps model tiers); a returned promise is that change's loading,
+   *  and `progress` (0 to 1) fills the UI's bar. */
+  type OnLevel = (l: Level, progress: (share: number) => void) => unknown;
+  const levelChanged: OnLevel[] = [];
+  /** Level changes still loading: the UI shows `switching` and auto quality does not sample until they settle. */
+  let switches = 0;
+  /** The switch bar of the latest change (ui/fakeProgress.ts). */
+  let bar: ReturnType<typeof fakeProgress> | undefined;
   /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
   function setLevel(l: Level) {
     level = l;
     look(l === "high");
-    for (const f of levelChanged) f(l);
+    scene.background = skyFor(l);
+    switches++;
+    bar?.stop();
+    const b = (bar = fakeProgress((switching) => ui.set({ switching })));
+    Promise.allSettled(levelChanged.map((f) => f(l, b.set))).then(() => {
+      b.stop();
+      if (--switches) return;
+      sample = frameSampler(); // drop frames timed before the switch
+      ui.set({ switching: null });
+    });
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
     sun.shadow.map?.dispose();
@@ -158,9 +185,9 @@ export function stage(app: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
     redraw();
   }
-  /** Frame times are sampled only once the campus has loaded (measure()), so load hitches do not step auto down. */
+  /** Frame times are sampled only once the campus has loaded (measure()) and not while a level switch loads, so load hitches do not step auto down. */
   let measuring = false;
-  const sample = frameSampler();
+  let sample = frameSampler();
   function measure(ms: number) {
     const median = sample(ms);
     if (median === null) return;
@@ -181,8 +208,16 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
+    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
+    sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
+    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
+    clouds,
+    /** Run f every frame on high (see motion). */
+    animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
+    /** The group a model kind's meshes go in, so its Settings switch can hide them. */
+    part,
     redraw,
     /** Ground height at x, z. */
     y: (x: number, z: number) => ground3d.y(x, z),
@@ -208,7 +243,7 @@ export function stage(app: HTMLElement) {
     },
     /** The graphics level in use, and a call on each change. */
     level: () => level,
-    onLevel: (f: (l: Level) => void) => void levelChanged.push(f),
+    onLevel: (f: OnLevel) => void levelChanged.push(f),
     /** Loading is done: start sampling frame times for auto quality. */
     measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
@@ -220,9 +255,13 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
+        if (level === "high" && !still.matches && motion.length) {
+          for (const f of motion) f(now / 1000, ms / 1000);
+          redraw();
+        }
         if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);
+        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
         rendered = true;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();

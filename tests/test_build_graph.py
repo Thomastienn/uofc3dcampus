@@ -65,11 +65,7 @@ def test_rooms_stairs_and_floors_all_connect():
     # the office gets its door on the wall it shares with the room (y = 8), not on a corridor
     office = next(e["to"] for e in g["edges"] if e["from"] == "B/F01/office")
     door = next(n for n in g["nodes"] if n["id"] == office)
-    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01 and "rot" in door  # drawn: no wall gap
-    # the room's corridor door faces the corridor (-z, north of it): local +z = (sin rot, cos rot)
-    door = next(n for n in g["nodes"] if n["kind"] == "door" and n["floorId"] == "B/F01" and n.get("rot") is not None
-                and abs(n["point"][1] - 2) < 0.01 and n["point"][0] < 10)
-    assert abs(math.sin(door["rot"])) < 0.01 and math.cos(door["rot"]) < 0
+    assert door["kind"] == "door" and abs(door["point"][1] - 8) < 0.01 and "rot" not in door  # a 10 m opening: open floor, no leaf
 
 
 def test_corridor_centreline_stays_inside():
@@ -193,7 +189,25 @@ def test_doors_only_where_the_plan_draws_no_wall():
     doors = {e["from"]: next(n for n in g["nodes"] if n["id"] == e["to"]) for e in g["edges"] if e["from"].endswith(("door", "walled"))}
     drawn, guess = doors["B/F01/door"], doors["B/F01/walled"]
     assert abs(drawn["point"][0] - 4.5) < 0.01 and abs(drawn["point"][1] - 2) < 0.01 and "rot" in drawn
+    # faces the corridor (-z, north of the room): local +z = (sin rot, cos rot)
+    assert abs(math.sin(drawn["rot"])) < 0.01 and math.cos(drawn["rot"]) < 0
     assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
+
+
+def test_door_leaf_only_in_a_break_of_a_wall():
+    """A room open to the corridor but for two notches 1.5 m apart: columns (0.4 m thick) leave open floor, no leaf;
+    wall piers (0.15 m) make it a doorway. An alcove open its whole width has none either."""
+    def leaves(depth):
+        f = {"id": "B/F01", "order": 1, "spaces": [
+            space("B/F01/c", "corridor", box(0, 0, 30, 2)),
+            space("B/F01/r", "room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
+                                      [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]]),
+            space("B/F01/alcove", "room", box(20, 2, 21.5, 5))]}
+        d = {"floors": [f]}
+        g, _ = bg.build("B", d, entry(d))
+        return {(round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n}
+    assert leaves(0.4) == set()
+    assert leaves(0.15) == {(2.75, 2.0)}
 
 
 def test_treads_in_a_corridor_are_steps():
@@ -304,7 +318,7 @@ def test_deck_profile_takes_the_lowest_smooth_reading_and_caps_the_slope():
     assert osm_decks.profile([1.0, 2.0], [False, False]) == [None, None]
 
 
-# terrain.ts y() at these points on the same grid (node, viewer/src/map/terrain.ts): both triangles, a grid point, clamped
+# terrain.ts y() at these points on the same grid (node, viewer/src/map/ground/terrain.ts): both triangles, a grid point, clamped
 GRID = {"x0": 0, "z0": 0, "step": 10, "nx": 3, "nz": 3, "heights": [0, 10, 30, 50, 20, 70, 90, 40, 100]}
 TS_Y = [((5, 5), 0), ((12, 8), 1), ((8, 12), 2.6), ((17.5, 21), 4.7), ((24, 13), 6), ((-30, 40), 9), ((100, -7), 3),
         ((15, 15), 2), ((25, 25), 10)]

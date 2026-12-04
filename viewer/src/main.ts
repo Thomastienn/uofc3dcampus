@@ -5,12 +5,12 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
-import { loadMap } from "./map/dressing";
-import { campusBox, inBox, onPosition, position } from "./map/gps";
-import { levelOf } from "./map/floorTrack";
-import { locator } from "./map/here";
-import { floorWatch } from "./map/floorWatch";
-import { roomsNearYou } from "./map/nearRooms";
+import { loadMap } from "./map/ground/dressing";
+import { campusBox, inBox, onPosition, position } from "./map/location/gps";
+import { levelOf } from "./map/location/floorTrack";
+import { locator } from "./map/location/here";
+import { floorWatch } from "./map/location/floorWatch";
+import { roomsNearYou } from "./map/location/nearRooms";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -22,11 +22,12 @@ import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
-import type { TerrainFile } from "./map/terrain";
+import { life } from "./life/life";
+import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
-import type { Amenities, Credit } from "./map/amenities";
-import { isPlace, placeRef, type Places } from "./map/places";
+import type { Amenities, Credit } from "./map/places/amenities";
+import { isPlace, placeRef, type Places } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -34,10 +35,13 @@ import { bind, spotName, ui, type Layer, type PoiRef } from "./ui/store";
 import { stat } from "./analytics";
 import { presetOf } from "./route/prefs";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
+import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
+import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
+import { clockChanged } from "./life/hooks";
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
-import "./map/places.css";
+import "./map/places/places.css";
 
 interface Layout {
   buildings: Record<string, LayoutEntry>;
@@ -50,14 +54,17 @@ const dev = new URLSearchParams(location.search).has("dev");
 
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
+// the Time of day and Seasons switches, before life/ first reads them
+ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
+life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
-/** GPS you-are-here dot (map/here.ts). */
+/** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
   walker.frame(dt);
@@ -79,7 +86,7 @@ const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
 const graph = dev ? devGraph(st, campus, navGraph) : null;
-/** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/floorWatch.ts). */
+/** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
@@ -99,7 +106,6 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on);
-  else if (l === "exteriors") showExteriors();
   else if (l === "textures") exteriors.textures(on), redraw();
   else if (l === "graph") setVisible("nav", on);
 }
@@ -114,6 +120,26 @@ function setLabels(l: Labels) {
 }
 setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
+/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. */
+function setModels(m: Models) {
+  ui.set({ models: m });
+  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k];
+  try {
+    localStorage.setItem(MODELS_KEY, JSON.stringify(m));
+  } catch {} // as setLabels
+  showExteriors(); // redraws and renews the shadow map
+}
+setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
+
+/** The Time of day and Seasons switches (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
+function setClock(c: Clock) {
+  ui.set({ clock: c });
+  try {
+    localStorage.setItem(CLOCK_KEY, JSON.stringify(c));
+  } catch {} // as setLabels
+  clockChanged();
+}
+
 function setExplode(v: number) {
   campus.setExplode(v);
   ui.set({ explode: v });
@@ -125,11 +151,11 @@ function setExplode(v: number) {
   redraw();
 }
 
-/** Exteriors on in the campus view; the selected building's is hidden so its floors show. */
+/** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show. */
 function showExteriors() {
-  const on = layer("exteriors");
+  const { models } = ui.get();
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  exteriors.show((code) => on && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
+  exteriors.show((code) => models[exteriorKind(code)] && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
   for (const b of campus.buildings()) b.group.visible = dev || !exteriors.visible(b.id);
@@ -173,7 +199,7 @@ async function showFloor(floorId: string | null) {
 
 /** Map and campus places, loaded rooms and amenities search finds (search.ts). */
 const search = campusSearch(campus, () => controls.target);
-/** Directions: numbered rooms near the fix to start from (map/nearRooms.ts). */
+/** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
@@ -323,6 +349,8 @@ bind({
   showFloor,
   setLayer,
   setLabels,
+  setModels,
+  setClock,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setQuality: st.setQuality,

@@ -15,7 +15,7 @@ import { footprint, fromFrame, roomOf, toFrame, type AuthoredPlace, type Bounds,
 import { nearestWall } from "../viewer/src/interior/placeProps.ts";
 import { obb } from "../viewer/src/interior/props.ts";
 import { inside, toWorld, type Xform } from "../viewer/src/geometry.ts";
-import type { Place } from "../viewer/src/map/places.ts";
+import type { Place } from "../viewer/src/map/places/places.ts";
 
 const ROOT = new URL("../", import.meta.url).pathname, DATA = ROOT + "data/";
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));

@@ -54,7 +54,7 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; tint?: Float32Array }
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
-export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
+export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
   const props: Promise<Record<string, Prop[]>> = fetch("/props.json").then((r) => r.json());
   /** The KIT glbs and every item model of props.json (copied by models.ts), loaded once: each glb's meshes merged per material. */
   const kit: Promise<Record<string, Parts>> = props.then((all) => {
@@ -158,14 +158,14 @@ export function propMeshes({ scene, camera, redraw }: Stage, campus: CampusScene
       const ims = parts.map(([geo, mat]) => {
         const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, instanceColor: colours ?? null, name: "props" });
         if (k === "door") im.userData.far = mat === farDoor[0][1];
-        scene.add(im);
+        part("indoor").add(im);
         return im;
       });
       propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k), tint });
     }
     if (boards.length) {
       signs = { boards: signBoards(boards), floors: boardFloors };
-      scene.add(signs.boards.mesh);
+      part("indoor").add(signs.boards.mesh);
     }
     restack = true;
     redraw();
