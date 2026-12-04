@@ -21,7 +21,7 @@ export const LEVELS: Record<Level, { dpr: number; msaa: boolean; shadow: number;
   verylow: { dpr: 1, msaa: false, shadow: 1024, trees: 0, cars: 0, moves: false, scenery: false },
 };
 /** Model kinds Very low hides whatever their Settings switch says (the switches come back as set on leaving it): the ones no one navigates by. */
-export const BARE: ModelKind[] = ["trees", "cars", "traffic", "trains", "birds", "furniture", "signals", "indoor"];
+export const BARE: ModelKind[] = ["trees", "cars", "traffic", "trains", "birds", "animals", "furniture", "signals", "indoor"];
 
 export const QUALITY_KEY = "quality";
 const isQuality = (q: string | null): q is Quality => q === "auto" || ORDER.includes(q as Level);

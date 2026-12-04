@@ -1,4 +1,4 @@
-// Life on the campus: Calgary's time of day and season, wind, water, traffic. Each effect is its own file; see hooks.ts for the seams.
+// Life on the campus: Calgary's time of day and season, wind, water, traffic, animals. Each effect is its own file; see hooks.ts for the seams.
 import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
 import { night } from "./light/night";
@@ -12,6 +12,7 @@ import { train } from "./movers/train";
 import { traffic } from "./movers/traffic";
 import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
+import { animals } from "./animals/animals";
 
 /** Start every effect; call once, right after the stage is made. */
 export function life(st: Stage) {
@@ -27,4 +28,5 @@ export function life(st: Stage) {
   traffic(st);
   buses(st);
   birds(st);
+  animals(st);
 }
