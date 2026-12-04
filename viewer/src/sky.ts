@@ -13,7 +13,7 @@ export function bakeSky(renderer: THREE.WebGLRenderer, sun: THREE.Vector3) {
   const u = sky.material.uniforms;
   u.sunPosition.value.copy(sun);
   u.showSunDisc.value = 0; // the sun light already gives the highlight; a disc this bright would spark on every glossy face
-  u.cloudCoverage.value = 0;
+  u.cloudCoverage.value = 0.3; // clouds in glass reflections too; baked once, so free per frame
   const pmrem = new THREE.PMREMGenerator(renderer);
   // 256 px, the PMREM minimum, like scene.environment: the shader's ENVMAP_MAX_LOD comes from that one and must fit both
   skyMap.value = pmrem.fromScene(new THREE.Scene().add(sky)).texture;
@@ -36,4 +36,53 @@ export function reflectSky<M extends THREE.Material>(m: M): M {
     s.fragmentShader = s.fragmentShader.replace("#include <envmap_physical_pars_fragment>", `uniform samplerCube skyMap;\n${pars}`);
   };
   return m;
+}
+
+/** The background at medium and high: the sky gradient by elevation with soft clouds low over the horizon, as an equirect
+ *  canvas, so the clouds stay put when the camera turns. Painted once; costs no more per frame than the flat gradient. */
+export function cloudySky() {
+  const W = 2048, H = 1024;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const y = (deg: number) => (H / 2) * (1 - deg / 90); // elevation to canvas row
+  // haze at the horizon, the flat gradient's top blue by ~18 degrees (the top of the screen at the lowest camera tilt)
+  const grad = g.createLinearGradient(0, y(90), 0, y(0));
+  grad.addColorStop(0, "#a3c4e6");
+  grad.addColorStop(1 - 18 / 90, "#b9d3ec");
+  grad.addColorStop(1, "#eef1f4");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H / 2);
+  g.fillStyle = "#eef1f4";
+  g.fillRect(0, H / 2, W, H / 2);
+  // seeded, so every load paints the same sky
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const puff = (x: number, py: number, r: number, flat: number, shade: string) => {
+    for (const dx of [-W, 0, W]) { // drawn three times so a cloud on the seam wraps
+      g.setTransform(1, 0, 0, flat, x + dx, py);
+      const p = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      p.addColorStop(0, shade);
+      p.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = p;
+      g.fillRect(-r, -r, 2 * r, 2 * r);
+    }
+  };
+  for (let i = 0; i < 26; i++) {
+    const deg = 2 + 22 * rand() ** 1.6; // most clouds low, where the camera sees them
+    const x = W * rand(), cy = y(deg);
+    const size = 14 + deg * 2.2; // higher is nearer, so bigger
+    const flat = 0.35 + deg / 60; // and less squashed by perspective
+    const n = 5 + Math.floor(rand() * 7);
+    for (let k = 0; k < n; k++) {
+      const px = x + (rand() - 0.5) * size * 3, r = size * (0.6 + rand() * 0.6);
+      puff(px, cy + r * flat * 0.3, r, flat, "rgba(214,224,236,0.5)"); // grey-blue underside
+      puff(px, cy - rand() * r * flat * 0.4, r * 0.9, flat, "rgba(255,255,255,0.75)");
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
 }
