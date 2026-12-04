@@ -20,12 +20,14 @@ only for proportions, frequencies and colours.
   plain white with amber beacons and a reflective stripe. The security car is white with red trim
   in the University of Calgary red. The Dinos car uses the colours of the University of Calgary
   Dinos athletics teams, red and gold.
-- **City bus** (`build_bus.py`, `city_bus.glb`, driven by `viewer/src/life/movers/buses.ts`) is a generic
-  40 ft low-floor transit bus. Its dimensions come from the New Flyer Xcelsior XD40 and Nova Bus LFS
-  specification sheets: 12.2 x 2.59 x 3.2 m, a 7.1 m wheelbase and 22.5 in tyres. Calgary Transit runs
-  mostly these two models. Two liveries, from public photos of Calgary Transit buses in service: the
-  regular one (red front and roof, white sides, black window band, red stripe, warm grey skirt; Calgary
-  Transit red is Pantone 186) and the MAX Orange wrap from the 2019 MAX launch (`city_bus_max.glb`:
-  orange upper body and roof, "MAX" on both sides). Route numbers and destinations are drawn by the viewer
-  (`viewer/src/life/movers/signs.ts`) on dark sign panels front, kerb side and rear; timetable from the
-  Calgary Transit 2025 System Map. No fleet numbers or advertising.
+- **City bus** (`build_bus.py` with `bus_kit.py`, `bus_body.py`, `bus_kinds.py`, `bus_arboc.py`; `buses.blend`,
+  `buses.json`) is the Calgary Transit fleet in the regular red, white and taupe livery (red front cap, roof band,
+  waist band and rear fairing, black window band; Calgary Transit red is Pantone 186): `bus_nova_cng` (Nova Bus LFS
+  CNG with the roof tank pod, most of the fleet), `bus_nova` (LFS diesel), `bus_xd40` (New Flyer Xcelsior XD40),
+  `bus_d40lf` (New Flyer D40LF in the old sky, magenta and navy three-stripe livery), `bus_xd60_front` and
+  `bus_xd60_rear` (the two sections of the XD60 artic with a grey bellows) and `bus_arboc` (ARBOC Freedom shuttle on a
+  Chevrolet Express cutaway). Dimensions (lengths, widths, heights, wheelbases) come from the New Flyer Xcelsior
+  brochure, Nova Bus specifications and Wikipedia; door, sign and livery positions are estimated from photos.
+  Reference photos: James L. Bures, barp.ca (viewed only, not stored). Fleet counts: transit55.ca. Route numbers and
+  destinations are drawn by the viewer on the dark sign panels listed in `buses.json`. No logos, fleet numbers or
+  advertising.
