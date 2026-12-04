@@ -275,8 +275,7 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
-        // asked: a change beyond the scene's own motion (camera, tags, visibility), the only kind that moves a tag on screen
-        const moves = moving(), asked = dirty;
+        const moves = moving(), asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         if (moves) {
           sceneT += Math.min(ms, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, ms / 1000);
