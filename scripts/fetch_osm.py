@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from osm_roads import road_marks
+from osm_roads import road_marks, road_tags
 
 ROOT = Path(__file__).resolve().parent.parent
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -279,7 +279,7 @@ def ground():
             areas.append({"osm": f"way/{e['id']}", "kind": k, "rings": [g]})
         elif lk := line_kind(t):
             lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g,
-                          **({"oneway": True} if t.get("oneway") == "yes" else {}),
+                          **(road_tags(t) if lk == "road" else {}),
                           **({"crossing": True} if t.get("footway") == "crossing" else {})})
     crossings, signals, signs = road_marks(road_nodes, ways, on_main, ROADS)
     sel = "".join(f"nwr[{k}={v}](area.c);" for k, v in [*PROP_TAGS, ("tourism", "information")])
