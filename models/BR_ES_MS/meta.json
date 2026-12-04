@@ -6,8 +6,8 @@
   ],
   "height_m": 7.28,
   "triangles": 428,
-  "bytes": 12568,
-  "bytes_with_texture": 63882,
+  "bytes": 12564,
+  "bytes_with_texture": 63878,
   "draw_calls": 5,
   "materials": [
     "cf_concrete_grey",
@@ -20,8 +20,8 @@
     "md": {
       "file": "BR_ES_MS_md.glb",
       "triangles": 408,
-      "bytes": 12204,
-      "bytes_with_texture": 63518,
+      "bytes": 12208,
+      "bytes_with_texture": 63522,
       "draw_calls": 5,
       "materials": [
         "cf_concrete_grey",

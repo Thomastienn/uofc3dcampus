@@ -4,10 +4,10 @@
     51.0768576,
     -114.1288158
   ],
-  "height_m": 11.1,
+  "height_m": 9.95,
   "triangles": 226,
-  "bytes": 11720,
-  "bytes_with_texture": 74918,
+  "bytes": 11652,
+  "bytes_with_texture": 74850,
   "draw_calls": 5,
   "materials": [
     "cf_brick_buff",
@@ -20,8 +20,8 @@
     "md": {
       "file": "BR_CHC_MFH_md.glb",
       "triangles": 226,
-      "bytes": 11720,
-      "bytes_with_texture": 74918,
+      "bytes": 11652,
+      "bytes_with_texture": 74850,
       "draw_calls": 5,
       "materials": [
         "cf_brick_buff",
@@ -34,8 +34,8 @@
     "lo": {
       "file": "BR_CHC_MFH_lo.glb",
       "triangles": 34,
-      "bytes": 4768,
-      "bytes_with_texture": 63518,
+      "bytes": 4868,
+      "bytes_with_texture": 63618,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",
@@ -53,9 +53,9 @@
     "CHC": "02 (CHC F02 is 0.9 m higher in the viewer, step hidden in CHC; abuts the CHC lecture-theatre wing face)"
   },
   "levels": {
-    "soffit_z": 5.0,
-    "deck_z": 6.0,
-    "roof_z": 11.1,
-    "viewer_ground_y_at_origin": -3.5
+    "soffit_z": 3.85,
+    "deck_z": 4.85,
+    "roof_z": 9.95,
+    "viewer_ground_y_at_origin": -2.35
   }
 }
