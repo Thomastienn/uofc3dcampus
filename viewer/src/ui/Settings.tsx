@@ -7,6 +7,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Switch } from "@astryxdesign/core/Switch";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
@@ -24,6 +25,8 @@ import { actions, type Layer, type UIState } from "./store";
 const LAYERS: [Layer, string][] = [
   ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["textures", "Textures"],
 ];
+type TabName = "map" | "models" | "view" | "about" | "dev";
+const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["view", "View"], ["about", "About"], ["dev", "Dev"]];
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 /** Sources whose content the map shows; amenity and place credits come with amenities.json and places.json. */
@@ -37,16 +40,29 @@ const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<L
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [stats, setStats] = useState(statsOn);
-  const body = (
-    <VStack gap={5} isScrollable minHeight={0}>
+  const [tab, setTab] = useState<TabName>("map");
+  const tabs: Record<TabName, ReactNode> = {
+    map: <>
       <Section title="Layers">
         {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
         <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
-        <Switches label="Models" names={MODEL_KINDS} value={s.models} set={actions.setModels} />
-        <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
       </Section>
+      <Section title="Map key">
+        {Object.values(MAP_KINDS).map((k) => (
+          <HStack key={k.label} gap={2} vAlign="center">
+            <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
+            <Text>{k.label}</Text>
+          </HStack>
+        ))}
+      </Section>
+    </>,
+    models: <Section title="Models">
+      <Switches label="All models" names={MODEL_KINDS} value={s.models} set={actions.setModels} />
+      <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
+    </Section>,
+    view: <>
       <Section title="Graphics">
         <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
           isDisabled={s.switching !== null} disabledMessage="Switching graphics…">
@@ -61,20 +77,14 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         ))}
         <Text type="supporting" color="secondary">On High, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
       </Section>
-      <Section title="Map key">
-        {Object.values(MAP_KINDS).map((k) => (
-          <HStack key={k.label} gap={2} vAlign="center">
-            <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
-            <Text>{k.label}</Text>
-          </HStack>
-        ))}
-      </Section>
       {!touch && (
         <Section title="Drone view">
           <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
           <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
         </Section>
       )}
+    </>,
+    about: <>
       <Section title="Usage stats">
         <Switch label="Share anonymous usage stats" value={stats} onChange={(on) => (setStatsOn(on), setStats(on))} labelPosition="start" labelSpacing="spread" width="100%" />
         <Text type="supporting" color="secondary">
@@ -90,20 +100,28 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {s.credits.length > 0 && <Text type="supporting" color="secondary">Amenities and places</Text>}
         {s.credits.map(credit)}
       </Section>
-      {s.dev && (
-        <Section title="Developer">
-          <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
-          {s.navKey.map((k) => (
-            <HStack key={k.label} gap={2} vAlign="center">
-              <Square size={14} fill={k.color} color={k.color} aria-hidden />
-              <Text>{k.label}</Text>
-            </HStack>
-          ))}
-          {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
-          {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
-        </Section>
-      )}
-    </VStack>
+    </>,
+    dev: <Section title="Developer">
+        <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
+        {s.navKey.map((k) => (
+          <HStack key={k.label} gap={2} vAlign="center">
+            <Square size={14} fill={k.color} color={k.color} aria-hidden />
+            <Text>{k.label}</Text>
+          </HStack>
+        ))}
+        {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
+        {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
+      </Section>,
+  };
+  const body = (
+    <>
+      <TabList value={tab} onChange={(v) => setTab(v as TabName)} layout="fill" hasDivider role="tablist">
+        {TABS.filter(([t]) => t !== "dev" || s.dev).map(([t, label]) => <Tab key={t} value={t} label={label} panelId={`settings-${t}`} />)}
+      </TabList>
+      <VStack gap={5} isScrollable minHeight={0} id={`settings-${tab}`} role="tabpanel" aria-label={TABS.find(([t]) => t === tab)![1]}>
+        {tabs[tab]}
+      </VStack>
+    </>
   );
   return narrow ? (
     <BottomSheet isOpen={isOpen} onOpenChange={(o) => !o && onClose()} label="Settings" height="tall" padding={4}>
