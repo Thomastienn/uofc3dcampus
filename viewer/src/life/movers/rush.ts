@@ -1,4 +1,4 @@
-// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts and buses.ts scale their movers by it.
+// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts scales its cars by it (buses run to timetable.ts).
 // Pure (no three.js).
 
 /** Share of the PM peak at each hour on the hour (local time), eased linearly between. Weekdays: the AM peak 7:00 to 9:00,
