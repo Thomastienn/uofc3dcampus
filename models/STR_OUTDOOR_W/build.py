@@ -2,7 +2,7 @@
 disc-top post and paved ring NW of the Spire, wood-fascia shelter on Collegiate Blvd (way/272968617), Dining
 Centre to Kananaskis tunnel stair pavilion (way/1317722757), Dining Centre yellow-furniture patio
 (way/1327647048) and the telecom monopole opposite Physical Plant. The Lot 11 pay shelter is the shared
-pay_shelter prop (viewer/src/map/outdoor.ts).
+pay_shelter prop (viewer/src/map/ground/outdoor.ts).
 Sources in refs/SOURCES.md. No lettering anywhere. archkit (models/_tools/REMODEL.md): library materials,
 hi/md/lo tiers, STR_OUTDOOR_W.blend source.
 

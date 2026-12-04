@@ -267,7 +267,7 @@ def skylights(K):
 def south_wall(K):
     """Weathered vertical boards (plan polyline) with the glass door pair and two windows (2011
     rendering + 2011/2014 photos; positions approximate). Top follows the sloping eave."""
-    ops = {1: [(0.05, 0.95, DECK, DECK + 2.2, "cf_glass_clear"), (1.0, 1.9, DECK, DECK + 2.2, "cf_glass_clear")],
+    ops = {1: [(0.05, 0.95, DECK + 0.02, DECK + 2.2, "cf_glass_clear"), (1.0, 1.9, DECK + 0.02, DECK + 2.2, "cf_glass_clear")],  # sill above the deck
            2: [(0.15, 1.05, DECK + 0.9, DECK + 2.2), (1.3, 2.2, DECK + 0.9, DECK + 2.2)]}
     for i, w in enumerate(ak.walls(SOUTH)[:-1]):
         x0, x1 = SOUTH[i][0], SOUTH[i + 1][0]

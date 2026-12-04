@@ -12,22 +12,30 @@ or comparison image is committed.
 | Google and Esri aerials | Google layer marked 2026 | arched white roof, PV grid on the south slope, 3 dark units at the ridge, 6 pale strips south of the house |
 | Google Street View from the west | marked 2023 | west end, white shell wrapping down the north side, brown boards, NW ramp, SW stairs, railings |
 | Flickr photo from the SW | taken 2014 | west end detail, south wall, deck with boarded skirt, east-end glazing on the south wall |
+| U.S. DOE Solar Decathlon photos of Team Canada's TRTL (https://www.flickr.com/photos/solar_decathlon/, exact photo pages not recorded) | 2011 | east end elevation (cedar bump-out, tall narrow window, square window, door), roof shell over the cedar walls |
+| Green Energy Futures competition rendering (see refs/SOURCES.md) | 2011 | south wall door pair and two windows (positions approximate) |
+| NRCan HRDEM LiDAR (`lidar_heights.py CSSH`) | 2020 | ridge about 5.5 m mid-house |
 
 ## Per face
 
-- **Roof** [seen]: arch from the north deck level over a ridge to a south eave. 7 x 5 PV modules,
-  3 dark units across the ridge. Heights (ridge 4.75 m, eave 2.95 m, deck 0.9 m) are estimated
-  from the photos, about +/- 0.4 m.
+- **Roof** [seen, lidar]: arch from the north deck level over a ridge to a south eave. 7 PV columns
+  on silver rails with white brackets under the overhang, 3 dark units across the ridge [sat]. Ridge
+  5.5 m mid-house [lidar], about 4.2 m at the west rim; eave 2.34 m over the deck at the west corner
+  and deck 0.9 m (4 steps) from the 2014 SW photo, about +/- 0.3 m.
 - **West** [seen]: recessed boarded end wall, boarded bump-out with a high window and two grey
   electrical boxes, glass door south of it, tall window north of it, stairs at the SW, concrete
   ramp at the NW, black railings.
 - **North** [seen]: white shell down to the deck. No openings were visible; none modelled.
 - **South** [seen]: boards (vertical in 2014), deck edge, one glazed door pair toward the east end
   (position approximate), short railing at the east end.
-- **East** [inferred]: recessed end wall and bump-out taken from the floor plan, mirrored from
-  the west treatment. No photo; no windows, doors or equipment modelled.
+- **East** [seen, 2011]: recessed cedar end wall and bump-out (floor plan) with a tall narrow window
+  mid-box, a square window north of it and a door south of it, from the 2011 Solar Decathlon photos.
+  Not checked against a recent photo.
 - **Footprint** [plan]: end walls, bump-outs and the curved north and south walls follow the floor
   plan outline. Roof extent follows the aerial.
+- **Review 2026-12-03**: render from the Flickr SW viewpoint and a top view checked side by side
+  against the photo and the aerial (view-only, renders/view_only/). Door sills raised 2 cm off the deck
+  (z-fight fix). Hi tier 3572 -> 1888 tris (redo from the 2026-12-02 version).
 - **Ground** [seen]: the 6 pale strips are visible from above only. Their use and height are
   unknown; they are drawn as flat slabs.
 
@@ -42,5 +50,7 @@ Name sign and logo, shrubs, temporary fencing and bins, rafter tails, lamp and a
 - The model's z = 0 is the ground; the interior floor is the deck at 0.9 m.
 - The trim sheet has no wood tile. `concrete_board` tinted brown stands in (turned a quarter for
   vertical boards). PV modules use the `glass_black` swatch.
-- QA: `qa_check.py --profile game` passes. Accepted warnings: UV overlap (shared trim sheet) and
-  hidden back-to-back faces.
+- QA (`qa_check.py --profile game`, hi tier, 2026-12-03): accepted findings: UV overlap (shared trim
+  sheet), hidden back-to-back faces, glass and PV panels standing off their frames/rails (reported as
+  floating), 3 inconsistent-winding edges on the shared `ak.stairs` steps, 1 coplanar tri pair inside
+  the west/east cedar end-wall n-gon.

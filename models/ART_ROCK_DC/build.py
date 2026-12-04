@@ -54,7 +54,7 @@ def main(render=True, max_tris=500, max_bytes=250_000):
     build(B)
     obj = mk.finish(B, CODE)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, round(LAWN + HEIGHT, 2), bud, 0, lods=lods,
+    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, 0, lods=lods,
                          name="The Rock (painted, Dining Centre)", note="at the OSM node; shape, size and paint from Google Street View (May 2026)",
                          credit="(c) OpenStreetMap contributors")
     if render:
