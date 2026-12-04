@@ -51,3 +51,11 @@ export function winter(date: Date) {
 export function bare(date: Date) {
   return Math.min(1, Math.max(0, (115 - fromMidwinter(date)) / 20));
 }
+
+export type Season = "winter" | "spring" | "summer" | "fall";
+/** The season the scene shows: winter while snow lies, spring or fall while the broadleaf trees are bare or turning. */
+export function season(date: Date): Season {
+  if (winter(date) > 0.5) return "winter";
+  if (bare(date) > 0) return date.getMonth() < 6 ? "spring" : "fall";
+  return "summer";
+}

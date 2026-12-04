@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, daylight, sceneDate, sunAt, winter } from "./clock.ts";
+import { bare, daylight, sceneDate, season, sunAt, winter } from "./clock.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
   const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
@@ -27,4 +27,12 @@ test("?time= and ?date= pin the clock", () => {
   const d = sceneDate("?time=21:05&date=01-15", new Date(2026, 6, 4, 10));
   assert.deepEqual([d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()], [0, 15, 21, 5]);
   assert.equal(sceneDate("", new Date(2026, 6, 4, 10)).getHours(), 10);
+});
+
+test("season follows the snow and the leaves", () => {
+  const on = (m: number, d: number) => season(new Date(2026, m - 1, d, 12));
+  assert.equal(on(1, 20), "winter");
+  assert.equal(on(4, 25), "spring");
+  assert.equal(on(7, 15), "summer");
+  assert.equal(on(10, 10), "fall");
 });

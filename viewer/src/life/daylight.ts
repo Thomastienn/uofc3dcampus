@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import type { Stage } from "../stage";
 import { bakeSky } from "../sky";
-import { sceneDate, sunAt } from "./clock";
+import { ui } from "../ui/store";
+import { sceneDate, season, sunAt } from "./clock";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
@@ -32,8 +33,10 @@ export function timeOfDay(st: Stage) {
   function apply() {
     if (!high()) return restore();
     changed = true;
-    const s = sunAt(sceneDate(location.search));
+    const date = sceneDate(location.search), s = sunAt(date);
     const p = palette(s.elevation);
+    // the overlay goes dark once the sun is 3 degrees under, as the map does
+    ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
     const up = Math.max(s.y, MIN_SUN);
     st.aimSun(p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON);
@@ -58,6 +61,7 @@ export function timeOfDay(st: Stage) {
   /** Back to stage.ts's values exactly (look() already set the intensities, setLevel the background). */
   function restore() {
     dome.mesh.visible = false;
+    if (ui.get().mood.season) ui.set({ mood: { night: false, season: null } });
     if (!changed) return;
     changed = false;
     st.aimSun(noon);
