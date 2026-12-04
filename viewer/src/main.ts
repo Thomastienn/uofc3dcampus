@@ -60,7 +60,7 @@ const app = document.getElementById("app")!;
 // the Time of day and Seasons switches, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
-const { bus } = life(st);
+const { bus, animal } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
@@ -380,6 +380,7 @@ bind({
   locate: () => (stat("locate"), gps.locate(), track.start()),
   record: track.record,
   nextBus,
+  nextAnimal,
 });
 /** ?dev: fly to the next bus on the road (B, or Settings > Dev). */
 let busK = 0;
@@ -388,7 +389,19 @@ function nextBus() {
   if (p) cam.look(p, 45, 1200);
   else console.info("No bus on the road: none run 1:00-5:00 (try ?time=12:00), or moving cars and buses are off or hidden at this quality.");
 }
-if (dev) addEventListener("keydown", (e) => e.code === "KeyB" && !(e.target as HTMLElement).closest?.("input, select, textarea") && nextBus());
+/** ?dev: fly to the next animal out on the lawns (N, or Settings > Dev). */
+let animalK = 0;
+function nextAnimal() {
+  const p = animal.spot(animalK++);
+  if (p) cam.look(p, 8, 1200);
+  else console.info("No animal out: only jackrabbits come out at night or in winter, or Animals is off or hidden at this quality.");
+}
+if (dev)
+  addEventListener("keydown", (e) => {
+    if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
+    if (e.code === "KeyB") nextBus();
+    if (e.code === "KeyN") nextAnimal();
+  });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });

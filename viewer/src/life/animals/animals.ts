@@ -68,9 +68,11 @@ export function animals(st: Stage) {
       each.forEach((l, i) => {
         const seed = 31 * SPECIES.indexOf(sp) + i;
         const p = wander(l, sp.gait, seed, t);
-        e.set(p.still < 0 ? 0 : sp.pose(p.still, seed), p.heading, 0);
-        // on the grass fill, as the map's trees stand (map/ground/dressing.ts)
-        im.setMatrixAt(i, m.makeRotationFromEuler(e).setPosition(p.x, st.y(p.x, p.z) + MAP_KINDS.grass.y + p.lift, p.z));
+        const tilt = p.still < 0 ? 0 : sp.pose(p.still, seed);
+        e.set(tilt, p.heading, 0);
+        // on the grass fill, as the map's trees stand (map/ground/dressing.ts); sitting up (tilt < 0) pivots at the feet, so lift the rear back out of the ground
+        const y = st.y(p.x, p.z) + MAP_KINDS.grass.y + p.lift + 0.18 * Math.sin(Math.max(0, -tilt));
+        im.setMatrixAt(i, m.makeRotationFromEuler(e).setPosition(p.x, y, p.z));
       });
       im.instanceMatrix.needsUpdate = true;
     }
@@ -85,4 +87,15 @@ export function animals(st: Stage) {
   update();
   setInterval(update, 60e3);
   onClock(update);
+  const at = new THREE.Matrix4();
+  return {
+    /** ?dev: where the k-th animal out is (counting round all species), or null with none showing. */
+    spot(k: number) {
+      const out = g.visible ? herds.flatMap((h) => Array.from({ length: h.im.count }, (_, i) => [h.im, i] as const)) : [];
+      if (!out.length) return null;
+      const [im, i] = out[k % out.length];
+      im.getMatrixAt(i, at);
+      return new THREE.Vector3().setFromMatrixPosition(at);
+    },
+  };
 }
