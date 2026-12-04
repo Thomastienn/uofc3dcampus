@@ -8,3 +8,6 @@ What `viewer/src/map/ground/outdoor.ts` and `data/osm_ground.json` `barriers` ar
 
 Assumed, not seen: Field 1 fenced on its north
 side only (the side seen from the road); Scurfield patio count (two tables, two benches); shelter facing.
+
+Re-checked in Street View 2026-12-03: 32 Ave median fence, Lot 54 chain-link, Field 1 north chain-link (seen);
+Child Care yard fence is galvanised, not black (recoloured). Dropped the EEEL west help phone (no source found).
