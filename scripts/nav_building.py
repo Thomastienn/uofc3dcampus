@@ -7,7 +7,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_geometry import facing, polygon, shared_wall, skeleton, treads, walls
+from nav_geometry import doorway, facing, ink, polygon, shared_wall, skeleton, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
@@ -106,13 +106,16 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             g.edge(vals[a][1], d, room=True)  # flagged so the viewer can price routes to keep to corridors
         links[i].add(j), links[j].add(i)
 
-    # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between
+    # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between.
+    # A door leaf (rot) only in a doorway: a break, up to DOOR_MAX wide, in a wall that goes on past both ends
+    drawn = ink([p for _, p in spaces], WALL)
+    leaf = lambda length, mid, ang: length <= DOOR_MAX and doorway(drawn, length, mid, ang)  # noqa: E731
     cor = shapely.union_all([p for s, p in spaces if s["kind"] in WALK]).buffer(OPEN)
     tree = shapely.STRtree([p for p, _ in vals])
     for i, (p, _) in enumerate(vals):
         for length, mid, ang in walls(p, cor):
             if length >= DOOR_MIN:
-                corridor_door(i, mid, ang, rot=length <= DOOR_MAX)
+                corridor_door(i, mid, ang, rot=leaf(length, mid, ang))
         for j in tree.query(p.buffer(OPEN)):
             if j <= i:
                 continue
@@ -121,7 +124,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             found = max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))
             for length, mid, ang in found:
                 if length >= DOOR_MIN:
-                    room_door(i, j, mid, ang, rot=length <= DOOR_MAX)
+                    room_door(i, j, mid, ang, rot=leaf(length, mid, ang))
 
     # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
     # each corridor part, and one to every room they touch

@@ -194,6 +194,22 @@ def test_doors_only_where_the_plan_draws_no_wall():
     assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
 
 
+def test_door_leaf_only_in_a_break_of_a_wall():
+    """A room open to the corridor but for two notches 1.5 m apart: columns (0.4 m thick) leave open floor, no leaf;
+    wall piers (0.15 m) make it a doorway. An alcove open its whole width has none either."""
+    def leaves(depth):
+        f = {"id": "B/F01", "order": 1, "spaces": [
+            space("B/F01/c", "corridor", box(0, 0, 30, 2)),
+            space("B/F01/r", "room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
+                                      [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]]),
+            space("B/F01/alcove", "room", box(20, 2, 21.5, 5))]}
+        d = {"floors": [f]}
+        g, _ = bg.build("B", d, entry(d))
+        return {(round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n}
+    assert leaves(0.4) == set()
+    assert leaves(0.15) == {(2.75, 2.0)}
+
+
 def test_treads_in_a_corridor_are_steps():
     f = floor("B/F01", 1)
     f["features"] = [{"kind": "stair_lines", "shapeIds": ["t"]}]
