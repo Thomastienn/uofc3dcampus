@@ -4,6 +4,8 @@ import type { ModelManifest } from "../../../schema/model";
 import { readBin, type Part } from "../bin";
 import type { Tags } from "../campus/tags";
 import { loadGlb } from "../campus/exterior";
+import { dressed, surface } from "../life/hooks";
+import { reflectSky } from "../sky";
 import { CELL, cell, WIDE_CELL } from "../geometry";
 import { addAll, mesh } from "../mesh";
 import { tierUrl } from "../quality";
@@ -86,7 +88,9 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const root = await loadGlb(tierUrl(url, level(), tiers));
     const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
     root.updateMatrixWorld();
-    return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: one.material as THREE.Material };
+    // its own copy of the shared material, so life/ can sway trees or wave flags without moving the buildings that share it
+    const mat = surface(reflectSky((one.material as THREE.Material).clone()));
+    return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat };
   };
   /** Place copies of url's model, one instanced mesh per `square`-metre square, each with its own bounding sphere, so the camera culls
    *  the squares it cannot see. `copies(geo)`: where, given the model's geometry. */
@@ -114,6 +118,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
       ground.add(im);
       placed.set(url, [...(placed.get(url) ?? []), im]);
     }
+    dressed(url, placed.get(url)!);
   };
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
   const family = async <A extends { x: number; z: number; want?: string }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL) => {
@@ -159,6 +164,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
         const old = ims[0].geometry;
         for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
         old.dispose();
+        dressed(url, ims);
         renderer.shadowMap.needsUpdate = true;
         redraw();
       }, (e) => console.warn("no model", url, e));

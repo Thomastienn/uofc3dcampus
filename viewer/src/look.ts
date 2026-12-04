@@ -1,6 +1,7 @@
 // Lit ground on the high level: map fills and the land take sun, sky light and shadows like the buildings, with a faint
 // world-space grain so lawns and paving are not flat colour. Other levels draw them unlit, exactly as MeshBasicMaterial did.
 import * as THREE from "three";
+import { surface } from "./life/hooks";
 
 const lit: THREE.Material[] = [];
 let on = false;
@@ -32,7 +33,7 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
   };
   if (on) m.defines = { LIT: "" };
   lit.push(m);
-  return m;
+  return surface(m);
 }
 
 /** Light the ground (high) or draw it flat. */

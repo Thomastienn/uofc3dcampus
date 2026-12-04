@@ -1,0 +1,35 @@
+// Seams for life/ (time of day, seasons, wind, traffic...) into the stage, its materials and the map dressing, so each
+// effect lives in its own file and the loaders only call surface() and dressed().
+import * as THREE from "three";
+
+type Compile = (s: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => void;
+
+/** Add f to m's shader edits after any it has (reflectSky, litGround...), never replacing them; key: f's name in the program cache key. */
+export function patch(m: THREE.Material, key: string, f: Compile) {
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) {
+    prev.call(this, s, r);
+    f(s, r);
+  };
+  m.customProgramCacheKey = () => prevKey.call(m) + key;
+  m.needsUpdate = true;
+}
+
+/** Edits every lit surface gets (snow, cloud shadows, night windows...), in either order with the materials: an edit
+ *  registered late reaches the materials already seen. Few materials (the glbs share theirs), so the list stays small. */
+const surfaces: ((m: THREE.Material) => void)[] = [];
+const seen: THREE.Material[] = [];
+export const onSurface = (f: (m: THREE.Material) => void) => (surfaces.push(f), seen.forEach(f));
+/** Give m the surface edits, once. Called where lit materials are made or loaded: glbs, map fills, the land, context blocks. */
+export function surface<M extends THREE.Material>(m: M): M {
+  if (seen.includes(m)) return m;
+  seen.push(m);
+  for (const f of surfaces) f(m);
+  return m;
+}
+
+/** The map dressing's instanced copies (trees, props, vehicles, trains), by model url: on load and again after a quality tier swap. */
+type Dressed = (url: string, ims: THREE.InstancedMesh[]) => void;
+const dressings: Dressed[] = [];
+export const onDressed = (f: Dressed) => void dressings.push(f);
+export const dressed: Dressed = (url, ims) => dressings.forEach((f) => f(url, ims));

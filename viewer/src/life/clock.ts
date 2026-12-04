@@ -1,0 +1,53 @@
+// Calgary's sun and season from a date: where the sun is (NOAA's low-precision solar position, good to ~0.5 degrees),
+// how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD in the URL pin the clock, to look at night or winter by day.
+
+const LAT = 51.078, LON = -114.13;
+const RAD = Math.PI / 180;
+
+/** The date to show: now, with ?time= and ?date= (the browser's local time) replacing their parts. */
+export function sceneDate(search: string, now = new Date()) {
+  const p = new URLSearchParams(search), d = new Date(now);
+  const t = p.get("time")?.match(/^(\d{1,2}):(\d{2})$/);
+  if (t) d.setHours(+t[1], +t[2], 0, 0);
+  const md = p.get("date")?.match(/^(\d{1,2})-(\d{1,2})$/);
+  if (md) d.setMonth(+md[1] - 1, +md[2]);
+  return d;
+}
+
+/** Sun direction in world axes (x east, y up, z south), unit length, and its elevation in degrees (negative: below the horizon). */
+export function sunAt(date: Date) {
+  const day = (date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / 864e5; // fractional day of the year, UTC
+  const g = (2 * Math.PI / 365) * day;
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
+    + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const utcMin = date.getUTCHours() * 60 + date.getUTCMinutes() + date.getUTCSeconds() / 60;
+  const ha = ((utcMin + eqt + 4 * LON) / 4 - 180) * RAD; // hour angle: 0 at solar noon
+  const lat = LAT * RAD;
+  const sinE = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+  const e = Math.asin(sinE);
+  // azimuth clockwise from north
+  const az = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat)) + Math.PI;
+  const c = Math.cos(e);
+  return { x: Math.sin(az) * c, y: sinE, z: -Math.cos(az) * c, elevation: e / RAD };
+}
+
+/** 1 by day, 0 by night, easing through civil twilight (sun 6 degrees under to 6 over the horizon). */
+export const daylight = (elevation: number) => Math.min(1, Math.max(0, (elevation + 6) / 12));
+
+/** Days from Jan 25, the depth of winter, either way round the year. */
+function fromMidwinter(date: Date) {
+  const doy = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
+  return Math.abs(((doy - 25 + 365 + 182) % 365) - 182);
+}
+
+/** How snowy the date is, 0..1. Calgary: snow on the ground mid-November to late March,
+ *  thinning through the ends. shortcut: by calendar, not real weather (chinooks melt it mid-winter); a weather feed would fix that. */
+export function winter(date: Date) {
+  return Math.min(1, Math.max(0, (85 - fromMidwinter(date)) / 25)); // full within 60 days, none past 85
+}
+
+/** How bare the deciduous trees are, 0..1: leaves drop early October and come back mid-May. */
+export function bare(date: Date) {
+  return Math.min(1, Math.max(0, (115 - fromMidwinter(date)) / 20));
+}

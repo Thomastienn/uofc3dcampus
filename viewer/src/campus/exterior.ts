@@ -9,6 +9,7 @@ import { searchable } from "../map/poi";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
+import { surface } from "../life/hooks";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { materialKey, modelPosition } from "./model";
@@ -39,10 +40,14 @@ loader.register((parser) => {
   };
 });
 
+/** Materials given reflectSky and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
+const ready = new WeakSet<THREE.Material>();
+const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(reflectSky(m)));
+
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {
   const { scene } = await loader.loadAsync(url);
-  scene.traverse((o) => (o as THREE.Mesh).isMesh && reflectSky((o as THREE.Mesh).material as THREE.Material));
+  scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
   return scene;
 }
 
