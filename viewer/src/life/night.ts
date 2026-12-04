@@ -57,7 +57,7 @@ export function night(st: Stage) {
   const pools = lampPools(st, dark);
   onDressed((url, ims) => {
     if (!LAMPS.test(url)) return;
-    pools(url, ims);
+    pools(url, ims.filter((im): im is THREE.InstancedMesh => im instanceof THREE.InstancedMesh));
     const m = ims[0].material as THREE.Material;
     if (lit.has(m)) return;
     lit.add(m);

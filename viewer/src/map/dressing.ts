@@ -155,6 +155,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (forest) ground.remove(forest), forest.dispose();
     ground.add((forest = b));
+    dressed("/models/_trees/batch.glb", [b]); // no single kind: life/trees.ts tells conifers by colour
     renderer.shadowMap.needsUpdate = true;
     redraw();
   };

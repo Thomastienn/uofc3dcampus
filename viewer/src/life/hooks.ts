@@ -28,8 +28,8 @@ export function surface<M extends THREE.Material>(m: M): M {
   return m;
 }
 
-/** The map dressing's instanced copies (trees, props, vehicles, trains), by model url: on load and again after a quality tier swap. */
-type Dressed = (url: string, ims: THREE.InstancedMesh[]) => void;
+/** The map dressing's instanced copies (props, vehicles, trains) by model url, and the trees' one BatchedMesh as /models/_trees/batch.glb: on load and again after a quality tier swap. */
+type Dressed = (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => void;
 const dressings: Dressed[] = [];
 export const onDressed = (f: Dressed) => void dressings.push(f);
 export const dressed: Dressed = (url, ims) => dressings.forEach((f) => f(url, ims));

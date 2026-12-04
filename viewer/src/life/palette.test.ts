@@ -14,7 +14,7 @@ test("a high sun keeps high's look() exactly", () => {
 test("night is moonlit and dim, not black", () => {
   const p = palette(-30);
   assert.ok(!p.up && p.sunI > 0.2 && p.sunI < 1);
-  assert.ok(p.hemiI > 0.3 && p.hemiI < 0.6);
+  assert.ok(p.hemiI > 0.6 && p.hemiI < 1.1);
   assert.ok(p.sun.b > p.sun.r, "moonlight is cool");
   assert.ok(p.fog.r < 0.05 && p.fog.b > p.fog.r, "navy horizon");
   assert.equal(p.gold, 0);
@@ -35,4 +35,12 @@ test("twilight blends without jumps and the low sun is warm", () => {
   assert.equal(golden(2), 1);
   assert.equal(golden(-6), 0);
   assert.equal(golden(14), 0);
+});
+
+test("night is a soft dusk for wayfinding: a roof gets 35-40% of noon's brightness on screen", () => {
+  const lum = (c: { r: number; g: number; b: number }) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  // sun or moon at its sine of elevation (moon: MOON.y) plus the sky fill
+  const roof = (e: number, up: number) => { const p = palette(e); return p.sunI * lum(p.sun) * up + p.hemiI * lum(p.sky); };
+  const screen = (roof(-30, 0.815) / roof(45, Math.SQRT1_2)) ** (1 / 2.2); // linear light to display brightness
+  assert.ok(screen > 0.35 && screen < 0.4, `${screen}`);
 });

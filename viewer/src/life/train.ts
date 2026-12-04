@@ -14,7 +14,7 @@ const SINK = -0.5; // map/dressing.ts SINK: what the parked trains stand on
 
 export function train(st: Stage) {
   const parked: THREE.InstancedMesh[] = [];
-  onDressed((url, ims) => url.startsWith("/models/_transit/") && parked.push(...ims.filter((im) => !parked.includes(im))));
+  onDressed((url, ims) => url.startsWith("/models/_transit/") && parked.push(...ims.filter((im): im is THREE.InstancedMesh => im instanceof THREE.InstancedMesh && !parked.includes(im))));
   let runs: ReturnType<typeof run>[] = [];
   let cars: THREE.InstancedMesh[] = [], len = 0, asked = false;
   const m = new THREE.Matrix4(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
