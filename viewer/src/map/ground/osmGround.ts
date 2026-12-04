@@ -3,6 +3,7 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
+import { PAVINGS, pavingKey } from "./paving.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
@@ -258,6 +259,11 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
+  // surveyed paving (paving.ts): key-coloured fills the ground shader patterns, over the paths; road paint stays outside them
+  PAVINGS.forEach((p, i) => {
+    const parts = p.line ? ribbon(p.line.map(project), p.width!).map((q) => [q]) : [p.rings!.map((r) => r.map(project))];
+    for (const rs of parts) at(rs[0][0]).fill(rs, MAP_KINDS.path.y + 0.01 + i * 0.001, pavingKey(i));
+  });
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call
