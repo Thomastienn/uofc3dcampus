@@ -4,6 +4,10 @@ body {
   height: 100%;
   overflow: hidden;
 }
+/* block page pinch-zoom everywhere, keep panel scrolling; the canvas keeps the touch-action MapControls gives it */
+*:not(canvas) {
+  touch-action: pan-x pan-y;
+}
 canvas {
   display: block;
 }
