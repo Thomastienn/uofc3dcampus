@@ -1,6 +1,7 @@
 // Warm pools of lamplight on the ground under each street lamp (life/light/night.ts): one additive radial-gradient disc per lamp,
-// tilted to the terrain. No real lights. Shown on high at night only, and kept out of the ambient-occlusion pass.
+// tilted to the terrain. No real lights. Shown at night on every level but very low, and kept out of the ambient-occlusion pass.
 import * as THREE from "three";
+import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { noAO } from "./noAO";
 
@@ -32,7 +33,7 @@ export function lampPools(st: Stage, dark: { value: number }) {
   };
   const disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const done = new Set<string>();
-  const show = () => st.level() === "high" && dark.value > 0;
+  const show = () => LEVELS[st.level()].scenery && dark.value > 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), n = new THREE.Vector3(), s = new THREE.Vector3();
 
   /** Pools for url's lamps, once: the tier swap moves no lamp. */

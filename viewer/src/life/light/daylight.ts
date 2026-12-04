@@ -1,7 +1,9 @@
-// Calgary's time of day on high: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour, a dim cool
-// moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Medium and low keep the fixed noon look.
+// Calgary's time of day on every level but very low: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour,
+// a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Very low keeps the fixed noon look.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
+import { groundTint } from "../../look";
+import { LEVELS } from "../../quality";
 import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
 import { season, sunAt } from "../clock";
@@ -16,14 +18,14 @@ const GLOW = new THREE.Color(1, 0.45, 0.15);
 
 export function timeOfDay(st: Stage) {
   const { scene, renderer, sun, hemi, fog } = st;
-  const noon = sun.position.clone().normalize(); // stage.ts's fixed sun, which medium and low keep
+  const noon = sun.position.clone().normalize(); // stage.ts's fixed sun, which very low keeps
   const was = { sun: sun.color.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fog: fog.color.clone(), env: scene.environmentIntensity };
   const baked = noon.clone(); // stage.ts baked the reflections from the noon sun
   const dome = skyDome(st.clouds);
   dome.mesh.visible = false;
   scene.add(dome.mesh);
-  const high = () => st.level() === "high";
-  noAO(scene, dome.mesh, high);
+  const on = () => LEVELS[st.level()].scenery;
+  noAO(scene, dome.mesh, on);
   let changed = false;
 
   /** Re-bake the reflections when the sun has moved more than cos⁻¹(min) from the last bake. */
@@ -32,7 +34,7 @@ export function timeOfDay(st: Stage) {
   const ratio = (out: THREE.Color, a: THREE.Color, b: THREE.Color) => out.setRGB(a.r / b.r, a.g / b.g, a.b / b.b);
 
   function apply() {
-    if (!high()) return restore();
+    if (!on()) return restore();
     changed = true;
     const date = lookDate(), s = sunAt(date);
     const p = palette(s.elevation);
@@ -42,10 +44,15 @@ export function timeOfDay(st: Stage) {
     const up = Math.max(s.y, MIN_SUN);
     st.aimSun(p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON);
     sun.color.copy(p.sun);
-    sun.intensity = p.sunI;
+    // the palette is high's; below high stage.ts look() keeps the unlit ground's stronger sky (2.2, not 1.1) and weaker sun (1.6, not 3.3)
+    const high = st.level() === "high";
+    sun.intensity = p.sunI * (high ? 1 : 1.6 / 3.3);
     hemi.color.copy(p.sky);
     hemi.groundColor.copy(p.ground);
-    hemi.intensity = p.hemiI;
+    hemi.intensity = p.hemiI * (high ? 1 : 2);
+    // the unlit ground takes no light: tint it as the sky light changes, white at noon
+    if (high) groundTint.value.setRGB(1, 1, 1);
+    else ratio(groundTint.value, p.sky, DAY.sky).multiplyScalar(p.hemiI / 1.1);
     fog.color.copy(p.fog);
     scene.environmentIntensity = p.env;
     scene.background = null; // the dome draws the sky
@@ -62,6 +69,7 @@ export function timeOfDay(st: Stage) {
   /** Back to stage.ts's values exactly (look() already set the intensities, setLevel the background). */
   function restore() {
     dome.mesh.visible = false;
+    groundTint.value.setRGB(1, 1, 1);
     if (ui.get().mood.season) ui.set({ mood: { night: false, season: null } });
     if (!changed) return;
     changed = false;

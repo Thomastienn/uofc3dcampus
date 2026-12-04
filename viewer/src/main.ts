@@ -37,6 +37,7 @@ import { presetOf } from "./route/prefs";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
+import { BARE, LEVELS } from "./quality";
 import { clockChanged } from "./life/hooks";
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
@@ -81,7 +82,7 @@ const tags = campusTags(st, campus);
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
-const exteriors = campusExteriors(st, () => layer("textures"), showExteriors);
+const exteriors = campusExteriors(st, () => layer("textures") && LEVELS[st.level()].scenery, showExteriors);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
@@ -106,7 +107,7 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on);
-  else if (l === "textures") exteriors.textures(on), redraw();
+  else if (l === "textures") exteriors.textures(on && LEVELS[st.level()].scenery), redraw();
   else if (l === "graph") setVisible("nav", on);
 }
 
@@ -120,16 +121,31 @@ function setLabels(l: Labels) {
 }
 setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
-/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. */
+/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. Very low hides
+ *  the BARE kinds whatever the switches say; they come back as set on leaving it. */
 function setModels(m: Models) {
   ui.set({ models: m });
-  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k];
+  const bare = !LEVELS[st.level()].scenery;
+  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k));
   try {
     localStorage.setItem(MODELS_KEY, JSON.stringify(m));
   } catch {} // as setLabels
   showExteriors(); // redraws and renews the shadow map
 }
 setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
+// very low: its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
+st.onLevel(() => (setModels(ui.get().models), exteriors.textures(layer("textures") && LEVELS[st.level()].scenery)));
+
+const MOTION_KEY = "campusfinder.motion";
+/** The Moving scenery switch: remembered. */
+function setMotion(on: boolean) {
+  ui.set({ motion: on });
+  st.setMotion(on);
+  try {
+    localStorage.setItem(MOTION_KEY, String(on));
+  } catch {} // as setLabels
+}
+setMotion(localStorage.getItem(MOTION_KEY) !== "false");
 
 /** The Time of day and Seasons switches (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
 function setClock(c: Clock) {
@@ -354,6 +370,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setQuality: st.setQuality,
+  setMotion,
   setPlaying: walker.setPlaying,
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,

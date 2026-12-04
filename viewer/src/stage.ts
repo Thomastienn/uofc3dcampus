@@ -7,7 +7,7 @@ import { apart, grow } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
-import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
+import { AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readQuality, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
@@ -21,7 +21,8 @@ export type Stage = ReturnType<typeof stage>;
 export function stage(app: HTMLElement) {
   // graphics quality (quality.ts): the level caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
   let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
-  let level = startLevel(quality, phone);
+  const learned = readAuto(localStorage.getItem(AUTO_KEY));
+  let level = startLevel(quality, phone, learned.level);
   const dprOf = (l: Level) => Math.min(devicePixelRatio, LEVELS[l].dpr);
   ui.set({ quality });
   // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
@@ -54,9 +55,9 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  // low keeps the flat gradient; medium and high get clouds (setLevel swaps them)
+  // very low keeps the flat gradient; the rest get clouds (setLevel swaps them)
   const clouds = cloudySky();
-  const skyFor = (l: Level) => (l === "low" ? skyTex : clouds);
+  const skyFor = (l: Level) => (LEVELS[l].scenery ? clouds : skyTex);
   scene.background = skyFor(level);
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
   const envTex = skyTex.clone();
@@ -130,15 +131,21 @@ export function stage(app: HTMLElement) {
   }
   look(level === "high");
 
-  /** Per-frame motion (life/: wind, water, traffic...): on high only, and not under reduced motion; while any runs, every frame renders,
-   *  so high's idle supersampling stops. t: seconds since start, dt: seconds since the last frame. */
+  /** Per-frame motion (life/: wind, water, traffic...): on levels that move, unless reduced motion or the Moving scenery switch is off;
+   *  while any runs, every frame renders, so high's idle supersampling stops. Otherwise the scene holds still at the time it stopped:
+   *  each runs with dt 0 before frames that render anyway. t: scene seconds, dt: seconds since the last frame. */
   const motion: ((t: number, dt: number) => void)[] = [];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let motionOn = true;
+  const moving = () => LEVELS[level].moves && motionOn && !still.matches && motion.length > 0;
+  let sceneT = 0;
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
   const redraw = () => (dirty = true);
+  /** The camera moved since the last rendered frame: auto quality times only such frames, the map in use. */
+  let moved = false;
   // the controls' input handlers call update() themselves, so the loop's update() can miss their moves
-  controls.addEventListener("change", redraw);
+  controls.addEventListener("change", () => ((moved = true), redraw()));
   /** Shifts the view so what look() centres lands in the map area the overlay leaves uncovered (setViewOffset also updates the projection). */
   const fitInsets = () => {
     const { top, bottom, left } = ui.get().insets;
@@ -185,13 +192,21 @@ export function stage(app: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
     redraw();
   }
-  /** Frame times are sampled only once the campus has loaded (measure()) and not while a level switch loads, so load hitches do not step auto down. */
+  /** Frame times are sampled only once the campus has loaded (measure()), while the camera moves, and not while a level switch
+   *  or a floor plan loads, so load hitches do not step auto. Where auto settles is kept for next time. */
   let measuring = false;
   let sample = frameSampler();
+  const pilot = autoPilot(learned.cap);
   function measure(ms: number) {
     const median = sample(ms);
     if (median === null) return;
-    if (quality === "auto" && median > SLOW && level !== "low") setLevel(lower(level));
+    const to = quality === "auto" ? pilot.next(median, level) : null;
+    if (to) {
+      setLevel(to);
+      try {
+        localStorage.setItem(AUTO_KEY, `${to},${pilot.cap()}`);
+      } catch {} // storage blocked: auto just starts over next time
+    }
     ui.set({ gfx: `${level} · ${median.toFixed(1)} ms` });
   }
 
@@ -212,7 +227,7 @@ export function stage(app: HTMLElement) {
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
     clouds,
-    /** Run f every frame on high (see motion). */
+    /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
@@ -241,6 +256,11 @@ export function stage(app: HTMLElement) {
       ui.set({ quality: q });
       setLevel(startLevel(q, phone));
     },
+    /** The Moving scenery switch: off holds the scene still on every level. */
+    setMotion(on: boolean) {
+      motionOn = on;
+      redraw();
+    },
     /** The graphics level in use, and a call on each change. */
     level: () => level,
     onLevel: (f: OnLevel) => void levelChanged.push(f),
@@ -255,14 +275,18 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
-        if (level === "high" && !still.matches && motion.length) {
-          for (const f of motion) f(now / 1000, ms / 1000);
+        const moves = moving();
+        if (moves) {
+          sceneT += Math.min(ms, 100) / 1000; // a hidden tab's gap does not jump the scene
+          for (const f of motion) f(sceneT, ms / 1000);
           redraw();
         }
         if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
+        if (!moves) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
+        if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
         rendered = true;
+        moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         frame.render(level === "high");

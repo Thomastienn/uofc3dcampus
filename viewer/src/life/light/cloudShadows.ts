@@ -1,16 +1,17 @@
 // Cloud shadows: soft patches, a few hundred metres across over about a third of the ground, that take ~28% of the sun's light.
-// High lets them drift with the wind, medium holds them still, low has none.
+// They drift with the wind where the scene moves, hold still where it does not, and very low has none.
 import * as THREE from "three";
+import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { fragDecl, noiseAt, world } from "../glsl";
 import { onSurface, patch } from "../hooks";
 
 const DARK = 0.28;
-/** Share of the sun a cloud takes (0 on low); how far the clouds have drifted, m. */
+/** Share of the sun a cloud takes (0 on very low); how far the clouds have drifted, m. */
 const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() };
 
 export function cloudShadows(st: Stage) {
-  const set = () => void (darkU.value = st.level() === "low" ? 0 : DARK);
+  const set = () => void (darkU.value = LEVELS[st.level()].scenery ? DARK : 0);
   set();
   st.onLevel(set);
   st.animate((t) => void driftU.value.set(t * -4, t * -1.5)); // ~4 m/s, from the west
@@ -32,7 +33,7 @@ export function cloudShadows(st: Stage) {
         }
         #define getDirectionalLightInfo lifeDirInfo
       #endif`);
-    // look.ts unlit ground (medium): a little darker under a cloud, so medium shows them too
+    // look.ts unlit ground (below high): a little darker under a cloud, so those levels show them too
     s.fragmentShader = s.fragmentShader.replace("#ifndef LIT\noutgoingLight = diffuseColor.rgb;", `#ifndef LIT
       outgoingLight = diffuseColor.rgb;
       #if NUM_DIR_LIGHTS > 0

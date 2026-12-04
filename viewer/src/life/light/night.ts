@@ -1,12 +1,13 @@
-// Night on high: lit windows (some dark, some cool), glowing street-lamp heads and soft warm pools of light under them.
+// Night on every level but very low: lit windows (some dark, some cool), glowing street-lamp heads and soft warm pools of light under them.
 // No real lights and no bloom: emissive shader edits and additive discs, all scaled by one shared night uniform.
 import * as THREE from "three";
+import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { daylight, sunAt } from "../clock";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { lampPools } from "./lampPools";
 
-/** 0 by day (and always on medium and low), 1 at night; every edit here reads it. */
+/** 0 by day (and always on very low), 1 at night; every edit here reads it. */
 const dark = { value: 0 };
 /** Declare cfNight once: a trim-atlas lamp gets both the window and the lamp edit. */
 const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag : frag.replace("#include <common>", "#include <common>\nuniform float cfNight;"));
@@ -70,7 +71,7 @@ export function night(st: Stage) {
     });
   });
   const update = () => {
-    dark.value = st.level() === "high" ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
+    dark.value = LEVELS[st.level()].scenery ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
     st.redraw();
   };
   update();

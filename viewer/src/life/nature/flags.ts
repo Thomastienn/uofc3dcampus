@@ -1,10 +1,10 @@
-// Flags on high: the flag baked into flagpole.glb waves, more toward the fly end. Moved in the vertex shader, so no per-copy work.
+// Flags: the flag baked into flagpole.glb waves, more toward the fly end. Moved in the vertex shader, so no per-copy work.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { INSTANCE } from "../glsl";
 import { onDressed, patch } from "../hooks";
 
-/** Wave on (1, while animating on high) or off; time, s. */
+/** Wave on (1 once animated: still where the scene holds still) or off; time, s. */
 const waveU = { value: 0 }, timeU = { value: 0 };
 
 export function flags(st: Stage) {
