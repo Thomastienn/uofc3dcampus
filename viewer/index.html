@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+    <!-- pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable) -->
+    <script>document.addEventListener("gesturestart", (e) => e.preventDefault());</script>
     <title>Campus 3D preview</title>
     <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
     <link rel="preload" href="/campus.json" as="fetch" crossorigin />
