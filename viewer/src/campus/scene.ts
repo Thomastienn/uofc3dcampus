@@ -26,6 +26,8 @@ export interface Built {
   base: number;
   group: THREE.Group;
   floors: BuiltFloor[];
+  /** Fetch the floors' geometry and raster plans into their groups: once, when the building first shows its floors. */
+  fill: () => Promise<void>;
 }
 
 export type CampusScene = ReturnType<typeof campusScene>;

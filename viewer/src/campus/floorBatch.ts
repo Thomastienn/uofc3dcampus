@@ -54,10 +54,10 @@ class FloorBatch extends THREE.BatchedMesh {
   }
 }
 
-/** Batches for the parts of a building's floor groups (before anything else is added to them); add them to the building's group. */
-export function floorBatches(floors: THREE.Object3D[]): THREE.Object3D[] {
+/** Batches for a building's floor parts (each already in its floor group); add them to the building's group. */
+export function floorBatches(all: THREE.Mesh[]): THREE.Object3D[] {
   const by = new Map<THREE.Material, THREE.Mesh[]>();
-  for (const part of floors.flatMap((f) => f.children as THREE.Mesh[])) {
+  for (const part of all) {
     const m = part.material as THREE.Material;
     (by.get(m) ?? by.set(m, []).get(m)!).push(part);
   }

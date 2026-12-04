@@ -156,7 +156,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
       const tint = c.length ? new Float32Array(floors.flatMap((_, i) => new THREE.Color(c[i] ?? "#ffffff").toArray())) : undefined;
       const colours = tint && new THREE.InstancedBufferAttribute(tint.slice(), 3);
       const ims = parts.map(([geo, mat]) => {
-        const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, instanceColor: colours ?? null, name: "props" });
+        const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, instanceColor: colours ?? null, name: "props", matrixAutoUpdate: false }); // at the origin for good
         if (k === "door") im.userData.far = mat === farDoor[0][1];
         part("indoor").add(im);
         return im;
@@ -176,7 +176,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
     for (const { ims } of propSets) {
       if (!ims.some((im) => im.userData.far)) continue;
       const near = ims[0].boundingSphere!.distanceToPoint(camera.position) < DOOR_FAR;
-      for (const im of ims) im.visible = near !== !!im.userData.far;
+      for (const im of ims) im.visible = im.count > 0 && near !== !!im.userData.far;
     }
   }
 
@@ -186,7 +186,9 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
    * or their building's exterior model (opaque) is shown around them. */
   function restackProps() {
     restack = false;
-    const shown = (f: BuiltFloor) => f.group.visible && !hidden(buildingId(f.id)); // not cut away by showFloor, or unseen
+    const seen = new Map<BuiltFloor, boolean>(); // per floor, not per prop: a floor has hundreds
+    // not cut away by showFloor, or unseen
+    const shown = (f: BuiltFloor) => seen.get(f) ?? seen.set(f, f.group.visible && !hidden(buildingId(f.id))).get(f)!;
     signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
     for (const { ims, base, floors, stretch, tint } of propSets) {
       const colours = ims[0].instanceColor;
@@ -202,7 +204,8 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
       });
       ims[0].instanceMatrix.needsUpdate = true;
       if (colours) colours.needsUpdate = true;
-      for (const im of ims) (im.count = n), im.computeBoundingSphere();
+      // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
+      for (const im of ims) (im.count = n), (im.visible = n > 0), im.computeBoundingSphere();
     }
   }
 

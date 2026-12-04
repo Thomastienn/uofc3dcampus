@@ -94,6 +94,13 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     walkUI({ max: t.length });
   }
 
+  let tall = false;
+  /** Room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level. */
+  function walls() {
+    const h = (tall ? SHELL_H : WALL_H) / 2;
+    for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = h));
+  }
+
   /** Route side of a camera mode step: walls, route line, labels, exteriors and the follow view's floor pick. */
   function viewChanged(from: Mode, to: Mode) {
     const v = viewOf(to), human = v === "walk";
@@ -104,8 +111,8 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
       if (followBack.f) hooks.showFloor(followBack.f);
     } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
     walk.turn = walk.pitch = 0;
-    // room walls (baked 0..WALL_H) rise to the shell's height in walk view, so rooms and corridors close in at eye level
-    for (const b of campus.buildings()) b.group.traverse((o) => o.name === "wall" && (o.position.y = o.scale.y = (human ? SHELL_H : WALL_H) / 2));
+    tall = human;
+    walls();
     route.depthTest(human); // over walls on the map; behind them at eye level
     walkUI({ view: v });
     mini.view(v);
@@ -157,6 +164,8 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     setPlaying,
     place,
     restack,
+    /** Wall heights again, for floors that loaded since the view changed. */
+    walls,
     nextSpeed,
     /** Camera mode step: see viewChanged. */
     changed: viewChanged,

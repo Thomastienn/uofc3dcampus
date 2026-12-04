@@ -169,14 +169,39 @@ function setExplode(v: number) {
   redraw();
 }
 
+/** Buildings whose floors are in (Built.fill), and those being fetched. */
+const filled = new Set<string>(), filling = new Set<string>();
+/** The exterior models are in (or failed): from then on a building with none shown fetches its floors. */
+let modelsIn = false;
+/** Fetch b's floors, then set them as the view is now: layers, walk-view walls, the shown floor's cut-away. */
+function fillFloors(b: Built) {
+  if (filling.has(b.id)) return;
+  filling.add(b.id);
+  b.fill().then(() => {
+    filled.add(b.id);
+    b.group.traverse((o) => (o.name === "wall" && (o.visible = layer("walls")), o.name === "shell" && (o.visible = layer("shells"))));
+    walker.walls();
+    campus.showFloor(ui.get().floor);
+    showExteriors();
+  }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
+    .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
+}
+const OPENING = "Loading building…";
+
 /** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show. */
 function showExteriors() {
   const { models } = ui.get();
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  exteriors.show((code) => models[exteriorKind(code)] && code !== campus.current?.id && !(cam.mode === "walk" && code === walker.walkIn));
+  const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn);
+  // an opened building keeps its model until its floors are in, so it never shows empty
+  exteriors.show((code) => models[exteriorKind(code)] && !(open(code) && filled.has(code)));
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
-  for (const b of campus.buildings()) b.group.visible = dev || !exteriors.visible(b.id);
+  for (const b of campus.buildings()) {
+    b.group.visible = dev || !exteriors.visible(b.id);
+    // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
+    if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
+  }
   props.restack();
   renderer.shadowMap.needsUpdate = true;
   redraw();
@@ -188,6 +213,7 @@ function select(id: string | null, frame = true) {
   showExteriors();
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
+  if (current && !filled.has(current.id)) status(OPENING);
   if (current && frame) {
     const { center, size } = current.entry;
     // raster floors can be larger than the footprint, so frame what is drawn
@@ -342,7 +368,9 @@ async function main() {
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([plans.loadRasters(), props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e))]);
+  await Promise.all([props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e))]);
+  modelsIn = true;
+  showExteriors(); // buildings left without a model fetch their floors
 }
 
 bind({

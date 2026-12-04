@@ -39,5 +39,7 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false):
   o.receiveShadow = onGround;
   o.position.fromArray(p.o);
   o.scale.fromArray(p.s);
+  // ground never moves: compose its matrix once, not on every frame (floor parts move with the floor spacing and walk view)
+  if (onGround) o.updateMatrix(), (o.matrixAutoUpdate = false);
   return Object.assign(o, { name: p.name });
 }
