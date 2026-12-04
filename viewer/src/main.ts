@@ -20,6 +20,7 @@ import { campusExteriors } from "./campus/exterior";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
+import { devLog } from "./dev/devLog";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
@@ -50,6 +51,7 @@ interface Layout {
 
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
+if (dev) devLog();
 
 // ---------- scene ----------
 
@@ -384,7 +386,7 @@ let busK = 0;
 function nextBus() {
   const p = bus.spot(busK++);
   if (p) cam.look(p, 45, 1200);
-  else console.info("no bus on the road: none in service now, or moving scenery hidden");
+  else console.info("No bus on the road: none run 1:00-5:00 (try ?time=12:00), or moving cars and buses are off or hidden at this quality.");
 }
 if (dev) addEventListener("keydown", (e) => e.code === "KeyB" && !(e.target as HTMLElement).closest?.("input, select, textarea") && nextBus());
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
