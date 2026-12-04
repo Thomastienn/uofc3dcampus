@@ -5,9 +5,9 @@
     -114.1328926
   ],
   "height_m": 23.0,
-  "triangles": 3217,
-  "bytes": 65612,
-  "bytes_with_texture": 225744,
+  "triangles": 2830,
+  "bytes": 56948,
+  "bytes_with_texture": 217080,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "IH_md.glb",
-      "triangles": 3177,
-      "bytes": 65020,
-      "bytes_with_texture": 225152,
+      "triangles": 2790,
+      "bytes": 56284,
+      "bytes_with_texture": 216416,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "IH_lo.glb",
-      "triangles": 1910,
-      "bytes": 42780,
-      "bytes_with_texture": 202912,
+      "triangles": 1908,
+      "bytes": 42984,
+      "bytes_with_texture": 203116,
       "draw_calls": 1,
       "materials": 1
     }

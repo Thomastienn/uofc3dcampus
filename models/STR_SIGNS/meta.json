@@ -1,13 +1,13 @@
 {
   "building": "STR_SIGNS",
   "centroid_latlon": [
-    51.0773092,
-    -114.1313288
+    51.0773828,
+    -114.1312602
   ],
-  "height_m": 7.47,
-  "triangles": 9517,
-  "bytes": 100084,
-  "bytes_with_texture": 168812,
+  "height_m": 7.3,
+  "triangles": 6836,
+  "bytes": 80232,
+  "bytes_with_texture": 148960,
   "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "STR_SIGNS_md.glb",
-      "triangles": 1246,
-      "bytes": 25512,
-      "bytes_with_texture": 94240,
+      "triangles": 1352,
+      "bytes": 26872,
+      "bytes_with_texture": 95600,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
@@ -37,9 +37,9 @@
     },
     "lo": {
       "file": "STR_SIGNS_lo.glb",
-      "triangles": 462,
-      "bytes": 8984,
-      "bytes_with_texture": 22860,
+      "triangles": 540,
+      "bytes": 9916,
+      "bytes_with_texture": 23792,
       "draw_calls": 2,
       "materials": [
         "cf_concrete_grey",
@@ -79,21 +79,13 @@
       51.079236,
       -114.13089
     ],
-    "scurfield": [
-      51.07775,
-      -114.12455
-    ],
-    "murray_fraser": [
-      51.07742,
-      -114.1279
-    ],
     "yamnuska_ne": [
       51.07556,
       -114.13712
     ],
     "kinesiology": [
-      51.07743,
-      -114.13219
+      51.077403,
+      -114.132193
     ],
     "yamnuska_wall": [
       51.0748,
@@ -110,10 +102,6 @@
     "lot12": [
       51.07959,
       -114.13438
-    ],
-    "lot54": [
-      51.0757,
-      -114.1425
     ],
     "gate": [
       51.07884,
