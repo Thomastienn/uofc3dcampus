@@ -33,3 +33,8 @@ type Dressed = (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) =
 const dressings: Dressed[] = [];
 export const onDressed = (f: Dressed) => void dressings.push(f);
 export const dressed: Dressed = (url, ims) => dressings.forEach((f) => f(url, ims));
+
+/** Parked cars out on the roads (life/movers/traffic.ts): the map's lots draw that many fewer, so traffic adds no copies. */
+const drivers: ((n: number) => void)[] = [];
+export const onDriving = (f: (n: number) => void) => void drivers.push(f);
+export const driving = (n: number) => drivers.forEach((f) => f(n));

@@ -1,5 +1,6 @@
 // Trees on high: broadleaf crowns turn gold through the fall (Calgary's aspens and ash) and drop to a sparse twiggy crown, conifers
-// hold snow in winter, and every tree leans in a gusty wind. Leaves and trunk share one mesh and material, told apart by colour (kinds.ts).
+// hold snow in winter, and every tree leans in a gusty wind. Leaves and trunk share one mesh and material, told apart by colour (kinds.ts);
+// evergreens by a per-vertex flag dressing.ts sets.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { bare, sceneDate, winter } from "../clock";
@@ -15,29 +16,24 @@ const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
 
 export function trees(st: Stage) {
-  /** Broadleaf (b) or conifer (c) by kind, from the models' variants.json. */
-  const groups = fetch(`${PREFIX}variants.json`).then((r) => r.json())
-    .then((vs: { kind: string; group?: string }[]) => new Map(vs.map((v) => [v.kind, v.group])), () => new Map<string, string | undefined>());
   const set = () => void ((onU.value = st.level() === "high" ? 1 : 0), (swayU.value = 0));
   set();
   st.onLevel(set);
   st.animate((t) => void ((timeU.value = t), (swayU.value = 1)));
   const done = new WeakSet<THREE.Material>();
-  onDressed(async (url, ims) => {
+  onDressed((url, ims) => {
     const m = ims[0]?.material;
     // below high the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
     if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || st.level() !== "high") return;
     done.add(m);
-    const g = (await groups).get(url.slice(PREFIX.length, -".glb".length));
-    // a material drawing every kind (no single model) tells conifers by colour
-    const needle = g === "c" ? "1.0" : g === "b" ? "0.0" : "lifeIsNeedle(lifeBase)";
-    patch(m, `trees${g ?? "?"}`, (s) => {
+    patch(m, "trees", (s) => {
       world(s);
       Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nvarying vec3 vTreeP;\nvarying float vTreeSeed;")
+        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
+          vTreeNeedle = lifeNeedle; // map/ground/dressing.ts: 1 on evergreen kinds
           {${INSTANCE}
             vec3 base = ( modelMatrix * lifeI[ 3 ] ).xyz;
             vTreeSeed = fract( sin( dot( base.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
@@ -51,9 +47,9 @@ export function trees(st: Stage) {
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
           }`);
       if (!gold && !snowy) return;
-      fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed;", TREE_GLSL);
+      fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;", TREE_GLSL);
       afterNormal(s, `if (lifeTreeOn > 0.0 && lifeIsLeaf(lifeBase) > 0.5) {
-        float needle = ${needle};
+        float needle = vTreeNeedle;
         float n = texture2D(lifeNoise, vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
         // broadleaf through the fall: gold, then fallen but for a sparse crown that reads as twigs
         float gold = ${gold.toFixed(3)} * (1.0 - needle), drop = ${drop.toFixed(3)} * (1.0 - needle);

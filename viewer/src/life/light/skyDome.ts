@@ -21,7 +21,7 @@ void main() {
   vec3 d = normalize(vDir);
   vec3 c = textureLod(sky, equirectUv(d), 0.0).rgb; // lod 0: the sky is always magnified, and mips would seam where u wraps
   // cloud cover: how much redder (whiter) the canvas is than its clear gradient here (cloudySky's stops)
-  float t = asin(clamp(d.y, 0.0, 1.0)) / HALF_PI;
+  float t = asin(clamp(d.y, 0.0, 1.0)) / PI_HALF;
   vec3 g = t < 0.2 ? mix(vec3(0.933, 0.945, 0.957), vec3(0.725, 0.827, 0.925), t / 0.2)
                    : mix(vec3(0.725, 0.827, 0.925), vec3(0.639, 0.769, 0.902), (t - 0.2) / 0.8);
   g = pow(g, vec3(2.2));

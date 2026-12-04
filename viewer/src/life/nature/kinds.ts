@@ -14,16 +14,12 @@ export const GROUND_GLSL = `
 float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b); }
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }`;
 
-const LEAF = 1.08, NEEDLE = 0.47;
+const LEAF = 1.08;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,
  *  purple chokecherry); bark, fruit and berries are warm greys (red >= green >= blue). */
 export const isLeaf = ([r, g, b]: RGB) => g > r * LEAF || b > g * LEAF;
-/** Conifer foliage is bluer than broadleaf (blue over green >= NEEDLE; broadleaf greens <= 0.45, spruce and pines >= 0.48).
- *  Only for materials drawing every kind; trees.ts knows the group per model otherwise. Larch reads broadleaf, which it is in autumn. */
-export const isNeedle = ([r, g, b]: RGB) => g > r && b > g * NEEDLE;
 export const TREE_GLSL = `
-float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }
-float lifeIsNeedle(vec3 c) { return step(c.r, c.g) * step(c.g * ${NEEDLE}, c.b); }`;
+float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }`;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));

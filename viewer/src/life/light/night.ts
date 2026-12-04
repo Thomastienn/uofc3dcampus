@@ -8,6 +8,8 @@ import { lampPools } from "./lampPools";
 
 /** 0 by day (and always on medium and low), 1 at night; every edit here reads it. */
 const dark = { value: 0 };
+/** Declare cfNight once: a trim-atlas lamp gets both the window and the lamp edit. */
+const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag : frag.replace("#include <common>", "#include <common>\nuniform float cfNight;"));
 
 const winVert = /* glsl */ `
 vec4 cfW = vec4(transformed, 1.0);
@@ -39,7 +41,7 @@ function windows(m: THREE.Material) {
     s.uniforms.cfNight = dark;
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfCell;")
       .replace("#include <project_vertex>", "#include <project_vertex>\n" + winVert);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float cfNight;\nvarying vec3 cfCell;")
+    s.fragmentShader = decl(s.fragmentShader).replace("#include <common>", "#include <common>\nvarying vec3 cfCell;")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + winFrag(glass));
   });
 }
@@ -63,7 +65,7 @@ export function night(st: Stage) {
     lit.add(m);
     patch(m, "lamp", (s) => {
       s.uniforms.cfNight = dark;
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float cfNight;")
+      s.fragmentShader = decl(s.fragmentShader)
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + lens);
     });
   });
