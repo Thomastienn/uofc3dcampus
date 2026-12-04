@@ -9,15 +9,19 @@ export interface Place { id: string; floorId: string; x: number; z: number }
  *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` alone may be negative (prefer outside), down to OUTSIDE_MIN - 1. */
 export interface Prefs { outdoor: number; stairs: number; rooms: number }
 
-const STAIR = 12 / 4, LIFT = 20 / 4; // per metre of rise: a 4 m storey by stairs costs 12 m, by elevator 20 m (with the wait)
+const STAIR = 12 / 4, LIFT = 5 / 4; // per metre of rise: a 4 m storey by stairs costs 12 m, riding the elevator 5 m
+/** Waiting for the elevator and its doors, ~15 s at 80 m/min; half on the walk in, half on the walk out, so once a ride.
+ *  With it the elevator wins from 3 storeys up. */
+const LIFT_WAIT = 20;
 
 /** Outside preferred most: an outdoor metre costs at least this much of a corridor metre (mirrors 800% on the inside side). */
 export const OUTSIDE_MIN = 1 / 9;
 
 /** Edge cost with nothing avoided: the lowest any Prefs with outdoor >= 0 prices it.
- *  A walk with a rise (building_link, exit -> walkway) climbs it like stairs on top of its length. */
-const base = (e: NavEdge) =>
-  e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.meters + STAIR * Math.abs(e.rise ?? 0);
+ *  A walk with a rise (building_link, exit -> walkway) climbs it like stairs on top of its length; `lift`: a walk into an elevator car. */
+const base = (e: NavEdge, lift: boolean) =>
+  e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4)
+    : e.meters + STAIR * Math.abs(e.rise ?? 0) + (lift ? LIFT_WAIT / 2 : 0);
 
 /** Rooms on Never cost this much more, not Infinity: a quarter of rooms open only off another room, so must stay reachable. */
 export const NEVER_ROOMS = 100;
@@ -26,9 +30,9 @@ export const NEVER_ROOMS = 100;
 export const AVOID = 10_000;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
-function cost(e: NavEdge, outdoor: boolean, room: boolean, p: Prefs): number {
+function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, p: Prefs): number {
   const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
-  return x === Infinity ? Infinity : base(e) * x; // a 0 m edge times Infinity would be NaN
+  return x === Infinity ? Infinity : b * x; // a 0 m edge times Infinity would be NaN
 }
 
 /** Route finder over one NavGraph. Landmarks are built once, on the first query, on the cheapest pricing: Prefs only raise
@@ -44,16 +48,18 @@ export function navigator(nav: NavGraph) {
   // through a room: a room-to-room door, or a room's door onto a corridor (unflagged, so a hall with two doors was a free shortcut)
   const space = nav.nodes.map((n) => n.kind === "space");
   const room = nav.edges.map((e, i) => !!e.room || space[ends[i][0]] || space[ends[i][1]]);
+  const car = nav.nodes.map((n) => n.kind === "elevator");
+  const b = nav.edges.map((e, i) => base(e, e.kind !== "elevator" && (car[ends[i][0]] || car[ends[i][1]])));
   let g: Graph | undefined;
   const lms: (Landmarks | undefined)[] = []; // [usual, prefer outside]
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time
   const priced = (p: Prefs) => {
-    const gb = (g ??= graph(nav.nodes.length, nav.edges.map((e, i) => [ends[i][0], ends[i][1], base(e)]))), out = p.outdoor < 0 ? 1 : 0;
+    const gb = (g ??= graph(nav.nodes.length, nav.edges.map((_, i) => [ends[i][0], ends[i][1], b[i]]))), out = p.outdoor < 0 ? 1 : 0;
     const lm = (lms[out] ??= landmarks(out ? { ...gb, w: gb.w.map((x, s) => (outdoor[gb.id[s]] ? x * OUTSIDE_MIN : x)) } : gb));
     const key = `${p.outdoor},${p.stairs},${p.rooms}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = nav.edges.map((e, i) => cost(e, outdoor[i], room[i], p)), w = new Float32Array(g.w.length);
+      const c = nav.edges.map((e, i) => cost(e, b[i], outdoor[i], room[i], p)), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -79,7 +85,7 @@ export function navigator(nav: NavGraph) {
     for (const v of [s, t])
       if (space[v])
         for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = cost(nav.edges[i], outdoor[i], false, prefs);
+          const i = pg.id[k], u = pg.to[k], c = cost(nav.edges[i], b[i], outdoor[i], false, prefs);
           w[k] = c;
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c;
         }
