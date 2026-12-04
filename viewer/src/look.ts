@@ -2,6 +2,7 @@
 // world-space grain so lawns and paving are not flat colour, plus patchy tint and fine grain on green fills. Other levels draw them unlit, exactly as MeshBasicMaterial did.
 import * as THREE from "three";
 import { PAVING_GLSL, PAVING_UNIFORM } from "./map/ground/paving";
+import { surface } from "./life/hooks";
 
 const lit: THREE.Material[] = [];
 let on = false;
@@ -41,7 +42,7 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
   };
   if (on) m.defines = { LIT: "" };
   lit.push(m);
-  return m;
+  return surface(m);
 }
 
 /** Light the ground (high) or draw it flat. */

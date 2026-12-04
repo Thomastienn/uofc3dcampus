@@ -125,6 +125,10 @@ export function stage(app: HTMLElement) {
   }
   look(level === "high");
 
+  /** Per-frame motion (life/: wind, water, traffic...): on high only, and not under reduced motion; while any runs, every frame renders,
+   *  so high's idle supersampling stops. t: seconds since start, dt: seconds since the last frame. */
+  const motion: ((t: number, dt: number) => void)[] = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
   const redraw = () => (dirty = true);
@@ -185,6 +189,12 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
+    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
+    sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
+    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
+    clouds,
+    /** Run f every frame on high (see motion). */
+    animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
     redraw,
@@ -224,6 +234,10 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
+        if (level === "high" && !still.matches && motion.length) {
+          for (const f of motion) f(now / 1000, ms / 1000);
+          redraw();
+        }
         if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);

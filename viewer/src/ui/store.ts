@@ -5,6 +5,7 @@ import type { Credit } from "../map/places/amenities";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
+import type { Season } from "../life/clock.ts";
 import type { Quality } from "../quality.ts";
 import { allLabels, type Labels } from "./labels.ts";
 
@@ -85,6 +86,8 @@ export interface UIState {
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
   /** Data sources to credit (amenities.json, places.json). */
   credits: Credit[];
+  /** The scene's clock on high (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season below high. */
+  mood: { night: boolean; season: Season | null };
 }
 
 export interface Actions {
@@ -142,6 +145,7 @@ let state: UIState = {
   insets: { top: 0, bottom: 0, left: 0 },
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
+  mood: { night: false, season: null },
 };
 const subs = new Set<() => void>();
 

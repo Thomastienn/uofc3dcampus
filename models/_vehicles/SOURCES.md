@@ -20,3 +20,8 @@ only for proportions, frequencies and colours.
   plain white with amber beacons and a reflective stripe. The security car is white with red trim
   in the University of Calgary red. The Dinos car uses the colours of the University of Calgary
   Dinos athletics teams, red and gold.
+- **City bus** (`build_bus.py`, `city_bus.glb`, driven by `viewer/src/life/movers/buses.ts`) is a generic
+  40 ft low-floor transit bus. Its dimensions come from the New Flyer Xcelsior XD40 and Nova Bus LFS
+  specification sheets: 12.2 x 2.59 x 3.2 m, a 7.1 m wheelbase and 22.5 in tyres. Calgary Transit runs
+  mostly these two models. The livery is only a white body with a red band, in the style of Calgary
+  Transit. It has no logo, fleet number, route sign or advertising.

@@ -22,6 +22,7 @@ import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
+import { life } from "./life/life";
 import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
@@ -51,6 +52,7 @@ const dev = new URLSearchParams(location.search).has("dev");
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 const st = stage(app);
+life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
