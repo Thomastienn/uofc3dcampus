@@ -289,10 +289,10 @@ async function main() {
   });
   ui.set({ boot: { done, total: entries.length } });
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
+  setTimeout(() => ui.set({ boot: null }), 20_000); // the loader also waits for the models, but never blocks a slow network forever
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
-  ui.set({ boot: null });
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); the models are small, so all load
@@ -333,4 +333,4 @@ bind({
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });
-main().then(st.measure, (e) => (console.error(e), ui.set({ boot: null, error: `The campus failed to load: ${e}` })));
+main().then(() => (ui.set({ boot: null }), st.measure()), (e) => (console.error(e), ui.set({ boot: null, error: `The campus failed to load: ${e}` })));

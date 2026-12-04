@@ -1,23 +1,9 @@
-/* loading screen (Loader.tsx): a light wash keeps the map visible and pannable; the card sits bottom centre */
-.overlay > .ui-boot-scrim {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--color-background-card) 45%, transparent);
-  pointer-events: none;
-  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* loading screen (Loader.tsx): the card centred in the blurring #boot wash (index.html) */
 .ui-boot {
-  position: absolute;
-  inset: auto var(--spacing-3) var(--spacing-3);
-  max-width: 25rem;
-  margin-inline: auto;
-  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1), translate 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  width: min(25rem, 100%);
+  transition: translate 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ui-boot-scrim[data-leaving],
-.ui-boot[data-leaving] {
-  opacity: 0;
-}
-.ui-boot[data-leaving] {
+#boot[data-leaving] .ui-boot {
   translate: 0 var(--spacing-2);
 }
 .ui-boot-route {
@@ -65,16 +51,8 @@
   .ui-boot-track {
     animation: none;
   }
-  .overlay > .ui-boot-scrim,
   .ui-boot,
   .ui-boot-line {
     transition: none;
-  }
-}
-/* phones: Locate me sits above the bottom right, so the card leaves it a 48 px gutter */
-@media (max-width: 640px) {
-  .ui-boot {
-    inset: auto calc(2 * var(--spacing-2) + 48px) var(--spacing-2) var(--spacing-2);
-    max-width: none;
   }
 }
