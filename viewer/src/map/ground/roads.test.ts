@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../schema/floorplan";
-import { approaches, crosswalk, mast, onRoad, pedPoles, roadSign, stopBar, type Lane } from "./roads.ts";
+import { approaches, crosswalk, mast, onRoad, pedPoles, roadDetails, roadSign, stopBar, type Lane } from "./roads.ts";
 
 // an east-west road 10 m wide crossed by a north-south road 8 m wide at the origin
 const ew: Lane[] = [[[-50, 0], [0, 0], 5, false], [[0, 0], [50, 0], 5, false]];
@@ -60,4 +60,15 @@ test("mast pole: a far corner all road falls back onto the divided cross road's 
 test("approaches: every way into a junction node, one way roads only inwards", () => {
   assert.equal(approaches([0, 0], lanes).length, 4);
   assert.deepEqual(approaches([0, 0], [[[-50, 0], [0, 0], 5, true], [[0, 0], [50, 0], 5, true]]), [[1, 0]]);
+});
+
+test("ped poles and masts stand at the mapped crosswalk's kerb ends, not in asphalt our ribbons miss", () => {
+  // the real road is wider than its 10 m ribbon: the footway across it ends 8 m out each side
+  const walk: Point[] = [[-20, -8], [-20, 0], [-20, 8]];
+  const peds = pedPoles([-20, 0], null, ew, [walk]);
+  assert.equal(peds.length, 2);
+  for (const [, z] of peds) assert.ok(Math.abs(Math.abs(z) - 8) < 0.01, `${z}`);
+  const { props } = roadDetails({ crossings: [{ at: [-20, 0], style: "lines", signals: true, dir: null }], signals: [{ at: [-30, 0], dir: 90 }],
+    signs: [], walks: [walk] }, ew);
+  assert.deepEqual(props.signal_mast.slice(0, 2), [-18.1, 8]); // snapped onto the far kerb end, beside the walk
 });
