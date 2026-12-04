@@ -23,36 +23,12 @@
       "items": [
         {
           "model": "paint",
-          "x": 6.58,
-          "z": 5.86,
-          "rot": 0,
-          "y": 0,
-          "w": 4.76,
-          "h": 0.01,
-          "d": 6.57,
-          "c": "#4a474e",
-          "note": "black rubber floor, back part"
-        },
-        {
-          "model": "paint",
-          "x": 4.48,
-          "z": 1.28,
-          "rot": 0,
-          "y": 0,
-          "w": 8.96,
-          "h": 0.01,
-          "d": 2.56,
-          "c": "#4a474e",
-          "note": "black rubber floor, front part by the windows"
-        },
-        {
-          "model": "paint",
           "x": 7.6,
           "z": 5.85,
           "rot": 0,
           "y": 0,
           "w": 2.6,
-          "h": 0.015,
+          "h": 0.14,
           "d": 6.5,
           "c": "#b5292f",
           "note": "red turf strip along the side windows"
@@ -64,7 +40,7 @@
           "rot": 90,
           "y": 0,
           "w": 0.06,
-          "h": 0.02,
+          "h": 0.15,
           "d": 2.6,
           "c": "#e8e4e4",
           "note": "white turf lines (count from banner + run photo)",
@@ -76,6 +52,7 @@
           "x": 8.25,
           "z": 4.0,
           "rot": 0,
+          "y": 0.14,
           "refs": [
             0
           ]
@@ -85,6 +62,7 @@
           "x": 8.3,
           "z": 6.0,
           "rot": 0,
+          "y": 0.14,
           "refs": [
             0
           ]
@@ -220,7 +198,7 @@
           ]
         }
       ],
-      "notes": "Turf/floor/rack/TV/plyo/mat/plate tree from the 2021 banner (looking +z, side windows at x 8.96 on the left); knee-raise station, bike, ski erg and treadmill along the front windows (z 0) from the Active Living hero, order left to right seen from inside. Positions approximate (no plan dimensions in the photos). Bosu, kettlebells on the floor and people left out."
+      "notes": "Turf/floor/rack/TV/plyo/mat/plate tree from the 2021 banner (looking +z, side windows at x 8.96 on the left); knee-raise station, bike, ski erg and treadmill along the front windows (z 0) from the Active Living hero, order left to right seen from inside. Positions approximate (no plan dimensions in the photos). Black rubber floor left out: a floor paint must top the plan overlay (y 0.12) and would hide the room label. Turf is 14 cm for the same reason. Bosu, kettlebells on the floor and people left out."
     },
     {
       "id": "racquet-centre-knb",
@@ -342,7 +320,7 @@
           "rot": 3.3,
           "y": 0,
           "w": 19.0,
-          "h": 0.04,
+          "h": 0.14,
           "d": 9.0,
           "c": "#2f56c4",
           "refs": [
@@ -592,78 +570,6 @@
         }
       ],
       "notes": "Wall fixed by its door (x 15.06 on the z 41 wall; the plan wall is skewed 3.3 deg in the frame) in the hero; depths from a 3-iteration render compare, approximate. Only the end of the gym in the photo is modelled; vault/ladder pieces at the photo edge left out."
-    },
-    {
-      "id": "gold-gym-kna",
-      "frame": {
-        "origin": [
-          -155.21,
-          133.22
-        ],
-        "rot": 120.2
-      },
-      "refs": [
-        {
-          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums/drop-hours",
-          "shows": "Active Living Gold Gym photo: grey sport floor with white court lines, blue/black lines, acoustic panels high on the walls"
-        }
-      ],
-      "items": [
-        {
-          "model": "paint",
-          "x": 17.16,
-          "z": 11.97,
-          "rot": 0,
-          "y": 0,
-          "w": 32.8,
-          "h": 0.01,
-          "d": 22.4,
-          "c": "#5b5f64",
-          "refs": [
-            0
-          ],
-          "note": "floor colour (grey sport floor)"
-        }
-      ],
-      "notes": "Floor colour only: the court line layout (several overlapping courts) is not measurable from the photo. Wall panels and hoops are above the walk-view wall height, left out."
-    },
-    {
-      "id": "red-gym-kna",
-      "frame": {
-        "origin": [
-          -209.62,
-          124.9
-        ],
-        "rot": 30
-      },
-      "refs": [
-        {
-          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums/drop-hours",
-          "shows": "Active Living Red Gym photo: wood floor with white and green court lines, red/black wall panels high up, ceiling-hung hoops"
-        },
-        {
-          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums",
-          "shows": "Active Living badminton photo in the Red Gym: same wood floor, nets up"
-        }
-      ],
-      "items": [
-        {
-          "model": "paint",
-          "x": 21.48,
-          "z": 16.76,
-          "rot": 0,
-          "y": 0,
-          "w": 40.5,
-          "h": 0.01,
-          "d": 31.1,
-          "c": "#c79a5b",
-          "refs": [
-            0
-          ],
-          "note": "floor colour (wood)"
-        }
-      ],
-      "notes": "Floor colour only: line layout not measurable from the photos. Hoops hang from the ceiling above the walk-view wall height; nets are put up per session; both left out."
     }
   ]
 }
