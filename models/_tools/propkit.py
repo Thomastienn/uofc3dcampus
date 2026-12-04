@@ -30,7 +30,8 @@ TIERS = {"lo": ("lo_only", "lo"), "md": ("lo", "md", "md_only"), "hi": ("lo", "m
 ORDER = ("hi", "md", "lo")
 BUDGETS = {"vehicles": {"hi": 600, "md": 200, "lo": 40}, "trees": {"hi": 1500, "md": 400, "lo": 80},
            "props": {"hi": 800, "md": 250, "lo": 60}, "transit": {"hi": 10_000, "md": 3_000, "lo": 500},
-           "animals": {"hi": 800, "md": 350, "lo": 150}}
+           "animals": {"hi": 800, "md": 350, "lo": 150},
+           "buses": {"hi": 1600, "md": 500, "lo": 80}}
 MAX_BYTES = 150_000
 
 
