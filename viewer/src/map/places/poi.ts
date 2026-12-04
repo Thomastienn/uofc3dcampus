@@ -1,9 +1,9 @@
 // Places search finds besides rooms: the map's bus stops, stations and car parks, plus the art, sports and residence models.
 // Pure (no DOM, no three.js) so it can be tested.
-import type { BuildingModel } from "../../../schema/model";
-import { modelPosition } from "../campus/model.ts";
-import type { Marks } from "./osmGround.ts";
-import type { PoiRef } from "../ui/store.ts";
+import type { BuildingModel } from "../../../../schema/model";
+import { modelPosition } from "../../campus/model.ts";
+import type { Marks } from "../ground/osmGround.ts";
+import type { PoiRef } from "../../ui/store.ts";
 
 /** Metres from the campus centre (the world origin) a place may be to be searchable; the map reaches downtown. */
 const REACH = 1500;

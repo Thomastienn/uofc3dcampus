@@ -3,12 +3,12 @@
 // whose number they can see on a door.
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import type { Room } from "../campus/floors";
-import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
-import type { Stage } from "../stage";
-import { ui, type RoomRef, type Spot } from "../ui/store.ts";
+import type { Room } from "../../campus/floors";
+import type { Built, BuiltFloor, CampusScene } from "../../campus/scene";
+import type { Stage } from "../../stage";
+import { ui, type RoomRef, type Spot } from "../../ui/store.ts";
 import type { TrackState } from "./floorTrack";
-import { nearest } from "./amenities.ts";
+import { nearest } from "../places/amenities.ts";
 import { position } from "./gps.ts";
 
 const MAX_M = 60; // accuracy worse than this: the list would be close to random, so none

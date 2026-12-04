@@ -15,7 +15,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | patio_table | grey composite table 4.8 x 0.8 m at 0.76 m on three leg frames, a separate 4.8 m backless bench each side | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (2 sets) |
 | lounger | grey composite recliner 2.0 x 0.7 m, bed 0.36 m, backrest to 0.95 m | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (4 along the NW edge) |
 | bollard | 0.3 m round, 0.93 m, domed top, yellow, two white reflective bands | material=concrete, colour=yellow [osm] |
-| bollard_steel | 0.11 m stainless post, 1.0 m, domed top | [seen] Street View Jun 2022 at the EEEL north plaza (viewer/src/map/outdoor.ts STEEL_BOLLARDS swaps the kind there) |
+| bollard_steel | 0.11 m stainless post, 1.0 m, domed top | [seen] Street View Jun 2022 at the EEEL north plaza (viewer/src/map/ground/outdoor.ts STEEL_BOLLARDS swaps the kind there) |
 | waste_basket | black four-stream cabinet 2.0 x 0.6 x 1.18 m with a lid lip, dark gaps between bays, a throw slot and a label panel per bay (grey, blue, blue, green; no lettering) | colour=black [osm]; cabinet [seen] Street View Jun 2022 at EEEL and the Taylor Institute; every waste_basket gets it |
 | hydrant | 0.8 m yellow pillar: flanged barrel, bonnet, operating nut, two capped side nozzles, capped pumper nozzle to the front | fire_hydrant:type=pillar, colour=yellow [osm]; shape [inferred] |
 | info_board | campus directory: 1.14 x 1.3 m abstract map face (lawns, water, buildings, paths, a red dot; no lettering) both sides, red header, roof cap, two dark posts, 2.34 m | information=map/board [osm]; look [inferred] (UCalgary red) |
@@ -25,7 +25,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | bike_repair | 1.55 m post with hanger arm and rubber hooks, tool holders, pump with gauge and hose, on a concrete pad | amenity=bicycle_repair_station [osm]; Dero Fixit type [inferred] |
 | firepit, bbq, drinking_water | concrete ring 1.4 m with ash and logs; pedestal grill 0.6 x 0.4 m with grate and wind guards; steel pedestal fountain with bubbler | built for completeness; none on the core main campus in OSM today [inferred] |
 | pay_shelter | Lot 32 pay station: four-bay shelter open to the front, five grey posts a side, glass back and ends, curved green glass roof (eave 2.35 m, peak 2.55 m) overhanging the front, a red pay machine per bay, pad running SW under the help phone, four yellow bollards in front; PAY HERE lettering left out | footprint 5.0 x 2.5 m OSM way/1353419647; look [seen] Street View Jul 2026 |
-| bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/dressing.ts drew (shelter=yes stops); details [inferred] |
+| bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/ground/dressing.ts drew (shelter=yes stops); details [inferred] |
 | bus_sign | grey pole 2.8 m, blue plate 0.45 x 0.55 m at 2.55 m (route face drawn by the viewer), timetable case | as dressing.ts sign(); Calgary Transit blue [inferred] |
 | shelter_bench | 2.2 x 0.4 m bench, three boards on two pedestals, against the shelter back wall, origin at the shelter origin | as dressing.ts (bench=yes stops) |
 
@@ -37,11 +37,11 @@ objects in them, its campus ATMs are inside buildings, and it maps no outdoor ve
 planter. A bus shelter has a bench only where the stop is tagged bench=yes.
 
 Facing: OSM `direction` (degrees or compass) where tagged; else the front faces the nearest path or road
-within 15 m (viewer/src/map/osmGround.ts `props`). Bollards stay where mapped.
+within 15 m (viewer/src/map/ground/osmGround.ts `props`). Bollards stay where mapped.
 
 ## Road furniture
 
-Placed by viewer/src/map/roads.ts from OpenStreetMap nodes (scripts/osm_roads.py): `footway=crossing` ways and
+Placed by viewer/src/map/ground/roads.ts from OpenStreetMap nodes (scripts/osm_roads.py): `footway=crossing` ways and
 `highway=crossing` nodes with `crossing:markings` (unmarked crossings get no paint), `highway=traffic_signals`,
 `highway=stop` and `highway=give_way`. Data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
 

@@ -1,10 +1,10 @@
 // Walk-in floor tracking in the page: GPS fixes and motion samples into floorTrack.ts, the result onto the map and the
 // overlay, and the ?dev recorder. Starts with the Locate me tap.
-import type { Built, CampusScene } from "../campus/scene";
-import { latLonToWorld } from "../campus/model";
-import { download, recorder } from "../dev/record";
-import { navGraph } from "../route/route";
-import { ui } from "../ui/store";
+import type { Built, CampusScene } from "../../campus/scene";
+import { latLonToWorld } from "../../campus/model";
+import { download, recorder } from "../../dev/record";
+import { navGraph } from "../../route/route";
+import { ui } from "../../ui/store";
 import { floorText, floorTracker, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
 import { inBox, onPosition, position, type Box, type Position } from "./gps";
 import { motionDetector, watchMotion } from "./motion";

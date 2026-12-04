@@ -5,7 +5,7 @@ export type Quality = "auto" | Level;
 export type Level = "high" | "medium" | "low";
 
 /** Pixel ratio cap, MSAA (fixed when the WebGL context is made, so a change shows after a reload), sun shadow map size and the
- *  share of map trees and parked cars drawn (scenery no one navigates by; map/dressing.ts thins them). */
+ *  share of map trees and parked cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them). */
 export const LEVELS: Record<Level, { dpr: number; msaa: boolean; shadow: number; trees: number; cars: number }> = {
   high: { dpr: 2, msaa: true, shadow: 2048, trees: 1, cars: 1 },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it

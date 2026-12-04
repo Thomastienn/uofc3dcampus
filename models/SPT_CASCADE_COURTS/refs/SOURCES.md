@@ -8,4 +8,4 @@ measure, never committed.
 - Esri World Imagery, zoom 19 (~0.19 m/px), tiles fetched 2026-11-29. View only, not committed: crops in `view_only/`.
 - View only: `ucalgary_court_lines.jpg`, the court-lines plan on
   https://active-living.ucalgary.ca/facilities/outdoor-active-facilities/outdoor-courts (c) University of Calgary.
-- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/terrain.ts.
+- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/ground/terrain.ts.

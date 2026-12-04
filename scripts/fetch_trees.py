@@ -1,4 +1,4 @@
-"""Trees around the main campus from LiDAR -> data/trees.json (viewer bake.ts, map/osmGround.ts).
+"""Trees around the main campus from LiDAR -> data/trees.json (viewer bake.ts, map/ground/osmGround.ts).
 
 Usage: python3 scripts/fetch_trees.py   (needs rasterio and scipy)
 

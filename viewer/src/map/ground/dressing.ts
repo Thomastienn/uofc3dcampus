@@ -1,16 +1,16 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { ModelManifest } from "../../../schema/model";
-import { readBin, type Part } from "../bin";
-import type { Tags } from "../campus/tags";
-import { loadGlb } from "../campus/exterior";
-import { CELL, cell, WIDE_CELL } from "../geometry";
-import { addAll, mesh } from "../mesh";
-import { LEVELS, tierUrl, type Level } from "../quality";
-import type { Stage } from "../stage";
-import type { PoiRef } from "../ui/store";
+import type { ModelManifest } from "../../../../schema/model";
+import { readBin, type Part } from "../../bin";
+import type { Tags } from "../../campus/tags";
+import { loadGlb } from "../../campus/exterior";
+import { CELL, cell, WIDE_CELL } from "../../geometry";
+import { addAll, mesh } from "../../mesh";
+import { LEVELS, tierUrl, type Level } from "../../quality";
+import type { Stage } from "../../stage";
+import type { PoiRef } from "../../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
-import { lotRef, searchable, stationRef, stopRef } from "./poi";
+import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
 import { ladder, treeBatch } from "./treeBatch";
 import { hash, pickTree, type Variant } from "./variants";
 

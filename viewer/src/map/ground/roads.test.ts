@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Point } from "../../../schema/floorplan";
+import type { Point } from "../../../../schema/floorplan";
 import { approaches, crosswalk, mast, onRoad, pedPoles, roadSign, stopBar, type Lane } from "./roads.ts";
 
 // an east-west road 10 m wide crossed by a north-south road 8 m wide at the origin

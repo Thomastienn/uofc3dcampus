@@ -1,4 +1,4 @@
-"""Ground heights from data/terrain.json (fetch_terrain.py): the same surface viewer/src/map/terrain.ts draws."""
+"""Ground heights from data/terrain.json (fetch_terrain.py): the same surface viewer/src/map/ground/terrain.ts draws."""
 
 import math
 

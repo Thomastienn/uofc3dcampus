@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
-const ROOT = new URL("../../../", import.meta.url).pathname;
+const ROOT = new URL("../../../../", import.meta.url).pathname;
 
 test("no person prop is modelled or baked onto the map", () => {
   const buf = gunzipSync(readFileSync(ROOT + "data/bin/osm.bin"));

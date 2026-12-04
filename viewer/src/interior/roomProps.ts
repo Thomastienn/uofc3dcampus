@@ -5,7 +5,7 @@
 // Layouts are generic, or from photos with approximate positions: nothing is surveyed. Visual only: navigation ignores them.
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { LONG_ROWS, PHOTO_ROOMS } from "./photoRooms.ts";
 import { nearestWall } from "./placeProps.ts";
 import { obb } from "./props.ts";

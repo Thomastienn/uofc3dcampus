@@ -19,7 +19,7 @@ test("placeRef says what is known about where it is", () => {
 });
 
 test("every place in data/places.json is a place on a floor campus.json has, or on none", () => {
-  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
   const floors = new Map<string, string>(read("campus.json").buildings.flatMap((b: { floors: { id: string; level: string }[] }) => b.floors.map((f) => [f.id, f.level])));
   for (const p of (read("places.json") as Places).places) {
     const r = placeRef(p);

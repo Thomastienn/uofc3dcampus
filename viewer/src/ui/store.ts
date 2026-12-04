@@ -1,8 +1,8 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
-import type { Credit } from "../map/amenities";
-import type { PlaceKind } from "../map/places";
+import type { Credit } from "../map/places/amenities";
+import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
 import type { Quality } from "../quality.ts";
@@ -93,7 +93,7 @@ export interface Actions {
   route(from: Spot, to: Spot): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
   here(): Spot | null;
-  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/nearRooms.ts); [] when unsure. */
+  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
   clearNear(): void;
   clearRoute(): void;

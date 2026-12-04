@@ -1,13 +1,13 @@
-// Search, fzf style: every building, loaded room, map place (poi.ts, map/places.ts) and water point is a few lines of
-// text scored by match.ts; best first, the nearer one first on a tie. A kind's category words (WORDS in map/places.ts
-// and map/amenities.ts) are part of its text, so "coffee" finds cafés and "toilet" washrooms.
+// Search, fzf style: every building, loaded room, map place (poi.ts, map/places/places.ts) and water point is a few lines of
+// text scored by match.ts; best first, the nearer one first on a tie. A kind's category words (WORDS in map/places/places.ts
+// and map/places/amenities.ts) are part of its text, so "coffee" finds cafés and "toilet" washrooms.
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
-import { allGenderSet, away, washroomNote, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/amenities.ts";
-import { position } from "./map/gps.ts";
-import { matchScore, prep, type Prepared } from "./map/match.ts";
-import { WORDS as PLACE_WORDS } from "./map/places.ts";
+import { allGenderSet, away, washroomNote, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
+import { position } from "./map/location/gps.ts";
+import { matchScore, prep, type Prepared } from "./map/places/match.ts";
+import { WORDS as PLACE_WORDS } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef } from "./ui/store.ts";
 
 /** Results shown at most. */

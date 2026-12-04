@@ -1,6 +1,6 @@
 // GPS "you are here": watches the browser's position and keeps the latest fix in world metres.
 // No three.js: here.ts draws the marker; floor detection and routes from your location read position() / onPosition().
-import { latLonToWorld, worldToLatLon } from "../campus/model.ts";
+import { latLonToWorld, worldToLatLon } from "../../campus/model.ts";
 
 /** A position fix: raw browser values plus world [x east, z south] metres. altitude and altitudeAccuracy are often null. */
 export interface Position {

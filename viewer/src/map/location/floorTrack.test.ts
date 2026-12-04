@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
+import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
 import { floorText, floorTracker, inRing, levelOf, ringDist, trackBuilding, type Fix, type TrackState } from "./floorTrack.ts";
 
 // A 60 m square building: entrances on F02 (west, at grade on a slope) and F01 (east), one elevator in the middle

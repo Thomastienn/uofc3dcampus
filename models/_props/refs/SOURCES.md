@@ -13,5 +13,5 @@ No committable photos: every photo used is view-only (`refs/view_only/`, gitigno
 Placement and tags: OpenStreetMap (ODbL), nodes inside way/4814074 and east of lon -114.1405,
 via `scripts/fetch_osm.py ground` -> `data/osm_ground.json` `props`.
 
-Bus stop pieces (bus_shelter, bus_sign, shelter_bench): footprint, colours and sign plate from the boxes viewer/src/map/dressing.ts
+Bus stop pieces (bus_shelter, bus_sign, shelter_bench): footprint, colours and sign plate from the boxes viewer/src/map/ground/dressing.ts
 drew before; Calgary Transit details inferred, no photo used.
