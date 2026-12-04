@@ -41,7 +41,9 @@ test("bakeOsmGround splits far features into separate tiles", () => {
     trees: [[51.078, -114.13]],
     stops: [], stations: [], trainStops: [], lots: [],
   });
-  assert.equal(tiles.length, 3); // two map tiles and the fences' own batch
+  // two map tiles and the fences' own batch, besides tiles that only hold surveyed paving (paving.ts key colours: linear 1, 2, i)
+  const notPaving = (b: (typeof tiles)[0]) => b.fillCol.some((v, k) => k % 3 < 2 && Math.round(v * 255) !== k % 3 + 1);
+  assert.equal(tiles.filter(notPaving).length, 3);
   assert.ok(tiles.every((b) => b.fillPos.length > 0));
   assert.deepEqual(trees.map((v) => v + 0), [0, 0, 0, 0]);
 });
