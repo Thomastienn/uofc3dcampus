@@ -46,7 +46,9 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
   strips [seen sv_s, sv_se, Jul 2026]. Base: weathering-steel (corten) panels to ~7 m [seen sv_se;
   height estimated].
 - N end: dark metal panels like the S PV [text; look inferred, no current photo]. Base: cream wall
-  with a glazed entrance and canopy in the middle [plan recess; look inferred].
+  with a glazed door in the middle [plan recess; look inferred]. The N base is enclosed by the Science
+  Theatres podium (ST OSM footprint shares the N wall; DSM 9.0-9.1 m over the strip 3-14 m N of it
+  [lidar]): no outdoor canopy.
 - Podium: concrete base below the plaza level, glazing 2.2-6.4, deep concrete fascia to 9.1 [seen
   ref1; heights from lidar, split inferred]. "SCIENCES" sign not modelled (no text).
 - Roof: light grey membrane [sat]; penthouse walls cream [seen ref3, sat].

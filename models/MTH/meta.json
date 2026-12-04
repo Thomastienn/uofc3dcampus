@@ -4,10 +4,10 @@
     51.0767346,
     -114.1246649
   ],
-  "height_m": 17.0,
-  "triangles": 3061,
-  "bytes": 57632,
-  "bytes_with_texture": 70136,
+  "height_m": 20.8,
+  "triangles": 3217,
+  "bytes": 60696,
+  "bytes_with_texture": 73200,
   "draw_calls": 7,
   "materials": [
     "cf_cedar",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "MTH_md.glb",
-      "triangles": 3061,
-      "bytes": 57632,
-      "bytes_with_texture": 70136,
+      "triangles": 3217,
+      "bytes": 60696,
+      "bytes_with_texture": 73200,
       "draw_calls": 7,
       "materials": [
         "cf_cedar",
@@ -37,9 +37,9 @@
     },
     "lo": {
       "file": "MTH_lo.glb",
-      "triangles": 717,
-      "bytes": 19460,
-      "bytes_with_texture": 27138,
+      "triangles": 763,
+      "bytes": 20664,
+      "bytes_with_texture": 28342,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",
@@ -51,5 +51,5 @@
   "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/990520245",
-  "notes": "No free photo exists; built from Street View (2023, 2026), view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). LiDAR (2020) predates the building."
+  "notes": "No free photo exists; built from Street View (2023, 2026), view-only architect/press photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m off Scurfield Hall (its pilasters). LiDAR (2020) predates the building. z 0 = F1 = W ground (flush with SH 01), E plaza 3.8 m up; covered SW passage at F1."
 }

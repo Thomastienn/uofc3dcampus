@@ -63,8 +63,8 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 | Skylight drums | 3, r 3 m, 2.5 m tall, at (9.9, 0.8), (18.5, 6.0), (29.9, 12.0). Real drums are tilted (elliptical from above) | [seen] sat |
 | SSE wing | bar height, flat roof, no trellis | [seen] KH, 010, sat |
 | Wing ENE face | glass storeys, glazed ground storey, cantilevered box 6 x 2.5 m at 5.6-13 m | [seen] 010; box position [inferred] |
-| A-frame entrance | E corner cut by a glazed triangle: ground 6.5 m along each face, apex 10 m on the corner edge; white legs | [seen] 043, 037, vstrat |
-| Basement | none exposed; flat site | [seen] city ground elevations |
+| A-frame entrance | E corner cut by a triangle on each face: ground 6.5 m along each face, apex 10 m on the corner edge; white legs. Open covered porch under it (OSM covered footway way/1329938940 runs from the corner 5.8 m in to the doors); vestibule doors 6.2 m in on the corner bisector, soffit sloping from the apex to 4 m over the doors | [seen] 043, 037, vstrat; doors [plan] 1 (door line ~6 m in); porch depth [inferred] |
+| Basement | none exposed; F1 at grade (doors -0.6..-1.0 m, data/floor_levels.json). The 2020 LiDAR DTM shows a 4.8 m deep pit over the bar's WSW half and the wing: that is the construction excavation (the 2020 DSM has no building, only tower-crane jibs), not today's grade | [seen] city ground elevations, [lidar] |
 
 ## Materials
 

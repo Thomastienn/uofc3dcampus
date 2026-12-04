@@ -58,6 +58,10 @@ HEIGHT = TR_Z[1]
 # A-frame entrance: the E corner is cut by a glazed triangle from the ground 6.5 m along each face
 # up to an apex on the corner edge at 10 m (photos 043, 037, vstrat).
 CORNER, CUT_D, CUT_H = (56.27, 15.43), 6.5, 10.0
+# The cut is an open covered porch (OSM way/1329938940, covered footway from the corner to the doors):
+# vestibule doors 6.2 m in from the corner on the bisector (plan 1: door line ~6.0 m in), soffit sloping
+# from the apex down to 4 m over the doors.
+DOOR_D, DOOR_H = 6.2, 4.0
 
 
 def bar_pt(u, v):
@@ -152,24 +156,35 @@ def build():
     mk.parapet(B, fp, Z_ROOF, h=PARA, t=0.3, outer="metal_light", inner="grey_mid",
                cap="metal_light", roof="roof_membrane")
 
-    # A-frame: glazed triangle across the cut corner plus two white legs.
+    # A-frame: open porch under the cut corner (soffit + glazed door wall) plus two white legs.
     Ws = [W for W in mk.walls(B, fp) if math.dist(W.a, CORNER) < 0.1 or math.dist(W.p(W.L, 0, 0)[:2], CORNER) < 0.1]
     A, Bp = [(W.p(CUT_D, 0, 0) if math.dist(W.a, CORNER) < 0.1 else W.p(W.L - CUT_D, 0, 0)) for W in Ws]
     P = (*CORNER, CUT_H)
     out = (CORNER[0] - (A[0] + Bp[0]) / 2, CORNER[1] - (A[1] + Bp[1]) / 2, 0.0)
-    bs, bt = B.strip("curtain_clear")
-    w = math.dist(A, Bp)
-    tri = [A, Bp, P]
-    B.face(tri, [(0, bs), (w / 6.0, bs), (w / 12.0, bt)], facing=(*out[:2], 0.5))
-    for f in (A, Bp):           # legs: 0.5 m strips 0.15 m proud of the glass
-        nrm = math.hypot(out[0], out[1])
-        o = (out[0] / nrm * 0.15, out[1] / nrm * 0.15)
-        g = 0.5 / math.dist(f, P)
-        q0, q1 = (f[0] + o[0], f[1] + o[1], f[2]), (P[0] + o[0], P[1] + o[1], P[2])
-        m = (Bp if f is A else A)
-        s = ((m[0] - f[0]) * g, (m[1] - f[1]) * g, 0.0)
-        q = [q0, q1, (q1[0] + s[0], q1[1] + s[1], q1[2] - 0.5), (q0[0] + s[0], q0[1] + s[1], q0[2])]
-        B.face(q, B.uv_flat("metal_light", q), facing=(*out[:2], 0.5))
+    nrm = math.hypot(out[0], out[1])
+    D0 = (CORNER[0] - out[0] / nrm * DOOR_D, CORNER[1] - out[1] / nrm * DOOR_D, 0.0)
+    Dt = (D0[0], D0[1], DOOR_H)
+    inside = (CORNER[0] - out[0] / nrm * 3.0, CORNER[1] - out[1] / nrm * 3.0, 1.0)   # a point in the porch
+    T = mk.TRIM["tiles"]["storefront"]
+    bs, bt = B.strip("storefront")
+    for f in (A, Bp):
+        sof = [f, P, Dt]
+        c = [sum(p[i] for p in sof) / 3 for i in range(3)]
+        B.face(sof, B.uv_flat("metal_light", sof), facing=tuple(inside[i] - c[i] for i in range(3)))
+        s = math.dist(f[:2], D0[:2])     # door wall: storefront with its double door centred on D0
+        uvs = [((3.9 + s) / T["width_m"], bs), (3.9 / T["width_m"], bs),
+               (3.9 / T["width_m"], bs + DOOR_H / T["height_m"] * (bt - bs))]
+        B.face([f, D0, Dt], uvs, facing=(*out[:2], 0.0))
+    for W, f in zip(Ws, (A, Bp)):   # legs: 0.5 m white strips over the cut edge, 0.15 m proud, returned into the opening
+        o = (W.n[0] * 0.15, W.n[1] * 0.15, 0.0)
+        e = [P[i] - f[i] for i in range(3)]
+        k = e[2] / sum(c * c for c in e)
+        up = [-k * e[0], -k * e[1], 1 - k * e[2]]       # in the wall plane, square to the edge, away from the opening
+        g = 0.5 / math.sqrt(sum(c * c for c in up))
+        f2, P2 = [tuple(q[i] + up[i] * g for i in range(3)) for q in (f, P)]
+        fo, Po, f2o, P2o = [tuple(q[i] + o[i] for i in range(3)) for q in (f, P, f2, P2)]
+        for q, nf in (([fo, Po, P2o, f2o], o), ([f, P, Po, fo], tuple(-c for c in up))):
+            B.face(q, B.uv_flat("metal_light", q), facing=nf)
 
     # Three tilted skylight drums ("vessels"); Esri positions corrected for the image lean.
     B.tag = "md"                # LOD: rooftop lanterns drop out of lo

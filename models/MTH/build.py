@@ -24,13 +24,13 @@ REFS = 0                         # no committable photo exists (refs/SOURCES.md)
 CAMERAS = {}
 
 # View-only checks (Google Street View May 2023 / Jun 2026): .claude/model-audit/refs/kna_mth/,
-# never committed. Position from the panorama URL; z = ground + 2.5 m (E plaza 0, S street -1.8,
-# W ground -3.8, see refpack/REFS.md; m3 raised to 0.3: the render ground plane is at z 0). The refs crop the top 120 px of the 1050 x 737 viewport:
+# never committed. Position from the panorama URL; z = ground + 2.5 m (W ground 0, S street 2.0,
+# E plaza 3.8, see refpack/REFS.md). The refs crop the top 120 px of the 1050 x 737 viewport:
 # crop the 768 x 539 render 768x451+0+88 before comparing.
 SV = (768, 539)
-VIEWS = {"vo_sv_m2": ak.sv_cam(56.0, 34.4, 2.5, 235, 10, 80, SV),
-         "vo_sv_m3": ak.sv_cam(-41.1, -23.7, 0.3, 60, 10, 80, SV),
-         "vo_sv_m4": ak.sv_cam(32.1, -61.0, 0.7, 330, 10, 80, SV)}
+VIEWS = {"vo_sv_m2": ak.sv_cam(56.0, 34.4, 6.3, 235, 10, 80, SV),
+         "vo_sv_m3": ak.sv_cam(-41.1, -23.7, 2.5, 60, 10, 80, SV),
+         "vo_sv_m4": ak.sv_cam(32.1, -61.0, 4.5, 330, 10, 80, SV)}
 LO_MERGE = {"cf_mullion_black": "cf_glass_blue", "cf_metal_dark": "cf_metal_silver",
             "cf_cedar": "cf_metal_silver", "cf_metal_white": "cf_metal_silver"}
 
@@ -44,12 +44,20 @@ GLASS, FIN, PANEL, TERRA = "cf_glass_blue", "cf_mullion_black", "cf_metal_silver
 CEDAR, WHITE, ROOF_M = "cf_cedar", "cf_metal_white", "cf_roof_grey"
 SAGE = (0.8, 0.84, 0.76)          # tint: grey-green panels and fins [seen m2, m3]
 DARK_T = (0.2, 0.2, 0.2)          # tint: near-black terracotta of the SW tower and NW block [seen m4]
-# Storey lines from level shift-lens fits of the SE and S photos and the frontal E photo
+# z = 0 = F1 = the W ground: a walk-out storey under the fins with doors at grade [seen m3], flush with
+# Scurfield Hall 01 (data/floor_levels.json, the viewer base). The E plaza is one storey up at E0
+# (W photo fit: parapet 19.2 above the W ground; E photos: 15.4 above the plaza), see REFS.md.
+E0 = 3.8
+# Storey lines above the E plaza from level shift-lens fits of the SE and S photos and the frontal E photo
 # (box 1.15 x the open lower part; parapet top = 1.68 x the 9 m column bay), see REFS.md.
-Z = [0.0, 3.7, 7.4, 10.9, 14.4]
+Z = [E0 + z for z in (0.0, 3.7, 7.4, 10.9, 14.4)]
 ROOF, PAR = Z[4], 1.0
-GRADE = -3.8                    # ground falls to the W (W photo fit -3.8, S tower -1.9); walls reach down
-Z_W0 = -0.9                     # W face: fins start here, recessed dark glazing below [seen W, m3]
+FOOT = -3.8                     # wall feet: below the 2020 LiDAR construction dig the viewer terrain still shows
+Z_W0 = E0 - 0.9                 # W face: fins start here, recessed dark glazing below [seen W, m3]
+# SW covered passage (OSM footways 1303967831, 1353551627, covered=yes, paving): F1 open under the fins
+# and the SW glazed strip, white round columns, cedar soffit at Z_W0, glass entrance wall behind [seen m3,
+# m4]; clear height Z_W0 = 2.9 m. North end ~7 m past the mid column [m3, rough]. (a0, a1, e0, e1):
+PASS = (12.0, 27.95, -24.6, -17.72)
 MON = 2.6                       # sawtooth monitor peak above the roof
 A_NW = -31.8                    # W face: terracotta block north of this a [seen W photo]
 
@@ -170,13 +178,18 @@ def lower(K, rng):
     for w in ak.walls(mk.ring(W(L2))):
         for u0, u1, kind in spans(w):
             if kind == "west":
+                a0, a1 = local(w.p(0, 0, 0))[0], local(w.p(w.L, 0, 0))[0]
+                up = min(u1, w.L * (PASS[0] - a0) / (a1 - a0))   # F1 glazing stops at the passage
                 with K.tinted((0.45, 0.45, 0.45)):
-                    w.quad(K, "lo", GLASS, u0, u1, GRADE, Z_W0)
+                    w.quad(K, "lo", GLASS, u0, up, FOOT, Z_W0)
                 west(K, w, u0, u1, Z_W0, ROOF + PAR, rng)     # flush with the box: one run of fins
             elif kind in ("tower", "north_dark"):
-                terra(K, w, u0, u1, GRADE, Z[2])
-            else:
-                grid(K, w, u0, u1, GRADE, Z[2], [0.0, Z[1]])
+                terra(K, w, u0, u1, FOOT, Z[2])
+            elif kind == "sw_glass":                       # passage mouth below the soffit
+                grid(K, w, u0, u1, Z_W0, Z[2], [Z[0], Z[1]])
+            else:                                          # plinth below the plaza [TM-1 S photo]
+                terra(K, w, u0, u1, FOOT, E0)
+                grid(K, w, u0, u1, E0, Z[2], [Z[1]])
 
 
 def box(K, rng):
@@ -196,7 +209,20 @@ def box(K, rng):
     ak.parapet(K, ring, ROOF, PAR, PANEL, FIN, ROOF_M)
     K.poly("lo", CEDAR, mk.ring(W(SOFFIT_E)), Z[2], up=False)   # cedar soffit [seen m1, m2]
     for k in range(7):                          # round white columns, 9 m bays [seen E, m1, m2]
-        ak.cylinder(K, W([(28.5 - 9 * k, 21.4)])[0], 0.35, -0.5, Z[2], WHITE, n=8)
+        ak.cylinder(K, W([(28.5 - 9 * k, 21.4)])[0], 0.35, FOOT, Z[2], WHITE, n=8)
+
+
+def passage(K):
+    """SW covered passage at F1: glass entrance wall (faces W), terracotta north end (faces S),
+    cedar soffit, two white columns on the W face line 9 m apart [seen m3, m4]."""
+    a0, a1, e0, e1 = PASS
+    door = ak.Wall(*W([(a0, e1), (a1, e1)]))
+    ak.curtain(K, door, FOOT, Z_W0, GLASS, FIN, 0, door.L, mullion=1.5, transoms=[2.3])
+    terra(K, ak.Wall(*W([(a0, e0), (a0, e1)])), 0, e1 - e0, FOOT, Z_W0)
+    K.poly("lo", CEDAR, mk.ring(W([(a0, e0), (a1, e0), (a1, e1), (a0, e1)])),
+           Z_W0 - 0.02, up=False)   # 2 cm under mullion ends: no z-fight
+    for a in (a1 - 0.65, a1 - 9.65):
+        ak.cylinder(K, W([(a, e0 + 0.6)])[0], 0.35, FOOT, Z_W0, WHITE, n=8)
 
 
 def monitors(K):
@@ -220,6 +246,7 @@ def build():
     rng = random.Random(1)
     lower(K, rng)
     box(K, rng)
+    passage(K)
     monitors(K)
     # NW rooftop mechanical / stair penthouses [sat; beige box in the W photo]
     with K.tinted((0.85, 0.82, 0.75)):
@@ -233,7 +260,8 @@ def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   notes="No free photo exists; built from Street View (2023, 2026), view-only architect/press "
                         "photos (heights from level-camera fits), Esri satellite and OSM. North link kept 0.65 m "
-                        "off Scurfield Hall (its pilasters). LiDAR (2020) predates the building.")
+                        "off Scurfield Hall (its pilasters). LiDAR (2020) predates the building. z 0 = F1 = W ground "
+                        "(flush with SH 01), E plaza 3.8 m up; covered SW passage at F1.")
 
 
 if __name__ == "__main__":
