@@ -19,6 +19,7 @@ import { SettingsScreen } from "./Settings";
 import { stat } from "../analytics";
 import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
+import { nothingMatches } from "./results";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -90,7 +91,9 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
   const dq = useDeferredValue(q);
-  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, s]);
+  // deferred too, so a store update while the campus loads does not score the old query again at once
+  const ds = useDeferredValue(s);
+  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const hits = all.length;
   // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
   useEffect(() => {
@@ -110,7 +113,7 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
       </HStack>
       {n && (
         <VStack isScrollable className="ui-results">
-          {hits === 0 ? (
+          {nothingMatches(q, dq, hits) ? (
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">
