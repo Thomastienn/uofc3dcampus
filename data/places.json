@@ -180,6 +180,11 @@
    "what": "Olympic Oval Skate Shop",
    "source": "UCalgary Olympic Oval: Skate Shop",
    "url": "https://oval.ucalgary.ca/skate-shop"
+  },
+  {
+   "what": "Office of Institutional Commitments room",
+   "source": "UCalgary Office of Institutional Commitments: \"MT 116\"",
+   "url": "https://www.ucalgary.ca/commitments"
   }
  ],
  "places": [
@@ -1492,16 +1497,16 @@
    "source": "Student service rooms"
   },
   {
-   "id": "office-of-equity-diversity-and-inclusion-ad",
-   "name": "Office of Equity, Diversity and Inclusion",
+   "id": "office-of-institutional-commitments-mt",
+   "name": "Office of Institutional Commitments",
    "kind": "service",
-   "b": "AD",
-   "floorId": "AD/F01",
+   "b": "MT",
+   "floorId": "MT/F01",
    "room": "116",
-   "x": 200.5,
-   "z": -33.1,
+   "x": 63.5,
+   "z": 57.3,
    "precision": "room",
-   "source": "Student service rooms"
+   "source": "Office of Institutional Commitments room"
   },
   {
    "id": "the-bike-root-bike-co-op-ab",
