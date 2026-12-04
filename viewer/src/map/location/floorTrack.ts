@@ -1,7 +1,7 @@
 // Walk-in floor tracking: which building and floor the user is on, from GPS fixes plus elevator and stair events
 // (motion.ts). Anchored at the entrance they walk in by, then moved only along the stairs and elevators in our graph.
 // Pure (no DOM): floorWatch.ts feeds it. Evidence and limits: docs/research/floor-detection.md.
-import type { NavGraph } from "../../../schema/floorplan";
+import type { NavGraph } from "../../../../schema/floorplan";
 import type { Position } from "./gps";
 
 type Pt = [number, number];

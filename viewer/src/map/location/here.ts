@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { fakeFix, inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, watchHeading } from "./heading";
-import { ui } from "../ui/store";
+import { ui } from "../../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
 

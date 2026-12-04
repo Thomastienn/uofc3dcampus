@@ -1,5 +1,5 @@
 """Road furniture from OpenStreetMap nodes on the road centre lines: painted crosswalks, traffic signals and stop / yield
-signs. fetch_osm.py ground() calls road_marks(); the viewer (viewer/src/map/roads.ts) turns them into paint and poles."""
+signs. fetch_osm.py ground() calls road_marks(); the viewer (viewer/src/map/ground/roads.ts) turns them into paint and poles."""
 
 import math
 

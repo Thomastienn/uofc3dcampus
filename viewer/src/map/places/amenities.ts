@@ -1,7 +1,7 @@
 // Amenities search finds: washrooms (floor-plan spaces), drinking water and microwaves (data/amenities.json).
 // Pure (no DOM, no three.js) so it can be tested.
-import { buildingId } from "../campus/floors.ts";
-import type { PoiRef } from "../ui/store.ts";
+import { buildingId } from "../../campus/floors.ts";
+import type { PoiRef } from "../../ui/store.ts";
 
 /** Where some data came from, shown in Settings. */
 export interface Credit { what: string; source: string; url: string }

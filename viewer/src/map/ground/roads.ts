@@ -1,7 +1,7 @@
 // Road furniture from data/osm_ground.json crossings, signals and signs (scripts/osm_roads.py): crosswalk paint and stop bars
 // for the ground batch, traffic signal, pedestrian signal and sign poles as props. Pure: osmGround.ts bakes it.
 // Sizes from Apple Look Around and Esri aerials of campus junctions (models/_props/refpack/REFS.md, "Road furniture").
-import type { Point } from "../../../schema/floorplan";
+import type { Point } from "../../../../schema/floorplan";
 
 /** A car road segment: ends, half width (m), one way (traffic runs a -> b). */
 export type Lane = [Point, Point, number, boolean];

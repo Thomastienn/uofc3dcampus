@@ -3,7 +3,7 @@
 Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of the bridge's OSM ring (refpack/osm.json),
 projected like the viewer (viewer/src/campus/model.ts). z = 0 is the viewer terrain at the origin: BR_* codes
 have no base in data/terrain.json, so the viewer stands them on the terrain there (viewer/src/stage.ts baseY,
-viewer/src/map/terrain.ts y()). A neighbour's height converts with its own base: z = base(code) + z_local - G0.
+viewer/src/map/ground/terrain.ts y()). A neighbour's height converts with its own base: z = base(code) + z_local - G0.
 build.py reads data/terrain.json and data/layout.json at build time: rebuild the bridges when they change.
 
 A pedway is built with its deck at z = 0 (pedway(), beam()), then tilt() adds the deck height, a plane that
@@ -30,7 +30,7 @@ def world(lat, lon):
 
 
 def terrain_y(x, yn):
-    """Viewer terrain height at world (x, y north): viewer/src/map/terrain.ts y(), same cell split."""
+    """Viewer terrain height at world (x, y north): viewer/src/map/ground/terrain.ts y(), same cell split."""
     st, nx, nz, H = TER["step"], TER["nx"], TER["nz"], TER["heights"]
     a = min(max((x - TER["x0"] - st / 2) / st, 0), nx - 1)
     b = min(max((-yn - TER["z0"] - st / 2) / st, 0), nz - 1)

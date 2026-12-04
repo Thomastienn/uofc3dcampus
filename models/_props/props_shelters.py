@@ -1,6 +1,6 @@
 """Shelter kinds: pay_shelter (Lot 32 pay station) and bus_shelter (Calgary Transit glass shelter with its stop sign).
 Frame as propkit (front -Y). The bus shelter keeps the footprint, colours and sign plate of the box shelter it replaces
-in viewer/src/map/dressing.ts (three.js z = Blender -y)."""
+in viewer/src/map/ground/dressing.ts (three.js z = Blender -y)."""
 
 import propshapes as ps
 from propparts import (BLACK, BLACK_DK, CONCRETE, CREAM, FRAME, PANE, POLE_GREY, RED, SH_FRAME, SH_FRIT, SH_GLASS,

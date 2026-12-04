@@ -12,7 +12,7 @@
 //  [climb]   outdoor-centre.ucalgary.ca/climbingbouldering-wall: "Our 13m indoor climbing wall", and its photos
 import type { Floor, NavGraph, Point, Prop } from "../../../schema/floorplan";
 import { inside, toWorld, type Xform } from "../geometry.ts";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { obb } from "./props.ts";
 
 /** Footprint [across, deep] of each model, m. */

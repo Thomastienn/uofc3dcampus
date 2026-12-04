@@ -9,7 +9,7 @@
 | Goal size | frames on the aerial measure ~7.5 m wide = full-size goals | [aerial] |
 | Frame | white square tubes, no net | [inferred] |
 
-The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
+The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/ground/osmGround.ts, kind `pitch`,
 0.91 m under the terrain) with no line markings. The painted pitch on the aerial is shorter than the
 OSM outline, so the east goal stands inside the drawn east end. The aerial east goal is ~3 m deep at
 the ground; the model keeps 2 m. Goals are portable: their real position changes with the season.

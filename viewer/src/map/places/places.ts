@@ -1,7 +1,7 @@
 // Campus places search lists by category: food, shops, ATMs, recreation, services and vending (data/places.json), and the
 // residences (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
-import { siteOf } from "../campus/sites.ts";
-import type { PoiRef } from "../ui/store.ts";
+import { siteOf } from "../../campus/sites.ts";
+import type { PoiRef } from "../../ui/store.ts";
 import type { Credit } from "./amenities.ts";
 
 export const PLACE_LABELS = {

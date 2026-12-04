@@ -3,7 +3,7 @@
 // from where the user is. The play button still plays the walk-through; while it plays, fixes leave the walker alone.
 import * as THREE from "three";
 import type { NavNode } from "../../../schema/floorplan";
-import { onPosition, type Position } from "../map/gps.ts";
+import { onPosition, type Position } from "../map/location/gps.ts";
 import { ui, type PoiRef, type View } from "../ui/store.ts";
 import type { Track } from "./walk.ts";
 

@@ -1,5 +1,5 @@
 """Shared helpers for the merged outdoor-detail models (STR_EEEL_ARCHES, STR_ENG_COURT, STR_MFH_COURT):
-tinted solids on the trim's neutral tile, terrain heights as viewer/src/map/terrain.ts, and the build pipeline."""
+tinted solids on the trim's neutral tile, terrain heights as viewer/src/map/ground/terrain.ts, and the build pipeline."""
 
 import json
 import math
