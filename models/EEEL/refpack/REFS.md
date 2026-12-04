@@ -45,9 +45,11 @@ Tags: [seen] in a photo, [plan] from the UCalgary plans or architect drawings, [
 
 ### North (long face)
 - [inferred] plain pale curtain wall, no sunshades. No photo found.
-- Grass berm with stacked slate ledges on a dark stone base, x -56.9..-8.0, out to y 21.1, where
-  plan 01 shows the one-storey part; no solid wing [seen: UCalgary pages, outdoor zone survey, view
-  only]. Ledge count and heights (top 3.6 m) [inferred].
+- Two-storey charcoal-brick block x -33..-10.5 to y 20.5, top 7 m, with a tall glass slot
+  (2.2 m wide, z 0.9-6.2) about 0.6 m from its west end; grass bank (~1 m) from its base to the
+  sidewalk, low mound in front of the glass east of it [seen: Apple Look Around 2025 at
+  https://maps.apple.com/?ll=51.08140,-114.13000&z=19 heading S, view only; top height LiDAR].
+  West of it the canopy walk is in `models/STR_EEEL_ARCHES`. Replaces the earlier guessed slate-ledge berm.
 - Exit stair box x 33.9..36.8 to y 24.2, 3 m [plan 01/B1; height inferred].
 
 ## Roof

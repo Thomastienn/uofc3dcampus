@@ -133,7 +133,10 @@ café each at Foothills and Downtown.
 - Religious and political places, including the Goddess of Democracy statue, the Faith and Spirituality
   Centre and the Indigenous points layer. The Writing Symbols Lodge was also left out to avoid ceremonial
   or cultural content. The Women's Resource Centre (MSC 482), Sexual and Gender-Based Violence Support
-  (MSC 488) and the Office of Equity, Diversity and Inclusion (AD 116) are listed as name labels only.
+  (MSC 488) and the Office of Institutional Commitments (MT 116) are listed as name labels only. Checked
+  2026-12-03: the equity office's page (ucalgary.ca/equity-diversity-inclusion) now names the Office of
+  Institutional Commitments, at MT 116 (ucalgary.ca/commitments); the Welcome Centre list still gives its old
+  name and AD 116, so it was moved. MSC 482 and MSC 488 match the offices' own pages.
 - Most of the Study Spaces layer: hallway seating, classrooms, computer labs, bookable and breakout rooms,
   and rooms restricted to one faculty. Large or named areas open to all students are listed.
 - The Q Centre is included as a student support service; remove it from `places_list.py` if it should
@@ -161,12 +164,12 @@ café each at Foothills and Downtown.
 - Service desks inside the libraries, counselling, campus mail and printing other than Bound & Copied
   have no sourced location.
 - Opening hours are not stored.
-- The fit-outs are chosen by kind and name (`viewer/src/interior/placeProps.ts`), so lounges, study and
-  eating areas get a service desk with a sign, and the Aquatic Centre gets one inside the pool hall.
+- Place fit-outs are authored by hand from references in `data/interiors/<area>.json`
+  (`viewer/src/interior/authored.ts`); a place without an entry shows only its map label.
 - A new outlet on the campus map is not added automatically. The script prints the names on the food,
   retail and service layers that `places_list.py` does not list.
-- Tables in the listed eating areas are a generic grid (`viewer/src/interior/roomProps.ts`), except the MacHall food
-  court rooms and EEEL 112, which follow photos, as does the planting in AD 109: see
+- Tables of the eating areas are authored like the outlets; only EEEL 112, KNA 102D and AD 109 keep their
+  photo layouts (`viewer/src/interior/photoRooms.ts`): see
   [indoor-accuracy-food.md](indoor-accuracy-food.md#seating-and-planting-seen-in-photos).
 
 ## Credits

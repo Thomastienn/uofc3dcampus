@@ -6,6 +6,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, relative, resolve } from "node:path";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import { parseMeta } from "../src/campus/model.ts";
+import { interiorGlbs } from "./interiorModels.ts";
 
 const MODELS = new URL("../../models/", import.meta.url).pathname;
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -46,8 +47,13 @@ for (const dir of readdirSync(MODELS).sort()) {
     tiers.push(`/models/${dir}/${dir}${t}.glb`);
   }
 }
-// interior props interior/propMeshes.ts instances per floor (models/_interior/build_interior.py), no textures
-for (const f of readdirSync(MODELS + "_interior")) if (f.endsWith(".glb")) copy.add(MODELS + "_interior/" + f);
+// interior props interior/propMeshes.ts instances per floor (models/_interior/build_interior.py, <area>/build.py), no
+// textures: copied flat by name from wherever under models/_interior they live (interiorModels.ts)
+for (const [name, f] of interiorGlbs()) {
+  if (externalUris(readFileSync(f), relative(MODELS, f)).length) throw new Error(`${relative(MODELS, f)}: interior glbs must be self-contained`);
+  mkdirSync(DATA + "models/_interior", { recursive: true });
+  cpSync(f, `${DATA}models/_interior/${name}.glb`);
+}
 // families map/ground/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
 for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
   const list = `${MODELS}${fam}/variants.json`;
@@ -58,6 +64,8 @@ for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
     for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}${fam}/${kind}${t}.glb`), tiers.push(`/models/${fam}/${kind}${t}.glb`);
   }
 }
+// the bus life/movers/buses.ts drives (models/_vehicles/build_bus.py): full tier only (movers show on high), kept out of variants.json so parked cars skip it
+copyGlb(MODELS + "_vehicles/city_bus.glb");
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

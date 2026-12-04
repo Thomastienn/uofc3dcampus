@@ -1,5 +1,5 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
-import type { BBox, BuildingFile, Floor, Primitive } from "../../../schema/floorplan";
+import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
 
@@ -17,6 +17,7 @@ export interface LayoutEntry {
 export const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
 export const SHELL_H = 3.6;
 const BLOCK_H = 8; // context buildings with no floorplan
+const OPEN_TOL = 0.03, MIN_WALL = 0.1; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers
 
 const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
@@ -39,6 +40,41 @@ export function planFilter(floor: Floor) {
     if (CONTEXT.has(r) || r === "annotation" || r === "building_footprint" || FURNITURE.test(p.layer)) return false;
     return r !== "" || !area || within(p.bbox, area);
   };
+}
+
+/**
+ * Parts of each space outline (page pt) to wall: those no other space's edge lies on. The plan draws a wall as a gap
+ * its thickness wide between two spaces; spaces drawn edge to edge have no wall there (a doorway, a counter, open seating).
+ */
+export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
+  const tol = OPEN_TOL / mpp, min = MIN_WALL / mpp;
+  const all = polys.flatMap((p, k) => p.map((c, i) => {
+    const d = p[(i + 1) % p.length];
+    return { k, c, d, box: [Math.min(c[0], d[0]) - tol, Math.min(c[1], d[1]) - tol, Math.max(c[0], d[0]) + tol, Math.max(c[1], d[1]) + tol] };
+  }));
+  const runs: [Point, Point][][] = polys.map(() => []);
+  for (const { k, c: a, d: b, box } of all) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 1e-9) continue;
+    const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const off = (p: Point) => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux);
+    const along = (p: Point) => (p[0] - a[0]) * ux + (p[1] - a[1]) * uy;
+    const at = (t: number): Point => [a[0] + ux * t, a[1] + uy * t];
+    const cover: number[][] = [];
+    for (const o of all) {
+      if (o.k === k || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
+      if (off(o.c) > tol || off(o.d) > tol) continue;
+      const lo = Math.max(0, Math.min(along(o.c), along(o.d))), hi = Math.min(len, Math.max(along(o.c), along(o.d)));
+      if (hi > lo) cover.push([lo, hi]);
+    }
+    cover.sort((p, q) => p[0] - q[0]).push([len, len]);
+    let t = 0;
+    for (const [lo, hi] of cover) {
+      if (lo - t >= min) runs[k].push([at(t), at(lo)]);
+      t = Math.max(t, hi);
+    }
+  }
+  return runs;
 }
 
 /** Shared across buildings: placed footprints (world m) and context blocks already drawn. */
@@ -128,8 +164,13 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
       if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
     }
-    // a line between two corridor pieces is open floor: corridors get no walls of their own (rooms and the shell wall them)
-    for (const s of floor.spaces) if (s.polygon.length > 2 && s.kind !== "corridor") plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
+    // corridors get no walls of their own (rooms and the shell wall them); an elevator shaft is closed even where its door is drawn open
+    const spaces = floor.spaces.filter((s) => s.polygon.length > 2);
+    const runs = wallRuns(spaces.map((s) => s.polygon), x.mpp);
+    spaces.forEach((s, i) => {
+      if (s.kind === "elevator") plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
+      else if (s.kind !== "corridor") for (const r of runs[i]) plan.walls(r, 0, WALL_H);
+    });
   }
   return { ground, blocks, floors };
 }

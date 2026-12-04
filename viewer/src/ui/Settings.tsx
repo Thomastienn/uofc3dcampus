@@ -7,6 +7,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Switch } from "@astryxdesign/core/Switch";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
@@ -16,12 +17,16 @@ import type { Quality } from "../quality";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
-import { allLabels, anyLabels, LABEL_KINDS, type LabelKind } from "./labels";
+import { LABEL_KINDS } from "./labels";
+import { MODEL_KINDS } from "./models";
+import { CLOCK_KINDS } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 
 const LAYERS: [Layer, string][] = [
-  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["exteriors", "Exteriors"], ["textures", "Textures"],
+  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["textures", "Textures"],
 ];
+type TabName = "map" | "models" | "view" | "about" | "dev";
+const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["view", "View"], ["about", "About"], ["dev", "Dev"]];
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 /** Sources whose content the map shows; amenity and place credits come with amenities.json and places.json. */
@@ -35,28 +40,14 @@ const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<L
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [stats, setStats] = useState(statsOn);
-  const body = (
-    <VStack gap={5} isScrollable minHeight={0}>
+  const [tab, setTab] = useState<TabName>("map");
+  const tabs: Record<TabName, ReactNode> = {
+    map: <>
       <Section title="Layers">
         {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
-        <Switch label="Labels" value={anyLabels(s.labels)} onChange={(on) => actions.setLabels(allLabels(on))} labelPosition="start" labelSpacing="spread" width="100%" />
-        <VStack gap={2} paddingInlineStart={5}>
-          {(Object.entries(LABEL_KINDS) as [LabelKind, string][]).map(([k, label]) => (
-            <Switch key={k} label={label} size="sm" value={s.labels[k]} onChange={(on) => actions.setLabels({ ...s.labels, [k]: on })}
-              labelPosition="start" labelSpacing="spread" width="100%" />
-          ))}
-        </VStack>
+        <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
-      </Section>
-      <Section title="Graphics">
-        <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}>
-          <SegmentedControlItem value="low" label="Low" />
-          <SegmentedControlItem value="medium" label="Medium" />
-          <SegmentedControlItem value="high" label="High" />
-          <SegmentedControlItem value="auto" label="Auto" />
-        </SegmentedControl>
-        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
       </Section>
       <Section title="Map key">
         {Object.values(MAP_KINDS).map((k) => (
@@ -66,12 +57,34 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           </HStack>
         ))}
       </Section>
+    </>,
+    models: <Section title="Models">
+      <Switches label="All models" names={MODEL_KINDS} value={s.models} set={actions.setModels} />
+      <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
+    </Section>,
+    view: <>
+      <Section title="Graphics">
+        <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
+          isDisabled={s.switching !== null} disabledMessage="Switching graphics…">
+          <SegmentedControlItem value="low" label="Low" />
+          <SegmentedControlItem value="medium" label="Medium" />
+          <SegmentedControlItem value="high" label="High" />
+          <SegmentedControlItem value="auto" label="Auto" />
+        </SegmentedControl>
+        <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
+        {(Object.entries(CLOCK_KINDS) as [keyof typeof CLOCK_KINDS, string][]).map(([k, label]) => (
+          <Switch key={k} label={label} value={s.clock[k]} onChange={(on) => actions.setClock({ ...s.clock, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
+        ))}
+        <Text type="supporting" color="secondary">On High, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
+      </Section>
       {!touch && (
         <Section title="Drone view">
           <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
           <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
         </Section>
       )}
+    </>,
+    about: <>
       <Section title="Usage stats">
         <Switch label="Share anonymous usage stats" value={stats} onChange={(on) => (setStatsOn(on), setStats(on))} labelPosition="start" labelSpacing="spread" width="100%" />
         <Text type="supporting" color="secondary">
@@ -87,20 +100,28 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {s.credits.length > 0 && <Text type="supporting" color="secondary">Amenities and places</Text>}
         {s.credits.map(credit)}
       </Section>
-      {s.dev && (
-        <Section title="Developer">
-          <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
-          {s.navKey.map((k) => (
-            <HStack key={k.label} gap={2} vAlign="center">
-              <Square size={14} fill={k.color} color={k.color} aria-hidden />
-              <Text>{k.label}</Text>
-            </HStack>
-          ))}
-          {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
-          {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
-        </Section>
-      )}
-    </VStack>
+    </>,
+    dev: <Section title="Developer">
+        <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
+        {s.navKey.map((k) => (
+          <HStack key={k.label} gap={2} vAlign="center">
+            <Square size={14} fill={k.color} color={k.color} aria-hidden />
+            <Text>{k.label}</Text>
+          </HStack>
+        ))}
+        {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
+        {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
+      </Section>,
+  };
+  const body = (
+    <>
+      <TabList value={tab} onChange={(v) => setTab(v as TabName)} layout="fill" hasDivider role="tablist">
+        {TABS.filter(([t]) => t !== "dev" || s.dev).map(([t, label]) => <Tab key={t} value={t} label={label} panelId={`settings-${t}`} />)}
+      </TabList>
+      <VStack gap={5} isScrollable minHeight={0} id={`settings-${tab}`} role="tabpanel" aria-label={TABS.find(([t]) => t === tab)![1]}>
+        {tabs[tab]}
+      </VStack>
+    </>
   );
   return narrow ? (
     <BottomSheet isOpen={isOpen} onOpenChange={(o) => !o && onClose()} label="Settings" height="tall" padding={4}>
@@ -113,6 +134,22 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {body}
       </VStack>
     </Dialog>
+  );
+}
+
+/** A main switch for a group of category switches, on while any is, and the categories under it. */
+function Switches<K extends string>({ label, names, value, set }: { label: string; names: Record<K, string>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void }) {
+  const kinds = Object.keys(names) as K[];
+  return (
+    <>
+      <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set(Object.fromEntries(kinds.map((k) => [k, on])) as Record<K, boolean>)}
+        labelPosition="start" labelSpacing="spread" width="100%" />
+      <VStack gap={2} paddingInlineStart={5}>
+        {kinds.map((k) => (
+          <Switch key={k} label={names[k]} size="sm" value={value[k]} onChange={(on) => set({ ...value, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
+        ))}
+      </VStack>
+    </>
   );
 }
 

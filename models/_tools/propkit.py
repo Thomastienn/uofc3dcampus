@@ -110,12 +110,15 @@ def overview(grid, path):
     mk.render(path, ((-0.25 * R, cy - R, 0.35 * R), (0, cy, 0.3 * h), 35.0), (960, 540))
 
 
-def run(here, kinds, variants, family=None, render=True, pivots=()):
+def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
     """kinds: {kind: draw(P)}. Writes <kind>.glb / _md / _lo, variants.json, <family>.blend (collection per
     kind, child collections <kind>_hi/_md/_lo, opens on hi) and renders/overview.png. Raises if over budget.
-    pivots: kinds whose origin is a pivot, not the bbox centre (check_frame centred=False)."""
+    pivots: kinds whose origin is a pivot, not the bbox centre (check_frame centred=False).
+    name: a side build in a family's folder (the city bus): writes <name>.blend and renders/<name>.png, and no
+    variants.json (variants None), so the family's own files stay."""
     family = family or os.path.basename(os.path.normpath(here)).lstrip("_")
-    check_variants(variants, kinds, family)
+    if variants is not None:
+        check_variants(variants, kinds, family)
     ak.reset()
     scene, mat, grid, report = bpy.context.scene, None, [], {}
     for kind, draw in kinds.items():
@@ -137,12 +140,13 @@ def run(here, kinds, variants, family=None, render=True, pivots=()):
             report.setdefault(kind, {})[tier] = (b["triangles"], b["bytes"])
             row.append(obj)
         grid.append(row)
-    with open(os.path.join(here, "variants.json"), "w") as f:
-        f.write(json.dumps(variants, indent=2) + "\n")
+    if variants is not None:
+        with open(os.path.join(here, "variants.json"), "w") as f:
+            f.write(json.dumps(variants, indent=2) + "\n")
     show("hi")
-    ak.save_blend(os.path.join(here, f"{family}.blend"))
+    ak.save_blend(os.path.join(here, f"{name or family}.blend"))
     if render:
-        overview(grid, os.path.join(here, "renders", "overview.png"))
+        overview(grid, os.path.join(here, "renders", f"{name}.png" if name else "overview.png"))
     print("PROPKIT", family, json.dumps(report))
     return report
 

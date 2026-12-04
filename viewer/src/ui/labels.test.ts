@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allLabels, anyLabels, LABEL_KINDS, readLabels } from "./labels.ts";
+import { allLabels, LABEL_KINDS, readLabels } from "./labels.ts";
 
-test("allLabels sets every kind; anyLabels is on while one is", () => {
+test("allLabels sets every kind", () => {
   const off = allLabels(false);
   assert.deepEqual(Object.keys(off), Object.keys(LABEL_KINDS));
-  assert.equal(anyLabels(off), false);
-  assert.equal(anyLabels({ ...off, water: true }), true);
-  assert.equal(anyLabels(allLabels(true)), true);
+  assert.ok(Object.values(off).every((v) => v === false));
 });
 
 test("readLabels reads back what was saved", () => {

@@ -3,6 +3,8 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
+import { PAVINGS, pavingKey } from "./paving.ts";
+import { FURNITURE, RESTYLE } from "./furniture.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
@@ -28,6 +30,19 @@ export const WIDTH: Record<string, number> = {
   busway: 7, service: 4.5, steps: 2, pedestrian: 4,
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
+const LANE = 3.5, GUTTER = 1; // m: a Calgary arterial lane (3.5-3.7), kerb gutters or shoulders of both sides together
+/** Lanes of an untagged one-way carriageway (one side of a divided road) by class; links and the rest: one. */
+const ONEWAY_LANES: Record<string, number> = { motorway: 2, trunk: 2, primary: 2, secondary: 2, tertiary: 2 };
+
+/** Width (m) of a road or path line: a road's width tag, else lanes × LANE + GUTTER; a two-way road at least its class width (the
+ *  lanes tag leaves out parking lanes), a one-way carriageway (one side of a divided road) only its lanes, so the medians and islands of divided roads show. */
+export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway" | "oneway" | "lanes" | "width">): number {
+  const base = WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind];
+  if (l.kind !== "road") return base;
+  if (l.width) return l.width;
+  if (!l.oneway) return l.lanes ? Math.max(base, l.lanes * LANE + GUTTER) : base;
+  return (l.lanes ?? ONEWAY_LANES[l.highway ?? ""] ?? 1) * LANE + GUTTER;
+}
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
 const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const TREE_STEP = 14; // m between scattered trees in wooded areas
@@ -44,7 +59,9 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][] }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean }[];
+  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
+    /** OSM lanes and width (m) tags of a road, when tagged as plain numbers. */
+    lanes?: number; width?: number }[];
   trees: number[][];
   stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { at: number[]; name: string | null }[];
@@ -183,10 +200,10 @@ export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Reco
   const [la0, la1, lo0, lo1] = STEEL_BOLLARDS;
   for (const { kind: k, at, dir } of items) {
     if (MODELLED.has(at.join()) || DROPPED.has(at.join())) continue;
-    const kind = k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k;
+    const kind = RESTYLE[at.join()] ?? (k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k);
     const p = project(at);
     const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
-      : kind.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
+      : k.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
     (out[kind] ??= []).push(x, z, turn);
   }
   return out;
@@ -235,7 +252,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     return tiles.get(key) ?? tiles.set(key, new Batch(identity)).get(key)!;
   };
   const wood: Point[] = [];
-  const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind] }));
+  const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   const cars: number[] = [];
   for (const a of doc.areas) {
@@ -258,6 +275,11 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
+  // surveyed paving (paving.ts): key-coloured fills the ground shader patterns, over the paths; road paint stays outside them
+  PAVINGS.forEach((p, i) => {
+    const parts = p.line ? ribbon(p.line.map(project), p.width!).map((q) => [q]) : [p.rings!.map((r) => r.map(project))];
+    for (const rs of parts) at(rs[0][0]).fill(rs, MAP_KINDS.path.y + 0.01 + i * 0.001, pavingKey(i));
+  });
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call
@@ -266,5 +288,5 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
   const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
   return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: { ...props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
+    props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
 }

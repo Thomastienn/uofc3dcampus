@@ -1,9 +1,8 @@
-// Name boards of the places (placeProps.ts): the place's name on a ground in its brand's main colour where one is listed.
+// Name boards of the places (authored.ts, placeProps.ts): the place's name on its ground colour as seen on site, else its kind's.
 // Text only, no logos. All boards are one mesh with one atlas, so they cost one draw call: the atlas is a one-byte text mask
 // (a quarter of an RGBA canvas each), the ground colour a vertex colour.
 import * as THREE from "three";
 import type { SignProp } from "../../../schema/floorplan";
-import { brandColour } from "./foodProps.ts";
 
 const SIGN_H = 0.36; // m
 const PX = 64; // atlas pixels over a board's height
@@ -44,7 +43,7 @@ export function signBoards(signs: SignProp[]) {
     g.fillText(s.text, x + w / 2, y + PX / 2, w - 12); // a long name is squeezed to fit
     const u0 = x / ATLAS_W, u1 = (x + w) / ATLAS_W, v0 = 1 - (y + PX) / height, v1 = 1 - y / height;
     uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
-    const c = new THREE.Color(brandColour(s.text) ?? KINDS[s.place] ?? KINDS.service);
+    const c = new THREE.Color(s.c ?? KINDS[s.place] ?? KINDS.service);
     for (let k = 0; k < 4; k++) col.push(c.r, c.g, c.b);
     index.push(...[0, 1, 2, 0, 2, 3].map((k) => 4 * i + k));
   });

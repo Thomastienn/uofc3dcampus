@@ -10,8 +10,10 @@ from propparts import BLACK, BLACK_DK, GALV, WHITE, YELLOW, front, ycyl
 
 SIGN_RED = ("white", (0.80, 0.16, 0.20))     # stop / yield red
 SIGN_BACK = ("metal_light", (0.75, 0.76, 0.78))  # bare aluminium sign backs
-LENS = {"r": ("white", (0.38, 0.07, 0.07)), "a": ("white", (0.42, 0.29, 0.06)), "g": ("white", (0.40, 0.98, 0.62))}  # green lit
-HAND = ("white", (0.98, 0.52, 0.12))         # ped head 'don't walk' hand
+# Every lens unlit (dim), each in a key colour viewer/src/life/light/signals.ts finds and lights in turn: keep them apart in
+# hue (red, hand, amber by green/red; green; walk by blue) and darker than any other colour on these kinds.
+LENS = {"r": ("white", (0.40, 0.06, 0.06)), "a": ("white", (0.42, 0.28, 0.03)), "g": ("white", (0.04, 0.34, 0.26)),
+        "h": ("white", (0.44, 0.20, 0.03)), "w": ("white", (0.22, 0.30, 0.40))}   # h: 'don't walk' hand, w: walking person
 
 
 def _head(P, cx, cz, vertical, yf=-0.15):
@@ -24,19 +26,22 @@ def _head(P, cx, cz, vertical, yf=-0.15):
     for k, c in enumerate("rag"):
         x, z = (cx, cz + 0.32 * (1 - k)) if vertical else (cx + 0.32 * (k - 1), cz)
         ps.patch(P.md_only, front(x - 0.1, x + 0.1, z - 0.1, z + 0.1, yf - 0.004), 0, 1, 0, 1, LENS[c])
-        ycyl(P.hi, x, z, 0.11, yf - 0.004, yf - 0.02, LENS[c], n=10)
+        ycyl(P.hi, x, z, 0.11, yf - 0.004, yf - 0.02, lambda k, i, c=c: LENS[c] if i == -1 else BLACK_DK, n=10)  # lit face only
 
 
 def _ped_head(B, x, y, z, facing):
-    """Black pedestrian head 0.45 m square, 0.22 deep, face towards -Y (facing 'y') or -X (facing 'x'), orange hand lit."""
+    """Black pedestrian head 0.45 m square, 0.22 deep, face towards -Y (facing 'y') or -X (facing 'x'): the orange hand
+    over the white walking person, both on one face as on the Calgary heads."""
     if facing == "y":
         ps.box(B, x - 0.225, x + 0.225, y - 0.22, y, z - 0.225, z + 0.225, BLACK, bottom=True)
-        ps.patch(B, front(x - 0.225, x + 0.225, z - 0.225, z + 0.225, y - 0.22), 0.25, 0.75, 0.5, 0.9, HAND)
+        q = front(x - 0.225, x + 0.225, z - 0.225, z + 0.225, y - 0.22)
     else:
         ps.box(B, x - 0.22, x, y - 0.225, y + 0.225, z - 0.225, z + 0.225, BLACK, bottom=True)
         q = [(x - 0.22, y + 0.225, z - 0.225), (x - 0.22, y - 0.225, z - 0.225), (x - 0.22, y - 0.225, z + 0.225),
              (x - 0.22, y + 0.225, z + 0.225)]
-        ps.patch(B, q, 0.25, 0.75, 0.5, 0.9, HAND)
+    ps.patch(B, q, 0.3, 0.7, 0.55, 0.9, LENS["h"])
+    for u0, u1, v0, v1 in ((0.46, 0.54, 0.42, 0.48), (0.44, 0.56, 0.24, 0.41), (0.42, 0.48, 0.1, 0.24), (0.52, 0.58, 0.1, 0.24)):
+        ps.patch(B, q, u0, u1, v0, v1, LENS["w"])                            # head, body, two legs
 
 
 def _button(B, y):

@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CYCLE, junctions } from "./junctions.ts";
+
+test("poles of one junction share a clock, other junctions get their own", () => {
+  // two junctions 150 m apart, poles on their corners; one straddles x = 80 (a grid hash would split it)
+  const a = [[60, 0], [95, 5], [62, 30], [96, 28], [78, 15]], b = [[230, 0], [255, 20], [232, 25]];
+  const js = junctions([...a, ...b]);
+  assert.equal(js.length, 2);
+  assert.ok(Math.abs(js[0][0] - 78.2) < 0.01 && Math.abs(js[1][0] - 239) < 0.01);
+  for (const [, , o] of js) assert.ok(o >= 0 && o < CYCLE);
+  assert.notEqual(js[0][2], js[1][2]);
+});
+
+test("no poles, no junctions", () => assert.deepEqual(junctions([]), []));

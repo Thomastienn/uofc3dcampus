@@ -1,14 +1,14 @@
 {
   "building": "STR_SIGNS",
   "centroid_latlon": [
-    51.0773828,
-    -114.1312602
+    51.0779362,
+    -114.1310855
   ],
-  "height_m": 7.3,
-  "triangles": 6836,
-  "bytes": 80232,
-  "bytes_with_texture": 148960,
-  "draw_calls": 7,
+  "height_m": 7.83,
+  "triangles": 17896,
+  "bytes": 181172,
+  "bytes_with_texture": 249900,
+  "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
     "cf_glass_green",
@@ -16,15 +16,16 @@
     "cf_mullion_silver",
     "cf_pavement",
     "cf_precast_cream",
-    "cf_roof_green"
+    "cf_roof_green",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "STR_SIGNS_md.glb",
-      "triangles": 1352,
-      "bytes": 26872,
-      "bytes_with_texture": 95600,
-      "draw_calls": 7,
+      "triangles": 1906,
+      "bytes": 34600,
+      "bytes_with_texture": 103328,
+      "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_green",
@@ -32,18 +33,20 @@
         "cf_mullion_silver",
         "cf_pavement",
         "cf_precast_cream",
-        "cf_roof_green"
+        "cf_roof_green",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "STR_SIGNS_lo.glb",
-      "triangles": 540,
-      "bytes": 9916,
-      "bytes_with_texture": 23792,
-      "draw_calls": 2,
+      "triangles": 690,
+      "bytes": 12912,
+      "bytes_with_texture": 26788,
+      "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
-        "cf_metal_white"
+        "cf_metal_white",
+        "cf_trim_white"
       ]
     }
   },
@@ -76,8 +79,28 @@
       -114.12762
     ],
     "taylor": [
-      51.079236,
-      -114.13089
+      51.07936,
+      -114.13086
+    ],
+    "macewan_hall": [
+      51.07836,
+      -114.13022
+    ],
+    "science_b": [
+      51.07917,
+      -114.12916
+    ],
+    "ict": [
+      51.08042,
+      -114.13012
+    ],
+    "msc_west": [
+      51.07853,
+      -114.13243
+    ],
+    "engineering": [
+      51.080824,
+      -114.131082
     ],
     "yamnuska_ne": [
       51.07556,
@@ -108,5 +131,5 @@
       -114.12779
     ]
   },
-  "note": "Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View incl. UC Geospatial 2026 panoramas, view only, nothing stored). Terrain: NRCan HRDEM."
+  "note": "Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View incl. UC Geospatial 2026 panoramas, Apple Look Around 2025 and Esri World Imagery for the v2 monoliths; view only, nothing stored). Terrain: NRCan HRDEM."
 }

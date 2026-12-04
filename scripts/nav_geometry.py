@@ -9,6 +9,9 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon
 STEP = 0.4  # m, outline sampling for the medial axis
 SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
+COLUMN = 0.9  # m, bounding radius under which a wall gap is one piece on its own: a pier between doors or a column (MH, ICT: up to 0.8)
+PIER = (0.07, 0.25)  # m, thickness of such a piece that is a wall (piers 0.14-0.22); thinner is outline misfit, thicker a column (0.32+)
+JAMB = 0.08  # m past each end of an opening: a doorway's wall is there (walls are 0.07 m or more)
 
 
 def to_world(xf, pts):
@@ -82,6 +85,28 @@ def walls(a, b_grown):
 def shared_wall(a, b_grown):
     """Longest stretch of a's outline inside b_grown, see walls(), or (0, None, None)."""
     return (walls(a, b_grown) or [(0.0, None, None)])[0]
+
+
+def ink(spaces, close):
+    """The floor's walls as drawn: gaps between its space outlines (world polygons) inside the floor, columns left out.
+    close (m) bridges gaps up to twice it into the floor; prepared for contains()."""
+    whole = shapely.union_all(spaces)
+    shut = whole.buffer(close, join_style="mitre").buffer(-close, join_style="mitre")  # mitre: no fillets in corners
+    gap = shut.difference(whole.buffer(-0.01))  # -0.01: outline points are in the gap
+    def wall(p):
+        return shapely.minimum_bounding_radius(p) > COLUMN or \
+            PIER[0] <= 2 * shapely.maximum_inscribed_circle(p, 0.005).length < PIER[1]
+    out = shapely.union_all([p for p in shapely.get_parts(gap) if wall(p)])
+    shapely.prepare(out)
+    return out
+
+
+def doorway(walls_drawn, length, mid, ang):
+    """An opening is a doorway (a break in a wall) if a drawn wall is just past both ends;
+    open floor ends at a freestanding column or more floor instead."""
+    ux, uz = math.cos(ang), math.sin(ang)
+    return all(walls_drawn.contains(Point(mid.x + s * ux * (length / 2 + JAMB), mid.y + s * uz * (length / 2 + JAMB)))
+               for s in (1, -1))
 
 
 def facing(p, mid, ang):

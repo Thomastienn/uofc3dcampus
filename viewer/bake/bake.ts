@@ -4,7 +4,7 @@
 // Run after build_layout.py: node bake/bake.ts [--strict] (--strict: fail if data/graph/ is stale, else warn)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
@@ -12,12 +12,14 @@ import { binWriter, type BinFloor, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
+import { moverLines } from "../src/life/movers/lines.ts";
 import type { Places } from "../src/map/places/places.ts";
+import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
-import { recProps } from "../src/interior/recProps.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
+import { interiorInfos } from "./interiorModels.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -83,8 +85,16 @@ function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
   for (let i = 0; i < blocks.fillPos.length; i += 3) blocks.fillPos[i + 1] += up(blocks.fillPos[i], blocks.fillPos[i + 2]);
 }
 
-// food, shop, gym and service points, fitted out indoors: data/places.json from scripts/fetch_places.py
+// food, shop, gym and service points: data/places.json from scripts/fetch_places.py
 const places = existsSync(DATA + "places.json") ? (read("places.json") as Places).places : [];
+// their interiors, authored from references (local/redo/INDOOR_AUTHORING.md): data/interiors/<area>.json
+const interiors: Record<string, InteriorFile> = Object.fromEntries(readdirSync(DATA + "interiors").filter((f) => f.endsWith(".json")).map((f) => [f, read(`interiors/${f}`)]));
+const placeById = new Map(places.map((p) => [p.id, p]));
+const models = new Map<string, Bounds>([...interiorInfos()].map(([n, i]) => [n, i]));
+models.set("paint", { min: [-0.5, 0, -0.5], max: [0.5, 1, 0.5] }); // propMeshes.ts' 1 m box
+const bad = checkInteriors(interiors, placeById, models);
+if (bad.length) throw new Error(`data/interiors:\n${bad.join("\n")}`);
+const authored = Object.values(interiors).flatMap((f) => f.places);
 // bottle refill stations: data/amenities.json from scripts/fetch_amenities.py
 const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.json").water : [];
 
@@ -111,8 +121,10 @@ for (const b of entries) {
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
-    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places), ...recProps(floor, x, graph)] : [];
-    if (x) p.push(...roomProps(floor, x, graph, places, water, p));
+    const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
+    for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
+    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places), ...own.props] : [];
+    if (x) p.push(...roomProps(floor, x, graph, water, p));
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
@@ -129,7 +141,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const doc = { ...read("osm_ground.json"), lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
   const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
   const { parts, pack } = batchWriter();
-  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props });
+  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc) });
   write("bin/osm.bin", gz);
   console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,",
     Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");
