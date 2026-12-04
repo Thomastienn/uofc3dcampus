@@ -4,7 +4,8 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
-import { sceneDate, season, sunAt } from "../clock";
+import { season, sunAt } from "../clock";
+import { lookDate, onClock } from "../hooks";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
@@ -33,7 +34,7 @@ export function timeOfDay(st: Stage) {
   function apply() {
     if (!high()) return restore();
     changed = true;
-    const date = sceneDate(location.search), s = sunAt(date);
+    const date = lookDate(), s = sunAt(date);
     const p = palette(s.elevation);
     // the overlay goes dark once the sun is 3 degrees under, as the map does
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
@@ -77,4 +78,5 @@ export function timeOfDay(st: Stage) {
   apply();
   setInterval(apply, 60e3);
   st.onLevel(apply);
+  onClock(apply);
 }

@@ -1,4 +1,5 @@
-"""Fit-out of the campus places (food counters, shops, desks; gyms are build_rec.py), placed by viewer/src/interior/placeProps.ts.
+"""Name-sign fascia and till register, placed by viewer/src/interior/placeProps.ts and bookstoreProps.ts (places' own
+furniture is authored per area in models/_interior/<area>/build.py).
 
     flatpak run org.blender.Blender -b --factory-startup --python models/_interior/build_places.py
 
@@ -26,7 +27,6 @@ PALETTE = {
     "yellow": "D9B145", "purple": "75598C", "orange": "D07C3C", "mat": "35383B", "seat": "5F6B78", "glass": "FFFFFF",
 }
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
-GOODS = ("red", "blue", "green", "yellow", "purple", "orange", "white")
 
 
 def bar(M, a, b, t, colour):
@@ -44,35 +44,6 @@ def bar(M, a, b, t, colour):
     M.face(r1, colour, d)
 
 
-def disc(M, c, axis, r, length, colour, n=8):
-    """Capped prism about the x, y or z axis, centred at c: wheels, weight plates, table tops."""
-    i = "xyz".index(axis)
-    def ring(s):
-        out = []
-        for k in range(n):
-            a = 2 * math.pi * (k + 0.5) / n
-            p = list(c)
-            p[i] += s * length / 2
-            p[(i + 1) % 3] += r * math.cos(a)
-            p[(i + 2) % 3] += r * math.sin(a)
-            out.append(Vector(p))
-        return out
-    r0, r1 = ring(-1), ring(1)
-    for k in range(n):
-        q = [r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]]
-        M.face(q, colour, sum(q, Vector()) / 4 - Vector(c))
-    for s, rr in ((-1, r0), (1, r1)):
-        M.face(rr, colour, [s * (j == i) for j in range(3)])
-
-
-# ---------------------------------------------------------------- food, shops ----
-def counter(M):
-    """Service counter, one metre module (the viewer stretches x): kick, wood front, pale worktop."""
-    M.box(-0.5, 0.5, -0.27, 0.27, 0, 0.1, "dark")
-    M.box(-0.5, 0.5, -0.31, 0.31, 0.095, 1.0, "wood")
-    M.box(-0.5, 0.5, -0.36, 0.34, 0.995, 1.05, "top")
-
-
 def fascia(M):
     """Sign band over a counter, one metre module, hung from the 3.6 m ceiling; the name sign goes on its front."""
     M.box(-0.5, 0.5, -0.05, 0.05, 2.45, 2.95, "dark")
@@ -88,165 +59,7 @@ def register(M):
     M.box(0.195, 0.285, -0.14, -0.05, 0, 0.05, "black")           # card reader
 
 
-def menu(M):
-    """Three lit menu panels on a back wall (blank bars, no text)."""
-    for i, x in enumerate((-0.58, 0, 0.58)):
-        M.box(x - 0.27, x + 0.27, 0.26, 0.31, 1.95, 2.4, "black")
-        for k in range(4):
-            z = 2.31 - k * 0.09
-            M.box(x - 0.21, x + (0.2, 0.08, 0.17, 0.12)[(i + k) % 4], 0.252, 0.263, z, z + 0.035, "lit" if k else "yellow")
-    for x in (-0.86, 0.86):
-        M.box(x - 0.015, x + 0.015, 0.28, 0.305, 0.9, 2.2, "steel_dk")
-
-
-def back_counter(M):
-    M.box(-0.9, 0.9, -0.28, 0.28, 0, 0.86, "steel_dk")
-    M.box(-0.91, 0.91, -0.31, 0.31, 0.855, 0.9, "steel")
-    for x in (-0.45, 0, 0.45):
-        M.box(x - 0.012, x + 0.012, -0.288, -0.278, 0.08, 0.8, "dark")
-
-
-def kitchen(M):
-    """Back line of a food stall, 1.8 m: griddle, fryer wells, warming shelf, menu panels."""
-    back_counter(M)
-    M.box(-0.8, -0.2, -0.24, 0.18, 0.895, 0.98, "dark")                        # griddle
-    M.box(-0.78, -0.22, -0.22, 0.16, 0.975, 0.99, "black")
-    for x in (0.0, 0.26):                                                      # fryer wells
-        M.box(x, x + 0.2, -0.22, 0.14, 0.895, 1.02, "steel_dk")
-        M.box(x + 0.03, x + 0.17, -0.19, 0.11, 1.015, 1.025, "yellow")
-        bar(M, (x + 0.1, -0.19, 1.03), (x + 0.1, -0.31, 1.12), 0.025, "black")
-    M.box(0.52, 0.86, -0.2, 0.2, 0.895, 1.32, "steel")                         # warmer
-    M.box(0.55, 0.83, -0.208, -0.195, 0.95, 1.26, "orange")
-    menu(M)
-
-
-def coffee(M):
-    """Back line of a cafe, 1.8 m: espresso machine, grinders, cup stacks, menu panels."""
-    back_counter(M)
-    M.box(-0.68, 0.02, -0.18, 0.2, 0.895, 1.3, "steel")
-    M.box(-0.66, 0.0, -0.22, 0.17, 1.295, 1.34, "dark")
-    M.box(-0.62, -0.04, -0.192, -0.178, 1.12, 1.24, "black")
-    for x in (-0.5, -0.16):
-        disc(M, (x, -0.2, 1.08), "z", 0.04, 0.06, "dark")
-        disc(M, (x, -0.2, 0.935), "z", 0.035, 0.075, "white")
-    for x in (0.22, 0.42):                                                     # grinders
-        M.box(x - 0.07, x + 0.07, -0.08, 0.12, 0.895, 1.16, "dark")
-        disc(M, (x, 0.02, 1.24), "z", 0.07, 0.17, "steel_dk")
-    for x in (0.62, 0.72, 0.82):
-        disc(M, (x, -0.05, 1.01), "z", 0.038, 0.23, "white")
-    menu(M)
-
-
-def pastry(M):
-    """Glass pastry case that sits on a counter (origin at its base)."""
-    M.box(-0.45, 0.45, -0.2, 0.2, 0, 0.06, "dark")
-    for k, x in enumerate((-0.3, -0.1, 0.1, 0.3)):
-        disc(M, (x, -0.05, 0.085), "z", 0.07, 0.06, ("yellow", "orange")[k % 2])
-        disc(M, (x, 0.1, 0.2), "z", 0.06, 0.05, ("orange", "yellow")[k % 2])
-    M.box(-0.43, 0.43, 0.03, 0.18, 0.162, 0.178, "steel")
-    M.box(-0.44, 0.44, -0.19, 0.19, 0.055, 0.34, "glass", skip=("-z",), mat=1)
-    for x in (-0.44, 0.44):
-        M.box(x - 0.012, x + 0.012, 0.15, 0.185, 0.055, 0.35, "steel")
-
-
-def table(M):
-    """Indoor dining table with four chairs."""
-    disc(M, (0, 0, 0.02), "z", 0.25, 0.04, "dark")
-    disc(M, (0, 0, 0.38), "z", 0.04, 0.7, "steel_dk")
-    disc(M, (0, 0, 0.74), "z", 0.45, 0.045, "top", n=12)
-    for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
-        cx, cy = dx * 0.65, dy * 0.65
-        M.box(cx - 0.2, cx + 0.2, cy - 0.2, cy + 0.2, 0.43, 0.47, "seat")
-        for sx in (-0.16, 0.16):
-            for sy in (-0.16, 0.16):
-                M.box(cx + sx - 0.015, cx + sx + 0.015, cy + sy - 0.015, cy + sy + 0.015, 0, 0.435, "dark")
-        bx, by = cx + dx * 0.19, cy + dy * 0.19
-        M.box(bx - (0.015 if dx else 0.19), bx + (0.015 if dx else 0.19), by - (0.015 if dy else 0.19), by + (0.015 if dy else 0.19), 0.465, 0.85, "seat")
-
-
-def shelf(M):
-    """Double-sided retail shelving, 1.2 m, boxed goods."""
-    rnd = random.Random(3)
-    M.box(-0.6, 0.6, -0.02, 0.02, 0, 1.6, "steel_dk")
-    for x in (-0.6, 0.6):
-        M.box(x - 0.015, x + 0.015, -0.27, 0.27, 0, 1.55, "steel")
-    for z in (0.12, 0.5, 0.88, 1.26):
-        M.box(-0.595, 0.595, -0.26, 0.26, z - 0.03, z, "top")
-        for side in (-1, 1):
-            x = -0.55
-            while x < 0.45:
-                w, h = rnd.uniform(0.1, 0.2), rnd.uniform(0.14, 0.28)
-                y0, y1 = sorted((side * 0.04, side * 0.23))
-                M.box(x, x + w, y0, y1, z - 0.004, z + h, rnd.choice(GOODS), skip=("-z",))
-                x += w + 0.04
-
-
-def rack(M):
-    """Clothing rail, 1.4 m, hung garments."""
-    for x in (-0.68, 0.68):
-        bar(M, (x, 0, 0.03), (x, 0, 1.62), 0.045, "steel")
-        M.box(x - 0.04, x + 0.04, -0.28, 0.28, 0, 0.05, "dark")
-    bar(M, (-0.7, 0, 1.6), (0.7, 0, 1.6), 0.035, "steel")
-    for k in range(9):
-        x = -0.56 + k * 0.14
-        M.box(x - 0.025, x + 0.025, -0.22, 0.22, 0.85, 1.5, GOODS[k % len(GOODS)])
-        bar(M, (x, 0, 1.49), (x, 0, 1.59), 0.015, "steel_dk")
-
-
-def bookshelf(M):
-    """Library stack, 1 m, two metres high, books both sides."""
-    rnd = random.Random(11)
-    M.box(-0.5, 0.5, -0.015, 0.015, 0, 1.985, "wood")
-    for x in (-0.5, 0.5):
-        M.box(x - 0.018, x + 0.018, -0.2, 0.2, 0, 2.02, "wood")
-    for z in (0.1, 0.48, 0.86, 1.24, 1.62, 2.0):
-        M.box(-0.495, 0.495, -0.19, 0.19, z - 0.03, z, "wood")
-        if z == 2.0:
-            continue
-        for side in (-1, 1):
-            x = -0.46
-            while x < 0.36:
-                w, h = rnd.uniform(0.07, 0.14), rnd.uniform(0.22, 0.31)
-                y0, y1 = sorted((side * 0.03, side * 0.17))
-                M.box(x, x + w, y0, y1, z - 0.004, z + h, rnd.choice(GOODS), skip=("-z",))
-                x += w + 0.006
-
-
-def desk(M):
-    """Service desk, 1.8 m: front panel, worktop, monitor and the staff chair behind."""
-    M.box(-0.86, 0.86, -0.32, -0.26, 0, 1.05, "wood")
-    M.box(-0.9, 0.9, -0.38, -0.2, 1.045, 1.09, "top")
-    M.box(-0.87, 0.87, -0.265, 0.3, 0.72, 0.755, "top")
-    for x in (-0.84, 0.84):
-        M.box(x - 0.025, x + 0.025, -0.262, 0.28, 0, 0.725, "wood")
-    bar(M, (0.3, 0, 0.75), (0.3, 0, 0.9), 0.04, "dark")
-    M.box(0.06, 0.54, -0.035, -0.005, 0.88, 1.17, "dark")
-    M.box(0.08, 0.52, -0.008, 0.003, 0.9, 1.15, "screen")
-    disc(M, (-0.3, 0.65, 0.04), "z", 0.24, 0.05, "dark")
-    bar(M, (-0.3, 0.65, 0.05), (-0.3, 0.65, 0.46), 0.05, "steel_dk")
-    M.box(-0.52, -0.08, 0.44, 0.86, 0.45, 0.52, "seat")
-    M.box(-0.5, -0.1, 0.82, 0.88, 0.515, 1.0, "seat")
-
-
-
-def copier(M):
-    """Self-serve copier, 0.65 x 0.7, 1.2 high: paper drawers, print body, output bay, scanner and lid, control panel."""
-    M.box(-0.3, 0.3, -0.3, 0.32, 0, 0.08, "black")                  # base
-    M.box(-0.32, 0.32, -0.32, 0.34, 0.08, 0.6, "housing")           # paper drawers
-    for z in (0.25, 0.42):
-        M.box(-0.32, 0.32, -0.325, -0.32, z - 0.006, z, "black")    # drawer gaps
-    for z in (0.18, 0.35, 0.52):
-        M.box(-0.1, 0.1, -0.335, -0.32, z, z + 0.025, "dark")       # handles
-    M.box(-0.32, 0.32, -0.32, 0.34, 0.6, 0.75, "housing")           # print engine
-    M.box(-0.32, 0.32, 0.1, 0.34, 0.75, 0.95, "housing")            # back column under the scanner
-    M.box(-0.3, 0.3, -0.3, 0.1, 0.75, 0.76, "steel_dk")             # output tray in the bay
-    M.box(-0.32, 0.32, -0.32, 0.34, 0.95, 1.08, "housing")          # scanner
-    M.box(-0.31, 0.31, -0.31, 0.33, 1.08, 1.13, "leaf")             # lid / feeder
-    M.box(0.06, 0.3, -0.42, -0.3, 1.0, 1.06, "dark")                # control panel
-    M.box(0.1, 0.24, -0.4, -0.32, 1.06, 1.065, "screen")
-
-MODELS = (counter, fascia, register, kitchen, coffee, pastry, table, shelf, rack, bookshelf, desk, copier)
-
+MODELS = (fascia, register)
 
 
 def main():

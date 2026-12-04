@@ -1,0 +1,2687 @@
+{
+  "area": "machall",
+  "places": [
+    {
+      "id": "a-w-msc",
+      "frame": {
+        "origin": [
+          -95.13,
+          -30.4
+        ],
+        "rot": 29.9
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLebVcyXey2j8jdnFFSdYSnuS1z9j9wVYmgMJDDkeK_lUCfbnUvqAuc2-yPBLF4_OmrDzGU_2sSAUd6vbphKRNhIwVJGl6P9DlTbcF3nf50YH1Nw9ZxWGsT7Qs-K-S96Yz-jkHyo",
+          "shows": "Google Maps cover photo of A&W (MSC food court), taken from the seating facing the counter: wood counters left and right, black order counter in the middle, orange tile back wall with two menu screens, light fascia with the A&W board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Counter run over the plan's 3.85 m front wall (x -3.08..0.77); parts split at their fractions of the opening in the photo. The photo, scaled from the 0.95 m counter, suggests a wider opening (about 5.7 m), so widths are approximate. Depths behind the counter (back wall, screens) are guesses from perspective, +-0.5 m. Left out: the slogan arrow (advertising), menu content, small kitchen equipment.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.06,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.42,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#563520",
+          "note": "left wood counter"
+        },
+        {
+          "model": "paint",
+          "x": -1.57,
+          "z": 0.35,
+          "rot": 180,
+          "y": 0,
+          "w": 1.84,
+          "h": 1.1,
+          "d": 0.7,
+          "c": "#121312",
+          "note": "black order counter (stands proud of the wood ones)"
+        },
+        {
+          "model": "paint",
+          "x": -2.79,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.58,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#563520",
+          "note": "right wood counter"
+        },
+        {
+          "model": "paint",
+          "x": -1.16,
+          "z": 2.2,
+          "rot": 180,
+          "y": 0,
+          "w": 3.8,
+          "h": 2.6,
+          "d": 0.06,
+          "c": "#D15042",
+          "note": "orange tile back wall"
+        },
+        {
+          "model": "paint",
+          "x": -1.14,
+          "z": 2.15,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.36,
+          "z": 2.15,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.155,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.65,
+          "w": 3.85,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#F1EFEB",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "A&W",
+          "x": -2.46,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.8,
+          "w": 0.75,
+          "c": "#E44530"
+        }
+      ]
+    },
+    {
+      "id": "dairy-queen-orange-julius-msc",
+      "frame": {
+        "origin": [
+          -123.04,
+          -32.45
+        ],
+        "rot": -149.9
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe0I3lSRGIjIJkobC8LvMg7vHKOVN5LzsC1fYD-kSB0fFFn4riBwTeoa_jE3UvRFZn42Y089T0lOZkYCeeI1oikxkoof02RojDcXsq8d6cfVcndhJakb9lclkbH-jxn9uczhH8",
+          "shows": "Google Maps cover photo of Dairy Queen / Orange Julius (MSC food court), straight on: wood counter across the whole glazed opening, blue fascia with the DQ and Orange Julius boards, a row of small lit menu boards over the kitchen (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -1.68..2.08). Counter across it as in the photo; menu boards as one strip, depth behind the counter approximate. Left out: kitchen equipment, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.2,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 3.6,
+          "h": 1.0,
+          "d": 0.6,
+          "c": "#86452E",
+          "note": "counter"
+        },
+        {
+          "model": "paint",
+          "x": 0.2,
+          "z": 2.2,
+          "rot": 180,
+          "y": 2.1,
+          "w": 3.0,
+          "h": 0.3,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "row of small lit menu boards"
+        },
+        {
+          "model": "paint",
+          "x": 0.205,
+          "z": 0.12,
+          "rot": 180,
+          "y": 2.6,
+          "w": 3.75,
+          "h": 0.6,
+          "d": 0.06,
+          "c": "#425291",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "DQ",
+          "x": 1.3,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.72,
+          "w": 0.8,
+          "c": "#425291"
+        },
+        {
+          "text": "Orange Julius",
+          "x": -0.65,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.72,
+          "w": 1.6,
+          "c": "#425291"
+        }
+      ]
+    },
+    {
+      "id": "bake-chef-co-msc",
+      "frame": {
+        "origin": [
+          -119.05,
+          -35.14
+        ],
+        "rot": -150
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfcPCIX8t3Bp0OSNT9EdX9oFuYGmTmAvNi0rdIkrPDa3l3oA8MeG0l2n17EIjG9HIy-Nel4fhicssmuq6Gic2tZmRHsPPKovlpG21uTspm2_fLNrNIR4MQ2FOk_-nt6c28fr7z5",
+          "shows": "Google Maps cover photo of Bake Chef Co. (MSC food court), straight on: wood counter across the opening, a tall 4-tier bakery case at the front, a small 3-tier case on the counter left of it, three menu screens above (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -0.74..2.94); case and screen positions at their fractions of the opening in the photo (+-0.3 m). Left out: the cooler at the back, menu content, kitchen items.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.1,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 3.6,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#481E04",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 1.48,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.1
+        },
+        {
+          "model": "mh_case_top",
+          "x": 2.45,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 0.7,
+          "h": 1.4
+        },
+        {
+          "model": "paint",
+          "x": 2.4,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.85,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.2,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.15,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 3.1,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#A08A5A",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Bake Chef",
+          "x": 1.9,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.7,
+          "w": 1.4,
+          "c": "#A08A5A"
+        },
+        {
+          "text": "Vietnamese Sub",
+          "x": 0.25,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.7,
+          "w": 1.6,
+          "c": "#A08A5A"
+        }
+      ]
+    },
+    {
+      "id": "freshco-poke-msc",
+      "frame": {
+        "origin": [
+          -112.9,
+          -38.38
+        ],
+        "rot": -150.3
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLffIZANOmXKFpkI-w60q929LOAvbxCq-tPfmAGXtf4QX7uH8QDayO4FTNR9sw3Gx1aG-YatnoKSqkHoZpTGKyiUXpoxSe4JECksCjngyrMm9K9A_-IeTmeimX_mI9WXwA95sBdd",
+          "shows": "Google Maps cover photo of Freshco Poke (MSC food court), from the seating at an angle: wood counter, two steel-fronted glass food cases at the front, navy patterned fascia with the Freshco Poke board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Seen from the seating the frame +x is on the left; Coffee Company is right of the opening. Counter set back (z 0.65) past the wall bump at x 0.53..1.57; counter run approximate (photo at an angle, whole front x -3.1..4.25 of the plan's 7.5 m front); the two cases placed from their fractions of the run, +-0.4 m. Left out: the fascia pattern, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.575,
+          "z": 0.65,
+          "rot": 180,
+          "y": 0,
+          "w": 7.35,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#4B3021",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 2.4,
+          "z": 0.62,
+          "rot": 180,
+          "w": 1.3,
+          "c": "#d8d8d8"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -0.3,
+          "z": 0.62,
+          "rot": 180,
+          "w": 0.8,
+          "c": "#d8d8d8"
+        },
+        {
+          "model": "paint",
+          "x": 0.575,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.5,
+          "w": 7.35,
+          "h": 0.7,
+          "d": 0.06,
+          "c": "#343760",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Freshco Poke",
+          "x": -0.4,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.8,
+          "c": "#343760"
+        }
+      ]
+    },
+    {
+      "id": "noodle-grill-express-msc",
+      "frame": {
+        "origin": [
+          -103.71,
+          -25.44
+        ],
+        "rot": 30
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeo2DnqTKV0OrT1B9_KboZ6UA7G0LbG2ReC9BmzP3PIoWNjhdRqZY-T0Qdw0hCyt3nTAW6rgrbd1Ftk9f-8zAxqrAjHKZyH_AWapQZ0v3cDHemU6MNdRCUX1FdKGm9uRdb5t-CF",
+          "shows": "Google Maps cover photo of Noodle & Grill Express (MSC food court), straight on: wood counter across the opening, two glass hot cases on the counter, three menu screens, a glass-door drinks cooler at the right end, light fascia with the name board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -3.98..2.15); cases, screens and cooler at their fractions of the opening in the photo (+-0.3 m). The cooler reuses food_other's qe_fridge (same black glass-door cooler). Left out: the green tile pattern of the back wall, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 4.7,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#713D20",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_top",
+          "x": 0.34,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 0.8
+        },
+        {
+          "model": "mh_case_top",
+          "x": -0.78,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 1.3
+        },
+        {
+          "model": "paint",
+          "x": -1.23,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.98,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.65,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.68,
+          "z": 1.8,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.65,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -3.25,
+          "z": 0.65,
+          "rot": 180
+        },
+        {
+          "model": "paint",
+          "x": -1.1,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 5.7,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#C9BE8C",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Noodle & Grill Express",
+          "x": -0.63,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 2.6,
+          "c": "#C9BE8C"
+        },
+        {
+          "text": "Vietnamese Cuisine",
+          "x": -3.03,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.4,
+          "c": "#C9BE8C"
+        }
+      ]
+    },
+    {
+      "id": "la-fe-dim-sum-msc",
+      "frame": {
+        "origin": [
+          -99.06,
+          -28.13
+        ],
+        "rot": 30.5
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdMFQi3dO_WWg1l4AEAeokyuxZjQvcmzf_DrmFaV_bHdUtOcc2WknrLf9mb2DR21XtkZc8Ku8LmYnrcHcuGMyEoc92QuO4anLMg-U1vII00B4DtVZhp3VwYQ8UHaNM7c7MXlJmqr-QWvE-o",
+          "shows": "Google Maps cover photo of La Fe Dim Sum next to Noodle & Grill (MSC food court): wood counter with a glass hot case on it, two menu screens above, black fascia with the La Fe Dim Sum board (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -1.35..0.60, narrower than it looks in the photo); case and screens placed from the photo, approximate. Left out: menu content, wall decorations.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.375,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.85,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#35251B",
+          "note": "counter"
+        },
+        {
+          "model": "mh_case_top",
+          "x": -0.25,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 1.2
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.8,
+          "z": 1.6,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.375,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.55,
+          "w": 1.95,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#1A1A1C",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "La Fe Dim Sum",
+          "x": -0.38,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 1.6,
+          "c": "#1A1A1C"
+        }
+      ]
+    },
+    {
+      "id": "umi-sushi-express-mh",
+      "frame": {
+        "origin": [
+          -80.47,
+          -58.7
+        ],
+        "rot": -150.2
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcFgiBcFyNy4IV2OPgVrkFfDLvyhZ8XxMG23ybPeENBtFCU-yibuPIIoxVhw7RrmVBB4SWqw6O2aE4B0PTqQZbFtrQWCwdix6yHhXYm1nmAe1ilR-IRyHtPgNAdFT0pJU-O0z_G",
+          "shows": "Google Maps cover photo of Umi Sushi Express (MacHall), straight on: dark wood counter on the left with a green back wall, a two-part refrigerated sushi case with a wood front on the right, five menu screens over it, dark brick fascia with the name (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening = the plan's front wall (x -2.89..2.54); counter, case and screens at their fractions of the opening in the photo (+-0.3 m). Left out: condiment shelf, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.175,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 2.65,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#35211B",
+          "note": "left counter"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -0.8,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.25,
+          "c": "#8a6a55",
+          "note": "sushi case, wood front"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": -2.1,
+          "z": 0.42,
+          "rot": 180,
+          "w": 1.25,
+          "c": "#8a6a55",
+          "note": "sushi case, wood front"
+        },
+        {
+          "model": "paint",
+          "x": 1.15,
+          "z": 2.0,
+          "rot": 180,
+          "y": 0,
+          "w": 2.6,
+          "h": 2.4,
+          "d": 0.06,
+          "c": "#5B6D26",
+          "note": "green back wall"
+        },
+        {
+          "model": "paint",
+          "x": -0.35,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.95,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.55,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.15,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.55,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.7,
+          "z": 1.2,
+          "rot": 180,
+          "y": 1.85,
+          "w": 0.45,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.175,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.5,
+          "w": 5.43,
+          "h": 0.7,
+          "d": 0.06,
+          "c": "#35211B",
+          "note": "fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Umi Sushi Express",
+          "x": -0.75,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.68,
+          "w": 2.2,
+          "c": "#35211B"
+        }
+      ]
+    },
+    {
+      "id": "td-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcrFNZNWWRU0IK9jZowOmrh_aaSSINkBllIF2f6vTFcIi-bSHjjFzQz8VCMA-g-vpp2pKvYZttXvvKEnAcMbe3iXYAfijZgfhMgZO05ku8HXOWx2LfQgBYN8zXm16GPXLYUe03iSw",
+          "shows": "Google Maps cover photo of the TD ATMs (MacHall): two light grey free-standing ATMs side by side against the wall, a green TD Canada Trust board on the wall above each (Google Maps contributor)"
+        }
+      ],
+      "notes": "Two machines as in the photo, about 1.2 m apart, centred on the place point (x 2.45). Exact spot along the corridor wall approximate. Left out: the bins next to them.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": 1.85,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "mh_atm",
+          "x": 3.05,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 1.85,
+          "z": 0.03,
+          "rot": 0,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.6,
+          "d": 0.04,
+          "c": "#2C8C3C",
+          "note": "green TD board"
+        },
+        {
+          "model": "paint",
+          "x": 3.05,
+          "z": 0.03,
+          "rot": 0,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.6,
+          "d": 0.04,
+          "c": "#2C8C3C",
+          "note": "green TD board"
+        }
+      ],
+      "signs": [
+        {
+          "text": "TD Canada Trust",
+          "x": 1.85,
+          "z": 0.06,
+          "rot": 0,
+          "y": 1.92,
+          "w": 0.75,
+          "c": "#2C8C3C"
+        },
+        {
+          "text": "TD Canada Trust",
+          "x": 3.05,
+          "z": 0.06,
+          "rot": 0,
+          "y": 1.92,
+          "w": 0.75,
+          "c": "#2C8C3C"
+        }
+      ]
+    },
+    {
+      "id": "cibc-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe9Ai7sxV7dKgq7cPODXMhQB1ZntafYR5nctst8YtD37l-rs2uYgiVUwzhzQXdHR5UjS-Js7sDzRmH14OKNu59wB0zLHMZ_gOgqlTcALV1AD4mhpPzQfKhKez7CXwc30y-Cg8rqMQ",
+          "shows": "Google Maps cover photo of the CIBC ATM (MacHall corridor), at an angle down the corridor: one free-standing ATM against the wall with a red lit CIBC header box on top (Google Maps contributor)"
+        }
+      ],
+      "notes": "One machine at the place point. The other ATM in the foreground of the photo has no readable bank name, so it is not authored.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": 0.17,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 0.17,
+          "z": 0.4,
+          "rot": 0,
+          "y": 1.67,
+          "w": 0.7,
+          "h": 0.45,
+          "d": 0.6,
+          "c": "#B0262C",
+          "note": "red lit CIBC header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "CIBC",
+          "x": 0.17,
+          "z": 0.71,
+          "rot": 0,
+          "y": 1.75,
+          "w": 0.5,
+          "c": "#B0262C"
+        }
+      ]
+    },
+    {
+      "id": "rbc-atm-mh",
+      "frame": {
+        "origin": [
+          -74.9,
+          -71.25
+        ],
+        "rot": -149.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf9FRLDs6raymt0WUcpinV3GYLFOvb8GGk2_0o_zp90jgxebwVsuUaOJboxfuW4AegyFXmCGBxikz6b-laeMeu1PKi0yfAUolOmvD4eKo9w7iNiSxxbbZInioWv4BYJsfDPSB4",
+          "shows": "Google Maps cover photo of the RBC ATM (MacHall): one free-standing navy kiosk with a lit ATM header box on top (Google Maps contributor)"
+        }
+      ],
+      "notes": "One kiosk at the place point, against the corridor wall (spot approximate): grey steel upper as in the photo, navy lower cabinet as a panel on its front (a whole-body tint turned the grey fascia navy too). Left out: bins and the laundry rack in the photo.",
+      "items": [
+        {
+          "model": "mh_atm",
+          "x": -4.7,
+          "z": 0.47,
+          "rot": 0,
+          "note": "ATM kiosk"
+        },
+        {
+          "model": "paint",
+          "x": -4.7,
+          "z": 0.78,
+          "rot": 0,
+          "y": 0,
+          "w": 0.7,
+          "h": 0.8,
+          "d": 0.02,
+          "c": "#1D2C5E",
+          "note": "navy lower cabinet front"
+        },
+        {
+          "model": "paint",
+          "x": -4.7,
+          "z": 0.4,
+          "rot": 0,
+          "y": 1.67,
+          "w": 0.7,
+          "h": 0.45,
+          "d": 0.6,
+          "c": "#1D2C5E",
+          "note": "navy lit ATM header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "ATM",
+          "x": -4.7,
+          "z": 0.71,
+          "rot": 0,
+          "y": 1.75,
+          "w": 0.45,
+          "c": "#1D2C5E"
+        },
+        {
+          "text": "RBC Royal Bank",
+          "x": -4.7,
+          "z": 0.8,
+          "rot": 0,
+          "y": 0.4,
+          "w": 0.5,
+          "c": "#1D2C5E"
+        }
+      ]
+    },
+    {
+      "id": "bmo-atm-msc",
+      "frame": {
+        "origin": [
+          -153.3,
+          -38.1
+        ],
+        "rot": 29.4
+      },
+      "room": "180Y",
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfvtFwK9UFkopdYmWIUrZf6Iq7VuJEuTwY9RtunF2uZTgMB-cxL-c64iiXWRuPzXl-bn54Il1jdV1K3Hd3g81CxsdyJ9kQ1lC6KHiAMz8kfeET7aeJqY3XnRcEl78HYfPdwOJX4",
+          "shows": "Google Maps cover photo of two BMO ATMs (plus code 3VH9+76, which lands next to the MSC level 1 point, not MacHall): two ATMs set into a blue wall surround, a white lit BMO header over each, wood posts between (Google Maps contributor)"
+        }
+      ],
+      "notes": "Frame x along the plan wall of room 174, machines face 180Y (-z). Blue surround drawn as a box in front of the wall (the machines are set into it in the photo); bay width 1.1 m from the photo, position along the wall approximate. The machines are loose: in the photo they go through the wall, so their backs leave 180Y.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0,
+          "z": -0.3,
+          "rot": 180,
+          "y": 0,
+          "w": 2.3,
+          "h": 2.2,
+          "d": 0.5,
+          "c": "#1F4FA0",
+          "note": "blue wall surround"
+        },
+        {
+          "model": "mh_atm",
+          "x": -0.55,
+          "z": -0.27,
+          "rot": 180,
+          "loose": true,
+          "note": "machine set into the surround"
+        },
+        {
+          "model": "mh_atm",
+          "x": 0.55,
+          "z": -0.27,
+          "rot": 180,
+          "loose": true,
+          "note": "machine set into the surround"
+        },
+        {
+          "model": "paint",
+          "x": -0.55,
+          "z": -0.59,
+          "rot": 180,
+          "y": 0,
+          "w": 0.9,
+          "h": 0.9,
+          "d": 0.04,
+          "c": "#1F4FA0",
+          "note": "blue panel under the machine"
+        },
+        {
+          "model": "paint",
+          "x": 0.55,
+          "z": -0.59,
+          "rot": 180,
+          "y": 0,
+          "w": 0.9,
+          "h": 0.9,
+          "d": 0.04,
+          "c": "#1F4FA0",
+          "note": "blue panel under the machine"
+        },
+        {
+          "model": "paint",
+          "x": -0.55,
+          "z": -0.57,
+          "rot": 180,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.5,
+          "d": 0.04,
+          "c": "#F2F2EE",
+          "note": "white lit header"
+        },
+        {
+          "model": "paint",
+          "x": 0.55,
+          "z": -0.57,
+          "rot": 180,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.5,
+          "d": 0.04,
+          "c": "#F2F2EE",
+          "note": "white lit header"
+        }
+      ],
+      "signs": [
+        {
+          "text": "BMO",
+          "x": -0.55,
+          "z": -0.6,
+          "rot": 180,
+          "y": 2.05,
+          "w": 0.6,
+          "c": "#F2F2EE"
+        },
+        {
+          "text": "BMO",
+          "x": 0.55,
+          "z": -0.6,
+          "rot": 180,
+          "y": 2.05,
+          "w": 0.6,
+          "c": "#F2F2EE"
+        }
+      ]
+    },
+    {
+      "id": "tim-hortons-mh",
+      "frame": {
+        "origin": [
+          -76.32,
+          -36.74
+        ],
+        "rot": -150.1
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc6O0_yBZmTZVPMylc44aL4Tx_HRh71umFwT0278jSXPxVnsLfL86-TyK7xNe-",
+          "shows": "Google Maps photo of Tim Hortons (MacHall level 2, Mar 2021, contributor Miu), from the corridor at an angle: wood-panelled counter from the block pillar, a recessed steel-topped section in the middle, roller shutter down over the opening, menu screens behind, red Tim Hortons letters on the tan wall above"
+        }
+      ],
+      "notes": "Counter starts at the block pillar (viewer's left, x 3.9); section widths scaled from the 1 m counter in perspective, +-0.5 m. The right end leaves the photo, so the counter stops short of the plan's staff door at x -4 (approximate). Screens behind the opening: positions and depth approximate. Left out: the roller shutter (it was down because the outlet was closed when photographed), boxes, floor stickers.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 2.75,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 2.3,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#7A5030",
+          "note": "wood-panelled counter"
+        },
+        {
+          "model": "paint",
+          "x": 0.35,
+          "z": 0.6,
+          "rot": 180,
+          "y": 0,
+          "w": 2.5,
+          "h": 0.9,
+          "d": 0.3,
+          "c": "#3A3A38",
+          "note": "recessed middle section (open shelving)"
+        },
+        {
+          "model": "paint",
+          "x": -2.15,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 2.5,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#7A5030",
+          "note": "wood-panelled counter (extent right of the photo approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 0.25,
+          "z": 0.47,
+          "rot": 180,
+          "y": 0.95,
+          "w": 7.3,
+          "h": 0.05,
+          "d": 0.65,
+          "c": "#95918D",
+          "note": "light counter top across the run"
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 2.0,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.5,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.6,
+          "z": 2.0,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.5,
+          "z": 2.0,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.85,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 0.04,
+          "rot": 180,
+          "y": 2.5,
+          "w": 8.0,
+          "h": 0.8,
+          "d": 0.06,
+          "c": "#817C77",
+          "note": "tan wall over the opening"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Tim Hortons",
+          "x": 0.4,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.62,
+          "w": 2.4,
+          "c": "#E81F32"
+        }
+      ]
+    },
+    {
+      "id": "korean-bbq-house-mh",
+      "frame": {
+        "origin": [
+          -88.76,
+          -56.28
+        ],
+        "rot": 119.8
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfqkgAnEelOeH7S5i3gZ9aM0RY91fIqB0rPC8BoYhEbBN-3g2S8SwJl9LEpPwaMSDH5GrztepXl3A6L_NvH0AcM2BHljwnwekSIe-UMALzGGKv_TOwVVPQYY_8IrnRLCSZDBlHTwA",
+          "shows": "Google Maps photo of the Korean BBQ House steam table (MacHall level 2), close up from the customer side: a long steel steam table with two rows of food pans under a glass sneeze guard, dark wood counter front below, dark wood back counter and a row of lit menu screens on the back wall (Google Maps contributor)"
+        }
+      ],
+      "notes": "Close-up photo only, so the steam table is centred on the plan's opening (door at x 1) and its length (2.25 m, at least 4.5 pan columns visible) is from the pans; both ends leave the photo. Back counter and screens about 1.6-2.4 m behind, approximate. Left out: takeout boxes, tongs, small equipment.",
+      "items": [
+        {
+          "model": "mh_hotwell",
+          "x": 1.0,
+          "z": 0.55,
+          "rot": 180,
+          "w": 1.5,
+          "note": "steam table, stretched to the 4.5 pan columns seen"
+        },
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 2.25,
+          "h": 0.75,
+          "d": 0.04,
+          "c": "#441C0C",
+          "note": "dark wood counter front under the steel band"
+        },
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 2.0,
+          "rot": 180,
+          "y": 0,
+          "w": 3.0,
+          "h": 0.9,
+          "d": 0.6,
+          "c": "#332021",
+          "note": "dark wood back counter"
+        },
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 2.45,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.8,
+          "z": 2.45,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.6,
+          "z": 2.45,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.75,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        }
+      ]
+    },
+    {
+      "id": "mr-pretzels-mh",
+      "frame": {
+        "origin": [
+          -46.32,
+          -76.96
+        ],
+        "rot": -150.1
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdmkIDUwo8Vg7LDdY8vVdBqLfcVBRMfndoBXgLOyWcBW9lU1-ZThf5lywlBzc-hgUA1tbbdpqPlNbMDPOvpH0KwI7gTCWtCTsNWMQcpuogOYLhd0AGpdy8q5cJayxOI4wz5QJbwAJi3wkA_",
+          "shows": "Google Maps photo of Mr. Pretzels (MacHall level 2), from the corridor at an angle: red surround framing the service opening in a white wall, wood counter front with a black top, a small lit glass warmer at the left end, lit menu boards inside, white Mr. Pretzels letters on the red header (Google Maps contributor)"
+        }
+      ],
+      "notes": "Opening centred on the plan's front door gap (x 1), width 2.4 m approximate (the photo is at an angle; heights from the 1 m counter). Left out: the pretzel poster panel beside the front and the drink poster inside (advertising), drinks and small equipment.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 2.4,
+          "h": 0.92,
+          "d": 0.6,
+          "c": "#41260F",
+          "note": "wood counter front"
+        },
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.92,
+          "w": 2.4,
+          "h": 0.1,
+          "d": 0.62,
+          "c": "#271F16",
+          "note": "black counter top"
+        },
+        {
+          "model": "mh_case_top",
+          "x": 1.75,
+          "z": 0.5,
+          "rot": 180,
+          "y": 1.02,
+          "w": 0.7,
+          "d": 0.8,
+          "note": "small lit pretzel warmer at the left end"
+        },
+        {
+          "model": "paint",
+          "x": 2.3,
+          "z": 0.17,
+          "rot": 180,
+          "y": 0,
+          "w": 0.2,
+          "h": 2.4,
+          "d": 0.3,
+          "c": "#81322F",
+          "note": "red jamb (viewer's left)"
+        },
+        {
+          "model": "paint",
+          "x": -0.3,
+          "z": 0.17,
+          "rot": 180,
+          "y": 0,
+          "w": 0.2,
+          "h": 2.4,
+          "d": 0.3,
+          "c": "#81322F",
+          "note": "red jamb (viewer's right)"
+        },
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.4,
+          "w": 2.8,
+          "h": 0.8,
+          "d": 0.06,
+          "c": "#81322F",
+          "note": "red header"
+        },
+        {
+          "model": "paint",
+          "x": 0.6,
+          "z": 0.9,
+          "rot": 180,
+          "y": 2.1,
+          "w": 2.2,
+          "h": 0.3,
+          "d": 0.05,
+          "c": "#271F16",
+          "note": "soffit band with spotlights"
+        },
+        {
+          "model": "paint",
+          "x": 1.6,
+          "z": 1.7,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.55,
+          "h": 0.45,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "lit menu board"
+        },
+        {
+          "model": "paint",
+          "x": 0.9,
+          "z": 1.7,
+          "rot": 180,
+          "y": 1.75,
+          "w": 0.55,
+          "h": 0.45,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "lit menu board"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Mr. Pretzels",
+          "x": 1.0,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.6,
+          "w": 1.3,
+          "c": "#81322F"
+        }
+      ]
+    },
+    {
+      "id": "carl-s-jr-mh",
+      "frame": {
+        "origin": [
+          -68.25,
+          -65.76
+        ],
+        "rot": 210
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdD6Kk-OnduNICiBvURV8kR4E65UW7feXOQz9BsRn9UsflyzXPvHdmWS3NEeO7QVuf8mwFQXoXayqcuiP6nAMpH16YZC3npZzPA_1PTsaxBb-C7yYX4ctaJ_iJUEmOLlPxmPUqpmw",
+          "shows": "Google Maps photo of Carl's Jr. (MacHall level 2), from the food court at an angle: black fascia over the whole opening with the lit Carl's Jr. Charbroiled Burgers letters and a round star sign at the left end, wood counter with a dark top across the opening, a black drinks fridge inside the left end, a red-topped cooler at the right back, lit menu screens and a dark red tiled back wall (Google Maps contributor)"
+        }
+      ],
+      "notes": "Frame x along the plan's 5.6 m front (opening x 0..5.6, z into the shop). Positions along the front read from the photo's fascia span, +-0.4 m; depths inside approximate. Left out: the star logo on the round blade sign (drawn as a plain dark disc box), the poster stand on the counter, fridge branding, menu content.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 2.85,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 4.9,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#472C14",
+          "note": "wood counter across the opening"
+        },
+        {
+          "model": "paint",
+          "x": 2.85,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 4.9,
+          "h": 0.05,
+          "d": 0.64,
+          "c": "#837D70",
+          "note": "counter top"
+        },
+        {
+          "model": "paint",
+          "x": 2.75,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.4,
+          "w": 4.9,
+          "h": 0.7,
+          "d": 0.06,
+          "c": "#232B38",
+          "note": "black fascia"
+        },
+        {
+          "model": "paint",
+          "x": 4.9,
+          "z": -0.35,
+          "rot": 180,
+          "y": 2.35,
+          "w": 0.12,
+          "h": 0.95,
+          "d": 0.95,
+          "c": "#232B38",
+          "loose": true,
+          "note": "round blade sign at the left end (as a box); projects into the food court as in the photo"
+        },
+        {
+          "model": "qe_fridge",
+          "x": 4.8,
+          "z": 1.0,
+          "rot": 180,
+          "h": 0.8,
+          "w": 0.8,
+          "note": "black drinks fridge inside the left end"
+        },
+        {
+          "model": "qe_fridge",
+          "x": 1.0,
+          "z": 2.2,
+          "rot": 180,
+          "h": 0.85,
+          "note": "cooler at the right back"
+        },
+        {
+          "model": "paint",
+          "x": 1.0,
+          "z": 1.82,
+          "rot": 180,
+          "y": 1.45,
+          "w": 0.75,
+          "h": 0.25,
+          "d": 0.04,
+          "c": "#B5242A",
+          "note": "red cooler header"
+        },
+        {
+          "model": "paint",
+          "x": 2.6,
+          "z": 3.0,
+          "rot": 180,
+          "y": 0,
+          "w": 4.6,
+          "h": 2.4,
+          "d": 0.06,
+          "c": "#4D3434",
+          "note": "dark red tiled back wall"
+        },
+        {
+          "model": "paint",
+          "x": 3.4,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.6,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 2.6,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.6,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.8,
+          "z": 2.9,
+          "rot": 180,
+          "y": 1.8,
+          "w": 0.6,
+          "h": 0.5,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Carl's Jr.",
+          "x": 2.85,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.55,
+          "w": 2.4,
+          "c": "#232B38"
+        },
+        {
+          "text": "Charbroiled Burgers",
+          "x": 0.95,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.55,
+          "w": 1.2,
+          "c": "#232B38"
+        }
+      ]
+    },
+    {
+      "id": "just-chicken-mh",
+      "frame": {
+        "origin": [
+          -65.78,
+          -67.2
+        ],
+        "rot": -150
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc-HMVQ5RAxETNlzx_shAkuYAowsZZXi-0uDZfvBSaapBWRuJ1_6J2SWuS779Q2Riupnxjb6vX_wN2eBr9aXKv8aHTtn0NtSZS8yi94JUOP8FpnN8URwVKPyU_VqHi5bpnLYWrHfQjg86I",
+          "shows": "Google Maps photo of Just Chicken (MacHall level 2), straight on from the food court: black frame and fascia with yellow JUST CHICKEN letters, black counter across the opening, two lit grab-and-go display cases at the left end, a tall narrow yellow unit at the right back, four menu screens over a light tiled back wall (Google Maps contributor)"
+        }
+      ],
+      "notes": "Straight-on photo scaled to the plan's 4.5 m front (x -2.44..2.03; the --init wall at 2.9 m depth is the back wall) (about 72 px/m at 384 px wide): positions along the front +-0.2 m, depths inside approximate. Yellow unit drawn as a box (what it is cannot be read). Left out: the J logo, menu content, small counter items.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.265,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 3.47,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#424040",
+          "note": "black counter"
+        },
+        {
+          "model": "paint",
+          "x": -0.27,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 3.47,
+          "h": 0.05,
+          "d": 0.64,
+          "c": "#57534F",
+          "note": "counter top"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 1.03,
+          "z": 0.45,
+          "rot": 180,
+          "h": 1.15,
+          "w": 0.77,
+          "note": "lit grab-and-go case"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 0.26,
+          "z": 0.45,
+          "rot": 180,
+          "h": 1.15,
+          "w": 0.69,
+          "note": "lit grab-and-go case"
+        },
+        {
+          "model": "paint",
+          "x": -1.81,
+          "z": 1.8,
+          "rot": 180,
+          "y": 0,
+          "w": 0.2,
+          "h": 2.2,
+          "d": 0.5,
+          "c": "#9D8655",
+          "note": "tall narrow yellow unit"
+        },
+        {
+          "model": "paint",
+          "x": 0.59,
+          "z": 2.6,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.34,
+          "h": 0.37,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.22,
+          "z": 2.6,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.34,
+          "h": 0.37,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.16,
+          "z": 2.6,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.34,
+          "h": 0.37,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.55,
+          "z": 2.6,
+          "rot": 180,
+          "y": 1.7,
+          "w": 0.34,
+          "h": 0.37,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.25,
+          "z": 2.7,
+          "rot": 180,
+          "y": 0,
+          "w": 3.65,
+          "h": 2.6,
+          "d": 0.05,
+          "c": "#888C96",
+          "note": "light tiled back wall"
+        },
+        {
+          "model": "paint",
+          "x": -0.205,
+          "z": 0.12,
+          "rot": 180,
+          "y": 2.6,
+          "w": 4.31,
+          "h": 0.9,
+          "d": 0.06,
+          "c": "#37322E",
+          "note": "black fascia"
+        },
+        {
+          "model": "paint",
+          "x": 1.77,
+          "z": 0.12,
+          "rot": 180,
+          "y": 0,
+          "w": 0.36,
+          "h": 2.6,
+          "d": 0.1,
+          "c": "#37322E",
+          "note": "black frame (viewer's left)"
+        },
+        {
+          "model": "paint",
+          "x": -2.16,
+          "z": 0.12,
+          "rot": 180,
+          "y": 0,
+          "w": 0.39,
+          "h": 2.6,
+          "d": 0.1,
+          "c": "#37322E",
+          "note": "black frame (viewer's right)"
+        }
+      ],
+      "signs": [
+        {
+          "text": "JUST CHICKEN",
+          "x": -0.5,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.85,
+          "w": 2.75,
+          "c": "#D9A72A"
+        }
+      ]
+    },
+    {
+      "id": "jugo-juice-mh",
+      "frame": {
+        "origin": [
+          -42,
+          -86.59
+        ],
+        "rot": 0
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLc_ZTaG16S1tzzq_KAGFZGeRoBHJrf75dbM_8hlVB8I3slpYXFHsFgtKPYNldXAuIwqqt3GkojaW8dvkiEC-0Q3W12t1KryHRzRFT3eNWj4sL6AcLIyDYHqYJGfvPMd4oqU1SwumzcUdctd",
+          "shows": "Google Maps photo of Jugo Juice (MacHall level 1), straight on from the corridor: orange fascia with purple JUGO JUICE letters, counter of terrazzo-look and dark wood panels, a lit grab-and-go case with a black base left of centre, three blue menu screens, a steel two-door fridge and the blender counter behind (Google Maps contributor)"
+        }
+      ],
+      "notes": "Straight-on photo; parts placed at their fractions of the opening over the plan's 3.9 m front (the photo, scaled from the 0.95 m counter, suggests a wider opening, so widths are approximate). Depths behind the counter approximate. Left out: blenders, cups, the till, menu content, colour tiles on the side wall.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 1.695,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.41,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#5B3C20",
+          "note": "terrazzo-look counter panel"
+        },
+        {
+          "model": "paint",
+          "x": 1.335,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.31,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#3A200E",
+          "note": "dark wood counter panel"
+        },
+        {
+          "model": "mh_case_tall",
+          "x": 0.705,
+          "z": 0.45,
+          "rot": 180,
+          "w": 0.94,
+          "h": 1.1,
+          "note": "lit grab-and-go case"
+        },
+        {
+          "model": "paint",
+          "x": -0.255,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 0.93,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#3A200E",
+          "note": "dark wood counter panel"
+        },
+        {
+          "model": "paint",
+          "x": -1.23,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0,
+          "w": 1.02,
+          "h": 0.95,
+          "d": 0.6,
+          "c": "#5B3C20",
+          "note": "terrazzo-look counter panel"
+        },
+        {
+          "model": "paint",
+          "x": 0.08,
+          "z": 0.45,
+          "rot": 180,
+          "y": 0.95,
+          "w": 3.64,
+          "h": 0.04,
+          "d": 0.62,
+          "c": "#3A3634",
+          "note": "dark counter top"
+        },
+        {
+          "model": "paint",
+          "x": 0.76,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.34,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.07,
+          "z": 1.5,
+          "rot": 180,
+          "y": 1.65,
+          "w": 0.42,
+          "h": 0.33,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 2.0,
+          "rot": 180,
+          "y": 0,
+          "w": 0.48,
+          "h": 1.97,
+          "d": 0.7,
+          "c": "#5F5B5C",
+          "note": "steel two-door fridge"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 0.08,
+          "rot": 180,
+          "y": 2.05,
+          "w": 3.9,
+          "h": 0.65,
+          "d": 0.06,
+          "c": "#76400C",
+          "note": "orange fascia"
+        }
+      ],
+      "signs": [
+        {
+          "text": "JUGO JUICE",
+          "x": -0.01,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.2,
+          "w": 1.9,
+          "c": "#3E2466"
+        }
+      ]
+    },
+    {
+      "id": "rbc-on-campus-msc",
+      "frame": {
+        "origin": [
+          -100.88,
+          -61.01
+        ],
+        "rot": -105.2
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfecWyqXT3kFlmZkMR3TzLebqKlLOiZQbbIt416SA5bARvsE_9Dk1D2gWotHe3J7jwYjO3QS76e0vrN4D5rPiEu1NU_qAhScDFu0KMoO9KSJ_hVM56pON0guiXNMe0-4jI09PdJEw",
+          "shows": "Google Maps photo of RBC On Campus (MSC level 1) from the corridor: glass corner office, blue rear wall, a lit portrait display, a round wood high table with two white high stools, and a blue ATM surround with a white ATM header in the open right-hand face (Google Maps contributor)"
+        }
+      ],
+      "notes": "Corner storefront: the glass face is the apex (0.27, 3.56) to (-2.82, 0.47) edge, the open face with the ATM is apex to (1.79, 2.04); items there face out at rot 45. Positions along the open face read from the photo, depths approximate. Left out: the multilingual welcome banner, the display's ad text, the grey chair, laptops, the wall TV, the ceiling camera and exit sign.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -0.5,
+          "z": 0.06,
+          "rot": 0,
+          "y": 0,
+          "w": 3.6,
+          "h": 2.6,
+          "d": 0.04,
+          "c": "#182A44",
+          "note": "blue rear wall"
+        },
+        {
+          "model": "mh_atm",
+          "x": 1.08,
+          "z": 1.97,
+          "rot": 45,
+          "note": "ATM"
+        },
+        {
+          "model": "paint",
+          "x": 0.73,
+          "z": 1.62,
+          "rot": 45,
+          "y": 0,
+          "w": 1.0,
+          "h": 1.95,
+          "d": 0.1,
+          "c": "#225296",
+          "note": "blue ATM surround, back"
+        },
+        {
+          "model": "paint",
+          "x": 0.63,
+          "z": 2.14,
+          "rot": 45,
+          "y": 0,
+          "w": 0.12,
+          "h": 1.95,
+          "d": 0.6,
+          "c": "#225296",
+          "note": "blue ATM surround, left side"
+        },
+        {
+          "model": "paint",
+          "x": 1.25,
+          "z": 1.52,
+          "rot": 45,
+          "y": 0,
+          "w": 0.12,
+          "h": 1.95,
+          "d": 0.6,
+          "c": "#225296",
+          "note": "blue ATM surround, right side"
+        },
+        {
+          "model": "paint",
+          "x": 1.05,
+          "z": 1.94,
+          "rot": 45,
+          "y": 1.95,
+          "w": 1.0,
+          "h": 0.35,
+          "d": 0.85,
+          "c": "#BFC3CB",
+          "note": "white ATM header"
+        },
+        {
+          "model": "paint",
+          "x": -0.15,
+          "z": 2.14,
+          "rot": 45,
+          "y": 0.45,
+          "w": 0.65,
+          "h": 1.75,
+          "d": 0.08,
+          "c": "#99D7FB",
+          "note": "lit portrait display (ad text left out)"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 2.79,
+          "rot": 45,
+          "y": 1.0,
+          "w": 0.75,
+          "h": 0.04,
+          "d": 0.5,
+          "c": "#BCA890",
+          "note": "high table top"
+        },
+        {
+          "model": "paint",
+          "x": 0.05,
+          "z": 2.79,
+          "rot": 45,
+          "y": 0,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.06,
+          "c": "#95754B",
+          "note": "wood table post"
+        },
+        {
+          "model": "mh_hstool",
+          "x": 0.51,
+          "z": 2.89,
+          "rot": 0,
+          "note": "white high stool"
+        },
+        {
+          "model": "mh_hstool",
+          "x": 0.47,
+          "z": 2.09,
+          "rot": 0,
+          "note": "white high stool"
+        }
+      ],
+      "signs": [
+        {
+          "text": "ATM",
+          "x": 1.36,
+          "z": 2.25,
+          "rot": 45,
+          "y": 2.12,
+          "w": 0.5,
+          "c": "#225296"
+        }
+      ]
+    },
+    {
+      "id": "dopamine-dreams-mh",
+      "frame": {
+        "origin": [
+          -60.97,
+          -55.41
+        ],
+        "rot": -149.3
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe-p3DMqSCBqgArNrMow9-gLws3BMVrPCV4yjd1Rbe4b6KJv2bBWl3IKeZPgzI8Ugm5DCLN2Z9K7PZVIb7ijvr-LtvpB-keNOm07R2O4QO15wx8dWua5_PQlS94tRwXKZwvM6XU5w",
+          "shows": "Google Maps photo of Dopamine Dreams (MacHall level 1), closed: a black panel with white DOPAMINE DREAMS lettering on the left, folding glass grille doors drawn across the opening (Google Maps contributor)"
+        }
+      ],
+      "notes": "The shop front is the room's z = -1.37 edge (x -3.21..0.63); the black panel takes its viewer's-left 1.13 m (photo ratio panel : grille = 135 : 310). The photo shows the shop closed: the folding grille is left out so the open shop is not drawn shut, and nothing behind it is visible.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.03,
+          "z": -1.28,
+          "rot": 180,
+          "y": 0,
+          "w": 1.13,
+          "h": 2.9,
+          "d": 0.06,
+          "c": "#2A2626",
+          "note": "black side panel"
+        }
+      ],
+      "signs": [
+        {
+          "text": "DOPAMINE DREAMS",
+          "x": 0.03,
+          "z": -1.32,
+          "rot": 180,
+          "y": 1.9,
+          "w": 0.75,
+          "c": "#2A2626"
+        }
+      ]
+    },
+    {
+      "id": "the-den-mh",
+      "frame": {
+        "origin": [
+          -44.79,
+          -34.03
+        ],
+        "rot": 119.9
+      },
+      "refs": [
+        {
+          "url": "https://www.google.com/maps/search/The+Den+MacHall+University+of+Calgary",
+          "shows": "Photo of The Den entrance (MacHall level 1): brick wall, wood THE DEN sign over the doorway, two wood-plank doors with steel kick plates and round D logo panels, both swung open into the corridor, an A-frame chalkboard out front (Google Maps photo by Ryan Sowtis, Sep 2023)"
+        }
+      ],
+      "notes": "Entrance placed at door MH/F01/n751 (frame x 8.5) on the z = 0 wall; which entrance the photo shows is not certain. Doors drawn open about 70 degrees into the corridor as photographed (loose: they stand outside the room). Sign board in the wood colour (letters are dark on wood in the photo). Left out: the D logo panels, the event chalkboard, the bar seen through the door.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 9.35,
+          "z": -0.42,
+          "rot": 110,
+          "y": 0,
+          "w": 0.9,
+          "h": 2.1,
+          "d": 0.05,
+          "c": "#65554D",
+          "note": "wood door leaf, open",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 7.65,
+          "z": -0.42,
+          "rot": 70,
+          "y": 0,
+          "w": 0.9,
+          "h": 2.1,
+          "d": 0.05,
+          "c": "#65554D",
+          "note": "wood door leaf, open",
+          "loose": true
+        }
+      ],
+      "signs": [
+        {
+          "text": "THE DEN",
+          "x": 8.5,
+          "z": -0.08,
+          "rot": 180,
+          "y": 2.6,
+          "w": 1.4,
+          "c": "#7F6644"
+        }
+      ]
+    },
+    {
+      "id": "tri-hub-swimwear-multisport-msc",
+      "frame": {
+        "origin": [
+          -126.55,
+          -35.89
+        ],
+        "rot": 30.3
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLd9kTYnNm3-UjH8S6BAE0CNsbX5LHwokub4P7foHB5-kYfVwk0PCSiCDX6gVIpDhAO46IL46D8XKbqsujatjIl8DqIjoNWAYYhNdEvM3Ss5P6fgNy4TiIIqB7vbcCltWUk_kZ3K",
+          "shows": "Google Maps photo of Tri Hub (MSC level 1) from the corridor: black fascia with white tri hub lettering over a wide opening, racks and shelves of swimwear inside, two mannequins and an A-frame board out front (Google Maps contributor)"
+        }
+      ],
+      "notes": "The shop opens on the room's x = -1.28 edge (door MSC/F01/n680 at z 2.04), so the fascia faces -x (rot 270); the edge is not quite straight, so the fascia is loose. Fascia width read against the mannequins, approximate. Left out: mannequins, the A-frame board, the racks and shelves inside (too many and too cluttered to count reliably).",
+      "items": [
+        {
+          "model": "paint",
+          "x": -1.22,
+          "z": 2.05,
+          "rot": 270,
+          "y": 2.3,
+          "w": 3.0,
+          "h": 0.55,
+          "d": 0.06,
+          "c": "#25272D",
+          "note": "black fascia",
+          "loose": true
+        }
+      ],
+      "signs": [
+        {
+          "text": "tri h\u00fcb",
+          "x": -1.26,
+          "z": 2.05,
+          "rot": 270,
+          "y": 2.58,
+          "w": 1.6,
+          "c": "#25272D"
+        }
+      ]
+    },
+    {
+      "id": "bound-copied-msc",
+      "frame": {
+        "origin": [
+          -105.36,
+          -51.15
+        ],
+        "rot": -60
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLedeKGIQhRbscKCU4faoL8jSLGgzGdQMnv-AXwXVsxqtD2mMOz50IbdO2wSh5fm_t6QxVExdSNnSqKRhLUfvcvpEfxxK1FpkpRFAqC0L3sTF2k7x6_4nZaRioCC4a9C-waqg1LX5A",
+          "shows": "Google Maps photo of SU Bound and Copied (MSC level 1): a lit wood sign SU Bound AND COPIED on a blue wall, beside a wood-framed doorway with a wood cubby shelf inside (Google Maps contributor)"
+        }
+      ],
+      "notes": "Doorway at door MSC/F01/n695 (x 0.85); the blue wall and sign are on its viewer's right (-x). Sign board in the lit wood colour (letters are dark on wood). The blue wall paint and sign stand on the corridor face (loose). Left out: posters and hours notices by the door.",
+      "items": [
+        {
+          "model": "paint",
+          "x": -1.3,
+          "z": -0.03,
+          "rot": 180,
+          "y": 0,
+          "w": 2.4,
+          "h": 2.8,
+          "d": 0.04,
+          "c": "#276486",
+          "note": "blue wall",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 0.85,
+          "z": 1.6,
+          "rot": 180,
+          "y": 0,
+          "w": 0.9,
+          "h": 1.9,
+          "d": 0.35,
+          "c": "#735C41",
+          "note": "wood cubby shelf"
+        }
+      ],
+      "signs": [
+        {
+          "text": "SU Bound and Copied",
+          "x": -1.3,
+          "z": -0.07,
+          "rot": 180,
+          "y": 2.3,
+          "w": 2.0,
+          "c": "#F5C27C"
+        }
+      ]
+    },
+    {
+      "id": "subway-mh",
+      "frame": {
+        "origin": [
+          -78.71,
+          -51.86
+        ],
+        "rot": 165
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcq0VyY9jq1EkguGhLLJER1jpHoaDf3EokjYW9xpYBlrUFmpwJIQVwb-OMZNMB9ybq3kZS5SDewUCBLm7padOKxYD4_BcFAq7kGbS3Bir1IKJPLTzcPb55nItfV1ntvi4CXxxY",
+          "shows": "Google Maps photo of Subway (MacHall level 1) from the corridor's left end: a long counter with a vegetable-print front and a glass sandwich case on top, eight lit menu screens on a brick back wall under curved wood bulkheads, a hanging Please order here sign, two red drinks coolers at the far right end (Google Maps contributor)"
+        }
+      ],
+      "notes": "Room 115A is 16 m wide; the counter is centred on the place point (x 0) and its 6 m length is read from the photo's proportions (screens vs counter), approximate; it stands 0.95 m back to clear the column at x 1.4..2.6. Left out: the curved wood bulkheads, chips racks, the condiment counter round the right end, menu content and cooler branding.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0,
+          "w": 6.0,
+          "h": 0.9,
+          "d": 0.7,
+          "c": "#743E21",
+          "note": "counter, vegetable-print front"
+        },
+        {
+          "model": "paint",
+          "x": 0,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0.9,
+          "w": 6.0,
+          "h": 0.04,
+          "d": 0.72,
+          "c": "#704A34",
+          "note": "counter top"
+        },
+        {
+          "model": "mh_case_top",
+          "x": 0.2,
+          "z": 1.45,
+          "rot": 180,
+          "y": 0.94,
+          "w": 4.6,
+          "note": "glass sandwich case"
+        },
+        {
+          "model": "paint",
+          "x": 3.05,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0,
+          "w": 0.1,
+          "h": 0.94,
+          "d": 0.72,
+          "c": "#87350B",
+          "note": "wood counter end"
+        },
+        {
+          "model": "paint",
+          "x": 2.1,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.5,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.9,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.3,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.9,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.5,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.1,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.1,
+          "z": 3.45,
+          "rot": 180,
+          "y": 0,
+          "w": 6.0,
+          "h": 2.0,
+          "d": 0.06,
+          "c": "#7A5128",
+          "note": "brick back wall"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -3.7,
+          "z": 1.3,
+          "rot": 180,
+          "c": "#C0282D",
+          "note": "red drinks cooler"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -4.4,
+          "z": 1.3,
+          "rot": 180,
+          "c": "#C0282D",
+          "note": "red drinks cooler"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Please order here",
+          "x": 2.0,
+          "z": 1.5,
+          "rot": 180,
+          "y": 2.45,
+          "w": 0.9,
+          "c": "#3D2A20"
+        }
+      ]
+    },
+    {
+      "id": "i-d-a-varsity-pharmacy-msc",
+      "frame": {
+        "origin": [
+          -128.92,
+          -50.11
+        ],
+        "rot": 30
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe7vXMa5EkBVkWqyPlXBCaW9ifVf2M-BnhSa3ihts6Hmv3QBTmHPjg4uzxCSx7z01ncn09aXjWfSw3s1Z_Q3ozDHJ0S9Z146CrUCSADTmjErLaoQXCbQnSIYzK3WGteD1pkNmpMng",
+          "shows": "Google Maps photo of I.D.A. Varsity Pharmacy (MSC level 1) from the corridor: navy fascia with the red I-D-A logo and white VARSITY PHARMACY lettering, navy posts, an open front on the left and a white wall section with a red Dinos panel on the right, shelving inside (Google Maps contributor)"
+        }
+      ],
+      "notes": "Front x 5.41 (viewer's left) to -1.36: opening to about x 1.85, then the white wall section; post and panel positions are fractions of the photo front. Left out: the Dinos logo on the red panel, shelving and stands inside (counts unclear), floor mats.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 5.25,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": 1.85,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": -1.2,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": 2.02,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.4,
+          "w": 6.75,
+          "h": 0.55,
+          "d": 0.2,
+          "c": "#151D37",
+          "note": "navy fascia",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 0.06,
+          "rot": 180,
+          "y": 0,
+          "w": 2.85,
+          "h": 2.4,
+          "d": 0.05,
+          "c": "#ABA185",
+          "note": "white wall section"
+        },
+        {
+          "model": "paint",
+          "x": -0.32,
+          "z": 0.03,
+          "rot": 180,
+          "y": 0.2,
+          "w": 0.6,
+          "h": 2.0,
+          "d": 0.04,
+          "c": "#8F0A06",
+          "note": "red panel (logo left out)",
+          "loose": true
+        }
+      ],
+      "signs": [
+        {
+          "text": "I\u00b7D\u00b7A",
+          "x": 3.6,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.67,
+          "w": 1.2,
+          "c": "#8F0A06"
+        },
+        {
+          "text": "VARSITY PHARMACY",
+          "x": 0.6,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.67,
+          "w": 2.6,
+          "c": "#151D37"
+        }
+      ]
+    },
+    {
+      "id": "stor-msc",
+      "frame": {
+        "origin": [
+          -149.08,
+          -28.18
+        ],
+        "rot": 30.5
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcH2gRlbggYPqkq78FQsDpFiUPyEs6IGhLBfcD0GjpU73tfpbWwz9yTGPGqekR7WCI7PHN6L6XUKXtW93pvtkEjWvivFWIpFrr_ys-0068i4_yIRoytUc-Xwon_wcyB4zMHtvHQ",
+          "shows": "Google Maps photo of Stor (MacEwan Student Centre level 2), from the hall: white portal frame round a wide open entrance (left) and a display window (right) split by an ochre post, 'stor' letters on the navy wall above, snack gondolas and back coolers inside, grey ATM against the navy wall left of the portal"
+        }
+      ],
+      "notes": "Shop front = the room's x ~5.7 edge facing hall 271Z; seen from the hall the frame's +z is on the viewer's left, so the ATM and entrance sit at high z (door n1556, z 6.39, falls in the entrance). Portal width 8.3 m from a plane fit of the photo (left post 3.3 m tall against a 1.6 m ATM), matching the room's 8.8 m front. Inside positions (gondolas, coolers) read through the entrance in perspective from a camera ~(11.6, 10.1): approximate, +-1.5 m; kept out of 278C, which the plan shows behind the entrance. ATM stands past the room's corner (loose). Left out: the display window glass and its stacked drinks, pendant lights, the inner yellow display, the wood floor (flat), branded cooler.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 8.6,
+          "rot": 90,
+          "y": 0,
+          "w": 0.45,
+          "h": 3.3,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal post, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 0.3,
+          "rot": 90,
+          "y": 0,
+          "w": 0.45,
+          "h": 3.3,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal post, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 4.45,
+          "rot": 90,
+          "y": 2.85,
+          "w": 8.75,
+          "h": 0.45,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal beam, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 5.4,
+          "rot": 90,
+          "y": 0,
+          "w": 0.3,
+          "h": 2.85,
+          "d": 0.2,
+          "c": "#9C5D00",
+          "note": "ochre post between entrance and display window"
+        },
+        {
+          "model": "mh_atm",
+          "x": 6.0,
+          "z": 9.5,
+          "rot": 90,
+          "loose": true,
+          "note": "grey ATM against the navy wall, left of the portal (outside room 278)"
+        },
+        {
+          "model": "paint",
+          "x": 4.9,
+          "z": 8.2,
+          "rot": 90,
+          "y": 0,
+          "w": 0.5,
+          "h": 1.6,
+          "d": 1.0,
+          "c": "#512E17",
+          "note": "snack shelf just inside the left post (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 3.2,
+          "z": 5.9,
+          "rot": 90,
+          "y": 0,
+          "w": 0.6,
+          "h": 1.4,
+          "d": 2.4,
+          "c": "#512E17",
+          "note": "snack gondola running inward, end facing the entrance (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 3.2,
+          "z": 4.9,
+          "rot": 90,
+          "y": 0,
+          "w": 0.6,
+          "h": 1.4,
+          "d": 2.4,
+          "c": "#512E17",
+          "note": "snack gondola running inward, end facing the entrance (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": -2.75,
+          "z": 3.95,
+          "rot": 90,
+          "y": 0,
+          "w": 1.9,
+          "h": 2.0,
+          "d": 0.7,
+          "c": "#836A48",
+          "note": "glass-door coolers on the back wall (approximate)"
+        }
+      ],
+      "signs": [
+        {
+          "text": "st\u00f6r",
+          "x": 5.6,
+          "z": 6.3,
+          "rot": 90,
+          "y": 3.3,
+          "w": 1.6,
+          "c": "#414E62"
+        }
+      ]
+    }
+  ]
+}

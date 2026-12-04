@@ -23,7 +23,7 @@ export function buses(st: Stage) {
   const tick = () => (level = rush(sceneDate(location.search)));
   tick();
   setInterval(tick, 60e3);
-  const g = movers(st, (t) => {
+  const g = movers(st, "traffic", (t) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no buses", e));
     if (!im) return;
     for (let i = 0; i < all.length; i++) {
@@ -48,7 +48,7 @@ export function buses(st: Stage) {
       // evenly round the lap: buses on one route share a schedule, so they never close up
       const n = Math.max(1, Math.round(trip.time / EVERY));
       for (let k = 0; k < n; k++) {
-        all.push({ p, ...trip, off: busLane(r.hw), t0: (k * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
+        all.push({ p, ...trip, off: busLane(r.hw, r.w), t0: (k * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
       }
     });
     im = fleet(geo, mat, all.length);

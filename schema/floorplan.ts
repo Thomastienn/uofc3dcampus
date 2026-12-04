@@ -235,7 +235,7 @@ export interface NavNode {
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
   kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
-  /** Doors drawn in the plan (no wall gap) only, not guessed ones: radians about the up axis (three.js rotation.y);
+  /** Doorways drawn in the plan only (no wall gap, <= 2 m, a wall past both ends), not guessed ones or open floor: radians about the up axis (three.js rotation.y);
    *  local +z faces out of the room (into the corridor, or into the next room for a `room` door). */
   rot?: number;
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
@@ -276,8 +276,8 @@ export interface RingProp {
   kind: "void" | "shaft";
   ring: Point[];
 }
-/** Fit-out of a place (viewer/src/interior/placeProps.ts): one model, placed like a box prop; `w` stretches a 1 m
- *  module across, `h` and `d` size a "paint" box (foodProps.ts), `c` is a "#rrggbb" tint multiplied into the model.
+/** Fit-out of a place (data/interiors via viewer/src/interior/authored.ts, and placeProps.ts): one model, placed like a box
+ *  prop; `w`, `h`, `d` scale it along its x, y, z (metres for a "paint" box), `c` is a "#rrggbb" tint multiplied into the model.
  *  `n` copies stand `step` metres apart along local x, centred on (x, z). */
 export interface ItemProp {
   kind: "item";
@@ -293,7 +293,8 @@ export interface ItemProp {
   n?: number;
   step?: number;
 }
-/** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. `place` picks the colour. */
+/** A place's name board, w metres wide with its bottom at floor + y, +z toward the reader. Ground colour `c` ("#rrggbb"),
+ *  else one per `place` kind. */
 export interface SignProp {
   kind: "sign";
   text: string;
@@ -303,6 +304,7 @@ export interface SignProp {
   rot: number;
   y: number;
   w: number;
+  c?: string;
 }
 /** A painted floor line (court markings), w across by d along. */
 export interface LineProp {

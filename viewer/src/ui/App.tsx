@@ -1,9 +1,11 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { Dialog } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
@@ -19,6 +21,7 @@ import { SettingsScreen } from "./Settings";
 import { stat } from "../analytics";
 import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
+import { nothingMatches } from "./results";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -84,6 +87,10 @@ export function App() {
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
+      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, stage.ts) */}
+      <Dialog isOpen={s.switching !== null} onOpenChange={() => {}} purpose="required" width={320} padding={4}>
+        <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
+      </Dialog>
       {narrow && (
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
@@ -102,7 +109,9 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
   const dq = useDeferredValue(q);
-  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, s]);
+  // deferred too, so a store update while the campus loads does not score the old query again at once
+  const ds = useDeferredValue(s);
+  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const hits = all.length;
   // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
   useEffect(() => {
@@ -122,7 +131,7 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
       </HStack>
       {n && (
         <VStack isScrollable className="ui-results">
-          {hits === 0 ? (
+          {nothingMatches(q, dq, hits) ? (
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">

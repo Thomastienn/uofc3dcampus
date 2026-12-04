@@ -125,9 +125,14 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       const loaded = pool(models.map((m) => () => place(m)), 2)
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);
-      // a level change (Auto step-down, the Settings choice) swaps each model to its tier: after loading, one pass at a time
+      // a level change (Auto step-down, the Settings choice) swaps each model not at its tier: after loading, one pass at a time,
+      // 4 at once as the map is blocked meanwhile
       let swaps = loaded.catch(() => {}); // load()'s caller reports a failed load
-      onLevel(() => (swaps = swaps.then(() => pool(models.map((m) => () => place(m)), 2)).then(doneLoading)));
+      onLevel((_, progress) => (swaps = swaps.then(() => {
+        const todo = models.filter((m) => all.get(m.code)?.userData.url !== tierUrl(m.url, level(), tiers));
+        let done = 0;
+        return pool(todo.map((m) => () => place(m).then(() => progress(++done / todo.length))), 4);
+      }).then(doneLoading)));
       await loaded;
     },
   };

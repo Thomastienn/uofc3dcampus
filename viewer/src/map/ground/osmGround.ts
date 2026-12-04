@@ -30,6 +30,19 @@ export const WIDTH: Record<string, number> = {
   busway: 7, service: 4.5, steps: 2, pedestrian: 4,
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
+const LANE = 3.5, GUTTER = 1; // m: a Calgary arterial lane (3.5-3.7), kerb gutters or shoulders of both sides together
+/** Lanes of an untagged one-way carriageway (one side of a divided road) by class; links and the rest: one. */
+const ONEWAY_LANES: Record<string, number> = { motorway: 2, trunk: 2, primary: 2, secondary: 2, tertiary: 2 };
+
+/** Width (m) of a road or path line: a road's width tag, else lanes × LANE + GUTTER; a two-way road at least its class width (the
+ *  lanes tag leaves out parking lanes), a one-way carriageway (one side of a divided road) only its lanes, so the medians and islands of divided roads show. */
+export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway" | "oneway" | "lanes" | "width">): number {
+  const base = WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind];
+  if (l.kind !== "road") return base;
+  if (l.width) return l.width;
+  if (!l.oneway) return l.lanes ? Math.max(base, l.lanes * LANE + GUTTER) : base;
+  return (l.lanes ?? ONEWAY_LANES[l.highway ?? ""] ?? 1) * LANE + GUTTER;
+}
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
 const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const TREE_STEP = 14; // m between scattered trees in wooded areas
@@ -46,7 +59,9 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][] }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean }[];
+  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
+    /** OSM lanes and width (m) tags of a road, when tagged as plain numbers. */
+    lanes?: number; width?: number }[];
   trees: number[][];
   stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { at: number[]; name: string | null }[];
@@ -237,7 +252,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     return tiles.get(key) ?? tiles.set(key, new Batch(identity)).get(key)!;
   };
   const wood: Point[] = [];
-  const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind] }));
+  const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   const cars: number[] = [];
   for (const a of doc.areas) {
