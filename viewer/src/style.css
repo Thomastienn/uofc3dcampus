@@ -218,6 +218,9 @@ canvas {
   place-items: center;
   background: color-mix(in srgb, var(--color-background-card) 30%, transparent);
 }
+.ui-busy-card {
+  width: min(20rem, calc(100vw - 2 * var(--spacing-3)));
+}
 .ui-floors {
   position: absolute;
   right: var(--spacing-3);

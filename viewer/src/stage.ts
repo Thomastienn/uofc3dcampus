@@ -151,8 +151,10 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  /** Called on each level change (campus/exterior.ts swaps model tiers); a returned promise is that change's loading. */
-  const levelChanged: ((l: Level) => unknown)[] = [];
+  /** Called on each level change (campus/exterior.ts swaps model tiers); a returned promise is that change's loading,
+   *  and `progress` (0 to 1) fills the UI's bar. */
+  type OnLevel = (l: Level, progress: (share: number) => void) => unknown;
+  const levelChanged: OnLevel[] = [];
   /** Level changes still loading: the UI shows `switching` and auto quality does not sample until they settle. */
   let switches = 0;
   /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
@@ -161,11 +163,11 @@ export function stage(app: HTMLElement) {
     look(l === "high");
     scene.background = skyFor(l);
     switches++;
-    ui.set({ switching: true });
-    Promise.allSettled(levelChanged.map((f) => f(l))).then(() => {
+    ui.set({ switching: 0 });
+    Promise.allSettled(levelChanged.map((f) => f(l, (switching) => ui.set({ switching })))).then(() => {
       if (--switches) return;
       sample = frameSampler(); // drop frames timed before the switch
-      ui.set({ switching: false });
+      ui.set({ switching: null });
     });
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
@@ -230,7 +232,7 @@ export function stage(app: HTMLElement) {
     },
     /** The graphics level in use, and a call on each change. */
     level: () => level,
-    onLevel: (f: (l: Level) => unknown) => void levelChanged.push(f),
+    onLevel: (f: OnLevel) => void levelChanged.push(f),
     /** Loading is done: start sampling frame times for auto quality. */
     measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
@@ -248,7 +250,7 @@ export function stage(app: HTMLElement) {
         }
         if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !ui.get().switching) measure(ms);
+        if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
         rendered = true;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
