@@ -6,7 +6,7 @@ import { merge, navigator, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts"
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
-const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
+const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" | "elevator" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
 const edge = (from: string, to: string, meters: number, more: Partial<NavEdge> = {}): NavEdge => ({ from, to, kind: "walk", meters, accessible: true, ...more });
 
 const at = (id: string, floorId = "F1", x = 0) => ({ id, floorId, x, z: 0 });
@@ -43,9 +43,9 @@ test("merge joins graphs through link edges and drops links into graphs left out
 });
 
 test("prefs price the same edges: rooms and storeys on best, no stairs when step-free; meters stay true lengths", () => {
-  // S1 -> S2: stair (rise 4: 12) or elevator (rise 4: 20, but 6 m to reach); A -> B: through a room (2 m, costs 6) or along 5 m of corridor
+  // S1 -> S2: stair (rise 4: 12) or elevator (rise 4: 5, plus 20 waiting, but 6 m to reach); A -> B: through a room (2 m, costs 6) or along 5 m of corridor
   const nav: NavGraph = {
-    nodes: [node("S1"), node("S2", "F2"), node("E1", "F1", 0, "corridor"), node("E2", "F2", 0, "corridor"),
+    nodes: [node("S1"), node("S2", "F2"), node("E1", "F1", 0, "elevator"), node("E2", "F2", 0, "elevator"),
       node("A", "F1", 0, "corridor"), node("B", "F1", 0, "corridor"), node("R")],
     edges: [edge("S1", "S2", 1, { kind: "stair", rise: 4, accessible: false }), edge("S1", "E1", 3), edge("E1", "E2", 0, { kind: "elevator", rise: 4 }),
       edge("E2", "S2", 3), edge("A", "R", 1, { room: true }), edge("R", "B", 1, { room: true }), edge("A", "B", 5)],
@@ -54,9 +54,23 @@ test("prefs price the same edges: rooms and storeys on best, no stairs when step
   const stair = go(at("S1"), at("S2", "F2"), best)!;
   assert.deepEqual([stair.nodes.map((n) => n.id), stair.cost, stair.meters], [["S1", "S2"], 12, 1]);
   const lift = go(at("S1"), at("S2", "F2"), { ...best, stairs: Infinity })!;
-  assert.deepEqual([lift.nodes.map((n) => n.id), lift.cost, lift.meters], [["S1", "E1", "E2", "S2"], 26, 6]);
+  assert.deepEqual([lift.nodes.map((n) => n.id), lift.cost, lift.meters], [["S1", "E1", "E2", "S2"], 31, 6]);
   assert.deepEqual(go(at("A"), at("B"), best)!.nodes.map((n) => n.id), ["A", "B"]); // corridor 5 < room 3 x 2
   assert.equal(go(at("A"), at("B"), best)!.meters, 5);
+});
+
+test("the elevator wait is paid once a ride: stairs for a storey or two, the elevator from three up", () => {
+  // one shaft L0..L3 (one hop a storey) and one stair S0..S3, both 1 m off corridor C on each floor
+  const f = [0, 1, 2, 3];
+  const nav: NavGraph = {
+    nodes: f.flatMap((i) => [node(`C${i}`, `F${i}`, 0, "corridor"), node(`L${i}`, `F${i}`, 0, "elevator"), node(`S${i}`, `F${i}`, 0, "corridor")]),
+    edges: f.flatMap((i) => [edge(`C${i}`, `L${i}`, 1), edge(`C${i}`, `S${i}`, 1),
+      ...(i ? [edge(`L${i - 1}`, `L${i}`, 0, { kind: "elevator", rise: 4 }), edge(`S${i - 1}`, `S${i}`, 0, { kind: "stair", rise: 4, accessible: false })] : [])]),
+  };
+  const go = navigator(nav), up = (n: number) => go(at("C0", "F0"), at(`C${n}`, `F${n}`), best)!;
+  assert.deepEqual([up(1).nodes[1].id, up(1).cost], ["S0", 2 + 12]);
+  assert.deepEqual([up(2).nodes[1].id, up(2).cost], ["S0", 2 + 24]);
+  assert.deepEqual([up(3).nodes[1].id, up(3).cost], ["L0", 2 + 20 + 15]); // stairs 38
 });
 
 test("a room's corridor doors count as through it, except the route's own rooms; Never still reaches a room behind another", () => {
