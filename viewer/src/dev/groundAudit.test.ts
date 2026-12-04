@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { terrain, type TerrainFile } from "../map/terrain.ts";
-import { bottomGap, grade, joinFloor, unmarkedClimb } from "./groundAudit.ts";
+import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "./groundAudit.ts";
 
 // 3 x 3 grid points at x, z = 5, 15, 25; a 2 m bump in the middle, flat 0 elsewhere
 const file: TerrainFile = { datumM: 1100, x0: 0, z0: 0, step: 10, nx: 3, nz: 3, buildings: {}, heights: [0, 0, 0, 0, 20, 0, 0, 0, 0] };
@@ -19,6 +19,23 @@ test("bottomGap measures sink from the floor plane, so a skirt below the floor i
   const r = bottomGap([[[5, -1, 5], [25, -1, 5]]], 0, ground); // skirt 1 m under a floor at 0 on flat ground
   assert.equal(r.float, -1);
   assert.equal(r.sink, 0);
+});
+
+// a wall from x = 0 to 4 along z = 0.5: skirt bottom at y = -1, a ground-floor seam at y = 0, top at 3
+const wall = { pos: [0, -1, 0.5, 4, -1, 0.5, 0, 0, 0.5, 4, 0, 0.5, 0, 3, 0.5, 4, 3, 0.5], tris: [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4] };
+
+test("columnMin is the lowest model geometry in the 3 x 3 cells around a point, Infinity away from the model", () => {
+  const under = columnMin([wall], [10, 2, 20]); // placed at x + 10, y + 2, z + 20
+  assert.equal(under(12, 20.5), 1);
+  assert.equal(under(14.9, 21.9), 1); // cells x 13-15, z 20-22 still hold the wall end
+  assert.equal(under(12, 22.5), Infinity);
+  assert.equal(under(16, 20.5), Infinity); // last wall sample at x = 14 sits in cell 14, two cells away
+});
+
+test("bottomGap with columnMin drops a mid-wall seam: the bottom is the skirt under it", () => {
+  const seam: [P3, P3][] = [[[0, 0, 0.5], [4, 0, 0.5]]], flat = () => -0.5;
+  assert.equal(bottomGap(seam, 0, flat).float, 0.5); // the seam alone reads as floating
+  assert.equal(bottomGap(seam, 0, flat, columnMin([wall], [0, 0, 0])).float, -0.5);
 });
 
 test("grade is rise over run, a vertical step is Infinity", () => {
