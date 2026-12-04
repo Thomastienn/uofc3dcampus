@@ -1,13 +1,14 @@
-"""Quick Eats (Mathison Hall, level 2) fixtures, from the photos in data/interiors/food_other.json (quick-eats-mth refs).
+"""Food outlets outside MacHall (data/interiors/food_other.json): fixtures modelled from each place's photos (its refs).
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/path/models/_interior/food_other/build.py
 
 Colours sampled from the LiveWire photo (magick -crop ... -scale 1x1). Sizes: fridge taken as 2.0 m tall, the rest
 scaled from it in the photo; counter at the usual 0.9 m. No logos or text: the viewer draws the name boards.
 Same frame and pipeline as ../build_interior.py (+X across, -Y front, +Z up, origin on the floor).
-Writes <name>.glb here, quick_eats.blend (all models laid out for hand editing; a rebuild overwrites it) and renders/.
+Writes <name>.glb here, food_other.blend (all models laid out for hand editing; a rebuild overwrites it) and renders/.
 """
 
+import math
 import os
 import sys
 
@@ -27,6 +28,12 @@ PALETTE = {
     "qe_lit": "DDE6E8",      # lit fridge interior
     "qe_screen": "203A5C",   # coffee machine screen
     # packs, muted to the photo (its shelf crops average 735F28, 616D59, 634329)
+    "ge_wood": "4E2A14",     # Good Earth ICT counter front (photo 461E08-4B2D1E)
+    "ge_top": "5D544E",      # its counter top
+    "ge_kick": "8A8986",     # grey tile kick
+    "ge_fascia": "CBB88F",   # curved name band (photo BAA886 in shade, FDC474 lit)
+    "ge_soffit": "47301E",   # under the band
+    "ge_case": "2E2A27",     # pastry case base and frame
     "qe_yellow": "C9A33A", "qe_blue": "3E5687", "qe_orange": "B8652E", "qe_red": "A8402F", "qe_green": "5E7A4E",
 }
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
@@ -76,7 +83,46 @@ def qe_shelf(M):
             M.box(x, x + 0.17, -0.15, 0.15, z + 0.03, z + 0.2, GOODS[(k + 2 * row) % 5], skip=("-z",))
 
 
-MODELS = (qe_counter, qe_fridge, qe_shelf)
+def arc(M, r, a0, a1, z0, z1, colour, out=1, n=12):
+    """Vertical band on the circle r around the origin, angles a0..a1 deg from front (-Y) towards +X; out=1 faces outward."""
+    p = [(r * math.sin(math.radians(a0 + (a1 - a0) * i / n)), -r * math.cos(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    for i in range(n):
+        (x0, y0), (x1, y1) = p[i], p[i + 1]
+        m = math.radians(a0 + (a1 - a0) * (i + 0.5) / n)
+        M.face([(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)], colour, (out * math.sin(m), -out * math.cos(m), 0))
+
+
+def ring(M, r0, r1, a0, a1, z, colour, up=1, n=12):
+    """Flat annulus sector r0..r1 at height z, facing up (up=1) or down."""
+    for i in range(n):
+        q = [math.radians(a0 + (a1 - a0) * (i + k) / n) for k in (0, 1)]
+        M.face([(r0 * math.sin(q[0]), -r0 * math.cos(q[0]), z), (r1 * math.sin(q[0]), -r1 * math.cos(q[0]), z),
+                (r1 * math.sin(q[1]), -r1 * math.cos(q[1]), z), (r0 * math.sin(q[1]), -r0 * math.cos(q[1]), z)], colour, (0, 0, up))
+
+
+def ge_ict_kiosk(M):
+    """Good Earth ICT kiosk front around the origin (its arc centre on the plan): curved counter radius 2.35, 0.6 deep,
+    1.0 tall, +-42 deg (grey tile kick, dark wood, dark top, glass pastry case on its left end), and the curved name band
+    on the plan's arc, radius 2.75, 2.6-3.6 m up, with its dark soffit."""
+    arc(M, 2.3, -42, 42, 0, 0.14, "ge_kick")
+    arc(M, 2.35, -42, 42, 0.14, 0.95, "ge_wood")
+    ring(M, 1.7, 2.38, -42, 42, 1.0, "ge_top")
+    arc(M, 2.38, -42, 42, 0.95, 1.0, "ge_top")
+    arc(M, 1.7, -42, 42, 0.0, 1.0, "ge_soffit", out=-1)              # staff side
+    for a in (-42, 42):
+        s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
+        M.face([(1.7 * s, -1.7 * c, 0), (2.38 * s, -2.38 * c, 0), (2.38 * s, -2.38 * c, 1.0), (1.7 * s, -1.7 * c, 1.0)],
+               "ge_wood", (-c if a < 0 else c, -s if a < 0 else s, 0))
+    # pastry case on the left end (photo: glass box, dark frame, about 0.9 wide 0.45 tall)
+    M.box(-1.75, -0.95, -1.95, -1.45, 1.0, 1.06, "ge_case", skip=("-z",))
+    M.box(-1.74, -0.96, -1.94, -1.46, 1.06, 1.45, "glass", skip=("-z",), mat=1)  # inset: no edge shared with the base
+
+    arc(M, 2.75, -46, 46, 2.6, 3.6, "ge_fascia", n=16)
+    ring(M, 1.0, 2.75, -46, 46, 2.6, "ge_soffit", up=-1, n=16)
+    ring(M, 2.0, 2.75, -46, 46, 3.6, "ge_fascia", n=16)
+
+
+MODELS = (qe_counter, qe_fridge, qe_shelf, ge_ict_kiosk)
 
 
 def main():
@@ -94,11 +140,11 @@ def main():
         stats[build.__name__] = bi.check(path)
         objs.append(obj)
     for i, obj in enumerate(objs):
-        obj.location = (i * 1.8 - 1.8, 0, 0)
+        obj.location = (i * 3.0 - 3.0, 0, 0)
     scene = bpy.context.scene
     scene.render.resolution_x, scene.render.resolution_y = 900, 600
-    bi.render(cam, os.path.join(HERE, "renders", "quick_eats.png"), (-2.5, -7, 3.2), (0, 0, 1.2), lens=40)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "quick_eats.blend"), compress=True)
+    bi.render(cam, os.path.join(HERE, "renders", "food_other.png"), (-2.5, -7, 3.2), (0, 0, 1.2), lens=40)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "food_other.blend"), compress=True)
     for k, v in stats.items():
         print("QE", k, v["triangles"], v["bytes"])
 
