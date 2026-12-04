@@ -1,5 +1,5 @@
 // The route on screen, top to bottom: summary, other routes, preview (one button that opens the player), route options.
-// Collapsible on desktop (header and summary only); on phones the sheet's peek does the same.
+// Collapsible on desktop (header and summary only); on phones the sheet's peek (down to [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -50,7 +50,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
       ) : r.meters === undefined ? (
         <Text>{r.msg}</Text>
       ) : (
-        <HStack gap={2} vAlign="start">
+        <HStack gap={2} vAlign="start" data-peek>
           <StackItem size="fill">
             <VStack gap={0.5}>
               <Text type="large" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
