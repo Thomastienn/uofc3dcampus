@@ -78,19 +78,6 @@ export function schedule(len: number, stops: number[], v: number, a: number, dwe
   return { at, time };
 }
 
-/** A bus's lap of len m: there with its stops, then back with its own (arc distances from the far end), as schedule runs each.
- *  at(t): where on lane()'s 2·len loop it is t s into its laps (wraps); time: one lap. */
-export function roundTrip(len: number, there: number[], back: number[], v: number, a: number, dwell: number) {
-  const go = schedule(len, there, v, a, dwell), ret = schedule(len, back, v, a, dwell), time = go.time + ret.time;
-  function at(t: number) {
-    t = ((t % time) + time) % time;
-    // at() gives -1 a rounding hair past a run's end: that end
-    const s = t < go.time ? go.at(t) : ret.at(t - go.time);
-    return (t < go.time ? 0 : len) + (s < 0 ? len : s);
-  }
-  return { at, time };
-}
-
 /** n split by weight, none past its cap: about n in all (caps take some off). Rounding is dithered by a golden-ratio sequence,
  *  so many small shares (short streets) still add up to their total. */
 export const share = (weights: number[], caps: number[], n: number) => {

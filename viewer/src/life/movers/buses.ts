@@ -1,59 +1,75 @@
-// Calgary Transit buses on the roads past the stops (high only): each route there and back in its kerb lane, halting at its
-// stops; how many run follows the clock (rush.ts busRush), with a service-hours floor.
+// Calgary Transit buses on their real routes (high only; lines.ts, from OpenStreetMap): each direction one way in its kerb lane,
+// halting at its stops, a bus sent every timetable.ts headway by the clock; in and out at the map's edge or the route's end.
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import type { Stage } from "../../stage";
 import { sceneDate } from "../clock";
 import { busLane, mapLines } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
-import { lane, path, roundTrip, type Path } from "./path";
-import { busRush } from "./rush";
+import { lane, path, schedule, type Path } from "./path";
+import { busiest, headway, routeNumber } from "./timetable";
 
-/** m/s by highway class (a bus cruises a little under the cars), m/s², s at each stop, s between a route's buses at the peak. */
+/** m/s by highway class (a bus cruises a little under the cars), m/s², s at each stop. */
 const SPEED: Record<string, number> = { trunk: 16, primary: 14, secondary: 13, tertiary: 11, unclassified: 8 };
-const A = 1.2, DWELL = 18, EVERY = 300;
+const A = 1.2, DWELL = 18;
+/** Models: [0] every route, [1] MAX (ref "MO"). */
+const MODELS = ["/models/_vehicles/city_bus.glb", "/models/_vehicles/city_bus_max.glb"];
 
-/** One bus: its route's path, lap and lane offset; t0 its place in the lap, rank against the rush level, its last lap and if it shows. */
-interface Bus { p: Path; at: (t: number) => number; time: number; off: number; t0: number; rank: number; lap: number; on: boolean }
+/** What a bus's sign shows: its route number ("9", "303") and headsign. */
+export interface BusLabel { num: string; to: string }
+/** For a sign layer: the labels, one per bus line, and per model (MODELS index) the label index of each instance drawn this frame. */
+export const busSigns = { labels: [] as BusLabel[], of: [[], []] as number[][] };
+
+/** A bus line's run: path, schedule, lane offset and model; next: when its next bus sets off (scene s), every: s between them (0: none). */
+interface Run { ref: string; p: Path; at: (t: number) => number; time: number; off: number; model: number; next: number; every: number }
 
 export function buses(st: Stage) {
-  let asked = false, level = 1, im: THREE.InstancedMesh | undefined;
-  const all: Bus[] = [];
-  const m = new THREE.Matrix4(), o = [0, 0, 0, 0], gone = new THREE.Matrix4().makeScale(0, 0, 0);
-  const tick = () => (level = busRush(sceneDate(location.search)));
-  tick();
+  let asked = false, ims: THREE.InstancedMesh[] = [];
+  const runs: Run[] = [], out: { r: number; t0: number }[] = []; // buses on the road: run index, when it set off
+  const m = new THREE.Matrix4(), o = [0, 0, 0, 0];
+  const tick = () => {
+    const d = sceneDate(location.search);
+    for (const r of runs) r.every = headway(r.ref, d);
+  };
   setInterval(tick, 60e3);
   const g = movers(st, "traffic", (t) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no buses", e));
-    if (!im) return;
-    for (let i = 0; i < all.length; i++) {
-      const b = all[i], u = t + b.t0, lap = Math.floor(u / b.time);
-      // a bus joins or leaves only at its route's start, so the count eases with no pops
-      if (lap !== b.lap) (b.lap = lap), (b.on = b.rank < level);
-      if (!b.on) {
-        im.setMatrixAt(i, gone);
-        continue;
-      }
-      lane(b.p, b.at(u), b.off, o);
+    if (!ims.length) return;
+    runs.forEach((r, i) => {
+      // back-filled at load (or back on show after a while): the line already has its buses, staggered between lines
+      if (r.next < t - r.time) r.next = t - r.time + ((i * 0.618034) % 1) * (r.every || 60);
+      for (; r.next <= t; r.next += r.every || 60) if (r.every) out.push({ r: i, t0: r.next });
+    });
+    for (const im of ims) im.count = 0;
+    busSigns.of[0].length = busSigns.of[1].length = 0;
+    let k = 0;
+    for (const b of out) {
+      const r = runs[b.r], s = r.at(t - b.t0);
+      if (s < 0) continue; // off the line's end
+      out[k++] = b;
+      lane(r.p, s, r.off, o);
       // a propkit vehicle's front is local +z
       m.makeRotationY(Math.atan2(o[2], o[3])).setPosition(o[0], st.y(o[0], o[1]) + MAP_KINDS.road.y, o[1]);
+      const im = ims[r.model], i = im.count++;
       im.setMatrixAt(i, m);
+      busSigns.of[r.model][i] = b.r;
+      // signs: a sign layer's signs.place(i, m, busSigns.labels[b.r]) goes here (i: instance in ims[r.model], m: its matrix)
     }
-    im.instanceMatrix.needsUpdate = true;
+    out.length = k;
+    for (const im of ims) im.instanceMatrix.needsUpdate = true;
   });
   async function load() {
-    const [{ bus = [] }, { geo, mat }] = await Promise.all([mapLines, glbMesh("/models/_vehicles/city_bus.glb")]);
-    bus.forEach((r, i) => {
-      const p = path(r.pts), trip = roundTrip(p.len, r.there, r.back, SPEED[r.hw] ?? 10, A, DWELL);
-      // evenly round the lap: buses on one route share a schedule, so they never close up; at least 2, one each way
-      // each route its own phase, else every bus starts at a route end (mostly the map's edge) at load
-      const n = Math.max(2, Math.round(trip.time / EVERY)), ph = (i * 0.618034) % 1;
-      for (let k = 0; k < n; k++) {
-        all.push({ p, ...trip, off: busLane(r.hw, r.w), t0: ((k + ph) * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
-      }
-    });
-    im = fleet(geo, mat, all.length);
-    im.count = all.length;
-    g.add(im);
+    // city_bus_max.glb may not be built yet: the plain bus then
+    const [{ bus = [] }, ...ms] = await Promise.all([mapLines, glbMesh(MODELS[0]), glbMesh(MODELS[1]).catch(() => glbMesh(MODELS[0]))]);
+    const cap = [0, 0];
+    for (const l of bus) {
+      const p = path(l.pts), model = +(l.ref === "MO");
+      runs.push({ ref: l.ref, p, ...schedule(p.len, l.stops, SPEED[l.hw] ?? 10, A, DWELL), off: busLane(l.hw, l.w), model, next: -Infinity, every: 0 });
+      busSigns.labels.push({ num: routeNumber(l.ref), to: l.to });
+      cap[model] += Math.ceil(runs[runs.length - 1].time / busiest(l.ref)) + 1;
+    }
+    tick();
+    ims = ms.map(({ geo, mat }, i) => fleet(geo, mat, Math.max(1, cap[i])));
+    g.add(...ims);
   }
 }

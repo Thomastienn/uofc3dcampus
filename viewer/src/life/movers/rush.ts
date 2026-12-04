@@ -1,4 +1,4 @@
-// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts and buses.ts (via busRush) scale their movers by it.
+// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts scales its cars by it (buses run to timetable.ts).
 // Pure (no three.js).
 
 /** Share of the PM peak at each hour on the hour (local time), eased linearly between. Weekdays: the AM peak 7:00 to 9:00,
@@ -12,11 +12,4 @@ export function rush(date: Date) {
   const h = date.getHours() + date.getMinutes() / 60, day = date.getDay(), t = day === 0 || day === 6 ? WEEKEND : WEEKDAY;
   const i = Math.floor(h), f = h - i;
   return t[i] + (t[(i + 1) % 24] - t[i]) * f;
-}
-
-/** Buses run to a timetable, not with car traffic: during service hours (5:00 to 1:00) at least 0.6 of the peak fleet runs
- *  (Calgary Transit off-peak runs roughly half to two thirds of peak service); overnight they follow rush. */
-export function busRush(date: Date) {
-  const h = date.getHours(), r = rush(date);
-  return h >= 5 || h < 1 ? Math.max(r, 0.6) : r;
 }

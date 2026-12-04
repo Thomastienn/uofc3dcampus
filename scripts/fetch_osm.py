@@ -4,6 +4,7 @@ Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
        python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
        python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, bus stops, stations, car park names
                                              and street furniture -> data/osm_ground.json (viewer bake.ts)
+       python3 scripts/fetch_osm.py bus      Calgary Transit bus routes past the main campus -> data/osm_bus.json (bake.ts)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
 link to the main campus still land in their real place. Data (c) OpenStreetMap contributors, ODbL.
@@ -300,5 +301,21 @@ def ground():
           len(crossings), "crossings,", len(signals), "signals and", len(signs), "signs to data/osm_ground.json")
 
 
+BUS_RADIUS = 1500  # m round the world origin (51.078, -114.13; viewer lines.ts ROADS_R): routes on any road in it
+
+
+def bus():
+    """route=bus relations on the roads near the main campus, stitched in travel order -> data/osm_bus.json."""
+    from osm_bus import routes
+    q = (f"[out:json][timeout:120];(way(around:{BUS_RADIUS},51.078,-114.13)"
+         f"[highway~\"^(trunk|primary|secondary|tertiary|unclassified|service)$\"];)->.w;rel(bw.w)[route=bus];out geom;")
+    rs = routes(overpass(q))
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
+           "note": "[lat, lon]; one route per direction: ways (OSM way ids) and line in travel order, stops: platforms in "
+                   "order; gaps: members that did not join end to end (scripts/osm_bus.py)", "routes": rs}
+    (ROOT / "data" / "osm_bus.json").write_text(json.dumps(doc, separators=(",", ":")))
+    print("wrote", len(rs), "routes to data/osm_bus.json;", [r["ref"] for r in rs if r["gaps"]] or "none", "with gaps")
+
+
 if __name__ == "__main__":
-    {"paths": paths, "ground": ground}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"paths": paths, "ground": ground, "bus": bus}.get(sys.argv[1] if sys.argv[1:] else "", main)()
