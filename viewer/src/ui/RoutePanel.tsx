@@ -145,8 +145,8 @@ function RouteOptions({ s }: { s: UIState }) {
   useEffect(() => setDraft(s.prefs), [s.prefs]);
   const preset = presetOf(draft);
   const set = (p: Prefs, pace: Pace = s.pace) => (setDraft(p), actions.setRoutePrefs(p, pace));
-  const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0) => (
-    <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
+  const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
+    <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
       value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
   );
   const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
@@ -173,7 +173,8 @@ function RouteOptions({ s }: { s: UIState }) {
             <SegmentedControlItem value="fast" label="Fast" />
           </SegmentedControl>
         </VStack>
-        {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN)}
+        {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN,
+          [{ value: SLIDER_MIN, label: "Outside" }, { value: 0, label: "Either" }, { value: 1, label: "Inside" }])}
         {knob("stairs", "Stairs", stairsSay)}
         {knob("rooms", "Cutting through rooms", roomsSay)}
       </VStack>
