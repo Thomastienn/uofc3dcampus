@@ -5,6 +5,7 @@ import { frameSampler, lower, readQuality, startLevel, tierUrl } from "./quality
 test("the URL wins over the saved setting; junk falls back to auto", () => {
   assert.equal(readQuality("?dev&quality=low", "high"), "low");
   assert.equal(readQuality("?dev", "high"), "high");
+  assert.equal(readQuality("", "medium"), "medium");
   assert.equal(readQuality("?quality=ultra", "nope"), "auto");
   assert.equal(readQuality("", null), "auto");
 });
@@ -13,6 +14,7 @@ test("auto starts phones at medium and the rest at high; steps stop at low", () 
   assert.equal(startLevel("auto", true), "medium");
   assert.equal(startLevel("auto", false), "high");
   assert.equal(startLevel("low", false), "low");
+  assert.equal(startLevel("medium", false), "medium");
   assert.equal(lower(lower(lower("high"))), "low");
 });
 

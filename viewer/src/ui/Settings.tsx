@@ -51,9 +51,10 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       </Section>
       <Section title="Graphics">
         <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}>
-          <SegmentedControlItem value="auto" label="Auto" />
-          <SegmentedControlItem value="high" label="High" />
           <SegmentedControlItem value="low" label="Low" />
+          <SegmentedControlItem value="medium" label="Medium" />
+          <SegmentedControlItem value="high" label="High" />
+          <SegmentedControlItem value="auto" label="Auto" />
         </SegmentedControl>
         <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
       </Section>
