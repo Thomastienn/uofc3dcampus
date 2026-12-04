@@ -27,8 +27,8 @@ const media = (q: string) => {
 };
 /** Phone layout: bottom sheet instead of the floating card. */
 const useNarrow = media("(max-width: 640px)");
-/** Sheet padding under its peek content (px, padding={4}). */
-const SHEET_PAD = 16;
+/** Room under the peek line (px): the 2 px stack gap, so the next line stays hidden. */
+const SHEET_PAD = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const ICONS: Record<PoiRef["kind"], typeof Bus> = {

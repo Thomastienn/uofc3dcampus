@@ -1,5 +1,5 @@
 // The route on screen, top to bottom: summary, other routes, preview (one button that opens the player), route options.
-// Collapsible on desktop (header and summary only); on phones the sheet's peek (down to [data-peek]) does the same.
+// Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -50,10 +50,10 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
       ) : r.meters === undefined ? (
         <Text>{r.msg}</Text>
       ) : (
-        <HStack gap={2} vAlign="start" data-peek>
+        <HStack gap={2} vAlign="start">
           <StackItem size="fill">
             <VStack gap={0.5}>
-              <Text type="large" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
+              <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
               {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
             </VStack>
           </StackItem>
