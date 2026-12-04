@@ -65,17 +65,23 @@ export const loadGlb = load;
 
 /** Each material's own map and vertex colours, for setTextures to bring back. Not in userData: Material.clone() serialises
  *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */
-const textured = new WeakMap<THREE.Material, { map: THREE.Texture | null; vertexColors: boolean }>();
+type Look = Pick<THREE.MeshStandardMaterial, "map" | "metalnessMap" | "roughnessMap" | "vertexColors" | "metalness" | "roughness"> & { color: number[] };
+const textured = new WeakMap<THREE.Material, Look>();
+/** Very low's look: plain matte white, like a basemap's buildings (no tint, no sky-blue glass). */
+const PLAIN: Look = { map: null, metalnessMap: null, roughnessMap: null, vertexColors: false, metalness: 0, roughness: 1, color: [1, 1, 1] };
 
-/** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
+/** Show or hide the trim texture and vertex colours on one exterior (off: plain matte white). */
 function setTextures(root: THREE.Object3D, on: boolean) {
   root.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
     if (!m?.isMeshStandardMaterial) return;
-    const own = textured.get(m) ?? textured.set(m, { map: m.map, vertexColors: m.vertexColors }).get(m)!;
-    const map = on ? own.map : null, vertexColors = on && own.vertexColors; // TFDL is coloured by vertex colours, not the trim
-    if (m.map === map && m.vertexColors === vertexColors) return; // materials are shared: most models change nothing
-    Object.assign(m, { map, vertexColors });
+    const { map, metalnessMap, roughnessMap, vertexColors, metalness, roughness } = m;
+    // TFDL is coloured by vertex colours, not the trim
+    const own = textured.get(m) ?? textured.set(m, { map, metalnessMap, roughnessMap, vertexColors, metalness, roughness, color: m.color.toArray() }).get(m)!;
+    const { color, ...look } = on ? own : PLAIN;
+    if (m.map === look.map && m.vertexColors === look.vertexColors && m.color.equals(m.color.clone().fromArray(color))) return; // materials are shared: most models change nothing
+    Object.assign(m, look);
+    m.color.fromArray(color);
     m.needsUpdate = true; // USE_MAP is a shader define, so the program must recompile
   });
 }
