@@ -62,10 +62,10 @@ export function campusScene(ground: (x: number, z: number) => number) {
     floor: (floorId: string) => of(floorId)?.[1],
     /** World y of a floor at the current floor spacing. */
     y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode),
-    /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes are on the ground. */
+    /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground. */
     nodeY(n: NavNode, ex = explode) {
       const bf = of(n.floorId);
-      return bf ? floorY(bf[0], bf[1], ex) : ground(n.point[0], n.point[1]);
+      return bf ? floorY(bf[0], bf[1], ex) : n.y ?? ground(n.point[0], n.point[1]);
     },
     resolve: (r: RoomRef) => resolve(built, r),
     setExplode(v: number) {

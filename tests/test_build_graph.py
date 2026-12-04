@@ -259,6 +259,40 @@ def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
     assert links == [("A/F01/n1", "B/F02/n0")]
 
 
+def test_indoor_ways_stay_off_the_walkways_and_bridges_get_a_deck():
+    """A walkway along x 0 crosses a 100 m bridge (z 400-500) over a road cut: deck nodes go linearly from one abutment's
+    ground to the other's, abutments and ground ways stay on the ground. A parallel indoor way adds nothing."""
+    lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
+    ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
+    ways = [{"id": 1, "highway": "footway", "nodes": [1, 2], "ring": [ll(0, 0), ll(0, 400)]},
+            {"id": 2, "highway": "footway", "bridge": "yes", "layer": "1", "nodes": [2, 3], "ring": [ll(0, 400), ll(0, 500)]},
+            {"id": 3, "highway": "footway", "nodes": [3, 4], "ring": [ll(0, 500), ll(0, 900)]},
+            {"id": 4, "highway": "footway", "indoor": "yes", "nodes": [5, 6], "ring": [ll(10, 0), ll(10, 900)]}]
+    ground = lambda x, z: 2.0 if z < 400.5 else 6.0 if z > 499.5 else 0.0
+    g, _, _ = bg.campus({}, {}, ways, {}, ground)
+    assert not any(n["id"] in ("osm/5", "osm/6") or n["id"].startswith("osm/4/") for n in g["nodes"])
+    ys = {n["id"]: n.get("y") for n in g["nodes"]}
+    assert [ys[f"osm/2/1.{j}"] for j in range(1, 5)] == [2.8, 3.6, 4.4, 5.2]
+    assert ys["osm/2"] is ys["osm/3"] is ys["osm/1/1.1"] is None
+    assert nav_campus.elevated({"bridge": "yes"}) and nav_campus.elevated({"layer": "2"})
+    assert not any(map(nav_campus.elevated, ({"layer": "1", "tunnel": "yes"}, {"bridge": "no"}, {"layer": "-1"}, {"layer": "1;2"})))
+    # LiDAR deck over the far half (1110 m a.s.l., datum 1100): those nodes sit on it, the rest lean between it and the
+    # near abutment's ground; without a datum the deck is ignored
+    ways[1]["deck"] = [None] * 50 + [1110.0] * 51
+    assert bg.campus({}, {}, ways, {}, ground)[0] == g
+    ys = {n["id"]: n.get("y") for n in bg.campus({}, {}, ways, {}, ground, 1100.0)[0]["nodes"]}
+    assert [ys[f"osm/2/1.{j}"] for j in range(1, 5)] + [ys["osm/3"]] == [4.67, 7.33, 10.0, 10.0, 10.0]
+    assert ys["osm/2"] is ys["osm/3/1.1"] is None
+
+
+def test_deck_profile_takes_the_lowest_smooth_reading_and_caps_the_slope():
+    """Rough readings (railings, trees) are skipped, a roof over an end is cut to SLOPE from the deck beside it."""
+    import osm_decks
+    z, ok = [12.9, 7.2, 7.2, 7.2, 7.2, 5.5, 5.5, 5.6, 9.0, 5.6], [True, False, False, False] + [True] * 4 + [False, True]
+    assert osm_decks.profile(z, ok) == [7.5, 6.5] + [5.5] * 8
+    assert osm_decks.profile([1.0, 2.0], [False, False]) == [None, None]
+
+
 # terrain.ts y() at these points on the same grid (node, viewer/src/map/terrain.ts): both triangles, a grid point, clamped
 GRID = {"x0": 0, "z0": 0, "step": 10, "nx": 3, "nz": 3, "heights": [0, 10, 30, 50, 20, 70, 90, 40, 100]}
 TS_Y = [((5, 5), 0), ((12, 8), 1), ((8, 12), 2.6), ((17.5, 21), 4.7), ((24, 13), 6), ((-30, 40), 9), ((100, -7), 3),
