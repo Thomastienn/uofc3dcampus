@@ -5,10 +5,12 @@ import type { Credit } from "../map/places/amenities";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
+import type { Clock, Season } from "../life/clock.ts";
 import type { Quality } from "../quality.ts";
 import { allLabels, type Labels } from "./labels.ts";
+import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -50,6 +52,8 @@ export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
   loading: string;
+  /** Share (0 to 1) of a graphics level change's models loaded, null when none is: while loading the map takes no input. */
+  switching: number | null;
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
@@ -69,6 +73,10 @@ export interface UIState {
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
+  /** Model categories shown (Settings, saved across reloads). */
+  models: Models;
+  /** The Time of day and Seasons switches (life/clock.ts, saved across reloads). */
+  clock: Clock;
   explode: number;
   /** Graphics setting (quality.ts). */
   quality: Quality;
@@ -85,6 +93,8 @@ export interface UIState {
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
   /** Data sources to credit (amenities.json, places.json). */
   credits: Credit[];
+  /** The scene's clock on high (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season below high. */
+  mood: { night: boolean; season: Season | null };
 }
 
 export interface Actions {
@@ -106,6 +116,8 @@ export interface Actions {
   showFloor(id: string | null): void;
   setLayer(l: Layer, on: boolean): void;
   setLabels(l: Labels): void;
+  setModels(m: Models): void;
+  setClock(c: Clock): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setQuality(q: Quality): void;
@@ -121,6 +133,7 @@ export interface Actions {
 
 let state: UIState = {
   loading: "",
+  switching: null,
   error: "",
   buildings: [],
   building: null,
@@ -131,8 +144,10 @@ let state: UIState = {
   pace: "normal",
   walk: null,
   drone: false,
-  layers: { ground: true, walls: true, shells: true, exteriors: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
+  models: allModels(true),
+  clock: { time: true, seasons: true },
   explode: 1,
   quality: "auto",
   gfx: "",
@@ -142,6 +157,7 @@ let state: UIState = {
   insets: { top: 0, bottom: 0, left: 0 },
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
+  mood: { night: false, season: null },
 };
 const subs = new Set<() => void>();
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, marks, mergeTrees, park, project, props, ribbon, scatter } from "./osmGround.ts";
+import { bakeOsmGround, kerb, lineWidth, marks, mergeTrees, park, project, props, ribbon, scatter } from "./osmGround.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -41,7 +41,9 @@ test("bakeOsmGround splits far features into separate tiles", () => {
     trees: [[51.078, -114.13]],
     stops: [], stations: [], trainStops: [], lots: [],
   });
-  assert.equal(tiles.length, 3); // two map tiles and the fences' own batch
+  // two map tiles and the fences' own batch, besides tiles that only hold surveyed paving (paving.ts key colours: linear 1, 2, i)
+  const notPaving = (b: (typeof tiles)[0]) => b.fillCol.some((v, k) => k % 3 < 2 && Math.round(v * 255) !== k % 3 + 1);
+  assert.equal(tiles.filter(notPaving).length, 3);
   assert.ok(tiles.every((b) => b.fillPos.length > 0));
   assert.deepEqual(trees.map((v) => v + 0), [0, 0, 0, 0]);
 });
@@ -120,4 +122,17 @@ test("the MSC food-court tables are dropped and EEEL plaza bollards are steel, s
   assert.deepEqual(Object.keys(p).sort(), ["bollard", "bollard_steel"]);
   const [x, z] = project([51.08072, -114.1299]);
   assert.deepEqual(p.bollard_steel, [Math.round(x * 10) / 10, Math.round(z * 10) / 10, 0]);
+});
+
+test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways narrow so divided roads keep their medians", () => {
+  const road = (highway: string, t: { oneway?: boolean; lanes?: number; width?: number } = {}) => ({ kind: "road" as const, highway, ...t });
+  assert.equal(lineWidth(road("trunk", { oneway: true, lanes: 3 })), 11.5);
+  assert.equal(lineWidth(road("trunk", { oneway: true })), 8); // untagged: two lanes
+  assert.equal(lineWidth(road("trunk_link", { oneway: true })), 4.5); // links: one
+  assert.equal(lineWidth(road("secondary", { oneway: true, width: 9.2 })), 9.2);
+  assert.equal(lineWidth(road("secondary")), 11); // two-way: the class width...
+  assert.equal(lineWidth(road("residential", { lanes: 2 })), 8); // ...or wider with lanes
+  assert.equal(lineWidth(road("tertiary", { lanes: 2 })), 9); // the lanes tag leaves out parking lanes
+  assert.equal(lineWidth({ kind: "path", highway: "footway", lanes: 4 }), 2.5); // paths keep theirs
+  assert.equal(lineWidth({ kind: "path", highway: "steps" }), 2);
 });

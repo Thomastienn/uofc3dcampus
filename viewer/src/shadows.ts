@@ -39,7 +39,9 @@ export function snapFit(f: Fit, u: THREE.Vector3, v: THREE.Vector3, size: number
 export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight, camera: THREE.Camera, groundY: (x: number, z: number) => number) {
   const dir = sun.position.clone().normalize();
   // the shadow camera's x and y axes, as Object3D.lookAt builds them from the light's direction and +y up
-  const u = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), v = dir.clone().cross(u);
+  const u = new THREE.Vector3(), v = new THREE.Vector3();
+  const axes = () => (u.set(0, 1, 0).cross(dir).normalize(), v.copy(dir).cross(u));
+  axes();
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let moved = 0;
@@ -67,6 +69,12 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       whole = { x: 0, y: 0, z: 0, r };
       cur = { ...whole, r: 0 }; // the depth range changed: reapply even an equal square
       apply(whole);
+    },
+    /** Move the sun to direction d (unit, towards it): the next frame refits and re-renders the shadow map. */
+    aim(d: THREE.Vector3) {
+      dir.copy(d);
+      axes();
+      cur = { ...cur, r: 0 };
     },
     /** Call every frame; sharp: fit to the view once the camera rests. True when the shadow map must re-render. */
     frame(now: number, sharp: boolean) {

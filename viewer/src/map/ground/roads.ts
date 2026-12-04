@@ -78,7 +78,7 @@ export function onRoad(p: Point, lanes: Lane[]) {
   });
 }
 
-/** A pole spot off every road: p, else p stepped along the first then the second direction (up to CLEAR m); null if none is. */
+/** A pole spot off every road: p, else p stepped along each direction in turn, nearest first (up to CLEAR m); null if none is. */
 function clear(p: Point, lanes: Lane[], ...dirs: Point[]): Point | null {
   for (let k = 0; k <= CLEAR; k += 0.5) for (const d of dirs) {
     const q: Point = [p[0] + d[0] * k, p[1] + d[1] * k];
@@ -116,7 +116,8 @@ export function mast(p: Point, t: Point, lanes: Lane[]): number[] | null {
   const first = Math.min(...hits.map(([k]) => k)); // a divided cross road or a wide junction: everything within JUNCTION of the first hit
   const far = hits.length ? Math.max(...hits.filter(([k]) => k <= first + JUNCTION).map(([k, h]) => k + h)) : BAND / 2;
   const q = right(t), o = r.h + MAST_GAP, k = far + MAST_GAP;
-  return pole(clear([p[0] + t[0] * k + q[0] * o, p[1] + t[1] * k + q[1] * o], lanes, q, t), [-t[0], -t[1]]);
+  // the far corner all road (a channelised junction): back towards the cross road, onto its median
+  return pole(clear([p[0] + t[0] * k + q[0] * o, p[1] + t[1] * k + q[1] * o], lanes, q, t, [-t[0], -t[1]]), [-t[0], -t[1]]);
 }
 
 /** Pedestrian signal poles at both ends of a signalised crosswalk, beside it on the walker's right, heads facing across. [x, z, turn][] */
@@ -127,7 +128,8 @@ export function pedPoles(p: Point, dir: number | null, lanes: Lane[]): number[][
   const b = r.h + PED_GAP, s = BAND / 2 + 0.4, sign = Math.sign(dot(d, n));
   return [-1, 1].map((end) => {
     const go: Point = [-end * sign * d[0], -end * sign * d[1]]; // from this end across
-    return pole(clear(at(-end * sign * s, end * b), lanes, [-go[0], -go[1]]), go);
+    // away from the walk, else along the kerb clear of a cross road's edge
+    return pole(clear(at(-end * sign * s, end * b), lanes, [-go[0], -go[1]], r.u, [-r.u[0], -r.u[1]]), go);
   }).filter((x) => x !== null);
 }
 

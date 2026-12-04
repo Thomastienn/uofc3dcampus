@@ -1,0 +1,30 @@
+// Life on the campus: Calgary's time of day and season, wind, water, traffic. Each effect is its own file; see hooks.ts for the seams.
+import type { Stage } from "../stage";
+import { timeOfDay } from "./light/daylight";
+import { night } from "./light/night";
+import { signals } from "./light/signals";
+import { snow } from "./nature/snow";
+import { trees } from "./nature/trees";
+import { flags } from "./nature/flags";
+import { water } from "./nature/water";
+import { cloudShadows } from "./light/cloudShadows";
+import { train } from "./movers/train";
+import { traffic } from "./movers/traffic";
+import { buses } from "./movers/buses";
+import { birds } from "./movers/birds";
+
+/** Start every effect; call once, right after the stage is made. */
+export function life(st: Stage) {
+  timeOfDay(st);
+  night(st);
+  signals(st);
+  snow(st);
+  trees(st);
+  flags(st);
+  water(st);
+  cloudShadows(st);
+  train(st);
+  traffic(st);
+  buses(st);
+  birds(st);
+}

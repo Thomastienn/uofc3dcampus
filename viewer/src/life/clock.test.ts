@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { bare, daylight, pinned, sceneDate, season, sunAt, winter } from "./clock.ts";
+
+test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
+  const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
+  assert.ok(Math.abs(s.elevation - 62) < 1.5, `${s.elevation}`);
+  assert.ok(s.z > 0 && Math.abs(s.x) < 0.1); // south is +z
+  assert.ok(Math.abs(Math.hypot(s.x, s.y, s.z) - 1) < 1e-9);
+});
+
+test("December evening is dark, morning sun rises in the east", () => {
+  assert.equal(daylight(sunAt(new Date(Date.UTC(2026, 11, 3, 2))).elevation), 0); // 19:00 MST
+  const am = sunAt(new Date(Date.UTC(2026, 2, 20, 14))); // 08:00 MDT, equinox
+  assert.ok(am.x > 0.5 && am.elevation > 0 && am.elevation < 20, `${am.elevation}`);
+});
+
+test("winter and bare trees by season", () => {
+  assert.equal(winter(new Date(2026, 0, 20)), 1);
+  assert.equal(winter(new Date(2026, 6, 1)), 0);
+  assert.equal(bare(new Date(2026, 6, 1)), 0);
+  assert.equal(bare(new Date(2026, 10, 15)), 1);
+  assert.equal(winter(new Date(2026, 9, 15)), 0); // October: leaves gone, no snow yet
+});
+
+test("?time= and ?date= pin the clock", () => {
+  const d = sceneDate("?time=21:05&date=01-15", new Date(2026, 6, 4, 10));
+  assert.deepEqual([d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()], [0, 15, 21, 5]);
+  assert.equal(sceneDate("", new Date(2026, 6, 4, 10)).getHours(), 10);
+});
+
+test("season follows the snow and the leaves", () => {
+  const on = (m: number, d: number) => season(new Date(2026, m - 1, d, 12));
+  assert.equal(on(1, 20), "winter");
+  assert.equal(on(4, 25), "spring");
+  assert.equal(on(7, 15), "summer");
+  assert.equal(on(10, 10), "fall");
+});
+
+test("pinned holds 1 pm with Time of day off and July 15 with Seasons off", () => {
+  const d = new Date(2026, 0, 20, 22, 40);
+  assert.equal(pinned(d, { time: true, seasons: true }).getTime(), d.getTime());
+  const p = pinned(d, { time: false, seasons: false });
+  assert.deepEqual([p.getMonth(), p.getDate(), p.getHours(), p.getMinutes()], [6, 15, 13, 0]);
+  assert.equal(season(pinned(d, { time: true, seasons: false })), "summer");
+  assert.equal(d.getHours(), 22); // d untouched
+});

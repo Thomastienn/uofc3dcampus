@@ -9,6 +9,7 @@ import { searchable } from "../map/places/poi";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
+import { surface } from "../life/hooks";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { materialKey, modelPosition } from "./model";
@@ -39,10 +40,14 @@ loader.register((parser) => {
   };
 });
 
+/** Materials given reflectSky and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
+const ready = new WeakSet<THREE.Material>();
+const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(reflectSky(m)));
+
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {
   const { scene } = await loader.loadAsync(url);
-  scene.traverse((o) => (o as THREE.Mesh).isMesh && reflectSky((o as THREE.Mesh).material as THREE.Material));
+  scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
   return scene;
 }
 
@@ -120,9 +125,14 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       const loaded = pool(models.map((m) => () => place(m)), 2)
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);
-      // a level change (Auto step-down, the Settings choice) swaps each model to its tier: after loading, one pass at a time
+      // a level change (Auto step-down, the Settings choice) swaps each model not at its tier: after loading, one pass at a time,
+      // 4 at once as the map is blocked meanwhile
       let swaps = loaded.catch(() => {}); // load()'s caller reports a failed load
-      onLevel(() => (swaps = swaps.then(() => pool(models.map((m) => () => place(m)), 2)).then(doneLoading)));
+      onLevel((_, progress) => (swaps = swaps.then(() => {
+        const todo = models.filter((m) => all.get(m.code)?.userData.url !== tierUrl(m.url, level(), tiers));
+        let done = 0;
+        return pool(todo.map((m) => () => place(m).then(() => progress(++done / todo.length))), 4);
+      }).then(doneLoading)));
       await loaded;
     },
   };
