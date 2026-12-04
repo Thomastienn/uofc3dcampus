@@ -1,7 +1,7 @@
-// Graphics quality: the saved setting (Auto, High, Low) and ?quality= in the URL, which wins and is not saved.
+// Graphics quality: the saved setting (Low, Medium, High, Auto) and ?quality= in the URL, which wins and is not saved.
 // Auto starts at the device's level and steps down while frames run slow, measured only once loading is done.
 
-export type Quality = "auto" | "high" | "low";
+export type Quality = "auto" | Level;
 export type Level = "high" | "medium" | "low";
 
 /** Pixel ratio cap, MSAA (fixed when the WebGL context is made, so a change shows after a reload) and sun shadow map size. */
@@ -13,7 +13,7 @@ export const LEVELS: Record<Level, { dpr: number; msaa: boolean; shadow: number 
 };
 
 export const QUALITY_KEY = "quality";
-const isQuality = (q: string | null): q is Quality => q === "auto" || q === "high" || q === "low";
+const isQuality = (q: string | null): q is Quality => q === "auto" || q === "high" || q === "medium" || q === "low";
 
 /** ?quality= in the URL, else the saved setting, else auto. */
 export const readQuality = (search: string, saved: string | null): Quality => {
