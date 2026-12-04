@@ -3,6 +3,7 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
+import { FURNITURE, RESTYLE } from "./furniture.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
@@ -183,10 +184,10 @@ export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Reco
   const [la0, la1, lo0, lo1] = STEEL_BOLLARDS;
   for (const { kind: k, at, dir } of items) {
     if (MODELLED.has(at.join()) || DROPPED.has(at.join())) continue;
-    const kind = k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k;
+    const kind = RESTYLE[at.join()] ?? (k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k);
     const p = project(at);
     const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
-      : kind.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
+      : k.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
     (out[kind] ??= []).push(x, z, turn);
   }
   return out;
@@ -266,5 +267,5 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
   const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
   return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: { ...props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
+    props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
 }
