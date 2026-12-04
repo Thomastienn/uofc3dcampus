@@ -2545,6 +2545,143 @@
           "c": "#151D37"
         }
       ]
+    },
+    {
+      "id": "stor-msc",
+      "frame": {
+        "origin": [
+          -149.08,
+          -28.18
+        ],
+        "rot": 30.5
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcH2gRlbggYPqkq78FQsDpFiUPyEs6IGhLBfcD0GjpU73tfpbWwz9yTGPGqekR7WCI7PHN6L6XUKXtW93pvtkEjWvivFWIpFrr_ys-0068i4_yIRoytUc-Xwon_wcyB4zMHtvHQ",
+          "shows": "Google Maps photo of Stor (MacEwan Student Centre level 2), from the hall: white portal frame round a wide open entrance (left) and a display window (right) split by an ochre post, 'stor' letters on the navy wall above, snack gondolas and back coolers inside, grey ATM against the navy wall left of the portal"
+        }
+      ],
+      "notes": "Shop front = the room's x ~5.7 edge facing hall 271Z; seen from the hall the frame's +z is on the viewer's left, so the ATM and entrance sit at high z (door n1556, z 6.39, falls in the entrance). Portal width 8.3 m from a plane fit of the photo (left post 3.3 m tall against a 1.6 m ATM), matching the room's 8.8 m front. Inside positions (gondolas, coolers) read through the entrance in perspective from a camera ~(11.6, 10.1): approximate, +-1.5 m; kept out of 278C, which the plan shows behind the entrance. ATM stands past the room's corner (loose). Left out: the display window glass and its stacked drinks, pendant lights, the inner yellow display, the wood floor (flat), branded cooler.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 8.6,
+          "rot": 90,
+          "y": 0,
+          "w": 0.45,
+          "h": 3.3,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal post, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 0.3,
+          "rot": 90,
+          "y": 0,
+          "w": 0.45,
+          "h": 3.3,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal post, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 4.45,
+          "rot": 90,
+          "y": 2.85,
+          "w": 8.75,
+          "h": 0.45,
+          "d": 0.35,
+          "c": "#C1C0BB",
+          "note": "white portal beam, straddles the shop front (loose)",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 5.75,
+          "z": 5.4,
+          "rot": 90,
+          "y": 0,
+          "w": 0.3,
+          "h": 2.85,
+          "d": 0.2,
+          "c": "#9C5D00",
+          "note": "ochre post between entrance and display window"
+        },
+        {
+          "model": "mh_atm",
+          "x": 6.0,
+          "z": 9.5,
+          "rot": 90,
+          "loose": true,
+          "note": "grey ATM against the navy wall, left of the portal (outside room 278)"
+        },
+        {
+          "model": "paint",
+          "x": 4.9,
+          "z": 8.2,
+          "rot": 90,
+          "y": 0,
+          "w": 0.5,
+          "h": 1.6,
+          "d": 1.0,
+          "c": "#512E17",
+          "note": "snack shelf just inside the left post (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 3.2,
+          "z": 5.9,
+          "rot": 90,
+          "y": 0,
+          "w": 0.6,
+          "h": 1.4,
+          "d": 2.4,
+          "c": "#512E17",
+          "note": "snack gondola running inward, end facing the entrance (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 3.2,
+          "z": 4.9,
+          "rot": 90,
+          "y": 0,
+          "w": 0.6,
+          "h": 1.4,
+          "d": 2.4,
+          "c": "#512E17",
+          "note": "snack gondola running inward, end facing the entrance (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": -2.75,
+          "z": 3.95,
+          "rot": 90,
+          "y": 0,
+          "w": 1.9,
+          "h": 2.0,
+          "d": 0.7,
+          "c": "#836A48",
+          "note": "glass-door coolers on the back wall (approximate)"
+        }
+      ],
+      "signs": [
+        {
+          "text": "st\u00f6r",
+          "x": 5.6,
+          "z": 6.3,
+          "rot": 90,
+          "y": 3.3,
+          "w": 1.6,
+          "c": "#414E62"
+        }
+      ]
     }
   ]
 }
