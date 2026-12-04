@@ -9,6 +9,7 @@ import { water } from "./water";
 import { cloudShadows } from "./cloudShadows";
 import { train } from "./train";
 import { traffic } from "./traffic";
+import { buses } from "./buses";
 import { birds } from "./birds";
 
 /** Start every effect; call once, right after the stage is made. */
@@ -22,5 +23,6 @@ export function life(st: Stage) {
   cloudShadows(st);
   train(st);
   traffic(st);
+  buses(st);
   birds(st);
 }

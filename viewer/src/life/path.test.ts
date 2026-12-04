@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lane, nearestArc, path, sample, schedule, share } from "./path.ts";
+import { lane, nearestArc, path, roundTrip, sample, schedule, share } from "./path.ts";
 
 const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 // 30 m east, then 40 m north (z south)
@@ -53,6 +53,21 @@ test("a short hop between stops never reaches cruise speed", () => {
   for (let t = 0.1; t < time; t += 0.1) max = Math.max(max, (at(t) - at(t - 0.1)) / 0.1);
   assert.ok(max <= 15 + 1e-6);
   assert.ok((at(mid + 0.05) - at(mid - 0.05)) / 0.1 <= 10 + 1e-6);
+});
+
+test("a bus laps there and back, halting at each way's stops", () => {
+  const len = 1000, go = schedule(len, [400], 10, 1, 18), ret = schedule(len, [], 10, 1, 18), { at, time } = roundTrip(len, [400], [], 10, 1, 18);
+  near(time, go.time + ret.time);
+  near(at(0), 0), near(at(go.time - 1e-9), len, 1e-3);
+  near(at(50), 400); // 35 s cruise (350 m), 10 s braking (50 m), then halted
+  near(at(go.time + 10), len + 100); // coming back: lane()'s second half
+  near(at(time + 10), at(10)), near(at(-10), at(time - 10)); // laps repeat
+  let last = 0;
+  for (let t = 0; t < time; t += 0.5) {
+    const s = at(t);
+    assert.ok(s >= last && s <= 2 * len, `t ${t}: ${last} -> ${s}`);
+    last = s;
+  }
 });
 
 test("cars shared by weight, capped, summing to about n", () => {
