@@ -5,9 +5,9 @@
     -114.12818
   ],
   "height_m": 7.0,
-  "triangles": 1882,
-  "bytes": 27764,
-  "bytes_with_texture": 187896,
+  "triangles": 1556,
+  "bytes": 22876,
+  "bytes_with_texture": 183008,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,24 +26,24 @@
   "lods": {
     "md": {
       "file": "STR_MFH_COURT_md.glb",
-      "triangles": 1882,
-      "bytes": 27772,
-      "bytes_with_texture": 187904,
+      "triangles": 1376,
+      "bytes": 20020,
+      "bytes_with_texture": 180152,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_MFH_COURT_lo.glb",
-      "triangles": 1882,
-      "bytes": 27772,
-      "bytes_with_texture": 187904,
+      "triangles": 928,
+      "bytes": 14620,
+      "bytes_with_texture": 174752,
       "draw_calls": 1,
       "materials": 1
     }
   },
-  "name": "MFH sunken court walls, PF-EDC grate apron, steel sculpture east of Administration",
+  "name": "MFH sunken court walls, PF-EDC vent grates, steel sculpture east of Administration",
   "osm_ways": {
     "sculpture": "node/2762619929"
   },
-  "note": "from Apple Look Around (view only), about 0.5-1 m; apron paint (unknown layout) not modelled; court paving, planting and ramps not modelled"
+  "note": "Apple Look Around (view only), Esri imagery and LiDAR, about 0.5-1 m; court stairs, paving and planting other than the hedge not modelled"
 }
