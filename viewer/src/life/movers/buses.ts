@@ -1,5 +1,5 @@
 // Calgary Transit buses on the roads past the stops (high only): each route there and back in its kerb lane, halting at its
-// stops; how many run follows the clock (rush.ts), as traffic.ts.
+// stops; how many run follows the clock (rush.ts busRush), with a service-hours floor.
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import type { Stage } from "../../stage";
@@ -7,7 +7,7 @@ import { sceneDate } from "../clock";
 import { busLane, mapLines } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
 import { lane, path, roundTrip, type Path } from "./path";
-import { rush } from "./rush";
+import { busRush } from "./rush";
 
 /** m/s by highway class (a bus cruises a little under the cars), m/s², s at each stop, s between a route's buses at the peak. */
 const SPEED: Record<string, number> = { trunk: 16, primary: 14, secondary: 13, tertiary: 11, unclassified: 8 };
@@ -20,7 +20,7 @@ export function buses(st: Stage) {
   let asked = false, level = 1, im: THREE.InstancedMesh | undefined;
   const all: Bus[] = [];
   const m = new THREE.Matrix4(), o = [0, 0, 0, 0], gone = new THREE.Matrix4().makeScale(0, 0, 0);
-  const tick = () => (level = rush(sceneDate(location.search)));
+  const tick = () => (level = busRush(sceneDate(location.search)));
   tick();
   setInterval(tick, 60e3);
   const g = movers(st, "traffic", (t) => {
@@ -45,8 +45,8 @@ export function buses(st: Stage) {
     const [{ bus = [] }, { geo, mat }] = await Promise.all([mapLines, glbMesh("/models/_vehicles/city_bus.glb")]);
     bus.forEach((r, i) => {
       const p = path(r.pts), trip = roundTrip(p.len, r.there, r.back, SPEED[r.hw] ?? 10, A, DWELL);
-      // evenly round the lap: buses on one route share a schedule, so they never close up
-      const n = Math.max(1, Math.round(trip.time / EVERY));
+      // evenly round the lap: buses on one route share a schedule, so they never close up; at least 2, one each way
+      const n = Math.max(2, Math.round(trip.time / EVERY));
       for (let k = 0; k < n; k++) {
         all.push({ p, ...trip, off: busLane(r.hw, r.w), t0: (k * trip.time) / n, rank: (k * 0.618034 + i * 0.381966 + 0.05) % 1, lap: NaN, on: false });
       }
