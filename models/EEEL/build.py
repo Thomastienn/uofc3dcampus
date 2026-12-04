@@ -83,30 +83,33 @@ def tower(B, rng):
     B.ribbon(outer, fp, ROOF, "grey_dark", up=False)
 
 
-# North side: grass berm over the one-storey part of plan 01, not a solid wing [seen, zone survey].
-# Cross-section (y, z), outer edge to tower wall; vertical steps are slate. Heights [inferred].
-BERM = [(21.1, ZP), (21.1, 0.7), (19.4, 1.4), (19.4, 1.75), (19.0, 1.75), (17.2, 2.5), (17.2, 2.85),
-        (16.8, 2.85), (Y1, 3.6)]
-GRASS, SLATE, STONE = (0.38, 0.45, 0.28), (0.42, 0.43, 0.46), (0.25, 0.25, 0.27)
+# North side [seen, Look Around 2025; LiDAR]: a two-storey charcoal-brick block projects from the
+# tower (top ~7 m, face y ~20.5) with a tall glass slot at its west end; a grass bank (~1 m) runs
+# from its base down to the sidewalk, and a low mound lies in front of the glass east of it.
+# West of the block: canopy walk (models/STR_EEEL_ARCHES).
+BX0, BX1, BY = -33.0, -10.5, 20.5
+BRICK, GRASS = (0.30, 0.34, 0.42), (0.36, 0.46, 0.27)
 
 
-def berm(B, x0=X0, x1=-8.0):
-    def face(pts, tint, facing):
-        B.face(pts, B.uv_flat("white", pts), tint, facing=facing)
+def north(B):
+    ws = mk.walls(B, [(BX0, Y1), (BX1, Y1), (BX1, BY), (BX0, BY)])
+    for W in ws[1:]:                                       # south side is inside the tower
+        W.quad(0, None, ZP, 7.0, "brick_buff", stack=True, tint=BRICK)
+    ws[2].quad(19.0, 21.5, 0.5, 6.3, "glass_pale", off=0.05)    # glass slot at the NW corner
+    B.poly([(BX0, Y1), (BX1, Y1), (BX1, BY), (BX0, BY)], 7.0, "concrete")
 
-    for k, ((ya, za), (yb, zb)) in enumerate(zip(BERM, BERM[1:])):
-        quad = [(x0, ya, za), (x1, ya, za), (x1, yb, zb), (x0, yb, zb)]
-        if ya == yb:                                      # base, then two stacked-slate ledges
-            if k == 0:
-                face(quad, STONE, (0, 1, 0))
-            else:
-                zm = (za + zb) / 2
-                for z0, z1, t in ((za, zm, STONE), (zm, zb, SLATE)):
-                    face([(x0, ya, z0), (x1, ya, z0), (x1, ya, z1), (x0, ya, z1)], t, (0, 1, 0))
-        else:                                             # grass slope or ledge top
-            face(quad, SLATE if za == zb else GRASS, (0, 0, 1))
-            for x, s in ((x0, -1), (x1, 1)):              # end caps
-                face([(x, ya, ZP), (x, yb, ZP), (x, yb, zb), (x, ya, za)], GRASS, (s, 0, 0))
+    def face(pts, facing):
+        B.face(pts, B.uv_flat("white", pts), GRASS, facing=facing)
+    # grass bank: (x0, x1, profile (y, z) from the wall out, end caps); terraces at x < -28 are in STR_EEEL_ARCHES
+    for x0, x1, prof, caps in ((-28.0, BX1, [(BY, 0.8), (25.0, -0.6)], (-1, 1)),
+                               (BX1, -8.0, [(Y1, 0.1), (20.0, 0.9), (25.0, -0.4)], (1,))):
+        for (ya, za), (yb, zb) in zip(prof, prof[1:]):
+            face([(x0, yb, zb), (x1, yb, zb), (x1, ya, za), (x0, ya, za)], (0, za - zb, yb - ya))
+        yo, zo = prof[-1]
+        face([(x0, yo, ZP), (x1, yo, ZP), (x1, yo, zo), (x0, yo, zo)], (0, 1, 0))
+        for s in caps:
+            x = x0 if s < 0 else x1
+            face([(x, prof[0][0], ZP), (x, yo, ZP)] + [(x, y, z) for y, z in reversed(prof)], (s, 0, 0))
 
 
 def low_parts(B):
@@ -114,7 +117,7 @@ def low_parts(B):
     sp = mk.ring([(-32.5, -29.1), (-11.3, -29.1), (-11.3, Y0), (-32.5, Y0)])
     mk.extrude(B, sp, [(0, 5.0, "storefront")], roof=None)
     mk.extrude(B, mk.offset_ring(sp, 0.3), [(5.0, 5.6, "white")], roof="roof_membrane")
-    berm(B, x0=-32.5)                                   # west of this is the raised canopy walk (models/STR_EEEL_ARCHES)
+    north(B)
     # exit stair to the north [plan 01/B1], NE service block [plan B1 + sat]
     mk.prism(B, mk.ring([(33.9, Y1), (36.8, Y1), (36.8, 24.2), (33.9, 24.2)]), 0, 3.0, "concrete_board", top="concrete")
     mk.prism(B, mk.ring([(58.4, 10.9), (72.3, 11.0), (72.3, 24.4), (58.4, 24.3)]), 0, 4.0, "concrete_board", top="roof_gravel")

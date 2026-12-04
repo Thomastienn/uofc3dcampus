@@ -4,10 +4,10 @@
     51.08075,
     -114.12992
   ],
-  "height_m": 6.1,
-  "triangles": 2696,
-  "bytes": 40296,
-  "bytes_with_texture": 200428,
+  "height_m": 4.0,
+  "triangles": 2654,
+  "bytes": 40340,
+  "bytes_with_texture": 200472,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "STR_EEEL_ARCHES_md.glb",
-      "triangles": 2696,
-      "bytes": 40304,
-      "bytes_with_texture": 200436,
+      "triangles": 2646,
+      "bytes": 40240,
+      "bytes_with_texture": 200372,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_EEEL_ARCHES_lo.glb",
-      "triangles": 2696,
-      "bytes": 40304,
-      "bytes_with_texture": 200436,
+      "triangles": 2646,
+      "bytes": 40240,
+      "bytes_with_texture": 200372,
       "draw_calls": 1,
       "materials": 1
     }
@@ -45,5 +45,5 @@
   "osm_ways": {
     "canopy": "way/1041852407"
   },
-  "note": "measured from Apple Look Around (view only), about 0.5 m; glass wind screen of the canopy not modelled"
+  "note": "measured from Apple Look Around (view only) and LiDAR, about 0.5 m; roof beams and door detail not modelled"
 }

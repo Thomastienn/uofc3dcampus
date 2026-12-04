@@ -5,9 +5,9 @@
     -114.1294343
   ],
   "height_m": 32.0,
-  "triangles": 286,
-  "bytes": 7868,
-  "bytes_with_texture": 168000,
+  "triangles": 285,
+  "bytes": 8004,
+  "bytes_with_texture": 168136,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "EEEL_md.glb",
-      "triangles": 286,
-      "bytes": 7876,
-      "bytes_with_texture": 168008,
+      "triangles": 285,
+      "bytes": 8012,
+      "bytes_with_texture": 168144,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "EEEL_lo.glb",
-      "triangles": 286,
-      "bytes": 7876,
-      "bytes_with_texture": 168008,
+      "triangles": 285,
+      "bytes": 8012,
+      "bytes_with_texture": 168144,
       "draw_calls": 1,
       "materials": 1
     }
