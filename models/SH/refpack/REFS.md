@@ -58,7 +58,7 @@ about 0.5 m, so no offset was applied.
 **SE face (long, entrance)** [seen]
 - Main entrance in the bay u 44.9-56.9 from the S corner: storefront doors, black sign box,
   two red portal columns ~2.6 m out with red rails back to the pilasters [seen ref1-3; bay
-  position seen in ref4].
+  position seen in ref4]. Gone by 2026: replaced by the entrance annex (see below).
 
 **NW face (long)** [inferred]: same bands and pilasters as SE, no entrance.
 
@@ -76,13 +76,21 @@ Level-2 link leaves this face near the W end [plan F02, seen ref4].
 
 **Level-2 link to the Education Tower**: not part of this model; it is `models/BR_EDT_SH`.
 
-## Open question: SE ground projection (not modelled)
+## SE entrance annex (modelled, 2026)
 
-OSM (7 m trapezoid, u 26-56) and the F01 plan (4-6 m, u 20-74, rooms 175V/177V) both show a
-ground-floor projection on the SE face. No photo shows it: ref1-3 (~2006), the aerial (~2007)
-and the UCalgary photo (~2015-2020) all show the entrance and ground glazing directly under the
-upper floors. It is left out. If a newer photo shows an annex (it may be tied to Mathison Hall,
-opened 2022, 60 m S), add a 1-storey box from the OSM ring.
+OSM (7.8 m trapezoid, u 25.8-56.5) and the F01 plan show a ground-floor projection on the SE
+face. Older photos (ref1-4, ~2006-2020) predate it; it came with Mathison Hall (MTH, opened
+2023, joined to the SE face at u 4-26). Street View Jun 2026 (view only,
+`refs/view_only/vo_sv2026_*.jpg`, render match `renders/view_only/cmp_sv2026_annex.jpg`) [seen]:
+one storey, charcoal panel and fascia, double doors, grey curtain glazing, fascia top level with
+the first spandrel top (z 5.3); floor at plaza level = floor 01. The 1985 red portal is gone, so
+it is no longer modelled. Esri World Imagery shows the flat annex roof on the OSM ring
+(`refs/view_only/vo_esri_annex_osm.jpg`).
+
+Ground: the 2020 LiDAR DTM has a 4.8-5.0 m-below-datum pit (2.5 m under floor 01) along the SE
+face at u 24-52 and across the MTH site. That was the Mathison Hall dig. In 2026 the plaza runs
+level from the MTH colonnade (MTH F1 = floor 01 here) to the annex doors, so nothing was
+modelled below z 0. The pit is still in the DTM and in the viewer terrain.
 
 NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (2026 street level
 survey, view only; height and position along the face inferred).
