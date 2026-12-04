@@ -209,9 +209,9 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   redraw();
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
   onLevel(() => {
-    plant().catch((e) => console.warn("no trees", e));
+    const trees = plant().catch((e) => console.warn("no trees", e));
     thinned.forEach(show);
-    for (const [url, ims] of placed)
+    return Promise.all([trees, ...[...placed].map(([url, ims]) =>
       model(url).then(({ geo, mat }) => {
         const old = ims[0].geometry;
         for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
@@ -219,6 +219,6 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
         dressed(url, ims);
         renderer.shadowMap.needsUpdate = true;
         redraw();
-      }, (e) => console.warn("no model", url, e));
+      }, (e) => console.warn("no model", url, e)))]);
   });
 }

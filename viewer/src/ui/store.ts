@@ -51,6 +51,8 @@ export interface RouteAlt { label: string; prefs: Prefs; meters: number; outside
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
   loading: string;
+  /** A graphics level change is loading its models: the map takes no input. */
+  switching: boolean;
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
@@ -124,6 +126,7 @@ export interface Actions {
 
 let state: UIState = {
   loading: "",
+  switching: false,
   error: "",
   buildings: [],
   building: null,

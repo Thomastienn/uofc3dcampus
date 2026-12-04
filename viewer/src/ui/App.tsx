@@ -84,6 +84,10 @@ export function App() {
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
+      {s.switching && (
+        // a graphics change loads models: block the map until it is done (auto quality waits too, stage.ts)
+        <div className="ui-busy" aria-busy="true"><Status s={{ ...s, error: "", loading: "Switching graphics…" }} /></div>
+      )}
       {narrow && (
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
