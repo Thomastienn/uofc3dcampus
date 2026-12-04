@@ -108,7 +108,7 @@ for (const f of readdirSync(ROOT + "data/graph")) if (f !== "inputs.json") graph
 const campus = graphs.get("campus")!;
 const nodes = new Map<string, NavNode>();
 for (const g of graphs.values()) for (const n of g.nodes) nodes.set(n.id, n);
-const nodeY = (n: NavNode) => (n.floorId === "outdoor" ? T.y(...n.point) : floorY(n.floorId) ?? T.y(...n.point)); // campus/scene.ts nodeY
+const nodeY = (n: NavNode) => (n.floorId === "outdoor" ? n.y ?? T.y(...n.point) : floorY(n.floorId) ?? T.y(...n.point)); // campus/scene.ts nodeY
 
 const exits = [], rises = [];
 for (const [b, g] of graphs) {
@@ -166,7 +166,7 @@ const waysOf = (id: string) => { const p = id.split("/"); return p.length > 2 ? 
 const walks = new Map<string, Edge>();
 for (const e of campus.edges) {
   const a = nodes.get(e.from)!, b = nodes.get(e.to)!, k = [e.from, e.to].sort().join("|");
-  if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { from: e.from, to: e.to, a: a.point, b: b.point });
+  if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { from: e.from, to: e.to, a: a.point, b: b.point, ya: a.y, yb: b.y });
 }
 const doors = [...[...graphs.values()].flatMap((g) => g.nodes.filter((n) => n.kind === "exit").map((n) => n.point)),
   ...osmPaths.entrances.map((p) => latLonToWorld(...p))];
@@ -204,7 +204,7 @@ table("c. outdoor walkway nodes inside a building footprint (count)", inside, (r
 table(`c. GUARD: exit / building_link edges climbing over ${FLAG} m with no rise or step-free`, unmarked, (r) => abs(r.worldRise), () => true);
 table(`d. models crossed by outdoor walkways at ground + 1 / 2 m (flagged: plain, steps or unclassified, over ${DOOR} m from a door)`,
   blocks, (r) => r.flagged, (r) => r.flagged > 0);
-console.log("\nc. outdoor walkway nodes vs ground: 0 by construction (campus/scene.ts nodeY puts them on the terrain)");
+console.log("\nc. outdoor walkway nodes vs ground: 0 by construction (campus/scene.ts nodeY: on the terrain, or on the bridge deck y)");
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ flagM: FLAG, steep: STEEP, models, bridges, links: [...links.values()], exits, exitEdges, rises, slopes, inside, unmarked, blocks, pathHits: hits }, null, 1));
 console.log(`\nwrote ${OUT}`);

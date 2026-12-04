@@ -19,6 +19,7 @@ OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
 SNAP = 60.0  # m, farthest an exit may be from a walkway
 LINK_GAP = 6.0  # m, corridor dead end to another building's corridor counted as a bridge/tunnel
+DEPTH = 4.0  # m, tunnel walk below the ground. shortcut: one storey, not measured per tunnel
 SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
 FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-free without a confirmed ramp
 # confirmed step-free ramps (data/ramps.json, which viewer/bake/auditGround.ts also reads): {floor id, floor id} whose
@@ -44,6 +45,21 @@ def elevated(w):
     except ValueError:  # "1;2" and the like
         layer = 0
     return w.get("tunnel", "no") == "no" and (w.get("bridge", "no") != "no" or layer > 0)
+
+
+def underground(w):
+    """OSM tunnel below the ground (tunnel=yes and the like, not a building_passage, which runs at grade under a building)."""
+    return w.get("tunnel", "no") not in ("no", "building_passage")
+
+
+def bury(g, under, ground):
+    """Walkway nodes inside a tunnel (under: node ids on underground() ways) go DEPTH below the ground; its portals (nodes
+    also on a ground way) stay on the ground."""
+    portal = {n for e in g.edges for n, o in ((e["from"], e["to"]), (e["to"], e["from"])) if n in under and o not in under}
+    for v in under - portal:
+        if v in g.ids:
+            n = g.nodes[g.ids[v]]
+            n["y"] = round(ground(*n["point"]) - DEPTH, 2)
 
 
 def decks(g, deck, ground, fixed):
@@ -81,7 +97,8 @@ def campus(graphs, ys, ways, world, ground, datum=None):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y). Walkway nodes on a
-    bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given). Exit and
+    bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
+    tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
     ground(x, z)) at the walkway."""
     g = Graph()
@@ -93,7 +110,7 @@ def campus(graphs, ys, ways, world, ground, datum=None):
             return True
         return abs(ys[a] - ys[b]) <= SAME_Y and (a, b.split("/")[0]) not in partner and (b, a.split("/")[0]) not in partner
 
-    deck, dsm = set(), {}
+    deck, dsm, under = set(), {}, set()
     for w in ways:
         if w.get("indoor") == "yes":
             continue
@@ -109,6 +126,8 @@ def campus(graphs, ys, ways, world, ground, datum=None):
                     g.edge(prev, cur, accessible=w["highway"] != "steps")
                 prev = cur
                 on.append(cur)
+        if underground(w):
+            under.update(on)
         if elevated(w):
             deck.update(on)
             if datum is not None and w.get("deck"):  # LiDAR profile (osm_decks.py): each node reads its share of the way
@@ -137,6 +156,7 @@ def campus(graphs, ys, ways, world, ground, datum=None):
     g.edges = [e for e in g.edges if e["from"] in keep]
     g.ids = {n["id"]: i for i, n in enumerate(g.nodes)}
     decks(g, deck, ground, dsm)
+    bury(g, under, ground)
 
     out = [Point(n["point"]) for n in g.nodes]
     tree = shapely.STRtree(out)

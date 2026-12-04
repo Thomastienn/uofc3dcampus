@@ -36,7 +36,8 @@ export function wayClass(t: Record<string, string>): WayClass {
 export const edgeClass = (ways: Record<string, string>[]) =>
   CLASSES[Math.min(CLASSES.length - 1, ...ways.map((t) => CLASSES.indexOf(wayClass(t))))];
 
-export type Edge = { from: string; to: string; a: [number, number]; b: [number, number] };
+/** ya/yb: node heights off the ground (bridge decks); the edge then runs straight between them, else on the ground. */
+export type Edge = { from: string; to: string; a: [number, number]; b: [number, number]; ya?: number; yb?: number };
 export type Hit = { from: string; to: string; code: string; at: [number, number]; h: number };
 
 /** Edges that cross a model triangle at `heights` m above `ground`, one hit per edge and model (the lowest height first).
@@ -53,11 +54,15 @@ export function pathHits(tris: ArrayLike<number>, owner: string[], edges: Edge[]
     cells(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), (k) => (grid.get(k) ?? grid.set(k, []).get(k)!).push(t));
   }
   const out: Hit[] = [];
-  for (const { from, to, a, b } of edges) {
+  for (const { from, to, a, b, ya, yb } of edges) {
     const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)), found = new Set<string>();
     for (const h of heights)
       for (let k = 0; k < n; k++) {
-        const pt = (f: number): P3 => { const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; return [x, ground(x, z) + h, z]; };
+        const pt = (f: number): P3 => {
+          const x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f;
+          const y = ya === undefined && yb === undefined ? ground(x, z) : (ya ?? ground(...a)) * (1 - f) + (yb ?? ground(...b)) * f;
+          return [x, y + h, z];
+        };
         const p = pt(k / n), q = pt((k + 1) / n), seen = new Set<number>();
         cells(Math.min(p[0], q[0]), Math.min(p[2], q[2]), Math.max(p[0], q[0]), Math.max(p[2], q[2]), (key) => {
           for (const t of grid.get(key) ?? []) {

@@ -285,6 +285,17 @@ def test_indoor_ways_stay_off_the_walkways_and_bridges_get_a_deck():
     assert ys["osm/2"] is ys["osm/3/1.1"] is None
 
 
+def test_tunnel_nodes_go_below_the_ground_but_its_portals_and_building_passages_stay():
+    lat0, lon0, r = bg.build_layout.LAT0, bg.build_layout.LON0, bg.build_layout.EARTH_R
+    ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
+    ways = [{"id": 1, "highway": "footway", "nodes": [1, 2], "ring": [ll(0, 0), ll(0, 400)]},
+            {"id": 2, "highway": "footway", "tunnel": "yes", "layer": "-1", "nodes": [2, 3], "ring": [ll(0, 400), ll(0, 500)]},
+            {"id": 3, "highway": "footway", "tunnel": "building_passage", "nodes": [3, 4], "ring": [ll(0, 500), ll(0, 900)]}]
+    ys = {n["id"]: n.get("y") for n in bg.campus({}, {}, ways, {}, lambda x, z: 1.0)[0]["nodes"]}
+    assert ys["osm/2/1.1"] == 1.0 - nav_campus.DEPTH
+    assert ys["osm/2"] is ys["osm/3"] is ys["osm/3/1.1"] is ys["osm/1/1.1"] is None
+
+
 def test_deck_profile_takes_the_lowest_smooth_reading_and_caps_the_slope():
     """Rough readings (railings, trees) are skipped, a roof over an end is cut to SLOPE from the deck beside it."""
     import osm_decks

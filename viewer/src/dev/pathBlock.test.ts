@@ -45,3 +45,9 @@ test("pathHits follows the ground: a fence on a 2 m rise blocks a path that clim
   assert.deepEqual(pathHits(fence, ["F", "F"], [edge], flat), []); // knee 1, head 2: under it
   assert.deepEqual(pathHits(fence, ["F", "F"], [edge], (x) => (x >= 4 ? 2 : 0)).map((h) => h.h), [1]); // knee at 3
 });
+
+test("pathHits runs a bridge-deck edge straight between its node heights, over a wall below the deck", () => {
+  const low = wall(4); // y 0-4 under a deck at 6
+  assert.deepEqual(pathHits(low, ["W", "W"], [{ ...edge, ya: 6, yb: 6 }], flat), []);
+  assert.deepEqual(pathHits(low, ["W", "W"], [{ ...edge, yb: 6 }], flat).map((h) => h.h), [1]); // ramp: 3 at the wall, knee 4
+});
