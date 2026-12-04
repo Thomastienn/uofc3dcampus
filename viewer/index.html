@@ -24,9 +24,11 @@
       #boot, #boot * { box-sizing: border-box; } /* before the overlay's reset arrives */
       #boot[data-leaving] { opacity: 0; pointer-events: none; }
       .boot-panel { display: grid; justify-items: center; gap: 16px; width: min(280px, 100%); text-align: center; }
-      .boot-spin { width: 32px; height: 32px; border: 3px solid rgb(255 255 255 / 0.25); border-top-color: #fff; border-radius: 50%; animation: boot-spin 800ms linear infinite; }
-      .boot-bar { width: 100%; height: 2px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
-      .boot-bar div { height: 100%; width: 0; background: #fff; transition: width 300ms ease-out; }
+      /* copies of Astryx Spinner (xl, onMedia) and ProgressBar: the real ones live in the overlay chunk, too late for this screen */
+      .boot-spin { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 4px; animation: boot-spin 525ms linear infinite; }
+      .boot-spin circle:first-child { stroke-opacity: 0.3; }
+      .boot-bar { width: 100%; height: 8px; border-radius: 9999px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
+      .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #fff; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); }
       .boot-tip { margin: 0; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); text-wrap: pretty; }
       @keyframes boot-spin { to { rotate: 1turn; } }
       @media (prefers-reduced-motion: reduce) {
@@ -38,7 +40,7 @@
     <div id="app"></div>
     <div id="boot">
       <div class="boot-panel" role="progressbar" aria-label="Loading the campus">
-        <span class="boot-spin"></span>
+        <svg class="boot-spin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" /><circle cx="18" cy="18" r="14" stroke-dasharray="33 88" /></svg>
         <div class="boot-bar"><div></div></div>
         <p class="boot-tip"></p>
       </div>
