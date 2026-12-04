@@ -14,6 +14,7 @@ import type { Stage } from "../stage";
 import type { PoiRef } from "../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { lotRef, searchable, stationRef, stopRef } from "./poi";
+import { ladder, treeBatch } from "./treeBatch";
 import { hash, pickTree, type Variant } from "./variants";
 
 /** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
@@ -86,8 +87,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
   const placed = new Map<string, THREE.InstancedMesh[]>();
   /** A kind at the level's tier (models.ts lists the _md/_lo tiers): its one mesh with the node transform baked in. */
-  const model = async (url: string) => {
-    const root = await loadGlb(tierUrl(url, level(), tiers));
+  const model = async (url: string, l = level()) => {
+    const root = await loadGlb(tierUrl(url, l, tiers));
     const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
     root.updateMatrixWorld();
     // its own copy of the shared material, so life/ can sway trees or wave flags without moving the buildings that share it
@@ -129,18 +130,38 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const by = new Map<Variant, A[]>();
     for (const a of at) {
       const v = pickTree(kinds, a.x, a.z, a.want);
-      by.get(v)?.push(a) ?? by.set(v, [a]); // push: 18k LiDAR trees make copying the list quadratic
+      by.get(v)?.push(a) ?? by.set(v, [a]);
     }
     await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size)));
   };
   const trees = Array.from({ length: head.trees.length / 4 }, (_, i) =>
     ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
+  /** Trees (treeBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change.
+   *  A LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size. */
+  let forest: THREE.BatchedMesh | undefined;
+  const plant = async () => {
+    if (!trees.length) return;
+    const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
+    const steps = ladder(level());
+    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l)))));
+    const index = new Map(kinds.map((v, i) => [v, i]));
+    const b = treeBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, trees.map(({ x, z, h, want }) => {
+      const v = pickTree(kinds, x, z, want);
+      const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
+      // on the grass: a trunk sinks into paving unseen
+      return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.grass.y, z, turn: hash(x, z, 1) * 6.28,
+        size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
+    }), steps);
+    for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
+    if (forest) ground.remove(forest), forest.dispose();
+    ground.add((forest = b));
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   await Promise.all([
-    // most trees and cars stand on OSM fills, not plans: on the grass (a trunk sinks into paving unseen) and the lot's parking fill
-    // a LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size
-    family("_trees", trees, ({ scale: [lo, hi] = [1, 1], h: H = 0 }, { x, z, h }) =>
-      ({ x, z, turn: hash(x, z, 1) * 6.28, size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo), y: MAP_KINDS.grass.y }), WIDE_CELL),
+    // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill
+    plant().catch((e) => console.warn("no trees", e)),
     // osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
     // The body is near-white, so the instance colour paints it; kinds without paints keep their own livery
     family("_vehicles", xz(head.cars, 3), ({ paints }, a) => ({ ...a, turn: a.turn + Math.PI / 2, y: MAP_KINDS.parking.y,
@@ -161,6 +182,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   redraw();
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
   onLevel(() => {
+    plant().catch((e) => console.warn("no trees", e));
     for (const [url, ims] of placed)
       model(url).then(({ geo, mat }) => {
         const old = ims[0].geometry;

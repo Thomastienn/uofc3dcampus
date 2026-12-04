@@ -78,6 +78,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           What you search, the routes you ask for, your device type and, only on campus, where you are to within 50 m. No name, IP address or exact location. Kept 90 days, used only to improve the map.
         </Text>
       </Section>
+      <Section title="About">
+        <Text type="supporting" color="secondary">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</Text>
+      </Section>
       <Section title="Data credits">
         <Text type="supporting" color="secondary">Map data</Text>
         {MAP_CREDITS.map(credit)}

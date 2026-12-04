@@ -31,11 +31,11 @@ const MB = 2 ** 20;
 interface Part { mat: string; len: number; col?: number; n?: number }
 
 /** map/dressing.ts instances a family's kind (picked by weight from each position) once per WIDE_CELL square it has copies in. */
-function kindSquares(family: string, flat: number[], n: number, wants: string[] = []) {
+function kindSquares(family: string, flat: number[], n: number) {
   const kinds: Variant[] = JSON.parse(readFileSync(`${DATA}models/${family}/variants.json`, "utf8"));
   return new Set(Array.from({ length: flat.length / n }, (_, i) => {
     const [x, z] = [flat[n * i], flat[n * i + 1]];
-    return pickTree(kinds, x, z, wants[flat[n * i + 3]]).kind + cell(x, z, WIDE_CELL); // trees: [x, z, h, kind index]
+    return pickTree(kinds, x, z).kind + cell(x, z, WIDE_CELL);
   })).size;
 }
 
@@ -51,7 +51,7 @@ function campus() {
     const buf = gunzipSync(gz);
     // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
     const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
-    if (head.trees) drawCalls += kindSquares("_trees", head.trees, 4, head.treeKinds);
+    if (head.trees) drawCalls++; // map/treeBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls += kindSquares("_vehicles", head.cars, 3);
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
     if (head.props) drawCalls += Object.keys(head.props).length; // street furniture: one instanced mesh per kind
@@ -90,7 +90,8 @@ function campus() {
   const lighter = new Set(tiers); // a _md/_lo tier is fetched instead of its high model, never with it
   for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
     const st = statSync(DATA + "models/" + f);
-    if (st.isFile() && !lighter.has("/models/" + f)) download += st.size;
+    // trees fetch every tier at or under the level's (map/treeBatch.ts picks one per tree by distance)
+    if (st.isFile() && (!lighter.has("/models/" + f) || f.startsWith("_trees"))) download += st.size;
   }
   // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
