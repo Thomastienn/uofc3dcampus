@@ -88,14 +88,14 @@ def tower(B, rng):
 # from its base down to the sidewalk, and a low mound lies in front of the glass east of it.
 # West of the block: canopy walk (models/STR_EEEL_ARCHES).
 BX0, BX1, BY = -33.0, -10.5, 20.5
-BRICK, GRASS = (0.30, 0.34, 0.42), (0.36, 0.46, 0.27)
+BRICK, GRASS = (0.32, 0.40, 0.55), (0.36, 0.46, 0.27)
 
 
 def north(B):
     ws = mk.walls(B, [(BX0, Y1), (BX1, Y1), (BX1, BY), (BX0, BY)])
     for W in ws[1:]:                                       # south side is inside the tower
         W.quad(0, None, ZP, 7.0, "brick_buff", stack=True, tint=BRICK)
-    ws[2].quad(19.0, 21.5, 0.5, 6.3, "glass_pale", off=0.05)    # glass slot at the NW corner
+    ws[2].quad(19.7, 21.9, 0.9, 6.2, "glass_pale", off=0.05)    # glass slot ~0.6 m from the NW corner
     B.poly([(BX0, Y1), (BX1, Y1), (BX1, BY), (BX0, BY)], 7.0, "concrete")
 
     def face(pts, facing):

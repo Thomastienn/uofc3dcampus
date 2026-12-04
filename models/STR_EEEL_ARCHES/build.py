@@ -23,8 +23,9 @@ ORIGIN = (51.08075, -114.12992)
 SPAN, RISE, THICK = 4.7, 1.4, 0.62
 R = ((SPAN / 2) ** 2 + RISE ** 2) / (2 * RISE)
 ZC = RISE - R
-# east foot x, south face y [seen]: three staggered north of the shared street, two further east (rougher fit)
-ARCHES = ((0.05, -0.30), (1.9, 1.28), (-0.5, 3.15), (22.1, -1.35), (20.5, 0.35))
+# east foot x, south face y [seen; sat + LiDAR]: three staggered north of the shared street, two further east
+# (east pair placed from the LiDAR hump at x 17-24 and the satellite, about 1 m)
+ARCHES = ((0.05, -0.30), (1.9, 1.28), (-0.5, 3.15), (23.3, -1.35), (21.7, 0.35))
 SLATE, DARK, TAN, RUST = (0.45, 0.51, 0.53), (0.16, 0.17, 0.17), (0.50, 0.45, 0.36), (0.42, 0.30, 0.20)
 # canopy walk on the north side [seen, Look Around 2025]: thin white roof with wood soffit on white
 # square posts, a glazed one-storey room under it, a two-tier light stone plinth (dark top course)
@@ -117,7 +118,7 @@ def build(B):
 def main(render=True):
     return od.pipeline(
         CODE, HERE, ORIGIN, "node/10139147845", build, TOP,
-        {"overview": ((16.0, -18.0, 8.0), (3.0, 2.0, 0.5), 35.0), "arches": ((6.5, 0.2, 1.6), (-1.0, 1.6, 0.3), 22.0), "canopy": ((-6.0, 80.0, 0.8), (-6.0, 57.0, 1.5), 40.0), "canopy_w": ((-34.0, 67.0, 0.6), (-16.0, 58.0, 1.0), 35.0)},
+        {"overview": ((16.0, -18.0, 8.0), (3.0, 2.0, 0.5), 35.0), "arches": ((2.8, 0.9, 2.0), (-6.0, 1.0, -0.9), 12.0), "canopy": ((-5.6, 70.0, 1.3), (-3.0, 50.0, 3.6), 17.0), "canopy_w": ((-16.0, 64.5, 1.0), (-40.0, 61.0, 0.6), 16.0)},
         {"name": "EEEL stone arches and north canopy walkway", "osm_ways": {"canopy": "way/1041852407"},
          "note": "measured from Apple Look Around (view only) and LiDAR, about 0.5 m; roof beams and door detail not modelled"},
         render=render)

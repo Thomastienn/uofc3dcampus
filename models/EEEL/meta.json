@@ -6,8 +6,8 @@
   ],
   "height_m": 32.0,
   "triangles": 285,
-  "bytes": 8004,
-  "bytes_with_texture": 168136,
+  "bytes": 8024,
+  "bytes_with_texture": 168156,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "EEEL_md.glb",
       "triangles": 285,
-      "bytes": 8012,
-      "bytes_with_texture": 168144,
+      "bytes": 8032,
+      "bytes_with_texture": 168164,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "EEEL_lo.glb",
       "triangles": 285,
-      "bytes": 8012,
-      "bytes_with_texture": 168144,
+      "bytes": 8032,
+      "bytes_with_texture": 168164,
       "draw_calls": 1,
       "materials": 1
     }
