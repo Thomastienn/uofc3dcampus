@@ -43,7 +43,8 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
   };
-  if (on) m.defines = { LIT: "" };
+  m.defines = { GROUND: "" }; // GROUND on every level (snow.ts plows by it), LIT on high only
+  if (on) m.defines.LIT = "";
   lit.push(m);
   return surface(m);
 }
@@ -52,8 +53,8 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
 export function lightGround(high: boolean) {
   on = high;
   for (const m of lit) {
-    if (on) m.defines = { LIT: "" };
-    else delete m.defines?.LIT;
+    if (on) m.defines!.LIT = "";
+    else delete m.defines!.LIT;
     m.needsUpdate = true;
   }
 }
