@@ -312,6 +312,7 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
+  avoidAhead: () => walker.current && route.avoidAhead(walker.current),
   setRoutePrefs: (p, pace) => {
     const was = ui.get(); // a slider drag sends many: count a change of preset or pace once
     if (presetOf(p) !== presetOf(was.prefs) || pace !== was.pace) stat("prefs", { prefs: presetOf(p), pace });

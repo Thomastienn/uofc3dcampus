@@ -18,6 +18,9 @@ const base = (e: NavEdge) =>
 
 /** Rooms on Never cost this much more, not Infinity: a quarter of rooms open only off another room, so must stay reachable. */
 export const NEVER_ROOMS = 100;
+/** Metres added to each edge of a stretch the user said is blocked or unsafe, flat so short edges cost as much as long ones;
+ *  not Infinity, so when it is the only way there is still a route. */
+export const AVOID = 10_000;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, outdoor: boolean, room: boolean, p: Prefs): number {
@@ -61,7 +64,8 @@ export function navigator(nav: NavGraph) {
       });
     return best;
   };
-  return (from: Place, to: Place, prefs: Prefs): { meters: number; outside: number; stairs: number; cost: number; nodes: NavNode[] } | null => {
+  /** avoid: node ids; an edge with both ends in it costs AVOID more (raising costs keeps the landmarks exact). */
+  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
     const { g: pg, lm } = priced(prefs);
@@ -74,6 +78,11 @@ export function navigator(nav: NavGraph) {
           w[k] = c;
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c;
         }
+    if (avoid?.size)
+      for (let k = 0; k < w.length; k++) {
+        const i = pg.id[k];
+        if (avoid.has(nav.edges[i].from) && avoid.has(nav.edges[i].to)) w[k] += AVOID;
+      }
     const r = route({ ...pg, w }, lm, s, t);
     if (!r) return null;
     let meters = 0, outside = 0, stairs = 0;

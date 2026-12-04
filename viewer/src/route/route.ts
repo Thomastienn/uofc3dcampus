@@ -6,9 +6,10 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { ui, type Spot } from "../ui/store";
+import { spotName, ui, type Spot } from "../ui/store";
 import { merge, navigator, type Place, type Prefs } from "./nav";
 import { ALTERNATIVES, harder, readRoute, ROUTE_KEY, type Pace } from "./prefs";
+import type { Track } from "./walk";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
@@ -16,6 +17,7 @@ export const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
 const ROUTE_Y = 0.5; // above the nav overlay
+const AVOID_M = 40; // "Avoid this way" avoids this much of the route ahead of the walker
 
 /** What a route hands on: its walk-through, and the map's selection and camera. */
 interface RouteHooks {
@@ -38,6 +40,9 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
   /** Drop the route line and its walk: back to the plain map. */
   const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), hooks.endWalk(), redraw());
   let routeToken = 0;
+  /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
+  const avoid = new Set<string>();
+  let avoidTo = "";
 
   /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
   function navPlace(s: Spot): Place | null {
@@ -48,6 +53,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
 
   async function routeTo(fromRef: Spot, toRef: Spot) {
     const t = ++routeToken;
+    if (spotName(toRef) !== avoidTo) avoid.clear(), (avoidTo = spotName(toRef));
     dropRoute();
     const a = navPlace(fromRef), z = navPlace(toRef);
     const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
@@ -57,7 +63,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const prefs = ui.get().prefs;
     try {
       find = await campusFinder();
-      found = find(a, z, prefs);
+      found = find(a, z, prefs, avoid);
     } catch (e) {
       console.error(e);
       if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
@@ -74,7 +80,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
     // the same route avoiding one more thing hard, offered when it really avoids more of it
     const alts = ALTERNATIVES.flatMap(({ label, key }) => {
-      const p = harder(prefs, key), r = p && find(a, z, p);
+      const p = harder(prefs, key), r = p && find(a, z, p, avoid);
       const better = r && (key === "outdoor" ? r.outside < found.outside - 20 : r.stairs < found.stairs);
       return better ? [{ label, prefs: p, meters: r.meters, outside: r.outside, stairs: r.stairs }] : [];
     });
@@ -105,7 +111,17 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
       if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.to);
     },
     /** Drop the route and its readout. */
-    clear: () => (dropRoute(), ui.set({ route: null })),
+    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),
+    /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there. */
+    avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
+      const r = ui.get().route;
+      if (!r || r.busy) return;
+      const { i, p } = w.track.at(w.s);
+      // at least one edge, even when the next node is farther than AVOID_M
+      for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) avoid.add(w.nodes[k].id);
+      const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
+      routeTo(w.s < 1 ? r.from : { kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, r.to);
+    },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     /** Route line again at the current floor spacing (a scale would also stretch the ground heights). */
