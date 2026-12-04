@@ -23,6 +23,7 @@ export function light(t: number, off: number, ns: boolean) {
 }
 
 const o = [0, 0, 0, 0], q = [0, 0, 0, 0];
+const NONE: Car[] = [];
 function pose(g: Graph, c: Car) {
   const E = g.edges[c.e], off = E.lanes[c.lane % E.lanes.length];
   sample(E.p, c.s, o);
@@ -39,7 +40,13 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
   const grid = new Map<number, Car[]>(), key = (x: number, z: number) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
   const put = (c: Car) => grid.get(key(c.x, c.z))?.push(c) ?? grid.set(key(c.x, c.z), [c]);
   for (const c of cars) if (c.e >= 0) (pose(g, c), put(c));
-  const near = (x: number, z: number) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((j) => grid.get(key(x + i * CELL, z + j * CELL)) ?? []));
+  // one list reused for every search (each caller is done with it before the next): this runs per car per frame
+  const found: Car[] = [];
+  const near = (x: number, z: number) => {
+    found.length = 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of grid.get(key(x + i * CELL, z + j * CELL)) ?? NONE) found.push(b);
+    return found;
+  };
   for (const c of cars) {
     if (c.e < 0) {
       if (c.rank < level && enter(g, c, near, rnd)) put(c); // in the grid now, so a second car waits its turn

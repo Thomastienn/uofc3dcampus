@@ -22,8 +22,10 @@ export interface Part {
   s: number[];
 }
 
-/** A floor in a building .bin header: the baked floor with its plan and shell as parts. */
-export type BinFloor = Omit<BakedFloor, "plan" | "shell"> & { parts: Part[] };
+/** A floor in a building .bin header: the baked floor without its geometry. */
+export type BinFloor = Omit<BakedFloor, "plan" | "shell">;
+/** Header of <ID>.floors.bin: each floor's plan and shell as parts, in the order of the building's floors. */
+export interface FloorParts { floors: { parts: Part[] }[] }
 
 const wide = (len: number) => len / 3 > 65535; // uint16 index 65535 is WebGL2's primitive restart
 

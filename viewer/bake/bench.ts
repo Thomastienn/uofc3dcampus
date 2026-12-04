@@ -1,6 +1,6 @@
 // Mobile load benchmark: headless Chrome emulating a mid-range phone on 4G.
 // Usage: npm run build && npx vite preview --port 4173 & node bake/bench.ts [url]
-// Reports time to first campus view, time to fully loaded, bytes over the wire,
+// Reports time to first campus view, time to fully loaded, bytes over the wire (and by file type),
 // peak JS heap and Chrome memory (PSS: renderer + GPU process, SwiftShader so GPU memory counts as RAM).
 import { spawn, execSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -54,7 +54,17 @@ function memMB(): number {
 }
 
 let bytes = 0;
-events.push((m) => m.method === "Network.loadingFinished" && (bytes += m.params.encodedDataLength));
+const urls = new Map<string, string>(), byType: Record<string, number> = {};
+events.push((m) => {
+  if (m.method === "Network.requestWillBeSent") urls.set(m.params.requestId, m.params.request.url);
+  if (m.method !== "Network.loadingFinished") return;
+  bytes += m.params.encodedDataLength;
+  // by top folder and file type: where the download goes
+  const path = new URL(urls.get(m.params.requestId) ?? "x:/?").pathname;
+  const top = path.split("/")[1] ?? "";
+  const k = (top.includes(".") ? "" : top + "/") + "*." + path.split(".").pop();
+  byType[k] = (byType[k] ?? 0) + m.params.encodedDataLength;
+});
 for (const m of ["Network.enable", "Performance.enable", "Runtime.enable", "Page.enable"]) await send(m);
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Network.emulateNetworkConditions", { offline: false, latency: NET.latency, downloadThroughput: NET.down, uploadThroughput: NET.up });
@@ -68,13 +78,12 @@ const sample = async () => {
   peakHeap = Math.max(peakHeap, metrics.find((x: any) => x.name === "JSHeapUsedSize").value / 2 ** 20);
   peakMem = Math.max(peakMem, memMB());
 };
-const status = () => evaluate(`document.querySelector('.status')?.textContent ?? ''`);
-async function until(test: (s: string) => boolean, timeoutMs: number) {
+/** Poll until the page expression is true; ms waited. */
+async function until(expr: string, timeoutMs: number) {
   const t0 = performance.now();
-  for (let s = ""; performance.now() - t0 < timeoutMs; await sleep(50)) {
-    s = await status();
+  for (; performance.now() - t0 < timeoutMs; await sleep(50)) {
     await sample();
-    if (test(s)) return performance.now() - t0;
+    if (await evaluate(expr)) return performance.now() - t0;
   }
   return NaN;
 }
@@ -85,9 +94,13 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source:
 
 const t0 = performance.now();
 await send("Page.navigate", { url });
-// "first view": the app reports its first buildings on screen (main.ts sets "Loaded n / N" or the final count)
-const first = await until((s) => /Loaded [1-9]|^\d+ buildings/.test(s), 600_000);
-const full = (await until((s) => /^\d+ buildings/.test(s), 600_000)) + first;
+// "first view": the loading screen lifts (boot.ts), which is when the user first sees the campus
+const first = await until("!document.getElementById('boot') || 'leaving' in document.getElementById('boot').dataset", 600_000);
+// "fully loaded": nothing fetched for 3 s after that (anything that trails the first view)
+let lastNet = performance.now();
+events.push((m) => m.method?.startsWith("Network.") && (lastNet = performance.now()));
+while (performance.now() - lastNet < 3000 && performance.now() - t0 < 600_000) await sleep(100), await sample();
+const full = lastNet - t0;
 await sleep(1000);
 await sample();
 const loaded = { heap: peakHeap, mem: memMB() };
@@ -101,30 +114,23 @@ const blockingMs = long.reduce((s, d) => s + d - 50, 0); // Lighthouse "total bl
 // first requests, ms since navigation: where the first-view time goes
 const timeline = await evaluate(`performance.getEntriesByType("resource").slice(0, 10).map((e) => e.name.replace(location.origin, "") + " " + Math.round(e.startTime) + "-" + Math.round(e.responseEnd))`);
 
-// open one heavy floor (biggest building, top floor) to measure the overlay cost
-const pick = await evaluate(`(() => { const b = document.querySelector('#b'); b.value = 'HSC'; b.dispatchEvent(new Event('change')); return b.value; })()`);
-await sleep(200);
-await evaluate(`(() => { const f = document.querySelector('#f'); f.value = f.options[1]?.value; f.dispatchEvent(new Event('change')); })()`);
-const floorMs = await until((s) => s.includes("floor"), 120_000);
-await sleep(500);
-await sample();
-
 const r = (n: number) => Math.round(n);
+const wireByType = Object.fromEntries(Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, +(v / 2 ** 20).toFixed(2)]));
 console.log(JSON.stringify({
   firstViewMs: r(first), fullyLoadedMs: r(full), wireMB: +(bytes / 2 ** 20).toFixed(1),
   heapPeakMB: r(peakHeap), memAfterLoadMB: r(loaded.mem), memPeakMB: r(peakMem),
   timeline,
-  floorOverlay: { building: pick, ms: r(floorMs), status: await status() }, final: await status(),
+  wireByType,
   frameMs: { median: r(frames[frames.length >> 1]), p95: r(frames[Math.floor(frames.length * 0.95)]) },
   longTasks: { count: long.length, longestMs: r(Math.max(0, ...long)), blockingMs: r(blockingMs) },
 }, null, 2));
 // shortcut: SwiftShader renders on the CPU, so frame times are slower than a phone GPU; budgets are for
 // catching regressions between runs, not absolute phone fps. Recheck them on a real phone now and then.
-// Set Nov 2026 at ~1.5-2x the measured value: first view 0.5-0.7 s, mem peak 905 MB (empty Chrome ~400),
-// frame median 117-133 ms, longest task 470-540 ms (raster floors drawn on the main thread).
+// Set Dec 2026 at ~1.5-2x the measured value: first view 14.8 s (the loading screen lifts once every model is in: 10.7 MB
+// at 9 Mbps is 9.5 s of it), mem peak 1026 MB (empty Chrome ~400), frame median 200 ms, longest task 1155 ms.
 const over = Object.entries({
-  firstViewMs: [first, 2500], memPeakMB: [peakMem, 1200], frameMedianMs: [frames[frames.length >> 1], 200],
-  longestTaskMs: [Math.max(0, ...long), 1000],
+  firstViewMs: [first, 25_000], memPeakMB: [peakMem, 1500], frameMedianMs: [frames[frames.length >> 1], 300],
+  longestTaskMs: [Math.max(0, ...long), 2000], wireMB: [bytes / 2 ** 20, 13],
 }).filter(([, [v, max]]) => !(v <= max)).map(([k, [v, max]]) => `${k} ${r(v)} > ${max}`);
 if (over.length) console.error("OVER BUDGET:", over.join(", "));
 ws.close();

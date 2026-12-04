@@ -275,7 +275,7 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
-        const moves = moving();
+        const moves = moving(), asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         if (moves) {
           sceneT += Math.min(ms, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, ms / 1000);
@@ -290,6 +290,7 @@ export function stage(app: HTMLElement) {
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         frame.render(level === "high");
+        if (!asked) return; // wind, water and traffic move no tag: skip laying out hundreds of them every frame
         labelCamera.copy(camera, false).updateProjectionMatrix();
         labels.render(scene, labelCamera);
         declutter();

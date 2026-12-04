@@ -40,19 +40,22 @@ function campus() {
     download += gz.length;
     const buf = gunzipSync(gz);
     // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
-    const head: { ground: Part[]; floors?: { parts: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    // a building is two files: <ID>.bin (ground, no parts on its floors) and <ID>.floors.bin (the floors' parts, fetched when it
+    // opens). Both count: this is the worst case, every building opened in one visit
+    const head: { ground?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
     if (head.trees) drawCalls++; // map/ground/tierBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls++; // and every parked car in another
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
     if (head.props) drawCalls += Object.keys(head.props).length; // street furniture: one instanced mesh per kind
-    const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts);
-    for (const p of [...head.ground, ...floorParts]) {
+    const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts ?? []);
+    const ground = head.ground ?? [];
+    for (const p of [...ground, ...floorParts]) {
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
       // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
       geometry += wall ? p.len * 3 * 2 + p.len * 3 * 4 : p.len * 2;
       if (p.col !== undefined) geometry += p.len;
     }
-    for (const p of head.ground) {
+    for (const p of ground) {
       drawCalls++;
       if (p.n) geometry += indexBytes(p.n, p.len / 3);
     }

@@ -14,7 +14,8 @@ noise.minFilter = THREE.LinearMipmapLinearFilter;
 noise.generateMipmaps = true;
 noise.needsUpdate = true;
 /** The noise value a share q of the texture lies under, for thresholds that cover a known share. */
-export const noiseAt = (q: number) => quantile(values, q).toFixed(3);
+export const noiseAt = (q: number) => cuts.get(q) ?? cuts.set(q, quantile(values, q).toFixed(3)).get(q)!;
+const cuts = new Map<number, string>(); // quantile sorts the texture, and shaders ask on every compile
 
 /** The model-to-world matrix of this copy, inside main() after batching_vertex: the instance's or batch entry's, else identity. */
 export const INSTANCE = `

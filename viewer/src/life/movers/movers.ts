@@ -1,6 +1,8 @@
 // What the moving things (train.ts, traffic.ts, birds.ts) share: a group shown only while they move, and their models.
 import * as THREE from "three";
 import { loadGlb } from "../../campus/exterior";
+import { reflectSky } from "../../sky";
+import { surface } from "../hooks";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 
@@ -27,7 +29,9 @@ export async function glbMesh(url: string) {
   const root = await loadGlb(url);
   const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
   root.updateMatrixWorld();
-  return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: one.material as THREE.Material };
+  // its own copy of the shared material: an instanced mesh on the buildings' material makes three look the shader up again
+  // on every switch between the two, every frame
+  return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: surface(reflectSky((one.material as THREE.Material).clone())) };
 }
 
 /** An instanced mesh of movers: no shadows (the shadow map is static) and never culled (its instances move off any fixed bounds). */

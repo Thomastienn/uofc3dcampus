@@ -5,7 +5,6 @@ import type { BinFloor } from "../bin";
 import { toWorld, type Xform } from "../geometry";
 import { phone, type Stage } from "../stage";
 import { drawFloor } from "./drawFloor";
-import { pool } from "./load";
 import type { BuiltFloor } from "./scene";
 
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
@@ -39,18 +38,13 @@ export function floorPlans({ renderer, redraw }: Stage) {
     return m;
   }
 
-  /** Raster-only floors, drawn after all vector geometry is in so they do not delay the first view. */
-  const rasterJobs: (() => Promise<unknown>)[] = [];
   let overlay: THREE.Mesh | null = null;
   let token = 0;
 
   return {
-    /** Queue the render of a raster-only floor into its group fg. */
-    raster(fg: THREE.Group, f: Pick<BinFloor, "id" | "x" | "region">) {
-      rasterJobs.push(() => rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)));
-    },
-    /** Draw the queued raster floors. */
-    loadRasters: () => pool(rasterJobs, 2),
+    /** Load a raster-only floor's image into its group fg. */
+    raster: (fg: THREE.Group, f: Pick<BinFloor, "id" | "x" | "region">) =>
+      rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)),
     /** Drop the shown plan overlay; a draw still rendering is cancelled. */
     clear() {
       ++token;

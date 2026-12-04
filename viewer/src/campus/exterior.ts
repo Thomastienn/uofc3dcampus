@@ -63,14 +63,19 @@ async function loadExterior(m: BuildingModel, url: string): Promise<THREE.Object
 /** Load a .glb that is not a building (the train, interior props). */
 export const loadGlb = load;
 
+/** Each material's own map and vertex colours, for setTextures to bring back. Not in userData: Material.clone() serialises
+ *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */
+const textured = new WeakMap<THREE.Material, { map: THREE.Texture | null; vertexColors: boolean }>();
+
 /** Show or hide the trim texture and vertex colours on one exterior (off: plain material colour). */
 function setTextures(root: THREE.Object3D, on: boolean) {
   root.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
     if (!m?.isMeshStandardMaterial) return;
-    if (!("map" in m.userData)) Object.assign(m.userData, { map: m.map, vertexColors: m.vertexColors });
-    m.map = on ? m.userData.map : null;
-    m.vertexColors = on && m.userData.vertexColors; // TFDL is coloured by vertex colours, not the trim
+    const own = textured.get(m) ?? textured.set(m, { map: m.map, vertexColors: m.vertexColors }).get(m)!;
+    const map = on ? own.map : null, vertexColors = on && own.vertexColors; // TFDL is coloured by vertex colours, not the trim
+    if (m.map === map && m.vertexColors === vertexColors) return; // materials are shared: most models change nothing
+    Object.assign(m, { map, vertexColors });
     m.needsUpdate = true; // USE_MAP is a shader define, so the program must recompile
   });
 }
@@ -97,6 +102,8 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       setTextures(o, textures());
       o.traverse((c) => (c.castShadow = c.receiveShadow = true));
+      // placed for good: compose each matrix once, not on every frame
+      o.traverse((c) => (c.updateMatrix(), (c.matrixAutoUpdate = false)));
       if (old) scene.remove(old), old.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // materials are shared, kept
       all.set(m.code, o);
       scene.add(o);
@@ -122,7 +129,7 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
-      const loaded = pool(models.map((m) => () => place(m)), 2)
+      const loaded = pool(models.map((m) => () => place(m)), 6) // as many as the connections; the loading screen covers the map meanwhile
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);
       // a level change (Auto step-down, the Settings choice) swaps each model not at its tier: after loading, one pass at a time,

@@ -1,4 +1,4 @@
-// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin) and per-floor plan
+// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and per-floor plan
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
 // Run after build_layout.py: node bake/bake.ts [--strict] (--strict: fail if data/graph/ is stale, else warn)
@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
-import { binWriter, type BinFloor, type Part } from "../src/bin.ts";
+import { binWriter, type BinFloor, type FloorParts, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
@@ -106,14 +106,18 @@ for (const b of entries) {
   const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   const base = land.base(b.id);
   if (base !== undefined) onLand(ground, blocks, base); // no measured base (sites past the grid): no pad, ground stays flat
-  const { parts, pack } = batchWriter();
+  // two files: the ground pad and the floors' facts (rooms, heights) load with the campus; the floors' geometry (most of the
+  // bytes) only when the building opens, as its exterior model hides it until then (campus/load.ts)
+  const { parts, pack } = batchWriter(), inside = batchWriter();
   const header: { ground: Part[]; floors: BinFloor[] } = {
     ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
-    floors: floors.map(({ plan, shell, ...f }) => ({ ...f, parts: [...parts(plan, "wall"), ...parts(shell, "shell", "shell")] })),
+    floors: floors.map(({ plan, shell, ...f }) => f),
   };
-  const gz = pack(header);
+  const floorParts: FloorParts = { floors: floors.map(({ plan, shell }) => ({ parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };
+  const gz = pack(header), gzFloors = inside.pack(floorParts);
   write(`bin/${b.id}.bin`, gz);
-  total += gz.length;
+  write(`bin/${b.id}.floors.bin`, gzFloors);
+  total += gz.length + gzFloors.length;
 
   // doors come from the graph (rebuilt above when stale)
   const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? read(`graph/${b.id}.json`) : null;
@@ -129,7 +133,7 @@ for (const b of entries) {
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
   }
-  console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", props, "props");
+  console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
 const propsJson = JSON.stringify(allProps);
