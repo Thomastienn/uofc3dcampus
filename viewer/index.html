@@ -8,33 +8,91 @@
     <link rel="preload" href="/campus.json" as="fetch" crossorigin />
     <link rel="preload" href="/layout.json" as="fetch" crossorigin />
     <style>
-      /* loading screen: blurs and blocks the map from the first paint; ui/Loader.tsx draws its card in here and removes it */
+      /* loading screen, plain HTML so it paints with the page: blurs and blocks the app until src/boot.ts lifts it */
       #boot {
+        --accent: #c2410c;
         position: fixed;
         inset: 0;
         z-index: 2;
         display: grid;
         place-items: center;
-        padding: 1rem;
-        background: rgb(255 255 255 / 0.55);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+        padding: 16px;
+        font: 400 14px/1.45 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #111;
+        background: rgb(255 255 255 / 0.6);
+        -webkit-backdrop-filter: blur(12px) saturate(0.8);
+        backdrop-filter: blur(12px) saturate(0.8);
+        transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
       }
+      #boot, #boot * { box-sizing: border-box; } /* before the overlay's reset arrives */
       #boot[data-leaving] {
         opacity: 0;
+        -webkit-backdrop-filter: blur(0);
+        backdrop-filter: blur(0);
         pointer-events: none;
       }
+      .boot-panel {
+        width: min(352px, 100%);
+        padding: 12px 12px 16px;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(40 30 20 / 0.18);
+        transition: scale 500ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #boot[data-leaving] .boot-panel { scale: 0.97; }
+      .boot-map { display: block; width: 100%; height: auto; border-radius: 12px; background: #eef1ea; }
+      .boot-map * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      /* building footprints: dashed until the route passes them, then solid; in the models phase they rise */
+      .boot-map rect {
+        fill: rgb(255 255 255 / 0);
+        stroke: #c5cabf;
+        stroke-width: 1.25;
+        stroke-dasharray: 3 3;
+        transition: fill 300ms, stroke-dasharray 300ms, translate 600ms cubic-bezier(0.34, 1.4, 0.64, 1), filter 600ms;
+        transition-delay: 0ms, 0ms, var(--d), var(--d);
+      }
+      .boot-map rect.lit { fill: #fff; stroke-dasharray: none; }
+      #boot[data-phase="models"] .boot-map rect { translate: 0 -3px; filter: drop-shadow(0 3px 1.5px rgb(60 70 50 / 0.28)); }
+      .boot-track { stroke: #ebcdc3; stroke-width: 2.5; stroke-dasharray: 1.5 5; animation: boot-march 900ms linear infinite; }
+      .boot-line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+      .boot-start { fill: #fff !important; stroke: var(--accent); stroke-width: 2.5; }
+      .boot-end { fill: var(--accent) !important; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3)); }
+      .boot-row { display: flex; align-items: baseline; gap: 8px; margin: 14px 4px 0; }
+      .boot-label { flex: 1; font-size: 15px; font-weight: 600; }
+      .boot-count { color: #474747; font-variant-numeric: tabular-nums; }
+      .boot-tip { display: flex; gap: 8px; margin: 8px 4px 0; min-height: 2.9em; color: #474747; text-wrap: pretty; }
+      .boot-tip svg { flex: none; width: 16px; height: 16px; margin-top: 0.15em; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      @keyframes boot-march { to { stroke-dashoffset: -6.5; } }
       @media (prefers-reduced-motion: reduce) {
-        #boot {
-          transition: none;
-        }
+        #boot, #boot * { transition: none !important; animation: none !important; }
       }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div id="boot"></div>
+    <div id="boot" data-phase="buildings">
+      <div class="boot-panel" role="progressbar" aria-label="Loading the campus">
+        <svg class="boot-map" viewBox="0 0 320 112" aria-hidden="true">
+          <rect x="22" y="18" width="52" height="30" rx="3" style="--d:0ms" data-at="0.12" />
+          <rect x="22" y="64" width="40" height="30" rx="3" style="--d:60ms" data-at="0.10" />
+          <rect x="96" y="14" width="44" height="40" rx="3" style="--d:120ms" data-at="0.36" />
+          <rect x="104" y="70" width="54" height="26" rx="3" style="--d:180ms" data-at="0.41" />
+          <rect x="168" y="16" width="60" height="30" rx="3" style="--d:240ms" data-at="0.63" />
+          <rect x="186" y="62" width="40" height="34" rx="3" style="--d:300ms" data-at="0.66" />
+          <rect x="250" y="22" width="48" height="28" rx="3" style="--d:360ms" data-at="0.89" />
+          <rect x="246" y="70" width="52" height="26" rx="3" style="--d:420ms" data-at="0.88" />
+          <path class="boot-track" d="M12 56H86V62H164V54H238V60H304" />
+          <path class="boot-line" d="M12 56H86V62H164V54H238V60H304" pathLength="1" />
+          <circle class="boot-start" cx="12" cy="56" r="4.5" />
+          <circle class="boot-end" cx="304" cy="60" r="6" />
+        </svg>
+        <div class="boot-row"><span class="boot-label">Loading campus</span><span class="boot-count"></span></div>
+        <p class="boot-tip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>
+          <span></span>
+        </p>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
     <!-- Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies); the D1 stats are src/analytics.ts -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89bc353f6e16496cb2a46ef66e2d03b1"}'></script> <!-- gitleaks:allow public beacon token, shipped in the page -->

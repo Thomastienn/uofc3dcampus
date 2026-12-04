@@ -13,7 +13,6 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, Navigation, Palette, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
-import { Loader } from "./Loader";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
@@ -67,7 +66,6 @@ export function App() {
 
   return (
     <>
-      <Loader boot={s.boot} />
       <VStack gap={2} className="ui-left">
         <SearchBar s={s} onSettings={() => setSettings(true)} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
