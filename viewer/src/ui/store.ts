@@ -132,6 +132,8 @@ export interface Actions {
   locate(): void;
   /** ?dev: start recording GPS, motion and floor tracking, or stop and download it. */
   record(): void;
+  /** ?dev: fly to the next bus on the road. */
+  nextBus(): void;
 }
 
 let state: UIState = {
