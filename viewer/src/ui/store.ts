@@ -5,11 +5,12 @@ import type { Credit } from "../map/places/amenities";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
-import type { Season } from "../life/clock.ts";
+import type { Clock, Season } from "../life/clock.ts";
 import type { Quality } from "../quality.ts";
 import { allLabels, type Labels } from "./labels.ts";
+import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "exteriors" | "textures" | "graph";
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -72,6 +73,10 @@ export interface UIState {
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
+  /** Model categories shown (Settings, saved across reloads). */
+  models: Models;
+  /** The Time of day and Seasons switches (life/clock.ts, saved across reloads). */
+  clock: Clock;
   explode: number;
   /** Graphics setting (quality.ts). */
   quality: Quality;
@@ -111,6 +116,8 @@ export interface Actions {
   showFloor(id: string | null): void;
   setLayer(l: Layer, on: boolean): void;
   setLabels(l: Labels): void;
+  setModels(m: Models): void;
+  setClock(c: Clock): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setQuality(q: Quality): void;
@@ -137,8 +144,10 @@ let state: UIState = {
   pace: "normal",
   walk: null,
   drone: false,
-  layers: { ground: true, walls: true, shells: true, exteriors: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
+  models: allModels(true),
+  clock: { time: true, seasons: true },
   explode: 1,
   quality: "auto",
   gfx: "",

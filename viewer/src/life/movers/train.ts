@@ -42,7 +42,7 @@ export function train(st: Stage) {
     for (const im of parked) if (near(im)) im.visible = !on;
     st.renderer.shadowMap.needsUpdate = true;
   };
-  const g = movers(st, (t) => {
+  const g = movers(st, "trains", (t) => {
     if (!asked) {
       asked = true;
       Promise.all([mapLines, ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, ...ks]) => {

@@ -5,20 +5,26 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { bare, sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
-import { onDressed, patch } from "../hooks";
+import { lookDate, onClock, onDressed, patch } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "./snow";
 
 const date = sceneDate(location.search);
 const { gold, drop } = autumn(bare(date)), snowy = winter(date);
-/** Season edits on (1, high) or off; sway on (1, while animating on high) or off; wind time, s. */
+/** Season edits on (1, high, Seasons switch on and a season to show) or off; sway on (1, while animating on high) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
 
 export function trees(st: Stage) {
-  const set = () => void ((onU.value = st.level() === "high" ? 1 : 0), (swayU.value = 0));
+  const set = () => {
+    const d = lookDate(); // the shader's season is the real date's (below); the Seasons switch only turns it off
+    onU.value = st.level() === "high" && (bare(d) > 0 || winter(d) > 0) ? 1 : 0;
+    swayU.value = 0;
+    st.redraw();
+  };
   set();
   st.onLevel(set);
+  onClock(set);
   st.animate((t) => void ((timeU.value = t), (swayU.value = 1)));
   const done = new WeakSet<THREE.Material>();
   onDressed((url, ims) => {

@@ -10,6 +10,7 @@ import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
+import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -115,6 +116,9 @@ export function stage(app: HTMLElement) {
   land.receiveShadow = true;
   land.renderOrder = -1;
   ground.add(land);
+  /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
+  const parts = new Map<ModelKind, THREE.Group>();
+  const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
   /** High lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky: sunlit ground
    *  about as bright as the flat colour, shade and shadows deeper. Lower levels keep the flat map look. */
   function look(high: boolean) {
@@ -207,6 +211,8 @@ export function stage(app: HTMLElement) {
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
+    /** The group a model kind's meshes go in, so its Settings switch can hide them. */
+    part,
     redraw,
     /** Ground height at x, z. */
     y: (x: number, z: number) => ground3d.y(x, z),

@@ -16,11 +16,13 @@ import type { Quality } from "../quality";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
-import { allLabels, anyLabels, LABEL_KINDS, type LabelKind } from "./labels";
+import { LABEL_KINDS } from "./labels";
+import { MODEL_KINDS } from "./models";
+import { CLOCK_KINDS } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 
 const LAYERS: [Layer, string][] = [
-  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["exteriors", "Exteriors"], ["textures", "Textures"],
+  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["textures", "Textures"],
 ];
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
@@ -39,13 +41,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
     <VStack gap={5} isScrollable minHeight={0}>
       <Section title="Layers">
         {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
-        <Switch label="Labels" value={anyLabels(s.labels)} onChange={(on) => actions.setLabels(allLabels(on))} labelPosition="start" labelSpacing="spread" width="100%" />
-        <VStack gap={2} paddingInlineStart={5}>
-          {(Object.entries(LABEL_KINDS) as [LabelKind, string][]).map(([k, label]) => (
-            <Switch key={k} label={label} size="sm" value={s.labels[k]} onChange={(on) => actions.setLabels({ ...s.labels, [k]: on })}
-              labelPosition="start" labelSpacing="spread" width="100%" />
-          ))}
-        </VStack>
+        <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
+        <Switches label="Models" names={MODEL_KINDS} value={s.models} set={actions.setModels} />
+        <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
       </Section>
@@ -58,6 +56,10 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <SegmentedControlItem value="auto" label="Auto" />
         </SegmentedControl>
         <Text type="supporting" color="secondary">Auto lowers the quality if the map runs slowly. Low saves battery. Smoother edges change after a reload.</Text>
+        {(Object.entries(CLOCK_KINDS) as [keyof typeof CLOCK_KINDS, string][]).map(([k, label]) => (
+          <Switch key={k} label={label} value={s.clock[k]} onChange={(on) => actions.setClock({ ...s.clock, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
+        ))}
+        <Text type="supporting" color="secondary">On High, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
       </Section>
       <Section title="Map key">
         {Object.values(MAP_KINDS).map((k) => (
@@ -114,6 +116,22 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {body}
       </VStack>
     </Dialog>
+  );
+}
+
+/** A main switch for a group of category switches, on while any is, and the categories under it. */
+function Switches<K extends string>({ label, names, value, set }: { label: string; names: Record<K, string>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void }) {
+  const kinds = Object.keys(names) as K[];
+  return (
+    <>
+      <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set(Object.fromEntries(kinds.map((k) => [k, on])) as Record<K, boolean>)}
+        labelPosition="start" labelSpacing="spread" width="100%" />
+      <VStack gap={2} paddingInlineStart={5}>
+        {kinds.map((k) => (
+          <Switch key={k} label={names[k]} size="sm" value={value[k]} onChange={(on) => set({ ...value, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
+        ))}
+      </VStack>
+    </>
   );
 }
 

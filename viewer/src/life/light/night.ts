@@ -2,8 +2,8 @@
 // No real lights and no bloom: emissive shader edits and additive discs, all scaled by one shared night uniform.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
-import { daylight, sceneDate, sunAt } from "../clock";
-import { onDressed, onSurface, patch } from "../hooks";
+import { daylight, sunAt } from "../clock";
+import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { lampPools } from "./lampPools";
 
 /** 0 by day (and always on medium and low), 1 at night; every edit here reads it. */
@@ -70,10 +70,11 @@ export function night(st: Stage) {
     });
   });
   const update = () => {
-    dark.value = st.level() === "high" ? 1 - daylight(sunAt(sceneDate(location.search)).elevation) : 0;
+    dark.value = st.level() === "high" ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
     st.redraw();
   };
   update();
   setInterval(update, 60e3);
   st.onLevel(update);
+  onClock(update);
 }

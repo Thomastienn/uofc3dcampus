@@ -1,6 +1,15 @@
 // Seams for life/ (time of day, seasons, wind, traffic...) into the stage, its materials and the map dressing, so each
 // effect lives in its own file and the loaders only call surface() and dressed().
 import * as THREE from "three";
+import { ui } from "../ui/store";
+import { pinned, sceneDate } from "./clock";
+
+/** The date the light and the season show: the scene's clock as the Time of day and Seasons switches pin it. */
+export const lookDate = () => pinned(sceneDate(location.search), ui.get().clock);
+/** Calls on each change of those switches (main.ts setClock), so the light and the season follow at once. */
+const clocks: (() => void)[] = [];
+export const onClock = (f: () => void) => void clocks.push(f);
+export const clockChanged = () => clocks.forEach((f) => f());
 
 type Compile = (s: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => void;
 

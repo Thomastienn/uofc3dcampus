@@ -53,7 +53,7 @@ export function lampPools(st: Stage, dark: { value: number }) {
         pools.setMatrixAt(i++, m.compose(s.set(p.x, y + LIFT, p.z), q.setFromUnitVectors(UP, n), p.setScalar(h * 2.8)));
       }
     pools.computeBoundingSphere();
-    st.ground.add(pools);
+    st.part("furniture").add(pools);
     noAO(st.scene, pools, show);
     st.redraw();
   };

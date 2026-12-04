@@ -3,20 +3,27 @@
 import type { Stage } from "../../stage";
 import { sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
-import { onSurface, patch } from "../hooks";
+import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { frozen, GROUND_GLSL } from "./kinds";
 
 const deep = winter(sceneDate(location.search));
-/** Snow cover 0..1, 0 below high; how frozen water is 0..1 (water.ts stills its ripples). */
+/** Snow cover 0..1, 0 below high or with Seasons off; how frozen water is 0..1 (water.ts stills its ripples). */
 export const snowU = { value: 0 }, frozenU = { value: frozen(deep) };
 /** Snow's colour, linear: a little blue in the white. */
 export const SNOW = "vec3(0.86, 0.9, 0.97)";
 
 export function snow(st: Stage) {
   if (!deep) return;
-  const set = () => void (snowU.value = st.level() === "high" ? deep : 0);
+  // the shaders are edited only if the real date has snow; the Seasons switch (lookDate) takes it away or gives it back
+  const set = () => {
+    const w = winter(lookDate());
+    snowU.value = st.level() === "high" ? w : 0;
+    frozenU.value = frozen(w);
+    st.redraw();
+  };
   set();
   st.onLevel(set);
+  onClock(set);
   onSurface((m) => patch(m, "snow", (s) => {
     world(s);
     Object.assign(s.uniforms, { lifeSnow: snowU, lifeFrozen: frozenU });
