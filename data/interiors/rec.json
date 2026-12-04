@@ -604,7 +604,7 @@
       },
       "refs": [
         {
-          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums",
+          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums/drop-hours",
           "shows": "Active Living Gold Gym photo: grey sport floor with white court lines, blue/black lines, acoustic panels high on the walls"
         }
       ],
@@ -638,8 +638,12 @@
       },
       "refs": [
         {
+          "url": "https://active-living.ucalgary.ca/facilities/gymnasiums/drop-hours",
+          "shows": "Active Living Red Gym photo: wood floor with white and green court lines, red/black wall panels high up, ceiling-hung hoops"
+        },
+        {
           "url": "https://active-living.ucalgary.ca/facilities/gymnasiums",
-          "shows": "Active Living Red Gym photos: wood floor with white and green court lines, red/black wall panels high up, ceiling-hung hoops, badminton nets (second photo)"
+          "shows": "Active Living badminton photo in the Red Gym: same wood floor, nets up"
         }
       ],
       "items": [
