@@ -1,12 +1,7 @@
 {
   "name": "campusfinder",
   "compatibility_date": "2026-11-29",
-  // the Worker (usage stats) runs only for /api/*; everything else is a static file
-  "main": "src/worker.ts",
-  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "campusfinder-stats", "database_id": "1fb6fe2d-3711-4d98-8df1-456e17b489c4" }],
-  // daily: drop stats older than 90 days
-  "triggers": { "crons": ["0 9 * * *"] },
+  "assets": { "directory": "./dist" },
   // preview URLs are public and bypass workers.dev Access
   "preview_urls": false
 }

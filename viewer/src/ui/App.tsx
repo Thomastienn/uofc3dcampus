@@ -18,7 +18,6 @@ import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { stat } from "../analytics";
 import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
@@ -113,12 +112,6 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const hits = all.length;
-  // usage stats: the query once typing stops for 1.5 s, so the misses show what search lacks
-  useEffect(() => {
-    if (!n) return;
-    const t = setTimeout(() => stat("search", { q: q.slice(0, 64), hits }), 1500);
-    return () => clearTimeout(t);
-  }, [q]);
   const done = () => setQ("");
   return (
     <Card elevation="med" padding={0} className="ui-search">
@@ -135,9 +128,9 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">
-              {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (stat("pick", { q: q.slice(0, 64), to: spotName(x) }), actions.pickRoom(x), done())} /> : (
+              {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
-                  onClick={() => (stat("pick", { q: q.slice(0, 64), to: x.id }), actions.selectBuilding(x.id), done())} />
+                  onClick={() => (actions.selectBuilding(x.id), done())} />
               ))}
             </List>
           )}

@@ -13,7 +13,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { setStatsOn, statsOn } from "../analytics";
 import type { Quality } from "../quality";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
@@ -40,7 +39,6 @@ const MAP_CREDITS: Credit[] = [
 const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
-  const [stats, setStats] = useState(statsOn);
   const [tab, setTab] = useState<TabName>("map");
   const tabs: Record<TabName, ReactNode> = {
     map: <>
@@ -88,12 +86,6 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       )}
     </>,
     about: <>
-      <Section title="Usage stats">
-        <Switch label="Share anonymous usage stats" value={stats} onChange={(on) => (setStatsOn(on), setStats(on))} labelPosition="start" labelSpacing="spread" width="100%" />
-        <Text type="supporting" color="secondary">
-          What you search, the routes you ask for, your device type and, only on campus, where you are to within 50 m. No name, IP address or exact location. Kept 90 days, used only to improve the map.
-        </Text>
-      </Section>
       <Section title="About">
         <Text type="supporting" color="secondary">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</Text>
       </Section>
