@@ -1,16 +1,18 @@
 // The lines the movers follow, cut from the OSM ground at bake time (bake.ts ships them in osm.bin) and handed over by
 // map/dressing.ts once osm.bin is read. Pure (no three.js), as bake.ts runs it.
 import { lineWidth, project, type OsmGround } from "../../map/ground/osmGround.ts";
-import { nearestArc, path, sample } from "./path.ts";
+import { nearestArc, path } from "./path.ts";
 
 /** A track as flat x, z (m) in the direction trains run; stops: arc distances (m) of the stations a train's middle halts at. */
 export interface Track { pts: number[]; stops: number[] }
 /** Road centrelines as flat x, z by OSM highway class, w: width (m); bus: a bus route runs on it (cars keep to its inner lane);
  *  oneway: drawn the way traffic runs. */
 export interface Road { hw: string; w: number; pts: number[]; bus?: 1; oneway?: 1 }
-/** A bus route: ways of one class chained end to end, flat x, z; the stops a bus halts at (arc distances, m) going there
- *  (stops right of the line) and coming back (left of it, measured from the far end). */
-export interface BusLine { hw: string; w: number; pts: number[]; there: number[]; back: number[] }
+/** One direction of a bus route on the map, flat x, z the way it runs; stops: arc distances (m) a bus halts at; ref: Calgary
+ *  Transit's route ("MO": MAX Orange), to: its headsign; hw, w: class and width (m) of the road it mostly runs on. */
+export interface BusLine { ref: string; to: string; hw: string; w: number; pts: number[]; stops: number[] }
+/** A route=bus relation from data/osm_bus.json (scripts/fetch_osm.py bus): OSM way ids, line and stops ([lat, lon]) in travel order. */
+export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
 export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[] }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
@@ -19,8 +21,7 @@ const STOPS = ["University", "Brentwood"];
 const DRIVEN = new Set(["trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "trunk_link", "primary_link", "secondary_link", "tertiary_link"]);
 const ROADS_R = 1500, RAIL_R = 2500; // m round the world origin (main campus)
 const MIN_ROAD = 40; // m: shorter rail and bus runs are not worth a mover
-const BUSSED = new Set(["trunk", "primary", "secondary", "tertiary", "unclassified"]); // residential: too narrow beside cars
-const STOP_R = 6, MIN_BUS = 300, RAMP = 80, STOP_GAP = 30; // m: a stop this far past the kerb is the road's; shortest route; no stop
+const STOP_R = 15, MIN_BUS = 300, RAMP = 80, STOP_GAP = 30; // m: a platform this near a route is its stop; shortest route; no stop
 // this near a route end (path.ts schedule's ramp) or nearer another stop
 
 /** m off the centre line: a bus keeps to the kerb lane, cars on its road to an inner lane clear of it (bus 2.6 m wide, cars to
@@ -69,7 +70,7 @@ export function within(pts: number[][], r: number, min = MIN_ROAD): number[][][]
   return runs.filter((run) => run.length > 1 && path(run.flat()).len >= min);
 }
 
-export function moverLines(doc: OsmGround): MoverLines {
+export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines {
   const lines = doc.lines as Line[], rails = lines.filter((l) => l.kind === "rail");
   const rail = SEEDS.flatMap((id) => {
     const seed = rails.find((l) => l.osm === id);
@@ -82,48 +83,35 @@ export function moverLines(doc: OsmGround): MoverLines {
       .filter((n) => n.d < 40).map((n) => r1(n.s)).sort((a, b) => a - b);
     return [{ pts, stops }];
   });
-  const { bus, on } = busLines(lines, doc.stops.map((s) => project(s.at)));
+  const { bus, on } = busLines(lines, routes);
   const roads = lines.filter((l) => l.kind === "road" && DRIVEN.has(l.highway ?? ""))
     // every piece, however short: traffic's graph (graph.ts) needs them to join the roads up
     .flatMap((l) => within(l.line.map(project), ROADS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(on.has(l) && { bus: 1 as const }), ...(l.oneway && { oneway: 1 as const }) })));
   return { rail, roads, bus };
 }
 
-/** Bus routes on the roads that pass the stops: each way with a stop at its kerb, chained on through ways of its class (none
- *  shared by two routes) and cut to ROADS_R. on: the ways they cover.
- *  shortcut: osm_ground.json has no route relations, so these follow the stops, not Calgary Transit's real routes; fetch
- *  route=bus relations in scripts/fetch_osm.py to run the real ones */
-export function busLines(lines: Line[], stops: number[][]) {
-  const ways = lines.filter((l) => l.kind === "road" && BUSSED.has(l.highway ?? "")), bus: BusLine[] = [];
-  const used = new Set<Line>(), on = new Set<Line>();
-  const paths = new Map(ways.map((w) => [w, path(flat(w.line.map(project)))]));
-  const near = stops.filter((p) => Math.hypot(p[0], p[1]) <= ROADS_R).map((p) => {
-    const best = ways.map((w) => ({ w, d: nearestArc(paths.get(w)!, p[0], p[1]).d })).sort((a, b) => a.d - b.d)[0];
-    return { p, w: best && best.d < lineWidth(best.w) / 2 + STOP_R ? best.w : undefined };
-  });
-  for (const seed of new Set(near.map((n) => n.w))) {
-    if (!seed || used.has(seed)) continue;
-    const mine = ways.filter((w) => w.highway === seed.highway && !used.has(w)), line = chain(seed, mine, true);
-    const keys = new Set(line.map((q) => q.join()));
-    const covered = mine.filter((w) => keys.has(w.line[0].join()) && keys.has(w.line[w.line.length - 1].join()));
-    covered.forEach((w) => used.add(w));
-    const run = within(line.map(project), ROADS_R).sort((a, b) => b.length - a.length)[0];
-    if (!run) continue;
-    const pts = flat(run), p = path(pts), o = [0, 0, 0, 0], there: number[] = [], back: number[] = [];
-    for (const { p: [x, z], w } of near) {
-      if (!covered.includes(w!)) continue;
-      const { s } = nearestArc(p, x, z);
-      sample(p, s, o);
-      // right of travel (dx, dz) is (-dz, dx)
-      if ((z - o[1]) * o[2] - (x - o[0]) * o[3] >= 0) there.push(s);
-      else back.push(p.len - s);
+/** The headsign: the relation's to (the terminus, where a name can be a district: 19 "Sunridge" to "Rundle Station"), else its name
+ *  less its route number or "... to " ("9 Chinook Station", "MAX Orange to Brentwood"). */
+export const headsign = (r: Pick<BusRoute, "name" | "to">) => (r.to ?? r.name ?? "").replace(/^.*\bto\s+/, "").replace(/^\d+\s+/, "");
+
+/** Calgary Transit's routes: a BusLine per direction and run inside ROADS_R (a route can cross it more than once), with its
+ *  platforms by the line as stops. on: the road ways they run on (cars keep off the kerb lane there). */
+export function busLines(lines: Line[], routes: BusRoute[]) {
+  const roads = new Map(lines.filter((l) => l.kind === "road").map((l) => [l.osm, l])), bus: BusLine[] = [], on = new Set<Line>();
+  const near = (l: Line) => within(l.line.map(project), ROADS_R, 0).reduce((n, run) => n + path(run.flat()).len, 0);
+  for (const r of routes) {
+    const ways = r.ways.map((id) => roads.get(`way/${id}`)).filter((l): l is Line => !!l);
+    // shortcut: one class and width per route, of its longest road on the map; per-way lane offsets would follow each road
+    const main = ways.map((l) => ({ l, n: near(l) })).sort((a, b) => b.n - a.n)[0];
+    if (!main?.n) continue;
+    const runs = within(r.line.map(project), ROADS_R, MIN_BUS), w = lineWidth(main.l);
+    for (const run of runs) {
+      const pts = flat(run), p = path(pts);
+      const stops = r.stops.map((q) => nearestArc(p, ...project(q))).filter((n) => n.d < STOP_R).map((n) => n.s)
+        .sort((a, b) => a - b).filter((s) => s > RAMP && s < p.len - RAMP).filter((s, i, a) => i === 0 || s - a[i - 1] > STOP_GAP);
+      bus.push({ ref: r.ref ?? "", to: headsign(r), hw: main.l.highway!, w, pts, stops: stops.map(r1) });
     }
-    const keep = (ss: number[]) => ss.sort((a, b) => a - b).filter((s) => s > RAMP && s < p.len - RAMP)
-      .filter((s, i, a) => i === 0 || s - a[i - 1] > STOP_GAP).map(r1);
-    const route = { hw: seed.highway!, w: lineWidth(seed), pts, there: keep(there), back: keep(back) };
-    if (p.len < MIN_BUS || !(route.there.length + route.back.length)) continue;
-    bus.push(route);
-    covered.forEach((w) => on.add(w));
+    if (runs.length) ways.forEach((l) => on.add(l));
   }
   return { bus, on };
 }

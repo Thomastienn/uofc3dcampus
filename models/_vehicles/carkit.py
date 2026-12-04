@@ -12,6 +12,7 @@ Spec keys (metres):
     grille   (z0, z1, half width) dark front opening; optional plate (z0, z1, half width) dark rear band
     pillars  [(u0, u1)] painted pillar strips on the side glass, u = 0 front .. 1 back
     out      how far the tyre stands proud of the body side (default 0.012)
+    arch_off how far the dark arch stands off the body side (default 0.003; raise it over livery patches)
 The paint is the near-white `white` swatch so the viewer's instance colour tints it; fixed-livery kinds
 pass S["paint"] = ("white", srgb tint).
 """
@@ -87,7 +88,7 @@ def wheels(B, S, n, arch_n, hub=True, axles=None, w=None, arch=True, full=None):
             arc = [(yc + R, zb)] + [p[1:] for p in ps.circle((0, yc, r), R, 2 * arch_n, "x", 0)[:arch_n + 1]] \
                 + [(yc - R, zb)]
             if arch:
-                ps.face(B, [(s * (w + 0.003), y, zz) for y, zz in arc], S.get("well", WELL), (s, 0, 0))
+                ps.face(B, [(s * (w + S.get("arch_off", 0.003)), y, zz) for y, zz in arc], S.get("well", WELL), (s, 0, 0))
             if hub:
                 disc = ps.circle((xo + s * 0.004, yc, r), r * S.get("hub", 0.6), n - 2, "x")
                 ps.face(B, disc, S.get("hub_look", HUB), (s, 0, 0))
