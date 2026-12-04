@@ -112,12 +112,13 @@ def south_base(K, w, u0, u1):
 
 
 def north_base(K, w, u0, u1):
-    """N base: cream wall with a glazed entrance in the middle [plan recess; look inferred]."""
+    """N base: cream wall with a glazed door in the middle [plan recess; look inferred]. It is inside the
+    Science Theatres podium (ST OSM footprint shares this wall; DSM 9.0-9.1 m over the whole strip 3-14 m N
+    of it = ST roof [lidar]), so no outdoor canopy: the old one hung 3.2 m over ground inside ST."""
     m = w.L / 2
     with K.tinted(CREAM):
         ak.punched(K, w, 0, 4.6, "cf_precast_cream", [(m - 3.5, m + 3.5, 0, 3.4)], "cf_glass_dark", depth=0.6,
                    mullion=1.75, frame="cf_trim_dark", u0=u0, u1=u1, mtag="hi")
-    ak.canopy(K, w, m - 4.0, m + 4.0, 3.9, 1.5, "cf_trim_dark", thick=0.25)
 
 
 def podium(K):

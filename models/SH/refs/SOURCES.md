@@ -20,3 +20,5 @@ View only (`view_only/`, gitignored, not committed, all rights reserved):
 | vo_uc_011A0561.jpg | same page | Interior: full-length atrium under a glazed gable skylight |
 | vo_news_constr_socsci.jpg | https://news.ucalgary.ca/news/walking-through-history-scurfield-hall | 1985 construction view from Social Sciences (far) |
 | vo_news_skylight.jpg | same page | Skylight roof under construction (interior) |
+| vo_sv2026_se_wide.jpg, vo_sv2026_annex.jpg | Google Street View, UC Geospatial, Jun 2026, pano @51.0769096,-114.1243154 (h 311 / 338) | SE face from the MTH colonnade: entrance annex, plaza level |
+| vo_esri_annex_osm.jpg | Esri World Imagery z20 tiles, OSM annex ring drawn on | Annex roof on the SE face |

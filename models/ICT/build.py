@@ -68,6 +68,9 @@ EWEDGE = [(14.9, -22.3), (21.7, -22.2), (21.7, -25.9), (28.4, -25.9), (28.4, -27
           (15.0, 1.9)]
 ETIP = [(54.1, -13.0), (62.9, -13.0), (62.9, -6.85), (54.1, -6.85)]    # lower E annex [lidar ~5.0]
 STAIRS = [(-12.8, -7.5, -34.4, -29.6), (0.6, 5.7, 28.0, 33.1)]          # x0, x1, y0, y1 [plan]
+# W tip bridges to ENA over a N-S passage (OSM 1174102422 tunnel=building_passage, 1174102423): open
+# x0..x1, soffit = ENA F01 link floor (+2.7, graph rise) minus slab [plan 125Z/225Z tip corridor; inferred]
+BRIDGE = (-63.8, -58.4, 2.35)    # x0 = ENA E face, x1 = wing S-face jog; ground -0.2 [dtm]
 
 
 def in_stair(x, y):
@@ -213,8 +216,18 @@ def wing(K):
             ak.curtain(K, w, 0, WING - 0.6, GLASS, MULL, mullion=1.6, transoms=[2.6, G + 2.6])
             w.quad(K, "lo", SILVER, 0, w.L, WING - 0.6, WING_TOP)
             ak.band(K, w, G - 0.3, G + 0.4, 0.15, SILVER)
+        elif abs(w.t[0]) > 0.5 and min(w.a[0], w.a[0] + w.t[0] * w.L) < BRIDGE[1]:   # N face, S diagonal
+            u0, u1 = sorted((x - w.a[0]) / w.t[0] for x in BRIDGE[:2])
+            w.quad(K, "lo", SILVER, 0, u0, 0, WING_TOP)
+            w.quad(K, "lo", SILVER, u0, u1, BRIDGE[2], WING_TOP)
+            w.quad(K, "lo", SILVER, u1, w.L, 0, WING_TOP)
         else:
             w.quad(K, "lo", SILVER, 0, w.L, 0, WING_TOP)
+    x0, x1, soffit = BRIDGE
+    ys = [18.6 + (x + 67.0) * (16.3 - 18.6) / 8.6 for x in (x0, x1)]   # S diagonal at the cut lines
+    ak.Wall((x0, ys[0]), (x0, 22.1)).quad(K, "lo", SILVER, 0, 22.1 - ys[0], 0, soffit)
+    ak.Wall((x1, 22.1), (x1, ys[1])).quad(K, "lo", SILVER, 0, 22.1 - ys[1], 0, soffit)
+    K.poly("lo", SILVER, [(x0, ys[0]), (x1, ys[1]), (x1, 22.1), (x0, 22.1)], soffit, up=False)
     ak.parapet(K, ring, WING, WING_TOP - WING, SILVER, MULL, ROOFM)
 
 

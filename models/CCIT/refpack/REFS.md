@@ -42,7 +42,8 @@ models/ENC/refs/view_only/), not CCIT.
 
 ## Massing
 
-Heights: the City of Calgary 3D dataset lumps the engineering complex into one structure, so it
+Heights (ground-fit rework): from the NRCan HRDEM 2020 DSM/DTM (models/_tools/lidar_heights.py);
+the photo ratios below were read from the S lot, which is at B1 level, so they undershoot. Earlier: the City of Calgary 3D dataset lumps the engineering complex into one structure, so it
 gives no CCIT height. Heights below are ratios read on ref2 and ref3 (vertical extent of each part
 against the grey 3-storey part, and its width against the 24.05 m S face): grey part 3.5-3.8 storey
 spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 m.
@@ -50,14 +51,14 @@ spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 
 | Item | Value | Source |
 |---|---|---|
 | Footprint | OSM way/270493215 | OSM |
-| W strip (glazed), x -31.5..-24.9, y -52.05..4.75 (S end juts 3 m) | top 17.2 m | [seen] ref2, ref3, kv 201/203 |
-| Wing + neck + NW block (rest of the old TALL ring) | 3 storeys of 4.5 m + 2.3 m blank parapet band, top 15.8 m (was 14.4) | [plan] 03 outline; [seen] ref2/ref3 (3 window rows, height ratio) |
-| Penthouse strip x -25.6..-14.9, y -48.93..5.4 (S edge moved 0.33 m south, flush), and box on the NW block x -17..-3.5, y 2.7..17.35 | roof 20.4 m + 0.5 m parapet, top 20.9 m (was 20.5) | [plan] P1; [seen] ref2/ref3 S end; the NW box height [inferred] (same) |
-| White fin at x -24.9 on the S face | top 21.5 m | [seen] ref2/ref3 |
-| E block S and E ring (LOW) | 2 storeys + 2.3 m band, top 11.3 m | [plan] 01/02; [seen] ref1 (lower W part); height [inferred] |
-| High bay x 11.2..33.4, y 2.1..30.8 | same top as the wing, 15.8 m | [plan] slab hole; [seen] ref1 (taller blank E part); exact height [inferred] |
-| Rooftop units on the NW block | two 3.0 m boxes (0.7 m above the parapet) | [seen] Esri vertical; size [inferred] |
-| Ground | flat, z 0 = floor 01 at parking-lot level on the S side; B1/B2 buried | [seen] ref3 (S side); N side [inferred] (the complex ground falls ~6.7 m northward overall, City 3D data) |
+| W strip (glazed), x -31.5..-24.9, y -52.05..4.75 (S end juts 3 m) | B1 + 3 storeys of glass from -4.5, top 14.6 m (was 17.2 from the lot) | [seen] ref2, ref3, kv 201/203; [lidar] DSM 19.1 above datum |
+| Wing + neck + NW block (rest of the old TALL ring) | B1 (-4.5..0) + 3 storeys of 4.7 m, roof 14.1, parapet top 14.5 m | [plan] 03 outline; [seen] ref2 (4 window rows from the lot); [lidar] roof 18.6, edges 18.9 above datum |
+| Penthouse strip x -25.6..-14.9, y -48.93..5.4 (S edge moved 0.33 m south, flush), and box on the NW block x -17..-3.5, y 2.7..17.35 | roof 18.9 m + 0.8 m parapet, top 19.7 m | [plan] P1; [seen] ref2/ref3 S end; [lidar] roof 23.3, edges 24.3 above datum (both boxes) |
+| White fin at x -24.9 on the S face | from the plinth to 20.3 m (just above the penthouse parapet) | [seen] ref2/ref3 |
+| E block (old LOW ring + high bay, one ring EB) | B1 + 2 storeys of 3.9 m, roof 7.8, parapet top 8.2 m | [plan] B1/01/02; [lidar] roof 12.2-12.3 above datum over the whole block |
+| High bay x 11.2..33.4, y 2.1..30.8 | not taller than the E block (LiDAR roof is level); ref1's taller blank part was misread | [lidar] |
+| Rooftop units on the NW block | two 2.2 m boxes on the wing roof | [seen] Esri vertical; [lidar] DSM 20.5-21 above datum |
+| Ground | z 0 = floor 01 (data/floor_levels.json 5.9). B1 floor -4.5 (old base; LiDAR datum 1110.74 m = -4.46). DTM at the walls: S lot -2.6..-4.6, W -3.6..-4.3, N -3.7..-4.4, E-block E -1.8..-4.1, E-block S and wing E ~-1.5. B1 exposed on S, W, N; walls end in a 0.5 m concrete plinth at -5.0 | [lidar] NRCan HRDEM 1 m DTM 2020; [seen] ref2 (4 rows from the lot) |
 
 ## Faces
 

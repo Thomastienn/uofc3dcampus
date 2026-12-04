@@ -125,7 +125,16 @@ def build():
     for i in range(5):
         z = i * PK
         bands += [(z, z + PK - 1.1, "dark_band"), (z + PK - 1.1, z + PK, "cream_precast", SPANDREL)]
-    mk.extrude(B, fp, bands, roof=None, rng=rng, jit=(0.93, 1.0))
+    # level 1 is open at grade (vehicle and foot entrances on the OSM line) [SV Jul 2026, E entrance]:
+    # its dark band sits 0.5 m back under the spandrel (deeper offsets self-intersect on the stair bumps).
+    # No sill: it would lie on the terrain. lo keeps the flush band (3k budget).
+    mk.extrude(B, fp, bands[1:], roof=None, rng=rng, jit=(0.93, 1.0))
+    with mt.tier(B, "md"):
+        inner = mk.offset_ring(fp, -0.5)
+        mk.extrude(B, inner, [bands[0]], roof=None)
+        B.ribbon(fp, inner, PK - 1.1, "concrete", up=False)
+    with mt.tier(B, "lo_only"):
+        mk.extrude(B, fp, [bands[0]], roof=None)
     mk.parapet(B, fp, Z6, h=1.1, t=0.25, outer="cream_precast", inner="concrete", cap="concrete", roof="concrete")
 
     # stair towers on the deck faces; the SE mid tower is glazed (dark) in the aerials

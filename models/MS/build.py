@@ -58,9 +58,25 @@ PH = [(0.96, 6.6), (-19.16, 6.91), (-19.22, -3.38), (1.05, -3.5)]
 CORES = [mk.rect(37.25, -4.6, 3.5, 17.8), mk.rect(-35.05, -4.15, 3.5, 17.8)]  # E [seen], W [inferred]
 
 
+# B1 runs E of the E wing under a raised walkway (B1 plan to x 50.3): LiDAR 2020 DSM puts the walk at
+# z -0.8 (N) .. +0.2 (S), the bare ground E of it at -4 and N of it at -1.4 (refpack/REFS.md).
+DECK = [(44.72, -13.1), (50.3, -13.1), (50.3, 10.3), (43.67, 10.3)]   # (43.67, 10.3) on the NE wing face
+Z_DECK = -0.3                   # shortcut: flat walk top, real one slopes +-0.5 m; slope it if paths need it
+
+
 def ground(x):
-    """Grade (model z) along x: 1106.4 m ASL at the W face to 1110.7 m at the E end (dataset)."""
+    """Grade (model z) along x: 1106.4 m ASL at the W face to 1110.7 m at the E end (dataset).
+    E wing (x > 35): LiDAR 2020 grade falls again to -1.4 N, -3.8 S, so its walls go down to B1."""
+    if x > 35:
+        return Z_B1
     return max(Z_B1, min(0.0, -4.0 + (x + 35.4) / 81.6 * 4.3))
+
+
+def deck(B):
+    """Walkway over the B1 extension E of the E wing: concrete retaining walls to B1, paved top."""
+    for a, b in zip(DECK, DECK[1:]):                     # S, E, N sides; the W side is the wing wall
+        mk.Wall(B, a, b).quad(0, None, Z_B1, Z_DECK, "concrete")
+    B.poly(DECK, Z_DECK, "concrete")
 
 
 def poly_of(level):
@@ -114,9 +130,11 @@ def podium(B, rng, tw):
         else:
             W.quad(0, None, 0.0, Z_POD, "cream_precast", tint=PINK, stack=True)
     B.poly(fp, Z_POD, "roof_gravel", tint=ROOF)
-    # N vestibule (F01 room 1042) [inferred glass], S edge pushed into the corridor band
-    mk.prism(B, mk.ring([(2.91, 14.2), (4.6, 19.04), (-0.56, 20.62), (-2.1, 14.2)]), 0.0, 4.0,
-             "curtain_clear", top="concrete")
+    # N vestibule (F01 room 1042) [inferred glass], S edge on the corridor band's N wall (y 13.05;
+    # was 14.2, a 1.1 m gap; LiDAR DSM reads its 4 m roof right up to the wall)
+    vest = mk.ring([(2.91, 13.05), (2.91, 14.2), (4.6, 19.04), (-0.56, 20.62), (-2.1, 14.2), (-2.1, 13.05)])
+    mk.prism(B, vest, 0.0, 4.0, "curtain_clear", top="concrete")
+    mk.extrude(B, vest, [(-0.7, 0.0, "concrete")], roof=None)    # plinth: LiDAR grade -0.6 at the door
 
 
 def build():
@@ -124,6 +142,7 @@ def build():
     rng = random.Random(1)
     tw = tower(B, rng)
     podium(B, rng, tw)
+    deck(B)
     return mk.finish(B, CODE)
 
 
@@ -136,7 +155,7 @@ def main(render=True, max_tris=10000, max_bytes=250_000):
                          notes="Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; "
                                "penthouse top from City of Calgary 3D Buildings (struct 1557074), main roof and facades "
                                "from a view-only UCalgary drone photo and satellite. S and W faces inferred. "
-                               "B1 exposed on the W face (W grade 4 m lower). The W link to Earth Sciences is BR_ES_MS.")
+                               "B1 exposed on the W face (W grade 4 m lower) and under the E wing; raised walkway over the B1 extension E of the E wing (LiDAR 2020). The W link to Earth Sciences is BR_ES_MS.")
     if render:
         mk.render_setup()
         mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))

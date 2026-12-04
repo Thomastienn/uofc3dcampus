@@ -17,7 +17,7 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
-`fetch_osm.py paths`), exit -> nearest walkway edges, and building_link edges where a corridor dead
+`fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), exit -> nearest walkway edges, and building_link edges where a corridor dead
 end of one building meets a corridor of another on the same storey (bridges, tunnels).
 """
 
@@ -104,7 +104,7 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    graph, snapped, exits = campus(placed, ys, ways, world, ground)
+    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None)
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))

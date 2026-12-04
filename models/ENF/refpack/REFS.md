@@ -8,8 +8,9 @@ photos show the building as it is in late 2026.
 
 Marks: **[seen]** in a listed photo, **[plan]** refpack/plans, **[lidar]** NRCan HRDEM 1 m (2020),
 **[sat]** Esri World Imagery, **[inferred]** not seen. Frame: metres, +X east, +Y north, origin =
-vertex-mean centroid of OSM way/270493220 (51.079437, -114.1325947). z 0 = floor 01 = grade at the
-S and E faces (LiDAR datum + 4.2 m).
+vertex-mean centroid of OSM way/270493220 (51.079437, -114.1325947). z 0 = floor 01 = 1115.5 m asl
+(data/floor_levels.json 6.2), 1.15 m above the S and E lawn (LiDAR datum + 4.2 m). Heights in this
+file are from that lawn; build.py draws them so and moves the model by DZ = -1.15.
 
 ## Photos
 
@@ -36,7 +37,7 @@ N face (exposed parts x -25.1..-5.6 and 21.5..29.3): no usable photo.
 | P1 west strip | x -21.1..-1.85, y -6.85..0.85 plus the W stair tower; roof 18.4 (LiDAR 22.6) | [plan] [lidar] |
 | W stair tower | the footprint's W bump carried up to 18.4 | [seen] ref4 |
 | E bump | main roof height | [seen] ref1, ref3 |
-| Grade | S/E z 0; W face (loading yard) -3.4; NW -4.2: B1 exposed there | [lidar] |
+| Grade | S/E lawn 0 (model z -1.15); W face (loading yard) -3.4; NW -4.2: B1 exposed there and on the W 6 m of the S face | [lidar] |
 | Rooftop units | 13 small fans on the N half of the east box, 12 vents on the west strip | [sat]; sizes [inferred] |
 
 ## Facades

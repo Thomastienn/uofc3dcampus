@@ -80,6 +80,8 @@ def main():
 # walkable OSM ways; highway=corridor is indoor, the floorplans cover that
 WALKWAYS = '["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|corridor|raceway|bus_guideway)$"]["foot"!="no"]["access"!~"^(no|private)$"]'
 PATH_RADIUS = 700  # m around each building: wide enough to join main campus, Foothills and the west sites
+NOTE = "ring, entrances: [lat, lon]; deck: bridge surface m a.s.l. (osm_decks.py, NRCan HRDEM LiDAR, OGL-Canada)"
+WAY_TAGS = ("indoor", "tunnel", "bridge", "layer")  # kept for build_graph: indoor ways stay off the walkways, bridges get a deck
 
 
 def paths():
@@ -88,11 +90,12 @@ def paths():
     at = [f"(around:{PATH_RADIUS},{sum(p[0] for p in r) / len(r):.6f},{sum(p[1] for p in r) / len(r):.6f});" for r in rings]
     near = "".join(f"way{WALKWAYS}{a}" + f'node["entrance"]["entrance"!~"^(emergency|exit|service)$"]{a}' for a in at)
     elements = overpass(f"[out:json][timeout:120];({near});out geom;")
-    ways = [{"id": e["id"], "highway": e["tags"]["highway"], "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]]}
-            for e in elements if e["type"] == "way"]
+    ways = [{"id": e["id"], "highway": e["tags"]["highway"], **{k: e["tags"][k] for k in WAY_TAGS if k in e["tags"]},
+             "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]]} for e in elements if e["type"] == "way"]
     doors = [[e["lat"], e["lon"]] for e in elements if e["type"] == "node"]
-    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": "ring, entrances: [lat, lon]",
-           "ways": ways, "entrances": doors}
+    import osm_decks  # needs rasterio, so only here
+    osm_decks.deck(ways)
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": NOTE, "ways": ways, "entrances": doors}
     (ROOT / "data" / "osm_paths.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(ways), "ways and", len(doors), "entrances to data/osm_paths.json")
 

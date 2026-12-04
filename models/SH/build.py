@@ -62,15 +62,25 @@ def pilasters(W, us, z1=Z_ROOF + PAR, z0=0.0, w=1.3, d=0.6):
         W.box(u - w / 2, u + w / 2, z0, z1, 0.0, d, "cream")
 
 
-def tbox(W, u0, u1, z0, z1, o0, o1, tint, sw="white"):
-    """W.box with a vertex tint (box() has none): front, ends, top on one swatch."""
-    p, B = W.p, W.B
-    W.quad(u0, u1, z0, z1, sw, off=o1, tint=tint)
-    for u, s in ((u0, -1), (u1, 1)):
-        pts = [p(u, o0, z0), p(u, o1, z0), p(u, o1, z1), p(u, o0, z1)]
-        B.face(pts, B.uv_flat(sw, pts), tint, facing=(W.d[0] * s, W.d[1] * s, 0))
-    pts = [p(u0, o0, z1), p(u0, o1, z1), p(u1, o1, z1), p(u1, o0, z1)]
-    B.face(pts, B.uv_flat(sw, pts), tint, facing=(0, 0, 1))
+# Entrance annex on the SE face, built with Mathison Hall (after the 2020 LiDAR): one storey,
+# floor = floor 01 = the plaza. OSM ring u 25.8-56.5, 7.8 m deep; SW end slanted, 0.3-0.7 m off
+# the MTH link. Street View Jun 2026: charcoal panel + fascia, storefront doors, grey curtain
+# glazing; fascia top level with the first spandrel top. The 1985 red portal is gone.
+ANNEX = [(26.1, 0.0), (28.2, 7.5), (56.15, 7.5), (56.15, 0.0)]   # (u from S corner, off SE face)
+Z_ANX, Z_FASCIA = 5.3, 3.8
+CHARCOAL = (0.55, 0.55, 0.58)  # grey_dark tint: near-black panels
+
+
+def annex(B, se):
+    ring = [se.p(u, o, 0.0)[:2] for u, o in ANNEX]       # CCW; the 4th wall is SH's own face
+    end_sw, front, end_ne, _ = mk.walls(B, ring)
+    for W in (end_sw, end_ne):
+        W.quad(0, None, 0.0, Z_ANX, "grey_dark", tint=CHARCOAL)
+    front.quad(0, 12.9, 0.0, Z_FASCIA, "grey_dark", tint=CHARCOAL)
+    front.quad(12.9, 16.3, 0.0, Z_FASCIA, "storefront")
+    front.quad(16.3, None, 0.0, Z_FASCIA, "glass_pale", tint=GLASS)
+    front.quad(0, None, Z_FASCIA, Z_ANX, "grey_dark", tint=CHARCOAL)
+    B.poly(ring, Z_ANX, "roof_membrane")
 
 
 def _corners(z):
@@ -138,14 +148,7 @@ def build():
         B.face([p(u, a0, Z_ROOF), p(u, a1, Z_ROOF), p(u, (a0 + a1) / 2, rz)],
                B.uv_flat("metal_light", [0] * 3), facing=(AX[0] * s, AX[1] * s, 0))
 
-    # Main entrance, SE face bay u 44.9-56.9 (from the S corner): red portal frame [seen ref1-4].
-    se.quad(46.0, 55.8, 0.0, 3.2, "storefront", off=0.03)
-    for u in (44.0, 57.8):
-        tbox(se, u - 0.55, u + 0.55, 0.0, 5.3, 2.1, 3.2, RED)
-        for z in (3.6, 5.0):
-            with mt.tier(B, "md"):
-                tbox(se, u - 0.1, u + 0.1, z, z + 0.15, 0.6, 2.1, RED)
-    se.box(47.6, 54.8, 3.6, 5.2, 0.03, 0.6, "grey_dark")      # HASKAYNE sign box       # HASKAYNE sign box
+    annex(B, se)
 
     # name on the NE (east) face, second-storey band, with the small red square [2026 survey]
     with mt.tier(B, "hi"):

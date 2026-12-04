@@ -52,6 +52,7 @@ NP = 92                          # pleated panels per row (~1.67 m) [seen: beaks
 BEAK = 0.5                       # outward kink of each panel
 KINK = 0.85                      # odd panels kink this far above the storey line [seen]
 RECESS = 1.5                     # ground-storey glazing behind the skin line
+RECESS_NE = 3.5                  # NE face: deep colonnade over the covered walk (OSM way/1323366080) [SV Jul 2026: tables between piers and glass]
 # HNSC wing on the NW face. models/HNSC parapet is 20.5 above the shared viewer base, so 20.5 + DZ here;
 # HNSC_TOP is 0.1 over it. Skin rows up to the storey line 20.6 here (20.24 after the shift) are left
 # out over HNSC; the next row overlaps its parapet. The 2020 LiDAR predates HNSC (cleared site, crane).
@@ -150,7 +151,8 @@ def skin(K):
 def ground(K):
     """Recessed glazed ground storey, skin soffit, posts on the skin line."""
     outer = rr_ring(R0)
-    inner = ak.offset_ring(outer, -RECESS)
+    (u0, u1), (v0, v1) = U_EXT, V_EXT
+    inner = rr_ring(R0 - RECESS, ue=(u0 + RECESS, u1 - RECESS_NE), ve=(v0 + RECESS, v1 - RECESS))
     for i in range(NP):
         j = (i + 1) % NP
         K.face("lo", "cf_concrete_grey", [(*outer[i], F1), (*outer[j], F1), (*inner[j], F1), (*inner[i], F1)], (0, 0, -1))
@@ -161,7 +163,6 @@ def ground(K):
         w.box(K, "md", "cf_mullion_silver", 0.0, 0.08, 0, F1, 0, 0.1)
         w.box(K, "md", "cf_mullion_silver", w.L / 2 - 0.04, w.L / 2 + 0.04, 0, F1, 0, 0.1)
         w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.02, 2.95, 3.05, 0, 0.08)
-    (u0, u1), (v0, v1) = U_EXT, V_EXT
     for a, b in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
         w = ak.Wall(xy(*a), xy(*b))
         for i in range(5):

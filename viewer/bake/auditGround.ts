@@ -1,7 +1,9 @@
 // Read-only ground audit: models, bridges and the nav graph against the drawn ground (data/terrain.json via map/terrain.ts),
 // placed the way the viewer places them (stage.ts baseY, campus/scene.ts nodeY). Changes nothing.
 // Regression guard: exits 1 if an exit or building_link edge climbs past FLAG with no rise or as step-free (unmarkedClimb).
-// Usage: node bake/auditGround.ts [out.json] [rows per table]   (needs data/graph/ from scripts/build_graph.py)
+// Usage: node bake/auditGround.ts [out.json] [rows per table] [way tags.json]   (needs data/graph/ from scripts/build_graph.py)
+// way tags.json: Overpass JSON ({elements: [{id, tags}]}) of the walkway ways, to class path hits; without it (and with no
+// tags in data/osm_paths.json) the hits are "unclassified".
 // Prints ranked tables, worst first, and writes every row to out.json (default <tmpdir>/ground_audit.json).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -9,15 +11,17 @@ import { tmpdir } from "node:os";
 import { dirname } from "node:path";
 import type { NavGraph, NavNode } from "../../schema/floorplan";
 import { latLonToWorld } from "../src/campus/model.ts";
-import { bottomGap, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
+import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
+import { CLASSES, edgeClass, pathHits, type Edge } from "../src/dev/pathBlock.ts";
 import { terrain, type TerrainFile } from "../src/map/terrain.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(ROOT + f, "utf8"));
-const OUT = process.argv[2] ?? `${tmpdir()}/ground_audit.json`, TOP = Number(process.argv[3] ?? 15);
+const OUT = process.argv[2] ?? `${tmpdir()}/ground_audit.json`, TOP = Number(process.argv[3] ?? 15), TAGS = process.argv[4];
 const FLAG = 0.5; // m off the ground, or between floors a link joins
 const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const BAND = 0.1; // m above max(lowest vertex, local 0): a model's footprint edges
+const DOOR = 4; // m from an exit or OSM entrance: a path hitting a model there walks in through the door
 // confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
 const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
 
@@ -58,10 +62,9 @@ function glbMeshes(file: string) {
   return out;
 }
 
-/** Triangle edges with both ends at the model's bottom (skirt or local 0), in world space at `at`. */
-function bottomEdges({ pos, tris }: { pos: number[]; tris: number[] }, at: P3) {
-  let min = Infinity;
-  for (let i = 1; i < pos.length; i += 3) min = Math.min(min, pos[i]);
+/** Triangle edges with both ends at the model's bottom (skirt or local 0), in world space at `at`.
+ *  `min`: lowest y of the whole model, not of this primitive (a roof primitive's own bottom is the roof). */
+function bottomEdges({ pos, tris }: { pos: number[]; tris: number[] }, at: P3, min: number) {
   const top = Math.max(min, 0) + BAND, seen = new Set<number>(), out: [P3, P3][] = [];
   const w = (i: number): P3 => [at[0] + pos[3 * i], at[1] + pos[3 * i + 1], at[2] + pos[3 * i + 2]];
   for (let t = 0; t < tris.length; t += 3)
@@ -77,12 +80,14 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const xz = (p: number[]) => `${p[0].toFixed(0)},${p[1].toFixed(0)}`;
 
 // ---- a. models, b. bridges ----
-const models = [], bridges = [];
+const models = [], bridges = [], tris: number[] = [], owner: string[] = []; // world triangles for d. path hits
 for (const code of readdirSync(ROOT + "models").sort()) {
   const glb = `${ROOT}models/${code}/${code}.glb`;
   if (code.startsWith("_") || !existsSync(glb)) continue;
   const meta = read(`models/${code}/meta.json`);
-  const [x, z] = latLonToWorld(...(meta.centroid_latlon as [number, number])), y = baseY(code, x, z);
+  const [x, z] = latLonToWorld(...(meta.centroid_latlon as [number, number])), y = baseY(code, x, z), ms = glbMeshes(glb);
+  for (const { pos, tris: ts } of ms) for (const i of ts) tris.push(x + pos[3 * i], y + pos[3 * i + 1], z + pos[3 * i + 2]);
+  for (let t = owner.length; t < tris.length / 9; t++) owner.push(code);
   if (code.startsWith("BR_")) {
     const deck = y + meta.levels.deck_z;
     for (const [nb, s] of Object.entries(meta.joins as Record<string, string>)) {
@@ -92,7 +97,8 @@ for (const code of readdirSync(ROOT + "models").sort()) {
     }
     continue;
   }
-  const g = bottomGap(glbMeshes(glb).flatMap((m) => bottomEdges(m, [x, y, z])), y, T.y);
+  const min = Math.min(...ms.map((m) => Math.min(...m.pos.filter((_, i) => i % 3 === 1))));
+  const g = bottomGap(ms.flatMap((m) => bottomEdges(m, [x, y, z], min)), y, T.y, columnMin(ms, [x, y, z]));
   models.push({ code, on: T.base(code) === undefined ? "origin" : "base", y: r2(y), float: r2(g.float), sink: r2(g.sink), floatAt: g.floatAt.map(Math.round), sinkAt: g.sinkAt.map(Math.round) });
 }
 
@@ -102,7 +108,7 @@ for (const f of readdirSync(ROOT + "data/graph")) if (f !== "inputs.json") graph
 const campus = graphs.get("campus")!;
 const nodes = new Map<string, NavNode>();
 for (const g of graphs.values()) for (const n of g.nodes) nodes.set(n.id, n);
-const nodeY = (n: NavNode) => (n.floorId === "outdoor" ? T.y(...n.point) : floorY(n.floorId) ?? T.y(...n.point)); // campus/scene.ts nodeY
+const nodeY = (n: NavNode) => (n.floorId === "outdoor" ? n.y ?? T.y(...n.point) : floorY(n.floorId) ?? T.y(...n.point)); // campus/scene.ts nodeY
 
 const exits = [], rises = [];
 for (const [b, g] of graphs) {
@@ -147,6 +153,34 @@ for (const n of campus.nodes) {
 }
 const inside = [...insideCount].map(([code, n]) => ({ code, outdoorNodes: n }));
 
+// ---- d. outdoor walkways through models ----
+type Way = { id: number; nodes: number[]; tags?: Record<string, string> } & Record<string, unknown>;
+const osmPaths: { ways: Way[]; entrances: [number, number][] } = read("data/osm_paths.json");
+const fileTags = new Map<number, Record<string, string>>(
+  TAGS ? (JSON.parse(readFileSync(TAGS, "utf8")).elements as { id: number; tags: Record<string, string> }[]).map((e) => [e.id, e.tags]) : []);
+const tagged = !!TAGS || osmPaths.ways.some((w) => Object.keys(w).some((k) => !["id", "highway", "nodes", "ring"].includes(k)));
+const wayTags = new Map(osmPaths.ways.map(({ id, nodes: _, ring: __, tags, ...own }) => [id, { ...own, ...tags, ...fileTags.get(id) } as Record<string, string>]));
+const nodeWays = new Map<string, Set<number>>(); // graph node id -> ways; split nodes are "osm/<way>/<at>"
+for (const w of osmPaths.ways) for (const n of w.nodes) (nodeWays.get(`osm/${n}`) ?? nodeWays.set(`osm/${n}`, new Set()).get(`osm/${n}`)!).add(w.id);
+const waysOf = (id: string) => { const p = id.split("/"); return p.length > 2 ? new Set([Number(p[1])]) : nodeWays.get(id) ?? new Set<number>(); };
+const walks = new Map<string, Edge>();
+for (const e of campus.edges) {
+  const a = nodes.get(e.from)!, b = nodes.get(e.to)!, k = [e.from, e.to].sort().join("|");
+  if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { from: e.from, to: e.to, a: a.point, b: b.point, ya: a.y, yb: b.y });
+}
+const doors = [...[...graphs.values()].flatMap((g) => g.nodes.filter((n) => n.kind === "exit").map((n) => n.point)),
+  ...osmPaths.entrances.map((p) => latLonToWorld(...p))];
+const hits = pathHits(tris, owner, [...walks.values()], T.y).map((h) => {
+  const ws = [...waysOf(h.from)].filter((w) => waysOf(h.to).has(w)), cls = tagged ? edgeClass(ws.map((w) => wayTags.get(w)!)) : "unclassified";
+  const door = doors.some((p) => Math.hypot(p[0] - h.at[0], p[1] - h.at[1]) < DOOR);
+  return { ...h, at: h.at.map(Math.round), ways: ws, cls, door, flagged: !door && ["plain", "steps", "unclassified"].includes(cls) };
+});
+const byCode = new Map<string, typeof hits>();
+for (const h of hits) (byCode.get(h.code) ?? byCode.set(h.code, []).get(h.code)!).push(h);
+const blocks = [...byCode].map(([code, hs]) => ({ code, edges: hs.length, flagged: hs.filter((h) => h.flagged).length,
+  door: hs.filter((h) => h.door).length, classes: CLASSES.map((c) => [c, hs.filter((h) => h.cls === c).length]).filter((c) => c[1]).map((c) => c.join(" ")).join(", "),
+  at: (hs.find((h) => h.flagged) ?? hs[0]).at }));
+
 // ---- report ----
 type Row = Record<string, unknown>;
 function table<R extends Row>(title: string, rows: R[], size: (r: R) => number, flagged: (r: R) => boolean) {
@@ -168,8 +202,10 @@ table("c. stair/elevator edges: rise - world rise (m)", rises, (r) => abs(r.diff
 table(`c. outdoor walkways (not steps) steeper than 1:${1 / STEEP}`, slopes, (r) => r.grade, (r) => r.grade > STEEP);
 table("c. outdoor walkway nodes inside a building footprint (count)", inside, (r) => r.outdoorNodes, () => true);
 table(`c. GUARD: exit / building_link edges climbing over ${FLAG} m with no rise or step-free`, unmarked, (r) => abs(r.worldRise), () => true);
-console.log("\nc. outdoor walkway nodes vs ground: 0 by construction (campus/scene.ts nodeY puts them on the terrain)");
+table(`d. models crossed by outdoor walkways at ground + 1 / 2 m (flagged: plain, steps or unclassified, over ${DOOR} m from a door)`,
+  blocks, (r) => r.flagged, (r) => r.flagged > 0);
+console.log("\nc. outdoor walkway nodes vs ground: 0 by construction (campus/scene.ts nodeY: on the terrain, or on the bridge deck y)");
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, JSON.stringify({ flagM: FLAG, steep: STEEP, models, bridges, links: [...links.values()], exits, exitEdges, rises, slopes, inside, unmarked }, null, 1));
+writeFileSync(OUT, JSON.stringify({ flagM: FLAG, steep: STEEP, models, bridges, links: [...links.values()], exits, exitEdges, rises, slopes, inside, unmarked, blocks, pathHits: hits }, null, 1));
 console.log(`\nwrote ${OUT}`);
 if (unmarked.length) console.error(`FAIL: ${unmarked.length} climbing edges unmarked (rebuild with scripts/build_graph.py?)`), (process.exitCode = 1);

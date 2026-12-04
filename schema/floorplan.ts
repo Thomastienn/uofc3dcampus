@@ -238,6 +238,8 @@ export interface NavNode {
   /** Doors drawn in the plan (no wall gap) only, not guessed ones: radians about the up axis (three.js rotation.y);
    *  local +z faces out of the room (into the corridor, or into the next room for a `room` door). */
   rot?: number;
+  /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
+  y?: number;
 }
 
 // ---------- interior props (derived by viewer/src/interior/props.ts, baked into data/floors/<floorId>.json) ----------

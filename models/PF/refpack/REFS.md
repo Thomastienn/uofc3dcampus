@@ -9,7 +9,11 @@ Marks: **[seen]** = visible in a listed photo. **[plan]** = read from the
 floor plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/4976658
-(51.0774158, -114.1269645), z = 0 at the SW plaza grade (NRCan HRDEM 1105.74 m asl); S/E grade +1.6 m, N +4.7 m.
+(51.0774158, -114.1269645), z = 0 = floor 01 at 1107.6 m asl (viewer base, data/terrain.json -1.7; was the SW court
+grade 1105.74 m asl before, which drew the model 1.86 m high). Ground: SW court / MFH forecourt -1.9, S/E -0.3, N +2.8.
+Why 1107.6: the LiDAR roofs then fall on a uniform 4.48 m storey pitch (podium roof 8.94 = 03, F03 roof 13.34 = 04,
+bar 17.74), the pedway roof (DSM 8.7-9.2) fits F02 = 4.47, and the S doors sit at grade -0.3. Heights quoted below
+as "over the court" are LiDAR m above 1105.74; subtract 1.86 for the model frame.
 
 ## Photos
 
@@ -57,15 +61,16 @@ applied.
 
 ## Massing summary (build.py, archkit)
 
-- **Podium F01-F02** [plan, seen]: OSM ring, z 0-10.8 (F02 at 5.4 [inferred]). Light precast with
+- **Podium F01-F02** [plan, seen]: OSM ring, z -2.0-8.94 (F02 at 4.47 [inferred, pedway lidar]); the walls run down
+  to the sunken court on the W/SW (MFH E forecourt, -1.9 [lidar]), the SW glazed entrance from -1.6 (court grade at its doors). Light precast with
   recessed glazing where the bar/F03 walls rise flush; 2-storey glazed SW entrance u 12-16.5 m
   [seen hero, SV]. Elsewhere salmon brick with punched windows, brick parapet +0.6.
-- **F03**: F03 outline, z 10.8-15.2, salmon brick. **Bar**: SW part to 19.6, NE part (past 74 m) to 21.0 [lidar].
+- **F03**: F03 outline, z 8.94-13.34, salmon brick. **Bar**: SW part to 17.74, NE part (past 74 m) to 19.14 [lidar].
 - **Colours**: `cf_brick_buff` tinted (1.0, 0.9, 0.97) toward the salmon-pink seen [SV, hero].
   The audit's "deep red-brown brick with grey ribbon windows" is not borne out by SV 2014/2026.
 - **Skylights** [ref1, Esri, lidar]: NW sloped glazing along 20-43 m; NE gabled roof light along
   75-95 m by the SE edge; two round rooftop units.
-- **Links**: level-02 pedway S to EDC (z 5.4-9.8, precast [inferred cladding]).
+- **Links**: level-02 pedway S to EDC (z 4.47-8.87, lidar roof 8.7-9.2; precast [inferred cladding]); elevated, open under.
 
 ## Not modelled
 

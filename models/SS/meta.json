@@ -5,9 +5,9 @@
     -114.1270153
   ],
   "height_m": 65.68,
-  "triangles": 13224,
-  "bytes": 185512,
-  "bytes_with_texture": 211174,
+  "triangles": 13214,
+  "bytes": 185288,
+  "bytes_with_texture": 210950,
   "draw_calls": 8,
   "materials": [
     "cf_glass_dark",

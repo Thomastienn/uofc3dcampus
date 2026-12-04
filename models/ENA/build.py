@@ -45,6 +45,7 @@ ROOF, TOP = 13.3, 13.7           # south block roof, parapet coping [lidar 1128.
 PH_TOP = 17.9                    # F04 penthouse parapet top [lidar 1133.0 + 0.4]
 NW_ROOF, NE_ROOF = 11.5, 10.4    # north wing roof, west / east of the diagonal step [lidar]
 E_BOT, S_BOT = -3.0, -0.6        # wall bottoms: east grade -1.4..-2.9, south plaza -0.4..+0.3 [lidar]
+W_BOT = -4.4                     # W party wall bottom = ENG GR (B1 court); dtm at x0 is -3.2..-4.1
 
 X0 = -9.9                        # west clip: ENG's east face (models/ENG) is x -9.95 here
 SB = [(X0, -29.17), (0.1, -29.12), (3.66, -29.09), (3.74, -35.24), (11.6, -35.34), (11.88, 10.05),
@@ -157,7 +158,7 @@ def build():
     w[5].quad(K, "lo", AGG, 0, w[5].L, NW_ROOF, TOP)                 # above the ICT link (its roof ~11)
     w[6].quad(K, "lo", AGG, 0, w[6].L, NW_ROOF, TOP)                 # above the north wing roof
     with K.tinted((0.85, 0.85, 0.85)):                               # party walls (ENG, ENB): plain
-        w[7].quad(K, "lo", AGG, 0, w[7].L, S_BOT, TOP)
+        w[7].quad(K, "lo", AGG, 0, w[7].L, W_BOT, TOP)              # down to ENG's sunken court, hidden by ENG
         for r in (NW, NE):
             ak.walls(r)[2].quad(K, "lo", AGG, 0, ak.walls(r)[2].L, E_BOT, NW_ROOF + 0.4 if r is NW else NE_ROOF + 0.5)
         nwest = ak.walls(NW)[3]
@@ -186,12 +187,13 @@ def build():
     ak.prism(K, mk.rect(-0.5, 6.2, 5.0, 5.0), ROOF, ROOF + 1.4, MECH, MECH, tag="hi")
     ak.prism(K, mk.rect(-4.5, -22.0, 3.0, 4.0), PH_TOP - 0.4, PH_TOP + 0.8, MECH, MECH, tag="hi")
 
-    # NE ramp landing with blue railing at the E face's north end [seen sv6, sv7]
+    # NE ramp landing with blue railing at the E face's north end [seen sv6, sv7]; 2 m deep: dsm
+    # landing ends ~2 m past the dsm roof edge, the OSM ramp (way 1174102423) runs just east of it
     land = shifted(ak.Wall((11.9, 1.5), (11.9, 8.5)), 0.65)
     with K.tinted((0.98, 0.97, 0.95)):
-        land.box(K, "hi", AGG, 0, 7.0, E_BOT, -1.4, 0, 3.5)
+        land.box(K, "hi", AGG, 0, 7.0, E_BOT, -1.4, 0, 2.0)
     with K.tinted((0.45, 0.7, 0.95)):
-        ak.railing(K, [land.p(0, 3.5, 0)[:2], land.p(7.0, 3.5, 0)[:2]], -1.4, MECH)
+        ak.railing(K, [land.p(0, 2.0, 0)[:2], land.p(7.0, 2.0, 0)[:2]], -1.4, MECH)
     return K
 
 
