@@ -6,7 +6,7 @@ import type { Tags } from "../campus/tags";
 import { loadGlb } from "../campus/exterior";
 import { CELL, cell, WIDE_CELL } from "../geometry";
 import { addAll, mesh } from "../mesh";
-import { tierUrl } from "../quality";
+import { LEVELS, tierUrl, type Level } from "../quality";
 import type { Stage } from "../stage";
 import type { PoiRef } from "../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
@@ -20,6 +20,8 @@ const SINK = -0.5;
 
 /** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
+/** 0..1 per spot: a copy draws at a level while this is under the level's share (LEVELS), so a lower level shows a subset of a higher one. */
+const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. `add`: the places search finds. */
@@ -82,6 +84,12 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
   const placed = new Map<string, THREE.InstancedMesh[]>();
+  /** Thinned instanced meshes: their copies sorted by `thin` (u), so the level's share is the first `count` of them. */
+  const thinned: { im: THREE.InstancedMesh; u: number[]; share: (l: Level) => number }[] = [];
+  const show = ({ im, u, share }: (typeof thinned)[number]) => {
+    im.count = u.filter((v) => v < share(level())).length;
+    im.computeBoundingSphere();
+  };
   /** A kind at the level's tier (models.ts lists the _md/_lo tiers): its one mesh with the node transform baked in. */
   const model = async (url: string, l = level()) => {
     const root = await loadGlb(tierUrl(url, l, tiers));
@@ -90,8 +98,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: one.material as THREE.Material };
   };
   /** Place copies of url's model, one instanced mesh per `square`-metre square, each with its own bounding sphere, so the camera culls
-   *  the squares it cannot see. `copies(geo)`: where, given the model's geometry. */
-  const instance = async (url: string, copies: (geo: THREE.BufferGeometry) => At[], square = CELL) => {
+   *  the squares it cannot see. `copies(geo)`: where, given the model's geometry; `share`: the part drawn at a level, else all. */
+  const instance = async (url: string, copies: (geo: THREE.BufferGeometry) => At[], square = CELL, share?: (l: Level) => number) => {
     const k = await model(url).catch((e) => console.warn("no model", url, e));
     if (!k) return;
     const cells = new Map<string, At[]>();
@@ -101,6 +109,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
       cells.get(c)!.push(a);
     }
     for (const list of cells.values()) {
+      if (share) list.sort((a, b) => thin(a) - thin(b));
       const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
       list.forEach(({ x, z, turn, size = 1, color, y = SINK }, i) => {
         m.position.set(x, st.y(x, z) + y, z);
@@ -111,13 +120,17 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
         if (color) im.setColorAt(i, color);
       });
       im.computeBoundingSphere();
+      if (share) {
+        thinned.push({ im, u: list.map(thin), share });
+        show(thinned[thinned.length - 1]);
+      }
       im.castShadow = true;
       ground.add(im);
       placed.set(url, [...(placed.get(url) ?? []), im]);
     }
   };
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
-  const family = async <A extends { x: number; z: number; want?: string }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL) => {
+  const family = async <A extends { x: number; z: number; want?: string }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL, share?: (l: Level) => number) => {
     if (!at.length) return;
     const kinds: Variant[] = await (await fetch(`/models/${name}/variants.json`)).json();
     const by = new Map<Variant, A[]>();
@@ -125,7 +138,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
       const v = pickTree(kinds, a.x, a.z, a.want);
       by.get(v)?.push(a) ?? by.set(v, [a]);
     }
-    await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size)));
+    await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size, share)));
   };
   const trees = Array.from({ length: head.trees.length / 4 }, (_, i) =>
     ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
@@ -136,9 +149,10 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     if (!trees.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps = ladder(level());
+    const shown = trees.filter((t) => thin(t) < LEVELS[level()].trees);
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
-    const b = treeBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, trees.map(({ x, z, h, want }) => {
+    const b = treeBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, shown.map(({ x, z, h, want }) => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
       // on the grass: a trunk sinks into paving unseen
@@ -158,7 +172,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     // osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
     // The body is near-white, so the instance colour paints it; kinds without paints keep their own livery
     family("_vehicles", xz(head.cars, 3), ({ paints }, a) => ({ ...a, turn: a.turn + Math.PI / 2, y: MAP_KINDS.parking.y,
-      color: paints && new THREE.Color(paints[Math.floor(hash(a.x, a.z, 1) * paints.length)]) }), WIDE_CELL),
+      color: paints && new THREE.Color(paints[Math.floor(hash(a.x, a.z, 1) * paints.length)]) }), WIDE_CELL, (l) => LEVELS[l].cars),
     // bus stops face the road (local +z): a shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
     instance("/models/_props/bus_shelter.glb", () => stops.filter((s) => s.shelter)),
     instance("/models/_props/shelter_bench.glb", () => stops.filter((s) => s.shelter && s.bench)),
@@ -176,6 +190,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
   onLevel(() => {
     plant().catch((e) => console.warn("no trees", e));
+    thinned.forEach(show);
     for (const [url, ims] of placed)
       model(url).then(({ geo, mat }) => {
         const old = ims[0].geometry;
