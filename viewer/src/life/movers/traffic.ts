@@ -1,81 +1,82 @@
-// Cars driving the main roads round main campus (high only): each keeps right on one OSM way, there and back at its class's speed;
-// how many drive follows the clock (rush.ts). They are the parked cars: the lots draw as many fewer (hooks.ts driving).
+// Cars driving the main roads round main campus (high only): they run the road graph (graph.ts) as drive.ts moves them, turning
+// at junctions, queueing and stopping for red at the signals; how many drive follows the clock (rush.ts). They are the parked
+// cars: the lots draw as many fewer (hooks.ts driving).
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { hash, pickTree, type Variant } from "../../map/ground/variants";
 import type { Stage } from "../../stage";
 import { sceneDate } from "../clock";
 import { driving } from "../hooks";
-import { carLane, mapLines } from "./lines";
+import { lights } from "../light/signals";
+import { drive, type Car } from "./drive";
+import { base, BUSY, pickNext, roadGraph, stopLines, type Graph } from "./graph";
+import { mapLines } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
-import { lane, path, share, type Path } from "./path";
+import { share } from "./path";
 import { rush } from "./rush";
 
-/** m/s by highway class, and how many cars a metre of it gets against a residential street. */
-const SPEED: Record<string, number> = { trunk: 19, primary: 16, secondary: 14, tertiary: 12, residential: 8 };
-const BUSY: Record<string, number> = { trunk: 4, primary: 3, secondary: 3, tertiary: 1.5, residential: 0.4 };
-const CARS = 1600, GAP = 12; // cars in all at the PM peak (a fifth of the ~8400 parked), m between cars on one lane loop
+const CARS = 1600, GAP = 12; // cars in all at the PM peak (a fifth of the ~8400 parked), m between cars on one lane at the start
 const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
+const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the corners where edges and lanes meet
 
-// shortcut: no oneway, lanes or junctions in the data (osm_ground.json keeps the class only), so both ways of a dual carriageway
-// carry cars both ways and cars turn round at each way's end; refetch with oneway to fix
-/** One car: path, loop start and speed, lane offset, rank against the rush level, the loop half it was last on and if it shows. */
-interface Car { p: Path; s0: number; v: number; off: number; rank: number; half: number; on: boolean }
+/** A car as drawn: its instanced mesh and slot, and its eased pose (y: heading in rad; fresh: snap to the pose next frame). */
+interface Drawn { im: THREE.InstancedMesh; i: number; x: number; z: number; y: number; fresh: boolean }
 
 export function traffic(st: Stage) {
-  let asked = false, level = 1, shown = false;
-  const fleets: { im: THREE.InstancedMesh; cars: Car[] }[] = [];
-  const m = new THREE.Matrix4(), o = [0, 0, 0, 0], gone = new THREE.Matrix4().makeScale(0, 0, 0);
-  /** Tell the lots how many cars are out: those ranked under the level (some still finishing a loop), none while hidden. */
-  const drive = () => driving(shown ? fleets.reduce((n, f) => n + f.cars.filter((c) => c.rank < level).length, 0) : 0);
-  const tick = () => ((level = Math.max(FLOOR, rush(sceneDate(location.search)))), drive());
+  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1;
+  const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
+  const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
+  /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
+  const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
+  const tick = () => ((level = Math.max(FLOOR, rush(sceneDate(location.search)))), out());
   tick();
   setInterval(tick, 60e3);
-  const g = movers(st, "traffic", (t) => {
+  const group = movers(st, "traffic", (t, dt) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
-    for (const { im, cars } of fleets) {
-      for (let i = 0; i < cars.length; i++) {
-        const c = cars[i], u = c.s0 + c.v * t, half = Math.floor(u / c.p.len);
-        // a car joins or leaves only as it turns round at a way end, so the count eases with no pops
-        if (half !== c.half) (c.half = half), (c.on = c.rank < level);
-        if (!c.on) {
-          im.setMatrixAt(i, gone);
-          continue;
-        }
-        lane(c.p, u, c.off, o);
-        // a propkit car's front is local +z
-        m.makeRotationY(Math.atan2(o[2], o[3])).setPosition(o[0], st.y(o[0], o[1]) + MAP_KINDS.road.y, o[1]);
-        im.setMatrixAt(i, m);
-      }
-      im.instanceMatrix.needsUpdate = true;
-    }
-  }, (on) => ((shown = on), drive()));
+    if (!g) return;
+    if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js);
+    drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
+    const k = 1 - Math.exp(-EASE * dt);
+    cars.forEach((c, j) => {
+      const d = drawn[j];
+      if (c.e < 0) return void ((d.fresh = true), d.im.setMatrixAt(d.i, gone));
+      // a propkit car's front is local +z
+      const y = Math.atan2(c.dx, c.dz);
+      if (d.fresh) Object.assign(d, { x: c.x, z: c.z, y, fresh: false });
+      else (d.x += (c.x - d.x) * k), (d.z += (c.z - d.z) * k), (d.y += Math.atan2(Math.sin(y - d.y), Math.cos(y - d.y)) * k);
+      m.makeRotationY(d.y).setPosition(d.x, st.y(d.x, d.z) + MAP_KINDS.road.y, d.z);
+      d.im.setMatrixAt(d.i, m);
+    });
+    for (const im of ims) im.instanceMatrix.needsUpdate = true;
+  }, (on) => ((shown = on), out()));
   async function load() {
     const [{ roads }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<Variant[]>)]);
-    const paths = roads.map((r) => path(r.pts));
-    const counts = share(paths.map((p, i) => p.len * BUSY[roads[i].hw]), paths.map((p) => Math.floor((2 * p.len) / GAP)), CARS);
+    const gr = roadGraph(roads), E = gr.edges;
+    const counts = share(E.map((e, i) => (gr.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / GAP)), CARS);
     const by = new Map<Variant, (Car & { color?: THREE.Color })[]>();
-    paths.forEach((p, i) => {
+    E.forEach((e, i) => {
       for (let j = 0; j < counts[i]; j++) {
-        const x = p.pts[0] + j * 7.3, z = p.pts[1] + i * 3.1; // a stable seed per car
+        const x = e.p.pts[0] + j * 7.3, z = e.p.pts[1] + i * 3.1; // a stable seed per car
         const v = pickTree(kinds, x, z), paint = v.paints?.[Math.floor(hash(x, z, 1) * v.paints.length)];
-        // evenly round the loop, jittered under a gap's worth, so cars at one speed never close up
+        // rank: below the rush level it drives (from here at the start, in from the map's edge later); golden-ratio spaced so
+        // each road keeps its share at any level. Spread evenly along the edge, jittered under a gap's worth
+        const rank = (j * 0.618034 + hash(x, z, 3)) % 1, on = rank < level;
         const car = {
-          p, s0: ((j + 0.6 * hash(x, z, 2)) * 2 * p.len) / counts[i], v: SPEED[roads[i].hw], off: carLane(roads[i].hw, roads[i].bus),
-          // rank: below the rush level it drives; golden-ratio spaced so each road keeps its share at any level
-          rank: (j * 0.618034 + hash(x, z, 3)) % 1, half: -1, on: false, color: paint ? new THREE.Color(paint) : undefined,
+          e: on ? i : -1, n: on ? pickNext(gr, i, hash(x, z, 4)) : -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
+          lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, color: paint ? new THREE.Color(paint) : undefined,
         };
         by.get(v)?.push(car) ?? by.set(v, [car]);
       }
     });
-    await Promise.all([...by].map(async ([v, cars]) => {
+    await Promise.all([...by].map(async ([v, list]) => {
       const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}.glb`);
-      const im = fleet(geo, mat, cars.length);
-      im.count = cars.length;
-      cars.forEach((c, i) => c.color && im.setColorAt(i, c.color));
-      fleets.push({ im, cars });
-      g.add(im);
+      const im = fleet(geo, mat, list.length);
+      im.count = list.length;
+      list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, x: 0, z: 0, y: 0, fresh: true })));
+      ims.push(im);
+      group.add(im);
     }));
-    drive();
+    g = gr;
+    out();
   }
 }

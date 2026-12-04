@@ -9,6 +9,7 @@ test("poles of one junction share a clock, other junctions get their own", () =>
   assert.equal(js.length, 2);
   assert.ok(Math.abs(js[0][0] - 78.2) < 0.01 && Math.abs(js[1][0] - 239) < 0.01);
   for (const [, , o] of js) assert.ok(o >= 0 && o < CYCLE);
+  assert.ok(Math.abs(js[1][3] - Math.hypot(9, 15)) < 0.01); // b's farthest pole, [230, 0] from its centre [239, 15]
   assert.notEqual(js[0][2], js[1][2]);
 });
 
