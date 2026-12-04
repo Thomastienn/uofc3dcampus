@@ -3,11 +3,11 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { apart, grow } from "./map/places/declutter";
+import { tagDeclutter } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
-import { AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readQuality, startLevel, type Level, type Quality } from "./quality";
+import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readQuality, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
@@ -210,16 +210,7 @@ export function stage(app: HTMLElement) {
     ui.set({ gfx: `${level} · ${median.toFixed(1)} ms` });
   }
 
-  /** Room, water and campus place tags that would overlap a more important one are hidden: the picked tag first, then places
-   *  and water, then rooms, nearer before farther (the labels renderer gives nearer tags a higher z-index). Phones keep places farther apart. */
-  const placeGap = matchMedia("(pointer: coarse)").matches ? 8 : 0;
-  function declutter() {
-    const rank = (e: HTMLElement) => (e.classList.contains("picked") ? 2 : e.classList.contains("room") ? 0 : 1);
-    const els = [...labels.domElement.querySelectorAll<HTMLElement>(".tag.room, .tag.place, .tag.water")].filter((e) => e.style.display !== "none")
-      .sort((a, b) => rank(b) - rank(a) || +b.style.zIndex - +a.style.zIndex);
-    const keep = apart(els.map((e) => grow(e.getBoundingClientRect(), e.classList.contains("place") ? placeGap : 0)));
-    els.forEach((e, i) => (e.style.visibility = keep[i] ? "" : "hidden"));
-  }
+  const declutter = tagDeclutter(labels.domElement, matchMedia("(pointer: coarse)").matches ? 8 : 0, redraw);
 
   return {
     renderer, labels, scene, camera, controls,
@@ -268,20 +259,20 @@ export function stage(app: HTMLElement) {
     measure: () => void (measuring = true),
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
     run(tick: (dt: number) => void, prerender: () => void) {
-      let lastFrame = performance.now();
-      let rendered = false;
+      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false;
       renderer.setAnimationLoop((now) => {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
-        const moves = moving(), asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
+        const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
+        const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
-          sceneT += Math.min(ms, 100) / 1000; // a hidden tab's gap does not jump the scene
-          for (const f of motion) f(sceneT, ms / 1000);
-          redraw();
+          sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
+          for (const f of motion) f(sceneT, dt / 1000);
+          (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
+        if (!dirty) return void ((rendered = false), live || frame.refine(level === "high"));
         if (!moves) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);

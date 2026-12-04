@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cullOnChange } from "../../unchanged.ts";
 import type { Level } from "../../quality";
 
 /** m from the camera out to which a tree or parked car draws at a tier: full models up close, _md to the middle distance, _lo beyond. */
@@ -40,15 +41,17 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
   b.computeBoundingSphere();
   b.castShadow = true;
   const last = new THREE.Vector3(Infinity, 0, 0), eye = new THREE.Vector3(), inv = new THREE.Matrix4();
+  cullOnChange(b);
   const draw = b.onBeforeRender.bind(b);
   b.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
     eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inv.copy(b.matrixWorld).invert()); // in the copies' frame
     if (eye.distanceTo(last) > STEP) {
       last.copy(eye);
-      trees.forEach((t, i) => {
-        const k = tierAt(Math.hypot(t.x - last.x, t.y - last.y, t.z - last.z), steps);
+      for (let i = 0; i < trees.length; i++) {
+        // sqrt of the sum, not Math.hypot: several times faster, and this runs for every copy
+        const t = trees[i], dx = t.x - last.x, dy = t.y - last.y, dz = t.z - last.z, k = tierAt(Math.sqrt(dx * dx + dy * dy + dz * dz), steps);
         if (k !== tier[i]) b.setGeometryIdAt(i, ids[t.kind][(tier[i] = k)]);
-      });
+      }
     }
     draw(renderer, scene, camera, geometry, material, group);
   };
