@@ -5,6 +5,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Switch } from "@astryxdesign/core/Switch";
@@ -18,6 +19,7 @@ import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
+import { CAMPUSES } from "../campus/sites";
 import { MODEL_KINDS } from "./models";
 import { CLOCK_KINDS } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
@@ -42,6 +44,12 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
   const [tab, setTab] = useState<TabName>("map");
   const tabs: Record<TabName, ReactNode> = {
     map: <>
+      <Section title="Campus">
+        <RadioList label="Campus" isLabelHidden value={s.campus} onChange={(c) => (actions.setCampus(c), onClose())}>
+          {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} />)}
+        </RadioList>
+        <Text type="supporting" color="secondary">The map starts on the campus you last picked or opened a building on.</Text>
+      </Section>
       <Section title="Layers">
         {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
         <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
