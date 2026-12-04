@@ -36,7 +36,7 @@ export function birds(st: Stage) {
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.frustumCulled = false;
   const m = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, "YXZ");
-  movers(st, (t) => {
+  movers(st, "birds", (t) => {
     time.value = t;
     let i = 0;
     for (const [cx, cz, r, h, k] of FLOCKS)

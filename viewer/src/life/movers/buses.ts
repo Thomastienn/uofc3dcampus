@@ -23,7 +23,7 @@ export function buses(st: Stage) {
   const tick = () => (level = rush(sceneDate(location.search)));
   tick();
   setInterval(tick, 60e3);
-  const g = movers(st, (t) => {
+  const g = movers(st, "traffic", (t) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no buses", e));
     if (!im) return;
     for (let i = 0; i < all.length; i++) {

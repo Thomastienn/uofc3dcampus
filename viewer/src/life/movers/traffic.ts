@@ -31,7 +31,7 @@ export function traffic(st: Stage) {
   const tick = () => ((level = Math.max(FLOOR, rush(sceneDate(location.search)))), drive());
   tick();
   setInterval(tick, 60e3);
-  const g = movers(st, (t) => {
+  const g = movers(st, "traffic", (t) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
     for (const { im, cars } of fleets) {
       for (let i = 0; i < cars.length; i++) {

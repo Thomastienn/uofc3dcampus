@@ -1,6 +1,8 @@
 // Calgary's sun and season from a date: where the sun is (NOAA's low-precision solar position, good to ~0.5 degrees),
 // how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD in the URL pin the clock, to look at night or winter by day.
 
+import { switches } from "../ui/labels.ts";
+
 const LAT = 51.078, LON = -114.13;
 const RAD = Math.PI / 180;
 
@@ -12,6 +14,20 @@ export function sceneDate(search: string, now = new Date()) {
   const md = p.get("date")?.match(/^(\d{1,2})-(\d{1,2})$/);
   if (md) d.setMonth(+md[1] - 1, +md[2]);
   return d;
+}
+
+/** The Settings switches for the clock: off, Time of day holds the light at 1 pm and Seasons holds summer (no snow, green leaves). */
+export const CLOCK_KINDS = { time: "Time of day", seasons: "Seasons" } as const;
+export type Clock = Record<keyof typeof CLOCK_KINDS, boolean>;
+export const CLOCK_KEY = "campusfinder.clock";
+export const readClock: (read: () => string | null) => Clock = switches(CLOCK_KINDS).read;
+
+/** d as the switches show it: 1 pm (near Calgary's solar noon) while time is off, July 15 while seasons is. */
+export function pinned(d: Date, c: Clock) {
+  const p = new Date(d);
+  if (!c.time) p.setHours(13, 0, 0, 0);
+  if (!c.seasons) p.setMonth(6, 15);
+  return p;
 }
 
 /** Sun direction in world axes (x east, y up, z south), unit length, and its elevation in degrees (negative: below the horizon). */
