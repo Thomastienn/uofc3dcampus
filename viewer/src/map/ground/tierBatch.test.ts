@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ladder, tierAt } from "./treeBatch.ts";
+import { ladder, tierAt } from "./tierBatch.ts";
 
 test("a tree steps down its level's ladder with distance, never past the last tier", () => {
   assert.deepEqual(ladder("high"), ["high", "medium", "low"]);
