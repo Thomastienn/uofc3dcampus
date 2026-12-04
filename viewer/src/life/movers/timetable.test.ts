@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { busiest, headway, period, routeNumber } from "./timetable.ts";
+import { busiest, busKind, headway, period } from "./timetable.ts";
 
 const at = (d: string) => new Date(d); // local time; 2026-12-02 is a Wednesday, 12-05 a Saturday, 12-06 a Sunday
 
@@ -19,5 +19,15 @@ test("headways at twice real life, by route and period", () => {
   assert.equal(headway("104", at("2026-12-06T12:00")), 900); // not in the table: 30 min
   assert.equal(headway("9", at("2026-12-02T03:00")), 0);
   assert.equal(busiest("MO"), 210);
-  assert.equal(routeNumber("MO"), "303"), assert.equal(routeNumber("9"), "9");
+});
+
+test("bus kinds by fleet share: mostly Nova CNG, MAX Orange mostly artics", () => {
+  const count = (ref: string) => {
+    const n: Record<string, number> = {};
+    for (let i = 0; i < 1000; i++) n[busKind(ref, (i + 0.5) / 1000)] = (n[busKind(ref, (i + 0.5) / 1000)] ?? 0) + 1;
+    return n;
+  };
+  assert.deepEqual(count("9"), { bus_nova_cng: 501, bus_xd40: 197, bus_d40lf: 176, bus_nova: 126 });
+  assert.deepEqual(count("MO"), { bus_xd60_front: 600, bus_nova_cng: 400 });
+  assert.equal(busKind("8", 0.999), "bus_nova");
 });

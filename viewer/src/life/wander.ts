@@ -1,6 +1,6 @@
 // Where a ground animal is at scene time t: it stands a while at one spot near its home on a lawn (grazing, pecking,
 // sitting up), then goes to the next. Closed form in t, so a frozen scene or a jump in time needs no state. No three.js.
-import { hash } from "../../map/ground/variants.ts";
+import { hash } from "../map/ground/variants.ts";
 
 /** A species' gait: m/s on the move, m from its home it roams, the hop's height (m, 0: walks) and hops per second. */
 export interface Gait { speed: number; reach: number; rest: number; hop: number; hops: number }
