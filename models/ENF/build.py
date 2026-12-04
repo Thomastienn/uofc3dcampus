@@ -36,8 +36,14 @@ LO_MERGE = {"cf_trim_white": "cf_precast_cream", "cf_metal_white": "cf_precast_c
 
 # -------------------------------------------------------------------- BUILD ----
 # Engineering Block F (1982), the unrenovated civil wing (re-clad still a proposal, Oct 2026).
-# z 0 = floor 01 = grade at the S and E faces (LiDAR datum + 4.2). Ground falls to z -3.4 at the
-# W face (loading yard) and -4.2 along the W half of the N face: B1 is exposed there.
+# Heights below are drawn from the S/E lawn (LiDAR datum + 4.2) as z 0, then the whole model is
+# moved by DZ: floor 01 (the model's z 0) is 1115.5 m asl (data/floor_levels.json 6.2, flush with
+# ENE F1), 1.15 m above that lawn [lidar DTM -1.1..-1.2 along the S and E faces]. Ground falls to
+# -3.4 (drawn) at the W face (loading yard) and -4.2 along the W half of the N face: B1 is exposed
+# there, and along the W 6 m of the S face, where the lawn drops to the yard.
+DZ = -1.15
+CAMERAS = {n: (((l[0], l[1], l[2] + DZ), (t[0], t[1], t[2] + DZ), f), wh)    # the cameras move with it
+           for n, ((l, t, f), wh) in CAMERAS.items()}
 STOREY = 4.7                     # F02 4.7, F03 9.4 (photo rows, scaled to the LiDAR roof)
 ROOF = 14.5                      # LiDAR main roof 18.7 - 4.2
 TOP = 15.1                       # parapet top
@@ -157,13 +163,13 @@ def build():
     for w in ak.walls(RING):
         s = side(w)
         if s == "S":
-            long_face(K, w, -0.3, [STOREY, 2 * STOREY])  # F01: top of the double-height B1 lab, blank
+            long_face(K, w, Z_W - 0.6, [STOREY, 2 * STOREY])  # F01: top of the double-height B1 lab, blank
         elif s == "NW":
             long_face(K, w, Z_NW - 0.2, [0.0, STOREY, 2 * STOREY])
         elif s == "NE":
             long_face(K, w, -0.3, [0.0, STOREY, 2 * STOREY])
         elif s == "shared":
-            w.quad(K, "lo", CREAM, 0, w.L, -0.3, TOP)      # closes the box; ENE's S block hides it
+            w.quad(K, "lo", CREAM, 0, w.L, Z_NW - 0.2, TOP)   # closes the box; ENE's S block hides it
         elif s == "W":
             doors = []
             if w.L > 10:                                  # S part: loading door + man door (ENE ref1)
@@ -192,6 +198,8 @@ def build():
             if w.L > 4:
                 joints(K, w, TOP, z + 0.4, 3.0)
     build_roof(K)
+    for faces in K.parts.values():
+        faces[:] = [[(x, y, z + DZ) for x, y, z in f] for f in faces]
     return K
 
 
@@ -210,6 +218,28 @@ def build_roof(K):
             ak.prism(K, mk.rect(-17.5 + 2.6 * i, y, 0.9, 0.5), PH_W, PH_W + 0.5, "cf_rooftop_mech",
                      "cf_rooftop_mech", tag="hi")
     ak.railing(K, [(-24.75, -12.15), (-24.75, -2.0)], ROOF, "cf_metal_white", h=1.1, post=2.0)
+
+
+_bake_ao, _render_setup = mk.bake_ao, mk.render_setup
+
+
+def bake_ao(obj, samples=64):
+    """shortcut: modelkit's AO ground plane sits at z 0; lift the model so it meets the lowest grade
+    (NW, -5.45), else the exposed B1 bakes black (as ENE). Feet on higher grade get no contact shadow."""
+    obj.location.z += 5.45
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        obj.location.z -= 5.45
+
+
+def render_setup(*a, **kw):
+    objs = _render_setup(*a, **kw)
+    objs[0].location.z = DZ                       # render ground at the S/E lawn, as before the move
+    return objs
+
+
+mk.bake_ao, mk.render_setup = bake_ao, render_setup
 
 
 def main(render=True):
