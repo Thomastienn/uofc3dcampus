@@ -9,7 +9,7 @@ import { post } from "./post";
 import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
-import { bakeSky } from "./sky";
+import { bakeSky, cloudySky } from "./sky";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -52,7 +52,10 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = skyTex;
+  // low keeps the flat gradient; medium and high get clouds (setLevel swaps them)
+  const clouds = cloudySky();
+  const skyFor = (l: Level) => (l === "low" ? skyTex : clouds);
+  scene.background = skyFor(level);
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
   const envTex = skyTex.clone();
   envTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -150,6 +153,7 @@ export function stage(app: HTMLElement) {
   function setLevel(l: Level) {
     level = l;
     look(l === "high");
+    scene.background = skyFor(l);
     for (const f of levelChanged) f(l);
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
