@@ -1,4 +1,4 @@
-// A few small flocks of magpie-dark birds circling over campus while the scene moves (stopped in mid-air they would look stuck):
+// A few small flocks of magpie-dark birds circling over campus (frozen in mid-air, mid-flap, where the scene holds still):
 // wings flap in the vertex shader, now and then they glide.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
@@ -51,5 +51,5 @@ export function birds(st: Stage) {
         im.setMatrixAt(i, m);
       }
     im.instanceMatrix.needsUpdate = true;
-  }, undefined, false).add(im);
+  }).add(im);
 }
