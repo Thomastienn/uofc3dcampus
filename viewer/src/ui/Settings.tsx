@@ -1,4 +1,5 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -113,6 +114,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         ))}
         {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
         {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
+        <Button label="Go to next bus (B)" onClick={() => (actions.nextBus(), onClose())} />
       </Section>,
   };
   const body = (

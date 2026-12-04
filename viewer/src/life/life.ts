@@ -13,7 +13,7 @@ import { traffic } from "./movers/traffic";
 import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
 
-/** Start every effect; call once, right after the stage is made. */
+/** Start every effect; call once, right after the stage is made. Returns the buses, for ?dev to find them. */
 export function life(st: Stage) {
   timeOfDay(st);
   night(st);
@@ -25,6 +25,7 @@ export function life(st: Stage) {
   cloudShadows(st);
   train(st);
   traffic(st);
-  buses(st);
+  const bus = buses(st);
   birds(st);
+  return { bus };
 }

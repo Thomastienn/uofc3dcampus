@@ -67,4 +67,14 @@ export function buses(st: Stage) {
     ims = ms.map(({ geo, mat }, i) => fleet(geo, mat, Math.max(1, cap[i])));
     g.add(...ims, signs.mesh);
   }
+  const at = new THREE.Matrix4();
+  return {
+    /** ?dev: where the k-th bus on the road is (counting round), or null with none showing. */
+    spot(k: number) {
+      const n = g.visible && signs ? signs.mesh.count : 0;
+      if (!n) return null;
+      signs!.mesh.getMatrixAt(k % n, at); // the signs ride every bus of both models
+      return new THREE.Vector3().setFromMatrixPosition(at);
+    },
+  };
 }

@@ -58,7 +58,7 @@ const app = document.getElementById("app")!;
 // the Time of day and Seasons switches, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
-life(st);
+const { bus } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
@@ -377,7 +377,16 @@ bind({
   setView: (v) => walker.current && cam.go(v),
   locate: () => (stat("locate"), gps.locate(), track.start()),
   record: track.record,
+  nextBus,
 });
+/** ?dev: fly to the next bus on the road (B, or Settings > Dev). */
+let busK = 0;
+function nextBus() {
+  const p = bus.spot(busK++);
+  if (p) cam.look(p, 45, 1200);
+  else console.info("no bus on the road: none in service now, or moving scenery hidden");
+}
+if (dev) addEventListener("keydown", (e) => e.code === "KeyB" && !(e.target as HTMLElement).closest?.("input, select, textarea") && nextBus());
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 stat("open", { w: innerWidth, h: innerHeight });
