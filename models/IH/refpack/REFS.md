@@ -28,4 +28,4 @@ No floor plan exists in `data/`. Footprint: OSM way/273190755 (`refpack/osm.json
 
 2009 construction photo (view only) shows the same banding. No camera was fitted. No
 free-licence photo was found, so there is no committed camera or comparison image.
-Name band "International House" on a windowless slate segment beside the north doors (2026 street level survey, view only; position about 5 m).
+No name band on the wall: the slate segment beside the north doors is blank; the name is on a low freestanding sign in front (not modelled). Google Street View 2026, view only: https://www.google.com/maps/@51.0764297,-114.1328452,3a,60y,110h,87t

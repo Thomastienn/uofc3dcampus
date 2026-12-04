@@ -22,8 +22,8 @@ export const FENCES: Fence[] = [
   { h: 2, color: 0x9aa0a6, line: [[51.07622, -114.1422], [51.07578, -114.1422], [51.07578, -114.14232], [51.07572, -114.14232], [51.07572, -114.14306], [51.07622, -114.14306], [51.07622, -114.1422]] },
   // Field 1, grey chain-link: only the road (north) side of the OSM pitch ring way/189431061 was seen
   { h: 1.35, color: 0x8f959b, line: [[51.07859, -114.13759], [51.07825, -114.13887]] },
-  // Child Care Centre yard, black chain-link: west side of the OSM grounds way/119065140
-  { h: 1.5, color: 0x2b2d30, line: [[51.07858, -114.12479], [51.07856, -114.12484], [51.07848, -114.12496], [51.07843, -114.12499], [51.07835, -114.12498], [51.07829, -114.12494], [51.07823, -114.12488]] },
+  // Child Care Centre yard, galvanised chain-link behind the shrubs (Street View): west side of the OSM grounds way/119065140
+  { h: 1.5, color: 0x9aa0a6, line: [[51.07858, -114.12479], [51.07856, -114.12484], [51.07848, -114.12496], [51.07843, -114.12499], [51.07835, -114.12498], [51.07829, -114.12494], [51.07823, -114.12488]] },
   // west playground, green chain-link: OSM way/1552357218
   { h: 1.2, color: 0x3f6b4a, line: [[51.0782, -114.12433], [51.07814, -114.12427], [51.07807, -114.12446], [51.07813, -114.12451], [51.0782, -114.12433]] },
 ];
@@ -48,7 +48,6 @@ const UC_RACKS = [
 export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "flagpole", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
   { kind: "help_phone", at: [51.076558, -114.123038], dir: 128 }, // Lot 32, at the pay shelter's SW end (Street View)
-  { kind: "help_phone", at: [51.08098, -114.13028], dir: null }, // EEEL west side
   { kind: "bike_rack", at: [51.079309, -114.130782], dir: null }, // Taylor Institute east entrance (UC ArcGIS)
   // Scurfield Hall east patio (Street View, Esri aerial): two long tables with benches, four loungers on the NW edge
   { kind: "patio_table", at: [51.0776848, -114.1242174], dir: 149 },

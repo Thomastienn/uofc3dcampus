@@ -5,9 +5,9 @@
     -114.1325947
   ],
   "height_m": 19.95,
-  "triangles": 3825,
-  "bytes": 71344,
-  "bytes_with_texture": 93452,
+  "triangles": 3803,
+  "bytes": 71060,
+  "bytes_with_texture": 93168,
   "draw_calls": 7,
   "materials": [
     "cf_glass_dark",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "ENF_md.glb",
-      "triangles": 2323,
-      "bytes": 48336,
-      "bytes_with_texture": 67804,
+      "triangles": 2301,
+      "bytes": 47828,
+      "bytes_with_texture": 67296,
       "draw_calls": 6,
       "materials": [
         "cf_glass_dark",
