@@ -72,6 +72,8 @@ SOURCES = {
                      f"{DTC}/student-resources"),
     "printshop": ("Campus Print Shop room", "UCalgary Campus Print Shop: \"EDT 003\", basement", f"{UC}/printshop"),
     "skate": ("Olympic Oval Skate Shop", "UCalgary Olympic Oval: Skate Shop", "https://oval.ucalgary.ca/skate-shop"),
+    "commitments": ("Office of Institutional Commitments room", "UCalgary Office of Institutional Commitments: \"MT 116\"",
+                    f"{UC}/commitments"),
 }
 
 
@@ -218,7 +220,8 @@ PLACES = [
     # name labels only, no furniture (placeProps.ts)
     room("Women's Resource Centre", "service", "MSC", "04", "482", "welcome"),
     room("Sexual and Gender-Based Violence Support", "service", "MSC", "04", "488", "welcome"),
-    room("Office of Equity, Diversity and Inclusion", "service", "AD", "01", "116", "welcome"),
+    # the equity office (ucalgary.ca/equity-diversity-inclusion) is now this office; Welcome Centre still says AD 116
+    room("Office of Institutional Commitments", "service", "MT", "01", "116", "commitments"),
     # bikes and parcels
     room("The Bike Root (bike co-op)", "service", None, None, None, "osm", ("osm", "n3835080337")),
     *[room("Bike repair stand", "service", None, None, None, "osm", ("osm", node))

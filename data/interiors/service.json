@@ -1,4 +1,142 @@
 {
   "area": "service",
-  "places": []
+  "places": [
+    {
+      "id": "doucette-library-edc",
+      "frame": {
+        "origin": [
+          239.26,
+          182.74
+        ],
+        "rot": 119.6
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLfGEWk1PZbPbdm1ED4Er_i7jh1feIj32FgaU8fCXOIQIcj96YkPZlm1cA_ZiXBcfHv34tYz-pgvmV_vehgtUiwVvdSzLme9E9cmIWrv_kaOgi1abs76MB6VXcWklrsAKH7AgAA",
+          "shows": "Google Maps photosphere inside the Doucette Library (EDC 370), taken in the open area between the entrance and the long arm of the room: curved gold service desk with a red band and an open cubby end, three dark security gate panels by the entrance, four rounded-triangle grey-blue tables with navy chairs, shelves along the arm (Google Maps contributor)"
+        }
+      ],
+      "notes": "Positions from the photosphere's bearings and floor-contact angles, camera put at about (18.1, 9.0) by fitting the entrance door n863 and the far end of the room's arm (camera height taken as 1.5 m); all approximate, +-0.7 m. The desk and gates are tied to the entrance (n863), which the photo shows next to them; from that camera point the plan's walls do not match the long view down the room's arm in the photo, so the room-wide placement may be off by a few metres. Desk chord about 4.6 m, bowed 0.5 m. Chairs per table as visible (3 at the near table, 2 at the others); their angles are approximate. Left out: the shelving (count and rows not readable from one photo), the far study tables with computers, the wood display table with its easel, the second counter at the far wall, the floor tile circle and mat.",
+      "items": [
+        {
+          "model": "dou_desk",
+          "x": 18.2,
+          "z": 4.3,
+          "rot": 8.2,
+          "note": "service desk, front toward the open area; cubby end on the viewer's left"
+        },
+        {
+          "model": "paint",
+          "x": 19.95,
+          "z": 5.25,
+          "rot": 70,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.5,
+          "c": "#2b2d31",
+          "note": "security gate panel (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 20.3,
+          "z": 6.15,
+          "rot": 70,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.5,
+          "c": "#2b2d31",
+          "note": "security gate panel (approximate)"
+        },
+        {
+          "model": "paint",
+          "x": 20.65,
+          "z": 7.05,
+          "rot": 70,
+          "w": 0.06,
+          "h": 1.0,
+          "d": 0.5,
+          "c": "#2b2d31",
+          "note": "security gate panel (approximate)"
+        },
+        {
+          "model": "dou_table",
+          "x": 16.88,
+          "z": 9.16,
+          "rot": -82.53
+        },
+        {
+          "model": "dou_chair",
+          "x": 17.26,
+          "z": 9.65,
+          "rot": 217.47
+        },
+        {
+          "model": "dou_chair",
+          "x": 17.01,
+          "z": 8.55,
+          "rot": 347.47
+        },
+        {
+          "model": "dou_chair",
+          "x": 16.31,
+          "z": 9.4,
+          "rot": 112.47
+        },
+        {
+          "model": "dou_table",
+          "x": 16.75,
+          "z": 10.55,
+          "rot": 0
+        },
+        {
+          "model": "dou_chair",
+          "x": 17.22,
+          "z": 10.96,
+          "rot": 228.95
+        },
+        {
+          "model": "dou_chair",
+          "x": 16.28,
+          "z": 10.14,
+          "rot": 48.95
+        },
+        {
+          "model": "dou_table",
+          "x": 13.9,
+          "z": 11.05,
+          "rot": 0
+        },
+        {
+          "model": "dou_chair",
+          "x": 14.17,
+          "z": 11.61,
+          "rot": 206.02
+        },
+        {
+          "model": "dou_chair",
+          "x": 13.63,
+          "z": 10.49,
+          "rot": 26.02
+        },
+        {
+          "model": "dou_table",
+          "x": 13.68,
+          "z": 8.94,
+          "rot": 0
+        },
+        {
+          "model": "dou_chair",
+          "x": 13.67,
+          "z": 9.56,
+          "rot": 179.22
+        },
+        {
+          "model": "dou_chair",
+          "x": 13.69,
+          "z": 8.32,
+          "rot": 359.22
+        }
+      ]
+    }
+  ]
 }
