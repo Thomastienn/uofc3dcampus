@@ -11,7 +11,7 @@ import { rush } from "./rush";
 
 /** m/s by highway class (a bus cruises a little under the cars), m/s², s at each stop, s between a route's buses at the peak. */
 const SPEED: Record<string, number> = { trunk: 16, primary: 14, secondary: 13, tertiary: 11, unclassified: 8 };
-const A = 1.2, DWELL = 18, EVERY = 600;
+const A = 1.2, DWELL = 18, EVERY = 300;
 
 /** One bus: its route's path, lap and lane offset; t0 its place in the lap, rank against the rush level, its last lap and if it shows. */
 interface Bus { p: Path; at: (t: number) => number; time: number; off: number; t0: number; rank: number; lap: number; on: boolean }

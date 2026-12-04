@@ -8,7 +8,7 @@ import { fleet, glbMesh, movers } from "./movers";
 import { nearestArc, path, sample, schedule } from "./path";
 
 const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
-const EVERY = 300; // s between trains each way
+const EVERY = 180; // s between trains each way
 const KINDS = ["sd160", "s200"];
 const SINK = -0.5; // map/dressing.ts SINK: what the parked trains stand on
 
