@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, marks, park, project, props, ribbon, scatter } from "./osmGround.ts";
+import { bakeOsmGround, kerb, marks, mergeTrees, park, project, props, ribbon, scatter } from "./osmGround.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -22,6 +22,17 @@ test("scatter keeps trees out of holes", () => {
   assert.ok(pts.every(([x, z]) => !(x > 30 && x < 70 && z > 30 && z < 70)));
 });
 
+test("mergeTrees keeps LiDAR tops, OSM trees off them, and wood scatter only outside the LiDAR's reach", () => {
+  const top = (x: number, z: number, h: number, kind: string): [number, number, number, string] => {
+    const lat = 51.078 - z / (6371008.8 * Math.PI / 180), lon = -114.13 + x / (6371008.8 * Math.PI / 180 * Math.cos(51.078 * Math.PI / 180));
+    return [lat, lon, h, kind];
+  };
+  const { trees, kinds } = mergeTrees([[1, 1], [50, 50]], [[20, 20], [500, 500]], [top(0, 0, 12, "c"), top(100, 100, 8, "b")]);
+  const rows = Array.from({ length: trees.length / 4 }, (_, i) => trees.slice(4 * i, 4 * i + 4));
+  assert.deepEqual(kinds, ["", "c", "b"]);
+  assert.deepEqual(rows.map(([x, z, h, k]) => [Math.round(x) + 0, Math.round(z) + 0, h, k]), [[0, 0, 12, 1], [100, 100, 8, 2], [50, 50, 0, 0], [500, 500, 0, 0]]);
+});
+
 test("bakeOsmGround splits far features into separate tiles", () => {
   const sq = (lat: number, lon: number) => [[lat, lon], [lat, lon + 1e-4], [lat + 1e-4, lon + 1e-4], [lat, lon]];
   const { tiles, trees } = bakeOsmGround({
@@ -32,7 +43,7 @@ test("bakeOsmGround splits far features into separate tiles", () => {
   });
   assert.equal(tiles.length, 3); // two map tiles and the fences' own batch
   assert.ok(tiles.every((b) => b.fillPos.length > 0));
-  assert.deepEqual(trees.map((v) => v + 0), [0, 0]);
+  assert.deepEqual(trees.map((v) => v + 0), [0, 0, 0, 0]);
 });
 
 test("park fills a lot with cars inside it, off the road through it, and skips bike-rack sized lots", () => {

@@ -29,6 +29,19 @@ Heights, forms and colours come from the references below and general botanical 
 Weights follow Calgary's public tree inventory (Colorado spruce and green ash lead by a wide margin, poplars
 and aspen next) and the campus' native aspen and spruce stands.
 
+## Where the trees stand
+
+`scripts/fetch_trees.py` -> `data/trees.json`: one tree per crown top found in airborne LiDAR, sized by its measured
+height; the viewer picks a kind of the same group (`"c"` conifer, `"b"` broadleaf) or the species named there.
+
+- Natural Resources Canada, High Resolution Digital Elevation Model (HRDEM) 1 m mosaic, DSM and DTM from the
+  LiDAR "Calgary West" 2020 project, Open Government Licence - Canada:
+  https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995
+- Building outlines and bridges masked out of the canopy: (c) OpenStreetMap contributors, ODbL.
+- Conifer / broadleaf split, species, false hits and trees planted since 2020 (`data/tree_survey.json`): checked by
+  eye in Google Street View (University of Calgary Geospatial 360 photospheres and Google street imagery, 2026);
+  no imagery stored.
+
 ## References (consulted, not stored)
 
 - City of Calgary, Top Tree Species for Calgary (species suited to Calgary, mature sizes, e.g. Schubert

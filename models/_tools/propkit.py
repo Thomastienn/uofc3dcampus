@@ -49,11 +49,12 @@ def glb_path(here, kind, tier):
 
 # ---------------------------------------------------------------- checks ----
 def check_variants(variants, kinds, family):
-    """variants.json entries: one per built kind; weight > 0; optional paints '#rrggbb'; trees may add scale."""
+    """variants.json entries: one per built kind; weight > 0; optional paints '#rrggbb'; trees may add scale, h (model
+    height, m) and group ("c" conifer, "b" broadleaf: data/trees.json picks within it)."""
     names = [v.get("kind") for v in variants]
     if sorted(names) != sorted(kinds):
         raise ValueError(f"variants list {names}, build has {sorted(kinds)}")
-    keys = {"kind", "weight", "paints"} | ({"scale"} if family == "trees" else set())
+    keys = {"kind", "weight", "paints"} | ({"scale", "h", "group"} if family == "trees" else set())
     for v in variants:
         w, paints, scale = v.get("weight"), v.get("paints", ["#ffffff"]), v.get("scale", [1, 1])
         if set(v) - keys or not isinstance(w, (int, float)) or w <= 0 or not paints \

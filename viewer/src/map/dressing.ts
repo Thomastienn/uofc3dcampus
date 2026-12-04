@@ -11,7 +11,7 @@ import type { Stage } from "../stage";
 import type { PoiRef } from "../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { lotRef, searchable, stationRef, stopRef } from "./poi";
-import { hash, pick, type Variant } from "./variants";
+import { hash, pickTree, type Variant } from "./variants";
 
 /** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
  *  property_boundary), which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
@@ -25,7 +25,7 @@ interface At { x: number; z: number; turn: number; size?: number; color?: THREE.
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw, level, onLevel } = st;
   const [{ buf, head, body }, tiers] = await Promise.all([
-    readBin<{ ground: Part[]; trees: number[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin"),
+    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]> }>("/bin/osm.bin"),
     fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
   ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
@@ -116,21 +116,24 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     }
   };
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
-  const family = async <A extends { x: number; z: number }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL) => {
+  const family = async <A extends { x: number; z: number; want?: string }>(name: string, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[], size = CELL) => {
     if (!at.length) return;
     const kinds: Variant[] = await (await fetch(`/models/${name}/variants.json`)).json();
     const by = new Map<Variant, A[]>();
     for (const a of at) {
-      const v = pick(kinds, hash(a.x, a.z));
-      by.set(v, [...(by.get(v) ?? []), a]);
+      const v = pickTree(kinds, a.x, a.z, a.want);
+      by.get(v)?.push(a) ?? by.set(v, [a]); // push: 18k LiDAR trees make copying the list quadratic
     }
     await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, (geo) => list.flatMap((a) => one(v, a, geo)), size)));
   };
+  const trees = Array.from({ length: head.trees.length / 4 }, (_, i) =>
+    ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   await Promise.all([
     // most trees and cars stand on OSM fills, not plans: on the grass (a trunk sinks into paving unseen) and the lot's parking fill
-    family("_trees", xz(head.trees, 2), ({ scale: [lo, hi] = [1, 1] }, { x, z }) =>
-      ({ x, z, turn: hash(x, z, 1) * 6.28, size: lo + hash(x, z, 2) * (hi - lo), y: MAP_KINDS.grass.y }), WIDE_CELL),
+    // a LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size
+    family("_trees", trees, ({ scale: [lo, hi] = [1, 1], h: H = 0 }, { x, z, h }) =>
+      ({ x, z, turn: hash(x, z, 1) * 6.28, size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo), y: MAP_KINDS.grass.y }), WIDE_CELL),
     // osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
     // The body is near-white, so the instance colour paints it; kinds without paints keep their own livery
     family("_vehicles", xz(head.cars, 3), ({ paints }, a) => ({ ...a, turn: a.turn + Math.PI / 2, y: MAP_KINDS.parking.y,
