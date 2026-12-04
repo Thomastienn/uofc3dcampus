@@ -2449,6 +2449,318 @@
           "c": "#F5C27C"
         }
       ]
+    },
+    {
+      "id": "subway-mh",
+      "frame": {
+        "origin": [
+          -78.71,
+          -51.86
+        ],
+        "rot": 165
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcq0VyY9jq1EkguGhLLJER1jpHoaDf3EokjYW9xpYBlrUFmpwJIQVwb-OMZNMB9ybq3kZS5SDewUCBLm7padOKxYD4_BcFAq7kGbS3Bir1IKJPLTzcPb55nItfV1ntvi4CXxxY",
+          "shows": "Google Maps photo of Subway (MacHall level 1) from the corridor's left end: a long counter with a vegetable-print front and a glass sandwich case on top, eight lit menu screens on a brick back wall under curved wood bulkheads, a hanging Please order here sign, two red drinks coolers at the far right end (Google Maps contributor)"
+        }
+      ],
+      "notes": "Room 115A is 16 m wide; the counter is centred on the place point (x 0) and its 6 m length is read from the photo's proportions (screens vs counter), approximate; it stands 0.95 m back to clear the column at x 1.4..2.6. Left out: the curved wood bulkheads, chips racks, the condiment counter round the right end, menu content and cooler branding.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 0.0,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0,
+          "w": 6.0,
+          "h": 0.9,
+          "d": 0.7,
+          "c": "#743E21",
+          "note": "counter, vegetable-print front"
+        },
+        {
+          "model": "paint",
+          "x": 0,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0.9,
+          "w": 6.0,
+          "h": 0.04,
+          "d": 0.72,
+          "c": "#704A34",
+          "note": "counter top"
+        },
+        {
+          "model": "mh_case_top",
+          "x": 0.2,
+          "z": 1.45,
+          "rot": 180,
+          "y": 0.94,
+          "w": 4.6,
+          "note": "glass sandwich case"
+        },
+        {
+          "model": "paint",
+          "x": 3.05,
+          "z": 1.3,
+          "rot": 180,
+          "y": 0,
+          "w": 0.1,
+          "h": 0.94,
+          "d": 0.72,
+          "c": "#87350B",
+          "note": "wood counter end"
+        },
+        {
+          "model": "paint",
+          "x": 2.1,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 1.5,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.9,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.3,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.9,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -1.5,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -2.1,
+          "z": 3.3,
+          "rot": 180,
+          "y": 2.0,
+          "w": 0.55,
+          "h": 0.42,
+          "d": 0.05,
+          "c": "#1d2228",
+          "note": "menu screen"
+        },
+        {
+          "model": "paint",
+          "x": -0.1,
+          "z": 3.45,
+          "rot": 180,
+          "y": 0,
+          "w": 6.0,
+          "h": 2.0,
+          "d": 0.06,
+          "c": "#7A5128",
+          "note": "brick back wall"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -3.7,
+          "z": 1.3,
+          "rot": 180,
+          "c": "#C0282D",
+          "note": "red drinks cooler"
+        },
+        {
+          "model": "qe_fridge",
+          "x": -4.4,
+          "z": 1.3,
+          "rot": 180,
+          "c": "#C0282D",
+          "note": "red drinks cooler"
+        }
+      ],
+      "signs": [
+        {
+          "text": "Please order here",
+          "x": 2.0,
+          "z": 1.5,
+          "rot": 180,
+          "y": 2.45,
+          "w": 0.9,
+          "c": "#3D2A20"
+        }
+      ]
+    },
+    {
+      "id": "i-d-a-varsity-pharmacy-msc",
+      "frame": {
+        "origin": [
+          -128.92,
+          -50.11
+        ],
+        "rot": 30
+      },
+      "refs": [
+        {
+          "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe7vXMa5EkBVkWqyPlXBCaW9ifVf2M-BnhSa3ihts6Hmv3QBTmHPjg4uzxCSx7z01ncn09aXjWfSw3s1Z_Q3ozDHJ0S9Z146CrUCSADTmjErLaoQXCbQnSIYzK3WGteD1pkNmpMng",
+          "shows": "Google Maps photo of I.D.A. Varsity Pharmacy (MSC level 1) from the corridor: navy fascia with the red I-D-A logo and white VARSITY PHARMACY lettering, navy posts, an open front on the left and a white wall section with a red Dinos panel on the right, shelving inside (Google Maps contributor)"
+        }
+      ],
+      "notes": "Front x 5.41 (viewer's left) to -1.36: opening to about x 1.85, then the white wall section; post and panel positions are fractions of the photo front. Left out: the Dinos logo on the red panel, shelving and stands inside (counts unclear), floor mats.",
+      "items": [
+        {
+          "model": "paint",
+          "x": 5.25,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": 1.85,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": -1.2,
+          "z": 0.13,
+          "rot": 180,
+          "y": 0,
+          "w": 0.25,
+          "h": 2.4,
+          "d": 0.25,
+          "c": "#151D37",
+          "note": "navy post"
+        },
+        {
+          "model": "paint",
+          "x": 2.02,
+          "z": 0.1,
+          "rot": 180,
+          "y": 2.4,
+          "w": 6.75,
+          "h": 0.55,
+          "d": 0.2,
+          "c": "#151D37",
+          "note": "navy fascia",
+          "loose": true
+        },
+        {
+          "model": "paint",
+          "x": 0.3,
+          "z": 0.06,
+          "rot": 180,
+          "y": 0,
+          "w": 2.85,
+          "h": 2.4,
+          "d": 0.05,
+          "c": "#ABA185",
+          "note": "white wall section"
+        },
+        {
+          "model": "paint",
+          "x": -0.32,
+          "z": 0.03,
+          "rot": 180,
+          "y": 0.2,
+          "w": 0.6,
+          "h": 2.0,
+          "d": 0.04,
+          "c": "#8F0A06",
+          "note": "red panel (logo left out)",
+          "loose": true
+        }
+      ],
+      "signs": [
+        {
+          "text": "I\u00b7D\u00b7A",
+          "x": 3.6,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.67,
+          "w": 1.2,
+          "c": "#8F0A06"
+        },
+        {
+          "text": "VARSITY PHARMACY",
+          "x": 0.6,
+          "z": -0.01,
+          "rot": 180,
+          "y": 2.67,
+          "w": 2.6,
+          "c": "#151D37"
+        }
+      ]
     }
   ]
 }
