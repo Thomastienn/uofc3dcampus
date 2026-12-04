@@ -23,7 +23,7 @@ PALETTE = {
     "qe_frame": "A39278",    # stock-up unit frame
     "qe_black": "2D2A26",    # fridge body
     "qe_shelf": "353735",    # stock-up shelves and back
-    "qe_header": "494849",   # stock-up header panel
+    "qe_header": "2B292B",   # stock-up header panel (photo 29262A-1F1E1F off the glare)
     "qe_lit": "DDE6E8",      # lit fridge interior
     "qe_screen": "203A5C",   # coffee machine screen
     # packs, muted to the photo (its shelf crops average 735F28, 616D59, 634329)
@@ -35,15 +35,15 @@ GOODS = ("qe_red", "qe_yellow", "qe_blue", "qe_orange", "qe_green")
 
 def qe_counter(M):
     """Coffee counter, 1.3 x 0.6 x 0.9: two wood doors, white top, black coffee machine with its screen, cup stack."""
-    M.box(-0.63, 0.63, -0.26, 0.3, 0, 0.1, "qe_black")                       # toe kick
-    M.box(-0.65, 0.65, -0.28, 0.3, 0.1, 0.87, "qe_wood")
+    M.box(-0.63, 0.63, -0.26, 0.3, 0, 0.1, "qe_black", skip=("+z",))                     # toe kick
+    M.box(-0.65, 0.65, -0.28, 0.3, 0.1, 0.87, "qe_wood", skip=("-z", "+z"))
     M.box(-0.005, 0.005, -0.29, -0.28, 0.12, 0.85, "qe_black", skip=("+y",))  # door seam
     M.box(-0.67, 0.67, -0.3, 0.3, 0.87, 0.9, "qe_top")
-    M.box(-0.2, 0.25, -0.15, 0.28, 0.9, 1.5, "qe_black")                      # coffee machine
+    M.box(-0.2, 0.25, -0.15, 0.28, 0.9, 1.5, "qe_black", skip=("-z",))                      # coffee machine
     M.box(-0.17, 0.22, -0.16, -0.15, 1.3, 1.45, "qe_screen", skip=("+y",))          # its menu screen
     M.box(-0.05, 0.08, -0.2, -0.14, 0.9, 1.0, "steel", skip=("-z", "+y"))                      # drip tray / spout
-    M.box(0.3, 0.6, -0.1, 0.25, 0.9, 1.25, "qe_black")                        # grinder / card reader stand
-    M.box(-0.6, -0.45, -0.1, 0.05, 0.9, 1.2, "white")                         # cup stack
+    M.box(0.3, 0.6, -0.1, 0.25, 0.9, 1.25, "qe_black", skip=("-z",))                        # grinder / card reader stand
+    M.box(-0.6, -0.45, -0.1, 0.05, 0.9, 1.2, "white", skip=("-z",))                         # cup stack
 
 
 def qe_fridge(M):
@@ -55,7 +55,7 @@ def qe_fridge(M):
         M.box(-0.32, 0.32, -0.37, -0.36, z - 0.02, z, "steel", skip=("+y",))
         for k in range(6):
             x = -0.3 + k * 0.1
-            M.box(x, x + 0.06, -0.38, -0.36, z, z + 0.1, GOODS[(k + row) % 5], skip=("+y",))
+            M.box(x, x + 0.06, -0.38, -0.36, z, z + 0.1, GOODS[(k + row) % 5], skip=("+y", "-z"))
     M.box(-0.33, 0.33, -0.36, -0.35, 0.04, 0.16, "dark", skip=("+y",))         # kick grille
     M.box(0.322, 0.34, -0.41, -0.36, 0.7, 1.3, "steel")                          # handle
 
@@ -64,7 +64,7 @@ def qe_shelf(M):
     """'Stock up' unit, 1.5 x 0.45 x 2.9: light wood frame, black back and five black shelves of snacks, black header."""
     M.box(-0.75, -0.7, -0.225, 0.225, 0, 2.15, "qe_frame", skip=("+z",))
     M.box(0.7, 0.75, -0.225, 0.225, 0, 2.15, "qe_frame", skip=("+z",))
-    M.box(-0.7, 0.7, 0.2, 0.225, 0, 2.15, "qe_shelf", skip=("+y", "+z"))
+    M.box(-0.7, 0.7, 0.2, 0.225, 0, 2.15, "qe_shelf", skip=("-x", "+x", "+y", "+z"))
     M.box(-0.755, 0.755, -0.23, 0.225, 2.15, 2.9, "qe_header")                # 5 mm proud: no edge shared with the frame
     for row in range(6):
         z = 0.12 + row * 0.33
@@ -73,7 +73,7 @@ def qe_shelf(M):
             break
         for k in range(6):
             x = -0.64 + k * 0.22
-            M.box(x, x + 0.17, -0.15, 0.15, z + 0.03, z + 0.2, GOODS[(k + 2 * row) % 5])
+            M.box(x, x + 0.17, -0.15, 0.15, z + 0.03, z + 0.2, GOODS[(k + 2 * row) % 5], skip=("-z",))
 
 
 MODELS = (qe_counter, qe_fridge, qe_shelf)
