@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hash, pick } from "./variants.ts";
+import { hash, pick, pickTree } from "./variants.ts";
 
 const kinds = [{ kind: "a", weight: 0 }, { kind: "b", weight: 3 }, { kind: "c", weight: 1 }, { kind: "d", weight: 0 }];
 
@@ -29,4 +29,12 @@ test("pick ends of the range land on weighted kinds", () => {
   assert.equal(pick(kinds, 0).kind, "b");
   assert.equal(pick(kinds, 1).kind, "c");
   assert.equal(pick(kinds, 0.999999).kind, "c");
+});
+
+test("pickTree takes a named kind, else picks within the group, else any kind", () => {
+  const trees = [{ kind: "spruce", weight: 1, group: "c" }, { kind: "pine", weight: 1, group: "c" }, { kind: "ash", weight: 1, group: "b" }];
+  assert.equal(pickTree(trees, 1, 2, "pine").kind, "pine");
+  for (let i = 0; i < 50; i++) assert.equal(pickTree(trees, i, -i, "b").kind, "ash");
+  for (let i = 0; i < 50; i++) assert.notEqual(pickTree(trees, i, -i, "c").kind, "ash");
+  assert.equal(pickTree(trees, 3, 4, "").kind, pick(trees, hash(3, 4)).kind);
 });
