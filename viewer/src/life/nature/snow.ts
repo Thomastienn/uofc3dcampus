@@ -31,7 +31,7 @@ export function snow(st: Stage) {
     fragDecl(s, "uniform float lifeSnow;", "uniform float lifeFrozen;", GROUND_GLSL);
     afterNormal(s, `if (lifeSnow > 0.0) {
       float a = lifeSnow;
-      #ifdef LIT
+      #ifdef GROUND
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), lifeIsWater(lifeBase) * lifeFrozen);
         a *= mix(0.1, 1.0, lifeIsSoft(lifeBase)) * (1.0 - lifeIsWater(lifeBase)); // plowed: odd patches only
       #endif
