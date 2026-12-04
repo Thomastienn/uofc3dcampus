@@ -34,12 +34,18 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
   (P2 level) with a dark louvre band at the top; narrow front stack x -5.3..-0.3, y -8.4..-4.4 with
   dark glazing each storey, 2 m above the roof. [plan, seen ref3; heights inferred]
 - P1 mechanical penthouse x -14.4..0.2, y 1.4..33.1, 4.2 m, dark ribbed cladding. [plan, seen ref3 + Esri; height inferred]
-- B1: below grade. The B1 plan reaches x 28.7 at the NE (sunken areaway seen on Esri); not modelled. [inferred]
+- B1 / plinth [lidar, ground-fit 2026-12]: F01 is at world 1.55 (data/floor_levels.json), = LiDAR datum
+  + 4.36. The 1 m DTM falls from -0.6..-0.8 (W and N faces) to -4.4..-4.6 on the E side (Campus Place,
+  under the BR_ES_MS bridge) and -4.3 at the open E end of the podium S face. B1 floor -4.4, walls down to
+  -4.8. E-facing walls: B1 storey with the punched rows of the floors above (ref1: rows run to the base,
+  base itself hidden by trees) [inferred]; other walls: plain cream precast base, mostly buried. E
+  vestibule (bridge landing) gets a plain B1 base [inferred]. The NE areaway (B1 plan to x 28.7) is not modelled.
 
 ## Heights
 
-Storey count from the plans (B1, F01-F10, P1, P2). Heights [inferred]: F01 4.5 m, F02 4.1 m,
-F03-F10 3.95 m, roof 40.2 m, parapet 0.8 m, core top 46.8 m. Camera fits do not pin the storey
+Storey count from the plans (B1, F01-F10, P1, P2). Heights: F01 4.5 m, F02 4.5 m (podium roof 9.0
+[lidar 9.0]), F03-F10 3.95 m, roof 40.6 m [lidar 40.7], parapet 0.8 m, penthouse roof 46.4 m [lidar],
+core top 47.2 m [lidar ~46.7-47.4]. Earlier [inferred] values were F02 4.1, roof 40.2, penthouse 44.4. Camera fits do not pin the storey
 height: ref3 (4 roof points, rms ~7 px) prefers slightly taller, ref1 (rms ~24 px) slightly shorter.
 
 ## Materials
