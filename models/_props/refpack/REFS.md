@@ -38,3 +38,20 @@ planter. A bus shelter has a bench only where the stop is tagged bench=yes.
 
 Facing: OSM `direction` (degrees or compass) where tagged; else the front faces the nearest path or road
 within 15 m (viewer/src/map/osmGround.ts `props`). Bollards stay where mapped.
+
+## Road furniture
+
+Placed by viewer/src/map/roads.ts from OpenStreetMap nodes (scripts/osm_roads.py): `footway=crossing` ways and
+`highway=crossing` nodes with `crossing:markings` (unmarked crossings get no paint), `highway=traffic_signals`,
+`highway=stop` and `highway=give_way`. Data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
+
+| kind | look | source |
+|---|---|---|
+| crosswalk paint | lines: two 0.25 m side lines 3 m apart; ladder: side lines plus 0.5 m bars (0.6 m gaps) parallel to the traffic; zebra: bars only; 0.3 m short of the kerb | [seen] Apple Look Around (2025), Campus Dr ladder ~51.0759,-114.1277; Esri World Imagery aerials of campus junctions |
+| stop bar | 0.5 m white bar across the approach lanes at directional signals | [seen] Look Around, Campus Dr / 32 Ave NW |
+| signal_mast | galvanized 7.5 m pole on the far right corner, 7.5 m arm at 6 m, two horizontal yellow 3-light heads, a vertical head on the pole, two black ped heads, yellow push button | [seen] Look Around, Campus Dr / 32 Ave NW ~51.0814,-114.1309; all heads drawn green [inferred] |
+| ped_signal | 3 m galvanized pole, black ped head facing across the crosswalk, push button | [seen] same junction |
+| stop_sign | 0.75 m red octagon, white border and STOP, bottom 2 m up, aluminium back, round post | [seen] Look Around, all-way stop ~51.0796,-114.1343 |
+| yield_sign | 0.9 m inverted triangle, red border, white middle | no campus example found; standard Canadian RA-2 design [inferred] |
+
+Apple Look Around and Esri World Imagery were viewed only; no imagery is stored in the repo.
