@@ -26,10 +26,10 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 
 /** What each preset does, in words, under the preset control. */
 const PRESET_HINT: Record<string, string> = {
-  best: "Shortest way along corridors.",
-  warm: "Stays inside where it can.",
-  easy: "Takes fewer stairs where it can.",
-  stepfree: "No stairs at all.",
+  best: "Shortest way, inside or out, along corridors.",
+  warm: "Stays inside where it can, even if longer.",
+  easy: "Elevators and ramps, but stairs when the other way is much longer.",
+  stepfree: "Elevators and ramps only, never stairs or steps. For wheelchairs, strollers, luggage.",
   custom: "Your own settings, below.",
 };
 
