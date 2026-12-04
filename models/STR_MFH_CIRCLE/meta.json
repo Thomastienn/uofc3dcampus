@@ -1,0 +1,49 @@
+{
+  "building": "STR_MFH_CIRCLE",
+  "centroid_latlon": [
+    51.0771518,
+    -114.127861
+  ],
+  "height_m": 1.9,
+  "triangles": 1090,
+  "bytes": 22256,
+  "bytes_with_texture": 182388,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/2762720947",
+  "lods": {
+    "md": {
+      "file": "STR_MFH_CIRCLE_md.glb",
+      "triangles": 1090,
+      "bytes": 22264,
+      "bytes_with_texture": 182396,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_MFH_CIRCLE_lo.glb",
+      "triangles": 720,
+      "bytes": 15280,
+      "bytes_with_texture": 175412,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
+  "name": "Circle plaza between MFH, Administration and PF: planters, bench ledges, white stone",
+  "osm_ways": {
+    "stone": "node/2762720947"
+  },
+  "note": "Apple Look Around (view only) and Esri imagery, about 0.3-0.5 m; paving rings, bollard lights and the stone's surface detail not modelled"
+}

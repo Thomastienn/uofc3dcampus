@@ -1,10 +1,10 @@
 """STR_MFH_COURT: three small things east of the Administration - Math Sciences lawns, merged into one draw call:
 - the retaining walls of the sunken half-oval court on the north side of MFH (east wall with pillars,
-  railing and glass doors; south wall with windows) and a concrete block bench;
-- the ground apron with steel grates between PF and EDC (OSM way near 51.07708, -114.12678), no lettering;
+  railing, glass doors and hedge; south wall with windows);
+- the two steel vent grates in concrete kerbs between PF and EDC (near 51.07708, -114.12678), no lettering;
 - the steel pipe-and-plate sculpture on the lawn east of Administration (OSM node/2762619929).
-Geometry from Apple Look Around panoramas (view only, nothing stored), about 0.5-1 m. A July 2026 survey
-reports paint on the apron; its layout is unknown, so the panels are plain concrete.
+Geometry from Apple Look Around panoramas (view only, nothing stored), Esri imagery and LiDAR, about 0.5-1 m.
+See refpack/REFS.md.
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_MFH_COURT/build.py
 
@@ -18,6 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import mktiers as mt  # noqa: E402
 import outdoor as od  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -26,13 +27,14 @@ APRON = (51.0770764, -114.1267792)       # centre
 ART = (51.0786479, -114.1275916)         # centre
 BEIGE, BEIGE2, PIER = (0.55, 0.50, 0.41), (0.62, 0.56, 0.46), (0.66, 0.60, 0.50)
 GLASS, FRAME, METAL, BRICK = (0.10, 0.14, 0.16), (0.78, 0.79, 0.79), (0.62, 0.64, 0.66), (0.48, 0.28, 0.21)
-CONC, KERB, GRATE, STONE = (0.46, 0.46, 0.45), (0.66, 0.66, 0.64), (0.14, 0.15, 0.16), (0.56, 0.48, 0.36)
-STEEL, RUSTY = (0.075, 0.068, 0.064), (0.16, 0.12, 0.10)
-# court, metres from ORIGIN [seen]
-EAST_X, CORNER_Y, NORTH_Y = 25.7, 9.2, 31.6
-PILLARS = ((14.6, 6.1), (21.2, 5.6), (31.2, 5.6))
-DOOR_Y0, DOOR_Y1 = 10.2, 14.1
+KERB, GRATE = (0.66, 0.66, 0.64), (0.14, 0.15, 0.16)
+STEEL, RUSTY, PLATE = (0.075, 0.068, 0.064), (0.16, 0.12, 0.10), (0.50, 0.48, 0.45)
+# court, metres from ORIGIN: wall face and pillars from LiDAR DSM (pillar tops ~6 m over the court), rest [seen]
+EAST_X, CORNER_Y = 22.6, 8.4
+PILLARS = ((22.6, 13.8, 6.1), (19.8, 19.2, 5.6), (15.3, 24.9, 5.6))    # x, y, top; north of the first the wall runs NNW
+DOOR_Y0, DOOR_Y1 = 9.4, 13.3
 SOUTH_END = (7.0, 4.2)                   # where the south wall meets MFH
+HEDGE = (0.20, 0.29, 0.12)
 
 
 def rail(B, a, b, za, zb):
@@ -48,22 +50,35 @@ def rail(B, a, b, za, zb):
 
 def court(B):
     x0, x1 = EAST_X, EAST_X + 0.5
-    base = min(0.0, od.ground(ORIGIN, x0, 22)) - 0.4
-    od.box(B, x0, x1, DOOR_Y1, NORTH_Y, base, 3.42, BEIGE)                          # lower wall
+    base = -0.4
     od.box(B, x0, x1, CORNER_Y, DOOR_Y0, base, 3.42, PIER)
-    od.box(B, x0 - 0.12, x1, CORNER_Y + 0.01, NORTH_Y - 0.01, 2.55 + 0.9, 4.8, BEIGE2, bottom=True)   # terrace beam
+    od.box(B, x0 - 0.12, x1, CORNER_Y + 0.01, PILLARS[0][1], 3.42, 4.8, BEIGE2, bottom=True)        # terrace beam
     od.box(B, x0 - 0.05, x1 - 0.01, DOOR_Y0 - 0.02, DOOR_Y1 + 0.02, 2.5, 3.44, BEIGE, bottom=True)    # lintel
     od.box(B, x0 + 0.3, x1 - 0.02, DOOR_Y0 - 0.02, DOOR_Y1 + 0.02, base, 2.52, GLASS)                 # recessed glazing
-    for y in (10.25, 11.55, 12.45, 13.35, 14.05):                                                     # door frames
-        od.box(B, x0 + 0.24, x0 + 0.32, y - 0.05, y + 0.05, -0.1, 2.5, FRAME)
-    for z in (0.12, 2.2):
-        od.box(B, x0 + 0.25, x0 + 0.33, 11.53, 13.38, z, z + 0.12, FRAME, bottom=True)
-    for y, top in PILLARS:
-        od.box(B, x0 - 0.32, x0 + 0.3, y - 0.45, y + 0.45, base, top, PIER, bottom=True)
-        od.box(B, x0 - 0.38, x0 + 0.36, y - 0.51, y + 0.51, top - 0.02, top + 0.14, BEIGE2, bottom=True)
-    ys = [CORNER_Y] + [p[0] for p in PILLARS]
-    for a, b in zip(ys, ys[1:]):
-        rail(B, (x0 + 0.15, a + 0.45), (x0 + 0.15, b - 0.45), 4.8, 4.8)
+    with mt.tier(B, "md"):
+        for y in (9.45, 10.75, 11.65, 12.55, 13.25):                                                  # door frames
+            od.box(B, x0 + 0.24, x0 + 0.32, y - 0.05, y + 0.05, -0.1, 2.5, FRAME)
+        for z in (0.12, 2.2):
+            od.box(B, x0 + 0.25, x0 + 0.33, 10.73, 12.58, z, z + 0.12, FRAME, bottom=True)
+    for a, b in zip(PILLARS, PILLARS[1:]):                                                            # NNW wall and beam
+        od.bar(B, (a[0] + 0.25, a[1], base), (b[0] + 0.25, b[1], base), 0.5, 3.42 - base, BEIGE)
+        od.bar(B, (a[0] + 0.19, a[1], 3.42), (b[0] + 0.19, b[1], 3.42), 0.62, 1.38, BEIGE2)
+    for x, y, top in PILLARS:
+        od.box(B, x - 0.32, x + 0.3, y - 0.45, y + 0.45, base - 0.03, top, PIER, bottom=True)
+        od.box(B, x - 0.38, x + 0.36, y - 0.51, y + 0.51, top - 0.02, top + 0.14, BEIGE2, bottom=True)
+    pts = [(x0 + 0.15, CORNER_Y)] + [(x + 0.15, y) for x, y, _ in PILLARS]
+    with mt.tier(B, "md"):
+        for a, b in zip(pts, pts[1:]):
+            L = math.dist(a, b)
+            u = ((b[0] - a[0]) / L * 0.45, (b[1] - a[1]) / L * 0.45)
+            rail(B, (a[0] + u[0], a[1] + u[1]), (b[0] - u[0], b[1] - u[1]), 4.8, 4.8)
+    # hedge band in front of the NNW wall, ~3 m deep and ~3 m tall [seen + lidar]
+    a, b = (20.6, 14.4), (13.7, 23.9)
+    L = math.dist(a, b)
+    n = ((b[1] - a[1]) / L, (a[0] - b[0]) / L)
+    quad = lambda w, z: [(a[0] + n[0] * w, a[1] + n[1] * w, z), (b[0] + n[0] * w, b[1] + n[1] * w, z),
+                         (b[0] - n[0] * w, b[1] - n[1] * w, z), (a[0] - n[0] * w, a[1] - n[1] * w, z)]
+    od.hexa(B, quad(1.5, -0.1), quad(1.0, 3.1), HEDGE)
     # south wall, running west to the MFH face: brick base, window band, two concrete beams, rising rail
     c = (EAST_X + 0.2, CORNER_Y)
     d = SOUTH_END
@@ -79,8 +94,8 @@ def court(B):
     seg(0.02, L - 0.05, 0.44, 1.68, 1.76, FRAME)
     seg(0.03, L - 0.02, 0.52, 2.6, 3.43, BEIGE)
     seg(0, L, 0.7, 3.42, 4.79, BEIGE2)
-    rail(B, c, (c[0] + u[0] * L, c[1] + u[1] * L), 4.79, 5.5)
-    od.bar(B, (2.35, 11.28, -0.4), (1.40, 11.92, -0.4), 0.5, 0.9, (0.66, 0.65, 0.62))    # block bench
+    with mt.tier(B, "md"):
+        rail(B, c, (c[0] + u[0] * L, c[1] + u[1] * L), 4.79, 5.5)
 
 
 def apron(B):
@@ -88,40 +103,27 @@ def apron(B):
     ax, ay = math.sin(math.radians(60)), math.cos(math.radians(60))     # long axis bearing 60 deg [seen]
 
     def pt(s, t):
-        return (ox + ax * s + ay * t, oy + ay * s - ax * t)             # t toward the stone wall (SSE)
+        return (ox + ax * s + ay * t, oy + ay * s - ax * t)             # t toward SSE
 
     def P(s, t, h):
         return (*pt(s, t), od.ground(ORIGIN, *pt(s, t)) + h)
-
-    # lengths along the axis from the centre [seen]: grates, and concrete panels between them
-    grates = ((-5.6, -3.7), (0.15, 1.25), (1.55, 2.75))
-    cuts = (-6.9, -5.6, -3.7, -2.55, -1.4, -0.4, 0.15, 1.25, 1.55, 2.75, 4.0, 5.4, 6.9)
-    S = [-7.1] + list(cuts) + [7.1]                                          # outer strips are the kerb
-    T = (-3.3, -3.1, -1.5, -0.4, 0.5, 1.4, 3.1, 3.3)
-    for i, (s0, s1) in enumerate(zip(S, S[1:])):
-        for j, (t0, t1) in enumerate(zip(T, T[1:])):
-            if i in (0, len(S) - 2) or j in (0, len(T) - 2):
-                tint = KERB
-            elif (s0, s1) in grates:
-                tint = GRATE
-            else:
-                tint = CONC
-            od.face(B, [P(s0, t0, 0.09), P(s1, t0, 0.09), P(s1, t1, 0.09), P(s0, t1, 0.09)], tint, (0, 0, 1))
-    rim = [(s, T[0]) for s in S] + [(S[-1], t) for t in T[1:]] + [(s, T[-1]) for s in S[-2::-1]] + [(S[0], t) for t in T[-2:0:-1]]
-    for a, b in zip(rim, rim[1:] + rim[:1]):                                 # skirt down into the terrain
-        m = pt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        od.face(B, [P(*a, -0.3), P(*b, -0.3), P(*b, 0.09), P(*a, 0.09)], KERB, (m[0] - ox, m[1] - oy, 0))
 
     def block(s0, s1, t0, t1, h0, h1, tint):
         q = ((s0, t0), (s1, t0), (s1, t1), (s0, t1))
         od.hexa(B, [P(*p, h0) for p in q], [P(*p, h1) for p in q], tint)
 
-    for s0, s1 in grates:
-        for k in range(int((s1 - s0 - 0.2) / 0.22)):                         # bearing bars
-            block(s0 + 0.12 + 0.22 * k, s0 + 0.17 + 0.22 * k, -2.95, 2.95, 0.05, 0.105, (0.34, 0.36, 0.38))
-    for k in range(12):                                                      # low stone seat wall
-        block(-7.0 + 1.15 * k, -7.0 + 1.15 * (k + 1) - 0.03, 3.2, 3.7, -0.15, 0.45 - 0.03 * (k % 2),
-              tuple(v * (1 - 0.06 * (k % 3)) for v in STONE))
+    # two vent-shaft grates in concrete kerbs, set in grass and pavers [seen + sat]; lengths along the axis
+    for g in (((-5.6, -3.7),), ((0.15, 1.25), (1.55, 2.75))):
+        a, b = g[0][0], g[-1][1]
+        for t0, t1 in ((-3.25, -3.1), (3.1, 3.25)):
+            block(a - 0.15, b + 0.15, t0, t1, -0.3, 0.09, KERB)
+        for s0, s1 in ((a - 0.15, a), (b, b + 0.15)) + tuple((p[1], q[0]) for p, q in zip(g, g[1:])):
+            block(s0, s1, -3.1, 3.1, -0.3, 0.09, KERB)
+        for s0, s1 in g:
+            od.face(B, [P(s0, -3.1, 0.04), P(s1, -3.1, 0.04), P(s1, 3.1, 0.04), P(s0, 3.1, 0.04)], GRATE, (0, 0, 1))
+            with mt.tier(B, "hi"):
+                for k in range(int((s1 - s0 - 0.2) / 0.22)):                 # bearing bars
+                    block(s0 + 0.12 + 0.22 * k, s0 + 0.17 + 0.22 * k, -2.95, 2.95, 0.04, 0.1, (0.34, 0.36, 0.38))
 
 
 def sculpture(B):
@@ -149,8 +151,8 @@ def sculpture(B):
     plate = [(0.35, -1.0, 0.2), (4.2, -1.0, 0.46), (4.2, -0.15, 0.46), (0.35, -0.15, 0.2)]
     top = [pt(*p) for p in plate]
     low = [pt(s, v, z - 0.07) for s, v, z in plate]
-    od.face(B, top, RUSTY, (0, 0, 1))
-    od.face(B, low, RUSTY, (0, 0, -1))
+    od.face(B, top, PLATE, (0, 0, 1))
+    od.face(B, low, PLATE, (0, 0, -1))
     c = [sum(p[i] for p in top) / 4 for i in range(3)]
     for i in range(4):
         j = (i + 1) % 4
@@ -171,13 +173,14 @@ def main(render=True):
     az, sz = od.ground(ORIGIN, ax, ay), od.ground(ORIGIN, sx, sy)
     return od.pipeline(
         CODE, HERE, ORIGIN, "node/2762619929", build, 7.0,
-        {"court": ((-2.0, 30.0, 10.0), (22.0, 11.0, 2.0), 30.0),
-         "apron": ((ax - 13, ay + 3, az + 7.0), (ax, ay, az), 35.0),
-         "art": ((sx - 12, sy + 1, sz + 3.5), (sx, sy, sz + 0.3), 40.0)},
-        {"name": "MFH sunken court walls, PF-EDC grate apron, steel sculpture east of Administration",
+        {"overview": ((-2.0, 30.0, 10.0), (20.0, 13.0, 2.0), 30.0),
+         "court_E": ((9.1, 18.9, 2.2), (25.7, 14.0, 2.5), 14.0),       # Look Around 51.07737,-114.12805
+         "apron_W": ((ax, ay, az + 1.9), (ax - 12.8, ay, az - 0.1), 16.0),   # Look Around 51.07708,-114.12678
+         "art_E": ((sx - 12.0, sy - 1.0, sz + 2.0), (sx, sy, sz + 0.1), 18.0)},   # Look Around near 51.07865,-114.12759
+        {"name": "MFH sunken court walls, PF-EDC vent grates, steel sculpture east of Administration",
          "osm_ways": {"sculpture": "node/2762619929"},
-         "note": "from Apple Look Around (view only), about 0.5-1 m; apron paint (unknown layout) not modelled; "
-                 "court paving, planting and ramps not modelled"},
+         "note": "Apple Look Around (view only), Esri imagery and LiDAR, about 0.5-1 m; court stairs, paving "
+                 "and planting other than the hedge not modelled"},
         render=render)
 
 
