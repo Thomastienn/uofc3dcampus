@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CYCLE, junctions } from "./signals.ts";
+import { CYCLE, junctions } from "./junctions.ts";
 
 test("poles of one junction share a clock, other junctions get their own", () => {
   // two junctions 150 m apart, poles on their corners; one straddles x = 80 (a grid hash would split it)

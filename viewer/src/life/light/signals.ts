@@ -6,30 +6,12 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { INSTANCE } from "../glsl.ts";
 import { onDressed, patch } from "../hooks.ts";
+import { CYCLE, junctions } from "./junctions.ts";
 
 /** One side's turn, s: green, then amber, then all red; the cross street gets the other half. Ped walk and flashing hand end
  *  inside the green, the hand stays solid from then on. */
-export const CYCLE = 60, GREEN = 24, AMBER = 4, WALK = 7, FLASH = 15;
-/** Poles closer than this (m) chain into one junction; campus junctions are 100 m+ apart, poles within one 30 m or so. */
-const LINK = 35;
+export const GREEN = 24, AMBER = 4, WALK = 7, FLASH = 15;
 const MAX = 64; // shortcut: junctions past 64 take the nearest kept one's offset; raise MAX (and the uniform array) if the map grows
-
-/** Junctions of the signal poles at xz: [centre x, centre z, clock offset in s] each, the offset hashed from the centre.
- *  Clustered on the CPU, not a grid hash: a grid line through a junction would split its poles. */
-export function junctions(xz: number[][]): number[][] {
-  const root = xz.map((_, i) => i);
-  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
-  xz.forEach((p, i) => xz.slice(0, i).forEach((q, j) => void (Math.hypot(p[0] - q[0], p[1] - q[1]) < LINK && (root[find(i)] = find(j)))));
-  const sums = new Map<number, number[]>();
-  xz.forEach((p, i) => {
-    const s = sums.get(find(i)) ?? [0, 0, 0];
-    sums.set(find(i), [s[0] + p[0], s[1] + p[1], s[2] + 1]);
-  });
-  return [...sums.values()].map(([x, z, n]) => {
-    const h = Math.sin(Math.round(x / n) * 12.9898 + Math.round(z / n) * 78.233) * 43758.5453;
-    return [x / n, z / n, CYCLE * (h - Math.floor(h))];
-  });
-}
 
 const timeU = { value: 0 }, countU = { value: 0 };
 const juncU = { value: Array.from({ length: MAX }, () => new THREE.Vector3()) };
