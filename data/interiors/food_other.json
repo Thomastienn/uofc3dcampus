@@ -25,6 +25,28 @@
         { "text": "refresh", "x": 0.92, "z": 8.61, "rot": 90, "y": 1.75, "w": 0.6, "c": "#2d2a26" },
         { "text": "stock up", "x": 3.8, "z": 5.71, "y": 2.4, "w": 1.0, "c": "#2b292b", "refs": [0] }
       ]
+    },
+    {
+      "id": "good-earth-coffeehouse-ict",
+      "room": "131",
+      "frame": { "origin": [-26.42, -238.53], "rot": 232.8 },
+      "refs": [
+        { "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcdWWt8xArI63Vg1-dqGg9TRfZv_SVPDJbl-GkAroC7hWAOrVeUtvtWa7ohpbrz_D-l7_A2yl--7HlPi5FmS2OSF64lA6bGL-hmvUvHUrC6CJtIkWxue_fqwCl8D9Z1cRpSFipLcv0cYpuu", "shows": "Google Maps place photo (Good Earth Coffeehouse - ICT Building, contributor photo): the kiosk from the atrium, curved dark wood counter on a grey tile kick, pastry case on its left end, red tile back wall with brewers and menu boards, curved cream name band 'Good Earth COFFEEHOUSE' above, lower straight counter on the right" }
+      ],
+      "notes": "Frame origin = centre of the plan's arc (room 131 front, radius 2.75), +z out through the middle of the arc towards the atrium. The name band sits on the plan arc; the counter 0.4 m inside it (from the photo's overhang). Right-hand straight counter on the plan's straight edge, 0.4 m in. Back wall, back counter, brewers and menu boards are from the single front photo, depth approximate (+-0.5 m). Left out: the 'open' banners, the merchandise shelf, small counter items, the plan's door on the arc (not seen in the photo). Sign ground inverted: the real fascia has dark letters on cream; signs render white text, so the ground is dark.",
+      "items": [
+        { "model": "ge_ict_kiosk", "x": 0, "z": 0, "loose": true, "note": "loose: its box corners pass the arc, the band itself sits on the plan arc" },
+        { "model": "paint", "x": 2.27, "z": 0.97, "rot": 49.6, "w": 1.6, "h": 1.0, "d": 0.6, "c": "#62423c", "note": "lower straight counter, right" },
+        { "model": "paint", "x": -1.86, "z": 1.67, "rot": -48, "w": 0.5, "h": 2.6, "d": 0.15, "c": "#262422", "note": "dark panel, left end" },
+        { "model": "paint", "x": 0, "z": 0.2, "w": 3.6, "h": 2.6, "d": 0.05, "c": "#833c1c", "note": "red tile back wall" },
+        { "model": "paint", "x": 0, "z": 0.53, "w": 3.2, "h": 0.9, "d": 0.6, "c": "#3a2a22", "note": "back counter" },
+        { "model": "paint", "x": -0.6, "z": 0.55, "y": 0.9, "w": 0.3, "h": 0.75, "d": 0.4, "n": 5, "step": 0.38, "c": "#b5b8ba", "note": "5 brewers" },
+        { "model": "paint", "x": 0.2, "z": 0.25, "y": 2.05, "w": 0.55, "h": 0.45, "d": 0.03, "n": 5, "step": 0.62, "c": "#1e1c1b", "note": "menu boards" }
+      ],
+      "signs": [
+        { "text": "Good Earth", "x": 0, "z": 2.8, "y": 3.08, "w": 2.0, "c": "#31302d" },
+        { "text": "COFFEEHOUSE", "x": 0, "z": 2.8, "y": 2.68, "w": 1.3, "c": "#31302d" }
+      ]
     }
   ]
 }
