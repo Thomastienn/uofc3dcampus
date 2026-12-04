@@ -1,7 +1,8 @@
-// The route on screen: summary, alternatives, route options (presets, sliders, pace) and playback.
+// The route on screen, top to bottom: summary, other routes, preview (one button that opens the player), route options.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -11,7 +12,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, ChevronUp, Pause, Play, StairsArrowUpRight, ThermometerSun } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, StairsArrowUpRight, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { farther, minutes, PRESETS, presetOf, SLIDER_MAX, SLIDER_STEP, stairsWorth, toK, toSlider, type Pace } from "../route/prefs";
@@ -23,24 +24,33 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
   : { follow: "Right-drag to turn the view, scroll to zoom, Esc for the map.",
       walk: "Right-drag to look around, scroll to move along the route, Esc for the map." };
 
+/** What each preset does, in words, under the preset control. */
+const PRESET_HINT: Record<string, string> = {
+  best: "Shortest way along corridors.",
+  warm: "Stays inside where it can.",
+  easy: "Takes fewer stairs where it can.",
+  stepfree: "No stairs at all.",
+  custom: "Your own settings, below.",
+};
+
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
 const facts = (outside: number, stairs: number) =>
   [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
 
 export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
-  const r = s.route!, w = s.walk;
+  const r = s.route!;
   const [folded, setFolded] = useState(false);
-  const fold = !narrow && folded;
+  const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
   return (
-    <VStack gap={3}>
+    <VStack gap={4}>
       <Header title={spotName(r.to)} sub={`From ${spotName(r.from)}`} onClose={actions.clearRoute} />
       {r.busy ? (
         <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
       ) : r.meters === undefined ? (
         <Text>{r.msg}</Text>
       ) : (
-        <HStack gap={2} vAlign="center">
+        <HStack gap={2} vAlign="start">
           <StackItem size="fill">
             <VStack gap={0.5}>
               <Text type="large" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
@@ -54,28 +64,10 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
         </HStack>
       )}
       {!fold && <>
-        {!r.busy && r.meters !== undefined && <Alternatives s={s} />}
+        {found && s.walk && <Preview w={s.walk} />}
+        {found && <Alternatives s={s} />}
+        <Divider />
         <RouteOptions s={s} />
-        {w && (
-          <VStack gap={2}>
-            <HStack gap={2} vAlign="center">
-              <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
-                icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
-              <StackItem size="fill">
-                <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
-                  value={w.s} onChange={(v: number) => actions.scrub(v)} />
-              </StackItem>
-              <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
-            </HStack>
-            <Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
-            <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
-              <SegmentedControlItem value="map" label="Map" />
-              <SegmentedControlItem value="follow" label="Follow" />
-              <SegmentedControlItem value="walk" label="Walk" />
-            </SegmentedControl>
-            {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
-          </VStack>
-        )}
       </>}
     </VStack>
   );
@@ -90,18 +82,51 @@ function Alternatives({ s }: { s: UIState }) {
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
-    <List density="compact">
-      {r.alts.map((a) => {
-        const gain = a.outside < r.outside! ? `${Math.round(r.outside! - a.outside)} m less outside` : `${plural(r.stairs! - a.stairs, "floor")} less by stairs`;
-        const Icon = a.outside < r.outside! ? ThermometerSun : StairsArrowUpRight;
-        return <ListItem key={a.label} label={a.label} description={`${extra(a.meters)} · ${gain}`} startContent={<Icon size={18} />}
-          onClick={() => actions.setRoutePrefs(a.prefs, s.pace)} />;
-      })}
-    </List>
+    <VStack gap={1}>
+      <Text color="secondary">Other routes</Text>
+      <List density="compact">
+        {r.alts.map((a) => {
+          const gain = a.outside < r.outside! ? `${Math.round(r.outside! - a.outside)} m less outside` : `${plural(r.stairs! - a.stairs, "floor")} less by stairs`;
+          const Icon = a.outside < r.outside! ? ThermometerSun : StairsArrowUpRight;
+          return <ListItem key={a.label} label={a.label} description={`${extra(a.meters)} · ${gain}`} startContent={<Icon size={18} />}
+            endContent={<ChevronRight size={18} />} onClick={() => actions.setRoutePrefs(a.prefs, s.pace)} />;
+        })}
+      </List>
+    </VStack>
   );
 }
 
-/** Presets always in view; sliders and pace behind "Adjust". A slider re-routes when let go, not while dragged. */
+/** One "Preview route" button until used; then the player (play, scrub, speed), where it is, and the camera view. */
+function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
+  const [opened, setOpened] = useState(false);
+  // the walk can also move without the button (Walk view scroll, keys): then show the player too
+  if (!opened && !w.playing && w.s === 0 && w.view === "map")
+    return <Button size={size} label="Preview route" variant="primary" width="100%" icon={<Play size={16} />}
+      onClick={() => (setOpened(true), actions.setPlaying(true))} />;
+  return (
+    <VStack gap={2}>
+      <HStack gap={2} vAlign="center">
+        <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
+          icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
+        <StackItem size="fill">
+          <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
+            value={w.s} onChange={(v: number) => actions.scrub(v)} />
+        </StackItem>
+        <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
+      </HStack>
+      <Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
+      <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
+        <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
+        <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />
+        <SegmentedControlItem value="walk" label="Walk" icon={<Footprints size={16} />} />
+      </SegmentedControl>
+      {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
+    </VStack>
+  );
+}
+
+/** Everything that changes how routes are found, folded away: presets (with what the picked one does), pace, then sliders.
+ *  A slider re-routes when let go, not while dragged. */
 function RouteOptions({ s }: { s: UIState }) {
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
@@ -111,27 +136,34 @@ function RouteOptions({ s }: { s: UIState }) {
     <Slider label={label} description={say(draft[key])} min={0} max={SLIDER_MAX} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
       value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
   );
+  const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   return (
-    <VStack gap={2}>
-      <SegmentedControl size={size} label="Route preference" layout="fill" value={preset}
-        onChange={(v) => set(PRESETS.find((p) => p.id === v)!.prefs)}>
-        {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
-      </SegmentedControl>
-      <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">{preset === "custom" ? "Adjust · Custom" : "Adjust"}</Text>}>
-        <VStack gap={4} paddingBlock={2}>
-          {knob("outdoor", "Stay inside", farther)}
-          {knob("stairs", "Avoid stairs", stairsWorth)}
-          {knob("rooms", "Stay in corridors", farther)}
-          <VStack gap={1}>
-            <Text weight="semibold">Walking pace</Text>
-            <SegmentedControl size={size} label="Walking pace" layout="fill" value={s.pace} onChange={(v) => set(draft, v as Pace)}>
-              <SegmentedControlItem value="slow" label="Slow" />
-              <SegmentedControlItem value="normal" label="Normal" />
-              <SegmentedControlItem value="fast" label="Fast" />
-            </SegmentedControl>
-          </VStack>
+    <Collapsible defaultIsOpen={false} trigger={
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill"><Text weight="semibold">Route options</Text></StackItem>
+        <Text color="secondary">{`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}</Text>
+      </HStack>
+    }>
+      <VStack gap={4} paddingBlock={2}>
+        <VStack gap={1}>
+          <SegmentedControl size={size} label="Route preference" layout="fill" value={preset}
+            onChange={(v) => set(PRESETS.find((p) => p.id === v)!.prefs)}>
+            {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
+          </SegmentedControl>
+          <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>
         </VStack>
-      </Collapsible>
-    </VStack>
+        <VStack gap={1}>
+          <Text weight="semibold">Walking pace</Text>
+          <SegmentedControl size={size} label="Walking pace" layout="fill" value={s.pace} onChange={(v) => set(draft, v as Pace)}>
+            <SegmentedControlItem value="slow" label="Slow" />
+            <SegmentedControlItem value="normal" label="Normal" />
+            <SegmentedControlItem value="fast" label="Fast" />
+          </SegmentedControl>
+        </VStack>
+        {knob("outdoor", "Stay inside", farther)}
+        {knob("stairs", "Avoid stairs", stairsWorth)}
+        {knob("rooms", "Stay in corridors", farther)}
+      </VStack>
+    </Collapsible>
   );
 }
