@@ -73,7 +73,7 @@ def flagpole(P):
 
 
 def _pole_sign(B_lo, B_md, B_hi, x, y, n):
-    """Calgary Transit stop sign as viewer/src/map/dressing.ts sign(): grey pole r 0.04 m, 2.8 m, at (x, y) and the blue
+    """Calgary Transit stop sign as viewer/src/map/ground/dressing.ts sign(): grey pole r 0.04 m, 2.8 m, at (x, y) and the blue
     plate 0.45 x 0.55 x 0.04 m centred 2.55 m up with its front face 0.08 m in front of the pole centre (y - 0.08):
     the viewer lays the route face 5 mm in front of it."""
     ps.box(B_lo, x - 0.225, x + 0.225, y - 0.08, y - 0.04, 2.275, 2.825, TRANSIT_BLUE, bottom=True)

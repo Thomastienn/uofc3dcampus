@@ -2,7 +2,7 @@
 // and boxes tinted at runtime ("paint"). Pure, called by placeProps.ts. Only what certainly exists at an outlet is placed
 // (positions approximate); evidence: docs/research/indoor-accuracy-food.md. Text only, no logos.
 import type { Point } from "../../../schema/floorplan";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import { bookstore } from "./bookstoreProps.ts";
 import type { Frame } from "./placeProps.ts";
 

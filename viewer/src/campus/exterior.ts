@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import type { BuildingModel, ModelManifest } from "../../../schema/model";
-import { searchable } from "../map/poi";
+import { searchable } from "../map/places/poi";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { reflectSky } from "../sky";

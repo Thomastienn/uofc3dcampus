@@ -1,7 +1,7 @@
 // The UCalgary Bookstore (MSC 170): its own fit-out, from models/_interior/build_bookstore.py. Only fixture types seen in
 // imagery of the store; positions approximate and unseen areas left bare. Evidence: docs/research/bookstore.md. Pure.
 import type { Point } from "../../../schema/floorplan";
-import type { Place } from "../map/places.ts";
+import type { Place } from "../map/places/places.ts";
 import type { Kit } from "./foodProps.ts";
 import type { Frame } from "./placeProps.ts";
 

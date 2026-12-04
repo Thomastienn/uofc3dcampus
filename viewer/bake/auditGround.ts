@@ -1,4 +1,4 @@
-// Read-only ground audit: models, bridges and the nav graph against the drawn ground (data/terrain.json via map/terrain.ts),
+// Read-only ground audit: models, bridges and the nav graph against the drawn ground (data/terrain.json via map/ground/terrain.ts),
 // placed the way the viewer places them (stage.ts baseY, campus/scene.ts nodeY). Changes nothing.
 // Regression guard: exits 1 if an exit or building_link edge climbs past FLAG with no rise or as step-free (unmarkedClimb).
 // Usage: node bake/auditGround.ts [out.json] [rows per table] [way tags.json]   (needs data/graph/ from scripts/build_graph.py)
@@ -13,7 +13,7 @@ import type { NavGraph, NavNode } from "../../schema/floorplan";
 import { latLonToWorld } from "../src/campus/model.ts";
 import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
 import { CLASSES, edgeClass, pathHits, type Edge } from "../src/dev/pathBlock.ts";
-import { terrain, type TerrainFile } from "../src/map/terrain.ts";
+import { terrain, type TerrainFile } from "../src/map/ground/terrain.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(ROOT + f, "utf8"));

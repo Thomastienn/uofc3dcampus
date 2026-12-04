@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campusBox, fakeFix, gpsError, inBox, onPosition, position, toPosition, watchGps, watching } from "./gps.ts";
-import { latLonToWorld } from "../campus/model.ts";
+import { latLonToWorld } from "../../campus/model.ts";
 
 const coords = (latitude: number, longitude: number) => ({ latitude, longitude, accuracy: 8, altitude: null, altitudeAccuracy: null });
 

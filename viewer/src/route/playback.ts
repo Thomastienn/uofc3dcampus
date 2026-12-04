@@ -9,7 +9,7 @@ import { EYE } from "../camera/walkView";
 import type { walkClip } from "../interior/walkClip";
 import type { Stage } from "../stage";
 import { ui, type View } from "../ui/store";
-import { blueDot } from "../map/here";
+import { blueDot } from "../map/location/here";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
 import { heading, track, type Track } from "./walk";

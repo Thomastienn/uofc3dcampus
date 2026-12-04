@@ -1,8 +1,9 @@
 // OpenStreetMap ground (data/osm_ground.json from scripts/fetch_osm.py ground) -> world-space batches and tree points.
 // Pure (no DOM): bake.ts runs it offline, the viewer imports MAP_KINDS for the legend.
-import type { Color, Point } from "../../../schema/floorplan";
-import { Batch, inside } from "../geometry.ts";
+import type { Color, Point } from "../../../../schema/floorplan";
+import { Batch, inside } from "../../geometry.ts";
 import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLARDS, treads } from "./outdoor.ts";
+import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
@@ -28,7 +29,9 @@ export const WIDTH: Record<string, number> = {
 };
 export const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
+const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const TREE_STEP = 14; // m between scattered trees in wooded areas
+const TREE_DUP = 4; // m: an OSM tree this close to a LiDAR top is that tree
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
 // shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in fetch_osm.py on the next refetch
@@ -41,7 +44,7 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][] }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][] }[];
+  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean }[];
   trees: number[][];
   stops: { at: number[]; name: string | null; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { at: number[]; name: string | null }[];
@@ -51,6 +54,12 @@ export interface OsmGround {
   props?: { kind: string; at: number[]; dir: number | null }[];
   /** Mapped fences on the core main campus; type = OSM fence_type. */
   barriers?: { type: string | null; line: number[][] }[];
+  /** LiDAR tree tops (data/trees.json from scripts/fetch_trees.py): [lat, lon, height m, kind ("c", "b" or a models/_trees kind)]. */
+  lidar?: [number, number, number, string][];
+  /** Road marks on the main campus (scripts/osm_roads.py): painted crosswalks, traffic signals, stop / yield signs; dir in degrees or null. */
+  crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
+  signals?: { at: number[]; dir: number | null }[];
+  signs?: { kind: string; at: number[]; dir: number | null }[];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
@@ -90,6 +99,24 @@ export function scatter(rings: Point[][], step = TREE_STEP): Point[] {
       if (rings.filter((r) => inside(p, r)).length % 2) out.push(p);
     }
   return out;
+}
+
+/** Trees as flat [x, z, h, kind] (h: LiDAR height in m, 0 unknown; kind: index into kinds, 0 = any): every LiDAR top, OSM trees
+ *  with no top within TREE_DUP (young or planted since 2020), and wood scatter only outside the LiDAR's reach. */
+export function mergeTrees(osm: Point[], wood: Point[], lidar: [number, number, number, string][] = []): { trees: number[]; kinds: string[] } {
+  const kinds = [""];
+  const tops = lidar.map(([lat, lon, h, kind]) => {
+    if (!kinds.includes(kind)) kinds.push(kind);
+    return [...project([lat, lon]), h, kinds.indexOf(kind)];
+  });
+  const key = (x: number, z: number) => `${Math.floor(x / TREE_DUP)},${Math.floor(z / TREE_DUP)}`;
+  const grid = new Set(tops.map(([x, z]) => key(x, z)));
+  const near = ([x, z]: Point) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => grid.has(key(x + i * TREE_DUP, z + j * TREE_DUP))));
+  // shortcut: the LiDAR's reach is the box round its tops (data/terrain.json's window, which it fills); a ring if that ever changes
+  const box = tops.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.max(b, x), Math.min(c, z), Math.max(d, z)], [Infinity, -Infinity, Infinity, -Infinity]);
+  const reach = ([x, z]: Point) => x >= box[0] && x <= box[1] && z >= box[2] && z <= box[3];
+  const rest = [...osm.filter((p) => !near(p)), ...wood.filter((p) => !reach(p))].map(([x, z]) => [x, z, 0, 0]);
+  return { trees: [...tops, ...rest].flatMap(([x, z, h, k]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10, h, k]), kinds };
 }
 
 /** Road or path segment and its half width (m). */
@@ -199,15 +226,15 @@ export function park(rings: Point[][], roads: Seg[] = []): number[] {
   return out;
 }
 
-/** Batches per TILE (by feature start point) draped on the ground, flat tree x, z pairs (OSM trees plus trees scattered in woods),
+/** Batches per TILE (by feature start point) draped on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). */
-export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
     return tiles.get(key) ?? tiles.set(key, new Batch(identity)).get(key)!;
   };
-  const trees: Point[] = doc.trees.map(project);
+  const wood: Point[] = [];
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind] }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   const cars: number[] = [];
@@ -217,21 +244,27 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     at(rs[0][0]).fill(rs, k.y, rgb(k.color));
     const paving = PAVING[a.osm ?? ""];
     if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
-    if (a.kind === "wood") trees.push(...scatter(rs));
+    if (a.kind === "wood") wood.push(...scatter(rs));
     if (a.kind === "parking") cars.push(...park(rs, segs));
   }
-  for (const { pts, w, kind, highway } of lines) {
+  for (const { pts, w, kind, highway, crossing } of lines) {
     const k = MAP_KINDS[kind];
     const b = at(pts[0]);
-    for (const q of ribbon(pts, w)) b.fill([q], k.y, rgb(k.color));
+    // a crosswalk's footway goes under the road, so its paint shows instead of a path-coloured strip
+    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : k.y, rgb(k.color));
     if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
+  const lanes = lines.filter((l) => l.kind === "road").flatMap(({ pts, w, oneway }) => pts.slice(1).map((b, i): Lane => [pts[i], b, w / 2, !!oneway]));
+  const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
+    signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
+  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call
   const fences = new Batch(identity);
   const mapped = (doc.barriers ?? []).map((f) => ({ line: f.line, ...(FENCE_TYPES[f.type ?? ""] ?? FENCE) }));
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
-  return { tiles: [...tiles.values(), fences], trees: trees.flatMap(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]), cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]) };
+  const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
+  return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
+    props: { ...props([...(doc.props ?? []), ...PLACED], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
 }

@@ -8,7 +8,7 @@ Re-checked 2026-12-03 against IMG_0252, the July 2026 UC Geospatial pano and Goo
 render at the satellite scale puts the four model pads on the four real strips, and a render from the photo
 side shows the same pad order, stand type and station place. Kept as is.
 
-This model replaces the two generic street props at those OSM nodes (viewer/src/map/osmGround.ts `MODELLED`).
+This model replaces the two generic street props at those OSM nodes (viewer/src/map/ground/osmGround.ts `MODELLED`).
 
 | Item | Value | Source |
 |---|---|---|

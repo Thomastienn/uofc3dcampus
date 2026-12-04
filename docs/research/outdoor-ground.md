@@ -1,6 +1,6 @@
 # Outdoor ground: sources
 
-What `viewer/src/map/outdoor.ts` and `data/osm_ground.json` `barriers` are built from. Imagery was reference only; none is stored.
+What `viewer/src/map/ground/outdoor.ts` and `data/osm_ground.json` `barriers` are built from. Imagery was reference only; none is stored.
 
 - Fence lines and shelter footprints: OpenStreetMap, (c) OpenStreetMap contributors, ODbL (way ids in the code).
 - What stands where (fence looks, buff plaza paving, furniture): the outdoor survey of 2026, viewed in Google Street View

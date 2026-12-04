@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Batch } from "../geometry.ts";
+import { Batch } from "../../geometry.ts";
 import { fence, treads } from "./outdoor.ts";
 import { terrain } from "./terrain.ts";
 

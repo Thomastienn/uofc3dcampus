@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Room } from "../campus/floors.ts";
-import type { Built } from "../campus/scene.ts";
+import type { Room } from "../../campus/floors.ts";
+import type { Built } from "../../campus/scene.ts";
 import type { TrackState } from "./floorTrack.ts";
 import { nearRooms, yourFloor } from "./nearRooms.ts";
 

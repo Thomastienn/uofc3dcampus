@@ -3,7 +3,7 @@ terrain grading, foundation plinth, windows, export and the kept <CODE>.blend (h
 
 Frame: +X east, +Y north, metres; origin = the OSM ring's vertex-mean centroid. The viewer stands the
 model at the terrain height of that origin (these codes have no data/terrain.json building base) and
-draws the map ground 0.75-0.95 m under the terrain (viewer/src/map/osmGround.ts). So build() works
+draws the map ground 0.75-0.95 m under the terrain (viewer/src/map/ground/osmGround.ts). So build() works
 with z = 0 at the ground floor, and run() lowers the finished mesh to meta "ground_floor_z".
 shortcut: if data/terrain.json ever gets a base for one of these codes, rebuild that model.
 """

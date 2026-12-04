@@ -48,7 +48,7 @@ for (const dir of readdirSync(MODELS).sort()) {
 }
 // interior props interior/propMeshes.ts instances per floor (models/_interior/build_interior.py), no textures
 for (const f of readdirSync(MODELS + "_interior")) if (f.endsWith(".glb")) copy.add(MODELS + "_interior/" + f);
-// families map/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
+// families map/ground/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
 for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
   const list = `${MODELS}${fam}/variants.json`;
   if (!existsSync(list)) continue;

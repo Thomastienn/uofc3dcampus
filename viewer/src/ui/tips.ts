@@ -1,4 +1,4 @@
-/** Feature tips the loading card shows at random. Add one line per new feature; keep each true for phone and desktop. */
+/** Feature tips the loading screen shows at random. Add one line per new feature; keep each true for phone and desktop. */
 export const TIPS = [
   "Search a room number like “ICT 114”, a building, or a place like coffee or an ATM.",
   "Tap a building's name tag to open it, then pick a floor on the right edge.",

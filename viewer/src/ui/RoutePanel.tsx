@@ -1,5 +1,5 @@
 // The route on screen, top to bottom: summary, other routes, preview (one button that opens the player), route options.
-// Collapsible on desktop (header and summary only); on phones the sheet's peek does the same.
+// Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -12,7 +12,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, StairsArrowUpRight, ThermometerSun } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, RouteOff, StairsArrowUpRight, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { farther, minutes, PRESETS, presetOf, SLIDER_MAX, SLIDER_STEP, stairsWorth, toK, toSlider, type Pace } from "../route/prefs";
@@ -53,7 +53,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
         <HStack gap={2} vAlign="start">
           <StackItem size="fill">
             <VStack gap={0.5}>
-              <Text type="large" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
+              <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace)} min walk · ${Math.round(r.meters)} m`}</Text>
               {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
             </VStack>
           </StackItem>
@@ -96,13 +96,23 @@ function Alternatives({ s }: { s: UIState }) {
   );
 }
 
+/** The route ahead is wrong, blocked or unsafe: a new route around the next stretch. Ghost, beside what it applies to. */
+const avoidBtn = <Button size={size} label="Avoid this way" variant="ghost" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />;
+
 /** One "Preview route" button until used; then the player (play, scrub, speed), where it is, and the camera view. */
 function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
   const [opened, setOpened] = useState(false);
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   if (!opened && !w.playing && w.s === 0 && w.view === "map")
-    return <Button size={size} label="Preview route" variant="primary" width="100%" icon={<Play size={16} />}
-      onClick={() => (setOpened(true), actions.setPlaying(true))} />;
+    return (
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill">
+          <Button size={size} label="Preview route" variant="primary" width="100%" icon={<Play size={16} />}
+            onClick={() => (setOpened(true), actions.setPlaying(true))} />
+        </StackItem>
+        {avoidBtn}
+      </HStack>
+    );
   return (
     <VStack gap={2}>
       <HStack gap={2} vAlign="center">
@@ -114,7 +124,10 @@ function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
         </StackItem>
         <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
       </HStack>
-      <Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill"><Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text></StackItem>
+        {avoidBtn}
+      </HStack>
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
         <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />

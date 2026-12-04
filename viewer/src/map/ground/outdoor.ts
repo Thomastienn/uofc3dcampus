@@ -1,8 +1,8 @@
 // What the map under the plans cannot get from OpenStreetMap or a flat fill: fences, stair treads, plaza paving and the
 // furniture placed by hand from the outdoor survey (docs/research/outdoor-ground.md). Pure: osmGround.ts bakes it.
 import * as THREE from "three";
-import type { Point } from "../../../schema/floorplan";
-import type { Batch } from "../geometry";
+import type { Point } from "../../../../schema/floorplan";
+import type { Batch } from "../../geometry";
 import type { Terrain } from "./terrain.ts";
 
 /** A fence: its line as [lat, lon], height (m) and colour. */
