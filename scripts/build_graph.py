@@ -6,7 +6,7 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
 - doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
-  openings): room -> corridor, and room -> room flagged `room`. Rooms the plans give no way in get the
+  openings): room -> corridor, and room -> room flagged `room`. Only doorway-wide ones (<= 2 m) get a door leaf (rot). Rooms the plans give no way in get the
   old guess: a door where they share the most wall with a corridor, and one to every room they touch
 - steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
 - stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`

@@ -12,6 +12,7 @@ from nav_geometry import facing, polygon, shared_wall, skeleton, treads, walls
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 DOOR_MIN = 0.8  # m of shared wall needed for a door
+DOOR_MAX = 2.0  # m, widest opening that is a doorway (a double door); wider is open floor: no door leaf
 OPEN = 0.03  # m, outlines this close share a line: no wall, a door or opening (walls leave 0.07 m or more)
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
@@ -111,7 +112,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     for i, (p, _) in enumerate(vals):
         for length, mid, ang in walls(p, cor):
             if length >= DOOR_MIN:
-                corridor_door(i, mid, ang)
+                corridor_door(i, mid, ang, rot=length <= DOOR_MAX)
         for j in tree.query(p.buffer(OPEN)):
             if j <= i:
                 continue
@@ -120,7 +121,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             found = max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))
             for length, mid, ang in found:
                 if length >= DOOR_MIN:
-                    room_door(i, j, mid, ang)
+                    room_door(i, j, mid, ang, rot=length <= DOOR_MAX)
 
     # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
     # each corridor part, and one to every room they touch
