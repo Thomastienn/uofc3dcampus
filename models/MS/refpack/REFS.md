@@ -47,7 +47,13 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 - N corridor band (y 8.5..14.8) and E wing (x 39..45): OSM footprint at 1 storey [plan + seen].
 - N vestibule (F01 room 1042, x -2..5, y 15..21): glass box to z 4.0 [plan; glass inferred].
 - W link to Earth Sciences: modelled whole in models/BR_ES_MS (raised over Campus Pl NW).
-- B1 beyond F01 to the E (x 45..50) and the curved B1 N edge are below grade: not modelled.
+- B1 beyond F01 to the E (x 45..50.3, y -13..10.3) carries a raised walkway: LiDAR 2020 DSM puts the
+  walk at z -0.8 (N) .. +0.2 (S), the bare ground E of it at -4 and N of it at -1.4 (the 1 m DTM is
+  interpolated under the deck, -2..-3.4). Modelled as a flat concrete deck at z -0.3 with retaining
+  walls to B1 [lidar; appearance inferred]. The E wing walls go down to B1 (grade -1.4 N, -3.8 S)
+  [lidar]. The walk keeps sloping down E of x 50.3 to ~54 (stairs or ramp?): not modelled.
+- The curved B1 N edge is below grade: not modelled.
+- N vestibule: concrete plinth to z -0.7 (LiDAR grade -0.6 at the door) [lidar].
 
 ## Materials
 
