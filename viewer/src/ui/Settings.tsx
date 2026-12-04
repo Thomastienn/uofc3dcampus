@@ -64,7 +64,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
     </Section>,
     view: <>
       <Section title="Graphics">
-        <SegmentedControl label="Graphics quality" layout="fill" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
+        <SegmentedControl label="Graphics quality" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
           isDisabled={s.switching !== null} disabledMessage="Switching graphics…">
           <SegmentedControlItem value="verylow" label="Very low" />
           <SegmentedControlItem value="low" label="Low" />
