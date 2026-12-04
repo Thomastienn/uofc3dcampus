@@ -29,6 +29,7 @@
       .boot-spin circle:first-child { stroke-opacity: 0.3; }
       .boot-bar { width: 100%; height: 8px; border-radius: 9999px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
       .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #fff; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); }
+      .boot-note { position: absolute; inset: auto 16px max(16px, env(safe-area-inset-bottom)); margin: 0; font-size: 12px; text-align: center; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); text-wrap: pretty; }
       .boot-tip { margin: 0; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); text-wrap: pretty; }
       @keyframes boot-spin { to { rotate: 1turn; } }
       @media (prefers-reduced-motion: reduce) {
@@ -44,6 +45,7 @@
         <div class="boot-bar"><div></div></div>
         <p class="boot-tip"></p>
       </div>
+      <p class="boot-note">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</p>
     </div>
     <script type="module" src="/src/main.ts"></script>
     <!-- Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies); the D1 stats are src/analytics.ts -->
