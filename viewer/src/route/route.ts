@@ -8,7 +8,8 @@ import type { CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Spot } from "../ui/store";
 import { merge, navigator, type Place, type Prefs } from "./nav";
-import { ALTERNATIVES, harder, readRoute, ROUTE_KEY, type Pace } from "./prefs";
+import { sceneDate, season } from "../life/clock";
+import { ALTERNATIVES, defaultPrefs, harder, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import type { Track } from "./walk";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
@@ -95,7 +96,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
   }
 
   try {
-    ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY)));
+    ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY), defaultPrefs(season(sceneDate(location.search)) === "winter")));
   } catch {} // storage blocked: the defaults
 
   return {

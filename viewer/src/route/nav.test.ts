@@ -84,6 +84,17 @@ test("avoiding outdoors takes a longer way inside over a shorter one outdoors", 
   assert.deepEqual([r.nodes.map((n) => n.id), r.meters, r.cost], [["A", "C", "B"], 20, 20]); // outdoors would cost 30
 });
 
+test("preferring outside takes a longer way outdoors over a shorter one inside, never cheaper than OUTSIDE_MIN", () => {
+  const nav: NavGraph = {
+    nodes: [node("A"), node("B"), node("O", "outdoor", 0, "outdoor"), node("C", "F1", 0, "corridor")],
+    edges: [edge("A", "O", 8), edge("O", "B", 8), edge("A", "C", 5), edge("C", "B", 5)],
+  };
+  const go = navigator(nav), ids = (outdoor: number) => go(at("A"), at("B"), { ...best, outdoor })!.nodes.map((n) => n.id);
+  assert.deepEqual(ids(0), ["A", "C", "B"]);
+  assert.deepEqual(ids(-0.4), ["A", "O", "B"]); // 16 x 0.6 = 9.6 < 10
+  assert.equal(go(at("A"), at("B"), { ...best, outdoor: -0.9 })!.cost, 8); // clamped to 16 x OUTSIDE_MIN
+});
+
 test("each pref tips the route at its ratio, Never drops the edges, and outside and stairs are counted", () => {
   // A -> B: 10 m outside, or 25 m inside; stairs S1 -> S2 (rise 4: 12) or a 30 m ramp
   const nav: NavGraph = {
@@ -133,9 +144,9 @@ test("landmarks built once stay exact: same costs as plain Dijkstra on every pre
           : edge(`n${i}`, `n${j}`, 1 + rnd() * 9, rnd() < 0.2 ? { room: true } : {}));
   const nav: NavGraph = { nodes, edges }, shared = navigator(nav), out = (id: string) => nodes[+id.slice(1)].floorId === "outdoor";
   const none = { k: 0, node: new Uint32Array(0), dist: new Float32Array(0) };
-  const ks = [0, 0.3, 2, 8, Infinity];
-  for (let q = 0; q < 60; q++) {
-    const p: Prefs = { outdoor: ks[q % 5], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
+  const ks = [0, 0.3, 2, 8, Infinity], kOut = [...ks, -0.2, -0.5]; // only outdoor goes negative (prefer outside)
+  for (let q = 0; q < 70; q++) {
+    const p: Prefs = { outdoor: kOut[q % 7], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
     const w = edges.flatMap((e): [number, number, number][] => {
       const x = (e.room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (out(e.from) || out(e.to) ? 1 + p.outdoor : 1);
       return x === Infinity ? [] : [[+e.from.slice(1), +e.to.slice(1), (e.kind === "stair" ? 3 * e.rise! : e.meters) * x]];

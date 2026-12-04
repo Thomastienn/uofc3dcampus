@@ -6,12 +6,15 @@ export interface Place { id: string; floorId: string; x: number; z: number }
 
 /** Route preferences: how much more each thing costs than plain corridor walking, as a fraction (0.5 = 50% more);
  *  Infinity = never use it. `rooms` prices walking through a room (any edge into a room but the route's own two), `stairs`
- *  stairs and outdoor steps, `outdoor` any outdoor edge. */
+ *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` alone may be negative (prefer outside), down to OUTSIDE_MIN - 1. */
 export interface Prefs { outdoor: number; stairs: number; rooms: number }
 
 const STAIR = 12 / 4, LIFT = 20 / 4; // per metre of rise: a 4 m storey by stairs costs 12 m, by elevator 20 m (with the wait)
 
-/** Edge cost with nothing avoided: the lowest any Prefs prices it, so landmarks built on it stay lower bounds for all.
+/** Outside preferred most: an outdoor metre costs at least this much of a corridor metre. */
+export const OUTSIDE_MIN = 0.5;
+
+/** Edge cost with nothing avoided (outdoor edges also get OUTSIDE_MIN for the landmarks, the lowest any Prefs prices them).
  *  A walk with a rise (building_link, exit -> walkway) climbs it like stairs on top of its length. */
 const base = (e: NavEdge) =>
   e.kind === "stair" ? STAIR * Math.abs(e.rise ?? 4) : e.kind === "elevator" ? LIFT * Math.abs(e.rise ?? 4) : e.meters + STAIR * Math.abs(e.rise ?? 0);
@@ -24,12 +27,12 @@ export const AVOID = 10_000;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, outdoor: boolean, room: boolean, p: Prefs): number {
-  const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + p.outdoor : 1);
+  const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
   return x === Infinity ? Infinity : base(e) * x; // a 0 m edge times Infinity would be NaN
 }
 
 /** Route finder over one NavGraph. Landmarks are built once, on the first query, on the cheapest pricing: Prefs only raise
- *  costs or drop edges, so they stay exact for every Prefs, and new Prefs just swap the edge weights.
+ *  costs above it or drop edges, so they stay exact for every Prefs, and new Prefs just swap the edge weights.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey) and
  *  the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs. */
@@ -43,7 +46,7 @@ export function navigator(nav: NavGraph) {
   let g: Graph | undefined, lm: Landmarks | undefined;
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time
   const priced = (p: Prefs) => {
-    g ??= graph(nav.nodes.length, nav.edges.map((e, i) => [ends[i][0], ends[i][1], base(e)]));
+    g ??= graph(nav.nodes.length, nav.edges.map((e, i) => [ends[i][0], ends[i][1], base(e) * (outdoor[i] ? OUTSIDE_MIN : 1)]));
     lm ??= landmarks(g);
     const key = `${p.outdoor},${p.stairs},${p.rooms}`;
     let pg = weighed.get(key);
