@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { drive, light, type Car } from "./drive.ts";
+import { roadGraph, stopLines } from "./graph.ts";
+
+const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, s, v: 12, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1 });
+
+test("the two streets of a junction take turns", () => {
+  assert.equal(light(0, 0, true), 0);
+  assert.equal(light(0, 0, false), 2);
+  assert.equal(light(25, 0, true), 1);
+  assert.equal(light(31, 0, false), 0);
+  assert.equal(light(31, 0, true), 2);
+});
+
+test("cars stop for red behind the line, queue without touching, and go on green", () => {
+  const g = roadGraph([{ hw: "tertiary", w: 12, pts: [-1100, 0, 0, 0, 1100, 0] }, { hw: "tertiary", w: 12, pts: [0, -1100, 0, 0, 0, 1100] }]);
+  const js = [[0, 0, 0, 12]];
+  stopLines(g, js);
+  // eastbound into the junction; east-west is red from t = 0 to 30
+  const e = g.edges.findIndex((e) => e.p.pts[0] === -1100), len = g.edges[e].p.len;
+  const a = car(e, len - 150), b = car(e, len - 175, 0.5), cars = [a, b];
+  g.edges[e].next = [g.edges.findIndex((x) => x.p.pts[0] === 0 && x.p.pts.at(-2) === 1100)];
+  (a.n = b.n = g.edges[e].next[0]);
+  for (let t = 0; t < 29; t += 0.05) {
+    drive(g, cars, js, t, 0.05, 1);
+    assert.ok(a.x < -12 && b.x < a.x - 6.5, `t ${t.toFixed(2)}: a ${a.x.toFixed(1)}, b ${b.x.toFixed(1)}`);
+  }
+  assert.ok(a.v < 0.1 && b.v < 0.1 && a.x > -16);
+  for (let t = 29; t < 45; t += 0.05) drive(g, cars, js, t, 0.05, 1);
+  assert.ok(a.x > 20 && b.x > 0);
+});
+
+test("a car turning in stops behind one waiting just round the corner", () => {
+  const g = roadGraph([{ hw: "tertiary", w: 12, pts: [-1100, 0, 0, 0, 1100, 0] }, { hw: "tertiary", w: 12, pts: [0, 1100, 0, 0] }]);
+  const js = [[12, 0, 0, 9]]; // its stop line 2 m east of the corner, red east-west until t 30
+  stopLines(g, js);
+  const east = g.edges.findIndex((e) => e.p.pts[0] === 0 && e.p.pts.at(-2) === 1100), up = g.edges.findIndex((e) => e.p.pts[1] === 1100);
+  const a = { ...car(east, 1), v: 0 }, b = { ...car(up, g.edges[up].p.len - 30, 1), n: east }, cars = [a, b];
+  for (let t = 0; t < 25; t += 0.05) {
+    drive(g, cars, js, t, 0.05, 1);
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 4, `t ${t.toFixed(2)}: a ${a.x.toFixed(1)},${a.z.toFixed(1)} b ${b.x.toFixed(1)},${b.z.toFixed(1)}`);
+  }
+  assert.ok(b.v < 0.1);
+});

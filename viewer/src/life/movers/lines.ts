@@ -5,8 +5,9 @@ import { nearestArc, path, sample } from "./path.ts";
 
 /** A track as flat x, z (m) in the direction trains run; stops: arc distances (m) of the stations a train's middle halts at. */
 export interface Track { pts: number[]; stops: number[] }
-/** Road centrelines as flat x, z by OSM highway class, w: width (m); bus: a bus route runs on it (cars keep to its inner lane). */
-export interface Road { hw: string; w: number; pts: number[]; bus?: 1 }
+/** Road centrelines as flat x, z by OSM highway class, w: width (m); bus: a bus route runs on it (cars keep to its inner lane);
+ *  oneway: drawn the way traffic runs. */
+export interface Road { hw: string; w: number; pts: number[]; bus?: 1; oneway?: 1 }
 /** A bus route: ways of one class chained end to end, flat x, z; the stops a bus halts at (arc distances, m) going there
  *  (stops right of the line) and coming back (left of it, measured from the far end). */
 export interface BusLine { hw: string; w: number; pts: number[]; there: number[]; back: number[] }
@@ -15,9 +16,9 @@ export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[] }
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];
 const STOPS = ["University", "Brentwood"];
-const DRIVEN = new Set(["trunk", "primary", "secondary", "tertiary", "residential"]);
+const DRIVEN = new Set(["trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "trunk_link", "primary_link", "secondary_link", "tertiary_link"]);
 const ROADS_R = 1500, RAIL_R = 2500; // m round the world origin (main campus)
-const MIN_ROAD = 40; // m: shorter pieces are not worth a car
+const MIN_ROAD = 40; // m: shorter rail and bus runs are not worth a mover
 const BUSSED = new Set(["trunk", "primary", "secondary", "tertiary", "unclassified"]); // residential: too narrow beside cars
 const STOP_R = 6, MIN_BUS = 300, RAMP = 80, STOP_GAP = 30; // m: a stop this far past the kerb is the road's; shortest route; no stop
 // this near a route end (path.ts schedule's ramp) or nearer another stop
@@ -58,14 +59,14 @@ export function chain(seed: Line, rails: Line[], both = false): number[][] {
   return line;
 }
 
-/** Runs of consecutive points within r of the origin, at least MIN_ROAD long. */
-export function within(pts: number[][], r: number): number[][][] {
+/** Runs of consecutive points within r of the origin, at least min m long. */
+export function within(pts: number[][], r: number, min = MIN_ROAD): number[][][] {
   const runs: number[][][] = [[]];
   for (const p of pts) {
     if (Math.hypot(p[0], p[1]) <= r) runs[runs.length - 1].push(p);
     else if (runs[runs.length - 1].length) runs.push([]);
   }
-  return runs.filter((run) => run.length > 1 && path(run.flat()).len >= MIN_ROAD);
+  return runs.filter((run) => run.length > 1 && path(run.flat()).len >= min);
 }
 
 export function moverLines(doc: OsmGround): MoverLines {
@@ -83,7 +84,8 @@ export function moverLines(doc: OsmGround): MoverLines {
   });
   const { bus, on } = busLines(lines, doc.stops.map((s) => project(s.at)));
   const roads = lines.filter((l) => l.kind === "road" && DRIVEN.has(l.highway ?? ""))
-    .flatMap((l) => within(l.line.map(project), ROADS_R).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(on.has(l) && { bus: 1 as const }) })));
+    // every piece, however short: traffic's graph (graph.ts) needs them to join the roads up
+    .flatMap((l) => within(l.line.map(project), ROADS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(on.has(l) && { bus: 1 as const }), ...(l.oneway && { oneway: 1 as const }) })));
   return { rail, roads, bus };
 }
 
