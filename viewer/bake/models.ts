@@ -66,6 +66,8 @@ for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
 }
 // the buses life/movers/buses.ts drives (models/_vehicles/build_bus.py): full tier only (movers show on high), kept out of variants.json so parked cars skip them
 for (const b of ["city_bus", "city_bus_max"]) copyGlb(`${MODELS}_vehicles/${b}.glb`);
+// the lawn animals life/animals/animals.ts walks (models/_animals/build_animals.py): full tier only, as the buses
+for (const k of ["gopher", "magpie", "hare", "goose"]) copyGlb(`${MODELS}_animals/${k}.glb`);
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });
