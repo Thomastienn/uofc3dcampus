@@ -13,8 +13,8 @@ import { Square } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { setStatsOn, statsOn } from "../analytics";
 import type { Quality } from "../quality";
-import type { Credit } from "../map/amenities";
-import { MAP_KINDS } from "../map/osmGround";
+import type { Credit } from "../map/places/amenities";
+import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
 import { allLabels, anyLabels, LABEL_KINDS, type LabelKind } from "./labels";
 import { actions, type Layer, type UIState } from "./store";
@@ -77,6 +77,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Text type="supporting" color="secondary">
           What you search, the routes you ask for, your device type and, only on campus, where you are to within 50 m. No name, IP address or exact location. Kept 90 days, used only to improve the map.
         </Text>
+      </Section>
+      <Section title="About">
+        <Text type="supporting" color="secondary">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</Text>
       </Section>
       <Section title="Data credits">
         <Text type="supporting" color="secondary">Map data</Text>

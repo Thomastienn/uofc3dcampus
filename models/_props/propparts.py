@@ -27,7 +27,7 @@ LAMP_LENS = ("white", (1.0, 0.97, 0.88))     # warm diffuser
 LAWN = ("white", (0.56, 0.72, 0.45))
 WATER = ("white", (0.50, 0.70, 0.88))
 BUILDING = ("white", (0.80, 0.74, 0.62))
-# bus stops: colours as viewer/src/map/dressing.ts (glass #a9c8d8, frame #4a5058, plate #1f5fae, pole #6b6f75, bench #8a6a4a)
+# bus stops: colours as viewer/src/map/ground/dressing.ts (glass #a9c8d8, frame #4a5058, plate #1f5fae, pole #6b6f75, bench #8a6a4a)
 SH_GLASS = ("white", (0.716, 0.840, 0.908))
 SH_FRAME = ("white", (0.314, 0.336, 0.370))
 SH_FRIT = ("white", (0.90, 0.93, 0.95))      # bird-safe dot band on the glass

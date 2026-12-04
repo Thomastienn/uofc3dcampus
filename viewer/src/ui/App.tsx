@@ -27,8 +27,8 @@ const media = (q: string) => {
 };
 /** Phone layout: bottom sheet instead of the floating card. */
 const useNarrow = media("(max-width: 640px)");
-/** Sheet chrome around its content: drag handle plus padding (px). */
-const SHEET_CHROME = 56;
+/** Room under the peek line (px): the 2 px stack gap, so the next line stays hidden. */
+const SHEET_PAD = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const ICONS: Record<PoiRef["kind"], typeof Bus> = {
@@ -49,18 +49,29 @@ export function App() {
     : s.building ? <BuildingPanel b={s.building} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
+  /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */
+  const [peek, setPeek] = useState(0);
   // tell the scene which screen edges the overlay covers, so the camera centres in the rest
   useLayoutEffect(() => {
+    const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
     const measure = () => {
-      const p = panelRef.current, top = narrow ? searchRef.current?.getBoundingClientRect().bottom ?? 0 : 0;
-      const insets = { top, bottom: narrow && p ? p.offsetHeight + SHEET_CHROME : 0, left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
+      const top = narrow ? searchRef.current?.getBoundingClientRect().bottom ?? 0 : 0;
+      // the sheet's top as drawn, so locate me and the camera follow it when folded or dragged
+      const sheetTop = sheet?.getBoundingClientRect().top ?? innerHeight;
+      const insets = { top, bottom: Math.max(0, innerHeight - sheetTop), left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
       const o = ui.get().insets;
       if (o.top !== insets.top || o.bottom !== insets.bottom || o.left !== insets.left) ui.set({ insets });
+      const part = sheet && p?.querySelector("[data-peek]");
+      setPeek(part ? Math.ceil(part.getBoundingClientRect().bottom - sheetTop + SHEET_PAD) : 0);
     };
     measure();
     const ro = new ResizeObserver(measure);
-    for (const el of [searchRef.current, panelRef.current]) if (el) ro.observe(el);
-    return () => ro.disconnect();
+    for (const el of [searchRef.current, p]) if (el) ro.observe(el);
+    // a drag or snap moves the sheet through its inline style, which a ResizeObserver does not see
+    const mo = new MutationObserver(measure);
+    if (sheet) mo.observe(sheet, { attributes: true, attributeFilter: ["style"] });
+    sheet?.addEventListener("transitionend", measure);
+    return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
   const close = () => (s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
 
@@ -75,7 +86,8 @@ export function App() {
       <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
       {narrow && (
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
-        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug" snapPoints={["9.5rem"]} padding={4}
+        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
+          snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
           purpose={s.route ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>

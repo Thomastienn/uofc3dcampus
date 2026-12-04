@@ -1,10 +1,11 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
-import type { Credit } from "../map/amenities";
-import type { PlaceKind } from "../map/places";
+import type { Credit } from "../map/places/amenities";
+import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import { BEST, type Pace } from "../route/prefs.ts";
+import type { Season } from "../life/clock.ts";
 import type { Quality } from "../quality.ts";
 import { allLabels, type Labels } from "./labels.ts";
 
@@ -85,6 +86,8 @@ export interface UIState {
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
   /** Data sources to credit (amenities.json, places.json). */
   credits: Credit[];
+  /** The scene's clock on high (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season below high. */
+  mood: { night: boolean; season: Season | null };
 }
 
 export interface Actions {
@@ -93,7 +96,7 @@ export interface Actions {
   route(from: Spot, to: Spot): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
   here(): Spot | null;
-  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/nearRooms.ts); [] when unsure. */
+  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
   clearNear(): void;
   clearRoute(): void;
@@ -142,6 +145,7 @@ let state: UIState = {
   insets: { top: 0, bottom: 0, left: 0 },
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
+  mood: { night: false, season: null },
 };
 const subs = new Set<() => void>();
 

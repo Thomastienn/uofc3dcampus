@@ -33,7 +33,7 @@ def world(lat, lon):
 
 
 def ground(x, yn):
-    """Viewer terrain height at world (x, y north): viewer/src/map/terrain.ts y(), same cell split."""
+    """Viewer terrain height at world (x, y north): viewer/src/map/ground/terrain.ts y(), same cell split."""
     st, nx, nz, H = TER["step"], TER["nx"], TER["nz"], TER["heights"]
     a = min(max((x - TER["x0"] - st / 2) / st, 0), nx - 1)
     b = min(max((-yn - TER["z0"] - st / 2) / st, 0), nz - 1)

@@ -20,5 +20,5 @@
 
 Not in OSM; no photo checked.
 
-The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/osmGround.ts, kind `pitch`,
+The viewer draws the pitch as a flat fill of the OSM outline (viewer/src/map/ground/osmGround.ts, kind `pitch`,
 0.91 m under the terrain) with no line markings, so the west goal stands inside the drawn west end. Goals are portable: their real position changes with the season.

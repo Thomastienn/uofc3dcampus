@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { buffers, type Part } from "./bin";
 import { wallQuads } from "./geometry";
 import { litGround } from "./look";
+import { surface } from "./life/hooks";
 
 export const mats = {
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
@@ -10,7 +11,7 @@ export const mats = {
   wall: new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),
   // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
   shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
-  block: new THREE.MeshLambertMaterial({ color: 0xc9c9c9 }),
+  block: surface(new THREE.MeshLambertMaterial({ color: 0xc9c9c9 })),
   /** fills on the ground (map, building pads): lit on high (look.ts); flat shading as fills have no normals */
   ground: litGround({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
 };

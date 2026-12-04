@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { terrain, type TerrainFile } from "../map/terrain.ts";
+import { terrain, type TerrainFile } from "../map/ground/terrain.ts";
 import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "./groundAudit.ts";
 
 // 3 x 3 grid points at x, z = 5, 15, 25; a 2 m bump in the middle, flat 0 elsewhere

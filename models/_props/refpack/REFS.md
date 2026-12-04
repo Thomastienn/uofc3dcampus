@@ -15,7 +15,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | patio_table | grey composite table 4.8 x 0.8 m at 0.76 m on three leg frames, a separate 4.8 m backless bench each side | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (2 sets) |
 | lounger | grey composite recliner 2.0 x 0.7 m, bed 0.36 m, backrest to 0.95 m | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (4 along the NW edge) |
 | bollard | 0.3 m round, 0.93 m, domed top, yellow, two white reflective bands | material=concrete, colour=yellow [osm] |
-| bollard_steel | 0.11 m stainless post, 1.0 m, domed top | [seen] Street View Jun 2022 at the EEEL north plaza (viewer/src/map/outdoor.ts STEEL_BOLLARDS swaps the kind there) |
+| bollard_steel | 0.11 m stainless post, 1.0 m, domed top | [seen] Street View Jun 2022 at the EEEL north plaza (viewer/src/map/ground/outdoor.ts STEEL_BOLLARDS swaps the kind there) |
 | waste_basket | black four-stream cabinet 2.0 x 0.6 x 1.18 m with a lid lip, dark gaps between bays, a throw slot and a label panel per bay (grey, blue, blue, green; no lettering) | colour=black [osm]; cabinet [seen] Street View Jun 2022 at EEEL and the Taylor Institute; every waste_basket gets it |
 | hydrant | 0.8 m yellow pillar: flanged barrel, bonnet, operating nut, two capped side nozzles, capped pumper nozzle to the front | fire_hydrant:type=pillar, colour=yellow [osm]; shape [inferred] |
 | info_board | campus directory: 1.14 x 1.3 m abstract map face (lawns, water, buildings, paths, a red dot; no lettering) both sides, red header, roof cap, two dark posts, 2.34 m | information=map/board [osm]; look [inferred] (UCalgary red) |
@@ -25,7 +25,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | bike_repair | 1.55 m post with hanger arm and rubber hooks, tool holders, pump with gauge and hose, on a concrete pad | amenity=bicycle_repair_station [osm]; Dero Fixit type [inferred] |
 | firepit, bbq, drinking_water | concrete ring 1.4 m with ash and logs; pedestal grill 0.6 x 0.4 m with grate and wind guards; steel pedestal fountain with bubbler | built for completeness; none on the core main campus in OSM today [inferred] |
 | pay_shelter | Lot 32 pay station: four-bay shelter open to the front, five grey posts a side, glass back and ends, curved green glass roof (eave 2.35 m, peak 2.55 m) overhanging the front, a red pay machine per bay, pad running SW under the help phone, four yellow bollards in front; PAY HERE lettering left out | footprint 5.0 x 2.5 m OSM way/1353419647; look [seen] Street View Jul 2026 |
-| bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/dressing.ts drew (shelter=yes stops); details [inferred] |
+| bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/ground/dressing.ts drew (shelter=yes stops); details [inferred] |
 | bus_sign | grey pole 2.8 m, blue plate 0.45 x 0.55 m at 2.55 m (route face drawn by the viewer), timetable case | as dressing.ts sign(); Calgary Transit blue [inferred] |
 | shelter_bench | 2.2 x 0.4 m bench, three boards on two pedestals, against the shelter back wall, origin at the shelter origin | as dressing.ts (bench=yes stops) |
 
@@ -37,4 +37,51 @@ objects in them, its campus ATMs are inside buildings, and it maps no outdoor ve
 planter. A bus shelter has a bench only where the stop is tagged bench=yes.
 
 Facing: OSM `direction` (degrees or compass) where tagged; else the front faces the nearest path or road
-within 15 m (viewer/src/map/osmGround.ts `props`). Bollards stay where mapped.
+within 15 m (viewer/src/map/ground/osmGround.ts `props`). Bollards stay where mapped.
+
+## Survey furniture
+
+From the 2026 streetscape survey (local/streetscape/survey.json, kept outside the repo). [seen] = Apple Look Around
+panoramas, viewed only; the reference file names below are the survey's local crops (local/refs/streetscape/, not
+committed). Positions: Esri World Imagery, viewed only (viewer/src/map/ground/furniture.ts). Colours sampled from
+the photos. Banners are plain colours with a white crest square at most: no lettering, logos or slogans.
+
+| Kind | Model | Basis |
+|---|---|---|
+| lamp_banner_om, _oy, _rr | 4.6 m black post-top, glass lantern widening upwards under a black cone cap; two 0.6 x 1.5 m banners (bottom 2.6 m) either side of the pole on black brackets: orange/magenta, orange/mustard, rust/red | [seen] type_banner_double_swann(_zoom).jpg (Swann Mall), type_banner_double_ss.jpg (Social Sciences); heights [inferred] from the photo |
+| lamp_arc_red | 7 m slim black pole, arm curving 1.2 m over the front to a flat head; one 0.55 x 1.4 m red banner with a white crest square | [seen] eeel_shared_street_sat.jpg, type_seat_half_cylinder_eeel_n.jpg (EEEL shared street); restyles OSM lamp 51.080636,-114.1299143 |
+| lamp_arc_campaign | the same pole, two banners: cream and orange (the photo's abstract print left out) | [seen] eng_ne_walk_sat.jpg, survey Engineering NE walk |
+| stone_block | 0.8 x 0.4 x 0.4 m brown-grey stone kerb block, chamfered top | [seen] type_stone_block_shared_street_eeel.jpg; colour #635A4D sampled; restyles 6 OSM bollards |
+| seat_arch | pair of staggered half-cylinder seats, radius 0.6 m, 1.4 m long: split slate shell slabs over stacked tan stone ends | [seen] type_seat_half_cylinder_eeel_n.jpg, type_stone_block_shared_street_eeel.jpg; restyles OSM bench 51.0808309,-114.1299998 |
+| boulder, boulder_pale, boulder_plaque | angular boulders: tan 1.5 x 0.9 x 0.7 m; pale limestone 0.9 x 0.6 x 0.45 m; dark 1.0 x 0.7 x 0.4 m with a blank plaque | [seen] type_bin_quad_station_ict.jpg (ICT), type_boulder_limestone_sa.jpg (Student Activity lawn), type_boulder_plaque_sb.jpg (Science B court; plaque text left out) |
+| planter_round | precast round planter 1.8 m across, 0.8 m tall, light concrete, soil edge and shrub mound | [seen] type_planter_round_msc_w.jpg |
+| seat_block | plain light precast block 1.5 x 1.2 x 0.6 m | [seen] type_table_red_patio_ss_sw.jpg |
+| table_red | red table 1.6 x 0.8 m on four legs, a red chair each long side | [seen] type_table_red_patio_ss_sw.jpg |
+| bench_grey | 1.8 m grey slatted bench with a back on dark frames | [seen] type_bench_bin_sb_court.jpg |
+| bench_grey_long | 2.4 m backless grey slat bench on dark frames | [seen] type_table_red_patio_ss_sw.jpg, ss_sw_entrance_bins_benches.jpg |
+| bench_block | 2.0 m light concrete block, walnut slat top overhanging 5 cm | [seen] type_bench_concrete_wood_top_admin_w.jpg |
+| bin_twin, bin_single | black slatted bin modules 0.6 x 0.5 x 0.9 m under grey caps with a slot; two side by side, or one | [seen] type_bin_twin_black_yamnuska.jpg; the Taylor door bin [seen] in the survey, module look [inferred] |
+| grit_box | yellow sand box 0.9 x 0.7 m, lid sloping to the front | [seen] type_bench_bin_sb_court.jpg, survey EEEL |
+| ash_post | 1.0 m black cylinder, 0.25 m across, domed top | [seen] admin_nw_door_ash_post.jpg, craigie_n_wall_bin_ash_post.jpg |
+| chair_adirondack | red adirondack chair 0.75 x 0.9 x 0.95 m | [seen] type_chair_adirondack_red_eng_court.jpg; four red dots on the Esri aerial |
+
+The quad recycling stations reuse waste_basket. Skipped: the Science B picnic group and the Social Sciences river-rock bed
+(layout not traceable), the service-lane lamp (position ambiguous), the MSC east grit box (no position), the
+Student Activity bistro chairs (movable).
+
+## Road furniture
+
+Placed by viewer/src/map/ground/roads.ts from OpenStreetMap nodes (scripts/osm_roads.py): `footway=crossing` ways and
+`highway=crossing` nodes with `crossing:markings` (unmarked crossings get no paint), `highway=traffic_signals`,
+`highway=stop` and `highway=give_way`. Data © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
+
+| kind | look | source |
+|---|---|---|
+| crosswalk paint | lines: two 0.25 m side lines 3 m apart; ladder: side lines plus 0.5 m bars (0.6 m gaps) parallel to the traffic; zebra: bars only; 0.3 m short of the kerb | [seen] Apple Look Around (2025), Campus Dr ladder ~51.0759,-114.1277; Esri World Imagery aerials of campus junctions |
+| stop bar | 0.5 m white bar across the approach lanes at directional signals | [seen] Look Around, Campus Dr / 32 Ave NW |
+| signal_mast | galvanized 7.5 m pole on the far right corner, 7.5 m arm at 6 m, two horizontal yellow 3-light heads, a vertical head on the pole, two black ped heads, yellow push button | [seen] Look Around, Campus Dr / 32 Ave NW ~51.0814,-114.1309; all heads drawn green [inferred] |
+| ped_signal | 3 m galvanized pole, black ped head facing across the crosswalk, push button | [seen] same junction |
+| stop_sign | 0.75 m red octagon, white border and STOP, bottom 2 m up, aluminium back, round post | [seen] Look Around, all-way stop ~51.0796,-114.1343 |
+| yield_sign | 0.9 m inverted triangle, red border, white middle | no campus example found; standard Canadian RA-2 design [inferred] |
+
+Apple Look Around and Esri World Imagery were viewed only; no imagery is stored in the repo.

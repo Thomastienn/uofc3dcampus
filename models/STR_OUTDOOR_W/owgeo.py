@@ -14,13 +14,13 @@ _R, _RAD = 6371008.8, math.pi / 180
 KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R        # viewer projection (campus/model.ts)
 T = json.load(open(os.path.join(HERE, "..", "..", "data", "terrain.json")))
 
-# map ground below the terrain height (viewer/src/map/osmGround.ts MAP_KINDS)
+# map ground below the terrain height (viewer/src/map/ground/osmGround.ts MAP_KINDS)
 LAWN, PAVED = -0.95, -0.73
 FLOOR_PAD = -0.50               # the Kananaskis floor plan's own lawn, drawn at the tunnel pavilion
 
 
 def terrain(x, z):
-    """Python copy of viewer/src/map/terrain.ts y(): world x east, z south."""
+    """Python copy of viewer/src/map/ground/terrain.ts y(): world x east, z south."""
     nx, nz, s = T["nx"], T["nz"], T["step"]
     a = min(max((x - T["x0"] - s / 2) / s, 0), nx - 1)
     b = min(max((z - T["z0"] - s / 2) / s, 0), nz - 1)

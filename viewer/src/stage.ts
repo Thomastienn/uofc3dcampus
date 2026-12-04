@@ -3,13 +3,13 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
-import { apart, grow } from "./map/declutter";
-import { terrain, type TerrainFile } from "./map/terrain";
+import { apart, grow } from "./map/places/declutter";
+import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
 import { frameSampler, LEVELS, lower, QUALITY_KEY, readQuality, SLOW, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
-import { bakeSky } from "./sky";
+import { bakeSky, cloudySky } from "./sky";
 import { ui } from "./ui/store";
 
 export const phone = matchMedia("(pointer: coarse)").matches;
@@ -52,7 +52,10 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = skyTex;
+  // low keeps the flat gradient; medium and high get clouds (setLevel swaps them)
+  const clouds = cloudySky();
+  const skyFor = (l: Level) => (l === "low" ? skyTex : clouds);
+  scene.background = skyFor(level);
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
   const envTex = skyTex.clone();
   envTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -122,6 +125,10 @@ export function stage(app: HTMLElement) {
   }
   look(level === "high");
 
+  /** Per-frame motion (life/: wind, water, traffic...): on high only, and not under reduced motion; while any runs, every frame renders,
+   *  so high's idle supersampling stops. t: seconds since start, dt: seconds since the last frame. */
+  const motion: ((t: number, dt: number) => void)[] = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
   const redraw = () => (dirty = true);
@@ -150,6 +157,7 @@ export function stage(app: HTMLElement) {
   function setLevel(l: Level) {
     level = l;
     look(l === "high");
+    scene.background = skyFor(l);
     for (const f of levelChanged) f(l);
     renderer.setPixelRatio(dprOf(l));
     sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
@@ -181,6 +189,12 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
+    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
+    sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
+    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
+    clouds,
+    /** Run f every frame on high (see motion). */
+    animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
     redraw,
@@ -220,6 +234,10 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (shadows.frame(now, level === "high")) redraw();
+        if (level === "high" && !still.matches && motion.length) {
+          for (const f of motion) f(now / 1000, ms / 1000);
+          redraw();
+        }
         if (!dirty) return void ((rendered = false), frame.refine(level === "high"));
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) measure(ms);

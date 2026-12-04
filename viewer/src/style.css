@@ -288,3 +288,20 @@ canvas {
 .labels.looking .tag {
   display: none;
 }
+/* the season the scene shows on high (ui/mount.tsx sets data-season): a hint of it in the gray fills (segmented tracks, muted
+   panels); white cards and route orange stay. Unlayered, so it wins over the theme's tokens (@layer reset). */
+html[data-season="winter"],
+html[data-season="winter"] [data-astryx-theme] {
+  --color-background-body: light-dark(#eaeef5, #181b22);
+  --color-background-muted: light-dark(#eaeef5, #181b22);
+}
+html[data-season="spring"],
+html[data-season="spring"] [data-astryx-theme] {
+  --color-background-body: light-dark(#ecf2e9, #191d18);
+  --color-background-muted: light-dark(#ecf2e9, #191d18);
+}
+html[data-season="fall"],
+html[data-season="fall"] [data-astryx-theme] {
+  --color-background-body: light-dark(#f4ece2, #201b16);
+  --color-background-muted: light-dark(#f4ece2, #201b16);
+}

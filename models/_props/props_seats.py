@@ -78,7 +78,7 @@ def picnic_table(P):
 
 
 def shelter_bench(P):
-    """Bench inside a bus shelter (bus_shelter), drawn at the shelter's origin as viewer/src/map/dressing.ts:
+    """Bench inside a bus shelter (bus_shelter), drawn at the shelter's origin as viewer/src/map/ground/dressing.ts:
     2.2 x 0.4 m seat 0.49 m high against the back wall (y 0.25..0.65), three boards on two steel pedestals."""
     ps.box(P.lo_only, -1.1, 1.1, 0.25, 0.65, 0.41, 0.49, SH_WOOD, bottom=True)
     ps.box(P.md_only, -1.1, 1.1, 0.25, 0.65, 0.41, 0.49, SH_WOOD, bottom=True)

@@ -8,9 +8,9 @@ the parts that every site repeats. Run a site inside Blender (headless is fine):
 
 Frame: +X east, +Y north, +Z up, metres; origin = the site's centroid_latlon, projected like the
 viewer (viewer/src/campus/model.ts). The viewer stands a model at the terrain height of its origin and
-draws the map fills 0.71-0.95 m below the terrain (pitch fill at -0.91, viewer/src/map/osmGround.ts).
+draws the map fills 0.71-0.95 m below the terrain (pitch fill at -0.91, viewer/src/map/ground/osmGround.ts).
 A site spans up to 130 m of sloping ground, so every object here stands on the terrain under it
-(data/terrain.json, same interpolation as viewer/src/map/terrain.ts), relative to the origin.
+(data/terrain.json, same interpolation as viewer/src/map/ground/terrain.ts), relative to the origin.
 """
 
 import json

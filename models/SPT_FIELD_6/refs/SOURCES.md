@@ -17,4 +17,4 @@ measure, never committed.
   DSM minus DTM, read with models/_tools/lidar_heights.py.
 - City of Calgary Open Data, 3D Buildings - Citywide (https://data.calgary.ca/resource/cchr-krqg.json):
   checked for the north sideline huts, none listed.
-- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/terrain.ts.
+- Ground: `data/terrain.json` (scripts/fetch_terrain.py), sampled like viewer/src/map/ground/terrain.ts.

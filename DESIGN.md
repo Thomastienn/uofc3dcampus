@@ -120,7 +120,7 @@ components:
 
 The 3D campus is the product; every control is a white Astryx surface floating over it on soft elevation, the way Google Maps works. One search bar sits at the top, one context surface (a card on desktop, a bottom sheet on phones) holds whatever is picked, the floor switcher hangs on the right edge, and everything else waits in Settings.
 
-The system is the Astryx neutral theme with one change: the accent is the route orange that also draws the route line on the map, so a primary button and the path it starts share a colour. The overlay is light mode only. Density follows the input: touch and narrow screens get large (44 px) controls and a 1rem body; mouse screens get medium controls and a 0.875rem body.
+The system is the Astryx neutral theme with one change: the accent is the route orange that also draws the route line on the map, so a primary button and the path it starts share a colour. The overlay follows the scene's clock on High (life/light/daylight.ts): light by day, the theme's dark mode once the sun is 3 degrees under, and a hint of the season (winter cool, spring green, fall warm) in the gray fills only; cards stay white (dark at night) and route orange stays. Below High the scene keeps noon and the overlay stays light and neutral. Density follows the input: touch and narrow screens get large (44 px) controls and a 1rem body; mouse screens get medium controls and a 0.875rem body.
 
 **Key Characteristics:**
 - White elevated surfaces over a full-bleed map; no chrome column.

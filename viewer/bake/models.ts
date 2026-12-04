@@ -48,7 +48,7 @@ for (const dir of readdirSync(MODELS).sort()) {
 }
 // interior props interior/propMeshes.ts instances per floor (models/_interior/build_interior.py), no textures
 for (const f of readdirSync(MODELS + "_interior")) if (f.endsWith(".glb")) copy.add(MODELS + "_interior/" + f);
-// families map/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
+// families map/ground/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
 for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
   const list = `${MODELS}${fam}/variants.json`;
   if (!existsSync(list)) continue;
@@ -58,6 +58,8 @@ for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
     for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}${fam}/${kind}${t}.glb`), tiers.push(`/models/${fam}/${kind}${t}.glb`);
   }
 }
+// the bus life/movers/buses.ts drives (models/_vehicles/build_bus.py): full tier only (movers show on high), kept out of variants.json so parked cars skip it
+copyGlb(MODELS + "_vehicles/city_bus.glb");
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });
