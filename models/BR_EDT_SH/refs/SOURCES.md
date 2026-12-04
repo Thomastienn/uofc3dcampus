@@ -8,5 +8,5 @@ Footprint: OpenStreetMap way/106778987 (c) OpenStreetMap contributors, ODbL (ref
 Heights: NRCan HRDEM 1 m DSM and DTM mosaic, Open Government Licence - Canada.
 Ground and neighbour bases: data/terrain.json (same NRCan DTM).
 
-View only (refs/view_only/, not committed): vo_esri_sat.jpg, Esri World Imagery export
-(c) Esri and its providers.
+View only (not committed): Google Street View (May 2023) and UC Geospatial photospheres (Jun 2026),
+Esri World Imagery z20 (c) Esri and its providers; URLs and what each shows in refpack/REFS.md.
