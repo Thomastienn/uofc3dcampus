@@ -3,6 +3,7 @@
 // it or its floor as for any mesh, and its batch follows on the next render.
 import * as THREE from "three";
 import { mats, release } from "../mesh";
+import { cullOnChange } from "../unchanged";
 
 // a material shared by a batch and plain meshes (the ground's fill) would switch shader programs on every draw
 const batchFill = mats.fill.clone();
@@ -31,6 +32,7 @@ class FloorBatch extends THREE.BatchedMesh {
     }
     // the GPU has the data once uploaded (the index stays: three reads it every frame)
     for (const a of Object.values(this.geometry.attributes)) (a as THREE.BufferAttribute).onUpload(release);
+    cullOnChange(this as THREE.BatchedMesh);
   }
 
   /** Copy each proxy's visibility, height (floor spacing) and wall height to its instance. */

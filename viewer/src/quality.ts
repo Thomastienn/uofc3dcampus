@@ -49,6 +49,11 @@ export function tierUrl(url: string, l: Level, tiers: ReadonlySet<string>) {
   return l !== "high" && tiers.has(t) ? t : url;
 }
 
+/** ms between frames that only the scene's own motion asks for (wind, water, traffic): a 144 Hz screen draws those at 72 fps and
+ *  a 120 Hz one at 60, halving the idle CPU and GPU load; camera moves still draw every frame. Under a 60 Hz frame (16.7 ms), so a
+ *  60 Hz screen skips none. */
+export const AMBIENT_MS = 13.5;
+
 /** Median frame time over this many frames rendered back to back (the camera moving). */
 const FRAMES = 60;
 /** ms: a median above this (under 40 fps) counts toward stepping auto down a level. */

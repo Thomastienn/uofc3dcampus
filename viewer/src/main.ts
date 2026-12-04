@@ -1,3 +1,4 @@
+import "./unchanged"; // patches three before anything builds the scene
 import * as THREE from "three";
 import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
