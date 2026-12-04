@@ -36,7 +36,7 @@ export const FURNITURE: Item[] = [
   // Swann Mall post-top banner lamps, banners facing along the mall
   { kind: "lamp_banner_om", at: [51.077809, -114.12826], dir: 329 },
   { kind: "lamp_banner_oy", at: [51.077956, -114.128399], dir: 329 },
-  { kind: "lamp_banner_rr", at: [51.0788, -114.1268], dir: 200 }, // Social Sciences, beside the ramp (approximate)
+  { kind: "lamp_banner_rr", at: [51.078782, -114.1268895], dir: 200 }, // Social Sciences south walk: nudged 4 m WSW from under the link bridge
   // MacKimmie east, along Swann Mall
   { kind: "bench_backless", at: [51.077965, -114.128473], dir: 157 },
   { kind: "bench_backless", at: [51.077938, -114.128553], dir: 157 },
@@ -44,7 +44,7 @@ export const FURNITURE: Item[] = [
   ...row("bench_grey", [51.07915, -114.1291029], [51.07915, -114.1290771], 2, 0),
   { kind: "waste_basket", at: [51.07912, -114.12911], dir: 0 },
   { kind: "grit_box", at: [51.07914, -114.12906], dir: 0 },
-  { kind: "boulder_plaque", at: [51.07919, -114.12903], dir: 180 },
+  { kind: "boulder_plaque", at: [51.079176, -114.12903], dir: 180 }, // under the overhang: nudged 1.5 m S out of the footprint
   // ICT east
   { kind: "waste_basket", at: [51.08041, -114.13009], dir: 250 },
   { kind: "boulder", at: [51.08044, -114.1301], dir: 250 },
