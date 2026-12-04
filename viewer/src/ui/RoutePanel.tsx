@@ -15,7 +15,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, RouteOff, StairsArrowUpRight, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
-import { farther, minutes, PRESETS, presetOf, SLIDER_MAX, SLIDER_STEP, stairsWorth, toK, toSlider, type Pace } from "../route/prefs";
+import { insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
 import { Header, size, touch } from "./Header";
 import { actions, spotName, type UIState, type View } from "./store";
 
@@ -145,8 +145,8 @@ function RouteOptions({ s }: { s: UIState }) {
   useEffect(() => setDraft(s.prefs), [s.prefs]);
   const preset = presetOf(draft);
   const set = (p: Prefs, pace: Pace = s.pace) => (setDraft(p), actions.setRoutePrefs(p, pace));
-  const knob = (key: keyof Prefs, label: string, say: (k: number) => string) => (
-    <Slider label={label} description={say(draft[key])} min={0} max={SLIDER_MAX} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
+  const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0) => (
+    <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
       value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
   );
   const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
@@ -173,9 +173,9 @@ function RouteOptions({ s }: { s: UIState }) {
             <SegmentedControlItem value="fast" label="Fast" />
           </SegmentedControl>
         </VStack>
-        {knob("outdoor", "Stay inside", farther)}
-        {knob("stairs", "Avoid stairs", stairsWorth)}
-        {knob("rooms", "Stay in corridors", farther)}
+        {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN)}
+        {knob("stairs", "Stairs", stairsSay)}
+        {knob("rooms", "Cutting through rooms", roomsSay)}
       </VStack>
     </Collapsible>
   );
