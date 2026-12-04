@@ -1,7 +1,8 @@
 """STR_OUTDOOR_W: outdoor landmarks of the west side of main campus, merged into one model to save draw calls:
-disc-top post and paver ring NW of the Spire, wood-fascia shelter on Collegiate Blvd (way/272968617), glass
-parking pay shelter NW of Crowsnest Hall, Dining Centre to Kananaskis tunnel stair pavilion (way/1317722757),
-Dining Centre yellow-furniture patio (way/1327647048) and the telecom monopole opposite Physical Plant.
+disc-top post and paved ring NW of the Spire, wood-fascia shelter on Collegiate Blvd (way/272968617), Dining
+Centre to Kananaskis tunnel stair pavilion (way/1317722757), Dining Centre yellow-furniture patio
+(way/1327647048) and the telecom monopole opposite Physical Plant. The Lot 11 pay shelter is the shared
+pay_shelter prop (viewer/src/map/outdoor.ts).
 Sources in refs/SOURCES.md. No lettering anywhere. archkit (models/_tools/REMODEL.md): library materials,
 hi/md/lo tiers, STR_OUTDOOR_W.blend source.
 
@@ -31,7 +32,7 @@ from owgeo import (LAT0, LON0, KX, KY, T, PAVED, FLOOR_PAD, ONE, at, terrain, gr
 
 O = {"centroid_latlon": [LAT0, LON0], "osm": None}
 # lo tier: at most 3 materials
-LO_MERGE = {"cf_stucco": "cf_trim_white", "cf_concrete_grey": "cf_pavement", "cf_glass_dark": "cf_glass_clear"}
+LO_MERGE = {"cf_concrete_grey": "cf_pavement", "cf_glass_dark": "cf_glass_clear"}
 
 
 # ---------------------------------------------------------- disc-top post ----
@@ -39,21 +40,17 @@ def disc_post(B):
     F = Frame(51.0780360, -114.1354010, 0)
     grey, red, rim = (0.62, 0.63, 0.64), (0.66, 0.31, 0.25), (0.80, 0.50, 0.40)
     use(B, "lo", "cf_pavement")
-    frustum(B, F, 0, 0, -0.1, 1.85, 0.07, 1.85, (0.74, 0.60, 0.55), n=24)      # brick paver ring
+    frustum(B, F, 0, 0, -0.1, 1.85, 0.07, 1.85, (0.72, 0.72, 0.70), n=24)      # light grey paved ring [seen]
     use(B, "md")
     frustum(B, F, 0, 0, 0.05, 0.28, 0.14, 0.26, (0.35, 0.35, 0.36))
     use(B, "lo")
     frustum(B, F, 0, 0, 0.1, 0.21, 3.08, 0.13, grey, n=10)
     frustum(B, F, 0, 0, 3.04, 0.16, 3.26, 0.88, red, n=20)                     # dished underside
     frustum(B, F, 0, 0, 3.25, 0.93, 3.40, 0.93, rim, n=20)
-    use(B, "hi")
-    for k in range(4):                                                        # hanging threads under the rim
-        a = math.pi / 4 + k * math.pi / 2
-        bar(B, F.p(0.72 * math.cos(a), 0.72 * math.sin(a), 3.28), F.p(0.72 * math.cos(a), 0.72 * math.sin(a), 2.45), 0.012, grey)
 
 
 # ------------------------------------------------ Collegiate Blvd shelter ----
-WOOD_DARK, STUCCO, FRAME_GREY = (0.38, 0.27, 0.20), (0.76, 0.76, 0.73), (0.55, 0.57, 0.57)
+WOOD_DARK, WALL, FRAME_GREY = (0.30, 0.25, 0.20), (0.70, 0.72, 0.73), (0.55, 0.57, 0.57)   # light grey concrete [seen]
 GLASS = ONE                     # cf_glass_clear as it is
 
 
@@ -76,20 +73,21 @@ def shelter(B):
     u0, u1, v0, v1 = -3.35, 3.35, -1.45, 1.45
     use(B, "lo", "cf_concrete_grey")
     box(B, F, u0, u1, v0, v1, -0.15, 0.3, (0.66, 0.66, 0.64))                  # plinth
-    use(B, "lo", "cf_stucco")
-    box(B, F, u0 + 0.03, u1 - 0.03, v0 + 0.03, v1 - 0.03, 0.29, 2.275, STUCCO)
-    # road side (v = v0): glazing from the east end, a glass door, grey wall at the west end
+    # solid concrete pier at the east end, an open alcove behind it on the road side [seen, SV Jul 2026]
+    use(B, "lo", "cf_concrete_grey")
+    box(B, F, u0 + 0.03, 1.6, v0 + 0.03, v1 - 0.03, 0.29, 2.275, WALL)
+    box(B, F, 1.6, 2.45, v0 + 0.9, v1 - 0.03, 0.29, 2.275, WALL)
+    box(B, F, 2.45, u1 - 0.03, v0 + 0.03, v1 - 0.03, 0.29, 2.275, WALL)
+    # road side (v = v0): four glazed bays west of the alcove, grey wall at the west end
     use(B, "md", "cf_glass_clear")
-    for k in range(5):
-        a = u1 - 0.1 - k * 1.0
+    for k in range(4):
+        a = 1.55 - k * 1.0
         box(B, F, a - 0.94, a, v0 - 0.01, v0 + 0.06, 0.34, 1.86, GLASS)
         box(B, F, a - 0.94, a, v0 - 0.01, v0 + 0.06, 1.93, 2.2, GLASS)
     use(B, "hi")
-    for k in range(6):
-        a = u1 - 0.07 - k * 1.0
+    for k in range(5):
+        a = 1.58 - k * 1.0
         box(B, F, a - 0.045, a + 0.035, v0 - 0.05, v0 + 0.05, 0.3, 2.26, (0.85, 0.86, 0.85))
-    use(B, "md", "cf_glass_clear")
-    box(B, F, u0 + 0.9, u0 + 1.5, v0 - 0.02, v0 + 0.06, 0.34, 2.2, GLASS)
     # path side (v = v1): one large window of three panes in a protruding grey frame
     use(B, "md")
     box(B, F, -2.35, 0.45, v1 - 0.05, v1 + 0.16, 0.5, 2.24, FRAME_GREY)
@@ -100,53 +98,11 @@ def shelter(B):
     for k in range(3):
         box(B, F, u0 - 0.015, u0 + 0.06, -1.3 + k * 0.9, -0.5 + k * 0.9, 1.45, 2.18, GLASS)
     # free screen wall off the west end with a square framed opening (planting seen through it)
-    use(B, "lo", "cf_stucco")
-    box(B, F, -5.12, -4.88, 0.0, 2.8, -0.15, 2.5, STUCCO)
+    use(B, "lo", "cf_concrete_grey")
+    box(B, F, -5.12, -4.88, 0.0, 2.8, -0.15, 2.5, WALL)
     use(B, "md")
     box(B, F, -5.16, -4.84, 0.75, 2.05, 0.8, 2.0, FRAME_GREY)
     box(B, F, -5.175, -4.825, 0.87, 1.93, 0.92, 1.88, (0.30, 0.45, 0.24))
-    use(B, "hi")
-    hull(B, [F.p(u, v, z) for z, g in ((0.05, 0.0), (0.55, 0.12))               # planter trough by the window
-             for u in (-1.9 - g, 0.0 + g) for v in (2.35 - g, 2.85 + g)], (0.36, 0.37, 0.38))
-
-
-# ------------------------------------------------------ parking pay shelter ----
-def pay_shelter(B):
-    # u+ = south along the shelter (bearing 174), v+ = west: the open front, toward the lot
-    F = Frame(51.0790370, -114.1355960, 174, PAVED)
-    L, W = 2.2, 0.75
-    steel, teal, red, yellow = (0.62, 0.65, 0.67), (0.63, 0.78, 0.74), (0.72, 0.13, 0.13), (0.95, 0.78, 0.12)
-    pad = ((-L - 0.35, -W - 0.35), (L + 0.9, -W - 0.35), (L + 0.9, 2.75), (-L - 0.35, 3.5))    # out to the bollards and cabinet
-    use(B, "lo", "cf_pavement")
-    hull(B, [F.p(u, v, z) for u, v in pad for z in (-0.3, 0.02)], (0.74, 0.74, 0.72))
-    use(B, "md")
-    for u in (-L, -0.85, 1.25, L):
-        for v in (-W, W):
-            box(B, F, u - 0.045, u + 0.045, v - 0.045, v + 0.045, 0.0, 2.5, steel)
-    for v in (-W, W):
-        box(B, F, -L - 0.05, L + 0.05, v - 0.05, v + 0.05, 2.42, 2.52, steel)
-    prof = [(-0.92, 2.52), (-0.55, 2.74), (0.0, 2.84), (0.55, 2.74), (0.92, 2.52)]   # curved roof across the depth
-    use(B, "lo")
-    for k in range(4):
-        u0 = -L - 0.15 + k * (2 * L + 0.3) / 4
-        u1 = u0 + (2 * L + 0.3) / 4 - 0.03
-        hull(B, [F.p(u, v, z) for u in (u0, u1) for v, z in prof], teal)
-    use(B, "lo", "cf_glass_clear")
-    for u0, u1 in ((-L, -0.85), (-0.85, 1.25), (1.25, L)):                     # back glazing
-        box(B, F, u0 + 0.035, u1 - 0.035, -W - 0.015, -W + 0.015, 0.22, 2.3, ONE)
-    for u in (-L, L):                                                         # glazed ends
-        box(B, F, u - 0.015, u + 0.015, -W + 0.035, W - 0.035, 0.22, 2.3, ONE)
-    for u in (-1.45, -0.48, 0.52, 1.5):                                       # four red pay machines [seen, SV Jul 2026]
-        use(B, "md")
-        box(B, F, u - 0.2, u + 0.2, -0.45, -0.15, 0.0, 1.55, red)
-        use(B, "hi")
-        box(B, F, u - 0.13, u + 0.13, -0.16, -0.13, 0.95, 1.4, (0.72, 0.74, 0.76))
-    use(B, "md")
-    box(B, F, 2.3, 2.9, -0.6, -0.15, 0.0, 1.7, (0.66, 0.68, 0.69))              # grey cabinet off the south end [seen]
-    use(B, "hi")
-    for lat, lon in ((51.0790505, -114.1356447), (51.0790316, -114.1356375), (51.0790136, -114.1356289)):
-        P = Frame(lat, lon, 0, PAVED)
-        frustum(B, P, 0, 0, -0.22, 0.08, 1.05, 0.08, yellow)
 
 
 # ----------------------------------------------- tunnel stair pavilion ----
@@ -154,7 +110,7 @@ def pavilion(B):
     # square hut with cut corners (3.4 and 1.7 m sides, as on the Kananaskis-side floor plan outline), one long
     # face normal on bearing 104; centre triangulated from three views
     F = Frame(51.0764029, -114.1332609, 104, FLOOR_PAD)          # u+ = bearing 104, v+ = bearing 194
-    tan, roof = (0.72, 0.65, 0.54), (0.40, 0.35, 0.30)
+    tan, roof = (0.48, 0.43, 0.37), (0.45, 0.42, 0.37)           # taupe frames and roof [seen, SV Jul 2026]
     R = 2.9                                                      # half width across the long faces
 
     def octa(r, z):
@@ -186,7 +142,7 @@ def pavilion(B):
                 t = k / (4 if i % 2 == 0 else 2)
                 a = np.array(p[i]) + (np.array(p[(i + 1) % 8]) - np.array(p[i])) * t
                 b = np.array(q[i]) + (np.array(q[(i + 1) % 8]) - np.array(q[i])) * t
-                bar(B, a, b, 0.03, (0.30, 0.26, 0.22))
+                bar(B, a, b, 0.03, (0.32, 0.30, 0.23))
 
 
 # ------------------------------------------------------ Dining Centre patio ----
@@ -290,20 +246,22 @@ def mast(B):
     pole, steel, panel = (0.80, 0.81, 0.82), (0.55, 0.57, 0.58), (0.90, 0.90, 0.88)
     use(B, "lo")
     frustum(B, F, 0, 0, -0.1, 0.62, 0.15, 0.62, steel, n=12)
-    frustum(B, F, 0, 0, 0.1, 0.47, 25.8, 0.30, pole, n=12)
-    frustum(B, F, 0, 0, 25.7, 0.12, 27.6, 0.10, pole)
+    frustum(B, F, 0, 0, 0.1, 0.47, 22.4, 0.24, pole, n=12)     # top about 22 m: LiDAR DSM - DTM peak 22.1 m
     use(B, "hi")
-    bar(B, F.p(0, 0, 27.5), F.p(0, 0, 28.7), 0.025, steel)
-    for z0, z1, turn in ((16.4, 18.6, 0), (20.4, 22.0, 40), (23.6, 26.0, 0)):    # antenna tiers
+    bar(B, F.p(0, 0, 22.3), F.p(0, 0, 23.2), 0.025, steel)
+    # two close-mounted tiers [seen, Apple Look Around]: slim panels at the top, larger panels with radio boxes below
+    for z0, z1, w, r, rru in ((20.1, 22.2, 0.10, 0.42, False), (17.3, 19.5, 0.15, 0.48, True)):
         for k in range(6):
-            a = math.radians(turn + 60 * k)
+            a = math.radians(60 * k + (30 if rru else 0))
             c, s = math.cos(a), math.sin(a)
-            r = 0.82
             use(B, "md")
-            hull(B, [F.p(d * c - w * s, d * s + w * c, z) for d in (r, r + 0.14) for w in (-0.13, 0.13) for z in (z0, z1)], panel)
+            hull(B, [F.p(d * c - t * s, d * s + t * c, z) for d in (r, r + 0.12) for t in (-w, w) for z in (z0, z1)], panel)
             use(B, "hi")
-            for z in (z0 + 0.25, z1 - 0.25):
-                bar(B, F.p(0.27 * c, 0.27 * s, z), F.p((r + 0.05) * c, (r + 0.05) * s, z), 0.03, steel)
+            for z in (z0 + 0.2, z1 - 0.2):
+                bar(B, F.p(0.25 * c, 0.25 * s, z), F.p((r + 0.03) * c, (r + 0.03) * s, z), 0.03, steel)
+            if rru:
+                hull(B, [F.p(d * c - t * s, d * s + t * c, z) for d in (0.27, 0.52) for t in (-0.13, 0.13)
+                         for z in (z0 - 0.5, z0 - 0.05)], panel)
     # equipment cabinet on its pad, west of the pole
     use(B, "lo", "cf_concrete_grey")
     box(B, F, -4.5, -2.2, 0.6, 2.8, -0.15, 0.25, (0.68, 0.68, 0.66))
@@ -329,17 +287,17 @@ def mast(B):
 
 
 def build(B):
-    for part in (disc_post, shelter, pay_shelter, pavilion, patio, mast):
+    for part in (disc_post, shelter, pavilion, patio, mast):
         part(B)
 
 
 # ----------------------------------------------------------------- pipeline ----
 VIEWS = {"disc": (disc_post, (51.078036, -114.135401), 9), "shelter": (shelter, (51.0783519, -114.1360097), 13),
-         "pay": (pay_shelter, (51.079037, -114.135596), 9), "pavilion": (pavilion, (51.0764032, -114.1332628), 14),
-         "patio": (patio, PATIO, 22), "mast": (mast, (51.0757257, -114.1436333), 30)}
+         "pavilion": (pavilion, (51.0764032, -114.1332628), 14),
+         "patio": (patio, PATIO, 22), "mast": (mast, (51.0757257, -114.1436333), 55)}
 EXTRA = {"name": "Outdoor features (west campus)",
-         "note": "positions from OpenStreetMap and Apple Look Around triangulation; patio layout from a UCalgary news photo "
-                 "(its compass orientation inferred); sources in refs/SOURCES.md",
+         "note": "positions from OpenStreetMap and Apple Look Around triangulation; looks from Google Street View "
+                 "(Jul 2026) and Apple Look Around; mast height from LiDAR; sources in refs/SOURCES.md",
          "credit": "(c) OpenStreetMap contributors"}
 
 
@@ -362,7 +320,7 @@ class _Bpy:
 
 
 def overview():
-    """renders/overview.jpg: the six item views tiled 3 x 2 (each rendered on its own ground)."""
+    """renders/overview.jpg: the item views tiled 3 x 2 (each rendered on its own ground)."""
     tiles = [mk.bpy.data.images.load(os.path.join(OUT, "renders", f"{n}.png")) for n in VIEWS]
     w, h = tiles[0].size
     px = np.zeros((2 * h, 3 * w, 4), np.float32)
