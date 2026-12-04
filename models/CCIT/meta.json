@@ -4,10 +4,10 @@
     51.0803784,
     -114.1334904
   ],
-  "height_m": 21.5,
-  "triangles": 604,
-  "bytes": 17284,
-  "bytes_with_texture": 177416,
+  "height_m": 20.3,
+  "triangles": 636,
+  "bytes": 17328,
+  "bytes_with_texture": 177460,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,21 +26,21 @@
   "lods": {
     "md": {
       "file": "CCIT_md.glb",
-      "triangles": 604,
-      "bytes": 17292,
-      "bytes_with_texture": 177424,
+      "triangles": 636,
+      "bytes": 17332,
+      "bytes_with_texture": 177464,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "CCIT_lo.glb",
-      "triangles": 604,
-      "bytes": 17292,
-      "bytes_with_texture": 177424,
+      "triangles": 636,
+      "bytes": 17332,
+      "bytes_with_texture": 177464,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "Calgary Centre for Innovative Technology",
-  "notes": "Plan sheets 03 and P1 nudged ~0.9 m onto OSM in build.py. Heights from KartaView S-face photos (ratios); north and east faces inferred."
+  "notes": "Plan sheets 03 and P1 nudged ~0.9 m onto OSM in build.py. z 0 = floor 01; exposed B1 + plinth down to the LiDAR ground; heights from LiDAR DSM 2020, S-face details from KartaView photos; north and east faces inferred."
 }
