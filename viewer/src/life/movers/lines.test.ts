@@ -38,4 +38,5 @@ test("headsigns lose the route number and the line's name", () => {
   assert.equal(headsign({ name: "MAX Orange to Brentwood", to: "Brentwood" }), "Brentwood");
   assert.equal(headsign({ name: "Northmount", to: null }), "Northmount");
   assert.equal(headsign({ name: null, to: "Rundle Station" }), "Rundle Station");
+  assert.equal(headsign({ name: "Sunridge", to: "Rundle Station" }), "Rundle Station");
 });

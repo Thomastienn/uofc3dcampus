@@ -90,8 +90,9 @@ export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines 
   return { rail, roads, bus };
 }
 
-/** The headsign: the relation's name less its route number or "... to " ("9 Chinook Station", "MAX Orange to Brentwood"). */
-export const headsign = (r: Pick<BusRoute, "name" | "to">) => (r.name ?? r.to ?? "").replace(/^.*\bto\s+/, "").replace(/^\d+\s+/, "");
+/** The headsign: the relation's to (the terminus, where a name can be a district: 19 "Sunridge" to "Rundle Station"), else its name
+ *  less its route number or "... to " ("9 Chinook Station", "MAX Orange to Brentwood"). */
+export const headsign = (r: Pick<BusRoute, "name" | "to">) => (r.to ?? r.name ?? "").replace(/^.*\bto\s+/, "").replace(/^\d+\s+/, "");
 
 /** Calgary Transit's routes: a BusLine per direction and run inside ROADS_R (a route can cross it more than once), with its
  *  platforms by the line as stops. on: the road ways they run on (cars keep off the kerb lane there). */
