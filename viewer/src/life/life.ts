@@ -12,7 +12,7 @@ import { train } from "./movers/train";
 import { traffic } from "./movers/traffic";
 import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
-import { animals } from "./animals/animals";
+import { animals } from "./animals";
 
 /** Start every effect; call once, right after the stage is made. Returns the buses and animals, for ?dev to find them. */
 export function life(st: Stage) {
