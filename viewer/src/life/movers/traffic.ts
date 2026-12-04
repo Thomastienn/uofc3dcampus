@@ -14,8 +14,8 @@ import { rush } from "./rush";
 /** m/s by highway class, and how many cars a metre of it gets against a residential street. */
 const SPEED: Record<string, number> = { trunk: 19, primary: 16, secondary: 14, tertiary: 12, residential: 8 };
 const BUSY: Record<string, number> = { trunk: 4, primary: 3, secondary: 3, tertiary: 1.5, residential: 0.4 };
-const CARS = 400, GAP = 20; // cars in all at the PM peak, m between cars on one lane loop
-const FLOOR = 0.3; // share of CARS still driving at the quietest hour, so the roads are never near empty
+const CARS = 1600, GAP = 12; // cars in all at the PM peak (a fifth of the ~8400 parked), m between cars on one lane loop
+const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
 
 // shortcut: no oneway, lanes or junctions in the data (osm_ground.json keeps the class only), so both ways of a dual carriageway
 // carry cars both ways and cars turn round at each way's end; refetch with oneway to fix
