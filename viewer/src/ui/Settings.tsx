@@ -45,8 +45,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
   const tabs: Record<TabName, ReactNode> = {
     map: <>
       <Section title="Campus">
-        <RadioList label="Campus" isLabelHidden value={s.campus} onChange={(c) => (actions.setCampus(c), onClose())}>
-          {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} />)}
+        {/* onClick, not onChange: picking the campus already checked flies back to it */}
+        <RadioList label="Campus" isLabelHidden value={s.campus} onChange={() => {}}>
+          {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} onClick={() => (actions.setCampus(c), onClose())} />)}
         </RadioList>
         <Text type="supporting" color="secondary">The map starts on the campus you last picked or opened a building on.</Text>
       </Section>
