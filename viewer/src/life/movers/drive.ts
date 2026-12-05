@@ -2,19 +2,21 @@
 // and amber at the signal junctions, on the same clock the lights show (light/signals.ts). Pure (no three.js).
 import { AMBER, CYCLE, GREEN } from "../light/junctions.ts";
 import { base, BUSY, pickNext, SPEED, type Graph } from "./graph.ts";
-import { sample, type Path } from "./path.ts";
+import { sample, smooth, type Path } from "./path.ts";
 
-/** One car: its edge (-1: off the map, parked) and the one it turns onto next, m along its edge, speed m/s, lane pick, rank against
- *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose. */
-export interface Car { e: number; n: number; s: number; v: number; lane: number; rank: number; wait: number; ghost: number; still: number; x: number; z: number; dx: number; dz: number }
+/** One car: its edge (-1: off the map, parked), the one it turns onto next and the one it came off (-1: none), m along its edge, speed m/s, lane pick, rank against
+ *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose;
+ *  pace, pull: its driver's share of a road's top speed and of ACCEL (1: the norm). */
+export interface Car { e: number; n: number; p: number; s: number; v: number; lane: number; rank: number; wait: number; ghost: number; still: number; x: number; z: number; dx: number; dz: number; pace: number; pull: number }
 
 const ACCEL = 2.5, BRAKE = 3, HARD = 7; // m/s²: pulling away, braking as planned, the most a car brakes to stop for an amber
 const LOOK = 90, AHEAD = 28, CELL = 24; // m: how far down its road a car looks; for a car in front; the search grid
-const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5; // m: front to front when stopped behind a car, and the least it closes to; a car
-// within LANE of its line is in its lane; one under SIDE behind it is beside it
+const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5, ROUND = 8; // m: front to front when stopped behind a car, and the least it closes to; a car
+// within LANE of its line is in its lane; one under SIDE behind it is beside it; how far either side of a bend the car's line rounds it
 // s: stood still this long for a crossing car (a jam at a junction), a car drives through them for PUSH s; held up by cars QUIT s
 // (a red light's queue moves every cycle), it leaves the road and comes back in at the map's edge
 const STUCK = 10, PUSH = 3, QUIT = 45;
+const DRIFT = 0.05; // share a driver's cruise speed wanders by, over half a minute or so, so no car holds one speed
 
 /** 0 green, 1 amber, 2 red for traffic on a junction with clock offset off at t s; ns: on the north-south heads (signals.ts vert). */
 export function light(t: number, off: number, ns: boolean) {
@@ -23,12 +25,13 @@ export function light(t: number, off: number, ns: boolean) {
 }
 
 const o = [0, 0, 0, 0];
-// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out)
+// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out,
+// then the first and last segment's length)
 const tops: Record<string, number> = {}, ends = new WeakMap<Path, number[]>();
 const topOf = (hw: string) => (tops[hw] ??= SPEED[base(hw)]);
 function end(p: Path) {
   let d = ends.get(p);
-  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
+  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2), p.cum[1], p.len - p.cum[p.cum.length - 2]]));
   return d;
 }
 /** The search grid over a graph's roads: per cell the first and last car in it (their index, -1: none), each car linking to the next
@@ -51,7 +54,8 @@ function cells(g: Graph) {
 }
 function pose(g: Graph, c: Car) {
   const E = g.edges[c.e], off = E.lanes[c.lane % E.lanes.length];
-  sample(E.p, c.s, o);
+  const a = c.p >= 0 ? end(g.edges[c.p].p) : null, b = c.n >= 0 ? end(g.edges[c.n].p) : null;
+  smooth(E.p, c.s, ROUND, a && [a[2], a[3], a[5]], b && [b[0], b[1], b[4]], o);
   // right of travel (dx, dz) with x east and z south is (-dz, dx)
   (c.x = o[0] - o[3] * off), (c.z = o[1] + o[2] * off), (c.dx = o[2]), (c.dz = o[3]);
 }
@@ -87,7 +91,8 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
       continue;
     }
     const E = g.edges[c.e];
-    let top = topOf(E.hw), cross = false, held = false;
+    const cruise = topOf(E.hw) * c.pace * (1 + DRIFT * Math.sin(t * (0.15 + 0.1 * c.pull) + c.rank * 40));
+    let top = cruise, cross = false, held = false;
     // down its road: stop lines (a car too near to stop for an amber goes on), the turn onto the next edge
     for (let k = 0, e = c.e, d0 = -c.s; k < 2 && e >= 0 && d0 < LOOK; k++, d0 += g.edges[e].p.len, e = c.n) {
       for (const st of g.edges[e].stops) {
@@ -129,11 +134,12 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
       (c.e = -1), (c.still = 0);
       continue;
     }
-    c.v = Math.min(top, c.v + ACCEL * dt);
+    // pulls away hardest from a stop, easing off as it nears its cruise speed (the free-road term of the intelligent driver model)
+    c.v = Math.min(top, c.v + ACCEL * c.pull * Math.max(0.1, 1 - (c.v / cruise) ** 4) * dt);
     c.s += c.v * dt;
     for (let hops = 0; c.e >= 0 && c.s > g.edges[c.e].p.len && hops < 8; hops++) {
       c.s -= g.edges[c.e].p.len;
-      (c.e = c.n), (c.n = c.e < 0 ? -1 : pickNext(g, c.e, rnd()));
+      (c.p = c.e), (c.e = c.n), (c.n = c.e < 0 ? -1 : pickNext(g, c.e, rnd()));
     }
     if (c.e >= 0) pose(g, c);
   }
@@ -146,7 +152,7 @@ function enter(g: Graph, c: Car, near: (x: number, z: number) => Car[], rnd: () 
   if (e === undefined || rnd() * BUSY.trunk > BUSY[base(g.edges[e].hw)]) return false;
   sample(g.edges[e].p, 0, o);
   if (near(o[0], o[1]).some((b) => Math.hypot(b.x - o[0], b.z - o[1]) < GAP * 2)) return false;
-  Object.assign(c, { e, n: pickNext(g, e, rnd()), s: 0, v: SPEED[base(g.edges[e].hw)], wait: 0, ghost: 0, still: 0 });
+  Object.assign(c, { e, n: pickNext(g, e, rnd()), p: -1, s: 0, v: SPEED[base(g.edges[e].hw)] * c.pace, wait: 0, ghost: 0, still: 0 });
   pose(g, c);
   return true;
 }

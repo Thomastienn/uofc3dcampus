@@ -64,8 +64,9 @@ export function traffic(st: Stage) {
         // each road keeps its share at any level. Spread evenly along the edge, jittered under a gap's worth
         const rank = (j * 0.618034 + hash(x, z, 3)) % 1, on = rank < level;
         const car = {
-          e: on ? i : -1, n: on ? pickNext(gr, i, hash(x, z, 4)) : -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
-          lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, color: paint ? new THREE.Color(paint) : undefined,
+          e: on ? i : -1, n: on ? pickNext(gr, i, hash(x, z, 4)) : -1, p: -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
+          lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1,
+          pace: 0.85 + 0.3 * hash(x, z, 6), pull: 0.65 + 0.7 * hash(x, z, 7), color: paint ? new THREE.Color(paint) : undefined,
         };
         by.get(v)?.push(car) ?? by.set(v, [car]);
       }

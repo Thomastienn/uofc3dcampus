@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { drive, light, type Car } from "./drive.ts";
 import { roadGraph, stopLines } from "./graph.ts";
 
-const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, s, v: 12, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1 });
+const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, p: -1, s, v: 12, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, pace: 1, pull: 1 });
 
 test("the two streets of a junction take turns", () => {
   assert.equal(light(0, 0, true), 0);
@@ -42,4 +42,13 @@ test("a car turning in stops behind one waiting just round the corner", () => {
     assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 4, `t ${t.toFixed(2)}: a ${a.x.toFixed(1)},${a.z.toFixed(1)} b ${b.x.toFixed(1)},${b.z.toFixed(1)}`);
   }
   assert.ok(b.v < 0.1);
+});
+
+test("drivers keep their own pace: faster ones cruise faster, and no one holds one speed", () => {
+  const g = roadGraph([{ hw: "tertiary", w: 12, pts: [-5000, 0, 5000, 0] }]);
+  const e = g.edges.findIndex((e) => e.p.pts[0] === -5000), slow = { ...car(e, 0), pace: 0.85, pull: 0.7 }, fast = { ...car(e, 0), pace: 1.15, pull: 1.3 };
+  const vs: number[] = [];
+  for (let t = 0; t < 60; t += 0.05) (drive(g, [slow], [], t, 0.05, 1), drive(g, [fast], [], t, 0.05, 1), vs.push(slow.v));
+  assert.ok(fast.v > slow.v + 2, `${slow.v} ${fast.v}`);
+  assert.ok(Math.max(...vs.slice(-400)) - Math.min(...vs.slice(-400)) > 0.3);
 });
