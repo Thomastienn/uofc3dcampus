@@ -143,13 +143,16 @@ def step_lines(lines):
     long pairs or triples (rails) are not steps. Same rule as viewer/src/interior/steps.ts stepSets."""
     segs = [LineString(s) for line in lines for s in zip(line.coords, line.coords[1:]) if LineString(s).length > 0.05]
     dirs = [((s.coords[1][0] - s.coords[0][0]) / s.length, (s.coords[1][1] - s.coords[0][1]) / s.length) for s in segs]
-    root = list(range(len(segs)))
+    root, line = list(range(len(segs))), list(range(len(segs)))  # line: pieces of one drawn line only
 
-    def find(i):
+    def find(i, root=root):
         while root[i] != i:
             root[i] = root[root[i]]
             i = root[i]
         return i
+
+    def piece(i):
+        return find(i, line)
     pairs = []
     for i in range(len(segs)):
         for j in range(i + 1, len(segs)):
@@ -157,6 +160,7 @@ def step_lines(lines):
             x = abs(ux * vz - uz * vx)
             if x < 0.5 and any(math.dist(p, q) < 1e-3 for p in segs[i].coords for q in segs[j].coords):
                 root[find(i)] = find(j)  # pieces of one line
+                line[piece(i)] = piece(j)
                 continue
             if x > 0.17:
                 continue
@@ -175,7 +179,12 @@ def step_lines(lines):
         if not paired & set(g):
             continue
         ux, uz = dirs[g[0]]
-        t = sorted(segs[i].coords[0][0] * -uz + segs[i].coords[0][1] * ux for i in g)
+        # one offset per drawn line (its pieces' mean): a curve's pieces are not rows
+        lines = {}
+        for i in g:
+            lines.setdefault(piece(i), []).append(i)
+        t = sorted(sum((segs[i].coords[0][0] + segs[i].coords[1][0]) / 2 * -uz + (segs[i].coords[0][1] + segs[i].coords[1][1]) / 2 * ux
+                       for i in l) / len(l) for l in lines.values())
         rows = 1 + sum(b - a > 0.15 for a, b in zip(t, t[1:]))
         along = [p[0] * ux + p[1] * uz for i in g for p in segs[i].coords]
         if rows >= 4 or max(along) - min(along) <= TREAD_WIDE:
