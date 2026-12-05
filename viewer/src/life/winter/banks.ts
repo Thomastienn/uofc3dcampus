@@ -12,7 +12,8 @@ function build(st: Stage, b: Banks) {
   const xyz = new THREE.BufferAttribute(new Float32Array(pos), 3);
   const g = new THREE.BufferGeometry().setAttribute("position", xyz).setIndex(index);
   const [r, gr, bl] = SNOW.slice(5, -1).split(",").map(Number);
-  const mesh = new THREE.Mesh(g, surface(new THREE.MeshStandardMaterial({ color: new THREE.Color(r, gr, bl), roughness: 0.9 })));
+  // the banks' sides are snow greyed by road grit and exhaust; snow.ts whitens their tops again as fresh snow falls
+  const mesh = new THREE.Mesh(g, surface(new THREE.MeshStandardMaterial({ color: new THREE.Color(r * 0.8, gr * 0.78, bl * 0.74), roughness: 0.9 })));
   mesh.receiveShadow = true;
   mesh.matrixAutoUpdate = false;
   st.ground.add(mesh);
