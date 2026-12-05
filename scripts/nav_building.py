@@ -7,7 +7,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_geometry import doorway, facing, ink, polygon, shared_wall, skeleton, treads, walls
+from nav_geometry import doorway, facing, ink, polygon, shared_wall, skeleton, step_lines, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
@@ -49,9 +49,10 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     walk = shapely.union_all([p.buffer(WALL / 2) for s, p in spaces if s["kind"] in WALK]).buffer(-WALL / 2)
     parts = [p for p in shapely.get_parts(walk) if p.area > 1]
 
-    # treads in a corridor, clear of any stair space (a stair's run is often drawn past its outline): steps
+    # step sets in a corridor, clear of any stair space (a stair's run is often drawn past its outline); the layer's
+    # ramp ends and rails are not steps
     stairs = shapely.union_all([p for s, p in spaces if s["kind"] == "stair"]).buffer(WALL)
-    steps = [t for t in treads(floor, xf) if walk.contains(t.interpolate(0.5, normalized=True)) and not stairs.intersects(t)]
+    steps = step_lines([t for t in treads(floor, xf) if walk.contains(t.interpolate(0.5, normalized=True)) and not stairs.intersects(t)])
     steps = shapely.union_all(steps) if steps else None
     corridor, dead = [], []  # per walkable part: node ids and their points; dead ends (c, node id)
     for part in parts:

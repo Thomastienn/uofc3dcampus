@@ -12,6 +12,7 @@ import type { Stage } from "../stage";
 import { signBoards } from "./placeSigns";
 import { ROOM_MODELS } from "./roomProps";
 import { stairPieces } from "./stair";
+import { levelPieces } from "./steps";
 
 const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 const centredBox = new THREE.BoxGeometry(1, 1, 1);
@@ -39,6 +40,12 @@ const PARTS: Record<string, Parts> = {
   landing: [[centredBox, lambert(0x9c958c)]],
   rail: [[centredBox, lambert(0x4a4d50)]],
   line: [[unitBox, lambert(0x3f6c99)]],
+  // levelPieces boxes, centred: small steps, ramps and handrails on the flat floor
+  tread: [[centredBox, lambert(0xa8a8a3)]],
+  tread_edge: [[centredBox, lambert(0x4a4d50)]], // not "nosing": stair parts stretch with the floor spacing
+  ramp: [[centredBox, lambert(0x9aa3a8)]],
+  ramp_end: [[centredBox, lambert(0xc9a227)]],
+  handrail: [[centredBox, lambert(0x4a4d50)]],
   paint: [[unitBox, lambert(0xffffff)]], // 1 m boxes (authored.ts), coloured per instance
 };
 /** Far door: door.glb's bounds as one box (12 triangles, not 128), in its birch leaf colour; 15k doors are most of the props' triangles. */
@@ -127,9 +134,9 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
           continue;
         }
         const { x, z, rot, w = 1, d = 1 } = p;
-        if (p.kind === "stair") {
+        if (p.kind === "stair" || p.kind === "steps" || p.kind === "ramp" || p.kind === "rail") {
           const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
-          for (const s of stairPieces(w, d, STOREY, p.treads, p.flights)) {
+          for (const s of p.kind === "stair" ? stairPieces(w, d, STOREY, p.treads, p.flights) : levelPieces(p.kind, w, d, p.treads)) {
             m.position.set(s.x, s.y, s.z);
             m.rotation.set(-(s.pitch ?? 0), 0, 0);
             m.scale.set(s.w, s.h, s.d);

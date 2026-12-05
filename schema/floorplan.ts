@@ -258,9 +258,12 @@ export interface NavNode {
  *   back, y = row step.
  * - washroom: sign on the corridor side of the wall beside its corridor door (else outside its edge nearest
  *   a corridor node, else at the centroid), +z faces the corridor, no size.
+ * - steps / ramp / rail (viewer/src/interior/steps.ts): stair-layer lines outside stair spaces, indoors and out, on the
+ *   flat floor (the plans give no rise). steps: a set of `treads` lines, +z across them; ramp: between its two end
+ *   lines, +z from one to the other (up or down unknown); rail: a handrail d long along +z, w its section.
  */
 export interface BoxProp {
-  kind: "door" | "entrance" | "stair" | "elevator" | "pillar" | "seating" | "washroom";
+  kind: "door" | "entrance" | "stair" | "elevator" | "pillar" | "seating" | "washroom" | "steps" | "ramp" | "rail";
   x: number;
   z: number;
   rot: number;
