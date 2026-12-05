@@ -2,7 +2,7 @@
 // and amber at the signal junctions, on the same clock the lights show (light/signals.ts). Pure (no three.js).
 import { AMBER, CYCLE, GREEN } from "../light/junctions.ts";
 import { base, BUSY, pickNext, SPEED, type Graph } from "./graph.ts";
-import { sample, smooth, type Path } from "./path.ts";
+import { sample, type Path } from "./path.ts";
 
 /** One car: its edge (-1: off the map, parked), the one it turns onto next and the one it came off (-1: none), m along its edge, speed m/s, lane pick, rank against
  *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose;
@@ -11,8 +11,10 @@ export interface Car { e: number; n: number; p: number; s: number; v: number; la
 
 const ACCEL = 2.5, BRAKE = 3, HARD = 7; // m/s²: pulling away, braking as planned, the most a car brakes to stop for an amber
 const LOOK = 90, AHEAD = 28, CELL = 24; // m: how far down its road a car looks; for a car in front; the search grid
-const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5, ROUND = 8; // m: front to front when stopped behind a car, and the least it closes to; a car
-// within LANE of its line is in its lane; one under SIDE behind it is beside it; how far either side of a bend the car's line rounds it
+const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5; // m: front to front when stopped behind a car, and the least it closes to; a car
+// within LANE of its line is in its lane; one under SIDE behind it is beside it
+// m either side of a car its pose averages its line over, and the points it takes: bends, turns and lane shifts round off over 2 W
+const W = 10, TAPS = 9;
 // s: stood still this long for a crossing car (a jam at a junction), a car drives through them for PUSH s; held up by cars QUIT s
 // (a red light's queue moves every cycle), it leaves the road and comes back in at the map's edge
 const STUCK = 10, PUSH = 3, QUIT = 45;
@@ -25,13 +27,12 @@ export function light(t: number, off: number, ns: boolean) {
 }
 
 const o = [0, 0, 0, 0];
-// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out,
-// then the first and last segment's length)
+// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out)
 const tops: Record<string, number> = {}, ends = new WeakMap<Path, number[]>();
 const topOf = (hw: string) => (tops[hw] ??= SPEED[base(hw)]);
 function end(p: Path) {
   let d = ends.get(p);
-  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2), p.cum[1], p.len - p.cum[p.cum.length - 2]]));
+  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
   return d;
 }
 /** The search grid over a graph's roads: per cell the first and last car in it (their index, -1: none), each car linking to the next
@@ -52,12 +53,32 @@ function cells(g: Graph) {
   grids.set(g, (c = { x0, z0, w, h, head: new Int32Array(w * h), tail: new Int32Array(w * h) }));
   return c;
 }
+/** A car's line s m along its edge into o, on into the next edge past its end and back into the one it came off before its start
+ *  (past those: straight on). */
+function at(g: Graph, c: Car, s: number) {
+  let e = c.e;
+  if (s < 0 && c.p >= 0) (e = c.p), (s += g.edges[e].p.len);
+  else if (s > g.edges[e].p.len && c.n >= 0) (s -= g.edges[e].p.len), (e = c.n);
+  const E = g.edges[e], over = s < 0 ? s : Math.max(0, s - E.p.len);
+  sample(E.p, s, o);
+  (o[0] += o[2] * over), (o[1] += o[3] * over);
+}
+const laneOf = (g: Graph, c: Car, e: number) => ((e = e < 0 ? c.e : e), g.edges[e].lanes[c.lane % g.edges[e].lanes.length]);
 function pose(g: Graph, c: Car) {
-  const E = g.edges[c.e], off = E.lanes[c.lane % E.lanes.length];
-  const a = c.p >= 0 ? end(g.edges[c.p].p) : null, b = c.n >= 0 ? end(g.edges[c.n].p) : null;
-  smooth(E.p, c.s, ROUND, a && [a[2], a[3], a[5]], b && [b[0], b[1], b[4]], o);
+  let x = 0, z = 0;
+  for (let k = 0; k < TAPS; k++) (at(g, c, c.s - W + (2 * W * k) / (TAPS - 1)), (x += o[0] / TAPS), (z += o[1] / TAPS));
+  // the lane offset averaged by how much of the window lies on each edge: a lane shift between edges slides, not steps per point
+  const len = g.edges[c.e].p.len, a = Math.max(0, W - c.s), b = Math.max(0, c.s + W - len);
+  const off = (a * laneOf(g, c, c.p) + (2 * W - a - b) * laneOf(g, c, c.e) + b * laneOf(g, c, c.n)) / (2 * W);
+  at(g, c, c.s - W);
+  const bx = o[0], bz = o[1];
+  at(g, c, c.s + W);
+  let dx = o[0] - bx, dz = o[1] - bz, l = Math.hypot(dx, dz);
+  // a dead end's turn round folds the line back on itself: no chord to go by, so the road's own heading
+  if (l < W / 2) (at(g, c, c.s), (dx = o[2]), (dz = o[3]), (l = 1));
+  (dx /= l), (dz /= l);
   // right of travel (dx, dz) with x east and z south is (-dz, dx)
-  (c.x = o[0] - o[3] * off), (c.z = o[1] + o[2] * off), (c.dx = o[2]), (c.dz = o[3]);
+  (c.x = x - dz * off), (c.z = z + dx * off), (c.dx = dx), (c.dz = dz);
 }
 
 /** The highest speed from which a car brakes to v within d m. */

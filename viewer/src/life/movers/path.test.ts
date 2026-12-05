@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lane, nearestArc, path, sample, schedule, share, smooth } from "./path.ts";
+import { lane, nearestArc, path, sample, schedule, share } from "./path.ts";
 
 const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 // 30 m east, then 40 m north (z south)
@@ -61,20 +61,4 @@ test("cars shared by weight, capped, summing to about n", () => {
   assert.ok(Math.abs(c[0] - 10) <= 1 && Math.abs(c[1] - 10) <= 1);
   const many = share(Array(1000).fill(1), Array(1000).fill(9), 120);
   assert.ok(Math.abs(many.reduce((a, b) => a + b) - 120) <= 2);
-});
-
-test("smooth rounds a bend without a jump in place or heading, and across two lines", () => {
-  const o = [0, 0, 0, 0];
-  let px = 0, pz = 0, ph = 0;
-  for (let s = 0; s <= 70; s += 0.25) {
-    smooth(L, s, 8, null, null, o);
-    const h = Math.atan2(o[3], o[2]);
-    if (s > 0) assert.ok(Math.hypot(o[0] - px, o[1] - pz) < 0.26 && Math.abs(h - ph) < 0.06, `s ${s}`);
-    (px = o[0]), (pz = o[1]), (ph = h);
-  }
-  near(smooth(L, 30, 8, null, null, o)[2], Math.SQRT1_2), near(o[0], 28), near(o[1], -2); // mid-bend: 45°, cut inside the corner
-  near(smooth(L, 10, 8, null, null, o)[1], 0); // straight away from the bend
-  // L's end turning onto a line going west: the same point from either side of the join
-  const M = path([30, -40, 0, -40]), a = smooth(L, 70, 8, null, [-1, 0, 30], [0, 0, 0, 0]), b = smooth(M, 0, 8, [0, -1, 40], null, [0, 0, 0, 0]);
-  a.forEach((x, i) => near(x, b[i]));
 });

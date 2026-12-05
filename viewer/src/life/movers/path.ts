@@ -10,45 +10,18 @@ export function path(pts: number[]): Path {
   return { pts, cum, len: cum[cum.length - 1] };
 }
 
-/** The segment (its first vertex) holding arc distance s, already clamped to the line. */
-function seg(cum: number[], s: number) {
+/** Point and unit direction at arc distance s (clamped to the line) into out as [x, z, dx, dz]; allocates nothing, for per-frame use. */
+export function sample(p: Path, s: number, out: number[]) {
+  const { pts, cum } = p;
+  s = Math.max(0, Math.min(p.len, s));
   let lo = 0, hi = cum.length - 1;
   while (hi - lo > 1) {
     const m = (lo + hi) >> 1;
     if (cum[m] <= s) lo = m;
     else hi = m;
   }
-  return lo;
-}
-
-/** Point and unit direction at arc distance s (clamped to the line) into out as [x, z, dx, dz]; allocates nothing, for per-frame use. */
-export function sample(p: Path, s: number, out: number[]) {
-  const { pts, cum } = p;
-  s = Math.max(0, Math.min(p.len, s));
-  const lo = seg(cum, s), hi = lo + 1;
   const l = cum[hi] - cum[lo] || 1, f = (s - cum[lo]) / l, dx = pts[2 * hi] - pts[2 * lo], dz = pts[2 * hi + 1] - pts[2 * lo + 1];
   out[0] = pts[2 * lo] + dx * f, out[1] = pts[2 * lo + 1] + dz * f, out[2] = dx / l, out[3] = dz / l;
-  return out;
-}
-
-/** Like sample, with the corners rounded: within r m of a vertex (R, or under half the segment either side) the point runs a quadratic
- *  Bézier from r before it to r after, so the heading turns smoothly. a, b: [dx, dz, m] the line coming into its start and going on
- *  from its end (unit direction, that segment's length), so a turn between two lines rounds the same from either; null: none.
- *  A near about-turn (a dead end's turn round) keeps its sharp corner: the curve would fold back on itself. */
-export function smooth(p: Path, s: number, R: number, a: number[] | null, b: number[] | null, out: number[]) {
-  sample(p, s, out);
-  const { pts, cum } = p, n = cum.length - 1;
-  s = Math.max(0, Math.min(p.len, s));
-  const lo = seg(cum, s), i = s - cum[lo] < cum[lo + 1] - s ? lo : lo + 1, d = s - cum[i];
-  const dir = (j: number) => { const l = cum[j + 1] - cum[j] || 1; return [(pts[2 * j + 2] - pts[2 * j]) / l, (pts[2 * j + 3] - pts[2 * j + 1]) / l, l]; };
-  const u = i > 0 ? dir(i - 1) : a, v = i < n ? dir(i) : b;
-  if (!u || !v) return out;
-  const r = Math.min(R, u[2] / 2, v[2] / 2), dot = u[0] * v[0] + u[1] * v[1];
-  if (Math.abs(d) >= r || dot > 0.9999 || dot < -0.7) return out;
-  // P0 = V - u r, P1 = V, P2 = V + v r: B(t) = V + r((1-t)² (-u) + t² v), B'(t) ∝ (1-t) u + t v
-  const t = (d + r) / (2 * r), vx = pts[2 * i], vz = pts[2 * i + 1], f = (1 - t) * (1 - t), g = t * t;
-  const tx = (1 - t) * u[0] + t * v[0], tz = (1 - t) * u[1] + t * v[1], tl = Math.hypot(tx, tz);
-  out[0] = vx + r * (g * v[0] - f * u[0]), out[1] = vz + r * (g * v[1] - f * u[1]), out[2] = tx / tl, out[3] = tz / tl;
   return out;
 }
 
