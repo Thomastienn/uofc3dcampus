@@ -23,6 +23,7 @@ export function timeOfDay(st: Stage) {
   const baked = noon.clone(); // stage.ts baked the reflections from the noon sun
   const dome = skyDome(st.clouds);
   dome.mesh.visible = false;
+  dome.mesh.onBeforeRender = (_r, _s, cam) => void (dome.u.lift.value = Math.max(cam.position.y - st.y(0, 0), 0));
   scene.add(dome.mesh);
   // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
   new THREE.TextureLoader().load("/horizon.png", (t) => {
