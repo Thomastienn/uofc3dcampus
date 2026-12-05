@@ -12,7 +12,7 @@ import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
 
-const MIN_SUN = Math.sin(6 * Math.PI / 180); // shadows from a sun lower than 6 degrees streak across the whole campus
+const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many times an object's height that streak across campus; 15° is about winter noon
 const REBAKE = Math.cos(3 * Math.PI / 180);
 const GLOW = new THREE.Color(1, 0.45, 0.15);
 
