@@ -1,6 +1,11 @@
 // High's sky: the cloudy sky (sky.ts cloudySky) round the camera, tinted by the time of day: as is by day, a warm glow low
 // toward the sun and warm-lit clouds at golden hour, navy with dim clouds and stars at night. Drawn first, without depth.
+// Low on it, the Rockies and downtown (horizon.ts), hazed and lit the same way, darker than the sky at night.
 import * as THREE from "three";
+import { paintHorizon, STRIP } from "./horizon";
+
+/** data/horizon.png's window (scripts/fetch_horizon.py, update both together): bearings b0..b1, elevations e0..e1 degrees. */
+export const ROCKIES = { b0: 195, b1: 305, e0: -0.5, e1: 2 };
 
 const vertexShader = /* glsl */ `
 varying vec3 vDir;
@@ -12,11 +17,21 @@ void main() {
 
 const fragmentShader = /* glsl */ `
 #include <common>
-uniform sampler2D sky;
+uniform sampler2D sky, horizon, rockies;
 uniform vec3 tintH, tintTop, glow, sunDir;
-uniform float stars;
+uniform float stars, snowLine;
 varying vec3 vDir;
 float hash13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+/** A horizon texel (horizon.ts) coloured: rock blue-grey and snow (above the snow line) by tone, hazed with distance, lit like
+ *  the horizon, a silhouette at night, warm on the faces away from a low sun's glare (alpenglow on snow); low down it fades
+ *  into the sky behind it, so the foothills' foot leaves no seam. */
+vec3 land(vec4 h, float e, float toward, vec3 sky) {
+  float snow = smoothstep(snowLine, snowLine + 0.04, h.g + 0.12 * (h.r - 0.5));
+  vec3 o = mix(mix(vec3(0.10, 0.13, 0.20), vec3(0.30, 0.36, 0.46), h.r), mix(vec3(0.5, 0.56, 0.68), vec3(0.95, 0.96, 0.98), h.r), snow);
+  o = mix(o, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)), h.b);
+  o = o * tintH * (1.0 - 0.45 * stars) + glow * (1.0 - toward) * (0.08 + 0.3 * snow);
+  return mix(o, sky, smoothstep(0.5, -0.1, e));
+}
 void main() {
   vec3 d = normalize(vDir);
   vec3 c = textureLod(sky, equirectUv(d), 0.0).rgb; // lod 0: the sky is always magnified, and mips would seam where u wraps
@@ -35,9 +50,33 @@ void main() {
   vec3 p = d * 300.0, cell = floor(p);
   float star = step(0.9975, hash13(cell)) * smoothstep(0.3, 0.05, length(p - cell - 0.5)) * (0.35 + 0.65 * hash13(cell + 17.0));
   c += stars * star * (1.0 - cloud) * smoothstep(0.08, 0.3, d.y) * vec3(0.85, 0.9, 1.0);
+  // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
+  vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
+  vec2 ru = (be - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
+  if (ru == clamp(ru, 0.0, 1.0)) {
+    vec4 h = textureLod(rockies, ru, 0.0);
+    c = mix(c, land(h, be.y, toward, c), h.a);
+  }
+  vec2 hu = (be - vec2(${STRIP.b0}.0, ${STRIP.e0}.0)) / vec2(${STRIP.b1 - STRIP.b0}.0, ${STRIP.e1 - STRIP.e0}.0);
+  if (hu == clamp(hu, 0.0, 1.0)) {
+    vec4 h = textureLod(horizon, hu, 0.0);
+    vec3 o = land(h, be.y, toward, c);
+    // a few lit windows at night, ~0.1 x 0.05 degree cells
+    vec2 w = floor(be / vec2(0.09, 0.05));
+    o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);
+    c = mix(c, o, h.a);
+  }
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`;
+
+/** Downtown's strip (horizon.ts) as a texture. */
+function horizonTexture() {
+  const t = new THREE.DataTexture(paintHorizon(), STRIP.w, STRIP.h);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 /** The dome and its uniforms; one = white tints, black glow and no stars, which draws the sky as is. */
 export function skyDome(sky: THREE.Texture) {
@@ -48,6 +87,11 @@ export function skyDome(sky: THREE.Texture) {
     glow: { value: new THREE.Color(0, 0, 0) },
     sunDir: { value: new THREE.Vector3(0, 1, 0) },
     stars: { value: 0 },
+    horizon: { value: horizonTexture() },
+    /** The Rockies (data/horizon.png), empty till it loads. */
+    rockies: { value: new THREE.Texture() },
+    /** The snow strip's altitude (horizon.ts g) where snow starts: high in summer, low in winter. */
+    snowLine: { value: 0.75 },
   };
   // not tone mapped, as three leaves the sRGB background
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false });
