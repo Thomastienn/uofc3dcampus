@@ -199,20 +199,53 @@ def test_doors_only_where_the_plan_draws_no_wall():
     assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
 
 
+def leaves(spaces):
+    """(x, z, width cut to 0.1 m) of the door leaves of a one-floor building of (kind, ring) spaces. Widths run OPEN up each jamb."""
+    d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space(f"B/F01/{i}", k, r) for i, (k, r) in enumerate(spaces)]}]}
+    g, _ = bg.build("B", d, entry(d))
+    return sorted((n["point"][0], n["point"][1], int(n["w"] * 10) / 10) for n in g["nodes"] if n["kind"] == "door" and "rot" in n)
+
+
 def test_door_leaf_only_in_a_break_of_a_wall():
     """A room open to the corridor but for two notches 1.5 m apart: columns (0.4 m thick) leave open floor, no leaf;
-    wall piers (0.15 m) make it a doorway. An alcove open its whole width has none either."""
-    def leaves(depth):
-        f = {"id": "B/F01", "order": 1, "spaces": [
-            space("B/F01/c", "corridor", box(0, 0, 30, 2)),
-            space("B/F01/r", "room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
-                                      [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]]),
-            space("B/F01/alcove", "room", box(20, 2, 21.5, 5))]}
-        d = {"floors": [f]}
-        g, _ = bg.build("B", d, entry(d))
-        return {(round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n}
-    assert leaves(0.4) == set()
-    assert leaves(0.15) == {(2.75, 2.0)}
+    wall piers (0.15 m) make each opening a doorway. A room open wider than a door has none either."""
+    def notched(depth):
+        return [("corridor", box(0, 0, 30, 2)), ("room", box(20, 2, 23, 5)),
+                ("room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
+                          [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]])]
+    assert leaves(notched(0.4)) == []
+    assert leaves(notched(0.15)) == [(0.75, 2.0, 1.5), (2.75, 2.0, 1.5), (5.0, 2.0, 2.0)]
+
+
+def test_side_corridor_mouth_is_not_a_door():
+    """A side corridor 1.5 m wide between two rooms, drawn as its own piece: its full width on the main corridor is a
+    seam, not a door, though the rooms' walls end there. Door frames 0.1 m in from both walls make it one."""
+    around = [("corridor", box(0, 0, 30, 2)), ("room", box(0, 2.1, 9.9, 8)), ("room", box(11.6, 2.1, 20, 8))]
+    assert leaves([*around, ("corridor", box(10, 2, 11.5, 10))]) == []
+    framed = [[10.1, 2], [11.4, 2], [11.4, 2.05], [11.5, 2.05], [11.5, 10], [10, 10], [10, 2.05], [10.1, 2.05]]
+    assert leaves([*around, ("corridor", framed)]) == [(10.75, 2.0, 1.3)]
+
+
+def test_door_through_a_thick_short_wall_gets_a_leaf():
+    """A small room behind a 0.4 m wall, its door a 1 m break in it: the wall beside the door is as stubby as a column,
+    but no floor goes on behind it."""
+    room = [[1.2, 2.4], [2, 2.4], [2, 2], [3, 2], [3, 2.4], [3.8, 2.4], [3.8, 6], [1.2, 6]]
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", room)]) == [(2.5, 2.0, 1.0)]
+
+
+def test_open_stair_has_no_door_a_stairwell_does():
+    """A flight open onto the corridor at its full width has no door; a stairwell behind a wall, entered through a
+    door-wide break in it, has one."""
+    c = ("corridor", box(0, 0, 30, 2))
+    assert leaves([c, ("stair", box(5, 2, 6.5, 8))]) == []
+    well = [[5, 2.1], [6, 2.1], [6, 2], [7, 2], [7, 2.1], [8, 2.1], [8, 8], [5, 8]]
+    assert leaves([c, ("stair", well)]) == [(6.5, 2.0, 1.0)]
+
+
+def test_rooms_side_by_side_with_no_wall_between_have_no_door_where_they_meet():
+    """Two rooms drawn edge to edge (one open floor), both open to the corridor: the 1.5 m of each on the corridor ends at
+    their seam on one side, at more floor, so neither is a doorway."""
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", box(5, 2, 6.5, 8)), ("room", box(6.5, 2, 8, 8))]) == []
 
 
 def corridor_steps(lines):
