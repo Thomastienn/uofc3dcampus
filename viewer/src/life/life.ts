@@ -3,7 +3,8 @@ import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
 import { night } from "./light/night";
 import { signals } from "./light/signals";
-import { snow } from "./nature/snow";
+import { snow } from "./winter/snow";
+import { banks } from "./winter/banks";
 import { trees } from "./nature/trees";
 import { flags } from "./nature/flags";
 import { water } from "./nature/water";
@@ -20,6 +21,7 @@ export function life(st: Stage) {
   night(st);
   signals(st);
   snow(st);
+  banks(st);
   trees(st);
   flags(st);
   water(st);

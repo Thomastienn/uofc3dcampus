@@ -8,7 +8,7 @@ import { bare, sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
-import { SNOW } from "./snow";
+import { SNOW } from "../winter/snow";
 
 const date = sceneDate(location.search);
 const { gold, drop } = autumn(bare(date)), snowy = winter(date);

@@ -5,7 +5,7 @@ import type { Stage } from "../../stage";
 import { sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
-import { frozen, GROUND_GLSL } from "./kinds";
+import { frozen, GROUND_GLSL } from "../nature/kinds";
 
 const deep = winter(sceneDate(location.search));
 /** Snow cover 0..1, 0 on very low or with Seasons off; how frozen water is 0..1 (water.ts stills its ripples). */
