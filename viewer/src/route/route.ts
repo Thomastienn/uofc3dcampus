@@ -169,6 +169,12 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     });
     return bd <= HIT_PX ? best : -1;
   }
+  // mouse over another way's line: the hand, as it is tappable (chips get it from .tag)
+  labels.domElement.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const i = ways.length > 1 ? lineAt(e) : -1;
+    labels.domElement.style.cursor = i >= 0 && i !== chosen ? "pointer" : "";
+  });
 
   try {
     ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY), defaultPrefs(season(sceneDate(location.search)) === "winter")));
