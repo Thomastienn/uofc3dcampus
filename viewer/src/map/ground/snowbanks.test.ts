@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../schema/floorplan";
-import { bankMesh, offset, runs, snowBanks } from "./snowbanks.ts";
+import { bankMesh, offset, runs, snowBanks, wander } from "./snowbanks.ts";
+import { hash } from "./variants.ts";
 
 // world metres back to [lat, lon] (osmGround.ts project's inverse), to write fixtures in metres
 const RAD = Math.PI / 180, R = 6371008.8;
@@ -35,6 +36,7 @@ test("a road gets a bank down each kerb, cut where a path crosses", () => {
       assert.ok(Math.abs(Math.abs(r[i + 1]) - 4) < 0.15, `kerb line at ${r[i + 1]}`); // residential 7 m: 3.5 + 0.5
       assert.ok(Math.abs(r[i]) > 2, "clear of the crosswalk");
     }
+    assert.equal(Math.sign(r[3] - r[1]), -Math.sign(r[2]), "the road on its right (x east, z south)");
   }
 });
 
@@ -71,4 +73,21 @@ test("the bank mesh: ridges flat at their ends, every triangle facing up at full
     const u = [pb[0] - pa[0], pb[2] - pa[2]], v = [pc[0] - pa[0], pc[2] - pa[2]];
     assert.ok(u[1] * v[0] - u[0] * v[1] >= 0, `triangle ${t / 3} faces down`); // y of (b-a) x (c-a)
   }
+});
+
+test("wander: the hash at each knot, smooth and in 0..1 between", () => {
+  for (const t of [0, 1, 2, 7]) assert.ok(Math.abs(wander(3, 4, t) - hash(3, 4, t)) < 1e-12);
+  for (let t = 0; t < 5; t += 0.01) {
+    const v = wander(3, 4, t);
+    assert.ok(v >= 0 && v < 1);
+    assert.ok(Math.abs(wander(3, 4, t + 0.001) - v) < 0.01, `jump at ${t}`);
+  }
+});
+
+test("the bank mesh strays and widens away from the road, never onto it", () => {
+  // along x: the road on the right is +z, away is -z
+  const { pos } = bankMesh({ ridges: [[0.6, 0, 0, 200, 0]], piles: [] }, () => 0);
+  const zs = pos.filter((_, i) => i % 3 === 2);
+  assert.ok(Math.max(...zs) <= 0.35 + 1.15 * 0.6 * 1.15 + 1e-9, `onto the road: ${Math.max(...zs)}`);
+  assert.ok(Math.min(...zs) < -(0.35 + 1.15 * 0.6 * 1.15), `${Math.min(...zs)}`);
 });
