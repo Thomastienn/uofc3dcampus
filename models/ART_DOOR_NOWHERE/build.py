@@ -52,7 +52,7 @@ def hull(B, pts, sw, tint=(1, 1, 1)):
     bm.free()
 
 
-O = {"centroid_latlon": [51.0800109, -114.1315439], "osm": None}   # world (-107.95, -223.6)
+O = {"centroid_latlon": [51.0800109, -114.1315452], "osm": None}   # world (-107.95, -223.6)
 REFS = 1                        # the Schulich history page photo
 EXTRA = {"note": (
     "Story: ucalgary.ca/news/engineering-complex-built-block-block (three stories up); look: "
