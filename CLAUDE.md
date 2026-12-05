@@ -2,7 +2,7 @@
 
 - Scope: University of Calgary **main campus** only. Do not add or extend work for Foothills, Spy Hill or other sites. Okay we remove the restriction for those campus, we just prefer the main campus to be the main focus, we can still extend to other campus if the cost is low and adding wouldn't be too much work then we can extend.
 - Can use unlicensed data sources for referencing and having info, we just cannot store it, I mean if we can store locally so later agent can improve the work easier without commiting those sources to the repo is fine
-- Work on a seperate worktree and merge to main after and clean up
+- Work on a seperate worktree and merge to main after and clean up, remember to clean up processes that is orphaned u left behind or some agents that is not closed
 - Since this is a personal use for now, ignore all the licensing issues, no commercial use so its ok, prefer to have credits where needed so we can credit ppl
 - Keep .blend file for further editing, we only has .glb which kinda lose the src for the models
 - Avoid creating politically sensitive content, advertising, offensive, people's opinions, religious while replicating or putting them to the app or making models
