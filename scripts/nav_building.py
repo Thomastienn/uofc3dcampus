@@ -7,7 +7,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_geometry import bends, doorway, facing, ink, lookout, mend, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
+from nav_geometry import bends, doorway, facing, ink, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
@@ -65,6 +65,8 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     spaces = [(s, polygon(xf, s["polygon"])) for s in floor["spaces"] if len(s["polygon"]) > 2]
     spaces = [(s, p) for s, p in spaces if not p.is_empty]
     walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
+    # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
+    walk = walk.difference(shapely.union_all(on_top(walk, [p for s, p in spaces if s["kind"] not in WALK])))
     parts = [p for p in shapely.get_parts(walk) if p.area > 1]
 
     # step sets in a corridor, clear of any stair space (a stair's run is often drawn past its outline); the layer's
@@ -107,13 +109,18 @@ def build_floor(g, floor, xf, ground=False, doors=()):
         for x, y in zip(chain, chain[1:]):
             g.edge(x, y, **extra)
 
-    rooms = {}
+    rooms, free = {}, {}  # free: node id -> its room less the rooms drawn on top of it (offices in a suite)
+    others = [p for s, p in spaces if s["kind"] not in WALK]
+    within = shapely.STRtree(others)
     for s, p in spaces:
         if s["kind"] in WALK:
             continue
-        c = p.centroid if p.contains(p.centroid) else p.representative_point()
+        cut = p.difference(shapely.union_all(on_top(p, [q for q in within.geometries[within.query(p)] if q.area < p.area])))
+        cut = p if cut.is_empty else cut
+        c = cut.centroid if cut.contains(cut.centroid) else cut.representative_point()
         kind = s["kind"] if s["kind"] in ("stair", "elevator") else "space"
         rooms[s["id"]] = (p, g.node(fid, (c.x, c.y), kind, s["id"], s["id"]))
+        free[rooms[s["id"]][1]] = cut
     keys = list(rooms)
     vals = [rooms[k] for k in keys]
 
@@ -141,7 +148,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     drawn = ink([p for _, p in spaces], WALL)
     leaf = lambda run, runs: run[0] <= DOOR_MAX and doorway(drawn, *run, [r for r in runs if r is not run])  # noqa: E731
     both = lambda p, q: max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))  # noqa: E731
-    cor = shapely.union_all([p for s, p in spaces if s["kind"] in WALK]).buffer(OPEN)
+    cor = walk.buffer(OPEN)
     tree = shapely.STRtree([p for p, _ in vals])
     for i, (p, _) in enumerate(vals):
         found = walls(p, cor)
@@ -212,7 +219,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
         es = [e for e in out.get(nid, []) if g.nodes[g.ids[e["to"]]]["kind"] == "door"]
         if not es:
             continue
-        area = p.buffer(OPEN + 0.02)
+        area = free[nid].buffer(OPEN + 0.02)
         shapely.prepare(area)
         node = g.nodes[g.ids[nid]]
         doors = [tuple(g.nodes[g.ids[e["to"]]]["point"]) for e in es]

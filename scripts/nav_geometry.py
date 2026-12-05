@@ -131,8 +131,9 @@ def skeleton(area):
     length = lambda c: sum(math.dist(p, q) for p, q in zip(c, c[1:]))
     for _ in range(2):  # pruning a spur can expose another
         # find all spurs before removing any: a dead end forks into two corner spurs, drop both
+        # a corner spur runs ~1.41x the half-width at its fork: wide corridors grow ones longer than SPUR
         spurs = [c for c in (chain(v, next(iter(adj[v]))) for v in adj if len(adj[v]) == 1)
-                 if len(adj[c[-1]]) >= 3 and length(c) < SPUR]
+                 if len(adj[c[-1]]) >= 3 and length(c) < max(SPUR, 1.5 * area.boundary.distance(Point(c[-1])))]
         for c in spurs:
             for p, q in zip(c, c[1:]):
                 adj[p].discard(q), adj[q].discard(p)
@@ -155,6 +156,12 @@ def skeleton(area):
             cs = [key(p) for p in shapely.get_coordinates(line)]
             segs += [(p, q) for p, q in zip(cs, cs[1:]) if p != q]
     return segs
+
+
+def on_top(host, ps):
+    """Of polygons ps, those drawn over host (most of their area in it): the plan cuts no hole in host for them."""
+    shapely.prepare(host)
+    return [q for q in ps if host.contains(q.representative_point()) and host.intersection(q).area > 0.5 * q.area]
 
 
 def walls(a, b_grown):

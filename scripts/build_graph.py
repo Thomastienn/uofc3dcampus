@@ -28,6 +28,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import shapely
 from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -105,7 +106,15 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None)
+    walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
+    for b in (b for b in index if b["id"] in placed):
+        xf = layout[b["id"]]["floors"]
+        for f in json.loads((DATA / b["file"]).read_text())["floors"]:
+            if f["id"] in xf:
+                ps = [("walk" if s["kind"] in nav_building.WALK else s["kind"] == "stair",
+                       nav_geometry.polygon(xf[f["id"]], s["polygon"])) for s in f["spaces"] if len(s["polygon"]) > 2]
+                walks[f["id"]] = tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
+    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks)
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))
