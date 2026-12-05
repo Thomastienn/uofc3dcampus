@@ -1,4 +1,4 @@
-// A sidewalk plow or two clearing the campus paths while snow lies: one all day, a second out in the morning round. They follow
+// Sidewalk plows clearing the campus paths while snow lies: three all day, all six out in the morning round. They follow
 // the footways and cycleways (movers/lines.ts paths) slowly, going straight on more often than turning, never doubling back
 // but at a dead end.
 import * as THREE from "three";
@@ -13,9 +13,10 @@ import { snowU } from "./snow";
 
 const SPEED = 2.4; // m/s, a brisk walk with the blade down
 const EASE = 4; // 1/s: how fast the drawn plow closes on its pose, rounding the corners
-/** Where each plow starts (x east, z south, m): by the main campus' middle and on its east side. */
-const STARTS = [[0, 0], [250, -60]];
-const MORNING = [5, 12]; // h the second plow is out
+/** Where each plow starts (x east, z south, m), spread over the main campus; the first DAY stay out all day. */
+const STARTS = [[0, 0], [250, -60], [-300, -150], [-200, 250], [300, 250], [100, -350]];
+const DAY = 3;
+const MORNING = [5, 12]; // h the whole crew is out
 
 export function plows(st: Stage) {
   let g: Graph | null = null, im: THREE.InstancedMesh | undefined, asked = false;
@@ -26,7 +27,7 @@ export function plows(st: Stage) {
     if (!asked) (asked = true), load().catch((e) => console.warn("no sidewalk plow", e));
     if (!g || !im) return;
     const h = lookDate().getHours(), k = 1 - Math.exp(-EASE * dt);
-    im.count = h >= MORNING[0] && h < MORNING[1] ? units.length : 1;
+    im.count = h >= MORNING[0] && h < MORNING[1] ? units.length : DAY;
     units.slice(0, im.count).forEach((u, i) => {
       const E = g!.edges;
       u.s += SPEED * Math.min(dt, 0.1);
