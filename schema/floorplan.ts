@@ -271,6 +271,9 @@ export interface BoxProp {
   d?: number;
   y?: number;
   treads?: number;
+  /** steps, ramp: m climbed in all towards +z (default: viewer/src/interior/steps.ts), and m of landing past the top. */
+  rise?: number;
+  land?: number;
   flights?: 1 | 2;
   round?: true;
 }
