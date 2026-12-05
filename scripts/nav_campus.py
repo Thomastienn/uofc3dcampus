@@ -8,17 +8,18 @@ from collections import Counter
 from pathlib import Path
 
 import shapely
-from shapely.geometry import Point
+from shapely.geometry import LineString, Point
 
 import build_layout  # lat/lon -> world metres
-from nav_building import Graph
+from nav_building import DOOR_MIN, Graph
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
 SNAP = 60.0  # m, farthest an exit may be from a walkway
-LINK_GAP = 6.0  # m, corridor dead end to another building's corridor counted as a bridge/tunnel
+JOINT = 2.5  # m, widest gap (walls, a vestibule) between two buildings' corridors on one storey that is a bridge/tunnel joint
+REACH = 15.0  # m, farthest a corridor node may be from the joint it links
 DEPTH = 4.0  # m, tunnel walk below the ground. shortcut: one storey, not measured per tunnel
 SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
 FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-free without a confirmed ramp
@@ -93,10 +94,45 @@ def decks(g, deck, ground, fixed):
         n["y"] = round(max(y, ground(*n["point"])), 2)
 
 
-def campus(graphs, ys, ways, world, ground, datum=None):
+def joints(a, b):
+    """Points where corridors a, b ((corridors, rooms, stairs) of two buildings' floors) meet: within JOINT, no room or
+    stair between, DOOR_MIN wide. One point per joint, in the gap between them (or their overlap)."""
+    (wa, ra, sa), (wb, rb, sb) = a, b
+    ra, rb = ra.union(sa), rb.union(sb)
+    near = wa.buffer(JOINT + 0.05).intersection(wb.buffer(JOINT + 0.05))
+    both = wa.union(wb).intersection(near.buffer(JOINT))  # only near the joint: closing a whole floor is slow
+    gap = both.buffer(JOINT / 2).buffer(-JOINT / 2).intersection(near).difference(ra.union(rb))  # closing fills gaps <= JOINT
+    wide = gap.buffer(-DOOR_MIN / 2 + 0.05)  # a slot narrower than DOOR_MIN closes
+    out = []
+    for q in getattr(wide, "geoms", [wide]):
+        if q.is_empty or not (q.intersects(wa) and q.intersects(wb)):
+            continue
+        mid = q.difference(wa).difference(wb)
+        mid = mid if not mid.is_empty else q.intersection(wa).intersection(wb)
+        out.append((mid if not mid.is_empty else q).representative_point())
+    return out
+
+
+def reach(nodes, walk, c):
+    """Nearest of corridor nodes within REACH of point c whose straight walk to c stays in its corridors (walk: corridors,
+    rooms, stairs) or the joint, through no room or stair."""
+    w, rooms, stairs = walk
+    rooms = rooms.union(stairs)
+    inner = rooms.buffer(-0.1)
+    for n in sorted(nodes, key=lambda n: c.distance(Point(n["point"]))):
+        if c.distance(Point(n["point"])) > REACH:
+            return None
+        line = LineString([n["point"], c.coords[0]])
+        if line.difference(w.buffer(JOINT / 2 + 0.05)).length <= 0.1 and line.intersection(inner).length <= 0.1:
+            return n
+    return None
+
+
+def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
-    on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y). Walkway nodes on a
+    on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
+    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links). Walkway nodes on a
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
@@ -170,27 +206,25 @@ def campus(graphs, ys, ways, world, ground, datum=None):
                    **climb(n["id"], w["id"], w.get("y", ground(*w["point"])) - world[n["floorId"]]))
             snapped += 1
 
-    corr = []  # (building, node, corridor-only degree)
-    for bid, bg in graphs.items():
-        deg = Counter()
-        kind = {n["id"]: n["kind"] for n in bg["nodes"]}
-        for e in bg["edges"]:
-            if kind[e["from"]] == kind[e["to"]] == "corridor":
-                deg.update((e["from"], e["to"]))
-        corr += [(bid, n, deg[n["id"]]) for n in bg["nodes"] if n["kind"] == "corridor"]
-    ctree = shapely.STRtree([Point(n["point"]) for _, n, _ in corr])
+    by_floor = {}  # floor id -> its corridor nodes
+    for bg in graphs.values():
+        for n in bg["nodes"]:
+            if n["kind"] == "corridor":
+                by_floor.setdefault(n["floorId"], []).append(n)
+    fids = [f for f in (walks or {}) if f in by_floor]
+    ftree = shapely.STRtree([walks[f][0] for f in fids])
     linked = set()
-    for bid, n, d in corr:
-        if d > 1:
+    for i, j in zip(*ftree.query([walks[f][0] for f in fids], predicate="dwithin", distance=JOINT)) if fids else ():
+        fa, fb = fids[i], fids[j]
+        if i >= j or fa.split("/")[0] == fb.split("/")[0] or not storey(fa, fb):
             continue
-        p = Point(n["point"])
-        near = [corr[j] for j in ctree.query(p, predicate="dwithin", distance=LINK_GAP)]
-        near = [(o, m) for o, m, _ in near if o != bid and storey(n["floorId"], m["floorId"])]
-        if not near:
-            continue
-        o, m = min(near, key=lambda t: p.distance(Point(t[1]["point"])))
-        if frozenset((n["id"], m["id"])) not in linked:
-            linked.add(frozenset((n["id"], m["id"])))
-            g.edge(n["id"], m["id"], "building_link", p.distance(Point(m["point"])), toBuildingId=o,
-                   **climb(n["id"], m["id"], world[m["floorId"]] - world[n["floorId"]]))
+        wa, wb = walks[fa], walks[fb]
+        if frozenset((fa, fb)) in UNEVEN:  # its climb is often a stair between the corridors (AD-PF): walk the stairs
+            wa, wb = ((w.union(st), r, shapely.Polygon()) for w, r, st in (wa, wb))
+        for c in joints(wa, wb):
+            na, nb = reach(by_floor[fa], wa, c), reach(by_floor[fb], wb, c)
+            if na and nb and frozenset((na["id"], nb["id"])) not in linked:
+                linked.add(frozenset((na["id"], nb["id"])))
+                g.edge(na["id"], nb["id"], "building_link", c.distance(Point(na["point"])) + c.distance(Point(nb["point"])),
+                       toBuildingId=fb.split("/")[0], **climb(na["id"], nb["id"], world[fb] - world[fa]))
     return {"nodes": g.nodes, "edges": g.edges}, snapped, len(exits)
