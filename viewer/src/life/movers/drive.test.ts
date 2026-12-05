@@ -52,3 +52,18 @@ test("drivers keep their own pace: faster ones cruise faster, and no one holds o
   assert.ok(fast.v > slow.v + 2, `${slow.v} ${fast.v}`);
   assert.ok(Math.max(...vs.slice(-400)) - Math.min(...vs.slice(-400)) > 0.3);
 });
+
+test("a car turns and shifts lanes round a corner smoothly, no jump in place or heading", () => {
+  // a two-lane oneway east, turning right (south) onto a two-way street; it drives the left lane, so its lane shifts in the turn too
+  const g = roadGraph([{ hw: "tertiary", w: 12, oneway: 1, pts: [-1100, 0, 0, 0] }, { hw: "tertiary", w: 12, pts: [0, 0, 0, 1100] }]);
+  const e = g.edges.findIndex((e) => e.p.pts[0] === -1100), s = g.edges.findIndex((e) => e.p.pts[1] === 0 && e.p.pts.at(-1) === 1100);
+  const c = { ...car(e, g.edges[e].p.len - 40), n: s, lane: 1, v: 5 };
+  let x = NaN, z = NaN, h = NaN;
+  for (let t = 0; t < 16; t += 0.02) {
+    drive(g, [c], [], t, 0.02, 1);
+    const y = Math.atan2(c.dz, c.dx);
+    if (!isNaN(x)) assert.ok(Math.hypot(c.x - x, c.z - z) < 0.3 && Math.abs(y - h) < 0.02, `t ${t.toFixed(2)}: ${c.x.toFixed(2)},${c.z.toFixed(2)} ${y}`);
+    (x = c.x), (z = c.z), (h = y);
+  }
+  assert.ok(c.e === s && c.z > 20 && Math.abs(c.dz - 1) < 1e-6);
+});
