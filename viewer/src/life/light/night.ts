@@ -22,10 +22,12 @@ vec3 cfN = normalize(mat3(modelMatrix) * objectNormal);
 vec2 cfH = abs(cfN.y) > 0.7 ? vec2(1.0, 0.0) : normalize(cfN.xz);
 cfCell = vec3(dot(cfW.xz, vec2(-cfH.y, cfH.x)), cfW.y, dot(cfW.xz, cfH));`;
 
-// window texels in facade_trim's MR map: metalness ~0.5, roughness ~0.1 (models/_shared/make_trim.py); glass is all window
+// facade_trim's MR map has a window mask in R (models/_shared/make_trim.py): its mipmaps are the window coverage, so far
+// facades dim smoothly, where matching the window's metalness/roughness lost them once mips blend them with the wall; glass is all window
 const winFrag = (glass: boolean) => /* glsl */ `
 {
-  float cfMask = ${glass ? "1.0" : "1.0 - smoothstep(0.02, 0.045, length(vec2(metalnessFactor - 0.5, roughnessFactor - 0.1)))"};
+  float cfMask = 0.0;
+  ${glass ? "cfMask = 1.0;" : "\n#ifdef USE_METALNESSMAP\n  cfMask = texelMetalness.r;\n#endif\n"}
   // a room: two or so windows wide, a storey high, on one wall
   vec3 cfC = floor(cfCell / vec3(6.0, 3.8, 3.0));
   float cfA = fract(sin(dot(cfC, vec3(12.9898, 78.233, 37.719))) * 43758.5453);

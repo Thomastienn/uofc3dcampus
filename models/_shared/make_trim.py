@@ -4,7 +4,7 @@
 
 Writes, next to this file:
   facade_trim.webp     1024x2048 base colour (sRGB), lossy q90
-  facade_trim_mr.webp  256x512 glTF metallic-roughness (G = roughness, B = metallic), lossless
+  facade_trim_mr.webp  256x512 glTF metallic-roughness (R = window mask, G = roughness, B = metallic), lossless
   facade_trim.json     tile table read by the building build scripts (UV rects + metric size)
 
 Layout: full-width horizontal strips, so U wraps (repeat) and V stays inside a strip.
@@ -445,7 +445,7 @@ def place(img, mr, table, tiles, paint, y):
         img[y:y + h] = out
         mr[y:y + h] = (0, rough, met)
         if mask is not None:
-            mr[y:y + h][mask] = (0, GLASS_MR[1], GLASS_MR[0])
+            mr[y:y + h][mask] = (1, GLASS_MR[1], GLASS_MR[0])  # R: window mask, mipmaps average it to window coverage (night.ts)
         table["tiles"][name] = {"px": [0, y, S, h], "v": [y / H, (y + h) / H], "width_m": m_w,
                                 "height_m": m_h, "metallic": met, "roughness": rough,
                                 "glass_pixels": mask is not None, "purpose": purpose}
