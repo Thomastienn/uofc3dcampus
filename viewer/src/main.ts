@@ -23,6 +23,8 @@ import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
 import { devLog } from "./dev/devLog";
+import { devApi, settled } from "./dev/api";
+import { flyTo } from "./dev/flyTo";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
@@ -35,6 +37,7 @@ import { isPlace, placeRef, type Places } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
+import { viewLink } from "./camera/link";
 import { bind, ui, type Layer, type PoiRef } from "./ui/store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
@@ -69,6 +72,10 @@ const views = routeViews(camera, () => walker.current!, () => walker.place(), ca
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
 const { look } = cam;
+/** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
+const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, dev });
+/** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
+const { nextBus, nextAnimal, goToPlow } = flyTo({ bus, animal, plow }, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
@@ -120,7 +127,7 @@ function setLabels(l: Labels) {
   ui.set({ labels: l });
   for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) labels.domElement.classList.toggle(`no-${k}`, !l[k]);
   try {
-    localStorage.setItem(LABELS_KEY, JSON.stringify(l));
+    if (link.keep) localStorage.setItem(LABELS_KEY, JSON.stringify(l));
   } catch {} // storage blocked: the switches work, they are just not remembered
 }
 setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
@@ -132,7 +139,7 @@ function setModels(m: Models) {
   const bare = !LEVELS[st.level()].scenery;
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k));
   try {
-    localStorage.setItem(MODELS_KEY, JSON.stringify(m));
+    if (link.keep) localStorage.setItem(MODELS_KEY, JSON.stringify(m));
   } catch {} // as setLabels
   showExteriors(); // redraws and renews the shadow map
 }
@@ -435,34 +442,11 @@ bind({
   nextAnimal,
   goToPlow,
 });
-/** ?dev: fly to the next bus on the road (B, or Settings > Dev). */
-let busK = 0;
-function nextBus() {
-  const p = bus.spot(busK++);
-  if (p) cam.look(p, 45, 1200);
-  else console.info("No bus on the road: none run 1:00-5:00 (try ?time=12:00), or moving cars and buses are off or hidden at this quality.");
-}
-/** ?dev: fly to the next animal out on the lawns (N, or Settings > Dev). */
-let animalK = 0;
-function nextAnimal() {
-  const p = animal.spot(animalK++);
-  if (p) cam.look(p, 8, 1200);
-  else console.info("No animal out: only jackrabbits come out at night or in winter, or Animals is off or hidden at this quality.");
-}
-/** ?dev: fly to the sidewalk plow (P, or Settings > Dev). */
-function goToPlow() {
-  const p = plow.spot();
-  if (p) cam.look(p, 8, 1200);
-  else console.info("No sidewalk plow out: it runs only while snow lies (try ?date=01-20), or moving cars are off or hidden at this quality.");
-}
-if (dev)
-  addEventListener("keydown", (e) => {
-    if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
-    if (e.code === "KeyB") nextBus();
-    if (e.code === "KeyN") nextAnimal();
-    if (e.code === "KeyP") goToPlow();
-  });
 startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
-main().then(() => (boot.done(), st.measure()), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` })));
+const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+// for test runs (agent-browser wait --fn "document.documentElement.dataset.ready"): "1" loaded, "error" failed, once a frame shows it
+// and any ?b / ?place fly-in has ended
+loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));
+if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor });

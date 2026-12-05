@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPilot, frameSampler, lower, readAuto, readQuality, startLevel, tierUrl } from "./quality.ts";
+import { autoPilot, frameSampler, lower, readAuto, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
 
 test("the URL wins over the saved setting; junk falls back to auto", () => {
   assert.equal(readQuality("?dev&quality=low", "high"), "low");
@@ -57,4 +57,11 @@ test("each level loads its tier; a tier the model lacks falls back to the high o
   assert.equal(tierUrl("/models/AB/AB.glb", "verylow", tiers), "/models/AB/AB_lo.glb");
   assert.equal(tierUrl("/models/CH/CH.glb", "low", tiers), "/models/CH/CH.glb");
   assert.equal(tierUrl("/models/SS/SS.glb", "medium", tiers), "/models/SS/SS.glb");
+});
+
+test("?phone=1 and ?phone=0 force the phone path; else none", () => {
+  assert.equal(readPhone("?quality=low&phone=1"), true);
+  assert.equal(readPhone("?phone=0"), false);
+  assert.equal(readPhone("?phone"), null);
+  assert.equal(readPhone(""), null);
 });

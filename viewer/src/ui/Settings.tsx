@@ -119,6 +119,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         ))}
         {s.navCount && <Text type="supporting" color="secondary" hasTabularNumbers>{s.navCount}</Text>}
         {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
+        {s.gpu && <Text type="supporting" color="secondary">{`GPU: ${s.gpu}`}</Text>}
         <Button label="Go to next bus (B)" onClick={() => (actions.nextBus(), onClose())} />
         <Button label="Go to next animal (N)" onClick={() => (actions.nextAnimal(), onClose())} />
         <Button label="Go to sidewalk plow (P)" onClick={() => (actions.goToPlow(), onClose())} />

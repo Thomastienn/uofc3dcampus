@@ -4,10 +4,9 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Locate, LocateFixed } from "lucide-react";
+import { size } from "./Header";
 import { actions, type UIState } from "./store";
 
-/** Finger-sized (44 px) on phones and touch screens, as in App.tsx. */
-const size = matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 640px)").matches ? "lg" : "md";
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
 

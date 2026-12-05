@@ -32,6 +32,9 @@ export const readQuality = (search: string, saved: string | null): Quality => {
   return isQuality(q) ? q : isQuality(saved) ? saved : "auto";
 };
 
+/** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */
+export const readPhone = (search: string): boolean | null => ({ "1": true, "0": false })[new URLSearchParams(search).get("phone") ?? ""] ?? null;
+
 /** Where a setting starts: auto where it settled last time (learned), else medium on phones and high on the rest. */
 export const startLevel = (q: Quality, phone: boolean, learned?: Level): Level => (q === "auto" ? (learned ?? (phone ? "medium" : "high")) : q);
 export const lower = (l: Level): Level => ORDER[Math.max(0, ORDER.indexOf(l) - 1)];

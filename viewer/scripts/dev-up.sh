@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# usage: viewer/scripts/dev-up.sh  -> prints URL=http://localhost:<port> and SESSION=<worktree>-<port>
+# Starts (or reuses) this worktree's vite. Borrows node_modules and baked data from the main checkout; bakes only if still missing.
+set -euo pipefail
+
+root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+main=$(git -C "$root" worktree list --porcelain | sed -n '1s/^worktree //p')
+state=$(git -C "$root" rev-parse --absolute-git-dir)/dev # per-worktree, outside the work tree
+mkdir -p "$state"
+pidfile=$state/vite.pid log=$state/vite.log
+
+# reuse: pidfile holds "<pid> <port> <session>"
+if [[ -f $pidfile ]]; then
+  read -r pid port session <"$pidfile"
+  if kill -0 "$pid" 2>/dev/null && curl -s -o /dev/null "http://localhost:$port/"; then
+    echo "URL=http://localhost:$port"; echo "SESSION=$session"; exit 0
+  fi
+  rm -f "$pidfile"
+fi
+
+: >"$log"
+
+# borrow git-ignored inputs from the main checkout
+link() { [[ -e $root/$1 || ! -e $main/$1 ]] || ln -s "$main/$1" "$root/$1"; }
+if [[ $root != "$main" ]]; then
+  for f in viewer/node_modules data/bin data/floors data/props.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
+fi
+cd "$root/viewer"
+[[ -d node_modules ]] || npm ci >>"$log" 2>&1
+# shortcut: a partial bake writes through any symlinks above into main's data/; fine while main is fully baked.
+missing=0
+for f in bin floors props.json floor_png models models.json; do [[ -e ../data/$f ]] || missing=1; done
+if ((missing)); then
+  { node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
+fi
+
+# first free port from 5173
+port=5173
+while (: >"/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$((port + 1)); done
+# setsid: own process group, so dev-down kills vite and its children and nothing else
+# --bypass-lock: vite refuses a 2nd server per project otherwise (other worktrees, the user's own)
+setsid ./node_modules/.bin/vite --port "$port" --strictPort --bypass-lock >>"$log" 2>&1 </dev/null &
+pid=$!
+session=$(basename "$root" | tr -c 'A-Za-z0-9_\n-' _)-$port
+echo "$pid $port $session" >"$pidfile"
+
+for _ in $(seq 120); do
+  curl -s -o /dev/null "http://localhost:$port/" && { echo "URL=http://localhost:$port"; echo "SESSION=$session"; exit 0; }
+  kill -0 "$pid" 2>/dev/null || break
+  sleep 0.5
+done
+echo "vite did not answer on $port, see $log" >&2
+exit 1
