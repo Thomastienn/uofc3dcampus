@@ -203,6 +203,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (lot) lot.removeFromParent(), lot.dispose();
     part("cars").add((lot = b));
+    dressed("/models/_vehicles/batch.glb", [b]);
     showCars();
     renderer.shadowMap.needsUpdate = true;
     redraw();
