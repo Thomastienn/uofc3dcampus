@@ -1,31 +1,55 @@
-// Search, fzf style: every building, loaded room, map place (poi.ts, map/places/places.ts) and water point is a few lines of
-// text scored by match.ts; best first, the nearer one first on a tie. A kind's category words (WORDS in map/places/places.ts
-// and map/places/amenities.ts) are part of its text, so "coffee" finds cafés and "toilet" washrooms; so is a room's
-// building name, so "craigie 110" finds CHC 110.
+// Search: every building, loaded room, map place (poi.ts, map/places/places.ts) and water point has names, category
+// words and a context, each query word scored against them by match.ts. Best first; match.ts scores in a few coarse
+// steps, so among equal matches (every Tim Hortons, every room 110, every washroom) the nearest is first. A kind's
+// category words (WORDS in map/places/places.ts and map/places/amenities.ts) find it: "coffee" cafés, "toilet"
+// washrooms. Query words match across all of it: "craigie 110", "washroom es", "coffee msc".
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
 import { allGenderSet, away, washroomNote, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { position } from "./map/location/gps.ts";
-import { matchScore, prep, type Prepared } from "./map/places/match.ts";
+import { termScore, words } from "./map/places/match.ts";
 import { WORDS as PLACE_WORDS } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef } from "./ui/store.ts";
 
 /** Results shown at most. */
 const MAX = 50;
-/** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe; each its own key, so no match spans two. */
-const TAGS: Record<string, string[]> = {};
-for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(w);
-for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(w);
+/** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe, as words (match.ts). */
+const TAGS: Record<string, string[][]> = {};
+for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
+for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
 
-/** A category word scores one word-start bonus (match.ts) under the same match in a name, as Algolia ranks a match in a
- *  more important field first: the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats a
- *  name that only has its letters scattered. */
-const TAG_PENALTY = 8;
+/** A category word scores under the same match in a name, as Algolia ranks a match in a more important field first:
+ *  the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats the start of a name. */
+const TAG_PENALTY = 1.5;
+/** A result no query word names itself, found only by its context, goes under every one that is named: "earth" lists
+ *  Earth Sciences and Good Earth, then the rooms of Earth Sciences, best building first. */
+const CONTEXT_ONLY = 1 / 100;
+/** Query words that need not match: "washroom in es", "room 110", "coffee near me". */
+const FILLER = new Set(["in", "at", "near", "by", "the", "me", "room", "rm"]);
 
-/** One thing search can list: its names and category words folded once (match.ts), where it is, and how to make its
- *  result at a distance. */
-interface Entry { keys: Prepared[]; tags: Prepared[]; x: number; z: number; make: (m: number) => Hit; building: boolean }
+/** One thing search can list. keys: its names (a room's is its number); tags: its category words; context: where it
+ *  is (a room's building, code and name; a place's line under its name), all as words (match.ts). make: its result at a
+ *  distance. */
+interface Entry { keys: string[][]; tags: string[][]; context: string[][]; x: number; z: number; make: (m: number) => Hit; building: boolean }
+
+/** How well e matches the query's words, 0 for no match: each word takes its best match in e and all but fillers
+ *  must match. A name the query spells out whole is one step up: "lot 1" lists Lot 1 before Lot 1 East. */
+function score(e: Entry, terms: string[], typos: boolean): number {
+  let sum = 0, own = false;
+  for (const t of terms) {
+    let s = 0, c = 0;
+    for (const k of e.keys) s = Math.max(s, termScore(t, k, typos));
+    for (const k of e.tags) s = Math.max(s, termScore(t, k, typos) - TAG_PENALTY);
+    for (const k of e.context) c = Math.max(c, termScore(t, k, typos));
+    if (s > 0) own = true;
+    if (s > 0 || c > 0) sum += Math.max(s, c);
+    else if (!FILLER.has(t)) return 0;
+  }
+  if (!own) return sum * CONTEXT_ONLY;
+  // half a step for a building: "sci b" is Science B before room B001 of Health Sciences
+  return sum + (e.keys.some((k) => k.every((w) => terms.includes(w))) ? 1 : 0) + (e.building ? 0.5 : 0);
+}
 
 /** target: the view's centre on the ground, where distances measure from when nothing else says. */
 export function campusSearch(campus: CampusScene, target: () => { x: number; z: number }) {
@@ -55,23 +79,24 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}`;
     if (now === stamp) return entries;
     (stamp = now), (entries = []);
-    const add = (keys: string[], tags: string[], x: number, z: number, make: (m: number) => Hit, building = false) =>
-      entries.push({ keys: keys.map(prep), tags: tags.map(prep), x, z, make, building });
+    const add = (keys: string[], tags: string[][] = [], context: string[][], x: number, z: number, make: (m: number) => Hit, building = false) =>
+      entries.push({ keys: keys.map(words), tags, context, x, z, make, building });
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
     for (const b of bs) {
-      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id);
+      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = [words(b.id), words(b.name)];
       // its campus too: "foothills" lists the Foothills buildings
-      add(site ? [b.id, b.name, site] : [b.id, b.name], mw ? TAGS.microwave : [], x, z,
+      add(site ? [b.id, b.name, site] : [b.id, b.name], mw ? TAGS.microwave : [], [], x, z,
         (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }), true);
-      // by its building's name too, as a tag: "craigie" lists Craigie Hall, then its rooms under every building that matches
-      for (const f of b.floors) for (const r of f.rooms) add([`${b.id} ${r[0]}`], [`${b.name} ${r[0]}`, ...(r[4] ? TAGS.washroom : [])], r[1], r[2], (m) => {
+      // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
+      for (const f of b.floors) for (const r of f.rooms) add([r[0]], r[4] ? TAGS.washroom : [], inB, r[1], r[2], (m) => {
         const s = ref(b, f, r);
         return s.note ? { ...s, note: s.note + away(m) } : s;
       });
     }
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
-    for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind] ?? [], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
-    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, w.x, w.z, (m) => {
+    // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
+    for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
     });
@@ -82,24 +107,14 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   function search(q: string, spotsOnly = false): Hit[] {
     if (!q.trim()) return [];
     const [ax, az] = origin(), es = spotsOnly ? pool().filter((e) => !e.building) : pool();
-    let hits: [e: Entry, score: number, m: number][] = [];
-    const run = (q: string) => {
+    const terms = words(q), hits: [e: Entry, score: number, m: number][] = [];
+    // typos only when nothing matches as typed
+    for (const typos of [false, true]) {
+      if (hits.length) break;
       for (const e of es) {
-        let s = 0;
-        for (const k of e.keys) s = Math.max(s, matchScore(q, k));
-        for (const k of e.tags) s = Math.max(s, matchScore(q, k) - TAG_PENALTY);
-        if (s > 0) hits.push([e, s, Math.hypot(e.x - ax, e.z - az)]);
+        const s = score(e, terms, typos);
+        if (s) hits.push([e, s, Math.hypot(e.x - ax, e.z - az)]);
       }
-    };
-    run(q);
-    // A typo: nothing matches, so try the query less each one letter. A match already skips letters, so this finds a
-    // swapped ("criagie"), wrong ("craogie") or extra ("craiggie") letter; from 4 letters, shorter finds anything.
-    // shortcut: one pass over everything per letter (~4 ms each on 20k rooms), retry word by word if long misses lag
-    if (!hits.length && q.trim().length >= 4) {
-      for (let i = 0; i < q.length; i++) if (q[i].trim()) run(q.slice(0, i) + q.slice(i + 1));
-      const best = new Map<Entry, (typeof hits)[number]>();
-      for (const h of hits) if (h[1] > (best.get(h[0])?.[1] ?? 0)) best.set(h[0], h);
-      hits = [...best.values()];
     }
     return hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, MAX).map(([e, , m]) => e.make(m));
   }

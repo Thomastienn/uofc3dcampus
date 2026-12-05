@@ -1,76 +1,62 @@
-// Fuzzy search scoring the way fzf (and Telescope's fzf sorter) does it, so results rank best first: "ES" puts Earth
-// Sciences (ES) on top, "machall" finds MacEwan Hall, and a match with long gaps ("lot" in Life Sciences Innovation
-// Hub) ranks far below a tight one ("Lot 10"). Plus VS Code's rule that a match starts at a word. Pure, so it can be
-// tested.
+// Search matching the way people type a place, not letters scattered anywhere: every word of the query starts a word
+// of the text. "crai" finds Craigie Hall, "machall" MacEwan Hall, "tfdl" the Taylor Family Digital Library, "st148"
+// ST 148; "lot" does not find Life Sciences Innovation Hub. Scores are a few coarse steps, so equal matches are left
+// for search.ts to order by distance. Pure, so it can be tested.
 
-// fzf's constants (junegunn/fzf, src/algo/algo.go)
-const MATCH = 16, GAP_START = -3, GAP_EXTEND = -1, BOUNDARY = 8, CAMEL = BOUNDARY + GAP_EXTEND, CONSECUTIVE = -(GAP_START + GAP_EXTEND), FIRST_MULT = 2;
+/** A query word is a whole word of the text, starts one, runs over the starts of several, or is one typo off. */
+const EXACT = 8, PREFIX = 6, HUMPS = 4, TYPO = 3;
+/** Added when the match is at the text's first word: "hall" puts Hall of Fame over MacEwan Hall. */
+const FIRST = 2;
 
-/** Without accents or apostrophes, so "carls" finds Carl's Jr. and "stor" finds Stör; case kept for camelCase. */
-const fold = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu, "");
-/** A text folded and lower-cased: prepare once what is scored on every key press. */
-export type Prepared = [text: string, lower: string];
-const folded = new Map<string, Prepared>();
-export function prep(s: string): Prepared {
-  let f = folded.get(s);
-  if (!f) {
-    const t = fold(s);
-    folded.set(s, (f = [t, t.toLowerCase()]));
+/** Lower-case words without accents or apostrophes ("carls" finds Carl's Jr., "stor" Stör), split at camelCase and at
+ *  a letter-to-digit step too: MacEwan is mac, ewan and ST148 is st, 148; 104A stays one word. Prepare a text once. */
+export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu, "").replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ")
+  .toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** term from p on is made of starts of the words from i on, in order, the first of them ws[i]: "machall" is mac + hall. */
+function humps(term: string, p: number, ws: string[], i: number): boolean {
+  const w = ws[i];
+  let n = 0;
+  while (n < w.length && p + n < term.length && w[n] === term[p + n]) n++;
+  for (; n > 0; n--) {
+    if (p + n === term.length) return true;
+    for (let j = i + 1; j < ws.length; j++) if (ws[j][0] === term[p + n] && humps(term, p + n, ws, j)) return true;
   }
-  return f;
-}
-/** 0: space or punctuation, 1: lower case, 2: upper case, 3: digit. */
-const kind = (c: string | undefined) => !c ? 0 : c >= "a" && c <= "z" ? 1 : c >= "A" && c <= "Z" ? 2 : c >= "0" && c <= "9" ? 3
-  : !/[\p{L}\p{N}]/u.test(c) ? 0 : /\p{N}/u.test(c) ? 3 : c === c.toLowerCase() ? 1 : 2;
-/** fzf's bonus for a match at t[i]: after a space or punctuation (a word start), at a lower-to-upper or letter-to-digit step. */
-function bonus(t: string, i: number) {
-  const p = kind(t[i - 1]), c = kind(t[i]);
-  return p === 0 && c !== 0 ? BOUNDARY : (p === 1 && c === 2) || (p !== 0 && p !== 3 && c === 3) ? CAMEL : 0;
+  return false;
 }
 
-/** Score rows, reused across calls: search scores ~20k keys per key press. */
-let H = [0], C = [0], P = [0], D = [0];
-/** fzf v2 (its default): the best-scoring in-order match of term, not the first one, so "lot" in "Lost & Lot" takes
- *  the tight "Lot". As in VS Code and clangd, the term's first letter must start a word (a boundary or camel bonus):
- *  "lo" does not find "Taylor" or "Block". 0: no match. */
-function termScore(term: string, text: string, t: string): number {
-  const n = t.length, m = term.length;
-  for (let i = 0, k = 0; k < m; i++, k++) if ((i = t.indexOf(term[k], i)) < 0) return 0; // not even in order
-  if (H.length < n) (H = Array(n)), (C = Array(n)), (P = Array(n)), (D = Array(n));
-  for (let j = 0; j < n; j++) {
-    const b = t[j] === term[0] ? bonus(text, j) : 0;
-    (H[j] = b > 0 ? MATCH + b * FIRST_MULT : -Infinity), (C[j] = b);
-  }
-  for (let i = 1; i < m; i++) {
-    [P, H] = [H, P], ([D, C] = [C, D]);
-    let gap = -Infinity; // best of P[k] for k < j - 1, less its gap to j
-    for (let j = 0; j < n; j++) {
-      if (j >= 2) gap = Math.max(gap + GAP_EXTEND, P[j - 2] + GAP_START);
-      if (j < i || t[j] !== term[i]) { (H[j] = -Infinity), (C[j] = 0); continue; }
-      const b = bonus(text, j), viaGap = gap + MATCH + b;
-      let first = D[j - 1];
-      if (b >= BOUNDARY && b > first) first = b;
-      const viaRun = P[j - 1] + MATCH + Math.max(b, first, CONSECUTIVE); // fzf: a run keeps its first letter's bonus
-      (H[j] = Math.max(viaRun, viaGap)), (C[j] = viaRun >= viaGap ? first : b);
-    }
-  }
+/** term is one typo (a wrong, missing, extra or swapped letter) off the start of text. From 4 letters and not in
+ *  numbers: shorter is off anything, and room 148 is not room 149. */
+function typo(term: string, text: string): boolean {
+  if (term.length < 4 || /\d/.test(term)) return false;
+  let i = 0;
+  while (i < term.length && term[i] === text[i]) i++;
+  const rest = (a: number, b: number) => text.startsWith(term.slice(a), b);
+  return rest(i + 1, i + 1) || rest(i + 1, i) || rest(i, i + 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(i + 2, i + 2));
+}
+
+/** How well one word of a query matches a text's words, 0 for no match. typos: also one typo off, its first letter right. */
+export function termScore(term: string, ws: string[], typos = false): number {
   let best = 0;
-  for (let j = m - 1; j < n; j++) best = Math.max(best, H[j]);
+  for (let i = 0; i < ws.length && best < EXACT + FIRST; i++) {
+    const w = ws[i];
+    if (w[0] !== term[0]) continue;
+    // a typo is read against the words run together, so "macewna" is off MacEwan
+    const s = w === term ? EXACT : w.startsWith(term) ? PREFIX : humps(term, 0, ws, i) ? HUMPS : typos && typo(term, ws.slice(i).join("")) ? TYPO : 0;
+    if (s) best = Math.max(best, s + (i ? 0 : FIRST));
+  }
   return best;
 }
 
-/** How well text matches query, higher better, 0 for no match. Like fzf, each word of the query matches on its own
- *  ("hall mac" finds MacEwan Hall) and all must match. */
-let lastQuery = "", lastTerms: string[] = [];
-export function matchScore(query: string, text: string | Prepared): number {
-  if (query !== lastQuery) (lastQuery = query), (lastTerms = prep(query)[1].split(/\s+/).filter(Boolean));
-  const terms = lastTerms, [t, lower] = typeof text === "string" ? prep(text) : text;
-  if (!terms.length) return 0;
+/** How well text matches query, higher better, 0 for no match: each word of the query matches on its own ("hall mac"
+ *  finds MacEwan Hall) and all must match. */
+export function matchScore(query: string, text: string): number {
+  const ws = words(text);
   let sum = 0;
-  for (const term of terms) {
-    const s = termScore(term, t, lower);
+  for (const term of words(query)) {
+    const s = termScore(term, ws);
     if (!s) return 0;
     sum += s;
   }
-  return sum - t.length / 1e4; // fzf's default tiebreak: the shorter text wins an equal match
+  return sum;
 }
