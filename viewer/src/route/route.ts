@@ -20,7 +20,7 @@ export const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
 const ROUTE_Y = 0.5; // above the nav overlay
-const AVOID_M = 40; // "Avoid next stretch" avoids this much of the route ahead of the walker
+const AVOID_M = 40; // "Blocked ahead" avoids this much of the route ahead of the walker
 const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways go
 const HIT_PX = 16; // a tap this close to another way's line picks it
 
