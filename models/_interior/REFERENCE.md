@@ -165,6 +165,78 @@ Variants seen on campus:
 - Directory or map pylon (types C7/C8): freestanding, near entrances. The map faces the viewer, it is not north-up.
 - Recipe: Wall sign: 1 box, 0.02 m thick, with a dummy face from the atlas (12 tris). Suspended sign: 1 box plus 2 thin hanger cylinders (4 sides). Make the text unreadable on purpose. Grey bars at viewer scale read as "a sign".
 
+## 13. Teaching-room furniture [P]
+
+Built by `teaching/build.py` (`teaching/rm_*.glb`, `teaching.blend`). Source: UCalgary Classroom Search Tool room
+photos and furniture definition photos (credit: University of Calgary, Calendar and Scheduling Services). Sizes are
+estimates from the photos, fixed by the room-furnishing model contract; nothing was measured. Frame as above; seats and
+tables face -Y (glb +z), the chair back and the sitter side of a table are on +Y; wall pieces have their back on +Y.
+
+| Model | Size w x d x h (m) | Colours | Seen in |
+|---|---|---|---|
+| `rm_table2` training table, 2 seats (w 1.8 = 3) | 1.5 x 0.6 x 0.74 | top `#D4D2CA`, black edge `#2A2A2C`, grey T-legs `#8A8C8E` | definition photo "combination movable", EDC 388, CHE 12 |
+| `rm_exam` exam table, 1 seat | 0.75 x 0.5 x 0.74 | mottled grey top `#9C9C98`, chrome edge `#B8B8B5`, splayed black legs `#26272B` | definition photo "examination table", ENF 334 |
+| `rm_counter` fixed continuous counter segment (w scales) | 1.2 x 0.5 x 0.74 | white top `#E6E4DE`, grey modesty panel and end brackets `#9A9FA3`, power/data lid `#3A3B3E` | EDC 179, MFH 3340 |
+| `rm_chair` poly stacking chair | 0.5 x 0.52, seat 0.46, back 0.85 | shell near white `#EEEEEC` for the viewer tint (black `#2A2A2C`, red `#B8322E`, navy `#23305A` ...), chrome legs | definition photos "combination movable", "movable" |
+| `rm_podium` lectern / tech podium | 1.0 x 0.7 x 1.0 | top `#5A5551`, AV rack `#252120`, monitor `#1A1A1A`, document camera `#E6E6E2` | EDC 388, ICT 114, MS 319, AB 628 |
+| `rm_screen` wall projection screen | 2.7 x 0.06, bottom 1.0, top 2.6 | case and hem bar `#E8E8E4`, fabric `#F4F4F2`, black border `#1A1A1A` | CHE, EDC, SA front-wall photos |
+| `rm_board` whiteboard (w scales) | 2.4 x 0.06, bottom 0.9, 1.2 tall | white `#F4F4F2`, anodized frame and tray `#A9ACAE` | EDC 350, CHE 114 |
+| `rm_blackboard` blackboard | as `rm_board` | dark green `#2F3B35`, frame as `rm_board` | AB 628, MS 211 |
+| `rm_boardtable` boardroom table (w, d scale) | 3.6 x 1.2 x 0.74 | maple top `#D9B98A`, black pedestals `#2C2C2E` | MFH 3322, ICT 618B |
+
+- Podium: real tops are 0.95-1.05 m with the monitor on an arm above that. The 1.0 m cap puts the top at 0.91 m and
+  lays the monitor low, tilted toward the presenter. The podium usually stands at a front corner, angled 20-45 deg.
+- Budgets: chair and tables at most 60 triangles; podium, screen and boards at most 400 (built: 24-94).
+- Per-room layouts (rows, pitch, aisles, where the front is): `docs/research/rooms.md`.
+
+## 14. Lab furniture [P]
+
+Built by `labs/build.py` (`labs/rm_*.glb`, `labs.blend`). Sources: UCalgary news and Schulich photos of the ABB power
+lab, Tom Arban's EEEL chemistry-lab photos (ArchDaily), the IAML AB 659 banner; the computer desk also uses a generic
+Carleton photo (links under Sources). Sizes are estimates fixed by the room-furnishing model contract. Frame as in 13:
+the sitter or worker is on +Y facing -Y (glb +z); the fume hood has its back on +Y.
+
+| Model | Size w x d x h (m) | Colours | Seen in |
+|---|---|---|---|
+| `rm_labbench` dry-lab bench | 1.8 x 0.9 x 0.9 | butcher block `#D9A86C`, white steel frame `#EDEDEA` | ABB power lab (Schulich) |
+| `rm_island` wet-lab island, both sides worked | 4.0 x 1.5, top 0.92 | epoxy `#C9CCCE`, white cabinets `#F2F2F0`, yellow drawers `#E8C21E`, black kick `#3A3B3D`, steel sinks `#B8BCBF` | EEEL chem labs (EEEL 221) |
+| `rm_fumehood` fume hood (wall) | 1.8 x 0.9 x 2.4 | white case `#F2F2F0`, liner `#D3D6D7`, glass sash, epoxy work surface `#C9CCCE` | EEEL chem labs |
+| `rm_stool` lab stool | 0.4 x 0.4 x 0.65 | black seat and legs `#222222` | EEEL chem labs |
+| `rm_pcdesk` computer desk, 2 stations | 1.5 x 0.75, top 0.74 | laminate `#D9CBB0`, black frame `#2A2A2A`, monitors `#1A1A1A` | Carleton lab (generic), IAML |
+| `rm_mmstation` multimedia station, 1 seat | 1.35 x 0.9, top 0.74 | white top `#EEEEEA`, birch base `#D8B98A`, black hood `#1C1C1C`, keyboard `#E6E6E3` | IAML AB 659 |
+
+- Island: the worktop is at 0.92; the service spine reaches 1.0, the turrets 1.1 and the faucets 1.275. One double
+  sink at the +X end (the photos also show sinks at both ends).
+- Desks: the monitors stand above the 0.74 desk top (pcdesk 1.18, mmstation 1.37). The station's iMac is silver
+  (a guess; most in the photo are black under hoods), with an 88-key MIDI keyboard in front.
+- Budgets: bench and stool at most 60 triangles, island at most 600, the rest at most 400 (built: 56-268).
+- Layouts per room type: `docs/research/rooms.md` "Labs".
+
+## 15. Studio furniture [P]
+
+Built by `studios/build.py` (`studios/rm_*.glb`, `studios.blend`). Sources: the SCPA dance-rooms strip, the Art
+Building painting-studio panorama and the drama scene-shop photo (UCalgary); the pianos and the music stand follow
+generic U Toronto and U Manitoba practice-room photos. There is no photo of a drafting table (CHD 11). Wall pieces
+(upright, barre, mirror) have their back on +Y. The pianist, reader, painter and drafter are on +Y facing -Y.
+
+| Model | Size w x d x h (m) | Colours | Seen in |
+|---|---|---|---|
+| `rm_upright` upright piano (wall) | 1.5 x 0.6 x 1.25 | black gloss `#111111`, keys `#F2F0EA`, brass pedals `#C9A84C` | U Toronto practice room (generic) |
+| `rm_grand` grand piano, lid closed | 1.5 x 1.9 x 1.0 | as the upright | U Toronto, U Manitoba practice rooms (generic) |
+| `rm_stand` music stand | 0.5 x 0.4 x 1.1 | black `#1A1A1A` | U Toronto practice rooms (generic) |
+| `rm_barre` double ballet barre (wall, w scales) | 2.0 x 0.25, rails at 0.85 and 1.03 | wood `#C8A070`, steel brackets `#9EA3A6` | EDU 067, CHE 011, CHC 002 |
+| `rm_mirror` dance mirror (wall, w scales) | 2.0 x 0.03, bottom 0.3, top 2.1 | mirror `#B9C6CC`, sheen `#D6DFE3`, alu edge `#A9ACAE` | same |
+| `rm_easel` H-frame studio easel | 0.7 x 0.7 x 1.9 | wood `#B5793A` (some are painted blue `#3A6EA5`) | AB painting studio |
+| `rm_partition` movable partition | 2.4 x 0.08 x 2.0 | white `#F2F2F0`, base strip `#C9C9C6` | AB painting studio |
+| `rm_worktable` studio worktable | 2.4 x 1.2 x 0.9 | plywood `#C9A36F`, steel legs `#4A4D50` | drama scene shop, painting studio |
+| `rm_drafting` drafting table | 1.2 x 0.8 x 0.95, tilted about 11 deg | board `#D8E2D2`, frame `#2A2A2A`, wood ledge (all guessed) | none |
+
+- Grand: the keyboard is on the +Y edge, the straight bass side on +X and the curved side on -X. The low notes are on
+  the pianist's left (+X). The case is 0.62-1.0 on three legs.
+- The barre's brackets hold it 0.1 m off the wall. The mirror leaves 0.3 m of wall below it.
+- Budgets: stand, worktable and drafting table at most 60 triangles; the rest at most 400 (built: 14-216).
+- Layouts per room type: `docs/research/rooms.md` "Studios".
+
 ## Sources
 
 UCalgary Design Standards:
@@ -177,6 +249,7 @@ UCalgary Design Standards:
 - Index: https://ucalgary.ca/facilities/services/standards/design
 
 Photos (reference only, none copied into the repo):
+- UCalgary Classroom Search Tool, room photos and furniture definitions (University of Calgary, Calendar and Scheduling Services): https://ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool, https://ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/definitions
 - Social Sciences hallway: https://commons.wikimedia.org/wiki/File:Social_Science_Hallway_of_the_University_of_Calgary.jpg
 - MacEwan Student Centre, SU entrance: https://commons.wikimedia.org/wiki/File:Students_Union_University_of_Calgary_Offices.jpg
 - MacEwan Student Centre atrium: https://commons.wikimedia.org/wiki/File:Goddess_of_Democracy_inside_of_the_University_of_Calgary_in_Calgary,_Canada.jpg
@@ -191,6 +264,16 @@ Photos (reference only, none copied into the repo):
 - MacKimmie Complex (DIALOG): https://dialogdesign.ca/projects/university-of-calgary-mackimmie-complex-2/
 - Mathison Hall: https://educationsnapshots.com/projects/383472/university-of-calgarys-haskayne-school-of-business-mathison-hall/
 - ICT stairs (exterior only): https://tboake.com/sustain_casestudies/ICT_gallery.html
+
+Lab and studio photos (reference only, none copied into the repo; full list with credits in `docs/research/rooms.md`):
+- ABB power lab (Dina Gizatulina / University of Calgary): https://ucalgary.ca/news/schulich-lab-gets-upgrade-abb-canada-donation
+- EEEL chemistry labs ((c) Tom Arban via ArchDaily): https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will
+- IAML AB 659 (University of Calgary, Integrated Arts Media Labs): https://wpsites.ucalgary.ca/iaml/facilities/
+- Computer lab, generic (Chamott50, CC BY-SA 4.0): https://commons.wikimedia.org/wiki/File:Arthur_Kroeger_College_Lab_Carleton.jpg
+- Dance rooms (University of Calgary, SCPA): https://arts.ucalgary.ca/creative-performing-arts/current-students/undergraduate-music/room-bookings
+- Painting studio (University of Calgary, Department of Art & Art History): https://arts.ucalgary.ca/node/817
+- Practice rooms, generic (University of Toronto, Faculty of Music): https://music.utoronto.ca/student-resources/student-spaces/practice-rooms
+- Practice rooms, generic (University of Manitoba, Desautels Faculty of Music): https://umanitoba.ca/music/facilities
 
 Code and standards:
 - Exit pictogram (NBC/ISO 7010 extract): https://tnb.ca.abb.com/en3/brands/emergi-lite/files/EL_NBC%20BUILDING%20CODE_EN.pdf

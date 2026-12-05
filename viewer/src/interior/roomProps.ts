@@ -12,7 +12,11 @@ import { BOOK_SIZE } from "./bookstoreProps.ts";
 export const CAP = { stall: 6, basin: 4 };
 /** Instanced campus-wide, not per CELL square: a few thousand light instances for one draw call per model. The bookstore's
  * fixtures all stand in one room. */
-export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill", ...Object.keys(BOOK_SIZE)]);
+export const ROOM_MODELS = new Set(["stall", "toilet", "basin", "refill", ...Object.keys(BOOK_SIZE),
+  // furniture of rooms by their use (roomUse/), thousands of chairs and tables across the campus
+  "rm_table2", "rm_chair", "rm_exam", "rm_counter", "rm_podium", "rm_screen", "rm_board", "rm_blackboard", "rm_boardtable",
+  "rm_labbench", "rm_island", "rm_fumehood", "rm_stool", "rm_pcdesk", "rm_mmstation",
+  "rm_upright", "rm_grand", "rm_stand", "rm_barre", "rm_mirror", "rm_easel", "rm_partition", "rm_worktable", "rm_drafting"]);
 /** Footprint [across, deep] of each model, m. */
 export const SIZE = { stall: [0.9, 1.45], toilet: [0.45, 0.7], basin: [0.75, 0.5], refill: [0.45, 0.37],
   stool_table: [1.7, 1.7], cafe_table: [0.7, 1.7], high_table: [0.7, 1.7], steel_counter: [2.4, 0.7], planter: [1.6, 0.8], palm: [1.6, 0.8], indoor_tree: [1.6, 0.8] };
@@ -26,7 +30,7 @@ const WALK = 0.3; // m, either side of a walking line of the graph
 const SNAP = 4; // m, a refill station farther from every wall than this is not placed
 
 /** A footprint: centre, local +z = unit (ux, uz) (the front), local x = (uz, -ux), half sizes. */
-interface Rect { x: number; z: number; ux: number; uz: number; hw: number; hd: number }
+export interface Rect { x: number; z: number; ux: number; uz: number; hw: number; hd: number }
 export interface Water { floorId: string | null; x: number; z: number; floorConfirmed: boolean }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -39,24 +43,24 @@ export function gap([px, pz]: Point, r: Rect) {
 }
 
 /** Whether two footprints overlap by more than a centimetre (separating axes). */
-function overlap(p: Rect, q: Rect) {
+export function overlap(p: Rect, q: Rect) {
   const reach = (r: Rect, ax: number, az: number) => r.hw * Math.abs(r.uz * ax - r.ux * az) + r.hd * Math.abs(r.ux * ax + r.uz * az);
   return [[p.ux, p.uz], [p.uz, -p.ux], [q.ux, q.uz], [q.uz, -q.ux]]
     .every(([ax, az]) => Math.abs((q.x - p.x) * ax + (q.z - p.z) * az) < reach(p, ax, az) + reach(q, ax, az) - 0.01);
 }
 
 /** Points every 0.1 m along a to b. */
-function along(a: Point, b: Point): Point[] {
+export function along(a: Point, b: Point): Point[] {
   const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1));
   return Array.from({ length: n + 1 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]);
 }
 
 /** No wall of the room runs through the footprint, and it is on the room's side. */
-const clear = (r: Rect, poly: Point[], walls: Point[]) =>
+export const clear = (r: Rect, poly: Point[], walls: Point[]) =>
   inside([r.x, r.z], poly) && !walls.some((p) => gap(p, { ...r, hw: r.hw - 0.02, hd: r.hd - 0.02 }) === 0);
 
 /** Footprints in a straight line, evenly spaced, as one prop each run. */
-function runs(model: string, rects: Rect[], step: number): Prop[] {
+export function runs(model: string, rects: Rect[], step: number): Prop[] {
   const groups: Rect[][] = [];
   for (const r of rects) {
     const g = groups.at(-1), l = g?.at(-1);
@@ -70,16 +74,29 @@ function runs(model: string, rects: Rect[], step: number): Prop[] {
   });
 }
 
-export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, water: Water[], taken: Prop[] = []): Prop[] {
-  const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
-    const poly = s.polygon.map((p) => toWorld(x, p[0], p[1]));
-    return { s, poly, a: area(poly) };
-  });
+/** What furniture on a floor keeps clear of: its doors, walking lines (graph edges) and pillars. */
+export function obstacles(floor: Floor, graph: NavGraph | null, taken: Prop[]) {
   const nodes = new Map(graph?.nodes.filter((n) => n.floorId === floor.id).map((n) => [n.id, n]));
   const doors = [...nodes.values()].filter((n) => n.kind === "door" || n.kind === "exit").map((n) => n.point);
   const edges = (graph?.edges ?? []).filter((e) => nodes.has(e.from) && nodes.has(e.to));
   const line = (es: typeof edges) => es.flatMap((e) => along(nodes.get(e.from)!.point, nodes.get(e.to)!.point));
   const pillars: Rect[] = taken.flatMap((p) => (p.kind === "pillar" ? [{ x: p.x, z: p.z, ux: Math.sin(p.rot), uz: Math.cos(p.rot), hw: p.w! / 2, hd: p.d! / 2 }] : []));
+  /** Whether free-standing furniture fits in space `id` (outline poly): off its walls by `off`, its doors, walking lines and pillars. */
+  const standing = (id: string, poly: Point[]) => {
+    const walls = poly.flatMap((p, i) => along(p, poly[(i + 1) % poly.length]));
+    const routes = line(edges.filter((e) => e.from === id || e.to === id));
+    return (r: Rect, off = 0, walk = true) => clear({ ...r, hw: r.hw + off, hd: r.hd + off }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
+      && !(walk && routes.some((o) => gap(o, r) < WALK)) && !pillars.some((o) => overlap(r, o));
+  };
+  return { nodes, doors, edges, line, pillars, standing };
+}
+
+export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, water: Water[], taken: Prop[] = []): Prop[] {
+  const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
+    const poly = s.polygon.map((p) => toWorld(x, p[0], p[1]));
+    return { s, poly, a: area(poly) };
+  });
+  const { doors, edges, line, pillars, standing: fitsIn } = obstacles(floor, graph, taken);
   const out: Prop[] = [];
 
   const washroom = ({ poly, a, s }: (typeof spaces)[number]) => {
@@ -127,10 +144,8 @@ export function roomProps(floor: Floor, x: Xform, graph: NavGraph | null, water:
 
   /** Whether free-standing furniture fits in the room: off its walls by `off`, its doors, walking lines and pillars. */
   const standing = ({ s, poly }: (typeof spaces)[number], off: number, walk = true) => {
-    const walls = poly.flatMap((p, i) => along(p, poly[(i + 1) % poly.length]));
-    const routes = line(edges.filter((e) => e.from === s.id || e.to === s.id));
-    return (r: Rect) => clear({ ...r, hw: r.hw + off, hd: r.hd + off }, poly, walls) && !doors.some((o) => gap(o, r) < DOOR_CLEAR)
-      && !(walk && routes.some((o) => gap(o, r) < WALK)) && !pillars.some((o) => overlap(r, o));
+    const fits = fitsIn(s.id, poly);
+    return (r: Rect) => fits(r, off, walk);
   };
 
   /** Each spot as photographed, left out if the plan has a wall, door, walking line or pillar there. */

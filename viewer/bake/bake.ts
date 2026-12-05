@@ -18,6 +18,8 @@ import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from ".
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
+import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
+import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { interiorInfos } from "./interiorModels.ts";
 
@@ -97,6 +99,12 @@ if (bad.length) throw new Error(`data/interiors:\n${bad.join("\n")}`);
 const authored = Object.values(interiors).flatMap((f) => f.places);
 // bottle refill stations: data/amenities.json from scripts/fetch_amenities.py
 const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.json").water : [];
+// room uses (Astra room types, capacities, Classroom Search Tool desk types): local-only, from scripts/astra_rooms.py; without
+// it no room is furnished by use
+const USES = new URL("../../local/astra/rooms.json", import.meta.url).pathname;
+const roomUses: Record<string, RoomUse> = existsSync(USES) ? JSON.parse(readFileSync(USES, "utf8")) : {};
+const furnished: Record<string, number> = {}, missing = new Map<string, number>();
+let useProps = 0;
 
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
@@ -129,6 +137,18 @@ for (const b of entries) {
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
     const p = x ? [...floorProps(floor, x, graph, x.y === 0), ...placeProps(floor, x, graph, places), ...own.props] : [];
     if (x) p.push(...roomProps(floor, x, graph, water, p));
+    if (x) {
+      const u = roomUseProps(floor, x, graph, (label) => {
+        const r = roomUses[`${b.id} ${label.toUpperCase()}`];
+        return r && { ...r, building: b.id };
+      }, p);
+      for (const k of u.uses) furnished[k] = (furnished[k] ?? 0) + 1;
+      // a glb not built yet would fail the viewer's whole prop load: leave its props out until it is
+      for (const q of u.props) {
+        if (q.kind === "item" && !models.has(q.model)) missing.set(q.model, (missing.get(q.model) ?? 0) + 1);
+        else p.push(q), useProps++;
+      }
+    }
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
@@ -136,6 +156,8 @@ for (const b of entries) {
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
+console.log("rooms furnished by use:", Object.keys(roomUses).length ? furnished : "none (no local/astra/rooms.json)", useProps, "props");
+if (missing.size) console.warn("WARNING room-use props left out, no glb in models/_interior yet:", Object.fromEntries(missing));
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
