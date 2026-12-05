@@ -219,7 +219,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       if (!r || r.busy) return;
       const { i, p } = w.track.at(w.s);
       // at least one edge, even when the next node is farther than AVOID_M
-      for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) avoid.add(w.nodes[k].id);
+      const ids = new Set<string>();
+      for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) ids.add(w.nodes[k].id.split("~")[0]);
+      // the walk is the smoothed path (smooth.ts), which skips graph nodes: avoid every graph node of the route over that stretch
+      const raw = ways[chosen]?.o.nodes ?? [], at = raw.flatMap((n, k) => (ids.has(n.id) ? [k] : []));
+      for (let k = at[0] ?? 0; k <= (at[at.length - 1] ?? -1); k++) avoid.add(raw[k].id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
       routeTo(w.s < 1 ? r.from : { kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, r.to, false);
     },
