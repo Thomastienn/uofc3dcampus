@@ -52,6 +52,10 @@ void main() {
   vec3 p = d * 300.0, cell = floor(p);
   float star = step(0.9975, hash13(cell)) * smoothstep(0.3, 0.05, length(p - cell - 0.5)) * (0.35 + 0.65 * hash13(cell + 17.0));
   c += stars * star * (1.0 - cloud) * smoothstep(0.08, 0.3, d.y) * vec3(0.85, 0.9, 1.0);
+  // from high up the horizon hazes over, as a map's horizon fog does: the fogged land's edge, the sky just over it and (below)
+  // the Rockies melt into the haze, so nothing floats over the gap past the map; none below 150 m
+  float far = smoothstep(150.0, 500.0, lift);
+  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, far * smoothstep(0.02 + 0.06 * far, 0.0, d.y));
   // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
   vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
   // both are painted for an eye on campus ground. From lift m up the Rockies dip atan(lift / D) lower; downtown, 6 km off, would
@@ -60,7 +64,7 @@ void main() {
   vec2 ru = (rb - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
   if (ru == clamp(ru, 0.0, 1.0)) {
     vec4 h = textureLod(rockies, ru, 0.0);
-    c = mix(c, land(h, rb.y, toward, c), h.a);
+    c = mix(c, land(h, rb.y, toward, c), h.a * (1.0 - 0.65 * far)); // a third left from 500 m: pale, far off
   }
   vec2 hu = (be - vec2(${STRIP.b0}.0, ${STRIP.e0}.0)) / vec2(${STRIP.b1 - STRIP.b0}.0, ${STRIP.e1 - STRIP.e0}.0);
   if (hu == clamp(hu, 0.0, 1.0)) {
