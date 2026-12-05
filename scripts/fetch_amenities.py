@@ -3,6 +3,8 @@
 Usage: python3 scripts/fetch_amenities.py
 
 - allGender: the Students' Union guide below, matched to Space.label in data/<b>.json. Unmatched rooms are left out.
+- gendered: men's and women's washrooms from UCalgary ArcGIS layers (the Engineering floor maps, the Map For All
+  washroom points) and OpenStreetMap. Their gender-neutral rooms join allGender. Covers few washrooms: no source lists all.
 - water: bottle refill stations from the UCalgary sustainability map (Google My Maps KML) plus OSM drinking water,
   inside the main campus grounds (no source maps one on the other campuses), in world metres (build_layout.to_world). floorId is the ground floor of the building
   the point stands in (floorConfirmed false), or the OSM level:ref floor when that maps to exactly one floor.
@@ -13,6 +15,7 @@ import json
 import math
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -46,10 +49,24 @@ ALL_GENDER = [
     ("SH", "294W"), ("SH", "393W"), ("SS", "135W"),
     ("HMRB", "G11W"), ("HMRB", "G21W"), ("HSC", "1496W"), ("HSC", "1497W"), ("HSC", "G313W"),
 ]
+ENGINEERING = "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Engineering_0{}/FeatureServer/0/query"
+MAP_FOR_ALL = "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Washrooms/FeatureServer/0/query"
+GENDER = {"WC MEN": "men", "WC WOMEN": "women", "WC EVERYONE": "all", "Men": "men", "Women": "women", "Gender-Neutral": "all"}
+# Men's and women's washrooms in OSM, which has no room numbers: each node placed on our floor plans and given the nearest
+# washroom space (local/washroom-gender/near.py, not committed). ES, HNSC within 6 m; DC nodes have no level, basement assumed.
+OSM_GENDERED = [("ES", "163W", "men"), ("ES", "161W", "women"), ("HNSC", "111W", "men"), ("HNSC", "117W", "women"),
+                ("DC", "11W", "men"), ("DC", "13W", "women"), ("MH", "208W", "women")]
 MICROWAVE = [{"b": "MSC", "note": "Exact spot not listed"}, {"b": "ICT", "note": "Exact spot not listed"}]
 CREDITS = [
     {"what": "All-gender washrooms", "source": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",
      "url": GUIDE},
+    {"what": "Men's and women's washrooms, Engineering",
+     "source": "University of Calgary: Engineering floor maps (ArcGIS)",
+     "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder"},
+    {"what": "Men's and women's washrooms", "source": "UCalgary Map For All: Washrooms layer",
+     "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e"},
+    {"what": "Men's and women's washrooms", "source": "© OpenStreetMap contributors, ODbL",
+     "url": "https://www.openstreetmap.org/copyright"},
     {"what": "Bottle refill stations", "source": "University of Calgary Sustainability: Interactive Campus Map",
      "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"},
     {"what": "Drinking water", "source": "© OpenStreetMap contributors, ODbL", "url": "https://www.openstreetmap.org/copyright"},
@@ -60,12 +77,38 @@ KML_NS = "{http://www.opengis.net/kml/2.2}"
 
 def match_room(b, room, spaces):
     """(b, printed room) + [(floor id, Space)] of building b -> its Space.label, or None.
-    Tries the label as printed, then without the building prefix; the label must name one space only."""
-    for label in dict.fromkeys([room, re.sub(f"^{b}", "", room)]):
+    Tries the label as printed, then without the building prefix, then without its block letter (CHE "E101W");
+    the label must name one space only."""
+    for label in dict.fromkeys([room, re.sub(f"^{b}", "", room), re.sub(f"^{b[-1]}(?=\\d)", "", room)]):
         hits = [s for _, s in spaces if s["label"] == label]
         if len(hits) == 1:
             return label
     return None
+
+
+def arcgis(url, where, **params):
+    """ArcGIS FeatureServer layer query URL -> its features."""
+    q = urllib.parse.urlencode({"where": where, "outFields": "*", "f": "json", **params})
+    req = urllib.request.Request(f"{url}?{q}", headers={"User-Agent": "campus-floorplan-layout"})
+    return json.loads(urllib.request.urlopen(req, timeout=60).read())["features"]
+
+
+def layer_washrooms(shapes):
+    """Building shapes (footprints) -> [(b, printed room, gender)] from the Engineering floor layers (floors 1 and 2
+    only) and the Map For All points, whose building is the one the point stands in."""
+    out = []
+    for n in (1, 2):
+        for f in arcgis(ENGINEERING.format(n), "Category='Washrooms'", returnGeometry="false"):
+            a = f["attributes"]  # values end in a stray \r; the category also holds unnumbered shafts
+            if (a["RoomFunctionality"] or "").startswith("WC"):
+                out.append((a["Block_Code"], a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()]))
+    for f in arcgis(MAP_FOR_ALL, "1=1", outSR=4326):
+        (x, z), = to_world([[f["geometry"]["y"], f["geometry"]["x"]]])
+        b, a = building_at(x, z, shapes), f["attributes"]
+        if b is None:
+            print(f"  Map For All {a['Description']}: in no building")
+        out += [(b, r.strip(), GENDER[a["Gender"]]) for r in a["Description"].split(",")] if b else []
+    return out
 
 
 def refill_placemarks(kml):
@@ -149,8 +192,9 @@ def water_point(name, lat, lon, source, level_ref, shapes):
 
 def main():
     campus = json.loads((DATA / "campus.json").read_text())["buildings"]
-    all_gender, missed = [], []
-    for b, room in ALL_GENDER:
+    shapes = footprints(campus)
+    gender, missed = {}, []  # (b, label) -> "all" | "men" | "women"; the SU guide first, so it wins a disagreement
+    for b, room, g in [(b, r, "all") for b, r in ALL_GENDER] + OSM_GENDERED + layer_washrooms(shapes):
         spaces = [(f["id"], s) for f in json.loads((DATA / f"{b}.json").read_text())["floors"] for s in f["spaces"]]
         label = match_room(b, room, spaces)
         if label is None:
@@ -159,22 +203,24 @@ def main():
         kind = next(s["kind"] for _, s in spaces if s["label"] == label)
         if kind != "washroom":
             print(f"  {b} {label}: kind {kind}, not washroom")
-        all_gender.append({"b": b, "room": label})
+        if gender.setdefault((b, label), g) != g:
+            print(f"  {b} {label}: {g} disagrees with {gender[(b, label)]}, kept")
+    all_gender = [{"b": b, "room": r} for (b, r), g in gender.items() if g == "all"]
+    gendered = [{"b": b, "room": r, "gender": g} for (b, r), g in gender.items() if g != "all"]
 
     elements = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;map_to_area->.c;"
                         "(node[amenity=drinking_water](area.c);node[man_made=water_tap][drinking_water=yes](area.c););out;")
     grounds = Polygon([(p["lon"], p["lat"]) for e in elements if e["type"] == "way" for p in e["geometry"]])
     req = urllib.request.Request(KML, headers={"User-Agent": "campus-floorplan-layout"})
     kml = urllib.request.urlopen(req, timeout=60).read()
-    shapes = footprints(campus)
     raw = [("Bottle refill station", la, lo, "ucalgary", None) for _, la, lo in refill_placemarks(kml)]
     raw += [(n, la, lo, "osm", ref) for e in elements if e["type"] == "node" for n, la, lo, ref in [osm_water(e)]]
     inside = [r for r in raw if grounds.contains(Point(r[2], r[1]))]
     water = dedupe([water_point(n, la, lo, src, ref, shapes) for n, la, lo, src, ref in inside])
 
-    doc = {"formatVersion": 1, "credits": CREDITS, "allGender": all_gender, "water": water, "microwave": MICROWAVE}
+    doc = {"formatVersion": 1, "credits": CREDITS, "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-    print(f"all-gender: {len(all_gender)} matched, {len(missed)} unmatched: {', '.join(missed)}")
+    print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")
     print(f"water: {len(raw)} fetched, {len(raw) - len(inside)} off campus, {len(inside) - len(water)} duplicates, "
           f"{len(water)} kept ({sum(w['source'] == 'osm' for w in water)} osm), "
           f"{sum(w['floorId'] is not None for w in water)} in a building, {sum(w['floorConfirmed'] for w in water)} floor confirmed")

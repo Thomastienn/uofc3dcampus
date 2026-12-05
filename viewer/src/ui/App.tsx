@@ -21,6 +21,7 @@ import { SettingsScreen } from "./Settings";
 import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
+import { OfflineNotice } from "../offline/OfflineUI";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -87,6 +88,7 @@ export function App() {
       <VStack gap={2} className="ui-left">
         <SearchBar s={s} onSettings={() => setSettings(true)} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
+        <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}

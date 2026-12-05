@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allGenderSet, nearest, washroomNote, waterRef, type Amenities } from "./amenities.ts";
+import { nearest, washroomNote, washroomNotes, waterRef, type Amenities } from "./amenities.ts";
 
 test("nearest sorts by straight-line distance and caps the list", () => {
   const pts: [number, number][] = [[30, 40], [0, 1], [3, 4], [100, 0]];
@@ -11,14 +11,17 @@ test("nearest sorts by straight-line distance and caps the list", () => {
 const a: Amenities = {
   formatVersion: 1, credits: [], microwave: [],
   allGender: [{ b: "MSC", room: "188W" }],
+  gendered: [{ b: "ES", room: "163W", gender: "men" }, { b: "ES", room: "161W", gender: "women" }, { b: "MSC", room: "188W", gender: "men" }],
   water: [],
 };
 
-test("washroomNote says all-gender only when listed, never men's or women's", () => {
-  const ag = allGenderSet(a);
-  assert.equal(washroomNote(ag, "MSC", "188W"), "All-gender washroom");
-  assert.equal(washroomNote(ag, "MSC", "188"), "Washroom · gender not listed");
-  assert.equal(washroomNote(allGenderSet(null), "MSC", "188W"), "Washroom · gender not listed");
+test("washroomNote gives only the listed gender, all-gender winning a clash", () => {
+  const n = washroomNotes(a);
+  assert.equal(washroomNote(n, "MSC", "188W"), "All-gender washroom");
+  assert.equal(washroomNote(n, "ES", "163W"), "Men's washroom");
+  assert.equal(washroomNote(n, "ES", "161W"), "Women's washroom");
+  assert.equal(washroomNote(n, "MSC", "188"), "Washroom · gender not listed");
+  assert.equal(washroomNote(washroomNotes(null), "MSC", "188W"), "Washroom · gender not listed");
 });
 
 test("waterRef: floor, unconfirmed floor, outdoors", () => {

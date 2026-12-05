@@ -10,6 +10,7 @@ export interface Amenities {
   formatVersion: 1;
   credits: Credit[];
   allGender: { b: string; room: string }[];
+  gendered: { b: string; room: string; gender: "men" | "women" }[];
   water: { name: string; floorId: string | null; x: number; z: number; floorConfirmed: boolean; source: string }[];
   microwave: { b: string; note: string }[];
 }
@@ -30,11 +31,14 @@ export function nearest<T>(items: T[], at: [number, number], xz: (t: T) => [numb
   }).sort((a, b) => a[1] - b[1]).slice(0, n);
 }
 
-/** "<building> <room>" keys of the all-gender washrooms. */
-export const allGenderSet = (a: Amenities | null) => new Set(a?.allGender.map((r) => `${r.b} ${r.room}`));
-/** All-gender only when the list names it; men's or women's is never guessed (no data). */
-export const washroomNote = (allGender: Set<string>, b: string, room: string) =>
-  allGender.has(`${b} ${room}`) ? "All-gender washroom" : "Washroom · gender not listed";
+/** "<building> <room>" -> its washroom note, for the washrooms a source names; all-gender wins a clash. */
+export const washroomNotes = (a: Amenities | null) => new Map([
+  ...(a?.gendered ?? []).map((r) => [`${r.b} ${r.room}`, r.gender === "men" ? "Men's washroom" : "Women's washroom"] as const),
+  ...(a?.allGender ?? []).map((r) => [`${r.b} ${r.room}`, "All-gender washroom"] as const),
+]);
+/** The note a source gives; never guessed (most washrooms have no data). */
+export const washroomNote = (notes: Map<string, string>, b: string, room: string) =>
+  notes.get(`${b} ${room}`) ?? "Washroom · gender not listed";
 /** Distance for a result's description. */
 export const away = (m: number) => ` · ${Math.round(m)} m`;
 

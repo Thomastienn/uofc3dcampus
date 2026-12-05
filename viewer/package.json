@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts && vite",
-    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/bakeRaster.ts && node bake/models.ts && vite build",
+    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/bakeRaster.ts && node bake/models.ts && vite build && node bake/offline.ts",
     "bake": "node bake/bake.ts && node bake/bakeRaster.ts",
     "models": "node bake/models.ts",
     "phone": "npm run build && vite preview --host --mode phone",

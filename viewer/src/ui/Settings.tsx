@@ -23,6 +23,7 @@ import { CAMPUSES } from "../campus/sites";
 import { MODEL_KINDS } from "./models";
 import { CLOCK_KINDS } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
+import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 
 const LAYERS: [Layer, string][] = [
   ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["textures", "Textures"],
@@ -56,6 +57,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
+      </Section>
+      <Section title="Offline">
+        <OfflineSettings o={s.offline} />
       </Section>
       <Section title="Map key">
         {Object.values(MAP_KINDS).map((k) => (
@@ -117,6 +121,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {s.gfx && <Text type="supporting" color="secondary" hasTabularNumbers>{`Graphics: ${s.gfx}`}</Text>}
         <Button label="Go to next bus (B)" onClick={() => (actions.nextBus(), onClose())} />
         <Button label="Go to next animal (N)" onClick={() => (actions.nextAnimal(), onClose())} />
+        <OfflineDev o={s.offline} />
       </Section>,
   };
   const body = (

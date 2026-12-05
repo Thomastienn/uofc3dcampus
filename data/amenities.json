@@ -7,6 +7,21 @@
    "url": "https://su.ucalgary.ca/wp-content/uploads/2025/11/2025-2026-Gender-Inclusive-Washroom-Guide.pdf"
   },
   {
+   "what": "Men's and women's washrooms, Engineering",
+   "source": "University of Calgary: Engineering floor maps (ArcGIS)",
+   "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder"
+  },
+  {
+   "what": "Men's and women's washrooms",
+   "source": "UCalgary Map For All: Washrooms layer",
+   "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e"
+  },
+  {
+   "what": "Men's and women's washrooms",
+   "source": "© OpenStreetMap contributors, ODbL",
+   "url": "https://www.openstreetmap.org/copyright"
+  },
+  {
    "what": "Bottle refill stations",
    "source": "University of Calgary Sustainability: Interactive Campus Map",
    "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"
@@ -162,6 +177,260 @@
   {
    "b": "HSC",
    "room": "1496W"
+  },
+  {
+   "b": "ENA",
+   "room": "114W"
+  },
+  {
+   "b": "MSC",
+   "room": "487W"
+  },
+  {
+   "b": "MSC",
+   "room": "489W"
+  },
+  {
+   "b": "PF",
+   "room": "1223W"
+  },
+  {
+   "b": "PF",
+   "room": "1245W"
+  },
+  {
+   "b": "PF",
+   "room": "2247W"
+  },
+  {
+   "b": "PF",
+   "room": "3229W"
+  },
+  {
+   "b": "EDT",
+   "room": "1303W"
+  }
+ ],
+ "gendered": [
+  {
+   "b": "ES",
+   "room": "163W",
+   "gender": "men"
+  },
+  {
+   "b": "ES",
+   "room": "161W",
+   "gender": "women"
+  },
+  {
+   "b": "HNSC",
+   "room": "111W",
+   "gender": "men"
+  },
+  {
+   "b": "HNSC",
+   "room": "117W",
+   "gender": "women"
+  },
+  {
+   "b": "DC",
+   "room": "11W",
+   "gender": "men"
+  },
+  {
+   "b": "DC",
+   "room": "13W",
+   "gender": "women"
+  },
+  {
+   "b": "MH",
+   "room": "208W",
+   "gender": "women"
+  },
+  {
+   "b": "ENA",
+   "room": "112W",
+   "gender": "men"
+  },
+  {
+   "b": "ENB",
+   "room": "109W",
+   "gender": "women"
+  },
+  {
+   "b": "ENB",
+   "room": "123W",
+   "gender": "men"
+  },
+  {
+   "b": "ENC",
+   "room": "121W",
+   "gender": "women"
+  },
+  {
+   "b": "ENE",
+   "room": "101W",
+   "gender": "women"
+  },
+  {
+   "b": "ENG",
+   "room": "132W",
+   "gender": "men"
+  },
+  {
+   "b": "ENG",
+   "room": "121W",
+   "gender": "women"
+  },
+  {
+   "b": "ENA",
+   "room": "212W",
+   "gender": "men"
+  },
+  {
+   "b": "ENA",
+   "room": "200W",
+   "gender": "men"
+  },
+  {
+   "b": "ENA",
+   "room": "214W",
+   "gender": "women"
+  },
+  {
+   "b": "ENB",
+   "room": "211W",
+   "gender": "women"
+  },
+  {
+   "b": "ENB",
+   "room": "209W",
+   "gender": "men"
+  },
+  {
+   "b": "END",
+   "room": "207W",
+   "gender": "men"
+  },
+  {
+   "b": "ENE",
+   "room": "200W",
+   "gender": "women"
+  },
+  {
+   "b": "ENE",
+   "room": "201W",
+   "gender": "men"
+  },
+  {
+   "b": "ENG",
+   "room": "232W",
+   "gender": "men"
+  },
+  {
+   "b": "ENG",
+   "room": "221W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "49W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "187W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "283W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "383W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "493W",
+   "gender": "women"
+  },
+  {
+   "b": "BI",
+   "room": "583W",
+   "gender": "women"
+  },
+  {
+   "b": "KNB",
+   "room": "153W",
+   "gender": "women"
+  },
+  {
+   "b": "KNA",
+   "room": "113W",
+   "gender": "women"
+  },
+  {
+   "b": "OO",
+   "room": "220W",
+   "gender": "women"
+  },
+  {
+   "b": "EDT",
+   "room": "201W",
+   "gender": "women"
+  },
+  {
+   "b": "EDT",
+   "room": "303W",
+   "gender": "women"
+  },
+  {
+   "b": "EDT",
+   "room": "703W",
+   "gender": "women"
+  },
+  {
+   "b": "EDT",
+   "room": "1003W",
+   "gender": "women"
+  },
+  {
+   "b": "EDT",
+   "room": "1103W",
+   "gender": "women"
+  },
+  {
+   "b": "CHE",
+   "room": "102W",
+   "gender": "women"
+  },
+  {
+   "b": "CHE",
+   "room": "101W",
+   "gender": "men"
+  },
+  {
+   "b": "CHC",
+   "room": "117W",
+   "gender": "women"
+  },
+  {
+   "b": "CHF",
+   "room": "107W",
+   "gender": "women"
+  },
+  {
+   "b": "TFDL",
+   "room": "151W",
+   "gender": "women"
+  },
+  {
+   "b": "TFDL",
+   "room": "251W",
+   "gender": "women"
   }
  ],
  "water": [
