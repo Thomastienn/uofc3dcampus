@@ -4,7 +4,7 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import type { NavGraph, NavNode } from "../../../schema/floorplan";
+import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Spot } from "../ui/store";
@@ -13,6 +13,8 @@ import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import { smooth } from "./smooth";
+import { climb } from "./climb";
+import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walk";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
@@ -40,6 +42,8 @@ interface RouteHooks {
   /** Fetch a building's floors (Built.fill, with the view's settings), for their walls. */
   fill(b: Built): Promise<void>;
   look(at: THREE.Vector3, dist: number, ms: number): void;
+  /** Each floor's stair props (interior/propMeshes.ts), for the route up their flights. */
+  stairs: Promise<(floorId: string) => BoxProp[]>;
 }
 
 export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
@@ -92,10 +96,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if (!opts.length) return say("No route between these places.");
     // the route's buildings' walls, to smooth its line by: their floors are needed for the walk anyway
     const blds = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)).filter((b) => !!b)));
-    await Promise.all([...blds].map((b) => hooks.fill(b).catch(() => undefined))); // without walls a floor keeps the graph's path
+    const [stairs] = await Promise.all([hooks.stairs.catch(() => () => []), // without props a stair keeps the straight hop
+      ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
     ways = opts.map((o, i) => {
-      const path = smooth(o.nodes, (id) => campus.floor(id)?.walls);
+      const path = climb(smooth(o.nodes, (id) => campus.floor(id)?.walls), stairs, (n) => campus.nodeY(n, 1), STOREY);
       const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
       scene.add(line);
       if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };

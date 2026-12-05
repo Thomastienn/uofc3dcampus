@@ -15,7 +15,7 @@ import { ROOM_MODELS } from "./roomProps";
 import { stairPieces } from "./stair";
 import { levelPieces } from "./steps";
 
-const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
+export const STOREY = 4; // m, stair rise at explode 1 (floor heights come from layout.json)
 const centredBox = new THREE.BoxGeometry(1, 1, 1);
 const unitBox = centredBox.clone().translate(0, 0.5, 0); // origin at the bottom centre
 const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
@@ -226,6 +226,8 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
 
   return {
     kit,
+    /** Each floor's stair props once props.json is in: route/climb.ts walks their flights. */
+    stairs: props.then((all) => (floorId: string) => (all[floorId] ?? []).filter((p): p is BoxProp => p.kind === "stair")),
     load: loadProps,
     /** Restack on the next frame. */
     restack: () => void (restack = true),

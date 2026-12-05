@@ -66,10 +66,15 @@ export function campusScene(ground: (x: number, z: number) => number) {
     floor: (floorId: string) => of(floorId)?.[1],
     /** World y of a floor at the current floor spacing. */
     y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode),
-    /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground. */
-    nodeY(n: NavNode, ex = explode) {
-      const bf = of(n.floorId);
-      return bf ? floorY(bf[0], bf[1], ex) : n.y ?? ground(n.point[0], n.point[1]);
+    /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground.
+     *  A route point partway up a stair (route/climb.ts `lift`): that share of the way to the floor it climbs to. */
+    nodeY(n: NavNode & { lift?: { floorId: string; t: number } }, ex = explode): number {
+      const at = (floorId: string) => {
+        const bf = of(floorId);
+        return bf ? floorY(bf[0], bf[1], ex) : n.y ?? ground(n.point[0], n.point[1]);
+      };
+      const y = at(n.floorId);
+      return n.lift ? y + (at(n.lift.floorId) - y) * n.lift.t : y;
     },
     resolve: (r: RoomRef) => resolve(built, r),
     setExplode(v: number) {

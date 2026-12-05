@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { stairPieces, type Piece } from "./stair.ts";
+import { stairPieces, stairWalk, type Piece } from "./stair.ts";
 
 const tops = (ps: Piece[]) => ps.filter((p) => p.part === "step").map((p) => p.y + p.h / 2);
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
@@ -41,4 +41,22 @@ test("flights from the plan override the width guess", () => {
   const landings = (ps: Piece[]) => ps.filter((p) => p.part === "landing").length;
   assert.equal(landings(stairPieces(1.8, 6, 4, 10, 2)), 2); // narrow, but the plan shows two flights
   assert.equal(tops(stairPieces(3, 6, 4, 10, 1)).length, 22); // in the switchback width range, but one flight: 23 risers
+});
+
+test("walk line climbs each flight over its own steps, floor to floor", () => {
+  for (const [w, d, treads] of [[2.9, 5.5, 11], [8, 8.4, undefined]] as const) {
+    const steps = stairPieces(w, d, 4, treads).filter((p) => p.part === "step"), pts = stairWalk(w, d, 4, treads);
+    assert.equal(pts[0][1], 0);
+    assert.equal(pts.at(-1)![1], 1);
+    // each rising leg: along the x of the steps under it, from the first step's foot to the last's top
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]];
+      if (a[1] === b[1]) continue;
+      const under = steps.filter((s) => near(s.x, a[0]) && s.y + s.h / 2 > a[1] * 4 && s.y + s.h / 2 <= b[1] * 4 + 1e-9);
+      assert.ok(under.length > 3, `leg ${i} over steps`);
+      const zs = under.map((s) => s.z);
+      assert.ok(near(Math.abs(a[2] - b[2]), Math.max(...zs) - Math.min(...zs) + under[0].d), `leg ${i} spans its flight`);
+      assert.ok(Math.sign(b[2] - a[2]) === Math.sign(zs.at(-1)! - zs[0]), `leg ${i} climbs the way the steps rise`);
+    }
+  }
 });
