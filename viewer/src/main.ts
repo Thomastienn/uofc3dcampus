@@ -43,6 +43,7 @@ import { clockChanged } from "./life/hooks";
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
+import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
 
 interface Layout {
@@ -448,6 +449,7 @@ if (dev)
     if (e.code === "KeyB") nextBus();
     if (e.code === "KeyN") nextAnimal();
   });
+startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 main().then(() => (boot.done(), st.measure()), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` })));

@@ -10,4 +10,5 @@ export const TIPS = [
   "Turn on Drone view in Settings to fly around campus with the keyboard.",
   "Settings has a Map key, layer switches, and graphics quality for slower phones.",
   "Search finds washrooms, water fountains and microwaves too.",
+  "Works offline: buildings you open are saved, and Settings can download the whole campus.",
 ];

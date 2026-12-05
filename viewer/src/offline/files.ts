@@ -1,0 +1,47 @@
+// What the offline cache holds and how one build's cache carries into the next. Shared by the service worker (sw.ts),
+// the page (offline.ts) and the build (bake/offline.ts), so no DOM, worker or node APIs here.
+
+/** One build's files: path -> [content hash, bytes on disk, bytes over the wire]. bake/offline.ts writes it as /offline.json. */
+export interface Manifest {
+  version: string;
+  files: Record<string, [hash: string, size: number, wire: number]>;
+}
+
+export const MANIFEST = "/offline.json";
+export const PREFIX = "campus-";
+export const cacheName = (version: string) => PREFIX + version;
+
+/** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
+export const ROOT = ["/index.html", "/campus.json", "/layout.json", "/terrain.json", "/amenities.json", "/places.json", "/models.json", "/osm.json", "/props.json"];
+/** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
+const DIRS = /^\/(assets|bin|floors|graph|floor_png|images|interiors|models)\//;
+
+/** A built file the offline cache manages: anything else goes to the network as before. */
+export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
+
+/** Saved at install, so any build opens offline: the page, its code, and the map and campus every visit loads. */
+export const shell = (m: Manifest) => Object.keys(m.files).filter((p) => ROOT.includes(p) || /^\/(assets|bin)\//.test(p));
+
+/** A new build's cache from the last one's: unchanged files are copied, changed ones fetched again, gone ones dropped. */
+export function carryOver(old: Manifest, now: Manifest, saved: string[]) {
+  const copy: string[] = [], refetch: string[] = [];
+  for (const p of saved) {
+    const n = now.files[p];
+    if (!n) continue;
+    (old.files[p]?.[0] === n[0] ? copy : refetch).push(p);
+  }
+  return { copy, refetch };
+}
+
+/** What is saved: buildings with a floor plan, bytes on disk, and the files and wire bytes left for the whole campus. */
+export function stats(m: Manifest, saved: string[]) {
+  const have = new Set(saved);
+  const buildings = new Set(saved.map((p) => /^\/floors\/([^/]+)\//.exec(p)?.[1]).filter(Boolean)).size;
+  let bytes = 0, left = 0;
+  const todo: string[] = [];
+  for (const [p, [, size, wire]] of Object.entries(m.files)) {
+    if (have.has(p)) bytes += size;
+    else (todo.push(p), (left += wire));
+  }
+  return { buildings, bytes, left, todo };
+}
