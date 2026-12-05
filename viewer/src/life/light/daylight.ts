@@ -69,7 +69,7 @@ export function timeOfDay(st: Stage) {
     dome.u.glow.value.copy(GLOW).multiplyScalar(p.gold);
     dome.u.sunDir.value.copy(real);
     dome.u.stars.value = 1 - p.day;
-    dome.u.snowLine.value = 0.75 - 0.47 * bare(date); // the Rockies stay white from about when the leaves fall to when they come back
+    dome.u.snowLine.value = 0.75 - 0.4 * bare(date); // the Rockies stay white from about when the leaves fall to when they come back
     bake(real, REBAKE); // below the horizon Preetham's sky goes dark, so night reflections do too
     st.redraw();
   }

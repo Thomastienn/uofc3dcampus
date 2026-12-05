@@ -22,14 +22,15 @@ uniform vec3 tintH, tintTop, glow, sunDir;
 uniform float stars, snowLine;
 varying vec3 vDir;
 float hash13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-/** A horizon texel (horizon.ts) coloured: rock blue-grey by tone, snow above the snow line, hazed with distance and lower down,
- *  lit like the horizon, a silhouette at night, warm on the faces away from a low sun's glare (alpenglow on snow). */
-vec3 land(vec4 h, float e, float toward) {
+/** A horizon texel (horizon.ts) coloured: rock blue-grey and snow (above the snow line) by tone, hazed with distance, lit like
+ *  the horizon, a silhouette at night, warm on the faces away from a low sun's glare (alpenglow on snow); low down it fades
+ *  into the sky behind it, so the foothills' foot leaves no seam. */
+vec3 land(vec4 h, float e, float toward, vec3 sky) {
   float snow = smoothstep(snowLine, snowLine + 0.04, h.g + 0.12 * (h.r - 0.5));
-  vec3 o = mix(mix(vec3(0.10, 0.13, 0.20), vec3(0.30, 0.36, 0.46), h.r), vec3(0.95, 0.96, 0.98), snow);
-  vec3 haze = pow(vec3(0.933, 0.945, 0.957), vec3(2.2));
-  o = mix(o, haze, clamp(h.b + (1.0 - h.b) * smoothstep(0.5, -0.1, e), 0.0, 1.0));
-  return o * tintH * (1.0 - 0.45 * stars) + glow * (1.0 - toward) * (0.08 + 0.3 * snow);
+  vec3 o = mix(mix(vec3(0.10, 0.13, 0.20), vec3(0.30, 0.36, 0.46), h.r), mix(vec3(0.5, 0.56, 0.68), vec3(0.95, 0.96, 0.98), h.r), snow);
+  o = mix(o, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)), h.b);
+  o = o * tintH * (1.0 - 0.45 * stars) + glow * (1.0 - toward) * (0.08 + 0.3 * snow);
+  return mix(o, sky, smoothstep(0.5, -0.1, e));
 }
 void main() {
   vec3 d = normalize(vDir);
@@ -54,12 +55,12 @@ void main() {
   vec2 ru = (be - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
   if (ru == clamp(ru, 0.0, 1.0)) {
     vec4 h = textureLod(rockies, ru, 0.0);
-    c = mix(c, land(h, be.y, toward), h.a);
+    c = mix(c, land(h, be.y, toward, c), h.a);
   }
   vec2 hu = (be - vec2(${STRIP.b0}.0, ${STRIP.e0}.0)) / vec2(${STRIP.b1 - STRIP.b0}.0, ${STRIP.e1 - STRIP.e0}.0);
   if (hu == clamp(hu, 0.0, 1.0)) {
     vec4 h = textureLod(horizon, hu, 0.0);
-    vec3 o = land(h, be.y, toward);
+    vec3 o = land(h, be.y, toward, c);
     // a few lit windows at night, ~0.1 x 0.05 degree cells
     vec2 w = floor(be / vec2(0.09, 0.05));
     o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);

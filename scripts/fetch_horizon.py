@@ -9,7 +9,7 @@ A panorama rendered by ray marching the DEM from campus: one ray per texel (2 x 
 across (clockwise from north), elevations E0..E1 degrees down the rows (top row E1), terrain from NEAR to FAR km only, so
 the city's own hills do not hide the view the map camera has. Earth curve less refraction. The texels are data for the
 shader, not colours: r: hillshade (0 shade .. 1 lit), g: altitude for the snow line (0 at 1000 m .. 1 at 3600 m),
-b: distance haze (horizon.ts's formula), a: coverage.
+b: distance haze, a: coverage.
 """
 
 from pathlib import Path
@@ -74,11 +74,11 @@ def main():
         e = np.degrees(np.arctan((alt - EYE - (1 - K) * (km * 1e3) ** 2 / (2 * R)) / (km * 1e3)))
         top = np.maximum.accumulate(e, axis=1)  # a ray at elevation r first meets the ground where this reaches r
         hit = np.array([np.searchsorted(m, rows) for m in top])  # (columns, rows); len(km) = no hit
-        ok = hit < len(km)
+        ok = (hit > 0) & (hit < len(km))  # 0: the ground at NEAR, a cut, not a ridge; the map's fogged land shows there
         i = np.minimum(hit, len(km) - 1)
         k = km[i]
         g = np.clip((alt[np.arange(len(b))[:, None], i] - 1000) / 2600, 0, 1)
-        texel = np.stack([shade[np.arange(len(b))[:, None], i], g, np.minimum(0.85, 0.2 + k / 250), np.ones_like(k)], -1) * ok[..., None]
+        texel = np.stack([shade[np.arange(len(b))[:, None], i], g, np.minimum(0.85, 0.3 + k / 300), np.ones_like(k)], -1) * ok[..., None]
         # 2 x 2 rays per texel, premultiplied by coverage
         texel = texel.reshape(len(b) // 2, 2, H, 2, 4).mean((1, 3))
         img[:, c0 // 2:c0 // 2 + len(b) // 2] = texel.transpose(1, 0, 2)
@@ -86,7 +86,7 @@ def main():
     img[..., :3] = np.where(a > 0, img[..., :3] / np.maximum(a, 1e-6), 0)
     for y in range(H - 2, -1, -1):  # the sky's texels take the ridge's data below them, so filtering leaves no dark rim
         img[y, :, :3] = np.where(a[y] > 0, img[y, :, :3], img[y + 1, :, :3])
-    assert img[H - 8, W // 2, 3] == 1 and img[0, :, 3].max() == 0, "mountains low in the middle, clear sky at the top"
+    assert img[int(H * (E1 - 0.5) / (E1 - E0)), W // 2, 3] == 1 and img[0, :, 3].max() == 0, "mountains at 0.5 degrees in the middle, clear sky at the top"
     out = ROOT / "data" / "horizon.png"
     Image.fromarray(np.round(img * 255).astype(np.uint8), "RGBA").save(out, optimize=True)
     print(out, out.stat().st_size, "bytes")
