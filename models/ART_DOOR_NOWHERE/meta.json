@@ -1,13 +1,13 @@
 {
   "building": "ART_DOOR_NOWHERE",
   "centroid_latlon": [
-    51.0799953,
-    -114.1313762
+    51.0800109,
+    -114.1315439
   ],
-  "height_m": 15.4,
-  "triangles": 112,
-  "bytes": 4060,
-  "bytes_with_texture": 164198,
+  "height_m": 6.75,
+  "triangles": 168,
+  "bytes": 3916,
+  "bytes_with_texture": 164054,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -21,25 +21,25 @@
     ]
   ],
   "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
+  "refs": 1,
   "osm": null,
   "lods": {
     "md": {
       "file": "ART_DOOR_NOWHERE_md.glb",
-      "triangles": 112,
-      "bytes": 4068,
-      "bytes_with_texture": 164206,
+      "triangles": 168,
+      "bytes": 3924,
+      "bytes_with_texture": 164062,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_DOOR_NOWHERE_lo.glb",
-      "triangles": 112,
-      "bytes": 4068,
-      "bytes_with_texture": 164206,
+      "triangles": 168,
+      "bytes": 3924,
+      "bytes_with_texture": 164062,
       "draw_calls": 1,
       "materials": 1
     }
   },
-  "note": "Story: discover.ucalgary.ca/portal/landmarks (beside an entrance), ucalgary.ca/news/engineering-complex-built-block-block (three stories up). Exact spot unknown: placed on ENA's blank south wall (ENA frame (1.9, -29.105), wall yaw 0.48 deg), 4 m E of the OSM south entrance 51.0799934, -114.1314329. Standard 0.91 x 2.13 m door"
+  "note": "Story: ucalgary.ca/news/engineering-complex-built-block-block (three stories up); look: schulich.ucalgary.ca/about/about-faculty/our-history photo. Spot: just inside ENG's SE pavilion south entrance (OSM 51.0799097, -114.1316263), on the right, on ENA's west wall stub. Size and height inferred"
 }
