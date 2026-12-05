@@ -187,7 +187,9 @@ function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
 
 function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void; onStart: (from: Spot) => void }) {
   const [q, setQ] = useState("");
-  const rooms = norm(q) ? actions.search(q).filter(isSpot) : [];
+  // deferred like the search bar's: the field updates at once, the list when React has time
+  const dq = useDeferredValue(q), ds = useDeferredValue(useSyncExternalStore(ui.subscribe, ui.get));
+  const rooms = useMemo(() => (norm(dq) ? actions.search(dq, true).filter(isSpot) : []), [dq, ds]);
   // worked out once on open, so a new fix does not reorder the list under the user's finger
   const [near, setNear] = useState<Spot[]>([]);
   const [here] = useState(actions.here);
@@ -200,8 +202,8 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
         placeholder="Room or place you start from, e.g. AD 100A" value={q} onChange={setQ} />
       {norm(q) && (
         <VStack isScrollable className="ui-results">
-          {rooms.length ? <List density="compact">{rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>
-            : <Text color="secondary">Nothing matches “{q}”.</Text>}
+          {nothingMatches(q, dq, rooms.length) ? <Text color="secondary">Nothing matches “{q}”.</Text>
+            : <List density="compact">{rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>}
         </VStack>
       )}
       {!norm(q) && here && <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>}

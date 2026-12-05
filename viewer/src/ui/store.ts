@@ -102,7 +102,8 @@ export interface UIState {
 }
 
 export interface Actions {
-  search(q: string): Hit[];
+  /** spotsOnly: no buildings, for a route's start. */
+  search(q: string, spotsOnly?: boolean): Hit[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
