@@ -301,7 +301,7 @@ const walker = playback(st, campus, {
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
 const follow = gpsFollow({
-  walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: route.to, setView: (v) => cam.go(v),
+  walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: (from, to) => route.to(from, to, false), setView: (v) => cam.go(v),
   floor: trackedFloor,
 });
 
@@ -322,6 +322,7 @@ function pick(e: MouseEvent) {
   // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
+  if (route.pick(e)) return; // another way offered: walk it
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
@@ -405,6 +406,7 @@ bind({
   clearRoute: route.clear,
   avoidAhead: () => walker.current && route.avoidAhead(walker.current),
   setRoutePrefs: (p, pace) => route.setPrefs(p, pace),
+  chooseRoute: (i) => route.choose(i),
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
   setCampus: (c) => (select(null, false), goToCampus(c)),

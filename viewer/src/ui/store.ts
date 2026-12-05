@@ -4,6 +4,7 @@
 import type { Credit } from "../map/places/amenities";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
+import type { RouteOption } from "../route/options.ts";
 import { BEST, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
 import type { Quality } from "../quality.ts";
@@ -47,7 +48,8 @@ export const isSpot = (h: Hit): h is Spot => !("id" in h);
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
 /** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
-export interface RouteAlt { label: string; prefs: Prefs; meters: number; seconds: number; outside: number; stairs: number }
+/** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute). */
+export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number }
 
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
@@ -64,7 +66,7 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
-  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and alternatives that avoid one thing harder. */
+  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and the other ways offered until the walk starts. */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; seconds?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
@@ -116,6 +118,8 @@ export interface Actions {
   avoidAhead(): void;
   /** Save route preferences and pace; a route on screen is found again. */
   setRoutePrefs(prefs: Prefs, pace: Pace): void;
+  /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
+  chooseRoute(i: number): void;
   clearPlace(): void;
   selectBuilding(id: string | null): void;
   /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */

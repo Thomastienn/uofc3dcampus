@@ -37,6 +37,8 @@ export const NEVER_ROOMS = 100;
 /** Metres added to each edge of a stretch the user said is blocked or unsafe, flat so short edges cost as much as long ones;
  *  not Infinity, so when it is the only way there is still a route. */
 export const AVOID = 10_000;
+/** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
+export const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, p: Prefs): number {
@@ -86,8 +88,8 @@ export function navigator(nav: NavGraph) {
       });
     return best;
   };
-  /** avoid: node ids; an edge with both ends in it costs AVOID more (raising costs keeps the landmarks exact). */
-  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; cost: number; nodes: NavNode[] } | null => {
+  /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact). */
+  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
     const { g: pg, lm } = priced(prefs);
@@ -100,10 +102,11 @@ export function navigator(nav: NavGraph) {
           w[k] = c(k);
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
         }
-    if (avoid?.size)
+    if (avoid?.size || detour?.size)
       for (let k = 0; k < w.length; k++) {
-        const i = pg.id[k];
-        if (avoid.has(nav.edges[i].from) && avoid.has(nav.edges[i].to)) w[k] += AVOID;
+        const e = nav.edges[pg.id[k]];
+        if (detour?.has(e.from) && detour.has(e.to)) w[k] *= DETOUR;
+        if (avoid?.has(e.from) && avoid.has(e.to)) w[k] += AVOID;
       }
     const r = route({ ...pg, w }, lm, s, t);
     if (!r) return null;

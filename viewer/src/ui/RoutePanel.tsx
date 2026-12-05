@@ -12,10 +12,10 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, RouteOff, StairsArrowUpRight, ThermometerSun } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
-import { insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
+import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
 import { Header, size, touch } from "./Header";
 import { actions, spotName, type UIState, type View } from "./store";
 
@@ -73,7 +73,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
   );
 }
 
-/** Other ways to the same place and what they trade: "+1 min · 300 m less outside". A tap makes them the route. */
+/** Other ways to the same place, as their grey lines on the map offer them: "+1 min · 60 m outside". A tap walks that way. */
 function Alternatives({ s }: { s: UIState }) {
   const r = s.route!;
   if (!r.alts?.length) return null;
@@ -86,10 +86,11 @@ function Alternatives({ s }: { s: UIState }) {
       <Text color="secondary">Other routes</Text>
       <List density="compact">
         {r.alts.map((a) => {
-          const gain = a.outside < r.outside! ? `${Math.round(r.outside! - a.outside)} m less outside` : `${plural(r.stairs! - a.stairs, "floor")} less by stairs`;
-          const Icon = a.outside < r.outside! ? ThermometerSun : StairsArrowUpRight;
-          return <ListItem key={a.label} label={a.label} description={`${extra(a.meters, a.seconds)} · ${gain}`} startContent={<Icon size={18} />}
-            endContent={<ChevronRight size={18} />} onClick={() => actions.setRoutePrefs(a.prefs, s.pace)} />;
+          const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Your options"
+            : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
+          const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : Route;
+          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs)].filter(Boolean).join(" · ")}
+            startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>
     </VStack>

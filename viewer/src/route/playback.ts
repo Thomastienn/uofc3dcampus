@@ -87,7 +87,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   /** Route line and walk track again at the current floor spacing (a scale would also stretch the ground heights). */
   function restack() {
     if (!walk) return;
-    route.restack(walk.nodes);
+    route.restack();
     const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk.s *= t.length / (walk.track.length || 1);
     walk.track = t;
