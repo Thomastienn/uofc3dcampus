@@ -1,18 +1,32 @@
 // What a surface is, from its colour alone, as the shaders tell it (map fills and tree parts share one material each), and the
-// season curves. Each rule is here twice, TS and GLSL, so the tests check the GLSL's thresholds. No three.js.
+// season curves. Each rule is here twice, TS and GLSL, so the tests check the GLSL's thresholds.
+import { MAP_KINDS } from "../../map/ground/osmGround.ts";
+import { PAVING } from "../../map/ground/outdoor.ts";
 
 type RGB = readonly [number, number, number];
 
-const WATER = 0.15, SOFT = 0.015;
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const WATER = 0.15, SOFT = 0.015, NEAR = 0.01;
+/** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its buff repaving (outdoor.ts PAVING). */
+const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
+/** Surveyed paving's key fill (paving.ts pavingKey: linear bytes 1, 2, area + 1), before the ground shader patterns it. */
+const isKey = (r: number, g: number) => Math.abs(r * 255 - 1) < 0.4 && Math.abs(g * 255 - 2) < 0.4;
 /** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (blue over red),
- *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), else paved (plowed in winter). */
+ *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), plaza (cleared in part in winter),
+ *  else paved (plowed). */
 export function groundKind([r, g, b]: RGB) {
   if (b - r > WATER && b >= g) return "water";
-  return g - Math.max(r, b) > SOFT ? "soft" : "paved";
+  if (g - Math.max(r, b) > SOFT) return "soft";
+  return isKey(r, g) || PLAZA.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR) ? "plaza" : "paved";
 }
 export const GROUND_GLSL = `
 float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b); }
-float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }`;
+float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }
+float lifeIsPlaza(vec3 c) {
+  float p = step(abs(c.r * 255.0 - 1.0), 0.4) * step(abs(c.g * 255.0 - 2.0), 0.4);
+  ${PLAZA.map((q) => `p = max(p, step(distance(c, vec3(${q.map((v) => v.toFixed(4)).join(", ")})), ${NEAR}));`).join("\n  ")}
+  return p;
+}`;
 
 const LEAF = 1.08;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,
