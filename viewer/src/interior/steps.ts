@@ -44,8 +44,19 @@ function boxProp(kind: BoxProp["kind"], pts: Point[], u: Point, extra: Partial<B
     w: r2(Math.max(...b) - Math.min(...b)), d: r2(Math.max(...a) - Math.min(...a)), ...extra };
 }
 
-/** Treads across offsets t: offsets closer than SAME are one. */
-const rows = (t: number[]) => [...t].sort((p, q) => p - q).filter((v, k, a) => k === 0 || v - a[k - 1] > SAME).length;
+/** Pieces of one drawn line: nearly parallel and sharing an end (a curve is drawn in pieces). */
+const joined = (s: Seg, c: Seg) => Math.abs(cross(unit(s), unit(c))) < 0.5 && s.some((p) => c.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-3));
+
+/** Treads of segs g across unit u: one offset per drawn line (its pieces' mean), offsets closer than SAME are one. */
+function rows(segs: Seg[], g: number[], u: Point) {
+  const lines: number[][] = [];
+  for (const i of g) {
+    const hit = lines.filter((l) => l.some((j) => joined(segs[i], segs[j])));
+    lines.splice(0, lines.length, ...lines.filter((l) => !hit.includes(l)), [i, ...hit.flat()]);
+  }
+  const t = lines.map((l) => l.reduce((a, i) => a + dot([(segs[i][0][0] + segs[i][1][0]) / 2, (segs[i][0][1] + segs[i][1][1]) / 2], u), 0) / l.length);
+  return t.sort((p, q) => p - q).filter((v, k, a) => k === 0 || v - a[k - 1] > SAME).length;
+}
 
 /** Index sets of segs that are step sets: tread lines with a parallel neighbour RUN away overlapping half the shorter,
  * joined with the pieces of their own line (a curved tread is drawn in pieces), 4+ rows of them or spanning up to
@@ -56,9 +67,9 @@ export function stepSets(segs: Seg[]): number[][] {
   const pairs: [number, number][] = [];
   segs.forEach((s, i) => segs.forEach((c, j) => {
     if (j <= i) return;
-    const u = unit(s), x = Math.abs(cross(u, unit(c)));
-    if (x < 0.5 && s.some((p) => c.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-3))) return void (root[find(i)] = find(j));
-    if (x > 0.17) return;
+    const u = unit(s);
+    if (joined(s, c)) return void (root[find(i)] = find(j));
+    if (Math.abs(cross(u, unit(c))) > 0.17) return;
     const m: Point = [(c[0][0] + c[1][0]) / 2 - s[0][0], (c[0][1] + c[1][1]) / 2 - s[0][1]], off = Math.abs(cross(u, m));
     const [s0, s1] = c.map((p) => dot([p[0] - s[0][0], p[1] - s[0][1]], u)).sort((p, q) => p - q);
     if (off >= RUN[0] && off <= RUN[1] && Math.min(len(s), s1) - Math.max(0, s0) >= 0.5 * Math.min(len(s), len(c))) pairs.push([i, j]);
@@ -71,7 +82,7 @@ export function stepSets(segs: Seg[]): number[][] {
     if (!g.some((i) => paired.has(i))) return false; // one line, however many pieces
     const u0 = unit(segs[g[0]]), u: Point = [-u0[1], u0[0]];
     const along = g.flatMap((i) => segs[i].map((p) => dot(p, u0)));
-    return rows(g.map((i) => dot(segs[i][0], u))) >= 4 || Math.max(...along) - Math.min(...along) <= WIDE;
+    return rows(segs, g, u) >= 4 || Math.max(...along) - Math.min(...along) <= WIDE;
   });
 }
 
@@ -86,7 +97,7 @@ export function levelProps(lines: Line[]): BoxProp[] {
   for (const g of stepSets(segs)) {
     g.forEach((i) => used.add(i));
     const u0 = unit(segs[g[0]]), u: Point = [-u0[1], u0[0]]; // across the treads
-    const p = boxProp("steps", g.flatMap((i) => segs[i]), u, { treads: rows(g.map((i) => dot(segs[i][0], u))) });
+    const p = boxProp("steps", g.flatMap((i) => segs[i]), u, { treads: rows(segs, g, u) });
     if (p.w! >= NARROW) out.push(p);
   }
   const rest = lines.map((_, i) => i).filter((i) => !used.has(i) && len(segs[i]) >= LONG);
@@ -114,7 +125,7 @@ export function levelProps(lines: Line[]): BoxProp[] {
       if (j === i || paired.has(j) || Math.abs(cross(u, unit(segs[j]))) > 0.2 || gap(j) < RAMP[0] || gap(j) > RAMP[1]) return false;
       const [s0, s1] = segs[j].map((p) => dot([p[0] - s[0][0], p[1] - s[0][1]], u)).sort((p, q) => p - q);
       return Math.min(len(s), s1) - Math.max(0, s0) >= 0.5 * Math.min(len(s), len(segs[j])) || rail(j) !== undefined;
-    }).sort((p, q) => gap(p) - gap(q))[0];
+    }).sort((p, q) => Number(rail(p) === undefined) - Number(rail(q) === undefined) || gap(p) - gap(q))[0]; // same rail first: the nearest may face it across a flat gap between two ramps
     if (j === undefined) continue;
     paired.add(i).add(j);
     const k = rail(j), v = k === undefined ? n : unit(segs[k]); // +z from one end line to the other, up or down unknown

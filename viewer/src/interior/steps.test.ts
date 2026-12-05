@@ -49,3 +49,17 @@ test("step and ramp decks top out over the plan overlay, which buries anything l
   for (const kind of ["steps", "ramp"] as const)
     for (const b of levelPieces(kind, 2, 3, 4)) assert.ok(b.y + b.h / 2 >= MIN_TOP, `${kind} ${b.part} top ${b.y + b.h / 2}`);
 });
+
+test("a curved wall drawn in pieces is one line, not a step set, though a short arc runs a step off it", () => {
+  const arc = (r: number, a0: number, a1: number, n: number) => Array.from({ length: n }, (_, i): Seg => {
+    const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n;
+    return [[r * Math.cos(a), r * Math.sin(a)], [r * Math.cos(b), r * Math.sin(b)]];
+  });
+  assert.deepEqual(stepSets([...arc(4, 0, Math.PI, 40), ...arc(3.75, 0.4, 0.6, 3)]), []);
+});
+
+test("an end line pairs with the one on its own rail, not a nearer one across a flat gap between two ramps", () => {
+  const props = levelProps(inCorridor(seg(9, 1.5, 9, 4), seg(2, 1.5, 2, 4), seg(14.5, 1.5, 14.5, 4), seg(21.5, 1.5, 21.5, 4),
+    seg(2, 1.5, 9, 1.5), seg(14.5, 1.5, 21.5, 1.5)));
+  assert.deepEqual(props.filter((p) => p.kind === "ramp").map((p) => p.x).sort((a, b) => a - b), [5.5, 18]);
+});
