@@ -26,6 +26,7 @@ import { devLog } from "./dev/devLog";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
+import { seasonal } from "./life/seasonal";
 import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
@@ -343,6 +344,7 @@ async function main() {
     fetch("/terrain.json").then((r) => r.json()).catch(() => (console.warn("no terrain.json: run scripts/fetch_terrain.py"), null)),
   ]);
   st.setTerrain(heights);
+  seasonal(st); // places on the ground heights just set
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);

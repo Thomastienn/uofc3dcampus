@@ -1,0 +1,45 @@
+{
+  "building": "ART_DOOR_NOWHERE",
+  "centroid_latlon": [
+    51.0799953,
+    -114.1313762
+  ],
+  "height_m": 15.4,
+  "triangles": 112,
+  "bytes": 4060,
+  "bytes_with_texture": 164198,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": null,
+  "lods": {
+    "md": {
+      "file": "ART_DOOR_NOWHERE_md.glb",
+      "triangles": 112,
+      "bytes": 4068,
+      "bytes_with_texture": 164206,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_DOOR_NOWHERE_lo.glb",
+      "triangles": 112,
+      "bytes": 4068,
+      "bytes_with_texture": 164206,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
+  "note": "Story: discover.ucalgary.ca/portal/landmarks (beside an entrance), ucalgary.ca/news/engineering-complex-built-block-block (three stories up). Exact spot unknown: placed on ENA's blank south wall (ENA frame (1.9, -29.105), wall yaw 0.48 deg), 4 m E of the OSM south entrance 51.0799934, -114.1314329. Standard 0.91 x 2.13 m door"
+}

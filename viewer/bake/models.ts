@@ -73,7 +73,7 @@ for (const kind of Object.keys((JSON.parse(readFileSync(buses, "utf8")) as { kin
   for (const t of ["_md", "_lo"]) copyGlb(`${MODELS}_vehicles/${kind}${t}.glb`), tiers.push(`/models/_vehicles/${kind}${t}.glb`);
 }
 // the lawn animals life/animals.ts walks (models/_animals/build_animals.py): full tier only
-for (const k of ["gopher", "magpie", "hare", "goose"]) copyGlb(`${MODELS}_animals/${k}.glb`);
+for (const k of ["gopher", "magpie", "hare", "goose", "snow_duck"]) copyGlb(`${MODELS}_animals/${k}.glb`);
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

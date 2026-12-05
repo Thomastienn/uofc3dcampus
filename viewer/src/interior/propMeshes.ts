@@ -2,13 +2,14 @@
 // instanced per kind, material and CELL square, and restacked with their floors.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Prop, SignProp } from "../../../schema/floorplan";
+import type { BoxProp, Prop, SignProp } from "../../../schema/floorplan";
 import { SHELL_H } from "../campus/building";
 import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
 import type { Stage } from "../stage";
+import { leonPanels, leonWall } from "./leon";
 import { signBoards } from "./placeSigns";
 import { ROOM_MODELS } from "./roomProps";
 import { stairPieces } from "./stair";
@@ -81,6 +82,8 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
   const propSets: PropSet[] = [];
   /** The places' name boards (placeSigns.ts): one mesh, and the floor of each board. */
   let signs: { boards: ReturnType<typeof signBoards>; floors: BuiltFloor[] } | null = null;
+  /** Leon the frog's panels (leon.ts) on one stair. */
+  let leon: ReturnType<typeof leonWall<BuiltFloor>> | null = null;
 
   /** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
    * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
@@ -91,6 +94,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
     const m = new THREE.Object3D();
     let floor: BuiltFloor;
     const boards: SignProp[] = [], boardFloors: BuiltFloor[] = [];
+    const stairs: { f: BuiltFloor; p: BoxProp }[] = [];
     const add = (k: string, mx: THREE.Matrix4, c?: string) => {
       const key = ROOM_MODELS.has(k) ? k : `${k} ${cell(mx.elements[12], mx.elements[14])}`;
       const set = at.get(key) ?? at.set(key, { k, m: [], floors: [], c: [] }).get(key)!;
@@ -135,6 +139,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
         }
         const { x, z, rot, w = 1, d = 1 } = p;
         if (p.kind === "stair" || p.kind === "steps" || p.kind === "ramp" || p.kind === "rail") {
+          if (p.kind === "stair") stairs.push({ f, p });
           const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
           for (const s of p.kind === "stair" ? stairPieces(w, d, STOREY, p.treads, p.flights) : levelPieces(p.kind, w, d, p.treads)) {
             m.position.set(s.x, s.y, s.z);
@@ -174,6 +179,8 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
       signs = { boards: signBoards(boards), floors: boardFloors };
       part("indoor").add(signs.boards.mesh);
     }
+    const panels = leonPanels(stairs);
+    if (panels.length) part("indoor").add((leon = leonWall(panels)).mesh);
     restack = true;
     redraw();
   }
@@ -197,6 +204,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
     // not cut away by showFloor, or unseen
     const shown = (f: BuiltFloor) => seen.get(f) ?? seen.set(f, f.group.visible && !hidden(buildingId(f.id))).get(f)!;
     signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
+    leon?.place((f) => (shown(f) ? campus.y(f) : null));
     for (const { ims, base, floors, stretch, tint } of propSets) {
       const colours = ims[0].instanceColor;
       const a = ims[0].instanceMatrix.array as Float32Array;
