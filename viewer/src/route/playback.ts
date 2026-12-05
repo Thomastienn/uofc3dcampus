@@ -9,13 +9,36 @@ import { EYE } from "../camera/walkView";
 import type { walkClip } from "../interior/walkClip";
 import type { Stage } from "../stage";
 import { ui, type View } from "../ui/store";
-import { blueDot } from "../map/location/here";
+import { screenRotation } from "../map/location/heading";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
 import { heading, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
+
+/** Preview walker: a white chevron outlined in walker blue, pointing along the route. Hollow, so it never reads as the solid GPS dot. */
+function previewMarker(yaw: () => number) {
+  const c = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  const g = c.getContext("2d")!;
+  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff", strokeStyle: "#1d4ed8", lineWidth: 7, lineJoin: "round" });
+  g.moveTo(32, 9);
+  g.lineTo(52, 53);
+  g.lineTo(32, 43);
+  g.lineTo(12, 53);
+  g.closePath();
+  g.fill();
+  g.shadowColor = "transparent";
+  g.stroke();
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
+  s.scale.setScalar(0.026); // of the view height at fov 45: about 25 px across, a little over the GPS dot so its thin outline reads
+  s.renderOrder = 11; // over the route line
+  // yaw faces (-sin, -cos) in x, z, so its compass heading is -yaw; re-aimed every frame as the camera orbits
+  s.onBeforeRender = (_r, _s, camera) => (s.material.rotation = screenRotation(camera, s.position, THREE.MathUtils.radToDeg(-yaw())));
+  return s;
+}
 
 /** What playback drives: the camera, route line, minimap and walk cut-aways, and the map's selection. */
 interface PlaybackHooks {
@@ -41,8 +64,8 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
   let walkIn = "";
 
-  /** Walker: the blue position dot. */
-  const marker = blueDot();
+  /** Walker: the preview chevron. */
+  const marker = previewMarker(() => walk?.yaw ?? 0);
   /** Walk readout for the overlay; place() refreshes it every frame of playback. */
   const walkUI = (patch: Partial<NonNullable<ReturnType<typeof ui.get>["walk"]>>) => {
     const w = ui.get().walk;
