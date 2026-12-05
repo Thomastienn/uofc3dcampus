@@ -54,6 +54,9 @@ def trembling_aspen(P):
     ts.trunk(P.lo_only, 11.0, 0.17, 0.07, "#dcdacb", n=3, cap=False)
     ts.trunk(P.md_only, 11.0, 0.17, 0.07, lambda k: ("#6a655d", "#dcdacb")[k], n=5, segs=2, cap=False)
     ts.trunk(P.hi, 11.0, 0.17, 0.07, white, n=7, segs=6, flare=0.2, cap=False)
+    twigs = random.Random("trembling_aspen:limbs")    # own stream: the crown keeps its shape
+    limbs(P, (0, 0, 6.8), lobes[3:] + ts.ring_lobes(10.4, 1.3, 3, (1, 1, 1), twigs, phase=0.25), 0.07, "#c4c3b4", twigs,
+          crook=0.2, up=0.8)
     crowns.broadleaf(P, lobes, "#7fa64c", "trembling_aspen")
 
 
@@ -72,6 +75,10 @@ def columnar_aspen(P):
     lobes = [((0, 0, z), (r, r, rz)) for z, r, rz in
              ((2.3, 0.85, 1.4), (3.8, 1.0, 1.5), (5.3, 1.05, 1.5), (6.8, 1.0, 1.5), (8.3, 0.9, 1.4), (9.7, 0.65, 1.3))]
     stem(P, 9.5, 0.14, 0.06, "#b8b6a2", flare=0.15)
+    twigs = random.Random("columnar_aspen:limbs")
+    for z in (2.0, 3.8, 5.6, 7.4):    # short steep limbs all the way up the column
+        limbs(P, (0, 0, z), ts.ring_lobes(z + 1.4, 0.75, 3, (1, 1, 1), twigs, phase=z), 0.045, "#b8b6a2", twigs,
+              crook=0.1, up=0.8, md=z < 5)
     crowns.broadleaf(P, lobes, "#6c9845", "columnar_aspen")
 
 
@@ -104,6 +111,7 @@ def littleleaf_linden(P):
     lobes = [((0, 0, 4.6), (2.8, 2.8, 1.9))] + ts.ring_lobes(5.8, 1.3, 4, (2.0, 2.0, 1.8), rng) + \
         [((0, 0, 7.4), (2.1, 2.1, 1.8)), ((0, 0, 9.0), (1.2, 1.2, 1.0))]
     stem(P, 7.0, 0.26, 0.12, "#5a5148")
+    limbs(P, (0, 0, 3.6), lobes[1:5], 0.12, "#5a5148", random.Random("littleleaf_linden:limbs"), crook=0.3, up=0.7)
     crowns.broadleaf(P, lobes, "#3b6634", "littleleaf_linden")
 
 
@@ -112,6 +120,7 @@ def schubert_chokecherry(P):
     rng = random.Random("schubert_chokecherry")
     lobes = ts.ring_lobes(4.0, 1.02, 3, (1.6, 1.6, 1.6), rng) + [((0, 0, 5.6), (1.45, 1.45, 1.4))]
     stem(P, 4.0, 0.15, 0.09, "#4c403b")
+    limbs(P, (0, 0, 2.6), lobes[:3], 0.08, "#4c403b", random.Random("chokecherry:limbs"), crook=0.25, up=0.6)
     crowns.broadleaf(P, lobes, "#5e2c3c", "chokecherry")
 
 
@@ -129,6 +138,7 @@ def mountain_ash(P):
     rng = random.Random("mountain_ash")
     lobes = ts.ring_lobes(5.0, 1.3, 3, (2.0, 2.0, 1.8), rng) + [((0, 0, 6.6), (1.7, 1.7, 1.4))]
     stem(P, 5.0, 0.18, 0.09, "#6e675c")
+    limbs(P, (0, 0, 3.2), lobes[:3], 0.09, "#6e675c", random.Random("mountain_ash:limbs"), crook=0.25, up=0.65)
     crowns.broadleaf(P, lobes, "#5a8a3c", "mountain_ash", accent=("#e0662a", 0.1))
 
 

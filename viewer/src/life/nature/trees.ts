@@ -2,10 +2,11 @@
 // hold snow in winter, and every tree leans in a gusty wind. Leaves and trunk share one mesh and material, told apart by colour (kinds.ts);
 // evergreens by a per-vertex flag dressing.ts sets.
 import * as THREE from "three";
+import { NO_AO } from "../../post";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, sceneDate, winter } from "../clock";
-import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
+import { afterNormal, fragDecl, INSTANCE, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
@@ -15,11 +16,15 @@ const { gold, drop } = autumn(bare(date)), snowy = winter(date);
 /** Season edits on (1, not very low, Seasons switch on and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
+let forest: THREE.Object3D | undefined;
 
 export function trees(st: Stage) {
   const set = () => {
     const d = lookDate(); // the shader's season is the real date's (below); the Seasons switch only turns it off
     onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0) ? 1 : 0;
+    // mostly bare: no AO or shadow, whose passes would draw the fallen crowns (the bare limbs lose theirs too)
+    forest?.layers.set(onU.value && drop > 0.5 ? NO_AO : 0);
+    st.renderer.shadowMap.needsUpdate = true;
     swayU.value = 0;
     st.redraw();
   };
@@ -29,6 +34,7 @@ export function trees(st: Stage) {
   st.animate((t) => void ((timeU.value = t), (swayU.value = 1)));
   const done = new WeakSet<THREE.Material>();
   onDressed((url, ims) => {
+    if (url === PREFIX + "batch.glb") (forest = ims[0]), set();
     const m = ims[0]?.material;
     // on very low the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
     if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !LEVELS[st.level()].scenery) return;
@@ -55,15 +61,16 @@ export function trees(st: Stage) {
           }`);
       if (!gold && !snowy) return;
       fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;", TREE_GLSL);
-      afterNormal(s, `if (lifeTreeOn > 0.0 && lifeIsLeaf(lifeBase) > 0.5) {
+      afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
+      if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
         float n = texture2D(lifeNoise, vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
-        // broadleaf through the fall: gold, then fallen but for a sparse crown that reads as twigs
-        float gold = ${gold.toFixed(3)} * (1.0 - needle), drop = ${drop.toFixed(3)} * (1.0 - needle);
-        if (n > mix(1.01, ${noiseAt(0.12)}, drop)) discard; // keeps ~12% when bare
+        // broadleaf through the fall: gold, then fallen (fruit with the leaves) down to bare limbs
+        float gold = ${gold.toFixed(3)} * (1.0 - needle) * (1.0 - fruit), drop = ${drop.toFixed(3)} * (1.0 - needle);
+        if (n > mix(1.01, -0.01, drop)) discard;
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
         vec3 fall = mix(vec3(0.62, 0.4, 0.04), vec3(0.6, 0.2, 0.03), vTreeSeed * vTreeSeed) * clamp(lum * 2.5, 0.5, 1.3);
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, fall, gold), vec3(0.09, 0.075, 0.06), drop);
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, fall, gold), vec3(0.09, 0.075, 0.06), drop * (1.0 - fruit)); // fruit keeps its colour
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * ${snowy.toFixed(3)} * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));

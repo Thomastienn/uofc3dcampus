@@ -28,12 +28,15 @@ float lifeIsPlaza(vec3 c) {
   return p;
 }`;
 
-const LEAF = 1.08;
+const LEAF = 1.08, FRUIT = 1.9;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,
  *  purple chokecherry); bark, fruit and berries are warm greys (red >= green >= blue). */
 export const isLeaf = ([r, g, b]: RGB) => g > r * LEAF || b > g * LEAF;
+/** Fruit and berries (crabapple, mountain ash): not foliage, and redder than any bark (red over green 1.68 at most); they fall with the leaves. */
+export const isFruit = (c: RGB) => !isLeaf(c) && c[0] > c[1] * FRUIT;
 export const TREE_GLSL = `
-float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }`;
+float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }
+float lifeIsFruit(vec3 c) { return (1.0 - lifeIsLeaf(c)) * step(c.g * ${FRUIT}, c.r); }`;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
