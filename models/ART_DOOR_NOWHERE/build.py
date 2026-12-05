@@ -1,16 +1,16 @@
-"""ART_DOOR_NOWHERE: the "Door to Nowhere" of the Engineering Complex, an ordinary-looking door that leads nowhere.
-UCalgary's landmarks blog puts it "tucked beside an entrance"; UCalgary News (2016) calls it "a mysterious door in
-the middle of a wall, three stories up". No photo or exact spot was found, so this is a plain
-grey steel door on the blank cream precast wall of Engineering Block A's south face (models/ENA wall SB[1],
-(0.1, -29.12) -> (3.66, -29.09) in the ENA frame), 4 m east of the ENA south entrance (OSM entrance
-51.0799934, -114.1314329), in the nook beside the SE ribbed projection.
+"""ART_DOOR_NOWHERE: the "Door to Nowhere" of the Engineering Complex, a door in the middle of a wall that leads nowhere.
+Once on an outside wall "three stories up" (UCalgary News 2016); since the 2016 Block G (ENG) infill the old precast wall it
+sits in is indoors. It is just inside ENG's south (SE pavilion) entrance, on the right, a bit above head height (as recalled
+on site): old Engineering Block A's SW corner stub, its west wall (models/ENA X0, world x -107.94, z -222.0 to -225.3),
+facing west into the pavilion. Look from the Schulich history page photo: a weathered wooden slat leaf with a cross rail,
+recessed in a dark metal frame, in cream precast panels.
 No "name" in meta.json: keep it that way, so it gets no label, search entry or POI (map/places/poi.ts).
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_DOOR_NOWHERE/build.py"); result = ns["main"]()
 
 Frame: +X east, +Y north, +Z up, metres; z = 0 ground; origin = centroid_latlon below = the wall face at
-the door's foot. Built facing -Y (out of a wall at y = 0), then turned by YAW to the ENA wall.
+the door frame's foot. Built facing -Y (out of a wall at y = 0), then turned by YAW to face west.
 """
 
 import math
@@ -52,23 +52,23 @@ def hull(B, pts, sw, tint=(1, 1, 1)):
     bm.free()
 
 
-O = {"centroid_latlon": [51.0799953, -114.1313762], "osm": None}
-REFS = 0                        # no photo of the door was found
+O = {"centroid_latlon": [51.0800109, -114.1315439], "osm": None}   # world (-107.95, -223.6)
+REFS = 1                        # the Schulich history page photo
 EXTRA = {"note": (
-    "Story: discover.ucalgary.ca/portal/landmarks (beside an "
-    "entrance), ucalgary.ca/news/engineering-complex-built-block-block (three stories up). Exact spot unknown: placed "
-    "on ENA's blank south wall (ENA frame (1.9, -29.105), wall yaw 0.48 deg), 4 m E of the OSM south entrance "
-    "51.0799934, -114.1314329. Standard 0.91 x 2.13 m door")}
+    "Story: ucalgary.ca/news/engineering-complex-built-block-block (three stories up); look: "
+    "schulich.ucalgary.ca/about/about-faculty/our-history photo. Spot: just inside ENG's SE pavilion south entrance "
+    "(OSM 51.0799097, -114.1316263), on the right, on ENA's west wall stub. Size and height inferred")}
 
 # ---------------------------------------------------------------- BUILD ----
-YAW = math.degrees(math.atan2(-29.09 + 29.12, 3.66 - 0.1))     # ENA wall SB[1] direction, CCW from east
-DOOR_W, DOOR_H = 0.91, 2.13     # standard 36 x 84 in leaf [inferred]
-JAMB, FRAME_D = 0.07, 0.07      # frame width, depth out of the wall
-LIFT = 6.2 + 12.0 - 5.03        # sill on ENA F04 (ground floor y 6.2 + 3 storeys of 4 m) above the terrain at the origin, y 5.03
+YAW = -90.0                     # face west, out of ENA's west wall
+DOOR_W, DOOR_H = 0.8, 1.8       # leaf [inferred from the photo: a narrow door, its top kept under ENG F02 at +4 m]
+JAMB, FRAME_D = 0.07, 0.12      # frame width, depth out of the wall
+SILL = 2.0                      # frame foot over ENG's ground floor [inferred: "a bit above head level"]
+LIFT = 6.2 + SILL - 3.39        # ENG/ENA ground floor y 6.2, terrain at the origin y 3.39
 PROUD = 0.01                    # every back face stands this far off the wall: no z-fighting with ENA
-SILL_H = 0.03
-STEEL = (0.8, 0.82, 0.85)      # tint on `grey_mid`: painted grey steel leaf
 FRAME = (0.75, 0.75, 0.78)      # tint on `grey_dark`: near-black frame
+VOID = (0.4, 0.4, 0.4)          # tint on `grey_dark`: the dark gaps between the slats
+WOOD = [(0.72, 0.6, 0.48), (0.65, 0.55, 0.45), (0.76, 0.65, 0.52), (0.68, 0.58, 0.5)]   # tints on `white`: weathered grey-brown
 
 
 def build(B):
@@ -79,24 +79,27 @@ def build(B):
         """Box in the wall frame (x along the wall, y < 0 out of it)."""
         hull(B, [rot((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], sw, tint)
 
-    w, h, j, d = DOOR_W / 2, SILL_H + DOOR_H, JAMB, -FRAME_D
-    blk(-w - 0.08, w + 0.08, -0.14, -PROUD - 0.005, 0, SILL_H, "concrete")    # sill
-    # frame: one U-shaped prism (jambs and head), its foot sunk 5 mm into the sill so no faces are glued
-    U = [(-w - j, SILL_H - 0.005), (-w, SILL_H - 0.005), (-w, h), (w, h), (w, SILL_H - 0.005), (w + j, SILL_H - 0.005),
-         (w + j, h + j), (-w - j, h + j)]
-    front, back = [rot((x, d, z)) for x, z in U], [rot((x, -PROUD, z)) for x, z in U]
-    face(B, front, "grey_dark", FRAME, out=rot((0, -1, 0)))
-    face(B, back, "grey_dark", FRAME, out=rot((0, 1, 0)))
-    for k in range(len(U)):                                                    # U is CCW in (x, z): out = right of each edge
-        (x0, z0), (x1, z1) = U[k - 1], U[k]
-        face(B, [front[k], front[k - 1], back[k - 1], back[k]], "grey_dark", FRAME, out=rot((z1 - z0, 0, x0 - x1)))
-    blk(-w + 0.005, w - 0.005, -0.05, -PROUD, SILL_H + 0.005, h - 0.005, "grey_mid", STEEL)   # leaf, 2 cm in
-    for z in (0.25, 1.05, 1.9):                                                # hinges, left, dipped into the leaf
-        blk(-w - 0.01, -w + 0.02, -0.065, -0.045, z, z + 0.11, "metal_light")
-    blk(w - 0.13, w - 0.1, -0.11, -0.045, 0.85, 1.25, "metal_light")          # pull handle
-    blk(w - 0.07, w - 0.04, -0.07, -0.045, 1.0, 1.08, "metal_light")          # lock cylinder
+    w, j, d = DOOR_W / 2, JAMB, -FRAME_D
+    lo, hi = j, j + DOOR_H                                                     # the opening
+    for x0, x1 in ((-w - j, -w), (w, w + j)):                                  # jambs, full height
+        blk(x0, x1, d, -PROUD, 0, hi + j, "grey_dark", FRAME)
+    blk(-w, w, d, -PROUD, 0, lo, "grey_dark", FRAME)                           # sill and head between the jambs
+    blk(-w, w, d, -PROUD, hi, hi + j, "grey_dark", FRAME)
+    blk(-w, w, -0.02, -PROUD, lo, hi, "grey_dark", VOID)                       # dark back of the recess
+    t, n = 0.07, 4                                                             # leaf border boards; slats inside
+    blk(-w, -w + t, -0.06, -0.02, lo, hi, "white", WOOD[0])                    # stiles
+    blk(w - t, w, -0.06, -0.02, lo, hi, "white", WOOD[1])
+    blk(-w + t, w - t, -0.06, -0.02, lo, lo + t, "white", WOOD[2])             # bottom and top rails
+    blk(-w + t, w - t, -0.06, -0.02, hi - t, hi, "white", WOOD[3])
+    pitch = (DOOR_W - 2 * t) / n
+    for k in range(n):                                                         # vertical slats with gaps
+        x = -w + t + k * pitch
+        blk(x + 0.015, x + pitch - 0.015, -0.045, -0.02, lo + t, hi - t, "white", WOOD[k % 4])
+    rail = lo + 0.62 * DOOR_H                                                  # cross rail, dipped into the slats
+    blk(-w + t, w - t, -0.07, -0.04, rail, rail + 0.09, "white", WOOD[2])
 
-CAMERAS = {"front": (((1.2, -4.0, LIFT + 1.6), (0.0, 0.0, LIFT + 1.1), 35.0), (480, 640))}
+
+CAMERAS = {"front": (((-4.0, -1.2, LIFT + 1.2), (0.0, 0.0, LIFT + 1.0), 35.0), (480, 640))}
 
 
 # ----------------------------------------------------------------- pipeline ----
@@ -106,7 +109,7 @@ def main(render=True, max_tris=1500, max_bytes=250_000):
     build(B)
     obj = mk.finish(B, CODE)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, LIFT + SILL_H + DOOR_H + JAMB, bud, REFS, lods=lods, **EXTRA)
+    meta = mk.write_meta(OUT, CODE, O, LIFT + DOOR_H + 2 * JAMB, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()
         for name, (cam, size) in CAMERAS.items():
