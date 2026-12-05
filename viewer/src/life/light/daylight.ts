@@ -10,8 +10,7 @@ import { bare, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
-import type { Ranges } from "./horizon";
-import { horizonTexture, skyDome } from "./skyDome";
+import { skyDome } from "./skyDome";
 
 const MIN_SUN = Math.sin(6 * Math.PI / 180); // shadows from a sun lower than 6 degrees streak across the whole campus
 const REBAKE = Math.cos(3 * Math.PI / 180);
@@ -25,12 +24,13 @@ export function timeOfDay(st: Stage) {
   const dome = skyDome(st.clouds);
   dome.mesh.visible = false;
   scene.add(dome.mesh);
-  // the Rockies' skyline (scripts/fetch_horizon.py); without the file the dome shows downtown alone
-  fetch("/horizon.json").then((r) => r.json()).then((ranges: Ranges) => {
-    dome.u.horizon.value.dispose();
-    dome.u.horizon.value = horizonTexture(ranges);
+  // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
+  new THREE.TextureLoader().load("/horizon.png", (t) => {
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    dome.u.rockies.value = t;
     st.redraw();
-  }).catch(() => {});
+  });
   const on = () => LEVELS[st.level()].scenery;
   noAO(scene, dome.mesh, on);
   let changed = false;
