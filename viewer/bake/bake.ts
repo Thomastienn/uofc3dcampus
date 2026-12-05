@@ -127,7 +127,7 @@ for (const b of entries) {
     const x = layout.buildings[b.id].floors[floor.id];
     const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
-    const p = x ? [...floorProps(floor, x, graph), ...placeProps(floor, x, graph, places), ...own.props] : [];
+    const p = x ? [...floorProps(floor, x, graph, x.y === 0), ...placeProps(floor, x, graph, places), ...own.props] : [];
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     props += p.length;
     if (p.length) allProps[floor.id] = p;

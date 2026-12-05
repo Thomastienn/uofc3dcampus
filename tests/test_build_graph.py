@@ -9,6 +9,7 @@ import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
 import nav_geometry  # noqa: E402
 import terrain  # noqa: E402
+from shapely.geometry import LineString  # noqa: E402
 
 
 def box(x0, y0, x1, y1):
@@ -210,16 +211,28 @@ def test_door_leaf_only_in_a_break_of_a_wall():
     assert leaves(0.15) == {(2.75, 2.0)}
 
 
-def test_treads_in_a_corridor_are_steps():
+def corridor_steps(lines):
+    """Walk edges along the B/F01 corridor (y < 2) that are not step-free, with `lines` (x0, y0, x1, y1) on the stair layer."""
     f = floor("B/F01", 1)
-    f["features"] = [{"kind": "stair_lines", "shapeIds": ["t"]}]
-    f["primitives"] = [{"id": "t", "commands": [["M", 15, 0.2], ["L", 15, 1.8]]}]
+    f["features"] = [{"kind": "stair_lines", "shapeIds": [f"t{i}" for i in range(len(lines))]}]
+    f["primitives"] = [{"id": f"t{i}", "commands": [["M", x0, y0], ["L", x1, y1]]} for i, (x0, y0, x1, y1) in enumerate(lines)]
     d = {"floors": [f]}
     g, _ = bg.build("B", d, entry(d))
     pt = {n["id"]: n["point"] for n in g["nodes"]}
     walk = [e for e in g["edges"] if e["kind"] == "walk" and pt[e["from"]][1] < 2 and pt[e["to"]][1] < 2]
-    steps = [e for e in walk if not e["accessible"]]
-    assert len(steps) == 1 and min(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0]) <= 15 <= max(pt[steps[0]["from"]][0], pt[steps[0]["to"]][0])
+    return [(pt[e["from"]][0], pt[e["to"]][0]) for e in walk if not e["accessible"]]
+
+
+def test_tread_sets_in_a_corridor_are_steps():
+    steps = corridor_steps([(x, 0.2, x, 1.8) for x in (15, 15.3, 15.6)])
+    assert len(steps) >= 1 and all(min(a, b) <= 15.6 and max(a, b) >= 15 for a, b in steps)
+
+
+def test_ramp_ends_and_rails_in_a_corridor_stay_step_free():
+    # a ramp's two end lines 5 m apart, and a rail pair along it 0.3 m apart (long, so not treads)
+    assert corridor_steps([(10, 0.2, 10, 1.8), (15, 0.2, 15, 1.8), (9, 1.5, 16, 1.5), (9, 1.8, 16, 1.8)]) == []
+    assert nav_geometry.step_lines([LineString([(0, 0), (8, 0)]), LineString([(0, 0.3), (8, 0.3)]), LineString([(0, 0.6), (8, 0.6)])]) == []
+    assert len(nav_geometry.step_lines([LineString([(0, y), (8, y)]) for y in (0, 0.3, 0.6, 0.9)])) == 4
 
 
 def test_check_names_inputs_changed_in_content_not_timestamps(tmp_path, monkeypatch):

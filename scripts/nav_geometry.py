@@ -11,6 +11,8 @@ SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
 COLUMN = 0.9  # m, bounding radius under which a wall gap is one piece on its own: a pier between doors or a column (MH, ICT: up to 0.8)
 PIER = (0.07, 0.25)  # m, thickness of such a piece that is a wall (piers 0.14-0.22); thinner is outline misfit, thicker a column (0.32+)
+TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
+TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 JAMB = 0.08  # m past each end of an opening: a doorway's wall is there (walls are 0.07 m or more)
 
 
@@ -132,6 +134,52 @@ def treads(floor, xf):
                 run.append(c[1:3])
             elif c[0] == "C":
                 run.append(c[5:7])
+    return out
+
+
+def step_lines(lines):
+    """Segments of `lines` that are steps: tread lines with a parallel neighbour TREAD_RUN away, joined with the pieces of
+    their own line, in sets of 4+ rows or spanning up to TREAD_WIDE along the treads. Lone lines (ramp ends, rails) and
+    long pairs or triples (rails) are not steps. Same rule as viewer/src/interior/steps.ts stepSets."""
+    segs = [LineString(s) for line in lines for s in zip(line.coords, line.coords[1:]) if LineString(s).length > 0.05]
+    dirs = [((s.coords[1][0] - s.coords[0][0]) / s.length, (s.coords[1][1] - s.coords[0][1]) / s.length) for s in segs]
+    root = list(range(len(segs)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    pairs = []
+    for i in range(len(segs)):
+        for j in range(i + 1, len(segs)):
+            (ux, uz), (vx, vz) = dirs[i], dirs[j]
+            x = abs(ux * vz - uz * vx)
+            if x < 0.5 and any(math.dist(p, q) < 1e-3 for p in segs[i].coords for q in segs[j].coords):
+                root[find(i)] = find(j)  # pieces of one line
+                continue
+            if x > 0.17:
+                continue
+            (ax, az), c, d = segs[i].coords[0], segs[j].coords[0], segs[j].coords[1]
+            off = abs(((c[0] + d[0]) / 2 - ax) * -uz + ((c[1] + d[1]) / 2 - az) * ux)
+            s0, s1 = sorted((p[0] - ax) * ux + (p[1] - az) * uz for p in (c, d))
+            if TREAD_RUN[0] <= off <= TREAD_RUN[1] and min(segs[i].length, s1) - max(0, s0) >= 0.5 * min(segs[i].length, segs[j].length):
+                pairs.append((i, j))
+    for i, j in pairs:
+        root[find(i)] = find(j)
+    sets, paired = {}, {i for p in pairs for i in p}
+    for i in range(len(segs)):
+        sets.setdefault(find(i), []).append(i)
+    out = []
+    for g in sets.values():
+        if not paired & set(g):
+            continue
+        ux, uz = dirs[g[0]]
+        t = sorted(segs[i].coords[0][0] * -uz + segs[i].coords[0][1] * ux for i in g)
+        rows = 1 + sum(b - a > 0.15 for a, b in zip(t, t[1:]))
+        along = [p[0] * ux + p[1] * uz for i in g for p in segs[i].coords]
+        if rows >= 4 or max(along) - min(along) <= TREAD_WIDE:
+            out += [segs[i] for i in g]
     return out
 
 
