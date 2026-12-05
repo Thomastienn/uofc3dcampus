@@ -6,11 +6,12 @@ import { groundTint } from "../../look";
 import { LEVELS } from "../../quality";
 import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
-import { season, sunAt } from "../clock";
+import { bare, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
-import { skyDome } from "./skyDome";
+import type { Ranges } from "./horizon";
+import { horizonTexture, skyDome } from "./skyDome";
 
 const MIN_SUN = Math.sin(6 * Math.PI / 180); // shadows from a sun lower than 6 degrees streak across the whole campus
 const REBAKE = Math.cos(3 * Math.PI / 180);
@@ -24,6 +25,12 @@ export function timeOfDay(st: Stage) {
   const dome = skyDome(st.clouds);
   dome.mesh.visible = false;
   scene.add(dome.mesh);
+  // the Rockies' skyline (scripts/fetch_horizon.py); without the file the dome shows downtown alone
+  fetch("/horizon.json").then((r) => r.json()).then((ranges: Ranges) => {
+    dome.u.horizon.value.dispose();
+    dome.u.horizon.value = horizonTexture(ranges);
+    st.redraw();
+  }).catch(() => {});
   const on = () => LEVELS[st.level()].scenery;
   noAO(scene, dome.mesh, on);
   let changed = false;
@@ -62,6 +69,7 @@ export function timeOfDay(st: Stage) {
     dome.u.glow.value.copy(GLOW).multiplyScalar(p.gold);
     dome.u.sunDir.value.copy(real);
     dome.u.stars.value = 1 - p.day;
+    dome.u.snowLine.value = 0.75 - 0.47 * bare(date); // the Rockies stay white from about when the leaves fall to when they come back
     bake(real, REBAKE); // below the horizon Preetham's sky goes dark, so night reflections do too
     st.redraw();
   }
