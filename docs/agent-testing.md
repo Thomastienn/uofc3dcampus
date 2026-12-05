@@ -1,0 +1,51 @@
+# Testing the viewer in a browser
+
+How an agent checks the app with `agent-browser`: start a server, open a link straight to the view it needs, wait for the ready flag, screenshot. Every step below replaces a manual loop (mouse framing, search box typing, fixed sleeps, TEMP hooks in `main.ts`).
+
+## Steps
+
+1. `viewer/scripts/dev-up.sh` prints `URL=...` and `SESSION=...`. It reuses this worktree's vite, links `node_modules` and the baked `data/` from the main checkout, and skips the bake. Changed `models/` or a data source? Run `npm run models` or `npm run bake` in `viewer/` first; in a linked worktree that writes the main checkout's `data/`.
+2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]`. Each shot waits for the ready flag and saves a 1000 px JPEG; two or more also write `out-montage.jpg`. Read the montage once instead of each image.
+3. Interactive checks: `agent-browser --session $SESSION open "$URL/?dev&quality=low&..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 90000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
+4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its session. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
+
+## Ready flag
+
+`<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read `agent-browser --session $SESSION errors`). Set in every mode.
+
+## URL links (every mode)
+
+| Param | Does |
+|---|---|
+| `?b=MS&floor=2` | Opens a building, and a floor by id (`MS/F02`), its end (`F02`) or level (`2`, `02`, `B1`). |
+| `?place=MS%20211` | Runs the search and picks the first hit: a room, place or building. |
+| `#cam=x,z,dist,pitch,bearing` | Camera: ground target in world metres (x east, z south), distance m, pitch degrees above horizon (default 52), bearing compass degrees the camera faces (0 north). Applied after `b`/`place`, and live on `hashchange`. In `?dev` the hash follows the camera, so copy a view from the URL. |
+| `?off=shells,labels,trees` | Turns off any layer, label or model switch (`layers`, `labels`, `models` = the whole group) for this load, not saved. A wrong name logs the valid ones. |
+| `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
+| `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Use `low` unless the task is about looks. |
+| `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
+| `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also `set viewport 390 844`. |
+| `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
+
+## `window.cf` (`?dev` only)
+
+Every call returns plain JSON. Print results with `.then(JSON.stringify)`, e.g. `agent-browser --session $SESSION eval "cf.stats().then(JSON.stringify)"`; a bare object prints as `}`. Wrap your own code in `(()=>{...})()`: a top-level `const` fails on the second run.
+
+- `ready`: promise, settles with the ready flag.
+- `idle()`: resolves after the next rendered frame once nothing loads and no camera flight runs. Await it after any move, before a screenshot.
+- `look(x, z, {dist, pitch, bearing, y})`, `lookLatLon(lat, lon, opts)`: map camera, same angles as `#cam`. Returns `view()`.
+- `view()`: `{x, z, y, dist, pitch, bearing}`.
+- `go(code, floor?)`: opens a building and floor, returns its floors, or `{error}` listing valid codes or levels.
+- `rooms(code)`: `[{label, floor, level, x, z}]`.
+- `stats()`: draw calls, triangles, geometries, textures, programs over one frame; quality, buildings, exteriors shown, `gpu`.
+- `y(x, z)`: ground height.
+- `raw`: `{st, scene, camera, controls, campus, THREE}`, for anything the above lacks.
+
+Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hooks.test.ts` fails on `(window as any).__` and `// TEMP` in source.
+
+## Gotchas
+
+- `stats().gpu` containing `SwiftShader` means software rendering: frame times there say nothing about real devices. For perf, launch with `HEADED=1 shot.sh ...` or `--headed --args "--ignore-gpu-blocklist,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding"`. The first `open` after a launch with `--args` can stay on `about:blank`: open again.
+- Changing only the `#cam` hash does not reload the page, so the ready flag is already set: `await cf.idle()` before the screenshot.
+- `snapshot -i` lists every map tag first. Scope it to the UI: `snapshot -i -s ".overlay"`.
+- `os error 11` (`Resource temporarily unavailable`) means a busy headless page: retry the call once.

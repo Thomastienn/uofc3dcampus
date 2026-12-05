@@ -30,6 +30,7 @@ function text(v: unknown) {
 
 export function devLog() {
   const box = document.createElement("div");
+  box.className = "devlog"; // ?shot hides it (style.css)
   box.style.cssText =
     "position:fixed;left:8px;bottom:40px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:4px;" +
     "max-width:min(560px,calc(100vw - 16px));pointer-events:none;font:12px/1.4 ui-monospace,monospace";

@@ -7,14 +7,14 @@ import { tagDeclutter } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { lightGround, litGround } from "./look";
-import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readQuality, startLevel, type Level, type Quality } from "./quality";
+import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readPhone, readQuality, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 
-export const phone = matchMedia("(pointer: coarse)").matches;
+export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
 export type Stage = ReturnType<typeof stage>;
 
@@ -144,6 +144,8 @@ export function stage(app: HTMLElement) {
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
   const redraw = () => (dirty = true);
+  /** Calls waiting for the next rendered frame (rendered()). */
+  const waiting: (() => void)[] = [];
   /** The camera moved since the last rendered frame: auto quality times only such frames, the map in use. */
   let moved = false;
   // the controls' input handlers call update() themselves, so the loop's update() can miss their moves
@@ -212,7 +214,7 @@ export function stage(app: HTMLElement) {
     ui.set({ gfx: `${level} · ${median.toFixed(1)} ms` });
   }
 
-  const declutter = tagDeclutter(labels.domElement, matchMedia("(pointer: coarse)").matches ? 8 : 0, redraw);
+  const declutter = tagDeclutter(labels.domElement, phone ? 8 : 0, redraw);
 
   return {
     renderer, labels, scene, camera, controls,
@@ -227,6 +229,8 @@ export function stage(app: HTMLElement) {
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
     redraw,
+    /** Resolves once the next frame has rendered (asks for one). */
+    rendered: () => new Promise<void>((done) => (waiting.push(done), redraw())),
     /** Ground height at x, z. */
     y: (x: number, z: number) => ground3d.y(x, z),
     /** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
@@ -284,6 +288,8 @@ export function stage(app: HTMLElement) {
         prerender();
         scene.updateMatrixWorld();
         frame.render(level === "high");
+        // their promises settle after this callback, so after the labels below too
+        for (const done of waiting.splice(0)) done();
         if (!asked) return; // wind, water and traffic move no tag: skip laying out hundreds of them every frame
         labelCamera.copy(camera, false).updateProjectionMatrix();
         labels.render(scene, labelCamera);

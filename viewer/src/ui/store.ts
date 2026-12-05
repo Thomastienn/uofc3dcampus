@@ -88,6 +88,8 @@ export interface UIState {
   motion: boolean;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
   gfx: string;
+  /** ?dev readout: the GPU renderer string (dev/api.ts), so a software (SwiftShader) run shows; "" outside ?dev. */
+  gpu: string;
   /** ?dev in the URL: graph layer, legend and counts. */
   dev: boolean;
   navKey: { label: string; color: string }[];
@@ -174,6 +176,7 @@ let state: UIState = {
   quality: "auto",
   motion: true,
   gfx: "",
+  gpu: "",
   dev: false,
   navKey: [],
   navCount: "",

@@ -5,8 +5,9 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, X } from "lucide-react";
+import { readPhone } from "../quality";
 
-export const touch = matchMedia("(pointer: coarse)").matches;
+export const touch = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 /** Finger-sized controls (44 px targets) on phones and touch screens. */
 export const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "md";
 

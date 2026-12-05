@@ -181,6 +181,12 @@ canvas {
   border-bottom: 0;
   border-top-color: var(--color-accent);
 }
+/* ?shot (camera/link.ts): the map and its tags alone, for screenshots */
+html.shot #boot,
+html.shot .overlay,
+html.shot .devlog {
+  display: none !important;
+}
 /* React overlay (ui/App.tsx): floats over the map and only takes the pointer where it draws */
 .overlay {
   position: absolute;
