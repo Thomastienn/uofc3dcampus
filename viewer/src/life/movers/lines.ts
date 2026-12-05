@@ -13,13 +13,14 @@ export interface Road { hw: string; w: number; pts: number[]; bus?: 1; oneway?: 
 export interface BusLine { ref: string; to: string; hw: string; w: number; pts: number[]; stops: number[] }
 /** A route=bus relation from data/osm_bus.json (scripts/fetch_osm.py bus): OSM way ids, line and stops ([lat, lon]) in travel order. */
 export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
-export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[] }
+/** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts). */
+export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[] }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];
 const STOPS = ["University", "Brentwood"];
 const DRIVEN = new Set(["trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "trunk_link", "primary_link", "secondary_link", "tertiary_link"]);
-const ROADS_R = 1500, RAIL_R = 2500; // m round the world origin (main campus)
+const ROADS_R = 1500, RAIL_R = 2500, PATHS_R = 600; // m round the world origin (main campus)
 const MIN_ROAD = 40; // m: shorter rail and bus runs are not worth a mover
 const STOP_R = 15, MIN_BUS = 300, RAMP = 80, STOP_GAP = 30; // m: a platform this near a route is its stop; shortest route; no stop
 // this near a route end (path.ts schedule's ramp) or nearer another stop
@@ -87,7 +88,9 @@ export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines 
   const roads = lines.filter((l) => l.kind === "road" && DRIVEN.has(l.highway ?? ""))
     // every piece, however short: traffic's graph (graph.ts) needs them to join the roads up
     .flatMap((l) => within(l.line.map(project), ROADS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(on.has(l) && { bus: 1 as const }), ...(l.oneway && { oneway: 1 as const }) })));
-  return { rail, roads, bus };
+  const paths = lines.filter((l) => l.kind === "path" && l.highway !== "steps")
+    .flatMap((l) => within(l.line.map(project), PATHS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run) })));
+  return { rail, roads, bus, paths };
 }
 
 /** The headsign: the relation's to (the terminus, where a name can be a district: 19 "Sunridge" to "Rundle Station"), else its name

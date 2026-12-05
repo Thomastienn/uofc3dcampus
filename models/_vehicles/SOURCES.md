@@ -31,3 +31,7 @@ only for proportions, frequencies and colours.
   Reference photos: James L. Bures, barp.ca (viewed only, not stored). Fleet counts: transit55.ca. Route numbers and
   destinations are drawn by the viewer on the dark sign panels listed in `buses.json`. No logos, fleet numbers or
   advertising.
+- **Sidewalk plow** (`build_plow.py`, `plow.blend`) is the generic compact four-wheel tractor class cities and campuses
+  run on sidewalks and pathways in winter: boxy glass cab, short engine hood, front blade wider than the tractor,
+  amber beacon. Proportions (about 3.0 m long, 1.5 m blade, 2.1 m tall) are estimated from public photos of such
+  machines; no single make is modelled. Plain municipal orange, no makes, logos or lettering.

@@ -5,6 +5,7 @@ import { night } from "./light/night";
 import { signals } from "./light/signals";
 import { snow } from "./winter/snow";
 import { banks } from "./winter/banks";
+import { plows } from "./winter/plow";
 import { trees } from "./nature/trees";
 import { flags } from "./nature/flags";
 import { water } from "./nature/water";
@@ -15,7 +16,7 @@ import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
 import { animals } from "./animals";
 
-/** Start every effect; call once, right after the stage is made. Returns the buses and animals, for ?dev to find them. */
+/** Start every effect; call once, right after the stage is made. Returns the buses, animals and the sidewalk plow, for ?dev to find them. */
 export function life(st: Stage) {
   timeOfDay(st);
   night(st);
@@ -31,5 +32,6 @@ export function life(st: Stage) {
   const bus = buses(st);
   birds(st);
   const animal = animals(st);
-  return { bus, animal };
+  const plow = plows(st);
+  return { bus, animal, plow };
 }
