@@ -13,7 +13,89 @@ COLUMN = 0.9  # m, bounding radius under which a wall gap is one piece on its ow
 PIER = (0.07, 0.25)  # m, thickness of such a piece that is a wall (piers 0.14-0.22); thinner is outline misfit, thicker a column (0.32+)
 TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
+CLEAR = 0.25  # m, bends of a path inside a space keep this far off its walls where the space is wide enough
+LOOK = 400  # candidate spots per space when looking for one that sees all its doors
 JAMB = 0.08  # m past each end of an opening: a doorway's wall is there (walls are 0.07 m or more)
+
+
+def sees(area, p, q):
+    """Whether the straight line p-q stays inside area (prepared polygon)."""
+    return p == q or area.contains(LineString([p, q]))
+
+
+def bends(area, a, b):
+    """Shortest walk from a to b inside area: the points it turns at ([] if b is in sight), None if there is no way.
+    Turns at the corners of area shrunk by CLEAR (its own corners where it is too narrow)."""
+    if sees(area, a, b):
+        return []
+    inset = area.buffer(-CLEAR).simplify(0.1)
+    corners = [tuple(c) for c in shapely.get_coordinates((inset if not inset.is_empty else area).boundary)]
+    pts = [a, b] + list(dict.fromkeys(c for c in corners if area.contains(Point(c))))
+    dist, prev, todo = {0: 0.0}, {}, set(range(len(pts)))
+    while todo:  # Dijkstra over the visibility graph; few corners per space
+        i = min((i for i in todo if i in dist), key=dist.get, default=None)
+        if i is None or i == 1:
+            break
+        todo.discard(i)
+        for j in todo:
+            d = dist[i] + math.dist(pts[i], pts[j])
+            if d < dist.get(j, math.inf) and sees(area, pts[i], pts[j]):
+                dist[j], prev[j] = d, i
+    if 1 not in dist:
+        return None
+    out, i = [], prev[1]
+    while i != 0:
+        out.append(pts[i])
+        i = prev[i]
+    return out[::-1]
+
+
+def mend(area, segs):
+    """Segments joining the pieces of a centreline the medial axis broke at narrow necks of area: each piece to the
+    nearest node of the main one, around corners if need be. Pieces with no way across are left."""
+    root = {}
+
+    def find(c):
+        root.setdefault(c, c)
+        while root[c] != c:
+            root[c] = root[root[c]]
+            c = root[c]
+        return c
+    for p, q in segs:
+        root[find(p)] = find(q)
+    groups = {}
+    for c in root:
+        groups.setdefault(find(c), []).append(c)
+    rest = sorted(groups.values(), key=len)
+    main, out = rest.pop() if rest else [], []
+    inside = area.buffer(0.05)
+    shapely.prepare(inside)
+    while rest:
+        m = np.array(main)
+        gaps = [min((float(np.min(np.hypot(*(m - c).T))), c) for c in piece) for piece in rest]
+        k = min(range(len(rest)), key=lambda i: gaps[i][0])
+        piece, c = rest.pop(k), gaps[k][1]
+        to = tuple(main[int(np.argmin(np.hypot(*(m - c).T)))])
+        way = bends(inside, c, to)
+        if way is not None:
+            chain = [c] + way + [to]
+            out += list(zip(chain, chain[1:]))
+            main = main + piece + way
+    return out
+
+
+def lookout(area, start, targets):
+    """Spot in area seeing the most targets, nearest start on a tie (start itself if it sees them all)."""
+    def score(p):
+        return (sum(sees(area, p, t) for t in targets), -math.dist(p, start))
+    if score(start)[0] == len(targets):
+        return start
+    inset = area.buffer(-CLEAR)
+    zone = inset if not inset.is_empty else area
+    x0, y0, x1, y1 = zone.bounds
+    step = max(0.25, math.sqrt((x1 - x0) * (y1 - y0) / LOOK))
+    grid = [(x, y) for x in np.arange(x0 + step / 2, x1, step) for y in np.arange(y0 + step / 2, y1, step)]
+    return max([start] + [p for p in grid if zone.contains(Point(p))], key=score)
 
 
 def to_world(xf, pts):
@@ -28,6 +110,7 @@ def skeleton(area):
     """Centreline of a walkable area: [(p, q)] segments of the medial axis, spurs pruned, simplified."""
     pts = shapely.get_coordinates(shapely.segmentize(area.boundary, STEP))
     edges = shapely.get_parts(shapely.voronoi_polygons(MultiPoint(pts), only_edges=True))
+    shapely.prepare(area)
     edges = edges[shapely.contains_properly(area, edges)]  # Voronoi edges between opposite walls
     key = lambda c: (round(c[0], 3), round(c[1], 3))
     adj = {}
@@ -55,6 +138,8 @@ def skeleton(area):
         adj = {v: n for v, n in adj.items() if n}
 
     segs, seen = [], set()
+    near = area.buffer(0.05)  # simplified centreline may graze the outline
+    shapely.prepare(near)
     # start at junctions and dead ends, then at any node left (a loop around a courtyard has neither)
     for v in [v for v in adj if len(adj[v]) != 2] + list(adj):
         for n in adj[v]:
@@ -63,7 +148,7 @@ def skeleton(area):
             c = chain(v, n)
             seen.update(frozenset(e) for e in zip(c, c[1:]))
             line = LineString(c).simplify(0.3)
-            if not area.buffer(0.05).contains(line):
+            if not near.contains(line):
                 line = LineString(c)
             line = shapely.segmentize(line, SEG)
             cs = [key(p) for p in shapely.get_coordinates(line)]

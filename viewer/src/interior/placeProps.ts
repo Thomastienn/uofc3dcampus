@@ -8,6 +8,7 @@ import { BOOK_SIZE, bookstore } from "./bookstoreProps.ts";
 
 const SIGN_Y = 2.52; // m, on the fascia (build_places.py)
 const BOOK_RED = "#a6192e"; // the bookstore's name board ground
+const WALK = 0.3; // m, either side of a walking line of the graph (roomProps.ts WALK)
 
 /** A local frame: origin (x, z), local +z = unit (ux, uz) (the front), local x = (uz, -ux). */
 export interface Frame { x: number; z: number; ux: number; uz: number }
@@ -48,6 +49,15 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     .filter((poly) => inside([p.x, p.z], poly)).sort((a, b) => area(a) - area(b))[0];
   if (!poly) return [];
   const doors = (graph?.nodes ?? []).filter((n) => n.floorId === floor.id && (n.kind === "door" || n.kind === "exit")).map((n) => n.point);
+  // not a room node's spokes to its doors: straight lines across the store that nobody walks, they would clear a third of it
+  const on = new Map((graph?.nodes ?? []).filter((n) => n.floorId === floor.id && n.kind !== "space").map((n) => [n.id, n.point]));
+  /** Points every 0.1 m along the floor's walking lines. */
+  const walk = (graph?.edges ?? []).flatMap((e) => {
+    const [a, b] = [on.get(e.from), on.get(e.to)];
+    if (!a || !b) return [];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1));
+    return Array.from({ length: n + 1 }, (_, i): Point => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]);
+  });
   const out: Prop[] = [];
 
   /** Model at (a, c) of frame f, front along f turned by `turn`; left out unless its footprint is inside poly. */
@@ -56,6 +66,12 @@ export function placeProps(floor: Floor, x: Xform, graph: NavGraph | null, place
     const [w, d] = BOOK_SIZE[model] ?? [0, 0], g: Frame = { x: px, z: pz, ux: Math.sin(r), uz: Math.cos(r) };
     const k = (w * (o.w ?? 1)) / 2 - 0.1, j = d / 2 - 0.1;
     if (poly && w && ![[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 0]].every(([s, t]) => inside(world(g, s * k, t * j), poly))) return false;
+    // free-standing (poly): off the walking lines, by the footprint's distance in its own frame
+    const hw = (w * (o.w ?? 1)) / 2, hd = d / 2;
+    if (poly && w && walk.some(([qx, qz]) => {
+      const dx = qx - px, dz = qz - pz;
+      return Math.hypot(Math.max(0, Math.abs(dx * g.uz - dz * g.ux) - hw), Math.max(0, Math.abs(dx * g.ux + dz * g.uz) - hd)) < WALK;
+    })) return false;
     out.push({ kind: "item", model, x: r2(px), z: r2(pz), rot: rot(g.ux, g.uz), ...(o.y ? { y: o.y } : {}), ...(o.w ? { w: r2(o.w) } : {}), ...(o.h ? { h: o.h, d: o.d } : {}), ...(o.c ? { c: o.c } : {}) });
     return true;
   };

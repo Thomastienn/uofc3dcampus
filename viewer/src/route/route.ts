@@ -5,13 +5,14 @@ import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
-import type { CampusScene } from "../campus/scene";
+import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Spot } from "../ui/store";
 import { merge, navigator, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
+import { smooth } from "./smooth";
 import type { Track } from "./walk";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
@@ -36,6 +37,8 @@ interface RouteHooks {
   endWalk(): void;
   select(id: string | null, frame: boolean): void;
   showFloor(floorId: string): void;
+  /** Fetch a building's floors (Built.fill, with the view's settings), for their walls. */
+  fill(b: Built): Promise<void>;
   look(at: THREE.Vector3, dist: number, ms: number): void;
 }
 
@@ -48,8 +51,9 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       .then((gs) => navigator(merge(gs))));
   const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
   const otherMat = new LineMaterial({ color: 0x8b95a5, linewidth: 5, depthTest: false }); // the ways not picked, under the route
-  /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. Once the walk starts only it is left, chipless. */
-  let ways: { o: RouteOption; line: Line2; chip: CSS2DObject | null; at: NavNode }[] = [];
+  /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. Once the walk starts only it is left, chipless.
+   *  `path`: its nodes as drawn and walked, smoothed (smooth.ts). */
+  let ways: { o: RouteOption; path: NavNode[]; line: Line2; chip: CSS2DObject | null; at: NavNode }[] = [];
   let chosen = 0, chipPace = "";
   const dropWay = (w: (typeof ways)[number]) => (w.line.removeFromParent(), w.line.geometry.dispose(), w.chip?.removeFromParent());
   /** Drop the route lines and the walk: back to the plain map. */
@@ -86,10 +90,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       return;
     }
     if (!opts.length) return say("No route between these places.");
+    // the route's buildings' walls, to smooth its line by: their floors are needed for the walk anyway
+    const blds = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)).filter((b) => !!b)));
+    await Promise.all([...blds].map((b) => hooks.fill(b).catch(() => undefined))); // without walls a floor keeps the graph's path
+    if (t !== routeToken) return;
     ways = opts.map((o, i) => {
-      const line = new Line2(new LineGeometry().setPositions(routePts(o.nodes).flat()), routeMat);
+      const path = smooth(o.nodes, (id) => campus.floor(id)?.walls);
+      const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
       scene.add(line);
-      if (opts.length < 2) return { o, line, chip: null, at: o.nodes[0] };
+      if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };
       // the chip sits midway along the part only this way walks
       const others = new Set(opts.flatMap((x, k) => (k === i ? [] : x.nodes.map((n) => n.id))));
       const own = o.nodes.filter((n) => !others.has(n.id)), n = own[own.length >> 1] ?? o.nodes[o.nodes.length >> 1];
@@ -98,7 +107,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const chip = new CSS2DObject(el);
       chip.position.set(...routePts([n])[0]);
       scene.add(chip);
-      return { o, line, chip, at: n };
+      return { o, path, line, chip, at: n };
     });
     chipPace = "";
     choose(0);
@@ -116,7 +125,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     chosen = i;
     ways.forEach((x, k) => ((x.line.material = k === i ? routeMat : otherMat), (x.line.renderOrder = k === i ? 10 : 9), x.chip?.element.classList.toggle("picked", k === i)));
     hooks.endWalk();
-    hooks.startWalk(w.o.nodes, w.o.meters);
+    hooks.startWalk(w.path, w.o.meters);
     const { from, to } = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
@@ -156,15 +165,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       v.applyMatrix4(camera.projectionMatrix);
       return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
     };
-    const dist = (o: RouteOption) => {
-      const pts = routePts(o.nodes).map(px);
+    const dist = (w: (typeof ways)[number]) => {
+      const pts = routePts(w.path).map(px);
       let d = Infinity;
       for (let k = 1; k < pts.length; k++) if (pts[k - 1] && pts[k]) d = Math.min(d, toSegment(e.clientX, e.clientY, pts[k - 1]!, pts[k]!));
       return d;
     };
-    let best = chosen, bd = dist(ways[chosen].o);
+    let best = chosen, bd = dist(ways[chosen]);
     ways.forEach((w, k) => {
-      const d = k === chosen ? Infinity : dist(w.o);
+      const d = k === chosen ? Infinity : dist(w);
       if (d < bd - 1) (best = k), (bd = d);
     });
     return bd <= HIT_PX ? best : -1;
@@ -220,7 +229,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     restack() {
       for (const w of ways) {
         w.line.geometry.dispose();
-        w.line.geometry = new LineGeometry().setPositions(routePts(w.o.nodes).flat());
+        w.line.geometry = new LineGeometry().setPositions(routePts(w.path).flat());
         w.chip?.position.set(...routePts([w.at])[0]);
       }
     },

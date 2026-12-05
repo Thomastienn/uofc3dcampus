@@ -17,6 +17,8 @@ export interface BuiltFloor {
   rooms: Room[];
   /** Room number tags, made when the building is first selected (roomTags). */
   tags?: THREE.Group;
+  /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/smooth.ts keeps the route off them. */
+  walls?: Float32Array;
 }
 export interface Built {
   id: string;

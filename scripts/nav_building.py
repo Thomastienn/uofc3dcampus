@@ -7,13 +7,14 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_geometry import doorway, facing, ink, polygon, shared_wall, skeleton, step_lines, treads, walls
+from nav_geometry import bends, doorway, facing, ink, lookout, mend, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 DOOR_MIN = 0.8  # m of shared wall needed for a door
 DOOR_MAX = 2.0  # m, widest opening that is a doorway (a double door); wider is open floor: no door leaf
 OPEN = 0.03  # m, outlines this close share a line: no wall, a door or opening (walls leave 0.07 m or more)
+MISFIT = 0.035  # m, half the thinnest wall: corridor outlines closer than twice this are one floor, drawn a bit apart
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
 NO_EXIT = {"EDC"}  # doors are on 01, drawn as one room without corridors or stairs: entered from EDT and PF instead
@@ -40,13 +41,30 @@ class Graph:
         self.edges.append({"from": a, "to": b, "kind": kind, "meters": round(meters, 2), "accessible": accessible, **extra})
 
 
+def groups(g, on):
+    """Union-find over the edges among node ids `on`: find(n) -> its group's root; find.root to join two roots."""
+    root = {n: n for n in on}
+
+    def find(n):
+        while root[n] != n:
+            root[n] = root[root[n]]
+            n = root[n]
+        return n
+
+    for e in g.edges:
+        if e["from"] in on and e["to"] in on:
+            root[find(e["from"])] = find(e["to"])
+    find.root = root
+    return find
+
+
 def build_floor(g, floor, xf, ground=False, doors=()):
     """Corridor centrelines, room nodes and doors of one floor; on the ground floor, exits (at `doors`,
     world points of OSM entrances, if any). Returns {space id: (polygon, node id)}."""
     fid = floor["id"]
     spaces = [(s, polygon(xf, s["polygon"])) for s in floor["spaces"] if len(s["polygon"]) > 2]
     spaces = [(s, p) for s, p in spaces if not p.is_empty]
-    walk = shapely.union_all([p.buffer(WALL / 2) for s, p in spaces if s["kind"] in WALK]).buffer(-WALL / 2)
+    walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
     parts = [p for p in shapely.get_parts(walk) if p.area > 1]
 
     # step sets in a corridor, clear of any stair space (a stair's run is often drawn past its outline); the layer's
@@ -57,6 +75,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     corridor, dead = [], []  # per walkable part: node ids and their points; dead ends (c, node id)
     for part in parts:
         ids, segs = {}, skeleton(part)
+        segs += mend(part, segs)
         for p, q in segs:
             for c in (p, q):
                 if c not in ids:
@@ -67,16 +86,26 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             ids[(c.x, c.y)] = g.node(fid, (c.x, c.y), "corridor")
         deg = Counter(c for seg in segs for c in seg)
         dead += [(c, nid) for c, nid in ids.items() if deg[c] <= 1]
-        grown = part.buffer(WALL + 0.1)
-        shapely.prepare(grown)
-        corridor.append((grown, list(ids.values()), np.array(list(ids.keys()))))
+        grown, tight = part.buffer(WALL + 0.1), part.buffer(OPEN + 0.02)  # grown: finds a room's corridor; tight: walls
+        shapely.prepare(grown), shapely.prepare(tight)
+        corridor.append((grown, tight, list(ids.values()), np.array(list(ids.keys()))))
 
-    def attach(door, grown, ids, pts):
-        """Edge from a door to the nearest corridor node it can see."""
-        for i in np.argsort(np.hypot(*(pts - [door.x, door.y]).T)):
-            if grown.contains(LineString([(door.x, door.y), pts[i]])):
-                return ids[i]
-        return ids[int(np.argmin(np.hypot(*(pts - [door.x, door.y]).T)))]
+    def attach(door, d, grown, tight, ids, pts):
+        """Edge from door node d to the nearest corridor node it can see, else around the corridor's corners to the nearest.
+        A guessed door off the corridor (through a wall) reaches it straight across."""
+        q = (door.x, door.y)
+        area = tight if tight.contains(door) else tight.union(door.buffer(tight.distance(door) + 0.05))
+        shapely.prepare(area)
+        near = np.argsort(np.hypot(*(pts - q).T))
+        to = next((i for i in near if sees(area, q, tuple(pts[i]))), None)
+        way = [] if to is not None else bends(area, q, tuple(pts[near[0]])) or []
+        via(d, way, ids[near[0] if to is None else to], "corridor")
+
+    def via(a, way, b, kind, **extra):
+        """Edges a -> b through new nodes at the bends `way`."""
+        chain = [a] + [g.node(fid, w, kind) for w in way] + [b]
+        for x, y in zip(chain, chain[1:]):
+            g.edge(x, y, **extra)
 
     rooms = {}
     for s, p in spaces:
@@ -96,7 +125,7 @@ def build_floor(g, floor, xf, ground=False, doors=()):
         onto.add((i, id(part)))
         d = g.node(fid, (mid.x, mid.y), "door", **({"rot": facing(vals[i][0], mid, ang)} if rot else {}))
         g.edge(vals[i][1], d)
-        g.edge(d, attach(mid, *part))
+        attach(mid, d, *part)
 
     onto = set()  # (room, corridor part) pairs with a door
     links = {i: set() for i in range(len(vals))}  # room -> rooms it opens into
@@ -127,20 +156,25 @@ def build_floor(g, floor, xf, ground=False, doors=()):
                 if length >= DOOR_MIN:
                     room_door(i, j, mid, ang, rot=leaf(length, mid, ang))
 
+    # corridor pieces a wall apart with no way between them on this floor (the wall is a threshold or glazing line the plan
+    # draws, or its door is not drawn): guess an opening on their longest close stretch. Their centrelines stay apart
+    find = groups(g, {n["id"] for n in g.nodes if n["floorId"] == fid})
+    close = sorted((parts[a].distance(parts[b]), a, b) for a in range(len(parts)) for b in range(a + 1, len(parts))
+                   if parts[a].distance(parts[b]) < WALL)
+    for _, a, b in close:
+        ra, rb = find(corridor[a][2][0]), find(corridor[b][2][0])
+        if ra != rb:
+            length, mid, _ = max(shared_wall(parts[a], parts[b].buffer(WALL)), shared_wall(parts[b], parts[a].buffer(WALL)),
+                                 key=lambda t: t[0])
+            if length >= DOOR_MIN:
+                d = g.node(fid, (mid.x, mid.y), "door")
+                attach(mid, d, *corridor[a]), attach(mid, d, *corridor[b])
+                find.root[ra] = rb
+
     # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
     # each corridor part, and one to every room they touch
     on = {n["id"] for n in g.nodes if n["floorId"] == fid}
-    root = {n: n for n in on}
-
-    def find(n):
-        while root[n] != n:
-            root[n] = root[root[n]]
-            n = root[n]
-        return n
-
-    for e in g.edges:
-        if e["from"] in on:
-            root[find(e["from"])] = find(e["to"])
+    find = groups(g, on)
     size = Counter(find(n) for n in on)
     main = size.most_common(1)[0][0]
     seen = {i for i, (_, n) in enumerate(vals) if find(n) == main}
@@ -158,8 +192,31 @@ def build_floor(g, floor, xf, ground=False, doors=()):
                 if length >= DOOR_MIN:
                     room_door(i, j, mid, ang, rot=False)
 
+    # each room's node where it sees its doors (the centre unless it is L- or U-shaped); doors still out of sight around corners
+    out = {}
+    for e in g.edges:
+        out.setdefault(e["from"], []).append(e)
+    for p, nid in vals:
+        es = [e for e in out.get(nid, []) if g.nodes[g.ids[e["to"]]]["kind"] == "door"]
+        if not es:
+            continue
+        area = p.buffer(OPEN + 0.02)
+        shapely.prepare(area)
+        node = g.nodes[g.ids[nid]]
+        doors = [tuple(g.nodes[g.ids[e["to"]]]["point"]) for e in es]
+        spot = lookout(area, tuple(node["point"]), doors)
+        node["point"] = [round(spot[0], 2), round(spot[1], 2)]
+        kind = "space" if node["kind"] == "space" else "corridor"  # bends in a room are priced as the room
+        for e, q in zip(es, doors):
+            way = bends(area, spot, q) or []
+            if way:
+                g.edges.remove(e)
+                via(nid, way, e["to"], kind, **{k: v for k, v in e.items() if k in ("accessible", "room")})
+            else:
+                e["meters"] = round(math.dist(spot, q), 2)
+
     if ground and corridor:
-        cs = [(tuple(c), nid) for _, ids, pts in corridor for c, nid in zip(pts, ids)]
+        cs = [(tuple(c), nid) for _, _, ids, pts in corridor for c, nid in zip(pts, ids)]
         ends = []
         for q in doors:
             c, nid = min(cs, key=lambda t: math.dist(t[0], q))
