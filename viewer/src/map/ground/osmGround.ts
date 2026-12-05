@@ -51,6 +51,7 @@ const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and dep
 const CAR_FILL = 0.65; // share of stalls taken
 // shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in fetch_osm.py on the next refetch
 const MIN_LOT = 150; // m²
+const PLUG_BOX = [51.0715, 51.0845, -114.1412, -114.1165], PLUG_LOT = 1500; // plug-in posts: main campus lots (fetch_osm.py on_main) of 1500 m² up
 const TILE = 4000; // m; one batch per tile keeps int16 positions at ~0.12 m over the 35 km the far sites span
 
 // world origin as scripts/build_layout.py (LAT0, LON0, EARTH_R): x east, z south, equirectangular
@@ -209,8 +210,9 @@ export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Reco
   return out;
 }
 
-/** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading. */
-export function park(rings: Point[][], roads: Seg[] = []): number[] {
+/** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading.
+ *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row. */
+export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): number[] {
   const outer = rings[0];
   let ux = 1, uz = 0, best = 0, area = 0;
   for (let i = 1; i < outer.length; i++) {
@@ -219,6 +221,7 @@ export function park(rings: Point[][], roads: Seg[] = []): number[] {
     if (l > best) (best = l), (ux = (bx - ax) / l), (uz = (bz - az) / l);
   }
   if (Math.abs(area) / 2 < MIN_LOT) return [];
+  if (Math.abs(area) / 2 < PLUG_LOT) plugs = undefined;
   // lot frame: u along the longest edge, v across it
   const lot = rings.map((r) => r.map(([x, z]): Point => [x * ux + z * uz, -x * uz + z * ux]));
   const us = lot[0].map((p) => p[0]), vs = lot[0].map((p) => p[1]);
@@ -234,9 +237,12 @@ export function park(rings: Point[][], roads: Seg[] = []): number[] {
       const v = v0 + k * (2 * STALL_D + AISLE) + (row + 0.5) * STALL_D, j = 2 * k + row;
       for (let i = 0; u0 + (i + 1) * STALL_W <= u1; i++) {
         const u = u0 + (i + 0.5) * STALL_W;
-        if (hash(i + u0, j + v0) > CAR_FILL || ![[-1, -2.4], [1, -2.4], [1, 2.4], [-1, 2.4]].every(([du, dv]) => inLot([u + du, v + dv]))) continue;
+        if (![[-1, -2.4], [1, -2.4], [1, 2.4], [-1, 2.4]].every(([du, dv]) => inLot([u + du, v + dv]))) continue;
         const p: Point = [u * ux - v * uz, u * uz + v * ux];
         if (near.some((s) => segDist(p, s) < s[2] + 1.2)) continue;
+        // post on the head line (row 0's far end, shared with row 1) at the line between this stall and the one before, outlets along v
+        if (plugs && !row && i % 2) plugs.push(r1(p[0] - ux * STALL_W / 2 + -uz * STALL_D / 2), r1(p[1] - uz * STALL_W / 2 + ux * STALL_D / 2), r2(Math.atan2(-uz, ux)));
+        if (hash(i + u0, j + v0) > CAR_FILL) continue;
         out.push(Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((turn + (hash(j + v0, i + u0) < 0.5 ? Math.PI : 0)) * 100) / 100);
       }
     }
@@ -254,7 +260,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   const wood: Point[] = [];
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  const cars: number[] = [];
+  const cars: number[] = [], plugs: number[] = [];
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
@@ -262,7 +268,8 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     const paving = PAVING[a.osm ?? ""];
     if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") wood.push(...scatter(rs));
-    if (a.kind === "parking") cars.push(...park(rs, segs));
+    const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
+    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined));
   }
   for (const { pts, w, kind, highway, crossing } of lines) {
     const k = MAP_KINDS[kind];
@@ -289,5 +296,5 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
   const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
   return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props } };
+    props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props, plug_post: plugs } };
 }

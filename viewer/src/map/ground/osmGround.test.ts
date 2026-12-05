@@ -62,6 +62,21 @@ test("park fills a lot with cars inside it, off the road through it, and skips b
   assert.deepEqual(park([rect(10, 10)]), []);
 });
 
+test("park puts a plug post every second stall on each double row's head line, none in a small lot", () => {
+  const rect = (w: number, h: number): [number, number][] => [[0, 0], [w, 0], [w, h], [0, h], [0, 0]];
+  const plugs: number[] = [];
+  park([rect(60, 40)], [], plugs);
+  assert.equal(plugs.length / 3, 22); // 22 stalls a row, two double rows (the third does not fit)
+  for (let i = 0; i < plugs.length; i += 3) {
+    assert.ok([5.5, 23.5].includes(plugs[i + 1]), `head line ${plugs[i + 1]}`);
+    const k = (plugs[i] - 2.7) / 5.4;
+    assert.ok(Math.abs(k - Math.round(k)) < 1e-6, `stall line ${plugs[i]}`);
+  }
+  const small: number[] = [];
+  park([rect(30, 30)], [], small);
+  assert.deepEqual(small, []);
+});
+
 test("kerb moves a stop off the road and turns it to face the road", () => {
   const road: [[number, number], [number, number], number] = [[0, 0], [100, 0], 4]; // eastbound, 8 m wide
   const north = kerb([50, -2], [road]); // in the lane, north side
