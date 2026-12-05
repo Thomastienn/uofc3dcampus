@@ -5,7 +5,7 @@ import { inside } from "../../geometry.ts";
 import { lineWidth, MAP_KINDS, project, segDist, type OsmGround, type Seg } from "./osmGround.ts";
 import { hash } from "./variants.ts";
 
-/** ridges: windrows as [height m, x, z, x, z...] along their centre line; piles: flat x, z, radius (m), plowed heaps at lot corners. */
+/** ridges: windrows as [height m, x, z, x, z...] along their centre line, the road or lot they were plowed off on their right; piles: flat x, z, radius (m), plowed heaps at lot corners. */
 export interface Banks { ridges: number[][]; piles: number[] }
 
 const R = 900; // m round the world origin (main campus): banks past it are too far to see
@@ -91,7 +91,7 @@ export function snowBanks(doc: Pick<OsmGround, "lines" | "areas">): Banks {
     if (l.kind !== "road") continue;
     const h = HEIGHT[l.highway ?? ""] ?? SIDE_H;
     for (const side of [1, -1])
-      for (const run of runs(offset(l.pts, side * (l.h + KERB)), (p, dx, dz) => clear(p, dx, dz) && !inLot(p))) add(h, run);
+      for (const run of runs(offset(l.pts, side * (l.h + KERB)), (p, dx, dz) => clear(p, dx, dz) && !inLot(p))) add(h, side > 0 ? run : run.reverse());
   }
   const piles: number[] = [];
   for (const [ring] of lots) {
@@ -128,13 +128,21 @@ function corners(ring: Point[]) {
   return out.sort((a, b) => b[4] - a[4]);
 }
 
-const SAMPLE = 4, KNOT = 8, TAPER = 2.2; // m between a ridge's cross-sections, between its height's random knots, of slope at each end
-/** A ridge's cross-section: across (-1 left .. 1 right) and up (share of its height); the crest wanders a little off centre. */
+const SAMPLE = 3, KNOT = 8, TAPER = 2.2; // m between a ridge's cross-sections, between its height's random knots, of slope at each end
+const CUT = 0.12, WOB = 0.4; // share of knots where a driveway or a knocked-off chunk dips the bank; m it strays off the road at most
+/** A ridge's cross-section: across (-1 road side .. 1 away) and up (share of its height); the inner points wander a little. */
 const PROFILE = [[-1, 0], [-0.55, 0.72], [0, 1], [0.6, 0.66], [1, 0]];
 const SINK = MAP_KINDS.grass.y - 0.02, BASE = MAP_KINDS.road.y; // feet tucked under the ground fills; the rest rises off the road's
+/** Smooth 0..1 noise t knots along a ridge keyed x, z: hash knots, smoothstepped between. */
+export function wander(x: number, z: number, t: number) {
+  const j = Math.floor(t), f = (t - j) ** 2 * (3 - 2 * (t - j));
+  return hash(x, z, j) * (1 - f) + hash(x, z, j + 1) * f;
+}
 
 /** The banks as one mesh: positions at no snow (pos) and how far each vertex rises at full snow (lift), triangles facing up.
- *  y: the ground's height at x, z. Lumpy: each ridge's height wanders (0.6..1.25 of its class's) and slopes down at its ends. */
+ *  y: the ground's height at x, z. Rough like plowed windrows: each ridge's height wanders (0.6..1.15 of its class's) and is
+ *  chunky section to section, dips to almost nothing at the odd knot, strays and widens away from the road (never onto it)
+ *  and slopes down at its ends. */
 export function bankMesh(b: Banks, y: (x: number, z: number) => number) {
   const pos: number[] = [], lift: number[] = [], index: number[] = [];
   const vert = (x: number, z: number, up: number) => (pos.push(x, y(x, z) + (up ? BASE : SINK), z), lift.push(up), pos.length / 3 - 1);
@@ -149,21 +157,24 @@ export function bankMesh(b: Banks, y: (x: number, z: number) => number) {
     const len = s[s.length - 1], first = pos.length / 3;
     pts.forEach(([x, z], i) => {
       const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], [tx, tz] = unit(c[0] - a[0], c[1] - a[1]);
-      const u = s[i] / KNOT, j = Math.floor(u), f = (u - j) ** 2 * (3 - 2 * (u - j)); // smoothstep between knots
-      const lump = 0.6 + 0.65 * (hash(r[1], r[2], j) * (1 - f) + hash(r[1], r[2], j + 1) * f);
-      const h = r[0] * lump * Math.sqrt(Math.min(1, Math.min(s[i], len - s[i]) / TAPER)), w = 0.35 + 1.15 * h;
+      const u = s[i] / KNOT, kn = Math.round(u), cut = hash(r[1], r[2], kn + 50) < CUT ? 0.1 + 1.8 * Math.abs(u - kn) : 1;
+      const h0 = r[0] * (0.6 + 0.55 * wander(r[1], r[2], u)) * cut * Math.sqrt(Math.min(1, Math.min(s[i], len - s[i]) / TAPER));
+      const h = h0 * (0.8 + 0.3 * hash(x, z, 6)), w = 0.35 + 1.15 * h0, wob = WOB * wander(r[1] + 7, r[2], s[i] / 12);
+      const sides = [w * (0.75 + 0.25 * hash(x, z, 7)), w * (0.9 + 0.6 * hash(x, z, 8))]; // the road side's foot never past w
       for (const [v, up] of PROFILE) {
-        const across = (v || (hash(x, z, 3) - 0.5) * 0.3) * w; // left of travel (tz, -tx), as offset() moves a line
-        vert(x + tz * across, z - tx * across, up * h);
+        const k = v + (up === 1 ? (hash(x, z, 3) - 0.5) * 0.3 : up ? (hash(x, z, 9 + v) - 0.5) * 0.25 : 0); // feet stay put
+        const across = wob + k * sides[+(k > 0)]; // left of travel (tz, -tx), as offset() moves a line: away from the road
+        vert(x + tz * across, z - tx * across, up * h * (up < 1 ? 0.8 + 0.4 * hash(x, z, 12 + v) : 1));
       }
     });
     for (let i = first; i < pos.length / 3 - 5; i += 5) for (let k = 0; k < 4; k++) index.push(i + k, i + k + 5, i + k + 1, i + k + 5, i + k + 6, i + k + 1);
   }
   for (let p = 0; p < b.piles.length; p += 3) {
     const [x, z, rad] = b.piles.slice(p, p + 3), H = rad * 0.45 * (0.8 + 0.4 * hash(x, z, 4)), c = vert(x, z, H);
+    const long = hash(x, z, 21) * Math.PI; // a heap is pushed up longer one way
     for (let k = 0; k < 8; k++) {
-      const t = (k / 8) * Math.PI * 2, j = 0.85 + 0.3 * hash(x, z, k + 5), [cx, sz] = [Math.cos(t), Math.sin(t)];
-      vert(x + cx * rad * 0.55 * j, z + sz * rad * 0.55 * j, H * (0.65 + 0.2 * hash(x, z, k + 13)));
+      const t = (k / 8) * Math.PI * 2, j = (0.75 + 0.5 * hash(x, z, k + 5)) * (1 + 0.25 * Math.cos(2 * (t - long))), [cx, sz] = [Math.cos(t), Math.sin(t)];
+      vert(x + cx * rad * 0.55 * j, z + sz * rad * 0.55 * j, H * (0.45 + 0.45 * hash(x, z, k + 13)));
       vert(x + cx * rad * j, z + sz * rad * j, 0);
     }
     for (let k = 0; k < 8; k++) {
