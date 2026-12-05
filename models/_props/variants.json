@@ -194,5 +194,13 @@
   {
     "kind": "table_red",
     "weight": 1
+  },
+  {
+    "kind": "beach_umbrella",
+    "weight": 1
+  },
+  {
+    "kind": "plug_post",
+    "weight": 1
   }
 ]

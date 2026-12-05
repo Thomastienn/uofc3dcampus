@@ -4,7 +4,8 @@
 
 Writes models/_props/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, props.blend and renders/overview.png
 (propkit, models/_tools/PROPS.md). Kinds: the ones scripts/fetch_osm.py prop() emits, the ones viewer/src/map/ground/outdoor.ts
-places by hand, and the bus stop pieces viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench).
+places by hand, plug_post (viewer/src/map/ground/osmGround.ts park(): stall heads of main campus lots) and the bus
+stop pieces viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench).
 Frame: +X right, +Y back, +Z up, origin on the ground at the footprint centre; the front (a sitter's view, a lamp
 arm, a board face) points -Y, which the glTF export turns into three.js +z. PIVOTS keep their origin at the pole or
 at the shelter origin instead. Sizes and looks: refpack/REFS.md; drawing code: props_*.py, propparts.py.
@@ -17,11 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "_tools")]
 import propkit as pk  # noqa: E402
 from props_poles import bus_sign, flagpole, guidepost, help_phone, info_board, lamp, road_lamp  # noqa: E402
-from props_seats import bench, bench_backless, lounger, patio_table, picnic_table, shelter_bench  # noqa: E402
+from props_seats import beach_umbrella, bench, bench_backless, lounger, patio_table, picnic_table, shelter_bench  # noqa: E402
 from props_shelters import bus_shelter, pay_shelter  # noqa: E402
 from props_traffic import ped_signal, signal_mast, stop_sign, yield_sign  # noqa: E402
 from props_small import (bbq, bike_rack, bike_repair, bollard, bollard_steel, drinking_water, firepit, hydrant,  # noqa: E402
-                         waste_basket)
+                         plug_post, waste_basket)
 from props_lamps import lamp_arc_campaign, lamp_arc_red, lamp_banner_om, lamp_banner_oy, lamp_banner_rr  # noqa: E402
 from props_stone import boulder, boulder_pale, boulder_plaque, planter_round, seat_arch, seat_block, stone_block  # noqa: E402
 from props_campus import (ash_post, bench_block, bench_grey, bench_grey_long, bin_single, bin_twin, chair_adirondack,  # noqa: E402
@@ -39,7 +40,8 @@ KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless":
          "seat_arch": seat_arch, "boulder": boulder, "boulder_pale": boulder_pale, "boulder_plaque": boulder_plaque,
          "planter_round": planter_round, "seat_block": seat_block, "bench_grey": bench_grey,
          "bench_grey_long": bench_grey_long, "bench_block": bench_block, "bin_twin": bin_twin, "bin_single": bin_single,
-         "grit_box": grit_box, "ash_post": ash_post, "chair_adirondack": chair_adirondack, "table_red": table_red}
+         "grit_box": grit_box, "ash_post": ash_post, "chair_adirondack": chair_adirondack, "table_red": table_red,
+         "beach_umbrella": beach_umbrella, "plug_post": plug_post}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm, a flag, a signal arm or a sign; the bench sits at the shelter's origin

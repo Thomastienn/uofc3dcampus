@@ -63,6 +63,13 @@ export function winter(date: Date) {
   return Math.min(1, Math.max(0, (85 - fromMidwinter(date)) / 25)); // full within 60 days, none past 85
 }
 
+/** Snow ducks (seasonal.ts) are out while snow is on the ground. */
+export const ducksOut = (date: Date) => winter(date) > 0.5;
+
+/** Bermuda Shorts Day (seasonal.ts): the second Friday of April. shortcut: the university sets the real date each year; a fixed
+ *  rule until that date is fed in. */
+export const bsd = (date: Date) => date.getMonth() === 3 && date.getDay() === 5 && date.getDate() >= 8 && date.getDate() <= 14;
+
 /** How bare the deciduous trees are, 0..1: leaves drop early October and come back mid-May. */
 export function bare(date: Date) {
   return Math.min(1, Math.max(0, (115 - fromMidwinter(date)) / 20));

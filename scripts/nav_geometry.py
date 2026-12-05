@@ -9,14 +9,10 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon
 STEP = 0.4  # m, outline sampling for the medial axis
 SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
-COLUMN = 0.9  # m, bounding radius under which a wall gap is one piece on its own: a pier between doors or a column (MH, ICT: up to 0.8)
-PIER = (0.07, 0.25)  # m, thickness of such a piece that is a wall (piers 0.14-0.22); thinner is outline misfit, thicker a column (0.32+)
 TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 CLEAR = 0.25  # m, bends of a path inside a space keep this far off its walls where the space is wide enough
 LOOK = 400  # candidate spots per space when looking for one that sees all its doors
-JAMB = 0.08  # m past each end of an opening: a doorway's wall is there (walls are 0.07 m or more)
-POST = 0.25  # m, two openings in one wall this close are a door pair: the post between them is a jamb for both
 
 
 def sees(area, p, q):
@@ -131,8 +127,9 @@ def skeleton(area):
     length = lambda c: sum(math.dist(p, q) for p, q in zip(c, c[1:]))
     for _ in range(2):  # pruning a spur can expose another
         # find all spurs before removing any: a dead end forks into two corner spurs, drop both
+        # a corner spur runs ~1.41x the half-width at its fork: wide corridors grow ones longer than SPUR
         spurs = [c for c in (chain(v, next(iter(adj[v]))) for v in adj if len(adj[v]) == 1)
-                 if len(adj[c[-1]]) >= 3 and length(c) < SPUR]
+                 if len(adj[c[-1]]) >= 3 and length(c) < max(SPUR, 1.5 * area.boundary.distance(Point(c[-1])))]
         for c in spurs:
             for p, q in zip(c, c[1:]):
                 adj[p].discard(q), adj[q].discard(p)
@@ -157,6 +154,12 @@ def skeleton(area):
     return segs
 
 
+def on_top(host, ps):
+    """Of polygons ps, those drawn over host (most of their area in it): the plan cuts no hole in host for them."""
+    shapely.prepare(host)
+    return [q for q in ps if host.contains(q.representative_point()) and host.intersection(q).area > 0.5 * q.area]
+
+
 def walls(a, b_grown):
     """Stretches of a's outline inside b_grown (b buffered by WALL or OPEN), longest first:
     [(length m, midpoint, wall angle atan2(dz, dx) at the midpoint)]."""
@@ -173,31 +176,6 @@ def walls(a, b_grown):
 def shared_wall(a, b_grown):
     """Longest stretch of a's outline inside b_grown, see walls(), or (0, None, None)."""
     return (walls(a, b_grown) or [(0.0, None, None)])[0]
-
-
-def ink(spaces, close):
-    """The floor's walls as drawn: gaps between its space outlines (world polygons) inside the floor, columns left out.
-    close (m) bridges gaps up to twice it into the floor; prepared for contains()."""
-    whole = shapely.union_all(spaces)
-    shut = whole.buffer(close, join_style="mitre").buffer(-close, join_style="mitre")  # mitre: no fillets in corners
-    gap = shut.difference(whole.buffer(-0.01))  # -0.01: outline points are in the gap
-    def wall(p):
-        return shapely.minimum_bounding_radius(p) > COLUMN or \
-            PIER[0] <= 2 * shapely.maximum_inscribed_circle(p, 0.005).length < PIER[1]
-    out = shapely.union_all([p for p in shapely.get_parts(gap) if wall(p)])
-    shapely.prepare(out)
-    return out
-
-
-def doorway(walls_drawn, length, mid, ang, others=()):
-    """An opening is a doorway (a break in a wall) if a drawn wall is just past both ends, or the centre post of a door
-    pair: another opening of `others` (see walls()) ends within POST; open floor ends at a freestanding column or more
-    floor instead."""
-    ux, uz = math.cos(ang), math.sin(ang)
-    ends = [Point(m.x + s * math.cos(a) * o / 2, m.y + s * math.sin(a) * o / 2) for o, m, a in others for s in (1, -1)]
-    return all(walls_drawn.contains(Point(mid.x + s * ux * (length / 2 + JAMB), mid.y + s * uz * (length / 2 + JAMB))) or
-               any(q.distance(Point(mid.x + s * ux * length / 2, mid.y + s * uz * length / 2)) < POST for q in ends)
-               for s in (1, -1))
 
 
 def facing(p, mid, ang):

@@ -81,7 +81,8 @@ def test_corridor_centreline_stays_inside():
 
 
 def two_buildings():
-    """Building A (floor F01, an exit at x -1) and B (F01, F02) along z = 0, and a walkway at x -5 plus a stub."""
+    """Building A (floor F01, an exit at x -1) and B (F01, F02) along z = 0, their corridors (walks: a wall at x 10.6
+    between A's and B's), and a walkway at x -5 plus a stub."""
     def node(nid, x, kind="corridor"):
         return {"id": nid, "floorId": nid.rsplit("/", 1)[0], "point": [x, 0.0], "kind": kind}
 
@@ -98,13 +99,15 @@ def two_buildings():
     ll = lambda x, y: [lat0 - math.degrees(y / r), lon0 + math.degrees(x / (r * math.cos(math.radians(lat0))))]
     ways = [{"id": 1, "highway": "footway", "nodes": [10, 11], "ring": [ll(-5, 0), ll(-5, 2 * nav_campus.OUT_MIN * nav_campus.OUT_SEG)]},
             {"id": 2, "highway": "footway", "nodes": [20, 21], "ring": [ll(-2, 0), ll(-2, 5)]}]  # stub: dropped
-    return graphs, ways
+    walks = {f: (bg.Polygon(box(x0, -1, x1, 1)), bg.Polygon(), bg.Polygon()) for f, x0, x1 in
+             (("A/F01", -1, 10.5), ("B/F01", 10.7, 31), ("B/F02", 10.7, 31))}
+    return graphs, ways, walks
 
 
 def test_campus_joins_buildings_on_one_storey_and_exits_to_walkways():
-    graphs, ways = two_buildings()
+    graphs, ways, walks = two_buildings()
     ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}  # B/F02 n0 is closest to A's dead end, but a storey up
-    g, snapped, exits = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0)  # both buildings on flat ground at 0
+    g, snapped, exits = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)  # both buildings on flat ground at 0
     links = [(e["from"], e["to"], e["toBuildingId"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"]
     assert links == [("A/F01/n1", "B/F01/n0", "B", 0.3, True)]
     assert (snapped, exits) == (1, 1)
@@ -196,20 +199,53 @@ def test_doors_only_where_the_plan_draws_no_wall():
     assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
 
 
+def leaves(spaces):
+    """(x, z, width cut to 0.1 m) of the door leaves of a one-floor building of (kind, ring) spaces. Widths run OPEN up each jamb."""
+    d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space(f"B/F01/{i}", k, r) for i, (k, r) in enumerate(spaces)]}]}
+    g, _ = bg.build("B", d, entry(d))
+    return sorted((n["point"][0], n["point"][1], int(n["w"] * 10) / 10) for n in g["nodes"] if n["kind"] == "door" and "rot" in n)
+
+
 def test_door_leaf_only_in_a_break_of_a_wall():
     """A room open to the corridor but for two notches 1.5 m apart: columns (0.4 m thick) leave open floor, no leaf;
-    wall piers (0.15 m) make it a doorway. An alcove open its whole width has none either."""
-    def leaves(depth):
-        f = {"id": "B/F01", "order": 1, "spaces": [
-            space("B/F01/c", "corridor", box(0, 0, 30, 2)),
-            space("B/F01/r", "room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
-                                      [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]]),
-            space("B/F01/alcove", "room", box(20, 2, 21.5, 5))]}
-        d = {"floors": [f]}
-        g, _ = bg.build("B", d, entry(d))
-        return {(round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n}
-    assert leaves(0.4) == set()
-    assert leaves(0.15) == {(2.75, 2.0)}
+    wall piers (0.15 m) make each opening a doorway. A room open wider than a door has none either."""
+    def notched(depth):
+        return [("corridor", box(0, 0, 30, 2)), ("room", box(20, 2, 23, 5)),
+                ("room", [[0, 2], [1.5, 2], [1.5, 2 + depth], [2, 2 + depth], [2, 2], [3.5, 2],
+                          [3.5, 2 + depth], [4, 2 + depth], [4, 2], [6, 2], [6, 8], [0, 8]])]
+    assert leaves(notched(0.4)) == []
+    assert leaves(notched(0.15)) == [(0.75, 2.0, 1.5), (2.75, 2.0, 1.5), (5.0, 2.0, 2.0)]
+
+
+def test_side_corridor_mouth_is_not_a_door():
+    """A side corridor 1.5 m wide between two rooms, drawn as its own piece: its full width on the main corridor is a
+    seam, not a door, though the rooms' walls end there. Door frames 0.1 m in from both walls make it one."""
+    around = [("corridor", box(0, 0, 30, 2)), ("room", box(0, 2.1, 9.9, 8)), ("room", box(11.6, 2.1, 20, 8))]
+    assert leaves([*around, ("corridor", box(10, 2, 11.5, 10))]) == []
+    framed = [[10.1, 2], [11.4, 2], [11.4, 2.05], [11.5, 2.05], [11.5, 10], [10, 10], [10, 2.05], [10.1, 2.05]]
+    assert leaves([*around, ("corridor", framed)]) == [(10.75, 2.0, 1.3)]
+
+
+def test_door_through_a_thick_short_wall_gets_a_leaf():
+    """A small room behind a 0.4 m wall, its door a 1 m break in it: the wall beside the door is as stubby as a column,
+    but no floor goes on behind it."""
+    room = [[1.2, 2.4], [2, 2.4], [2, 2], [3, 2], [3, 2.4], [3.8, 2.4], [3.8, 6], [1.2, 6]]
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", room)]) == [(2.5, 2.0, 1.0)]
+
+
+def test_open_stair_has_no_door_a_stairwell_does():
+    """A flight open onto the corridor at its full width has no door; a stairwell behind a wall, entered through a
+    door-wide break in it, has one."""
+    c = ("corridor", box(0, 0, 30, 2))
+    assert leaves([c, ("stair", box(5, 2, 6.5, 8))]) == []
+    well = [[5, 2.1], [6, 2.1], [6, 2], [7, 2], [7, 2.1], [8, 2.1], [8, 8], [5, 8]]
+    assert leaves([c, ("stair", well)]) == [(6.5, 2.0, 1.0)]
+
+
+def test_rooms_side_by_side_with_no_wall_between_have_no_door_where_they_meet():
+    """Two rooms drawn edge to edge (one open floor), both open to the corridor: the 1.5 m of each on the corridor ends at
+    their seam on one side, at more floor, so neither is a doorway."""
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", box(5, 2, 6.5, 8)), ("room", box(6.5, 2, 8, 8))]) == []
 
 
 def corridor_steps(lines):
@@ -260,10 +296,10 @@ def test_check_names_inputs_changed_in_content_not_timestamps(tmp_path, monkeypa
 def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_free():
     """Same storey on paper, but B stands 4.6 m higher (ICT-ES): the link stays, with its rise, and is not step-free;
     A's exit is 2 m above the walkway's ground. A confirmed ramp keeps an edge step-free."""
-    graphs, ways = two_buildings()
+    graphs, ways, walks = two_buildings()
     ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
     world = {"A/F01": 2.0, "B/F01": 6.6, "B/F02": 10.6}
-    g, _, _ = bg.campus(graphs, ys, ways, world, lambda x, z: 0.0)
+    g, _, _ = bg.campus(graphs, ys, ways, world, lambda x, z: 0.0, None, walks)
     link = next(e for e in g["edges"] if e["kind"] == "building_link")
     assert (link["from"], link["to"], link["rise"], link["accessible"]) == ("A/F01/n1", "B/F01/n0", 4.6, False)
     out = next(e for e in g["edges"] if e["from"] == "A/F01/x")
@@ -279,12 +315,21 @@ def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_fre
 
 def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
     """Routes map 'MFH01 to MT B1': the listed floors link, the same-y pair of those buildings does not."""
-    graphs, ways = two_buildings()
+    graphs, ways, walks = two_buildings()
     ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
     monkeypatch.setattr(nav_campus, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
-    g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0)
+    g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
     links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
     assert links == [("A/F01/n1", "B/F02/n0")]
+    # a stair in the gap is the uneven connection's climb (AD-PF), but walls off a same-y pair
+    stair = bg.Polygon(box(10.5, -1, 12.5, 1))
+    walks = {f: (bg.Polygon(box(x0, -1, x1, 1)), bg.Polygon(), stair)
+             for f, x0, x1 in (("A/F01", -1, 10.5), ("B/F01", 12.5, 31), ("B/F02", 10.9, 31))}
+    g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
+    assert [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"] == [("A/F01/n1", "B/F02/n0")]
+    monkeypatch.setattr(nav_campus, "UNEVEN", set())
+    g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
+    assert not any(e["kind"] == "building_link" for e in g["edges"])
 
 
 def test_indoor_ways_stay_off_the_walkways_and_bridges_get_a_deck():
@@ -367,17 +412,35 @@ def test_a_door_pair_across_a_corridor_gets_two_leaves():
 
 
 def crossings(g, d, e):
-    """Same-floor walk edges that cross a wall: leave the union of the floor's space outlines."""
-    area = {f["id"]: shapely.union_all([nav_geometry.polygon(e["floors"][f["id"]], s["polygon"]).buffer(0.03)
-                                           for s in f["spaces"]]).buffer(0.02) for f in d["floors"]}
+    """Same-floor walk edges that cross a wall (leave the union of the floor's space outlines) or pass through a room
+    they don't belong to (both ends in it, not both corridor nodes: its node, doors and bends)."""
+    poly = lambda f, s: nav_geometry.polygon(e["floors"][f["id"]], s["polygon"])  # noqa: E731
+    area = {f["id"]: shapely.union_all([poly(f, s).buffer(0.03) for s in f["spaces"]]).buffer(0.02) for f in d["floors"]}
+    rooms = {f["id"]: [poly(f, s) for s in f["spaces"] if s["kind"] != "corridor"] for f in d["floors"]}
     nodes = {n["id"]: n for n in g["nodes"]}
     out = []
     for x in g["edges"]:
         a, b = nodes[x["from"]], nodes[x["to"]]
-        if x["kind"] == "walk" and a["floorId"] == b["floorId"] and a["kind"] != "exit" and b["kind"] != "exit" \
-                and LineString([a["point"], b["point"]]).difference(area[a["floorId"]]).length > 0.05:
+        if x["kind"] != "walk" or a["floorId"] != b["floorId"] or "exit" in (a["kind"], b["kind"]):
+            continue
+        line = LineString([a["point"], b["point"]])
+        own = lambda r: all(r.buffer(0.05).contains(shapely.Point(n["point"])) for n in (a, b)) and not a["kind"] == b["kind"] == "corridor"  # noqa: E731
+        if line.difference(area[a["floorId"]]).length > 0.05 or \
+                any(line.intersection(r.buffer(-0.1)).length > 0.1 and not own(r) for r in rooms[a["floorId"]]):
             out.append((a["id"], b["id"]))
     return out
+
+
+def test_island_room_in_a_corridor_is_walked_around():
+    """A stair and an elevator drawn on top of a wide corridor (the corridor's outline has no hole for them): the
+    centreline goes around them, each is entered through its door only."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/c", "corridor", box(0, 0, 30, 10)),
+        space("B/F01/s", "stair", box(12, 3, 16, 7)), space("B/F01/e", "elevator", box(16, 3, 18, 7))]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert crossings(g, d, entry(d)) == []
+    assert len(components(g)) == 1
 
 
 def test_corridors_back_to_back_stay_apart():
@@ -423,3 +486,34 @@ def test_broken_centreline_is_mended_inside_the_corridor():
     assert ends & {(1, 1), (20, 1)} and ends & {(29, 10), (29, 19)}
     for p, q in joins:
         assert part.buffer(0.05).contains(LineString([p, q]))
+
+
+def test_room_drawn_inside_a_room_is_walked_around():
+    """An office drawn on top of a suite (no hole in the suite's outline) between the suite's centre and its door."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/c", "corridor", box(0, 0, 30, 2)),
+        space("B/F01/suite", "room", box(0, 2, 10, 12)), space("B/F01/office", "room", box(3, 3, 7, 9))]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert crossings(g, d, entry(d)) == []
+    assert len(components(g)) == 1
+
+
+def test_wide_dead_end_has_no_corner_spurs():
+    """A 2.8 m wide corridor: the medial axis forks into both corners at each end (spurs 2 m long); the centreline
+    ends on its middle line instead."""
+    segs = nav_geometry.skeleton(bg.Polygon(box(0, 0, 20, 2.8)))
+    assert {round(c[1], 1) for s in segs for c in s} == {1.4}
+
+
+def test_building_link_joins_corridors_that_meet():
+    """A's corridor (to x 10.5) and B's: linked through a wall or a short vestibule between them, not across a room or
+    a wider gap."""
+    graphs, ways, walks = two_buildings()
+    ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}
+    a, none = (bg.Polygon(box(-1, -1, 10.5, 1)), bg.Polygon())
+    for x, rooms, n in ((10.7, none, 1), (12.5, none, 1), (12.5, bg.Polygon(box(10.6, -1, 12.4, 1)), 0), (14.5, none, 0)):
+        walks = {"A/F01": (a, none, none), "B/F01": (bg.Polygon(box(x, -1, 31, 1)), rooms, none)}
+        g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
+        links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
+        assert links == [("A/F01/n1", "B/F01/n0")] * n, (x, links)

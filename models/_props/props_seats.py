@@ -1,8 +1,8 @@
-"""Seating kinds: bench, bench_backless, picnic_table, shelter_bench, patio_table, lounger. Sizes and looks: refpack/REFS.md.
+"""Seating kinds: bench, bench_backless, picnic_table, shelter_bench, patio_table, lounger, beach_umbrella. Sizes and looks: refpack/REFS.md.
 Frame as propkit (front -Y: the way a sitter faces)."""
 
 import propshapes as ps
-from propparts import BLACK, SH_FRAME, SH_WOOD, WOOD, WOOD_DK, slats, tilted_slats
+from propparts import BLACK, RED, SH_FRAME, SH_WOOD, WHITE, WOOD, WOOD_DK, slats, tilted_slats
 
 FRAME_X = (-0.75, 0.75)
 BACK = ((0.203, 0.569), (0.271, 0.892))       # back boards: lower and upper edge (y, z), in front of the frame upright
@@ -122,3 +122,14 @@ def lounger(P):
     for x in (-0.31, 0.31):
         ps.box(P.lo_only, x - 0.03, x + 0.03, -0.95, 0.8, 0, 0.3, lambda k, i: COMPOSITE_DK if i in (1, 3) else None)
         ps.box(P.md, x - 0.03, x + 0.03, -0.95, 0.8, 0, 0.3, COMPOSITE_DK)                       # side rail
+
+
+def beach_umbrella(P):
+    """Open beach umbrella 2.1 m (Bermuda Shorts Day, life/seasonal.ts): canopy 2 m across in red and white
+    stripes on a dark pole; the viewer tints the white stripes per instance."""
+    look = lambda k, i: WHITE if i < 0 else (RED, WHITE)[i % 2]
+    for B, n in ((P.lo_only, 8), (P.md_only, 12), (P.hi, 16)):
+        ps.cyl(B, 0, 0, [(1.0, 1.74), (0.03, 2.02)], look, n=n, caps=(True, True))                # canopy
+    ps.cyl(P.lo_only, 0, 0, [(0.02, 0), (0.02, 1.74)], BLACK, n=4, caps=(False, False))
+    ps.cyl(P.md, 0, 0, [(0.02, 0), (0.02, 1.74)], BLACK, n=6, caps=(False, False))               # pole
+    ps.cyl(P.md, 0, 0, [(0.012, 2.02), (0.012, 2.1)], BLACK, n=6)                                 # finial

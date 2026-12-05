@@ -6,8 +6,8 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
 - corridors: medial axis (centreline) of each floor's corridor polygons
 - doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
-  openings): room -> corridor, and room -> room flagged `room`. Only doorways get a door leaf (rot): a break, up to 2 m, in a
-  wall drawn past both ends; open floor (ending at columns or more floor) gets none. Rooms the plans give no way in get the
+  openings): room -> corridor, and room -> room flagged `room`. Only doorways get a door leaf (rot, and w: the opening's
+  width): door-wide, wall at both ends (nav_doors.py); open floor (ending at columns or more floor) gets none. Rooms the plans give no way in get the
   old guess: a door where they share the most wall with a corridor, and one to every room they touch
 - steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
 - stairs / elevators: linked to the next floor up with any where their polygons overlap, with the `rise`
@@ -28,12 +28,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import shapely
 from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402  lat/lon -> world metres
 import nav_building  # noqa: E402  one building's graph
 import nav_campus  # noqa: E402  walkways, exits and building links between buildings
+import nav_doors  # noqa: E402  which openings are doorways
 import nav_geometry  # noqa: E402  floor plan geometry
 import terrain  # noqa: E402  ground heights, as the viewer draws them
 from nav_building import build  # noqa: E402
@@ -50,7 +52,7 @@ def input_hashes():
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "terrain.json", "ramps.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_campus)]
+        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_campus)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
@@ -105,7 +107,15 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None)
+    walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
+    for b in (b for b in index if b["id"] in placed):
+        xf = layout[b["id"]]["floors"]
+        for f in json.loads((DATA / b["file"]).read_text())["floors"]:
+            if f["id"] in xf:
+                ps = [("walk" if s["kind"] in nav_building.WALK else s["kind"] == "stair",
+                       nav_geometry.polygon(xf[f["id"]], s["polygon"])) for s in f["spaces"] if len(s["polygon"]) > 2]
+                walks[f["id"]] = tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
+    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks)
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
     links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))

@@ -1,6 +1,7 @@
 """Lawn animals for the main campus (viewer life/animals.ts): Richardson's ground squirrel, black-billed magpie,
-white-tailed jackrabbit and Canada goose. Life size; the viewer scales them up to read from afar. Each body is one
-metaball surface (models/_tools/blobkit.py) decimated per tier, with legs, bills, ears and eyes as small hulls.
+white-tailed jackrabbit and Canada goose; plus the snow_duck (life/seasonal.ts). Life size; the viewer scales
+them up to read from afar. Each body is one metaball surface (models/_tools/blobkit.py) decimated per tier, with legs,
+bills, ears and eyes as small hulls.
 
     flatpak run org.blender.Blender -b --factory-startup --python "$PWD/models/_animals/build_animals.py"
 
@@ -216,10 +217,26 @@ def goose(P):
         mirror(lambda sd: eye(B, (0.318, sd * 0.032, 0.730), 0.007))
 
 
-KINDS = {"gopher": gopher, "magpie": magpie, "hare": hare, "goose": goose}
+# ---------------------------------------------------------------- snow duck ----
+SNOW = (0.92, 0.95, 1.0)         # packed snow, faint blue
+
+
+def snow_duck(P):
+    """~15 cm long, ~9 cm tall duck pressed from snow: plump body, small upturned tail, round head, short flat bill."""
+    B, t = P.B, tier(P)
+    DROP["z"] = 0.014                                                                                  # flat base
+    balls = bk.tube([(-0.045, 0, 0.044, 0.035), (0.02, 0, 0.044, 0.033)])                              # body
+    balls += bk.tube([(-0.06, 0, 0.051, 0.016), (-0.078, 0, 0.069, 0.009)])                             # upturned tail
+    balls += bk.ball((0.045, 0, 0.078), 0.024)                                                         # head
+    body(B, balls, {"hi": 300, "md": 120, "lo": 40}[t], lambda c, n: SNOW, 0.005)
+    hull(B, [(s, sd * w, z) for sd in (-1, 1) for s, w in ((0.060, 0.011), (0.086, 0.008)) for z in (0.068, 0.075)], SNOW)  # bill
+
+
+KINDS = {"gopher": gopher, "magpie": magpie, "hare": hare, "goose": goose, "snow_duck": snow_duck}
 # close-up camera per kind: eye, target (model frame, front -Y), lens
 CLOSE = {"gopher": ((0.45, -0.55, 0.30), (0, -0.02, 0.06), 50), "magpie": ((0.55, -0.70, 0.40), (0, 0.04, 0.12), 50),
-         "hare": ((0.80, -0.95, 0.50), (0, 0, 0.17), 50), "goose": ((1.6, -1.9, 1.1), (0, 0, 0.38), 50)}
+         "hare": ((0.80, -0.95, 0.50), (0, 0, 0.17), 50), "goose": ((1.6, -1.9, 1.1), (0, 0, 0.38), 50),
+         "snow_duck": ((0.24, -0.30, 0.17), (0, -0.005, 0.045), 50)}
 
 
 if __name__ == "__main__":
