@@ -17,23 +17,31 @@ import { heading, track, type Track } from "./walk";
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
 
-/** Preview walker: a white chevron outlined in walker blue, pointing along the route. Hollow, so it never reads as the solid GPS dot. */
+/** Preview walker: a white puck, like the map's chips, holding a walker-blue arrow (Lucide navigation-2) that points along the route.
+ * The reverse of the GPS dot (blue disc, white ring), so a preview never reads as the real position. */
 function previewMarker(yaw: () => number) {
-  const c = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  const c = Object.assign(document.createElement("canvas"), { width: 128, height: 128 }); // 128: sharp on 3x phone screens
   const g = c.getContext("2d")!;
-  Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff", strokeStyle: "#1d4ed8", lineWidth: 7, lineJoin: "round" });
-  g.moveTo(32, 9);
-  g.lineTo(52, 53);
-  g.lineTo(32, 43);
-  g.lineTo(12, 53);
-  g.closePath();
+  Object.assign(g, { shadowColor: "#0000004d", shadowBlur: 10, fillStyle: "#fff" }); // no shadow offset: the texture turns with the arrow
+  g.arc(64, 64, 44, 0, 2 * Math.PI);
   g.fill();
   g.shadowColor = "transparent";
+  g.translate(64, 64);
+  g.scale(2.9, 2.9);
+  g.translate(-12, -12.5); // navigation-2's 24-unit box, centred on the puck
+  g.beginPath();
+  g.moveTo(12, 2);
+  g.lineTo(19, 21);
+  g.lineTo(12, 17);
+  g.lineTo(5, 21);
+  g.closePath();
+  Object.assign(g, { fillStyle: "#1d4ed8", strokeStyle: "#1d4ed8", lineWidth: 2, lineJoin: "round" });
+  g.fill();
   g.stroke();
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.026); // of the view height at fov 45: about 25 px across, a little over the GPS dot so its thin outline reads
+  s.scale.setScalar(0.03); // of the view height at fov 45: the puck about 18 px across on a 900 px tall view
   s.renderOrder = 11; // over the route line
   // yaw faces (-sin, -cos) in x, z, so its compass heading is -yaw; re-aimed every frame as the camera orbits
   s.onBeforeRender = (_r, _s, camera) => (s.material.rotation = screenRotation(camera, s.position, THREE.MathUtils.radToDeg(-yaw())));
