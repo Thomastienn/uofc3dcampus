@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../schema/floorplan";
+import { MIN_TOP } from "./authored.ts";
 import { levelPieces, levelProps, stepSets, type Line, type Seg } from "./steps.ts";
 
 const seg = (x0: number, z0: number, x1: number, z1: number): Seg => [[x0, z0], [x1, z1]];
@@ -42,4 +43,9 @@ test("a skewed ramp: end lines that do not overlap across, on the rail they shar
   const ramp = props.find((p) => p.kind === "ramp")!;
   assert.equal(Math.round(ramp.rot * 100), Math.round(Math.atan2(6, -1.5) * 100)); // +z along the rail
   assert.deepEqual(props.filter((p) => p.kind === "rail").length, 1);
+});
+
+test("step and ramp decks top out over the plan overlay, which buries anything lower", () => {
+  for (const kind of ["steps", "ramp"] as const)
+    for (const b of levelPieces(kind, 2, 3, 4)) assert.ok(b.y + b.h / 2 >= MIN_TOP, `${kind} ${b.part} top ${b.y + b.h / 2}`);
 });

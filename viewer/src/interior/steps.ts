@@ -3,6 +3,7 @@
 // lie on the flat floor: treads, a ramp deck and rails show where the level changes, not by how much.
 import type { BoxProp, Point } from "../../../schema/floorplan";
 import type { Piece } from "./stair.ts";
+import { MIN_TOP } from "./authored.ts";
 
 export type Seg = [Point, Point];
 /** A stair-layer segment and the walls of the space it is in: its outline's edges with no space past them. */
@@ -19,6 +20,7 @@ const END = 0.4; // m, a line end this close to a wall or a crossing line is fix
 const RAMP = [1.5, 15]; // m, run between a ramp's two end lines
 const RAIL_H = 0.92, RAIL = 0.05, POSTS = 2; // m, handrail height, section, most post spacing (stair.ts)
 const DECK = 0.02, BAND = 0.1; // m, ramp deck and tread thickness, contrast band at each ramp end and nosing depth
+const DECK_Y = MIN_TOP - DECK / 2; // deck centre: its top just over the plan overlay, which buries anything lower
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const len = ([a, b]: Seg) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -129,9 +131,9 @@ export function levelPieces(kind: "steps" | "ramp" | "rail", w: number, d: numbe
     return [{ part: "handrail", x: 0, y: RAIL_H, z: 0, w: RAIL, h: RAIL, d: d + RAIL },
       ...Array.from({ length: n }, (_, i): Flat => ({ part: "handrail", x: 0, y: RAIL_H / 2, z: -d / 2 + (i * d) / (n - 1), w: RAIL, h: RAIL_H, d: RAIL }))];
   }
-  if (kind === "ramp") return [{ part: "ramp", x: 0, y: DECK / 2, z: 0, w, h: DECK, d },
-    ...[-1, 1].map((k): Flat => ({ part: "ramp_end", x: 0, y: DECK + 0.003, z: k * (d / 2 - BAND / 2), w, h: 0.006, d: BAND }))];
+  if (kind === "ramp") return [{ part: "ramp", x: 0, y: DECK_Y, z: 0, w, h: DECK, d },
+    ...[-1, 1].map((k): Flat => ({ part: "ramp_end", x: 0, y: MIN_TOP + 0.003, z: k * (d / 2 - BAND / 2), w, h: 0.006, d: BAND }))];
   // a tread line marks a nosing: the deck spans first to last, a contrast band at each line
-  return [{ part: "tread", x: 0, y: DECK / 2, z: 0, w, h: DECK, d: d + BAND },
-    ...Array.from({ length: treads }, (_, i): Flat => ({ part: "tread_edge", x: 0, y: DECK + 0.003, z: treads > 1 ? -d / 2 + (i * d) / (treads - 1) : 0, w, h: 0.006, d: BAND / 2 }))];
+  return [{ part: "tread", x: 0, y: DECK_Y, z: 0, w, h: DECK, d: d + BAND },
+    ...Array.from({ length: treads }, (_, i): Flat => ({ part: "tread_edge", x: 0, y: MIN_TOP + 0.003, z: treads > 1 ? -d / 2 + (i * d) / (treads - 1) : 0, w, h: 0.006, d: BAND / 2 }))];
 }
