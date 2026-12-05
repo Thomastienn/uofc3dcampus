@@ -3,13 +3,15 @@ import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Spot } from "../ui/store";
 import { merge, navigator, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
-import { ALTERNATIVES, defaultPrefs, harder, readRoute, ROUTE_KEY, type Pace } from "./prefs";
+import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
+import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import type { Track } from "./walk";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
@@ -19,6 +21,14 @@ export const navGraph = (id: string) =>
 const empty: NavGraph = { nodes: [], edges: [] };
 const ROUTE_Y = 0.5; // above the nav overlay
 const AVOID_M = 40; // "Avoid this way" avoids this much of the route ahead of the walker
+const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways go
+const HIT_PX = 16; // a tap this close to another way's line picks it
+
+/** Distance in px from (x, y) to the segment a-b. */
+function toSegment(x: number, y: number, [ax, ay]: number[], [bx, by]: number[]) {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
 
 /** What a route hands on: its walk-through, and the map's selection and camera. */
 interface RouteHooks {
@@ -29,7 +39,7 @@ interface RouteHooks {
   look(at: THREE.Vector3, dist: number, ms: number): void;
 }
 
-export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
+export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
   const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
@@ -37,9 +47,13 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
       .then((gs) => navigator(merge(gs))));
   const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
-  let routeLine: Line2 | null = null;
-  /** Drop the route line and its walk: back to the plain map. */
-  const dropRoute = () => (routeLine?.removeFromParent(), routeLine?.geometry.dispose(), (routeLine = null), hooks.endWalk(), redraw());
+  const otherMat = new LineMaterial({ color: 0x8b95a5, linewidth: 5, depthTest: false }); // the ways not picked, under the route
+  /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. Once the walk starts only it is left, chipless. */
+  let ways: { o: RouteOption; line: Line2; chip: CSS2DObject | null; at: NavNode }[] = [];
+  let chosen = 0, chipPace = "";
+  const dropWay = (w: (typeof ways)[number]) => (w.line.removeFromParent(), w.line.geometry.dispose(), w.chip?.removeFromParent());
+  /** Drop the route lines and the walk: back to the plain map. */
+  const dropRoute = () => (ways.forEach(dropWay), (ways = []), hooks.endWalk(), redraw());
   let routeToken = 0;
   /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Set<string>();
@@ -52,7 +66,8 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
   }
 
-  async function routeTo(fromRef: Spot, toRef: Spot) {
+  /** offer: up to OPTIONS ways to pick from (a new destination), else just the best. */
+  async function routeTo(fromRef: Spot, toRef: Spot, offer = true) {
     const t = ++routeToken;
     if (spotName(toRef) !== avoidTo) avoid.clear(), (avoidTo = spotName(toRef));
     dropRoute();
@@ -60,39 +75,99 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
     const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
     if (!a || !z) return say("That room is not loaded yet.");
     say("Finding a route…", true);
-    let found, find;
-    const prefs = ui.get().prefs;
+    let opts: RouteOption[];
     try {
-      find = await campusFinder();
-      found = find(a, z, prefs, avoid);
+      const find = await campusFinder();
+      if (t !== routeToken) return; // a newer route was asked for while this one waited
+      opts = routeOptions((p, detour) => find(a, z, p, avoid, detour), ui.get().prefs, offer ? OPTIONS : 1);
     } catch (e) {
       console.error(e);
       if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
       return;
     }
-    if (t !== routeToken) return; // a newer route was asked for while this one waited
-    if (!found) return say("No route between these places.");
-    routeLine = new Line2(new LineGeometry().setPositions(routePts(found.nodes).flat()), routeMat);
-    routeLine.renderOrder = 10;
-    scene.add(routeLine);
-    hooks.startWalk(found.nodes, found.meters);
-    const floorIds = [...new Set(found.nodes.map((n) => n.floorId))];
-    const where = (n: NavNode) => campus.buildingOf(n.floorId)?.id ?? "outside";
-    const legs = found.nodes.map(where).filter((v, i, a) => v !== a[i - 1]);
-    // the same route avoiding one more thing hard, offered when it really avoids more of it
-    const alts = ALTERNATIVES.flatMap(({ label, key }) => {
-      const p = harder(prefs, key), r = p && find(a, z, p, avoid);
-      const better = r && (key === "outdoor" ? r.outside < found.outside - 20 : r.stairs < found.stairs);
-      return better ? [{ label, prefs: p, meters: r.meters, seconds: r.seconds, outside: r.outside, stairs: r.stairs }] : [];
+    if (!opts.length) return say("No route between these places.");
+    ways = opts.map((o, i) => {
+      const line = new Line2(new LineGeometry().setPositions(routePts(o.nodes).flat()), routeMat);
+      scene.add(line);
+      if (opts.length < 2) return { o, line, chip: null, at: o.nodes[0] };
+      // the chip sits midway along the part only this way walks
+      const others = new Set(opts.flatMap((x, k) => (k === i ? [] : x.nodes.map((n) => n.id))));
+      const own = o.nodes.filter((n) => !others.has(n.id)), n = own[own.length >> 1] ?? o.nodes[o.nodes.length >> 1];
+      const el = document.createElement("div");
+      el.className = "tag route-chip";
+      const chip = new CSS2DObject(el);
+      chip.position.set(...routePts([n])[0]);
+      scene.add(chip);
+      return { o, line, chip, at: n };
     });
-    ui.set({ route: { busy: false, msg: "", from: fromRef, to: toRef, meters: found.meters, seconds: found.seconds, outside: found.outside, stairs: found.stairs, alts,
+    chipPace = "";
+    choose(0);
+    const xs = opts.flatMap((o) => o.nodes.map((n) => n.point[0])), zs = opts.flatMap((o) => o.nodes.map((n) => n.point[1]));
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const one = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside"))).size === 1;
+    const h = one ? campus.nodeY(opts[0].nodes[0]) : y((x0 + x1) / 2, (z0 + z1) / 2);
+    hooks.look(new THREE.Vector3((x0 + x1) / 2, h, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
+  }
+
+  /** Walk way i: its line on top in the route colour, its readout, and the other ways listed beside it. */
+  function choose(i: number) {
+    const w = ways[i];
+    if (!w) return;
+    chosen = i;
+    ways.forEach((x, k) => ((x.line.material = k === i ? routeMat : otherMat), (x.line.renderOrder = k === i ? 10 : 9), x.chip?.element.classList.toggle("picked", k === i)));
+    hooks.endWalk();
+    hooks.startWalk(w.o.nodes, w.o.meters);
+    const { from, to } = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o;
+    const floorIds = [...new Set(nodes.map((n) => n.floorId))];
+    const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
+    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs }]));
+    ui.set({ route: { busy: false, msg: "", from, to, meters, seconds, outside, stairs, alts,
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
-    const xs = found.nodes.map((n) => n.point[0]), zs = found.nodes.map((n) => n.point[1]);
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    const h = legs.length === 1 ? campus.nodeY(found.nodes[0]) : y((x0 + x1) / 2, (z0 + z1) / 2);
-    hooks.look(new THREE.Vector3((x0 + x1) / 2, h, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
+    redraw();
+  }
+
+  /** The walk started (played, moved along, or a route view): only the chosen way stays, with no chip. */
+  function settle() {
+    ways.forEach((w, k) => (k === chosen ? (w.chip?.removeFromParent(), (w.chip = null)) : dropWay(w)));
+    ways = ways.slice(chosen, chosen + 1);
+    chosen = 0;
+    const r = ui.get().route;
+    if (r) ui.set({ route: { ...r, alts: undefined } });
+    redraw();
+  }
+  ui.subscribe(() => {
+    const { walk: w, pace } = ui.get();
+    if (ways.length < 2) return;
+    if (w && (w.playing || w.view !== "map" || w.s > SETTLE_M)) return settle();
+    if (pace === chipPace) return;
+    chipPace = pace;
+    for (const x of ways) x.chip!.element.textContent = `${minutes(x.o.meters, pace, x.o.seconds)} min`;
+  });
+
+  const v = new THREE.Vector3();
+  /** Way index whose line is nearest a click, within HIT_PX; the chosen one wins where lines overlap. */
+  function lineAt(e: MouseEvent) {
+    const r = labels.domElement.getBoundingClientRect();
+    const px = (p: number[]) => {
+      v.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse);
+      if (v.z >= 0) return null; // behind the camera
+      v.applyMatrix4(camera.projectionMatrix);
+      return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+    };
+    const dist = (o: RouteOption) => {
+      const pts = routePts(o.nodes).map(px);
+      let d = Infinity;
+      for (let k = 1; k < pts.length; k++) if (pts[k - 1] && pts[k]) d = Math.min(d, toSegment(e.clientX, e.clientY, pts[k - 1]!, pts[k]!));
+      return d;
+    };
+    let best = chosen, bd = dist(ways[chosen].o);
+    ways.forEach((w, k) => {
+      const d = k === chosen ? Infinity : dist(w.o);
+      if (d < bd - 1) (best = k), (bd = d);
+    });
+    return bd <= HIT_PX ? best : -1;
   }
 
   try {
@@ -101,6 +176,16 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
 
   return {
     to: routeTo,
+    /** Map view: a tap on another way's line or time chip walks that way; false when it missed them (a tag under it wins). */
+    pick(e: MouseEvent) {
+      if (ways.length < 2) return false;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
+      let i = el ? ways.findIndex((w) => w.chip?.element === el) : lineAt(e);
+      if (i < 0 || i === chosen) return i === chosen && !!el; // a chip: taken; the chosen line: on to the map's own pick
+      choose(i);
+      return true;
+    },
+    choose,
     /** New route preferences or pace: remembered, and the current route found again on new prefs. */
     setPrefs(prefs: Prefs, pace: Pace) {
       const old = ui.get().prefs;
@@ -109,7 +194,7 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
         localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs, pace }));
       } catch {} // storage blocked: they work, just not remembered
       const r = ui.get().route;
-      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.to);
+      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.to, ways.length > 1);
     },
     /** Drop the route and its readout. */
     clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),
@@ -121,17 +206,19 @@ export function router({ scene, y, redraw }: Stage, campus: CampusScene, hooks: 
       // at least one edge, even when the next node is farther than AVOID_M
       for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) avoid.add(w.nodes[k].id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
-      routeTo(w.s < 1 ? r.from : { kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, r.to);
+      routeTo(w.s < 1 ? r.from : { kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, r.to, false);
     },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     /** Route line again at the current floor spacing (a scale would also stretch the ground heights). */
-    restack(nodes: NavNode[]) {
-      if (!routeLine) return;
-      routeLine.geometry.dispose();
-      routeLine.geometry = new LineGeometry().setPositions(routePts(nodes).flat());
+    restack() {
+      for (const w of ways) {
+        w.line.geometry.dispose();
+        w.line.geometry = new LineGeometry().setPositions(routePts(w.o.nodes).flat());
+        w.chip?.position.set(...routePts([w.at])[0]);
+      }
     },
     /** Over walls on the map; behind them at eye level. */
-    depthTest: (on: boolean) => void (routeMat.depthTest = on),
+    depthTest: (on: boolean) => void (routeMat.depthTest = otherMat.depthTest = on),
   };
 }
