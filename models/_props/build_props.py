@@ -4,8 +4,8 @@
 
 Writes models/_props/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, props.blend and renders/overview.png
 (propkit, models/_tools/PROPS.md). Kinds: the ones scripts/fetch_osm.py prop() emits, the ones viewer/src/map/ground/outdoor.ts
-places by hand, plug_post (viewer/src/map/ground/parking.ts: stall heads of main campus lots) and the bus stop pieces
-viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench).
+places by hand, plug_post (viewer/src/map/ground/osmGround.ts park(): stall heads of main campus lots) and the bus
+stop pieces viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench).
 Frame: +X right, +Y back, +Z up, origin on the ground at the footprint centre; the front (a sitter's view, a lamp
 arm, a board face) points -Y, which the glTF export turns into three.js +z. PIVOTS keep their origin at the pole or
 at the shelter origin instead. Sizes and looks: refpack/REFS.md; drawing code: props_*.py, propparts.py.
