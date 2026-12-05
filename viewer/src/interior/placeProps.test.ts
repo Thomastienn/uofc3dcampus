@@ -24,3 +24,15 @@ test("nearestWall faces into the polygon", () => {
   const w = nearestWall([5, 1], [square(10, 10)])!;
   assert.deepEqual([w.q, w.nz], [[5, 0], 1]);
 });
+
+test("the bookstore's free-standing fixtures keep off the walking lines; its gates and header stay", () => {
+  const p = place("UCalgary Bookstore", "shop", [0, 0]), f = floor([[-200, -200], [200, -200], [200, 200], [-200, 200]], "shop");
+  const free = placeProps(f, x, null, [p]).filter((q) => q.kind === "item" && q.model !== "bk_gate" && q.model !== "fascia");
+  assert.ok(free.length);
+  const [a] = free as { x: number; z: number }[];
+  const graph = { nodes: [{ id: "m", floorId: "X/F01", point: [a.x - 5, a.z], kind: "corridor" }, { id: "n", floorId: "X/F01", point: [a.x + 5, a.z], kind: "corridor" }],
+    edges: [{ from: "m", to: "n" }] } as never;
+  const out = placeProps(f, x, graph, [p]);
+  assert.ok(!out.some((q) => q.kind === "item" && q.x === a.x && q.z === a.z));
+  assert.ok(out.some((q) => q.kind === "item" && q.model === "bk_gate"));
+});

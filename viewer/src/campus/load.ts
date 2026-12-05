@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { CampusIndex } from "../../../schema/floorplan";
-import { readBin, type BinFloor, type FloorParts, type Part } from "../bin";
+import { buffers, readBin, type BinFloor, type FloorParts, type Part } from "../bin";
 import { addAll, mesh } from "../mesh";
 import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
@@ -14,6 +14,17 @@ export const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
   Promise.all(Array.from({ length: n }, async () => {
     for (let t; (t = tasks.shift()); ) await t();
   }));
+
+/** A floor's plan and shell walls (int16 [ax, az, bx, bz, y0, y1] per wall, bake.ts) as world [ax, az, bx, bz, ...]. */
+function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
+  const out: number[] = [];
+  for (const p of parts) {
+    if (p.mat !== "wall" && p.mat !== "shell") continue;
+    const { pos } = buffers(buf, body, p);
+    for (let i = 0; i < pos.length; i += 6) for (let k = 0; k < 4; k++) out.push(p.o[k % 2 ? 2 : 0] + (p.s[k % 2 ? 2 : 0] * pos[i + k]) / 32767);
+  }
+  return Float32Array.from(out);
+}
 
 /** A building's baked geometry (bake.ts): its ground pad goes into the stage's ground, its floors and tag into the returned group.
  *  The floors come empty: `fill()` fetches their geometry (<ID>.floors.bin) and raster plans, when the building first shows them. */
@@ -40,6 +51,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
       ...head.floors.map((f, i) => f.raster && plans.raster(floors[i].group, f)),
     ]);
     const parts = bin.head.floors.flatMap((f, i) => {
+      floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
       const ms = f.parts.map((p) => mesh(bin.buf, bin.body, p) as THREE.Mesh);
       addAll(floors[i].group, ms);
       return ms;

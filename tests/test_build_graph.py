@@ -8,6 +8,7 @@ import build_graph as bg  # noqa: E402
 import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
 import nav_geometry  # noqa: E402
+import shapely  # noqa: E402
 import terrain  # noqa: E402
 from shapely.geometry import LineString  # noqa: E402
 
@@ -363,3 +364,62 @@ def test_a_door_pair_across_a_corridor_gets_two_leaves():
         return sorted((round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n)
     assert leaves(0.1) == [(10.0, 3.45), (10.0, 4.45)]
     assert leaves(0.0) == []
+
+
+def crossings(g, d, e):
+    """Same-floor walk edges that cross a wall: leave the union of the floor's space outlines."""
+    area = {f["id"]: shapely.union_all([nav_geometry.polygon(e["floors"][f["id"]], s["polygon"]).buffer(0.03)
+                                           for s in f["spaces"]]).buffer(0.02) for f in d["floors"]}
+    nodes = {n["id"]: n for n in g["nodes"]}
+    out = []
+    for x in g["edges"]:
+        a, b = nodes[x["from"]], nodes[x["to"]]
+        if x["kind"] == "walk" and a["floorId"] == b["floorId"] and a["kind"] != "exit" and b["kind"] != "exit" \
+                and LineString([a["point"], b["point"]]).difference(area[a["floorId"]]).length > 0.05:
+            out.append((a["id"], b["id"]))
+    return out
+
+
+def test_corridors_back_to_back_stay_apart():
+    """Two corridors 0.2 m apart (a wall): each keeps its own centreline, none crosses the wall between them."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/a", "corridor", box(0, 0, 30, 2)), space("B/F01/b", "corridor", box(0, 2.2, 30, 4.2)),
+        space("B/F01/link", "corridor", box(30, 0, 32, 4.2))]}  # joined at the far end only
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert crossings(g, d, entry(d)) == []
+    ys = {round(n["point"][1]) for n in g["nodes"] if n["kind"] == "corridor" and n["point"][0] < 25}
+    assert ys == {1, 3}
+
+
+def test_u_shaped_room_reaches_its_doors_without_crossing_walls():
+    """A U room opening onto two corridors at the ends of its arms: no straight line from its centre reaches both."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/c", "corridor", box(0, 0, 30, 2)),
+        space("B/F01/c2", "corridor", box(12.2, 2, 14.2, 20)),
+        space("B/F01/U", "room", [[0, 2], [12, 2], [12, 4], [4, 4], [4, 18], [12.2, 18], [12.2, 20], [0, 20]])]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert crossings(g, d, entry(d)) == []
+    assert len(components(g)) == 1
+
+
+def test_door_attaches_to_a_corridor_node_it_can_see():
+    """A door at the back of a shallow niche (its centreline spur is pruned): its edge into the corridor stays in it."""
+    f = {"id": "B/F01", "order": 1, "spaces": [
+        space("B/F01/c", "corridor", [[0, 0], [30, 0], [30, 2], [15.8, 2], [15.8, 3.4], [14.2, 3.4], [14.2, 2], [0, 2]]),
+        space("B/F01/r", "room", box(13, 3.4, 17, 7))]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert crossings(g, d, entry(d)) == []
+
+
+def test_broken_centreline_is_mended_inside_the_corridor():
+    """Two centreline pieces of an L corridor: joined around its inner corner, not across it."""
+    part = bg.Polygon(box(0, 0, 30, 2)).union(bg.Polygon(box(28, 0, 30, 20)))
+    segs = [((1, 1), (20, 1)), ((29, 10), (29, 19))]
+    joins = nav_geometry.mend(part, segs)
+    ends = {c for j in joins for c in j}
+    assert ends & {(1, 1), (20, 1)} and ends & {(29, 10), (29, 19)}
+    for p, q in joins:
+        assert part.buffer(0.05).contains(LineString([p, q]))
