@@ -4,7 +4,7 @@ import type { Stage } from "../../stage";
 import { afterNormal, fragDecl, world } from "../glsl";
 import { onSurface, patch } from "../hooks";
 import { GROUND_GLSL } from "./kinds";
-import { frozenU } from "./snow";
+import { frozenU } from "../winter/snow";
 
 /** Seconds, advanced while the scene moves. */
 const timeU = { value: 0 };

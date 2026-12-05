@@ -74,6 +74,8 @@ for (const kind of Object.keys((JSON.parse(readFileSync(buses, "utf8")) as { kin
 }
 // the lawn animals life/animals.ts walks (models/_animals/build_animals.py): full tier only
 for (const k of ["gopher", "magpie", "hare", "goose", "snow_duck"]) copyGlb(`${MODELS}_animals/${k}.glb`);
+// the winter sidewalk plow life/winter/plow.ts drives (models/_vehicles/build_plow.py): full tier only, two of them at most
+copyGlb(`${MODELS}_vehicles/sidewalk_plow.glb`);
 for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });

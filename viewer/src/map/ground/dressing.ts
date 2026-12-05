@@ -16,6 +16,7 @@ import type { PoiRef } from "../../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
 import { ladder, tierBatch, type Copy } from "./tierBatch";
+import { gotBanks, type Banks } from "./snowbanks";
 import { hash, pickTree, type Variant } from "./variants";
 
 /** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
@@ -32,11 +33,12 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw, level, onLevel, part } = st;
   const [{ buf, head, body }, tiers] = await Promise.all([
-    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines }>("/bin/osm.bin"),
+    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin"),
     fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
   ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
   gotLines(head.movers); // life/movers/train.ts and traffic.ts drive on these
+  gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
   const m = new THREE.Object3D();
   const { stops, stations, lots, trains } = head.marks;
   add(searchable(head.marks, []));

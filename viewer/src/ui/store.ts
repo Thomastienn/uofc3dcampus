@@ -148,6 +148,8 @@ export interface Actions {
   nextBus(): void;
   /** ?dev: fly to the next animal out on the lawns. */
   nextAnimal(): void;
+  /** ?dev: fly to the sidewalk plow, while snow lies. */
+  goToPlow(): void;
 }
 
 let state: UIState = {

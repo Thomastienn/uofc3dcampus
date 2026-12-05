@@ -13,6 +13,7 @@ import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
+import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
@@ -168,7 +169,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const doc = { ...read("osm_ground.json"), lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
   const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
   const { parts, pack } = batchWriter();
-  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []) });
+  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);
   console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,",
     Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");
