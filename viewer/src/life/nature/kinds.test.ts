@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { PAVING } from "../../map/ground/outdoor.ts";
 import { PAVINGS, pavingKey } from "../../map/ground/paving.ts";
-import { autumn, frozen, groundKind, isLeaf } from "./kinds.ts";
+import { autumn, frozen, groundKind, isFruit, isLeaf } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -29,11 +29,13 @@ const drawn = (hex: number) => {
 const BROADLEAF = [0x5d8a3c, 0x557f36, 0x7fa64c, 0x4a7339, 0x6c9845, 0x3e6331, 0x6a9a40, 0x3b6634, 0x5e2c3c, 0x4b7536, 0x5a8a3c, 0x567d3b, 0x8fb35a];
 const CONIFER = [0x3f6a45, 0x7896a0, 0x4b6a3a, 0x4d6b55];
 const BARK = [0x6d655b, 0x5f574e, 0x55504a, 0xdcdacb, 0xc4c3b4, 0x6a655d, 0x7b766b, 0xb8b6a2, 0x4d4238, 0x6b6052, 0x5a5148, 0x4c403b,
-  0x574a40, 0x6e675c, 0x5a4c40, 0x5e5046, 0x6e5543, 0x6e5a48, 0x5c5248, 0x5d4c40, 0xc27a45, 0x9a948a, 0x8a8377, 0xb3302c, 0xe0662a];
+  0x574a40, 0x6e675c, 0x5a4c40, 0x5e5046, 0x6e5543, 0x6e5a48, 0x5c5248, 0x5d4c40, 0xc27a45, 0x9a948a, 0x8a8377];
+const FRUIT = [0xb3302c, 0xe0662a];
 
-test("tree parts: foliage, bark", () => {
-  for (const h of [...BROADLEAF, ...CONIFER]) assert.ok(isLeaf(drawn(h)), h.toString(16));
-  for (const h of BARK) assert.ok(!isLeaf(drawn(h)), h.toString(16));
+test("tree parts: foliage, bark, fruit", () => {
+  for (const h of [...BROADLEAF, ...CONIFER]) assert.ok(isLeaf(drawn(h)) && !isFruit(drawn(h)), h.toString(16));
+  for (const h of BARK) assert.ok(!isLeaf(drawn(h)) && !isFruit(drawn(h)), h.toString(16));
+  for (const h of FRUIT) assert.ok(!isLeaf(drawn(h)) && isFruit(drawn(h)), h.toString(16));
 });
 
 test("season curves", () => {

@@ -5,7 +5,11 @@ import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
+/** Layer of what the camera draws but AO and shadows skip: their passes would draw the leaves life/nature/trees.ts drops. */
+export const NO_AO = 1;
+
 export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  camera.layers.enable(NO_AO); // a light's shadow camera keeps layer 0 only
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
   const able = !renderer.capabilities.logarithmicDepthBuffer;
   const ao = new GTAOPass(scene, camera);
@@ -56,7 +60,9 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     if (!on || !able) return;
+    camera.layers.disable(NO_AO);
     ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
+    camera.layers.enable(NO_AO);
     renderer.setRenderTarget(target);
     renderer.autoClear = false; // keep the frame just drawn
     quad.render(renderer);
