@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { BoxProp, BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
+import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
 import { binWriter, type BinFloor, type FloorParts, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
@@ -18,7 +18,6 @@ import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from ".
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
-import { applyLevels, type LevelFix } from "../src/interior/steps.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { interiorInfos } from "./interiorModels.ts";
 
@@ -97,8 +96,6 @@ const bad = checkInteriors(interiors, placeById, models);
 if (bad.length) throw new Error(`data/interiors:\n${bad.join("\n")}`);
 const authored = Object.values(interiors).flatMap((f) => f.places);
 // bottle refill stations: data/amenities.json from scripts/fetch_amenities.py
-// hand fixes of step and ramp props whose climb the plans cannot tell (interior/steps.ts applyLevels), by floor id
-const levels: Record<string, LevelFix[]> = existsSync(DATA + "levels.json") ? read("levels.json") : {};
 const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.json").water : [];
 
 let total = 0;
@@ -131,7 +128,6 @@ for (const b of entries) {
     const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
     const p = x ? [...floorProps(floor, x, graph, x.y === 0), ...placeProps(floor, x, graph, places), ...own.props] : [];
-    for (const m of applyLevels(p as BoxProp[], levels[floor.id] ?? [])) console.warn(`WARNING data/levels.json ${floor.id} ${m}: no steps or ramp within 1 m`);
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     props += p.length;
     if (p.length) allProps[floor.id] = p;
