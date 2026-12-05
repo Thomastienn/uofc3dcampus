@@ -10,7 +10,7 @@ const campus = { buildings: () => [
   building("ES", "Earth Sciences", 100, [["162", 100, 0, "n1"], ["170", 101, 0, "n2", 1]]),
   building("LSIH", "Life Sciences Innovation Hub", 50),
   building("ENG", "Engineering Block G", 300), building("ENA", "Engineering Block A", 20),
-  building("MH", "MacEwan Hall", 200),
+  building("MH", "MacEwan Hall", 200, [["162", 200, 0, "n3"]]),
 ], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
 const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
 const place = (kind: string, name: string, sub: string, x: number) => ({ kind, name, sub, x, z: 0 }) as Parameters<typeof s.add>[0][number];
@@ -23,13 +23,13 @@ s.add([
 const name = (h: Hit) => ("id" in h ? h.id : spotName(h));
 const names = (q: string) => s.search(q).map(name);
 
-test("search ranks like fzf: tight matches first, scattered ones last, misses out", () => {
-  assert.deepEqual(names("lot"), ["Lot 10", "LSIH"], "one Lot 10 though added twice; scattered last; none in Alberta Innovates");
+test("search matches at word starts, best first, misses out", () => {
+  assert.deepEqual(names("lot"), ["Lot 10"], "one Lot 10 though added twice; no letters scattered over LSIH or Alberta Innovates");
   assert.deepEqual(names("statio"), ["University station"]);
   assert.deepEqual(names("interna"), ["International House"]);
   assert.equal(names("ES")[0], "ES");
   assert.equal(names("eng")[0], "ENG");
-  assert.deepEqual(names("machall"), ["MH"]);
+  assert.deepEqual(names("machall"), ["MH", "MH 162"]);
   assert.deepEqual(names("es 162"), ["ES 162"]);
   assert.deepEqual(names(" "), []);
   assert.equal(names("lo")[0], "Lot 10", "a name beats a category word: the washroom's \"loo\" comes after");
@@ -45,7 +45,7 @@ test("category words find their kind, nearest first; stop numbers find their sto
 
 test("a room is found by its building's name, under the buildings; a start lists no buildings", () => {
   assert.deepEqual(names("earth 162"), ["ES 162"]);
-  assert.deepEqual(names("earth"), ["Good Earth", "ES", "ES 162", "ES 170"], "names first, then the rooms");
+  assert.deepEqual(names("earth"), ["ES", "Good Earth", "ES 162", "ES 170"], "names first, then the rooms");
   assert.deepEqual(s.search("earth", true).map(name), ["Good Earth", "ES 162", "ES 170"]);
   assert.deepEqual(s.search("engin", true), []);
 });
@@ -55,4 +55,14 @@ test("one typo still finds it: a swapped, wrong or extra letter", () => {
   assert.equal(names("eerth scie")[0], "ES");
   assert.equal(names("statiion")[0], "University station");
   assert.deepEqual(names("zzzz"), []);
+});
+
+test("equal matches list nearest first; query words match across name, category and context", () => {
+  assert.deepEqual(names("162"), ["ES 162", "MH 162"], "a room number without its building");
+  assert.deepEqual(names("es"), ["ES", "ES 162", "ES 170", "Good Earth"], "the building, its rooms, then what is in it");
+  assert.deepEqual(names("washroom in es"), ["ES 170"]);
+  assert.deepEqual(names("toilet earth"), ["ES 170"]);
+  assert.deepEqual(names("coffee es"), ["Good Earth"]);
+  assert.deepEqual(names("room 162 mac"), ["MH 162"]);
+  assert.deepEqual(names("bus 9"), ["Bus Terminal"]);
 });
