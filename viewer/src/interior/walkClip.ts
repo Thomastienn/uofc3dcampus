@@ -5,6 +5,7 @@ import { SHELL_H } from "../campus/building";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { mats } from "../mesh";
 import type { propMeshes } from "./propMeshes";
+import { pairOffset } from "./props.ts";
 
 const SILL = 1; // m, solid wall under the windows
 const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall
@@ -53,7 +54,8 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, kit
     const k = nodes.indexOf(door), [p, q] = [nodes[k - 1] ?? door, nodes[k + 1] ?? door];
     const c = new THREE.Vector3(door.point[0], campus.nodeY(door), door.point[1]), r = door.rot ?? Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]);
     const ax = new THREE.Vector3(Math.cos(r), 0, -Math.sin(r)), az = new THREE.Vector3(Math.sin(r), 0, Math.cos(r)), up = new THREE.Vector3(0, 1, 0);
-    ([[ax, OPEN[0]], [ax.clone().negate(), OPEN[0]], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
+    const hw = OPEN[0] + pairOffset(door.w); // a door pair: both leaves
+    ([[ax, hw], [ax.clone().negate(), hw], [up, OPEN[1]], [up.clone().negate(), 0.05], [az, OPEN[2]], [az.clone().negate(), OPEN[2]]] as const)
       .forEach(([n, d], i) => doorway[i].setFromNormalAndCoplanarPoint(n, c.clone().addScaledVector(n, d)));
   }
   // fresh Planes clip x < 0: start with nothing clipped until a walk places the doorway

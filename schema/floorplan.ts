@@ -235,9 +235,11 @@ export interface NavNode {
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
   kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
-  /** Doorways drawn in the plan only (no wall gap, <= 2 m, a wall past both ends), not guessed ones or open floor: radians about the up axis (three.js rotation.y);
+  /** Doorways drawn in the plan only (no wall gap, 0.6-2.2 m wide, wall at both ends: scripts/nav_doors.py), not guessed ones or open floor: radians about the up axis (three.js rotation.y);
    *  local +z faces out of the room (into the corridor, or into the next room for a `room` door). */
   rot?: number;
+  /** Doors with rot: width of the opening, m. */
+  w?: number;
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
   y?: number;
 }

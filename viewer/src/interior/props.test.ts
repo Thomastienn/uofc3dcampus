@@ -157,6 +157,12 @@ test("seating: rooms with at least 5 seat rows, not V (shaft or plant) spaces", 
   assert.equal(s.length, 12 * Math.floor(9 / 0.54)); // each row drawn twice is seated once
 });
 
+test("door: one leaf, two side by side on the wall line in an opening two leaves wide", () => {
+  const door = (w?: number) => ({ nodes: [{ id: "d", floorId: "B/F01", point: [5, 10] as Point, kind: "door" as const, rot: Math.PI, w }], edges: [] });
+  const at = (w?: number) => floorProps(floor, { mpp: 1, origin: [0, 0] }, door(w)).filter((p) => p.kind === "door").map((p) => [+(p as BoxProp).x.toFixed(2), (p as BoxProp).z]).sort();
+  assert.deepEqual([at(), at(1), at(2)], [[[5, 10]], [[5, 10]], [[4.5, 10], [5.5, 10]]]);
+});
+
 test("washroom sign: beside its corridor door facing the corridor, else on its edge nearest a corridor node", () => {
   const w = props.filter((p) => p.kind === "washroom") as BoxProp[];
   const by = (x: number) => w.find((p) => Math.abs(p.x - x) < 0.5)!;

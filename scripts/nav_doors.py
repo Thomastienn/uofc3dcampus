@@ -1,0 +1,78 @@
+"""Doorways: which openings between two spaces of a floor plan get a door leaf (see nav_building.build_floor).
+
+The plans draw no door symbols. Space outlines either touch (an opening, under OPEN apart) or stand a wall apart, so a
+door is a door-wide opening with wall at both ends. Past an end, each space's outline is followed away from the opening:
+- it meets more floor at once (a third space, or the same one drawn a hair apart): a seam, no wall there;
+- it rounds something thick and the same two spaces touch again behind it: a column in open floor, no wall;
+- anything else is wall: a jamb, a room corner, the post of a door pair.
+Rooms need wall at both ends, seen from either side. Two walkways (corridors, stairs) are often one floor drawn in two
+pieces, so there both outlines must also go on along the wall line past both ends: the door is narrower than both."""
+
+import math
+
+import numpy as np
+import shapely
+
+DOOR = (0.6, 2.2)  # m, width of a doorway: the plans draw single doors 0.95-1.1 wide and double doors 1.9-2.2
+OPEN = 0.03  # m, outlines this close share a line: no wall, a door or opening (walls leave 0.04 m or more)
+THIN = 0.035  # m, thinnest wall; outlines closer than this past an opening's end are one line drawn a bit apart
+NEAR = 0.1  # m of outline past an opening's end within which its wall starts (the first cm still hug the other side)
+REACH = 1.5  # m of outline followed past an opening's end
+STEP = 0.02  # m, sampling of that stretch
+COLUMN = 0.3  # m, solid this thick with the same two spaces touching again behind it is a column, thinner is a wall
+STUB = 0.03  # m a walkway's outline goes on along the wall line past a doorway's end (door frames stand out 0.03-0.09)
+AHEAD = 0.5  # m of outline in which it does so: a jamb is a wall thickness deep before the outline turns along the wall
+
+
+def side(p, made_of=None):
+    """A space as doorway() takes it: its outline and the ids of the plan polygons it is (a walk: its corridors)."""
+    return p.boundary, {id(q) for q in (made_of or [p])}
+
+
+def stretch(line, p, reach):
+    """The piece of an outline through (or nearest) point p, cut `reach` around it: short, so cheap to walk along."""
+    near = shapely.line_merge(shapely.clip_by_rect(line, p.x - reach, p.y - reach, p.x + reach, p.y + reach))
+    return min((g for g in shapely.get_parts(near) if g.geom_type == "LineString"), key=lambda g: g.distance(p))
+
+
+def along(piece, at, k):
+    """Points k m (array, signed) along a piece from at: round a closed piece, else stopping at its ends."""
+    return shapely.line_interpolate_point(piece, (at + k) % piece.length if piece.is_closed else np.clip(at + k, 0, piece.length))
+
+
+def past(tree, s, opp, e, out):
+    """What s's outline meets going away (unit vector `out`) from end e of its opening onto opp:
+    (1 wall, 0 more floor, -1 a column; m the outline goes on along `out`)."""
+    piece = stretch(s[0], e, REACH + 0.1)
+    at, k = piece.project(e), np.arange(1, round(REACH / STEP) + 1) * STEP
+    ways = [along(piece, at, d * k) for d in (1, -1)]
+    ahead = [(shapely.get_coordinates(w) - (e.x, e.y)) @ out for w in ways]
+    w = int(ahead[1][7] > ahead[0][7])  # the way that leaves the opening, not the one back into it
+    pts, ext = ways[w], float(ahead[w][k <= AHEAD].max())
+    local = tree.geometries[tree.query(e.buffer(REACH + COLUMN))]
+    gap = np.nan_to_num(shapely.distance(pts, shapely.union_all([q for q in local if id(q) not in s[1]])), nan=9.0)
+    far = np.nan_to_num(shapely.distance(pts, shapely.union_all([q for q in local if id(q) in opp[1]])), nan=9.0)
+    solid = np.nonzero(gap >= THIN)[0]
+    if not len(solid) or k[solid[0]] > NEAR:
+        return 0, ext
+    back = np.nonzero((far < OPEN) & (k > k[solid[0]]))[0]
+    return (-1 if len(back) and gap[:back[0]].max() >= COLUMN else 1), ext
+
+
+def doorway(tree, a, b, length, mid, ang, strict=False):
+    """An opening (see nav_geometry.walls()) between spaces a and b (see side()) is a doorway: door-wide, wall at
+    both ends. tree: STRtree of all the floor's space polygons. strict: both are walkways."""
+    if not DOOR[0] <= length <= DOOR[1]:
+        return False
+    piece = min((stretch(x[0], mid, length / 2 + 0.2) for x in (a, b)), key=lambda g: g.distance(mid))  # the opening was measured on it
+    at = piece.project(mid)
+    for s in (1, -1):
+        e = along(piece, at, s * length / 2)
+        d = math.hypot(e.x - mid.x, e.y - mid.y)
+        out = ((e.x - mid.x) / d, (e.y - mid.y) / d) if d > 1e-6 else (s * math.cos(ang), s * math.sin(ang))
+        seen = [past(tree, x, y, e, out) for x, y in ((a, b), (b, a))]
+        if strict and not all(w == 1 and ext >= STUB for w, ext in seen):
+            return False
+        if max(w for w, _ in seen) < 1 or min(w for w, _ in seen) < 0:
+            return False
+    return True

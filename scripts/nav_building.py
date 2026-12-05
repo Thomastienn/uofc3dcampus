@@ -7,13 +7,12 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_geometry import bends, doorway, facing, ink, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
+from nav_doors import DOOR, OPEN, doorway, side
+from nav_geometry import bends, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
-DOOR_MIN = 0.8  # m of shared wall needed for a door
-DOOR_MAX = 2.0  # m, widest opening that is a doorway (a double door); wider is open floor: no door leaf
-OPEN = 0.03  # m, outlines this close share a line: no wall, a door or opening (walls leave 0.07 m or more)
+DOOR_MIN = DOOR[0]  # m of shared wall needed for a door
 MISFIT = 0.035  # m, half the thinnest wall: corridor outlines closer than twice this are one floor, drawn a bit apart
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
@@ -124,56 +123,58 @@ def build_floor(g, floor, xf, ground=False, doors=()):
     keys = list(rooms)
     vals = [rooms[k] for k in keys]
 
-    def corridor_door(i, mid, ang, rot=True):
-        """Door from room i to the corridor part at mid; rot (a door leaf in the viewer) only if the plan draws it."""
+    def leaf(p, mid, ang, wide):
+        """rot and w of a door node on p's outline: a door leaf in the viewer, only for a doorway `wide` m wide."""
+        return {"rot": facing(p, mid, ang), "w": round(wide, 2)} if wide else {}
+
+    def corridor_door(i, mid, ang, wide=0):
+        """Door from room i to the corridor part at mid; wide: the doorway's width if the plan draws one."""
         part = next((c for c in corridor if c[0].contains(mid)), None)
         if part is None:
             return
         onto.add((i, id(part)))
-        d = g.node(fid, (mid.x, mid.y), "door", **({"rot": facing(vals[i][0], mid, ang)} if rot else {}))
+        d = g.node(fid, (mid.x, mid.y), "door", **leaf(vals[i][0], mid, ang, wide))
         g.edge(vals[i][1], d)
         attach(mid, d, *part)
 
     onto = set()  # (room, corridor part) pairs with a door
     links = {i: set() for i in range(len(vals))}  # room -> rooms it opens into
 
-    def room_door(i, j, mid, ang, rot=True):
-        d = g.node(fid, (mid.x, mid.y), "door", **({"rot": facing(vals[i][0], mid, ang)} if rot else {}))
+    def room_door(i, j, mid, ang, wide=0):
+        d = g.node(fid, (mid.x, mid.y), "door", **leaf(vals[i][0], mid, ang, wide))
         for a in (i, j):
             g.edge(vals[a][1], d, room=True)  # flagged so the viewer can price routes to keep to corridors
         links[i].add(j), links[j].add(i)
 
     # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between.
-    # A door leaf (rot) only in a doorway: a break, up to DOOR_MAX wide, in a wall that goes on past both ends
-    drawn = ink([p for _, p in spaces], WALL)
-    leaf = lambda run, runs: run[0] <= DOOR_MAX and doorway(drawn, *run, [r for r in runs if r is not run])  # noqa: E731
+    # A door leaf (rot) only in a doorway, see nav_doors
+    cors = [p for s, p in spaces if s["kind"] in WALK]
+    plan, floor_walk = shapely.STRtree([p for _, p in spaces]), side(walk, cors)
+    stair = [g.nodes[g.ids[n]]["kind"] == "stair" for _, n in vals]
     both = lambda p, q: max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))  # noqa: E731
     cor = walk.buffer(OPEN)
     tree = shapely.STRtree([p for p, _ in vals])
     for i, (p, _) in enumerate(vals):
-        found = walls(p, cor)
-        for run in found:
+        for run in walls(p, cor):
             if run[0] >= DOOR_MIN:
-                corridor_door(i, run[1], run[2], rot=leaf(run, found))
+                corridor_door(i, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i]) and run[0])
         for j in tree.query(p.buffer(OPEN)):
             if j <= i:
                 continue
             # both ways: a room drawn inside another shares its whole outline, the outer one only a bit
-            found = both(p, vals[j][0])
-            for run in found:
+            for run in both(p, vals[j][0]):
                 if run[0] >= DOOR_MIN:
-                    room_door(i, j, run[1], run[2], rot=leaf(run, found))
+                    room_door(i, j, run[1], run[2], doorway(plan, side(p), side(vals[j][0]), *run, strict=stair[i] and stair[j]) and run[0])
 
     # corridor to corridor: a door leaf in each doorway where two corridors' outlines meet (doors across a corridor);
     # open floor between them stays open, the walk is one part either way
-    cors = [p for s, p in spaces if s["kind"] in WALK]
     for a, p in enumerate(cors):
         for q in cors[a + 1:]:
             found = both(p, q) if shapely.dwithin(p, q, OPEN) else []
-            for length, mid, ang in (r for r in found if r[0] >= DOOR_MIN and leaf(r, found)):
+            for length, mid, ang in (r for r in found if doorway(plan, side(p), side(q), *r, strict=True)):
                 part = next((c for c in corridor if c[0].contains(mid)), None)
                 if part is not None:
-                    attach(mid, g.node(fid, (mid.x, mid.y), "door", rot=facing(p, mid, ang)), *part)
+                    attach(mid, g.node(fid, (mid.x, mid.y), "door", **leaf(p, mid, ang, length)), *part)
 
     # corridor pieces a wall apart with no way between them on this floor (the wall is a threshold or glazing line the plan
     # draws, or its door is not drawn): guess an opening on their longest close stretch. Their centrelines stay apart
@@ -204,12 +205,12 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             if (i, id(part)) not in onto and part[0].intersects(p):
                 length, mid, ang = shared_wall(p, part[0])
                 if length >= DOOR_MIN:
-                    corridor_door(i, mid, ang, rot=False)
+                    corridor_door(i, mid, ang)
         for j in tree.query(grown[i]):
             if j != i and j not in links[i]:
                 length, mid, ang = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
                 if length >= DOOR_MIN:
-                    room_door(i, j, mid, ang, rot=False)
+                    room_door(i, j, mid, ang)
 
     # each room's node where it sees its doors (the centre unless it is L- or U-shaped); doors still out of sight around corners
     out = {}
