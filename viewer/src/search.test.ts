@@ -42,3 +42,17 @@ test("category words find their kind, nearest first; stop numbers find their sto
   assert.deepEqual(names("5408"), ["Bus Terminal"]);
   assert.equal((s.search("coffee")[0] as PoiRef).sub, "Café · ES floor 01 · 80 m");
 });
+
+test("a room is found by its building's name, under the buildings; a start lists no buildings", () => {
+  assert.deepEqual(names("earth 162"), ["ES 162"]);
+  assert.deepEqual(names("earth"), ["Good Earth", "ES", "ES 162", "ES 170"], "names first, then the rooms");
+  assert.deepEqual(s.search("earth", true).map(name), ["Good Earth", "ES 162", "ES 170"]);
+  assert.deepEqual(s.search("engin", true), []);
+});
+
+test("one typo still finds it: a swapped, wrong or extra letter", () => {
+  assert.equal(names("macewna")[0], "MH");
+  assert.equal(names("eerth scie")[0], "ES");
+  assert.equal(names("statiion")[0], "University station");
+  assert.deepEqual(names("zzzz"), []);
+});
