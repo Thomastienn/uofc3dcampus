@@ -1,0 +1,46 @@
+{
+  "building": "ART_ZIPPER",
+  "centroid_latlon": [
+    51.0800008,
+    -114.1271321
+  ],
+  "height_m": 1.98,
+  "triangles": 1192,
+  "bytes": 18592,
+  "bytes_with_texture": 178730,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "node/12254026413",
+  "lods": {
+    "md": {
+      "file": "ART_ZIPPER_md.glb",
+      "triangles": 1192,
+      "bytes": 18600,
+      "bytes_with_texture": 178738,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "ART_ZIPPER_lo.glb",
+      "triangles": 1192,
+      "bytes": 18600,
+      "bytes_with_texture": 178738,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
+  "artist": "Katie Ohe",
+  "note": "Looks: waymarking.com wmEKJQ photo (chrome loop, stacked discs, stone plinth); story: discover.ucalgary.ca/portal/landmarks, news.ucalgary.ca katie-ohe-sculpture-in-motion, thegauntlet.ca. Real piece is in the ST foyer (OSM node/12254026413); placed outdoors on the lawn 4.5 m W, 2.5 m N of ST's north entrance (OSM entrance 51.0799779, -114.1270671). Sizes inferred from the photo (bench for scale)"
+}

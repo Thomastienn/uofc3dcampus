@@ -194,5 +194,9 @@
   {
     "kind": "table_red",
     "weight": 1
+  },
+  {
+    "kind": "beach_umbrella",
+    "weight": 1
   }
 ]
