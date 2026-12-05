@@ -1,10 +1,12 @@
-"""Small ground kinds: bollard, bollard_steel, waste_basket, hydrant, drinking_water, bbq, firepit, bike_rack, bike_repair.
+"""Small ground kinds: bollard, bollard_steel, plug_post, waste_basket, hydrant, drinking_water, bbq, firepit, bike_rack,
+bike_repair.
 Sizes and looks: refpack/REFS.md. Frame as propkit (front -Y)."""
 
 import math
 
 import propshapes as ps
-from propparts import (ASH, BLACK, BLACK_DK, CHAR, CONCRETE, CREAM, GALV, STEEL, WHITE, YELLOW, front, obox, rtube, ycyl)
+from propparts import (ASH, BLACK, BLACK_DK, CHAR, CONCRETE, CREAM, GALV, STEEL, WHITE, YELLOW, both, front, obox, rtube,
+                       ycyl)
 
 LABEL_GREY = ("white", (0.78, 0.79, 0.80))
 LABEL_BLUE = ("white", (0.15, 0.40, 0.75))
@@ -20,6 +22,19 @@ def bollard(P):
     for z in (0.62, 0.72):                                                  # bands 4 mm proud, lipped onto the barrel
         ps.cyl(P.hi, 0, 0, [(0.15, z - 0.005), (0.154, z), (0.154, z + 0.05), (0.15, z + 0.055)], WHITE, n=16,
                caps=(False, False))
+
+
+def plug_post(P):
+    """Block-heater plug-in post 1.07 m at the head of parking stalls: galvanized 0.1 m square post, cap plate, a yellow
+    weatherproof outlet box near the top on the front and the back (one per facing stall row), dark hinged cover each."""
+    ps.box(P.lo_only, -0.05, 0.05, -0.05, 0.05, 0, 1.05, GALV)
+    ps.box(P.lo_only, -0.07, 0.07, -0.12, 0.12, 0.78, 0.96, YELLOW, bottom=True)
+    ps.box(P.md, -0.05, 0.05, -0.05, 0.05, 0, 1.06, GALV)
+    ps.box(P.md, -0.065, 0.065, -0.065, 0.065, 1.05, 1.07, GALV, bottom=True)            # cap plate
+    for y0, y1 in ((-0.12, -0.045), (0.045, 0.12)):                                     # outlet boxes sunk 5 mm into the post
+        ps.box(P.md, -0.07, 0.07, y0, y1, 0.78, 0.96, YELLOW, bottom=True)
+    both(P.hi, -0.07, 0.07, 0.78, 0.96, -0.12, 0.12, [(0.12, 0.88, 0.2, 0.85, BLACK)])   # hinged covers
+    ps.box(P.hi, -0.09, 0.09, -0.09, 0.09, 0, 0.012, GALV)                              # base plate
 
 
 def bollard_steel(P):
