@@ -6,22 +6,20 @@ import { bsd, ducksOut } from "./clock";
 import { lookDate, onClock } from "./hooks";
 import { fleet, glbMesh, movers } from "./movers/movers";
 
-/** x, z, yaw, height over the terrain (m): on the ground by walls and entrances (the OSM fill or plan pad there), or on a bench. */
+/** x, z, yaw, height over the terrain (m), to the drawn ground or plan pad (often off the terrain by a metre or two), or a bench top. */
 const DUCKS: [number, number, number, number][] = [
-  // Math Sciences: both sides of the south entrance, farther along the south wall, the east wall
-  [145.5, -235.8, 1.42, -1], [145.2, -235.8, 1.67, -1], [144.8, -235.8, 1.38, -1],
-  [150.3, -235.9, -1.62, -0.95], [150.6, -235.9, -1.77, -0.95], [150.9, -235.9, -1.55, -0.95],
-  [154.4, -236, -1.39, -0.95], [154.7, -236, -1.74, -0.95], [155, -236, -1.69, -0.95],
-  [191.9, -214.3, -0.02, -1], [191.9, -214.6, -0.2, -1], [191.9, -214.9, -0.19, -1],
-  [-6, 61.8, -0.29, -1], [-5.9, 62, 2.73, -1], [-5.8, 62.3, 0.47, -1], // TFDL
-  [-127.7, 20.9, -1.23, -0.3], [-127.5, 20.7, -1.25, -0.3], [-127.2, 20.6, -1.15, -0.3], // MacEwan Student Centre
-  [202.4, -220, 1.18, -0.95], [202.1, -219.9, -2.33, -0.95], [201.8, -219.8, -3.06, -0.95], // Science Theatres
-  [32.5, -236.8, 1.43, -0.95], [32.2, -236.8, 1.66, -0.95], [31.9, -236.8, 1.54, -0.95], // ICT
+  // Math Sciences: both sides of the south entrance, farther along the south wall
+  [145.5, -235.8, 1.42, -0.41], [145.2, -235.8, 1.67, -0.42], [144.8, -235.8, 1.38, -0.44],
+  [150.3, -235.9, -1.62, -0.14], [150.6, -235.9, -1.77, -0.12], [150.9, -235.9, -1.55, -0.1],
+  [154.4, -236, -1.39, -0.06], [154.7, -236, -1.74, -0.05], [155, -236, -1.69, -0.05],
+  [-6, 61.8, -0.29, -0.08], [-5.9, 62, 2.73, -0.06], [-5.8, 62.3, 0.47, -0.04], // TFDL
+  [-127.7, 20.9, -1.23, 0], [-127.5, 20.7, -1.25, 0], [-127.2, 20.6, -1.15, 0], // MacEwan Student Centre
+  [202.4, -220, 1.18, 1.86], [202.1, -219.9, -2.33, 1.83], [201.8, -219.8, -3.06, 1.81], // Science Theatres
+  [32.5, -236.8, 1.43, -1], [32.2, -236.8, 1.66, -1], [31.9, -236.8, 1.54, -1], // ICT
   [187.1, -120.55, 0.52, 0.1], [187.3, -120.2, 0.52, 0.1], [187.5, -119.85, 0.52, 0.1], // Social Sciences: a row on a seat block
-  [22.1, -319.1, 1.61, -0.5], [21.8, -319.1, 1.55, -0.5], // EEEL
   [108, -89, -0.9, -0.3], [108.3, -89.2, -0.95, -0.3], // Science A
-  [61.92, -127.93, 2.1, -0.04], [62.18, -127.93, -0.4, -0.04], // Science B: on a bench
-  [87.2, 150.1, -3.1, -1], [87.2, 150.4, -3.13, -1], // Craigie Hall
+  [62.3, -127.5, 2.1, 0.38], [62.6, -127.5, -0.4, 0.38], // Science B: on a bench
+  [87.2, 150.1, -3.1, 1.06], [87.2, 150.4, -3.13, 1.06], // Craigie Hall
 ];
 /** x, z of the umbrellas on the open lawn northeast of MacEwan Student Centre, on its grass. */
 const UMBRELLAS: [number, number][] = [
