@@ -14,6 +14,7 @@ PIER = (0.07, 0.25)  # m, thickness of such a piece that is a wall (piers 0.14-0
 TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 JAMB = 0.08  # m past each end of an opening: a doorway's wall is there (walls are 0.07 m or more)
+POST = 0.25  # m, two openings in one wall this close are a door pair: the post between them is a jamb for both
 
 
 def to_world(xf, pts):
@@ -103,11 +104,14 @@ def ink(spaces, close):
     return out
 
 
-def doorway(walls_drawn, length, mid, ang):
-    """An opening is a doorway (a break in a wall) if a drawn wall is just past both ends;
-    open floor ends at a freestanding column or more floor instead."""
+def doorway(walls_drawn, length, mid, ang, others=()):
+    """An opening is a doorway (a break in a wall) if a drawn wall is just past both ends, or the centre post of a door
+    pair: another opening of `others` (see walls()) ends within POST; open floor ends at a freestanding column or more
+    floor instead."""
     ux, uz = math.cos(ang), math.sin(ang)
-    return all(walls_drawn.contains(Point(mid.x + s * ux * (length / 2 + JAMB), mid.y + s * uz * (length / 2 + JAMB)))
+    ends = [Point(m.x + s * math.cos(a) * o / 2, m.y + s * math.sin(a) * o / 2) for o, m, a in others for s in (1, -1)]
+    return all(walls_drawn.contains(Point(mid.x + s * ux * (length / 2 + JAMB), mid.y + s * uz * (length / 2 + JAMB))) or
+               any(q.distance(Point(mid.x + s * ux * length / 2, mid.y + s * uz * length / 2)) < POST for q in ends)
                for s in (1, -1))
 
 

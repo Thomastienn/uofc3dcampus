@@ -349,3 +349,17 @@ def test_floor_heights_add_the_building_base_or_the_ground_at_its_centre():
     layout = {"A": {"center": [0, 0], "floors": {"A/F01": {"y": 0.0}, "A/F02": {"y": 4.0}}},
               "B": {"center": [12, 8], "floors": {"B/F01": {"y": 0.0}}}}  # no base: ground 1 m at its centre
     assert terrain.floor_heights(t, layout) == {"A/F01": 1.5, "A/F02": 5.5, "B/F01": 1.0}
+
+
+def test_a_door_pair_across_a_corridor_gets_two_leaves():
+    """Two corridors meeting in a wall (0.1 m) with two 0.9 m doorways split by a centre post the outline steps around:
+    a leaf in each. Corridors meeting with no wall between stay open floor."""
+    def leaves(wall):
+        a = [[0, 0], [10 - wall, 0], [10 - wall, 3], [10, 3], [10, 3.9], [9.95, 3.9], [9.95, 4], [10, 4], [10, 4.9],
+             [10 - wall, 4.9], [10 - wall, 8], [0, 8]]
+        f = {"id": "B/F01", "order": 1, "spaces": [space("B/F01/a", "corridor", a), space("B/F01/b", "corridor", box(10, 0, 20, 8))]}
+        d = {"floors": [f]}
+        g, _ = bg.build("B", d, entry(d))
+        return sorted((round(n["point"][0], 2), round(n["point"][1], 2)) for n in g["nodes"] if n["kind"] == "door" and "rot" in n)
+    assert leaves(0.1) == [(10.0, 3.45), (10.0, 4.45)]
+    assert leaves(0.0) == []
