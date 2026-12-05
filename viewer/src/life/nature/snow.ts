@@ -1,5 +1,5 @@
 // Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
-// roads and paths stay plowed and open water freezes pale. One shader edit at load, no per-frame cost.
+// roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit at load, no per-frame cost.
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { sceneDate, winter } from "../clock";
@@ -33,7 +33,7 @@ export function snow(st: Stage) {
       float a = lifeSnow;
       #ifdef GROUND
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), lifeIsWater(lifeBase) * lifeFrozen);
-        a *= mix(0.1, 1.0, lifeIsSoft(lifeBase)) * (1.0 - lifeIsWater(lifeBase)); // plowed: odd patches only
+        a *= mix(mix(0.1, 0.55, lifeIsPlaza(lifeBase)), 1.0, lifeIsSoft(lifeBase)) * (1.0 - lifeIsWater(lifeBase)); // plowed: odd patches; plazas: half
       #endif
       // ~20 m patches covering about share a, edges broken up at ~4 m
       float n = texture2D(lifeNoise, vLifeW.xz / 23.0).r + 0.1 * (texture2D(lifeNoise, vLifeW.xz / 3.7).r - 0.5);

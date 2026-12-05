@@ -1,14 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
+import { PAVING } from "../../map/ground/outdoor.ts";
+import { PAVINGS, pavingKey } from "../../map/ground/paving.ts";
 import { autumn, frozen, groundKind, isLeaf } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-test("map fills: water, soft ground, paved", () => {
-  const want = { water: "water", grass: "soft", wood: "soft", pitch: "soft" } as Record<string, string>;
-  for (const [k, { color }] of Object.entries(MAP_KINDS)) assert.equal(groundKind(bytes(color)), want[k] ?? "paved", k);
+const linHex = (hex: number) => bytes(hex).map(lin) as [number, number, number];
+
+test("map fills: water, soft ground, plaza, paved", () => {
+  const want = { water: "water", grass: "soft", wood: "soft", pitch: "soft", plaza: "plaza" } as Record<string, string>;
+  for (const [k, { color }] of Object.entries(MAP_KINDS)) assert.equal(groundKind(linHex(color)), want[k] ?? "paved", k);
+  for (const color of Object.values(PAVING)) assert.equal(groundKind(linHex(color)), "plaza", color.toString(16));
+  PAVINGS.forEach((_, i) => assert.equal(groundKind(pavingKey(i).map(lin) as [number, number, number]), "plaza", PAVINGS[i].name));
   // stage.ts LAND: a material colour, so linear in the shader
   assert.equal(groundKind(bytes(0xd9dfcc).map(lin) as [number, number, number]), "soft");
 });
