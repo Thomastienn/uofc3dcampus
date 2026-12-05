@@ -6,6 +6,8 @@ import { paintHorizon, STRIP } from "./horizon";
 
 /** data/horizon.png's window (scripts/fetch_horizon.py, update both together): bearings b0..b1, elevations e0..e1 degrees. */
 export const ROCKIES = { b0: 195, b1: 305, e0: -0.5, e1: 2 };
+/** m to the Rockies' ridgeline, about (horizon.png's haze: 70-80 km for most of it). */
+const ROCKIES_M = 70e3;
 
 const vertexShader = /* glsl */ `
 varying vec3 vDir;
@@ -19,7 +21,7 @@ const fragmentShader = /* glsl */ `
 #include <common>
 uniform sampler2D sky, horizon, rockies;
 uniform vec3 tintH, tintTop, glow, sunDir;
-uniform float stars, snowLine;
+uniform float stars, snowLine, lift;
 varying vec3 vDir;
 float hash13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 /** A horizon texel (horizon.ts) coloured: rock blue-grey and snow (above the snow line) by tone, hazed with distance, lit like
@@ -52,10 +54,13 @@ void main() {
   c += stars * star * (1.0 - cloud) * smoothstep(0.08, 0.3, d.y) * vec3(0.85, 0.9, 1.0);
   // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
   vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
-  vec2 ru = (be - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
+  // both are painted for an eye on campus ground. From lift m up the Rockies dip atan(lift / D) lower; downtown, 6 km off, would
+  // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 200 m, before it floats
+  vec2 rb = be + vec2(0.0, degrees(atan(lift / ${ROCKIES_M.toFixed(1)})));
+  vec2 ru = (rb - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
   if (ru == clamp(ru, 0.0, 1.0)) {
     vec4 h = textureLod(rockies, ru, 0.0);
-    c = mix(c, land(h, be.y, toward, c), h.a);
+    c = mix(c, land(h, rb.y, toward, c), h.a);
   }
   vec2 hu = (be - vec2(${STRIP.b0}.0, ${STRIP.e0}.0)) / vec2(${STRIP.b1 - STRIP.b0}.0, ${STRIP.e1 - STRIP.e0}.0);
   if (hu == clamp(hu, 0.0, 1.0)) {
@@ -64,7 +69,7 @@ void main() {
     // a few lit windows at night, ~0.1 x 0.05 degree cells
     vec2 w = floor(be / vec2(0.09, 0.05));
     o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);
-    c = mix(c, o, h.a);
+    c = mix(c, o, h.a * smoothstep(200.0, 80.0, lift));
   }
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
@@ -92,6 +97,8 @@ export function skyDome(sky: THREE.Texture) {
     rockies: { value: new THREE.Texture() },
     /** The snow strip's altitude (horizon.ts g) where snow starts: high in summer, low in winter. */
     snowLine: { value: 0.75 },
+    /** The camera's height above campus ground, m. */
+    lift: { value: 0 },
   };
   // not tone mapped, as three leaves the sRGB background
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false });
