@@ -136,7 +136,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
         const { x, z, rot, w = 1, d = 1 } = p;
         if (p.kind === "stair" || p.kind === "steps" || p.kind === "ramp" || p.kind === "rail") {
           const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
-          for (const s of p.kind === "stair" ? stairPieces(w, d, STOREY, p.treads, p.flights) : levelPieces(p.kind, w, d, p.treads)) {
+          for (const s of p.kind === "stair" ? stairPieces(w, d, STOREY, p.treads, p.flights) : levelPieces(p.kind, w, d, p.treads, p.rise, p.land)) {
             m.position.set(s.x, s.y, s.z);
             m.rotation.set(-(s.pitch ?? 0), 0, 0);
             m.scale.set(s.w, s.h, s.d);
