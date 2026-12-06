@@ -214,5 +214,13 @@
   {
     "kind": "leaf_pile",
     "weight": 1
+  },
+  {
+    "kind": "leaf_pile_2",
+    "weight": 1
+  },
+  {
+    "kind": "leaf_pile_3",
+    "weight": 1
   }
 ]

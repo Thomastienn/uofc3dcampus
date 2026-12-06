@@ -25,7 +25,8 @@ from props_small import (bbq, bike_rack, bike_repair, bollard, bollard_steel, dr
                          plug_post, waste_basket)
 from props_lamps import lamp_arc_campaign, lamp_arc_red, lamp_banner_om, lamp_banner_oy, lamp_banner_rr  # noqa: E402
 from props_stone import boulder, boulder_pale, boulder_plaque, planter_round, seat_arch, seat_block, stone_block  # noqa: E402
-from props_fall import leaf_pile, pumpkin, straw_bale  # noqa: E402
+from props_fall import pumpkin, straw_bale  # noqa: E402
+from props_leaves import leaf_pile, leaf_pile_2, leaf_pile_3  # noqa: E402
 from props_campus import (ash_post, bench_block, bench_grey, bench_grey_long, bin_single, bin_twin, chair_adirondack,  # noqa: E402
                           grit_box, table_red)
 
@@ -43,7 +44,8 @@ KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless":
          "bench_grey_long": bench_grey_long, "bench_block": bench_block, "bin_twin": bin_twin, "bin_single": bin_single,
          "grit_box": grit_box, "ash_post": ash_post, "chair_adirondack": chair_adirondack, "table_red": table_red,
          "beach_umbrella": beach_umbrella, "plug_post": plug_post,
-         "pumpkin": pumpkin, "straw_bale": straw_bale, "leaf_pile": leaf_pile}
+         "pumpkin": pumpkin, "straw_bale": straw_bale, "leaf_pile": leaf_pile,
+         "leaf_pile_2": leaf_pile_2, "leaf_pile_3": leaf_pile_3}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm, a flag, a signal arm or a sign; the bench sits at the shelter's origin
