@@ -57,7 +57,8 @@ export function drifts(g: Plan) {
  *  fences, hedges or kerbs; draw those in if leaves should bank against them too. */
 export function shelter(roots: THREE.Object3D[], reach: number): Shelter | undefined {
   const box = new THREE.Box3();
-  for (const r of roots) box.expandByObject(r);
+  // a model added since the last frame: expandByObject's own update would clear its flag but not its children's, leaving them at the origin
+  for (const r of roots) r.updateMatrixWorld(), box.expandByObject(r);
   if (box.isEmpty()) return undefined;
   const x0 = Math.max(-reach, box.min.x - LEE), z0 = Math.max(-reach, box.min.z - LEE);
   const w = Math.ceil((Math.min(reach, box.max.x + LEE) - x0) / CELL), h = Math.ceil((Math.min(reach, box.max.z + LEE) - z0) / CELL);
