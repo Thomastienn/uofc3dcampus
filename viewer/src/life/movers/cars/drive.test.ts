@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drive, LEN, light, type Car } from "./drive.ts";
+import { drive, LEN, type Car } from "./drive.ts";
+import { light } from "./junction.ts";
 import { driver, MAX_DEC, type Driver } from "./driver.ts";
 import { roadGraph, stopLines } from "./graph.ts";
 
-const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, p: -1, s, v: 12, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, dest: -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0 });
+const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, p: -1, s, v: 12, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, dest: -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1 });
 
 test("the two streets of a junction take turns", () => {
   assert.equal(light(0, 0, true), 0);

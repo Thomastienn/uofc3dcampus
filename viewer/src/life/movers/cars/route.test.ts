@@ -8,7 +8,7 @@ import { junctions } from "../../light/junctions.ts";
 import { share } from "../path.ts";
 import { plan, route } from "./route.ts";
 
-const car = (e: number, s: number, dest: number, rank = 0.3): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 1, dz: 0, dest, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0 });
+const car = (e: number, s: number, dest: number, rank = 0.3): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 1, dz: 0, dest, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1 });
 // three streets each way 100 m apart round the origin, out to the map's edge
 const grid = () => {
   const at = [-100, 0, 100], cuts = (f: (a: number) => number[]) => [-1100, ...at, 1100].flatMap(f);
@@ -92,7 +92,7 @@ test("the real map's 1600 cars drive in a few ms a frame, never into each other 
   plan(g, head.cars);
   for (const k of ["signal_mast", "ped_signal"]) for (let i = 0, a = head.props[k] ?? []; i < a.length; i += 3) xz.push([a[i], a[i + 1]]);
   const js = junctions(xz);
-  stopLines(g, js);
+  stopLines(g, js, { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] });
   let seed = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, cars: Car[] = [];
   const counts = share(E.map((e, i) => (g.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / 12)), 1600);

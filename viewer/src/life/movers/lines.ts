@@ -15,7 +15,8 @@ export interface BusLine { ref: string; to: string; hw: string; w: number; pts: 
 export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
 /** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts);
  *  parked: osm.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
-export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; parked?: number[] }
+/** signs: the map's stop and yield sign props, flat [x, z, turn] (cars/graph.ts stopLines). */
+export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; parked?: number[]; signs?: { stop: number[]; yield: number[] } }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];

@@ -37,7 +37,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
   ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
-  gotLines(head.movers && { ...head.movers, parked: head.cars }); // life/movers/train.ts and cars/traffic.ts drive on these
+  gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
   gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
   const m = new THREE.Object3D();
   const { stops, stations, lots, trains } = head.marks;

@@ -10,14 +10,16 @@ import { driving } from "../../hooks";
 import { lights } from "../../light/signals";
 import { drive, type Car } from "./drive";
 import { carLamps, type Lamps } from "./lamps";
-import { base, BUSY, roadGraph, stopLines, type Graph } from "./graph";
+import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./graph";
 import { mapLines } from "../lines";
 import { fleet, glbMesh, movers } from "../movers";
 import { share } from "../path";
 import { plan, pickDest, route } from "./route";
 import { lotTrips, rush } from "./rush";
 
-const CARS = 1600, GAP = 12; // cars in all at the PM peak (a fifth of the ~8400 parked), m between cars on one lane at the start
+// cars in all at the PM peak (a ninth of the ~8400 parked: more and queues back up across the junctions the rules hold them at),
+// m between cars on one lane at the start
+const CARS = 900, GAP = 12;
 const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
 const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the corners where edges and lanes meet
 
@@ -27,6 +29,7 @@ interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; x: number; z
 
 export function traffic(st: Stage) {
   let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false;
+  let signs: Signs | undefined;
   const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
   let lamps: ReturnType<typeof carLamps> | null = null;
   const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -43,7 +46,7 @@ export function traffic(st: Stage) {
     // held still (dt 0): place the cars once, not on every frame that renders
     if (!g || (!dt && held)) return;
     held = !dt;
-    if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js);
+    if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js, signs);
     drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
     const k = 1 - Math.exp(-EASE * dt);
     cars.forEach((c, j) => {
@@ -62,7 +65,7 @@ export function traffic(st: Stage) {
     lamps?.done();
   }, (on) => ((shown = on), out()));
   async function load() {
-    const [{ roads, parked = [] }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<(Variant & { lamps: Lamps })[]>)]);
+    const [{ roads, parked = [], signs: s }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<(Variant & { lamps: Lamps })[]>)]);
     const gr = roadGraph(roads), E = gr.edges;
     plan(gr, parked);
     gr.trips = lotTrips(sceneDate(location.search));
@@ -78,7 +81,7 @@ export function traffic(st: Stage) {
         const car = {
           e: on ? i : -1, n: -1, p: -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
           lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1,
-          color: paint ? new THREE.Color(paint) : undefined, dest: on ? pickDest(gr, i, Math.random) : -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0,
+          color: paint ? new THREE.Color(paint) : undefined, dest: on ? pickDest(gr, i, Math.random) : -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1,
         };
         if (on) car.n = route(gr, car, i, hash(x, z, 4));
         by.get(v)?.push(car) ?? by.set(v, [car]);
@@ -95,7 +98,7 @@ export function traffic(st: Stage) {
     }));
     lamps = carLamps(kinds.map((k) => k.lamps), cars.length);
     group.add(lamps.group);
-    g = gr;
+    (g = gr), (signs = s);
     out();
   }
 }

@@ -1,6 +1,6 @@
 // Trips for the cars (drive.ts): where they end (the map-edge exits and the parking lots round campus), the time from every edge
 // to each (Dijkstra back over the road graph, once at load) and the way a car takes at each junction. Pure (no three.js).
-import { nearestArc } from "../path.ts";
+import { nearestArc, sample } from "../path.ts";
 import { base, BUSY, ends, SPEED, type Dest, type Graph } from "./graph.ts";
 
 const TURN = 4, LEFT = 2; // s: a right-angle turn (twice that turning round), and more for a left across the oncoming lanes
@@ -89,9 +89,11 @@ export function plan(g: Graph, parked: number[]) {
       if (n.d < d) (e = i), (s = n.s), (d = n.d);
     });
     if (e < 0) continue;
-    const { len } = edges[e].p, rev = edges[e].rev;
+    const { len } = edges[e].p, rev = edges[e].rev, o = sample(edges[e].p, s, [0, 0, 0, 0]);
     s = len < 2 * KERB ? len / 2 : Math.max(KERB, Math.min(len - KERB, s));
-    ds.push({ at: rev < 0 ? [{ e, s }] : [{ e, s }, { e: rev, s: len - s }], w: l.n, lot: true });
+    // right of travel (dx, dz) with x east and z south is (-dz, dx)
+    const k = (l.x - o[0]) * -o[3] + (l.z - o[1]) * o[2] > 0 ? 1 : -1;
+    ds.push({ at: rev < 0 ? [{ e, s, side: k }] : [{ e, s, side: k }, { e: rev, s: len - s, side: -k }], w: l.n, lot: true });
   }
   g.dests = ds.map((d) => ({ ...d, cost: costTo(g, d.at) }));
 }

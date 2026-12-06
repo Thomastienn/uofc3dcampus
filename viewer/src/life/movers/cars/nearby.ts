@@ -27,6 +27,7 @@ let next = new Int32Array(0), first = new Int32Array(0), list = new Int32Array(0
 const found: Car[] = [];
 
 /** Files the cars on the roads (posed) for this frame. put(i): files car i (just come on); near(x, z): the cars round a point;
+ *  on(e, out): the cars on edge e (as filed) into out, by s;
  *  ahead(i, es, d0s, n): the first car in car i's lane down the edges es[0..n) (es[0] its own, starting d0s m from it), with its
  *  distance (m, centre to centre) in `gap`, or null. */
 export function nearby(g: Graph, cars: Car[]) {
@@ -59,6 +60,11 @@ export function nearby(g: Graph, cars: Car[]) {
     for (let a = Math.max(0, cx - 1); a <= cx + 1 && a < w; a++) for (let b = Math.max(0, cz - 1); b <= cz + 1 && b < h; b++) for (let k = head[a * h + b]; k >= 0; k = next[k]) found.push(cars[k]);
     return found;
   };
+  const on = (e: number, out: Car[]) => {
+    out.length = 0;
+    for (let j = first[e]; j < first[e + 1]; j++) out.push(cars[list[j]]);
+    return out;
+  };
   const res = { b: null as Car | null, gap: 0 };
   const ahead = (i: number, es: number[], d0s: number[], n: number) => {
     const c = cars[i];
@@ -74,5 +80,5 @@ export function nearby(g: Graph, cars: Car[]) {
     }
     return res;
   };
-  return { put, near, ahead };
+  return { put, near, on, ahead };
 }
