@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, daylight, pinned, sceneDate, season, sunAt, winter } from "./clock.ts";
+import { bare, daylight, lifted, pinned, sceneDate, season, sunAt, winter } from "./clock.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
   const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
@@ -44,4 +44,14 @@ test("pinned holds 1 pm with Time of day off and July 15 with Seasons off", () =
   assert.deepEqual([p.getMonth(), p.getDate(), p.getHours(), p.getMinutes()], [6, 15, 13, 0]);
   assert.equal(season(pinned(d, { time: true, seasons: false })), "summer");
   assert.equal(d.getHours(), 22); // d untouched
+});
+
+test("lifted raises a low sun, keeps its azimuth, leaves a high one", () => {
+  const dec = sunAt(new Date(Date.UTC(2026, 11, 5, 20))); // 13:00 MST, ~16 degrees up
+  const l = lifted(dec, 38);
+  assert.equal(l.elevation, 38);
+  assert.ok(Math.abs(Math.hypot(l.x, l.y, l.z) - 1) < 1e-9);
+  assert.ok(Math.abs(Math.atan2(l.x, l.z) - Math.atan2(dec.x, dec.z)) < 1e-9);
+  const jun = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30)));
+  assert.equal(lifted(jun, 38), jun);
 });

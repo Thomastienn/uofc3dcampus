@@ -6,13 +6,14 @@ import { groundTint } from "../../look";
 import { LEVELS } from "../../quality";
 import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
-import { bare, season, sunAt } from "../clock";
+import { bare, lifted, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
 
 const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many times an object's height that streak across campus; 15° is about winter noon
+const PINNED = 38; // degrees up while the Time of day switch is off
 const REBAKE = Math.cos(3 * Math.PI / 180);
 const GLOW = new THREE.Color(1, 0.45, 0.15);
 
@@ -44,7 +45,9 @@ export function timeOfDay(st: Stage) {
   function apply() {
     if (!on()) return restore();
     changed = true;
-    const date = lookDate(), s = sunAt(date);
+    const date = lookDate();
+    // Time of day off: winter's 1 pm sun (~16 degrees) casts shadows 3.5x an object's height; hold it at stage.ts's ~38 degrees
+    const s = ui.get().clock.time ? sunAt(date) : lifted(sunAt(date), PINNED);
     const p = palette(s.elevation);
     // the overlay goes dark once the sun is 3 degrees under, as the map does
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
