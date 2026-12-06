@@ -67,7 +67,7 @@ test("equal matches list nearest first; query words match across name, category 
   assert.deepEqual(names("bus 9"), ["Bus Terminal"]);
 });
 
-test("drinking water lists nearest first, whatever kind of water point", () => {
+test("a category word lists its whole kind nearest first, whatever their names say", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   const water = (name: string, x: number) => ({ name, floorId: null, x, z: 0, floorConfirmed: true, source: "" });
   w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [], microwave: [],
@@ -76,4 +76,9 @@ test("drinking water lists nearest first, whatever kind of water point", () => {
   assert.deepEqual(xs("water"), [10, 100, 200, 300]);
   assert.deepEqual(xs("drinking water"), [10, 100, 200, 300]);
   assert.deepEqual(xs("tap"), [200]);
+  assert.deepEqual(xs("fountain"), [10, 100, 200, 300]);
+  w.add([place("cafe", "Coffee Co", "Café", 900), place("cafe", "Café Lisboa", "Café", 850)]);
+  assert.deepEqual(w.search("coffee").map(name), ["Café Lisboa", "Coffee Co"]);
+  assert.deepEqual(w.search("cafe").map(name), ["Café Lisboa", "Coffee Co"]);
+  assert.equal(w.search("coffee co").map(name)[0], "Coffee Co", "a name still wins on words that are not its kind's");
 });
