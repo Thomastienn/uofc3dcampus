@@ -1,0 +1,147 @@
+// 2D map: the map camera looks straight down and two fingers twist it, like a phone map; 3D tilts as before.
+// The compass: back to north up, or the map turning with the phone (heading up).
+import * as THREE from "three";
+import type { MapControls } from "three/addons/controls/MapControls.js";
+import { watchHeading } from "../map/location/heading";
+import { ui } from "../ui/store";
+
+const KEY = "campusfinder.topDown";
+/** 2D polar angle: a hair off vertical, so the azimuth still sets which way is up. */
+const TOP = 1e-4;
+/** look()'s 3D pitch, from the vertical: up 0.9, back 0.7 (offset below). */
+const LOOK = Math.atan2(0.7, 0.9);
+const MS = 400;
+const DEG = Math.PI / 180;
+/** Heading up waits this long for a first compass reading before giving up (laptops have none). */
+const NO_COMPASS_MS = 3000;
+
+/** Shortest turn from angle a to b, radians, in -pi..pi. */
+export const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+/** Map camera azimuth (MapControls, about +y from +z) that puts compass bearing `deg` at the top of the screen. */
+export const azimuthFor = (deg: number) => -deg * DEG;
+
+export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement) {
+  const tilt = controls.maxPolarAngle; // 3D: as low as stage.ts lets the camera sink
+  /** 3D pitch to go back to from 2D. */
+  let tilted = LOOK;
+  const s = new THREE.Spherical(), off = new THREE.Vector3();
+  let tween: { t0: number; phi: [number, number]; th: [number, number] } | null = null;
+  /** Heading up: the azimuth last set from the compass, when the last reading came, and whether to ease to the next. */
+  let headingTh = 0, headingAt = 0, easeNext = false;
+
+  function limits() {
+    const flat = ui.get().topDown;
+    controls.minPolarAngle = flat ? TOP : 0;
+    controls.maxPolarAngle = flat ? TOP : tilt;
+    // 2D: two fingers pinch and pan, and twist (below) instead of MapControls' tilt and turn
+    controls.touches.TWO = flat ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.DOLLY_ROTATE;
+  }
+  /** Camera at polar angle phi and azimuth th about the target, at the same distance. */
+  function place(phi: number, th: number) {
+    s.setFromVector3(off.subVectors(camera.position, controls.target));
+    s.phi = phi;
+    s.theta = th;
+    camera.position.copy(controls.target).add(off.setFromSpherical(s));
+    controls.update();
+  }
+  function ease(phi: number, th: number) {
+    const a = controls.getPolarAngle(), b = controls.getAzimuthalAngle();
+    const start = !tween;
+    tween = { t0: performance.now(), phi: [a, phi], th: [b, b + turn(b, th)] };
+    controls.minPolarAngle = 0; // free to pass between 2D and 3D while it moves
+    controls.maxPolarAngle = tilt;
+    if (start) requestAnimationFrame(step);
+  }
+  function step() {
+    if (!tween) return;
+    const t = Math.min(1, (performance.now() - tween.t0) / MS), e = t * t * (3 - 2 * t); // smoothstep
+    const { phi, th } = tween;
+    place(phi[0] + (phi[1] - phi[0]) * e, th[0] + (th[1] - th[0]) * e);
+    if (t < 1) return void requestAnimationFrame(step);
+    tween = null;
+    limits();
+    controls.update();
+  }
+
+  function onHeading(deg: number) {
+    headingAt = performance.now();
+    if (!ui.get().headingUp || !controls.enabled || tween) return;
+    const th = azimuthFor(deg);
+    if (Math.abs(turn(controls.getAzimuthalAngle(), th)) < DEG) return; // under a degree: no new frame
+    headingTh = th;
+    if (easeNext) return (easeNext = false), ease(controls.getPolarAngle(), th);
+    place(controls.getPolarAngle(), th);
+  }
+
+  /** --north: the compass needle's turn (style.css); the user turning the map ends heading up. */
+  function changed() {
+    const th = controls.getAzimuthalAngle();
+    document.documentElement.style.setProperty("--north", `${th}rad`);
+    if (ui.get().headingUp && !tween && !easeNext && Math.abs(turn(th, headingTh)) > 2 * DEG) ui.set({ headingUp: false });
+  }
+  controls.addEventListener("change", changed);
+  controls.addEventListener("start", () => tween && ((tween = null), limits())); // the user takes over
+
+  // 2D twist: the angle between two touches turns the map with them
+  const touches = new Map<number, [number, number]>();
+  let angle: number | null = null;
+  const between = () => {
+    const [a, b] = [...touches.values()];
+    return Math.atan2(b[1] - a[1], b[0] - a[0]);
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    angle = touches.size === 2 ? between() : null;
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (angle === null || !ui.get().topDown || !controls.enabled) return;
+    const a = between();
+    // fingers turning clockwise on screen turn the map with them: the bearing at the top goes down, the azimuth up
+    place(controls.getPolarAngle(), controls.getAzimuthalAngle() + turn(angle, a));
+    angle = a;
+  });
+  for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, (e) => (touches.delete((e as PointerEvent).pointerId), (angle = null)));
+
+  let saved = false;
+  try {
+    saved = localStorage.getItem(KEY) === "1";
+  } catch {} // storage blocked: 3D
+  ui.set({ topDown: saved, headingUp: false });
+  limits();
+  changed();
+
+  return {
+    /** Where look() puts the camera from the spot it frames: 2D straight above, and 2D or heading up keep the map's turn. */
+    offset(size: number) {
+      const { topDown: flat, headingUp } = ui.get();
+      if (!flat && !headingUp) return new THREE.Vector3(0, size * 0.9, size * 0.7);
+      return new THREE.Vector3().setFromSphericalCoords(Math.hypot(0.9, 0.7) * size, flat ? TOP : LOOK, controls.getAzimuthalAngle());
+    },
+    /** The 2D / 3D button: eases between straight down and the last 3D tilt, and is remembered. */
+    setTopDown(on: boolean) {
+      if (on === ui.get().topDown) return;
+      if (on && !tween) tilted = Math.max(controls.getPolarAngle(), 10 * DEG);
+      ui.set({ topDown: on });
+      try {
+        localStorage.setItem(KEY, on ? "1" : "0");
+      } catch {} // storage blocked: it works, just not remembered
+      if (!controls.enabled) return limits(); // walk, follow or drone view: the map camera takes it when it comes back
+      ease(on ? TOP : tilted, controls.getAzimuthalAngle());
+    },
+    /** The compass button: turned or heading up, back to north up; north up, the map turns with the phone (a tap: iOS asks). */
+    compass() {
+      if (ui.get().headingUp || Math.abs(turn(controls.getAzimuthalAngle(), 0)) > DEG / 2) {
+        ui.set({ headingUp: false });
+        return ease(controls.getPolarAngle(), 0);
+      }
+      const asked = performance.now();
+      easeNext = true;
+      ui.set({ headingUp: true });
+      watchHeading(onHeading);
+      setTimeout(() => headingAt < asked && ui.get().headingUp && ((easeNext = false), ui.set({ headingUp: false })), NO_COMPASS_MS);
+    },
+  };
+}

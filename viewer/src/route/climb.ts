@@ -38,3 +38,25 @@ export function climb(nodes: NavNode[], stairs: (floorId: string) => BoxProp[], 
   });
   return out;
 }
+
+/** Kinds of node a route changes floor between. */
+const LIFTS = new Set<NavNode["kind"]>(["stair", "elevator"]);
+/** Whether a route goes from a to b by stairs or elevator: between floors, or along a stair's flights. */
+const climbs = (a: RouteNode, b: RouteNode) => LIFTS.has(b.kind) && a.kind === b.kind && (!!a.lift || !!b.lift || a.floorId !== b.floorId);
+
+/** A floor change on a route: nodes `at` to `end`, stair or elevator hops in a row (up two floors is one change). */
+export interface FloorChange { at: number; end: number; by: "stair" | "elevator" }
+/** The floor changes along a route's graph nodes. */
+export function floorChanges(nodes: NavNode[]): FloorChange[] {
+  const out: FloorChange[] = [];
+  nodes.forEach((n, i) => {
+    if (i === 0 || !climbs(nodes[i - 1], n)) return;
+    const last = out[out.length - 1];
+    if (last?.end === i - 1) last.end = i;
+    else out.push({ at: i - 1, end: i, by: n.kind as FloorChange["by"] });
+  });
+  return out;
+}
+
+/** Indices k of the path's segments (k - 1 to k) that climb: up or down a stair's flights, or an elevator's shaft. */
+export const climbing = (path: RouteNode[]) => path.flatMap((n, k) => (k > 0 && climbs(path[k - 1], n) ? [k] : []));

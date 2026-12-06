@@ -53,6 +53,10 @@ canvas {
 .tag:hover {
   box-shadow: var(--shadow-high);
 }
+/* where a route changes floor (route/route.ts): a readout, not a button */
+.tag.route-climb {
+  pointer-events: none;
+}
 .tag .name {
   display: none;
   max-width: 12rem;

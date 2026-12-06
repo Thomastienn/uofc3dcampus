@@ -15,7 +15,7 @@ import { LABEL_KINDS, type Labels } from "../ui/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/models.ts";
 
 export interface CamView { x: number; z: number; dist: number; pitch: number; bearing: number }
-/** The pitch of a look() (cameraModes.ts): up 0.9, back 0.7. */
+/** The pitch of a look() (camera/topDown.ts offset): up 0.9, back 0.7. */
 const PITCH = 52;
 const RAD = Math.PI / 180;
 
