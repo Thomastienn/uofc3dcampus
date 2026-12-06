@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leafMap, pileSpots, WIND } from "./leafmap.ts";
+import { drifts, fill } from "./shelter.ts";
 
 test("leaf map: thickest just downwind of a lone tree, fading out over tens of metres, none far off", () => {
   const m = leafMap([{ x: 0, z: 0, r: 4 }])!;
@@ -20,14 +21,52 @@ test("leaf map: a grove covers more than a lone tree", () => {
   assert.equal(leafMap([]), undefined);
 });
 
-test("piles: by some trees, clear of every trunk, capped, the same each time", () => {
-  const trees = Array.from({ length: 400 }, (_, i) => ({ x: (i % 20) * 9, z: Math.floor(i / 20) * 9, r: 3 }));
-  const a = pileSpots(trees, 1000);
-  assert.ok(a.length > 30 && a.length < 160, `${a.length}`);
-  for (const [x, z, , sx, sz, k] of a) {
-    assert.ok(trees.every((t) => Math.hypot(t.x - x, t.z - z) >= 1.5));
-    assert.ok(sx >= 0.8 && sz <= 1.25 && [0, 1, 2].includes(k));
+const grid = (w: number, h: number) => ({ x0: 0, z0: 0, cell: 2, w, h, data: new Uint8Array(w * h) });
+
+test("piles: more and bigger where the leaves lie thick, clear of every trunk, capped, the same each time", () => {
+  const grove = Array.from({ length: 100 }, (_, i) => ({ x: (i % 10) * 6, z: Math.floor(i / 10) * 6, r: 4 }));
+  const lone = [{ x: 400, z: 400, r: 3 }], trees = [...grove, ...lone], m = leafMap(trees)!;
+  const a = pileSpots(trees, m, undefined, 5000);
+  const near = (cx: number, cz: number, d: number) => a.filter(([x, z]) => Math.hypot(x - cx, z - cz) < d);
+  const g = near(27, 27, 30), l = near(400, 400, 30);
+  assert.ok(g.length > 20 && g.length > 4 * l.length, `${g.length} in the grove, ${l.length} by the lone tree`);
+  assert.equal(near(250, 250, 60).length, 0, "none on bare ground");
+  const big = (p: number[][]) => Math.max(...p.map((q) => q[3]));
+  assert.ok(big(g) > 1.4, `widest ${big(g)}`);
+  assert.ok(Math.max(...g.map((q) => q[4] * 0.5)) > 0.4, "some half a metre tall");
+  for (const [x, z, , sx, sy, sz, k] of a) {
+    assert.ok(trees.every((t) => Math.hypot(t.x - x, t.z - z) >= 1));
+    assert.ok(sx > 0 && sy > 0 && sz > 0 && sy < sx * 1.2 && [0, 1, 2].includes(k));
   }
-  assert.deepEqual(pileSpots(trees, 1000), a);
-  assert.ok(pileSpots(trees, 20).length <= 20);
+  assert.deepEqual(pileSpots(trees, m, undefined, 5000), a);
+  assert.ok(pileSpots(trees, m, undefined, 20).length <= 20);
+  assert.deepEqual(pileSpots([], undefined, undefined, 20), []);
+});
+
+test("drifts: deep in a building's lee, a band on its windward face, none inside or far off", () => {
+  const g = grid(100, 100);
+  fill(g, [80, 80, 120, 80, 120, 120]), fill(g, [80, 80, 120, 120, 80, 120]); // a 40 m block, two triangles
+  assert.equal(g.data[50 * 100 + 50], 1, "inside filled");
+  const d = drifts(g), at = (x: number, z: number) => d[Math.floor(z / 2) * 100 + Math.floor(x / 2)];
+  assert.equal(at(100, 100), 0, "none inside");
+  assert.ok(at(123, 100) > 150, `lee against the wall ${at(123, 100)}`);
+  assert.ok(at(123, 100) > at(130, 100) && at(130, 100) > at(140, 100), "thinning out downwind");
+  assert.ok(at(78, 100) > 100, `windward band ${at(78, 100)}`);
+  assert.equal(at(20, 20), 0);
+  // a wall edge-on from above (a vertical triangle) still marks its line
+  const v = grid(50, 50);
+  fill(v, [10, 10, 60, 10, 10, 10]);
+  assert.ok(v.data[5 * 50 + 15] && v.data[5 * 50 + 25]);
+});
+
+test("piles: windrows in a wall's lee, along it, none in the building", () => {
+  const g = grid(100, 100);
+  fill(g, [80, 40, 90, 40, 90, 160]), fill(g, [80, 40, 90, 160, 80, 160]); // a long wall north-south
+  const a = pileSpots([], undefined, { ...g, drift: drifts(g) }, 5000);
+  assert.ok(a.length > 5, `${a.length}`);
+  for (const [x, z, yaw, , , , k] of a) {
+    assert.ok(!(x > 80 && x < 90 && z > 40 && z < 160), "not inside");
+    if (k === 1 && z > 50 && z < 150) assert.ok(Math.abs(Math.cos(yaw)) < 0.5, "windrow runs north-south along the wall");
+  }
+  assert.ok(a.filter(([x]) => x > 90).length > a.filter(([x]) => x < 80).length, "more in the lee than windward");
 });
