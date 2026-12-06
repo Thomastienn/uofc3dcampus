@@ -21,6 +21,8 @@ test("winter and bare trees by season", () => {
   assert.equal(bare(new Date(2026, 6, 1)), 0);
   assert.equal(bare(new Date(2026, 10, 15)), 1);
   assert.equal(winter(new Date(2026, 9, 15)), 0); // October: leaves gone, no snow yet
+  assert.equal(winter(new Date(2026, 1, 10)), 1);
+  assert.equal(winter(new Date(2026, 4, 5)), 0);
 });
 
 test("?time= and ?date= pin the clock", () => {
@@ -37,7 +39,10 @@ test("season follows the snow and the leaves", () => {
   assert.equal(on(10, 10), "fall");
   assert.equal(on(9, 5), "summer");
   assert.equal(on(9, 20), "fall"); // aspens turning
-  assert.equal(on(11, 10), "fall"); // bare, no lasting snow yet
+  assert.equal(on(11, 5), "fall"); // bare, no lasting snow yet
+  assert.equal(on(11, 10), "winter");
+  assert.equal(on(3, 20), "winter"); // March: still snowy on 4 days in 10
+  assert.equal(on(3, 28), "spring");
   assert.equal(on(11, 20), "winter");
   assert.equal(on(5, 25), "summer");
 });

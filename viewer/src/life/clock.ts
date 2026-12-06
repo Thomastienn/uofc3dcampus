@@ -77,10 +77,15 @@ function fromMidwinter(date: Date) {
   return Math.abs(((doy - 25 + 365 + 182) % 365) - 182);
 }
 
-/** How snowy the date is, 0..1. Calgary: snow on the ground mid-November to late March,
- *  thinning through the ends. shortcut: by calendar, not real weather (chinooks melt it mid-winter); a weather feed would fix that. */
+/** How snowy the date is, 0..1. Calgary airport (ECCC 1981-2010) has 1 cm or more on the ground on 61% of January days, 39% of
+ *  November and 41% of March, 15% of April, 10% of October: the year's snowiest point is about Jan 13 and spring melts slower than
+ *  fall freezes. Fall: none until Oct 25 (October's early snows rarely last, the gold stays clear), full by Nov 22. Spring: full to
+ *  Feb 12, thinning to none by May 3. Over half from about Nov 8 to Mar 24. shortcut: by calendar, not real weather (chinooks melt
+ *  it mid-winter); a weather feed would fix that. */
 export function winter(date: Date) {
-  return Math.min(1, Math.max(0, (85 - fromMidwinter(date)) / 25)); // full within 60 days, none past 85
+  const doy = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
+  const d = ((doy - 12 + 365 + 182) % 365) - 182; // days from Jan 13, negative before
+  return Math.min(1, Math.max(0, d < 0 ? (80 + d) / 28 : (110 - d) / 80));
 }
 
 /** Snow ducks (seasonal.ts) are out while snow is on the ground. */
