@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, daylight, lifted, pinned, sceneDate, season, sunAt, winter } from "./clock.ts";
+import { bare, daylight, isoLocal, lifted, pinned, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
   const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
@@ -54,4 +54,14 @@ test("lifted raises a low sun, keeps its azimuth, leaves a high one", () => {
   assert.ok(Math.abs(Math.atan2(l.x, l.z) - Math.atan2(dec.x, dec.z)) < 1e-9);
   const jun = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30)));
   assert.equal(lifted(jun, 38), jun);
+});
+
+test("dev clock: picker value round-trips through ?date= and ?time=", () => {
+  const search = withClock("?dev&time=08:00", "2026-01-25T21:30");
+  const p = new URLSearchParams(search);
+  assert.ok(p.has("dev"));
+  assert.equal(p.get("date"), "01-25");
+  assert.equal(p.get("time"), "21:30");
+  assert.equal(isoLocal(sceneDate(search, new Date(2026, 5, 1))), "2026-01-25T21:30");
+  assert.equal(withClock(search), "?dev=");
 });
