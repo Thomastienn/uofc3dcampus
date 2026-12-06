@@ -62,8 +62,8 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
 
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 /** lifeLitterAt(p, heap): the share of the ground leaves cover at world p (m), before the surface: the season's share of the leaf
- *  map's three spreads over a share blown everywhere, deepened in the drifts, the thick share of it in patches (clumps of a few m,
- *  streaks along the wind, ragged edges) over a thin scatter; heap how a thick litter's surface faces the sun (1 flat) times its
+ *  map's three spreads over a share blown everywhere (more on some lawns), deepened in the drifts, the thick share of it in patches (clumps of a few m,
+ *  streaks along the wind, ragged edges, all warped so no grid shows) over a thin scatter; heap how a thick litter's surface faces the sun (1 flat) times its
  *  hollows' shade.
  *  lifeIsRoad: a road, parking or rail fill (MAP_KINDS), where traffic keeps the leaves few. */
 const LITTER_GLSL = `
@@ -80,14 +80,20 @@ float lifeLitterAt(vec2 p, out float heap) {
   vec3 m = texture2D(lifeLeafMap, (p - lifeLeafBox.xy) * lifeLeafBox.zw).rgb;
   // back to gain x crown share (leafmap.ts stores 1 - e^-that); a crown's leaves laid flat cover a few times its ground
   vec3 e = -log(max(1.0 - m, 0.004));
+  // the wind leaves more on some lawns than others: the blown share wanders over a few hundred metres
+  float wide = smoothstep(0.3, 0.75, texture2D(lifeNoise, mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
   // the crowns' share over a share blown everywhere: 1 - (1 - crowns)(1 - blown)
-  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(5.0, 2.4, 1.4))) * (1.0 - 0.4 * lifeLitter);
+  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(4.0, 1.7, 0.7))) * (1.0 - lifeLitter * mix(0.04, 0.2, wide));
   vec2 w = vec2(texture2D(lifeNoise, p / 61.0).r, texture2D(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
-  vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p; // along the westerly, across it
-  float streak = texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w).r;
-  vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w;
+  // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
+  vec2 v = vec2(texture2D(lifeNoise, mat2(0.8, 0.6, -0.6, 0.8) * p / 13.0 + 0.21).r,
+                texture2D(lifeNoise, mat2(0.6, 0.8, -0.8, 0.6) * p / 17.0 + 0.63).r) - 0.5;
+  vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p, q2 = mat2(0.99, -0.14, 0.14, 0.99) * q; // along the westerly, across it; a gust off it
+  float streak = 0.6 * texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w + 0.8 * v).r
+    + 0.4 * texture2D(lifeNoise, vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).r;
+  vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w + 1.2 * v;
   float clump = texture2D(lifeNoise, c).r;
-  float rag = texture2D(lifeNoise, mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3).r;
+  float rag = texture2D(lifeNoise, mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
   float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
   amt = 1.0 - (1.0 - amt) * (1.0 - lifeLitter * drift * (0.6 + 0.8 * rag));
@@ -95,10 +101,10 @@ float lifeLitterAt(vec2 p, out float heap) {
   vec2 g = vec2(texture2D(lifeNoise, c + vec2(0.03, 0.0)).r, texture2D(lifeNoise, c + vec2(0.0, 0.03)).r) - clump;
   heap = clamp(1.0 + 14.0 * dot(mat2(0.8, -0.6, 0.6, 0.8) * g, vec2(-0.83, 0.55)), 0.6, 1.35) * mix(0.7, 1.1, smoothstep(0.3, 0.7, clump));
   // the sum rescaled to one layer's spread, so the noise quantiles hold: patches over about a share amt of the ground
-  float n = 0.517 + (0.55 * streak + 0.3 * clump + 0.15 * rag - 0.517) / 0.644;
+  float n = 0.517 + (0.55 * streak + 0.3 * clump + 0.15 * rag - 0.517) / 0.52;
   float t = mix(0.694, 0.316, amt);
   float thick = smoothstep(t - 0.03, t + 0.07, n);
-  return clamp(mix(0.08 * lifeLitter + 0.3 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
+  return clamp(mix(0.04 * lifeLitter + 0.2 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
 }`;
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
