@@ -80,7 +80,8 @@ float lifeLitterAt(vec2 p, out float heap) {
   vec3 m = texture2D(lifeLeafMap, (p - lifeLeafBox.xy) * lifeLeafBox.zw).rgb;
   // back to gain x crown share (leafmap.ts stores 1 - e^-that); a crown's leaves laid flat cover a few times its ground
   vec3 e = -log(max(1.0 - m, 0.004));
-  float amt = 1.0 - (1.0 - exp(-lifeLitter * dot(e, vec3(5.0, 2.4, 1.4)))) * (1.0 - 0.3 * lifeLitter);
+  // the crowns' share over a share blown everywhere: 1 - (1 - crowns)(1 - blown)
+  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(5.0, 2.4, 1.4))) * (1.0 - 0.4 * lifeLitter);
   vec2 w = vec2(texture2D(lifeNoise, p / 61.0).r, texture2D(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
   vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p; // along the westerly, across it
   float streak = texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w).r;
