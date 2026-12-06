@@ -98,21 +98,24 @@ export function sunAt(date: Date) {
 /** 1 by day, 0 by night, easing through civil twilight (sun 6 degrees under to 6 over the horizon). */
 export const daylight = (elevation: number) => Math.min(1, Math.max(0, (elevation + 6) / 12));
 
+/** Day of the year, 0 on Jan 1. */
+const dayOf = (date: Date) => (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
+
 /** Days from Jan 25, the depth of winter, either way round the year. */
 function fromMidwinter(date: Date) {
-  const doy = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
-  return Math.abs(((doy - 25 + 365 + 182) % 365) - 182);
+  return Math.abs(((dayOf(date) - 25 + 365 + 182) % 365) - 182);
 }
 
 /** How snowy the date is, 0..1. Calgary airport (ECCC 1981-2010) has 1 cm or more on the ground on 61% of January days, 39% of
- *  November and 41% of March, 15% of April, 10% of October: the year's snowiest point is about Jan 13 and spring melts slower than
- *  fall freezes. Fall: none in October (its early snows rarely last, and the trees still hold leaves), full by Nov 22. Spring: full
- *  to Feb 12, thinning to none by May 3. Over half from about Nov 11 to Mar 24. shortcut: by calendar, not real weather (chinooks
- *  melt it mid-winter); a weather feed would fix that. */
+ *  November and 41% of March, 15% of April, 10% of October: the year's snowiest point is about Jan 13. Fall: none in October (its
+ *  early snows rarely last, and the trees still hold leaves), full by Nov 22. Spring: full to Feb 12, half by Mar 21, then the late
+ *  March sun melts it fast: thin leftover patches (drifts, shade) through early April, none by Apr 19. Over half from about Nov 11
+ *  to Mar 20. shortcut: by calendar, not real weather (chinooks melt it mid-winter, April storms bring it back); a weather feed
+ *  would fix that. */
 export function winter(date: Date) {
-  const doy = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
-  const d = ((doy - 12 + 365 + 182) % 365) - 182; // days from Jan 13, negative before
-  return Math.min(1, Math.max(0, d < 0 ? (73 + d) / 21 : (110 - d) / 80));
+  const d = ((dayOf(date) - 12 + 365 + 182) % 365) - 182; // days from Jan 13, negative before
+  const w = d < 0 ? (73 + d) / 21 : d < 67 ? 1 - (d - 30) / 74 : 0.5 * Math.max(0, (96 - d) / 29) ** 2;
+  return Math.min(1, Math.max(0, w));
 }
 
 /** Snow ducks (seasonal.ts) are out while snow is on the ground. */
@@ -124,11 +127,28 @@ export const bsd = (date: Date) => date.getMonth() === 3 && date.getDay() === 5 
 
 /** How bare the deciduous trees are, 0..1. Fall (kinds.ts autumn): aspens start turning about Sep 12, peak gold about Oct 8,
  *  shed from Oct 1, half down about Oct 18, bare by Nov 5 (Calgary reports put the peak in late September to early October,
- *  most leaves down by late October). Spring: leaves come back through May, out by about May 20. */
+ *  most leaves down by late October). Spring: aspen and poplar budburst about May 5, crowns filled in by Jun 1 (fresh() tints them). */
 export function bare(date: Date) {
   const d = fromMidwinter(date), fall = date.getMonth() >= 6;
-  return Math.min(1, Math.max(0, fall ? (135 - d) / 54 : (115 - d) / 20));
+  return Math.min(1, Math.max(0, fall ? (135 - d) / 54 : (126 - d) / 27));
 }
+
+const ramp = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+// Spring, by day of the year (non-leap; May 1 is 120, Jun 1 is 151). Calgary references: City of Calgary Spring Clean-up sweeps
+// the winter's sanding gravel from mid-April into June (calgary.ca/sweep); dandelions bloom in a frenzy late May to early June
+// (calgary.ca/parks/pests/dandelions.html, Edgemont community association); crabapples flower mid-May to early June
+// (curiocity.com/cherry-blossom-calgary-alberta). shortcut: by calendar; a cold or warm spring shifts it all by a week or two.
+
+/** How green the lawns have come up after the winter, 0..1: matted straw once the snow goes, greening from Apr 15 to May 15. */
+export const greenUp = (date: Date) => ramp(104, 134, dayOf(date));
+/** How new the broadleaf leaves are, 0..1: small pale yellow-green at budburst, darkening to summer green by mid-June. */
+export const fresh = (date: Date) => (date.getMonth() === 4 || date.getMonth() === 5 ? 1 - ramp(136, 166, dayOf(date)) : 0);
+/** Crabapple and chokecherry blossom, 0..1: opening from May 14, full May 22 to Jun 1, petals gone by Jun 9. */
+export const bloom = (date: Date) => Math.min(ramp(133, 141, dayOf(date)), 1 - ramp(151, 159, dayOf(date)));
+/** Dandelions on the lawns, 0..1: from May 12, full May 25 to Jun 5, gone to seed by Jun 20. */
+export const dandelions = (date: Date) => Math.min(ramp(131, 144, dayOf(date)), 1 - ramp(155, 170, dayOf(date)));
+/** Winter's sanding gravel on the roads and paths, 0..1: all spring till the sweepers come, swept from Apr 20 to May 31. */
+export const grit = (date: Date) => (date.getMonth() < 6 ? 1 - ramp(109, 150, dayOf(date)) : 0);
 
 /** Pumpkins and straw bales by the doors (seasonal.ts): harvest decor from the fall equinox week to the end of October. */
 export const harvest = (date: Date) => (date.getMonth() === 8 && date.getDate() >= 20) || date.getMonth() === 9;
