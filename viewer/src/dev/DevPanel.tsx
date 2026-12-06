@@ -1,0 +1,50 @@
+// ?dev: the tools a developer tunes while looking at the map, in a card that stays over it. Read-only readouts stay in Settings' Dev tab.
+
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useState } from "react";
+import { isoLocal, sceneDate, withClock } from "../life/clock";
+import { clearAll } from "../offline/offline";
+import { actions, type UIState } from "../ui/store";
+
+/** Open by default on desktop; folded on phones, where it would cover the map. */
+export function DevPanel({ s, narrow }: { s: UIState; narrow: boolean }) {
+  return (
+    <Card elevation="med" padding={3} className="ui-card">
+      <Collapsible trigger={<Text weight="semibold">Dev tools</Text>} defaultIsOpen={!narrow}>
+        <VStack gap={3}>
+          <Switch label="Navigation graph" value={s.layers.graph} onChange={(on) => actions.setLayer("graph", on)} labelPosition="start" labelSpacing="spread" width="100%" />
+          <DevClock />
+          <HStack gap={2} wrap="wrap">
+            <Button size="sm" label="Next bus (B)" onClick={() => actions.nextBus()} />
+            <Button size="sm" label="Next animal (N)" onClick={() => actions.nextAnimal()} />
+            <Button size="sm" label="Sidewalk plow (P)" onClick={() => actions.goToPlow()} />
+            <Button size="sm" label="Clear offline data" onClick={clearAll} />
+          </HStack>
+        </VStack>
+      </Collapsible>
+    </Card>
+  );
+}
+
+/** Pin the scene's date and time (the ?date= and ?time= URL params), then reload so snow and trees pick it up. */
+function DevClock() {
+  const [at, setAt] = useState<ISODateTimeString | undefined>(() => isoLocal(sceneDate(location.search)) as ISODateTimeString);
+  const go = (iso?: ISODateTimeString) => {
+    if (iso) actions.setClock({ time: true, seasons: true }); // a pinned moment shows nothing while either switch holds it
+    location.search = withClock(location.search, iso);
+  };
+  return <VStack gap={2}>
+    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and turns Time of day and Seasons on. Needs quality above Very low." value={at} onChange={setAt} hourFormat="24h" size="sm" width="100%" />
+    <HStack gap={2}>
+      <Button size="sm" label="Apply" onClick={() => go(at)} isDisabled={!at} />
+      <Button size="sm" label="Back to now" onClick={() => go()} />
+    </HStack>
+  </VStack>;
+}

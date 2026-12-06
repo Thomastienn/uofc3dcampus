@@ -8,7 +8,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useEffect } from "react";
 import type { UIState } from "../ui/store";
-import { clearAll, refresh, saveAll, update } from "./offline";
+import { refresh, saveAll, update } from "./offline";
 
 const mb = (b: number) => `${b < 10e6 ? (b / 1e6).toFixed(1) : Math.round(b / 1e6)} MB`;
 const saved = (o: UIState["offline"]) => `${o.buildings} building${o.buildings === 1 ? "" : "s"} saved`;
@@ -48,10 +48,7 @@ export function OfflineNotice({ o }: { o: UIState["offline"] }) {
   );
 }
 
-/** ?dev: the cache's build and a clean slate. */
+/** ?dev: the cache's build (Clear offline data is in dev/DevPanel.tsx). */
 export const OfflineDev = ({ o }: { o: UIState["offline"] }) => (
-  <>
-    <Text type="supporting" color="secondary" hasTabularNumbers>{`Offline cache: ${o.version || "none"}, ${mb(o.bytes)}`}</Text>
-    <Button label="Clear offline data" onClick={clearAll} />
-  </>
+  <Text type="supporting" color="secondary" hasTabularNumbers>{`Offline cache: ${o.version || "none"}, ${mb(o.bytes)}`}</Text>
 );

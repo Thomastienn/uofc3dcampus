@@ -22,6 +22,7 @@ import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
 import { OfflineNotice } from "../offline/OfflineUI";
+import { DevPanel } from "../dev/DevPanel";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -90,6 +91,7 @@ export function App() {
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
+        {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
