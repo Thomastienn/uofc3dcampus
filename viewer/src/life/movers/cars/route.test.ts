@@ -3,10 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { drive, type Car } from "./drive.ts";
-import { roadGraph } from "./graph.ts";
+import { base, BUSY, roadGraph, stopLines } from "./graph.ts";
+import { junctions } from "../../light/junctions.ts";
+import { share } from "../path.ts";
 import { plan, route } from "./route.ts";
 
-const car = (e: number, s: number, dest: number, rank = 0.3): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 1, dz: 0, pace: 1, pull: 1, dest, blink: 0, brake: 0 });
+const car = (e: number, s: number, dest: number, rank = 0.3): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 1, dz: 0, dest, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0 });
 // three streets each way 100 m apart round the origin, out to the map's edge
 const grid = () => {
   const at = [-100, 0, 100], cuts = (f: (a: number) => number[]) => [-1100, ...at, 1100].flatMap(f);
@@ -82,4 +84,34 @@ test("the real map's trips are planned in good time", { skip: !existsSync(BIN) &
   // most entries reach most places (a few roads in at the south edge only reach each other)
   const wide = g.entries.filter((e) => g.dests.filter((d) => d.cost[e] < Infinity).length > g.dests.length / 2);
   assert.ok(wide.length > g.entries.length * 0.6, `${wide.length} of ${g.entries.length}`);
+});
+
+test("the real map's 1600 cars drive in a few ms a frame, never into each other in a lane", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
+  const buf = gunzipSync(readFileSync(BIN)), head = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+  const g = roadGraph(head.movers.roads), E = g.edges, xz: number[][] = [];
+  plan(g, head.cars);
+  for (const k of ["signal_mast", "ped_signal"]) for (let i = 0, a = head.props[k] ?? []; i < a.length; i += 3) xz.push([a[i], a[i + 1]]);
+  const js = junctions(xz);
+  stopLines(g, js);
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, cars: Car[] = [];
+  const counts = share(E.map((e, i) => (g.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / 12)), 1600);
+  E.forEach((e, i) => {
+    for (let j = 0; j < counts[i]; j++) {
+      const c = { ...car(i, ((j + 0.5) * e.p.len) / counts[i], -1, (j * 0.618034 + i * 0.37) % 1), v: 0, lane: j % 2 };
+      cars.push({ ...c, n: route(g, c, i, rnd()) });
+    }
+  });
+  let ms = 0;
+  for (let k = 0; k < 600; k++) {
+    const t0 = performance.now();
+    drive(g, cars, js, k / 30, 1 / 30, 1, rnd);
+    if (k >= 100) ms += performance.now() - t0;
+    const by = new Map<number, number[]>();
+    if (k % 50 === 0) for (const c of cars) if (c.e >= 0) by.get(c.e * 4 + (c.lane % E[c.e].lanes.length))?.push(c.s) ?? by.set(c.e * 4 + (c.lane % E[c.e].lanes.length), [c.s]);
+    for (const l of by.values()) (l.sort((a, b) => a - b), l.forEach((s, i) => i && assert.ok(s - l[i - 1] > 2, `frame ${k}: ${l[i - 1]} ${s}`)));
+  }
+  console.log(`drive: ${cars.length} cars, ${(ms / 500).toFixed(2)} ms a frame`);
+  // shortcut: a loose bound so a busy machine does not fail it; the aim is 2-3 ms
+  assert.ok(ms / 500 < 8);
 });

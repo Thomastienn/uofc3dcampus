@@ -74,6 +74,33 @@ export function ends(p: Path) {
   if (!d) dirs.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
   return d;
 }
+/** m: a bend's turn is read over this either side of a point (as a car's pose rounds it off, drive.ts W), every STEP along a line;
+ *  over R it counts as straight. */
+const BEND_W = 10, BEND_STEP = 5, BEND_R = 250;
+const bent = new WeakMap<Path, number[]>();
+/** The bends along p, worked out once: [s, r] pairs ascending in s, r the radius (m) of the turn over BEND_W either side of s. */
+export function bends(p: Path) {
+  let b = bent.get(p);
+  if (b) return b;
+  bent.set(p, (b = []));
+  for (let s = 0; s <= p.len; s += BEND_STEP) {
+    const s0 = Math.max(0, s - BEND_W), s1 = Math.min(p.len, s + BEND_W);
+    sample(p, s0, o), sample(p, s1, q);
+    const th = Math.acos(Math.max(-1, Math.min(1, o[2] * q[2] + o[3] * q[3])));
+    if (th * BEND_R > s1 - s0) b.push(s, (s1 - s0) / th);
+  }
+  return b;
+}
+/** The radius (m) of the turn from edge a onto b, rounded off over BEND_W either side of the node (Infinity: straight on). */
+const turns = new WeakMap<Graph, Map<number, number>>();
+export function turnR(g: Graph, a: number, b: number) {
+  let m = turns.get(g), r = m?.get(a * g.edges.length + b);
+  if (r !== undefined) return r;
+  const o = ends(g.edges[a].p), i = ends(g.edges[b].p);
+  r = (2 * BEND_W) / Math.acos(Math.max(-1, Math.min(1, o[2] * i[0] + o[3] * i[1])));
+  if (!m) turns.set(g, (m = new Map()));
+  return m.set(a * g.edges.length + b, r), r;
+}
 /** The edge a car on edge e turns onto: weighted to busier roads and to going straight on; -1 to leave the map. r in [0, 1). */
 export function pickNext({ edges }: Graph, e: number, r: number) {
   const E = edges[e];
