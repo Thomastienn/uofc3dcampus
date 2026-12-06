@@ -86,3 +86,13 @@ Placed by viewer/src/map/ground/roads.ts from OpenStreetMap nodes (scripts/osm_r
 | yield_sign | 0.9 m inverted triangle, red border, white middle | no campus example found; standard Canadian RA-2 design [inferred] |
 
 Apple Look Around and Esri World Imagery were viewed only; no imagery is stored in the repo.
+
+## Seasonal
+
+Fall (autumn) dressing (props_fall.py); no photo used, sizes and colours [inferred] from common Calgary fall displays.
+
+| Kind | Model | Basis |
+|---|---|---|
+| pumpkin | plain field pumpkin 0.4 m across, 0.29 m tall, ten ribs, #d9661f with #bf5619 grooves, short tilted #5c5a2e stem; no carved face | [inferred] |
+| straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands | [inferred] |
+| leaf_pile | raked leaf mound 1.4 m across, 0.35 m tall, lumpy, faces mottled gold #d9a52b, amber #c97a1e, rust #a8481f, brown #7a4f26 | [inferred] |

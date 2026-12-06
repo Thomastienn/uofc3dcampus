@@ -66,10 +66,14 @@ export function trees(st: Stage) {
         float needle = vTreeNeedle;
         float n = texture2D(lifeNoise, vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
         // broadleaf through the fall: gold, then fallen (fruit with the leaves) down to bare limbs
-        float gold = ${gold.toFixed(3)} * (1.0 - needle) * (1.0 - fruit), drop = ${drop.toFixed(3)} * (1.0 - needle);
+        // each tree turns on its own day: some still green while their neighbours are full gold
+        float gold = clamp(${gold.toFixed(3)} * 1.5 - 0.5 * fract(vTreeSeed * 13.7), 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit), drop = ${drop.toFixed(3)} * (1.0 - needle);
         if (n > mix(1.01, -0.01, drop)) discard;
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-        vec3 fall = mix(vec3(0.62, 0.4, 0.04), vec3(0.6, 0.2, 0.03), vTreeSeed * vTreeSeed) * clamp(lum * 2.5, 0.5, 1.3);
+        // Calgary's aspens, poplars and ash go lemon to amber gold (sRGB ~#e8c430 to #e3a630); about one in ten, the
+        // maples and chokecherries, rusty red (#c8582c). Shaded by the leaf's own lightness, kept bright so it reads gold, not mustard
+        vec3 fall = vTreeSeed > 0.9 ? vec3(0.58, 0.1, 0.025) : mix(vec3(0.8, 0.55, 0.03), vec3(0.75, 0.38, 0.03), vTreeSeed * vTreeSeed);
+        fall *= clamp(lum * 3.5, 0.8, 1.2);
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, fall, gold), vec3(0.09, 0.075, 0.06), drop * (1.0 - fruit)); // fruit keeps its colour
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;

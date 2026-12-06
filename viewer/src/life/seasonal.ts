@@ -1,8 +1,9 @@
-// Seasonal scenery: snow ducks by the buildings in winter, and beach umbrellas on Bermuda Shorts Day.
+// Seasonal scenery: snow ducks by the buildings in winter, beach umbrellas on Bermuda Shorts Day, pumpkins and straw bales by
+// the doors in October and raked leaf piles under the trees once the leaves are down.
 import * as THREE from "three";
 import type { Stage } from "../stage";
 import { MAP_KINDS } from "../map/ground/osmGround";
-import { bsd, ducksOut } from "./clock";
+import { bsd, ducksOut, harvest, leafPiles } from "./clock";
 import { lookDate, onClock, onDressed } from "./hooks";
 import { fleet, glbMesh, movers } from "./movers/movers";
 
@@ -29,6 +30,21 @@ const DUCKS: [number, number, number, number][] = [
 const UMBRELLAS: [number, number][] = [
   [-75.6, 53.1], [-79.7, 52], [-77.3, 46.7], [-69.6, 48.5], [-73.5, 43.9], [-80.3, 43.1], [-82, 47.1], [-73.9, 50.5],
 ];
+/** Harvest decor, by three doors the snow ducks also use: a straw bale (x, z, yaw, surface) with a pumpkin either side and one on top. */
+const BALES: [number, number, number, number][] = [
+  [-127.4, 20.8, -1.2, SIDEWALK], // MacEwan Student Centre
+  [-3, 60, 0.4, GRASS], // TFDL, on the lawn off its glass front
+  [152.6, -236, 0, GRASS], // Math Sciences, south
+];
+const BALE_TOP = 0.35; // m: straw_bale's height (models/_props/props_fall.py)
+const PUMPKINS = BALES.flatMap(([x, z, yaw, dy]) => {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  return [[-0.85, 0, 0.3], [0.8, 0, -1.1], [0.15, BALE_TOP, 2]].map(([u, up, turn]) => [x + u * c, z - u * s, yaw + turn, dy + up]);
+});
+/** x, z of raked leaf piles, a couple of metres off a broadleaf tree's trunk (the trees batch, not needle kinds). */
+const LEAF_PILES: [number, number][] = [
+  [-98.8, 47.2], [-124.8, 85.5], [-117.8, 110.2], [-37.8, 95.3], [-138.8, 79.3], [-57.8, -1.8],
+];
 // the model's white stripes take the instance colour: red and white, yellow and red, pink and red
 const CANOPY = [0xffffff, 0xffff4d, 0xff99d9].map((c) => new THREE.Color(c));
 /** x, z of a parked car on Lots 19, 24 and 4 that every level with cars draws (its map/dressing.ts thin is under 0.05): the car
@@ -46,7 +62,13 @@ export function seasonal(st: Stage) {
     { part: "animals" as const, url: "/models/_animals/snow_duck.glb", size: SIZE, out: ducksOut,
       at: DUCKS.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
     { part: "furniture" as const, url: "/models/_props/beach_umbrella.glb", size: 1, out: bsd,
-      at: UMBRELLAS.map(([x, z]) => [x, st.y(x, z) + MAP_KINDS.grass.y, z, 0]) },
+      at: UMBRELLAS.map(([x, z]) => [x, st.y(x, z) + MAP_KINDS.grass.y, z, 0]), tint: CANOPY },
+    { part: "furniture" as const, url: "/models/_props/straw_bale.glb", size: 1, out: harvest,
+      at: BALES.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
+    { part: "furniture" as const, url: "/models/_props/pumpkin.glb", size: 1, out: harvest,
+      at: PUMPKINS.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
+    { part: "furniture" as const, url: "/models/_props/leaf_pile.glb", size: 1, out: leafPiles,
+      at: LEAF_PILES.map(([x, z], i) => [x, st.y(x, z) + GRASS, z, i * 2.4]) },
   ];
   const onRoofs = carRoofs();
   const ims: [THREE.InstancedMesh, (d: Date) => boolean, number][] = [];
@@ -59,7 +81,7 @@ export function seasonal(st: Stage) {
       const s = sets[k], im = fleet(geo.scale(s.size, s.size, s.size), mat, s.at.length);
       s.at.forEach(([x, y, z, yaw], i) => {
         im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, yaw), one));
-        if (s.part === "furniture") im.setColorAt(i, CANOPY[i % CANOPY.length]);
+        if (s.tint) im.setColorAt(i, s.tint[i % s.tint.length]);
       });
       movers(st, s.part, () => {}).add(im);
       ims.push([im, s.out, s.at.length]);

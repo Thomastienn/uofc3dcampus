@@ -202,5 +202,17 @@
   {
     "kind": "plug_post",
     "weight": 1
+  },
+  {
+    "kind": "pumpkin",
+    "weight": 1
+  },
+  {
+    "kind": "straw_bale",
+    "weight": 1
+  },
+  {
+    "kind": "leaf_pile",
+    "weight": 1
   }
 ]

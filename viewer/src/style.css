@@ -316,8 +316,8 @@ html[data-season="spring"] [data-astryx-theme] {
 }
 html[data-season="fall"],
 html[data-season="fall"] [data-astryx-theme] {
-  --color-background-body: light-dark(#f4ece2, #201b16);
-  --color-background-muted: light-dark(#f4ece2, #201b16);
+  --color-background-body: light-dark(#f7e6cc, #271d12);
+  --color-background-muted: light-dark(#f7e6cc, #271d12);
 }
 
 /* Graphics quality in Settings: segments start at their label's width and share the rest, so "Very low" is not cut while "Low" has room; slim sides fit five on a phone */

@@ -97,6 +97,12 @@ export function bare(date: Date) {
   return Math.min(1, Math.max(0, fall ? (135 - d) / 40 : (115 - d) / 20));
 }
 
+/** Pumpkins and straw bales by the doors (seasonal.ts): harvest decor from the fall equinox week to the end of October. */
+export const harvest = (date: Date) => (date.getMonth() === 8 && date.getDate() >= 20) || date.getMonth() === 9;
+
+/** Raked leaf piles (seasonal.ts): once a third of the leaves are down, until the snow covers them. */
+export const leafPiles = (date: Date) => date.getMonth() >= 6 && bare(date) > 0.5 && winter(date) <= 0.5;
+
 export type Season = "winter" | "spring" | "summer" | "fall";
 /** The season the scene shows: winter while snow lies, spring or fall while the broadleaf trees are bare or turning. */
 export function season(date: Date): Season {
