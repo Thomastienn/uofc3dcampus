@@ -83,7 +83,7 @@ export interface UIState {
   labels: Labels;
   /** Model categories shown (Settings, saved across reloads). */
   models: Models;
-  /** The Time of day and Seasons switches (life/clock.ts, saved across reloads). */
+  /** The Time of day and Season picks (life/clock.ts, saved across reloads). */
   clock: Clock;
   explode: number;
   /** Graphics setting (quality.ts). */
@@ -181,7 +181,7 @@ let state: UIState = {
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),
-  clock: { time: true, seasons: true },
+  clock: { time: "auto", season: "auto" },
   explode: 1,
   quality: "auto",
   motion: true,

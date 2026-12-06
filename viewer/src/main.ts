@@ -64,7 +64,7 @@ if (dev) devLog();
 
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
-// the Time of day and Seasons switches, before life/ first reads them
+// the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
 const { bus, animal, plow } = life(st);
@@ -162,7 +162,7 @@ function setMotion(on: boolean) {
 }
 setMotion(localStorage.getItem(MOTION_KEY) !== "false");
 
-/** The Time of day and Seasons switches (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
+/** The Time of day and Season picks (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
 function setClock(c: Clock) {
   ui.set({ clock: c });
   try {
