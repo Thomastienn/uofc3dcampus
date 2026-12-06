@@ -164,9 +164,11 @@ write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground; LiDAR trees: data/trees.json;
-// bus routes: data/osm_bus.json from scripts/fetch_osm.py bus
+// bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py
 if (existsSync(DATA + "osm_ground.json")) {
-  const doc = { ...read("osm_ground.json"), lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
+  const osm = read("osm_ground.json");
+  const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
   const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
   const { parts, pack } = batchWriter();
   const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
