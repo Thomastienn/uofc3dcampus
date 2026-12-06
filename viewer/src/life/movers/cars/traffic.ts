@@ -94,10 +94,10 @@ export function traffic(st: Stage) {
       const kind = kinds.indexOf(v);
       list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, x: 0, z: 0, y: 0, fresh: true })));
       ims.push(im);
-      group.add(im);
     }));
     lamps = carLamps(kinds.map((k) => k.lamps), cars.length);
-    group.add(lamps.group);
+    // only now: till g is set nothing places them, and a fleet's instances start at the identity (a pile at the origin)
+    group.add(...ims, lamps.group);
     (g = gr), (signs = s);
     out();
   }
