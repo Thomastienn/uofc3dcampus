@@ -1,5 +1,5 @@
 // Lit ground on the high level: map fills and the land take sun, sky light and shadows like the buildings, with a faint
-// world-space grain so lawns and paving are not flat colour, plus patchy tint and fine grain on green fills. Other levels draw them unlit, exactly as MeshBasicMaterial did.
+// world-space grain so lawns and paving are not flat colour (life/nature/grass.ts paints the lawns). Other levels draw them unlit, exactly as MeshBasicMaterial did.
 import * as THREE from "three";
 import { PAVING_GLSL, PAVING_UNIFORM } from "./map/ground/paving";
 import { surface } from "./life/hooks";
@@ -34,12 +34,6 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
         ${PAVING_GLSL.body}
         #ifdef LIT
           diffuseColor.rgb *= 0.93 + 0.14 * (0.6 * texture2D(grain, vXZ / 400.0).r + 0.4 * texture2D(grain, vXZ / 40.0).r);
-          // lawns: fills share one vertex-coloured material, so pick grass by greenness (linear: grass .12, pitch .24, land .04, paving ~0)
-          float lawn = smoothstep(0.03, 0.10, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
-          float tint = texture2D(grain, vXZ / 1000.0 + 0.37).r; // ~15 m patches, dry yellow to lush blue-green
-          float blade = texture2D(grain, mat2(0.8, 0.6, -0.6, 0.8) * vXZ / 12.0).r; // ~0.2 m, turned so it does not line up with the grain
-          vec3 hue = mix(vec3(1.06, 1.03, 0.86), vec3(0.93, 1.0, 1.03), tint) * (0.93 + 0.14 * blade);
-          diffuseColor.rgb *= mix(vec3(1.0), hue, lawn);
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
   };
