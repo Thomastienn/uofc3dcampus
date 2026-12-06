@@ -34,7 +34,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
             label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
             icon={<Navigation2 size={18} style={{ transform: "rotate(var(--north))" }} />} />
-          <Button size={size} variant="ghost" label={s.topDown ? "3D" : "2D"} tooltip={s.topDown ? "Tilted 3D map" : "Flat 2D map from above"}
+          <Button size={size} variant="ghost" label={s.topDown ? "2D" : "3D"} tooltip={s.topDown ? "Flat 2D map from above; tap for tilted 3D" : "Tilted 3D map; tap for flat 2D"}
             onClick={() => actions.setTopDown(!s.topDown)} />
           <IconButton size={size} label={g.on ? "Centre on my location" : "Show my location"} variant="ghost" isLoading={g.on && !g.fixed}
             icon={g.on ? <LocateFixed size={18} /> : <Locate size={18} />} onClick={actions.locate} />
