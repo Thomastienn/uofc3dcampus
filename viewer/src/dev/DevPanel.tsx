@@ -37,11 +37,11 @@ export function DevPanel({ s, narrow }: { s: UIState; narrow: boolean }) {
 function DevClock() {
   const [at, setAt] = useState<ISODateTimeString | undefined>(() => isoLocal(sceneDate(location.search)) as ISODateTimeString);
   const go = (iso?: ISODateTimeString) => {
-    if (iso) actions.setClock({ time: true, seasons: true }); // a pinned moment shows nothing while either switch holds it
+    if (iso) actions.setClock({ time: "auto", season: "auto" }); // a pinned moment shows nothing while either pick holds it
     location.search = withClock(location.search, iso);
   };
   return <VStack gap={2}>
-    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and turns Time of day and Seasons on. Needs quality above Very low." value={at} onChange={setAt} hourFormat="24h" size="sm" width="100%" />
+    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and sets Time of day and Season to Auto. Needs quality above Very low." value={at} onChange={setAt} hourFormat="24h" size="sm" width="100%" />
     <HStack gap={2}>
       <Button size="sm" label="Apply" onClick={() => go(at)} isDisabled={!at} />
       <Button size="sm" label="Back to now" onClick={() => go()} />

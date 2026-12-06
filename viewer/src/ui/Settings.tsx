@@ -12,7 +12,7 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { Quality } from "../quality";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
@@ -20,7 +20,7 @@ import { Header, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
 import { CAMPUSES } from "../campus/sites";
 import { MODEL_KINDS } from "./models";
-import { CLOCK_KINDS } from "../life/clock";
+import { SEASONS, TIMES, type Clock } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 
@@ -85,10 +85,13 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         </SegmentedControl>
         <Text type="supporting" color="secondary">Auto lowers the quality when the map moves slowly. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
         <Switch label="Moving scenery" value={s.motion} onChange={actions.setMotion} labelPosition="start" labelSpacing="spread" width="100%" />
-        {(Object.entries(CLOCK_KINDS) as [keyof typeof CLOCK_KINDS, string][]).map(([k, label]) => (
-          <Switch key={k} label={label} value={s.clock[k]} onChange={(on) => actions.setClock({ ...s.clock, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
-        ))}
-        <Text type="supporting" color="secondary">Above Very low, the map follows Calgary's time of day and season. Off: always early afternoon, always summer.</Text>
+        {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => <Fragment key={k}>
+          <Text>{label}</Text>
+          <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
+            {Object.entries(names).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+          </SegmentedControl>
+        </Fragment>)}
+        <Text type="supporting" color="secondary">Above Very low. Auto follows Calgary's clock and calendar. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
       </Section>
       {!touch && (
         <Section title="Drone view">

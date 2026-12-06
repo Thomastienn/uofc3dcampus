@@ -1,8 +1,6 @@
 // Calgary's sun and season from a date: where the sun is (NOAA's low-precision solar position, good to ~0.5 degrees),
 // how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD in the URL pin the clock, to look at night or winter by day.
 
-import { switches } from "../ui/labels.ts";
-
 const LAT = 51.078, LON = -114.13;
 const RAD = Math.PI / 180;
 
@@ -29,17 +27,53 @@ export function withClock(search: string, iso?: string) {
   return `?${p}`;
 }
 
-/** The Settings switches for the clock: off, Time of day holds the light at 1 pm and Seasons holds summer (no snow, green leaves). */
-export const CLOCK_KINDS = { time: "Time of day", seasons: "Seasons" } as const;
-export type Clock = Record<keyof typeof CLOCK_KINDS, boolean>;
+/** The Settings picks for the clock: Auto follows the real date (or ?time= / ?date=); a pick holds the light or the season at
+ *  the moment it shows best. */
+export const TIMES = { auto: "Auto", sunrise: "Sunrise", noon: "Noon", sunset: "Sunset", night: "Night" } as const;
+export const SEASONS = { auto: "Auto", spring: "Spring", summer: "Summer", fall: "Fall", winter: "Winter" } as const;
+export type Clock = { time: keyof typeof TIMES; season: keyof typeof SEASONS };
 export const CLOCK_KEY = "campusfinder.clock";
-export const readClock: (read: () => string | null) => Clock = switches(CLOCK_KINDS).read;
 
-/** d as the switches show it: 1 pm (near Calgary's solar noon) while time is off, July 15 while seasons is. */
+/** Saved picks from read() (JSON); a missing or unknown pick, bad JSON or a throwing read() is Auto. */
+export function readClock(read: () => string | null): Clock {
+  let o: Partial<Record<keyof Clock, unknown>> = {};
+  try {
+    o = JSON.parse(read() ?? "{}") ?? {};
+  } catch {}
+  const pick = <K extends string>(v: unknown, names: Record<K, string>) => (typeof v === "string" && v in names ? (v as K) : ("auto" as K));
+  return { time: pick(o.time, TIMES), season: pick(o.season, SEASONS) };
+}
+
+/** Each season's signature day, [month, day] in year y: spring is Bermuda Shorts Day (the second Friday of April: beach
+ *  umbrellas on the thaw, bare trees), summer mid-July, fall Oct 12 (full gold, a fifth shed, pumpkins and leaf piles, no snow
+ *  yet), winter Jan 13 (the snowiest point, water frozen). */
+const SEASON_DAY: Record<Exclude<Clock["season"], "auto">, (y: number) => [number, number]> = {
+  spring: (y) => [3, 8 + ((12 - new Date(y, 3, 8).getDay()) % 7)],
+  summer: () => [6, 15],
+  fall: () => [9, 12],
+  winter: () => [0, 13],
+};
+/** Sunrise and sunset: the sun this many degrees up, golden (palette.ts golden() near full) yet still lighting the campus. */
+const LOW_SUN = 3;
+const STEP = 5 * 60e3;
+
+/** d's day at the picked time, found from the sun so it holds in any season and time zone: noon and night at the sun's highest
+ *  and lowest (solar noon and midnight), sunrise and sunset as it passes LOW_SUN. */
+function timeOf(d: Date, time: Exclude<Clock["time"], "auto">) {
+  const day = new Date(d).setHours(0, 0, 0, 0), ts = Array.from({ length: 864e5 / STEP }, (_, i) => day + i * STEP);
+  const e = (t: number) => sunAt(new Date(t)).elevation;
+  const most = (sign: number) => ts.reduce((a, t) => (sign * e(t) > sign * e(a) ? t : a));
+  if (time === "noon") return most(1);
+  if (time === "night") return most(-1);
+  const rising = time === "sunrise";
+  return ts.find((t) => (e(t) < LOW_SUN) === rising && (e(t + STEP) >= LOW_SUN) === rising) ?? most(1);
+}
+
+/** d as the picks show it: Auto leaves its part as it is. */
 export function pinned(d: Date, c: Clock) {
   const p = new Date(d);
-  if (!c.time) p.setHours(13, 0, 0, 0);
-  if (!c.seasons) p.setMonth(6, 15);
+  if (c.season !== "auto") p.setMonth(...SEASON_DAY[c.season](p.getFullYear()));
+  if (c.time !== "auto") p.setTime(timeOf(p, c.time));
   return p;
 }
 
@@ -59,13 +93,6 @@ export function sunAt(date: Date) {
   const az = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat)) + Math.PI;
   const c = Math.cos(e);
   return { x: Math.sin(az) * c, y: sinE, z: -Math.cos(az) * c, elevation: e / RAD };
-}
-
-/** s with the sun raised to at least min degrees up, its azimuth kept. */
-export function lifted(s: ReturnType<typeof sunAt>, min: number) {
-  if (s.elevation >= min) return s;
-  const k = Math.cos(min * RAD) / Math.hypot(s.x, s.z);
-  return { x: s.x * k, y: Math.sin(min * RAD), z: s.z * k, elevation: min };
 }
 
 /** 1 by day, 0 by night, easing through civil twilight (sun 6 degrees under to 6 over the horizon). */
