@@ -48,6 +48,13 @@ export function sunAt(date: Date) {
   return { x: Math.sin(az) * c, y: sinE, z: -Math.cos(az) * c, elevation: e / RAD };
 }
 
+/** s with the sun raised to at least min degrees up, its azimuth kept. */
+export function lifted(s: ReturnType<typeof sunAt>, min: number) {
+  if (s.elevation >= min) return s;
+  const k = Math.cos(min * RAD) / Math.hypot(s.x, s.z);
+  return { x: s.x * k, y: Math.sin(min * RAD), z: s.z * k, elevation: min };
+}
+
 /** 1 by day, 0 by night, easing through civil twilight (sun 6 degrees under to 6 over the horizon). */
 export const daylight = (elevation: number) => Math.min(1, Math.max(0, (elevation + 6) / 12));
 
