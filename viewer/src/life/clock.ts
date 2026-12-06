@@ -16,6 +16,19 @@ export function sceneDate(search: string, now = new Date()) {
   return d;
 }
 
+const pad = (n: number) => String(n).padStart(2, "0");
+/** d as the local "YYYY-MM-DDTHH:MM" the dev clock picker reads. */
+export const isoLocal = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** search with ?date= and ?time= set from a local "YYYY-MM-DDTHH:MM" (the year is dropped), or both removed when iso is undefined. */
+export function withClock(search: string, iso?: string) {
+  const p = new URLSearchParams(search), m = iso?.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+  p.delete("time");
+  p.delete("date");
+  if (m) (p.set("date", `${m[1]}-${m[2]}`), p.set("time", m[3]));
+  return `?${p}`;
+}
+
 /** The Settings switches for the clock: off, Time of day holds the light at 1 pm and Seasons holds summer (no snow, green leaves). */
 export const CLOCK_KINDS = { time: "Time of day", seasons: "Seasons" } as const;
 export type Clock = Record<keyof typeof CLOCK_KINDS, boolean>;

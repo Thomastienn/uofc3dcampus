@@ -1,5 +1,6 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Button } from "@astryxdesign/core/Button";
+import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -21,7 +22,7 @@ import { Header, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
 import { CAMPUSES } from "../campus/sites";
 import { MODEL_KINDS } from "./models";
-import { CLOCK_KINDS } from "../life/clock";
+import { CLOCK_KINDS, isoLocal, sceneDate, withClock } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 
@@ -123,6 +124,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Button label="Go to next bus (B)" onClick={() => (actions.nextBus(), onClose())} />
         <Button label="Go to next animal (N)" onClick={() => (actions.nextAnimal(), onClose())} />
         <Button label="Go to sidewalk plow (P)" onClick={() => (actions.goToPlow(), onClose())} />
+        <DevClock />
         <OfflineDev o={s.offline} />
       </Section>,
   };
@@ -173,3 +175,19 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
     {children}
   </VStack>
 );
+
+/** ?dev: pin the scene's date and time (the ?date= and ?time= URL params), then reload so snow and trees pick it up. */
+function DevClock() {
+  const [at, setAt] = useState<ISODateTimeString | undefined>(() => isoLocal(sceneDate(location.search)) as ISODateTimeString);
+  const go = (iso?: ISODateTimeString) => {
+    if (iso) actions.setClock({ time: true, seasons: true }); // a pinned moment shows nothing while either switch holds it
+    location.search = withClock(location.search, iso);
+  };
+  return <>
+    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and turns Time of day and Seasons on. Needs quality above Very low." value={at} onChange={setAt} hourFormat="24h" width="100%" />
+    <HStack gap={2}>
+      <Button label="Apply" onClick={() => go(at)} isDisabled={!at} />
+      <Button label="Back to now" onClick={() => go()} />
+    </HStack>
+  </>;
+}
