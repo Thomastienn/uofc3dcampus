@@ -66,3 +66,14 @@ test("equal matches list nearest first; query words match across name, category 
   assert.deepEqual(names("room 162 mac"), ["MH 162"]);
   assert.deepEqual(names("bus 9"), ["Bus Terminal"]);
 });
+
+test("drinking water lists nearest first, whatever kind of water point", () => {
+  const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  const water = (name: string, x: number) => ({ name, floorId: null, x, z: 0, floorConfirmed: true, source: "" });
+  w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [], microwave: [],
+    water: [water("Water fountain", 300), water("Bottle refill station", 10), water("Water tap", 200), water("Bottle refill station", 100)] });
+  const xs = (q: string) => w.search(q).map((h) => (h as PoiRef).x);
+  assert.deepEqual(xs("water"), [10, 100, 200, 300]);
+  assert.deepEqual(xs("drinking water"), [10, 100, 200, 300]);
+  assert.deepEqual(xs("tap"), [200]);
+});
