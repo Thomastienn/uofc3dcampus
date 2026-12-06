@@ -6,13 +6,15 @@ import { NO_AO } from "../../post";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, sceneDate, winter } from "../clock";
-import { afterNormal, fragDecl, INSTANCE, world } from "../glsl";
+import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 
 const date = sceneDate(location.search);
-const { gold, drop } = autumn(bare(date)), snowy = winter(date);
+const fallen = autumn(bare(date)), snowy = winter(date);
+// spring's leaves come back green: gold only from July on (kinds.ts autumn reads bare() both ways round the year)
+const gold = date.getMonth() >= 6 ? fallen.gold : 0, drop = fallen.drop;
 /** Season edits on (1, not very low, Seasons switch on and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
@@ -59,22 +61,29 @@ export function trees(st: Stage) {
             vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
           }`);
-      if (!gold && !snowy) return;
+      if (!gold && !drop && !snowy) return;
       fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;", TREE_GLSL);
       afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
         float n = texture2D(lifeNoise, vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
-        // broadleaf through the fall: gold, then fallen (fruit with the leaves) down to bare limbs
-        // each tree turns on its own day: some still green while their neighbours are full gold
-        float gold = clamp(${gold.toFixed(3)} * 1.5 - 0.5 * fract(vTreeSeed * 13.7), 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit), drop = ${drop.toFixed(3)} * (1.0 - needle);
-        if (n > mix(1.01, -0.01, drop)) discard;
+        // broadleaf through the fall: gold, then shedding leaf by leaf (fruit with the leaves) down to bare limbs
+        // each tree keeps its own days: some still green while their neighbours are full gold; the late turners shed last
+        float late = fract(vTreeSeed * 13.7);
+        float gold = clamp(${gold.toFixed(3)} * 1.5 - 0.5 * late, 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit);
+        float drop = clamp(${drop.toFixed(3)} * 1.4 - 0.4 * late, 0.0, 1.0) * (1.0 - needle);
+        // n spread to an even 0..1 by its quantiles, so a crown half dropped has lost half its leaves
+        float u = n < ${noiseAt(0.25)} ? 0.25 * smoothstep(${noiseAt(0.01)}, ${noiseAt(0.25)}, n) : n < ${noiseAt(0.5)} ? mix(0.25, 0.5, smoothstep(${noiseAt(0.25)}, ${noiseAt(0.5)}, n))
+          : n < ${noiseAt(0.75)} ? mix(0.5, 0.75, smoothstep(${noiseAt(0.5)}, ${noiseAt(0.75)}, n)) : mix(0.75, 1.0, smoothstep(${noiseAt(0.75)}, ${noiseAt(0.99)}, n));
+        if (u > mix(1.01, -0.01, drop)) discard;
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
         // Calgary's aspens, poplars and ash go lemon to amber gold (sRGB ~#e8c430 to #e3a630); about one in ten, the
         // maples and chokecherries, rusty red (#c8582c). Shaded by the leaf's own lightness, kept bright so it reads gold, not mustard
         vec3 fall = vTreeSeed > 0.9 ? vec3(0.58, 0.1, 0.025) : mix(vec3(0.8, 0.55, 0.03), vec3(0.75, 0.38, 0.03), vTreeSeed * vTreeSeed);
         fall *= clamp(lum * 3.5, 0.8, 1.2);
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, fall, gold), vec3(0.09, 0.075, 0.06), drop * (1.0 - fruit)); // fruit keeps its colour
+        // the last leaves on a tree go russet (linear #9c6232), not dead grey; fruit keeps its colour
+        fall = mix(fall, vec3(0.33, 0.12, 0.03) * clamp(lum * 3.5, 0.8, 1.2), 0.5 * drop);
+        diffuseColor.rgb = mix(diffuseColor.rgb, fall, gold);
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * ${snowy.toFixed(3)} * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));

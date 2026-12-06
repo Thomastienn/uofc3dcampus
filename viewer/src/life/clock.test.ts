@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { autumn } from "./nature/kinds.ts";
 import { bare, daylight, isoLocal, lifted, pinned, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
@@ -40,17 +41,19 @@ test("season follows the snow and the leaves", () => {
   assert.equal(on(9, 5), "summer");
   assert.equal(on(9, 20), "fall"); // aspens turning
   assert.equal(on(11, 5), "fall"); // bare, no lasting snow yet
-  assert.equal(on(11, 10), "winter");
+  assert.equal(on(11, 15), "winter");
   assert.equal(on(3, 20), "winter"); // March: still snowy on 4 days in 10
   assert.equal(on(3, 28), "spring");
   assert.equal(on(11, 20), "winter");
   assert.equal(on(5, 25), "summer");
 });
 
-test("fall leaves: gold by Oct 1, gone by late October", () => {
+test("fall leaves: gold by Oct 1, shedding slowly through October, bare by early November", () => {
+  const at = (m: number, d: number) => autumn(bare(new Date(2026, m - 1, d)));
   assert.equal(bare(new Date(2026, 8, 10)), 0);
-  assert.ok(bare(new Date(2026, 9, 1)) >= 0.45); // kinds.ts autumn(): gold near full, few fallen
-  assert.equal(bare(new Date(2026, 9, 25)), 1);
+  assert.ok(at(10, 1).gold > 0.7 && at(10, 1).drop < 0.05, JSON.stringify(at(10, 1)));
+  assert.ok(at(10, 18).drop > 0.35 && at(10, 18).drop < 0.65, JSON.stringify(at(10, 18)));
+  assert.equal(at(11, 6).drop, 1);
 });
 
 test("pinned holds 1 pm with Time of day off and July 15 with Seasons off", () => {

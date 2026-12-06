@@ -79,13 +79,13 @@ function fromMidwinter(date: Date) {
 
 /** How snowy the date is, 0..1. Calgary airport (ECCC 1981-2010) has 1 cm or more on the ground on 61% of January days, 39% of
  *  November and 41% of March, 15% of April, 10% of October: the year's snowiest point is about Jan 13 and spring melts slower than
- *  fall freezes. Fall: none until Oct 25 (October's early snows rarely last, the gold stays clear), full by Nov 22. Spring: full to
- *  Feb 12, thinning to none by May 3. Over half from about Nov 8 to Mar 24. shortcut: by calendar, not real weather (chinooks melt
- *  it mid-winter); a weather feed would fix that. */
+ *  fall freezes. Fall: none in October (its early snows rarely last, and the trees still hold leaves), full by Nov 22. Spring: full
+ *  to Feb 12, thinning to none by May 3. Over half from about Nov 11 to Mar 24. shortcut: by calendar, not real weather (chinooks
+ *  melt it mid-winter); a weather feed would fix that. */
 export function winter(date: Date) {
   const doy = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
   const d = ((doy - 12 + 365 + 182) % 365) - 182; // days from Jan 13, negative before
-  return Math.min(1, Math.max(0, d < 0 ? (80 + d) / 28 : (110 - d) / 80));
+  return Math.min(1, Math.max(0, d < 0 ? (73 + d) / 21 : (110 - d) / 80));
 }
 
 /** Snow ducks (seasonal.ts) are out while snow is on the ground. */
@@ -95,11 +95,12 @@ export const ducksOut = (date: Date) => winter(date) > 0.5;
  *  rule until that date is fed in. */
 export const bsd = (date: Date) => date.getMonth() === 3 && date.getDay() === 5 && date.getDate() >= 8 && date.getDate() <= 14;
 
-/** How bare the deciduous trees are, 0..1. Fall: aspens start turning mid-September, peak gold about Oct 1, bare by late October
- *  (Calgary reports put the peak in late September to early October). Spring: leaves come back through May, out by about May 20. */
+/** How bare the deciduous trees are, 0..1. Fall (kinds.ts autumn): aspens start turning about Sep 12, peak gold about Oct 8,
+ *  shed from Oct 1, half down about Oct 18, bare by Nov 5 (Calgary reports put the peak in late September to early October,
+ *  most leaves down by late October). Spring: leaves come back through May, out by about May 20. */
 export function bare(date: Date) {
   const d = fromMidwinter(date), fall = date.getMonth() >= 6;
-  return Math.min(1, Math.max(0, fall ? (135 - d) / 40 : (115 - d) / 20));
+  return Math.min(1, Math.max(0, fall ? (135 - d) / 54 : (115 - d) / 20));
 }
 
 /** Pumpkins and straw bales by the doors (seasonal.ts): harvest decor from the fall equinox week to the end of October. */
