@@ -26,6 +26,7 @@ import { groundAt } from "./dev/groundAt";
 import { devLog } from "./dev/devLog";
 import { devApi, settled } from "./dev/api";
 import { flyTo } from "./dev/flyTo";
+import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
@@ -84,7 +85,7 @@ const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => 
 st.run((dt) => {
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(), props.frame(), gps.frame()));
+}, () => (top.project(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 

@@ -83,11 +83,11 @@ export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exter
       building(code)?.floors.flatMap((f) => f.rooms.map(([label, x, z]) => ({ label, floor: f.id, level: f.level, x: r1(x), z: r1(z) }))) ?? [],
     /** Counts over one whole frame (all passes), the quality in use and the GPU. */
     async stats() {
-      const { info } = renderer;
+      const { info } = renderer, auto = info.autoReset; // the ?dev perf panel (perf.ts) keeps it off
       info.autoReset = false;
       info.reset();
       await st.rendered();
-      info.autoReset = true;
+      info.autoReset = auto;
       const codes = [...campus.ids()];
       return {
         ready: document.documentElement.dataset.ready ?? null, quality: ui.get().quality, level: st.level(), gfx: ui.get().gfx, ...info.render, ...info.memory,

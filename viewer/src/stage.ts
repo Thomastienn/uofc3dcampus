@@ -265,10 +265,11 @@ export function stage(app: HTMLElement) {
     onLevel: (f: OnLevel) => void levelChanged.push(f),
     /** Loading is done: start sampling frame times for auto quality. */
     measure: () => void (measuring = true),
-    /** Start the render loop: `tick` every frame, `prerender` only before frames that render. */
-    run(tick: (dt: number) => void, prerender: () => void) {
+    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame (?dev dev/perf.ts). */
+    run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
       let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false;
       renderer.setAnimationLoop((now) => {
+        probe?.begin();
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
@@ -280,7 +281,7 @@ export function stage(app: HTMLElement) {
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), live || frame.refine(level === "high"));
+        if (!dirty) return void ((rendered = false), live || frame.refine(level === "high"), probe?.end(false));
         if (!moves) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
@@ -292,11 +293,14 @@ export function stage(app: HTMLElement) {
         frame.render(level === "high");
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
-        if (!asked) return; // wind, water and traffic move no tag: skip laying out hundreds of them every frame
-        labelCamera.copy(camera, false).updateProjectionMatrix();
-        flatten(labelCamera);
-        labels.render(scene, labelCamera);
-        declutter();
+        // wind, water and traffic move no tag: skip laying out hundreds of them every frame
+        if (asked) {
+          labelCamera.copy(camera, false).updateProjectionMatrix();
+          flatten(labelCamera);
+          labels.render(scene, labelCamera);
+          declutter();
+        }
+        probe?.end(true);
       });
     },
   };
