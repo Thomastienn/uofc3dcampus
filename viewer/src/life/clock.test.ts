@@ -35,6 +35,17 @@ test("season follows the snow and the leaves", () => {
   assert.equal(on(4, 25), "spring");
   assert.equal(on(7, 15), "summer");
   assert.equal(on(10, 10), "fall");
+  assert.equal(on(9, 5), "summer");
+  assert.equal(on(9, 20), "fall"); // aspens turning
+  assert.equal(on(11, 10), "fall"); // bare, no lasting snow yet
+  assert.equal(on(11, 20), "winter");
+  assert.equal(on(5, 25), "summer");
+});
+
+test("fall leaves: gold by Oct 1, gone by late October", () => {
+  assert.equal(bare(new Date(2026, 8, 10)), 0);
+  assert.ok(bare(new Date(2026, 9, 1)) >= 0.45); // kinds.ts autumn(): gold near full, few fallen
+  assert.equal(bare(new Date(2026, 9, 25)), 1);
 });
 
 test("pinned holds 1 pm with Time of day off and July 15 with Seasons off", () => {
