@@ -1,5 +1,5 @@
 // Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
-// roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit, the first time snow shows; no per-frame cost.
+// roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit at start; no per-frame cost.
 import type * as THREE from "three";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
@@ -14,19 +14,17 @@ export const snowU = { value: 0 }, frozenU = { value: 0 };
 export const SNOW = "vec3(0.86, 0.9, 0.97)";
 
 export function snow(st: Stage) {
-  // the shaders are edited the first time the date shown (lookDate: the real one or a Season pick) has snow, so a snowless
-  // visit compiles nothing extra
-  let edited = false;
   const set = () => {
     const w = winter(lookDate());
     snowU.value = LEVELS[st.level()].scenery ? w : 0;
     frozenU.value = frozen(w);
-    if (snowU.value && !edited) (edited = true), onSurface(edit);
     st.redraw();
   };
   set();
   st.onLevel(set);
   onClock(set);
+  // edited now, not when snow first shows: afterNormal puts the latest edit first, so a late snow edit went under the lawns (grass.ts)
+  onSurface(edit);
 }
 
 const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
