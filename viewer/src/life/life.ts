@@ -3,6 +3,7 @@ import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
 import { night } from "./light/night";
 import { signals } from "./light/signals";
+import { grass } from "./nature/grass";
 import { snow } from "./winter/snow";
 import { banks } from "./winter/banks";
 import { plows } from "./winter/plow";
@@ -22,6 +23,7 @@ export function life(st: Stage) {
   night(st);
   signals(st);
   snow(st);
+  grass(st); // after snow: afterNormal puts the latest edit first, so snow lies over the lawns
   banks(st);
   trees(st);
   flags(st);
