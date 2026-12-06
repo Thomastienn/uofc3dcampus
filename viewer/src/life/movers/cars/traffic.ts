@@ -1,0 +1,104 @@
+// Cars driving the main roads round main campus (high only): they run the road graph (graph.ts) as drive.ts moves them, on trips
+// between the lots and the map's edge (route.ts), queueing and stopping for red at the signals; how many drive and where to follows
+// the clock (rush.ts). They are the parked cars: the lots draw as many fewer (hooks.ts driving).
+import * as THREE from "three";
+import { MAP_KINDS } from "../../../map/ground/osmGround";
+import { hash, pickTree, type Variant } from "../../../map/ground/variants";
+import type { Stage } from "../../../stage";
+import { sceneDate } from "../../clock";
+import { driving } from "../../hooks";
+import { lights } from "../../light/signals";
+import { drive, type Car } from "./drive";
+import { carLamps, type Lamps } from "./lamps";
+import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./graph";
+import { mapLines } from "../lines";
+import { fleet, glbMesh, movers } from "../movers";
+import { share } from "../path";
+import { plan, pickDest, route } from "./route";
+import { lotTrips, rush } from "./rush";
+
+// cars in all at the PM peak (a ninth of the ~8400 parked: more and queues back up across the junctions the rules hold them at),
+// m between cars on one lane at the start
+const CARS = 900, GAP = 12;
+const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
+const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the corners where edges and lanes meet
+
+/** A car as drawn: its instanced mesh and slot, its kind (variants.json index, for its lamps) and its eased pose (y: heading in
+ *  rad; fresh: snap to the pose next frame). */
+interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; x: number; z: number; y: number; fresh: boolean }
+
+export function traffic(st: Stage) {
+  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false;
+  let signs: Signs | undefined;
+  const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
+  let lamps: ReturnType<typeof carLamps> | null = null;
+  const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
+  /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
+  const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
+  const tick = () => {
+    const d = sceneDate(location.search);
+    (level = Math.max(FLOOR, rush(d))), g && (g.trips = lotTrips(d)), out();
+  };
+  tick();
+  setInterval(tick, 60e3);
+  const group = movers(st, "traffic", (t, dt) => {
+    if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
+    // held still (dt 0): place the cars once, not on every frame that renders
+    if (!g || (!dt && held)) return;
+    held = !dt;
+    if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js, signs);
+    drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
+    const k = 1 - Math.exp(-EASE * dt);
+    cars.forEach((c, j) => {
+      const d = drawn[j];
+      if (c.e < 0) return void ((d.fresh = true), d.im.setMatrixAt(d.i, gone), lamps?.place(d.kind, j, gone, 0, 0, t));
+      // a propkit car's front is local +z
+      const y = Math.atan2(c.dx, c.dz);
+      if (d.fresh) Object.assign(d, { x: c.x, z: c.z, y, fresh: false });
+      else (d.x += (c.x - d.x) * k), (d.z += (c.z - d.z) * k), (d.y += Math.atan2(Math.sin(y - d.y), Math.cos(y - d.y)) * k);
+      m.makeRotationY(d.y).setPosition(d.x, st.y(d.x, d.z) + MAP_KINDS.road.y, d.z);
+      d.im.setMatrixAt(d.i, m);
+      // each car's blinker on its own beat, not the whole road's in step
+      lamps?.place(d.kind, j, m, c.brake, c.blink, t + c.rank * 10);
+    });
+    for (const im of ims) im.instanceMatrix.needsUpdate = true;
+    lamps?.done();
+  }, (on) => ((shown = on), out()));
+  async function load() {
+    const [{ roads, parked = [], signs: s }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<(Variant & { lamps: Lamps })[]>)]);
+    const gr = roadGraph(roads), E = gr.edges;
+    plan(gr, parked);
+    gr.trips = lotTrips(sceneDate(location.search));
+    const counts = share(E.map((e, i) => (gr.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / GAP)), CARS);
+    const by = new Map<(typeof kinds)[number], (Car & { color?: THREE.Color })[]>();
+    E.forEach((e, i) => {
+      for (let j = 0; j < counts[i]; j++) {
+        const x = e.p.pts[0] + j * 7.3, z = e.p.pts[1] + i * 3.1; // a stable seed per car
+        const v = pickTree(kinds, x, z), paint = v.paints?.[Math.floor(hash(x, z, 1) * v.paints.length)];
+        // rank: below the rush level it drives (from here at the start, in from the map's edge later); golden-ratio spaced so
+        // each road keeps its share at any level. Spread evenly along the edge, jittered under a gap's worth
+        const rank = (j * 0.618034 + hash(x, z, 3)) % 1, on = rank < level;
+        const car = {
+          e: on ? i : -1, n: -1, p: -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
+          lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1,
+          color: paint ? new THREE.Color(paint) : undefined, dest: on ? pickDest(gr, i, Math.random) : -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1,
+        };
+        if (on) car.n = route(gr, car, i, hash(x, z, 4));
+        by.get(v)?.push(car) ?? by.set(v, [car]);
+      }
+    });
+    await Promise.all([...by].map(async ([v, list]) => {
+      const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}.glb`);
+      const im = fleet(geo, mat, list.length);
+      im.count = list.length;
+      const kind = kinds.indexOf(v);
+      list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, x: 0, z: 0, y: 0, fresh: true })));
+      ims.push(im);
+    }));
+    lamps = carLamps(kinds.map((k) => k.lamps), cars.length);
+    // only now: till g is set nothing places them, and a fleet's instances start at the identity (a pile at the origin)
+    group.add(...ims, lamps.group);
+    (g = gr), (signs = s);
+    out();
+  }
+}

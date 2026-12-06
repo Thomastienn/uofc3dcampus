@@ -39,7 +39,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
   ]);
   addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
-  gotLines(head.movers); // life/movers/train.ts and traffic.ts drive on these
+  gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
   gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
   const m = new THREE.Object3D();
   const { stops, stations, lots, trains } = head.marks;
@@ -93,7 +93,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
   const placed = new Map<string, THREE.InstancedMesh[]>();
-  /** Parked cars out driving (life/movers/traffic.ts, high only), taken off the lots: the last of them by `thin`. */
+  /** Parked cars out driving (life/movers/cars/traffic.ts, high only), taken off the lots: the last of them by `thin`. */
   let out = 0;
   const parked = head.cars.length / 3;
   /** The parked cars' one BatchedMesh (park below) and each car's `thin`: a car shows while that is under the level's share, less those out. */

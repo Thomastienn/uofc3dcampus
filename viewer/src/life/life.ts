@@ -15,7 +15,7 @@ import { flags } from "./nature/flags";
 import { water } from "./nature/water";
 import { cloudShadows } from "./light/cloudShadows";
 import { train } from "./movers/train";
-import { traffic } from "./movers/traffic";
+import { traffic } from "./movers/cars/traffic";
 import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
 import { animals } from "./animals";
