@@ -1,17 +1,15 @@
 // Lawns on every level but very low: the soft map fills (grass, woods, pitches, the land) turn from flat legend pastel to grass,
 // lush and dry patches over tens of metres, clumps over a few, blades underfoot; straw while the season is snowy, drying through
-// the fall with fallen leaves under the broadleaf crowns (leaves.ts). Snow (snow.ts) lies over it.
+// the fall. Snow (snow.ts) and fallen leaves (litter.ts) lie over it.
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
-import { autumn, GROUND_GLSL } from "./kinds";
-import { LEAVES_GLSL, leafBoxU, leafMapU } from "./leaves";
+import { GROUND_GLSL } from "./kinds";
 
-/** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter); fallen
- *  leaves on it 0..1. */
-const grassU = { value: 0 }, greenU = { value: 1 }, litterU = { value: 0 };
+/** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
+const grassU = { value: 0 }, greenU = { value: 1 };
 /** How far the lawns dry out while the trees are bare: Calgary's go tan in fall and stay so till May; watered campus lawns hold some green. */
 const DRY = 0.7;
 
@@ -20,7 +18,6 @@ export function grass(st: Stage) {
     grassU.value = LEVELS[st.level()].scenery ? 1 : 0;
     const d = lookDate();
     greenU.value = 1 - Math.max(winter(d), DRY * bare(d));
-    litterU.value = d.getMonth() >= 6 ? autumn(bare(d)).drop : 0; // fall only: spring's lawns had the winter to rot them
     st.redraw();
   };
   set();
@@ -28,8 +25,8 @@ export function grass(st: Stage) {
   onClock(set);
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
-    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU });
-    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeLitter;", "uniform sampler2D lifeLeafMap;\nuniform vec4 lifeLeafBox;", GROUND_GLSL, LEAVES_GLSL);
+    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU });
+    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", GROUND_GLSL);
     afterNormal(s, `#ifdef GROUND
     if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
@@ -42,14 +39,6 @@ export function grass(st: Stage) {
       vec3 c = mix(vec3(0.27, 0.5, 0.14), vec3(0.52, 0.54, 0.23), smoothstep(0.38, 0.72, big));
       // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
       c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid) * (0.93 + 0.14 * fine);
-      if (lifeLitter > 0.0) {
-        // fallen leaves: a carpet under each broadleaf crown (leaves.ts), a few blown between, thicker and thinner over a few m
-        float under = texture2D(lifeLeafMap, (p - lifeLeafBox.xy) * lifeLeafBox.zw).r;
-        float cover = lifeLitter * clamp((0.04 + under) * (0.7 + 0.6 * mid), 0.0, 0.97);
-        c = mix(c, vec3(0.3, 0.17, 0.05), 0.5 * cover); // the older, flattened leaves between
-        vec4 lf = lifeLeaves(p, cover);
-        c = mix(c, lf.rgb, lf.a);
-      }
       // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
       diffuseColor.rgb = mix(diffuseColor.rgb, c * (lifeBase.g / 0.69), lifeGrass);
     }

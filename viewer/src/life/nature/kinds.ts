@@ -5,7 +5,7 @@ import { PAVING } from "../../map/ground/outdoor.ts";
 
 type RGB = readonly [number, number, number];
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const WATER = 0.15, SOFT = 0.015, NEAR = 0.01;
 /** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its buff repaving (outdoor.ts PAVING). */
 const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
