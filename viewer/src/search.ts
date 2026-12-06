@@ -2,7 +2,9 @@
 // words and a context, each query word scored against them by match.ts. Best first; match.ts scores in a few coarse
 // steps, so among equal matches (every Tim Hortons, every room 110, every washroom) the nearest is first. A kind's
 // category words (WORDS in map/places/places.ts and map/places/amenities.ts) find it: "coffee" cafés, "toilet"
-// washrooms. Query words match across all of it: "craigie 110", "washroom es", "coffee msc".
+// washrooms. A category word matches every one of its kind alike, whatever their names say, so "water" lists every
+// water point and "coffee" every café nearest first. Query words match across all of it: "craigie 110", "washroom es",
+// "coffee msc".
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
@@ -19,8 +21,8 @@ const TAGS: Record<string, string[][]> = {};
 for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
 
-/** A category word scores under the same match in a name, as Algolia ranks a match in a more important field first:
- *  the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats the start of a name. */
+/** A category word scores under the same match in another thing's name, as Algolia ranks a match in a more important
+ *  field first: the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats the start of a name. */
 const TAG_PENALTY = 1.5;
 /** A result no query word names itself, found only by its context, goes under every one that is named: "earth" lists
  *  Earth Sciences and Good Earth, then the rooms of Earth Sciences, best building first. */
@@ -33,14 +35,22 @@ const FILLER = new Set(["in", "at", "near", "by", "the", "me", "room", "rm"]);
  *  distance. */
 interface Entry { keys: string[][]; tags: string[][]; context: string[][]; x: number; z: number; make: (m: number) => Hit; building: boolean }
 
+/** How t matches the best of ws, not counting where in it. */
+const best = (t: string, ws: string[][], typos: boolean) => Math.max(0, ...ws.map((w) => termScore(t, w, typos, 0)));
+
 /** How well e matches the query's words, 0 for no match: each word takes its best match in e and all but fillers
  *  must match. A name the query spells out whole is one step up: "lot 1" lists Lot 1 before Lot 1 East. */
 function score(e: Entry, terms: string[], typos: boolean): number {
   let sum = 0, own = false;
+  const named: string[] = [];
   for (const t of terms) {
-    let s = 0, c = 0;
+    let s = 0, g = 0, c = 0;
     for (const k of e.keys) s = Math.max(s, termScore(t, k, typos));
-    for (const k of e.tags) s = Math.max(s, termScore(t, k, typos) - TAG_PENALTY);
+    for (const k of e.tags) g = Math.max(g, termScore(t, k, typos));
+    // a word that names e's kind as well as its name does (whole word, start, typo; not where in the name) is a
+    // category search: e scores as every one of its kind, "Water fountain" as "Bottle refill station" on "water"
+    if (g && best(t, e.tags, typos) >= best(t, e.keys, typos)) s = g - TAG_PENALTY;
+    else if (s) named.push(t);
     for (const k of e.context) c = Math.max(c, termScore(t, k, typos));
     if (s > 0) own = true;
     if (s > 0 || c > 0) sum += Math.max(s, c);
@@ -48,7 +58,7 @@ function score(e: Entry, terms: string[], typos: boolean): number {
   }
   if (!own) return sum * CONTEXT_ONLY;
   // half a step for a building: "sci b" is Science B before room B001 of Health Sciences
-  return sum + (e.keys.some((k) => k.every((w) => terms.includes(w))) ? 1 : 0) + (e.building ? 0.5 : 0);
+  return sum + (e.keys.some((k) => k.every((w) => named.includes(w))) ? 1 : 0) + (e.building ? 0.5 : 0);
 }
 
 /** target: the view's centre on the ground, where distances measure from when nothing else says. */
@@ -96,9 +106,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
     for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
-    // its name says which kind of drinking water, so a category word, not a name: "water" lists every one nearest first,
-    // not the few named "Water fountain" before the bottle refill stations
-    for (const w of amenities?.water ?? []) add(["Drinking water"], [...TAGS.water, words(w.name)], [], w.x, w.z, (m) => {
+    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
     });

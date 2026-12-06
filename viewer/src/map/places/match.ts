@@ -35,15 +35,16 @@ function typo(term: string, text: string): boolean {
   return rest(i + 1, i + 1) || rest(i + 1, i) || rest(i, i + 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(i + 2, i + 2));
 }
 
-/** How well one word of a query matches a text's words, 0 for no match. typos: also one typo off, its first letter right. */
-export function termScore(term: string, ws: string[], typos = false): number {
+/** How well one word of a query matches a text's words, 0 for no match. typos: also one typo off, its first letter right.
+ *  first: added at the text's first word; 0 compares only how the word matches. */
+export function termScore(term: string, ws: string[], typos = false, first = FIRST): number {
   let best = 0;
-  for (let i = 0; i < ws.length && best < EXACT + FIRST; i++) {
+  for (let i = 0; i < ws.length && best < EXACT + first; i++) {
     const w = ws[i];
     if (w[0] !== term[0]) continue;
     // a typo is read against the words run together, so "macewna" is off MacEwan
     const s = w === term ? EXACT : w.startsWith(term) ? PREFIX : humps(term, 0, ws, i) ? HUMPS : typos && typo(term, ws.slice(i).join("")) ? TYPO : 0;
-    if (s) best = Math.max(best, s + (i ? 0 : FIRST));
+    if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;
 }
