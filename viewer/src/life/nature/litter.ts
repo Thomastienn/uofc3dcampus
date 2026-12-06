@@ -53,8 +53,8 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
     mat2 m = mat2(cos(k * 2.1), sin(k * 2.1), -sin(k * 2.1), cos(k * 2.1));
     l = lifeLeafLayer(m * p + k * 3.7, 0.15 + 0.02 * k, cover, px, m * vec2(-0.83, 0.55), sh); // toward the sun (stage.ts)
     // in a thick heap the lower leaves lie darker and browner, in the shade of those over them
-    l.rgb *= mix(vec3(1.0), mix(vec3(0.42, 0.33, 0.27), vec3(1.0), k / 4.0), depth);
-    o.rgb *= 1.0 - 0.5 * depth * sh;
+    l.rgb *= mix(vec3(1.0), mix(vec3(0.7, 0.6, 0.52), vec3(1.0), k / 4.0), depth);
+    o.rgb *= 1.0 - 0.3 * depth * sh;
     o = vec4(o.rgb * (1.0 - l.a) + l.rgb * l.a, o.a * (1.0 - l.a) + l.a); // premultiplied, each layer over the last
   }
   return vec4(o.rgb / max(o.a, 1e-4), o.a);
@@ -63,8 +63,8 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 /** lifeLitterAt(p, heap): the share of the ground leaves cover at world p (m), before the surface: the season's share of the leaf
  *  map's three spreads, deepened in the drifts, the thick share of it in patches (clumps of a few m,
- *  streaks along the wind, soft ragged edges, all warped so no grid shows) over a thin scatter, thicker on some lawns where the wind blew more; heap how a thick litter's surface faces the sun (1 flat) times its
- *  hollows' shade.
+ *  streaks along the wind, soft ragged edges, all warped so no grid shows) over a thin scatter, thicker on some lawns where the wind blew more; heap a thick litter's brightness, its clumps' tops
+ *  lighter.
  *  lifeIsRoad: a road, parking or rail fill (MAP_KINDS), where traffic keeps the leaves few. */
 const LITTER_GLSL = `
 uniform float lifeLitter;
@@ -92,15 +92,14 @@ float lifeLitterAt(vec2 p, out float heap) {
   vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p, q2 = mat2(0.99, -0.14, 0.14, 0.99) * q; // along the westerly, across it; a gust off it
   float streak = 0.6 * texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w + 0.8 * v).r
     + 0.4 * texture2D(lifeNoise, vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).r;
-  vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w + 1.2 * v;
+  vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w + 0.6 * v;
   float clump = texture2D(lifeNoise, c).r;
   float rag = texture2D(lifeNoise, mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
   float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
   amt = 1.0 - (1.0 - amt) * (1.0 - lifeLitter * drift * (0.6 + 0.8 * rag));
-  // the clumps as mounds: lit on the sun's side (stage.ts), their hollows in shade
-  vec2 g = vec2(texture2D(lifeNoise, c + vec2(0.03, 0.0)).r, texture2D(lifeNoise, c + vec2(0.0, 0.03)).r) - clump;
-  heap = clamp(1.0 + 14.0 * dot(mat2(0.8, -0.6, 0.6, 0.8) * g, vec2(-0.83, 0.55)), 0.6, 1.35) * mix(0.7, 1.1, smoothstep(0.3, 0.7, clump));
+  // the clumps' tops a little brighter than their thin parts; no slope shading, the noise's slopes read as swirls of mud
+  heap = mix(0.85, 1.05, smoothstep(0.3, 0.7, clump));
   // the sum rescaled to one layer's spread, so the noise quantiles hold: patches over about a share amt of the ground
   float n = 0.517 + (0.55 * streak + 0.3 * clump + 0.15 * rag - 0.517) / 0.52;
   float t = mix(0.83, 0.32, amt); // with no crowns near, the soft edge stays past the noise: no patch
@@ -125,7 +124,7 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
       float depth = smoothstep(0.55, 0.95, cover);
       vec4 lf = lifeLeaves(vLifeW.xz, cover, depth);
       // the ground through a thick litter's gaps lies in its shade
-      diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.5 * depth), lf.rgb * mix(1.0, heap, depth), lf.a);
+      diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.3 * depth), lf.rgb * mix(1.0, heap, depth), lf.a);
     }
     #endif
     #include <emissivemap_fragment>`);
