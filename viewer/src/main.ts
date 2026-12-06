@@ -84,7 +84,7 @@ const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => 
 st.run((dt) => {
   walker.frame(dt);
   cam.frame(dt);
-}, () => (props.frame(), gps.frame()));
+}, () => (top.project(), props.frame(), gps.frame()));
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 

@@ -1,6 +1,7 @@
 // The sun's shadow fit: one square over the whole campus, or (high quality) the ground in view once the camera rests,
 // which puts the same shadow map texels on a much smaller area so shadows are sharp up close.
 import * as THREE from "three";
+import { pixelRay } from "./camera/flat.ts";
 
 /** ms the camera must rest before the shadows are refit to the view, so a pan or zoom renders the shadow map once, not every frame. */
 const REST = 250;
@@ -10,13 +11,12 @@ const MARGIN = 40;
 /** A shadow square: half-size r around x, y, z. */
 export interface Fit { x: number; y: number; z: number; r: number }
 
-const ndc = new THREE.Vector3();
+const ray = new THREE.Ray();
 /** Square round the ground (plane y = gy) the camera sees; null when the view reaches the horizon or the camera is below the plane. */
 export function viewFit(camera: THREE.Camera, gy: number): Fit | null {
-  const o = camera.position, hits: number[][] = [];
+  const hits: number[][] = [];
   for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    // a point at ndc depth 0.5 is in front of the camera for standard and reversed depth alike
-    const d = ndc.set(x, y, 0.5).unproject(camera).sub(o), t = (gy - o.y) / d.y;
+    const { origin: o, direction: d } = pixelRay(camera, x, y, ray), t = (gy - o.y) / d.y;
     if (!(t > 0)) return null;
     hits.push([o.x + d.x * t, o.z + d.z * t]);
   }

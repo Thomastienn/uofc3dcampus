@@ -13,6 +13,7 @@ import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
+import { flatten } from "./camera/flat";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
@@ -292,6 +293,7 @@ export function stage(app: HTMLElement) {
         for (const done of waiting.splice(0)) done();
         if (!asked) return; // wind, water and traffic move no tag: skip laying out hundreds of them every frame
         labelCamera.copy(camera, false).updateProjectionMatrix();
+        flatten(labelCamera);
         labels.render(scene, labelCamera);
         declutter();
       });
