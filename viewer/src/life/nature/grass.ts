@@ -58,16 +58,17 @@ export function grass(st: Stage) {
       }
       if (lifeFlowers > 0.0) {
         // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
-        float h = texture2D(lifeNoise, mat2(0.28, 0.96, -0.96, 0.28) * p / 0.45 + 0.3 * w).r;
-        c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.62, 0.7, h + 0.25 * (big - 0.5) + 0.15 * (mid - 0.5)));
+        // two small tiles at odd angles and sizes, so neither's repeat shows; heads ~0.1 m, a yellow haze from afar
+        float h = 0.5 * (texture2D(lifeNoise, mat2(0.28, 0.96, -0.96, 0.28) * p / 2.1).r + texture2D(lifeNoise, mat2(0.8, -0.6, 0.6, 0.8) * p / 3.3 + 0.41).r);
+        c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
       }
       // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
       diffuseColor.rgb = mix(diffuseColor.rgb, c * (lifeBase.g / 0.69), lifeGrass);
     } else if (lifeGrass * lifeGrit > 0.0 && lifeIsWater(lifeBase) < 0.5) {
       // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
       vec2 p = vLifeW.xz;
-      float g = texture2D(lifeNoise, p / 2.3).r * 0.6 + texture2D(lifeNoise, mat2(0.6, 0.8, -0.8, 0.6) * p / 0.37).r * 0.4;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.38, 0.33, 0.24), lifeGrit * 0.45 * smoothstep(0.35, 0.7, g));
+      float g = texture2D(lifeNoise, p / 9.7).r * 0.6 + texture2D(lifeNoise, mat2(0.6, 0.8, -0.8, 0.6) * p / 3.1).r * 0.4;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.6 * smoothstep(0.42, 0.6, g));
     }
     #endif`);
   }));
