@@ -5,16 +5,17 @@ import * as THREE from "three";
 import { NO_AO } from "../../post";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
-import { bare, sceneDate, winter } from "../clock";
+import { bare, bloom, fresh, sceneDate, winter } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 
 const date = sceneDate(location.search);
-const fallen = autumn(bare(date)), snowy = winter(date);
-// spring's leaves come back green: gold only from July on (kinds.ts autumn reads bare() both ways round the year)
-const gold = date.getMonth() >= 6 ? fallen.gold : 0, drop = fallen.drop;
+const fallen = autumn(bare(date)), snowy = winter(date), young = fresh(date), flower = bloom(date);
+// spring's leaves come back pale and fill in steadily through May (bare() as is), gold only from July on (kinds.ts autumn reads
+// bare() both ways round the year)
+const spring = date.getMonth() < 6, gold = spring ? 0 : fallen.gold, drop = spring ? bare(date) : fallen.drop;
 /** Season edits on (1, not very low, Seasons switch on and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 const PREFIX = "/models/_trees/";
@@ -23,7 +24,7 @@ let forest: THREE.Object3D | undefined;
 export function trees(st: Stage) {
   const set = () => {
     const d = lookDate(); // the shader's season is the real date's (below); the Seasons switch only turns it off
-    onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0) ? 1 : 0;
+    onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
     // mostly bare: no AO or shadow, whose passes would draw the fallen crowns (the bare limbs lose theirs too)
     forest?.layers.set(onU.value && drop > 0.5 ? NO_AO : 0);
     st.renderer.shadowMap.needsUpdate = true;
@@ -45,10 +46,11 @@ export function trees(st: Stage) {
       world(s);
       Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;")
+        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
           vTreeNeedle = lifeNeedle; // map/ground/dressing.ts: 1 on evergreen kinds
+          vTreeBloom = lifeBloom; // and 1 on crabapples, 2 on chokecherries
           {${INSTANCE}
             vec3 base = ( modelMatrix * lifeI[ 3 ] ).xyz;
             vTreeSeed = fract( sin( dot( base.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
@@ -61,8 +63,8 @@ export function trees(st: Stage) {
             vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
           }`);
-      if (!gold && !drop && !snowy) return;
-      fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle;", TREE_GLSL);
+      if (!gold && !drop && !snowy && !young && !flower) return;
+      fragDecl(s, "uniform float lifeTreeOn;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL);
       afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
@@ -84,6 +86,15 @@ export function trees(st: Stage) {
         // the last leaves on a tree go russet (linear #9c6232), not dead grey; fruit keeps its colour
         fall = mix(fall, vec3(0.33, 0.12, 0.03) * clamp(lum * 3.5, 0.8, 1.2), 0.5 * drop);
         diffuseColor.rgb = mix(diffuseColor.rgb, fall, gold);
+        // spring: new leaves pale yellow-green (sRGB ~#b0cf50), darkening to summer green by mid-June
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.43, 0.62, 0.08) * clamp(lum * 3.5, 0.85, 1.2), ${(0.8 * young).toFixed(3)} * (1.0 - needle) * (1.0 - fruit));${flower ? `
+        // late May: crabapples rose pink (#eea0bc), chokecherries white racemes, in clusters over the crown; crabapple fruit sits where its flowers do
+        if (vTreeBloom > 0.5) {
+          float b = texture2D(lifeNoise, vTreeP.xz * 0.9 + vTreeP.y * 0.7 + vTreeSeed * 5.0).r;
+          float f = max(fruit, smoothstep(${noiseAt(+(1 - 0.65 * flower).toFixed(2))} - 0.02, ${noiseAt(+(1 - 0.65 * flower).toFixed(2))} + 0.02, b));
+          vec3 petal = vTreeBloom < 1.5 ? vec3(0.85, 0.36, 0.49) : vec3(0.92, 0.91, 0.84);
+          diffuseColor.rgb = mix(diffuseColor.rgb, petal * clamp(lum * 4.0, 0.9, 1.1), f * ${Math.min(1, 2 * flower).toFixed(3)});
+        }` : ""}
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * ${snowy.toFixed(3)} * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));

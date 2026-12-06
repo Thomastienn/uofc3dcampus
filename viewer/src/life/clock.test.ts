@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { autumn } from "./nature/kinds.ts";
-import { bare, daylight, isoLocal, lifted, pinned, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
+import { bare, bloom, dandelions, daylight, fresh, greenUp, grit, isoLocal, lifted, pinned, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
   const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
@@ -26,6 +26,38 @@ test("winter and bare trees by season", () => {
   assert.equal(winter(new Date(2026, 4, 5)), 0);
 });
 
+test("spring melt: over half till Mar 20, thin patches into April, gone by Apr 20", () => {
+  const w = (m: number, d: number) => winter(new Date(2026, m - 1, d));
+  assert.ok(w(3, 1) > 0.7 && w(3, 20) > 0.5, `${w(3, 1)} ${w(3, 20)}`);
+  assert.ok(w(4, 1) > 0.1 && w(4, 1) < 0.3, `${w(4, 1)}`);
+  assert.ok(w(4, 10) < 0.1, `${w(4, 10)}`);
+  assert.equal(w(4, 20), 0);
+  assert.equal(w(11, 22), 1); // fall side untouched
+});
+
+test("spring: lawns green Apr 15 to May 15, leaves out May 5 to Jun 1, pale till mid-June, blossom late May", () => {
+  const at = (m: number, d: number) => new Date(2026, m - 1, d);
+  assert.equal(greenUp(at(4, 10)), 0);
+  assert.ok(greenUp(at(4, 30)) > 0.3 && greenUp(at(4, 30)) < 0.7);
+  assert.equal(greenUp(at(5, 20)), 1);
+  assert.equal(bare(at(5, 4)), 1);
+  assert.ok(bare(at(5, 18)) > 0.3 && bare(at(5, 18)) < 0.7);
+  assert.equal(bare(at(6, 1)), 0);
+  assert.equal(fresh(at(5, 10)), 1);
+  assert.ok(fresh(at(6, 1)) > 0.2 && fresh(at(6, 1)) < 0.8);
+  assert.equal(fresh(at(6, 20)), 0);
+  assert.equal(fresh(at(10, 1)), 0);
+  assert.equal(bloom(at(5, 10)), 0);
+  assert.equal(bloom(at(5, 25)), 1);
+  assert.equal(bloom(at(6, 15)), 0);
+  assert.equal(dandelions(at(5, 1)), 0);
+  assert.equal(dandelions(at(5, 30)), 1);
+  assert.equal(dandelions(at(7, 15)), 0);
+  assert.equal(grit(at(4, 5)), 1);
+  assert.equal(grit(at(6, 5)), 0);
+  assert.equal(grit(at(10, 5)), 0);
+});
+
 test("?time= and ?date= pin the clock", () => {
   const d = sceneDate("?time=21:05&date=01-15", new Date(2026, 6, 4, 10));
   assert.deepEqual([d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()], [0, 15, 21, 5]);
@@ -45,7 +77,8 @@ test("season follows the snow and the leaves", () => {
   assert.equal(on(3, 20), "winter"); // March: still snowy on 4 days in 10
   assert.equal(on(3, 28), "spring");
   assert.equal(on(11, 20), "winter");
-  assert.equal(on(5, 25), "summer");
+  assert.equal(on(5, 25), "spring"); // leaves still filling in
+  assert.equal(on(6, 5), "summer");
 });
 
 test("fall leaves: gold by Oct 1, shedding slowly through October, bare by early November", () => {
