@@ -1,17 +1,18 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Locate, LocateFixed } from "lucide-react";
+import { Locate, LocateFixed, Navigation2 } from "lucide-react";
 import { size } from "./Header";
 import { actions, type UIState } from "./store";
 
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
 
-/** Locate me at the bottom right (on phones above the sheet, `bottom` px up), its message, the tracked floor, and in dev mode
- *  the raw fix, the tracker state and the recorder. */
+/** Locate me at the bottom right (on phones above the sheet, `bottom` px up) beside the compass and the 2D / 3D switch, its message,
+ *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
   const g = s.gps;
   return (
@@ -28,8 +29,16 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
       <Card elevation="med" padding={0.5}>
-        <IconButton size={size} label={g.on ? "Centre on my location" : "Show my location"} variant="ghost" isLoading={g.on && !g.fixed}
-          icon={g.on ? <LocateFixed size={18} /> : <Locate size={18} />} onClick={actions.locate} />
+        <HStack gap={0.5}>
+          {/* the needle points north on screen: --north is the map's turn (camera/topDown.ts) */}
+          <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
+            label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
+            icon={<Navigation2 size={18} style={{ transform: "rotate(var(--north))" }} />} />
+          <Button size={size} variant="ghost" label={s.topDown ? "3D" : "2D"} tooltip={s.topDown ? "Tilted 3D map" : "Flat 2D map from above"}
+            onClick={() => actions.setTopDown(!s.topDown)} />
+          <IconButton size={size} label={g.on ? "Centre on my location" : "Show my location"} variant="ghost" isLoading={g.on && !g.fixed}
+            icon={g.on ? <LocateFixed size={18} /> : <Locate size={18} />} onClick={actions.locate} />
+        </HStack>
       </Card>
     </VStack>
   );

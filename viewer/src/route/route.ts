@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
@@ -13,7 +15,7 @@ import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import { smooth } from "./smooth";
-import { climb } from "./climb";
+import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walk";
 
@@ -26,6 +28,8 @@ const ROUTE_Y = 0.5; // above the nav overlay
 const AVOID_M = 40; // "Blocked ahead" avoids this much of the route ahead of the walker
 const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways go
 const HIT_PX = 16; // a tap this close to another way's line picks it
+/** The route's colour, and paler where it runs on another floor than the one shown. */
+const ROUTE = new THREE.Color(0xc2410c), FADED = ROUTE.clone().lerp(new THREE.Color(0xffffff), 0.6);
 
 /** Distance in px from (x, y) to the segment a-b. */
 function toSegment(x: number, y: number, [ax, ay]: number[], [bx, by]: number[]) {
@@ -53,15 +57,52 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   const campusFinder = () =>
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
       .then((gs) => navigator(merge(gs))));
-  const routeMat = new LineMaterial({ color: 0xc2410c, linewidth: 5, depthTest: false }); // width in px; drawn over walls (map view, see viewChanged)
+  // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
+  const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
+  const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
   const otherMat = new LineMaterial({ color: 0x8b95a5, linewidth: 5, depthTest: false }); // the ways not picked, under the route
   /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. Once the walk starts only it is left, chipless.
    *  `path`: its nodes as drawn and walked, smoothed (smooth.ts). */
   let ways: { o: RouteOption; path: NavNode[]; line: Line2; chip: CSS2DObject | null; at: NavNode }[] = [];
   let chosen = 0, chipPace = "";
   const dropWay = (w: (typeof ways)[number]) => (w.line.removeFromParent(), w.line.geometry.dispose(), w.chip?.removeFromParent());
+  /** The chosen way's climb marks: a tag where it changes floor ("Stairs ↑ Floor 3"), and white rungs up its stair flights. */
+  let marks: { tags: CSS2DObject[]; steps: LineSegments2 | null } = { tags: [], steps: null };
+  const dropMarks = () => (marks.tags.forEach((t) => t.removeFromParent()), marks.steps?.removeFromParent(), marks.steps?.geometry.dispose(),
+    (marks = { tags: [], steps: null }));
   /** Drop the route lines and the walk: back to the plain map. */
-  const dropRoute = () => (ways.forEach(dropWay), (ways = []), hooks.endWalk(), redraw());
+  const dropRoute = () => (ways.forEach(dropWay), dropMarks(), (ways = []), hooks.endWalk(), redraw());
+
+  function drawMarks() {
+    dropMarks();
+    const w = ways[chosen];
+    if (!w) return;
+    const pts = routePts(w.path), seg = climbing(w.path).flatMap((k) => [...pts[k - 1], ...pts[k]]);
+    if (seg.length) {
+      marks.steps = new LineSegments2(new LineSegmentsGeometry().setPositions(seg), stepMat).computeLineDistances();
+      marks.steps.renderOrder = 11;
+      scene.add(marks.steps);
+    }
+    marks.tags = floorChanges(w.o.nodes).map(({ at, end, by }) => {
+      const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
+      const el = document.createElement("div");
+      el.className = "tag route-climb";
+      el.textContent = `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`;
+      const tag = new CSS2DObject(el);
+      tag.position.set(...routePts([w.o.nodes[at]])[0]);
+      scene.add(tag);
+      return tag;
+    });
+  }
+  /** Off the shown floor (another floor of a building; outdoors never), the route line pales. */
+  let fadedFor: string | null = null;
+  function fade() {
+    const f = (fadedFor = ui.get().floor);
+    const off = (n: RouteNode) => !!f && !!campus.floor(n.floorId) && n.floorId !== f && n.lift?.floorId !== f;
+    for (const w of ways) w.line.geometry.setColors(w.path.flatMap((n) => (off(n) ? FADED : ROUTE).toArray()));
+    redraw();
+  }
+  ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
   let routeToken = 0;
   /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Set<string>();
@@ -139,7 +180,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
-    redraw();
+    drawMarks();
+    fade();
   }
 
   /** The walk started (played, moved along, or a route view): only the chosen way stays, with no chip. */
@@ -241,8 +283,10 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
         w.line.geometry = new LineGeometry().setPositions(routePts(w.path).flat());
         w.chip?.position.set(...routePts([w.at])[0]);
       }
+      drawMarks();
+      fade();
     },
     /** Over walls on the map; behind them at eye level. */
-    depthTest: (on: boolean) => void (routeMat.depthTest = otherMat.depthTest = on),
+    depthTest: (on: boolean) => void (routeMat.depthTest = otherMat.depthTest = stepMat.depthTest = on),
   };
 }

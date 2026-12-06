@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BoxProp, NavNode } from "../../../schema/floorplan";
-import { climb } from "./climb.ts";
+import { climb, climbing, floorChanges } from "./climb.ts";
 import { stairWalk } from "../interior/stair.ts";
 
 const node = (id: string, floorId: string, x: number, z: number, kind: NavNode["kind"] = "stair"): NavNode => ({ id, floorId, point: [x, z], kind });
@@ -35,4 +35,16 @@ test("two storeys in a row: the middle node twice, head of one and foot of the n
   assert.ok(near(path[4].point, [10, 0]), "F2 -> F3 has no prop: straight");
   const both = climb([node("a", "F1", 10, 0), node("b", "F2", 10, 0), node("c", "F3", 10, 0)], (f) => (f === "F3" ? [] : [box]), y, 4);
   assert.deepEqual(both.map((n) => n.id), ["a", "a^0", "a^1", "b", "b^", "b^0", "b^1", "c"]);
+});
+
+test("floorChanges: one per run of stair or elevator hops, not the walk in from outdoors", () => {
+  const nodes = [node("o", "outdoor", 0, 0, "outdoor"), node("d", "F1", 1, 0, "door"), node("a", "F1", 10, 0), node("b", "F2", 10, 0),
+    node("c", "F3", 10, 0), node("e", "F3", 12, 0, "corridor"), node("l", "F3", 14, 0, "elevator"), node("m", "F1", 14, 0, "elevator")];
+  assert.deepEqual(floorChanges(nodes), [{ at: 2, end: 4, by: "stair" }, { at: 6, end: 7, by: "elevator" }]);
+  assert.deepEqual(floorChanges(nodes.slice(0, 3)), []);
+});
+
+test("climbing: the segments up a stair's flights, not the corridor before it", () => {
+  const path = climb([node("d", "F1", 0, 0, "door"), node("a", "F1", 10, 0), node("b", "F2", 10, 0), node("e", "F2", 20, 0, "door")], stairs, y, 4);
+  assert.deepEqual(climbing(path), [2, 3, 4]); // a, a^0, a^1, b
 });

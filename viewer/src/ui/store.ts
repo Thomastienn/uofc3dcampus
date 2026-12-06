@@ -74,6 +74,10 @@ export interface UIState {
   pace: Pace;
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
   drone: boolean;
+  /** Map seen from straight above (camera/topDown.ts, saved across reloads); false: tilted 3D. */
+  topDown: boolean;
+  /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
+  headingUp: boolean;
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
@@ -136,6 +140,10 @@ export interface Actions {
   setClock(c: Clock): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
+  /** 2D (straight down) or 3D (tilted) map. */
+  setTopDown(on: boolean): void;
+  /** Compass: back to north up, or from north up turn the map with the phone. */
+  compass(): void;
   setQuality(q: Quality): void;
   setMotion(on: boolean): void;
   setPlaying(on: boolean): void;
@@ -168,6 +176,8 @@ let state: UIState = {
   pace: "normal",
   walk: null,
   drone: false,
+  topDown: false,
+  headingUp: false,
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),

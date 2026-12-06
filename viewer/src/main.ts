@@ -18,6 +18,7 @@ import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
+import { topDown } from "./camera/topDown";
 import { campusExteriors } from "./campus/exterior";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
@@ -69,8 +70,10 @@ const { bus, animal, plow } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
+/** 2D / 3D map and the compass (camera/topDown.ts). */
+const top = topDown(camera, controls, labels.domElement);
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved) },
-  { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw });
+  { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, dev });
@@ -431,6 +434,8 @@ bind({
   setClock,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
+  setTopDown: top.setTopDown,
+  compass: top.compass,
   setQuality: st.setQuality,
   setMotion,
   setPlaying: walker.setPlaying,

@@ -10,6 +10,8 @@ export interface CameraHooks {
   /** After each mode step, once the map camera is saved or restored, before the new mode's enter(). */
   changed(from: Mode, to: Mode): void;
   redraw(): void;
+  /** Where look() puts the camera from the spot it frames, `size` m across (camera/topDown.ts). */
+  offset(size: number): THREE.Vector3;
 }
 
 /** The camera's one mode, its transitions, and the frame and input dispatch to the active mode's handler. */
@@ -58,7 +60,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
 
   /** Frame `center` from above; ms > 0 flies there instead of jumping. Walk and follow view keep their camera. */
   function look(center: THREE.Vector3, size: number, ms = 0) {
-    const pos = center.clone().add(new THREE.Vector3(0, size * 0.9, size * 0.7));
+    const pos = center.clone().add(hooks.offset(size));
     if (!free(mode)) return active().look?.(pos, ms);
     if (ms) {
       flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: center.clone() };

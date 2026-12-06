@@ -27,14 +27,16 @@ export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: num
 }
 
 let started = false;
-/** Start compass updates (call from a tap: iOS asks for permission); no-op once started. Laptops send none. */
+const listeners = new Set<(deg: number) => void>();
+/** Start compass updates (call from a tap: iOS asks for permission) and send them to `on` too. Laptops send none. */
 export function watchHeading(on: (deg: number) => void) {
+  listeners.add(on);
   if (started || typeof DeviceOrientationEvent === "undefined") return;
   started = true;
   const listen = () => {
     const f = (e: Event) => {
       const h = headingOf(e as DeviceOrientationEvent & Ev, screen.orientation?.angle ?? 0);
-      if (h !== null) on(h);
+      if (h !== null) for (const l of listeners) l(h);
     };
     addEventListener("deviceorientation", f);
     addEventListener("deviceorientationabsolute", f);
