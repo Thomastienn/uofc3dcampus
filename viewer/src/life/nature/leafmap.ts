@@ -19,7 +19,7 @@ const SPREADS = [
 
 /** f (w x h) blurred in place by a box of radius r along each axis three times over: about a Gaussian of sigma
  *  sqrt(((2r + 1)^2 - 1) / 4) texels, in time independent of r. */
-function blur(f: Float32Array, w: number, h: number, r: number) {
+export function blur(f: Float32Array, w: number, h: number, r: number) {
   const line = new Float32Array(Math.max(w, h)), out = new Float32Array(Math.max(w, h));
   const pass = (n: number, at: (i: number) => number) => {
     for (let i = 0; i < n; i++) line[i] = f[at(i)];
@@ -37,6 +37,7 @@ function blur(f: Float32Array, w: number, h: number, r: number) {
   }
 }
 
+export type LeafMap = NonNullable<ReturnType<typeof leafMap>>;
 /** The leaf map over the trees' box: RGBA bytes, row by row from (x0, z0), cell m a texel; r, g, b the cover of the three
  *  spreads (SPREADS). Each crown counts by its area, so a texel's value is about the share of the ground under crowns near it. */
 export function leafMap(trees: Crown[]) {
@@ -68,30 +69,75 @@ export const rand = (x: number, z: number, k: number) => {
   return v - Math.floor(v);
 };
 
-/** Raked piles (x, z, yaw, x and z scale, kind 0..2) by about one broadleaf tree in five, the trees nearest the main campus's
- *  middle (the origin) first, until there are max: at 0.9-2 crown radii from the trunk, mostly downwind, a third with a second
- *  pile 2.5-4 m along the raking line; none within 1.5 m of a trunk. */
-export function pileSpots(trees: Crown[], max: number) {
+/** A plan grid, row by row from (x0, z0), cell m a texel; shelter.ts: data 1 under a building, drift 0..255 how deep the wind
+ *  drifts the leaves there. */
+export type Shelter = { x0: number; z0: number; cell: number; w: number; h: number; data: Uint8Array; drift: Uint8Array };
+const at = (g: { x0: number; z0: number; cell: number; w: number; h: number }, x: number, z: number) => {
+  const i = Math.floor((x - g.x0) / g.cell), j = Math.floor((z - g.z0) / g.cell);
+  return i >= 0 && j >= 0 && i < g.w && j < g.h ? j * g.w + i : -1;
+};
+/** m between pile spots tried. */
+const STEP = 4;
+
+/** Leaf piles (x, z, yaw, x, y and z scale, kind 0..2) where the leaves lie thick: under and by the crowns (the map m's near and
+ *  grove spreads; the far one lies thin) and in the drifts (s), on a 4 m grid, the spots nearest the main campus's middle (the origin)
+ *  first until max. The thicker the more and the bigger: wide mounds of two or three on the thickest, long windrows along the
+ *  walls in the drifts. None in a building or on a trunk. */
+export function pileSpots(trees: Crown[], m: LeafMap | undefined, s: Shelter | undefined, max: number) {
   const key = (x: number, z: number) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`, trunks = new Map<string, Crown[]>();
   for (const t of trees) trunks.get(key(t.x, t.z))?.push(t) ?? trunks.set(key(t.x, t.z), [t]);
-  const clear = (x: number, z: number) => {
+  const clear = (x: number, z: number, r: number) => {
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++)
-        for (const t of trunks.get(key(x + 4 * i, z + 4 * j)) ?? []) if (Math.hypot(t.x - x, t.z - z) < 1.5) return false;
-    return true;
+        for (const t of trunks.get(key(x + 4 * i, z + 4 * j)) ?? []) if (Math.hypot(t.x - x, t.z - z) < r) return false;
+    const k = s ? at(s, x, z) : -1;
+    return k < 0 || !s!.data[k];
   };
-  const out: number[][] = [], down = Math.atan2(WIND[1], WIND[0]);
-  const put = (x: number, z: number, k: number) =>
-    clear(x, z) && out.length < max &&
-    out.push([x, z, rand(x, z, k) * 6.28, 0.8 + 0.45 * rand(x, z, k + 1), 0.8 + 0.45 * rand(x, z, k + 2), Math.floor(rand(x, z, k + 3) * 3)]);
-  for (const t of [...trees].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
-    if (rand(t.x, t.z, 1) >= 0.2) continue;
-    const a = down + 2.4 * (rand(t.x, t.z, 2) - 0.5), d = t.r * (0.9 + 1.1 * rand(t.x, t.z, 3));
-    const x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
-    put(x, z, 10);
-    if (rand(t.x, t.z, 4) < 0.33) {
-      const b = a + Math.PI / 2 + 0.6 * (rand(t.x, t.z, 5) - 0.5), e = 2.5 + 1.5 * rand(t.x, t.z, 6);
-      put(x + Math.cos(b) * e, z + Math.sin(b) * e, 20);
+  const amt = (x: number, z: number) => {
+    const k = m ? at(m, x, z) : -1;
+    if (k < 0) return 0;
+    let e = 0;
+    [1, 0.5].forEach((g, c) => (e -= g * Math.log(Math.max(1 - m!.data[k * 4 + c] / 255, 0.004))));
+    return 1 - Math.exp(-e);
+  };
+  const drift = (x: number, z: number) => {
+    const k = s ? at(s, x, z) : -1;
+    return k < 0 ? 0 : s!.drift[k] / 255;
+  };
+  const boxes = [m, s].filter((b) => b) as { x0: number; z0: number; cell: number; w: number; h: number }[];
+  if (!boxes.length) return [];
+  const x0 = Math.min(...boxes.map((b) => b.x0)), z0 = Math.min(...boxes.map((b) => b.z0));
+  const x1 = Math.max(...boxes.map((b) => b.x0 + b.w * b.cell)), z1 = Math.max(...boxes.map((b) => b.z0 + b.h * b.cell));
+  const spots: number[][] = [];
+  for (let gz = Math.floor(z0 / STEP); gz * STEP < z1; gz++)
+    for (let gx = Math.floor(x0 / STEP); gx * STEP < x1; gx++) {
+      const x = (gx + 0.2 + 0.6 * rand(gx, gz, 1)) * STEP, z = (gz + 0.2 + 0.6 * rand(gx, gz, 2)) * STEP;
+      const a = amt(x, z), d = drift(x, z), dens = 1 - (1 - a) * (1 - d);
+      // drifts bank along the wall all its length, the crowns' leaves lie in patches
+      const p = d > a ? Math.min(0.5, (0.7 * (d - 0.3)) / 0.7) : 0.35 * Math.max(0, (dens - 0.8) / 0.2) ** 2;
+      if (rand(gx, gz, 3) < p) spots.push([x, z, a, d, dens]);
+    }
+  spots.sort((p, q) => Math.hypot(p[0], p[1]) - Math.hypot(q[0], q[1]));
+  const out: number[][] = [];
+  const put = (x: number, z: number, yaw: number, sx: number, sy: number, sz: number, k: number) =>
+    out.length < max && clear(x, z, 1 + 0.5 * Math.max(sx, sz)) && out.push([x, z, yaw, sx, sy, sz, k]);
+  for (const [x, z, a, d, dens] of spots) {
+    const r = (k: number) => rand(x, z, k);
+    if (d > a) {
+      // a windrow along the wall, across the drift's slope, slid up it to the wall's foot
+      const gx = drift(x + 2, z) - drift(x - 2, z), gz = drift(x, z + 2) - drift(x, z - 2), g = Math.hypot(gx, gz);
+      const [ax, az] = g ? [-gz / g, gx / g] : [-WIND[1], WIND[0]];
+      let [u, v] = [x, z];
+      for (let n = 0; g && n < 6 && clear(u + az, v - ax, 1.2) && drift(u + az, v - ax) >= drift(u, v); n++) (u += az * 0.5), (v -= ax * 0.5);
+      put(u, v, Math.atan2(-az, ax) + 0.3 * (r(4) - 0.5), 1.1 + 0.9 * d * (0.7 + 0.3 * r(5)), 0.8 + 0.7 * d, 0.8 + 0.3 * r(6), 1);
+      continue;
+    }
+    const sc = 0.85 + 0.9 * dens * (0.6 + 0.4 * r(4)), k = r(5) < 0.5 ? 0 : 2;
+    put(x, z, r(6) * 6.28, sc * (0.9 + 0.2 * r(7)), sc * (0.55 + 0.45 * dens) / 1.4, sc, k);
+    // the thickest: two or three heaped into one wide mound
+    for (let n = 0; n < (dens > 0.8 ? 1 + Math.floor(r(8) * 2) : 0); n++) {
+      const b = r(9 + n) * 6.28, e = sc * (1 + 0.6 * r(11 + n)), t = sc * (0.6 + 0.25 * r(13 + n));
+      put(x + Math.cos(b) * e, z + Math.sin(b) * e, r(15 + n) * 6.28, t, t * 0.75, t, r(17 + n) < 0.5 ? 0 : 2);
     }
   }
   return out;

@@ -11,6 +11,11 @@ const clocks: (() => void)[] = [];
 export const onClock = (f: () => void) => void clocks.push(f);
 export const clockChanged = () => clocks.forEach((f) => f());
 
+/** Calls once the map and the building exteriors are all in (main.ts). */
+const builts: (() => void)[] = [];
+export const onBuilt = (f: () => void) => void builts.push(f);
+export const built = () => builts.forEach((f) => f());
+
 type Compile = (s: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => void;
 
 /** Add f to m's shader edits after any it has (reflectSky, litGround...), never replacing them; key: f's name in the program cache key. */

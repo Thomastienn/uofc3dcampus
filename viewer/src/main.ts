@@ -45,7 +45,7 @@ import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
 import { BARE, LEVELS } from "./quality";
-import { clockChanged } from "./life/hooks";
+import { built, clockChanged } from "./life/hooks";
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
@@ -408,6 +408,7 @@ async function main() {
   // after the floors (room search needs them); the models are small, so all load
   await Promise.all([props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e))]);
   modelsIn = true;
+  built();
   showExteriors(); // buildings left without a model fetch their floors
 }
 
