@@ -62,8 +62,8 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
 
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 /** lifeLitterAt(p, heap): the share of the ground leaves cover at world p (m), before the surface: the season's share of the leaf
- *  map's three spreads over a share blown everywhere (more on some lawns), deepened in the drifts, the thick share of it in patches (clumps of a few m,
- *  streaks along the wind, ragged edges, all warped so no grid shows) over a thin scatter; heap how a thick litter's surface faces the sun (1 flat) times its
+ *  map's three spreads, deepened in the drifts, the thick share of it in patches (clumps of a few m,
+ *  streaks along the wind, soft ragged edges, all warped so no grid shows) over a thin scatter, thicker on some lawns where the wind blew more; heap how a thick litter's surface faces the sun (1 flat) times its
  *  hollows' shade.
  *  lifeIsRoad: a road, parking or rail fill (MAP_KINDS), where traffic keeps the leaves few. */
 const LITTER_GLSL = `
@@ -82,8 +82,9 @@ float lifeLitterAt(vec2 p, out float heap) {
   vec3 e = -log(max(1.0 - m, 0.004));
   // the wind leaves more on some lawns than others: the blown share wanders over a few hundred metres
   float wide = smoothstep(0.3, 0.75, texture2D(lifeNoise, mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
-  // the crowns' share over a share blown everywhere: 1 - (1 - crowns)(1 - blown)
-  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(4.0, 1.7, 0.7))) * (1.0 - lifeLitter * mix(0.04, 0.2, wide));
+  // blown leaves lie in a thin scatter; only the crowns' share (and the drifts below) gather in thick patches
+  float blown = lifeLitter * mix(0.04, 0.2, wide);
+  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(4.0, 1.7, 0.7)));
   vec2 w = vec2(texture2D(lifeNoise, p / 61.0).r, texture2D(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
   // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
   vec2 v = vec2(texture2D(lifeNoise, mat2(0.8, 0.6, -0.6, 0.8) * p / 13.0 + 0.21).r,
@@ -102,9 +103,9 @@ float lifeLitterAt(vec2 p, out float heap) {
   heap = clamp(1.0 + 14.0 * dot(mat2(0.8, -0.6, 0.6, 0.8) * g, vec2(-0.83, 0.55)), 0.6, 1.35) * mix(0.7, 1.1, smoothstep(0.3, 0.7, clump));
   // the sum rescaled to one layer's spread, so the noise quantiles hold: patches over about a share amt of the ground
   float n = 0.517 + (0.55 * streak + 0.3 * clump + 0.15 * rag - 0.517) / 0.52;
-  float t = mix(0.694, 0.316, amt);
-  float thick = smoothstep(t - 0.03, t + 0.07, n);
-  return clamp(mix(0.04 * lifeLitter + 0.2 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
+  float t = mix(0.83, 0.32, amt); // with no crowns near, the soft edge stays past the noise: no patch
+  float thick = smoothstep(t - 0.1, t + 0.12, n); // soft edges: hard ones read as blotches from above
+  return clamp(mix(0.04 * lifeLitter + blown + 0.2 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
 }`;
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
