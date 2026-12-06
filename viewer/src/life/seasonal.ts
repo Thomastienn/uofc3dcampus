@@ -1,9 +1,9 @@
 // Seasonal scenery: snow ducks by the buildings in winter, beach umbrellas on Bermuda Shorts Day, pumpkins and straw bales by
-// the doors in October and raked leaf piles under the trees once the leaves are down.
+// the doors in October. Raked leaf piles: nature/leaves.ts.
 import * as THREE from "three";
 import type { Stage } from "../stage";
 import { MAP_KINDS } from "../map/ground/osmGround";
-import { bsd, ducksOut, harvest, leafPiles } from "./clock";
+import { bsd, ducksOut, harvest } from "./clock";
 import { lookDate, onClock, onDressed } from "./hooks";
 import { fleet, glbMesh, movers } from "./movers/movers";
 
@@ -41,10 +41,6 @@ const PUMPKINS = BALES.flatMap(([x, z, yaw, dy]) => {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return [[-0.85, 0, 0.3], [0.8, 0, -1.1], [0.15, BALE_TOP, 2]].map(([u, up, turn]) => [x + u * c, z - u * s, yaw + turn, dy + up]);
 });
-/** x, z of raked leaf piles, a couple of metres off a broadleaf tree's trunk (the trees batch, not needle kinds). */
-const LEAF_PILES: [number, number][] = [
-  [-98.8, 47.2], [-124.8, 85.5], [-117.8, 110.2], [-37.8, 95.3], [-138.8, 79.3], [-57.8, -1.8],
-];
 // the model's white stripes take the instance colour: red and white, yellow and red, pink and red
 const CANOPY = [0xffffff, 0xffff4d, 0xff99d9].map((c) => new THREE.Color(c));
 /** x, z of a parked car on Lots 19, 24 and 4 that every level with cars draws (its map/dressing.ts thin is under 0.05): the car
@@ -67,8 +63,6 @@ export function seasonal(st: Stage) {
       at: BALES.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
     { part: "furniture" as const, url: "/models/_props/pumpkin.glb", size: 1, out: harvest,
       at: PUMPKINS.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
-    { part: "furniture" as const, url: "/models/_props/leaf_pile.glb", size: 1, out: leafPiles,
-      at: LEAF_PILES.map(([x, z], i) => [x, st.y(x, z) + GRASS, z, i * 2.4]) },
   ];
   const onRoofs = carRoofs();
   const ims: [THREE.InstancedMesh, (d: Date) => boolean, number][] = [];

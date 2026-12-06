@@ -8,6 +8,7 @@ import { snow } from "./winter/snow";
 import { banks } from "./winter/banks";
 import { plows } from "./winter/plow";
 import { trees } from "./nature/trees";
+import { leaves } from "./nature/leaves";
 import { flags } from "./nature/flags";
 import { water } from "./nature/water";
 import { cloudShadows } from "./light/cloudShadows";
@@ -26,6 +27,7 @@ export function life(st: Stage) {
   grass(st); // after snow: afterNormal puts the latest edit first, so snow lies over the lawns
   banks(st);
   trees(st);
+  leaves(st);
   flags(st);
   water(st);
   cloudShadows(st);
