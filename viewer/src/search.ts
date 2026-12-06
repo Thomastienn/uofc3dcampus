@@ -96,7 +96,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
     for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
-    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
+    // its name says which kind of drinking water, so a category word, not a name: "water" lists every one nearest first,
+    // not the few named "Water fountain" before the bottle refill stations
+    for (const w of amenities?.water ?? []) add(["Drinking water"], [...TAGS.water, words(w.name)], [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
     });
