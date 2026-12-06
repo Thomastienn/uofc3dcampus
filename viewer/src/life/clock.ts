@@ -90,9 +90,11 @@ export const ducksOut = (date: Date) => winter(date) > 0.5;
  *  rule until that date is fed in. */
 export const bsd = (date: Date) => date.getMonth() === 3 && date.getDay() === 5 && date.getDate() >= 8 && date.getDate() <= 14;
 
-/** How bare the deciduous trees are, 0..1: leaves drop early October and come back mid-May. */
+/** How bare the deciduous trees are, 0..1. Fall: aspens start turning mid-September, peak gold about Oct 1, bare by late October
+ *  (Calgary reports put the peak in late September to early October). Spring: leaves come back through May, out by about May 20. */
 export function bare(date: Date) {
-  return Math.min(1, Math.max(0, (115 - fromMidwinter(date)) / 20));
+  const d = fromMidwinter(date), fall = date.getMonth() >= 6;
+  return Math.min(1, Math.max(0, fall ? (135 - d) / 40 : (115 - d) / 20));
 }
 
 export type Season = "winter" | "spring" | "summer" | "fall";
