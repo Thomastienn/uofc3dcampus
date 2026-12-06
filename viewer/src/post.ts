@@ -59,7 +59,8 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   function draw(on: boolean, target: THREE.WebGLRenderTarget | null) {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    if (!on || !able) return;
+    // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
+    if (!on || !able || camera.projectionMatrix.elements[11] !== -1) return;
     camera.layers.disable(NO_AO);
     ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
     camera.layers.enable(NO_AO);

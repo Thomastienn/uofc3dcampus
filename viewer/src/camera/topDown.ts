@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
 import { watchHeading } from "../map/location/heading";
+import { flat, flatten } from "./flat";
 import { ui } from "../ui/store";
 
 const KEY = "campusfinder.topDown";
@@ -14,6 +15,8 @@ const MS = 400;
 const DEG = Math.PI / 180;
 /** Heading up waits this long for a first compass reading before giving up (laptops have none). */
 const NO_COMPASS_MS = 3000;
+/** 2D looks flat (camera/flat.ts) within this of straight down, eased out by here: under 3D's lowest tilt, 10 degrees. */
+const FLAT = 8 * DEG;
 
 /** Shortest turn from angle a to b, radians, in -pi..pi. */
 export const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
@@ -24,7 +27,7 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   const tilt = controls.maxPolarAngle; // 3D: as low as stage.ts lets the camera sink
   /** 3D pitch to go back to from 2D. */
   let tilted = LOOK;
-  const s = new THREE.Spherical(), off = new THREE.Vector3();
+  const s = new THREE.Spherical(), off = new THREE.Vector3(), fwd = new THREE.Vector3();
   let tween: { t0: number; phi: [number, number]; th: [number, number] } | null = null;
   /** Heading up: the azimuth last set from the compass, when the last reading came, and whether to ease to the next. */
   let headingTh = 0, headingAt = 0, easeNext = false;
@@ -114,6 +117,14 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   changed();
 
   return {
+    /** Before each frame: 2D, and easing into or out of it, looks flat near straight down; walk view tilts out of it. */
+    project() {
+      const down = -camera.getWorldDirection(fwd).y, a = Math.min(1, Math.acos(Math.min(1, down)) / FLAT);
+      flat.t = ui.get().topDown || tween ? 1 - a * a * (3 - 2 * a) : 0;
+      if (flat.t) flat.d = (camera.position.y - controls.target.y) / down; // along the view to the target's height
+      camera.updateProjectionMatrix();
+      flatten(camera);
+    },
     /** Where look() puts the camera from the spot it frames: 2D straight above, and 2D or heading up keep the map's turn. */
     offset(size: number) {
       const { topDown: flat, headingUp } = ui.get();
