@@ -22,7 +22,7 @@ How an agent checks the app with `agent-browser`: start a server, open a link st
 | `#cam=x,z,dist,pitch,bearing` | Camera: ground target in world metres (x east, z south), distance m, pitch degrees above horizon (default 52), bearing compass degrees the camera faces (0 north). Applied after `b`/`place`, and live on `hashchange`. In `?dev` the hash follows the camera, so copy a view from the URL. |
 | `?off=shells,labels,trees` | Turns off any layer, label or model switch (`layers`, `labels`, `models` = the whole group) for this load, not saved. A wrong name logs the valid ones. |
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
-| `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: `viewer/AGENTS.md`. |
+| `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: `viewer/CLAUDE.md`. |
 | `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
 | `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also `set viewport 390 844`. |
 | `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
