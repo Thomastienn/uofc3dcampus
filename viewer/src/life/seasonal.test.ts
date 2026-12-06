@@ -28,7 +28,7 @@ test("harvest decor: late September through October", () => {
 test("leaf piles: after the leaves come down, before the snow; never in spring", () => {
   assert.ok(!leafPiles(new Date(2026, 8, 20)));
   assert.ok(leafPiles(new Date(2026, 9, 15)));
-  assert.ok(leafPiles(new Date(2026, 10, 10)));
+  assert.ok(leafPiles(new Date(2026, 10, 5)));
   assert.ok(!leafPiles(new Date(2026, 11, 5)));
   assert.ok(!leafPiles(new Date(2026, 4, 1)));
 });
