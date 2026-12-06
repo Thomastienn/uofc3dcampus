@@ -16,3 +16,4 @@
 - Prefer to use subagents to keep each context window of each agent low, around under 200k tokens, if the orchestrator can do it and not many independent task that not related to each other, then that orchestrator can handle it. Limit the resource so our RAM doesnt exceed 90% so my IO still working. If stopping midway for some reason, pls save progress so we didnt waste all the time and resource for nothing
 - /?dev mode has all the features that a normal would, it only contains extra debug info and easy tooling for devs, not just some feature exists on dev mode but not on normal mode even though that feature is not a dev feature. Also /?dev mode must have all the features that a normal mode would so we can debug and test it out like just a normal user would
 - Always use code as the source of truth, not the docs or comments, it could be in a stale state, don't trust it blindly
+- Working in `viewer/`: read `viewer/AGENTS.md` first.
