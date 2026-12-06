@@ -84,20 +84,20 @@ float lifeLitterAt(vec2 p, out float heap) {
   // back to gain x crown share (leafmap.ts stores 1 - e^-that); a crown's leaves laid flat cover a few times its ground
   vec3 e = -log(max(1.0 - m, 0.004));
   // the wind leaves more on some lawns than others: the blown share wanders over a few hundred metres
-  float wide = smoothstep(0.3, 0.75, texture2D(lifeNoise, mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
+  float wide = smoothstep(0.3, 0.75, lifeN(mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
   // blown leaves lie in a thin scatter; only the crowns' share (and the drifts below) gather in thick patches
   float blown = lifeLitter * mix(0.04, 0.2, wide);
   float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(4.0, 1.7, 0.7)));
-  vec2 w = vec2(texture2D(lifeNoise, p / 61.0).r, texture2D(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
+  vec2 w = vec2(lifeN(p / 61.0).r, lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
   // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
-  vec2 v = vec2(texture2D(lifeNoise, mat2(0.8, 0.6, -0.6, 0.8) * p / 13.0 + 0.21).r,
-                texture2D(lifeNoise, mat2(0.6, 0.8, -0.8, 0.6) * p / 17.0 + 0.63).r) - 0.5;
+  vec2 v = vec2(lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 13.0 + 0.21).r,
+                lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 17.0 + 0.63).r) - 0.5;
   vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p, q2 = mat2(0.99, -0.14, 0.14, 0.99) * q; // along the westerly, across it; a gust off it
-  float streak = 0.6 * texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w + 0.8 * v).r
-    + 0.4 * texture2D(lifeNoise, vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).r;
+  float streak = 0.6 * lifeN(vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w + 0.8 * v).r
+    + 0.4 * lifeN(vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).r;
   vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w + 0.6 * v;
-  float clump = texture2D(lifeNoise, c).r;
-  float rag = texture2D(lifeNoise, mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
+  float clump = lifeN(c).r;
+  float rag = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
   float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
   // the leaves blown off the paths, in a windrow along each edge (swept.ts), as many as fell near it
