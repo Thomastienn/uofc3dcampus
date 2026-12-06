@@ -74,7 +74,7 @@ export function trees(st: Stage) {
       afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
-        float n = texture2D(lifeNoise, vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
+        float n = lifeN(vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
         // broadleaf through the fall: gold, then shedding leaf by leaf (fruit with the leaves) down to bare limbs
         // each tree keeps its own days: some still green while their neighbours are full gold; the late turners shed last
         float late = fract(vTreeSeed * 13.7);
@@ -96,7 +96,7 @@ export function trees(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.43, 0.62, 0.08) * clamp(lum * 3.5, 0.85, 1.2), lifeFresh * 0.8 * (1.0 - needle) * (1.0 - fruit));
         // late May: crabapples rose pink (#eea0bc), chokecherries white racemes, in clusters over the crown; crabapple fruit sits where its flowers do
         if (lifeBlossom > 0.0 && vTreeBloom > 0.5) {
-          float b = texture2D(lifeNoise, vTreeP.xz * 0.9 + vTreeP.y * 0.7 + vTreeSeed * 5.0).r;
+          float b = lifeN(vTreeP.xz * 0.9 + vTreeP.y * 0.7 + vTreeSeed * 5.0).r;
           float T = mix(${noiseAt(0.99)}, ${noiseAt(0.35)}, lifeBlossom); // the top 65% of b at full bloom
           float f = max(fruit, smoothstep(T - 0.02, T + 0.02, b));
           vec3 petal = vTreeBloom < 1.5 ? vec3(0.85, 0.36, 0.49) : vec3(0.92, 0.91, 0.84);

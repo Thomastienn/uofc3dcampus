@@ -1,5 +1,6 @@
 // Building exterior models (.glb, Draco, EXT_texture_webp), placed on their OSM footprint.
 import type * as THREE from "three";
+import { ShaderChunk } from "three";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
@@ -9,7 +10,8 @@ import { searchable } from "../map/places/poi";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
-import { surface } from "../life/hooks";
+import { patch, surface } from "../life/hooks";
+import { fragDecl, world } from "../life/glsl";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { materialKey, modelPosition } from "./model";
@@ -40,9 +42,49 @@ loader.register((parser) => {
   };
 });
 
-/** Materials given reflectSky and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
+/** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so
+ *  a 1-6 m tile does not repeat across a roof or wall. Brick, panels, ribs, boards and paving keep their real coursing. */
+const NOISY = /^cf_(roof_(gravel|green|white|grey|black)|aggregate|precast_cream|concrete_grey|stucco)$/;
+/** Trim sheet (models/_shared/TRIM.md): a planar roof stretches its roof_membrane or roof_gravel strip across the whole roof, so
+ *  the strip's noise turns into streaks. Up-facing faces on those rows get the strip's mean colour (linear) under world-space noise. */
+const TRIM_ROOF = `
+vec4 cfTrim(sampler2D t, vec2 uv) {
+  vec4 c = texture2D(t, uv);
+  float n = 1.0 + 0.25 * (lifeN(vLifeW.xz / 6.0).r - 0.51) + 0.2 * (lifeN(vLifeW.xz / 0.5).r - 0.51);
+  vec3 f = cross(dFdx(vLifeW), dFdy(vLifeW));
+  if (abs(f.y) < 0.9 * length(f)) return c;
+  if (uv.y > 0.3828 && uv.y < 0.4141) return vec4(vec3(0.631, 0.644, 0.644) * n, c.a);
+  if (uv.y > 0.9844) return vec4(vec3(0.287, 0.27, 0.238) * n, c.a);
+  return c;
+}`;
+
+const MAP = "texture2D( map, vMapUv )";
+const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map, vMapUv )`);
+// the include stays behind as a comment line: life/glsl.ts afterNormal adds its code after that text
+const normalRead = ShaderChunk.normal_fragment_maps.replaceAll("texture2D( normalMap, vNormalMapUv )", "lifeTex( normalMap, vNormalMapUv )") +
+  "\n// #include <normal_fragment_maps>";
+
+/** Break the visible tiling of m's texture, if it is one of the materials above. */
+function noTile(m: THREE.Material) {
+  if (NOISY.test(m.name))
+    patch(m, "noTile", (s) => {
+      world(s);
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <map_fragment>", mapRead("lifeTex"))
+        .replace("#include <normal_fragment_maps>", normalRead);
+    });
+  else if (m.name === "facade_trim")
+    patch(m, "trimRoof", (s) => {
+      world(s);
+      fragDecl(s, TRIM_ROOF);
+      s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead("cfTrim"));
+    });
+  return m;
+}
+
+/** Materials given reflectSky, noTile and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
 const ready = new WeakSet<THREE.Material>();
-const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(reflectSky(m)));
+const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(noTile(reflectSky(m))));
 
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {

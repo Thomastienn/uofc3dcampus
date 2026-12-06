@@ -25,7 +25,7 @@ export function water(st: Stage) {
           vec2 g = vec2(0.92, 0.39) * cos(dot(p, vec2(0.92, 0.39)) * 0.8 - t * 1.1) * (1.0 - smoothstep(1.0, 3.0, px))
             + (vec2(0.6, -0.8) * cos(dot(p, vec2(0.6, -0.8)) * 1.8 - t * 1.7) * 0.6
             + vec2(-0.2, 0.98) * cos(dot(p, vec2(-0.2, 0.98)) * 3.1 - t * 2.3) * 0.4) * (1.0 - smoothstep(0.3, 0.9, px));
-          g *= 0.4 + texture2D(lifeNoise, p / 60.0 + t * 0.003).r; // calmer and choppier stretches
+          g *= 0.4 + lifeN(p / 60.0 + t * 0.003).r; // calmer and choppier stretches
           normal = normalize(mix(normal, (viewMatrix * vec4(normalize(vec3(-0.15 * g.x, 1.0, -0.15 * g.y)), 0.0)).xyz, lifeWet));
           diffuseColor.rgb *= mix(1.0, 0.72 + 0.28 * (1.0 - abs(dot(normal, normalize(vViewPosition)))), lifeWet);
         }

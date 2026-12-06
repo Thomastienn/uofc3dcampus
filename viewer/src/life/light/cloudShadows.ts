@@ -24,7 +24,7 @@ export function cloudShadows(st: Stage) {
         // share of the sun a cloud takes at world point p, sun toward s (world): the noise cast down along the sun, ~800 m tile, 25% cover
         float lifeCloudAt(vec3 p, vec3 s) {
           vec2 q = p.xz - s.xz * p.y / max(s.y, 0.2) + lifeCloudOff;
-          return lifeCloud * smoothstep(${noiseAt(0.72)}, ${noiseAt(0.78)}, texture2D(lifeNoise, q / 800.0).r);
+          return lifeCloud * smoothstep(${noiseAt(0.72)}, ${noiseAt(0.78)}, lifeN(q / 800.0).r);
         }
         // every directional light passes through the clouds: wraps three's getter, so it chains with any other material edit
         void lifeDirInfo(const in DirectionalLight l, out IncidentLight d) {

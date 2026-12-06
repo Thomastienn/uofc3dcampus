@@ -3,39 +3,31 @@
 import * as THREE from "three";
 import { PAVING_GLSL, PAVING_UNIFORM } from "./map/ground/paving";
 import { surface } from "./life/hooks";
+import { world } from "./life/glsl";
 
 const lit: THREE.Material[] = [];
 let on = false;
 /** Unlit ground's light colour: white by day; life/light/daylight.ts dims and tints it with the time of day, as lights do the lit ground. */
 export const groundTint = { value: new THREE.Color(1, 1, 1) };
 
-// tiling value noise, sampled at two scales below (blobs ~6 m and ~0.6 m) so its repeat does not show
-const N = 64;
-const grain = new THREE.DataTexture(Uint8Array.from({ length: N * N }, () => Math.random() * 255), N, N, THREE.RedFormat);
-grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
-grain.magFilter = THREE.LinearFilter;
-grain.minFilter = THREE.LinearMipmapLinearFilter;
-grain.generateMipmaps = true;
-grain.needsUpdate = true;
-
 /** A Lambert material that is lit (and grained) only while lightGround(true). */
 export function litGround(params: THREE.MeshLambertMaterialParameters) {
   const m = new THREE.MeshLambertMaterial(params);
   m.onBeforeCompile = (s) => {
-    s.uniforms.grain = { value: grain };
     s.uniforms.pav = { value: PAVING_UNIFORM };
     s.uniforms.cfGroundTint = groundTint;
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vXZ;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vXZ;\nuniform sampler2D grain;\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
+      .replace("#include <common>", `#include <common>\nvarying vec2 vXZ;\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         ${PAVING_GLSL.body}
         #ifdef LIT
-          diffuseColor.rgb *= 0.93 + 0.14 * (0.6 * texture2D(grain, vXZ / 400.0).r + 0.4 * texture2D(grain, vXZ / 40.0).r);
+          diffuseColor.rgb *= 1.0 + 0.4 * (0.6 * lifeN(vXZ / 40.0).r + 0.4 * lifeN(vXZ / 4.0).r - 0.51); // blobs ~1-10 m and ~0.1-1 m
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
+    world(s); // after the edits above, so lifeBase still comes before the grain
   };
   m.defines = { GROUND: "" }; // GROUND on every level (snow.ts plows by it), LIT on high only
   if (on) m.defines.LIT = "";
