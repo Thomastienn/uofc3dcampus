@@ -1,6 +1,7 @@
 // Where the fall leaves lie, from the broadleaf crowns alone (pure; leaves.ts uploads it): each crown's leaves blown downwind of the
 // westerlies and spread over three distances, so the ground under a grove fills in, a lone tree keeps a thicker patch near it, and
 // leaves thin out between the groves without stopping at a line; and where the raked piles go.
+import type { Swept } from "./swept.ts";
 
 export type Crown = { x: number; z: number; r: number };
 /** Downwind of a westerly, x east, z south (trees.ts sway). */
@@ -83,7 +84,7 @@ const STEP = 4;
  *  grove spreads; the far one lies thin) and in the drifts (s), on a 4 m grid, the spots nearest the main campus's middle (the origin)
  *  first until max. The thicker the more and the bigger: wide mounds of two or three on the thickest, long windrows along the
  *  walls in the drifts. None in a building or on a trunk. */
-export function pileSpots(trees: Crown[], m: LeafMap | undefined, s: Shelter | undefined, max: number) {
+export function pileSpots(trees: Crown[], m: LeafMap | undefined, s: Shelter | undefined, max: number, e?: Swept) {
   const key = (x: number, z: number) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`, trunks = new Map<string, Crown[]>();
   for (const t of trees) trunks.get(key(t.x, t.z))?.push(t) ?? trunks.set(key(t.x, t.z), [t]);
   const clear = (x: number, z: number, r: number) => {
@@ -100,11 +101,12 @@ export function pileSpots(trees: Crown[], m: LeafMap | undefined, s: Shelter | u
     [1, 0.5].forEach((g, c) => (e -= g * Math.log(Math.max(1 - m!.data[k * 4 + c] / 255, 0.004))));
     return 1 - Math.exp(-e);
   };
+  // the walls' drifts, or the windrow along a path, as deep as the leaves that fell near it
   const drift = (x: number, z: number) => {
-    const k = s ? at(s, x, z) : -1;
-    return k < 0 ? 0 : s!.drift[k] / 255;
+    const k = s ? at(s, x, z) : -1, j = e ? at(e, x, z) : -1;
+    return Math.max(k < 0 ? 0 : s!.drift[k] / 255, j < 0 ? 0 : (e!.data[j] / 255) * Math.min(1, 0.2 + 2 * amt(x, z)));
   };
-  const boxes = [m, s].filter((b) => b) as { x0: number; z0: number; cell: number; w: number; h: number }[];
+  const boxes = [m, s, e].filter((b) => b) as { x0: number; z0: number; cell: number; w: number; h: number }[];
   if (!boxes.length) return [];
   const x0 = Math.min(...boxes.map((b) => b.x0)), z0 = Math.min(...boxes.map((b) => b.z0));
   const x1 = Math.max(...boxes.map((b) => b.x0 + b.w * b.cell)), z1 = Math.max(...boxes.map((b) => b.z0 + b.h * b.cell));

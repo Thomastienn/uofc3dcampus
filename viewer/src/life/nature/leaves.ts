@@ -1,6 +1,6 @@
 // Fallen leaves through the fall, on every level but very low: the map of where the broadleaf crowns drop theirs (leafmap.ts),
 // which the ground (litter.ts) and the falling leaves (falling.ts) read, the drifts round the buildings (shelter.ts), and leaf
-// piles (models/_props/props_leaves.py) where those two lie thick.
+// the windrows swept off the paths (swept.ts) and piles (models/_props/props_leaves.py) where those lie thick.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
@@ -8,9 +8,11 @@ import { MAP_KINDS } from "../../map/ground/osmGround";
 import { LEVELS } from "../../quality";
 import { leafPiles } from "../clock";
 import { lookDate, onBuilt, onClock, onDressed, patch } from "../hooks";
+import { mapLines } from "../movers/lines";
 import { fleet, glbMesh, movers } from "../movers/movers";
 import { type Crown, type LeafMap, leafMap, pileSpots, type Shelter } from "./leafmap";
 import { shelter } from "./shelter";
+import { type Swept, swept } from "./swept";
 
 const blank = () => Object.assign(new THREE.DataTexture(new Uint8Array(4), 1, 1), { needsUpdate: true });
 /** The leaf map (leafmap.ts: r, g, b the near, grove and far spreads, 0..1) over a box of the campus (min x, min z, 1 / width,
@@ -18,6 +20,8 @@ const blank = () => Object.assign(new THREE.DataTexture(new Uint8Array(4), 1, 1)
 export const leafMapU = { value: blank() }, leafBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
 /** The drifts round the buildings (shelter.ts: r 0..1) over their box, the same way. */
 export const driftMapU = { value: blank() }, driftBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
+/** The windrows along the paths (swept.ts: r 0..1) over their box, the same way. */
+export const sweptMapU = { value: blank() }, sweptBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
 /** m from the main campus's middle (the world origin) the leaves reach: 2.5 m texels. shortcut: the other campuses and the
  *  city trees farther out get none; tile the map if they need them. */
 const REACH = 1500;
@@ -54,7 +58,7 @@ function upload(u: { value: THREE.DataTexture }, box: THREE.Vector4, g: { x0: nu
 
 export function leaves(st: Stage) {
   const ims: THREE.InstancedMesh[] = [];
-  let piles: number[][] = [], trees: Crown[] = [], map: LeafMap | undefined, walls: Shelter | undefined, built = false;
+  let piles: number[][] = [], trees: Crown[] = [], map: LeafMap | undefined, walls: Shelter | undefined, edges: Swept | undefined, built = false, sweeping = false;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const show = () => {
     const on = leafPiles(lookDate());
@@ -67,7 +71,7 @@ export function leaves(st: Stage) {
     ims.forEach((im) => (im.instanceMatrix.needsUpdate = true));
     st.redraw();
   };
-  const place = () => ((piles = pileSpots(trees, map, walls, MAX_PILES)), show());
+  const place = () => ((piles = pileSpots(trees, map, walls, MAX_PILES, edges)), show());
   onDressed((url, [b]) => {
     if (url !== "/models/_trees/batch.glb") return;
     trees = broadleaf(b as THREE.BatchedMesh).filter((t) => Math.max(Math.abs(t.x), Math.abs(t.z)) < REACH);
@@ -82,8 +86,19 @@ export function leaves(st: Stage) {
     place();
   };
   onBuilt(() => ((built = true), drift()));
-  st.onLevel(drift);
-  onClock(drift);
+  // the paths' windrows once, the same way
+  const sweep = () => {
+    if (sweeping || !LEVELS[st.level()].scenery || lookDate().getMonth() < 6) return;
+    sweeping = true;
+    void mapLines.then(({ paths }) => {
+      if (!(edges = swept(paths ?? []))) return;
+      upload(sweptMapU, sweptBoxU.value, edges, edges.data, THREE.RedFormat);
+      // mipmapped: a 1 m band, sampled from afar, would break into dashes
+      Object.assign(sweptMapU.value, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
+      place();
+    });
+  };
+  for (const f of [drift, sweep]) f(), st.onLevel(f), onClock(f);
   const g = movers(st, "furniture", () => {});
   // thousands: the middle tier (228 triangles) even on high, the lightest on low. shortcut: the tier of the level at load, kept
   // after a level change; swap them in a tier swap if it shows

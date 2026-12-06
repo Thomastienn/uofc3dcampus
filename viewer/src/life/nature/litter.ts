@@ -1,6 +1,7 @@
-// Fallen leaves on the ground through the fall, on every level but very low: blown over all of it (lawns, paths, plazas; roads
+// Fallen leaves on the ground through the fall, on every level but very low: blown over all of it (lawns; paths and plazas swept, roads
 // lighter, water none) and the up-facing tops of the street furniture, thickening where broadleaf crowns stand near
-// (leafmap.ts: spread downwind over 3-30 m) and drifting against the buildings (shelter.ts), in clumps and wind streaks, drawn
+// (leafmap.ts: spread downwind over 3-30 m), drifting against the buildings (shelter.ts) and swept off the paths into windrows
+// along their edges (swept.ts), in clumps and wind streaks, drawn
 // leaf by leaf up close; thick litter heaped, its lower leaves and gaps in shade. Over the lawns (grass.ts)
 // and the snow (it thins out as the snow comes: only the season's last flurries lie on it).
 import type * as THREE from "three";
@@ -11,7 +12,7 @@ import { bare, winter } from "../clock";
 import { fragDecl, world } from "../glsl";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { autumn, GROUND_GLSL, toLinear } from "./kinds";
-import { driftBoxU, driftMapU, leafBoxU, leafMapU } from "./leaves";
+import { driftBoxU, driftMapU, leafBoxU, leafMapU, sweptBoxU, sweptMapU } from "./leaves";
 
 /** How much of the season's leaves lie 0..1. */
 const litterU = { value: 0 };
@@ -72,6 +73,8 @@ uniform sampler2D lifeLeafMap;
 uniform vec4 lifeLeafBox;
 uniform sampler2D lifeDrift;
 uniform vec4 lifeDriftBox;
+uniform sampler2D lifeSwept;
+uniform vec4 lifeSweptBox;
 float lifeIsRoad(vec3 c) {
   return step(min(min(distance(c, vec3(${lin(MAP_KINDS.road.color)})), distance(c, vec3(${lin(MAP_KINDS.parking.color)}))),
     distance(c, vec3(${lin(MAP_KINDS.rail.color)}))), 0.01);
@@ -97,6 +100,10 @@ float lifeLitterAt(vec2 p, out float heap) {
   float rag = texture2D(lifeNoise, mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
   float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
+  // the leaves blown off the paths, in a windrow along each edge (swept.ts), as many as fell near it
+  vec2 sw = (p - lifeSweptBox.xy) * lifeSweptBox.zw;
+  float edge = texture2D(lifeSwept, sw).r * step(0.0, min(sw.x, sw.y)) * step(max(sw.x, sw.y), 1.0);
+  drift = max(drift, edge * min(1.0, 0.2 + 2.0 * amt));
   amt = 1.0 - (1.0 - amt) * (1.0 - lifeLitter * drift * (0.6 + 0.8 * rag));
   // the clumps' tops a little brighter than their thin parts; no slope shading, the noise's slopes read as swirls of mud
   heap = mix(0.85, 1.05, smoothstep(0.3, 0.7, clump));
@@ -109,7 +116,7 @@ float lifeLitterAt(vec2 p, out float heap) {
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU });
+  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU, lifeSwept: sweptMapU, lifeSweptBox: sweptBoxU });
   fragDecl(s, GROUND_GLSL, LITTER_GLSL, LEAVES_GLSL);
   // after the lawns and the snow (both right after the normal), before lighting
   s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#if defined( GROUND ) || defined( LIFE_LITTER )
@@ -117,7 +124,8 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
       float heap, cover = lifeLitterAt(vLifeW.xz, heap);
       #ifdef GROUND
         // shortcut: no drift along the kerbs, the road fills know no edge; give the map a kerb distance if it shows
-        cover *= (1.0 - lifeIsWater(lifeBase)) * mix(mix(0.6, 0.3, lifeIsRoad(lifeBase)), 1.0, lifeIsSoft(lifeBase));
+        // paths and plazas swept, a few strays left; roads kept fairly clear by the traffic
+        cover *= (1.0 - lifeIsWater(lifeBase)) * mix(mix(0.12, 0.3, lifeIsRoad(lifeBase)), 1.0, lifeIsSoft(lifeBase));
       #else
         cover *= 0.7 * smoothstep(0.75, 0.9, inverseTransformDirection(normal, viewMatrix).y);
       #endif
