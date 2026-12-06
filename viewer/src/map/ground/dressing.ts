@@ -27,6 +27,8 @@ const SINK = -0.5;
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
 /** 0..1 per spot: a copy draws at a level while this is under the level's share (LEVELS), so a lower level shows a subset of a higher one. */
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
+/** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
+const BLOOM = ["crabapple", "schubert_chokecherry"];
 
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. `add`: the places search finds. */
@@ -171,6 +173,9 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
       new Uint8Array(geo.attributes.position.count).fill(kinds[k].group === "c" && kinds[k].kind !== "siberian_larch" ? 1 : 0), 1))));
+    // and flowers these in late May: crabapple pink (1), chokecherry white (2)
+    got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeBloom", new THREE.BufferAttribute(
+      new Uint8Array(geo.attributes.position.count).fill(BLOOM.indexOf(kinds[k].kind) + 1), 1))));
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, shown.map(({ x, z, h, want }) => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;

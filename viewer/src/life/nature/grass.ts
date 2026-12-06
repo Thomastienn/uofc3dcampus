@@ -1,9 +1,10 @@
 // Lawns on every level but very low: the soft map fills (grass, woods, pitches, the land) turn from flat legend pastel to grass,
 // lush and dry patches over tens of metres, clumps over a few, blades underfoot; straw while the season is snowy, drying through
-// the fall with fallen leaves under the broadleaf crowns (leaves.ts). Snow (snow.ts) lies over it.
+// the fall with fallen leaves under the broadleaf crowns (leaves.ts), greening through the spring with dandelions in late May.
+// Snow (snow.ts) lies over it. The roads and paths carry the winter's sanding gravel till the spring sweep.
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
-import { bare, winter } from "../clock";
+import { bare, dandelions, greenUp, grit, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { autumn, GROUND_GLSL } from "./kinds";
@@ -12,6 +13,8 @@ import { LEAVES_GLSL, leafBoxU, leafMapU } from "./leaves";
 /** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter); fallen
  *  leaves on it 0..1. */
 const grassU = { value: 0 }, greenU = { value: 1 }, litterU = { value: 0 };
+/** Dandelions in flower 0..1; sanding gravel on the paving 0..1. */
+const flowersU = { value: 0 }, gritU = { value: 0 };
 /** How far the lawns dry out while the trees are bare: Calgary's go tan in fall and stay so till May; watered campus lawns hold some green. */
 const DRY = 0.7;
 
@@ -19,7 +22,10 @@ export function grass(st: Stage) {
   const set = () => {
     grassU.value = LEVELS[st.level()].scenery ? 1 : 0;
     const d = lookDate();
-    greenU.value = 1 - Math.max(winter(d), DRY * bare(d));
+    // spring greens on its own clock, ahead of the trees; the fall dries with them
+    greenU.value = 1 - Math.max(winter(d), d.getMonth() < 6 ? 1 - greenUp(d) : DRY * bare(d));
+    flowersU.value = dandelions(d);
+    gritU.value = grit(d);
     litterU.value = d.getMonth() >= 6 ? autumn(bare(d)).drop : 0; // fall only: spring's lawns had the winter to rot them
     st.redraw();
   };
@@ -28,8 +34,8 @@ export function grass(st: Stage) {
   onClock(set);
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
-    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU });
-    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeLitter;", "uniform sampler2D lifeLeafMap;\nuniform vec4 lifeLeafBox;", GROUND_GLSL, LEAVES_GLSL);
+    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeLitter: litterU, lifeFlowers: flowersU, lifeGrit: gritU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU });
+    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeLitter;", "uniform float lifeFlowers, lifeGrit;", "uniform sampler2D lifeLeafMap;\nuniform vec4 lifeLeafBox;", GROUND_GLSL, LEAVES_GLSL);
     afterNormal(s, `#ifdef GROUND
     if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
@@ -50,8 +56,19 @@ export function grass(st: Stage) {
         vec4 lf = lifeLeaves(p, cover);
         c = mix(c, lf.rgb, lf.a);
       }
+      if (lifeFlowers > 0.0) {
+        // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
+        // two small tiles at odd angles and sizes, so neither's repeat shows; heads ~0.1 m, a yellow haze from afar
+        float h = 0.5 * (texture2D(lifeNoise, mat2(0.28, 0.96, -0.96, 0.28) * p / 2.1).r + texture2D(lifeNoise, mat2(0.8, -0.6, 0.6, 0.8) * p / 3.3 + 0.41).r);
+        c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
+      }
       // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
       diffuseColor.rgb = mix(diffuseColor.rgb, c * (lifeBase.g / 0.69), lifeGrass);
+    } else if (lifeGrass * lifeGrit > 0.0 && lifeIsWater(lifeBase) < 0.5) {
+      // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
+      vec2 p = vLifeW.xz;
+      float g = texture2D(lifeNoise, p / 9.7).r * 0.6 + texture2D(lifeNoise, mat2(0.6, 0.8, -0.8, 0.6) * p / 3.1).r * 0.4;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.6 * smoothstep(0.42, 0.6, g));
     }
     #endif`);
   }));
