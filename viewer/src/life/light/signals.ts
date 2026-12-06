@@ -12,7 +12,7 @@ import { AMBER, CYCLE, GREEN, junctions } from "./junctions.ts";
 const WALK = 7, FLASH = 15;
 const MAX = 64; // shortcut: junctions past 64 take the nearest kept one's offset; raise MAX (and the uniform array) if the map grows
 
-/** The junctions the lenses run on, for the cars to stop at (movers/traffic.ts); n counts the changes. */
+/** The junctions the lenses run on, for the cars to stop at (movers/cars/traffic.ts); n counts the changes. */
 export const lights = { js: [] as number[][], n: 0 };
 const timeU = { value: 0 }, countU = { value: 0 };
 const juncU = { value: Array.from({ length: MAX }, () => new THREE.Vector3()) };

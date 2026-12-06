@@ -1,13 +1,16 @@
-// Cars driving the road graph (graph.ts) for traffic.ts: each holds its speed, slowing for turns, for the car ahead and for red
-// and amber at the signal junctions, on the same clock the lights show (light/signals.ts). Pure (no three.js).
-import { AMBER, CYCLE, GREEN } from "../light/junctions.ts";
-import { base, BUSY, pickNext, SPEED, type Graph } from "./graph.ts";
-import { sample, type Path } from "./path.ts";
+// Cars driving the road graph (graph.ts) for traffic.ts: each on a trip to a lot or out at the map's edge (route.ts), holding its
+// speed, slowing for turns, for the car ahead and for red and amber at the signal junctions, on the same clock the lights show
+// (light/signals.ts), and signalling its turns. Pure (no three.js).
+import { AMBER, CYCLE, GREEN } from "../../light/junctions.ts";
+import { base, BUSY, ends, SPEED, type Graph } from "./graph.ts";
+import { sample } from "../path.ts";
+import { pickDest, pickLot, route, side } from "./route.ts";
 
 /** One car: its edge (-1: off the map, parked), the one it turns onto next and the one it came off (-1: none), m along its edge, speed m/s, lane pick, rank against
  *  the rush level, s stood still for a crossing car and s left of driving through crossing cars (a jam breaker), s stood still behind any car; x, z, dx, dz: its pose;
- *  pace, pull: its driver's share of a road's top speed and of ACCEL (1: the norm). */
-export interface Car { e: number; n: number; p: number; s: number; v: number; lane: number; rank: number; wait: number; ghost: number; still: number; x: number; z: number; dx: number; dz: number; pace: number; pull: number }
+ *  pace, pull: its driver's share of a road's top speed and of ACCEL (1: the norm); dest: where its trip ends (g.dests, -1: none);
+ *  blink: its turn signal (-1 left, 0 off, 1 right); brake: its brake lights (0 off, 1 on). */
+export interface Car { e: number; n: number; p: number; s: number; v: number; lane: number; rank: number; wait: number; ghost: number; still: number; x: number; z: number; dx: number; dz: number; pace: number; pull: number; dest: number; blink: number; brake: number }
 
 const ACCEL = 2.5, BRAKE = 3, HARD = 7; // m/s²: pulling away, braking as planned, the most a car brakes to stop for an amber
 const LOOK = 90, AHEAD = 28, CELL = 24; // m: how far down its road a car looks; for a car in front; the search grid
@@ -16,9 +19,12 @@ const GAP = 7, CLOSE = 4, LANE = 1.6, SIDE = 0.5; // m: front to front when stop
 // m either side of a car its pose averages its line over, and the points it takes: bends, turns and lane shifts round off over 2 W
 const W = 10, TAPS = 9;
 // s: stood still this long for a crossing car (a jam at a junction), a car drives through them for PUSH s; held up by cars QUIT s
-// (a red light's queue moves every cycle), it leaves the road and comes back in at the map's edge
+// (a red light's queue moves every cycle), it leaves the road and comes back on a new trip
 const STUCK = 10, PUSH = 3, QUIT = 45;
 const DRIFT = 0.05; // share a driver's cruise speed wanders by, over half a minute or so, so no car holds one speed
+// m/s a car parks at (and pulls out of a lot at); m it pulls over to the right doing it, over the last PULL m
+const PARK = 1.5, OUT = 3, KERB = 1.2, PULL = 15;
+const SIGNAL = 30, SIGNAL_T = 3, PAST = 10; // m or s at its speed before a turn a driver signals; m into the new road it stops
 
 /** 0 green, 1 amber, 2 red for traffic on a junction with clock offset off at t s; ns: on the north-south heads (signals.ts vert). */
 export function light(t: number, off: number, ns: boolean) {
@@ -27,14 +33,9 @@ export function light(t: number, off: number, ns: boolean) {
 }
 
 const o = [0, 0, 0, 0];
-// worked out once, not per car per frame: a road kind's top speed, and a line's direction at its two ends ([dx, dz] in, then out)
-const tops: Record<string, number> = {}, ends = new WeakMap<Path, number[]>();
+// worked out once, not per car per frame: a road kind's top speed
+const tops: Record<string, number> = {};
 const topOf = (hw: string) => (tops[hw] ??= SPEED[base(hw)]);
-function end(p: Path) {
-  let d = ends.get(p);
-  if (!d) ends.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
-  return d;
-}
 /** The search grid over a graph's roads: per cell the first and last car in it (their index, -1: none), each car linking to the next
  *  in its cell, in the order they were put. Flat arrays: finding the cars round a point is most of a frame's work here. */
 interface Cells { x0: number; z0: number; w: number; h: number; head: Int32Array; tail: Int32Array }
@@ -85,7 +86,7 @@ function pose(g: Graph, c: Car) {
 const reach = (v: number, d: number) => Math.sqrt(v * v + 2 * BRAKE * Math.max(0, d));
 
 /** Moves the cars on by dt s at clock t: js the signal junctions ([x, z, offset, r]), level the rush level (cars ranked under it drive,
- *  joining at the map's edge; the rest finish their trip there), rnd a [0, 1) source for turns and entries. */
+ *  starting trips at a lot or the map's edge; the rest finish theirs and stay parked), rnd a [0, 1) source for turns and entries. */
 export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: number, level: number, rnd = Math.random) {
   const { x0, z0, w, h, head, tail } = cells(g);
   head.fill(-1);
@@ -111,7 +112,9 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
       if (c.rank < level && enter(g, c, near, rnd)) put(i); // in the grid now, so a second car waits its turn
       continue;
     }
-    const E = g.edges[c.e];
+    const E = g.edges[c.e], D = g.dests[c.dest];
+    // a trip to a lot: the point on this edge it parks at, ahead (-1: none)
+    const park = D?.lot ? D.at.find((a) => a.e === c.e && a.s >= c.s - 1)?.s ?? -1 : -1;
     const cruise = topOf(E.hw) * c.pace * (1 + DRIFT * Math.sin(t * (0.15 + 0.1 * c.pull) + c.rank * 40));
     let top = cruise, cross = false, held = false;
     // down its road: stop lines (a car too near to stop for an amber goes on), the turn onto the next edge
@@ -122,9 +125,10 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
         top = Math.min(top, reach(0, d - 1));
       }
       if (k || c.n < 0) continue;
-      const out = end(E.p), into = end(g.edges[c.n].p), cos = out[2] * into[0] + out[3] * into[1];
+      const out = ends(E.p), into = ends(g.edges[c.n].p), cos = out[2] * into[0] + out[3] * into[1];
       if (cos < 0.95) top = Math.min(top, reach(4 + 9 * Math.max(0, cos) ** 2, E.p.len - c.s));
     }
+    if (park >= 0) top = Math.min(top, reach(PARK, park - c.s));
     // the car in front in its lane; two cars that both see the other in front (crossing, merging): the higher rank goes first
     c.ghost -= dt;
     for (const b of near(c.x + c.dx * AHEAD / 2, c.z + c.dz * AHEAD / 2)) {
@@ -158,22 +162,38 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
     // pulls away hardest from a stop, easing off as it nears its cruise speed (the free-road term of the intelligent driver model)
     c.v = Math.min(top, c.v + ACCEL * c.pull * Math.max(0.1, 1 - (c.v / cruise) ** 4) * dt);
     c.s += c.v * dt;
+    if (park >= 0 && c.s >= park - 0.5) {
+      c.e = -1;
+      continue;
+    }
     for (let hops = 0; c.e >= 0 && c.s > g.edges[c.e].p.len && hops < 8; hops++) {
       c.s -= g.edges[c.e].p.len;
-      (c.p = c.e), (c.e = c.n), (c.n = c.e < 0 ? -1 : pickNext(g, c.e, rnd()));
+      (c.p = c.e), (c.e = c.n), (c.n = c.e < 0 ? -1 : route(g, c, c.e, rnd()));
     }
-    if (c.e >= 0) pose(g, c);
+    if (c.e < 0) continue;
+    pose(g, c);
+    // signals: the turn ahead from SIGNAL m or SIGNAL_T s out, on till PAST m into the new road; right for the kerb it parks at
+    const len = g.edges[c.e].p.len, soon = Math.max(SIGNAL, SIGNAL_T * c.v), pull = park >= 0 ? park - c.s : Infinity;
+    c.blink = pull < soon ? 1 : c.n >= 0 && len - c.s < soon ? side(g, c.e, c.n) : 0;
+    if (!c.blink && c.p >= 0 && c.s < PAST) c.blink = side(g, c.p, c.e);
+    // right of travel (dx, dz) with x east and z south is (-dz, dx)
+    const k = KERB * Math.max(0, 1 - pull / PULL);
+    (c.x -= c.dz * k), (c.z += c.dx * k);
   }
 }
 
-/** Brings a parked car in at a random map-edge entry (busier roads more often), if no car is on its first metres. */
+/** Brings a parked car out on a trip: from a lot (g.trips[0] of trips, bigger lots more often) or in at a random map-edge entry
+ *  (busier roads more often), if no car is on its first metres. */
 function enter(g: Graph, c: Car, near: (x: number, z: number) => Car[], rnd: () => number) {
-  const e = g.entries[Math.floor(rnd() * g.entries.length)];
+  const lot = rnd() < g.trips[0] ? pickLot(g, rnd()) : -1, at = g.dests[lot]?.at, from = at?.[Math.floor(rnd() * at.length)];
+  const e = from?.e ?? g.entries[Math.floor(rnd() * g.entries.length)], s = from?.s ?? 0;
   // a quiet road's entry lets cars in less often than the trunk's (BUSY.trunk 4), so the side streets do not fill up and lock
-  if (e === undefined || rnd() * BUSY.trunk > BUSY[base(g.edges[e].hw)]) return false;
-  sample(g.edges[e].p, 0, o);
+  if (e === undefined || (!from && rnd() * BUSY.trunk > BUSY[base(g.edges[e].hw)])) return false;
+  sample(g.edges[e].p, s, o);
   if (near(o[0], o[1]).some((b) => Math.hypot(b.x - o[0], b.z - o[1]) < GAP * 2)) return false;
-  Object.assign(c, { e, n: pickNext(g, e, rnd()), p: -1, s: 0, v: SPEED[base(g.edges[e].hw)] * c.pace, wait: 0, ghost: 0, still: 0 });
+  const v = from ? OUT : SPEED[base(g.edges[e].hw)] * c.pace;
+  Object.assign(c, { e, p: -1, s, v, wait: 0, ghost: 0, still: 0, dest: pickDest(g, e, rnd, lot), blink: 0, brake: 0 });
+  c.n = route(g, c, e, rnd());
   pose(g, c);
   return true;
 }

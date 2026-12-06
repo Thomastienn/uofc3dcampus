@@ -1,5 +1,5 @@
-// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts scales its cars by it (buses run to timetable.ts).
-// Pure (no three.js).
+// How busy Calgary's roads are at a time of day, 0..1 of the weekday PM peak: traffic.ts scales its cars by it (buses run to timetable.ts),
+// and how many trips start and end at the campus lots then. Pure (no three.js).
 
 /** Share of the PM peak at each hour on the hour (local time), eased linearly between. Weekdays: the AM peak 7:00 to 9:00,
  *  a softer midday, the PM peak 15:30 to 18:00 the biggest, an evening taper and a night low of a tenth. Weekends: flatter and
@@ -12,4 +12,12 @@ export function rush(date: Date) {
   const h = date.getHours() + date.getMinutes() / 60, day = date.getDay(), t = day === 0 || day === 6 ? WEEKEND : WEEKDAY;
   const i = Math.floor(h), f = h - i;
   return t[i] + (t[(i + 1) % 24] - t[i]) * f;
+}
+
+/** The shares of trips that start and that end at a lot (route.ts, the rest at the map's edge): weekday mornings drive in to
+ *  campus, the afternoon peak drives out. */
+export function lotTrips(date: Date) {
+  const h = date.getHours(), day = date.getDay();
+  if (day === 0 || day === 6) return [0.15, 0.15];
+  return h >= 6 && h < 10 ? [0.1, 0.45] : h >= 15 && h < 19 ? [0.4, 0.1] : [0.25, 0.2];
 }

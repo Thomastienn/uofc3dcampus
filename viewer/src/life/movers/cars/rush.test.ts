@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rush } from "./rush.ts";
+import { lotTrips, rush } from "./rush.ts";
 
 const at = (d: string) => rush(new Date(d)); // local time; 2026-12-02 is a Wednesday, 2026-12-05 a Saturday
 
@@ -24,4 +24,9 @@ test("every hour stays in 0.1..1 and wraps smoothly past midnight", () => {
     const v = at(`2026-12-${d}T${String(h).padStart(2, "0")}:59`);
     assert.ok(v >= 0.1 && v <= 1, `${d} ${h}: ${v}`);
   }
+});
+
+test("weekday mornings drive in to the lots, afternoons out of them", () => {
+  const [fromAm, toAm] = lotTrips(new Date("2026-12-02T08:00")), [fromPm, toPm] = lotTrips(new Date("2026-12-02T17:00"));
+  assert.ok(toAm > fromAm && fromPm > toPm);
 });

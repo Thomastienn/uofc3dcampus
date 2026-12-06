@@ -1,7 +1,7 @@
 // The driven roads as a graph for traffic (drive.ts): the OSM ways split at every point two of them share, an edge per way of
 // travel (a oneway road gets one), where each edge goes on to, and stop lines before the signal junctions. Pure (no three.js).
-import { carLane, type Road } from "./lines.ts";
-import { nearestArc, path, sample, type Path } from "./path.ts";
+import { carLane, type Road } from "../lines.ts";
+import { nearestArc, path, sample, type Path } from "../path.ts";
 
 /** m/s by highway class, and how many cars a metre of it gets against a residential street. A link takes its road's. */
 export const SPEED: Record<string, number> = { trunk: 19, primary: 16, secondary: 14, tertiary: 12, residential: 8, unclassified: 8 };
@@ -18,8 +18,12 @@ export interface Stop { s: number; j: number; ns: boolean }
 /** One way of travel between two nodes: the line drawn the way cars drive it, its class, the lane offsets (m right of the line)
  *  cars keep to, its end nodes, the reverse edge (-1 on a oneway), the edges it goes on to and its stop lines. */
 export interface Edge { p: Path; hw: string; lanes: number[]; from: number; to: number; rev: number; next: number[]; stops: Stop[] }
-/** edges; entries: the edges that come in from the map's edge, where cars join the traffic; cut: edges no car may drive. */
-export interface Graph { edges: Edge[]; entries: number[]; cut: Set<number> }
+/** Where trips end (route.ts): the points s m along edges a car stops at (a lot: both ways of its road; a map-edge exit: its end),
+ *  how often it is picked against its kind, whether it is a parking lot, and per edge the time (s) from its start to here. */
+export interface Dest { at: { e: number; s: number }[]; w: number; lot: boolean; cost: Float32Array }
+/** edges; entries: the edges that come in from the map's edge, where cars join the traffic; cut: edges no car may drive;
+ *  dests: where trips end (route.ts plan); trips: the shares of trips that start and that end at a lot (the rest at the map's edge). */
+export interface Graph { edges: Edge[]; entries: number[]; cut: Set<number>; dests: Dest[]; trips: number[] }
 
 const back = (pts: number[]) => pts.flatMap((_, i) => (i % 2 ? [] : [pts[pts.length - 2 - i], pts[pts.length - 1 - i]]));
 
@@ -59,10 +63,17 @@ export function roadGraph(roads: Road[]): Graph {
     if (!e.next.length && e.rev >= 0 && !rim(e.to)) e.next = [e.rev];
   });
   const entries = edges.flatMap((e, i) => (rim(e.from) && !cut.has(i) && into[e.from].every((k) => k === e.rev) ? [i] : []));
-  return { edges, entries, cut };
+  return { edges, entries, cut, dests: [], trips: [0.25, 0.25] };
 }
 
 const o = [0, 0, 0, 0], q = [0, 0, 0, 0];
+// worked out once, not per car per frame: a line's direction at its two ends ([dx, dz] in, then out)
+const dirs = new WeakMap<Path, number[]>();
+export function ends(p: Path) {
+  let d = dirs.get(p);
+  if (!d) dirs.set(p, (d = [...sample(p, 0, o).slice(2), ...sample(p, p.len, o).slice(2)]));
+  return d;
+}
 /** The edge a car on edge e turns onto: weighted to busier roads and to going straight on; -1 to leave the map. r in [0, 1). */
 export function pickNext({ edges }: Graph, e: number, r: number) {
   const E = edges[e];

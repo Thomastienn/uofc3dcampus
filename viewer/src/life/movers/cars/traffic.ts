@@ -1,19 +1,20 @@
-// Cars driving the main roads round main campus (high only): they run the road graph (graph.ts) as drive.ts moves them, turning
-// at junctions, queueing and stopping for red at the signals; how many drive follows the clock (rush.ts). They are the parked
-// cars: the lots draw as many fewer (hooks.ts driving).
+// Cars driving the main roads round main campus (high only): they run the road graph (graph.ts) as drive.ts moves them, on trips
+// between the lots and the map's edge (route.ts), queueing and stopping for red at the signals; how many drive and where to follows
+// the clock (rush.ts). They are the parked cars: the lots draw as many fewer (hooks.ts driving).
 import * as THREE from "three";
-import { MAP_KINDS } from "../../map/ground/osmGround";
-import { hash, pickTree, type Variant } from "../../map/ground/variants";
-import type { Stage } from "../../stage";
-import { sceneDate } from "../clock";
-import { driving } from "../hooks";
-import { lights } from "../light/signals";
+import { MAP_KINDS } from "../../../map/ground/osmGround";
+import { hash, pickTree, type Variant } from "../../../map/ground/variants";
+import type { Stage } from "../../../stage";
+import { sceneDate } from "../../clock";
+import { driving } from "../../hooks";
+import { lights } from "../../light/signals";
 import { drive, type Car } from "./drive";
-import { base, BUSY, pickNext, roadGraph, stopLines, type Graph } from "./graph";
-import { mapLines } from "./lines";
-import { fleet, glbMesh, movers } from "./movers";
-import { share } from "./path";
-import { rush } from "./rush";
+import { base, BUSY, roadGraph, stopLines, type Graph } from "./graph";
+import { mapLines } from "../lines";
+import { fleet, glbMesh, movers } from "../movers";
+import { share } from "../path";
+import { plan, pickDest, route } from "./route";
+import { lotTrips, rush } from "./rush";
 
 const CARS = 1600, GAP = 12; // cars in all at the PM peak (a fifth of the ~8400 parked), m between cars on one lane at the start
 const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
@@ -28,7 +29,10 @@ export function traffic(st: Stage) {
   const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
   /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
   const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
-  const tick = () => ((level = Math.max(FLOOR, rush(sceneDate(location.search)))), out());
+  const tick = () => {
+    const d = sceneDate(location.search);
+    (level = Math.max(FLOOR, rush(d))), g && (g.trips = lotTrips(d)), out();
+  };
   tick();
   setInterval(tick, 60e3);
   const group = movers(st, "traffic", (t, dt) => {
@@ -52,8 +56,10 @@ export function traffic(st: Stage) {
     for (const im of ims) im.instanceMatrix.needsUpdate = true;
   }, (on) => ((shown = on), out()));
   async function load() {
-    const [{ roads }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<Variant[]>)]);
+    const [{ roads, parked = [] }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<Variant[]>)]);
     const gr = roadGraph(roads), E = gr.edges;
+    plan(gr, parked);
+    gr.trips = lotTrips(sceneDate(location.search));
     const counts = share(E.map((e, i) => (gr.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / GAP)), CARS);
     const by = new Map<Variant, (Car & { color?: THREE.Color })[]>();
     E.forEach((e, i) => {
@@ -64,10 +70,12 @@ export function traffic(st: Stage) {
         // each road keeps its share at any level. Spread evenly along the edge, jittered under a gap's worth
         const rank = (j * 0.618034 + hash(x, z, 3)) % 1, on = rank < level;
         const car = {
-          e: on ? i : -1, n: on ? pickNext(gr, i, hash(x, z, 4)) : -1, p: -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
+          e: on ? i : -1, n: -1, p: -1, s: ((j + 0.6 * hash(x, z, 2)) * e.p.len) / counts[i], v: 0,
           lane: Math.floor(hash(x, z, 5) * 2), rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1,
           pace: 0.85 + 0.3 * hash(x, z, 6), pull: 0.65 + 0.7 * hash(x, z, 7), color: paint ? new THREE.Color(paint) : undefined,
+          dest: on ? pickDest(gr, i, Math.random) : -1, blink: 0, brake: 0,
         };
+        if (on) car.n = route(gr, car, i, hash(x, z, 4));
         by.get(v)?.push(car) ?? by.set(v, [car]);
       }
     });

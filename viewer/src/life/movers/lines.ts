@@ -13,8 +13,9 @@ export interface Road { hw: string; w: number; pts: number[]; bus?: 1; oneway?: 
 export interface BusLine { ref: string; to: string; hw: string; w: number; pts: number[]; stops: number[] }
 /** A route=bus relation from data/osm_bus.json (scripts/fetch_osm.py bus): OSM way ids, line and stops ([lat, lon]) in travel order. */
 export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
-/** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts). */
-export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[] }
+/** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts);
+ *  parked: osm.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
+export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; parked?: number[] }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];

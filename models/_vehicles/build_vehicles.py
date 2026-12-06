@@ -3,7 +3,7 @@
     flatpak run org.blender.Blender -b --factory-startup --python "$PWD/models/_vehicles/build_vehicles.py"
 
 Writes models/_vehicles/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, vehicles.blend and
-renders/overview.png (propkit, models/_tools/PROPS.md). Frame: +X right, +Y back, +Z up, origin on the
+renders/overview.png (propkit, models/_tools/PROPS.md), then lamps.py adds lamp anchors to variants.json. Frame: +X right, +Y back, +Z up, origin on the
 ground at the footprint centre, front -Y. The paint is the near-white `white` swatch, so the viewer's
 per-instance colour (variants.json paints) tints it; glass, tyres and trim are dark enough to stay dark.
 Kinds live in kinds_cars / kinds_suvs / kinds_work / kinds_rare on the carkit + carparts helpers.
@@ -66,3 +66,5 @@ VARIANTS = [dict(kind=k, weight=WEIGHTS[k], **({"paints": PAINTS[k]} if k in PAI
 
 if __name__ == "__main__":
     pk.run(HERE, KINDS, VARIANTS)
+    import lamps                    # lamp anchors for the moving cars, into variants.json
+    lamps.write(HERE, KINDS)
