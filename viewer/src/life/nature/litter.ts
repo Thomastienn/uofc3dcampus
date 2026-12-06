@@ -52,7 +52,7 @@ vec4 lifeLeaves(vec2 p, float cover) {
 }`;
 
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
-/** lifeLitterAt(p): the share of the ground leaves cover at world p (m), before the surface: the leaf map's three spreads,
+/** lifeLitterAt(p): the share of the ground leaves cover at world p (m), before the surface: the season's share of the leaf map's three spreads,
  *  the thick share of it in patches (clumps of a few m, streaks along the wind, ragged edges) over a thin scatter.
  *  lifeIsRoad: a road, parking or rail fill (MAP_KINDS), where traffic keeps the leaves few. */
 const LITTER_GLSL = `
@@ -65,7 +65,9 @@ float lifeIsRoad(vec3 c) {
 }
 float lifeLitterAt(vec2 p) {
   vec3 m = texture2D(lifeLeafMap, (p - lifeLeafBox.xy) * lifeLeafBox.zw).rgb;
-  float amt = 1.0 - (1.0 - 0.6 * m.r) * (1.0 - 0.7 * m.g) * (1.0 - 0.6 * m.b);
+  // back to gain x crown share (leafmap.ts stores 1 - e^-that); a crown's leaves laid flat cover a few times its ground
+  vec3 e = -log(max(1.0 - m, 0.004));
+  float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(5.0, 2.4, 1.4)));
   vec2 w = vec2(texture2D(lifeNoise, p / 61.0).r, texture2D(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
   vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p; // along the westerly, across it
   float streak = texture2D(lifeNoise, vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w).r;
@@ -75,7 +77,7 @@ float lifeLitterAt(vec2 p) {
   float n = 0.517 + (0.55 * streak + 0.3 * clump + 0.15 * rag - 0.517) / 0.644;
   float t = mix(0.694, 0.316, amt);
   float thick = smoothstep(t - 0.03, t + 0.07, n);
-  return clamp(mix(0.03 + 0.3 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
+  return clamp(mix(0.08 * lifeLitter + 0.3 * amt, 0.6 + 0.4 * amt, thick) * (0.75 + 0.5 * clump), 0.0, 0.97);
 }`;
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
@@ -85,7 +87,7 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
   // after the lawns and the snow (both right after the normal), before lighting
   s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#if defined( GROUND ) || defined( LIFE_LITTER )
     if (lifeLitter > 0.0) {
-      float cover = lifeLitter * lifeLitterAt(vLifeW.xz);
+      float cover = lifeLitterAt(vLifeW.xz);
       #ifdef GROUND
         // shortcut: no drift along the kerbs, the road fills know no edge; give the map a kerb distance if it shows
         cover *= (1.0 - lifeIsWater(lifeBase)) * mix(mix(0.6, 0.3, lifeIsRoad(lifeBase)), 1.0, lifeIsSoft(lifeBase));

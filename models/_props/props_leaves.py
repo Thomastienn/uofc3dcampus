@@ -8,15 +8,16 @@ Sizes [inferred]: a yard rake's day under one or two aspens. Frame as propkit (f
 import math
 import random
 
+import modelkit as mk
 import propshapes as ps
 
 # sRGB, over the white swatch: aspen lemon and gold, poplar amber, a few maple and chokecherry rusts and reds, the oldest brown
 GOLD = [(0.890, 0.753, 0.227), (0.851, 0.647, 0.169), (0.910, 0.800, 0.300)]
 AMBER = [(0.788, 0.478, 0.118), (0.722, 0.420, 0.110)]
 RUST = [(0.722, 0.337, 0.122), (0.620, 0.184, 0.110)]
-BROWN = [(0.478, 0.310, 0.149), (0.627, 0.478, 0.271)]
-MIX = [(GOLD, 0.48), (AMBER, 0.24), (RUST, 0.1), (BROWN, 0.18)]
-UNDER = [(0.70, 0.50, 0.17), (0.62, 0.40, 0.14), (0.76, 0.58, 0.20), (0.55, 0.36, 0.15)]  # the packed leaves under the skin
+BROWN = [(0.600, 0.420, 0.200), (0.700, 0.540, 0.300)]
+MIX = [(GOLD, 0.52), (AMBER, 0.26), (RUST, 0.09), (BROWN, 0.13)]
+UNDER = [(0.84, 0.64, 0.22), (0.78, 0.55, 0.18), (0.88, 0.70, 0.26), (0.72, 0.52, 0.20)]  # the packed leaves under the skin
 
 
 def _pick(rng):
@@ -136,6 +137,24 @@ def _pile(P, blobs, seed):
         _body(B, heap, n, ss, rng)
         _skin(B, heap, skin, rng, size, round_)
         _loose(B, heap, loose, rng, size, round_)
+
+
+_bake_ao = mk.bake_ao
+
+
+def _bake_ao_light(obj, samples=64):
+    """A heap of loose leaves lets the light in between them: modelkit's full AO bakes its skin near black, so the piles
+    take a quarter of it (the build runs every prop in one session, so the others keep theirs)."""
+    if not obj.name.startswith("leaf_pile"):
+        return _bake_ao(obj, samples)
+    full, mk.AO_STRENGTH = mk.AO_STRENGTH, 0.25
+    try:
+        _bake_ao(obj, samples)
+    finally:
+        mk.AO_STRENGTH = full
+
+
+mk.bake_ao = _bake_ao_light
 
 
 def leaf_pile(P):
