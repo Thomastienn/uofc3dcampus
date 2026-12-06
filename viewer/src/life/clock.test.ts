@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autumn } from "./nature/kinds.ts";
-import { bare, daylight, isoLocal, lifted, pinned, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
+import { bare, bsd, daylight, harvest, isoLocal, leafPiles, pinned, readClock, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
+import { autumn, frozen } from "./nature/kinds.ts";
+import { golden } from "./light/palette.ts";
 
 test("Calgary solar noon at the June solstice: due south, ~62 degrees up", () => {
   const s = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30))); // 13:30 MDT
@@ -56,23 +57,43 @@ test("fall leaves: gold by Oct 1, shedding slowly through October, bare by early
   assert.equal(at(11, 6).drop, 1);
 });
 
-test("pinned holds 1 pm with Time of day off and July 15 with Seasons off", () => {
+test("Auto picks leave the date as it is", () => {
   const d = new Date(2026, 0, 20, 22, 40);
-  assert.equal(pinned(d, { time: true, seasons: true }).getTime(), d.getTime());
-  const p = pinned(d, { time: false, seasons: false });
-  assert.deepEqual([p.getMonth(), p.getDate(), p.getHours(), p.getMinutes()], [6, 15, 13, 0]);
-  assert.equal(season(pinned(d, { time: true, seasons: false })), "summer");
-  assert.equal(d.getHours(), 22); // d untouched
+  assert.equal(pinned(d, { time: "auto", season: "auto" }).getTime(), d.getTime());
+  assert.equal(d.getHours(), 22); // d untouched by a pick either
+  pinned(d, { time: "noon", season: "summer" });
+  assert.equal(d.getHours(), 22);
 });
 
-test("lifted raises a low sun, keeps its azimuth, leaves a high one", () => {
-  const dec = sunAt(new Date(Date.UTC(2026, 11, 5, 20))); // 13:00 MST, ~16 degrees up
-  const l = lifted(dec, 38);
-  assert.equal(l.elevation, 38);
-  assert.ok(Math.abs(Math.hypot(l.x, l.y, l.z) - 1) < 1e-9);
-  assert.ok(Math.abs(Math.atan2(l.x, l.z) - Math.atan2(dec.x, dec.z)) < 1e-9);
-  const jun = sunAt(new Date(Date.UTC(2026, 5, 21, 19, 30)));
-  assert.equal(lifted(jun, 38), jun);
+test("each season pick shows its signature, in a leap year too", () => {
+  for (const y of [2026, 2028]) {
+    const at = (season: "spring" | "summer" | "fall" | "winter") => pinned(new Date(y, 5, 1, 12), { time: "auto", season });
+    const spring = at("spring"), fall = at("fall"), w = at("winter");
+    assert.ok(bsd(spring) && season(spring) === "spring" && bare(spring) === 1, `${spring}`); // umbrellas on the thaw
+    assert.equal(season(at("summer")), "summer");
+    assert.ok(harvest(fall) && leafPiles(fall) && season(fall) === "fall" && winter(fall) === 0, `${fall}`);
+    assert.equal(autumn(bare(fall)).gold, 1);
+    assert.ok(autumn(bare(fall)).drop < 0.35); // most leaves still up
+    assert.ok(winter(w) === 1 && frozen(winter(w)) === 1);
+  }
+});
+
+test("time picks follow the sun in every season", () => {
+  for (const season of ["spring", "summer", "fall", "winter"] as const) {
+    const e = (time: "sunrise" | "noon" | "sunset" | "night") => sunAt(pinned(new Date(2026, 5, 1), { time, season })).elevation;
+    const rise = pinned(new Date(2026, 5, 1), { time: "sunrise", season }), set = pinned(new Date(2026, 5, 1), { time: "sunset", season });
+    assert.ok(sunAt(rise).x > 0 && sunAt(set).x < 0, season); // east in the morning, west in the evening
+    for (const t of ["sunrise", "sunset"] as const) assert.ok(e(t) > 0 && golden(e(t)) > 0.85, `${season} ${t} ${e(t)}`);
+    assert.ok(e("noon") > 15, `${season} noon ${e("noon")}`); // winter's is ~16
+    assert.ok(daylight(e("night")) === 0, `${season} night ${e("night")}`);
+  }
+});
+
+test("readClock: saved picks, anything else Auto", () => {
+  assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}'), { time: "night", season: "fall" });
+  assert.deepEqual(readClock(() => '{"time":true,"seasons":false}'), { time: "auto", season: "auto" }); // the old switches
+  assert.deepEqual(readClock(() => "null"), { time: "auto", season: "auto" });
+  assert.deepEqual(readClock(() => { throw new Error(); }), { time: "auto", season: "auto" });
 });
 
 test("dev clock: picker value round-trips through ?date= and ?time=", () => {
