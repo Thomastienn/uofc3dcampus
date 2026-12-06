@@ -27,3 +27,31 @@ test("flat: a roof projects where its footprint does, and the ground keeps the p
   assert.ok(r.direction.distanceTo(new THREE.Vector3(0, -1, 0)) < 1e-6 && Math.abs(r.origin.x - 30) < 1e-6 && Math.abs(r.origin.z - 10) < 1e-6);
   flat.t = 0;
 });
+
+test("flat: MapControls mouse pan keeps the ground under the cursor only in screen space (topDown.ts limits)", async () => {
+  const { MapControls } = await import("three/addons/controls/MapControls.js");
+  const W = 1200, H = 800, on = () => {};
+  const el = { clientWidth: W, clientHeight: H, style: {}, addEventListener: on, removeEventListener: on, getBoundingClientRect: () => ({ left: 0, top: 0, width: W, height: H }),
+    getRootNode: () => ({ addEventListener: on, removeEventListener: on }), ownerDocument: { addEventListener: on, removeEventListener: on } };
+  const moved = (screenSpace: boolean) => {
+    const c = new THREE.PerspectiveCamera(45, W / H, 1, 20000), m = new MapControls(c, el as unknown as HTMLElement);
+    m.minPolarAngle = m.maxPolarAngle = 1e-4; // 2D
+    m.screenSpacePanning = screenSpace;
+    c.position.set(0, 60, 0.006);
+    m.update();
+    c.updateMatrixWorld();
+    Object.assign(flat, { t: 1, d: 60 });
+    flatten(c);
+    const px = (p: THREE.Vector3) => ((p.clone().project(c).x + 1) / 2) * W, r = pixelRay(c, (400 / W) * 2 - 1, 0, new THREE.Ray());
+    const under = r.at(-r.origin.y / r.direction.y, new THREE.Vector3()); // the ground under x = 400 px (the ray may start below it)
+    const at = { clientX: 400, clientY: H / 2 }, to = { clientX: 600, clientY: H / 2 };
+    const mc = m as unknown as { _handleMouseDownPan(e: object): void; _handleMouseMovePan(e: object): void };
+    mc._handleMouseDownPan(at);
+    mc._handleMouseMovePan(to);
+    c.updateMatrixWorld();
+    flat.t = 0;
+    return px(under) - 400;
+  };
+  assert.ok(Math.abs(moved(true) - 200) < 0.5);
+  assert.ok(moved(false) < 20); // its raycast pan assumes a perspective projection: the ground crawls
+});

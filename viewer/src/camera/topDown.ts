@@ -38,6 +38,8 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
     controls.maxPolarAngle = flat ? TOP : tilt;
     // 2D: two fingers pinch and pan, and twist (below) instead of MapControls' tilt and turn
     controls.touches.TWO = flat ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.DOLLY_ROTATE;
+    // MapControls' mouse pan raycasts as if the projection were perspective, so the flat view (camera/flat.ts) crawls; screen space pans by distance
+    controls.screenSpacePanning = flat;
   }
   /** Camera at polar angle phi and azimuth th about the target, at the same distance. */
   function place(phi: number, th: number) {
