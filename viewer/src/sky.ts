@@ -44,7 +44,7 @@ export function reflectSky<M extends THREE.Material>(m: M): M {
 /** The background at medium and high: the sky gradient by elevation with soft clouds low over the horizon, as an equirect
  *  canvas, so the clouds stay put when the camera turns. Painted once; costs no more per frame than the flat gradient. */
 export function cloudySky() {
-  const W = 2048, H = 1024;
+  const W = 1024, H = 512;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -75,7 +75,7 @@ export function cloudySky() {
   for (let i = 0; i < 26; i++) {
     const deg = 2 + 22 * rand() ** 1.6; // most clouds low, where the camera sees them
     const x = W * rand(), cy = y(deg);
-    const size = 14 + deg * 2.2; // higher is nearer, so bigger
+    const size = 7 + deg * 1.1; // higher is nearer, so bigger (scaled to 1024x512)
     const flat = 0.35 + deg / 60; // and less squashed by perspective
     const n = 5 + Math.floor(rand() * 7);
     for (let k = 0; k < n; k++) {
@@ -87,5 +87,8 @@ export function cloudySky() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.generateMipmaps = false; // skyDome reads lod 0; saves 1/3 VRAM and mip generation
+  tex.minFilter = THREE.LinearFilter;
+  tex.onUpdate = () => (c.width = c.height = 0); // free the CPU canvas backing store once uploaded
   return tex;
 }

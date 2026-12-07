@@ -128,7 +128,7 @@ function corners(ring: Point[]) {
   return out.sort((a, b) => b[4] - a[4]);
 }
 
-const SAMPLE = 3, KNOT = 8, TAPER = 2.2; // m between a ridge's cross-sections, between its height's random knots, of slope at each end
+const SAMPLE = 5, KNOT = 8, TAPER = 2.2; // m between a ridge's cross-sections, between its height's random knots, of slope at each end
 const CUT = 0.12, WOB = 0.4; // share of knots where a driveway or a knocked-off chunk dips the bank; m it strays off the road at most
 /** A ridge's cross-section: across (-1 road side .. 1 away) and up (share of its height); the inner points wander a little. */
 const PROFILE = [[-1, 0], [-0.55, 0.72], [0, 1], [0.6, 0.66], [1, 0]];

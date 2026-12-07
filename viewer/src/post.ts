@@ -8,26 +8,42 @@ import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 /** Layer of what the camera draws but AO and shadows skip: their passes would draw the leaves life/nature/trees.ts drops. */
 export const NO_AO = 1;
 
-export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile = false) {
   camera.layers.enable(NO_AO); // a light's shadow camera keeps layer 0 only
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
   const able = !renderer.capabilities.logarithmicDepthBuffer;
-  const ao = new GTAOPass(scene, camera);
+  // depth-only pre-pass into a half-CSS-res target with a 1-byte R8 dummy colour buffer and DEPTH_COMPONENT24 depth texture;
+  // passing depthTexture with no normalTexture skips GTAOPass's HalfFloat normalRenderTarget and sets NORMAL_VECTOR_TYPE = 0
+  const depthTex = new THREE.DepthTexture(1, 1);
+  const depthRT = new THREE.WebGLRenderTarget(1, 1, {
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+    type: THREE.UnsignedByteType, format: THREE.RedFormat, depthTexture: depthTex,
+  });
+  const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  const ao = new GTAOPass(scene, camera, 1, 1, { depthTexture: depthTex });
+  ao.normalMaterial.dispose();
+  // AO is a 0..1 scalar: 8-bit targets use half the VRAM and bandwidth of HalfFloatType with identical visual quality
+  ao.gtaoRenderTarget.dispose();
+  ao.pdRenderTarget.dispose();
+  ao.gtaoRenderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
+  ao.pdRenderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
+  ao.pdMaterial.uniforms.tDiffuse.value = ao.gtaoRenderTarget.texture;
   ao.output = GTAOPass.OUTPUT.Off; // compute the AO only; the quad below lays it over the canvas
-  // as the scene's double-sided meshes (map fills, some exteriors' inward faces): front-only, AO would see what is behind them
-  ao.normalMaterial.side = THREE.DoubleSide;
-  // normals from depth, not the normal pass: map fills and floor tops have no normal attribute (mesh.ts), which read as fully occluded
-  for (const m of [ao.gtaoMaterial, ao.pdMaterial]) (m.defines.NORMAL_VECTOR_TYPE = 0), (m.needsUpdate = true);
   // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades
-  // 8 samples at CSS-pixel resolution (below): with its depth and normal pass redrawing the scene, AO costs ~+10-20 ms on an iGPU
-  ao.updateGtaoMaterial({ radius: 5, thickness: 5, samples: 8 });
-  ao.updatePdMaterial({ samples: 8 });
+  ao.updateGtaoMaterial({ radius: 5, thickness: 5, samples: mobile ? 4 : 6 });
+  ao.updatePdMaterial({ samples: mobile ? 4 : 6 });
   const blend = ao.blendMaterial; // multiplies the canvas by the AO, faded by intensity
   blend.uniforms.tDiffuse.value = ao.gtaoMap;
   blend.uniforms.intensity.value = 0.7;
   const quad = new FullScreenQuad(blend);
-  // one AO texel per CSS pixel: at dpr 2 that is half resolution, unseen; lower, thin fins show stair steps
-  const fit = () => ao.setSize(innerWidth, innerHeight);
+  let aoDirty = true;
+  // half CSS resolution (quarter the pixels of full CSS res): bilateral Poisson denoise keeps joints crisp at 4x less cost and VRAM
+  const fit = () => {
+    const w = Math.max(1, Math.round(innerWidth * 0.5)), h = Math.max(1, Math.round(innerHeight * 0.5));
+    depthRT.setSize(w, h);
+    ao.setSize(w, h);
+    aoDirty = true;
+  };
   fit();
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
@@ -54,16 +70,54 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   let n = 0; // samples averaged since the view last changed
   const size = new THREE.Vector2();
   const proj = new THREE.Matrix4();
+  const lastView = new THREE.Matrix4().makeScale(0, 0, 0);
+  const lastProj = new THREE.Matrix4().makeScale(0, 0, 0);
+  const hidden: THREE.Object3D[] = [];
+  const sameMat = (a: THREE.Matrix4, b: THREE.Matrix4) => {
+    const ae = a.elements, be = b.elements;
+    for (let i = 0; i < 16; i++) if (Math.abs(ae[i] - be[i]) > 1e-6) return false;
+    return true;
+  };
+
+  /** Depth-only pre-pass for AO: skips Points/Lines (they would poke holes in depth) and writes zero colour bytes. */
+  const stack: THREE.Object3D[] = [];
+  function renderDepth() {
+    stack.push(scene);
+    while (stack.length) {
+      const o = stack.pop()!;
+      if (!o.visible) continue;
+      if (("isPoints" in o && o.isPoints) || ("isLine" in o && o.isLine)) (o.visible = false), hidden.push(o);
+      else for (let i = 0; i < o.children.length; i++) stack.push(o.children[i]);
+    }
+    const prevAuto = renderer.autoClear;
+    renderer.setRenderTarget(depthRT);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    scene.overrideMaterial = depthMat;
+    renderer.render(scene, camera);
+    scene.overrideMaterial = null;
+    renderer.autoClear = prevAuto;
+    for (let i = 0; i < hidden.length; i++) hidden[i].visible = true;
+    hidden.length = 0;
+  }
 
   /** The scene, with AO over it when `on`, into target (null: the canvas). */
-  function draw(on: boolean, target: THREE.WebGLRenderTarget | null) {
+  function draw(on: boolean, target: THREE.WebGLRenderTarget | null, reuseAo = false) {
+    if (renderer.shadowMap.needsUpdate) aoDirty = true;
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
     if (!on || !able || camera.projectionMatrix.elements[11] !== -1) return;
-    camera.layers.disable(NO_AO);
-    ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
-    camera.layers.enable(NO_AO);
+    // static AO cache: while the camera holds still during ambient motion, reuse the last denoised AO buffer at zero cost
+    if (!reuseAo && (aoDirty || !sameMat(camera.matrixWorldInverse, lastView) || !sameMat(camera.projectionMatrix, lastProj))) {
+      camera.layers.disable(NO_AO);
+      renderDepth();
+      ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
+      camera.layers.enable(NO_AO);
+      lastView.copy(camera.matrixWorldInverse);
+      lastProj.copy(camera.projectionMatrix);
+      aoDirty = false;
+    }
     renderer.setRenderTarget(target);
     renderer.autoClear = false; // keep the frame just drawn
     quad.render(renderer);
@@ -75,6 +129,8 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       n = 0;
       draw(on, null);
     },
+    /** Mark cached AO stale after scene geometry changes without moving the camera. */
+    invalidate: () => void (aoDirty = true),
     /** While idle on high: add one jittered sample to the still frame and show the average; nothing once all are in. */
     refine(on: boolean) {
       if (!on || n >= JITTER.length) return;
@@ -86,7 +142,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       e[8] += (JITTER[n][0] / 16) * (2 / size.x);
       e[9] += (JITTER[n][1] / 16) * (2 / size.y);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-      draw(true, shot);
+      draw(true, shot, true);
       camera.projectionMatrix.copy(proj);
       camera.projectionMatrixInverse.copy(proj).invert();
       addMat.uniforms.weight.value = 1 / ++n;
@@ -100,6 +156,6 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     /** Follow the canvas size. */
     fit,
     /** AO only within r of the centre: far off, at grazing angles, the flat land wrongly occludes itself and greys the haze. */
-    clip: (r: number) => ao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-r, -1e3, -r), new THREE.Vector3(r, 1e3, r))),
+    clip: (r: number) => ((aoDirty = true), ao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-r, -1e3, -r), new THREE.Vector3(r, 1e3, r)))),
   };
 }

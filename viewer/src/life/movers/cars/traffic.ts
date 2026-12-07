@@ -88,7 +88,8 @@ export function traffic(st: Stage) {
       }
     });
     await Promise.all([...by].map(async ([v, list]) => {
-      const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}.glb`);
+      // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
+      const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}_md.glb`);
       const im = fleet(geo, mat, list.length);
       im.count = list.length;
       const kind = kinds.indexOf(v);

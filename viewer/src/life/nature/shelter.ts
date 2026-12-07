@@ -58,13 +58,47 @@ export function drifts(g: Plan) {
 export function shelter(roots: THREE.Object3D[], reach: number): Shelter | undefined {
   const box = new THREE.Box3();
   // a model added since the last frame: expandByObject's own update would clear its flag but not its children's, leaving them at the origin
-  for (const r of roots) r.updateMatrixWorld(), box.expandByObject(r);
+  for (const r of roots) {
+    r.updateMatrixWorld();
+    const b = r as THREE.BatchedMesh;
+    if (b.isBatchedMesh) {
+      if (!b.boundingBox) b.computeBoundingBox();
+      if (b.boundingBox) box.union(b.boundingBox);
+    } else box.expandByObject(r);
+  }
   if (box.isEmpty()) return undefined;
   const x0 = Math.max(-reach, box.min.x - LEE), z0 = Math.max(-reach, box.min.z - LEE);
   const w = Math.ceil((Math.min(reach, box.max.x + LEE) - x0) / CELL), h = Math.ceil((Math.min(reach, box.max.z + LEE) - z0) / CELL);
-  const g: Plan = { x0, z0, cell: CELL, w, h, data: new Uint8Array(w * h) }, p = new THREE.Vector3(), t = new Float32Array(6);
+  const g: Plan = { x0, z0, cell: CELL, w, h, data: new Uint8Array(w * h) }, p = new THREE.Vector3(), t = new Float32Array(6), bm = new THREE.Matrix4();
   for (const r of roots)
     r.traverse((o) => {
+      const b = o as THREE.BatchedMesh;
+      if (b.isBatchedMesh) {
+        const pos = b.geometry.getAttribute("position"), idx = b.geometry.index;
+        if (!pos?.array) return;
+        for (let i = 0; i < b.instanceCount; i++) {
+          const rge = b.getGeometryRangeAt(b.getGeometryIdAt(i));
+          if (!rge) continue;
+          b.getMatrixAt(i, bm).premultiply(b.matrixWorld);
+          const v0 = rge.vertexStart, vc = rge.vertexCount, xz = new Float32Array(vc * 2);
+          for (let v = 0; v < vc; v++) p.fromBufferAttribute(pos, v0 + v).applyMatrix4(bm), (xz[2 * v] = p.x), (xz[2 * v + 1] = p.z);
+          if (idx && rge.indexCount >= 0) {
+            for (let k = 0; k + 2 < rge.indexCount; k += 3) {
+              for (let c = 0; c < 3; c++) {
+                const v = idx.getX(rge.indexStart + k + c) - v0;
+                (t[2 * c] = xz[2 * v]), (t[2 * c + 1] = xz[2 * v + 1]);
+              }
+              fill(g, t);
+            }
+          } else {
+            for (let k = 0; k + 2 < vc; k += 3) {
+              for (let c = 0; c < 3; c++) (t[2 * c] = xz[2 * (k + c)]), (t[2 * c + 1] = xz[2 * (k + c) + 1]);
+              fill(g, t);
+            }
+          }
+        }
+        return;
+      }
       const m = o as THREE.Mesh, pos = m.isMesh ? m.geometry.getAttribute("position") : undefined;
       if (!pos?.array) return; // released after upload
       const idx = m.geometry.index, n = idx ? idx.count : pos.count, xz = new Float32Array(pos.count * 2);

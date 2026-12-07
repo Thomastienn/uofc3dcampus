@@ -19,6 +19,7 @@ const goldU = { value: 0 }, dropU = { value: 0 }, snowyU = { value: 0 };
 const freshU = { value: 0 }, blossomU = { value: 0 };
 const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
+const treeMats: THREE.Material[] = [];
 
 export function trees(st: Stage) {
   const set = () => {
@@ -32,6 +33,15 @@ export function trees(st: Stage) {
     freshU.value = fresh(d);
     blossomU.value = bloom(d);
     onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
+    // only compile discard when leaves are actually dropping, so hardware Early-Z stays on for the rest of the year
+    const dropping = onU.value > 0 && dropU.value > 0.01;
+    for (const m of treeMats) {
+      const has = !!m.defines?.TREE_DROP;
+      if (has === dropping) continue;
+      if (dropping) (m.defines ??= {}), (m.defines.TREE_DROP = "");
+      else if (m.defines) delete m.defines.TREE_DROP;
+      m.needsUpdate = true;
+    }
     // mostly bare: no AO or shadow, whose passes would draw the fallen crowns (the bare limbs lose theirs too)
     forest?.layers.set(onU.value && dropU.value > 0.5 ? NO_AO : 0);
     st.renderer.shadowMap.needsUpdate = true;
@@ -49,6 +59,8 @@ export function trees(st: Stage) {
     // on very low the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
     if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !LEVELS[st.level()].scenery) return;
     done.add(m);
+    treeMats.push(m);
+    if (onU.value > 0 && dropU.value > 0.01) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
       Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU });
@@ -74,16 +86,21 @@ export function trees(st: Stage) {
       afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
-        float n = lifeN(vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
         // broadleaf through the fall: gold, then shedding leaf by leaf (fruit with the leaves) down to bare limbs
         // each tree keeps its own days: some still green while their neighbours are full gold; the late turners shed last
         float late = fract(vTreeSeed * 13.7);
-        float gold = clamp(lifeGold * 1.5 - 0.5 * late, 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit);
         float drop = clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0) * (1.0 - needle);
-        // n spread to an even 0..1 by its quantiles, so a crown half dropped has lost half its leaves
-        float u = n < ${noiseAt(0.25)} ? 0.25 * smoothstep(${noiseAt(0.01)}, ${noiseAt(0.25)}, n) : n < ${noiseAt(0.5)} ? mix(0.25, 0.5, smoothstep(${noiseAt(0.25)}, ${noiseAt(0.5)}, n))
-          : n < ${noiseAt(0.75)} ? mix(0.5, 0.75, smoothstep(${noiseAt(0.5)}, ${noiseAt(0.75)}, n)) : mix(0.75, 1.0, smoothstep(${noiseAt(0.75)}, ${noiseAt(0.99)}, n));
-        if (u > mix(1.01, -0.01, drop)) discard;
+        #ifdef TREE_DROP
+          if (drop >= 0.999) discard;
+        #endif
+        float n = lifeN(vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
+        float gold = clamp(lifeGold * 1.5 - 0.5 * late, 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit);
+        #ifdef TREE_DROP
+          // n spread to an even 0..1 by its quantiles, so a crown half dropped has lost half its leaves
+          float u = n < ${noiseAt(0.25)} ? 0.25 * smoothstep(${noiseAt(0.01)}, ${noiseAt(0.25)}, n) : n < ${noiseAt(0.5)} ? mix(0.25, 0.5, smoothstep(${noiseAt(0.25)}, ${noiseAt(0.5)}, n))
+            : n < ${noiseAt(0.75)} ? mix(0.5, 0.75, smoothstep(${noiseAt(0.5)}, ${noiseAt(0.75)}, n)) : mix(0.75, 1.0, smoothstep(${noiseAt(0.75)}, ${noiseAt(0.99)}, n));
+          if (u > mix(1.01, -0.01, drop)) discard;
+        #endif
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
         // Calgary's aspens, poplars and ash go lemon to amber gold (sRGB ~#e8c430 to #e3a630); about one in ten, the
         // maples and chokecherries, rusty red (#c8582c). Shaded by the leaf's own lightness, kept bright so it reads gold, not mustard

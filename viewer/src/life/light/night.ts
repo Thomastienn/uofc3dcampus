@@ -14,7 +14,9 @@ const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag :
 
 const winVert = /* glsl */ `
 vec4 cfW = vec4(transformed, 1.0);
-#ifdef USE_INSTANCING
+#if defined( USE_BATCHING )
+cfW = batchingMatrix * cfW;
+#elif defined( USE_INSTANCING )
 cfW = instanceMatrix * cfW;
 #endif
 cfW = modelMatrix * cfW;
@@ -25,7 +27,7 @@ cfCell = vec3(dot(cfW.xz, vec2(-cfH.y, cfH.x)), cfW.y, dot(cfW.xz, cfH));`;
 // facade_trim's MR map has a window mask in R (models/_shared/make_trim.py): its mipmaps are the window coverage, so far
 // facades dim smoothly, where matching the window's metalness/roughness lost them once mips blend them with the wall; glass is all window
 const winFrag = (glass: boolean) => /* glsl */ `
-{
+if (cfNight > 0.0) {
   float cfMask = 0.0;
   ${glass ? "cfMask = 1.0;" : "\n#ifdef USE_METALNESSMAP\n  cfMask = texelMetalness.r;\n#endif\n"}
   // a room: two or so windows wide, a storey high, on one wall
@@ -62,7 +64,7 @@ export function night(st: Stage) {
   const pools = lampPools(st, dark);
   onDressed((url, ims) => {
     if (!LAMPS.test(url)) return;
-    pools(url, ims.filter((im): im is THREE.InstancedMesh => im instanceof THREE.InstancedMesh));
+    pools(url, ims);
     const m = ims[0].material as THREE.Material;
     if (lit.has(m)) return;
     lit.add(m);

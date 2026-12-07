@@ -47,7 +47,7 @@ interface RouteHooks {
   fill(b: Built): Promise<void>;
   look(at: THREE.Vector3, dist: number, ms: number): void;
   /** Each floor's stair props (interior/propMeshes.ts), for the route up their flights. */
-  stairs: Promise<(floorId: string) => BoxProp[]>;
+  stairs: () => Promise<(floorId: string) => BoxProp[]>;
 }
 
 export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
@@ -137,7 +137,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if (!opts.length) return say("No route between these places.");
     // the route's buildings' walls, to smooth its line by: their floors are needed for the walk anyway
     const blds = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)).filter((b) => !!b)));
-    const [stairs] = await Promise.all([hooks.stairs.catch(() => () => []), // without props a stair keeps the straight hop
+    const [stairs] = await Promise.all([hooks.stairs().catch(() => () => []), // without props a stair keeps the straight hop
       ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
     ways = opts.map((o, i) => {

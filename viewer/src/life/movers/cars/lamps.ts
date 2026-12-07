@@ -2,6 +2,7 @@
 // models/_vehicles/variants.json, written by models/_vehicles/lamps.py), one instanced mesh per colour for every kind.
 // Unlit lamps are zero-scaled, as traffic.ts hides cars.
 import * as THREE from "three";
+import { NO_AO } from "../../../post.ts";
 
 /** One side's anchors in the car's frame (front +z, driver's left +x; the right side mirrors), m: tail [x_in, x_out, y0, y1, z]
  *  the tail-lamp rect on the rear face, front [x, y, z] the front corner. */
@@ -23,6 +24,7 @@ export function carLamps(anchors: Lamps[], capacity: number) {
     const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, 2 * capacity);
     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     im.frustumCulled = false; // its instances move off any fixed bounds
+    im.layers.set(NO_AO); // tiny glowing lamp quads do not cast ambient occlusion
     for (let i = 0; i < 2 * capacity; i++) im.setMatrixAt(i, gone);
     return im;
   };

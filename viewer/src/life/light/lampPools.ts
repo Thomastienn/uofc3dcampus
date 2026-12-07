@@ -45,15 +45,16 @@ gl_FragColor = vec4(vec3(1.0, 0.68, 0.38) * cfNight * 0.9 / (1.0 + cfD * cfD) * 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), n = new THREE.Vector3(), s = new THREE.Vector3();
 
   /** Pools for url's lamps, once: the tier swap moves no lamp. */
-  return (url: string, ims: THREE.InstancedMesh[]) => {
-    if (done.has(url)) return;
+  return (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => {
+    if (done.has(url) || !ims.length) return;
     done.add(url);
     const at = lensOf(ims[0].geometry);
-    const count = ims.reduce((k, im) => k + im.count, 0);
+    const len = (im: THREE.InstancedMesh | THREE.BatchedMesh) => im instanceof THREE.BatchedMesh ? im.instanceCount : im.count;
+    const count = ims.reduce((k, im) => k + len(im), 0);
     const pools = new THREE.InstancedMesh(disc, mat, count);
     let i = 0;
     for (const im of ims)
-      for (let j = 0; j < im.count; j++) {
+      for (let j = 0, cnt = len(im); j < cnt; j++) {
         im.getMatrixAt(j, m);
         p.copy(at).applyMatrix4(m);
         const y = st.y(p.x, p.z), h = Math.max(p.y - y, 2);

@@ -22,35 +22,48 @@ const STEP = 5;
 
 /** Every copy (the trees, or the parked cars) in one BatchedMesh: one draw call, culled per copy, each at the tier its camera
  *  distance picks. geos[k][t]: kind k at tier steps[t] (models share one texture atlas, so one material draws them all). */
-export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, trees: Copy[], steps: Level[]) {
+export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, trees: Copy[], steps: Level[], until: Record<Level, number> = TIER_UNTIL) {
   const all = geos.flat();
   const b = new THREE.BatchedMesh(trees.length, all.reduce((s, g) => s + g.attributes.position.count, 0),
     all.reduce((s, g) => s + (g.index?.count ?? 0), 0), mat);
+  b.sortObjects = false; // opaque batch: skipping per-frame JS radix sort over thousands of copies cuts orbit CPU sharply
   const ids = geos.map((ts) => ts.map((g) => b.addGeometry(g)));
   const o = new THREE.Object3D();
-  const tier = new Uint8Array(trees.length);
-  for (const t of trees) {
+  const n = trees.length;
+  const tier = new Uint8Array(n);
+  // flat typed arrays instead of retaining n JS Copy objects: lower heap and faster cache-linear distance loop
+  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n), pk = new Uint16Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = trees[i];
+    (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind);
     o.position.set(t.x, t.y, t.z);
     o.rotation.y = t.turn;
     o.scale.setScalar(t.size);
     o.updateMatrix();
-    const i = b.addInstance(ids[t.kind][0]);
-    b.setMatrixAt(i, o.matrix);
-    if (t.color) b.setColorAt(i, t.color);
+    const id = b.addInstance(ids[t.kind][0]);
+    b.setMatrixAt(id, o.matrix);
+    if (t.color) b.setColorAt(id, t.color);
   }
   b.computeBoundingSphere();
   b.castShadow = true;
+  // free normal/uv/color CPU arrays once uploaded to VRAM (lifeNeedle stays for fall broadleaf detection)
+  const release = function (this: THREE.BufferAttribute) { this.array = new (this.array.constructor as new (k: number) => THREE.TypedArray)(0); };
+  for (const [k, a] of Object.entries(b.geometry.attributes)) if (k !== "position" && k !== "lifeNeedle" && a instanceof THREE.BufferAttribute) a.onUpload(release);
+  const sq = steps.map((l) => until[l] * until[l]);
+  const sLast = steps.length - 1;
   const last = new THREE.Vector3(Infinity, 0, 0), eye = new THREE.Vector3(), inv = new THREE.Matrix4();
   cullOnChange(b);
   const draw = b.onBeforeRender.bind(b);
   b.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
     eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inv.copy(b.matrixWorld).invert()); // in the copies' frame
-    if (eye.distanceTo(last) > STEP) {
+    if (eye.distanceToSquared(last) > STEP * STEP) {
       last.copy(eye);
-      for (let i = 0; i < trees.length; i++) {
-        // sqrt of the sum, not Math.hypot: several times faster, and this runs for every copy
-        const t = trees[i], dx = t.x - last.x, dy = t.y - last.y, dz = t.z - last.z, k = tierAt(Math.sqrt(dx * dx + dy * dy + dz * dz), steps);
-        if (k !== tier[i]) b.setGeometryIdAt(i, ids[t.kind][(tier[i] = k)]);
+      const lx = last.x, ly = last.y, lz = last.z;
+      for (let i = 0; i < n; i++) {
+        const dx = px[i] - lx, dy = py[i] - ly, dz = pz[i] - lz, d2 = dx * dx + dy * dy + dz * dz;
+        let k = 0;
+        while (k < sLast && d2 > sq[k]) k++;
+        if (k !== tier[i]) b.setGeometryIdAt(i, ids[pk[i]][(tier[i] = k)]);
       }
     }
     draw(renderer, scene, camera, geometry, material, group);

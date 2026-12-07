@@ -11,7 +11,7 @@ const SILL = 1; // m, solid wall under the windows
 const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall
 
 /** `shells`: whether the shells layer is on (a shell comes back as the layer has it). */
-export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, kit: ReturnType<typeof propMeshes>["kit"], shells: () => boolean) {
+export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onKit: ReturnType<typeof propMeshes>["onKit"], shells: () => boolean) {
   const facadeMats = [
     new THREE.MeshLambertMaterial({ color: 0x8f8b84, side: THREE.DoubleSide }),
     new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
@@ -44,7 +44,7 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, kit
   const doorway = Array.from({ length: 6 }, () => new THREE.Plane());
   renderer.localClippingEnabled = true;
   Object.assign(mats.wall, { clippingPlanes: doorway, clipIntersection: true });
-  kit.then((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
+  onKit((k) => { for (const [, m] of k.door) Object.assign(m, { clippingPlanes: doorway, clipIntersection: true }); });
   function openDoor(nodes: NavNode[], at: THREE.Vector3 | null) {
     doorway[0].set(new THREE.Vector3(0, 1, 0), 1e9); // whole scene on the kept side: nothing clipped
     const dist = (n: NavNode) => at!.distanceTo(new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]));

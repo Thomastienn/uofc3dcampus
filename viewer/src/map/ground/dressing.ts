@@ -7,9 +7,8 @@ import { loadGlb } from "../../campus/exterior";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../sky";
-import { cell } from "../../geometry";
 import { addAll, mesh } from "../../mesh";
-import { LEVELS, tierUrl } from "../../quality";
+import { LEVELS, tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 import type { PoiRef } from "../../ui/store";
@@ -22,6 +21,12 @@ import { hash, pickTree, type Variant } from "./variants";
 /** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
  *  property_boundary), which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
 const SINK = -0.5;
+const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 320, low: Infinity, verylow: Infinity };
+const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
+const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
+/** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
+const SOLO_PROP = new Set(["flagpole", "signal_mast", "ped_signal"]);
+const LAMP_PROP = new Set(["lamp", "road_lamp"]);
 
 /** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
@@ -34,16 +39,30 @@ const BLOOM = ["crabapple", "schubert_chokecherry"];
  *  instanced per map square. `add`: the places search finds. */
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
   const { renderer, ground, redraw, level, onLevel, part } = st;
-  const [{ buf, head, body }, tiers] = await Promise.all([
-    readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin"),
-    fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>()),
-  ]);
-  addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
-  gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
-  gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
+  const tiers = await fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>());
+  // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
+  let treePts!: { x: number; z: number; h: number; want: string }[];
+  let carCoords!: number[];
+  let propData!: Record<string, number[]>;
+  let stops!: Marks["stops"];
+  let trains!: Marks["trains"];
+  {
+    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin");
+    addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
+    gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
+    gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
+    ({ stops, trains } = head.marks);
+    const { stations, lots } = head.marks;
+    add(searchable(head.marks, []));
+    treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
+      ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
+    carCoords = head.cars;
+    propData = head.props ?? {};
+    for (const s of stops) tags.poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
+    for (const l of lots) tags.poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
+    for (const s of stations) tags.poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
+  }
   const m = new THREE.Object3D();
-  const { stops, stations, lots, trains } = head.marks;
-  add(searchable(head.marks, []));
   // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
   const CW = 64, CH = 80, COLS = 32;
   const atlas = document.createElement("canvas");
@@ -83,11 +102,10 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const tex = new THREE.CanvasTexture(atlas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
+    tex.onUpdate = () => (atlas.width = atlas.height = 0); // free CPU canvas once uploaded
     part("stops").add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
+    for (const f of faces) f.dispose();
   }
-  for (const s of stops) tags.poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
-  for (const l of lots) tags.poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
-  for (const s of stations) tags.poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
   tags.zoom();
   redraw();
 
@@ -95,10 +113,10 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   const placed = new Map<string, THREE.InstancedMesh[]>();
   /** Parked cars out driving (life/movers/cars/traffic.ts, high only), taken off the lots: the last of them by `thin`. */
   let out = 0;
-  const parked = head.cars.length / 3;
+  const parked = carCoords.length / 3;
   /** The parked cars' one BatchedMesh (park below) and each car's `thin`: a car shows while that is under the level's share, less those out. */
   let lot: THREE.BatchedMesh | undefined;
-  const carU = Array.from({ length: parked }, (_, i) => thin({ x: head.cars[3 * i], z: head.cars[3 * i + 1] }));
+  const carU = Array.from({ length: parked }, (_, i) => thin({ x: carCoords[3 * i], z: carCoords[3 * i + 1] }));
   const showCars = () => {
     const s = Math.max(0, LEVELS[level()].cars - out / parked);
     if (lot) carU.forEach((u, i) => lot!.setVisibleAt(i, u < s));
@@ -110,24 +128,28 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     redraw();
   });
   /** A kind at the level's tier (models.ts lists the _md/_lo tiers): its one mesh with the node transform baked in. */
-  const model = async (url: string, l = level()) => {
+  const model = async (url: string, l = level(), ownMat = true) => {
     const root = await loadGlb(tierUrl(url, l, tiers));
     const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
     root.updateMatrixWorld();
-    // its own copy of the shared material, so life/ can sway trees or wave flags without moving the buildings that share it
-    const mat = surface(reflectSky((one.material as THREE.Material).clone()));
-    return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat };
+    const mat = ownMat ? surface(reflectSky((one.material as THREE.Material).clone())) : (one.material as THREE.Material);
+    return { geo: one.geometry.applyMatrix4(one.matrixWorld), mat };
   };
-  /** Place copies of url's model, one instanced mesh per `square`-metre square, each with its own bounding sphere, so the camera culls
-   *  the squares it cannot see. `copies(geo)`: where, given the model's geometry. */
+  /** Place copies of url's model: one instanced mesh when sparse (<= 250 copies), else chunked per 600 m square. */
   const instance = async (url: string, kind: ModelKind, copies: (geo: THREE.BufferGeometry) => At[]) => {
     const k = await model(url).catch((e) => console.warn("no model", url, e));
     if (!k) return;
+    const allCopies = copies(k.geo);
+    if (!allCopies.length) return void k.geo.dispose();
     const cells = new Map<string, At[]>();
-    for (const a of copies(k.geo)) {
-      const c = cell(a.x, a.z);
-      if (!cells.has(c)) cells.set(c, []);
-      cells.get(c)!.push(a);
+    if (allCopies.length <= 250) {
+      cells.set("all", allCopies);
+    } else {
+      for (const a of allCopies) {
+        const c = `${Math.floor(a.x / 600)},${Math.floor(a.z / 600)}`;
+        if (!cells.has(c)) cells.set(c, []);
+        cells.get(c)!.push(a);
+      }
     }
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
@@ -146,6 +168,30 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     }
     dressed(url, placed.get(url)!);
   };
+  /** Pack multiple static prop kinds sharing facade_trim into one distance-tiered BatchedMesh per ModelKind. */
+  const propBatches = new Map<string, THREE.BatchedMesh>();
+  const batchProps = async (key: string, dressUrl: string, kind: ModelKind, items: { url: string; at: At[] }[], ownMat: boolean) => {
+    const live = items.filter((it) => it.at.length);
+    if (!live.length) return;
+    const steps = ladder(level());
+    const loaded = await Promise.all(live.map(async (it) => ({
+      at: it.at,
+      tiers: await Promise.all(steps.map((l) => model(it.url, l, false).catch(() => null))),
+    })));
+    const ok = loaded.filter((e) => e.tiers.every(Boolean)) as { at: At[]; tiers: { geo: THREE.BufferGeometry; mat: THREE.Material }[] }[];
+    if (!ok.length) return;
+    const src = ok[0].tiers[0].mat;
+    const mat = ownMat ? surface(reflectSky(src.clone())) : (sharedPropMat ??= surface(reflectSky(src.clone())));
+    const copies: Copy[] = ok.flatMap((e, k) => e.at.map(({ x, z, turn, size = 1, y = SINK }) =>
+      ({ kind: k, x, y: st.y(x, z) + y, z, turn, size })));
+    const b = tierBatch(ok.map((e) => e.tiers.map((t) => t.geo)), mat, copies, steps, PROP_UNTIL);
+    for (const e of ok) for (const t of e.tiers) t.geo.dispose();
+    propBatches.get(key)?.removeFromParent(), propBatches.get(key)?.dispose();
+    propBatches.set(key, b);
+    part(kind).add(b);
+    dressed(dressUrl, [b]);
+  };
+  let sharedPropMat: THREE.Material | undefined;
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
   const family = async <A extends { x: number; z: number; want?: string }>(name: string, kind: ModelKind, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[]) => {
     if (!at.length) return;
@@ -157,18 +203,15 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     }
     await Promise.all([...by].map(([v, list]) => instance(`/models/${name}/${v.kind}.glb`, kind, (geo) => list.flatMap((a) => one(v, a, geo)))));
   };
-  const trees = Array.from({ length: head.trees.length / 4 }, (_, i) =>
-    ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
-  /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change.
-   *  A LiDAR tree (osmGround.ts mergeTrees) is its measured height and picks within its kind or group; others a random size. */
+  /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   let forest: THREE.BatchedMesh | undefined;
   const plant = async () => {
     if (!LEVELS[level()].trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
-    if (!trees.length) return;
+    if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps = ladder(level());
-    const shown = trees.filter((t) => thin(t) < LEVELS[level()].trees);
-    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l)))));
+    const shown = treePts.filter((t) => thin(t) < LEVELS[level()].trees);
+    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
@@ -176,13 +219,16 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     // and flowers these in late May: crabapple pink (1), chokecherry white (2)
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeBloom", new THREE.BufferAttribute(
       new Uint8Array(geo.attributes.position.count).fill(BLOOM.indexOf(kinds[k].kind) + 1), 1))));
-    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, shown.map(({ x, z, h, want }) => {
+    // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
+    const src = got[0][0].mat as THREE.MeshStandardMaterial;
+    const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: src.side }));
+    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, shown.map(({ x, z, h, want }) => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
       // on the grass: a trunk sinks into paving unseen
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.grass.y, z, turn: hash(x, z, 1) * 6.28,
         size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
-    }), steps);
+    }), steps, TREE_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (forest) forest.removeFromParent(), forest.dispose();
     part("trees").add((forest = b));
@@ -191,22 +237,21 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     redraw();
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
-  /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change.
-   *  osmGround.ts turns a car's local x along its stall, a propkit car is long along local z: a quarter turn more.
-   *  The body is near-white, so the instance colour paints it; kinds without paints keep their own livery. */
+  /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
     if (!LEVELS[level()].cars) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), redraw());
     if (!parked) return;
     const kinds: Variant[] = await (await fetch("/models/_vehicles/variants.json")).json();
     const steps = ladder(level());
-    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l)))));
+    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
+    const carMat = surface(reflectSky(got[0][0].mat.clone()));
     // on the lot's parking fill; index i is car i, so carU lines up
-    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), got[0][0].mat, xz(head.cars, 3).map(({ x, z, turn }): Copy => {
+    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(carCoords, 3).map(({ x, z, turn }): Copy => {
       const v = pickTree(kinds, x, z), { paints } = v;
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.parking.y, z, turn: turn + Math.PI / 2, size: 1,
         color: paints && new THREE.Color(paints[Math.floor(hash(x, z, 1) * paints.length)]) };
-    }), steps);
+    }), steps, CAR_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (lot) lot.removeFromParent(), lot.dispose();
     part("cars").add((lot = b));
@@ -215,17 +260,30 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     renderer.shadowMap.needsUpdate = true;
     redraw();
   };
+  const stopItems = [
+    { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter) },
+    { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench) },
+    { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter) },
+  ];
+  const propEntries = Object.entries(propData);
+  const furnItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && !LAMP_PROP.has(k) && !/signal|_sign$/.test(k))
+    .map(([k, xzt]) => ({ url: `/models/_props/${k}.glb`, at: xz(xzt, 3) }));
+  const sigItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && /signal|_sign$/.test(k))
+    .map(([k, xzt]) => ({ url: `/models/_props/${k}.glb`, at: xz(xzt, 3) }));
+  const lampItems = propEntries.filter(([k]) => LAMP_PROP.has(k)).map(([k, xzt]) => ({ k, at: xz(xzt, 3) }));
+  const soloItems = propEntries.filter(([k]) => SOLO_PROP.has(k));
+  const rebuildProps = () => Promise.all([
+    batchProps("stops", "/models/_props/stops.glb", "stops", stopItems, false),
+    batchProps("furniture", "/models/_props/furniture.glb", "furniture", furnItems, false),
+    batchProps("signals", "/models/_props/signals.glb", "signals", sigItems, false),
+    ...lampItems.map(({ k, at }) => batchProps(k, `/models/_props/${k}.glb`, "furniture", [{ url: `/models/_props/${k}.glb`, at }], true)),
+  ]);
   await Promise.all([
     // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill
     plant().catch((e) => console.warn("no trees", e)),
     park().catch((e) => console.warn("no cars", e)),
-    // bus stops face the road (local +z): a shelter with its sign where OSM has shelter=yes (a bench in it where bench=yes), a pole sign elsewhere
-    instance("/models/_props/bus_shelter.glb", "stops", () => stops.filter((s) => s.shelter)),
-    instance("/models/_props/shelter_bench.glb", "stops", () => stops.filter((s) => s.shelter && s.bench)),
-    instance("/models/_props/bus_sign.glb", "stops", () => stops.filter((s) => !s.shelter)),
-    // street furniture: flat x, z, turn per copy, front along local +z
-    // road furniture (map/ground/roads.ts: signal masts, pedestrian signals, *_sign) has its own switch
-    ...Object.entries(head.props ?? {}).map(([kind, xzt]) => instance(`/models/_props/${kind}.glb`, /signal|_sign$/.test(kind) ? "signals" : "furniture", () => xz(xzt, 3))),
+    rebuildProps().catch((e) => console.warn("no props", e)),
+    ...soloItems.map(([k, xzt]) => instance(`/models/_props/${k}.glb`, /signal|_sign$/.test(k) ? "signals" : "furniture", () => xz(xzt, 3))),
     // trains: one car lies along local +x, three cars of one kind per train
     family("_transit", "trains", trains, (_, t, geo) => {
       const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);
@@ -238,7 +296,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   onLevel(() => {
     const trees = plant().catch((e) => console.warn("no trees", e));
     const cars = park().catch((e) => console.warn("no cars", e));
-    return Promise.all([trees, cars, ...[...placed].map(([url, ims]) =>
+    const props = rebuildProps().catch((e) => console.warn("no props", e));
+    return Promise.all([trees, cars, props, ...[...placed].map(([url, ims]) =>
       model(url).then(({ geo, mat }) => {
         const old = ims[0].geometry;
         for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();

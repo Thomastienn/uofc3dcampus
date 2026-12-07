@@ -188,6 +188,7 @@ const filled = new Set<string>(), filling = new Set<string>();
 let modelsIn = false;
 /** Fetch b's floors, then set them as the view is now: layers, walk-view walls, the shown floor's cut-away. */
 function fillFloors(b: Built) {
+  props.ensure();
   if (filling.has(b.id)) return;
   filling.add(b.id);
   b.fill().then(() => {
@@ -245,6 +246,7 @@ async function showFloor(floorId: string | null) {
   tags.zoom();
   graph?.count(f?.id);
   props.restack(); // props follow their floors' visibility
+  st.invalidateAO();
   ui.set({ floor: f ? f.id : null });
   if (!f) return status("");
   if (f.order < 1) ground.visible = false;
@@ -312,7 +314,7 @@ const route = router(st, campus, {
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
 const walker = playback(st, campus, {
-  cam, route, mini: minimap(app), clip: walkClip(renderer, campus, props.kit, () => layer("shells")), select, showFloor, showExteriors,
+  cam, route, mini: minimap(app), clip: walkClip(renderer, campus, props.onKit, () => layer("shells")), select, showFloor, showExteriors,
 });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
@@ -405,8 +407,8 @@ async function main() {
   const missing = index.buildings.length - entries.length;
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
-  // after the floors (room search needs them); the models are small, so all load
-  await Promise.all([props.load().catch((e) => console.error("props.json", e)), exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e))]);
+  // after the floors (room search needs them); interior props load lazily when an interior opens
+  await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
   modelsIn = true;
   built();
   showExteriors(); // buildings left without a model fetch their floors

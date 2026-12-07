@@ -29,26 +29,33 @@ function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
 /** A building's baked geometry (bake.ts): its ground pad goes into the stage's ground, its floors and tag into the returned group.
  *  The floors come empty: `fill()` fetches their geometry (<ID>.floors.bin) and raster plans, when the building first shows them. */
 export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags: Tags, b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
-  const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
   const y = baseY(b.id, entry.center[0], entry.center[1]);
   const pad = new THREE.Group(); // the plan's ground (roads, neighbours) at the building's ground floor
   pad.position.y = y;
-  addAll(pad, head.ground.map((p) => mesh(buf, body, p, true)));
-  ground.add(pad);
   const group = new THREE.Group();
   group.position.y = y;
-  const floors = head.floors.map(({ raster, ...f }): BuiltFloor => {
-    const fg = new THREE.Group();
-    fg.position.y = f.y;
-    group.add(fg);
-    return { ...f, group: fg };
-  });
+  // unpack in an inner block so fill()'s closure never pins the building's .bin ArrayBuffer or ground parts in memory
+  let floors!: BuiltFloor[];
+  let rasterMeta!: { i: number; f: Pick<BinFloor, "id" | "x" | "region"> }[];
+  {
+    const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
+    addAll(pad, head.ground.map((p) => mesh(buf, body, p, true)));
+    ground.add(pad);
+    rasterMeta = [];
+    floors = head.floors.map(({ raster, ...f }, i): BuiltFloor => {
+      if (raster) rasterMeta.push({ i, f: { id: f.id, x: f.x, region: f.region } });
+      const fg = new THREE.Group();
+      fg.position.y = f.y;
+      group.add(fg);
+      return { ...f, group: fg };
+    });
+  }
   let filled: Promise<void> | undefined;
   const fill = () => (filled ??= (async () => {
     const [bin] = await Promise.all([
       readBin<FloorParts>(`/bin/${b.id}.floors.bin`),
       // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
-      ...head.floors.map((f, i) => f.raster && plans.raster(floors[i].group, f)),
+      ...rasterMeta.map(({ i, f }) => plans.raster(floors[i].group, f)),
     ]);
     const parts = bin.head.floors.flatMap((f, i) => {
       floors[i].walls = wallLines(bin.buf, bin.body, f.parts);

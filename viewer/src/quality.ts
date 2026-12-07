@@ -14,7 +14,7 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
  *  moves (wind, water, traffic: else it holds still and renders only on a change) and whether it has scenery (time of day,
  *  night, seasons, clouds; life/). */
 export const LEVELS: Record<Level, { dpr: number; msaa: boolean; shadow: number; trees: number; cars: number; moves: boolean; scenery: boolean }> = {
-  high: { dpr: 2, msaa: true, shadow: 2048, trees: 1, cars: 1, moves: true, scenery: true },
+  high: { dpr: 2, msaa: true, shadow: 1536, trees: 1, cars: 1, moves: true, scenery: true },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
   medium: { dpr: 1.5, msaa: false, shadow: 1024, trees: 0.6, cars: 0.5, moves: true, scenery: true },
   low: { dpr: 1, msaa: false, shadow: 1024, trees: 0.35, cars: 0.25, moves: false, scenery: true },
@@ -52,10 +52,9 @@ export function tierUrl(url: string, l: Level, tiers: ReadonlySet<string>) {
   return l !== "high" && tiers.has(t) ? t : url;
 }
 
-/** ms between frames that only the scene's own motion asks for (wind, water, traffic): a 144 Hz screen draws those at 72 fps and
- *  a 120 Hz one at 60, halving the idle CPU and GPU load; camera moves still draw every frame. Under a 60 Hz frame (16.7 ms), so a
- *  60 Hz screen skips none. */
-export const AMBIENT_MS = 13.5;
+/** ms between frames that only the scene's own motion asks for (wind, water, traffic): lets 120 Hz screens run at full 120 fps
+ *  (8.33 ms) while capping 240 Hz screens to 120; camera moves still draw every frame. */
+export const AMBIENT_MS = 7;
 
 /** Median frame time over this many frames rendered back to back (the camera moving). */
 const FRAMES = 60;

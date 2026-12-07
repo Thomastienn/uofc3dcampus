@@ -48,6 +48,11 @@ vec4 lifeLeafLayer(vec2 p, float s, float cover, float px, vec2 sun, out float s
 }
 vec4 lifeLeaves(vec2 p, float cover, float depth) {
   float px = length(fwidth(p)), sh;
+  // past 0.12 m/px every layer's far == 1.0: analytical limit skips the 5-layer trig + hash loop from campus view
+  if (px > 0.12) {
+    float a = 1.0 - pow(1.0 - 0.3 * cover, 5.0);
+    return vec4(vec3(0.58, 0.3, 0.05) * mix(vec3(1.0), vec3(0.88, 0.84, 0.8), depth), a);
+  }
   vec4 o = vec4(0.0), l;
   for (int i = 0; i < 5; i++) {
     float k = float(i);
@@ -88,16 +93,15 @@ float lifeLitterAt(vec2 p, out float heap) {
   // blown leaves lie in a thin scatter; only the crowns' share (and the drifts below) gather in thick patches
   float blown = lifeLitter * mix(0.04, 0.2, wide);
   float amt = 1.0 - exp(-lifeLitter * dot(e, vec3(4.0, 1.7, 0.7)));
-  vec2 w = vec2(lifeN(p / 61.0).r, lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 83.0 + 0.37).r) - 0.5;
+  vec2 w = lifeN(p / 71.0).rg - 0.5;
   // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
-  vec2 v = vec2(lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 13.0 + 0.21).r,
-                lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 17.0 + 0.63).r) - 0.5;
+  vec2 v = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 15.0 + 0.21).rg - 0.5;
   vec2 q = mat2(0.92, -0.39, 0.39, 0.92) * p, q2 = mat2(0.99, -0.14, 0.14, 0.99) * q; // along the westerly, across it; a gust off it
   float streak = 0.6 * lifeN(vec2(q.x / 23.0, q.y / 5.5) + 0.6 * w + 0.8 * v).r
-    + 0.4 * lifeN(vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).r;
+    + 0.4 * lifeN(vec2(q2.x / 37.0, q2.y / 8.3) - 0.6 * w.yx - 0.7 * v + 0.5).g;
   vec2 c = mat2(0.8, 0.6, -0.6, 0.8) * p / 3.7 + w + 0.6 * v;
   float clump = lifeN(c).r;
-  float rag = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).r;
+  float rag = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).g;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
   float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
   // the leaves blown off the paths, in a windrow along each edge (swept.ts), as many as fell near it
@@ -118,24 +122,33 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
   world(s);
   Object.assign(s.uniforms, { lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU, lifeSwept: sweptMapU, lifeSweptBox: sweptBoxU });
   fragDecl(s, GROUND_GLSL, LITTER_GLSL, LEAVES_GLSL);
-  // after the lawns and the snow (both right after the normal), before lighting
-  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#if defined( GROUND ) || defined( LIFE_LITTER )
+  // after the lawns and the snow (snow applies right before emissivemap_fragment), before lighting
+  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+    #if defined( GROUND ) || defined( LIFE_LITTER )
     if (lifeLitter > 0.0) {
-      float heap, cover = lifeLitterAt(vLifeW.xz, heap);
       #ifdef GROUND
-        // shortcut: no drift along the kerbs, the road fills know no edge; give the map a kerb distance if it shows
-        // paths and plazas swept, a few strays left; roads kept fairly clear by the traffic
-        cover *= (1.0 - lifeIsWater(lifeBase)) * mix(mix(0.12, 0.3, lifeIsRoad(lifeBase)), 1.0, lifeIsSoft(lifeBase));
+        float isW = lifeIsWater(lifeBase);
+        if (isW < 0.5) {
+          float heap, cover = lifeLitterAt(vLifeW.xz, heap);
+          // shortcut: no drift along the kerbs, the road fills know no edge; give the map a kerb distance if it shows
+          // paths and plazas swept, a few strays left; roads kept fairly clear by the traffic
+          cover *= mix(mix(0.12, 0.3, lifeIsRoad(lifeBase)), 1.0, lifeIsSoft(lifeBase));
+          float depth = smoothstep(0.55, 0.95, cover);
+          vec4 lf = lifeLeaves(vLifeW.xz, cover, depth);
+          // the ground through a thick litter's gaps lies in its shade
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.3 * depth), lf.rgb * mix(1.0, heap, depth), lf.a);
+        }
       #else
-        cover *= 0.7 * smoothstep(0.75, 0.9, inverseTransformDirection(normal, viewMatrix).y);
+        float upL = inverseTransformDirection(normal, viewMatrix).y;
+        if (upL > 0.75) {
+          float heap, cover = lifeLitterAt(vLifeW.xz, heap) * 0.7 * smoothstep(0.75, 0.9, upL);
+          float depth = smoothstep(0.55, 0.95, cover);
+          vec4 lf = lifeLeaves(vLifeW.xz, cover, depth);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.3 * depth), lf.rgb * mix(1.0, heap, depth), lf.a);
+        }
       #endif
-      float depth = smoothstep(0.55, 0.95, cover);
-      vec4 lf = lifeLeaves(vLifeW.xz, cover, depth);
-      // the ground through a thick litter's gaps lies in its shade
-      diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.3 * depth), lf.rgb * mix(1.0, heap, depth), lf.a);
     }
-    #endif
-    #include <emissivemap_fragment>`);
+    #endif`);
 });
 
 export function litter(st: Stage) {

@@ -5,7 +5,8 @@ import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { tagDeclutter } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
-import { post } from "./post";
+import { NO_AO, post } from "./post";
+import { patch } from "./life/hooks";
 import { lightGround, litGround } from "./look";
 import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, LEVELS, QUALITY_KEY, readAuto, readPhone, readQuality, startLevel, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
@@ -65,7 +66,10 @@ export function stage(app: HTMLElement) {
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
   const envTex = skyTex.clone();
   envTex.mapping = THREE.EquirectangularReflectionMapping;
-  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(envTex).texture;
+  pmrem.dispose();
+  envTex.dispose();
   scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
@@ -74,7 +78,7 @@ export function stage(app: HTMLElement) {
   // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
-  const frame = post(renderer, scene, camera);
+  const frame = post(renderer, scene, camera, phone);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
@@ -84,7 +88,8 @@ export function stage(app: HTMLElement) {
   // ~38 degrees up: longer shadows show building height
   sun.position.set(-300, 280, 200);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(LEVELS[level].shadow);
+  const shadowSize = (l: Level) => (phone && l === "high" ? 1024 : LEVELS[l].shadow);
+  sun.shadow.mapSize.setScalar(shadowSize(level));
   sun.shadow.bias = -0.0005;
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
   scene.add(sun, sun.target); // the target moves with the shadow fit
@@ -104,23 +109,47 @@ export function stage(app: HTMLElement) {
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
     g.computeVertexNormals();
     g.computeBoundingSphere();
+    // drop CPU vertex/index copies once uploaded to VRAM (only boundingSphere is read on CPU)
+    const release = function (this: THREE.BufferAttribute) { this.array = new Float32Array(0); };
+    const posA = g.attributes.position, normA = g.attributes.normal;
+    if (posA instanceof THREE.BufferAttribute) posA.onUpload(release);
+    if (normA instanceof THREE.BufferAttribute) normA.onUpload(release);
+    g.index?.onUpload(function (this: THREE.BufferAttribute) { this.array = new Uint16Array(0); });
     shadowCatcher.geometry.dispose();
     shadowCatcher.geometry = g;
-    // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it
+    // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
+    // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
     const hills = new THREE.Mesh(g, litGround({ color: LAND }));
-    hills.receiveShadow = true;
+    hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
     hills.position.y = -1;
+    hills.renderOrder = 5;
+    hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: skip 61k tris in AO depth pass
     ground.add(hills);
+    frame.invalidate();
   }
 
   const ground = new THREE.Group();
   scene.add(ground);
-  // base land under the per-building ground patches, so gaps between them don't show the sky; drawn first without depth, so no z-fighting.
-  // Coloured as unmapped ground (verges, lawns the map has no area for), not the haze, so a gap does not look like a hole
+  // base land under the per-building ground patches, so gaps between them don't show the sky.
+  // Drawn after buildings, fills and hills at far-plane clip depth so Early-Z skips ~99% of its pixels (even where terrain y < 0)
+  // while writing depth to occlude the skyDome behind it. Coloured as unmapped ground, not the haze, so a gap does not look like a hole
   const LAND = 0xd9dfcc;
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), litGround({ color: LAND, depthWrite: false }));
-  land.receiveShadow = true;
-  land.renderOrder = -1;
+  const farLand = !renderer.capabilities.logarithmicDepthBuffer;
+  const landMat = litGround({ color: LAND, depthWrite: farLand });
+  if (farLand) {
+    patch(landMat, "landFar", (s) => {
+      s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+          gl_Position.z = 1e-6 * gl_Position.w;
+        #else
+          gl_Position.z = 0.999999 * gl_Position.w;
+        #endif`);
+    });
+  }
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), landMat);
+  land.receiveShadow = false; // outer horizon skirt beyond campus shadows
+  land.renderOrder = farLand ? 10 : -1;
+  land.layers.set(NO_AO); // outer horizon skirt beyond AO clip box: skip in AO depth pass
   ground.add(land);
   /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
@@ -192,10 +221,11 @@ export function stage(app: HTMLElement) {
       ui.set({ switching: null });
     });
     renderer.setPixelRatio(dprOf(l));
-    sun.shadow.mapSize.setScalar(LEVELS[l].shadow);
+    sun.shadow.mapSize.setScalar(shadowSize(l));
     sun.shadow.map?.dispose();
     sun.shadow.map = null; // three makes a new one at the new size
     renderer.shadowMap.needsUpdate = true;
+    frame.invalidate();
     redraw();
   }
   /** Frame times are sampled only once the campus has loaded (measure()), while the camera moves, and not while a level switch
@@ -231,6 +261,8 @@ export function stage(app: HTMLElement) {
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
     redraw,
+    /** Mark cached AO stale after scene visibility changes without moving the camera. */
+    invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
     rendered: () => new Promise<void>((done) => (waiting.push(done), redraw())),
     /** Ground height at x, z. */

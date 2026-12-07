@@ -14,7 +14,12 @@ varying vec3 vDir;
 void main() {
   vDir = position;
   gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
-  gl_Position.z = 0.5 * gl_Position.w; // inside the clip range for standard and reversed depth alike; depth is off
+  // place at the far plane so Early-Z skips the 85-95% of pixels covered by opaque ground and buildings
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_Position.z = 0.0;
+  #else
+    gl_Position.z = gl_Position.w;
+  #endif
 }`;
 
 const fragmentShader = /* glsl */ `
@@ -104,10 +109,10 @@ export function skyDome(sky: THREE.Texture) {
     /** The camera's height above campus ground, m. */
     lift: { value: 0 },
   };
-  // not tone mapped, as three leaves the sRGB background
-  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false });
+  // not tone mapped, as three leaves the sRGB background; drawn after opaque at the far plane so Early-Z skips covered pixels
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, side: THREE.BackSide, depthTest: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, toneMapped: false });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
   mesh.frustumCulled = false;
-  mesh.renderOrder = -1e9; // before the land (-1) and everything else
+  mesh.renderOrder = 100; // after opaque geometry (exteriors, fills, hills, land) so Early-Z rejects covered pixels
   return { mesh, u };
 }

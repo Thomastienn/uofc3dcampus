@@ -16,15 +16,15 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
   m.onBeforeCompile = (s) => {
     s.uniforms.pav = { value: PAVING_UNIFORM };
     s.uniforms.cfGroundTint = groundTint;
-    s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vXZ;")
-      .replace("#include <project_vertex>", "#include <project_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vXZ;\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
+      .replace("#include <common>", `#include <common>\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
+        vec2 vXZ = vLifeW.xz;
         ${PAVING_GLSL.body}
         #ifdef LIT
-          diffuseColor.rgb *= 1.0 + 0.4 * (0.6 * lifeN(vXZ / 40.0).r + 0.4 * lifeN(vXZ / 4.0).r - 0.51); // blobs ~1-10 m and ~0.1-1 m
+          // soft ground (lawns, woods, pitches, hills) is completely replaced by grass.ts on high: skip 2 dead noise fetches
+          if (diffuseColor.g - max(diffuseColor.r, diffuseColor.b) <= 0.015)
+            diffuseColor.rgb *= 1.0 + 0.4 * (0.6 * lifeN(vXZ / 40.0).r + 0.4 * lifeN(vXZ / 4.0).r - 0.51); // blobs ~1-10 m and ~0.1-1 m
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
     world(s); // after the edits above, so lifeBase still comes before the grain

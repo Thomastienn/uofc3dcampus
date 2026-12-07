@@ -6,7 +6,7 @@ import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { LEVELS } from "../../quality";
-import { leafPiles } from "../clock";
+import { bare, leafPiles, winter } from "../clock";
 import { lookDate, onBuilt, onClock, onDressed, patch } from "../hooks";
 import { mapLines } from "../movers/lines";
 import { fleet, glbMesh, movers } from "../movers/movers";
@@ -58,8 +58,16 @@ function upload(u: { value: THREE.DataTexture }, box: THREE.Vector4, g: { x0: nu
 
 export function leaves(st: Stage) {
   const ims: THREE.InstancedMesh[] = [];
-  let piles: number[][] = [], trees: Crown[] = [], map: LeafMap | undefined, walls: Shelter | undefined, edges: Swept | undefined, built = false, sweeping = false;
+  let forest: THREE.BatchedMesh | undefined;
+  let piles: number[][] = [], trees: Crown[] = [], map: LeafMap | undefined, walls: Shelter | undefined, edges: Swept | undefined;
+  let built = false, sweeping = false, loadingPiles = false;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  // fallen leaves (litter.ts and leafPiles) only show in fall before lasting snow covers them; skip building textures and loading
+  // pile glbs in winter, spring and summer so those seasons pay zero CPU/RAM/VRAM for them
+  const fallOn = () => {
+    const d = lookDate();
+    return LEVELS[st.level()].scenery && d.getMonth() >= 6 && bare(d) > 0 && winter(d) < 0.5;
+  };
   const show = () => {
     const on = leafPiles(lookDate());
     ims.forEach((im) => (im.count = 0));
@@ -72,15 +80,20 @@ export function leaves(st: Stage) {
     st.redraw();
   };
   const place = () => ((piles = pileSpots(trees, map, walls, MAX_PILES, edges)), show());
-  onDressed((url, [b]) => {
-    if (url !== "/models/_trees/batch.glb") return;
-    trees = broadleaf(b as THREE.BatchedMesh).filter((t) => Math.max(Math.abs(t.x), Math.abs(t.z)) < REACH);
+  const buildMap = () => {
+    if (map || !forest || !fallOn()) return;
+    trees = broadleaf(forest).filter((t) => Math.max(Math.abs(t.x), Math.abs(t.z)) < REACH);
     if ((map = leafMap(trees))) upload(leafMapU, leafBoxU.value, map, map.data, THREE.RGBAFormat);
     place();
+  };
+  onDressed((url, [b]) => {
+    if (url !== "/models/_trees/batch.glb") return;
+    (forest = b as THREE.BatchedMesh), (map = undefined);
+    buildMap();
   });
   // the drifts once, when a level and season first show leaves: a second or so over every exterior's triangles
   const drift = () => {
-    if (walls || !built || !LEVELS[st.level()].scenery || lookDate().getMonth() < 6) return;
+    if (walls || !built || !fallOn()) return;
     if (!(walls = shelter(st.scene.children.filter((o) => o.name === "exterior"), REACH))) return;
     upload(driftMapU, driftBoxU.value, walls, walls.drift, THREE.RedFormat);
     place();
@@ -88,7 +101,7 @@ export function leaves(st: Stage) {
   onBuilt(() => ((built = true), drift()));
   // the paths' windrows once, the same way
   const sweep = () => {
-    if (sweeping || !LEVELS[st.level()].scenery || lookDate().getMonth() < 6) return;
+    if (sweeping || !fallOn()) return;
     sweeping = true;
     void mapLines.then(({ paths }) => {
       if (!(edges = swept(paths ?? []))) return;
@@ -98,30 +111,34 @@ export function leaves(st: Stage) {
       place();
     });
   };
-  for (const f of [drift, sweep]) f(), st.onLevel(f), onClock(f);
   const g = movers(st, "furniture", () => {});
-  // thousands: the middle tier (228 triangles) even on high, the lightest on low. shortcut: the tier of the level at load, kept
-  // after a level change; swap them in a tier swap if it shows
-  Promise.all(KINDS.map((k) => glbMesh(`/models/_props/${k}_${st.level() === "low" ? "lo" : "md"}.glb`))).then((got) => {
-    for (const { geo, mat } of got) {
-      mat.side = THREE.DoubleSide; // the leaves are single faces
-      // dry leaves are matte: the trim's glossy white would wash them in sky blue
-      Object.assign(mat as THREE.MeshStandardMaterial, { roughnessMap: null, metalnessMap: null, roughness: 0.85, metalness: 0 });
-      // thin leaves let the daylight through: their shade glows a little, as bright as the litter round them on the unlit levels
-      patch(mat, "pile", (sh) => {
-        sh.uniforms.pileTint = groundTint;
-        // and deep in the heap they lie dark and brown, in its shade and the ground's (the models are about 0.5 m tall)
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vPileY;")
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPileY = position.y / 0.5;");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 pileTint;\nvarying float vPileY;")
-          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-            diffuseColor.rgb *= mix(vec3(0.4, 0.3, 0.24), vec3(1.0), smoothstep(0.0, 0.85, vPileY));
-            totalEmissiveRadiance += 0.35 * diffuseColor.rgb * pileTint;`);
-      });
-      g.add((ims[ims.length] = fleet(geo, mat, MAX_PILES)));
-    }
-    show();
-    setInterval(show, 60e3);
-    onClock(show);
-  });
+  const loadPiles = () => {
+    if (loadingPiles || !fallOn()) return;
+    loadingPiles = true;
+    // thousands: the middle tier (228 triangles) even on high, the lightest on low. shortcut: the tier of the level at load, kept
+    // after a level change; swap them in a tier swap if it shows
+    Promise.all(KINDS.map((k) => glbMesh(`/models/_props/${k}_${st.level() === "low" ? "lo" : "md"}.glb`))).then((got) => {
+      for (const { geo, mat } of got) {
+        mat.side = THREE.DoubleSide; // the leaves are single faces
+        // dry leaves are matte: the trim's glossy white would wash them in sky blue
+        Object.assign(mat as THREE.MeshStandardMaterial, { roughnessMap: null, metalnessMap: null, roughness: 0.85, metalness: 0 });
+        // thin leaves let the daylight through: their shade glows a little, as bright as the litter round them on the unlit levels
+        patch(mat, "pile", (sh) => {
+          sh.uniforms.pileTint = groundTint;
+          // and deep in the heap they lie dark and brown, in its shade and the ground's (the models are about 0.5 m tall)
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vPileY;")
+            .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPileY = position.y / 0.5;");
+          sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 pileTint;\nvarying float vPileY;")
+            .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+              diffuseColor.rgb *= mix(vec3(0.4, 0.3, 0.24), vec3(1.0), smoothstep(0.0, 0.85, vPileY));
+              totalEmissiveRadiance += 0.35 * diffuseColor.rgb * pileTint;`);
+        });
+        g.add((ims[ims.length] = fleet(geo, mat, MAX_PILES)));
+      }
+      show();
+      setInterval(show, 60e3);
+      onClock(show);
+    });
+  };
+  for (const f of [buildMap, drift, sweep, loadPiles]) f(), st.onLevel(f), onClock(f);
 }

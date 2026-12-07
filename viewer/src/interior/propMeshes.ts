@@ -63,9 +63,14 @@ interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: Buil
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
 export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
-  const props: Promise<Record<string, Prop[]>> = fetch("/props.json").then((r) => r.json());
+  // lazy: every building with props has an opaque exterior, so skip fetching props.json (3.7 MB) and ~30 interior glbs
+  // until an interior is actually opened (or a route asks for stairs)
+  let propsP: Promise<Record<string, Prop[]>> | null = null;
+  const getProps = (): Promise<Record<string, Prop[]>> => (propsP ??= fetch("/props.json").then((r) => r.json()));
+  const kitCbs: ((k: Record<string, Parts>) => void)[] = [];
+  let kitP: Promise<Record<string, Parts>> | null = null;
   /** The KIT glbs and every item model of props.json (copied by models.ts), loaded once: each glb's meshes merged per material. */
-  const kit: Promise<Record<string, Parts>> = props.then((all) => {
+  const getKit = () => (kitP ??= getProps().then((all) => {
     const items = Object.values(all).flat().flatMap((p) => (p.kind === "item" && !PARTS[p.model] ? [p.model] : []));
     return Promise.all([...new Set([...KIT, ...items])].map(async (n) => {
       const root = await loadGlb(`/models/_interior/${n}.glb`);
@@ -77,19 +82,20 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
       });
       return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
     }));
-  }).then(Object.fromEntries);
+  }).then(Object.fromEntries).then((k) => { for (const cb of kitCbs.splice(0)) cb(k); return k; }));
 
   const propSets: PropSet[] = [];
   /** The places' name boards (placeSigns.ts): one mesh, and the floor of each board. */
   let signs: { boards: ReturnType<typeof signBoards>; floors: BuiltFloor[] } | null = null;
   /** Leon the frog's panels (leon.ts) on one stair. */
   let leon: ReturnType<typeof leonWall<BuiltFloor>> | null = null;
+  let loaded: Promise<void> | null = null;
 
   /** Every floor's props (bake.ts props.json), loaded once for the whole campus: one instanced mesh per kind, material and
    * CELL-metre square, so they cost a few hundred draw calls. Rings: a shaft becomes one full-storey wall per edge, a void
    * a glass guard with a steel cap; a stair becomes its stairPieces boxes. */
   async function loadProps() {
-    const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([props, kit]);
+    const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([getProps(), getKit()]);
     const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[]; c: string[] }>();
     const m = new THREE.Object3D();
     let floor: BuiltFloor;
@@ -225,10 +231,15 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
   }
 
   return {
-    kit,
-    /** Each floor's stair props once props.json is in: route/climb.ts walks their flights. */
-    stairs: props.then((all) => (floorId: string) => (all[floorId] ?? []).filter((p): p is BoxProp => p.kind === "stair")),
-    load: loadProps,
+    /** Run f once the interior glb kit loads (lazily, when an interior opens). */
+    onKit(f: (k: Record<string, Parts>) => void) {
+      if (kitP) void kitP.then(f);
+      else kitCbs.push(f);
+    },
+    /** Each floor's stair props (loaded lazily when a route runs): route/climb.ts walks their flights. */
+    stairs: () => getProps().then((all) => (floorId: string) => (all[floorId] ?? []).filter((p): p is BoxProp => p.kind === "stair")),
+    /** Start loading interior props once (no-op after first call). */
+    ensure: () => (loaded ??= loadProps().catch((e) => { loaded = null; console.error("props.json", e); })),
     /** Restack on the next frame. */
     restack: () => void (restack = true),
     /** Before each render: restack if asked, and pick each square's door detail. */

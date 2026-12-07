@@ -3,6 +3,7 @@
 // when the date or the level changes.
 import * as THREE from "three";
 import { bankMesh, mapBanks, type Banks } from "../../map/ground/snowbanks";
+import { NO_AO } from "../../post";
 import type { Stage } from "../../stage";
 import { onClock, surface } from "../hooks";
 import { SNOW, snowU } from "./snow";
@@ -13,8 +14,9 @@ function build(st: Stage, b: Banks) {
   const g = new THREE.BufferGeometry().setAttribute("position", xyz).setIndex(index);
   const [r, gr, bl] = SNOW.slice(5, -1).split(",").map(Number);
   // the banks' sides are snow greyed by road grit and exhaust; snow.ts whitens their tops again as fresh snow falls
-  const mesh = new THREE.Mesh(g, surface(new THREE.MeshStandardMaterial({ color: new THREE.Color(r * 0.8, gr * 0.78, bl * 0.74), roughness: 0.9 })));
+  const mesh = new THREE.Mesh(g, surface(new THREE.MeshLambertMaterial({ color: new THREE.Color(r * 0.8, gr * 0.78, bl * 0.74) })));
   mesh.receiveShadow = true;
+  mesh.layers.set(NO_AO); // low kerb snowbanks cast no shadow and need no half-res 5 m GTAO: skip 145k tris in AO depth pass
   mesh.matrixAutoUpdate = false;
   st.ground.add(mesh);
   /** Raise the banks to k (0..1) of their full height. */

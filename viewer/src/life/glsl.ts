@@ -4,10 +4,13 @@ import { fbm, quantile } from "./noise.ts";
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 
-const N = 128;
+const N = 256;
 const values = fbm(N, 11);
-/** Tiling fractal noise (noise.ts) in the red channel; shaders read it as lifeNoise. */
-const noise = new THREE.DataTexture(Uint8Array.from(values, (v) => v * 255), N, N, THREE.RedFormat);
+const valuesG = fbm(N, 37);
+const noiseData = new Uint8Array(N * N * 2);
+for (let i = 0; i < N * N; i++) (noiseData[i * 2] = values[i] * 255), (noiseData[i * 2 + 1] = valuesG[i] * 255);
+/** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). */
+const noise = new THREE.DataTexture(noiseData, N, N, THREE.RGFormat);
 noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
 noise.magFilter = THREE.LinearFilter;
 noise.minFilter = THREE.LinearMipmapLinearFilter;
@@ -29,22 +32,31 @@ export const INSTANCE = `
 
 /** lifeTex(t, uv): t without a visible repeat (Quilez, "texture repetition"): two copies at random offsets, chosen by a value
  *  noise over uv (about one change per tile) and blended, contrast kept. Offsets in v are whole quarters, so stripes on that
- *  period (membrane seams) stay aligned. lifeN(uv): lifeNoise read that way. Read either instead of texture2D. */
+ *  period (membrane seams) stay aligned. lifeN(uv): direct fetch of 256x256 2-channel tiling noise (callers already mix
+ *  rotated octaves at irrational scales, so a single hardware sample never visibly tiles). */
 const NO_TILE = `
-float lifeTileHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+float lifeTileHash(vec2 c) {
+  vec3 p = fract(vec3(c.xyx) * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
 vec4 lifeTex(sampler2D t, vec2 uv) {
-  vec2 c = floor(uv), f = smoothstep(0.0, 1.0, fract(uv));
+  vec2 c = floor(uv), f = fract(uv);
+  f = f * f * (3.0 - 2.0 * f);
   float k = 5.0 * mix(mix(lifeTileHash(c), lifeTileHash(c + vec2(1.0, 0.0)), f.x),
                       mix(lifeTileHash(c + vec2(0.0, 1.0)), lifeTileHash(c + 1.0), f.x), f.y);
   float i = floor(k), b = smoothstep(0.25, 0.75, fract(k));
-  vec2 oa = fract(sin(vec2(3.0, 7.0) * i) * 43.7), ob = fract(sin(vec2(3.0, 7.0) * (i + 1.0)) * 43.7);
+  vec2 oa = fract(vec2(i * 0.1031, i * 0.1030) * 17.3), ob = fract(vec2((i + 1.0) * 0.1031, (i + 1.0) * 0.1030) * 17.3);
   oa.y = floor(oa.y * 4.0) / 4.0;
   ob.y = floor(ob.y * 4.0) / 4.0;
-  vec2 dx = dFdx(uv), dy = dFdy(uv); // the offsets jump: explicit gradients, or the mip level spikes along each jump
-  vec4 m = textureLod(t, uv, 16.0); // the whole texture's mean (its last mip): the blend keeps the contrast around it
-  return (mix(textureGrad(t, uv + oa, dx, dy), textureGrad(t, uv + ob, dx, dy), b) - m) / sqrt(b * b + (1.0 - b) * (1.0 - b)) + m;
+  vec2 dx = dFdx(uv), dy = dFdy(uv); // isotropic lod avoids slow anisotropic textureGrad while stopping mip spikes at tile jumps
+  vec2 ts = vec2(textureSize(t, 0));
+  vec2 dxt = dx * ts, dyt = dy * ts;
+  float lod = 0.5 * log2(max(max(dot(dxt, dxt), dot(dyt, dyt)), 1e-8));
+  vec4 m = textureLod(t, uv, 10.0); // the whole texture's mean (its last mip): the blend keeps the contrast around it
+  return (mix(textureLod(t, uv + oa, lod), textureLod(t, uv + ob, lod), b) - m) * inversesqrt(b * b + (1.0 - b) * (1.0 - b)) + m;
 }
-vec4 lifeN(vec2 uv) { return lifeTex(lifeNoise, uv); }`;
+vec4 lifeN(vec2 uv) { return texture2D(lifeNoise, uv); }`;
 
 /** Give s the lifeNoise sampler, lifeTex and lifeN (NO_TILE), vLifeW (the fragment's world position, after any vertex motion) and
  *  lifeBase (its colour before look.ts grain and life/ edits, to tell surfaces apart); once per shader. */

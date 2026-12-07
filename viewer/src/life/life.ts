@@ -25,8 +25,8 @@ export function life(st: Stage) {
   timeOfDay(st);
   night(st);
   signals(st);
-  snow(st);
-  grass(st); // after snow: afterNormal puts the latest edit first, so snow lies over the lawns
+  grass(st);
+  snow(st); // after grass: afterNormal runs snow's mask before grass so full-snow pixels skip grass, then snow mixes before litter
   banks(st);
   trees(st);
   leaves(st);
