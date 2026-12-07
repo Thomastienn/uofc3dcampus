@@ -28,8 +28,9 @@ export function stage(app: HTMLElement) {
   const dprOf = (l: Level) => Math.min(devicePixelRatio, LEVELS[l].dpr);
   ui.set({ quality });
   // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
-  // MSAA is kept below dpr 2, where the extra pixels already smooth edges
-  const renderer = new THREE.WebGLRenderer({ antialias: LEVELS[level].msaa && dprOf(level) < 2, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+  // MSAA is kept below dpr 2, where the extra pixels already smooth edges; powerPreference hints dGPU on high, iGPU on low/verylow
+  const powerPreference: WebGLPowerPreference = level === "high" ? "high-performance" : level === "medium" ? "default" : "low-power";
+  const renderer = new THREE.WebGLRenderer({ antialias: LEVELS[level].msaa && dprOf(level) < 2, powerPreference, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(dprOf(level));
   renderer.setSize(innerWidth, innerHeight);
   // the scene is static, so the sun's shadow map renders only when exteriors load or toggle or the shadow fit moves, not every frame
