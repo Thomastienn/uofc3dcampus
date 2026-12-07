@@ -7,6 +7,7 @@ import type { Stage } from "../../stage";
 import { bare, dandelions, greenUp, grit, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
+import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { GROUND_GLSL } from "./kinds";
 
 /** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
@@ -31,32 +32,48 @@ export function grass(st: Stage) {
   onClock(set);
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
-    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU });
-    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL);
+    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms });
+    fragDecl(s, "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, SAT_GLSL);
     afterNormal(s, `#ifdef GROUND
     #ifdef LIFE_SNOW
     if (lifeSnowK < 0.999) {
     #endif
     if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
-      // a slow warp so the 256 px noise tile never shows its repeat
-      vec2 w = lifeN(p / 79.0).rg - 0.5;
-      float big = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0 + 0.6 * w).r; // lush vs dry, ~20-40 m
-      float mid = lifeN(p / 7.3 + w).g; // clumps, a few m
-      // blades (0.9 m) mipmap to a constant ~0.5 beyond a few dozen metres: skip the fetch when far
+      vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
+      float satK = cfSatOn > 0.5 ? cfSatEdge(satUv) : 0.0;
       float fine = fwidth(p.x) < 0.25 ? lifeN(mat2(0.96, -0.28, 0.28, 0.96) * p / 0.9).r : 0.5;
-      // linear colours: lush #8fbb6a, dry #bfc283, winter straw #c2b98a
-      vec3 c = mix(vec3(0.27, 0.5, 0.14), vec3(0.52, 0.54, 0.23), smoothstep(0.38, 0.72, big));
-      // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
-      c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid) * (0.93 + 0.14 * fine);
-      if (lifeFlowers > 0.0) {
-        // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
-        vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
-        float h = 0.5 * (dh.x + dh.y);
-        c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
+      vec3 c = diffuseColor.rgb;
+      if (satK < 0.999) {
+        // a slow warp so the 256 px noise tile never shows its repeat
+        vec2 w = lifeN(p / 79.0).rg - 0.5;
+        float big = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0 + 0.6 * w).r; // lush vs dry, ~20-40 m
+        float mid = lifeN(p / 7.3 + w).g; // clumps, a few m
+        // linear colours: lush #8fbb6a, dry #bfc283, winter straw #c2b98a
+        c = mix(vec3(0.27, 0.5, 0.14), vec3(0.52, 0.54, 0.23), smoothstep(0.38, 0.72, big));
+        // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
+        c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid) * (0.93 + 0.14 * fine);
+        if (lifeFlowers > 0.0) {
+          // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
+          vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
+          float h = 0.5 * (dh.x + dh.y);
+          c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
+        }
+        // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
+        c *= lifeBase.g / 0.69;
       }
-      // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
-      diffuseColor.rgb = mix(diffuseColor.rgb, c * (lifeBase.g / 0.69), lifeGrass);
+      if (satK > 0.0) {
+        vec3 satC = cfSatSeason(texture2D(cfSatMap, satUv).rgb, lifeGreen);
+        #ifdef USE_COLOR
+          satC *= 0.93 + 0.14 * fine;
+          if (lifeFlowers > 0.0) {
+            vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
+            satC = mix(satC, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.59, 0.615, 0.5 * (dh.x + dh.y)));
+          }
+        #endif
+        c = satK >= 0.999 ? satC : mix(c, satC, satK);
+      }
+      diffuseColor.rgb = mix(diffuseColor.rgb, c, lifeGrass);
     } else if (lifeGrass * lifeGrit > 0.0 && lifeIsWater(lifeBase) < 0.5) {
       // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
       vec2 p = vLifeW.xz;

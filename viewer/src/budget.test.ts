@@ -90,8 +90,9 @@ function campus() {
   const lighter = new Set(tiers); // a _md/_lo tier is fetched instead of its high model, never with it
   for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
     const st = statSync(DATA + "models/" + f);
-    // trees and cars fetch every tier at or under the level's (map/ground/tierBatch.ts picks one per copy by distance)
-    if (st.isFile() && (!lighter.has("/models/" + f) || /^_(trees|vehicles)/.test(f))) download += st.size;
+    // trees and cars fetch every tier at or under the level's (map/ground/tierBatch.ts picks one per copy by distance);
+    // _surroundings/ is high-only (phones default to medium, never downloaded on phones)
+    if (st.isFile() && !/^_surroundings\//.test(f) && (!lighter.has("/models/" + f) || /^_(trees|vehicles)/.test(f))) download += st.size;
   }
   // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");

@@ -4,7 +4,7 @@
 import { switches } from "./labels.ts";
 
 export const MODEL_KINDS = {
-  buildings: "Buildings", art: "Public art", structures: "Bridges and small structures", sports: "Sports facilities",
+  buildings: "Buildings", surroundings: "Surrounding buildings (High)", art: "Public art", structures: "Bridges and small structures", sports: "Sports facilities",
   indoor: "Indoor furniture", trees: "Trees", cars: "Parked cars", traffic: "Moving cars and buses", trains: "Trains",
   stops: "Bus stops", furniture: "Street furniture", signals: "Traffic lights and signs", birds: "Birds", animals: "Animals",
 } as const;

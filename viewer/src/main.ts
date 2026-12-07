@@ -8,6 +8,8 @@ import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
 import { loadMap } from "./map/ground/dressing";
+import { SATELLITE_KEY, satelliteGround } from "./map/ground/satellite";
+import { surroundings } from "./map/ground/surroundings";
 import { campusBox, position } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
 import { locator } from "./map/location/here";
@@ -19,7 +21,7 @@ import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
-import { campusExteriors } from "./campus/exterior";
+import { campusExteriors, loadGlb } from "./campus/exterior";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
@@ -98,6 +100,8 @@ const tags = campusTags(st, campus);
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && LEVELS[st.level()].scenery, showExteriors);
+const sat = satelliteGround(st);
+const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
 const props = propMeshes(st, campus, exteriors.visible);
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
@@ -143,6 +147,7 @@ function setModels(m: Models) {
   ui.set({ models: m });
   const bare = !LEVELS[st.level()].scenery;
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k));
+  surr.setEnabled(m.surroundings);
   try {
     if (link.keep) localStorage.setItem(MODELS_KEY, JSON.stringify(m));
   } catch {} // as setLabels
@@ -162,6 +167,15 @@ function setMotion(on: boolean) {
   } catch {} // as setLabels
 }
 setMotion(localStorage.getItem(MOTION_KEY) !== "false");
+
+function setSatellite(on: boolean) {
+  ui.set({ satellite: on });
+  sat.setEnabled(on);
+  try {
+    localStorage.setItem(SATELLITE_KEY, String(on));
+  } catch {}
+}
+setSatellite(localStorage.getItem(SATELLITE_KEY) !== "false");
 
 /** The Time of day and Season picks (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
 function setClock(c: Clock) {
@@ -361,6 +375,7 @@ async function main() {
     fetch("/terrain.json").then((r) => r.json()).catch(() => (console.warn("no terrain.json: run scripts/fetch_terrain.py"), null)),
   ]);
   st.setTerrain(heights);
+  sat.setBounds(heights);
   seasonal(st); // places on the ground heights just set
   const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
@@ -446,6 +461,7 @@ bind({
   compass: top.compass,
   setQuality: st.setQuality,
   setMotion,
+  setSatellite,
   setPlaying: walker.setPlaying,
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,

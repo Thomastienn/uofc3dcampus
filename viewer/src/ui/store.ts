@@ -90,6 +90,8 @@ export interface UIState {
   quality: Quality;
   /** The Moving scenery switch (stage.ts setMotion, saved across reloads): off holds the scene still on every level. */
   motion: boolean;
+  /** The Satellite ground switch (map/ground/satellite.ts, saved across reloads): Medium and High only. */
+  satellite: boolean;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
   gfx: string;
   /** ?dev readout: the GPU renderer string (dev/api.ts), so a software (SwiftShader) run shows; "" outside ?dev. */
@@ -146,6 +148,7 @@ export interface Actions {
   compass(): void;
   setQuality(q: Quality): void;
   setMotion(on: boolean): void;
+  setSatellite(on: boolean): void;
   setPlaying(on: boolean): void;
   scrub(s: number): void;
   nextSpeed(): void;
@@ -185,6 +188,7 @@ let state: UIState = {
   explode: 1,
   quality: "auto",
   motion: true,
+  satellite: true,
   gfx: "",
   gpu: "",
   dev: false,

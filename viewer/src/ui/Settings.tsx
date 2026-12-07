@@ -37,6 +37,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" },
   { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
+  { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
 ];
 const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
@@ -85,6 +86,8 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         </SegmentedControl>
         <Text type="supporting" color="secondary">Auto lowers the quality when the map moves slowly. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
         <Switch label="Moving scenery" value={s.motion} onChange={actions.setMotion} labelPosition="start" labelSpacing="spread" width="100%" />
+        <Switch label="Satellite ground" value={s.satellite} onChange={actions.setSatellite} labelPosition="start" labelSpacing="spread" width="100%" />
+        <Text type="supporting" color="secondary">Satellite ground shows on Medium and High.</Text>
         {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => <Fragment key={k}>
           <Text>{label}</Text>
           <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
