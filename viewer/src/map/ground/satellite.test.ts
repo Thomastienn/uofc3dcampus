@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { satEdge, satelliteUrl, satSeasonColor, terrainRect } from "./satellite.ts";
+import { SAT_PAVED_OPACITY, satEdge, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
+
+test("paved satellite overlay defaults to 60% opacity", () => {
+  assert.equal(SAT_PAVED_OPACITY, 0.6);
+  assert.equal(satUniforms.cfSatPaved.value, 0.6);
+});
 
 test("satelliteUrl loads only on medium and high when enabled", () => {
   assert.equal(satelliteUrl("verylow", true), null);

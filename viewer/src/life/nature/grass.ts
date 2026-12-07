@@ -74,12 +74,25 @@ export function grass(st: Stage) {
         c = satK >= 0.999 ? satC : mix(c, satC, satK);
       }
       diffuseColor.rgb = mix(diffuseColor.rgb, c, lifeGrass);
-    } else if (lifeGrass * lifeGrit > 0.0 && lifeIsWater(lifeBase) < 0.5) {
-      // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
+    } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
       vec2 p = vLifeW.xz;
-      vec2 gn = lifeN(p / 6.5).rg;
-      float g = gn.r * 0.6 + gn.g * 0.4;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.6 * smoothstep(0.42, 0.6, g));
+      if (cfSatOn > 0.5 && cfSatPaved > 0.0) {
+        vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
+        float satK = cfSatEdge(satUv) * cfSatPaved;
+        if (satK > 0.0) {
+          vec3 satC = cfSatSeason(texture2D(cfSatMap, satUv).rgb, lifeGreen);
+          // surveyed paving (pavingKey) gets half opacity so its crisp paver strips stay legible
+          float isSurveyed = step(abs(lifeBase.r * 255.0 - 1.0), 0.4) * step(abs(lifeBase.g * 255.0 - 2.0), 0.4);
+          diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * mix(1.0, 0.5, isSurveyed) * lifeGrass);
+        }
+      }
+      if (lifeGrit > 0.0) {
+        // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
+        float g1 = lifeN(p / 13.7).r;
+        float g2 = lifeN(mat2(0.71, -0.71, 0.71, 0.71) * p / 5.9 + vec2(g1, 1.0 - g1)).g;
+        float g = 0.6 * g1 + 0.4 * g2;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.5 * smoothstep(0.44, 0.64, g));
+      }
     }
     #ifdef LIFE_SNOW
     }

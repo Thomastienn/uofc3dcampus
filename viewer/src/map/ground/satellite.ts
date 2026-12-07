@@ -1,11 +1,13 @@
 // Hybrid seasonal satellite ground (Medium + High, toggleable in Settings): world-aligned Esri aerials over the
-// terrain.json window, blended onto outer hills and campus soft ground while crisp OSM roads/paths/plazas/water stay vector.
+// terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills (30% on surveyed paving), water vector.
 import * as THREE from "three";
 import type { Level } from "../../quality.ts";
 import type { Stage } from "../../stage.ts";
 import type { TerrainFile } from "./terrain.ts";
 
 export const SATELLITE_KEY = "campusfinder.satellite";
+/** Satellite overlay opacity on paved ground (roads, parking, plazas, paths); surveyed paving gets half to stay crisp. */
+export const SAT_PAVED_OPACITY = 0.6;
 
 /** The satellite texture URL to load for quality level `l` and Settings switch `enabled`, or null when vector-only. */
 export function satelliteUrl(l: Level, enabled: boolean): string | null {
@@ -47,6 +49,7 @@ export function satSeasonColor([r, g, b]: readonly [number, number, number], lif
 export const SAT_GLSL = `
 uniform sampler2D cfSatMap;
 uniform float cfSatOn;
+uniform float cfSatPaved;
 uniform vec4 cfSatBounds;
 float cfSatEdge(vec2 uv) {
   return smoothstep(0.0, 0.04, uv.x) * smoothstep(0.0, 0.04, 1.0 - uv.x)
@@ -66,6 +69,7 @@ fallback.needsUpdate = true;
 export const satUniforms = {
   cfSatMap: { value: fallback as THREE.Texture },
   cfSatOn: { value: 0 },
+  cfSatPaved: { value: SAT_PAVED_OPACITY },
   cfSatBounds: { value: new THREE.Vector4(0, 0, 1, 1) },
 };
 
