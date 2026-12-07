@@ -87,7 +87,7 @@ const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => 
 st.run((dt) => {
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
+}, () => (top.project(), tags.frame(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
@@ -459,6 +459,7 @@ bind({
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setTopDown: top.setTopDown,
   compass: top.compass,
+  compassNeedle: top.setNeedle,
   setQuality: st.setQuality,
   setMotion,
   setSatellite,

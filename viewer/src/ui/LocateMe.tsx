@@ -30,10 +30,10 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
       <Card elevation="med" padding={0.5}>
         <HStack gap={0.5}>
-          {/* the needle points north on screen: --north is the map's turn (camera/topDown.ts) */}
+          {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
             label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
-            icon={<Navigation2 size={18} style={{ transform: "rotate(var(--north))" }} />} />
+            icon={<Navigation2 size={18} ref={actions.compassNeedle} />} />
           <Button size={size} variant="ghost" label={s.topDown ? "2D" : "3D"} tooltip={s.topDown ? "Flat 2D map from above; tap for tilted 3D" : "Tilted 3D map; tap for flat 2D"}
             onClick={() => actions.setTopDown(!s.topDown)} />
           <IconButton size={size} label={g.on ? "Centre on my location" : "Show my location"} variant="ghost" isLoading={g.on && !g.fixed}

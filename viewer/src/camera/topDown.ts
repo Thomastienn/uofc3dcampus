@@ -2,9 +2,9 @@
 // The compass: back to north up, or the map turning with the phone (heading up).
 import * as THREE from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
-import { watchHeading } from "../map/location/heading";
-import { flat, flatten } from "./flat";
-import { ui } from "../ui/store";
+import { watchHeading } from "../map/location/heading.ts";
+import { flat, flatten } from "./flat.ts";
+import { ui } from "../ui/store.ts";
 
 const KEY = "campusfinder.topDown";
 /** 2D polar angle: a hair off vertical, so the azimuth still sets which way is up. */
@@ -78,11 +78,19 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
     place(controls.getPolarAngle(), th);
   }
 
-  /** --north: the compass needle's turn (style.css); the user turning the map ends heading up. */
-  function changed() {
+  /** The compass needle element (LocateMe.tsx) and the last azimuth written to it; updated once per frame in project() so
+   *  two-finger pointermoves do not dirty DOM styles between OrbitControls' clientHeight reads. */
+  let needle: SVGElement | null = null, drawnNorth = NaN;
+  function drawNorth() {
     const th = controls.getAzimuthalAngle();
-    document.documentElement.style.setProperty("--north", `${th}rad`);
-    if (ui.get().headingUp && !tween && !easeNext && Math.abs(turn(th, headingTh)) > 2 * DEG) ui.set({ headingUp: false });
+    if (!needle || th === drawnNorth) return;
+    drawnNorth = th;
+    needle.style.transform = `rotate(${th}rad)`;
+  }
+
+  /** The user turning the map ends heading up. */
+  function changed() {
+    if (ui.get().headingUp && !tween && !easeNext && Math.abs(turn(controls.getAzimuthalAngle(), headingTh)) > 2 * DEG) ui.set({ headingUp: false });
   }
   controls.addEventListener("change", changed);
   controls.addEventListener("start", () => tween && ((tween = null), limits())); // the user takes over
@@ -116,7 +124,6 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   } catch {} // storage blocked: 3D
   ui.set({ topDown: saved, headingUp: false });
   limits();
-  changed();
 
   return {
     /** Before each frame: 2D, and easing into or out of it, looks flat near straight down; walk view tilts out of it. */
@@ -126,6 +133,13 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
       if (flat.t) flat.d = (camera.position.y - controls.target.y) / down; // along the view to the target's height
       camera.updateProjectionMatrix();
       flatten(camera);
+      drawNorth();
+    },
+    /** Bind the compass needle element (LocateMe.tsx) so only its own transform updates, never a root CSS variable. */
+    setNeedle(el: SVGElement | null) {
+      needle = el;
+      drawnNorth = NaN;
+      drawNorth();
     },
     /** Where look() puts the camera from the spot it frames: 2D straight above, and 2D or heading up keep the map's turn. */
     offset(size: number) {

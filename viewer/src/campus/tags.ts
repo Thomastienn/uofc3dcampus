@@ -7,7 +7,7 @@ import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { Stage } from "../stage";
-import { waterRef, type Amenities } from "../map/places/amenities";
+import { waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { PoiRef } from "../ui/store";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -42,14 +42,17 @@ export function campusTags(st: Stage, campus: CampusScene) {
   let microwave = new Set<string>();
 
   const at = new THREE.Vector3();
+  let zoomDirty = false;
   const zoom = () => {
+    zoomDirty = false;
     for (const o of pois.children) o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(o.position) < o.userData.near;
     for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
       o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
   };
-  st.controls.addEventListener("change", zoom);
+  // Defer zoom() out of controls change into prerender (frame()) so multi-touch pointermoves do not toggle DOM classes between OrbitControls' clientHeight reads
+  st.controls.addEventListener("change", () => void (zoomDirty = true));
 
   /** A place's tag, registered for clicks and for the pick mark. */
   function make(p: PoiRef, cls: string, text: string, routes?: string | null) {
@@ -89,6 +92,8 @@ export function campusTags(st: Stage, campus: CampusScene) {
   return {
     /** Show the tags near enough the camera; call after the camera or the floors move. */
     zoom,
+    /** Flush a deferred camera-move zoom pass once before rendering labels. */
+    frame: () => void (zoomDirty && zoom()),
     /** A building's tag at world height `top` over its centre. */
     building(b: CampusIndex["buildings"][number], entry: LayoutEntry, top: number) {
       const tag = document.createElement("div");
