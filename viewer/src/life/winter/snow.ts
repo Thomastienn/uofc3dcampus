@@ -58,20 +58,22 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
         // at full local cover c is 1.0 everywhere: skip the remaining 4 noise fetches
         lifeSnowK = smoothstep(0.65, 0.85, up);
       } else {
-        vec2 w = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 73.0).rg - 0.5;
-        // two independent channels (r, g) at rotated scales for ragged patches and dusting
-        vec2 b1 = lifeN(p / 23.0 + 0.8 * w).rg;
-        float big = 0.6 * b1.r + 0.4 * lifeN(mat2(0.87, 0.5, -0.5, 0.87) * p / 37.0 + vec2(0.53, 0.19)).g;
-        vec2 det = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 5.3 + w).rg;
-        float n = 0.5 + (big - 0.5) / 0.72 + 0.15 * (det.r - 0.5) + 0.07 * (det.g - 0.5);
+        vec2 w = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 67.0).rg - 0.5;
+        // rotated incommensurate scales + domain warp so patches and feathered edges never form a repeating grid
+        float b1 = lifeN(p / 29.0 + 1.1 * w).r;
+        float b2 = lifeN(mat2(0.87, 0.5, -0.5, 0.87) * p / 47.0 + vec2(0.53, 0.19) - 0.7 * w).g;
+        float big = 0.58 * b1 + 0.42 * b2;
+        vec2 dw = vec2(b1, b2) - 0.5;
+        float d1 = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 11.3 + 1.6 * dw).r;
+        float d2 = lifeN(mat2(0.76, 0.65, -0.65, 0.76) * p / 6.7 - 1.4 * dw + vec2(0.37, 0.81)).g;
+        float n = 0.5 + (big - 0.5) / 0.72 + 0.16 * (d1 - 0.5) + 0.10 * (d2 - 0.5);
         // past the noise's ends, eased: full cover leaves no stray dots, a thaw still shows ground
         float q = mix(${noiseAt(0.99)} + 0.03, ${noiseAt(0.01)} - 0.15, a * a);
-        float c = smoothstep(q - 0.03, q + 0.06, n);
-        // bare ground keeps a speckled dusting, denser toward the patch
-        vec2 dust = lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 2.2 + w).rg;
-        float s = 0.6 * dust.r + 0.4 * dust.g;
-        float d = smoothstep(0.42, 0.62, s + 0.8 * (n - q) + 0.04);
-        lifeSnowK = smoothstep(0.65, 0.85, up) * max(c, 0.6 * d);
+        float c = smoothstep(q - 0.04, q + 0.07, n);
+        // wind-feathered snow wisps near patch margins (replaces the old 2.2 m repeating speckle tile)
+        float edge = smoothstep(q - 0.18, q + 0.04, n + 0.18 * (d2 - 0.5));
+        float d = edge * smoothstep(0.38, 0.66, 0.5 * (d1 + d2));
+        lifeSnowK = smoothstep(0.65, 0.85, up) * max(c, 0.55 * d);
       }
     }
   }`);
