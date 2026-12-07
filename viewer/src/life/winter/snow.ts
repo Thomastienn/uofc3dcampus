@@ -79,7 +79,7 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
   }`);
   s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#ifdef GROUND
     if (lifeSnow > 0.0 && lifeIsSoft(lifeBase) > 0.5 && lifeSnowWN.y > 0.65) {
-      float slopeSun, drift = lifeSnowDrift(vLifeW.xz, lifeSnowSun, slopeSun);
+      float slopeSun, drift = lifeSnowDrift(vLifeW.xz, slopeSun);
       float upFade = smoothstep(0.65, 0.85, lifeSnowWN.y);
       #ifdef LIFE_SAT_HANDOFF
         float satK = cfSatK;

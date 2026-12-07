@@ -96,21 +96,26 @@ float lifeSimplex(vec2 v) {
   vec3 g = vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw);
   return 130.0 * dot(m, g);
 }
-// wind-stretched drift ridges, two octaves turned apart, 0..1
-float lifeDriftWave(vec2 wp, vec2 warp) {
-  vec2 q = vec2(wp.x / 26.0, wp.y / 10.0) + warp;
-  return 0.5 + 0.3 * lifeSimplex(q) + 0.15 * lifeSimplex(mat2(0.8, -0.6, 0.6, 0.8) * q * 2.1 + 5.3);
-}
-float lifeSnowDrift(vec2 p, vec2 sunXZ, out float slopeSun) {
+// Drifted lawn snow as aerial photos show it: low, soft lumps with no single wavelength (4-octave fbm, only mildly
+// wind-stretched), calmer in some stretches. The height reads straight as shade, as in symbios-texture's snow.rs:
+// lighter crests, bluer hollows. Shading the slope toward the sun drew the crests out as waves instead.
+float lifeSnowDrift(vec2 p, out float slopeSun) {
   mat2 rot = mat2(0.92, -0.39, 0.39, 0.92);
   vec2 wp = rot * p;
   float wide = 0.5 + 0.5 * lifeSimplex(wp / 180.0 + 7.1);
-  // mid-scale warp bends the ridges so they meander like real wind drifts
-  vec2 warp = vec2(lifeSimplex(p / 41.0 + 1.7), lifeSimplex(p / 41.0 - 4.3)) * 0.35;
-  float wave = lifeDriftWave(wp, warp);
-  float wave2 = lifeDriftWave(wp + 2.4 * (rot * sunXZ), warp);
-  slopeSun = clamp((wave2 - wave) * 3.2, -1.0, 1.0);
-  return clamp(0.45 * wide + 0.40 * wave + 0.15 * (0.5 + 0.5 * warp.x / 0.35), 0.0, 1.0);
+  float calm = lifeSimplex(p / 67.0 - 4.3);
+  mat2 oct = mat2(0.8, -0.6, 0.6, 0.8) * 2.03;
+  vec2 q = vec2(wp.x / 16.0, wp.y / 11.0 + 0.5 * calm);
+  float h = 0.5 * lifeSimplex(q);
+  q = oct * q + 5.3;
+  h += 0.25 * lifeSimplex(q);
+  q = oct * q + 1.9;
+  h += 0.125 * lifeSimplex(q);
+  q = oct * q + 7.7;
+  // the ~2 m octave fades out before it can alias into shimmer
+  h += 0.08 * lifeSimplex(q) * (1.0 - smoothstep(0.15, 0.6, fwidth(p.x)));
+  slopeSun = clamp(-h * 1.7 * (0.4 + 0.6 * smoothstep(-0.4, 0.7, calm)), -1.0, 1.0);
+  return clamp(0.45 * wide + 0.40 * (0.5 + 0.5 * h) + 0.15 * (0.5 + 0.5 * calm), 0.0, 1.0);
 }
 vec3 lifeSnowTint(float depth, float satLuma, float slopeSun, float hasSat) {
   float reliefW = smoothstep(0.25, 0.95, depth);
