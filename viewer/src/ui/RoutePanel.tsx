@@ -160,7 +160,7 @@ function RouteOptions({ s }: { s: UIState }) {
     }>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
-          <SegmentedControl size={size} label="Route preference" layout="fill" value={preset}
+          <SegmentedControl size={size} label="Route preference" layout="fill" className="seg-fit" value={preset}
             onChange={(v) => set(PRESETS.find((p) => p.id === v)!.prefs)}>
             {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
           </SegmentedControl>

@@ -65,13 +65,14 @@ export function App() {
     const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
     const measure = () => {
       const top = narrow ? searchRef.current?.getBoundingClientRect().bottom ?? 0 : 0;
-      // the sheet's top as drawn, so locate me and the camera follow it when folded or dragged
-      const sheetTop = sheet?.getBoundingClientRect().top ?? innerHeight;
+      // the sheet's top as drawn, so locate me and the camera follow it when folded or dragged; ignore an unpresented (0-height) sheet
+      const rect = sheet?.getBoundingClientRect();
+      const sheetTop = rect && rect.height > 0 ? rect.top : innerHeight;
       const insets = { top, bottom: Math.max(0, innerHeight - sheetTop), left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
       const o = ui.get().insets;
       if (o.top !== insets.top || o.bottom !== insets.bottom || o.left !== insets.left) ui.set({ insets });
-      const part = sheet && p?.querySelector("[data-peek]");
-      setPeek(part ? Math.ceil(part.getBoundingClientRect().bottom - sheetTop + SHEET_PAD) : 0);
+      const part = rect && rect.height > 0 ? p?.querySelector("[data-peek]") : null;
+      setPeek(part ? Math.max(0, Math.ceil(part.getBoundingClientRect().bottom - sheetTop + SHEET_PAD)) : 0);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -94,7 +95,7 @@ export function App() {
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
-      <LocateMe s={s} bottom={narrow ? s.insets.bottom : null} />
+      <LocateMe s={s} bottom={narrow ? Math.min(s.insets.bottom, Math.max(0, innerHeight - s.insets.top - LOCATE_H - 8)) : null} />
       {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, stage.ts) */}
       <Dialog isOpen={s.switching !== null} onOpenChange={() => {}} purpose="required" width={320} padding={4}>
         <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
@@ -228,7 +229,7 @@ function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["building"
     ref.current?.querySelector('[aria-pressed="true"], [aria-checked="true"]')?.scrollIntoView({ block: "nearest" });
   }, [floor]);
   // phones: between the search and locate me over the sheet
-  const style = insets ? { top: insets.top + 8, maxHeight: innerHeight - insets.top - insets.bottom - 16 - LOCATE_H } : undefined;
+  const style = insets ? { top: insets.top + 8, maxHeight: Math.max(0, innerHeight - insets.top - insets.bottom - 16 - LOCATE_H) } : undefined;
   return (
     <Card elevation="med" padding={0.5} className="ui-floors" style={style}>
       <VStack isScrollable ref={ref}>
