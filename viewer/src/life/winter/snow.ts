@@ -1,23 +1,30 @@
 // Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
 // roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit at start; no per-frame cost.
-import type * as THREE from "three";
+import * as THREE from "three";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
-import { winter } from "../clock";
+import { sunAt, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { frozen, GROUND_GLSL } from "../nature/kinds";
+import { SNOW_DEPTH_GLSL } from "./snowDepth";
 
 /** Snow cover 0..1, 0 on very low or with no snow on the date shown; how frozen water is 0..1 (water.ts stills its ripples). */
 export const snowU = { value: 0 }, frozenU = { value: 0 };
+/** Horizontal unit vector toward the sun (world XZ) for wind-drift crest/trough shading; falls back to noon sun at night. */
+const snowSunU = { value: new THREE.Vector2(-0.83, 0.55) };
 /** Snow's colour, linear: a little blue in the white. */
 export const SNOW = "vec3(0.86, 0.9, 0.97)";
 
 export function snow(st: Stage) {
   const set = () => {
-    const w = winter(lookDate());
+    const d = lookDate();
+    const w = winter(d);
     snowU.value = LEVELS[st.level()].scenery ? w : 0;
     frozenU.value = frozen(w);
+    const s = sunAt(d);
+    if (s.y > 0.05) snowSunU.value.set(s.x, s.z).normalize();
+    else snowSunU.value.set(-0.83, 0.55);
     st.redraw();
   };
   set();
@@ -29,10 +36,11 @@ export function snow(st: Stage) {
 
 const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeSnow: snowU, lifeFrozen: frozenU });
-  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow;", "uniform float lifeFrozen;", GROUND_GLSL);
-  // compute snow cover k BEFORE grass.ts so full-snow pixels skip grass's 4 noise fetches; apply SNOW after grass/trees before litter
+  Object.assign(s.uniforms, { lifeSnow: snowU, lifeFrozen: frozenU, lifeSnowSun: snowSunU });
+  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow;", "uniform float lifeFrozen;", GROUND_GLSL, SNOW_DEPTH_GLSL);
+  // compute snow cover k BEFORE grass.ts so full-snow vector pixels skip grass's 4 noise fetches; apply SNOW after grass/trees before litter
   afterNormal(s, `float lifeSnowK = 0.0;
+  vec3 lifeSnowWN = vec3(0.0, 1.0, 0.0);
   if (lifeSnow > 0.0) {
     float a = lifeSnow;
     #ifdef GROUND
@@ -40,7 +48,8 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen);
       a *= mix(mix(0.1, 0.55, lifeIsPlaza(lifeBase)), 1.0, lifeIsSoft(lifeBase)) * (1.0 - isW); // plowed: odd patches; plazas: half
     #endif
-    float up = inverseTransformDirection(normal, viewMatrix).y;
+    lifeSnowWN = normalize(inverseTransformDirection(normal, viewMatrix));
+    float up = lifeSnowWN.y;
     if (a > 0.0 && up > 0.65) {
       vec2 p = vLifeW.xz;
       // cover drifts over a few hundred metres: most of campus full, the bare ground gathered in a few thinner stretches
@@ -66,12 +75,37 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       }
     }
   }`);
-  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `if (lifeSnowK > 0.0) {
-    diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowK);
-    #ifdef STANDARD
-      metalnessFactor *= 1.0 - lifeSnowK;
-      roughnessFactor = mix(roughnessFactor, 0.9, lifeSnowK);
-    #endif
-  }
+  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#ifdef GROUND
+    if (lifeSnow > 0.0 && lifeIsSoft(lifeBase) > 0.5 && lifeSnowWN.y > 0.65) {
+      float slopeSun, drift = lifeSnowDrift(vLifeW.xz, lifeSnowSun, slopeSun);
+      float upFade = smoothstep(0.65, 0.85, lifeSnowWN.y);
+      #ifdef LIFE_SAT_HANDOFF
+        float satK = cfSatK;
+        float satDepth = satK > 0.0 ? lifeSnowDepth(lifeSnow, cfSatRaw, lifeSnowWN, drift) * upFade : 0.0;
+        vec3 satSnow = satK > 0.0 ? lifeShadeSnow(diffuseColor.rgb, dot(cfSatRaw, vec3(0.2126, 0.7152, 0.0722)), satDepth, slopeSun) : diffuseColor.rgb;
+      #else
+        float satK = 0.0;
+        float satDepth = 0.0;
+        vec3 satSnow = diffuseColor.rgb;
+      #endif
+      vec3 vecSnow = satK < 0.999 ? mix(diffuseColor.rgb, lifeSnowTint(lifeSnowK, 0.14, slopeSun, 0.0), lifeSnowK) : satSnow;
+      diffuseColor.rgb = satK >= 0.999 ? satSnow : satK <= 0.0 ? vecSnow : mix(vecSnow, satSnow, satK);
+      float effDepth = satK >= 0.999 ? satDepth : satK <= 0.0 ? lifeSnowK : mix(lifeSnowK, satDepth, satK);
+      #ifdef LIT
+        vec3 dN = vec3(-lifeSnowSun.x * slopeSun, 0.0, -lifeSnowSun.y * slopeSun);
+        normal = normalize(normal + (viewMatrix * vec4(dN, 0.0)).xyz * 0.18 * smoothstep(0.25, 0.95, effDepth));
+      #endif
+    } else if (lifeSnowK > 0.0) {
+      diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowK);
+    }
+  #else
+    if (lifeSnowK > 0.0) {
+      diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowK);
+      #ifdef STANDARD
+        metalnessFactor *= 1.0 - lifeSnowK;
+        roughnessFactor = mix(roughnessFactor, 0.9, lifeSnowK);
+      #endif
+    }
+  #endif
   #include <emissivemap_fragment>`);
 });
