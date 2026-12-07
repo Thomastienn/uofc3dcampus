@@ -1,6 +1,7 @@
 // What the moving things (train.ts, traffic.ts, birds.ts) share: a group shown only while they move, and their models.
 import * as THREE from "three";
 import { loadGlb } from "../../campus/exterior";
+import { NO_AO } from "../../post";
 import { reflectSky } from "../../sky";
 import { surface } from "../hooks";
 import type { Stage } from "../../stage";
@@ -34,11 +35,12 @@ export async function glbMesh(url: string) {
   return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: surface(reflectSky((one.material as THREE.Material).clone())) };
 }
 
-/** An instanced mesh of movers: no shadows (the shadow map is static) and never culled (its instances move off any fixed bounds). */
+/** An instanced mesh of movers: no shadows or AO (both are static) and never culled (its instances move off any fixed bounds). */
 export function fleet(geo: THREE.BufferGeometry, mat: THREE.Material, n: number) {
   const im = new THREE.InstancedMesh(geo, mat, n);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.frustumCulled = false;
+  im.layers.set(NO_AO);
   im.count = 0;
   return im;
 }

@@ -190,6 +190,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     propBatches.set(key, b);
     part(kind).add(b);
     dressed(dressUrl, [b]);
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
   };
   let sharedPropMat: THREE.Material | undefined;
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */

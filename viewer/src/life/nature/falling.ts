@@ -4,6 +4,7 @@
 // leaf on the CPU. Where the scene holds still (low) they hang frozen mid-air.
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { NO_AO } from "../../post";
 import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare } from "../clock";
@@ -79,6 +80,7 @@ function material() {
 export function falling(st: Stage) {
   const mesh = new THREE.Mesh(leafGeometry(), material());
   mesh.frustumCulled = false; // placed in the shader
+  mesh.layers.set(NO_AO);
   const f = st.controls.target;
   movers(st, "trees", (t) => {
     timeU.value = t;

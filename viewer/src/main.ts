@@ -114,12 +114,13 @@ const status = (loading: string) => ui.set({ loading });
 
 function setVisible(name: string, on: boolean) {
   for (const b of campus.buildings()) b.group.traverse((o) => o.name === name && (o.visible = on));
+  st.invalidateAO();
   redraw();
 }
 
 function setLayer(l: Layer, on: boolean) {
   ui.set({ layers: { ...ui.get().layers, [l]: on } });
-  if (l === "ground") (ground.visible = on), redraw();
+  if (l === "ground") (ground.visible = on), (renderer.shadowMap.needsUpdate = true), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on);
   else if (l === "textures") exteriors.textures(on && LEVELS[st.level()].scenery), redraw();
@@ -179,6 +180,7 @@ function setExplode(v: number) {
   walker.restack();
   walker.place();
   tags.zoom();
+  st.invalidateAO();
   redraw();
 }
 
@@ -242,14 +244,15 @@ async function showFloor(floorId: string | null) {
   tags.unpin();
   if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
   const f = campus.showFloor(floorId);
-  ground.visible = layer("ground");
+  const wasGround = ground.visible;
+  ground.visible = layer("ground") && (!f || f.order >= 1);
+  if (ground.visible !== wasGround) renderer.shadowMap.needsUpdate = true;
   tags.zoom();
   graph?.count(f?.id);
   props.restack(); // props follow their floors' visibility
   st.invalidateAO();
   ui.set({ floor: f ? f.id : null });
   if (!f) return status("");
-  if (f.order < 1) ground.visible = false;
   status(`Rendering floor ${f.level}…`);
   if (await plans.draw(f)) status("");
 }
@@ -392,6 +395,7 @@ async function main() {
       campus.add(res);
       if (graph) navGraph(b.id).then((g) => graph.draw(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
+      st.invalidateAO();
       ui.set({ buildings: [...ui.get().buildings, { id: b.id, name: res.name }] });
     } catch (err) {
       console.error(b.id, err); // one bad file must not stop the campus from loading

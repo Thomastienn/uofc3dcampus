@@ -1,6 +1,7 @@
 // A few small flocks of magpie-dark birds circling over campus (frozen in mid-air, mid-flap, where the scene holds still):
 // wings flap in the vertex shader, now and then they glide.
 import * as THREE from "three";
+import { NO_AO } from "../../post";
 import type { Stage } from "../../stage";
 import { patch } from "../hooks";
 import { movers } from "./movers";
@@ -36,6 +37,7 @@ export function birds(st: Stage) {
   const im = new THREE.InstancedMesh(bird(), mat, n);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.frustumCulled = false;
+  im.layers.set(NO_AO);
   const m = new THREE.Matrix4(), e = new THREE.Euler(0, 0, 0, "YXZ");
   movers(st, "birds", (t) => {
     time.value = t;

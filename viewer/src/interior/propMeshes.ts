@@ -62,7 +62,7 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; tint?: Float32Array }
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
-export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
+export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
   // lazy: every building with props has an opaque exterior, so skip fetching props.json (3.7 MB) and ~30 interior glbs
   // until an interior is actually opened (or a route asks for stairs)
   let propsP: Promise<Record<string, Prop[]>> | null = null;
@@ -244,7 +244,7 @@ export function propMeshes({ camera, redraw, part }: Stage, campus: CampusScene,
     restack: () => void (restack = true),
     /** Before each render: restack if asked, and pick each square's door detail. */
     frame() {
-      if (restack) restackProps();
+      if (restack) restackProps(), invalidateAO();
       doorDetail();
     },
   };

@@ -2,6 +2,7 @@
 // build_bus.py with the models), front and kerb side "<number> <headsign>", rear the number. One instanced mesh per kind: each instance
 // picks its label's row of one shared canvas atlas through a per-instance attribute.
 import * as THREE from "three";
+import { NO_AO } from "../../post.ts";
 
 const ROW = 32; // atlas px per label row
 const W = 512; // atlas px: the front, side and rear cells side by side
@@ -77,6 +78,7 @@ export function busSigns(panels: Panel[], mat: THREE.Material, max: number) {
   const mesh = new THREE.InstancedMesh(geo, mat, max);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false; // as fleet() in movers.ts
+  mesh.layers.set(NO_AO);
   mesh.count = 0;
   return {
     mesh,
