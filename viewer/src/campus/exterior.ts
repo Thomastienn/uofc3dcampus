@@ -100,11 +100,26 @@ const needsSky = (m: THREE.Material) => !(m instanceof THREE.MeshStandardMateria
 const ready = new WeakSet<THREE.Material>();
 const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(noTile(freeBitmaps(needsSky(m) ? reflectSky(m) : m))));
 
+let inflight = 0, disposeWanted = false;
+
+/** Stop the Draco workers once no GLB decode is in flight; the fresh decoder starts them again if a tier swap needs them. */
+function doneLoading() {
+  if (inflight > 0) return void (disposeWanted = true);
+  disposeWanted = false;
+  draco.dispose();
+  loader.setDRACOLoader((draco = newDraco()));
+}
+
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {
-  const { scene } = await loader.loadAsync(url);
-  scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
-  return scene;
+  inflight++;
+  try {
+    const { scene } = await loader.loadAsync(url);
+    scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
+    return scene;
+  } finally {
+    if (--inflight === 0 && disposeWanted) doneLoading();
+  }
 }
 
 /** Load one exterior, positioned in world space (glTF is x east, y up, z south like the viewer). */
@@ -140,12 +155,6 @@ function setTextures(root: THREE.Object3D, on: boolean) {
     m.color.fromArray(color);
     m.needsUpdate = true; // USE_MAP is a shader define, so the program must recompile
   });
-}
-
-/** Stop the Draco workers once every model is in; the fresh decoder starts them again if a tier swap needs them. */
-function doneLoading() {
-  draco.dispose();
-  loader.setDRACOLoader((draco = newDraco()));
 }
 
 /** Signature of a geometry's attribute layout so BatchedMesh only groups compatible geometries. */
