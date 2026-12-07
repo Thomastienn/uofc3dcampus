@@ -72,17 +72,23 @@ float lifeSnowDepth(float lifeSnow, vec3 sat, vec3 wn, float drift) {
   float aspect = clamp(-wn.z * 0.9, -0.18, 0.18);
   return clamp(lifeSnow * hold * (0.60 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0.0, 1.0);
 }
+// two wind-stretched layers, rotated apart at incommensurate periods, so neither noise tile's lattice reads through
+float lifeDriftWave(vec2 wp, vec2 warp) {
+  float a = lifeN(vec2(wp.x / 47.0, wp.y / 17.3) + warp).r;
+  vec2 r = mat2(0.985, 0.17, -0.17, 0.985) * wp;
+  float b = lifeN(vec2(r.x / 29.0, r.y / 10.9) - 0.8 * warp.yx + vec2(0.31, 0.67)).g;
+  return 0.6 * a + 0.4 * b;
+}
 float lifeSnowDrift(vec2 p, vec2 sunXZ, out float slopeSun) {
   mat2 rot = mat2(0.92, -0.39, 0.39, 0.92);
   vec2 wp = rot * p;
-  float wide = lifeN(wp / 180.0 + 0.71).r;
-  vec2 dUv = vec2(wp.x / 42.0, wp.y / 16.0) + 0.35 * (wide - 0.5);
-  float wave = lifeN(dUv).r;
-  float med = lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 9.0 + 0.23).g;
-  vec2 sunW = rot * sunXZ;
-  float wave2 = lifeN(dUv + vec2(sunW.x / 42.0, sunW.y / 16.0) * 2.4).r;
-  slopeSun = clamp((wave2 - wave) * 6.5, -1.0, 1.0);
-  return clamp(0.45 * wide + 0.40 * wave + 0.15 * med, 0.0, 1.0);
+  vec2 wide = lifeN(wp / 180.0 + 0.71).rg;
+  vec2 med = lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 23.0 + 0.23).rg - 0.5;
+  vec2 warp = 0.35 * (wide - 0.5) + 0.45 * med;
+  float wave = lifeDriftWave(wp, warp);
+  float wave2 = lifeDriftWave(wp + 2.4 * (rot * sunXZ), warp);
+  slopeSun = clamp((wave2 - wave) * 7.5, -1.0, 1.0);
+  return clamp(0.45 * wide.r + 0.40 * wave + 0.15 * (med.x + 0.5), 0.0, 1.0);
 }
 vec3 lifeSnowTint(float depth, float satLuma, float slopeSun, float hasSat) {
   float reliefW = smoothstep(0.25, 0.95, depth);
