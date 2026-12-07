@@ -22,10 +22,15 @@ THREE.Object3D.prototype.add = function (this: THREE.Object3D, ...objs: THREE.Ob
 export function cullOnChange(b: THREE.BatchedMesh) {
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let was: boolean | undefined;
-  const update = b.onBeforeRender, setMatrixAt = b.setMatrixAt;
+  const update = b.onBeforeRender, shadow = b.onBeforeShadow, setMatrixAt = b.setMatrixAt;
   // setMatrixAt moves an instance without flagging it, unlike show, hide and geometry swaps
   const flags = b as unknown as { _visibilityChanged: boolean };
   b.setMatrixAt = (i, m) => ((flags._visibilityChanged = true), setMatrixAt.call(b, i, m));
+  // onBeforeShadow runs _updateDrawParameters with shadowCamera, overwriting the main camera's draw lists
+  b.onBeforeShadow = (renderer, object, camera, shadowCamera, geometry, depthMaterial, group) => {
+    seen.elements[0] = NaN;
+    shadow.call(b, renderer, object, camera, shadowCamera, geometry, depthMaterial, group);
+  };
   b.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(b.matrixWorld);
     // transparent sorts back to front, opaque front to back

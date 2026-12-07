@@ -10,3 +10,17 @@ test("reflections sample the sky, diffuse light the scene environment", () => {
   assert.match(s.fragmentShader, /textureLod\( envMap, envMapRotation \* worldNormal/);
   assert.ok("skyMap" in s.uniforms);
 });
+
+test("reflectSky separates its program cache key from non-sky materials even after wrapping onBeforeCompile", () => {
+  const withSky = reflectSky(new THREE.MeshStandardMaterial());
+  const plain = new THREE.MeshStandardMaterial();
+  // mirrors life/hooks.ts patch(): wrapping onBeforeCompile hides the original function's source unless customProgramCacheKey differs
+  const wrap = (m: THREE.Material) => {
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+    m.onBeforeCompile = function (s, r) { prev.call(this, s, r); };
+    m.customProgramCacheKey = () => prevKey.call(m) + "surf";
+  };
+  wrap(withSky);
+  wrap(plain);
+  assert.notEqual(withSky.customProgramCacheKey(), plain.customProgramCacheKey());
+});

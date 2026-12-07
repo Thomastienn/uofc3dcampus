@@ -34,7 +34,7 @@ export function trees(st: Stage) {
     blossomU.value = bloom(d);
     onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
     // only compile discard when leaves are actually dropping, so hardware Early-Z stays on for the rest of the year
-    const dropping = onU.value > 0 && dropU.value > 0.01;
+    const dropping = onU.value > 0 && dropU.value > 0;
     for (const m of treeMats) {
       const has = !!m.defines?.TREE_DROP;
       if (has === dropping) continue;
@@ -54,13 +54,13 @@ export function trees(st: Stage) {
   st.animate((t) => void ((timeU.value = t), (swayU.value = 1)));
   const done = new WeakSet<THREE.Material>();
   onDressed((url, ims) => {
-    if (url === PREFIX + "batch.glb") (forest = ims[0]), set();
+    if (url === PREFIX + "batch.glb") (forest = ims[0]), (treeMats.length = 0), set();
     const m = ims[0]?.material;
     // on very low the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
     if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !LEVELS[st.level()].scenery) return;
     done.add(m);
     treeMats.push(m);
-    if (onU.value > 0 && dropU.value > 0.01) (m.defines ??= {}), (m.defines.TREE_DROP = "");
+    if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
       Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU });

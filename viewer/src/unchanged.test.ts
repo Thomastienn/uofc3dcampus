@@ -29,6 +29,7 @@ test("a batch culls again only when the view, an instance or the sort order chan
   const id = b.addInstance(b.addGeometry(new THREE.PlaneGeometry()));
   let n = 0;
   b.onBeforeRender = () => void n++;
+  b.onBeforeShadow = () => {};
   cullOnChange(b);
   const camera = new THREE.PerspectiveCamera(), clear = new THREE.MeshBasicMaterial({ transparent: true });
   const render = (m = b.material as THREE.Material) => (b.onBeforeRender(null!, null!, camera, null!, m, null!), ((b as any)._visibilityChanged = false), n);
@@ -43,4 +44,7 @@ test("a batch culls again only when the view, an instance or the sort order chan
   assert.equal(render(), 4);
   assert.equal(render(clear), 5);
   assert.equal(render(clear), 5);
+  // a shadow pass overwrites BatchedMesh draw lists with shadowCamera's frustum, so the next main render must recull
+  b.onBeforeShadow(null!, null!, camera, new THREE.OrthographicCamera(), null!, null!, null!);
+  assert.equal(render(clear), 6);
 });

@@ -84,7 +84,12 @@ const TEX_SLOTS = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissive
 function freeBitmaps(m: THREE.Material) {
   for (const k of TEX_SLOTS) {
     const tex = (m as unknown as Record<string, THREE.Texture | null | undefined>)[k];
-    if (tex && !tex.onUpdate) tex.onUpdate = () => { if (tex.image instanceof ImageBitmap) tex.image.close(); };
+    if (tex && !tex.onUpdate) {
+      tex.onUpdate = () => {
+        if (tex.image instanceof ImageBitmap && tex.image.width > 0) tex.image.close();
+        tex.onUpdate = null;
+      };
+    }
   }
   return m;
 }
@@ -161,6 +166,7 @@ interface Entry { url: string; visible: boolean; root?: THREE.Object3D; slots?: 
 export function campusExteriors({ scene, baseY, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
   const all = new Map<string, Entry>();
   const batchLive = new Map<THREE.BatchedMesh, number>();
+  const pending = new Set<string>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
   /** Release an entry's current scene object or BatchedMesh slots before replacing it. */
@@ -184,13 +190,17 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       old.slots = undefined;
     }
   }
-  /** Pack all unbatched exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
+  /** Pack newly placed exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
    *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. */
   function pack() {
+    const todo = [...pending];
+    pending.clear();
+    if (!todo.length) return;
     const groups = new Map<THREE.Material, Map<string, { code: string; mesh: THREE.Mesh }[]>>();
     const singleRoot = new Set<string>();
-    for (const [code, e] of all) {
-      if (!e.root) continue;
+    for (const code of todo) {
+      const e = all.get(code);
+      if (!e?.root) continue;
       e.root.updateMatrixWorld(true);
       e.root.traverse((c) => {
         const mesh = c as THREE.Mesh;
@@ -236,8 +246,9 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
         batchLive.set(b, codes.size);
       }
     }
-    for (const [code, e] of all) {
-      if (!e.root) continue;
+    for (const code of todo) {
+      const e = all.get(code);
+      if (!e?.root) continue;
       if (singleRoot.has(code)) {
         // building had a unique-material mesh kept outside batches; remove only its batched meshes if mixed
         if (e.slots) {
@@ -279,7 +290,8 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       if (old) clearEntry(old);
       o.visible = vis;
       all.set(m.code, { url, visible: vis, root: o });
-      if (!defer) scene.add(o), shown();
+      if (defer) pending.add(m.code);
+      else scene.add(o), shown();
     } catch (err) {
       console.error(m.code, url, err);
     }

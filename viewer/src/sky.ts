@@ -34,10 +34,13 @@ const pars = THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
 
 /** Make a loaded material reflect the sky (bakeSky): glass and metal show it, rough paint barely does. */
 export function reflectSky<M extends THREE.Material>(m: M): M {
+  const prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = (s) => {
     s.uniforms.skyMap = skyMap;
     s.fragmentShader = s.fragmentShader.replace("#include <envmap_physical_pars_fragment>", `uniform samplerCube skyMap;\n${pars}`);
   };
+  // keep a distinct program cache key even after life/hooks.ts patch() wraps onBeforeCompile
+  m.customProgramCacheKey = () => prevKey.call(m) + "sky";
   return m;
 }
 

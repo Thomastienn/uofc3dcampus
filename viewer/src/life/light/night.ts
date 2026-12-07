@@ -14,13 +14,16 @@ const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag :
 
 const winVert = /* glsl */ `
 vec4 cfW = vec4(transformed, 1.0);
+vec3 cfN = objectNormal;
 #if defined( USE_BATCHING )
 cfW = batchingMatrix * cfW;
+cfN = mat3(batchingMatrix) * cfN;
 #elif defined( USE_INSTANCING )
 cfW = instanceMatrix * cfW;
+cfN = mat3(instanceMatrix) * cfN;
 #endif
 cfW = modelMatrix * cfW;
-vec3 cfN = normalize(mat3(modelMatrix) * objectNormal);
+cfN = normalize(mat3(modelMatrix) * cfN);
 vec2 cfH = abs(cfN.y) > 0.7 ? vec2(1.0, 0.0) : normalize(cfN.xz);
 cfCell = vec3(dot(cfW.xz, vec2(-cfH.y, cfH.x)), cfW.y, dot(cfW.xz, cfH));`;
 
