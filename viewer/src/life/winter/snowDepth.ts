@@ -72,23 +72,45 @@ float lifeSnowDepth(float lifeSnow, vec3 sat, vec3 wn, float drift) {
   float aspect = clamp(-wn.z * 0.9, -0.18, 0.18);
   return clamp(lifeSnow * hold * (0.60 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0.0, 1.0);
 }
-// two wind-stretched layers, rotated apart at incommensurate periods, so neither noise tile's lattice reads through
+// 2D simplex noise, -1..1, computed in the shader: no texture tile to repeat and no square lattice to line up into rows.
+// After "webgl-noise" by Ian McEwan, Ashima Arts and Stefan Gustavson (MIT), https://github.com/stegu/webgl-noise
+vec3 lifeMod289(vec3 x) { return x - floor(x / 289.0) * 289.0; }
+vec2 lifeMod289(vec2 x) { return x - floor(x / 289.0) * 289.0; }
+vec3 lifePermute(vec3 x) { return lifeMod289((x * 34.0 + 1.0) * x); }
+float lifeSimplex(vec2 v) {
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy));
+  vec2 x0 = v - i + dot(i, C.xx);
+  vec2 i1 = x0.x > x0.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = lifeMod289(i);
+  vec3 p = lifePermute(lifePermute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+  m = m * m;
+  m = m * m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 a0 = x - floor(x + 0.5);
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  vec3 g = vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw);
+  return 130.0 * dot(m, g);
+}
+// wind-stretched drift ridges, two octaves turned apart, 0..1
 float lifeDriftWave(vec2 wp, vec2 warp) {
-  float a = lifeN(vec2(wp.x / 47.0, wp.y / 17.3) + warp).r;
-  vec2 r = mat2(0.985, 0.17, -0.17, 0.985) * wp;
-  float b = lifeN(vec2(r.x / 29.0, r.y / 10.9) - 0.8 * warp.yx + vec2(0.31, 0.67)).g;
-  return 0.6 * a + 0.4 * b;
+  vec2 q = vec2(wp.x / 26.0, wp.y / 10.0) + warp;
+  return 0.5 + 0.3 * lifeSimplex(q) + 0.15 * lifeSimplex(mat2(0.8, -0.6, 0.6, 0.8) * q * 2.1 + 5.3);
 }
 float lifeSnowDrift(vec2 p, vec2 sunXZ, out float slopeSun) {
   mat2 rot = mat2(0.92, -0.39, 0.39, 0.92);
   vec2 wp = rot * p;
-  vec2 wide = lifeN(wp / 180.0 + 0.71).rg;
-  vec2 med = lifeN(mat2(0.6, 0.8, -0.8, 0.6) * p / 23.0 + 0.23).rg - 0.5;
-  vec2 warp = 0.35 * (wide - 0.5) + 0.45 * med;
+  float wide = 0.5 + 0.5 * lifeSimplex(wp / 180.0 + 7.1);
+  // mid-scale warp bends the ridges so they meander like real wind drifts
+  vec2 warp = vec2(lifeSimplex(p / 41.0 + 1.7), lifeSimplex(p / 41.0 - 4.3)) * 0.35;
   float wave = lifeDriftWave(wp, warp);
   float wave2 = lifeDriftWave(wp + 2.4 * (rot * sunXZ), warp);
-  slopeSun = clamp((wave2 - wave) * 7.5, -1.0, 1.0);
-  return clamp(0.45 * wide.r + 0.40 * wave + 0.15 * (med.x + 0.5), 0.0, 1.0);
+  slopeSun = clamp((wave2 - wave) * 3.2, -1.0, 1.0);
+  return clamp(0.45 * wide + 0.40 * wave + 0.15 * (0.5 + 0.5 * warp.x / 0.35), 0.0, 1.0);
 }
 vec3 lifeSnowTint(float depth, float satLuma, float slopeSun, float hasSat) {
   float reliefW = smoothstep(0.25, 0.95, depth);
