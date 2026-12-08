@@ -98,7 +98,7 @@ function Alternatives({ s }: { s: UIState }) {
 }
 
 /** The route ahead is wrong, blocked or unsafe: a new route around the next stretch. Ghost, beside what it applies to. */
-const avoidBtn = <Button size={size} label="Blocked ahead" variant="ghost" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />;
+const avoidBtn = <Button size={size} label="Avoid ahead" variant="ghost" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />;
 
 /** One "Preview route" button until used; then the player (play, scrub, speed), where it is, and the camera view. */
 function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
