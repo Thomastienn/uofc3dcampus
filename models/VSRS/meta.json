@@ -5,40 +5,48 @@
     -114.214692
   ],
   "height_m": 11.9,
-  "triangles": 291,
-  "bytes": 9796,
-  "bytes_with_texture": 169928,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 2007,
+  "bytes": 39592,
+  "bytes_with_texture": 60556,
+  "draw_calls": 6,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_ribbed_dark",
+    "cf_roof_grey"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/307470166",
   "lods": {
     "md": {
       "file": "VSRS_md.glb",
-      "triangles": 291,
-      "bytes": 9804,
-      "bytes_with_texture": 169936,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1755,
+      "bytes": 35864,
+      "bytes_with_texture": 56828,
+      "draw_calls": 6,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_ribbed_dark",
+        "cf_roof_grey"
+      ]
     },
     "lo": {
       "file": "VSRS_lo.glb",
-      "triangles": 291,
-      "bytes": 9804,
-      "bytes_with_texture": 169936,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 221,
+      "bytes": 9076,
+      "bytes_with_texture": 16754,
+      "draw_calls": 2,
+      "materials": [
+        "cf_metal_white",
+        "cf_roof_grey"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/307470166",
+  "storeys": 1
 }
