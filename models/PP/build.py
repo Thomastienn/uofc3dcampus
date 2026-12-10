@@ -20,9 +20,10 @@ OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 2                        # committable reference photos in refs/ (KartaView, CC BY-SA 4.0)
 
-AGGR, CREAM, GLASS, ROOF = "cf_aggregate", "cf_precast_cream", "cf_glass_blue", "cf_roof_grey"
-CONC, DARK, DOOR, MECH = "cf_concrete_grey", "cf_metal_dark", "cf_ribbed_silver", "cf_rooftop_mech"
-LO_MERGE = {CREAM: AGGR, DARK: AGGR, DOOR: AGGR, CONC: ROOF, MECH: ROOF}   # lo tier: 3 materials
+AGGR, CREAM, GLASS, ROOF = "cf_aggregate", "cf_precast_cream", "cf_glass_dark", "cf_roof_grey"   # dark glazing [seen sv Sep 2026]
+CONC, DARK, DOOR, BRICK = "cf_concrete_grey", "cf_metal_dark", "cf_ribbed_silver", "cf_brick_brown"
+MECH = CONC                     # rooftop units in grey concrete (material slot given to the paver brick)
+LO_MERGE = {CREAM: AGGR, DARK: AGGR, DOOR: AGGR, CONC: ROOF, BRICK: ROOF}   # lo tier: 3 materials
 
 # Footprint: UCalgary plan 01 outline moved by SHIFT onto OSM way/25619408 (plan/OSM IoU 0.855, 0.860
 # shifted). OSM cuts the south wing ~4 m short of the roof seen in imagery: the plan shape is used.
@@ -41,25 +42,24 @@ SOUTH = [(-1.62, 4.12), (-1.65, 2.55), (-2.61, 2.56), (-2.72, -3.81), (-1.75, -3
          (-3.91, -5.00), (-3.97, -8.29), (-5.14, -8.26), (-5.29, -17.66), (-2.59, -17.71),
          (-2.65, -21.09), (5.43, -21.21), (9.82, -21.30), (40.78, -21.80), (40.84, -18.42),
          (43.54, -18.46), (43.70, -9.37), (42.52, -9.36), (42.58, -5.97), (7.89, -5.40), (8.03, 3.77)]
-VEST = [(5.38, -24.53), (9.76, -24.60), (9.80, -21.08), (5.42, -20.98)]   # 100Z entrance vestibule
 
 # openings: u ranges on the named walls (u = metres along the wall)
 DOCKS = [(6.0, 9.0), (10.0, 13.0), (14.0, 17.0), (18.0, 21.0)]   # west overhead doors [seen], count [inferred]
 SHOP = (30.0, 34.0)                                               # north service door [inferred]
-STAIR = (0.7, 2.0)                                                # wing stair-bump exit [inferred], wall 16
-MAIN = (0.5, 3.88)                                                # 100Z vestibule, wall 0
+STAIR = (0.7, 2.0)                                                # wing stair-bump exit, wall 16 [seen sv Sep 2026: ground-level door]
+MAIN = (1.0, 3.4)                                                 # 100Z entry on wing wall 12 [seen sv Sep 2026]
 
 
 def rings():
     sh = lambda pts: mk.ring([(x + SHIFT[0], y + SHIFT[1]) for x, y in pts])
-    return sh(NORTH), sh(SOUTH), sh(VEST)
+    return sh(NORTH), sh(SOUTH)
 
 
 def cams():
-    n, s, v = rings()
-    wn, ws, wv = ak.walls(n), ak.walls(s), ak.walls(v)
+    n, s = rings()
+    wn, ws = ak.walls(n), ak.walls(s)
     return {
-        "ent_s": ((wv[0].p(3.4, 10.0, 1.7), wv[0].p(2.2, 0, 1.6), 24.0), (1024, 640)),
+        "ent_s": ((ws[12].p(3.4, 9.0, 1.7), ws[12].p(2.2, 0, 1.6), 24.0), (1024, 640)),
         "ent_w": ((wn[1].p(12.0, 12.0, 1.0), wn[1].p(8.0, 0, 1.6), 24.0), (1024, 640)),
         "ent_n": ((wn[0].p(30.0, 11.0, 1.7), wn[0].p(32.0, 0, 1.4), 24.0), (1024, 640)),
         "ent_e": ((ws[16].p(2.2, 9.0, 1.7), ws[16].p(1.35, 0, 1.6), 24.0), (1024, 640)),
@@ -72,6 +72,9 @@ def cams():
 
 
 CAMERAS = cams()
+# View-only Street View checks (UC Geospatial, Sep 2026): renders/view_only/. lat/lon -> model m: x = dlon*70060, y = dlat*111200.
+VIEWS = {"sv_main_s": ak.sv_cam(6.0, -37.0, 1.6, 0, 0, 80, (768, 346)),
+         "sv_main_s_close": ak.sv_cam(6.9, -36.0, 1.6, 0, 0, 80, (768, 346))}
 
 
 def facade(K, w, z0, z1, mat, openings=(), holes=(), **kw):
@@ -87,8 +90,8 @@ def facade(K, w, z0, z1, mat, openings=(), holes=(), **kw):
         u = b
 
 
-def door(K, w, a, b, z, top, leaf, **kw):
-    ak.entrance(K, w, a, b, z=z, doors=1, leaf=leaf, head=top - 0.1, top=top, recess=0.15, glass=DOOR,
+def door(K, w, a, b, z, top, leaf, recess=0.15, glass=DOOR, **kw):
+    ak.entrance(K, w, a, b, z=z, doors=1, leaf=leaf, head=top - 0.1, top=top, recess=recess, glass=glass,
                 frame=DARK, wall=AGGR, stone=CONC, **kw)
 
 
@@ -96,8 +99,8 @@ def build():
     K = ak.Kit()
     K.tint[AGGR] = AGG_TINT
     K.tint[CREAM] = AGG_TINT
-    north, south, vest = rings()
-    wn, ws, wv = ak.walls(north), ak.walls(south), ak.walls(vest)
+    north, south = rings()
+    wn, ws = ak.walls(north), ak.walls(south)
     nw, ww, ew = wn[0], wn[1], wn[5]
 
     # North block: high-bay shops/stores on floor 01 over B1. Blank aggregate panels between
@@ -133,24 +136,42 @@ def build():
         rows = ak.grid(ak.spaced(w.L, 1.6, 3.2, 1.2), ak.rows(0, 1, 3.8, sill=0.9, head=2.7))
         if i == 19:                     # north face of the wing: B1 windows
             rows += [(a, b, -3.4, -1.0) for a, b in ak.spaced(w.L, 2.0, 3.2, 1.0)]
-        facade(K, w, B1, ST, AGGR, [] if i == 16 else rows, holes=[(*STAIR, 0.0, 2.3)] if i == 16 else [])
-    door(K, ws[16], *STAIR, 0.0, 2.3, 0.9, steps=dict(ground=-0.6, n=3, run=0.3, landing=1.2, u=(0.6, 2.1)))
+        holes = [(*STAIR, 0.0, 2.3)] if i == 16 else [(*MAIN, 0.0, 2.8)] if i == 12 else []
+        if i in (11, 12, 13):           # south face [seen sv Sep 2026]: ~2 m pilaster bays, tall narrow upper windows, small low ones
+            bays = ak.spaced(w.L, 1.0, 2.0, 0.8)
+            rows = [(a, b, 1.1, 3.4) for a, b in bays] + [(a, b, -0.4, 0.3) for a, b in bays]
+            rows = [o for o in rows if not (i == 12 and o[1] > MAIN[0] - 0.1 and o[0] < MAIN[1] + 0.1)]
+            ak.piers(K, w, [(a + b) / 2 + 1.0 for (a, b) in bays[:-1]], 0.35, S_BASE, ST - 0.2, 0.12, CREAM)
+        facade(K, w, B1, ST, AGGR, [] if i == 16 else rows, holes=holes)
+    door(K, ws[16], *STAIR, 0.0, 2.3, 0.9, recess=0.5, glass=DARK)      # ground-level door in a shadowed recess, no steps [seen sv]
     ak.parapet(K, south, S_ROOF, PAR, AGGR, CONC, ROOF)
     for cx, cy, w_, d, h in ((0.3, -10.7, 3.3, 2.5, 1.5), (-2.5, -8.6, 2.0, 1.8, 1.0)):   # [seen in imagery, heights inferred]
         ak.prism(K, mk.rect(cx + SHIFT[0], cy + SHIFT[1], w_, d), S_ROOF, S_ROOF + h, MECH, ROOF)
 
-    # South entrance vestibule 100Z, the main entrance [plan; storefront glazing inferred]
-    facade(K, wv[0], S_BASE, 3.2, AGGR, holes=[(*MAIN, 0.0, 2.8)])
-    for w in wv[1:]:
-        w.quad(K, "lo", AGGR, 0, w.L, S_BASE, 3.2)
-    ak.entrance(K, wv[0], *MAIN, z=0.0, doors=2, leaf=0.95, at=2.2, head=2.3, top=2.8, recess=0.3, glass=GLASS,
-                frame=DARK, wall=AGGR, stone=CONC)
-    K.poly("lo", ROOF, vest, 3.2)
+    # Main entrance 100Z [seen sv Sep 2026]: pair of dark-framed glazed leaves, no transom, entry recessed one
+    # leaf deep under a flat slab with a thin pale fascia, straight concrete ramp with pipe rails, brick paver apron.
+    w, uc = ws[12], sum(MAIN) / 2
+    ak.entrance(K, w, *MAIN, z=0.0, doors=2, leaf=1.1, at=uc, head=2.3, top=2.3, recess=0.9, glass=GLASS,
+                frame=DARK, wall=AGGR, stone=CONC, canopy=dict(out=1.4, z=2.8, thick=0.25, fascia=0.25, mat=CREAM, soffit=CONC))
+    RW, RL, RD = 0.8, 7.0, 0.6                      # half width, length, drop to the lot
+    ua, ub, o1 = uc - RW, uc + RW, 1.4 + RL
+    P = w.p
+    K.face("md", CONC, [P(ua, 0, 0), P(ub, 0, 0), P(ub, 1.4, 0), P(ua, 1.4, 0)], (0, 0, 1))
+    K.face("md", CONC, [P(ua, 1.4, 0), P(ub, 1.4, 0), P(ub, o1, -RD), P(ua, o1, -RD)], (0, 0, 1))
+    for u, f in ((ua, (-w.t[0], -w.t[1], 0)), (ub, (w.t[0], w.t[1], 0))):
+        K.face("md", CONC, [P(u, 0, -RD - 0.3), P(u, o1, -RD - 0.3), P(u, o1, -RD), P(u, 1.4, 0), P(u, 0, 0)], f)
+    w.box(K, "md", BRICK, uc - 1.6, uc + 1.6, -RD - 0.05, -RD + 0.03, o1, o1 + 2.5)    # paver apron
+    for u in (ua + 0.06, ub - 0.06):
+        ak.rod(K, "hi", DARK, P(u, 0.1, 0.95), P(u, 1.4, 0.95), 0.022)
+        ak.rod(K, "hi", DARK, P(u, 1.4, 0.95), P(u, o1, 0.95 - RD), 0.022)
+        for d in (0.3, 1.4, 3.0, 4.6, 6.2, o1 - 0.1):
+            h = 0.0 if d <= 1.4 else -RD * (d - 1.4) / RL
+            w.box(K, "hi", DARK, u - 0.025, u + 0.025, h - 0.05, h + 0.95, d - 0.025, d + 0.025, back=True)
     return K
 
 
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Physical Plant", storeys="B1 + 1",
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Physical Plant", storeys="B1 + 1",
                   notes="footprint = UCalgary plan 01 outline shifted (-1.17, +0.28) m onto OSM way/25619408 (ODbL); "
                         "north block parapet 7.8 m [lidar, City of Calgary struct 1401353]; office wing 5.0 m [inferred]")
 
