@@ -38,8 +38,15 @@ No committable photo found (Commons geosearch 200 m: none of the pedway).
 ## Faces
 
 - archkit tiers (hi = md, lo 3 materials), .blend kept. Same parts as MFH's half (MFH `windows`
-  and `BRICK` reused): concrete slab edge, salmon brick (1 m) / 1.8 m windows on a 2.6 m pitch /
-  brick (1.5 m) [MFH: seen KartaView 131275065, sv_nw4]; brick-red edge in the Esri image [seen Esri].
+  and `BRICK` reused): concrete slab edge [seen sv SE 2026-09], salmon brick (1 m) / ~3.4 m panes on a
+  4.6 m pitch (piers ~1.2 m) with a pale grey-green spandrel on the lower 40% of each pane [seen sv SE
+  2026-09, rough: 2 panes] / brick (1.5 m); brick-red edge in the Esri image [seen Esri].
+- Sill (DECK+1.0) and head (ROOF-1.5) heights kept from MFH's half [seen MFH sv_nw4]; the photo suggests
+  a lower sill, ~1.8 m pane height and ~1 m brick head [inferred: roof z is lidar 11.1 m, which the photo
+  cannot confirm]. Slab/soffit two-tone band, clearance sign, ramp: not modelled.
+- No entrances: enclosed pedway, no exterior door [seen sv SE 2026-09]. Check cam `sv_SE` (view only,
+  renders/view_only/) matches the pedway layout; surroundings differ (pano position approximate).
+- Not seen, [inferred]: N face, W/E ends, roof, deck interior (no Street View; Mapillary/Flickr not tried).
 - Shut far end against the CHC wing: plain brick [unseen, no windows invented].
 - Roof white membrane as MFH's half [seen Esri, MFH]. Soffit concrete [inferred].
 
