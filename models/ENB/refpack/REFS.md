@@ -56,3 +56,15 @@ beyond its N end. The 2016 UCalgary photo the old pack used for the N face is no
 - E-face window heights come from one oblique view (two views disagree by ~1 m).
 - Roof plant positions are approximate (LiDAR cells 1 m, Esri roofs lean ~0.36 m E per m).
 - LiDAR is 2020; the 2026 photos show no change in massing.
+
+## Entrances
+
+OSM nodes within 30 m (data/osm_paths.json): (15.3, 1.4) entrance=yes, access=permissive (E face, ~3 m N of the
+double door); (-1.7, 21.3) entrance=yes lies on the plaza N of the block, in front of ENC's CNRL entrance, not ENB.
+Emergency nodes (39, -44), (24, -33), (37, -44) are far S/E, not ENB.
+
+| Entrance (camera `ent_E`) | Position | Look | Mark |
+|---|---|---|---|
+| E single door, u 4.15..5.45 (y -7.1..-5.8) | [seen sv_c250/c310] | 1 leaf 0.95 m, solid louvre-grey door, head 2.3, 0.12 m recess, no steps | position [seen]; leaf [seen], frame [inferred] |
+| E double door, u 7.3..9.5 (y -3.9..-1.7), small concrete canopy 0.5 m out at 2.85 | [seen]; OSM node 2 m-ish off | 2 leaves 0.95 m, solid, head 2.5 | position [seen], look [seen] solid, canopy [seen] |
+| N face | none modelled | N face is blank at grade (windows only) | [seen sv_ne2] |
