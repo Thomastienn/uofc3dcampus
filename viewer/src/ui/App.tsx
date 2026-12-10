@@ -24,6 +24,7 @@ import { nothingMatches } from "./results";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { DevPanel } from "../dev/DevPanel";
+import { BuildingPanel } from "../campus/facts/BuildingPanel";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -68,7 +69,7 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
-    : s.building ? <BuildingPanel b={s.building} />
+    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */
@@ -207,15 +208,6 @@ function ShownPanel({ shown: { q, spots } }: { shown: NonNullable<UIState["shown
           {spots.map((x) => <SpotItem key={spotKey(x)} r={x} onPick={() => actions.pickRoom(x)} />)}
         </List>
       </VStack>
-    </VStack>
-  );
-}
-
-function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
-  return (
-    <VStack gap={2}>
-      <Header title={b.name} sub={`${b.id} · ${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`} onClose={() => actions.selectBuilding(null)} />
-      <Text color="secondary">Pick a floor on the right, or tap a room number.</Text>
     </VStack>
   );
 }

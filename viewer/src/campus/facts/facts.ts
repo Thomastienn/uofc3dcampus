@@ -1,0 +1,22 @@
+// Building facts the panel and search show (data/building_info.json, scripts/build_building_info.py): address,
+// what is inside, construction facts and the Facilities page, and Campus Security's hours rows. All as printed.
+import type { Credit } from "../../map/places/amenities.ts";
+import { ui } from "../../ui/store.ts";
+import type { HoursRow } from "./hours.ts";
+
+/** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
+export interface BuildingFacts {
+  address?: string; number?: string; inside?: string[]; url?: string; guessed?: true;
+  completion?: { label: string; dates: string[] }; architect?: string[]; contractor?: string[];
+  hours?: HoursRow[];
+}
+/** hoursUpdated: the hours list's own date line, "Updated April 2026". */
+export interface Facts { formatVersion: 1; credits: Credit[]; hoursUpdated: string | null; buildings: Record<string, BuildingFacts | undefined> }
+
+/** Optional: without it a building's panel has its name and floors only, and search finds no building by a unit inside. */
+export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) => void, addCredits: (c: Credit[]) => void) =>
+  fetch("/building_info.json").then((r) => r.json()).then((facts: Facts) => {
+    ui.set({ facts });
+    setInside(Object.fromEntries(Object.entries(facts.buildings).map(([b, f]) => [b, f?.inside])));
+    addCredits(facts.credits);
+  }).catch((e) => console.warn("no building_info.json", e));
