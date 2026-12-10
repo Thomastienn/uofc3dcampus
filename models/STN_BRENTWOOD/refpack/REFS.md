@@ -90,11 +90,12 @@ OSM entrance nodes (data/osm_paths.json) within ~80 m, projected to the station 
 
 | Where | OSM node(s) | Position | Look |
 |---|---|---|---|
-| Block B SW face, at the bridge deck (u 53.8-56, z 6.7) | entrance=yes, layer 1, u 55.0 v -3.8 | [seen] node on the face | granite portal [photo 2006, view-only]; glazed pair, dark glass, teal frame, transom [inferred] |
-| Block B NE face, same | entrance=yes, layer 1, u 55.0 v 4.8 | [seen] node on the face | as the SW face [inferred] |
+| Block B SW face, at the bridge deck (u 53.8-56, z 6.7) | entrance=yes, layer 1, u 55.0 v -3.8 | [seen] node on the face | [seen commons commons_ctrain1.jpg] granite portal 4.1 m wide x 3.0 m with cornice, triple silver flush doors (glass upper 2/3), no transom, no steps, teal steel gable portico (2 posts, 2 rafters, apex node), teal-framed glass gable each side (no yellow panels on this face); portico/portal sizes measured from the photo [inferred scale] |
+| Block B NE face, same | entrance=yes, layer 1, u 55.0 v 4.8 | [seen] node on the face | as the SW face [inferred: only one face is in a photo] |
 | Hall A NW end (platform end), floor = platform | six nodes u 26.0-26.4, v -3.4 to 3.8 (one hinged, level 0) | [seen] nodes | pair in the middle + a single each side [inferred], glass in teal frames |
 | Bus-loop lift tower NW face, street level | entrance=yes, u 58.4 v -51.5 (1.2 m off the face) | [inferred] | one glazed door, teal frame [inferred] |
 
 Skipped: nodes in the hall elevator shaft (u 44-48, v 0; levels 0 and 1; interior lift doors).
 Cameras: renders/ent_bridge_SW, ent_bridge_NE (eye height on the bridge), ent_hall (platform), ent_lift (street).
-No before/after photo cmp: no committable photo of the doors exists.
+Before/after: renders/cmp_entrance_before_after.jpg; render vs photo: renders/cmp_ent_bridge_SW.jpg. Street View gave no imagery (see refs/view_only/SHOTS.md), so no sv_cam view was set.
+Still [inferred]: hall A NW end doors, lift tower door, door-leaf pull/push hardware, roundel in the gable glass (not modelled), bridge rail splay, yellow panels on the NW/SE gable ends.

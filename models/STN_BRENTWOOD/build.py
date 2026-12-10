@@ -340,7 +340,7 @@ def station(K):
             glazed(K, ws[i], base, z_eave_a, [(base + z_eave_a) / 2])
     hip(K, U_T, U_B0, V_S, V_N, z_eave_a, z_eave_a + 1.8, 4.5, 0, "u", ends=(True, False))   # SE end inside B
     hip(K, V_S, V_N, U_B1, U_SE, z_eave_a, z_eave_a + 1.4, 1.85, 1.85, "v")
-    # gable block B: bridge entrances on the NE and SW faces, yellow panels beside them
+    # gable block B: bridge entrances on the NE and SW faces, teal glass either side of a granite portal [seen commons ctrain1]
     zd = DECK - 0.01                                # glass split just under the deck top
     for w in ak.walls(rect(U_B0, U_B1, V_S, V_N)):
         entrance = abs(w.t[0] * UX[0] + w.t[1] * UX[1]) > 0.7     # wall runs along u: an entrance face
@@ -349,23 +349,28 @@ def station(K):
             continue
         granite(K, w, base)
         glazed(K, w, base, zd)
+        # [seen commons ctrain1 2006] gable is teal-framed glass each side of a granite portal (no yellow
+        # panels on the SW/NE faces); triple silver flush doors, no transom, no steps; teal gable portico
         at = lambda u: (P(u, 0, 0)[0] - w.a[0]) * w.t[0] + (P(u, 0, 0)[1] - w.a[1]) * w.t[1]
-        uc, k = at(55.0), at(56.0)
-        y0, y1 = sorted((at(U_B0), k))
-        g0, g1 = sorted((k, at(U_B1)))
-        ha, hb = sorted((at(53.8), at(56.0)))       # door hole beside the yellow/glass seam at u 56
-        zt = zd + 3.0
-        with K.tinted(YELLOW):
-            for a, b, z0 in ((y0, ha, zd), (hb, y1, zd), (ha, hb, zt)):
-                w.quad(K, "lo", METAL, a, b, z0, z_eave_b)
-        glazed(K, w, zd, z_eave_b, u0=g0, u1=g1)
-        # bridge entrance [OSM entrance nodes layer 1 at u 55.0 on both faces; seen 2006 photo: granite
-        # portal and glazed doors; leaves, frame and transom inferred]
-        ak.entrance(K, w, ha, hb, z=zd, doors=2, leaf=0.95, head=zd + 2.4, top=zt, recess=0.3, glass=DARK,
-                    frame=(METAL, TEAL), wall=(GRAN, GRANITE), stone=(GRAN, GRANITE))
-        with K.tinted(GRANITE):                      # granite portal round the opening
-            for a, b, z0, z1 in ((ha - 0.35, ha, zd, zt), (hb, hb + 0.35, zd, zt), (ha - 0.35, hb + 0.35, zt, zt + 0.35)):
+        ha, hb = sorted((at(55.0 - 1.65), at(55.0 + 1.65)))
+        pa, pb = sorted((at(55.0 - 2.05), at(55.0 + 2.05)))      # portal 4.1 m wide
+        zt = zd + 2.3
+        for g0, g1, z0 in ((0.0, pa, zd), (pb, w.L, zd), (pa, pb, zd + 3.15)):   # glass round the portal
+            glazed(K, w, z0, z_eave_b, u0=g0, u1=g1)
+        ak.entrance(K, w, ha, hb, z=zd, doors=3, leaf=0.95, head=zt, top=zt, recess=0.3, glass=GLASS,
+                    frame=(METAL, (0.72, 0.74, 0.75)), wall=(GRAN, GRANITE), stone=(GRAN, GRANITE))
+        with K.tinted(GRANITE):                      # granite portal, cornice at +3.0 m
+            for a, b, z0, z1 in ((pa, ha, zd, zd + 3.0), (hb, pb, zd, zd + 3.0), (ha, hb, zt, zd + 3.0)):
                 w.box(K, "md", GRAN, a, b, z0, z1, 0, 0.15)
+            w.box(K, "md", GRAN, pa - 0.05, pb + 0.05, zd + 3.0, zd + 3.15, 0, 0.2)
+        sg = 1 if w.n[0] * VX[0] + w.n[1] * VX[1] > 0 else -1
+        vp = (V_N + 0.6) if sg > 0 else (V_S - 0.6)
+        for du in (-2.95, 2.95):                      # teal steel gable portico, 2 posts + 2 rafters + apex node
+            with K.tinted(TEAL):
+                box(K, "hi", METAL, 55.0 + du - 0.12, 55.0 + du + 0.12, vp - 0.12, vp + 0.12, zd, zd + 3.0)
+                bar(K, (55.0 + du, vp), (55.0, vp), zd + 3.0, zd + 4.5, 0.1)
+        with K.tinted(TEAL):
+            box(K, "hi", METAL, 54.75, 55.25, vp - 0.2, vp + 0.2, zd + 4.4, zd + 5.0)
     hip(K, V_S, V_N, U_B0, U_B1, z_eave_b, z_apex, 0, 0, "v", end=METAL, end_tint=YELLOW)
     # elevator shaft through the hall roof (OSM way/1459372749), louvred top
     with K.tinted((0.8, 0.85, 0.85)):
