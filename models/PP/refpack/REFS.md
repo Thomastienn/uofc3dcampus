@@ -63,6 +63,10 @@ City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] de
 - Office wing, all faces: one storey of punched windows (`precast_punched_25`) [inferred from the
   office layout in the plan]; B1 windows on the north face [inferred]. Entrance vestibule 100Z on
   the south side with storefront glazing [plan; glazing inferred].
+- Wing south face [seen sv 2026-09]: ribbed grey-tan aggregate panels between cream pilasters at ~2 m bays,
+  tall narrow upper windows (1.0 x 2.3 m) and small low horizontal windows (1.0 x 0.7 m), flat roof with thin
+  pale fascia; modelled on edges 11-13. Dark window glass [seen]. East end bump: tan aggregate, one narrow
+  window slot [seen, not modelled]. Other wing faces [inferred].
 - Stair bumps: same as the wing [inferred].
 - Colour: warm grey exposed aggregate [seen], `cream_precast` tinted (0.76, 0.75, 0.72).
 
@@ -71,12 +75,18 @@ City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] de
 No OSM entrance node sits on the plan outline; osm_paths.json / `osm_doors.py PP` gives (OSM frame,
 node ids not looked up, Overpass blocked): `entrance=staircase` at (36.9, -17.8) on OSM edge 18
 (u 0) and two `entrance=exit, door=hinged` at (-20.1, -22.9) and (-20.2, -35.5), 15-21 m from the
-footprint (not PP: left out). No eye-level photo of any door was found.
-- Main, south vestibule 100Z [plan: room; position, 2 leaves, 3.9 m storefront, 0.3 m recess,
-  blue-green glazing, no canopy: all inferred]. Camera `ent_s`; before/after
-  `renders/cmp_ent_s_before_after.jpg`.
-- Stair-bump exit on the wing's east end, south-facing short wall: single 0.9 m door, 3 steps
-  [inferred from the OSM staircase node (about 6 m west of it), look inferred]. Camera `ent_e`.
+footprint (not PP: left out, not photographed). Eye-level photos exist only for MAIN and the east exit.
+- Main 100Z, south face of the wing [seen sv 2026-09, UC Geospatial photospheres, view-only
+  `refs/view_only/sv_main_s*.png`]: no projecting vestibule; the pair of glazed leaves with dark frame
+  (2 leaves [seen], leaf width 1.1 m [inferred]) sits in an entry recessed ~0.9 m (one leaf) under a flat
+  slab canopy with thin pale fascia [seen], no transom [seen], dark glass [seen]. Straight ~1.6 m
+  concrete ramp with steel pipe rails on both sides rising 0.6 m to the door, brick paver apron at its
+  foot [seen]; ramp length 7 m, drop 0.6 m, canopy depth 1.4 m [inferred]. Camera `ent_s`; Street View
+  match `sv_main_s`, `sv_main_s_close` (`renders/view_only/`, not committed); before/after
+  `renders/cmp_ent_s_before_after.jpg`. The old 4.4 x 3.5 m vestibule box [plan room, inferred] was removed.
+- Stair-bump exit on the wing's east end [seen sv 2026-09, `sv_stair_e*.png`]: dark single door at ground
+  level on a flat concrete path, in a shadowed recess (0.5 m) at the wall corner, no steps [seen].
+  Door leaf width 0.9 m, dark leaf colour [inferred]. OSM staircase node about 6 m east. Camera `ent_e`.
 - West dock: 4 overhead doors 3 x 3.6 m, ribbed silver [seen: ref2 and hero photo; count inferred]
   on a platform 1.2 m above the lot [seen], dark canopy at 4.2-5.8 m on 3 struts [seen, struts
   inferred]. Camera `ent_w`.
@@ -89,3 +99,9 @@ footprint (not PP: left out). No eye-level photo of any door was found.
 - Wing parapet 5.0 m, B1 window rows, office windows, rooftop units: [inferred] as before.
 - The ref1 camera (north road) was hand-set for the old build and does not frame the wall well
   now; ref2 matches the wall top and window row of the south-west dock end only roughly.
+
+## Still [inferred] (no photo)
+
+West dock doors count and door look (ref2/hero show them, count not resolvable); north service door;
+the two OSM exits west of the footprint (not modelled); wing parapet height; wing north/east faces;
+leaf widths, ramp length, canopy depth; rooftop unit material (grey concrete slot).
