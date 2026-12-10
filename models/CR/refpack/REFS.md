@@ -53,6 +53,17 @@ light surround of each band are not modelled.
 
 The low link and pod have no OSM entrances.
 
+## Street View review (Jul 2026, view only; refs/view_only/SHOTS.md, nothing committed)
+- [seen sv Jul 2026] Main passage: dark red-brown back wall and flush dark red-brown door pair (model: opaque DOOR leaves,
+  no green glass), 2 round pale concrete front columns, long straight ramp with grey steel rail and balusters, steps with
+  rail at the ramp's west. View cameras `sv_main_zoom`, `sv_main_ramp` (renders/view_only/).
+- [seen sv Jul 2026] N slab north face: ground storey is an open column undercroft (parking), columns ~every 5 m, recessed
+  red-brown wall. Model builds it (`undercroft`, 3 m deep) with the N exit door in the back wall.
+- [seen sv Jul 2026] Upper faces: grey/silver panels, grey-framed teal windows, rust bands in 2-5 window runs: match the model.
+  Pod: dark grey fascia matches; the terrace east of the passage (red chairs) is not modelled.
+- Still [inferred], no photo: E1 and E2 east end doors (no Street View within 30 m, no free photos), W exit door look
+  (too small), N exit door leaf, passage depth, step count, terrace, west end design.
+
 ## Known gaps / inferred
 Everything marked [inferred] above; accent-band positions on five of six long faces; west-end design; no eye-level
 photo of the east or north faces in the repo (cmp only against ref1). The lo tier merges to silver, blue glass and
