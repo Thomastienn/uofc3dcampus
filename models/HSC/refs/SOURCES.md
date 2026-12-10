@@ -18,6 +18,9 @@ UCalgary Foothills campus and news hero images (interiors only). UCalgary Digita
 (HSC photos by David H. Brown, 2001) and SkyscraperPage threads refused automated requests.
 Google Street View metadata endpoint is decommissioned.
 
+View-only refs were re-downloaded for the remodel (hero from the UCalgary page, KartaView 34613666 via
+`cdn.kartaview.org` proc image 3840x2160) plus the LiDAR run (`lidar.npz|lidar_heights.txt|lidar.png`).
+
 ## Data
 
 | Item | Source | Licence |
@@ -25,3 +28,5 @@ Google Street View metadata endpoint is decommissioned.
 | Footprint | OpenStreetMap way/487856206 "Health Sciences Centre" | ODbL, (c) OpenStreetMap contributors |
 | Neighbours used for orientation | OSM way/487856207 (HMRB), way/176381376 (North Parking Lot 6), way/488003390 (skywalk) | ODbL |
 | Floor plans (`../refpack/plans/`, derived outline plots only) | `data/HSC.json`, UCalgary wayfinding plans | (c) University of Calgary |
+| Heights | NRCan HRDEM 1 m LiDAR DSM/DTM (2020), `refs/view_only/lidar_heights.txt` | Open Government Licence - Canada |
+| Entrance nodes | OSM entrance nodes via `models/_tools/osm_doors.py` (osm_paths.json) | ODbL |
