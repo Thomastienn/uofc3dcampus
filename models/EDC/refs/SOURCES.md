@@ -24,3 +24,8 @@ View only (`view_only/`, gitignored, not committed):
 Heights: City of Calgary Open Data "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json),
 queried within 120 m of the centroid: no EDC structure. EDT is struct 1383024 (ground 1107.5, roof
 1161.3). Open Government Licence - City of Calgary.
+
+Heights: NRCan HRDEM 1 m LiDAR DSM/DTM (2020, Open Government Licence - Canada), via
+`models/_tools/lidar_heights.py EDC`; outputs in `refs/view_only/` (gitignored). Roof 13.5 m, penthouse
+16.5 m above the ground datum (1107.75 m asl).
+Entrance positions: OpenStreetMap entrance nodes near way/4973050 (osm_paths.json), (c) OpenStreetMap contributors, ODbL.
