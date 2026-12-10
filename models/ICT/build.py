@@ -24,6 +24,13 @@ CAMERAS = {
     # hand-placed from the horizon and the SE corner: E face over the E wedge, from a window to the E
     "ref_badger": (((108.0, -6.0, 13.3), (50.2, -21.6, 15.4), 56.0), (768, 576)),
 }
+# Entrance review cameras, eye level (E annex ones are below the render ground plane: rendered from the .blend)
+CAMERAS |= {
+    "ent_W": (((-32.0, -13.0, 1.7), (-20.9, -9.55, 1.6), 24.0), (1024, 640)),
+    "ent_N": (((14.5, 33.0, 1.7), (12.8, 22.0, 1.4), 24.0), (1024, 640)),
+    "ent_Es": (((61.0, -24.0, 0.2), (57.4, -13.0, -0.4), 24.0), (1024, 640)),
+    "ent_En": (((62.0, 1.0, 0.2), (57.4, -6.85, -0.4), 24.0), (1024, 640)),
+}
 # Street View (UC Geospatial, Jun 2026) pano at the SE path, view-only; z = LiDAR ground + 2.5 m;
 # opened with the pano API fov=90 (horizontal), so vertical fov 64 on the 1280 x 800 screenshot;
 # user photosphere: its north is ~23 deg off, headings re-solved from the SE corner
@@ -113,20 +120,30 @@ def grid_face(K, w, u0, u1, z0, z1, louvres=False):
             w.box(K, "hi", MULL, u0, u1, f + 3.2, f + 3.28, 0.15, 0.85)
 
 
-def colonnade(K, w, u0, u1, back, cols):
-    """F01 set back `back` m behind the facade line: glass wall, soffit, end returns, columns."""
-    w.quad(K, "lo", GLASS, u0, u1, 0, G - 0.5, o=-back)
+def colonnade(K, w, u0, u1, back, cols, door=None):
+    """F01 set back `back` m behind the facade line: glass wall, soffit, end returns, columns.
+    door: (m0, m1) = glazing-mullion indices bounding an entrance bay pair (hole left for ak.entrance)."""
+    k = max(1, round((u1 - u0) / 1.6))
+    mu = lambda i: u0 + i * (u1 - u0) / k
+    spans = [(u0, u1)] if not door else [(u0, mu(door[0]) + 0.04), (mu(door[1]) - 0.04, u1)]
+    for a, b in spans:
+        w.quad(K, "lo", GLASS, a, b, 0, G - 0.5, o=-back)
+        w.box(K, "md", MULL, a, b, 2.6, 2.68, -back, -back + 0.08)
     w.quad(K, "lo", SILVER, u0, u1, G - 0.5, G, o=-back)
     K.face("lo", SILVER, [w.p(u0, 0, G), w.p(u1, 0, G), w.p(u1, -back, G), w.p(u0, -back, G)], (0, 0, -1))
     for u, s in ((u0, 1), (u1, -1)):
         K.face("lo", SILVER, [w.p(u, 0, 0), w.p(u, -back, 0), w.p(u, -back, G), w.p(u, 0, G)], (*(s * c for c in w.t), 0))
-    k = max(1, round((u1 - u0) / 1.6))
     for i in range(1, k):                                   # glazing mullions
-        uc = u0 + i * (u1 - u0) / k
+        if door and door[0] < i < door[1]:
+            continue
+        uc = mu(i)
         w.box(K, "md", MULL, uc - 0.04, uc + 0.04, 0, G - 0.5, -back, -back + 0.1)
-    w.box(K, "md", MULL, u0, u1, 2.6, 2.68, -back, -back + 0.08)
     for u in cols:                                          # columns [seen d155, sv 2026]
         w.box(K, "lo", SILVER, u - 0.25, u + 0.25, 0, G, -back + 0.3, -back + 0.8, back=True)
+    if door:                                                # entrance in the glazing plane [OSM node -22.0, -8.0]
+        wc = ak.Wall(w.p(0, -back, 0)[:2], w.p(w.L, -back, 0)[:2])
+        ak.entrance(K, wc, mu(door[0]) + 0.04, mu(door[1]) - 0.04, z=0.0, doors=2, leaf=0.95, head=2.65,
+                    top=G - 0.5, recess=0.12, glass=GLASS, frame=MULL, wall=SILVER)
 
 
 def bay(K, w, inner_at_end):
@@ -149,12 +166,25 @@ def bay(K, w, inner_at_end):
     K.face("lo", SILVER, [(*a, z0), (*b, z0), (*m, z0)], (0, 0, -1))
 
 
+def n_door(K, w):
+    """N-end entrance [seen OSM node 12.9, 22.1: double door, wheelchair=yes, level 0]; the look
+    (recessed pair in the silver panel wall, no canopy) is [inferred]: no photo of the N end."""
+    u0, u1 = 1.0, 3.4
+    w.quad(K, "lo", SILVER, 0, u0, 0, TOP)
+    w.quad(K, "lo", SILVER, u1, w.L, 0, TOP)
+    w.quad(K, "lo", SILVER, u0, u1, 3.0, TOP)
+    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.4, glass=GLASS,
+                frame=MULL, wall=SILVER, stone=SILVER, opener=(3.7, 0.8))
+
+
 def tower(K):
     ring = mk.ring(TOWER)
     for w in ak.walls(ring):
         mx, my = w.p(w.L / 2, 0, 0)[:2]
         if in_stair(mx, my):                                           # glazed stair cores [seen d155]
             ak.curtain(K, w, 0, TOP, BAYG, MULL, mullion=1.3, transoms=FLOORS)
+        elif abs(my - 22.0) < 0.1 and 10.5 < mx < 15.1:                # N end step with the entrance
+            n_door(K, w)
         elif abs(w.n[0]) < 0.7 or w.L < 1:                             # silver end faces
             w.quad(K, "lo", SILVER, 0, w.L, 0, TOP)
         elif w.L < 8:                                                  # step returns
@@ -164,7 +194,7 @@ def tower(K):
             grid_face(K, w, 0, w.L, G, ROOF)
             if w.L > 30:                                               # F01 colonnade y -14.3..5.9 [plan]
                 c0 = w.L - 20.2
-                colonnade(K, w, c0, w.L, 1.2, [c0 + 0.6 + i * (w.L - c0 - 1.2) / 3 for i in range(4)])
+                colonnade(K, w, c0, w.L, 1.2, [c0 + 0.6 + i * (w.L - c0 - 1.2) / 3 for i in range(4)], door=(9, 11))
             else:
                 grid_face(K, w, 0, w.L, 0, G)
             w.quad(K, "lo", SILVER, 0, w.L, ROOF, TOP)
@@ -247,7 +277,16 @@ def wedge(K):
     tip = mk.ring(ETIP)
     for w in ak.walls(tip):
         if w.n[0] > -0.7:                                                # W side is inside the wedge
-            w.quad(K, "lo", BLOCK, 0, w.L, BASE, 3.5)
+            doors = {(0.0, -1.0): 3.3, (0.0, 1.0): 5.5}.get((round(w.n[0]), round(w.n[1])))  # S, N faces
+            if doors is None:
+                w.quad(K, "lo", BLOCK, 0, w.L, BASE, 3.5)
+                continue
+            u0, u1 = doors - 1.0, doors + 1.0                            # [OSM nodes 57.4, -13.0 / -6.9; look inferred]
+            w.quad(K, "lo", BLOCK, 0, u0, BASE, 3.5)
+            w.quad(K, "lo", BLOCK, u1, w.L, BASE, 3.5)
+            w.quad(K, "lo", BLOCK, u0, u1, 2.6, 3.5)
+            ak.entrance(K, w, u0, u1, z=BASE + 0.05, doors=2, leaf=0.9, head=2.3, top=2.6, recess=0.3,
+                        glass=GLASS, frame=MULL, wall=DARK, stone=SILVER)
     K.poly("lo", ROOFM, tip, 3.5)
 
 
