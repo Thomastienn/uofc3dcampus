@@ -16,6 +16,8 @@ import { heading, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
+/** m along the route, either way: a building the route enters or leaves within this opens beside the walker's, so a crossing shows both. */
+const NEAR = 40;
 
 /** Preview walker: a white puck, like the map's chips, holding a walker-blue arrow (Lucide navigation-2) that points along the route.
  * The reverse of the GPS dot (blue disc, white ring), so a preview never reads as the real position. */
@@ -71,6 +73,10 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   let followFloor = "", followBack: { b: string | null; f: string } = { b: null, f: "" };
   /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
   let walkIn = "";
+  /** Other buildings the route passes within NEAR m of the walker: opened with walkIn in walk and follow view. */
+  let near = new Set<string>();
+
+  const nearBuilt = () => [...near].flatMap((id) => campus.get(id) ?? []);
 
   /** Walker: the preview chevron. */
   const marker = previewMarker(() => walk?.yaw ?? 0);
@@ -95,6 +101,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     if (!walk) return;
     cam.go("map");
     walk = null;
+    near = new Set();
     marker.removeFromParent();
     mini.view(null);
     ui.set({ walk: null });
@@ -170,9 +177,18 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     }
     clip.facade(human ? campus.floor(n.floorId) : undefined);
     clip.door(walk.nodes, human ? new THREE.Vector3(x, y + EYE, z) : null);
-    if (bid !== walkIn) {
+    const ahead = new Set<string>();
+    for (let k = walk.track.at(walk.s - NEAR).i, end = walk.track.at(walk.s + NEAR).i + 1; k <= end && k < walk.nodes.length; k++) {
+      const o = campus.buildingOf(walk.nodes[k].floorId)?.id;
+      if (o && o !== bid) ahead.add(o);
+    }
+    const nearMoved = ahead.size !== near.size || [...ahead].some((o) => !near.has(o));
+    near = ahead;
+    if (bid !== walkIn || nearMoved) {
       walkIn = bid;
-      if (human) hooks.showExteriors();
+      // follow view: cut the neighbours' upper floors away too (the cut-away alone: hooks.showFloor would redraw the plan)
+      if (cam.mode === "follow" && nearMoved) campus.showFloor(followFloor, nearBuilt());
+      if (human || cam.mode === "follow") hooks.showExteriors();
     }
     const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
     // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
@@ -190,6 +206,10 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     get current() { return walk; },
     /** Building the walker is in ("" outside). */
     get walkIn() { return walkIn; },
+    /** Buildings the route passes near the walker (NEAR), besides walkIn; empty without a walk. */
+    get near() { return near; },
+    /** Those buildings, for campus.showFloor's cut-away. */
+    nearBuilt,
     start: startWalk,
     end: endWalk,
     setPlaying,
