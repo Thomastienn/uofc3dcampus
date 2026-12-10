@@ -52,13 +52,13 @@ is the atrium effect. No offset was applied.
 
 ## Massing
 
-- **Main block** [plan]: floor 04 outline (40 vertices), G1-04, z 0-21.0. Storey 4.2 m
-  [inferred from photo proportions; 5 window rows seen]. Ground level on all sides [seen NW, NE];
+- **Main block** [plan]: floor 04 outline (40 vertices), G1-04, z 0-24.5. Storey 4.9 m
+  [lidar main roof 24.5 m / 5 storeys; the first pack guessed 4.2 m / 21.0 from photo proportions]. Ground level on all sides [seen NW, NE];
   B1 below grade [plan].
 - **NE bays** [plan]: two projecting bays, u -19.2..-7.4 and 1.2..13.1, ~3.5 m deep, on plans
-  G1-03 but not on 04/P1, so they stop at z 16.8 with their own parapet. [seen] bays in uc_hero.
+  G1-03 but not on 04/P1, so they stop at z 19.6 (+0.6 parapet) with their own parapet. [seen] bays in uc_hero.
 - **Parapet** [inferred]: 0.9 m, brown precast, gravel roof [sat].
-- **P1 attic** [seen NW photo, sat]: solid precast storey z 21-26, u -30.9..28.3, v -12..9.2
+- **P1 attic** [seen NW photo, sat]: solid precast storey z 24.5-29.1 [lidar HRDEM 2020 29.1 m], u -30.9..28.3, v -12..9.2
   (flush with the NW end wall, ~3 m in from the NE wall, ~12 m in from the SW wall). The SE third
   is the lower roof [sat]. The P1 plan outline equals 04 (it plots the roof, not the attic).
 - **Atrium, SE arm** [seen uc_hero, sat]: u 48-60.5, full depth v -30.9..11.7. Quarter-round
@@ -68,7 +68,7 @@ is the atrium effect. No offset was applied.
   [heights inferred]. Its NW end (glass) faces the HRIC atrium [inferred].
 - Walls on the SW and SE atrium sides are not built: they coincide with HSC's N/NE walls (OSM).
 - **Pedway** [seen uc_hero, sat]: glass bridge at level 01 from the atrium gable N toward the
-  parkade, ~34 m; only the 17 m half nearest HMRB is modelled (4 m wide, z 4.2-8.0).
+  parkade, ~34 m; only the 17 m half nearest HMRB is modelled (4 m wide, z 4.9-8.7).
 
 ## Materials
 
@@ -78,3 +78,26 @@ is the atrium effect. No offset was applied.
 - Attic and parapets: `neutral` tinted to the same brown [seen].
 - Atrium: `glass_pale` vault, `curtain_clear` gable and lean-to.
 - SW and SE faces of the main block above the atrium [inferred]: same ribbon storeys.
+
+## Remodel (archkit, `build.py`)
+
+- Colour: first pack tinted the walls grey-brown (0.5, 0.45, 0.42) [seen hric_hero]; the HMRB hero (`vo_uc_hero.jpg`,
+  NE face from the NW end, pedway at right) shows light tan precast with very wide pilasters and tall dark
+  recessed window bays [seen]. Now `cf_precast_cream` tinted (0.88, 0.84, 0.78), dark glass, bronze frames.
+- Facade [seen colour, inferred layout]: groups of recessed windows 5 m wide at 7.5 m pitch between 1.2 m piers
+  (0.3 m proud, no rounded corners); storey rows sill 1.1 / head 3.5 [inferred]. Bays: 4 rows, own parapet.
+- Attic: three thin horizontal bands on the NE attic wall [inferred from the dark panel bands in uc_hero].
+- Atrium: lean-to and quarter-round vault in `cf_glass_clear`, glazing bars every 4 m (lean-to) and per
+  vault segment [inferred]; NE gable glass curtain with arched top [seen uc_hero].
+- Pedway: glass curtain on 3 sides, concrete floor slab, grey roof; uc_hero shows a steel truss pedway with
+  a sloped glass side [seen]; truss not modelled.
+- Not modelled: rooftop units (none seen), signage, rounded corners, SW/SE walls (abut HSC).
+
+## Entrances
+
+| Door | OSM position (model frame) | Look |
+|---|---|---|
+| NE gable of the SE atrium arm | (53.4, -12.2) level 1, plus duplicate node (53.2, -12.1) [OSM, osm_paths.json; no node ids: Overpass blocked] | Storefront pair, 1.0 m leaves, 4 m wide hole, 0.4 m recess, transom to 3.6 m, push-button post [inferred; uc_hero shows glass at the base, no eye-level view] |
+| (20.0, 36.2) bicycle parking, customers only, level 0 | 25 m off the footprint | not modelled |
+
+Eye-level camera: `ent_NE` (rendered by `build.py`); before/after in `renders/cmp_entrance_before_after.jpg`.
