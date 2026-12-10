@@ -97,7 +97,18 @@ is the atrium effect. No offset was applied.
 
 | Door | OSM position (model frame) | Look |
 |---|---|---|
-| NE gable of the SE atrium arm | (53.4, -12.2) level 1, plus duplicate node (53.2, -12.1) [OSM, osm_paths.json; no node ids: Overpass blocked] | Storefront pair, 1.0 m leaves, 4 m wide hole, 0.4 m recess, transom to 3.6 m, push-button post [inferred; uc_hero shows glass at the base, no eye-level view] |
+| NE gable of the SE atrium arm | (53.4, -12.2) level 1, plus duplicate node (53.2, -12.1) [OSM; no node ids] | 3 single glazed leaves, silver frames, arched transom glazing, grid curtain wall either side, two white columns of the pedway in front [seen sv 2024-06 (sv_gpu_NE_h205*, pano x3_hZCCN4GnUREsBrVqgrQ)]. Model: 3 x 1.05 m leaves, flat transom to 3.6 m (arch not modelled), 0.4 m recess, 1.3 m curtain grid. Leaf size, recess, door height [inferred]; no opener post (removed: not seen) |
 | (20.0, 36.2) bicycle parking, customers only, level 0 | 25 m off the footprint | not modelled |
 
 Eye-level camera: `ent_NE` (rendered by `build.py`); before/after in `renders/cmp_entrance_before_after.jpg`.
+
+## Street View 2024-06 (view only, `refs/view_only/sv_gpu_*`) [seen sv 2024-06]
+
+Pano at model (60.5, 0.2) looks SSW (h205) at the NE gable of the SE atrium arm (verified: bearing to the OSM door 210 deg, 14 m).
+- Walls: tan/buff precast, colour ~(0.72, 0.65, 0.57) in the model, not cream. Windows: individual ~1.5 m squarish
+  pairs with pale (white/silver) frames, blue-grey glass; wide piers between pairs. Model: pairs 3.4 m wide at 5.2 m pitch.
+- Pedway soffit: ribbed metal deck at level 01, two white columns (rusty feet) 4 m apart in front of the doors.
+- Not modelled / [inferred]: arched transom top, door hardware, bench, signs, bollards; atrium vault top (not visible);
+  tan block left of the gable (HSC side, outside the footprint). The pano camera is ~7 m behind the URL point
+  (the render matches with the camera at model (63.4, 6.5)).
+- Tower window rhythm on faces other than NE and the NW end, parapet and roof colours: still [inferred] (no photo).

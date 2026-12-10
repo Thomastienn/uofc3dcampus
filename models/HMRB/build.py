@@ -6,7 +6,8 @@ Axis frame (u along the long axis, bearing ~115 deg = -25.4 deg from +X; v acros
 maps to the model frame with M(u, v). z = 0 is G1 floor (grade on the NE side).
 Entrances (OSM entrance nodes, ODbL; node ids unavailable, positions from osm_paths.json via osm_doors.py):
   - NE gable of the SE atrium arm (53.4, -12.2) + duplicate (53.2, -12.1), level 1 [position: OSM;
-    storefront pair, transom, recess: inferred, the uc_hero view-only photo shows glass at the base].
+    3 single leaves, silver frames, arched transom, grid curtain either side, white pedway columns in front:
+    seen sv 2024-06 (sv_gpu_NE_h205*); recess depth, leaf width, door height: inferred].
   - (20.0, 36.2) "Access to bicycle parking", customers only, level 0, 25 m off the footprint: not a
     building door, not modelled.
 """
@@ -48,20 +49,20 @@ Z_PENT = 29.1                    # P1 mechanical attic, solid precast [lidar HRD
 PAR = 0.9                        # parapet [inferred]
 TOP = Z_ROOF + PAR
 HEIGHT = Z_PENT + 0.4
-PRECAST = (0.88, 0.84, 0.78)     # light tan precast [seen uc_hero]; old build used a darker brown (0.5, 0.45, 0.42)
+PRECAST = (0.72, 0.65, 0.57)     # tan precast [seen sv 2024-06 NE]; was (0.88, 0.84, 0.78)
 VN = 11.7                        # NE edge of the atrium arm (axis frame v)
 
 
 def facade(K, w, z1, u0=0.0, u1=None, rows=None, piers=True):
-    """Precast wall with groups of tall recessed windows between wide pilasters [seen uc_hero]."""
+    """Precast wall with groups of tall recessed windows between wide pilasters [seen uc_hero; sv 2024-06: window pairs ~1.5 m each]."""
     u1 = w.L if u1 is None else u1
     L = u1 - u0
     if L < 5:
         w.quad(K, "lo", WALL, u0, u1, 0, z1)
         return
     rows = rows or ak.rows(0, N, STOREY, sill=1.1, head=3.5)
-    cols = [(a + u0, b + u0) for a, b in ak.spaced(L, 5.0, 7.5, 1.3)]
-    ak.punched(K, w, 0, z1, WALL, ak.grid(cols, rows), GLASS, depth=0.35, mullion=1.25, frame=FRAME,
+    cols = [(a + u0, b + u0) for a, b in ak.spaced(L, 3.4, 5.2, 1.3)]
+    ak.punched(K, w, 0, z1, WALL, ak.grid(cols, rows), GLASS, depth=0.35, mullion=1.25, frame=SILVER,  # pale frames [seen sv 2024-06]
                sill="cf_concrete_grey", u0=u0, u1=u1)
     if piers and len(cols) > 1:
         mids = [(cols[i][1] + cols[i + 1][0]) / 2 for i in range(len(cols) - 1)]
@@ -115,15 +116,15 @@ def build():
         ak.rod(K, "hi", SILVER, (*M(u, vs), z + 0.04), (*M(u, VN), z + 0.04), 0.04)
     g = ak.Wall(M(ub, VN), M(ua, VN))                     # NE gable, faces NNE [seen uc_hero]
     e0, e1 = 5.0, 9.0                                     # entrance hole u (OSM node at local u ~7)
-    ak.curtain(K, g, 0, zs, CLEAR, SILVER, 0, e0, mullion=1.6, transoms=[4.5])
-    ak.curtain(K, g, 0, zs, CLEAR, SILVER, e1, g.L, mullion=1.6, transoms=[4.5])
-    ak.curtain(K, g, 3.6, zs, CLEAR, SILVER, e0, e1, mullion=1.6, transoms=[4.5])
-    ak.entrance(K, g, e0, e1, z=0.05, doors=2, leaf=1.0, head=2.4, top=3.6, recess=0.4, glass=CLEAR,
-                frame=SILVER, wall=SILVER, stone="cf_concrete_grey", opener=(e1 + 0.3, 0.8))
+    ak.curtain(K, g, 0, zs, CLEAR, SILVER, 0, e0, mullion=1.3, transoms=[2.4, 4.5])   # grid [seen sv 2024-06]
+    ak.curtain(K, g, 0, zs, CLEAR, SILVER, e1, g.L, mullion=1.3, transoms=[2.4, 4.5])
+    ak.curtain(K, g, 3.6, zs, CLEAR, SILVER, e0, e1, mullion=1.3, transoms=[4.5])
+    ak.entrance(K, g, e0, e1, z=0.05, doors=3, leaf=1.05, head=2.4, top=3.6, recess=0.4, glass=CLEAR,
+                frame=SILVER, wall=SILVER, stone="cf_concrete_grey")
     arch = [(ua, zs)] + prof
     K.face("lo", CLEAR, [(*M(u, VN), z) for u, z in arch], (*M(0, 1), 0))
     # Pedway N to the parkade at level 01: only the 17 m nearest HMRB (4 m wide, z 4.9-8.7) [seen uc_hero, sat].
-    a, d = M(55.9, VN), (6.3 / 34.0, 33.4 / 34.0)
+    a, d = M(54.4, VN), (6.3 / 34.0, 33.4 / 34.0)
     nx, ny = d[1], -d[0]
     ped = mk.ring([(a[0] + nx * s + d[0] * t, a[1] + ny * s + d[1] * t) for s, t in ((-2, 0), (2, 0), (2, 17), (-2, 17))])
     ak.slab(K, ped, STOREY, STOREY + 0.6, "cf_concrete_grey")
@@ -131,6 +132,10 @@ def build():
         if i:                                              # wall 0 would sit on the gable glass
             ak.curtain(K, pw_, STOREY + 0.6, STOREY + 3.8, CLEAR, SILVER, mullion=2.0, transoms=[STOREY + 2.0])
     K.poly("lo", "cf_roof_grey", ped, STOREY + 3.8)
+    with K.tinted((0.95, 0.95, 0.95)):                     # two white columns under the pedway [seen sv 2024-06]
+        for s in (-1.8, 1.8):
+            ak.rod(K, "md", "cf_concrete_grey", (a[0] + nx * s + d[0] * 3.2, a[1] + ny * s + d[1] * 3.2, 0.0),
+                   (a[0] + nx * s + d[0] * 3.2, a[1] + ny * s + d[1] * 3.2, STOREY), 0.3)
     return K
 
 
@@ -140,6 +145,9 @@ CAMERAS = {
 VIEWS = {
     "vo_hero": (((*M(-48, 38), 1.7), (*M(22, 10), 13.0), 20), (768, 307)),
     "vo_nw": (((*M(-75, 2), 1.6), (*M(-28, -4), 13.0), 22), (640, 480)),
+    # Street View main entrance, view-only (renders/view_only/); pano x3_hZCCN4GnUREsBrVqgrQ, eye z 2.5 m [inferred ground]
+    "sv_main_wide": ak.sv_cam(63.4, 6.5, 2.5, 205, 0, 45, (1463, 674)),
+    "sv_main_z": ak.sv_cam(63.4, 6.5, 2.5, 205, 0, 14, (1463, 674)),
     "vo_ne": (((*M(62, 40), 1.6), (*M(48, 10), 13.0), 24), (640, 480)),
 }
 
