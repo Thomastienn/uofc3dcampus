@@ -108,10 +108,16 @@ def bays(L):
 
 
 def entrance(K, w):
-    """Main entrance (3rd bay from the S corner): storefront, canopy, coloured glass mosaic above."""
+    """Main entrance, OSM node (-28.7, -34.5) entrance=yes door=double [osm]; 3rd bay from the S corner.
+    Glass pair with sidelights and transom, white canopy [seen SV 2026; leaf count [inferred]], coloured
+    glass mosaic above [seen SV, rendering]."""
     a, b = 0.6, w.L - 0.6
-    ak.punched(K, w, ZB, ZW, WHITE, [(a, b, 0.0, 3.2, GLASS)], GLASS, depth=0.2, mullion=(b - a) / 3, frame=FRAME)
-    ak.canopy(K, w, a - 0.5, b + 0.5, 3.5, 2.2, WHITE, thick=0.25)
+    w.quad(K, "lo", WHITE, 0, a, ZB, ZW)
+    w.quad(K, "lo", WHITE, b, w.L, ZB, ZW)
+    w.quad(K, "lo", WHITE, a, b, ZB, 0.0)
+    w.quad(K, "lo", WHITE, a, b, 3.2, ZW)
+    ak.entrance(K, w, a, b, doors=2, head=2.4, top=3.2, recess=0.2, glass=GLASS, frame=FRAME, wall=WHITE,
+                stone=WHITE, canopy=dict(out=2.2, z=3.5, thick=0.25, u=(a - 0.5, b + 0.5), mat=WHITE))
     cols = [(0.85, 0.18, 0.14), (0.97, 0.78, 0.15), (0.95, 0.5, 0.15), (0.25, 0.45, 0.8), (0.35, 0.65, 0.35),
             (1.0, 1.0, 1.0)]
     nu, nz, z0, z1 = 4, 6, 3.9, 8.2
@@ -125,6 +131,17 @@ def entrance(K, w):
         w.box(K, "hi", FRAME, uc - 0.03, uc + 0.03, z0, z1, 0.03, 0.08)
 
 
+def second(K, w):
+    """SE face 2nd entrance (OSM node (30.6, -1.4), level 0): glass pair, small white canopy [look inferred]."""
+    a, b = 0.6, w.L - 0.6
+    w.quad(K, "lo", WHITE, 0, a, ZB, ZW)
+    w.quad(K, "lo", WHITE, b, w.L, ZB, ZW)
+    w.quad(K, "lo", WHITE, a, b, ZB, 0.0)
+    w.quad(K, "lo", WHITE, a, b, 2.8, ZW)
+    ak.entrance(K, w, a, b, doors=2, head=2.4, top=2.8, recess=0.2, glass=GLASS, frame=FRAME, wall=WHITE,
+                stone=WHITE, canopy=dict(out=1.4, z=3.3, thick=0.2, u=(a - 0.3, b + 0.3), mat=WHITE))
+
+
 def greenhouse(K, ring4, eave, rise):
     """Glass range: glazed walls with bars (curtain), gable glass roof with ridge along a -> b."""
     for w in ak.walls(ring4):
@@ -133,6 +150,18 @@ def greenhouse(K, ring4, eave, rise):
     a, b, c, d = ring4
     ridge = ak.Wall(((a[0] + d[0]) / 2, (a[1] + d[1]) / 2), ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2))
     ridge.box(K, "hi", FRAME, 0, ridge.L, eave + rise, eave + rise + 0.12, -0.08, 0.08, back=True)
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+def ent_cams():
+    ws = ak.walls(mk.ring(O["osm_footprint"]))
+    m = next(w for w in ws if abs(w.L - 4.2) < 0.05)
+    s = next(w for w in ws if abs(w.L - 4.046) < 0.01)
+    return {"ent_main": eye(m, 2.1, 10.0, 2.5), "ent_SE2": eye(s, 2.0, 9.0, 2.5)}
 
 
 def build():
@@ -144,10 +173,8 @@ def build():
         nw = w.n[0] * NWN[0] + w.n[1] * NWN[1] > 0.95
         if abs(w.L - 4.2) < 0.05 and w.n[1] < -0.5:      # main entrance bay (OSM wall 12)
             entrance(K, w)
-        elif abs(w.L - 3.65) < 0.05:                      # 2nd entrance at the SE jog [plan notch, inferred]
-            ak.punched(K, w, ZB, ZW, WHITE, [(0.6, w.L - 0.6, 0.0, 2.8, GLASS)], GLASS, depth=0.2,
-                       mullion=1.2, frame=FRAME)
-            ak.canopy(K, w, 0.2, w.L - 0.2, 3.1, 1.4, WHITE, thick=0.2)
+        elif abs(w.L - 4.046) < 0.01:                     # 2nd entrance, OSM node (30.6, -1.4) entrance=yes door=double
+            second(K, w)                                  # [osm; the door sits at the node, its look inferred]
         elif w.L > 40 and w.n[0] * D[0] + w.n[1] * D[1] < -0.95:   # SW end: blank near the S corner,
             cs = [c if math.dist(w.a, S) < 1 else w.L - c for c in (18.5, 25.5, 32.5, 39.5)]  # wide bays [seen SV]
             facade(K, w, sorted((c - 1.8, c + 1.8, 0.0) for c in cs), ROWS)
@@ -200,7 +227,7 @@ def build():
 
 def main(render=True):
     K = build()
-    cams = {"overview": (ak.overview(K, bearing=190, elev=28), (640, 480)), **CAMERAS}   # main SE face
+    cams = {"overview": (ak.overview(K, bearing=190, elev=28), (640, 480)), **CAMERAS, **ent_cams()}   # main SE face
     return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, cams, render, views=VIEWS,
                   name="Science A", storeys=3,
                   notes="2 storeys + basement exposed on the NW (parking) side, 3rd-storey NE block; "

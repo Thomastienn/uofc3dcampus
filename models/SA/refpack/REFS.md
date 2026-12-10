@@ -65,3 +65,15 @@ unrelated panos, so they use the SE system [inferred].
 - Basement windows on the NW face are inferred from the grade, not seen.
 - NE block roof is simplified (the white U-shaped duct and small boxes on the satellite are left out).
 - The mosaic colours are approximate; no signage modelled.
+
+## Entrances
+
+Built with `ak.entrance`; cameras `ent_main`, `ent_SE2`.
+
+| Entrance | Node | Position | Look |
+|---|---|---|---|
+| Main, SE face, 3rd bay from the S corner | (-28.7, -34.5) entrance=yes door=double level 0 | [osm]; on the 4.2 m wall | Glass pair, sidelights, transom, recess 0.2 [inferred leaf layout]; white canopy 2.2 m, mosaic above [seen SV, rendering] |
+| 2nd, SE face | (30.6, -1.4) entrance=yes door=double level 0 | [osm]; moved here from the former plan-notch guess (wall at u 20.4) | Glass pair, small white canopy [inferred] |
+
+Not modelled: node (51.3, 8.6) entrance=yes level 1 (4.4 m off the NE end, probably a link or stair), and nodes (-66.2, 8.2)
+wheelchair=yes and (-59.7, 21.1) wheelchair=limited, 10 and 18 m off the SW end (other buildings).

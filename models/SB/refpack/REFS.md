@@ -44,3 +44,18 @@ parapet 4.7; low block N of the tower 6.5 [lidar]. Grade falls to the SE (plinth
   E wing S face brick with a glazed level-0 entrance and canopy near x 20.5 [seen SV SE]; SW wing long S face ribbon window [inferred].
 - **Other podium walls**: dark red-brown brick [seen SE/W; E and N inferred].
 - **Roofs**: tower and penthouse grey membrane [seen drone], podium gravel [seen Esri].
+
+## Entrances
+
+Built with `ak.entrance`; cameras `ent_lobby`, `ent_SW`, `ent_E`, `ent_N1`, `ent_N2`, `ent_EE`. OSM nodes sit on wall vertices, so door
+positions along the walls are [inferred].
+
+| Entrance | Node | Look |
+|---|---|---|
+| S lobby front (main) | none; bay [inferred] | 4 glazed leaves with transom in the storefront under the grey fascia [seen ref1: glazed front] |
+| SW wing entrance corner | (-22.9, -47.6) door=double wheelchair=yes level 1 | Glazed pair, transom, in the 2.5 m corner wall [inferred] |
+| E wing S face | (20.5, -31.0) door=double wheelchair=yes level 0 | Glazed pair, transom, concrete canopy, opener post, floor -0.7 [seen SV SE: glazed entrance and canopy]; moved from x 13.5-17.5 to the node |
+| N tab W face (2) | (0.2, 11.5) hinged wheelchair=no; (0.3, 35.5) | Single glazed door in brick [inferred] |
+| E wing E end | (27.0, -18.0) hinged wheelchair=limited level 0 | Single glazed door in brick [inferred] |
+
+Not modelled: node (-48.8, -20.6) level 1 double wheelchair=no (3 m inside the podium footprint, no wall there); nodes (-23.5, -65.0) and (-12.6, 67.2) (15 and 26 m off the footprint).
