@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kindsSay, lotName, lotOf, lotSpot, publicKinds, stallsSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "./poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -18,15 +18,13 @@ test("a visitor may use hourly and flat lots always, a reserved lot only late on
   assert.deepEqual(publicKinds(lot("Lot 2", [kind("annual", "no")]), 6, 600, 15.5), []);
 });
 
-test("a lot says its kinds, else the map layer's word, and its stalls as a count or a marked estimate", () => {
+test("a lot says its kinds, else the map layer's word; the hour reserved lots open is said as signs print it", () => {
   assert.equal(kindsSay(lot("a", [kind("Hourly", "always"), kind("Motorcycle permit", "no")])), "Hourly, Motorcycle permit");
   assert.equal(kindsSay(lot("a", [], { attrs: { DETAILS: "Reserved" } })), "Reserved");
   assert.equal(kindsSay(lot("a", [kind("x", "no")], { attrs: { DETAILS: "Reserved" } }), []), ""); // none of the kinds asked for: not the layer's word
   assert.equal(lotSpot(lot("a", [])).sub, "Parking");
   assert.equal(lotName(lot("NOR", [], { label: "North Oval" })), "North Oval (NOR)");
-  assert.equal(stallsSay(lot("a", [])), "");
-  assert.equal(stallsSay(lot("a", [], { stalls: { n: 420, basis: "estimate" } })), "About 420 stalls (estimated from the lot’s area)");
-  assert.equal(stallsSay(lot("a", [], { stalls: { n: 17, basis: "osm", accessible: 2 } })), "17 stalls, 2 accessible (OpenStreetMap)");
+  assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["3:30 p.m.", "3 p.m.", "9 a.m.", "12 p.m.", "12 a.m."]);
 });
 
 test("the university's lots replace OSM's markers for them, not a lot of the same name on another campus", () => {

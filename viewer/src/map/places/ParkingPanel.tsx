@@ -2,19 +2,22 @@
 // park there and the rate, so price trades against distance; a tap routes from that lot. LotFacts: a picked lot's kinds,
 // rates, stalls and how to pay. Everything is as the university's pages printed it on Parking.checked; nothing says how full a lot is.
 // The sources and their date are in Settings, Data credits (Parking.credits).
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { SquareParking } from "lucide-react";
+import { Banknote, Car, Clock, SquareParking } from "lucide-react";
 import { useEffect, useState } from "react";
 import { campusClock } from "../../campus/facts/hours";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
-import { lotSpot, publicKinds, stallsSay, type Lot, type LotKind, type Parking } from "./parking";
+import { hourSay, lotSpot, publicKinds, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
 const WHO_KEY = "campusfinder.parking";
@@ -23,9 +26,9 @@ const SHOWN = 5;
 type Who = "visitor" | "permit";
 
 /** "Hourly · $5.50 an hour, $24 a day at most", one line a kind. */
-const Kinds = ({ kinds, long }: { kinds: LotKind[]; long?: boolean }) => kinds.map((k) => (
-  <Text key={k.id} type={long ? "body" : "supporting"} hasTabularNumbers>
-    {long ? k.detail : k.label}<Text type="inherit" color="secondary">{` · ${k.rate ?? "rate not listed"}`}</Text>
+const Kinds = ({ kinds }: { kinds: LotKind[] }) => kinds.map((k) => (
+  <Text key={k.id} type="supporting" hasTabularNumbers>
+    {k.label}<Text type="inherit" color="secondary">{` · ${k.rate ?? "rate not listed"}`}</Text>
   </Text>
 ));
 
@@ -69,17 +72,53 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   );
 }
 
-/** A picked lot's facts, under its name and Directions. */
+/** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
+ *  cost, how big is it. The long wording of each kind, how to pay and where the stall count comes from fold under Details. */
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
-  const stalls = stallsSay(lot);
+  const s = lot.stalls;
+  if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
+  const { day, min } = campusClock();
+  const now = publicKinds(lot, day, min, p.publicAfter).length > 0;
+  const later = lot.kinds.some((k) => k.public === "later");
+  const pays = lot.kinds.some((k) => k.public !== "no");
+  const notes = lot.kinds.filter((k) => k.detail !== k.label).map((k) => k.detail);
   return (
     <VStack gap={3}>
-      <VStack gap={0.5}>
-        {lot.kinds.length ? <Kinds kinds={lot.kinds} long />
-          : <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>}
-      </VStack>
-      {stalls && <Text>{stalls}</Text>}
-      {lot.kinds.some((k) => k.public !== "no") && <Text type="supporting" color="secondary">{p.payment.join(" ")}</Text>}
+      <HStack gap={2} vAlign="start" data-peek>
+        <Clock size={16} aria-hidden className="ui-fact-icon" />
+        <Text>
+          <Text weight="semibold">{now ? "Open to the public now" : "Permit only now"}</Text>
+          {!now && later && <Text color="secondary">{` · public from ${hourSay(p.publicAfter)}`}</Text>}
+        </Text>
+      </HStack>
+      <HStack gap={2} vAlign="start">
+        <Banknote size={16} aria-hidden className="ui-fact-icon" />
+        <StackItem size="fill">
+          <VStack gap={2}>
+            {lot.kinds.map((k) => (
+              <VStack key={k.id} gap={0}>
+                <Text>{k.label}</Text>
+                <Text color="secondary" hasTabularNumbers>{k.rate ?? "Rate not listed"}</Text>
+              </VStack>
+            ))}
+          </VStack>
+        </StackItem>
+      </HStack>
+      {s && (
+        <HStack gap={2} vAlign="start">
+          <Car size={16} aria-hidden className="ui-fact-icon" />
+          <Text hasTabularNumbers>{`${s.basis === "estimate" ? "About " : ""}${s.n} ${s.n === 1 ? "space" : "spaces"}`}
+            {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
+        </HStack>
+      )}
+      <Divider />
+      <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
+        <VStack gap={2} paddingBlock={2}>
+          {notes.map((n) => <Text key={n}>{n}</Text>)}
+          {pays && p.payment.map((x) => <Text key={x}>{x}</Text>)}
+          {s && <Text type="supporting">{s.basis === "estimate" ? "Space count estimated from the lot’s area." : "Space count from OpenStreetMap."}</Text>}
+        </VStack>
+      </Collapsible>
     </VStack>
   );
 }

@@ -36,10 +36,9 @@ export function publicKinds(l: Lot, day: number, min: number, after: number): Lo
 
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";
-/** "About 420 stalls (estimated from the lot’s area)", "17 stalls, 2 accessible (OpenStreetMap)"; "" when not known. */
-export const stallsSay = ({ stalls: s }: Lot) =>
-  !s ? "" : s.basis === "estimate" ? `About ${s.n} stalls (estimated from the lot’s area)`
-    : `${s.n} ${s.n === 1 ? "stall" : "stalls"}${s.accessible ? `, ${s.accessible} accessible` : ""} (OpenStreetMap)`;
+/** An hour of the day as signs print it: 15.5 is "3:30 p.m.", 9 is "9 a.m.". */
+export const hourSay = (h: number) =>
+  `${Math.floor(h) % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""} ${h < 12 ? "a.m." : "p.m."}`;
 
 /** OSM names a lot "University of Calgary Lot 09"; the baked markers drop the university (map/ground/osmGround.ts). */
 const bare = (n = "") => n.replace(/^University of Calgary /i, "");

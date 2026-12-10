@@ -196,7 +196,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
-      <Header title={spotName(place)} sub={spotSub(place)} onClose={actions.clearPlace} />
+      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} />
       <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
         {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
