@@ -44,6 +44,7 @@ CAMERAS = {"ref1_aerial": (((426.0, -1068.0, 860.0), (-25.0, 20.0, 8.0), 290.0),
 SV = (768, 539)
 VIEWS = {"vo_sv_c": ak.sv_cam(-93.5, -22.6, 2.9, 50, 5, 60, SV), "vo_sv_d": ak.sv_cam(-92.9, 12.6, 2.7, 95, 5, 60, SV),
          "vo_sv_g": ak.sv_cam(30.3, -61.6, 2.3, 320, 5, 75, SV), "vo_sv_i": ak.sv_cam(50.0, 55.3, 3.0, 225, 5, 75, SV),
+         "vo_sv_p2": ak.sv_cam(45.0, 52.0, 3.0, 244, 0, 50, SV), "vo_sv_wn": ak.sv_cam(-80.0, -40.0, 2.7, 40, 0, 60, SV),
          "vo_top": (((-5.0, 0.0, 700.0), (-5.0, 0.001, 0.0), 120.0), (768, 768))}
 LO_MERGE = {"cf_brick_brown": "cf_precast_cream", "cf_roof_grey": "cf_precast_cream",
             "cf_mullion_silver": "cf_glass_clear", "cf_glass_skylight": "cf_glass_clear"}
@@ -58,6 +59,8 @@ TAN = (0.86, 0.77, 0.62)          # tint: tan precast fascia over the W face [se
 GREY = (0.78, 0.78, 0.76)         # tint: grey concrete piers / plinth [seen d, g]
 POOL_RIB = (0.66, 0.6, 0.54)      # tint: brown-grey ribbed metal of the pool hall [seen c, d; sat]
 GYM_RIB = (0.55, 0.6, 0.56)       # tint: grey-green vertical ribbed metal of the gyms [seen f, g]
+BRONZE = (0.55, 0.42, 0.3)        # tint: brown/tan door frame of the W door [seen sv_Wnear 2026]
+WHITE = (0.92, 0.92, 0.9)         # tint: white/light door frames of the plaza vault [seen sv_plaza2 2026]
 DARK = (0.42, 0.42, 0.42)         # tint: dark ribbed canopies and gym coping [seen d, i]
 
 # Heights: NRCan HRDEM 1 m DSM (2020) minus datum 1109.08 m (floor 01) [lidar].
@@ -89,6 +92,7 @@ BOXES = [(36.5, 43.6, -13.6, 0.5), (32.9, 43.6, 46.0, 59.5)]
 VAULT_U, VAULT_V, VAULT_R, VAULT_WALL = (-38.85, -30.95, -23.05), (43.5, 51.0), 3.75, 3.5
 SCREEN_U, SCREEN_Z = (-19.3, 3.5), 6.4   # dark screen on the plaza wall [seen i; lidar]
 SLOTS_V = (8.0, 22.0, 36.0)       # narrow dark window slots in the gym SE face [seen e, f; spacing inferred]
+# W-face door look: pair, brown/tan frame, dark canopy, flush walk [seen sv_Wnear 2026]; face hidden by hoarding 2026.
 # Public entrances (OSM nodes within 1 m of the footprint, wall start -> hole u0, u1, doors, opener). The
 # nodes sit on wall vertices, so the door positions along the walls are [inferred]; the look (glazed
 # pair, transom, dark ribbed canopy over it) follows the storefront [seen a, b, c, d].
@@ -176,7 +180,7 @@ def door(K, w, u0, u1, opener):
     for a, b in ((0, u0), (u1, w.L)):
         if b - a > 0.05:
             ak.curtain(K, w, 0, 3.2, GLASS, FRAME, a, b, mullion=1.6)
-    ak.entrance(K, w, u0, u1, head=2.4, top=3.2, recess=0.3, glass=GLASS, frame=FRAME, wall=(CREAM, GREY),
+    ak.entrance(K, w, u0, u1, head=2.4, top=3.2, recess=0.3, glass=GLASS, frame=(FRAME, BRONZE), wall=(CREAM, GREY),
                 stone=(CREAM, GREY), opener=(opener, 1.0) if opener else None)
 
 
@@ -290,9 +294,10 @@ def vaults(K):
         fr = ak.Wall(w.p(w.L, VAULT_R, 0)[:2], w.p(w.L, -VAULT_R, 0)[:2])
         if u == VAULT_U[2]:
             d0, d1, op = VAULT_DOOR
-            for a, b in ((0, d0), (d1, fr.L)):
-                ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, a, b, mullion=1.25)
-            ak.entrance(K, fr, d0, d1, head=2.4, top=VAULT_WALL, recess=0.3, glass=GLASS, frame=FRAME,
+            for a, b in ((0, d0), (d1, fr.L)):    # dark-tinted panes, 3 columns with the door [seen sv_plaza2 2026]
+                with K.tinted((0.62, 0.66, 0.7)):
+                    ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, a, b, mullion=2.6)
+            ak.entrance(K, fr, d0, d1, head=2.4, top=VAULT_WALL, recess=0.3, glass=GLASS, frame=(FRAME, WHITE),
                         wall=CREAM, stone=CREAM, opener=(op, 1.0))
         else:
             ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, mullion=1.25)
