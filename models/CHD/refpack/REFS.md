@@ -66,6 +66,14 @@ cream precast [inferred; CHE hides most of the W face]. Vestibule glazed NW fron
 Roof: gravel, white coping [sat]; long glazed strip with cross frames SE of the slab centre
 line, u -13..16.5 [sat]; P1 roof gravel [inferred].
 
+## Entrances
+
+OSM `entrance` nodes (data/osm_paths.json, ODbL) within ~3 m of the walls; no committed or view-only photo shows a door, so every look is [inferred]; modelled with `ak.entrance`.
+
+- `ent_NW`: F01 vestibule NW front, node (-24.8, -3.2) `entrance=yes`. Position [inferred] (node lies on the core line), 2 leaves + sidelights + transom, silver frames, cream piers [inferred].
+- `ent_SE`: east glass stair SE face, node (22.8, 4.8) `access=permissive door=hinged level=0`. Position [inferred], 2 leaves + sidelights, black frames, stone returns [inferred]. Door sill at z 0 although the SE grade may be lower: no steps modelled.
+- `ent_NE`: NE F01 bump NW face, node (15.3, 18.4) `access=permissive door=hinged level=0`. Single leaf, stone surround [inferred].
+
 ## Sibling boundaries
 
 - CHE (W): CHD west face at u -25.65, 5 cm short of the CHE wall (u -25.7) [plan].
@@ -87,6 +95,6 @@ line, u -13..16.5 [sat]; P1 roof gravel [inferred].
 
 ## Known gaps
 
-- Panel joints, the pier chamfers and the door details are not modelled.
+- Panel joints, the pier chamfers and door hardware beyond ak.entrance is not modelled.
 - NW slot positions are approximate; the west core's W/NW faces and the vestibule are inferred.
 - The overhang base depends on CHC's roof height (13.0); recheck if CHC's roof moves.
