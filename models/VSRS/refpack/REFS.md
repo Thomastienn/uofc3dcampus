@@ -61,3 +61,24 @@ Gable trim, corner boards and fascia, downspouts, roof vents and the vent stack 
 monitor, the weathervane, the beige annex NE of the north wing and the beige shed east of the
 rotunda (separate buildings, not in the OSM way), the different-shade panel area on the SW of
 the west wing roof, sheds and equipment pads on the south side.
+
+## Archkit remodel (hi 2007 tris, md 1755, lo 221; 6 library materials)
+
+Old modelkit build is in git history; every height and tag above is carried into `build.py`.
+Materials: walls `cf_metal_white` (no white ribbed metal in the library: vertical ribs [seen] lost),
+roofs `cf_roof_grey` x 0.7 (wings) / x 0.6 (cone), red monitor = `cf_metal_white` x red,
+monitor roof `cf_metal_silver`, window and door glass `cf_glass_dark`, surround `cf_concrete_grey`.
+Simplifications: wing ridges as before (off-centre, per aerial); gable ends only where visible;
+window trims are 3 cm md boxes.
+
+### Entrances
+
+OSM has no entrance node on this building (`osm_doors.py VSRS` lists none; Overpass not queried).
+
+| Entrance | Where | Look | Status |
+|---|---|---|---|
+| Main (rotunda SE, 11481) | facet midpoint (16.55, -22.7) = OSM edge 19.1,-20.46 -> 13.96,-24.92 | red storefront 2.9 m wide, double red-framed glass doors with sidelights, glass to 2.3 m, 0.35 m recess with light-grey jambs, light-grey surround 4.4 x 2.55 m with cap, no canopy, no steps, flat concrete apron to the road | [seen] hero photo (view-only); position [inferred] from photo and old build |
+| Others (animal/service doors) | none visible in any photo | not modelled | [inferred] |
+
+Camera `ent_se` (eye level, 11 m out). Before/after: `renders/cmp_ent_before_after.jpg` (left new,
+right old model, same camera). Hero cmp: `renders/view_only/cmp_vo1_hero.jpg` (not committed).
