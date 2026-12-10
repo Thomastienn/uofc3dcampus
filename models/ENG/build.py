@@ -24,7 +24,9 @@ REFS = 1                         # committable reference photos in refs/
 CAMERAS = {"ref1_jgcab": (((82.9, -101.9, 1.7), (12.1, -73.8, 26.1), 16.1), (768, 469))}
 # Street View screenshots (UC Geospatial photo spheres, Jul 2026), 1280 x 800 shown at 768 x 480.
 # Pano z = LiDAR ground + 2.5 m - F01 datum (court pano ground -4.0, plaza pano ground 0.0).
-VIEWS = {"vo_c330": ak.sv_cam(4.49, -24.76, -1.5, 330, 25, 100, (768, 480)),
+VIEWS = {"vo_mainDoors": ak.sv_cam(26.76, -41.59, 2.5, 0, 0, 35, (768, 346)),   # sv_mainDoors URL, Jun 2026
+         "vo_mainS": ak.sv_cam(28.76, -49.0, 2.5, 0, 0, 80, (768, 346)),
+         "vo_c330": ak.sv_cam(4.49, -24.76, -1.5, 330, 25, 100, (768, 480)),
          "vo_c040": ak.sv_cam(4.49, -24.76, -1.5, 40, 20, 100, (768, 480)),
          "vo_w1": ak.sv_cam(-13.2, -35.8, 2.5, 30, 15, 90, (768, 480)),
          "vo_top": (((5.0, 7.5, 700.0), (5.0, 7.501, 0.0), 240.0), (731, 768))}
@@ -220,7 +222,7 @@ def pavilion(K):
         if i == 5:                                 # W face on the court: B1 doors (N) and stone (S)
             with K.tinted(STONE):
                 w.quad(K, "lo", "cf_concrete_grey", 6.0, w.L, GR, 0)
-            a, b, c = 1.5, 3.7, GR + 2.7                   # court door [OSM node (25.2, -11.5), level 0]
+            a, b, c = 1.5, 3.7, GR + 2.7                   # court door [OSM node (25.2, -11.5), level 0; seen sv May 2026]
             ak.curtain(K, w, GR, 0, GLASS, "cf_mullion_silver", 0, a, mullion=1.8, transoms=[GR + 2.8])
             ak.curtain(K, w, GR, 0, GLASS, "cf_mullion_silver", b, 6.0, mullion=1.8, transoms=[GR + 2.8])
             ak.curtain(K, w, c, 0, GLASS, "cf_mullion_silver", a, b, mullion=1.8)
@@ -229,12 +231,19 @@ def pavilion(K):
         else:                                      # plaza sides: grade 0 to -2; plinth below [inferred]
             w.quad(K, "lo", "cf_concrete_grey", 0, w.L, GR, 0)
         if i == 0:                                 # main entrance [OSM node (30.8, -27.2), entrance=main, level 1]
-            a, b, c = 3.0, 7.4, 4.5
+            # [seen sv Jun 2026 mainDoors/mainClose] 3 door pairs (6 leaves) with grey piers/sidelights, flat threshold,
+            # transom band, cantilevered glass box over it as canopy; opener post E. Opening ~7 m [approx from proportions].
+            a, b, c = 1.7, 8.7, 4.5
             ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", 0, a, mullion=1.5, transoms=[4.6, 9.2])
             ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", b, w.L, mullion=1.5, transoms=[4.6, 9.2])
             ak.curtain(K, w, c, PAV_TOP, GLASS, "cf_mullion_silver", a, b, mullion=1.5, transoms=[9.2])
-            ak.entrance(K, w, a, b, z=0.0, doors=4, leaf=0.95, at=5.2, head=2.6, top=c, recess=0.6, glass=GLASS,
-                        frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey")
+            ak.entrance(K, w, a, b, z=0.0, doors=6, leaf=0.95, at=5.2, head=2.6, top=c, recess=0.6, glass=GLASS,
+                        frame=("cf_mullion_silver", (0.72, 0.73, 0.75)), wall="cf_mullion_silver", stone="cf_concrete_grey",
+                        opener=(9.0, 0.9))
+            # glass box cantilevered ~1.2 m over the doors, 4.5..13.5 [seen sv mainS; depth/height inferred]
+            with K.tinted(K.tint[GLASS]):
+                w.box(K, "md", GLASS, a - 0.4, b + 0.4, c, 13.5, 0, 1.2, back=False)
+            ak.band(K, w, c - 0.02, c + 0.25, 1.25, "cf_mullion_silver", a - 0.4, b + 0.4)
         else:
             ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", mullion=1.5, transoms=[4.6, 9.2])
     ak.parapet(K, ring, PAV_TOP - 0.6, 0.6, "cf_metal_white", "cf_metal_white", "cf_roof_white")
@@ -250,13 +259,13 @@ def link(K):
     ring = [(-26.0, -25.2), (XL, -25.2), (XL, YS), (-23.3, YS), (-26.0, -22.0)]
     ws = ak.walls(ring)
     w, L = ws[1], ws[1].L
-    a, b, c = 12.7, 14.7, GR + 2.7                 # court-level door [OSM node (-19.3, -11.5), level 0; x 1.8 m off the face]
+    a, b, c = 12.7, 14.7, GR + 2.7                 # court-level door [seen sv Jun 2026; OSM node (-19.3, -11.5), level 0; x 1.8 m off the face]
     with K.tinted(STONE):
         for u0, u1, z0, z1 in ((0, a, GR, 0), (b, L, GR, 0), (a, b, c, 0)):
             w.quad(K, "lo", "cf_concrete_grey", u0, u1, z0, z1)
     ak.entrance(K, w, a, b, z=GR, doors=2, leaf=0.9, head=GR + 2.3, top=c, recess=0.3, glass=GLASS,
                 frame="cf_mullion_silver", wall=("cf_concrete_grey", STONE), stone=("cf_concrete_grey", STONE))
-    d, e = 2.0, 4.0                                # plaza-level door [OSM node (-19.2, -22.2), level 1], steps down to the court
+    d, e = 2.0, 4.0                                # plaza-level door [inferred, no photo; OSM node (-19.2, -22.2), level 1], steps down to the court
     ak.curtain(K, w, 0, LINK_TOP, GLASS, "cf_mullion_silver", 0, d, mullion=1.6, transoms=[4.6, 9.2])
     ak.curtain(K, w, 0, LINK_TOP, GLASS, "cf_mullion_silver", e, L, mullion=1.6, transoms=[4.6, 9.2])
     ak.curtain(K, w, 3.0, LINK_TOP, GLASS, "cf_mullion_silver", d, e, mullion=1.6, transoms=[4.6, 9.2])

@@ -77,14 +77,14 @@ corners it misses by 0.9, 0.8, 10.8 (NE top) and 3.8 px, rms 5.8 px.
 
 ## Entrances
 
-No eye-level photo of the doors is in refs/ or view_only, so looks are [inferred] and no web search was spent. Positions are the OSM nodes (all access=permissive).
+Eye-level Street View (view_only, May-Jul 2026) shows the main, court and link-court doors. Positions are the OSM nodes (all access=permissive). Facades [seen sv]: court side dark green-grey glass, silver mullions, white fins, yellow penthouse band; colours/rhythm match the render. Still [inferred]: plaza link door and steps, OSM E/W doors (neighbours).
 
 | Entrance | Position | Look |
 |---|---|---|
-| Main, SE pavilion S face, plaza z 0 (u 3.0..7.4) | [seen] OSM node (30.8, -27.2) entrance=main, level 1 | [inferred] 4 glazed leaves, sidelights, 2-row transom to the 4.6 m transom bar, 0.6 m recess, silver frame, no canopy |
-| Pavilion W face, court level (u 1.5..3.7, z -4.4) | [seen] OSM node (25.2, -11.5), level 0 | [inferred] glazed double door in the B1 glass, 0.3 m recess |
-| SW link E face, court level (u 12.7..14.7) | OSM node (-19.3, -11.5), level 0, 1.8 m inside the face: snapped to the face [inferred] | [inferred] glazed double door in the dark stone base |
-| SW link E face, plaza level z 0 (u 2.0..4.0) | OSM node (-19.2, -22.2), level 1, snapped as above | [inferred] glazed double door in the curtain, 8 steps down to the court (grade -1.6 estimated from the pavilion stair slope) with 2 rails |
+| Main, SE pavilion S face, plaza z 0 (u 1.7..8.7) | [seen] OSM node (30.8, -27.2) entrance=main, level 1 | [seen sv Jun 2026, view_only sv_mainDoors/sv_mainClose/sv_mainS] 3 door pairs (6 leaves) with grey piers/sidelights, silver-grey frame, transom band, flat threshold (no steps), cantilevered glass box (z 4.5..13.5, 1.2 m out) as canopy, opener post E; opening ~7 m [inferred from proportions], box depth/height and recess 0.6 [inferred] |
+| Pavilion W face, court level (u 1.5..3.7, z -4.4) | [seen] OSM node (25.2, -11.5), level 0 | [seen sv May 2026, sv_courtClose] glazed double door (2 leaves, light grey frame, tall lites, no steps/canopy) in the B1 glass, 0.3 m recess |
+| SW link E face, court level (u 12.7..14.7) | OSM node (-19.3, -11.5), level 0, 1.8 m inside the face: snapped to the face [inferred] | [seen sv Jun 2026, sv_linkE/sv_linkE2] glazed double door (2 leaves, grey frame, glass lites) in the dark stone base |
+| SW link E face, plaza level z 0 (u 2.0..4.0) | OSM node (-19.2, -22.2), level 1, snapped as above | [inferred, no photo: hidden by grass bank] glazed double door in the curtain, 8 steps down to the court (grade -1.6 estimated from the pavilion stair slope) with 2 rails |
 
 Not modelled: OSM (44.3, -17.9) double locked door (ENA's side), (-40.6, 26.5) and (-40.7, -7.5) (END / ENE, W of ENG's W wall).
 `ent_Spav` and `ent_Lplaza` render with `MK_GROUND=-0.02` and `-1.6` (the render ground is at the court). `renders/cmp_ent_Spav.jpg`: after (left) | before (right).
