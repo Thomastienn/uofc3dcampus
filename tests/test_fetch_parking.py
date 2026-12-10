@@ -52,6 +52,15 @@ def test_stalls_fact_before_estimate_and_none_for_parkades():
     assert fp.stalls([osm(150, capacity="5"), osm(2850)]) == {"n": 100, "basis": "estimate"}
     assert fp.stalls([osm(60)]) == {"n": 10, "basis": "estimate"}
     assert fp.stalls([osm(3000, parking="multi-storey")]) is None and fp.stalls([osm(0, parking="underground")]) is None
+    # grass inside the outline is not parking; the cars seen are a floor
+    assert fp.stalls([{"tags": {}, "area": 3000, "green": 900}]) == {"n": 70, "basis": "estimate"}
+    assert fp.stalls([osm(3000)], cars=123) == {"n": 130, "basis": "estimate"}
+
+
+def test_seen_only_when_every_outline_was_counted():
+    seen = {"way/1": {"cars": [[0, 0]] * 3}, "way/2": {"cars": [[0, 0]] * 4}}
+    assert fp.seen_of([{"id": "way/1"}, {"id": "way/2"}], seen) == {"cars": 7}
+    assert fp.seen_of([{"id": "way/1"}, {"id": "way/3"}], seen) is None and fp.seen_of([], seen) is None
 
 
 def test_kinds_take_the_lots_own_rate_before_the_kinds():
@@ -69,4 +78,20 @@ def test_build_takes_points_then_listed_lots_osm_has_on_campus():
     lot4, lot9, nor = lots
     assert lot9["osm"][0]["id"] == "way/1" and lot9["osm"][0]["tags"]["name"] == "University of Calgary Lot 09" and lot9["stalls"] == {"n": 120, "basis": "estimate"}
     assert nor["label"] == "North Oval" and nor["osm"] == [] and nor["stalls"] is None and nor["kinds"][0]["rate"] == "$5.50 an hour"
+    assert lot9["seen"] is None and lot9["osm"][0]["green"] == 0
     assert lot4["attrs"] is None and abs(lot4["lat"] - (LAT + 0.002)) < 1e-9 and lot4["z"] < lot9["z"]  # north is -z
+
+
+def test_build_takes_off_grass_and_counts_seen_cars():
+    lot = way(1, "University of Calgary Lot 09", 60)
+    greens = fp.shape(way(9, "grass", 30))
+    seen = {"way/1": {"cars": [[0, 0]] * 115}}
+    lot9, = fp.build([point("Lot 9")], MANUAL, [lot], GROUNDS, greens, seen)
+    assert abs(lot9["osm"][0]["green"] - 900) < 20 and lot9["seen"] == {"cars": 115} and lot9["stalls"] == {"n": 120, "basis": "estimate"}
+
+
+def test_green_takes_a_tree_row_as_a_strip_and_a_lone_tree_as_nothing():
+    row = {"type": "way", "tags": {"natural": "tree_row"}, "geometry": [{"lat": LAT, "lon": LON}, {"lat": LAT + 100 / 111_195, "lon": LON}]}
+    assert abs(fp.green(row).area - 100 * fp.TREE_ROW_M) < 5
+    assert abs(fp.green(way(1, "grass", 30, natural="scrub")).area - 900) < 20
+    assert fp.green({"type": "node", "tags": {"natural": "tree"}, "lat": LAT, "lon": LON}).area == 0

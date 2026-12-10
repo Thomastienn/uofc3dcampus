@@ -9,11 +9,12 @@ import type { Credit } from "./amenities.ts";
  *  Parking.publicAfter, weekends and holidays) or "no" (permit only). rate: as the Parking Rates page prices it; null: not listed there. */
 export interface LotKind { id: string; label: string; detail: string; public: "always" | "later" | "no"; rate: string | null }
 /** name: the university's ("Lot 10", "NOR"); label: what a code stands for ("North Oval"). stalls: OSM's count, or an
- *  estimate from the lot's area (basis). attrs: its row of the university's map layer, whose DETAILS may say a kind the pages do not. */
+ *  estimate from the lot's area (basis). seen: the cars counted on the aerial photo of data/parking_seen.json; null when not counted.
+ *  attrs: its row of the university's map layer, whose DETAILS may say a kind the pages do not. */
 export interface Lot {
   name: string; label: string | null; x: number; z: number; kinds: LotKind[];
-  stalls: { n: number; basis: "osm" | "estimate"; accessible?: number } | null;
-  attrs: { DETAILS?: string | null } | null; osm: { tags: { name?: string } }[];
+  stalls: { n: number; basis: "osm" | "estimate"; accessible?: number } | null; seen?: { cars: number } | null;
+  attrs: { DETAILS?: string | null } | null; osm: { id?: string; tags: { name?: string } }[];
 }
 /** checked: the day the pages were read; publicAfter: the hour "later" lots open to everyone on a weekday. */
 export interface Parking {
@@ -39,6 +40,14 @@ export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).j
 /** An hour of the day as signs print it: 15.5 is "3:30 p.m.", 9 is "9 a.m.". */
 export const hourSay = (h: number) =>
   `${Math.floor(h) % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""} ${h < 12 ? "a.m." : "p.m."}`;
+
+/** How full a lot looked on the aerial photo: the share of its spaces with a car, and that in words; null when not counted. */
+export function fullness(l: Lot): { share: number; say: string } | null {
+  if (!l.seen || !l.stalls) return null;
+  const share = Math.min(1, l.seen.cars / l.stalls.n);
+  const say = share >= 0.9 ? "Full" : share >= 0.7 ? "Mostly full" : share >= 0.4 ? "Some room" : "Plenty of room";
+  return { share, say };
+}
 
 /** OSM names a lot "University of Calgary Lot 09"; the baked markers drop the university (map/ground/osmGround.ts). */
 const bare = (n = "") => n.replace(/^University of Calgary /i, "");

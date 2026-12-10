@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { fullness, kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "./poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -42,4 +42,12 @@ test("the university's lots replace OSM's markers for them, not a lot of the sam
   assert.equal(lotOf(p, refs[2]), p.lots[0]);
   assert.equal(lotOf(p, refs[0]), undefined); // the Foothills "Lot 5"
   assert.equal(lotOf(null, refs[2]), undefined);
+});
+
+test("a lot's fullness is the cars seen over its spaces, in words a driver reads at a glance", () => {
+  const seen = (cars: number, n: number) => fullness(lot("a", [], { seen: { cars }, stalls: { n, basis: "estimate" } }));
+  assert.deepEqual(seen(95, 100), { share: 0.95, say: "Full" });
+  assert.deepEqual([seen(120, 100)!.share, seen(70, 100)!.say, seen(40, 100)!.say, seen(39, 100)!.say], [1, "Mostly full", "Some room", "Plenty of room"]);
+  assert.equal(fullness(lot("a", [], { seen: { cars: 9 } })), null); // a parkade: no space count to measure against
+  assert.equal(fullness(lot("a", [], { stalls: { n: 9, basis: "osm" } })), null);
 });
