@@ -26,6 +26,7 @@ VIEWS = {
     "vo_sv1": ak.sv_cam(-17.16, -7.44, 2.44, 45, 5, 90, SV),       # SW face from the RT lawn
     "vo_sv1b": ak.sv_cam(-17.16, -7.44, 2.44, 340, 10, 90, SV),    # SW face NW half, RT link
     "vo_sv6b": ak.sv_cam(9.93, -36.57, 0.87, 10, 15, 90, SV),      # SE end and bridge from the SE
+    "vo_ent_S": ak.sv_cam(-5.62, -23.84, 1.3, 61, 0, 60, SV),     # S entrance from ~8 m SW (sv_S_close)
     "vo_top": (((-5.6, 2.35, 700.0), (-5.6, 2.351, 0.0), 350.0), (768, 768)),   # vs the Esri z20 mosaic
 }
 CAMERAS = {
@@ -101,14 +102,15 @@ def footprint():
 
 def south_entrance(K, w):
     """S entrance under the bridge landing [position and recess seen sv3b, from the old model's 1.8 m
-    opening; no OSM node within 30 m]. Look [inferred]: 2 dark-framed leaves, floor 01 (z 0) over a 0.9 m
-    drop to the S lawn, 5 concrete steps and 3 handrails; the landing above is the canopy."""
+    opening; no OSM node within 30 m]. Recess ~2 m wide, cream thick jambs, flat lintel, 4 light concrete
+    steps inside, no handrails, bridge landing above as canopy [seen sv_S_close, sv_S_under 2026-07]. Door
+    leaves (2, dark frames, clear glass) [inferred: dark recess hides them; sv_S_under shows a large pane and mid rail]."""
     a, b = 1.4, 3.6
     for u0, u1, z0, z1 in ((0, a, Z_BASE, TOP), (b, w.L, Z_BASE, TOP), (a, b, Z_BASE, 0.0), (a, b, 2.3, TOP)):
         w.quad(K, "lo", "cf_stucco", u0, u1, z0, z1)
     ak.entrance(K, w, a, b, doors=2, head=2.2, top=2.3, recess=0.6, glass="cf_glass_clear",
                 frame="cf_mullion_black", wall="cf_stucco", stone="cf_precast_cream",
-                steps=dict(ground=-0.9, n=5, run=0.3, landing=1.2, u=(a - 0.2, b + 0.2), rails=[a - 0.1, 2.5, b + 0.1]))
+                steps=dict(ground=-0.9, n=4, run=0.3, landing=1.2, u=(a - 0.2, b + 0.2), rails=[]))
 
 
 _RING = [P(a, o) for (a, o), _ in footprint()]
@@ -127,8 +129,9 @@ def build():
         if kind == "win":
             ops = [(0.3, 1.35, z0, z1) for z0, z1 in WIN]
             ak.punched(K, w, Z_BASE, TOP, "cf_stucco", ops, "cf_glass_clear", depth=0.12, sill="cf_trim_white")
-            for u0, u1, z0, z1 in ops:                                    # white transom [seen sv1]
-                w.box(K, "hi", "cf_trim_white", u0, u1, z1 - 0.62, z1 - 0.56, -0.12, -0.07)
+            for u0, u1, z0, z1 in ops:                    # sash meeting rail, double-hung [seen sv_S_close, sv_SW]
+                zm = (z0 + z1) / 2
+                w.box(K, "hi", "cf_trim_white", u0, u1, zm - 0.03, zm + 0.03, -0.12, -0.07)
         elif kind == "door":                                             # S entrance under the landing
             south_entrance(K, w)
         elif kind == "step":
@@ -139,6 +142,8 @@ def build():
             w.quad(K, "lo", "cf_stucco", 0, w.L, 8.2, TOP)
         else:                                                            # ang, flat, plain, party
             w.quad(K, "lo", "cf_stucco", 0, w.L, Z_BASE, TOP)
+        if kind in ("win", "ang", "flat"):                               # low plinth band ~0.7 m [seen sv_S_close]
+            w.box(K, "hi", "cf_precast_cream", 0, w.L, Z_BASE, 0.7, 0.0, 0.04)
         if kind in FINNED:                                               # white fins at fold and step
             ak.piers(K, w, [0.13, w.L - 0.13], 0.26, Z_BASE, TOP - 0.03, 0.15, "cf_trim_white")
     ak.parapet(K, ring, TOP_ROOF, TOP - TOP_ROOF, "cf_stucco", "cf_trim_white", "cf_roof_white", t=0.25)
