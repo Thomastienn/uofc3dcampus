@@ -21,6 +21,10 @@ data/raster_fit_check
 # baked by viewer/bake/bakeRaster.ts
 data/floor_png
 
+# baked by viewer/bake/courses.ts
+data/course_index.json
+data/subjects
+
 # copied from models/ by viewer/bake/models.ts
 data/models
 data/models.json

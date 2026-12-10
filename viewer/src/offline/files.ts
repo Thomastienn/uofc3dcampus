@@ -12,9 +12,9 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/layout.json", "/terrain.json", "/amenities.json", "/places.json", "/building_info.json", "/parking.json", "/parking_seen.json", "/models.json", "/osm.json", "/props.json", "/room_facts.json"];
+export const ROOT = ["/index.html", "/campus.json", "/layout.json", "/terrain.json", "/amenities.json", "/places.json", "/building_info.json", "/parking.json", "/parking_seen.json", "/models.json", "/osm.json", "/props.json", "/room_facts.json", "/course_index.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
-const DIRS = /^\/(assets|bin|floors|graph|floor_png|images|interiors|models)\//;
+const DIRS = /^\/(assets|bin|floors|graph|floor_png|images|interiors|models|subjects)\//;
 
 /** A built file the offline cache manages: anything else goes to the network as before. */
 export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);

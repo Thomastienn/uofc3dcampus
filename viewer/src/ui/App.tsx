@@ -9,10 +9,11 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Banknote, Bed, Bike, Building2, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Armchair, Banknote, Bed, Bike, Building2, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Droplet, Dumbbell, GraduationCap, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, Toilet, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -28,6 +29,9 @@ import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { lotOf } from "../map/places/parking";
 import { LotFacts, WhereToPark } from "../map/places/ParkingPanel";
+import { CourseHits, useCourses } from "../courses/CourseHits";
+import { CoursePanel } from "../courses/CoursePanel";
+import type { CourseRef } from "../courses/courses";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -45,6 +49,8 @@ const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
   door: DoorClosed, bench: Armchair, bike: Bike,
 };
+/** Searches offered under the empty, focused search field: they show what search finds, courses too. */
+const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Courses", "courses", GraduationCap]];
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -58,6 +64,9 @@ export function App() {
   /** Car parks being listed for a place (Parking on its card). */
   const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
   useEffect(() => setParkTo(null), [s.place, s.building?.id]); // the list is for the card it was opened on
+  /** A course picked in search: its card shows over whatever is open, until that changes. */
+  const [course, setCourse] = useState<CourseRef | null>(null);
+  useEffect(() => setCourse(null), [s.place, s.building?.id, !s.route, s.shown]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -66,7 +75,8 @@ export function App() {
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
-  const panel = over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
+  const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} />
+    : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
         const r = s.route!;
         if (!r.stops.some((y) => spotKey(y) === spotKey(x))) actions.tour(start(r), [...r.stops, x], r.listed, r.loop);
@@ -105,12 +115,12 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (course ? setCourse(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onSettings={() => setSettings(true)} rowRef={searchRef} />
+        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
@@ -126,7 +136,7 @@ export function App() {
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
-          purpose={s.route && !over ? "form" : "info"}>
+          purpose={s.route && !over && !course ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -135,7 +145,7 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, onSettings, onCourse, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
@@ -143,29 +153,39 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   // deferred too, so a store update while the campus loads does not score the old query again at once
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const hits = all.length, spots = all.filter(isSpot).length;
+  const courses = useCourses(dq);
+  const hits = all.length + courses.hits.length, spots = all.filter(isSpot).length;
   const done = () => setQ("");
+  const courseHits = <CourseHits hits={courses.hits} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
   return (
     <Card elevation="med" padding={0} className="ui-search">
       <HStack gap={1} padding={1} vAlign="center" ref={rowRef}>
         <StackItem size="fill">
-          <TextInput size={size} label="Search rooms, buildings and places" isLabelHidden type="search" startIcon="search" hasClear
-            placeholder="Search a room, building or place" value={q} onChange={setQ} />
+          <TextInput size={size} label="Search rooms, buildings, places and courses" isLabelHidden type="search" startIcon="search" hasClear
+            placeholder="Search a room, place or course" value={q} onChange={setQ} />
         </StackItem>
         <IconButton size={size} label="Settings" icon={<Settings size={18} />} variant="ghost" onClick={onSettings} />
       </HStack>
+      {!n && (
+        // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
+        <HStack gap={1} padding={1} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
+          {CHIPS.map(([label, to, Icon]) => <Token key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
+        </HStack>
+      )}
       {n && (
         <VStack isScrollable className="ui-results">
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
+            <VStack padding={4}><Text color="secondary">Nothing matches “{q}”. For a course, type its code, like CPSC 219.</Text></VStack>
           ) : (
             <List density="compact">
+              {courses.first && courseHits}
               {spots > 1 && <ListItem label="Show all on map" description="The best matches, pinned at once"
                 startContent={<MapPinned size={18} />} onClick={() => (actions.showAll(dq), done())} />}
               {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(x.id), done())} />
               ))}
+              {!courses.first && courseHits}
             </List>
           )}
         </VStack>

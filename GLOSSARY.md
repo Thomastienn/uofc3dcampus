@@ -34,6 +34,13 @@ _Avoid_: POI, marker
 Somewhere people walk to that is not found by room number: food, a café, shop, ATM, recreation or student service, vending or a residence. Indoors or out; its floor or exact spot may be unknown.
 _Avoid_: POI, business
 
+**Course**:
+A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms.
+_Avoid_: Class (for the catalog entry)
+
+**Section**:
+One offering of a course in a term (e.g. `LEC 01`), with the days and times it meets.
+
 ## Routes
 
 **Route**:
