@@ -4,41 +4,56 @@
     51.0772815,
     -114.1247729
   ],
-  "height_m": 18.8,
-  "triangles": 1127,
-  "bytes": 21196,
-  "bytes_with_texture": 181328,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 22.39,
+  "triangles": 6025,
+  "bytes": 98980,
+  "bytes_with_texture": 125514,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_glass_skylight",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_roof_white",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 4,
-  "osm": "way/4973048",
   "lods": {
     "md": {
       "file": "SH_md.glb",
-      "triangles": 316,
-      "bytes": 7388,
-      "bytes_with_texture": 167520,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 3925,
+      "bytes": 65480,
+      "bytes_with_texture": 92014,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_glass_skylight",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_roof_white",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "SH_lo.glb",
-      "triangles": 136,
-      "bytes": 4724,
-      "bytes_with_texture": 164856,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 255,
+      "bytes": 9636,
+      "bytes_with_texture": 25874,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 4,
+  "osm": "way/4973048",
+  "name": "Scurfield Hall",
+  "storeys": 4,
+  "notes": "z=0 floor 01; roof/annex heights LiDAR; see refpack/REFS.md"
 }
