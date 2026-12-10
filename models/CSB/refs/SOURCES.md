@@ -14,6 +14,7 @@ CC BY-NC-ND photos of the campus. All photos used are view-only (below).
 | vo2_entrance_night.jpg | https://www.ucalgary.ca/facilities/buildings-grounds/buildings/clinical-skills-building (hero "CSB Night.png") | University of Calgary | all rights reserved |
 | vo3_entrance_day.jpg | https://vet.ucalgary.ca/sites/default/files/2020-01/DSC00004_lowres-edited_0.jpg | University of Calgary | all rights reserved |
 | vo4_spine_interior.jpg | https://vet.ucalgary.ca/sites/default/files/2020-01/low-res140829_EDIT_Vet_Med_012.jpg | University of Calgary | all rights reserved |
+| sv_*.png (8) | Google Street View, Jun 2026 capture (UC Geospatial), pano URLs in refs/view_only/SHOTS.md | Google | all rights reserved |
 | vo5_esri_aerial_z18.jpg | Esri World Imagery tiles z18 around the OSM centroid | Esri and its providers | view-only (Esri terms) |
 
 ## Footprint

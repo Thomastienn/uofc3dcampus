@@ -5,9 +5,9 @@
     -114.2170291
   ],
   "height_m": 10.95,
-  "triangles": 5256,
-  "bytes": 83276,
-  "bytes_with_texture": 104240,
+  "triangles": 5788,
+  "bytes": 88380,
+  "bytes_with_texture": 109344,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -15,32 +15,33 @@
     "cf_metal_silver",
     "cf_metal_white",
     "cf_mullion_silver",
+    "cf_ribbed_dark",
     "cf_ribbed_silver",
-    "cf_roof_white",
-    "cf_rooftop_mech"
+    "cf_roof_white"
   ],
   "lods": {
     "md": {
       "file": "CSB_md.glb",
-      "triangles": 4098,
-      "bytes": 65368,
-      "bytes_with_texture": 86332,
-      "draw_calls": 7,
+      "triangles": 4796,
+      "bytes": 75916,
+      "bytes_with_texture": 96880,
+      "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_blue",
         "cf_metal_silver",
         "cf_metal_white",
         "cf_mullion_silver",
+        "cf_ribbed_dark",
         "cf_ribbed_silver",
         "cf_roof_white"
       ]
     },
     "lo": {
       "file": "CSB_lo.glb",
-      "triangles": 584,
-      "bytes": 16552,
-      "bytes_with_texture": 24230,
+      "triangles": 666,
+      "bytes": 18440,
+      "bytes_with_texture": 26118,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",
@@ -54,5 +55,5 @@
   "osm": "way/307470161",
   "name": "Clinical Skills Building",
   "storeys": 1,
-  "notes": "No free photo. Heights from 2020 LiDAR; west sawtooth sheds, SE shed roof, tall strip, spine gable. NW addition is outside the OSM way. Side doors inferred."
+  "notes": "No free photo (view-only Street View checked). Heights from 2020 LiDAR; west sawtooth sheds, SE shed roof, tall strip, spine gable. NW addition is outside the OSM way. Side door A inferred; B, NW N door and pavilion seen in Street View."
 }

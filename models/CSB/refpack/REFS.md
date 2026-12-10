@@ -13,7 +13,7 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Photos
 
-No committable photo found (Commons had none; Flickr/Openverse only CC BY-NC-ND). View-only:
+No committable photo found (Commons had none, rechecked 2026-12-10; Flickr/Openverse only CC BY-NC-ND). View-only (plus 8 Street View shots, SHOTS.md):
 
 | File | Face / viewpoint | Features |
 |---|---|---|
@@ -55,12 +55,16 @@ LiDAR roof levels: 1.5, 3.5, 5.3 (1312 m2), 7.7 (1910 m2), 11.1 m (321 m2); top 
 ## Entrances
 
 OSM has no entrance node on this building (osm_doors.py CSB lists none; Overpass blocked, no ids).
-- Main: E face of the glass pavilion, 4 leaves 0.95 m, recess 0.45, transom to 3.4 m, 2 steps down to
-  the lower grade, opener post, two round canopy posts and diagonal struts. Position [seen vo1-vo3] on
-  the OSM bump; leaf count, recess, steps [inferred]. Camera `ent_E`.
-- Side door on the E wall of the SE block (66.6, -24) and on the N wall of the NE block (46, 51.6):
-  one pair, small canopy; both [inferred] from the small doors in the ribbon wall of vo1. Cameras `ent_Es`, `ent_N`.
-- Other doors (west teeth, spine, south) not seen; none modelled.
+Street View (view-only, Jun 2026 capture, refs/view_only/SHOTS.md, not committed) checked 2026-12-10:
+- Main: E face of the glass pavilion. [seen sv Jun 2026]: 2 door groups, 4 glass leaves in grey frames, transom light,
+  level paved apron (no steps, rails or opener), flat canopy on thin grey steel posts, white freestanding sign slab right
+  of the doors, 2-storey grey-mullion curtain wall with horizontal transoms. Leaf width 0.95, recess 0.3, sign size, post
+  positions [inferred]. Cameras `ent_E`, view-only `sv_main_zoom`, `sv_main_E`.
+- Side door B, N wall of the NE block (46, 51.6): [seen sv Jun 2026] single glazed leaf in a flush bay, no canopy, no steps;
+  exact u along the wall [inferred]. Camera `ent_N`.
+- NW wing N face (-24, 73.8): [seen sv Jun 2026] single flush door right of centre; leaf look [inferred]. Camera `ent_NW`.
+- Side door A, E wall of the SE block (66.6, -24): door NOT seen (hidden by trees) [inferred], 2 leaves, no canopy. Camera `ent_Es`.
+- S face: no door [seen sv Jun 2026]. W face and pavilion N/S sides: no photo, nothing modelled [inferred].
 
 ## Massing (old build, kept for the record)
 
@@ -72,7 +76,14 @@ OSM has no entrance node on this building (osm_doors.py CSB lists none; Overpass
 | entrance pavilion x 61.2..72.2, y 29.5..38.8 (OSM bump) | glass to 9.0, canopy 9.0-9.6 projecting 6 m E, drum to 12.4 | [seen vo1-vo3], sizes [inferred] |
 | rooftop units | one on the NW addition [seen aerial]; three others [inferred] | |
 
-## Faces
+## Faces (Street View Jun 2026 [seen sv Jun 2026] where marked)
+
+- Wing cladding: horizontal ribbed corrugated silver/white metal [seen sv Jun 2026] (model uses cf_ribbed_silver; its
+  rib texture is vertical, the only ribbed tile, so the rib direction is wrong); glazing blue-tinted ribbon, grey frames.
+- E wall at side door A: dark perforated mesh, 3 ribbon bands, ground storey green-tinted [seen sv Jun 2026]; model: dark
+  ribbed stand-in, 3 bands, blue glass (frosted white/green panes need extra materials; over the 8-material budget).
+- S face of the S wing: tall glazed bays ~2.5 m, ribbed spandrel, no door [seen sv Jun 2026].
+- NW wing N face: ribbed cladding, window groups, one door [seen sv Jun 2026].
 
 - **E** (NE/SE blocks, entrance): ribbon windows z 1-2.5 with white panels above [seen vo1];
   curtain_clear pavilion [seen].
