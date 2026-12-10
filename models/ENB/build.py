@@ -25,6 +25,8 @@ F01 = 4.35
 CAMERAS = {}                     # overview set in main() (from the NE: the S and W faces are party walls); ent_E in build
 # view-only Street View (UC Geospatial photo spheres, Jul 2026), refs/view_only/sv_ne2.png; vo_top vs vo_esri_top.jpg
 VIEWS = {"vo_sv_ne": ak.sv_cam(30.76, 36.78, 1.92 - F01, 225.96, 7.25, 47.5, (1280, 720)),   # fitted, rms 2.8 px
+         # E doors close-up, pano @51.0805999,-114.131038 t85 vfov30, heading 286 (URL h322 puts the doors off-frame; fitted so the double door sits where the photo has it) (refs/view_only/sv_E_doors_zoom.png)
+         "vo_E_doors": ak.sv_cam(29.9, -9.44, 0.0, 286.0, -5.0, 30.0, (1280, 577)),
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.01, 0.0), 485.0), (512, 512))}
 LO_MERGE = {"cf_stucco": "cf_aggregate", "cf_precast_cream": "cf_aggregate", "cf_concrete_grey": "cf_aggregate",
             "cf_ribbed_silver": "cf_roof_white", "cf_rooftop_mech": "cf_roof_white"}
@@ -45,7 +47,7 @@ PHX, PHS, PHY, PH = -12.63, -13.43, 0.92, 30.35
 ENG_ROOF = 18.6 + F01
 TIERS = (5.3, 9.4, 13.6)          # N-face window sills [seen sv, fitted camera]
 CORNER = 0.8                     # cream corner pilaster at the NE corner [seen]
-TAN = (0.80, 0.78, 0.71)         # E-face stucco [seen, sv]
+TAN = (0.75, 0.73, 0.67)         # E-face stucco, grey-tan in the 2026 photos [seen sv_E_doors_zoom 2026-05]
 SHED = (0.92, 0.93, 0.95)
 _E = ak.walls([(XE, YS), (XE, YN), (XW, YN), (XW, YS)])[0]
 CAMERAS["ent_E"] = ((_E.p(6.5, 10.0, 1.7 - F01), _E.p(7.0, 0, 1.2 - F01), 24.0), (1024, 640))   # eye level, doors
@@ -66,19 +68,22 @@ def punched_lo(K, w, z0, z1, mat, openings, glass, **kw):
 
 def east_face(K, w):
     """Stucco, near blank: 4 small windows high up, two doors, louvres, concrete plinth [seen sv].
-    Doors [seen sv_c250/sv_c310, position seen; OSM node (15.3, 1.4) entrance=yes access=permissive lies
-    ~3 m N of the double door]: single at u 4.15..5.45 (head 2.3), double at u 7.3..9.5 (head 2.5, small
-    concrete canopy). Solid leaves in the louvre-grey door material [seen]; recess 0.12, no steps."""
+    Doors [seen sv_E_doors_zoom 2026-05 + sv_c250/sv_c310, position seen, exact u not measured; OSM node (15.3, 1.4) entrance=yes access=permissive lies
+    ~3 m N of the double door]: single at u 4.15..5.45 (head 2.3), double at u 7.3..9.5 (head 2.5). Solid grey
+    leaves, the double with one small square vision panel each [seen sv 2026-05]; no canopy [seen sv: only a flat
+    sign plate + camera], flush with the forecourt, no steps. Wall N of the double door is blank [seen sv]. Frame
+    colour grey [seen]; transom none."""
     wins = [(11.6 + 1.75 * i, 12.6 + 1.75 * i, 10.5, 12.8) for i in range(4)]
     h1, h2, t1, t2 = (4.15, 5.45), (7.3, 9.5), 2.4, 2.6               # facade holes at floor 0
     with K.tinted(TAN):
         for u0, u1, z0, ops in ((0, h1[0], 0, []), (h1[1], h2[0], 0, []), (h2[1], w.L - CORNER, 0, wins),
                                 (*h1, t1, []), (*h2, t2, [])):
             punched_lo(K, w, z0, PTOP, "cf_stucco", ops, "cf_glass_dark", depth=0.12, u0=u0, u1=u1)
-    door = ("cf_rooftop_mech", SHED)
+    door = ("cf_precast_cream", (0.42, 0.43, 0.45))                 # flat mid-grey leaf, no ribs [seen sv_E_doors_zoom]
     ak.entrance(K, w, *h1, doors=1, head=2.3, top=t1, recess=0.12, glass=door, frame="cf_concrete_grey", wall="cf_stucco")
-    ak.entrance(K, w, *h2, doors=2, head=2.5, top=t2, recess=0.12, glass=door, frame="cf_concrete_grey", wall="cf_stucco",
-                canopy=dict(out=0.5, z=2.85, thick=0.15, u=(7.2, 9.6), mat="cf_concrete_grey"))
+    ak.entrance(K, w, *h2, doors=2, head=2.5, top=t2, recess=0.12, glass=door, frame="cf_concrete_grey", wall="cf_stucco")
+    for c in (7.925, 8.875):                                        # small square vision panel per leaf [seen sv_E_doors_zoom 2026-05]
+        w.quad(K, "md", "cf_glass_dark", c - 0.125, c + 0.125, 1.55, 1.8, o=-0.105)
     for a, b in ((0, h1[0]), (h1[1], h2[0]), (h2[1], w.L - CORNER)):  # plinth stops at the doors
         ak.band(K, w, 0, 0.7, 0.04, "cf_concrete_grey", a, b)
     for u, z in ((9.0, 6.5), (19.3, 8.6)):                          # louvres
