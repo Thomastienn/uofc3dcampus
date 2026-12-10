@@ -4,41 +4,53 @@
     51.080307,
     -114.1281563
   ],
-  "height_m": 4.7,
-  "triangles": 1726,
-  "bytes": 28024,
-  "bytes_with_texture": 188156,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 3.9,
+  "triangles": 1772,
+  "bytes": 36848,
+  "bytes_with_texture": 60058,
+  "draw_calls": 7,
+  "materials": [
+    "cf_cedar",
+    "cf_glass_dark",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_stucco",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/119876217",
   "lods": {
     "md": {
       "file": "TRB_md.glb",
-      "triangles": 1726,
-      "bytes": 28028,
-      "bytes_with_texture": 188160,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 616,
+      "bytes": 19288,
+      "bytes_with_texture": 39858,
+      "draw_calls": 6,
+      "materials": [
+        "cf_cedar",
+        "cf_glass_dark",
+        "cf_roof_white",
+        "cf_stucco",
+        "cf_trim_dark",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "TRB_lo.glb",
-      "triangles": 1726,
-      "bytes": 28028,
-      "bytes_with_texture": 188160,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 50,
+      "bytes": 5276,
+      "bytes_with_texture": 21020,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_roof_white",
+        "cf_stucco"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/119876217",
+  "name": "Trailer B (Math Sciences)",
+  "storeys": 1,
+  "notes": "deck at z = 0, ground z = -0.8; render ent_* from the .blend with the ground moved down"
 }
