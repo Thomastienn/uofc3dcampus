@@ -17,3 +17,5 @@ Floor plan: UCalgary wayfinding PDF (derived outline plots only, `../refpack/pla
 | https://science.ucalgary.ca/rothney-observatory (page banner, RAO-IMG_3819) | University of Calgary | Panorama from the north: both lab domes, the telescope dome and sheds, roll-off shed |
 | https://science.ucalgary.ca/rothney-observatory/about/history (older site photos) | University of Calgary | Dome shapes |
 | Esri World Imagery tiles, zoom 19, https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Esri, Maxar and partners | Plan positions and sizes of domes, sheds, container, dish |
+
+Heights: NRCan HRDEM 1 m LiDAR (2020), Open Government Licence Canada; derived numbers only in `../refpack/REFS.md`.

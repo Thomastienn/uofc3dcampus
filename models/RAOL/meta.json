@@ -4,43 +4,56 @@
     50.8681662,
     -114.2909621
   ],
-  "height_m": 11.5,
-  "triangles": 860,
-  "bytes": 21512,
-  "bytes_with_texture": 181644,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 10.19,
+  "triangles": 2486,
+  "bytes": 54956,
+  "bytes_with_texture": 136402,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_glass_dark",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_black",
+    "cf_ribbed_silver",
+    "cf_roof_gravel",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/171846799",
   "lods": {
     "md": {
       "file": "RAOL_md.glb",
-      "triangles": 860,
-      "bytes": 21520,
-      "bytes_with_texture": 181652,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1378,
+      "bytes": 35788,
+      "bytes_with_texture": 117234,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_dark",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_ribbed_silver",
+        "cf_roof_gravel",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "RAOL_lo.glb",
-      "triangles": 860,
-      "bytes": 21520,
-      "bytes_with_texture": 181652,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1010,
+      "bytes": 23336,
+      "bytes_with_texture": 61474,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_dark",
+        "cf_metal_silver"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/171846799",
   "name": "Rothney Astrophysical Observatory Lab",
-  "notes": "Rothney Astrophysical Observatory, Priddis. Two roof domes, with the container, low enclosure and 3.3 m dish beside the lab. Modelled as one storey: the walk-out basement windows on the south slope are not shown because the map ground there is flat. East face inferred."
+  "storeys": 1,
+  "notes": "Rothney Astrophysical Observatory, Priddis. Two roof domes, container, low enclosure, mast and 3.3 m dish beside the lab. One storey on flat ground: the walk-out basement windows on the south/west slope are not shown. Heights from HRDEM LiDAR. East face inferred."
 }
