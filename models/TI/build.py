@@ -1,5 +1,6 @@
 """TI exterior with real depth and library PBR materials (models/_tools/REMODEL.md):
 Taylor Institute for Teaching and Learning (Diamond Schmitt / Gibbs Gage, 2016). Spec: refpack/REFS.md.
+Entrances (REFS.md): A = OSM main double (NE spine end), B = OSM main hinged (SW spine end), both [seen sv 2026].
 
 Massing: a glazed spine (storefront entrances at both ends) under a glass box that cantilevers past
 both ends, between a NW block and a SE block clad in vertical taupe metal panel strips of mixed
@@ -41,7 +42,7 @@ PAR = 0.4                        # block parapet height above the roof
 BOX = (-27.9, 40.7, 7.6, 17.6)   # glass box u0, u1, n0, n1 [plan F02, lidar]
 USW, UNE = -19.1, 27.8           # spine storefront lines [plan F01]
 A = math.radians(31.0)
-TAUPE = (0.88, 0.8, 0.68)       # panel base (lightest strip) on cf_metal_silver
+TAUPE = (0.8, 0.72, 0.58)       # panel base (lightest strip) on cf_metal_silver
 SHADES = (1.0, 0.84, 0.7, 0.56)  # panel strip shades, mixed (ref2, sv_n)
 LOWER = (0.5, 4.5)               # ground-storey window row; upper row head = top - 1.3
 # window share per facing, (ground, upper): NW sv_n 2026, NE ref1 / sv_ne 2019, SW ref2 / sv_w, SE sv_se (part inferred)
@@ -76,7 +77,7 @@ def at(w, u, n):
     return (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
 
 
-def clad(K, w, top, rng, rows=None, wwr=None):
+def clad(K, w, top, rng, rows=None, wwr=None, extra=()):
     """Panel-strip wall 0..top: ~1.2 m strips in mixed shades (md, 3 cm proud on solid parts),
     light accent bars (hi), recessed windows 1-2 strips wide (md; columns mostly shared by both
     storeys, ref1). lo: flat wall + flat glass per window, a local stand-in (kit gap 1: punched's
@@ -87,7 +88,7 @@ def clad(K, w, top, rng, rows=None, wwr=None):
     wwr = wwr or WWR[facing(w)]
     col = [0 < i < k - 1 and rng.random() < min(1.0, max(wwr) * 1.5) for i in range(k)]
     has = [[col[i] and rng.random() < r / max(wwr) for i in range(k)] for r in wwr]
-    ops = []
+    ops = list(extra)                                   # door openings (entrance() fills them)
     for (za, zb), h in zip(rows, has):
         i = 0
         while i < k:
@@ -126,6 +127,15 @@ def clad(K, w, top, rng, rows=None, wwr=None):
                 w.box(K, "hi", LIGHT, a + 0.02, b - 0.02, z, z + 0.42, 0.03, 0.06)
 
 
+def door(K, w, un, nn, z=0.0, steps=None):
+    """Plain grey flush single door (opaque panel leaf, no glazing) at model (u, n); returns its clad hole."""
+    c = at(w, un, nn)
+    a, b = c - 0.55, c + 0.55
+    ak.entrance(K, w, a, b, z=z, doors=1, leaf=0.9, head=z + 2.2, top=z + 2.2, recess=0.15, glass=PANEL,
+                frame=PANEL, steps=steps and steps | dict(u=(a - 0.3, b + 0.3)))
+    return (a, b, z, z + 2.3)
+
+
 def storefront(K, w, z1, u0=0.0, u1=None):
     ak.curtain(K, w, 0, z1, GLASS, FRAME, u0=u0, u1=u1, mullion=1.5, transoms=[2.6] if z1 > 3 else [])
 
@@ -152,6 +162,8 @@ def build():
             for i in range(11):
                 u = 0.3 + i * (w.L - 0.6) / 10
                 w.box(K, "md", FRAME, u - 0.07, u + 0.07, 0.15, hnw + 0.2, 0.05, 0.65)
+        elif f == "+u" and w.L > 10:                    # NE face: narrow grey single door ~6 m from entrance A [seen sv 2026-05]
+            clad(K, w, hnw + PAR, rng, extra=[door(K, w, 24.0, 19.6)])
         else:
             clad(K, w, hnw + PAR, rng)
     ak.parapet(K, ring_un(nw), hnw, PAR, PANEL, PANEL, ROOF)
@@ -173,6 +185,8 @@ def build():
                     w.quad(K, "lo", PANEL, at(w, 30.3, 7.55), at(w, UNE - 0.05, 7.55), 0, ZB)
             elif (f == "+u") != (pts is sw):            # outer end faces; the inner ends sit in the middle
                 clad(K, w, h + PAR, rng)
+            elif f == "-n" and pts is sw:               # grey panel leaf + 3 concrete steps [seen sv 2026-05]
+                clad(K, w, h + PAR, rng, extra=[door(K, w, -7.2, -20.3, 0.5, dict(ground=0.0, n=3, landing=1.2))])
             elif f == "-n":
                 clad(K, w, h + PAR, rng)
         ak.parapet(K, ring_un(pts), h, PAR, PANEL, PANEL, ROOF)
@@ -191,10 +205,24 @@ def build():
     # spine ground storey: storefront entrances under both cantilevers [plan F01, ref1, ref2]
     for w in walls_un([(USW, 8.5), (-11.05, 8.5), (-11.05, 7.6), (UNE, 7.6), (UNE, 17.6), (USW, 17.6)]):
         f = facing(w)
-        if f == "-u":
-            storefront(K, w, ZSW if w.L > 5 else ZB)
-        elif f == "+u":
+        if f == "-u" and w.L > 5:                       # entrance B: door pair under the soffit [seen sv 2026-07]
+            c = at(w, USW, 13.9)
+            a, b = c - 1.4, c + 1.4
+            a, b = min(a, b), max(a, b)
+            storefront(K, w, ZSW, 0, a)
+            storefront(K, w, ZSW, b)
+            ak.entrance(K, w, a, b, doors=2, leaf=0.95, head=2.4, top=ZSW, recess=0.3, glass=GLASS, frame=FRAME)
+        elif f == "-u":
             storefront(K, w, ZB)
+        elif f == "+u":                                 # entrance A: deep recess, double leaf, sidelights, transom,
+            c = at(w, UNE, 12.8)                        # glazed screen to the soffit, 2 angled rust-red posts [seen sv 2026-05]
+            a, b = min(c - 1.8, c + 1.8), max(c - 1.8, c + 1.8)
+            storefront(K, w, ZB, 0, a)
+            storefront(K, w, ZB, b)
+            ak.entrance(K, w, a, b, doors=2, leaf=0.95, head=2.4, top=ZB, recess=1.0, glass=GLASS, frame=FRAME)
+            with K.tinted((0.85, 0.38, 0.3)):           # rust-red posts lean in toward the soffit
+                for u in (a - 0.2, b + 0.2):
+                    ak.rod(K, "md", WOOD, w.p(u, 1.0, 0.0), w.p(u, 0.05, ZB), 0.15)
         elif f == "+n":
             storefront(K, w, ZB, 0, at(w, 23.95, 17.6))
         elif w.L < 12:
@@ -247,6 +275,8 @@ VIEWS = {
     "sv_sw": ak.sv_cam(-47.96, -18.90, 1.6, 55.61, 0, 75, (1280, 800)),
     "sv_n": ak.sv_cam(-13.3, 47.4, 2.6, 150, 8, 90, (1280, 800)),
     "sv_w": ak.sv_cam(-43.6, 13.1, 2.0, 60, 10, 90, (1280, 800)),
+    "sv_nedoor": ak.sv_cam(34.1, 39.8, 2.5, 239, -2, 30, (1280, 534)),   # entrance A, pano 2026-05
+    "sv_swdoor": ak.sv_cam(-23.06, -19.4, 2.2, 345, -3, 30, (1280, 534)),
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 252.0), (768, 768)),
 }
 

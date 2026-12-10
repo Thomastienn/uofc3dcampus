@@ -25,6 +25,7 @@ the SW plaza is 0.2-0.4 m lower, the street west of it ~0.9 m lower [lidar]. `bu
 | view_only/sv/sv_w_2026.png (UC Geospatial sphere) | Jun 2026 | NW wing fins, NW block SW face | fins, glass behind them |
 | view_only/sv/sv_se_2026.png (UC Geospatial sphere) | Jun 2026 | SE face, behind trees | upper storey panels and slot windows |
 | view_only/sv/sv_ne_entry_2019.png (Choose UCalgary sphere) | Jul 2019 | NE entrance, NW block NE face | light accent bars, narrow windows, wood jamb |
+| view_only/sv_NE*, sv_SW*, sv_SE*, sv_NW* (UC Geospatial spheres, refs/view_only/SHOTS.md) | May-Jul 2026 | entrances A, B, SE steps, NW face | entrances below |
 | view_only/lidar.* | 2020 | roofs | every roof height |
 | view_only/vo_esri_z20.png | current Esri | roof | roof layout, skylight, penthouse |
 
@@ -71,3 +72,24 @@ too close), so they were used by eye only.
 - The small lower roof strip between the raised middle and the box (lidar ~12.5 at n 4-7) is
   folded into the raised middle.
 - Grade: the render ground is flat at z 0; the SW plaza and street are lower (ref2 camera lifted 1 m).
+
+## Entrances (2026-12 pass)
+
+OSM nodes: A (18.7, 26.2) main, double, level 0 (NE spine end); B (-24.9, 1.3) main, hinged,
+434 Collegiate Blvd NW (SW spine end); C (35.9, -33.7) is 27 m off the footprint, not TI, not modelled.
+
+| Item | Model | Mark |
+|---|---|---|
+| A: NE spine end, n ~12.8; double leaf (gold-brown frame), sidelights, thin transom, glazed screen to the soffit, 2 rust-red posts leaning in, level concrete, no steps/ramp/canopy | `ak.entrance` doors=2, recess 1.0, head 2.4, top = soffit; frame cf_mullion_bronze, dark glass, posts cedar tinted red | [seen sv NE 2026-05, commons ref1_east] |
+| A: exact leaf width, sidelight pane count, post lean angle | 0.95 m leaves, 3.6 m opening | [inferred] |
+| B: SW spine end under the sloped wood soffit, door pair, level | `ak.entrance` doors=2, head 2.4, top 3.7, n 13.9 (OSM B) | [seen sv SW 2026-06] |
+| B: 2 leaves vs OSM hinged | 2 leaves | [inferred], photos not conclusive |
+| NW block NE face: narrow plain grey single door ~6 m from A | opaque panel leaf 0.9 m, u 24 n 19.6 | [seen sv NE 2026-05], exact n [inferred] |
+| SE block SW strip, SE face: flush grey panel leaf, 3 concrete steps to a landing, no rail | steps z 0 to 0.5, leaf u -7.2 | [seen sv SE 2026-05], u and "working door" [inferred] |
+| Blank grey leaf on the SE block SW face (sv_SW) | taken as the same leaf, not modelled twice | [inferred] |
+| Panel wall: varied widths, grey-bronze shades, light bands | vertical strips, 4 shades, light bars; base colour darkened | [seen sv NE/NW 2026] |
+| SE block panels look horizontal-lap in sv_SE | kept as vertical strips | [seen], not modelled |
+| Roof details, door hardware | none | [inferred] |
+
+Cameras: `sv_nedoor` (pano 51.0793784,-114.1307858, 239h, 30y) and `sv_swdoor` (pano 51.0788458,-114.131603,
+345h, 30y) render to renders/view_only/ and were compared with sv_NEdoor_z / sv_SWdoor_z2.
