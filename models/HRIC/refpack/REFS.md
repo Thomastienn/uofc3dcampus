@@ -68,24 +68,52 @@ with small stair/elevator penthouses [plan].
 
 ## Heights
 
+Heights are above the LiDAR ground datum (= z 0, ground +0.1 m around the building). [lidar] = NRCan
+HRDEM 1 m DSM (2020) via `_tools/lidar_heights.py HRIC` (output in gitignored `../refs/view_only/`).
+
 | Item | Value | Mark |
 |---|---|---|
 | Storeys above ground | G1 + 9 bands (G1A..04A) = 10 equal bands | [seen] hero; [plan] level list |
 | G1 | 4.5 m | [inferred] |
-| Upper bands | 3.4 m each | [inferred]; hero shows equal pitch |
-| Roof | 35.1 m, parapet to 36.1 m | [inferred]; ref1 shows HRIC slightly taller than the 7-level CWPH |
-| Penthouses | +3 to +4 m above the parapet | [inferred] |
-| Exhaust stacks | 5 m, two groups of 4 | [seen] ref1 (exist); positions [inferred] |
-| Atrium roof | 21.5 m (G1 + 5 bands) | [inferred] from ref2/ref3 |
-| SE annex | 8.0 m | [inferred] |
+| Upper bands | 3.68 m each (bar roof 37.6 m) | [inferred] split of the LiDAR roof; hero shows equal pitch |
+| Bar roof | 38.1 m top incl. parapet (2083 m2 at 38.1) | [lidar] (old build said 35.1 m, [inferred], too low) |
+| N tip (s > 76) and S end of C-wing (s < -46) | 30.5 m (7 bands, roof 30.26 + 0.45 parapet) | [lidar]; cut lines [inferred] |
+| Penthouses | N 36.1 m, middle core 39.9 m (155 m2), S core 33.5 m | [lidar] levels 36.3 / 39.9 / 33.5; footprints [plan] P1 |
+| Exhaust stacks | to 41.5 m (lidar max), two groups of 4 | [seen] ref1 (exist); positions and height [inferred] |
+| Atrium roof | 17.2 m; N end 22.1 m; two skylight strips to 18.7 m | [lidar] 17.1 / 22.1 / 18.7 (old build: 21.5 m, [inferred]) |
+| SE annex | 15.5 m (4 storeys) | [lidar] 15.3 m (old build: 8.0 m, [inferred]) |
+| Parapet | 0.45 m (atrium 0.3 m), metal coping | [inferred] |
+
+Old build footprint choices kept: OSM way/487856208 ring for the bar, atrium and annex, with the atrium
+and annex cut off the bar at t = 28.8 [plan, floors 01-04]; the annex and atrium outlines from the
+OSM ring vertices (10.45, -26.39), (11.23, -46.77), (19.08, -30.49), (38.87, 32.92).
 
 ## Faces
 
-- N end and the first ~8 m of the W face: blue glass curtain wall, all storeys [seen hero].
+- N end (walls 5-6, 21 m wide) and the first ~8 m of the W face: blue glass curtain wall, all storeys, dark spandrel bands [seen hero]. Mullion pitch 1.5 m [inferred].
 - W face, next ~12 m: grey metal panel with strip windows [seen hero].
 - W face, rest of the north part: green-tinted horizontal-band curtain wall [seen hero, construction photos]; ground colonnade, 1.5 m recess, columns every 9 m [seen hero, spacing inferred].
 - C-wing W face: same glass bands, flush ground floor [inferred].
 - E face above the atrium, S end, C-wing E face: grey metal panel with strip windows [inferred; ref2 shows grey panels inside the atrium].
-- Atrium: clear glass walls on N, E and S [inferred], membrane roof with two skylight strips [seen aerial].
-- SE annex: storefront ground storey, grey metal panel above [inferred].
+- Atrium: clear glass walls on N, E and S [inferred], membrane roof with two skylight strips [seen aerial, lidar].
+- SE annex: grey metal panel with strip windows, ground storey included [inferred].
 - Roof: ballast gravel [seen aerial], metal parapet cap [inferred].
+- Materials (8 in hi): cf_glass_blue/green/clear/spandrel, cf_mullion_silver, cf_metal_silver (grey-tinted), cf_roof_gravel, cf_rooftop_mech. The old build's grey panel tint (0.62, 0.65, 0.70) and glass tints are replaced by the library materials and a lighter K.tint on cf_metal_silver.
+
+## Entrances
+
+No OSM entrance nodes exist for HRIC (`osm_doors.py HRIC` lists none; Overpass blocked, so no node ids). All door positions below are [inferred] except where the photo shows the door.
+
+| Id | Where | Look | Marks |
+|---|---|---|---|
+| N | N end, wall 5 (from (23.24, 47.52)), u 3.4..6.0, flush at grade | glass pair (0.8 m leaves) with side lights and transom, silver frame, no canopy, opener post | door [seen] hero (small glass door at the bottom of the N glass face, ~22 % from the E edge); leaf size, opener [inferred] |
+| W | W face colonnade, s ~ 50 (u 24.2..27.8 on wall 9), set 1.5 m back | glass pair with side lights and transom in the colonnade storefront | position and look [inferred] (colonnade [seen] hero) |
+| E | Atrium E wall, s ~ 40 | glass pair with side lights, transom, flat silver canopy on two columns, opener post | [inferred] (the atrium links to HMRB/HSC; no photo of the door) |
+
+Cameras: `ent_N`, `ent_W`, `ent_E` in `build.py`; `renders/cmp_ent_N_before_after.jpg` = old model | new, same camera.
+
+## Known gaps
+
+- No committable photo of the N, W or S faces at eye level: all massing/facade detail comes from the view-only hero, aerial and LiDAR.
+- Cut lines of the low N tip (s 76) and S end (s -46) and the atrium step (s 64) are guesses from the 8 m LiDAR grid.
+- Entrance W and E positions are guesses. The hero camera in `VIEWS["vo_hero"]` is hand-placed, not fitted.
