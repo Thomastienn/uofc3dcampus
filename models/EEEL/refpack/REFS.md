@@ -74,20 +74,29 @@ The tower footprint stays the plan rectangle (X0..X1, Y0..Y1); the OSM ring is o
 
 ## Entrances
 
-No OSM entrance nodes are stored for EEEL (`osm_doors.py EEEL` prints none; Overpass refused the query), so no node ids.
-Eye-level refs were not available (view-only ArchDaily/CSLA/Look Around photos were absent from this worktree), so looks come
-from the old notes plus Daderot 147/150. Cameras `ent_south|east|west` in build.py.
+No OSM entrance nodes for EEEL (`osm_doors.py EEEL` prints none). Cameras `ent_south|east|west` in build.py; Street View
+views `sv_W`, `sv_Wcanopy`, `sv_E`, `sv_Eside`, `sv_Stower` (view-only, `MK_CAMS=...`, refs in `refs/view_only/SHOTS.md`).
 
-- **South pavilion (main)**: x -32.5..-11.3, y -29.1; hole u 6.6..14.6 on the pavilion south face [plan 01 + seen 141: glazed
-  pavilion]; 4 leaves of 1.1 m, head 2.6, transom glass to 4.1, recess 0.4, white canopy 2.4 m out with fascia and 2 columns,
-  2 steps, opener post [inferred: door position, leaves, canopy, steps, opener]. Pavilion 5.0 m high, white roof edge.
-- **East**: canopy 4.6 m deep, z 4.4-5.2, y -23.5..-9.0 [seen 147/150 + plan]; doors u 5.6..10.6 (y -19.3..-14.3) [inferred
-  position under the canopy; 4 leaves, opener post inferred].
-- **West**: canopy 3.6 m deep, y -15.2..3.7 [plan 01 + view-only ArchDaily photo, not re-seen]; doors u 16.7..22.1
-  (y -3.1..-8.5) [inferred: centred; 4 leaves 1.2 m, opener inferred].
-- Not modelled: diagonal fin screens on E (north half, storeys 2-5) and W (middle) ends [seen]; no kit helper for angled fins
-  on a curtain wall. No north entrance known.
+- **West (photographed main entrance)** [seen sv 2026-07, sv_W/sv_Wcanopy/sv_W2]: long colonnade canopy (u 3..36, 4.0 m out,
+  pale fascia, wood-look soffit = cf_cedar), square columns about every 4 m plus one at each side and between the 2 door pairs; 4 leaves
+  (2 pairs), mid rail per leaf, tall dark transom to the soffit, light frame; flat paving. Glass-block corner wall at the north end
+  [seen sv_Wcanopy, modelled as a light glass box]. Not modelled: stone steps and seating wall at the north end, "750" numeral,
+  recessed downlights [seen, skipped]. Opener post [seen: grey stub right of the doors].
+- **East** [seen sv_E, sv_Eside 2026-05/07]: pale-grey canopy 4.6 m out, no columns, flush paving; one door pair plus sidelight, solid
+  silver panel bay to the south of it. Leaf count of the pair is seen as 2; bay panel joints approximate.
+- **South tower door** [seen sv_Stower 2026-07]: small glazed double door at grade right of centre; x ~40 m is estimated from pixels
+  [inferred +-4 m]. The small step is hidden under the render ground, not modelled.
+- **South pavilion (plan main entrance)** [inferred]: hole u 6.6..14.6, 4 leaves, canopy 2.4 m, 2 steps, opener. sv_Spav shows glass doors
+  in the east part and daderot_141 2 door pairs [seen, distant]; leaf detail, canopy depth, steps stay [inferred].
+- No north entrance known.
+
+## Facade colours [seen]
+
+Upper storeys (E, W, S): silver shingle metal bands (cf_metal_silver) alternating with dark glass strips (sv_E, sv_Stower, sv_W2);
+ground storey dark glass; canopy fascia pale grey; lime louvres on the south [seen sv_Stower]; roof edge dark. North face
+plain curtain wall [inferred, no photo]. Diagonal fin screens still not modelled [seen]. Mullion pitch on the upper strips is 4.5 m
+(md triangle budget), real rhythm is finer [inferred].
 
 ## Known gaps
 
-- Facade glass reads darker than the pale photos (`renders/cmp_ref_150.jpg`); 6 louvre slats per storey stand in for ~2 real shelves.
+- 6 louvre slats per storey stand in for ~2 real shelves; view-only pano positions are approximate (sv_W camera shifted to centre the doors).
