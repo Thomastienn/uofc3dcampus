@@ -43,6 +43,7 @@ CAMERAS = {}                     # no committable exterior photo (ref1, ref3 int
 VIEWS = {"sv_w": sv(51.0780941, -114.1277721, 0.28, 60),
          "sv_sw": sv(51.0777786, -114.1274563, -0.10, 40),
          "sv_n": sv(51.0787976, -114.1276403, 0.30, 150),
+         "sv_W4": ak.sv_cam(*ll(51.0781834, -114.1277956), 0.28 - Z0 + 2.5, 60, 0, 80, (768, 346)),   # sv_W4.png Jul 2026
          "vo_top": (((0.0, 3.2, 700.0), (0.0, 3.201, 0.0), 223.8), (768, 768)),
          "close_w": (((-42.3, 4.8, 2.0), (-33.1, 17.0, 4.0), 24.0), (768, 480))}
 
@@ -76,12 +77,12 @@ BAY_W, DEPTH = 2.5, 0.2
 # WSW bay 17 and (36.0, -14.7) ENE bay 3, each on the wall [seen: bays in sv_w/sv_e; leaf count and
 # look inferred]. Nodes at (10.1, 40.3) (bridge link) and (40.7, -38.6) (exit, 9 m off the SSE end) not modelled.
 # ak.entrance extras per face (index into the wall list). WSW: flush glazed pair under a thin canopy
-# [seen sv_w; recess inferred]. ENE: 2.6 m deep porch [plan notch] with steps down to grade
-# (ground -0.66 [lidar]), no canopy (the upper glazing overhangs it) [seen sv_e, steps inferred].
+# [seen sv_W4, sv_NW: canopy corners swept up, see wings() in build; recess inferred]. ENE: 2.6 m deep porch [plan notch] with steps down to grade
+# (ground -0.66 [lidar]), no canopy (the upper glazing overhangs it), low wide steps with a stone side wall
+# on the right, no rails [seen sv_E3 Jun 2026; riser count inferred].
 ENTRANCE = {1: lambda a, b: dict(recess=0.5, canopy=dict(out=2.4, z=3.3, thick=0.35, u=(a - 0.8, b + 0.8),
                                                          mat="cf_metal_white"), opener=(b - 0.3, 0.8)),
-            3: lambda a, b: dict(recess=2.6, steps=dict(ground=-0.66, n=4, run=0.33, landing=0.3, u=(a + 0.3, b - 0.3),
-                                                        rails=[a + 0.35, b - 0.35]))}
+            3: lambda a, b: dict(recess=2.6, steps=dict(ground=-0.66, n=4, run=0.33, landing=0.3, u=(a + 0.3, b - 0.3)))}   # no rails [seen sv_E3]
 
 # Entrance review cameras, eye level (1.7 m, 12 m out); ent_WSW_N is also the before/after pair.
 _WL = ak.walls(WALL)
@@ -198,6 +199,15 @@ def split_panel(u0, u1, sub):
     return out + [(u0, u1, r[2], r[3], r[4], r[5]) for r in sub]
 
 
+def wings(K, w, u0, u1):
+    """Canopy front corners swept up (winged) [seen sv_W4, sv_NW]."""
+    z, out = CANOPY, 2.4
+    with K.tinted((0.9, 0.9, 0.9)):
+        for u, d in ((u0, -1), (u1, 1)):
+            ak.rod(K, "hi", "cf_metal_white", w.p(u, out, z + 0.15), w.p(u + d * 0.3, out + 0.15, z + 0.55), 0.06)
+            ak.rod(K, "hi", "cf_metal_white", w.p(u, 0.4, z + 0.15), w.p(u + d * 0.3, out + 0.15, z + 0.55), 0.04)
+
+
 def build():
     K = ak.Kit()
     K.tint["cf_roof_white"] = (0.76, 0.77, 0.77)          # light grey membrane [sat]
@@ -217,11 +227,24 @@ def build():
             else:
                 bays.append((uc - BAY_W / 2, uc + BAY_W / 2, "tall" if k in tall else "win"))
         facade(K, w, bays, gaps, kw)
+        if i == 1:
+            for a, b in gaps:
+                wings(K, w, a - 0.8, b + 0.8)
+        else:
+            for a, b in gaps:                    # low stone wall right of the steps [seen sv_E3]
+                with K.tinted((0.78, 0.74, 0.7)):
+                    w.box(K, "hi", "cf_sandstone", b - 0.3, b - 0.1, -0.66, 0.45, 0.0, 2.6)
     # end faces: blank 8 m corners, four ribbon-window bays between thin piers [seen sv_n; SSE inferred]
     for i in (0, 2):
         w = wl[i]
         s = (w.L - 16.0) / 4
         facade(K, w, [(8.0 + j * s + 0.22, 8.0 + (j + 1) * s - 0.22, "win") for j in range(4)])
+    # stone-clad stair well at the W corner of the NNW end, 3 low walls [seen sv_N; size inferred]
+    w = wl[0]
+    with K.tinted((0.78, 0.74, 0.7)):
+        w.box(K, "hi", "cf_sandstone", w.L - 7.0, w.L - 1.0, -0.66, 0.5, 2.8, 3.1)
+        w.box(K, "hi", "cf_sandstone", w.L - 7.0, w.L - 6.7, -0.66, 0.5, 0.0, 2.8)
+        w.box(K, "hi", "cf_sandstone", w.L - 1.3, w.L - 1.0, -0.66, 0.5, 0.0, 2.8)
     # roof: sloped white soffit, thin dark fascia, flat membrane roof [seen sv; lidar; sat]
     eave = mk.offset_ring(ring, EAVE)
     for j in range(4):

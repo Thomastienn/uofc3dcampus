@@ -70,12 +70,21 @@ a camera built from its URL heading, so it was used by eye only.
 
 ## Entrances (ak.entrance)
 
-- WSW bay 4 and bay 17 (OSM entrance nodes at model -35.3,18.1 and -3.5,-37.2) [seen: door bays in
-  sv_w, sv_sw; positions from OSM]. One glazed double door with sidelights and a transom, recessed
-  0.5 m, thin flat white canopy 2.4 m out, curtain glazing above [seen]. Leaf width, recess, opener
-  post [inferred].
-- ENE bay 3 (OSM node 36.0,-14.7) [seen sv_e, plan notch]: 2.6 m deep porch [plan], same door pair,
-  4 steps down to grade (-0.66 m) [lidar], rails [inferred], no canopy.
-- Not modelled: OSM nodes at (10.1, 40.3) (bridge link, inside) and (40.7, -38.6) (exit 9 m off the
-  SSE end, outside the footprint).
-- No web search: refs/ has no exterior photo; cmp is before | after (`renders/ent_WSW_N_before_after.jpg`).
+Photos: Street View (UC Geospatial) `sv_W4`, `sv_NW`, `sv_W17`, `sv_E3`, `sv_N`, Jun-Jul 2026, view-only
+(`refs/view_only/SHOTS.md`). Check render: `renders/view_only/cmp_W4.jpg` (model | photo).
+
+- WSW bay 4 and bay 17 (OSM nodes at model -35.3,18.1 and -3.5,-37.2) [seen sv W4 Jul 2026, sv W17 Jul 2026].
+  Position, thin flat canopy ~3.3 m high with front corners swept up (wings), 2-storey curtain glazing
+  above, flush glazed doors, silver frame [seen sv W4 Jul 2026]. W17 canopy same as W4 [seen sv W17 Jul 2026,
+  small]. Leaf count (pair), transom/sidelights, 0.5 m recess, opener post, wing size [inferred].
+- ENE bay 3 (OSM node 36.0,-14.7) [seen sv E3 Jun 2026]: deeper porch under flush 2-storey glazing,
+  no canopy, low wide steps the width of the bay with a low stone side wall on the right, no rails
+  (rails removed). Riser count (4), 2.6 m depth [plan], leaf count [inferred].
+- NNW end [seen sv N Jul 2026]: no door; stone-clad stair well at the W corner added as 3 low stone
+  walls; its size and the steps down are [inferred] (steps are under the render ground).
+- SSE end: no pano, no door modelled [inferred].
+- Not modelled (no photo): OSM nodes (10.1, 40.3) bridge-link door and its ramp, (40.7, -38.6) exit
+  9 m off the SSE end, (24.9, 55.0) "19" on the bridge side.
+- Wall, trim, roof colours and window rhythm compared with all five shots: cream piers, pale
+  blue-grey spandrel, dark glass, thin dark fascia with soffit all match [seen]; unchanged.
+- Cmp: `renders/ent_WSW_N_before_after.jpg` (before | after).
