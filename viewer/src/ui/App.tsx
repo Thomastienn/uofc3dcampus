@@ -19,7 +19,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { unnamedSite } from "../campus/sites";
-import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
@@ -40,7 +40,7 @@ const SHEET_PAD = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const ICONS: Record<PoiRef["kind"], typeof Bus> = {
-  stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation,
+  stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation, door: DoorOpen,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
 };
 
@@ -54,8 +54,8 @@ export function App() {
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!s.route) setAdding(false); }, [!s.route]);
   /** Car parks being listed for a place (Parking on its card). */
-  const [parkTo, setParkTo] = useState<Spot | null>(null);
-  useEffect(() => { if (!s.place) setParkTo(null); }, [s.place]);
+  const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
+  useEffect(() => setParkTo(null), [s.place, s.building?.id]); // the list is for the card it was opened on
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -72,10 +72,10 @@ export function App() {
       }} />
     : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
-    : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot) => (actions.route(lot, parkTo), setParkTo(null))} />
+    : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : s.place ? <PlacePanel place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
-    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} />
+    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} onPark={s.parking ? () => setParkTo(s.building) : undefined} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */

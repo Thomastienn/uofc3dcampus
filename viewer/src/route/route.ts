@@ -9,7 +9,7 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { spotName, ui, type Spot } from "../ui/store";
+import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
 import { merge, navigator, nearest, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
@@ -25,6 +25,15 @@ const navs = new Map<string, Promise<NavGraph>>();
 export const navGraph = (id: string) =>
   navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
+const WAYS_IN = 3;
+/** A building's ways in: its ends of the campus graph's edges (doors onto walkways, links to the next building). */
+async function waysIn(b: Building): Promise<PoiRef[]> {
+  const [g, c] = await Promise.all([navGraph(b.id), navGraph("campus")]), at = new Map(g.nodes.map((n) => [n.id, n]));
+  return [...new Set(c.edges.flatMap((e) => [e.from, e.to]))].flatMap((id) => {
+    const n = at.get(id);
+    return n ? [{ kind: "door" as const, name: b.name, sub: "Way in", x: n.point[0], z: n.point[1], floorId: n.floorId }] : [];
+  });
+}
 const ROUTE_Y = 0.5; // above the nav overlay
 const AVOID_M = 40; // "Avoid ahead" avoids this much of the route ahead of the walker
 const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways go
@@ -310,9 +319,18 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       else resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
     /** `from` by the walk from each to `to` on the user's Prefs, nearest first (nav.ts nearest); [] for a room not loaded. */
-    async walksTo<T extends Spot>(from: T[], to: Spot) {
-      const t = navPlace(to), find = await campusFinder(), { prefs } = ui.get();
-      return t ? nearest(from, (s) => { const p = navPlace(s); return p && find(p, t, prefs); }) : [];
+    async walksTo<T extends Spot>(from: T[], to: Spot | Building) {
+      const ends = ("floors" in to ? await waysIn(to) : [to]).flatMap((end) => { const at = navPlace(end); return at ? [{ end, at }] : []; }), find = await campusFinder(), { prefs } = ui.get();
+      return nearest(from, (s) => {
+        const p = navPlace(s);
+        if (!p) return null;
+        // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each); walk them all if a building's best door is ever missed
+        const near = ends.length > WAYS_IN ? [...ends].sort((a, b) => Math.hypot(a.at.x - p.x, a.at.z - p.z) - Math.hypot(b.at.x - p.x, b.at.z - p.z)).slice(0, WAYS_IN) : ends;
+        return near.reduce<(NonNullable<ReturnType<typeof find>> & { end: Spot }) | null>((best, { end, at }) => {
+          const w = find(p, at, prefs);
+          return w && (!best || w.cost < best.cost) ? { ...w, end } : best;
+        }, null);
+      });
     },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),

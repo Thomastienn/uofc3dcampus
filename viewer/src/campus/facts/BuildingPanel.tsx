@@ -9,7 +9,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, Clock, MapPin } from "lucide-react";
+import { ChevronDown, Clock, MapPin, SquareParking } from "lucide-react";
 import { useState } from "react";
 import { Header, size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
@@ -18,7 +18,7 @@ import { campusClock, todayLines } from "./hours";
 const PEEK = { "data-peek": true };
 
 /** narrow: the phone sheet. Key it by building, so each one starts short again. */
-export function BuildingPanel({ b, facts, narrow }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean }) {
+export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean; onPark?: () => void }) {
   const f = facts?.buildings[b.id];
   const [more, setMore] = useState(false);
   const all = !narrow || more;
@@ -28,6 +28,7 @@ export function BuildingPanel({ b, facts, narrow }: { b: NonNullable<UIState["bu
   return (
     <VStack gap={3}>
       <Header title={b.name} sub={`${b.id} · ${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`} onClose={() => actions.selectBuilding(null)} />
+      {onPark && <HStack><Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} /></HStack>}
       {hours.length > 0 && (
         <HStack gap={2} vAlign="start">
           <Clock size={16} aria-hidden className="ui-fact-icon" />

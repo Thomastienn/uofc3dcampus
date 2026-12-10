@@ -29,7 +29,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind;
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | "door" | PlaceKind; // door: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -124,6 +124,9 @@ export interface UIState {
   offline: { online: boolean; update: boolean; version: string; buildings: number; bytes: number; left: number; progress: number | null; msg: string };
 }
 
+/** The selected building. */
+export type Building = NonNullable<UIState["building"]>;
+
 export interface Actions {
   /** spotsOnly: no buildings, for a route's start; best: only the hits matching as well as the first. */
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
@@ -132,8 +135,9 @@ export interface Actions {
   showAll(q: string): void;
   clearShown(): void;
   route(from: Spot, to: Spot): void;
-  /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out. */
-  walksTo<T extends Spot>(from: T[], to: Spot): Promise<{ place: T; walk: { meters: number; seconds: number } }[]>;
+  /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
+   *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
+  walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
