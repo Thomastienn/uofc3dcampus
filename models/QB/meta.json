@@ -4,43 +4,47 @@
     51.1587812,
     -114.2162113
   ],
-  "height_m": 6.9,
-  "triangles": 158,
-  "bytes": 5396,
-  "bytes_with_texture": 165528,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 6.8,
+  "triangles": 866,
+  "bytes": 20224,
+  "bytes_with_texture": 26094,
+  "draw_calls": 5,
+  "materials": [
+    "cf_glass_dark",
+    "cf_metal_dark",
+    "cf_metal_white",
+    "cf_ribbed_silver",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/307470165",
   "lods": {
     "md": {
       "file": "QB_md.glb",
-      "triangles": 158,
-      "bytes": 5404,
-      "bytes_with_texture": 165536,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 348,
+      "bytes": 12536,
+      "bytes_with_texture": 18406,
+      "draw_calls": 4,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_ribbed_silver",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "QB_lo.glb",
-      "triangles": 158,
-      "bytes": 5404,
-      "bytes_with_texture": 165536,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 48,
+      "bytes": 4532,
+      "bytes_with_texture": 10402,
+      "draw_calls": 2,
+      "materials": [
+        "cf_metal_white",
+        "cf_ribbed_silver"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/307470165",
   "name": "Quarantine Barn",
   "notes": "Spy Hill campus. No free-licence photo; massing from view-only panoramas and aerial. West and south faces and all heights are approximate. The yard pens are not modelled."
 }
