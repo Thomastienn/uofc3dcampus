@@ -5,10 +5,11 @@ the E side (Campus Place). Facts and tags: refpack/REFS.md. Old modelkit build: 
 
 Entrances (OSM nodes via _tools/osm_doors.py; the nodes sit on the simplified OSM footprint, the model
 uses the plan outline shifted onto OSM):
-  W podium, y -7.3..-2.0 [plan 01]: OSM nodes (-29.9,-7.7) and (-30.0,-1.5) bracket it [seen position];
-    look (4 leaves, flat canopy beam over the joint) [inferred].
-  W stair rib, y 18.2 [OSM node (-24.3,18.2)]: one pair of doors on the rib face [inferred look].
-  E vestibule (OSM footprint bump x 19.4..21.4, y -7.3..-2.0), bridge landing to MS [plan 01]; look [inferred].
+  W podium, y -7.3..-2.0 [plan 01]: OSM nodes (-29.9,-7.7) and (-30.0,-1.5) bracket it [OSM position];
+    look (4 leaves, flat canopy beam, 4 steps) [inferred: sv blocked by trees, no photo].
+  W stair rib, y 18.2 [OSM node (-24.3,18.2)]: one pair of dark doors, flat path at grade (no steps), cream slab above,
+    piers each side [seen sv 2026-07, sv_W4 / sv_W4_zoom].
+  E vestibule (OSM footprint bump x 19.4..21.4, y -7.3..-2.0), bridge landing to MS [plan 01]; look [inferred: no photo].
 Not modelled: OSM service node (26.0,21.9) access=no (NE areaway); node (-17,-39.4) belongs to Science B.
 
 Run inside Blender: import runpy; meta = runpy.run_path("/abs/models/ES/build.py")["main"]()
@@ -51,7 +52,10 @@ CAMERAS = {
     "ent_rib": (((-36.0, 12.0, 1.7), (-25.0, 19.5, 1.6), 24.0), (1024, 640)),           # W stair-rib entrance
     "ent_e": (((33.0, -14.0, 1.7), (21.4, -4.65, 1.6), 24.0), (1024, 640)),             # E vestibule
 }
-VIEWS = {}
+# Street View (view-only, UC Geospatial pano 51.080327,-114.1296965 -> model (-43.7, 20.8), Jul 2026): heading 90 tilt 90 vfov 80
+# and heading 88 tilt 85 vfov 25 at the W rib door; z = ground -0.7 + 2.5 [inferred pano height]
+VIEWS = {"sv_W4": ak.sv_cam(-43.7, 20.8, 1.8, 90, 0, 80, (768, 346)),
+         "sv_W4_zoom": ak.sv_cam(-43.7, 20.8, 1.8, 88, -5, 25, (768, 346))}
 
 TOWER = [(-23.8, -1.8), (19.5, -1.8), (19.5, 17.8), (20.8, 17.8), (20.8, 21.6), (19.5, 21.6),
          (19.5, 41.2), (-0.1, 41.2), (-0.1, 42.4), (-4.0, 42.4), (-4.0, 41.2), (-23.8, 41.2),
@@ -83,7 +87,7 @@ def facade(K, w, floors, z0, z1, spans=None, hole=None):
             if hole and a < hole[1] and b > hole[0] and f < hole[2]:
                 continue
             ops.append((a, b, f + 1.15, f + 2.65))
-            k = max(1, round((b - a) / 1.6))
+            k = max(1, round((b - a) / 1.3))      # fin pitch ~1.3 m [seen commons daderot153]
             fins += [(f + 1.15, f + 2.65, a + i * (b - a) / k) for i in range(1, k)]
             ak.band(K, w, f + 0.9, f + 1.15, 0.18, CREAM, a - 0.1, b + 0.1, tag="hi")
     segs = [(0.0, w.L, z0)] if not hole else [(0.0, hole[0], z0), (hole[1], w.L, z0), (hole[0], hole[1], hole[2])]
@@ -98,17 +102,23 @@ def facade(K, w, floors, z0, z1, spans=None, hole=None):
 
 
 def rib_face(K, w, floors, hole=None):
-    """E/W stair-rib end: blue-grey glazing each storey, projecting ledges [seen hero, ref1, ref2]."""
-    for f in floors:
-        if hole and f < hole[2]:
-            continue
-        w.quad(K, "md", GBLUE, 0.4, w.L - 0.4, f + 1.1, f + 2.7, o=0.04)
-        w.box(K, "hi", CREAM, 0.15, w.L - 0.15, f + 0.85, f + 1.1, 0, 0.2)
+    """E/W stair-rib end: per storey a projecting precast box (alternately deeper) with 3-pane blue-grey glazing and
+    capped ledge, dark fluted panel between boxes [seen commons daderot153, sv 2026-07]. Hole: entrance, skip floors below."""
+    fl = [f for f in floors if not (hole and f < hole[2])]
+    for i, f in enumerate(fl):
+        d = 0.3 if i % 2 else 0.15
+        w.box(K, "hi", CREAM, 0.3, w.L - 0.3, f + 0.9, f + 2.7, 0, d)
+        w.quad(K, "md", GBLUE, 0.5, w.L - 0.5, f + 1.1, f + 2.5, o=d + 0.01)
+        for k in (1, 2):
+            u = 0.5 + k * (w.L - 1.0) / 3
+            w.box(K, "hi", FRAME, u - 0.03, u + 0.03, f + 1.1, f + 2.5, d, d + 0.04)
+        w.box(K, "hi", CREAM, 0.2, w.L - 0.2, f + 2.7, f + 2.85, 0, d + 0.1)
+        w.quad(K, "md", DARK, 0.3, w.L - 0.3, f + 2.85, (fl[i + 1] + 0.9) if i + 1 < len(fl) else f + 3.8, o=0.02)
 
 
 def build():
     K = ak.Kit()
-    K.tint[CREAM] = (0.92, 0.88, 0.83)          # warm grey-beige precast [seen ref1-3]
+    K.tint[CREAM] = (0.80, 0.76, 0.72)          # grey-beige precast, greyer than the old cream [seen commons daderot152/153, sv 2026-07]
     podium, tower = R(PODIUM), R(TOWER)
     pw, tw = ak.walls(podium), ak.walls(tower)
     tfl = [POD + i * STOREY for i in range(TOWER_N)]
@@ -152,10 +162,18 @@ def build():
                 hole = (0.5, 3.3, 2.8)
                 w.quad(K, "lo", CREAM, 0, hole[0], zb, top)
                 w.quad(K, "lo", CREAM, hole[1], w.L, zb, top)
+                w.quad(K, "lo", CREAM, hole[0], hole[1], zb, -0.7)
                 w.quad(K, "lo", CREAM, hole[0], hole[1], hole[2], top)
                 rib_face(K, w, floors, hole)
-                ak.entrance(K, w, hole[0], hole[1], z=0.0, doors=2, leaf=0.95, head=2.4, top=hole[2], recess=0.3, glass=GBLUE,
-                            frame=FRAME, wall=TRIM, stone=STONE, steps=dict(ground=-0.7, n=4, landing=1.2))
+                # flat path at grade -0.7, no steps or rails; dark glass pair + dark transom, shallow recess, cream slab
+                # above, tall dark pier left, short beige pier right, low blocks at the base [seen sv 2026-07 W4 zoom]
+                ak.entrance(K, w, hole[0], hole[1], z=-0.7, doors=2, leaf=0.95, head=1.8, top=hole[2], recess=0.3, glass=GLASS,
+                            frame=DARK, wall=TRIM, stone=STONE, transom=(0.05, 0.05, 0.06),
+                            canopy=dict(out=0.5, z=3.2, thick=0.4, u=(0.3, w.L - 0.3), mat=CREAM, soffit=CREAM))
+                w.box(K, "hi", TRIM, 0.2, 0.5, -0.7, 4.0, 0, 0.3)
+                w.box(K, "hi", CREAM, 3.3, 3.6, -0.7, 1.2, 0, 0.3)
+                w.box(K, "hi", CREAM, 0.5, 0.9, -0.7, -0.2, 0, 0.8)
+                w.box(K, "hi", CREAM, 2.9, 3.3, -0.7, -0.2, 0, 0.8)
             else:
                 w.quad(K, "lo", CREAM, 0, w.L, zb, top)
                 rib_face(K, w, floors)
