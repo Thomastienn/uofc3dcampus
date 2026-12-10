@@ -5,40 +5,53 @@
     -114.1291821
   ],
   "height_m": 23.5,
-  "triangles": 1371,
-  "bytes": 30808,
-  "bytes_with_texture": 190940,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 9652,
+  "bytes": 147860,
+  "bytes_with_texture": 167328,
+  "draw_calls": 7,
+  "materials": [
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/990521865",
   "lods": {
     "md": {
       "file": "HNSC_md.glb",
-      "triangles": 1371,
-      "bytes": 30816,
-      "bytes_with_texture": 190948,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 8702,
+      "bytes": 133732,
+      "bytes_with_texture": 153200,
+      "draw_calls": 7,
+      "materials": [
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_white"
+      ]
     },
     "lo": {
       "file": "HNSC_lo.glb",
-      "triangles": 1305,
-      "bytes": 30304,
-      "bytes_with_texture": 190436,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 930,
+      "bytes": 23212,
+      "bytes_with_texture": 38232,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_white",
+        "cf_precast_cream"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/990521865",
+  "name": "Hunter Student Commons",
+  "storeys": 4,
+  "notes": "old modelkit build ported to archkit; see refpack/REFS.md"
 }

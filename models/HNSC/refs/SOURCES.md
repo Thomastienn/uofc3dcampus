@@ -36,3 +36,8 @@ Looked at and discarded (interiors, or the demolished MacKimmie Block): the othe
 - Web searches (UCalgary news and facilities, DIALOG, Gauntlet, Flickr, video). DIALOG project and
   award pages and the CBE Facade Map serve no image URLs to curl.
 - Commons File:UofC-Aerial.JPG predates the 2020 demolition, so it does not show this building.
+
+Remodel (archkit) note: vo_uc_spring2023_037.jpg re-downloaded from
+https://ucalgary.ca/sites/default/files/2023-05/230523_Spring-Season-on-Campus-037.jpg (Canon 5D Mark III,
+(c) University of Calgary 2023, all rights reserved), resized to 1500 px; view-only. The other view-only files
+listed above were not present in the remodel worktree.
