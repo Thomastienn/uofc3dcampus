@@ -4,47 +4,60 @@
     51.0753493,
     -114.1347964
   ],
-  "height_m": 28.6,
-  "triangles": 2055,
-  "bytes": 37564,
-  "bytes_with_texture": 197696,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 29.0,
+  "triangles": 14567,
+  "bytes": 221992,
+  "bytes_with_texture": 290616,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 2,
-  "osm": "way/25619423",
   "lods": {
     "md": {
       "file": "KA_md.glb",
-      "triangles": 2019,
-      "bytes": 36640,
-      "bytes_with_texture": 196772,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 9477,
+      "bytes": 150320,
+      "bytes_with_texture": 216304,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
     },
     "lo": {
       "file": "KA_lo.glb",
-      "triangles": 991,
-      "bytes": 21400,
-      "bytes_with_texture": 181532,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1389,
+      "bytes": 29060,
+      "bytes_with_texture": 81518,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 2,
+  "osm": "way/25619423",
   "name": "Kananaskis Hall",
+  "storeys": 7,
   "levels": {
     "roof_z": 20.9,
-    "core_z": 25.0,
-    "skirt_z": -0.81
-  }
+    "core_z": 24.6,
+    "pent_z": 26.6
+  },
+  "notes": "1965 Y-plan hall; z 0 = east entrance grade; heights [lidar]; RU and IH reuse legacy_hall.py"
 }

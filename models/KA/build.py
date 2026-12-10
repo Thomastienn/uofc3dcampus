@@ -1,259 +1,227 @@
-"""KA: Kananaskis Hall mobile exterior on the shared trim sheet. References in refpack/REFS.md.
-RU/build.py runs this file and calls hall() with its own footprint; AU and IH reuse frame() and run().
+"""KA: Kananaskis Hall (1965 Y-plan residence) on the archkit pipeline (models/_tools/REMODEL.md).
+References, sources and the [seen]/[lidar]/[inferred] ledger: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/KA/build.py"); result = ns["main"]()
+Run inside Blender:  import runpy; runpy.run_path("/abs/models/KA/build.py")["main"]()
 
-Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of the OSM ring (refpack/osm.json),
-projected like the viewer (viewer/src/campus/model.ts). z = 0 is the viewer's ground at the origin
-(these halls have no base in data/terrain.json, so viewer/src/stage.ts baseY stands them there).
+Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of OSM way/25619423 (outlines.json);
+z = 0 = grade at the main (east) entrance. Heights [lidar] NRCan HRDEM 1 m, datum + 0.3 = z 0.
+
+RU/build.py and IH/build.py reuse frame(), hall(), run() and ROOF/CORE_TOP of the old modelkit build,
+kept verbatim in legacy_hall.py and re-exported below (their folders are not ours to edit).
+
+OSM entrance nodes (osm_doors.py; Overpass blocked, so no node ids, positions from osm_paths.json):
+  east junction vertex 25 (10.8, -1.3) entrance=yes  -> main entrance [seen ref1 door, position OSM]
+  SW junction vertex 10 (-3.9, -6.8)   entrance=yes  -> second entrance, look [inferred]
+  south wing end vertex 23 (15.1, -26.6) entrance=exit -> service exit, look [inferred]
+  (-43.0, 26.3) access=private entrance=yes lies 18 m off the footprint: not modelled.
 """
 
-import json
-import math
 import os
+import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODELS = os.path.dirname(HERE)
-ROOT = os.path.dirname(MODELS)
-sys.path.insert(0, os.path.join(MODELS, "_tools"))
-import mktiers as mt  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
-# ------------------------------------------------------------- frame ----
-_R, _RAD = 6371008.8, math.pi / 180
-KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R      # viewer projection (model.ts LAT0/LON0)
-TER = json.load(open(os.path.join(ROOT, "data", "terrain.json")))
+_L = runpy.run_path(os.path.join(HERE, "legacy_hall.py"))
+frame, hall, run, ROOF, CORE_TOP, mt = (_L[k] for k in ("frame", "hall", "run", "ROOF", "CORE_TOP", "mt"))
 
+CODE = os.environ.get("MK_CODE") or "KA"
+OUT = os.environ.get("MK_OUT") or HERE
+O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+REFS = 2                          # ref1_grizzwald (PD), ref2_qyd_aerial (CC BY 2.5)
+LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_glass_dark": "cf_glass_blue",
+            "cf_mullion_silver": "cf_precast_cream", "cf_metal_white": "cf_precast_cream",
+            "cf_rooftop_mech": "cf_roof_gravel"}
 
-def world(lat, lon):
-    """[lat, lon] -> viewer world (x east, y north) metres."""
-    return (lon + 114.13) * KX, (lat - 51.078) * KY
+# ------------------------------------------------------------------ heights (z 0 = entrance grade) ----
+SK = -0.4                         # wall foot, under the render ground [lidar: ground +0.0..+0.3 above datum]
+BASE = 1.65                       # half-sunk basement with low windows [seen ref1]
+STOREY = 2.75                     # 7 window rows [seen ref1; osm levels=7]; ROOF = BASE + 7 * STOREY = 20.9 [lidar 21.0]
+WING_TOP = ROOF + 0.3             # wing parapet
+CORE_Z = 24.6                     # hexagonal centre [lidar 24.9 - 0.3]
+PENT_TOP = 26.6                   # set-back penthouse [lidar 26.9 - 0.3]
+PLANT = [(-0.4, 4.2, 6.0, 3.2, 60, 29.0), (4.2, 0.4, 3.5, 2.2, 0, 28.4)]   # [lidar] top 29.8 (p99 29.2) - 0.3, [sat] boxes
+RED, TEAL = (0.78, 0.16, 0.16), (0.55, 0.80, 0.74)
+PANELS = [(RED, RED), ("D", TEAL), (TEAL, "D"), (RED, "D"), (TEAL, RED), ("D", RED), (RED, TEAL)]
+WALL, GLASS, SILL = "cf_precast_cream", "cf_glass_blue", "cf_concrete_grey"
+MUL, DARK, PANEL = "cf_mullion_silver", "cf_glass_dark", "cf_metal_white"
+K_WALL = (0.93, 0.90, 0.84)       # tan precast [seen vo_ucal_ka_exterior, 2020s; ref1 of 2006 looks whiter]
 
-
-def ground(x, yn):
-    """Viewer terrain height at world (x, y north): viewer/src/map/ground/terrain.ts y(), same cell split."""
-    st, nx, nz, H = TER["step"], TER["nx"], TER["nz"], TER["heights"]
-    a = min(max((x - TER["x0"] - st / 2) / st, 0), nx - 1)
-    b = min(max((-yn - TER["z0"] - st / 2) / st, 0), nz - 1)
-    i, j = min(int(a), nx - 2), min(int(b), nz - 2)
-    fu, fv = a - i, b - j
-    h = lambda i, j: H[j * nx + i] / 10
-    if fu >= fv:
-        return h(i, j) + fu * (h(i + 1, j) - h(i, j)) + fv * (h(i + 1, j + 1) - h(i + 1, j))
-    return h(i, j) + fv * (h(i, j + 1) - h(i, j)) + fu * (h(i + 1, j + 1) - h(i, j + 1))
-
-
-def frame(folder, way):
-    """(O, pts, skirt_z): outlines dict, OSM ring vertices in the model frame (OSM order, not closed),
-    and a wall-foot height 0.3 m under the lowest viewer ground along the ring."""
-    els = json.load(open(os.path.join(folder, "refpack", "osm.json")))["elements"]
-    g = next(e for e in els if e["id"] == way)["geometry"][:-1]
-    lat, lon = sum(p["lat"] for p in g) / len(g), sum(p["lon"] for p in g) / len(g)
-    ox, oy = world(lat, lon)
-    pts = [(x - ox, y - oy) for x, y in (world(p["lat"], p["lon"]) for p in g)]
-    low = min(ground(ox + a[0] + (b[0] - a[0]) * t / 20, oy + a[1] + (b[1] - a[1]) * t / 20)
-              for a, b in zip(pts, pts[1:] + pts[:1]) for t in range(20)) - ground(ox, oy)
-    O = {"centroid_latlon": [round(lat, 7), round(lon, 7)], "osm": {"id": f"way/{way}"},
-         "osm_footprint": [list(p) for p in pts]}
-    return O, pts, round(min(low, 0.0) - 0.3, 2)
-
-
-def run(code, out, O, build, height, refs, cameras, render, **extra):
-    """Standard pipeline: build, export hi/md/lo and <CODE>.blend (models/_tools/mktiers.py), meta, render."""
-    import bpy
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, out, code, 10000, 250_000)
-    meta = mk.write_meta(out, code, O, height, bud, refs, lods=lods, **extra)
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(out, "renders", "overview.png"), mk.overview_cam(O, height), (960, 720))
-        for name, (cam, size) in cameras.items():
-            mk.render(os.path.join(out, "renders", f"{name}.png"), cam, size)
-        bpy.context.scene.camera = None
-    return meta
-
-
-def keep_blend(out):
-    """Save the built scene (mesh and material only) as work.blend, textures by relative path."""
-    import bpy
-    path = os.path.join(out, "work.blend")
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
-    bpy.ops.file.make_paths_relative()
-    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
-
-
-# ------------------------------------------------- 1965 Y-plan hall ----
-# Heights in metres above z = 0 [DSM: NRCan HRDEM 1 m]; storey split from photos.
-BASE = 1.65                     # half-sunk basement with low windows [seen ref1]
-STOREY = 2.75                   # 7 storeys above it [seen ref1: 7 window rows; osm: 7 levels]
-ROOF = BASE + 7 * STOREY        # 20.9 wing roof [DSM 21]
-WING_TOP = ROOF + 0.3
-CORE_TOP = 25.0                 # hexagonal centre [DSM 25]
-PENT_TOP = 26.8                 # set-back penthouse on it [DSM 26.5-26.8]
-WALL = (0.93, 0.90, 0.84)       # tan precast spandrels [seen vo_ucal_ka_exterior]
-PIER = "cream"
-RED, TEAL, DARK = (0.78, 0.16, 0.16), (0.55, 0.80, 0.74), (0.20, 0.23, 0.25)
-PANELS = [(RED, RED), (DARK, TEAL), (TEAL, DARK), (RED, DARK), (TEAL, RED), (DARK, RED), (RED, TEAL)]
-
-
-def window(W, u0, u1, z0, z1):
-    W.quad(u0, u1, z0, z1, "curtain_grey", off=0.03, fit=True)
-
-
-def sill_rows():
-    return [(BASE + k * STOREY + 0.85, BASE + k * STOREY + 2.25) for k in range(7)]
-
-
-def wall_base(W, skirt, top, tint=WALL):
-    W.quad(0, None, skirt, BASE, "neutral", tint=(0.62, 0.60, 0.56))
-    W.quad(0, None, BASE, top, "cream_precast", tint=tint)
-
-
-def pier(W, u, z0, z1, w=0.45, d=0.25):
-    with mt.tier(W.B, "md"):
-        W.box(max(u - w / 2, 0), min(u + w / 2, W.L), z0, z1, 0, d, PIER)
-
-
-def long_face(W, skirt):
-    """Pier-and-spandrel frame: one wide window per bay and storey [seen ref1]."""
-    wall_base(W, skirt, WING_TOP)
-    n = max(1, round(W.L / 3.75))
-    bay = W.L / n
-    for i in range(n):
-        u0, u1 = i * bay + 0.38, (i + 1) * bay - 0.38
-        with mt.tier(W.B, "md"):
-            W.quad(u0, u1, 0.2, 0.95, "glass_black", off=0.03)
-        for z0, z1 in sill_rows():
-            window(W, u0, u1, z0, z1)
-    for i in range(n + 1):
-        pier(W, min(max(i * bay, 0.23), W.L - 0.23), skirt, WING_TOP)
-
-
-def panel_strip(W, u0, u1, z0=BASE):
-    """Red / dark / teal infill panels of the stair glazing [seen vo_ucal_ka_exterior]."""
-    mid = (u0 + u1) / 2
-    with mt.tier(W.B, "md"):
-        for k in range(14):
-            za, zb = z0 + (ROOF - z0) * k / 14, z0 + (ROOF - z0) * (k + 1) / 14
-            for (a, b), c in zip(((u0, mid), (mid, u1)), PANELS[k % len(PANELS)]):
-                W.quad(a + 0.05, b - 0.05, za + 0.07, zb - 0.07, "neutral" if c == RED else "glass_pale",
-                       off=0.05, tint=c, fit=True)
-    W.quad(u0, u1, z0, ROOF, "grey_dark", off=0.025)
-
-
-def end_face(W, skirt):
-    wall_base(W, skirt, WING_TOP)
-    c = W.L / 2
-    panel_strip(W, c - 1.6, c + 1.6)
-    for u in (c - 1.8, c + 1.8):
-        pier(W, u, skirt, WING_TOP, w=0.4)
-
-
-def short_face(W, skirt):
-    wall_base(W, skirt, WING_TOP)
-    if W.L >= 2.8:
-        c, h = W.L / 2, min(0.8, W.L / 2 - 0.6)
-        for z0, z1 in sill_rows():
-            window(W, c - h, c + h, z0, z1)
-
-
-def louvres(W, z0, z1, n=3):
-    gap = (W.L - 1.2) / n
-    for i in range(n):
-        with mt.tier(W.B, "hi"):
-            W.quad(0.6 + i * gap + 0.25, 0.6 + (i + 1) * gap - 0.25, z0, z1, "louvre_mech", off=0.03,
-                   tint=(0.7, 0.7, 0.7), fit=True)
-
-
-def junction_face(W, skirt, door):
-    """Chamfer between two wings: window, panel strip, window; runs up into the hex core [seen]."""
-    wall_base(W, skirt, CORE_TOP)
-    c = W.L / 2
-    for u in (1.65, W.L - 1.65):
-        W.quad(u - 0.95, u + 0.95, 0.2, 0.95, "glass_black", off=0.03)
-        for z0, z1 in sill_rows():
-            window(W, u - 0.95, u + 0.95, z0, z1)
-    panel_strip(W, c - 1.0, c + 1.0)
-    for u in (0.23, 3.15, W.L - 3.15, W.L - 0.23):
-        pier(W, u, skirt + 0.05, ROOF)       # foot raised: not coplanar with the wing piers at the corner
-    if door:                    # glazed entry and flat canopy [seen ref1]
-        W.quad(c - 1.4, c + 1.4, 0.0, 2.4, "storefront", off=0.06)
-        W.box(c - 2.4, c + 2.4, 2.55, 2.9, 0, 1.6, "concrete")
-    else:
-        W.quad(c - 1.0, c + 1.0, 0.0, BASE, "neutral", off=0.05, tint=RED)
-    louvres(W, 23.3, 24.3)
-
-
-def hall(B, pts, skirt, core, wings, ends, long, doors, plant, pent_top=PENT_TOP):
-    """Y-plan hall. core: 6 OSM vertex ids of the hexagon, CCW, the three junction faces starting at
-    even positions; wings: three CCW vertex id runs, each closing on a core edge. long / ends / doors:
-    edges (id, id) that get the window frame, the end panel strip, or the entry (junctions only)."""
-    P = lambda ids: [pts[i] for i in ids]
-    junctions = {(core[k], core[k + 1]) for k in (0, 2, 4)}
-    for run_ids in wings:
-        ring = P(run_ids)
-        assert mk.area(ring) > 0, "wing ring must be CCW"
-        for k in range(len(ring) - 1):                      # the closing edge lies on the core
-            e = (run_ids[k], run_ids[k + 1])
-            W = mk.Wall(B, ring[k], ring[k + 1])
-            if e in long:
-                long_face(W, skirt)
-            elif e in ends:
-                end_face(W, skirt)
-            else:
-                short_face(W, skirt)
-        mk.parapet(B, ring, ROOF, h=0.3, t=0.3, outer=None, inner="concrete", cap="cream",
-                   roof="roof_membrane")
-    hexa = P(core)
-    assert mk.area(hexa) > 0, "core ring must be CCW"
-    for k in range(6):
-        e = (core[k], core[(k + 1) % 6])
-        W = mk.Wall(B, hexa[k], hexa[(k + 1) % 6])
-        if e in junctions:
-            junction_face(W, skirt, e in doors)
-        else:                                               # wing root: only the part above the wing roof
-            W.quad(0, None, ROOF, CORE_TOP, "cream_precast", tint=WALL)
-            louvres(W, 23.3, 24.3)
-    mk.parapet(B, hexa, CORE_TOP - 0.2, h=0.2, t=0.3, outer=None, inner="concrete", cap="cream",
-               roof="roof_gravel")
-    cx, cy = sum(p[0] for p in hexa) / 6, sum(p[1] for p in hexa) / 6
-    pent = [(cx + (x - cx) * 0.68, cy + (y - cy) * 0.68) for x, y in hexa]
-    mk.extrude(B, pent, [(CORE_TOP - 0.2, pent_top, "cream_precast", WALL)], roof="roof_gravel")
-    for x, y, w, d, a, top in plant:
-        with mt.tier(B, "md"):
-            mk.prism(B, mk.rect(x, y, w, d, a), pent_top, top, "louvre_mech", "grey_mid")
-
-
-# ------------------------------------------------------------- BUILD ----
-CODE = "KA"
-NAME = "Kananaskis Hall"
+# OSM ring indices (same as the old build)
 CORE = [7, 13, 24, 26, 35, 38]
 WINGS = [[38, 0, 1, 2, 3, 5, 6, 7], [13, 15, 16, 18, 19, 23, 24], [26, 27, 28, 29, 30, 32, 34, 35]]
 LONG = {(38, 0), (6, 7), (13, 15), (23, 24), (26, 27), (34, 35)}
 ENDS = {(2, 3), (18, 19), (29, 30)}
-DOORS = {(24, 26)}              # east junction, toward the courtyard [inferred which junction ref1 shows]
-PLANT = [(-0.4, 4.2, 6.0, 3.2, 60, 28.6), (4.2, 0.4, 3.5, 2.2, 0, 28.2)]   # roof plant [DSM, Esri]
-HEIGHT = 28.6
 
-O, PTS, SKIRT = frame(HERE, 25619423)
-# ref1 camera: least-squares fit on 6 ref1 points with eye height fixed at 1.6 m, rms 6.9 px (refpack/REFS.md)
+# eye-level cameras; ent_* from the junction chords, see build()
 CAMERAS = {"ref1_grizzwald": ({"loc": [100.24, -19.85, 1.6], "euler": [1.6921, -0.0079, 1.4028], "lens": 46.75},
-                              (768, 576))}
+                              (768, 576))}   # old fit: 6 points, eye 1.6 m, rms 6.9 px; junction = east one [inferred]
+
+
+def rows():
+    return [(BASE + k * STOREY + 0.85, BASE + k * STOREY + 2.25) for k in range(7)]
+
+
+def windows(us, w_half, lows=True):
+    """Window openings centred on u in us: basement slot + 7 rows."""
+    return [(u - w_half, u + w_half, z0, z1) for u in us for z0, z1 in ([(0.2, 0.95)] if lows else []) + rows()]
+
+
+def piers(K, w, us, top, z0=SK, width=0.45):
+    ak.piers(K, w, [min(max(u, 0.23), w.L - 0.23) for u in us], width, z0, top, 0.25, WALL)
+
+
+def wing_long(K, w):
+    """Pier-and-spandrel frame, one wide window (centre mullion) per ~3.75 m bay [seen ref1]."""
+    n = max(1, round(w.L / 3.75))
+    bay = w.L / n
+    ops = windows([(i + 0.5) * bay for i in range(n)], bay / 2 - 0.38)
+    ak.punched(K, w, SK, WING_TOP, WALL, ops, GLASS, depth=0.2, mullion=1.5, frame=MUL, sill=SILL)
+    piers(K, w, [i * bay for i in range(n + 1)], WING_TOP - 0.1)
+
+
+def wing_short(K, w, skip=()):
+    ops = windows([w.L / 2], min(0.8, w.L / 2 - 0.6), lows=False) if w.L >= 2.8 and not skip else []
+    ak.punched(K, w, SK, WING_TOP, WALL, ops, GLASS, depth=0.2, mullion=1.5, frame=MUL, sill=SILL)
+
+
+def strip(K, w, u0, u1, z0):
+    """Red / dark / teal infill panels of the stair glazing, two columns [seen vo_ucal_ka_exterior]."""
+    mid = (u0 + u1) / 2
+    n = 14
+    for k in range(n):
+        za, zb = z0 + (ROOF - z0) * k / n, z0 + (ROOF - z0) * (k + 1) / n
+        for (a, b), c in zip(((u0, mid), (mid, u1)), PANELS[k % len(PANELS)]):
+            with K.tinted(c if c != "D" else (1, 1, 1)):
+                w.quad(K, "md", DARK if c == "D" else PANEL, a + 0.05, b - 0.05, za + 0.07, zb - 0.07, o=0.05)
+    w.quad(K, "lo_only", DARK, u0, u1, z0, ROOF, o=0.02)
+
+
+def wing_end(K, w):
+    """Wing end: plain precast with the central panel strip [seen vo_ucal_ka_exterior; other ends inferred]."""
+    c = w.L / 2
+    ak.punched(K, w, SK, WING_TOP, WALL, [], GLASS)
+    strip(K, w, c - 1.6, c + 1.6, BASE)
+    piers(K, w, [c - 1.8, c + 1.8], WING_TOP - 0.1, width=0.4)
+
+
+def louvres(K, w):
+    gap = (w.L - 1.2) / 3
+    for i in range(3):
+        for j in range(4):
+            z = 23.3 + j * 0.27
+            ak.band(K, w, z, z + 0.1, 0.06, "cf_rooftop_mech", 0.6 + i * gap + 0.25, 0.6 + (i + 1) * gap - 0.25, tag="hi")
+
+
+def junction(K, w, door=None):
+    """Chamfer between two wings: window, panel strip, window; runs up into the hex core [seen ref1].
+    door = (u0, u1) of an entrance hole (z 0..3.0) or None."""
+    L, c = w.L, w.L / 2
+    keep = [u for u in (1.65, L - 1.65) if door is None or not (door[0] - 1.3 < u < door[1] + 1.3)]
+    ops = windows(keep, 0.95)
+    hole_top = 3.0
+    if door is None:
+        ak.punched(K, w, SK, CORE_Z, WALL, ops, GLASS, depth=0.2, mullion=1.5, frame=MUL, sill=SILL)
+        with K.tinted(RED):
+            w.quad(K, "md", PANEL, c - 1.0, c + 1.0, 0.0, BASE, o=0.05)
+        strip(K, w, c - 1.0, c + 1.0, BASE)
+    else:
+        ak.punched(K, w, SK, CORE_Z, WALL, [o for o in ops if o[1] <= door[0]], GLASS, depth=0.2, mullion=1.5,
+                   frame=MUL, sill=SILL, u0=0.0, u1=door[0])
+        ak.punched(K, w, SK, CORE_Z, WALL, [o for o in ops if o[0] >= door[1]], GLASS, depth=0.2, mullion=1.5,
+                   frame=MUL, sill=SILL, u0=door[1], u1=L)
+        w.quad(K, "lo", WALL, door[0], door[1], hole_top, CORE_Z)
+        w.quad(K, "lo", WALL, door[0], door[1], SK, 0.0)
+        s0 = (door[0] + door[1]) / 2
+        strip(K, w, s0 - 1.0, s0 + 1.0, hole_top + 0.55)
+    piers(K, w, [0.23, 3.15, L - 3.15, L - 0.23], ROOF, z0=SK + 0.05)
+    louvres(K, w)
+
+
+def root(K, w):
+    """Core face above a wing roof: plain precast with louvre slots [seen vo_ucal_ka_exterior]."""
+    w.quad(K, "lo", WALL, 0, w.L, ROOF, CORE_Z)
+    louvres(K, w)
+
+
+def main_entrance(K, w, u0, u1):
+    """East junction, door [seen ref1]: glazed double door in a recess, flat concrete canopy; steps omitted
+    (ground within 0.3 m of the floor [lidar]); canopy depth and storefront look [inferred]."""
+    c = (u0 + u1) / 2
+    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.95, at=c, head=2.3, top=3.0, recess=0.4, glass=GLASS,
+                frame=MUL, wall=WALL, stone=SILL, transom=(0.5, 0.5, 0.55),
+                canopy=dict(out=2.0, z=3.3, thick=0.25, fascia=0.3, u=(u0 - 1.0, u1 + 1.0), cols=[u0 - 0.8, u1 + 0.8],
+                            mat=SILL, soffit=SILL))
 
 
 def build():
-    B = mk.Builder()
-    hall(B, PTS, SKIRT, CORE, WINGS, ENDS, LONG, DOORS, PLANT)
-    return mk.finish(B, CODE)
+    K = ak.Kit()
+    K.tint[WALL] = K_WALL
+    ring = mk.ring(O["osm_footprint"])
+    P = lambda i: ring[i]
+    cams = {}
+    # --- wings
+    for ids in WINGS:
+        wr = [P(i) for i in ids]
+        assert mk.area(wr) > 0
+        for k in range(len(wr) - 1):
+            e, w = (ids[k], ids[k + 1]), ak.Wall(wr[k], wr[k + 1])
+            if e == (19, 23):
+                u1 = w.L - 0.3
+                for a, b in ((0.0, u1 - 1.3), (u1, w.L)):
+                    ak.punched(K, w, SK, WING_TOP, WALL, [], GLASS, u0=a, u1=b)
+                w.quad(K, "lo", WALL, u1 - 1.3, u1, 2.2, WING_TOP)
+                w.quad(K, "lo", WALL, u1 - 1.3, u1, SK, 0.0)
+                ak.entrance(K, w, u1 - 1.3, u1, z=0.0, doors=1, leaf=0.95, head=2.2, top=2.2, recess=0.15,
+                            glass=(PANEL, (0.62, 0.64, 0.66)), frame=MUL, wall=WALL, stone=SILL,
+                            canopy=dict(out=0.8, z=2.45, thick=0.15, u=(u1 - 1.5, u1 + 0.2), mat=SILL, soffit=SILL))
+                cams["ent_exit"] = ((w.p(u1 - 0.5 + 2, 8, 1.7), w.p(u1 - 0.5, 0, 1.5), 24.0), (1024, 640))
+            elif e in LONG:
+                wing_long(K, w)
+            elif e in ENDS:
+                wing_end(K, w)
+            else:
+                wing_short(K, w)
+        ak.parapet(K, wr, ROOF, WING_TOP - ROOF, WALL, WALL, "cf_roof_gravel")
+    # --- hex centre: junction chords (0, 2, 4), wing roots between
+    hexa = [P(i) for i in CORE]
+    assert mk.area(hexa) > 0
+    for k in range(6):
+        w = ak.Wall(hexa[k], hexa[(k + 1) % 6])
+        if k == 2:                                          # east junction: main entrance, OSM vertex 25
+            u0, u1 = w.L / 2 - 1.4, w.L / 2 + 1.4
+            junction(K, w, door=(u0 - 0.0, u1 + 0.0))
+            main_entrance(K, w, u0, u1)
+            cams["ent_east"] = ((w.p(w.L / 2 + 3, 11, 1.7), w.p(w.L / 2, 0, 1.6), 24.0), (1024, 640))
+        elif k == 0:                                        # SW junction: second entrance, OSM vertex 10
+            u = 6.6
+            junction(K, w, door=(u - 0.95, u + 0.95))
+            ak.entrance(K, w, u - 0.95, u + 0.95, z=0.0, doors=2, leaf=0.85, head=2.2, top=2.6, recess=0.3,
+                        glass=GLASS, frame=MUL, wall=WALL, stone=SILL,
+                        canopy=dict(out=1.2, z=2.9, thick=0.2, u=(u - 1.3, u + 1.3), mat=SILL, soffit=SILL))
+            cams["ent_sw"] = ((w.p(u + 2, 10, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))
+        elif k % 2 == 0:
+            junction(K, w)
+        else:
+            root(K, w)
+    ak.parapet(K, hexa, CORE_Z - 0.2, 0.2, WALL, WALL, "cf_roof_gravel")
+    cx, cy = sum(p[0] for p in hexa) / 6, sum(p[1] for p in hexa) / 6
+    pent = [(cx + (x - cx) * 0.68, cy + (y - cy) * 0.68) for x, y in hexa]
+    ak.prism(K, pent, CORE_Z - 0.2, PENT_TOP, WALL, "cf_roof_gravel")
+    for x, y, w_, d, a, top in PLANT:
+        ak.prism(K, mk.rect(x, y, w_, d, a), PENT_TOP, top, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    CAMERAS.update(cams)
+    return K
 
 
 def main(render=True):
-    return run(CODE, HERE, O, build, HEIGHT, 2, CAMERAS, render, name=NAME,
-               levels={"roof_z": ROOF, "core_z": CORE_TOP, "skirt_z": SKIRT})
+    K = build()
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Kananaskis Hall", storeys=7,
+                  levels={"roof_z": ROOF, "core_z": CORE_Z, "pent_z": PENT_TOP},
+                  notes="1965 Y-plan hall; z 0 = east entrance grade; heights [lidar]; RU and IH reuse legacy_hall.py")
 
 
 if __name__ == "__main__":
