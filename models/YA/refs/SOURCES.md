@@ -2,6 +2,8 @@
 
 Footprint: OpenStreetMap way/165680964, (c) OpenStreetMap contributors, ODbL.
 
+Heights: NRCan HRDEM 1 m DSM/DTM (2020), Open Government Licence - Canada (view-only rasters).
+
 Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
 
 ## Committable photos (`refs/`)
