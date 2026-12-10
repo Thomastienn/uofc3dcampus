@@ -10,7 +10,6 @@ import { fleet, glbMesh, movers } from "./movers/movers";
 // What a duck stands on, m over the terrain height: each is the surface drawn there (checked against the baked map and plans)
 const GRASS = MAP_KINDS.grass.y, PAVED = MAP_KINDS.plaza.y + 0.01; // OSM fills; paving lies 0.01 over its fill (osmGround.ts)
 const LAND = -1; // no fill: the bare terrain mesh (stage.ts hills)
-const SIDEWALK = -0.3; // a building's plan ground, on its pad (campus/building.ts GROUND_Y)
 /** x, z, yaw, height over the terrain (m): one of the surfaces above, or a seat top. */
 const DUCKS: [number, number, number, number][] = [
   // Math Sciences: both sides of the south entrance, farther along the south wall
@@ -18,11 +17,11 @@ const DUCKS: [number, number, number, number][] = [
   [150.3, -235.9, -1.62, GRASS], [150.6, -235.9, -1.77, GRASS], [150.9, -235.9, -1.55, GRASS],
   [154.4, -236, -1.39, GRASS], [154.7, -236, -1.74, GRASS], [155, -236, -1.69, GRASS],
   [-6, 61.8, -0.29, PAVED], [-5.9, 62, 2.73, PAVED], [-5.8, 62.3, 0.47, PAVED], // TFDL
-  [-127.7, 20.9, -1.23, SIDEWALK], [-127.5, 20.7, -1.25, SIDEWALK], [-127.2, 20.6, -1.15, SIDEWALK], // MacEwan Student Centre
+  [-127.7, 20.9, -1.23, GRASS], [-127.5, 20.7, -1.25, GRASS], [-127.2, 20.6, -1.15, GRASS], // MacEwan Student Centre
   [202.4, -220, 1.18, GRASS], [202.1, -219.9, -2.33, GRASS], [201.8, -219.8, -3.06, GRASS], // Science Theatres
   [32.5, -236.8, 1.43, GRASS], [32.2, -236.8, 1.66, GRASS], [31.9, -236.8, 1.54, GRASS], // ICT
   [187.1, -120.55, 0.52, 0.1], [187.3, -120.2, 0.52, 0.1], [187.5, -119.85, 0.52, 0.1], // Social Sciences: a row on a seat block
-  [108, -89, -0.9, SIDEWALK], [108.3, -89.2, -0.95, SIDEWALK], // Science A
+  [108, -89, -0.9, PAVED], [108.3, -89.2, -0.95, PAVED], // Science A
   [62.3, -127.5, 2.1, 0.38], [62.6, -127.5, -0.4, 0.38], // Science B: on a bench
   [87.2, 150.1, -3.1, LAND], [87.2, 150.4, -3.13, LAND], // Craigie Hall
 ];
@@ -32,7 +31,7 @@ const UMBRELLAS: [number, number][] = [
 ];
 /** Harvest decor, by three doors the snow ducks also use: a straw bale (x, z, yaw, surface) with a pumpkin either side and one on top. */
 const BALES: [number, number, number, number][] = [
-  [-127.4, 20.8, -1.2, SIDEWALK], // MacEwan Student Centre
+  [-127.4, 20.8, -1.2, GRASS], // MacEwan Student Centre
   [-3, 60, 0.4, GRASS], // TFDL, on the lawn off its glass front
   [152.6, -236, 0, GRASS], // Math Sciences, south
 ];

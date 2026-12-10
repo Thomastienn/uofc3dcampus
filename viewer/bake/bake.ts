@@ -72,12 +72,9 @@ function batchWriter() {
 // ground heights: data/terrain.json from scripts/fetch_terrain.py; without it the map stays flat
 const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
 
-/** A plan's ground onto the terrain: campus/load.ts stands it at the building's base, so its own ground stays on the levelled pad
- *  (the map draws beyond it) and neighbour blocks move by the ground under them. */
-function onLand(ground: Batch | null, blocks: Batch | null, base: number) {
-  if (land.flat) return;
-  if (ground) land.onPad(ground, base);
-  if (!blocks) return;
+/** A plan's neighbour blocks onto the terrain: campus/load.ts stands them at the building's base, so each moves by the ground under it. */
+function onLand(blocks: Batch | null, base: number) {
+  if (land.flat || !blocks) return;
   const up = (x: number, z: number) => land.y(x, z) - base;
   // shortcut: a wall moves by the ground at its middle, a roof corner by the ground under it; they part by the slope over half a wall
   const w = blocks.wallSeg;
@@ -112,14 +109,14 @@ let total = 0;
 const allProps: Record<string, Prop[]> = {};
 for (const b of entries) {
   const d: BuildingFile = read(b.file);
-  const { ground, blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   const base = land.base(b.id);
-  if (base !== undefined) onLand(ground, blocks, base); // no measured base (sites past the grid): no pad, ground stays flat
+  if (base !== undefined) onLand(blocks, base); // no measured base (sites past the grid): blocks stay flat
   // two files: the ground pad and the floors' facts (rooms, heights) load with the campus; the floors' geometry (most of the
   // bytes) only when the building opens, as its exterior model hides it until then (campus/load.ts)
   const { parts, pack } = batchWriter(), inside = batchWriter();
   const header: { ground: Part[]; floors: BinFloor[] } = {
-    ground: [...parts(ground, "wall"), ...parts(blocks, "block")],
+    ground: parts(blocks, "block"),
     floors: floors.map(({ plan, shell, ...f }) => f),
   };
   const floorParts: FloorParts = { floors: floors.map(({ plan, shell }) => ({ parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };

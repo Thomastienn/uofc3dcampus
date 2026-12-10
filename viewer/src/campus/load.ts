@@ -30,7 +30,7 @@ function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
  *  The floors come empty: `fill()` fetches their geometry (<ID>.floors.bin) and raster plans, when the building first shows them. */
 export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags: Tags, b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
   const y = baseY(b.id, entry.center[0], entry.center[1]);
-  const pad = new THREE.Group(); // the plan's ground (roads, neighbours) at the building's ground floor
+  const pad = new THREE.Group(); // the plan's neighbour blocks at the building's ground floor
   pad.position.y = y;
   const group = new THREE.Group();
   group.position.y = y;

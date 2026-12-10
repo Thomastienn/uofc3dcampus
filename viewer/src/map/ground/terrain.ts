@@ -109,28 +109,6 @@ export function terrain(t?: TerrainFile | null) {
     return { pos: P, col: C };
   }
 
-  /** Clip a plan's flat ground to where the terrain is level at `at` (its building's pad); the map draws the rest.
-   *  Fills are cut along the grid, lines kept whole if they lie on it; heights stay as they were. */
-  function onPad(g: { fillPos: number[]; fillCol: number[]; linePos: number[]; lineCol: number[] }, at: number) {
-    if (flat) return;
-    const on = (x: number, z: number) => Math.abs(y(x, z) - at) < 1e-6;
-    const { pos, col } = drape(g.fillPos, g.fillCol); // pieces at y0 + at where they are on the pad
-    g.fillPos = [], g.fillCol = [];
-    for (let k = 0; k < pos.length; k += 9) {
-      // three corners and the centre on it: the piece is planar, so all of it is
-      if (!on(pos[k], pos[k + 2]) || !on(pos[k + 3], pos[k + 5]) || !on(pos[k + 6], pos[k + 8])) continue;
-      if (!on((pos[k] + pos[k + 3] + pos[k + 6]) / 3, (pos[k + 2] + pos[k + 5] + pos[k + 8]) / 3)) continue;
-      for (let v = 0; v < 9; v += 3) g.fillPos.push(pos[k + v], pos[k + v + 1] - at, pos[k + v + 2]);
-      g.fillCol.push(...col.slice(k, k + 9));
-    }
-    const lp = g.linePos, lc = g.lineCol;
-    g.linePos = [], g.lineCol = [];
-    for (let k = 0; k < lp.length; k += 6) {
-      if (!on(lp[k], lp[k + 2]) || !on(lp[k + 3], lp[k + 5]) || !on((lp[k] + lp[k + 3]) / 2, (lp[k + 2] + lp[k + 5]) / 2)) continue;
-      g.linePos.push(...lp.slice(k, k + 6)), g.lineCol.push(...lc.slice(k, k + 6));
-    }
-  }
-
   /** Ground mesh over the grid (xyz positions and triangle indices, faces up), split like y(). */
   function mesh() {
     const pos = new Float32Array(nx * nz * 3), index: number[] = [];
@@ -146,6 +124,6 @@ export function terrain(t?: TerrainFile | null) {
 
   /** Ground-floor y of a building measured from the 1 m data; undefined if not in the file. */
   const base = (code: string): number | undefined => t?.buildings[code];
-  return { y, drape, onPad, mesh, base, flat };
+  return { y, drape, mesh, base, flat };
 }
 export type Terrain = ReturnType<typeof terrain>;
