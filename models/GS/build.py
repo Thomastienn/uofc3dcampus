@@ -4,6 +4,7 @@ Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/GS/build.py")["main"]()
 """
 
+import math
 import os
 import sys
 
@@ -25,11 +26,11 @@ EAVE, RIDGE = 4.4, 5.5           # eave [lidar 4.3-4.5 m; panoramas 4.3 +-0.5], 
 SIDING, DARK, ROOF, DOORW, TRIM = "cf_ribbed_silver", "cf_ribbed_dark", "cf_metal_silver", "cf_metal_white", "cf_trim_dark"
 MECH = "cf_rooftop_mech"
 LO_MERGE = {DOORW: SIDING, TRIM: DARK, MECH: ROOF}
-TAN = (0.86, 0.76, 0.58)         # tan ribbed siding [seen]
+TAN = (0.86, 0.76, 0.58)         # tan ribbed siding [seen sv Jun 2024]
 # North wall (walls[1]) runs east to west; u from the NE corner, x = 16.92 - u in the plan frame.
-BAY = (9.87, 19.07)              # charcoal bay [seen; x -3.75..5.45 from the old build's plan centre]
-GARAGE = (15.67, 18.67)          # white overhead door, 3.0 x 3.2 m [seen]
-MAN = ((13.95, 14.95), (21.53, 22.53))   # two man doors, 0.85 leaf in a 1.0 m hole, 2.15 m high [seen]
+BAY = (9.87, 19.07)              # charcoal bay [seen sv Jun 2024; x -3.75..5.45 from the old build's plan centre]
+GARAGE = (15.67, 18.67)          # white overhead door, 3.0 x 3.2 m [seen sv Jun 2024]
+MAN = ((13.95, 14.95), (21.53, 22.53))   # two man doors, 0.85 leaf in a 1.0 m hole, 2.15 m high [seen sv Jun 2024: west door]; east door hidden by a truck in the photo
 LAMP = (14.4, 14.95)             # lamp over the east man door [seen]
 
 RING = mk.ring(O["floors"]["01"]["polygons"][0]["exterior"][:-1])   # CCW: E wall, N, W, S
@@ -53,17 +54,21 @@ CAMERAS = {
     "ent_north": ent_cam(17.0, 2.5),          # main entrance: bay, overhead door, east man door
     "ent_north_w": ent_cam(22.0, 1.5, 9.0),   # west man door
 }
-VIEWS = {   # poses of the viewed (not committed) street panoramas, centroid frame [old build]
-    "nw": (((-45.9, 85.4, 3.6), (-17.2, 44.4, 3.6), 67.2), (1000, 600)),
+_c = WN.p(14.5, 0, 0)            # [seen sv Jun 2024] bay centre; pano A9sjjczHvqE7KHnRdNqIoQ (McCaig St, Jun 2024) looks h215 at it from ~220 m (110 m guess rendered 2.3x too large; ~220 m fits)
+_k = 220 / (math.sin(math.radians(35)) ** 2 + math.cos(math.radians(35)) ** 2) ** 0.5
+VIEWS = {   # poses of the viewed (not committed) street panoramas
+    "nw": (((-45.9, 85.4, 3.6), (-17.2, 44.4, 3.6), 67.2), (1000, 600)),   # centroid frame [old build]
+    # pano position estimated from heading + distance (no lat/lon read); vfov 15 deg
+    "sv_ent": ak.sv_cam(_c[0] + _k * math.sin(math.radians(35)), _c[1] + _k * math.cos(math.radians(35)), 1.8, 215, 0, 15, (1463, 674)),
 }
 
 
 def build():
     K = ak.Kit()
     K.tint[SIDING] = TAN
-    K.tint[ROOF] = (0.96, 0.99, 1.0)
+    K.tint[ROOF] = (0.62, 0.68, 0.74)   # mid blue-grey: dark slate in sv Jun 2024 at low angle, light in aerial [sat]; compromise
     w = ak.walls(RING)
-    ak.pitched(K, RING, EAVE, RIDGE - EAVE, ROOF, end=SIDING)   # ridge along a -> b = east wall, N-S [seen]
+    ak.pitched(K, RING, EAVE, RIDGE - EAVE, ROOF, end=SIDING)   # ridge along a -> b = east wall, N-S [seen sv Jun 2024]
     for i in (0, 2, 3):                                         # E, W, S: plain [inferred; trees and works block the view]
         w[i].quad(K, "lo", SIDING, 0, w[i].L, 0, EAVE)
     x = 0.0
