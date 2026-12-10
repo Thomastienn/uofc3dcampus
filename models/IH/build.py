@@ -37,6 +37,8 @@ RECESS, OPEN, TOWER = 3.0, 13.0, 2.0
 WHITE = (0.97, 0.96, 0.93)
 YELLOW, ORANGE = (0.98, 0.66, 0.03), (0.90, 0.40, 0.12)
 STONE = (0.42, 0.43, 0.45)       # slate base, darkened board
+PALE = (0.78, 0.78, 0.76)         # pale grey concrete/fascia [seen mapillary]
+PLINTH = 0.8
 SLATE = (0.55, 0.58, 0.64)
 WM, BD, GB, GC, MS = "cf_metal_white", "cf_concrete_board", "cf_glass_blue", "cf_glass_clear", "cf_mullion_silver"
 DK = "cf_ribbed_dark"
@@ -86,9 +88,11 @@ def glass_runs(K, w, a, b, holes=()):
         u0, u1 = cuts[r], cuts[r + 1]
         if u1 - u0 < 0.05:
             continue
-        ak.curtain(K, w, 0.0, G - 0.5, GC, MS, u0=u0, u1=u1, mullion=1.8)
-        with K.tinted(WHITE):
+        # dark tinted ribbon over a 0.8 m pale concrete plinth under a pale grey fascia [seen mapillary 1128408497662708; wall unmatched]
+        ak.curtain(K, w, PLINTH, G - 0.5, GB, MS, u0=u0, u1=u1, mullion=1.8)
+        with K.tinted(PALE):
             w.quad(K, "lo", WM, u0, u1, G - 0.5, G)
+            w.quad(K, "lo", BD, u0, u1, 0.0, PLINTH)
         with K.tinted(STONE):
             w.quad(K, "lo", BD, u0, u1, SKIRT, 0.0)
 
@@ -198,11 +202,13 @@ def build():
         e = ak.Wall(a, b)
         with K.tinted(STONE):
             e.quad(K, "lo", BD, 0, e.L, SKIRT, G)
-    K.poly("lo", BD, [R.a, R.p(R.L, 0, 0)[:2], pt(26), w.p(w.L - OPEN, 0, 0)[:2]], G - 0.001, up=False)
+    with K.tinted(PALE):    # pale grey soffit and columns [seen mapillary 492748925265071]
+        K.poly("lo", BD, [R.a, R.p(R.L, 0, 0)[:2], pt(26), w.p(w.L - OPEN, 0, 0)[:2]], G - 0.001, up=False)
     ang = math.degrees(math.atan2(w.t[1], w.t[0]))
     for u in (w.L - OPEN + 3.5, w.L - OPEN + 8.0, w.L - 0.5):
         x, y = w.p(u, -0.5, 0)[:2]
-        ak.prism(K, mk.rect(x, y, 0.55, 0.55, ang), SKIRT, G, BD, BD, tag="md")
+        with K.tinted(PALE):
+            ak.prism(K, mk.rect(x, y, 0.8, 0.8, ang), SKIRT, G, BD, BD, tag="md")
 
     ak.parapet(K, ring, TOP - 0.3, 0.3, WM, "cf_roof_grey", "cf_roof_grey", t=0.3)
     # rooftop unit [lidar: 24.3 vs roof 23.5 at x -6, y -4..-8]

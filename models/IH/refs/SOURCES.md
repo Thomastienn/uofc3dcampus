@@ -13,3 +13,8 @@ View only (refs/view_only/, not committed):
 - vo_esri_sat.jpg: Esri World Imagery export (c) Esri and its providers
 
 LiDAR scratch outputs (lidar.npz, lidar_heights.txt, lidar.png) are in refs/view_only/ (not committed).
+
+Free-licence photos (Mapillary, CC BY-SA 4.0, author adamdunn, 3 Aug 2019; cropped to drop UI chrome):
+
+- mly_north_492748925265071.jpg: https://www.mapillary.com/app/?pKey=492748925265071&focus=photo , NE end, columns under the cantilever.
+- mly_SE_wing_1128408497662708.jpg: https://www.mapillary.com/app/?pKey=1128408497662708&focus=photo , glazed ribbon over a plinth (wall not matched).
