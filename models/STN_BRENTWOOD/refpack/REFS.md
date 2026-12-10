@@ -83,3 +83,18 @@ Footbridges
 - The deck level (7.2 m) rests on step counts; no photo gives a scale.
 - The NE face of block B (yellow vs glass), the SW end stair layout and all pier positions.
 - Ground is flat at z = -0.5 in the model; the City data shows the ground rising ~1.8 m to the NW end.
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes (data/osm_paths.json) within ~80 m, projected to the station frame (u, v):
+
+| Where | OSM node(s) | Position | Look |
+|---|---|---|---|
+| Block B SW face, at the bridge deck (u 53.8-56, z 6.7) | entrance=yes, layer 1, u 55.0 v -3.8 | [seen] node on the face | granite portal [photo 2006, view-only]; glazed pair, dark glass, teal frame, transom [inferred] |
+| Block B NE face, same | entrance=yes, layer 1, u 55.0 v 4.8 | [seen] node on the face | as the SW face [inferred] |
+| Hall A NW end (platform end), floor = platform | six nodes u 26.0-26.4, v -3.4 to 3.8 (one hinged, level 0) | [seen] nodes | pair in the middle + a single each side [inferred], glass in teal frames |
+| Bus-loop lift tower NW face, street level | entrance=yes, u 58.4 v -51.5 (1.2 m off the face) | [inferred] | one glazed door, teal frame [inferred] |
+
+Skipped: nodes in the hall elevator shaft (u 44-48, v 0; levels 0 and 1; interior lift doors).
+Cameras: renders/ent_bridge_SW, ent_bridge_NE (eye height on the bridge), ent_hall (platform), ent_lift (street).
+No before/after photo cmp: no committable photo of the doors exists.

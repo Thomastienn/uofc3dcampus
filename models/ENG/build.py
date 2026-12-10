@@ -52,6 +52,19 @@ YELLOW = (0.86, 0.7, 0.17)       # cf_metal_white tinted to the mustard penthous
 STONE = (0.42, 0.42, 0.43)       # dark grey stone walls in the court [seen]
 
 
+def eye(w, u, out, du, zg):
+    """Eye-level camera 1.7 m over ground zg, `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, zg + 1.7), w.p(u, 0, zg + 1.5), 24.0), (1024, 640))
+
+
+# Entrance cameras. The render ground sits at the court (GR): render ent_Spav with MK_GROUND=-0.02 (plaza)
+# and ent_Lplaza with MK_GROUND=-1.6 (foot of the steps), see render_setup.
+CAMERAS |= {"ent_Spav": eye(ak.Wall((XP, -27.3), (35.0, -27.3)), 5.2, 11.0, 3.0, 0.0),
+            "ent_Wpav": eye(ak.Wall((XP, YS), (XP, -27.3)), 2.6, 10.0, 3.0, GR),
+            "ent_Lcourt": eye(ak.Wall((XL, -25.2), (XL, YS)), 13.7, 10.0, 3.0, GR),
+            "ent_Lplaza": eye(ak.Wall((XL, -25.2), (XL, YS)), 3.0, 10.0, 3.0, -1.6)}
+
+
 def xlean(z):
     """W face y YS..LEAN_N: one glass plane leaning in, x -26.7 at z 9.7 to x -18.9 at z 27 [lidar]."""
     return -26.7 + 0.451 * (z - 9.7)
@@ -207,10 +220,23 @@ def pavilion(K):
         if i == 5:                                 # W face on the court: B1 doors (N) and stone (S)
             with K.tinted(STONE):
                 w.quad(K, "lo", "cf_concrete_grey", 6.0, w.L, GR, 0)
-            ak.curtain(K, w, GR, 0, GLASS, "cf_mullion_silver", 0, 6.0, mullion=1.8, transoms=[GR + 2.8])
+            a, b, c = 1.5, 3.7, GR + 2.7                   # court door [OSM node (25.2, -11.5), level 0]
+            ak.curtain(K, w, GR, 0, GLASS, "cf_mullion_silver", 0, a, mullion=1.8, transoms=[GR + 2.8])
+            ak.curtain(K, w, GR, 0, GLASS, "cf_mullion_silver", b, 6.0, mullion=1.8, transoms=[GR + 2.8])
+            ak.curtain(K, w, c, 0, GLASS, "cf_mullion_silver", a, b, mullion=1.8)
+            ak.entrance(K, w, a, b, z=GR, doors=2, leaf=0.9, head=GR + 2.3, top=c, recess=0.3, glass=GLASS,
+                        frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey")
         else:                                      # plaza sides: grade 0 to -2; plinth below [inferred]
             w.quad(K, "lo", "cf_concrete_grey", 0, w.L, GR, 0)
-        ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", mullion=1.5, transoms=[4.6, 9.2])
+        if i == 0:                                 # main entrance [OSM node (30.8, -27.2), entrance=main, level 1]
+            a, b, c = 3.0, 7.4, 4.5
+            ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", 0, a, mullion=1.5, transoms=[4.6, 9.2])
+            ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", b, w.L, mullion=1.5, transoms=[4.6, 9.2])
+            ak.curtain(K, w, c, PAV_TOP, GLASS, "cf_mullion_silver", a, b, mullion=1.5, transoms=[9.2])
+            ak.entrance(K, w, a, b, z=0.0, doors=4, leaf=0.95, at=5.2, head=2.6, top=c, recess=0.6, glass=GLASS,
+                        frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey")
+        else:
+            ak.curtain(K, w, z0, PAV_TOP, GLASS, "cf_mullion_silver", mullion=1.5, transoms=[4.6, 9.2])
     ak.parapet(K, ring, PAV_TOP - 0.6, 0.6, "cf_metal_white", "cf_metal_white", "cf_roof_white")
     # stair up along the W face from the court (N) to the plaza (S), dark stone guard wall [seen sv]
     y0, y1, xo = -13.0, -27.3, XP - 2.6
@@ -223,9 +249,20 @@ def link(K):
     """SW glass link to Block E, B1 to F03, dark stone base on the court side [seen sv; lidar]."""
     ring = [(-26.0, -25.2), (XL, -25.2), (XL, YS), (-23.3, YS), (-26.0, -22.0)]
     ws = ak.walls(ring)
+    w, L = ws[1], ws[1].L
+    a, b, c = 12.7, 14.7, GR + 2.7                 # court-level door [OSM node (-19.3, -11.5), level 0; x 1.8 m off the face]
     with K.tinted(STONE):
-        ws[1].quad(K, "lo", "cf_concrete_grey", 0, ws[1].L, GR, 0)
-    ak.curtain(K, ws[1], 0, LINK_TOP, GLASS, "cf_mullion_silver", mullion=1.6, transoms=[4.6, 9.2])
+        for u0, u1, z0, z1 in ((0, a, GR, 0), (b, L, GR, 0), (a, b, c, 0)):
+            w.quad(K, "lo", "cf_concrete_grey", u0, u1, z0, z1)
+    ak.entrance(K, w, a, b, z=GR, doors=2, leaf=0.9, head=GR + 2.3, top=c, recess=0.3, glass=GLASS,
+                frame="cf_mullion_silver", wall=("cf_concrete_grey", STONE), stone=("cf_concrete_grey", STONE))
+    d, e = 2.0, 4.0                                # plaza-level door [OSM node (-19.2, -22.2), level 1], steps down to the court
+    ak.curtain(K, w, 0, LINK_TOP, GLASS, "cf_mullion_silver", 0, d, mullion=1.6, transoms=[4.6, 9.2])
+    ak.curtain(K, w, 0, LINK_TOP, GLASS, "cf_mullion_silver", e, L, mullion=1.6, transoms=[4.6, 9.2])
+    ak.curtain(K, w, 3.0, LINK_TOP, GLASS, "cf_mullion_silver", d, e, mullion=1.6, transoms=[4.6, 9.2])
+    ak.entrance(K, w, d, e, z=0.0, doors=2, leaf=0.9, head=2.4, top=3.0, recess=0.3, glass=GLASS,
+                frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey",
+                steps=dict(ground=-1.6, n=8, run=0.3, landing=2.0, u=(d - 0.1, e + 0.1), rails=[d - 0.05, e + 0.05]))
     ws[0].quad(K, "lo", "cf_concrete_grey", 0, ws[0].L, GR, LINK_TOP)       # on ENE's S part
     for w in ws[3:]:
         w.quad(K, "lo", GLASS, 0, w.L, 9.0, LINK_TOP)                         # over ENE's N wing roof
@@ -260,7 +297,7 @@ def bake_ao(obj, samples=64):
 
 def render_setup(*a, **kw):
     objs = _render_setup(*a, **kw)
-    objs[0].location.z = GR                       # render ground at the court, as END does
+    objs[0].location.z = float(os.environ.get("MK_GROUND", GR))                       # render ground at the court, as END does
     return objs
 
 

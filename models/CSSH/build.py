@@ -46,6 +46,12 @@ BOARDS = (1.0, 0.95, 0.8)        # weathered vertical south boards #B6A080 (text
 DECK_COL = (0.82, 0.78, 0.7)
 STEP_COL = (0.8, 0.8, 0.8)       # grey steps #80817D
 
+# Entrance review cameras, eye level (1.7 m over the deck, ~8 m out); ent_S is also the before/after pair.
+_S1 = ak.walls(SOUTH)[1]
+CAMERAS |= {"ent_S": ((_S1.p(-1.5, 8.0, DECK + 1.7), _S1.p(1.0, 0, DECK + 1.0), 24.0), (1024, 640)),
+            "ent_W": (((-14.0, -4.8, DECK + 1.7), (-4.4, -3.45, DECK + 1.0), 24.0), (1024, 640)),
+            "ent_E": (((13.0, -6.5, DECK + 1.7), (4.95, -3.9, DECK + 1.0), 24.0), (1024, 640))}
+
 
 def interp(x, xs, ys):
     if x <= xs[0]:
@@ -183,8 +189,9 @@ def railing(K, base, h=1.0, gap=0.13):
             bar(K, "hi", "cf_trim_dark", lift(p, 0.12), lift(p, h - 0.07), 0.02, caps=False)
 
 
-def end_wall(K, x, side, y_s, y_n, openings):
-    """Recessed cedar end wall under the shell: deck up to the shell underside."""
+def end_wall(K, x, side, y_s, y_n, openings, door=None):
+    """Recessed cedar end wall under the shell: deck up to the shell underside. door: (ya, yb, head) hole
+    for ak.entrance (boards only beside and above it)."""
     prof = inner(profile(x))
     top = [p for p in prof if y_s < p[0] < y_n]
     for y in (y_n, y_s):         # clip the underside at the wall ends
@@ -193,8 +200,23 @@ def end_wall(K, x, side, y_s, y_n, openings):
                 z = za + (zb - za) * (y - ya) / (yb - ya)
                 top = [(y, z)] + top if y == y_n else top + [(y, z)]
                 break
+
+    def z_top(y):
+        for (ya, za), (yb, zb) in zip(top, top[1:]):
+            if min(ya, yb) <= y <= max(ya, yb) and ya != yb:
+                return za + (zb - za) * (y - ya) / (yb - ya)
+        return min(top, key=lambda p: abs(p[0] - y))[1]      # past the clipped ends
+
+    def part(a, b, z0):          # wall between y a..b (a < b), z0 up to the shell underside
+        pts = [(b, z_top(b))] + [p for p in top if a < p[0] < b] + [(a, z_top(a))]
+        K.face("lo", "cf_cedar", [(x, a, z0), (x, b, z0)] + [(x, y, z) for y, z in pts], (side, 0, 0))
     with K.tinted(CEDAR_END):
-        K.face("lo", "cf_cedar", [(x, y_s, DECK), (x, y_n, DECK)] + [(x, y, z) for y, z in top], (side, 0, 0))
+        if door:
+            part(y_s, door[0], DECK)
+            part(door[1], y_n, DECK)
+            part(door[0], door[1], door[2])
+        else:
+            part(y_s, y_n, DECK)
     for o in openings:
         opening(K, x, side, *o)
 
@@ -264,20 +286,36 @@ def skylights(K):
                                            (x1, yb, z_at(x1, yb) + .08), (x1, ya, z_at(x1, ya) + .08)], (0, 0, 1))
 
 
+# Doors [seen: S pair in the 2011 rendering (position approximate), W door in the 2014 SW photo and
+# Street View, E door in the 2011 elevation photos; leaf widths and looks inferred]. No OSM entrance
+# node on the house (the one 16 m away is a private staircase): positions come from the photo notes.
+S_DOOR, S_DOOR_TOP = (0.05, 1.9), DECK + 2.2    # door pair on SOUTH segment 1 (u range, head)
+
+
+def entrance(K, w, u0, u1, z, head, **kw):
+    """Glazed door(s) in the board / cedar walls, recessed 12 cm; sill 2 cm over the deck [photo notes]."""
+    ak.entrance(K, w, u0, u1, z=z, head=head, top=head, glass="cf_glass_clear", frame="cf_mullion_silver",
+                wall=("cf_concrete_board", BOARDS), stone=("cf_concrete_board", DECK_COL), recess=0.12, **kw)
+
+
 def south_wall(K):
     """Weathered vertical boards (plan polyline) with the glass door pair and two windows (2011
     rendering + 2011/2014 photos; positions approximate). Top follows the sloping eave."""
-    ops = {1: [(0.05, 0.95, DECK + 0.02, DECK + 2.2, "cf_glass_clear"), (1.0, 1.9, DECK + 0.02, DECK + 2.2, "cf_glass_clear")],  # sill above the deck
-           2: [(0.15, 1.05, DECK + 0.9, DECK + 2.2), (1.3, 2.2, DECK + 0.9, DECK + 2.2)]}
+    ops = {2: [(0.15, 1.05, DECK + 0.9, DECK + 2.2), (1.3, 2.2, DECK + 0.9, DECK + 2.2)]}
     for i, w in enumerate(ak.walls(SOUTH)[:-1]):
         x0, x1 = SOUTH[i][0], SOUTH[i + 1][0]
         t0, t1 = z_eave(x0) - 0.05, z_eave(x1) - 0.05
         zm = min(t0, t1)
         with K.tinted(BOARDS):
-            ak.punched(K, w, DECK, zm, "cf_concrete_board", ops.get(i, []), "cf_glass_dark", depth=0.12,
-                       frame="cf_mullion_silver")
+            cuts = [(0.0, w.L, DECK)]
+            if i == 1:                   # hole for the door pair: boards only above it
+                cuts = [(0.0, S_DOOR[0], DECK), (S_DOOR[0], S_DOOR[1], S_DOOR_TOP), (S_DOOR[1], w.L, DECK)]
+            for a, b, z0 in cuts:
+                ak.punched(K, w, z0, zm, "cf_concrete_board", ops.get(i, []), "cf_glass_dark", depth=0.12,
+                           frame="cf_mullion_silver", u0=a, u1=b)
             K.face("lo", "cf_concrete_board", [w.p(0, 0, zm), w.p(w.L, 0, zm), w.p(w.L, 0, t1), w.p(0, 0, t0)],
                    (*w.n, 0))
+    entrance(K, ak.walls(SOUTH)[1], *S_DOOR, DECK + 0.02, S_DOOR_TOP, doors=2, leaf=0.8)
     # wing walls: back faces of the south wall west of / east of the recessed end walls
     with K.tinted(CEDAR_END):
         for xa, xb in ((SOUTH[0][0], WALL_W), (WALL_E, SOUTH[-1][0])):
@@ -288,15 +326,18 @@ def south_wall(K):
 
 def ends(K):
     # west: door in the recess, weathered cedar box with a high window and the grey service panels
-    end_wall(K, WALL_W, -1, y_wall(WALL_W), interp(WALL_W, NX, NY), [(-3.95, -2.95, DECK, DECK + 2.1, "cf_glass_clear")])
+    yw_s, yw_n = y_wall(WALL_W), interp(WALL_W, NX, NY)
+    end_wall(K, WALL_W, -1, yw_s, yw_n, [], door=(-3.95, -2.95, DECK + 2.1))
+    entrance(K, ak.Wall((WALL_W, yw_n), (WALL_W, yw_s)), yw_n + 2.95, yw_n + 3.95, DECK + 0.02, DECK + 2.1, doors=1, leaf=0.8)
     cuboid(K, "lo", "cf_cedar", -5.5, WALL_W, -2.45, -0.42, DECK, 3.6, skip=("+x", "-z"))
     cuboid(K, "md", "cf_metal_white", -5.53, WALL_W, -2.48, -0.39, 3.6, 3.7, skip=("+x",))
     opening(K, -5.5, -1, -2.08, -0.78, DECK + 1.65, DECK + 2.2, "cf_glass_dark")
     cuboid(K, "hi", "cf_mullion_silver", -5.62, -5.5, -1.4, -0.9, 1.65, 2.35, skip=("+x",))      # panel
     cuboid(K, "hi", "cf_mullion_silver", -5.6, -5.5, -0.75, -0.5, 1.6, 2.0, skip=("+x",))        # meter
     # east (2011 elevation photo): tall narrow window mid-box, square window north of it, door south of it
-    end_wall(K, WALL_E, 1, y_wall(WALL_E), interp(WALL_E, NX, NY),
-             [(-4.35, -3.4, DECK, DECK + 2.1, "cf_glass_clear"), (0.3, 1.0, DECK + 1.2, DECK + 1.9, "cf_glass_dark")])
+    ye_s, ye_n = y_wall(WALL_E), interp(WALL_E, NX, NY)
+    end_wall(K, WALL_E, 1, ye_s, ye_n, [(0.3, 1.0, DECK + 1.2, DECK + 1.9, "cf_glass_dark")], door=(-4.4, -3.4, DECK + 2.1))
+    entrance(K, ak.Wall((WALL_E, ye_s), (WALL_E, ye_n)), -4.4 - ye_s, -3.4 - ye_s, DECK + 0.02, DECK + 2.1, doors=1, leaf=0.8)
     cuboid(K, "lo", "cf_cedar", WALL_E, 6.05, -3.05, -0.5, DECK, 3.45, skip=("-x", "-z"))
     cuboid(K, "md", "cf_metal_white", WALL_E, 6.08, -3.08, -0.47, 3.45, 3.55, skip=("-x",))
     opening(K, 6.05, 1, -1.94, -1.66, DECK + 0.05, DECK + 2.05, "cf_glass_dark")

@@ -105,6 +105,27 @@ STONE_T = (0.62, 0.56, 0.5)      # brown-grey split-face stone [seen]
 LIGHT = (0.9, 0.9, 0.88)         # light panels of the overhang [seen SV east]
 
 
+# Entrances (OSM nodes in data/osm_paths.json, within ~3 m of the plan walls; no photo shows a door):
+#  ent_NW: F01 vestibule NW front, OSM node (-24.8, -3.2) {entrance: yes} [position inferred: the node
+#          sits on the core line, the vestibule front is the only F01 wall facing out; look inferred]:
+#          2 leaves + sidelights, transom, silver frames, cream piers.
+#  ent_SE: east glass stair SE face, OSM node (22.8, 4.8) {permissive, hinged, level 0} [look inferred]:
+#          2 leaves + sidelights, black frames, stone returns.
+#  ent_NE: NE F01 bump NW face, OSM node (15.3, 18.4) {permissive, hinged, level 0} [look inferred]:
+#          single leaf, stone surround.
+# Other OSM nodes within 60 m belong to CHE/CHC/CHF.
+_VW = ak.walls(R([(-25.65, 9.3), (-21.1, 9.3), (-21.1, 12.3), (-25.65, 12.3)]))[2]
+_ST = W((20.1, -7.1), (24.66, -7.1))
+_NB = ak.walls(R([(19.9, 7.65), (24.3, 7.65), (24.3, 8.9), (19.9, 8.9)]))[2]
+
+
+def eye(w, u, out, du, z=1.7):
+    return ((w.p(u + du, out, z), w.p(u, 0, 1.6), 24.0), (1024, 640))
+
+
+CAMERAS |= {"ent_NW": eye(_VW, 2.275, 10.0, -2.0), "ent_SE": eye(_ST, 2.28, 10.0, 2.0),
+            "ent_NE": eye(_NB, 2.4, 8.0, 2.0)}
+
 HALVES = sorted(ZF[1:6] + [z + ST / 2 for z in ZF[:6]])   # transoms: floors and mid-storeys
 
 
@@ -145,14 +166,19 @@ def stone_wall(K, w, z0, z1, u0=0.0, u1=None):
         w.quad(K, "lo", STONE, u0, w.L if u1 is None else u1, z0, z1)
 
 
-def glazed(K, w, z0, z1, frame, jamb, mat, tint, transoms, mullion=1.3):
-    """Full-height glazed stair: curtain between solid jambs, solid band above and below."""
+def glazed(K, w, z0, z1, frame, jamb, mat, tint, transoms, mullion=1.3, door=None):
+    """Full-height glazed stair: curtain between solid jambs, solid band above and below.
+    door: opening top; the curtain starts there and entrance() fills 0..door between the jambs."""
+    zc = z0 if door is None else door
     with K.tinted(tint):
         w.quad(K, "lo", mat, 0, jamb, BELOW, TOP)
         w.quad(K, "lo", mat, w.L - jamb, w.L, BELOW, TOP)
         w.quad(K, "lo", mat, jamb, w.L - jamb, BELOW, z0)
         w.quad(K, "lo", mat, jamb, w.L - jamb, z1, TOP)
-    ak.curtain(K, w, z0, z1, GLASS, frame, jamb, w.L - jamb, mullion=mullion, transoms=within(transoms, z0, z1))
+    ak.curtain(K, w, zc, z1, GLASS, frame, jamb, w.L - jamb, mullion=mullion, transoms=within(transoms, zc, z1))
+    if door is not None:
+        ak.entrance(K, w, jamb, w.L - jamb, doors=2, head=2.4, top=door, recess=0.3, glass=GLASS, frame=frame,
+                    wall=(STONE, STONE_T), stone=(STONE, STONE_T))
 
 
 def build():
@@ -180,11 +206,15 @@ def build():
     vw[3].quad(K, "lo", CREAM, 0, vw[3].L, BELOW, 4.0)
     vw[2].quad(K, "lo", CREAM, 0, vw[2].L, BELOW, 0.0)
     vw[2].quad(K, "lo", CREAM, 0, vw[2].L, 3.3, 4.0)
-    ak.curtain(K, vw[2], 0.0, 3.3, GLASS, SILVER, mullion=1.5, transoms=[2.6])
+    with K.tinted(PIER):                                        # piers either side of the entrance hole
+        vw[2].quad(K, "lo", CREAM, 0, 0.35, 0.0, 3.3)
+        vw[2].quad(K, "lo", CREAM, vw[2].L - 0.35, vw[2].L, 0.0, 3.3)
+    ak.entrance(K, vw[2], 0.35, vw[2].L - 0.35, doors=2, head=2.4, top=3.3, recess=0.3, glass=GLASS,
+                frame=SILVER, wall=(CREAM, PIER), stone=(CREAM, PIER))
     ak.parapet(K, vest, 3.7, 0.3, CREAM, CREAM, GRAVEL)
 
     # East glass stair on the SE face (black frames) between stone jambs [seen ref1, SV].
-    glazed(K, W((U_E, V_STAIR), E_SE), 0.0, 25.4, BLACK, 0.5, STONE, STONE_T, halves, 1.15)
+    glazed(K, W((U_E, V_STAIR), E_SE), 0.0, 25.4, BLACK, 0.5, STONE, STONE_T, halves, 1.15, door=3.0)
     ov_s = (e_at(V_P1S), V_P1S)
     stone_wall(K, W(E_SE, ov_s), BELOW, TOP)                    # east face of the stair [seen SV]
     stone_wall(K, W(ov_s, E_NE), BELOW, OVER_Z0 + 0.3)          # behind CHC (hidden)
@@ -228,8 +258,17 @@ def build():
         sw.box(K, "hi", CREAM, u - 0.12, u + 0.12, ROOF + 0.44, ROOF + 0.52, -1.4, 0, back=True)
     # NE F01 bump on the east core [plan F01].
     nb = R([(U_CORE_W + 0.1, V_CORE_N), (E_NE[0], V_CORE_N), (E_NE[0], 8.9), (U_CORE_W + 0.1, 8.9)])
-    for w in ak.walls(nb)[1:]:
-        stone_wall(K, w, BELOW, 4.2)
+    for i, w in enumerate(ak.walls(nb)[1:]):
+        if i != 1:
+            stone_wall(K, w, BELOW, 4.2)
+            continue
+        a, b = 1.1, 2.7                                         # entrance hole in the NW face
+        stone_wall(K, w, BELOW, 4.2, 0, a)
+        stone_wall(K, w, BELOW, 4.2, b, w.L)
+        stone_wall(K, w, BELOW, 0.0, a, b)
+        stone_wall(K, w, 2.5, 4.2, a, b)
+        ak.entrance(K, w, a, b, doors=1, head=2.3, top=2.5, recess=0.2, glass=GLASS, frame=BLACK,
+                    wall=(STONE, STONE_T), stone=(STONE, STONE_T))
     K.poly("lo", GRAVEL, nb, 4.2)
     return K
 

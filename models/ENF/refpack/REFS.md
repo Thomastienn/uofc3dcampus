@@ -62,3 +62,15 @@ the old photo fit (parapet 14.0): visible in cmp_ref1; LiDAR trusted. vo_top aga
 (renders/view_only/cmp_vo_top.jpg): footprint, P1 boxes and units match once the lean is allowed for.
 
 E face school name re-checked 2026-12-03 (Google Street View, view only): uppercase SCHULICH over School of Engineering in warm grey; the round gear logo to its right is not drawn. https://www.google.com/maps/@51.07946,-114.1317293,1118a,15y,263h,112t
+
+## Entrances
+
+| Entrance | Position | Look |
+|---|---|---|
+| W loading door, y -9.3..-5.5, grade -3.4 | [seen] ENE ref1 / ref4; OSM service node (-25.1, -7.0) | [inferred] 3.6 m double panelled overhead-door leaves, 4.3 m, flat precast canopy 0.5 m out [seen ref4] |
+| W man door, y -3.0 | [seen] ref4; OSM has no node | [inferred] single glazed bronze steel door, 2.2 m, small canopy |
+| W bump end stair exit, (-26.8, 0.2) | [seen] OSM entrance=staircase; position of the door on the face [inferred] | [inferred] single glazed door at yard grade |
+| E bump end stair exit, (30.8, 0.1) | [seen] OSM entrance=staircase | [inferred] single glazed door at lawn grade, no steps |
+| OSM service node (-5.4, 15.7) | 5 m N of ENF, on ENE's S block | not modelled (ENE's) |
+
+W cameras ent_W* are rendered with `MK_GROUND=-4.55` (yard below the lawn ground). `renders/cmp_ent_Wload.jpg`: after (left) | before (right).

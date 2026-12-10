@@ -75,10 +75,16 @@ def bays(lo, hi, piers, margin=0.4):
     return [(s + margin, e - margin) for s, e in zip(edges[::2], edges[1::2]) if e - s > 2 * margin + 0.5]
 
 
-def facade(K, w, spans, rows, extra=(), u0=0.0, u1=None):
+def facade(K, w, spans, rows, extra=(), u0=0.0, u1=None, z0=ZB, z1=ZC):
     """Strip windows in every span x row plus extra openings, recessed 0.35 m; mullions ~1.2 m (hi)."""
-    ops = [(s, e, z0, z1) for z0, z1 in rows for s, e in spans] + list(extra)
-    ak.punched(K, w, ZB, ZC, CREAM, ops, GLASS, depth=0.35, mullion=1.2, frame=FRAME, u0=u0, u1=u1, mtag="hi")
+    ops = [(s, e, a, b) for a, b in rows for s, e in spans] + list(extra)
+    ak.punched(K, w, z0, z1, CREAM, ops, GLASS, depth=0.35, mullion=1.2, frame=FRAME, u0=u0, u1=u1, mtag="hi")
+
+
+def entrance(K, w, u0, u1, **kw):
+    """Glazed double door, sidelights, recess 0.35 m in the facade's own materials."""
+    ak.entrance(K, w, u0, u1, doors=2, glass=GLASS, frame=FRAME, wall=CREAM, stone=(CREAM, (0.7, 0.7, 0.7)),
+                recess=0.35, **kw)
 
 
 def build():
@@ -93,7 +99,16 @@ def build():
     # long faces: SE (w0, runs a = -AR..AR) and NW (w6, a = AR..-AR); towers cover the ends.
     # SE B1 row only on the downhill SW half (grade rises 3 m to the E corner) [lidar]
     se = [(s + AR, e + AR) for s, e in bays(-tw, tw, P_LONG)]
-    facade(K, w[0], se, ROWS, extra=[(s, e, *B1ROW) for s, e in se if s < AR + 5], u0=AR - tw, u1=AR + tw)
+    # SE B1 entrance [OSM node a -23.9, plan frame; level 0]: replaces the B1 window of the first bay
+    # (u 6.45..12.1), floor at the local grade -2.8 [lidar, interpolated]; look [inferred]
+    h0, h1, zf = se[0][0], se[0][1], -2.8
+    facade(K, w[0], se, ROWS, u0=AR - tw, u1=AR + tw, z0=0.0)
+    b1 = [(s, e, *B1ROW) for s, e in se[1:] if s < AR + 5]
+    facade(K, w[0], [], [], b1, u0=h1, u1=AR + tw, z1=0.0)
+    facade(K, w[0], [], [], u0=AR - tw, u1=h0, z1=0.0)
+    facade(K, w[0], [], [], u0=h0, u1=h1, z1=zf)
+    facade(K, w[0], [], [], u0=h0, u1=h1, z0=-0.6, z1=0.0)
+    entrance(K, w[0], h0, h1, z=zf, at=AR - 23.9, head=-0.65, top=-0.6)
     facade(K, w[6], [(AR - e, AR - s) for s, e in bays(-tw, tw, P_LONG)], ROWS, u0=AR - tw, u1=AR + tw)
     ak.piers(K, w[0], [p + AR for p in P_LONG], PW, ZB, ZPIER, PD, CREAM, tag="lo")
     ak.piers(K, w[6], [AR - p for p in P_LONG], PW, ZB, ZPIER, PD, CREAM, tag="lo")
@@ -105,12 +120,18 @@ def build():
     # recessed corner bays (7.8 m visible up to the tower): one wide window per floor [Street View]
     vis = 27.8 - BR
     win, far = [(1.6, vis - 1.0)], [(B - 27.8 + 1.0, B - BR - 1.6)]
-    door = (1.6, vis - 1.0, 0.0, 3.15)               # NE entrance in the N bay, glazed [Street View]
     facade(K, w[1], far, ROWS, u0=B - 27.8)
-    facade(K, w[5], win, ROWS[1:], extra=[door], u1=vis)
+    # NE entrance [OSM node at u 2.8 on this face, level 1; glazed bay seen in Street View, low res]:
+    # double door + sidelights under the transom, hole u 1.6..6.8 x 0..3.15 under the old canopy
+    d0, d1 = 1.6, vis - 1.0
+    facade(K, w[5], win, ROWS[1:], u1=vis, z0=3.15)
+    facade(K, w[5], [], [], u0=0.0, u1=d0, z1=3.15)
+    facade(K, w[5], [], [], u0=d1, u1=vis, z1=3.15)
+    facade(K, w[5], [], [], u0=d0, u1=d1, z1=0.0)
+    entrance(K, w[5], d0, d1, z=0.0, at=3.0, head=2.4, top=3.15,
+             canopy=dict(out=1.4, z=3.6, thick=0.45, u=(0.6, vis), mat=CREAM))
     facade(K, w[7], far, six, u0=B - 27.8)
     facade(K, w[11], win, six, u1=vis)
-    ak.canopy(K, w[5], 0.6, vis, 3.6, 1.4, CREAM, thick=0.45)
     for i in (2, 4, 8, 10):                           # short blank returns at the steps
         w[i].quad(K, "lo", CREAM, 0, w[i].L, ZB, ZC)
     ak.parapet(K, body, ZR, ZC - ZR, CREAM, CREAM, PAVERS, t=0.35)
@@ -164,6 +185,9 @@ CAMERAS["ref1_qyd_aerial"] = (_pull_in(mk.fit_camera(
     [(*_W, ZT), (*_N, ZT), (*_E, ZT), (*_S, ZC), (*_S, -3.3), (*_W, -3.1), (*_E, -0.4)],
     [(55, 75), (157, 50), (238, 102), (128, 123), (133, 177), (60, 125), (230, 148)],
     (300, 200), guess=((-600, -1600, 1100), (0, 0, 0), 400))), (300, 200))
+# entrance review cameras (eye level, 12 m out); ent_NE doubles as the before/after pair, ent_SE sits at B1 grade
+CAMERAS["ent_NE"] = (((*xy(AR + 12.0, BR + 0.5), 1.7), (*xy(AR, BR + 3.0), 1.8), 24.0), (1024, 640))
+CAMERAS["ent_SE"] = (((*xy(-26.0, -B - 12.0), -1.1), (*xy(-23.9, -B), -1.9), 24.0), (1024, 640))
 # view only: Street View Jul 2026 (UC Geospatial pano on Campus Drive, NE face); ground +0.75
 VIEWS["sv_ne1"] = ak.sv_cam(69.4, 35.8, 3.4, 240.4, 6, 90, (1280, 800))  # fitted: 6 pier tops + 2 rows, rms ~2 px
 VIEWS["vo_top"] = (((2.0, 0.0, 700.0), (2.0, 0.01, 0.0), 36.0 * 700 / 110.0), (768, 768))

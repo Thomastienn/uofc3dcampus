@@ -72,6 +72,13 @@ def W(a, b):
     return ak.Wall(P(a), P(b))
 
 
+# Gym hall NW face doors [seen sv_nwhall 2026, positions along the wall inferred; no OSM entrance nodes
+# on KNB: the two Collegiate Blvd nodes lie on STR_LINK_KNB]. ent_* cameras look at them from the NW lot.
+_H = ak.Wall(P((-1.0, 24.3)), P((-70.7, 24.3)))
+CAMERAS |= {f"ent_hall{-d:.0f}": ((_H.p(-1.0 - d + 2.0, 11.0, 1.7), _H.p(-1.0 - d, 0, 1.6), 24.0), (1024, 640))
+            for d in (-24.0, -38.0, -60.0)}
+
+
 def recess(K, w, ua, ub, zr, d, col=6.0, pier=0.6):
     """Ground storey glazed `d` m behind the wall plane under the floor above: corner piers,
     returns, soffit, glass (lo), mullions (md) and columns (hi)."""
@@ -103,9 +110,14 @@ def ribbons(K, w, ua, ub, z0, z1, bands, margin=0.8):
 def hallwall(K, w, ua, ub, z0, z1, doors=()):
     """Blank light-grey precast with panel-joint pilasters every 9 m; optional doors from the ground."""
     with K.tinted(HALL_TINT):
-        if doors:
-            ak.punched(K, w, z0, z1, CREAM, [(u - 1.0, u + 1.0, 0.0, 2.5) for u in doors], GLASS,
-                       mullion=1.0, frame=MULL, u0=ua, u1=ub)
+        if doors:                               # glazed pairs by ak.entrance, the facade left empty over each hole
+            edges = [ua] + [x for u in sorted(doors) for x in (u - 1.1, u + 1.1)] + [ub]
+            for a, b in zip(edges[::2], edges[1::2]):
+                w.quad(K, "lo", CREAM, a, b, z0, z1)
+            for u in doors:
+                w.quad(K, "lo", CREAM, u - 1.1, u + 1.1, 3.0, z1)
+                ak.entrance(K, w, u - 1.1, u + 1.1, head=2.4, top=3.0, recess=0.3, glass=GLASS, frame=MULL,
+                            wall=CREAM, stone=CREAM)
         else:
             w.quad(K, "lo", CREAM, ua, ub, z0, z1)
         us = [ua + 4.5 + 9.0 * i for i in range(max(0, int((ub - ua - 6.5) // 9.0) + 1))]

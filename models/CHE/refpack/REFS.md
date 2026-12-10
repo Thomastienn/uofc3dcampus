@@ -53,6 +53,10 @@ Marks: [seen] in a photo or Street View, [plan] floor plans, [lidar] NRCan HRDEM
 - Bridge [seen sv6, sv3]: cream concrete lower and upper fascias, glass ribbon with dark mullions,
   brown ribbed soffit, square cream columns (positions [inferred] from sv3b and sv6).
 
+## Entrances
+- `ent_S`: S end under the bridge landing, 2 leaves, dark frames, 5 steps down 0.9 m, 3 handrails. Position and recess [seen sv3b] (old model's opening, widened to 2.2 m for ak.entrance); leaf count, steps and rails [inferred]. No OSM node within 30 m of it.
+- OSM `entrance=yes` nodes at (-25.8, 10.7) and (-22.0, 4.8) sit on the RT link's cut edge (RT side), (-11.3, 23.6) on the CHF party wall, (15.0, -2.1) beyond the NE wall in CHD: none modelled here [inferred to belong to RT/CHF/CHD].
+
 ## Known gaps
 - Window size and the window-bay/blank-bay assignment (flat vs angled) are estimated from oblique
   panos; the real sawtooth is a plan simplification.

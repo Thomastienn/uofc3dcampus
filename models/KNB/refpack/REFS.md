@@ -78,3 +78,12 @@ found no other free photo of KNB.
 - Monitor side walls are plain precast [inferred]: clerestory glazing could exist.
 - Roof units on the hall and N wing are approximate in size [sat].
 - Storey heights inside the hall/SE blocks are [inferred] from the roof levels.
+
+## Entrances
+
+No OSM entrance node lies on the KNB footprint: the two nodes on Collegiate Blvd at the SE section NE face
+(61.3, 10.7) and (66.2, 2.9), wheelchair=limited, addr 376, sit 6.5 m off it on `STR_LINK_KNB`. The three
+gym hall NW doors (u -24, -38, -60 on the base wall) were hand-made punched openings; they are now
+`ak.entrance` glazed pairs with transom, recess 0.3. Door presence [seen sv_nwhall 2026]; positions and
+leaf layout [inferred]. The N wing sport-medicine entrance box and any N/E wing doors: not seen, not modelled.
+Cameras `ent_hall24`, `ent_hall38`, `ent_hall60`.

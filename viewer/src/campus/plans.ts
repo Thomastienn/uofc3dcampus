@@ -11,6 +11,7 @@ import type { BuiltFloor } from "./scene";
 const OVERLAY_PX = phone ? 2048 : 4096;
 // raster-only floors in the campus view: 39 of them at 1024 px is ~170 MB of GPU memory, ~43 MB at 512
 const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
+const TILE = 1024; // px: the overlay uploads in pieces this size, one a frame
 
 type FloorPrims = Pick<Floor, "primitives" | "clips">;
 const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
@@ -38,8 +39,41 @@ export function floorPlans({ renderer, redraw }: Stage) {
     return m;
   }
 
-  let overlay: THREE.Mesh | null = null;
+  /** Floor f's vector plan as TILE-px planes, uploaded one a frame: one 64 MB upload stalled the frame a floor showed in. */
+  async function tiled(f: BuiltFloor) {
+    const c = await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), g = new THREE.Group();
+    const [x0, y0, x1, y1] = f.region, kx = (x1 - x0) / c.width, ky = (y1 - y0) / c.height;
+    for (let y = 0; y < c.height; y += TILE) for (let x = 0; x < c.width; x += TILE) {
+      await new Promise(requestAnimationFrame);
+      const t = document.createElement("canvas");
+      t.width = Math.min(TILE, c.width - x);
+      t.height = Math.min(TILE, c.height - y);
+      t.getContext("2d")!.drawImage(c, x, y, t.width, t.height, 0, 0, t.width, t.height);
+      const m = rasterPlane(t, f.x, [x0 + x * kx, y0 + y * ky, x0 + (x + t.width) * kx, y0 + (y + t.height) * ky], 0.12);
+      renderer.initTexture((m.material as THREE.MeshBasicMaterial).map!);
+      g.add(m);
+    }
+    c.width = c.height = 0;
+    return g;
+  }
+  const dispose = (g: THREE.Object3D) =>
+    g.traverse((m) => m instanceof THREE.Mesh && ((m.material as THREE.MeshBasicMaterial).map?.dispose(), m.material.dispose(), m.geometry.dispose()));
+
+  let overlay: THREE.Group | null = null;
   let token = 0;
+  /** Plans drawn ahead (a route's next floor) by floor id: one at most, besides the shown one. */
+  const ready = new Map<string, Promise<THREE.Group>>();
+
+  /** Draw floor f's plan now, for a draw() soon; null drops the one drawn ahead. */
+  function prepare(f: BuiltFloor | null) {
+    let p = f && ready.get(f.id);
+    if (p) return p;
+    for (const q of ready.values()) q.then(dispose, () => {});
+    ready.clear();
+    // a failed fetch reaches draw()'s caller; drawn ahead and never shown, it is not an error
+    if (f) ready.set(f.id, (p = tiled(f))), p.catch(() => {});
+    return p;
+  }
 
   return {
     /** Load a raster-only floor's image into its group fg. */
@@ -49,19 +83,18 @@ export function floorPlans({ renderer, redraw }: Stage) {
     clear() {
       ++token;
       overlay?.removeFromParent();
-      if (overlay) {
-        (overlay.material as THREE.MeshBasicMaterial).map?.dispose();
-        overlay.geometry.dispose();
-      }
+      if (overlay) dispose(overlay);
       overlay = null;
     },
-    /** Render floor f's vector plan over it; false when clear() came first. */
+    prepare,
+    /** Render floor f's vector plan over it (the one drawn ahead, if it is f's); false when clear() came first. */
     async draw(f: BuiltFloor) {
-      const t = token;
-      const m = rasterPlane(await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), f.x, f.region, 0.12);
-      if (t !== token) return (m.geometry.dispose(), false);
-      overlay = m;
-      f.group.add(m);
+      const t = token, p = prepare(f)!;
+      ready.delete(f.id);
+      const g = await p;
+      if (t !== token) return (dispose(g), false);
+      overlay = g;
+      f.group.add(g);
       redraw();
       return true;
     },

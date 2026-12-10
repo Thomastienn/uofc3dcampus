@@ -67,3 +67,15 @@ a camera built from its URL heading, so it was used by eye only.
   modelled.
 - The top-down Eevee render shows a dark band over the N end of the roof; the roof face's vertex
   colour is uniform, so it is a render (shadow) artefact, not geometry.
+
+## Entrances (ak.entrance)
+
+- WSW bay 4 and bay 17 (OSM entrance nodes at model -35.3,18.1 and -3.5,-37.2) [seen: door bays in
+  sv_w, sv_sw; positions from OSM]. One glazed double door with sidelights and a transom, recessed
+  0.5 m, thin flat white canopy 2.4 m out, curtain glazing above [seen]. Leaf width, recess, opener
+  post [inferred].
+- ENE bay 3 (OSM node 36.0,-14.7) [seen sv_e, plan notch]: 2.6 m deep porch [plan], same door pair,
+  4 steps down to grade (-0.66 m) [lidar], rails [inferred], no canopy.
+- Not modelled: OSM nodes at (10.1, 40.3) (bridge link, inside) and (40.7, -38.6) (exit 9 m off the
+  SSE end, outside the footprint).
+- No web search: refs/ has no exterior photo; cmp is before | after (`renders/ent_WSW_N_before_after.jpg`).

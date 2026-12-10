@@ -74,3 +74,22 @@ was found (Commons, Flickr, KartaView, UCalgary pages, CANA, architectuul search
 - Rooftop unit positions and sizes beyond the larger ones the LiDAR shows.
 - The vo_sv_nw camera does not line up well (pano position uncertain); used for materials only.
 - Split-face block is `cf_sandstone` tinted (no split-face block in the library).
+
+## Entrances (OSM nodes on the footprint; position [seen in OSM], look [inferred]: no eye-level photo of the doors)
+
+All dark-framed blue glass doors with transom, 0.3 m recess, door floor = `grade()` at the wall. No
+canopy, steps or ramp known. The render ground is flat at the old z 0, so doors on the raised N and E
+sides float in the `ent_*` renders; in the viewer they sit on the terrain.
+
+| ent_ cam | OSM node (model x, y) | Tags | Model |
+|---|---|---|---|
+| ent_n | (-31.6, 8.1) | entrance=main, door=hinged, level 1, access=permissive | N face of the 1967 block, pair of doors, opener post |
+| ent_s | (-11.6, -23.5) | entrance=main, door=hinged, level 0 | S face, w_s2, pair of doors |
+| ent_sw | none (portal [seen sv_s1] between the tall piers) | - | doors added under the first transom of the glazed portal |
+| ent_lobby | (4.4, -18.1) | entrance=yes | hall-wing lobby S, single door |
+| ent_lobby2 | (16.1, -16.3) | entrance=yes | hall-wing lobby S, E return, single door |
+| ent_ne | (45.8, 25.5) | entrance=yes, level 0 | hall-wing lobby NE, single door |
+
+Not modelled: (-31.7, -45.8) entrance=shop (MSC side), (-59.4, -36.7), (-69, -40.5), (-83.4, -9.1)
+(MSC / far W, beyond 8 m of this footprint), private/service nodes (-14.7, -54.6), (-47.6, -56.5),
+and (46.4, 42.9) (13 m off the footprint).

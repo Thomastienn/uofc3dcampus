@@ -83,3 +83,9 @@ coping, sills), `cf_glass_dark` (windows, entrance), `cf_trim_white` (window tra
 - NW end, E face and SE end not seen in any photo: windows, doors and fins there are inferred.
 - Floor 02 height and window sill/head heights eyeballed from oblique photos (+-0.3 m).
 - Panel joints (horizontal lines on the aggregate panels) not modelled.
+
+## Entrances
+OSM `entrance=yes` nodes (data/osm_paths.json, ODbL), modelled with `ak.entrance`; no photo shows a door, so looks are [inferred].
+- `ent_NW`: NW end, node (-14.2, 28.1), 0.4 m from the wall at u 4.6 (office bay 1). Position [OSM]; 2 leaves + sidelights, dark frames [inferred]. Replaces the earlier inferred exit door at u 10.8.
+- `ent_W`: junction recess back wall (corridor 111Z), node (-7.4, -4.2) at the wall midpoint. Position [OSM, plan]; glazed pair under a dark canopy [inferred].
+- Not modelled: (-49.8, -29.1) `entrance=main` (>30 m off the footprint), (13.3, -1.0) and (17.6, 1.3) `access=private`, (7.5, -38.3), (11.3, -44.2), (21.9, -25.4) off the footprint (CHE/CHG side).

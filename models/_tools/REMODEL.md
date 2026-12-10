@@ -95,7 +95,9 @@ lowest above-ground storey (main entrance). lat/lon to model frame:
 People find a building by its doors, so every public entrance is modelled, always with
 `ak.entrance` (no hand-made doors).
 
-- **Where**: OSM entrance nodes on or near the footprint (Overpass:
+- **Where**: `python3 models/_tools/osm_doors.py <CODE>` lists the local OSM entrance nodes in the model
+  frame, snapped to the nearest footprint edge (edge index, u). For node ids, ask Overpass:
+  OSM entrance nodes on or near the footprint (Overpass:
   `way(<osm id>);node(w)[entrance];out;` plus `node(around:30,<lat>,<lon>)[entrance];out;`), then
   doors seen in photos. Name each node id in the docstring; mark position and look [seen]/[inferred].
 - **Look**: match eye-level refs (Street View, Apple Look Around, UCalgary and Wikimedia photos):

@@ -99,6 +99,23 @@ def footprint():
     return E
 
 
+def south_entrance(K, w):
+    """S entrance under the bridge landing [position and recess seen sv3b, from the old model's 1.8 m
+    opening; no OSM node within 30 m]. Look [inferred]: 2 dark-framed leaves, floor 01 (z 0) over a 0.9 m
+    drop to the S lawn, 5 concrete steps and 3 handrails; the landing above is the canopy."""
+    a, b = 1.4, 3.6
+    for u0, u1, z0, z1 in ((0, a, Z_BASE, TOP), (b, w.L, Z_BASE, TOP), (a, b, Z_BASE, 0.0), (a, b, 2.3, TOP)):
+        w.quad(K, "lo", "cf_stucco", u0, u1, z0, z1)
+    ak.entrance(K, w, a, b, doors=2, head=2.2, top=2.3, recess=0.6, glass="cf_glass_clear",
+                frame="cf_mullion_black", wall="cf_stucco", stone="cf_precast_cream",
+                steps=dict(ground=-0.9, n=5, run=0.3, landing=1.2, u=(a - 0.2, b + 0.2), rails=[a - 0.1, 2.5, b + 0.1]))
+
+
+_RING = [P(a, o) for (a, o), _ in footprint()]
+_DOOR = ak.walls(_RING)[[k for _, k in footprint()].index("door")]
+CAMERAS["ent_S"] = ((_DOOR.p(4.5, 9.0, 1.0), _DOOR.p(2.5, 0, 0.8), 24.0), (1024, 640))
+
+
 def build():
     K = ak.Kit()
     K.tint["cf_stucco"] = (1.0, 0.97, 0.87)        # pale yellow pebble-dash panels [seen sv1]
@@ -112,8 +129,8 @@ def build():
             ak.punched(K, w, Z_BASE, TOP, "cf_stucco", ops, "cf_glass_clear", depth=0.12, sill="cf_trim_white")
             for u0, u1, z0, z1 in ops:                                    # white transom [seen sv1]
                 w.box(K, "hi", "cf_trim_white", u0, u1, z1 - 0.62, z1 - 0.56, -0.12, -0.07)
-        elif kind == "door":                                             # S entrance under the landing [seen sv3b]
-            ak.punched(K, w, Z_BASE, TOP, "cf_stucco", [(1.6, 3.4, -0.9, 2.3)], "cf_glass_clear", depth=0.6)
+        elif kind == "door":                                             # S entrance under the landing
+            south_entrance(K, w)
         elif kind == "step":
             w.quad(K, "lo", "cf_trim_white", 0, w.L, Z_BASE, TOP)
         elif kind == "grille":                                           # dark mesh screens [seen sv6]

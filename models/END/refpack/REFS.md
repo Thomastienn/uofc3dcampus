@@ -79,3 +79,12 @@ render ground to the N grade so B1 shows).
 - Library ribbed metal runs vertical: the W face uses blue-tinted cf_metal_silver plus geometric
   horizontal ribs (hi only).
 - Window heights, the S face and the E face are [inferred].
+
+## Entrances
+
+| Entrance | Position | Look |
+|---|---|---|
+| W, B1 grade, y -2.9 (u 15.9..18.5 on the W wall) | [seen] OSM node (-13.4, -2.9), entrance=yes, no other tags; S of CCIT's link | [inferred] glazed double door with sidelights and a 0.5 m transom, 0.2 m recess, white frame, floor at the W grade (-3.28) |
+| S side node (-0.2, -13.1) | OSM entrance=yes, access=permissive | not modelled: 4.6 m S of END's S wall, on ENE's N wing |
+
+No eye-level photo of END exists in refs/ or view_only, so no web search was spent. `renders/cmp_ent_W.jpg`: after (left) | before (right).

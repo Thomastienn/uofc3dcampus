@@ -53,6 +53,17 @@ RING = [A, B, (-10.35, -0.86), (-9.33, -2.12), (-8.71, -1.76), (-6.35, -5.88), (
         (9.48, -4.18), (0.43, 12.35)]
 AX, AV = (0.4887, -0.8724), (0.8724, 0.4887)          # along the bar (NW->SE), across it (W->E)
 
+# Entrances (OSM nodes in data/osm_paths.json, entrance=yes, no door tags):
+#  ent_NW: NW end, node (-14.2, 28.1) 0.4 m from the wall at u 4.6 [OSM position]; office bay 1. Look [inferred]:
+#          2 leaves + sidelights, dark frames, 0.25 m recess. Replaces the inferred exit door at u 10.8.
+#  ent_W: junction recess back wall, node (-7.4, -4.2) at the wall midpoint [OSM position]; corridor 111Z
+#          glazed pair under a dark canopy [plan, inferred look].
+# Not modelled: (-49.8, -29.1) entrance=main is >30 m from this footprint; (13.3, -1.0) and (17.6, 1.3) are
+# access=private; (7.5, -38.3), (11.3, -44.2), (21.9, -25.4) lie off the footprint (CHE/CHG side).
+_W = ak.walls(mk.ring(RING))
+CAMERAS |= {"ent_NW": ((_W[0].p(5.5, 9.0, 1.7), _W[0].p(4.6, 0, 1.4), 24.0), (1024, 640)),
+            "ent_W": ((_W[4].p(3.5, 8.0, 1.7), _W[4].p(2.4, 0, 1.4), 24.0), (1024, 640))}
+
 Z0 = -0.3            # plinth below the walk (ground +-0.1 m around the building) [lidar]
 Z2 = 4.3             # floor 02 [inferred]
 ROOF = 8.7           # roof membrane, DSM peak 8.9 m above datum, floor 01 ~0.15 m over it [lidar]
@@ -65,16 +76,31 @@ def bays(L, n):
     return [(L * i / n, L * (i + 1) / n) for i in range(n)]
 
 
-def win_wall(K, w, ops, pil=None):
+def win_wall(K, w, ops, pil=None, hole=None):
     """Punched precast wall with white-framed windows; lo gets one flat window per opening
-    (local stand-in: the kit's lo band would read as a ribbon window). pil = pilaster u's."""
+    (local stand-in: the kit's lo band would read as a ribbon window). pil = pilaster u's.
+    hole = (u0, u1, top): left empty from the plinth to `top` for ak.entrance (ops above it are kept)."""
     before = {k: len(v) for k, v in K.parts.items() if k[0] == "lo_only"}
-    ak.punched(K, w, Z0, TOP, "cf_aggregate", ops, "cf_glass_dark", depth=0.2, frame="cf_trim_white",
-               sill="cf_precast_cream")
+    kw = dict(depth=0.2, frame="cf_trim_white", sill="cf_precast_cream")
+    if hole is None:
+        ak.punched(K, w, Z0, TOP, "cf_aggregate", ops, "cf_glass_dark", **kw)
+    else:
+        a, b, top = hole
+        ak.punched(K, w, Z0, TOP, "cf_aggregate", [o for o in ops if o[1] <= a], "cf_glass_dark", u0=0, u1=a, **kw)
+        ak.punched(K, w, Z0, TOP, "cf_aggregate", [o for o in ops if o[0] >= b], "cf_glass_dark", u0=b, u1=w.L, **kw)
+        ak.punched(K, w, top, TOP, "cf_aggregate", [o for o in ops if a <= o[0] and o[1] <= b], "cf_glass_dark",
+                   u0=a, u1=b, **kw)
+        w.quad(K, "md", "cf_aggregate", a, b, Z0, 0.0)
     for k in [k for k in K.parts if k[0] == "lo_only"]:
         del K.parts[k][before.get(k, 0):]
         del K.cols[k][before.get(k, 0):]
-    w.quad(K, "lo_only", "cf_aggregate", 0, w.L, Z0, TOP)
+    if hole is None:
+        w.quad(K, "lo_only", "cf_aggregate", 0, w.L, Z0, TOP)
+    else:
+        w.quad(K, "lo_only", "cf_aggregate", 0, a, Z0, TOP)
+        w.quad(K, "lo_only", "cf_aggregate", b, w.L, Z0, TOP)
+        w.quad(K, "lo_only", "cf_aggregate", a, b, top, TOP)
+        w.quad(K, "lo_only", "cf_aggregate", a, b, Z0, 0.0)
     for o in ops:
         w.quad(K, "lo_only", o[4] if len(o) > 4 else "cf_glass_dark", o[0], o[1], o[2], o[3], o=0.02)
         if len(o) == 4:                                  # transom a third down from the head
@@ -84,12 +110,12 @@ def win_wall(K, w, ops, pil=None):
         ak.piers(K, w, pil, 0.3, Z0, TOP - 0.12, 0.25, "cf_precast_cream")
 
 
-def office_face(K, w, n, rows, skip=(), extra=()):
+def office_face(K, w, n, rows, skip=(), extra=(), hole=None):
     """n pilaster bays, a 1.2 m window centred in each bay per row (z0, z1), minus `skip` (bay, row)."""
     ops = [((a + b) / 2 - 0.6, (a + b) / 2 + 0.6, *r) for i, (a, b) in enumerate(bays(w.L, n))
            for j, r in enumerate(rows) if (i, j) not in skip] + list(extra)
     pil = [0.15] + [w.L * i / n for i in range(1, n)] + [w.L - 0.15]
-    win_wall(K, w, ops, pil)
+    win_wall(K, w, ops, pil, hole)
 
 
 def fins(K, w, pitch):
@@ -114,15 +140,18 @@ def build():
     K.tint["cf_precast_cream"] = (0.97, 0.95, 0.9)
     ring = mk.ring(RING)
     w = ak.walls(ring)
-    # NW end (plaza): stair in the W bay, exit door next to it [inferred: plan stair 128Y]
-    office_face(K, w[0], 5, [W01, W02], skip={(2, 0), (3, 0), (4, 0), (4, 1)},
-                extra=[(w[0].L * 0.7 - 0.9, w[0].L * 0.7 + 0.9, 0, 2.7, "cf_trim_dark")])
+    # NW end (plaza): stair in the W bay [inferred: plan stair 128Y]; entrance in bay 1 [OSM node]
+    office_face(K, w[0], 5, [W01, W02], skip={(1, 0), (2, 0), (3, 0), (4, 0), (4, 1)}, hole=(3.4, 5.8, 2.6))
+    ak.entrance(K, w[0], 3.4, 5.8, doors=2, head=2.4, top=2.6, recess=0.25, glass="cf_glass_dark",
+                frame="cf_trim_dark", wall="cf_aggregate", stone="cf_precast_cream")
     office_face(K, w[1], 9, [W02])                       # W office wing: floor 02 only [seen]
     for i in (2, 3, 5, 6):                               # junction recess returns
         w[i].quad(K, "lo", "cf_aggregate", 0, w[i].L, Z0, TOP)
     # recess back wall: glazed entrance off corridor 111Z, window above [plan, inferred]
-    win_wall(K, w[4], [(0.9, 3.85, 0, 2.7, "cf_glass_dark"), (1.8, 3.0, *W02)])
-    ak.canopy(K, w[4], 0.05, w[4].L - 0.05, 3.1, 0.6, "cf_trim_dark")
+    win_wall(K, w[4], [(1.8, 3.0, *W02)], hole=(0.9, 3.85, 2.7))
+    ak.entrance(K, w[4], 0.9, 3.85, doors=2, head=2.4, top=2.7, recess=0.25, glass="cf_glass_dark",
+                frame="cf_trim_dark", wall="cf_aggregate", stone="cf_precast_cream",
+                canopy=dict(out=0.6, z=3.1, thick=0.2, u=(0.05, w[4].L - 0.05), mat="cf_trim_dark"))
     fins(K, w[7], 2.5)                                   # W hall face [seen ref1]
     for i in (8, 9, 10, 12):                             # SE end against CHE, E face at the CHG link
         w[i].quad(K, "lo", "cf_aggregate", 0, w[i].L, Z0, TOP)

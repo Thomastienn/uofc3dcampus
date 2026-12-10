@@ -36,8 +36,7 @@ ROOFG, SKY, MECH = "cf_roof_grey", "cf_glass_skylight", "cf_rooftop_mech"
 LO_MERGE = {ROOFG: PRE, MECH: PRE, SKY: GLASS, FRAME: GLASS}
 SALMON = (1.0, 0.9, 0.97)                          # buff brick toward the salmon-pink seen [SV, hero]
 WIN, PITCH = 1.9, 2.95                             # brick windows: 8 per row on the 23.7 m SW end [hero]
-ENTRY = (12.0, 16.5)                               # SW 2-storey glazed entrance, u on the S edge [hero]
-ENTRY_Z = -1.6                                     # its sill: court ground at the doors -1.8..-1.5 [lidar]
+ENTRY_Z = -1.6                                     # SW/W entrance floors: court ground at the doors -1.8..-1.5 [lidar]
 
 # Bar frame: A = S corner, AB the SE face (116 m), AD the SW end (23.7 m) [plan F04].
 A, B, C, D = (-30.7, -52.2), (52.7, 28.4), (36.1, 45.3), (-47.4, -35.2)
@@ -87,9 +86,43 @@ def free_spans(w, rings, tol=0.8, step=0.25):
     return [(a, b) for a, b in spans if b - a > 0.5]
 
 
+# Entrances: wall start vertex (OSM ring) -> opening u0..u1, floor z, ak.entrance kwargs; `glaze` = top of a
+# curtain-wall run over the doors (the 2-storey SW front). Floors: SW/W on the court [lidar]; NE and NW notch at
+# floor 01 [inferred]. Door positions: SW main [seen hero, SV 2014]; the other three OSM nodes (REFS.md).
+ENT = {
+    (-43.0, -39.3): dict(u=(12.0, 16.5), z=ENTRY_Z, doors=4, head=2.4, top=3.4, recess=0.3, glaze=POD - 1.2),
+    (-49.4, -8.8): dict(u=(1.45, 3.7), z=ENTRY_Z, doors=2, head=2.4, top=3.0, recess=0.3),
+    (46.2, 35.6): dict(u=(0.3, 2.6), z=0.0, doors=2, head=2.4, top=3.0, recess=0.3),
+    (-0.6, 10.1): dict(u=(0.1, 2.3), z=0.0, doors=2, leaf=0.9, head=2.3, top=2.7, recess=0.25),
+}
+
+
+def ent_for(w):
+    p = w.p(0, 0, 0)
+    return next((e for k, e in ENT.items() if abs(p[0] - k[0]) + abs(p[1] - k[1]) < 0.15), None)
+
+
+def punch(K, w, z0, z1, mat, ops, e, **kw):
+    """ak.punched over wall w, leaving the entrance hole e (if any) empty for ak.entrance."""
+    if e is None:
+        return ak.punched(K, w, z0, z1, mat, ops, GLASS, **kw)
+    a, b = e["u"]
+    for lo, hi in ((0.0, a), (b, w.L)):
+        if hi - lo > 0.05:
+            ak.punched(K, w, z0, z1, mat, [o for o in ops if lo - 1e-6 <= o[0] and o[1] <= hi + 1e-6], GLASS,
+                       u0=lo, u1=hi, **kw)
+    z, top, gl = e["z"], e["top"], e.get("glaze")
+    ak.entrance(K, w, a, b, z=z, glass=GLASS, frame=FRAME, wall=mat, stone=(PRE, (0.8, 0.8, 0.8)),
+                **{k: v for k, v in e.items() if k in ("doors", "leaf", "head", "top", "recess")})
+    w.quad(K, "lo", mat, a, b, z0, z)
+    if gl:
+        ak.curtain(K, w, top, gl, GLASS, FRAME, a, b, mullion=1.5)
+    w.quad(K, "lo", mat, a, b, gl or top, z1)
+
+
 def brick_wall(K, w, z0, z1, floors):
     ops = [(a, b, f + 0.9, f + 3.1) for f in floors for a, b in ak.spaced(w.L, WIN, PITCH, 0.5)]
-    ak.punched(K, w, z0, z1, BRICK, ops, GLASS, depth=0.15)
+    punch(K, w, z0, z1, BRICK, ops, ent_for(w), depth=0.15)
 
 
 def parapet(K, w, z, spans):
@@ -107,9 +140,7 @@ def podium(K, fp, uppers):
         if sum(b - a for a, b in spans) < 0.5 * w.L:
             # light precast base under the flush 4-storey walls: big recessed windows, 2 rows [seen SV SE, hero]
             ops = [(a, b, f + 0.8, f + 3.6) for a, b in ak.spaced(w.L, 2.6, 3.2, 0.6) for f in (0.0, F2)]
-            if abs(w.p(0, 0, 0)[0] + 43.0) + abs(w.p(0, 0, 0)[1] + 39.3) < 2.0 and w.L > ENTRY[1]:
-                ops = [o for o in ops if o[1] < ENTRY[0] - 0.3 or o[0] > ENTRY[1] + 0.3] + [(*ENTRY, ENTRY_Z, POD - 1.2)]
-            ak.punched(K, w, ZB, POD, PRE, ops, GLASS, depth=0.3, mullion=1.3, frame=FRAME)
+            punch(K, w, ZB, POD, PRE, ops, ent_for(w), depth=0.3, mullion=1.3, frame=FRAME)
         else:                       # free-standing podium under a terrace: brick, punched [seen SV NW, hero right]
             brick_wall(K, w, ZB, POD, (0.0, F2))
         parapet(K, w, POD, spans)
@@ -143,6 +174,36 @@ def skylights(K):
     # round rooftop units on the SW half [ref1, lidar 21.3-22.0]
     ak.cylinder(K, P(65, 12.5), 1.8, BAR_SW, 22.0 - Z0, MECH, MECH, n=10, tag="md")
     ak.cylinder(K, P(57, 7.7), 1.2, BAR_SW, 21.3 - Z0, MECH, MECH, n=8, tag="md")
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u; z over the entrance floor."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+def _wall(k):
+    fp = mk.ring(O["osm_footprint"])
+    return next(w for w in ak.walls(fp) if ent_for(w) is ENT[k])
+
+
+_EC = {"ent_SW": ((-43.0, -39.3), 14.25, 11.0, 2.0, ENTRY_Z + 1.7, ENTRY_Z + 1.5),
+       "ent_W": ((-49.4, -8.8), 2.6, 8.0, 1.5, ENTRY_Z + 1.7, ENTRY_Z + 1.5),
+       "ent_NE": ((46.2, 35.6), 1.45, 9.0, 2.0, 1.7, 1.5),
+       "ent_NW": ((-0.6, 10.1), 1.2, 2.6, 1.5, 1.7, 1.5)}
+CAMERAS |= {n: eye(_wall(k), u, o, du, z, tz) for n, (k, u, o, du, z, tz) in _EC.items()}
+
+_render_setup = mk.render_setup
+
+
+def render_setup(*a, **kw):
+    """shortcut: the SW/W doors stand on the sunken court; lower the render ground there (MK_CAMS runs only)."""
+    objs = _render_setup(*a, **kw)
+    if set(os.environ.get("MK_CAMS", "-").split(",")) <= {"ent_SW", "ent_W"}:
+        objs[0].location.z = -1.9
+    return objs
+
+
+mk.render_setup = render_setup
 
 
 def build():

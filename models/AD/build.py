@@ -72,6 +72,23 @@ PANEL = (0.74, 0.81, 0.83)       # pale blue-grey spandrel panels [seen]
 DARK = (0.32, 0.33, 0.35)        # dark fascia / frames on mullion silver
 BAY_W, DEPTH = 2.5, 0.2
 
+# Doors: OSM entrance nodes (no ids in data/osm_paths.json) at model (-35.3, 18.1) WSW bay 4, (-3.5, -37.2)
+# WSW bay 17 and (36.0, -14.7) ENE bay 3, each on the wall [seen: bays in sv_w/sv_e; leaf count and
+# look inferred]. Nodes at (10.1, 40.3) (bridge link) and (40.7, -38.6) (exit, 9 m off the SSE end) not modelled.
+# ak.entrance extras per face (index into the wall list). WSW: flush glazed pair under a thin canopy
+# [seen sv_w; recess inferred]. ENE: 2.6 m deep porch [plan notch] with steps down to grade
+# (ground -0.66 [lidar]), no canopy (the upper glazing overhangs it) [seen sv_e, steps inferred].
+ENTRANCE = {1: lambda a, b: dict(recess=0.5, canopy=dict(out=2.4, z=3.3, thick=0.35, u=(a - 0.8, b + 0.8),
+                                                         mat="cf_metal_white"), opener=(b - 0.3, 0.8)),
+            3: lambda a, b: dict(recess=2.6, steps=dict(ground=-0.66, n=4, run=0.33, landing=0.3, u=(a + 0.3, b - 0.3),
+                                                        rails=[a + 0.35, b - 0.35]))}
+
+# Entrance review cameras, eye level (1.7 m, 12 m out); ent_WSW_N is also the before/after pair.
+_WL = ak.walls(WALL)
+CAMERAS |= {"ent_WSW_N": ((_WL[1].p(15.5, 12.0, 1.7), _WL[1].p(18.5, 0, 1.8), 24.0), (1024, 640)),
+            "ent_WSW_S": ((_WL[1].p(75.7, 12.0, 1.7), _WL[1].p(78.7, 0, 1.8), 24.0), (1024, 640)),
+            "ent_ENE": ((_WL[3].p(10.9, 12.0, 1.7), _WL[3].p(13.9, 0, 1.8), 24.0), (1024, 640))}
+
 
 def uv(u, v):
     """Point at u along the building axis and v across it."""
@@ -105,8 +122,9 @@ def flat(K, w, z0, z1, mat, rects):
         u = 0.0
         for r in sorted(r for r in rects if r[2] <= za and r[3] >= zb):
             w.quad(K, "lo_only", mat, u, r[0], za, zb)
-            with K.tinted(r[5]):
-                w.quad(K, "lo_only", r[4], r[0], r[1], za, zb)
+            if r[4]:                             # None = entrance hole, ak.entrance fills it
+                with K.tinted(r[5]):
+                    w.quad(K, "lo_only", r[4], r[0], r[1], za, zb)
             u = r[1]
         w.quad(K, "lo_only", mat, u, w.L, za, zb)
 
@@ -127,31 +145,44 @@ def windows(K, w, u0, u1, rows, panes, lo):
                 w.box(K, "hi", "cf_mullion_silver", uc - 0.03, uc + 0.03, za + 0.06, zb - 0.06, o, o + 0.06)
 
 
-def facade(K, w, bays, plinth_gaps=()):
+DOOR_TOP = 2.95                  # entrance opening top = canopy underside (CANOPY - 0.35)
+
+
+def facade(K, w, bays, plinth_gaps=(), doors=None):
     """Cream precast wall with recessed bays (u0, u1, kind): 'win' two window rows over panels,
-    'tall' two-storey glass, 'door' entrance with curtain glazing over a canopy."""
-    ops, lo = [], []
+    'tall' two-storey glass, 'door' entrance bay (hole 0..DOOR_TOP for ak.entrance, curtain glazing
+    above the canopy). doors: {bay start u: ak.entrance kwargs} (recess, canopy, steps, ...)."""
+    ops, lo, holes = [], [], []
     for u0, u1, kind in bays:
         if kind == "door":
-            ops.append((u0, u1, 0.0, WALL_TOP, "cf_glass_dark"))
-            lo.append((u0, u1, 0.0, WALL_TOP, "cf_glass_dark", (1, 1, 1)))
+            holes.append((u0, u1))
+            lo.append((u0, u1, 0.0, DOOR_TOP, None, (1, 1, 1)))
+            lo.append((u0, u1, CANOPY, WALL_TOP, "cf_glass_dark", (1, 1, 1)))
             o = -DEPTH
             with K.tinted((0.95, 0.95, 0.95)):
                 for i in range(1, 4):            # curtain grid above the canopy [seen sv_w]
                     uc = u0 + i * (u1 - u0) / 4
-                    w.box(K, "hi", "cf_mullion_silver", uc - 0.04, uc + 0.04, 0.0, WALL_TOP, o, o + 0.08)
-                for z in (2.4, CANOPY + 0.4, 4.5, 5.4, 6.3, HEAD2):
+                    w.box(K, "hi", "cf_mullion_silver", uc - 0.04, uc + 0.04, CANOPY + 0.01, WALL_TOP, o, o + 0.08)
+                for z in (CANOPY + 0.4, 4.5, 5.4, 6.3, HEAD2):
                     w.box(K, "hi", "cf_mullion_silver", u0, u1, z - 0.04, z + 0.04, o, o + 0.06)
-            with K.tinted((0.97, 0.97, 0.95)):
-                ak.canopy(K, w, u0 - 0.8, u1 + 0.8, CANOPY, 2.4, "cf_metal_white", thick=0.35)
             continue
         ops.append((u0, u1, SILL, WALL_TOP, "cf_metal_white"))
-        rows = [(SILL + 0.05, HEAD2)] if kind == "tall" else [(SILL + 0.05, HEAD1), (SILL2, HEAD2)]
+        rows = [(SILL + 0.05, HEAD1), (SILL2, HEAD2)] if kind != "tall" else [(SILL + 0.05, HEAD2)]
         sub = []
         windows(K, w, u0 + 0.08, u1 - 0.08, rows, max(2, round((u1 - u0) / 1.3)), sub)
         lo += split_panel(u0, u1, sub)
-    md_only(K, ak.punched, w, BASE, WALL_TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH,
-            recolor={("md", "cf_metal_white"): PANEL})      # recess back panels only, not the soffit
+    rec = {("md", "cf_metal_white"): PANEL}      # recess back panels only, not the soffit
+    cuts = [0.0, *(x for h in holes for x in h), w.L]
+    for a, b in zip(cuts[::2], cuts[1::2]):      # wall between the entrance bays
+        md_only(K, ak.punched, w, BASE, WALL_TOP, "cf_precast_cream", [o for o in ops if a <= o[0] and o[1] <= b],
+                "cf_glass_dark", depth=DEPTH, u0=a, u1=b, recolor=rec)
+    for a, b in holes:                           # plinth wall below the floor, band over the doors, glazing above
+        md_only(K, ak.punched, w, BASE, 0.0, "cf_precast_cream", [], "cf_glass_dark", u0=a, u1=b)
+        md_only(K, ak.punched, w, DOOR_TOP, WALL_TOP, "cf_precast_cream", [(a, b, CANOPY, WALL_TOP, "cf_glass_dark")],
+                "cf_glass_dark", depth=DEPTH, u0=a, u1=b)
+        ak.entrance(K, w, a, b, z=0.0, doors=2, leaf=0.95, head=2.4, top=DOOR_TOP, glass="cf_glass_dark",
+                    frame="cf_mullion_silver", wall="cf_precast_cream", stone=("cf_precast_cream", (0.75, 0.75, 0.75)),
+                    **doors[a])
     flat(K, w, BASE, WALL_TOP, "cf_precast_cream", lo)
     u = 0.0                                      # plinth band between entrances [seen sv_e]
     with K.tinted((0.78, 0.74, 0.7)):
@@ -176,15 +207,16 @@ def build():
     for i, doors, tall in ((1, (4, 17), (16,)), (3, (3,), (4,))):
         w = wl[i]
         P = w.L / 20
-        bays, gaps = [], []
+        bays, gaps, kw = [], [], {}
         for k in range(1, 20):
             uc = k * P
             if k in doors:
                 bays.append((uc - 2.0, uc + 2.0, "door"))
                 gaps.append((uc - 2.0, uc + 2.0))
+                kw[uc - 2.0] = ENTRANCE[i](uc - 2.0, uc + 2.0)
             else:
                 bays.append((uc - BAY_W / 2, uc + BAY_W / 2, "tall" if k in tall else "win"))
-        facade(K, w, bays, gaps)
+        facade(K, w, bays, gaps, kw)
     # end faces: blank 8 m corners, four ribbon-window bays between thin piers [seen sv_n; SSE inferred]
     for i in (0, 2):
         w = wl[i]

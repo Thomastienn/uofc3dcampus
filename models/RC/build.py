@@ -107,14 +107,48 @@ def shared(w, name):
     return best
 
 
-def door(K, w, u, width, g, canopy=True):
-    """Glazed double door standing just proud of the wall, frame bars, optional flat canopy."""
-    w.box(K, "lo", GLASS, u, u + width, g, g + 2.5, 0.0, 0.03)
-    for uc in (u, u + width / 2 - 0.04, u + width - 0.08):
-        w.box(K, "hi", FRAME, uc, uc + 0.08, g, g + 2.5, 0.03, 0.08)
-    w.box(K, "hi", FRAME, u, u + width, g + 2.42, g + 2.5, 0.03, 0.08)
-    if canopy:
-        ak.canopy(K, w, u - 0.6, u + width + 0.6, g + 3.1, 1.6, TRIM, thick=0.25)
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+# Entrances: (zone, wall index) -> opening u0..u1 and ak.entrance kwargs. The facade leaves the hole empty.
+EWALL = ak.Wall((31.4, -0.08), (30.93, 2.99))                           # E end of the link: 3 collinear OSM edges
+ENT = {
+    # main, short ENE wall beside the octagon [OSM node 'main' at its S end; plan marker]; canopy [inferred]
+    ("MAIN", 16): dict(u=(0.3, 2.5), doors=2, head=2.3, top=2.7, recess=0.3,
+                       canopy=dict(out=1.6, z=3.1, thick=0.25, mat=TRIM)),
+    # W entrance in the pavilion/wing link notch [plan marker; no OSM node; look inferred]
+    ("LINK", 3): dict(u=(0.5, 2.8), doors=2, head=2.3, top=2.6, recess=0.3),
+    # E entrance at the end of the NE link [OSM node, double door level 0]; three steps down to grade [inferred]
+    ("NELOW", 5): dict(u=(0.4, 2.7), doors=2, head=2.3, top=2.6, recess=0.3,
+                       steps=dict(ground=-0.44, n=3, run=0.3, landing=1.1)),
+    # SW service door [inferred]: solid leaves, no transom
+    ("MAIN", 3): dict(u=(3.9, 5.9), doors=2, leaf=0.9, head=2.3, top=2.4, recess=0.12, glass=(TRIM, (0.55, 0.57, 0.6))),
+}
+EWALL_SKIP = {("NELOW", 6), ("NELOW", 7)}
+_M = ak.walls(ZONES["MAIN"]["ring"])
+CAMERAS |= {
+    "ent_NE": eye(_M[16], 1.4, 9.0, 2.5, tz=1.5),
+    "ent_W": eye(ak.walls(ZONES["LINK"]["ring"])[3], 1.65, 1.0, 3.0, tz=1.4),
+    "ent_E": eye(EWALL, 1.55, 9.0, 2.0, tz=1.4),
+    "ent_SWsvc": eye(_M[3], 4.9, 8.0, 2.0),
+}
+
+
+def entrance_wall(K, w, g, zb, top, openings, e):
+    """Facade with a hole u0..u1 for ak.entrance: tan base and panels either side (windows kept), wall over it."""
+    u0, u1 = e["u"]
+    kw = {k: v for k, v in e.items() if k != "u"}
+    if "canopy" in kw:
+        kw["canopy"] = dict(kw["canopy"], u=(max(u0 - 0.5, 0.0), min(u1 + 0.5, w.L)))
+    ak.entrance(K, w, u0, u1, z=0.0, glass=kw.pop("glass", GLASS), frame=FRAME, wall=WALL, stone=(BASE, TAN), **kw)
+    w.quad(K, "lo", WALL, u0, u1, e["top"], top)
+    w.quad(K, "lo", WALL, u0, u1, zb, 0.0)
+    for lo, hi in ((0.0, u0), (u1, w.L)):
+        sub = ak.Wall(w.p(lo, 0, 0)[:2], w.p(hi, 0, 0)[:2])
+        ops = [(o[0] - lo, o[1] - lo, *o[2:]) for o in openings if o[0] >= lo - 1e-6 and o[1] <= hi + 1e-6]
+        facade(K, sub, g, zb, top, ops)
 
 
 def facade(K, w, g, zb, z1, openings=()):
@@ -182,7 +216,7 @@ def openings_for(name, w, g):
 
 
 def zone(K, name, Z):
-    for w in ak.walls(Z["ring"]):
+    for i, w in enumerate(ak.walls(Z["ring"])):
         other = shared(w, name)
         if other is not None and other["top"] >= Z["top"]:
             continue                                                     # interior: the taller zone draws it
@@ -197,10 +231,17 @@ def zone(K, name, Z):
         if all(ak.on_ring(p, RT_SIDE, 0.05, closed=False) for p in (a, b)):
             w.quad(K, "lo", WALL, 0, w.L, zb, Z["top"])                  # against the Reeve Theatre
             continue
+        if (name, i) in EWALL_SKIP:
+            continue
         if name == "NELOW" and w.n[1] > 0.3:                             # glazed E entrance link [plan: entrance]
             w.quad(K, "lo", WALL, 0, w.L, zb, g)
             ak.curtain(K, w, g, Z["roof"], GLASS, FRAME, mullion=1.5, transoms=[g + 2.5])
             w.quad(K, "lo", WALL, 0, w.L, Z["roof"], Z["top"])
+            continue
+        if (name, i) in ENT:
+            if name == "NELOW":
+                w, g = EWALL, grade(31.2, 1.5)
+            entrance_wall(K, w, g, zb, Z["top"], openings_for(name, w, g), ENT[(name, i)])
             continue
         facade(K, w, g, zb, Z["top"], openings_for(name, w, g))
     if Z["roof"] is not None:
@@ -267,11 +308,6 @@ def build():
     hall(K)
     wing(K)
     roof_details(K)
-    # entrances [plan: entrance markers on the UCalgary campus map]
-    main = ak.walls(ZONES["MAIN"]["ring"])
-    door(K, main[16], 0.4, 2.0, grade(9.3, 16.8))                        # NE main entrance beside the octagon
-    door(K, main[3], 4.0, 1.8, grade(-15, -35), canopy=False)            # SW service door [inferred]
-    door(K, ak.walls(ZONES["LINK"]["ring"])[3], 0.65, 2.0, grade(-25.2, 6.8), canopy=False)   # W entrance
     return K
 
 

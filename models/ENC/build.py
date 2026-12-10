@@ -21,7 +21,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no free-licence photo of ENC exists (refs/SOURCES.md)
-CAMERAS = {}
+CAMERAS = {"ent_E": ((( 33.0, 0.8, -2.4), (20.2, 0.8, -3.0), 24.0), (1024, 640))}   # eye level (grade -4.1 + 1.7)
 # Street View photo spheres (UC Geospatial, Jul 2026; view only): ak.sv_cam from the pano URLs,
 # z = LiDAR ground at the pano - 6.2 (F01) + 2.5.
 VIEWS = {
@@ -191,11 +191,22 @@ def dock(K):
 
 
 def east(K):
-    """Glazed E entrance: two storeys of curtain wall, glass cube with doors [seen SV E]."""
+    """Glazed E entrance: two storeys of curtain wall, glass cube with doors [seen SV E]. Entrance at
+    the E face u 1.4..5.4 (y -1.1..2.9) [position: OSM node (20.2, 0.8) entrance=yes access=permissive]:
+    4 leaves of 0.9 m with sidelights and a transom, 0.3 m recess, dark frames [inferred], no steps."""
     w = ak.walls(E_STRIP)
-    for i in (1, 2, 3, 4, 5):
-        cwall(K, w[i], G_S, EAST + 0.5, pitch=1.5, frame="cf_trim_dark", bands=[(-0.5, 0.3), (EAST - 0.2, EAST + 0.5)])
-    w[3].box(K, "hi", "cf_trim_dark", 1.4, 5.4, -2.0, -1.85, 0, 0.3)               # door head
+    kw = dict(pitch=1.5, frame="cf_trim_dark")
+    bands = [(-0.5, 0.3), (EAST - 0.2, EAST + 0.5)]
+    for i in (1, 2, 4, 5):
+        cwall(K, w[i], G_S, EAST + 0.5, bands=bands, **kw)
+    # E face: facade hole u 1.4..5.4 x -4.1..-1.4 for the entrance (door floor = grade -4.1 [lidar])
+    h0, h1, zf, top = 1.4, 5.4, -4.1, 2.7
+    cwall(K, w[3], G_S, EAST + 0.5, 0, h0, bands=bands, **kw)
+    cwall(K, w[3], G_S, EAST + 0.5, h1, w[3].L, bands=bands, **kw)
+    cwall(K, w[3], zf + top, EAST + 0.5, h0, h1, bands=bands, **kw)
+    w[3].quad(K, "lo", "cf_concrete_grey", h0, h1, G_S, zf)                       # sill under the doors
+    ak.entrance(K, w[3], h0, h1, z=zf, doors=4, leaf=0.9, head=2.1, top=top, recess=0.3, glass=GLASS,
+                frame="cf_trim_dark", wall="cf_trim_dark", stone="cf_concrete_grey")
     w[7].quad(K, "lo", "cf_concrete_grey", 0, w[7].L, MID, EAST + 0.5)             # above the middle roof
     ak.parapet(K, E_STRIP, EAST, 0.5, "cf_concrete_grey", "cf_trim_dark", "cf_roof_white")
 

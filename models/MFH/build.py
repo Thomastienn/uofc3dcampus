@@ -59,6 +59,41 @@ PH = (-23.0, 10.5, 5.0, 4.5, 29.5, 22.9)         # stair penthouse cx, cy, w, d,
 UNITS = [(-18, -6, 2.0, 2.0, 1.2), (1, -17, 2.0, 1.5, 1.0), (4, -7, 1.5, 1.5, 1.0), (19, -22, 2.5, 3.0, 1.2)]
 
 
+# Entrances [OSM nodes near the footprint, tags in refpack/REFS.md; position [seen in OSM], look [inferred]]: wall start -> (u0, u1, floor z,
+# top above floor, ak.entrance kwargs). Positions snapped to the nearest wall [inferred look, no photo].
+ENT = {
+    (47.1, -8.8): (1.58, 3.88, 0.0, 3.0, dict(doors=2, head=2.4, opener=(1.2, 0.9))),     # plaza room E, wheelchair
+    (22.2, -21.9): (3.7, 5.2, 0.0, 3.0, dict(doors=1, head=2.4, opener=(1.1, 0.9))),      # plaza room S, wheelchair
+    (16.2, -11.5): (0.3, 1.64, 3.7, 2.3, dict(doors=1, head=2.0)),                      # plaza level 1, notch facet
+    (-33.7, 9.7): (0.2, 1.5, 2.6, 2.4, dict(doors=1, head=2.1)),                        # NW arc facet, level unknown
+}
+
+
+def key(w):
+    return round(w.a[0], 1), round(w.a[1], 1)
+
+
+def holed(K, w, tag, mat, z0, z1, holes):
+    """Wall quads over u 0..L with the entrance hole (u0, u1, zbottom, ztop) left empty."""
+    (a, b, zb, zt), = holes
+    w.quad(K, tag, mat, 0, a, z0, z1)
+    w.quad(K, tag, mat, b, w.L, z0, z1)
+    w.quad(K, tag, mat, a, b, z0, zb)
+    if zt < z1:
+        w.quad(K, tag, mat, a, b, zt, z1)
+
+
+def entrance(K, w):
+    u0, u1, z, h, kw = ENT[key(w)]
+    ak.entrance(K, w, u0, u1, z=z, top=z + h, glass=GLASS, frame="cf_mullion_black", wall=CREAM,
+                stone="cf_concrete_grey", **kw)
+
+
+def ent_hole(w):
+    u0, u1, z, h, _ = ENT[key(w)]
+    return [(u0, u1, z, z + h)]
+
+
 def ground(p):
     if 15.5 < p[0] < 24 and -12 < p[1] < 17.5:
         return PLAZA_Z
@@ -146,7 +181,11 @@ def f01_wall(K, w, z1, exposed):
         ops = [(a, b, g + 0.4, 5.4) for a, b in cols] if 5.0 - g > 1.2 else []   # short arc facets: one each
         mull = 1.0
     with K.tinted(TAN):
-        windows(K, w, BASE[0], z1, CREAM, ops, mullion=mull)
+        if key(w) in ENT:
+            holed(K, w, "lo", CREAM, BASE[0], z1, ent_hole(w))
+            entrance(K, w)
+        else:
+            windows(K, w, BASE[0], z1, CREAM, ops, mullion=mull)
     if us:
         ak.piers(K, w, us, 1.2, BASE[0], 5.9, 0.4, CREAM)
     for a, b, za, zb in ops:                     # transom
@@ -208,7 +247,11 @@ def plaza(K):
     for w in ak.walls(ring):
         if ak.inside(w.p(w.L / 2, 1.0, 0)[:2], fp):
             continue                              # edges against MFH
-        w.quad(K, "lo", "cf_concrete_grey", 0, w.L, BASE[0], PLAZA_Z)
+        if key(w) in ENT:
+            holed(K, w, "lo", "cf_concrete_grey", BASE[0], PLAZA_Z, ent_hole(w))
+            entrance(K, w)
+        else:
+            w.quad(K, "lo", "cf_concrete_grey", 0, w.L, BASE[0], PLAZA_Z)
         ak.railing(K, [w.p(0, -0.1, 0)[:2], w.p(w.L, -0.1, 0)[:2]], PLAZA_Z, "cf_mullion_black", post=2.0)
     K.poly("lo", "cf_pavement", ring, PLAZA_Z)
     ak.prism(K, ak.circle((32.0, 6.0), 3.0, 16), PLAZA_Z, PLAZA_Z + 0.5, "cf_concrete_grey", "cf_concrete_grey",
@@ -249,7 +292,11 @@ def _aerial_cam():
     return f
 
 
-CAMERAS = {"ref1_aerial": (_aerial_cam(), (480, 300))}
+CAMERAS = {"ref1_aerial": (_aerial_cam(), (480, 300)),
+           "ent_e": (((53.5, -13.5, 1.7), (48.8, -6.6, 1.6), 24.0), (1024, 640)),
+           "ent_s": (((29.0, -31.0, 1.7), (26.0, -22.0, 1.6), 24.0), (1024, 640)),
+           "ent_plaza": (((26.0, -4.0, 5.4), (16.2, -10.0, 5.0), 24.0), (1024, 640)),
+           "ent_nw": (((-41.5, 5.3, 4.3), (-34.2, 9.4, 3.4), 24.0), (1024, 640))}
 # View-only (renders/view_only/): UC Geospatial photo spheres in Google Maps (Jul/Sep 2026), 1280 x 800.
 # Positions moved by eye from the reported pano lat/lon (off by 8-15 m against the model).
 VIEWS = {

@@ -31,7 +31,7 @@ VIEWS = {
     "vo_sv_n_160z": ak.sv_cam(-19.3, 36.4, 2.6 - DZ, 160, 12, 40, (1280, 577)),
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 36.0 * 700 / 90), (768, 768)),
 }
-LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark"}
+LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark", "cf_glass_dark": "cf_metal_dark"}
 
 # -------------------------------------------------------------------- BUILD ----
 # Plan floor 01 outline (data/layout.json placement), 0.5 m plan notches dropped, split by the
@@ -56,13 +56,34 @@ ARC_C, ARC_R = (2.14, 1.28), 19.5  # hall facets: least-squares circle R 18.7, o
 CONC, COPE, ROOF = "cf_concrete_board", "cf_concrete_grey", "cf_roof_grey"
 TONE = (0.95, 0.94, 0.92)          # warm light-grey board-formed concrete [seen]
 
-# Doors: (point on an outer wall, width, height, material).
+# Doors: name, point on an outer wall, opening width, floor z, ak.entrance kwargs. No OSM entrance node
+# lies on or within 30 m of the footprint (nearest public-looking ones belong to TFDL); no photo shows
+# the W/N/S doors, so positions come from the plan [plan] and the W lobby [inferred]; the SE loading door
+# is [seen 2008]. Solid leaves (glass=metal) on the exits; the lobby pair is glazed with a transom.
+_EXIT = dict(doors=2, head=2.3, top=2.4, recess=0.2, glass="cf_metal_dark", frame="cf_metal_dark", stone="cf_concrete_grey")
 DOORS = [
-    ((-9.9, 18.18), 1.8, 2.3, "cf_metal_dark"),     # N arm W face, exit stair 127Y [plan]
-    ((8.4, -16.22), 1.8, 2.3, "cf_metal_dark"),     # S face, exit stair 105Y [plan]
-    ((-16.17, 4.79), 1.8, 2.3, "cf_metal_dark"),    # W lobby face [inferred]
-    ((25.16, -17.63), 2.8, 3.6, "cf_ribbed_dark"),  # SE stage end, loading door [seen 2008]
+    ("N", (-9.9, 18.18), 2.2, 0.0, _EXIT),                  # N arm W face, exit stair 127Y [plan]
+    ("S", (8.4, -16.22), 2.2, 0.0, _EXIT),                  # S face, exit stair 105Y [plan]
+    ("Wlobby", (-16.17, 4.79), 3.4, 0.0,                     # W lobby face [inferred]: glazed pair, transom
+     dict(doors=2, head=2.4, top=3.0, recess=0.3, glass="cf_glass_dark", frame="cf_metal_dark",
+          stone="cf_concrete_grey")),
+    ("SE", (25.16, -17.63), 2.8, -0.4,                       # SE stage end, loading door [seen 2008]
+     dict(doors=1, leaf=2.6, head=3.6, top=3.6, recess=0.1, glass="cf_ribbed_dark", frame="cf_metal_dark",
+          stone="cf_concrete_grey")),
 ]
+
+
+def _door_u(w, pt):
+    if ak.on_ring(pt, [w.a, w.p(w.L, 0, 0)[:2]], 0.1, closed=False):
+        return (pt[0] - w.a[0]) * w.t[0] + (pt[1] - w.a[1]) * w.t[1]
+
+
+for _n, _pt, *_ in DOORS:                                  # eye-level camera per door
+    for _r in (HALL, LOW):
+        for _w in ak.walls(mk.ring(_r)):
+            _u = _door_u(_w, _pt)
+            if _u is not None:
+                CAMERAS.setdefault("ent_" + _n, ((_w.p(_u - (1.5 if _n == "S" else -2), 6.0 if _n == "S" else 9.0, 1.7 - DZ), _w.p(_u, 0, 1.4 - DZ), 24.0), (1024, 640)))
 
 
 def flared(ring, d, cap=2.0):
@@ -83,15 +104,20 @@ def flared(ring, d, cap=2.0):
 
 def outer_wall(K, w, z0, z1):
     """Blank board-formed wall, with any DOORS on it punched in; construction joint at 6 m [seen]."""
-    ops = []
-    for (x, y), wd, h, m in DOORS:
-        if ak.on_ring((x, y), [w.a, w.p(w.L, 0, 0)[:2]], 0.1, closed=False):
-            u = (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
-            ops.append((u - wd / 2, u + wd / 2, z0, h, m))
-    if ops:
-        ak.punched(K, w, z0, z1, CONC, ops, "cf_glass_dark", depth=0.2)
-    else:
-        w.quad(K, "lo", CONC, 0, w.L, z0, z1)
+    holes = []
+    for _n, pt, wd, zf, kw in DOORS:
+        u = _door_u(w, pt)
+        if u is not None:
+            holes.append((u - wd / 2, u + wd / 2, zf, kw))
+    u = 0.0
+    for a, b, zf, kw in holes:                         # wall around each hole, entrance() fills it
+        top = kw["top"]
+        w.quad(K, "lo", CONC, u, a, z0, z1)
+        w.quad(K, "lo", CONC, a, b, z0, zf)
+        w.quad(K, "lo", CONC, a, b, top, z1)
+        ak.entrance(K, w, a, b, z=zf, wall=CONC, **kw)
+        u = b
+    w.quad(K, "lo", CONC, u, w.L, z0, z1)
     if w.L > 2.0:
         ak.band(K, w, 5.95, 6.05, 0.02, CONC, 0.05, w.L - 0.05)
 

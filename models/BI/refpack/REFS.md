@@ -83,6 +83,16 @@ Roof [seen drone, sat]
 
 ## Known gaps
 
-- Ground-level doors other than the NE entrance (S tower door, loading) not modelled.
+- Ground-level doors other than the NE and SE B1 entrances (S tower door, loading) not modelled.
 - B1/B2 below the uphill grade not modelled separately (walls run down to z -3.4 everywhere).
 - Window transoms and spandrel panel joints not modelled.
+
+## Entrances (ak.entrance)
+
+- NE corner bay (OSM node at u 2.8 on that face, level 1) [position from OSM; glazed bay seen in SV,
+  low res]: double glazed door with sidelights and a transom, recessed 0.35 m, concrete canopy 1.4 m
+  out [inferred depth]. Leaf width and frame colour [inferred].
+- SE face, first bay from the S tower (OSM node at plan a -23.9, level 0) [position from OSM, look
+  inferred]: double glazed door in the B1 window bay, floor at the local grade -2.8 [lidar,
+  interpolated]. The render ground sits at -0.02: `ent_SE` is rendered from the .blend with the ground lowered.
+- No web search (two OSM nodes, both placed). cmp: before | after `renders/ent_NE_before_after.jpg`.

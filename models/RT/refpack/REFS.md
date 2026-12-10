@@ -92,3 +92,13 @@ cf_brick_buff (tint 0.6, 0.62, 0.54), cf_ribbed_dark (fascia, facets, canopy), c
 (tan frieze tint, hatches, units), cf_glass_clear, cf_mullion_black, cf_cedar (posts, canopy
 soffit), cf_roof_gravel (base, wing, link), cf_roof_white tinted grey (drum roof, lobby roof).
 lo: glass and mullions onto ribbed_dark, cedar and silver onto brick, gravel onto roof_white.
+
+## Entrances (modelled with `ak.entrance`)
+
+| Entrance | Where | Look | Mark |
+|---|---|---|---|
+| Main, N front | N wall u 3.3-11.0 (model x 3.5 to -4.0), under the cedar-post canopy; no OSM node within 30 m | black-framed storefront, 4 leaves of 0.95 m with sidelights, transom, recessed 0.3 m, concrete threshold | position [seen svn1/svn2/UC hero]; leaf count, recess [inferred] |
+
+Not modelled: OSM entrance nodes (-14.9, 22.9) (NW corner, belongs to the Rozsa Centre party wall, RC models it) and
+(21.1, 27.8), (25.0, 22.0) (ends of the glazed CHE link, CHE's half). The glazed NE corridor has no seen door.
+Cameras: `ent_N` (before/after `renders/ent_N_before_after.jpg`, old punched glass | `ak.entrance`).
