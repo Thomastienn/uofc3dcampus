@@ -71,7 +71,7 @@ export function grass(st: Stage) {
         c *= lifeBase.g / 0.69;
       }
       if (satK > 0.0) {
-        cfSatRaw = texture2D(cfSatMap, satUv).rgb;
+        cfSatRaw = cfSatSample(p, satUv);
         vec3 satC = cfSatSeason(cfSatRaw, lifeGreen);
         #ifdef USE_COLOR
           if (!snowFull) {
@@ -94,7 +94,7 @@ export function grass(st: Stage) {
         vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
         float satK = cfSatEdge(satUv) * cfSatPaved;
         if (satK > 0.0) {
-          vec3 satC = cfSatSeason(texture2D(cfSatMap, satUv).rgb, lifeGreen);
+          vec3 satC = cfSatSeason(cfSatSample(p, satUv), lifeGreen);
           // surveyed paving (pavingKey) gets half opacity so its crisp paver strips stay legible
           float isSurveyed = step(abs(lifeBase.r * 255.0 - 1.0), 0.4) * step(abs(lifeBase.g * 255.0 - 2.0), 0.4);
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * mix(1.0, 0.5, isSurveyed) * lifeGrass);

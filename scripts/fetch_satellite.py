@@ -1,6 +1,7 @@
-"""Fetch Esri World Imagery for the terrain.json window -> data/images/satellite_{hi,md}.webp.
+"""Fetch Esri World Imagery for the terrain.json window -> data/images/satellite_{hi,md}.webp,
+or with `core` for the sharper campus-core overlay -> data/images/satellite_core.webp (High only).
 
-Usage: python3 scripts/fetch_satellite.py
+Usage: python3 scripts/fetch_satellite.py [core]
 
 Imagery credit: Esri, Maxar, Earthstar Geographics, and the GIS User Community (non-commercial personal use).
 Tiles are cached under local/sat_tiles/ (git-excluded) and resampled bilinearly into the exact equirectangular
@@ -34,6 +35,9 @@ MY = RAD * EARTH_R
 ZOOM = 17  # ~0.75 m/px at 51.08 N, matching 4096 px over ~3.1 km
 HI_MAX_PX = 4096
 MD_MAX_PX = 2048
+# Main campus (building centroids + ~100 m), local metres; keep equal to SAT_CORE_RECT in viewer/src/map/ground/satellite.ts
+CORE_RECT = (-850.0, -870.0, 1500.0, 1720.0)  # x_min, z_min, width, height
+CORE_ZOOM = 18  # ~0.38 m/px source for the ~0.42 m/px core texture
 
 
 def to_latlon(x: float, z: float) -> tuple[float, float]:
@@ -92,28 +96,30 @@ def dimensions(w_m: float, h_m: float, max_px: int) -> tuple[int, int]:
     return pw, ph
 
 
-def resample_mosaic(x_min: float, z_min: float, x_max: float, z_max: float, out_w: int, out_h: int) -> Image.Image:
+def resample_mosaic(
+    x_min: float, z_min: float, x_max: float, z_max: float, out_w: int, out_h: int, zoom: int = ZOOM
+) -> Image.Image:
     lat_n, lon_w = to_latlon(x_min, z_min)
     lat_s, lon_e = to_latlon(x_max, z_max)
-    tx0_f, ty0_f = latlon_to_tile_f(lat_n, lon_w, ZOOM)
-    tx1_f, ty1_f = latlon_to_tile_f(lat_s, lon_e, ZOOM)
+    tx0_f, ty0_f = latlon_to_tile_f(lat_n, lon_w, zoom)
+    tx1_f, ty1_f = latlon_to_tile_f(lat_s, lon_e, zoom)
 
     tx_min, tx_max = int(math.floor(tx0_f)), int(math.floor(tx1_f))
     ty_min, ty_max = int(math.floor(ty0_f)), int(math.floor(ty1_f))
     coords = [(x, y) for y in range(ty_min, ty_max + 1) for x in range(tx_min, tx_max + 1)]
-    print(f"Fetching {len(coords)} Esri tiles at z={ZOOM} ({out_w}x{out_h})...", flush=True)
+    print(f"Fetching {len(coords)} Esri tiles at z={zoom} ({out_w}x{out_h})...", flush=True)
 
     mosaic_w = (tx_max - tx_min + 1) * 256
     mosaic_h = (ty_max - ty_min + 1) * 256
     mosaic = np.zeros((mosaic_h, mosaic_w, 3), dtype=np.uint8)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        futs = [pool.submit(fetch_tile, ZOOM, x, y) for x, y in coords]
+        futs = [pool.submit(fetch_tile, zoom, x, y) for x, y in coords]
         for fut in concurrent.futures.as_completed(futs):
             x, y, img = fut.result()
             arr = np.asarray(img, dtype=np.uint8)
             if float(arr.std()) < 1.5:
-                raise RuntimeError(f"Blank/gray tile at {ZOOM}/{x}/{y}")
+                raise RuntimeError(f"Blank/gray tile at {zoom}/{x}/{y}")
             px, py = (x - tx_min) * 256, (y - ty_min) * 256
             mosaic[py : py + 256, px : px + 256] = arr
 
@@ -123,7 +129,7 @@ def resample_mosaic(x_min: float, z_min: float, x_max: float, z_max: float, out_
     lons = LON0 + xs / MX
     lats = LAT0 - zs / MY
 
-    n = 2.0 ** ZOOM
+    n = 2.0 ** zoom
     fx = np.clip(((lons + 180.0) / 360.0 * n - tx_min) * 256.0, 0.0, mosaic_w - 1.001)
     fy = np.clip(((1.0 - np.arcsinh(np.tan(np.radians(lats))) / math.pi) / 2.0 * n - ty_min) * 256.0, 0.0, mosaic_h - 1.001)
 
@@ -143,6 +149,15 @@ def resample_mosaic(x_min: float, z_min: float, x_max: float, z_max: float, out_
     y1_idx = np.array([row_map[int(r)] for r in iy + 1], dtype=np.int32)
     out = np.clip(h_interp[y0_idx] * (1.0 - dy) + h_interp[y1_idx] * dy, 0.0, 255.0).astype(np.uint8)
     return Image.fromarray(out, mode="RGB")
+
+
+def main_core():
+    x_min, z_min, w_m, h_m = CORE_RECT
+    w, h = dimensions(w_m, h_m, HI_MAX_PX)
+    img = resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, w, h, CORE_ZOOM)
+    path = DATA / "images" / "satellite_core.webp"
+    img.save(path, "WEBP", quality=82, method=4)
+    print(f"Wrote {path.name} ({w}x{h}, {path.stat().st_size / 1e6:.2f} MB)")
 
 
 def main():
@@ -168,4 +183,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main_core() if sys.argv[1:] == ["core"] else main()

@@ -17,6 +17,14 @@ export function satelliteUrl(l: Level, enabled: boolean): string | null {
   return null;
 }
 
+/** Main campus [xMin, zMin, width, height] in world metres covered by the sharper core aerial; equals CORE_RECT in scripts/fetch_satellite.py. */
+export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500, 1720];
+
+/** The ~0.4 m/px campus-core aerial drawn over the base one, High only (~3 MB, ~80 MB GPU). */
+export function satelliteCoreUrl(l: Level, enabled: boolean): string | null {
+  return enabled && l === "high" ? "/images/satellite_core.webp" : null;
+}
+
 /** Exact world-space [xMin, zMin, width, height] spanned by terrain.ts mesh(), or a safe unit rect when flat. */
 export function terrainRect(t?: TerrainFile | null): [number, number, number, number] {
   if (!t || t.nx < 2 || t.nz < 2) return [0, 0, 1, 1];
@@ -51,9 +59,19 @@ uniform sampler2D cfSatMap;
 uniform float cfSatOn;
 uniform float cfSatPaved;
 uniform vec4 cfSatBounds;
+uniform sampler2D cfSatCore;
+uniform float cfSatCoreOn;
+uniform vec4 cfSatCoreBounds;
 float cfSatEdge(vec2 uv) {
   return smoothstep(0.0, 0.04, uv.x) * smoothstep(0.0, 0.04, 1.0 - uv.x)
        * smoothstep(0.0, 0.04, uv.y) * smoothstep(0.0, 0.04, 1.0 - uv.y);
+}
+// the base aerial at satUv, with the sharper campus-core aerial faded in over it at world xz p
+vec3 cfSatSample(vec2 p, vec2 satUv) {
+  vec3 c = texture2D(cfSatMap, satUv).rgb;
+  vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  float k = cfSatCoreOn * cfSatEdge(coreUv);
+  return k > 0.0 ? mix(c, texture2D(cfSatCore, coreUv).rgb, k) : c;
 }
 vec3 cfSatSeason(vec3 sat, float green) {
   float gMask = smoothstep(0.006, 0.045, sat.g - max(sat.r, sat.b));
@@ -71,64 +89,76 @@ export const satUniforms = {
   cfSatOn: { value: 0 },
   cfSatPaved: { value: SAT_PAVED_OPACITY },
   cfSatBounds: { value: new THREE.Vector4(0, 0, 1, 1) },
+  cfSatCore: { value: fallback as THREE.Texture },
+  cfSatCoreOn: { value: 0 },
+  cfSatCoreBounds: { value: new THREE.Vector4(...SAT_CORE_RECT) },
 };
 
-/** Manage lazy loading and disposal of the tiered satellite texture as quality level and Settings switch change. */
+/** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as quality level and Settings switch change. */
 export function satelliteGround(st: Stage) {
   const loader = new THREE.TextureLoader();
   let enabled = true;
   let hasBounds = false;
-  let activeUrl: string | null = null;
-  let loadedTex: THREE.Texture | null = null;
-  let reqId = 0;
 
-  function drop() {
-    satUniforms.cfSatOn.value = 0;
-    satUniforms.cfSatMap.value = fallback;
-    loadedTex?.dispose();
-    loadedTex = null;
-    activeUrl = null;
-  }
+  /** One lazily loaded texture bound to uniforms `map`/`on`, following `urlOf()`. */
+  function slot(map: { value: THREE.Texture }, on: { value: number }, urlOf: (l: Level) => string | null) {
+    let activeUrl: string | null = null;
+    let loadedTex: THREE.Texture | null = null;
+    let reqId = 0;
 
-  function sync() {
-    const level = st.level();
-    const url = hasBounds ? satelliteUrl(level, enabled) : null;
-    if (!url) {
-      reqId++;
-      if (activeUrl || satUniforms.cfSatOn.value > 0) (drop(), st.redraw());
-      return;
+    function drop() {
+      on.value = 0;
+      map.value = fallback;
+      loadedTex?.dispose();
+      loadedTex = null;
+      activeUrl = null;
     }
-    if (url === activeUrl && loadedTex) {
-      satUniforms.cfSatOn.value = 1;
-      st.redraw();
-      return;
-    }
-    const id = ++reqId;
-    activeUrl = url;
-    loader.load(
-      url,
-      (tex) => {
-        if (id !== reqId) return void tex.dispose();
-        tex.flipY = false; // image row 0 is north (zMin), matching (p.z - zMin) / h
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.generateMipmaps = true;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = Math.min(level === "high" ? 8 : 4, st.renderer.capabilities.getMaxAnisotropy());
-        tex.needsUpdate = true;
-        loadedTex?.dispose();
-        loadedTex = tex;
-        satUniforms.cfSatMap.value = tex;
-        satUniforms.cfSatOn.value = 1;
+
+    return function sync() {
+      const level = st.level();
+      const url = hasBounds ? urlOf(level) : null;
+      if (!url) {
+        reqId++;
+        if (activeUrl || on.value > 0) (drop(), st.redraw());
+        return;
+      }
+      if (url === activeUrl && loadedTex) {
+        on.value = 1;
         st.redraw();
-      },
-      undefined,
-      () => {
-        // Offline without cached image or missing bake: stay on vector ground cleanly
-        if (id === reqId) (drop(), st.redraw());
-      },
-    );
+        return;
+      }
+      const id = ++reqId;
+      activeUrl = url;
+      loader.load(
+        url,
+        (tex) => {
+          if (id !== reqId) return void tex.dispose();
+          tex.flipY = false; // image row 0 is north (zMin), matching (p.z - zMin) / h
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.anisotropy = Math.min(level === "high" ? 8 : 4, st.renderer.capabilities.getMaxAnisotropy());
+          tex.needsUpdate = true;
+          loadedTex?.dispose();
+          loadedTex = tex;
+          map.value = tex;
+          on.value = 1;
+          st.redraw();
+        },
+        undefined,
+        () => {
+          // Offline without cached image or missing bake: stay on vector ground cleanly
+          if (id === reqId) (drop(), st.redraw());
+        },
+      );
+    };
   }
+
+  const u = satUniforms;
+  const base = slot(u.cfSatMap, u.cfSatOn, (l) => satelliteUrl(l, enabled));
+  const core = slot(u.cfSatCore, u.cfSatCoreOn, (l) => satelliteCoreUrl(l, enabled));
+  const sync = () => (base(), core());
 
   st.onLevel(sync);
   return {
