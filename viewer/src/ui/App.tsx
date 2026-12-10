@@ -25,6 +25,8 @@ import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
+import { lotOf } from "../map/places/parking";
+import { LotFacts, WhereToPark } from "../map/places/ParkingPanel";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -51,6 +53,9 @@ export function App() {
   /** A stop being picked for the route on screen (Add stop in its panel). */
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!s.route) setAdding(false); }, [!s.route]);
+  /** Car parks being listed for a place (Parking on its card). */
+  const [parkTo, setParkTo] = useState<Spot | null>(null);
+  useEffect(() => { if (!s.place) setParkTo(null); }, [s.place]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -67,7 +72,8 @@ export function App() {
       }} />
     : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
-    : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
+    : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot) => (actions.route(lot, parkTo), setParkTo(null))} />
+    : s.place ? <PlacePanel place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} />
     : null;
@@ -97,7 +103,7 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
@@ -185,15 +191,18 @@ function Status({ s }: { s: UIState }) {
 }
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
-function PlacePanel({ place, onDirections, onAdd, onBack }: { place: Spot; onDirections: () => void; onAdd?: () => void; onBack?: () => void }) {
+function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
+  const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={spotSub(place)} onClose={actions.clearPlace} />
       <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
+        {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
+      {lot && <LotFacts lot={lot} p={parking!} />}
     </VStack>
   );
 }

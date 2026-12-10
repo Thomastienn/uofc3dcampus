@@ -39,13 +39,13 @@ import { seasonal } from "./life/seasonal";
 import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
-import type { Amenities, Credit } from "./map/places/amenities";
+import type { Amenities } from "./map/places/amenities";
 import { isPlace, placeRef, type Places } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
+import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
@@ -332,8 +332,6 @@ function goToCampus(c: string, ms = 1200) {
   look(new THREE.Vector3(v.x, st.y(v.x, v.z), v.z), Math.max(v.r, 100) * 1.4, ms); // one lone building still gets room
 }
 
-const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
-
 // ---------- routing ----------
 
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
@@ -453,6 +451,7 @@ bind({
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]) } }),
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to)),
+  walksTo: route.walksTo,
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
   here: () => {
     const p = position(), { gps } = ui.get();

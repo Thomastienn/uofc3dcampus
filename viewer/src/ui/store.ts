@@ -3,6 +3,7 @@
 
 import type { Credit } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
+import type { Parking } from "../map/places/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
@@ -110,10 +111,12 @@ export interface UIState {
   /** Locate me: watching, a fix came in, a plain message when the dot cannot show, and the raw fix for the dev readout;
    *  the tracked floor ("ENG · Floor 2?", "" outdoors), and for ?dev the tracker state and the recorder's entry count (null: off). */
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
-  /** Data sources to credit (amenities.json, places.json, building_info.json). */
+  /** Data sources to credit (amenities.json, places.json, building_info.json, parking.json). */
   credits: Credit[];
   /** Building facts and hours (campus/facts/facts.ts); null until loaded, or when the file is missing. */
   facts: Facts | null;
+  /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
+  parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
   mood: { night: boolean; season: Season | null };
   /** Offline use (offline/offline.ts): network up, a new build waiting, the cache's build ("" before the worker runs),
@@ -129,6 +132,8 @@ export interface Actions {
   showAll(q: string): void;
   clearShown(): void;
   route(from: Spot, to: Spot): void;
+  /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out. */
+  walksTo<T extends Spot>(from: T[], to: Spot): Promise<{ place: T; walk: { meters: number; seconds: number } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
@@ -213,6 +218,7 @@ let state: UIState = {
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
   facts: null,
+  parking: null,
   mood: { night: false, season: null },
   offline: { online: true, update: false, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
 };
@@ -229,6 +235,8 @@ export const ui = {
     return () => void subs.delete(f);
   },
 };
+/** More sources to credit, as each data file comes in. */
+export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 
 /** Set by main.ts before the overlay mounts. */
 export let actions: Actions;

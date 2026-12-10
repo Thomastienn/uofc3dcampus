@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { LOCKED, merge, navigator, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
+import { LOCKED, merge, navigator, nearest, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -221,4 +221,21 @@ test("a locked door is walked round, and still taken when the destination is beh
   const behind = navigator(nav)(at("A"), at("R"), best)!;
   assert.deepEqual(behind.locked.map((n) => n.id), ["X"]);
   assert.ok(behind.cost >= LOCKED);
+});
+
+test("nearest ranks by the walk, not the straight line: the car park beside the room across a wall is the farther one", () => {
+  // the room R is at x 0. Lot "near" is 10 m away on the map but its walk goes round the building (200 m);
+  // lot "far" is 60 m away with a straight walkway to the door; lot "cut off" has no way in at all
+  const out = (id: string, x: number) => node(id, "outdoor", x, "outdoor");
+  const nav: NavGraph = {
+    nodes: [node("R"), node("door", "F1", 5, "corridor"), out("near", 10), out("far", 60), out("island", 30), out("round", 200)],
+    edges: [edge("R", "door", 5), edge("door", "far", 55), edge("near", "round", 100), edge("round", "far", 45)],
+  };
+  const find = navigator(nav), lots = [{ name: "near", x: 10 }, { name: "far", x: 60 }, { name: "cut off", x: 30 }];
+  const ranked = nearest(lots, (l) => find(at("", "outdoor", l.x), at("R"), best));
+  assert.deepEqual(ranked.map((r) => [r.place.name, r.walk.meters]), [["far", 60], ["near", 205]]);
+  // stairs on the short way: step-free Prefs rank the lot with the longer flat walk first
+  const steps: NavGraph = { nodes: [node("R"), out("a", 10), out("b", 80)], edges: [edge("a", "R", 10, { kind: "stair", accessible: false, rise: 4 }), edge("b", "R", 80)] };
+  const f2 = navigator(steps), two = [{ x: 10 }, { x: 80 }], by = (p: Prefs) => nearest(two, (l) => f2(at("", "outdoor", l.x), at("R"), p)).map((r) => r.place.x);
+  assert.deepEqual([by(best), by({ ...best, stairs: Infinity })], [[10, 80], [80]]);
 });

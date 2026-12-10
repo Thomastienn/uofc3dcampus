@@ -12,7 +12,7 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/layout.json", "/terrain.json", "/amenities.json", "/places.json", "/building_info.json", "/models.json", "/osm.json", "/props.json"];
+export const ROOT = ["/index.html", "/campus.json", "/layout.json", "/terrain.json", "/amenities.json", "/places.json", "/building_info.json", "/parking.json", "/models.json", "/osm.json", "/props.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
 const DIRS = /^\/(assets|bin|floors|graph|floor_png|images|interiors|models)\//;
 

@@ -13,6 +13,7 @@ import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 import type { PoiRef } from "../../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
+import { loadParking, withLots } from "../places/parking";
 import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
 import { ladder, tierBatch, type Copy } from "./tierBatch";
 import { gotBanks, type Banks } from "./snowbanks";
@@ -52,8 +53,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     ({ stops, trains } = head.marks);
-    const { stations, lots } = head.marks;
-    add(searchable(head.marks, []));
+    const { stations } = head.marks, lots = withLots(head.marks.lots, await loadParking());
+    add(searchable({ ...head.marks, lots }, []));
     treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
     carCoords = head.cars;

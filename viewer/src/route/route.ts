@@ -10,7 +10,7 @@ import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Spot } from "../ui/store";
-import { merge, navigator, type Place, type Prefs } from "./nav";
+import { merge, navigator, nearest, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
@@ -308,6 +308,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
       if (w.s < 1) routeTo(r.from, r.stops, false, r.listed, r.loop);
       else resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
+    },
+    /** `from` by the walk from each to `to` on the user's Prefs, nearest first (nav.ts nearest); [] for a room not loaded. */
+    async walksTo<T extends Spot>(from: T[], to: Spot) {
+      const t = navPlace(to), find = await campusFinder(), { prefs } = ui.get();
+      return t ? nearest(from, (s) => { const p = navPlace(s); return p && find(p, t, prefs); }) : [];
     },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),

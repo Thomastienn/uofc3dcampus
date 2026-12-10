@@ -133,6 +133,12 @@ export function navigator(nav: NavGraph) {
   };
 }
 
+/** `places` by the walk to (or from) each, nearest first: the least route cost on the user's Prefs, not the straight line, so
+ *  the nearest may be the farther one on the map. `walk`: a place's route from the finder above; one with no way is left out. */
+export function nearest<T, W extends { cost: number }>(places: T[], walk: (p: T) => W | null): { place: T; walk: W }[] {
+  return places.flatMap((place) => { const w = walk(place); return w ? [{ place, walk: w }] : []; }).sort((a, b) => a.walk.cost - b.walk.cost);
+}
+
 /** One graph from several (every building + campus.json); edges into graphs not given are dropped. */
 export function merge(graphs: NavGraph[]): NavGraph {
   const nodes = graphs.flatMap((g) => g.nodes), ids = new Set(nodes.map((n) => n.id));

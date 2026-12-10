@@ -16,7 +16,7 @@ const MODEL_SUBS: Partial<Record<PoiRef["kind"], string>> = { art: "Public art",
 export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,
   sub: ["Bus stop", s.ref].filter(Boolean).join(" ") + (s.routes ? ` · Routes ${s.routes}` : "") });
 export const stationRef = (s: Marks["stations"][number]): PoiRef => ({ kind: "station", name: s.name, sub: "Train station", x: s.x, z: s.z });
-export const lotRef = (l: Marks["lots"][number]): PoiRef => ({ kind: "lot", name: l.name, sub: "Parking", x: l.x, z: l.z });
+export const lotRef = (l: Marks["lots"][number]): PoiRef => ({ kind: "lot", name: l.name, sub: l.sub ?? "Parking", x: l.x, z: l.z });
 
 /** Searchable places within REACH, one per kind, name and description (OSM maps some twice). */
 export function searchable(marks: Marks, models: BuildingModel[]): PoiRef[] {
