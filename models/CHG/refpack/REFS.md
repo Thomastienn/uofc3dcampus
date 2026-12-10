@@ -46,12 +46,12 @@ HRDEM 1 m (2020) DSM/DTM. **[sat]** = Esri World Imagery. **[plan]** = UCalgary 
 |---|---|---|
 | N arm NW face (tip to (-13.5, 24)) | blank board-formed concrete, horizontal boards, thin coping, joint line at ~6 m | [seen] Street View Jul 2019 |
 | HALL W face (lobby) | stepped board-formed concrete facets, flared fascia on top; one door pair | facets/flare [seen 2019, through trees]; door [inferred] |
-| N arm W face | blank, exit door pair at stair 127Y | [plan] |
+| N arm W face | blank, one small flush dark brown door at stair 127Y | door look [seen sv 2026-06]; position [plan]; the photo wall top slopes up to the E and a pale vertical-fluted section lies E of it: not modelled, extent unverified [inferred absent] |
 | HALL S face | stepped facets, blank, exit door pair at stair 105Y (E end) | [plan]; S side hidden by trees in every source |
 | SE stage end (16.7 m) | blank concrete, overhead loading door 11.6-14.4 m from the W end, 3.6 m tall | [seen 2008 Flickr photo, via the earlier pack] |
 | LINK NW / SE faces | blank concrete | [inferred] (trees) |
 | NE faces | blank, abut TFDL | [lidar][seen interior 2022] |
-| Concrete colour | warm light grey | [seen 2019] |
+| Concrete colour | tan-grey (tint 0.93, 0.91, 0.87) | [seen sv 2026-06, 2019] |
 | Roofs | grey membrane; 2 hatches, 3 small exhaust fans on the hall, a vent box on the stage roof, a hatch on the N arm | membrane [sat]; units [inferred] (sat shows only small spots) |
 
 Not modelled: the radial roof seams on the hall (sat), interior-facing details, any signage.
@@ -68,5 +68,7 @@ Not modelled: the radial roof seams on the hall (sat), interior-facing details, 
 ## Entrances
 No OSM `entrance` node lies on the footprint (nearest public-looking ones, (8.3, 46.4) level 1 wheelchair and (-45.8, 9.9), are 15-30 m off and belong to TFDL/CHF; (-14.0, -16.9) and (-18.3, -19.2) are `access=private`). All four doors are modelled with `ak.entrance` (cameras `ent_N`, `ent_S`, `ent_Wlobby`, `ent_SE`):
 - `ent_Wlobby`: W lobby face, glazed pair with transom, dark frames. Position and look [inferred] (the plan shows a lobby, no photo shows its door). Likely the public entrance.
-- `ent_N` (exit stair 127Y) and `ent_S` (exit stair 105Y): solid metal pairs. Positions [plan], look [inferred].
+- `ent_N` (exit stair 127Y): one 0.9 x 2.1 m single-leaf solid dark brown flush door, no canopy, steps, transom or glazing, [seen sv 2026-06, UC Geospatial pano, view-only]; position [plan] (matched to the photo by direction only). Cmp: `renders/cmp_ent_N_before_after.jpg`; view-only check `renders/view_only/cmp_vo_sv_n_door.jpg` (camera `vo_sv_n_door`).
+- `ent_S` (exit stair 105Y): solid metal pair. Position [plan], look [inferred].
+- Still [inferred] (no photo): Wlobby, S, SE position, N/NE face details, LINK faces, hall W/S facade rhythm, N arm wall-top slope.
 - `ent_SE`: SE stage-end loading door, 2.8 x 3.6 m, ribbed dark leaf. [seen 2008 Flickr, via the earlier pack].

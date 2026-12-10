@@ -29,9 +29,11 @@ VIEWS = {
     # placed by eye ~22 m W from the wall-top elevation angle), screenshots 1280 x 577
     "vo_sv_n_170": ak.sv_cam(-19.3, 36.4, 2.6 - DZ, 170, 10, 60, (1280, 577)),
     "vo_sv_n_160z": ak.sv_cam(-19.3, 36.4, 2.6 - DZ, 160, 12, 40, (1280, 577)),
+    # N door, UC Geospatial pano May/Jun 2026 at (-37.5, 23.2), heading 82, vfov 24 (view-only)
+    "vo_sv_n_door": ak.sv_cam(-37.5, 23.2, 2.6 - DZ, 82, 0, 24, (1280, 577)),
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 36.0 * 700 / 90), (768, 768)),
 }
-LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark", "cf_glass_dark": "cf_metal_dark"}
+LO_MERGE = {"cf_concrete_grey": "cf_concrete_board", "cf_ribbed_dark": "cf_metal_dark", "cf_glass_dark": "cf_metal_dark", "cf_mullion_bronze": "cf_metal_dark"}
 
 # -------------------------------------------------------------------- BUILD ----
 # Plan floor 01 outline (data/layout.json placement), 0.5 m plan notches dropped, split by the
@@ -54,7 +56,7 @@ Z_FLARE, Z_HALL = 8.8, 9.7        # hall wall top / flared fascia top [lidar 10.
 FLARE = 0.5                       # flare reach [inferred from vo_sv_n_160z]
 ARC_C, ARC_R = (2.14, 1.28), 19.5  # hall facets: least-squares circle R 18.7, outer steps at 19.5 [plan]
 CONC, COPE, ROOF = "cf_concrete_board", "cf_concrete_grey", "cf_roof_grey"
-TONE = (0.95, 0.94, 0.92)          # warm light-grey board-formed concrete [seen]
+TONE = (0.93, 0.91, 0.87)          # tan-grey board-formed concrete [seen sv 2026-06, 2019]
 
 # Doors: name, point on an outer wall, opening width, floor z, ak.entrance kwargs. No OSM entrance node
 # lies on or within 30 m of the footprint (nearest public-looking ones belong to TFDL); no photo shows
@@ -62,7 +64,9 @@ TONE = (0.95, 0.94, 0.92)          # warm light-grey board-formed concrete [seen
 # is [seen 2008]. Solid leaves (glass=metal) on the exits; the lobby pair is glazed with a transom.
 _EXIT = dict(doors=2, head=2.3, top=2.4, recess=0.2, glass="cf_metal_dark", frame="cf_metal_dark", stone="cf_concrete_grey")
 DOORS = [
-    ("N", (-9.9, 18.18), 2.2, 0.0, _EXIT),                  # N arm W face, exit stair 127Y [plan]
+    ("N", (-9.9, 18.18), 1.2, 0.0,                           # N arm W face: position [plan] (stair 127Y)
+     dict(doors=1, leaf=0.9, head=2.1, top=2.2, recess=0.05, glass="cf_mullion_bronze", frame="cf_mullion_bronze",
+          stone="cf_concrete_grey")),                        # look [seen sv 2026-06]: one flush dark brown solid leaf
     ("S", (8.4, -16.22), 2.2, 0.0, _EXIT),                  # S face, exit stair 105Y [plan]
     ("Wlobby", (-16.17, 4.79), 3.4, 0.0,                     # W lobby face [inferred]: glazed pair, transom
      dict(doors=2, head=2.4, top=3.0, recess=0.3, glass="cf_glass_dark", frame="cf_metal_dark",
