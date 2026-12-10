@@ -5,10 +5,14 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: AB.blend, AB.glb (hi), AB_md.glb, AB_lo.glb, meta.json, renders/. Facts: refpack/REFS.md.
 
 Entrances (OSM nodes not queried: Overpass blocked; positions from osm_doors.py snapped to the
-footprint ring, see refpack/REFS.md). Door positions [seen: OSM], look [inferred]:
-  main  N tip, entrance=yes level 0 + level 1 (edge 39 u 0.0 / edge 37 u 3.2)
-  bike  E, entrance=secondary "Secured bicycle parking" (edge 18)
-  stairs W (edge 54), SW-mid (edge 48), NE-mid (edge 29): entrance=staircase, door=hinged
+footprint ring, see refpack/REFS.md). Door positions [seen: OSM]; main + bike look [seen sv Jul 2026]:
+  main  N tip, entrance=yes level 0 + level 1 (edge 39 u 0.0 / edge 37 u 3.2): ~2-storey dark glazed lobby
+        front, 2 leaves, dark frames, flush concrete apron, no steps, covered link above on 2 square
+        pillars with a dark slatted soffit [seen sv Jul 2026: sv_main_wide, sv_main_z, sv_main_b]
+  bike  E, entrance=secondary "Secured bicycle parking" (edge 18): 1 glazed leaf, dark frame, recessed in
+        the dark ground band, no canopy/steps [seen sv Jul 2026: sv_bike_z]
+  stairs W (edge 54), SW-mid (edge 48), NE-mid (edge 29): entrance=staircase, door=hinged; look [inferred]
+        (no photo: trees block every pano)
 """
 
 import math
@@ -27,6 +31,7 @@ O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                        # committable reference photos in refs/
 CAMERAS = {}
 VIEWS = {}
+LAT0, LON0 = 51.0754985, -114.1301478   # model frame origin (SHOTS.md)
 LO_MERGE = {"cf_trim_dark": "cf_glass_dark", "cf_mullion_black": "cf_glass_dark",
             "cf_rooftop_mech": "cf_glass_dark", "cf_concrete_grey": "cf_precast_cream"}
 
@@ -77,8 +82,12 @@ STAIR_SHIFT = [(1.1, 0.75), (1.2, -1.15), (0.9, -0.65), (-0.5, 1.15), (-0.7, 1.8
 SPANDREL = (0.97, 0.95, 0.90)   # cream precast deck spandrels
 BROWN_T = (0.62, 0.60, 0.58)    # dark brown cladding of the Art Building: brown brick darkened
 
-# Entrances by footprint edge: (u0, u1, doors, leaf, recess). Hole z 0..2.1 = the open level-1 band.
-ENT = {39: (0.35, 2.55, 2, 0.95, REC),      # main, N tip
+# Entrances by footprint edge: (u0, u1, doors, leaf, recess). Hole z 0..2.1 = the open level-1 band;
+# the main one is 2 decks tall (ENT_DECKS) [seen sv Jul 2026].
+ENT_DECKS = {39: 2}
+FRONT = (37, 38, 40)           # N face edges collinear with the main door edge: glazed flanking panels [seen sv Jul 2026]
+LINK_Z = 2 * PK                 # underside of the covered link over the main entrance [seen sv Jul 2026]
+ENT = {39: (0.2, 2.63, 2, 0.95, REC),       # main, N tip: lobby front between its piers
        18: (0.05, 1.15, 1, 0.8, 0.3),       # secured bicycle parking, E
        54: (0.4, 2.0, 1, 0.9, 0.3),         # stair W
        48: (0.3, 1.4, 1, 0.8, 0.3),         # stair SW-mid
@@ -96,6 +105,13 @@ CAMERAS["ref1_aerial_qyd"] = (_pull_in(mk.fit_camera(
     [(*_W, Z6 + 1.1), (*_S, Z6 + 1.1), (*_E, Z6 + 1.1), (*_N, Z6 + 1.1), (*_S, 0.0), (*_E, 0.0)],
     [(82, 163), (163, 253), (390, 193), (300, 82), (172, 300), (390, 233)],
     (560, 380), guess=((0, -1500, 1000), (0, 0, 0), 200))), (560, 380))
+def _ll(lat, lon):
+    return ((lon - LON0) * 111320 * math.cos(math.radians(LAT0)), (lat - LAT0) * 110540)
+
+
+# Street View main entrance, view-only (renders/view_only/); eye z = 2.5 m over the N tip ground [inferred]
+VIEWS["sv_main_z"] = ak.sv_cam(*_ll(51.0761539, -114.1301745), 2.5, 154, 0, 35, (1280, 577))
+VIEWS["sv_main_wide"] = ak.sv_cam(*_ll(51.0761539, -114.1301745), 2.5, 150, 0, 80, (1280, 577))
 CAMERAS |= {"ent_N": eye(39, 1.4, 12.0, 4.0), "ent_E": eye(18, 0.6, 8.0, 3.0), "ent_W": eye(54, 1.2, 8.0, 3.0),
             "ent_SWmid": eye(48, 0.85, 8.0, 3.0), "ent_NEmid": eye(29, 3.75, 8.0, 3.0)}
 
@@ -141,18 +157,22 @@ def segs(L, hole):
 def deck_facade(K, i, w):
     ent = ENT.get(i)
     for d in range(5):
+        if i in FRONT and d < 2:
+            continue                                                # glazed lobby flank, built in build()
         z0 = d * PK
         zb, zt = z0 + PK - SP, z0 + PK + (SP if d == 4 else 0)       # top deck: spandrel carries the barrier
-        for a, b in segs(w.L, ent and d == 0 and ent[:2]):
+        hole = ent and d < ENT_DECKS.get(i, 1) and ent[:2]
+        for a, b in segs(w.L, hole):
             w.quad(K, "lo_only", DARK, a, b, z0, zb)                 # flat open band, replaced by the recess
             w.quad(K, "md", DARK, a, b, z0, zb, -REC)
-        w.quad(K, "lo", CREAM, 0, w.L, zb, zt)
-        w.box(K, "md", CREAM, 0, w.L, zb, zt, -REC, 0.06)            # spandrel stands proud of the lo face
+        for a, b in segs(w.L, hole):
+            w.quad(K, "lo", CREAM, a, b, zb, zt)
+            w.box(K, "md", CREAM, a, b, zb, zt, -REC, 0.06)            # spandrel stands proud of the lo face
     if w.L >= 6:                                                    # round columns behind the spandrels [seen KartaView]
         n = int(w.L // 7.2) + 1
         for k in range(n):
             u = w.L * (k + 0.5) / n
-            if ent and ent[0] - 0.8 < u < ent[1] + 0.8:
+            if i in FRONT or (ent and ent[0] - 0.8 < u < ent[1] + 0.8):
                 continue
             ak.cylinder(K, w.p(u, -0.2, 0)[:2], 0.28, 0, Z6, CONC, n=8, tag="hi")
 
@@ -164,15 +184,29 @@ def build():
         deck_facade(K, i, w)
     ak.parapet(K, RING, Z6, SP, CREAM, CONC, CONC, t=0.25)
     for i, (u0, u1, doors, leaf, rec) in ENT.items():
+        if i == 39:     # ~2-storey dark glazed lobby, transom bars, link overhead on 2 square pillars, slatted soffit
+            ak.entrance(K, WALLS[i], u0, u1, z=0.0, doors=doors, leaf=leaf, head=2.4, top=LINK_Z, recess=rec,
+                        glass=GLASS, frame=MUL, wall=DARK, stone=CONC)
+            continue
         ak.entrance(K, WALLS[i], u0, u1, z=0.0, doors=doors, leaf=leaf, head=2.0, top=2.1, recess=rec, glass=GLASS,
                     frame=MUL, wall=DARK, stone=CONC)
 
-    # stair towers on the deck faces; the SE mid tower is glazed (dark) in the aerials
+    # covered link over the lobby front: concrete slab, dark slatted (cedar) soffit, 2 square pillars at the front edge
+    for i in (37, 38, 39, 40):
+        w = WALLS[i]
+        w.box(K, "md", CONC, 0, w.L, LINK_Z, LINK_Z + 0.7, 0, 2.6, bottom="cf_cedar")
+        if i in FRONT:
+            ak.curtain(K, w, 0, LINK_Z, GLASS, MUL, mullion=1.6)
+    for i, u in ((37, 0.0), (40, WALLS[40].L - 0.6)):
+        WALLS[i].box(K, "md", CONC, u, u + 0.6, 0, LINK_Z, 1.9, 2.5, back=True)
+
+    # stair towers on the deck faces: dark glazed [seen vo aerial: k 1; seen sv Jul 2026: k 2 E end, k 5 by the
+    # main entrance]; k 0, 3, 4 cream [inferred, no photo]
     f6 = O["floors"]["06"]["polygons"]
     stairs = [mk.ring(p["exterior"]) for p in f6 if len(p["exterior"]) == 5]
     for k, (ring, d) in enumerate(zip(stairs, STAIR_SHIFT)):
         r = mk.offset_ring(mk.ring(shifted(ring, d)), 0.3)
-        ak.prism(K, r, 0.0, Z6 + 3.2, GLASS if k == 1 else CREAM, CONC, tag="md")
+        ak.prism(K, r, 0.0, Z6 + 3.2, GLASS if k in (1, 2, 5) else CREAM, CONC, tag="md")
 
     # Art Building level 6 on the top deck: one more cream band over a dark window band (UCalgary aerial)
     block6 = mk.ring(stretch_ne(shifted(max(f6, key=lambda p: len(p["exterior"]))["exterior"], F06_SHIFT), F06_NE))

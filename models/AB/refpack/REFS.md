@@ -70,7 +70,9 @@ flat z = 0 [inferred].
   Faces: per deck a 1.1 m cream spandrel over a 2.0 m dark open band [seen].
 - **Stair towers**: 6 boxes about 6 x 3.2 m from F06 (corners S, E, W, N tip, mid SE, mid NW)
   [plan], aligned to the F05 stair notches. They rise 3.2 m above the deck [inferred]. Mid SE tower
-  is dark glazed [seen, vo]. Corner towers cream [seen].
+  is dark glazed [seen, vo]; the E-end tower and the tower beside the main entrance are dark glazed
+  with grid mullions [seen sv Jul 2026]. The other 3 stay cream [inferred, no photo; vo aerial said corner
+  towers cream].
 - **Esri lean**: the image shows the SW facade as a ~10 m strip for ~17 m of height, so roof
   features are displaced toward the NE by about 0.6 m per m of height. Positions read off the
   image are pulled back along the long axis by 0.6 x (height above the deck rim) in build.py.
@@ -104,14 +106,15 @@ flat z = 0 [inferred].
 ## Entrances (archkit remodel)
 
 OSM nodes not queried (Overpass blocked); positions from `osm_doors.py AB` (osm_paths.json), snapped to
-the footprint edge index (ring as `mk.ring`). Door positions [seen: OSM tags]; look [inferred], no
-eye-level free photo exists. All sit in the open level-1 band (hole z 0-2.1, 2.0 m head, recessed
-storefront, dark leaves, no signage).
+the footprint edge index (ring as `mk.ring`). Door positions [seen: OSM tags]. Eye-level photos: Google
+Street View Jul 2026 (view-only, refs/view_only/SHOTS.md, never committed); no free photo exists.
+Main and bike looks are [seen sv Jul 2026]. The 3 stair doors have no photo (trees block every pano):
+look [inferred] (open level-1 band, hole z 0-2.1, 2.0 m head, recessed storefront, dark leaves).
 
 | Entrance | OSM tags | Edge, u | Model |
 |---|---|---|---|
-| Main, N tip (bridge root) | entrance=yes, level 1 and level 0 (two nodes 0.2 m apart) | 39 u 0.0 / 37 u 3.2 | pair of 0.95 m leaves, recess 0.5 m, cam `ent_N` |
-| Secured bicycle parking, E | entrance=secondary, level 0 | 18 u 1.2 | single 0.8 m leaf, cam `ent_E` |
+| Main, N tip (bridge root) | entrance=yes, level 1 and level 0 (two nodes 0.2 m apart) | 39 u 0.0 / 37 u 3.2 | [seen sv Jul 2026] ~2-storey (6.4 m) dark glazed lobby front over edges 37-40: pair of 0.95 m leaves with dark frames and glass (leaf width, handles [inferred]), 2.4 m door head with transom bars, glazed flanking panels, flush apron, no steps/canopy at ground; covered link above: concrete slab 0.7 m, cedar (dark slatted in the photo) soffit at z 6.4, projecting 2.6 m, 2 square 0.6 m concrete pillars at the front edge (the real link runs much further N [seen], not modelled); cam `ent_N`, view-only `sv_main_z` |
+| Secured bicycle parking, E | entrance=secondary, level 0 | 18 u 1.2 | [seen sv Jul 2026] single glazed leaf (0.8 m [inferred]), dark frame, recessed in the dark ground band, no canopy, no steps, flush; signs, handle and bike racks inside seen but not modelled; cam `ent_E` |
 | Stair, W | entrance=staircase, door=hinged, level 0 | 53 u 0.8 (modelled on edge 54: 0.83 m wall too short) | single leaf, cam `ent_W` |
 | Stair, SW-mid | entrance=staircase, door=hinged, level 1 | 47 u 1.8 (modelled on edge 48) | single leaf, cam `ent_SWmid` |
 | Stair, NE-mid | entrance=staircase, door=hinged, level 1 | 29 u 4.9 | single leaf, cam `ent_NEmid` |
