@@ -5,9 +5,9 @@
     -114.1372153
   ],
   "height_m": 23.5,
-  "triangles": 15917,
-  "bytes": 223068,
-  "bytes_with_texture": 278940,
+  "triangles": 16291,
+  "bytes": 227152,
+  "bytes_with_texture": 283024,
   "draw_calls": 8,
   "materials": [
     "cf_brick_red",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "YA_md.glb",
-      "triangles": 11335,
-      "bytes": 168324,
-      "bytes_with_texture": 221556,
+      "triangles": 11865,
+      "bytes": 174436,
+      "bytes_with_texture": 227668,
       "draw_calls": 7,
       "materials": [
         "cf_brick_red",
@@ -38,9 +38,9 @@
     },
     "lo": {
       "file": "YA_lo.glb",
-      "triangles": 933,
-      "bytes": 20144,
-      "bytes_with_texture": 27822,
+      "triangles": 939,
+      "bytes": 20444,
+      "bytes_with_texture": 28122,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",
@@ -54,5 +54,5 @@
   "osm": "way/165680964",
   "name": "Yamnuska Hall",
   "storeys": 7,
-  "notes": "OSM way/165680964, 7 levels, 18 m tag; modelled from LiDAR: roof 21.1 m, wing 7.1 m, plant 23.5 m over the south ground. North wing, courtyard/east faces and most window positions are inferred. z=0 is the south ground floor; the north entrance floor sits at z=1.4."
+  "notes": "OSM way/165680964, 7 levels, 18 m tag; modelled from LiDAR: roof 21.1 m, wing 7.1 m, plant 23.5 m over the south ground. Entrances, end walls and the S facade follow Street View photos (view-only); courtyard/east faces and most window positions are inferred. z=0 is the south ground floor; the wing entrance floor sits at z=1.9."
 }

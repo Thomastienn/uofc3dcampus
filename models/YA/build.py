@@ -7,10 +7,14 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 
 Frame: z = 0 is the floor of the ground storey on the south (low) side [lidar: ground S +0.0, N +1.7].
 Entrances (OSM node ids not queried, Overpass blocked; positions from osm_doors.py / osm_paths.json):
-  S main   (-3.6, -31.9) entrance=main, covered=yes, wheelchair=yes: door recessed under the south bar [OSM; look inferred]
-  N canopy x 4.5..10, y 23.75: red entry box, flat canopy on round columns [seen UCalgary news photo; no OSM node]
-  wing N   (-5.9, 48.0) entrance=main, level 1: low north wing [OSM; look inferred]
-  E end    (32.2, 15.2) entrance=yes, level 0: tan end of the east bar [OSM; look inferred]
+  S main   (-3.6, -31.9) entrance=main, covered=yes, wheelchair=yes: colonnade, one glazed door pair behind the piers
+           [OSM position; look seen sv 2026-07, sv_S_main_zoom]
+  wing N   (-5.9, 48.0) entrance=main, level 1: red entry box (4 leaves, transom), flat canopy on 2 square columns,
+           5-6 wide steps with rails [OSM position; look seen sv 2026-08, sv_wingN_zoom: the canopied red entry is
+           the wing end (pano 18 m N of it); the old bar-north red box (x 4.5..10, y 23.75) was removed]
+  E end    (32.2, 15.2) entrance=yes, level 0: buff end of the east bar, glazed double door under the stair strip,
+           plus a grey solid door 3 m north [OSM position; look seen sv 2026-08, sv_E_end_zoom]
+  W end    grey single solid door at the north corner base of the north bar's west end [seen sv 2026-08, sv_W_end]
 """
 
 import os
@@ -39,10 +43,10 @@ PAR = 0.6                           # parapet [inferred]
 TOP_WALL = Z_ROOF + PAR
 WING_H = 7.1                        # [lidar] 7.1 m (234 m2); old build 7.5 from its aerial shadow
 PEN_H = 2.4                         # [lidar] 23.5 m peak (92 m2) = the plant blocks
-G_N, G_WING = 1.4, 1.9              # uphill grade at the north entrance and the wing end [lidar +1.36, +1.93]
+G_WING = 1.9                        # uphill grade at the wing end [lidar +1.93]
 
-PANEL_T = (0.90, 0.93, 0.99)        # pale blue-grey metal panels [seen]
-TAN = (0.80, 0.71, 0.55)            # bar ends [seen news photo, one end]
+PANEL_T = (0.88, 0.89, 0.91)        # light grey-white flat panels [seen sv 2026-07/08]
+TAN = (0.86, 0.80, 0.62)            # bar ends: pale cream/buff cladding [seen sv 2026-08, E and W ends]
 DARK = (0.25, 0.27, 0.31)
 PAVER = (0.56, 0.45, 0.41)          # brown walkway pavers [seen satellite]
 RED_T = (0.55, 0.12, 0.14)
@@ -53,8 +57,10 @@ MAIN = [(-53.9, 22.7), (-53.8, 6.5), (-6.45, 6.6), (-6.6, -18.1), (-32.9, -18.0)
         (44.0, -18.0), (2.7, -18.1), (2.85, 6.5), (32.2, 6.6), (32.15, 22.8), (29.0, 22.8),
         (29.0, 23.75), (-50.6, 23.75), (-50.6, 22.7)]
 WING = [(-11.85, 23.75), (0.6, 23.75), (0.4, 48.2), (-12.0, 48.2)]
-CANOPY_X = (0.9, 17.0)              # [seen news photo; size inferred]
-ENT_N = (4.5, 10.0)                 # x range of the red entry box
+WING_X = (-5.0, 3.8)                # red entry box centre x, width [seen sv; centre inferred from the pano]
+CANOPY_WX = (-11.2, -0.6)           # canopy x range (~10.5 m wide, from the sv angular width) [seen sv, size inferred]
+REC_S = 2.5                         # S colonnade: shopfront set back behind the piers [seen sv; depth inferred 2-3 m]
+GREY = (0.42, 0.44, 0.47)            # solid grey steel service doors [seen sv]
 
 
 def at(w, x, y):
@@ -75,15 +81,28 @@ def ground_floor(K, w, hole=None, z_top=3.55):
         w.quad(K, "lo", TRIM, 0, w.L, z_top, GROUND_H)
 
 
-def panel_face(K, w, rng, skip=lambda u, z: False, hole=None):
+def colonnade(K, w, hole):
+    """S ground storey [seen sv_S_main_zoom]: slim square piers every ~5 m on the wall plane, dark glazed
+    shopfront set back REC_S behind them under a flat soffit; hole = the entrance bay."""
+    w2 = ak.Wall((w.a[0] - w.n[0] * REC_S, w.a[1] - w.n[1] * REC_S),
+                 (w.a[0] + w.t[0] * w.L - w.n[0] * REC_S, w.a[1] + w.t[1] * w.L - w.n[1] * REC_S))
+    ground_floor(K, w2, hole)
+    with K.tinted((0.62, 0.64, 0.66)):
+        w.box(K, "md", CONC, 0, w.L, 3.4, 3.55, -REC_S, 0)
+        for a, b in ak.spaced(w.L, 0.45, 5.0, 0.8):
+            if not (a - 0.5 < hole[1] and b + 0.5 > hole[0]):
+                w.box(K, "md", CONC, a, b, 0, 3.4, -0.45, 0)
+
+
+def panel_face(K, w, rng, skip=lambda u, z: False, hole=None, gf=None):
     """Panel facade with staggered single or paired window units: tall pale pane over a dark panel,
-    narrow vent over a red square [seen hero photo; positions approximate]."""
-    ground_floor(K, w, hole)
+    narrow vent over a red square [seen hero photo, sv 2026-07/08: light grey panels, window groups of 2-3, small red squares; positions approximate]."""
+    (gf or ground_floor)(K, w, hole)
     ops, dark, red, vent = [], [], [], []
     for s in range(N):
         z = GROUND_H + s * STOREY
-        for c in ak.spaced(w.L, 0.5, 3.9, 0.3):
-            pair = rng.random() < 0.45
+        for c in ak.spaced(w.L, 0.5, 4.2, 0.3):
+            pair = rng.random() < 0.65
             width = 2.9 if pair else 1.37
             u = min(max(c[0] + 0.25 - width / 2 + rng.uniform(-0.45, 0.45), 0.15), w.L - width - 0.15)
             if skip(u, z):
@@ -96,7 +115,7 @@ def panel_face(K, w, rng, skip=lambda u, z: False, hole=None):
                 red.append((a + 0.97, a + 1.37, z + 0.15, z + 0.6))
     with K.tinted(PANEL_T):
         ak.punched(K, w, GROUND_H, TOP_WALL, PANEL, ops, GLASS, depth=0.12)
-    for tint, items, mat in ((DARK, dark, TRIM), (RED_T, red, RED), ((0.2, 0.25, 0.3), vent, GLASS)):
+    for tint, items, mat in (((0.5, 0.52, 0.56), dark, TRIM), (RED_T, red, RED), ((0.35, 0.4, 0.45), vent, GLASS)):
         with K.tinted(tint):
             for a, b, z0, z1 in items:
                 w.quad(K, "hi", mat, a, b, z0, z1, o=0.02)
@@ -119,8 +138,8 @@ def curtain_face(K, w):
         w.box(K, "md", CONC, u[0], u[1], 0.0, GROUND_H - 0.2, 0.0, 0.45)
 
 
-def end_face(K, w, hole=None):
-    """Bar end: tan cladding with one dark glazed strip [seen news photo; other ends inferred]."""
+def end_face(K, w, hole=None, door=None):
+    """Bar end: buff cladding, one 3 m dark glazed stair strip, optional grey door [seen sv E and W ends; other ends inferred]."""
     if w.L <= 8:
         with K.tinted(TAN):
             w.quad(K, "lo", PANEL, 0, w.L, 0, TOP_WALL)
@@ -128,9 +147,14 @@ def end_face(K, w, hole=None):
     a = w.L / 2 - 1.5
     side = [(u, u + 0.6, GROUND_H + s * STOREY + 0.5, GROUND_H + s * STOREY + 2.3)
             for u in (a / 2 - 0.3, w.L - a / 2 - 0.3) for s in range(N)]
+    if door is not None:                             # solid grey single door at the foot of the wall [seen sv]
+        side.append((door, door + 1.0, 0.0, 2.2, TRIM))
     with K.tinted(TAN):
         ak.punched(K, w, 0, TOP_WALL, PANEL, [o for o in side if o[0] < a], GLASS, depth=0.1, u0=0, u1=a)
         ak.punched(K, w, 0, TOP_WALL, PANEL, [o for o in side if o[0] > a], GLASS, depth=0.1, u0=a + 3.0, u1=w.L)
+    if door is not None:
+        with K.tinted(GREY):
+            w.quad(K, "hi", PANEL, door + 0.04, door + 0.96, 0.02, 2.16, o=-0.08)
     zt = [GROUND_H + s * STOREY + 0.7 for s in range(N)]
     with K.tinted(DARK):
         segs = [(a, a + 3.0)] if hole is None else [(a, hole[0]), (hole[1], a + 3.0)]
@@ -141,28 +165,40 @@ def end_face(K, w, hole=None):
 
 
 def entrance_S(K, w):
-    """Main entrance [OSM node (-3.6, -31.9) entrance=main, covered=yes, wheelchair=yes; look inferred]:
-    two pairs of doors recessed 3 m under the building."""
+    """Main entrance [OSM node (-3.6, -31.9) entrance=main, covered=yes, wheelchair=yes; look seen sv_S_main_zoom]:
+    one glazed door pair (2 leaves), flush, no steps, on the shopfront line REC_S behind the piers."""
     u = at(w, -3.6, -35.2)
-    ak.entrance(K, w, u - 2.4, u + 2.4, z=0.0, doors=4, leaf=1.0, head=2.4, top=3.3, recess=3.0, glass=GLASS,
-                frame=MUL, wall=PANEL, stone=CONC, opener=(u + 2.8, 0.9))
-    return u - 2.4, u + 2.4, 3.3
+    return u - 1.6, u + 1.6, 3.3
 
 
-def entrance_N(K, w):
-    """North entrance [seen news photo; no OSM node]: red entry box 0.6 m deep, dark glazed doors,
-    wide flat canopy on two round columns; storefront glazing either side."""
-    u0, u1 = at(w, ENT_N[1], 23.75), at(w, ENT_N[0], 23.75)
-    c0, c1 = at(w, CANOPY_X[1], 23.75), at(w, CANOPY_X[0], 23.75)
-    z = G_N
-    ak.entrance(K, w, u0, u1, z=z, doors=4, leaf=1.1, head=2.5, top=3.1, recess=0.6, glass=GLASS,
-                frame=MUL, wall=RED, stone=CONC,
-                canopy=dict(out=6.75, z=z + 3.6, fascia=0.55, thick=0.2, u=(c0, c1),
-                            cols=[at(w, 3.1, 23.75), at(w, 15.8, 23.75)], mat=CONC))
-    with K.tinted(RED_T):                                # red brick surround of the entry box [seen]
-        for a, b, z0, z1 in ((u0 - 0.5, u0, z, z + 3.5), (u1, u1 + 0.5, z, z + 3.5), (u0 - 0.5, u1 + 0.5, z + 3.1, z + 3.5)):
-            w.box(K, "md", RED, a, b, z0, z1, 0.0, 0.6)
-    return u0, u1, z + 3.1
+def entrance_S_doors(K, w, hole):
+    w2 = ak.Wall((w.a[0] - w.n[0] * REC_S, w.a[1] - w.n[1] * REC_S),
+                 (w.a[0] + w.t[0] * w.L - w.n[0] * REC_S, w.a[1] + w.t[1] * w.L - w.n[1] * REC_S))
+    ak.entrance(K, w2, hole[0], hole[1], z=0.0, doors=2, leaf=1.0, head=2.4, top=3.3, recess=0.15, glass=GLASS,
+                frame=MUL, wall=PANEL, stone=CONC)
+
+
+def entrance_wing(K, w):
+    """Wing N end [OSM node (-5.9, 48.0) entrance=main; look seen sv_wingN_zoom]: red entry box (4 leaves, dark
+    frames, transom, red surround and lintel), wide flat concrete canopy on 2 square columns, full-width flight
+    of 6 steps with steel rails. Widths and depths inferred from the pano distance."""
+    u0, u1 = at(w, WING_X[0] + WING_X[1] / 2, 48.2), at(w, WING_X[0] - WING_X[1] / 2, 48.2)
+    ca, cb = at(w, CANOPY_WX[1], 48.2), at(w, CANOPY_WX[0], 48.2)
+    z, out = G_WING, 4.8
+    top = z + 3.3
+    stp = dict(ground=z - 6 * 0.17, n=6, run=0.33, landing=2.2, u=(ca + 0.9, cb - 0.9),
+               rails=[ca + 1.0, (u0 + u1) / 2])
+    ak.entrance(K, w, u0, u1, z=z, doors=4, leaf=0.85, head=z + 2.5, top=top, recess=0.6, glass=GLASS,
+                frame=MUL, wall=RED, stone=CONC, steps=stp,
+                canopy=dict(out=out, z=z + 3.9, fascia=0.5, thick=0.2, u=(ca, cb), mat=CONC))
+    for cu in (ca + 0.3, cb - 0.7):                       # square concrete columns
+        w.box(K, "md", CONC, cu, cu + 0.45, 0.0, z + 3.7, out - 0.6, out - 0.15, back=True)
+    # plinth under the steps down to the render ground (terrain is not modelled)
+    w.box(K, "md", CONC, stp["u"][0] + 0.05, stp["u"][1] - 0.05, 0.0, stp["ground"] - 0.3, 0.0, 2.2 + 6 * 0.33 - 0.05)
+    with K.tinted(RED_T):                                 # red surround and lintel of the entry box
+        for a, b, z0, z1 in ((u0 - 0.4, u0, z, top + 0.4), (u1, u1 + 0.4, z, top + 0.4), (u0, u1, top, top + 0.4)):
+            w.box(K, "md", RED, a, b, z0, z1, 0.0, 0.3)
+    return u0, u1, top
 
 
 def build():
@@ -180,19 +216,20 @@ def build():
                 hole = (u - 1.25, u + 1.25, 3.0)
                 ak.entrance(K, w, hole[0], hole[1], z=0.15, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.3,
                             glass=GLASS, frame=MUL, wall=PANEL, stone=CONC, opener=(u + 1.3, 0.8))
-                end_face(K, w, hole)
+                end_face(K, w, hole, door=at(w, 32.2, 18.6))     # grey solid door 3.4 m N [seen sv_E_end_zoom]
+            elif abs(mid[0] + 53.85) < 0.3:              # N bar west end: grey solid door at the N corner [seen sv_W_end]
+                end_face(K, w, door=at(w, -53.85, 19.4))
             else:
                 end_face(K, w)
         elif ny > 0.7 and abs(mid[1] + 18.05) < 0.3:     # south bar, courtyard side
             curtain_face(K, w)
-        elif ny > 0.7 and abs(mid[1] - 23.75) < 0.3:     # north face with the entrance
-            hole = entrance_N(K, w)
-            cu = (at(w, CANOPY_X[1], 23.75), at(w, CANOPY_X[0], 23.75))
+        elif ny > 0.7 and abs(mid[1] - 23.75) < 0.3:     # north face of the north bar: no door seen
             wu = (at(w, 1.7, 23.75), at(w, -13, 23.75))
-            panel_face(K, w, rng, lambda u, z: (z < 6 and cu[0] - 1 < u < cu[1] + 1)
-                       or (z < WING_H and wu[0] - 1 < u < wu[1] + 1), hole)
+            panel_face(K, w, rng, lambda u, z: z < WING_H and wu[0] - 1 < u < wu[1] + 1)
         elif ny < -0.7 and abs(mid[1] + 35.25) < 0.3:    # south face with the main entrance
-            panel_face(K, w, rng, hole=entrance_S(K, w))
+            hole = entrance_S(K, w)
+            panel_face(K, w, rng, hole=hole, gf=colonnade)
+            entrance_S_doors(K, w, hole)
         elif w.L > 4:
             panel_face(K, w, rng)
         else:
@@ -207,16 +244,13 @@ def build():
                              (-1.8, -21.0, 3.0, 8.0, PEN_H), (-1.8, -27.5, 6.5, 3.0, 1.6)):
         ak.prism(K, mk.rect(cx, cy, w_, d), Z_ROOF + 0.08, Z_ROOF + h, MECH, MECH, tag="hi")
 
-    # low north wing: glazed upper level over a concrete base [inferred]; OSM main entrance at its north end
+    # low north wing: glazed upper level over a concrete base [inferred]; red canopied main entrance at its north end [seen sv]
     for w in ak.walls(mk.ring(WING)):
         if w.n[1] < -0.7:
             continue
         hole = None
         if w.n[1] > 0.7:
-            u = at(w, -5.9, 48.2)
-            hole = (u - 1.3, u + 1.3, 3.2)
-            ak.entrance(K, w, hole[0], hole[1], z=G_WING, doors=2, leaf=1.1, head=2.5, top=3.2, recess=0.4,
-                        glass=GLASS, frame=MUL, wall=PANEL, stone=CONC, opener=(hole[1] + 0.4, 0.8))
+            hole = entrance_wing(K, w)
         segs = [(0, w.L)] if not hole else [(0, hole[0]), (hole[1], w.L)]
         with K.tinted((0.66, 0.65, 0.63)):
             for a, b in segs:
@@ -239,25 +273,29 @@ def _cam(w, u, du, out, z):
 
 
 _w = ak.walls(mk.ring(MAIN))
-_N = next(w for w in _w if w.n[1] > 0.7 and abs(w.a[1] - 23.75) < 0.3 and w.L > 50)
 _S = next(w for w in _w if w.n[1] < -0.7 and abs(w.a[1] + 35.25) < 0.3)
 _E = next(w for w in _w if w.n[0] > 0.7 and abs(w.a[0] - 32.2) < 0.3)
 _G = next(w for w in ak.walls(mk.ring(WING)) if w.n[1] > 0.7)
 CAMERAS = {
-    "ent_N": _cam(_N, at(_N, 7.25, 23.75), 4.0, 17.0, G_N),
     "ent_S": _cam(_S, at(_S, -3.6, -35.2), 4.0, 12.0, 0.0),
     "ent_E": _cam(_E, at(_E, 32.2, 15.2), 3.0, 11.0, 0.0),
-    "ent_wing": _cam(_G, at(_G, -5.9, 48.2), 3.0, 11.0, G_WING),
+    "ent_wing": _cam(_G, at(_G, WING_X[0], 48.2), 3.0, 13.0, G_WING),
 }
-VIEWS = {}
+# Street View, view-only (renders/view_only/); 1280x577 shots, vfov from the URL `y`, z = ground + 2.5
+VIEWS = {
+    "sv_S_main": ak.sv_cam(-2.3, -62.5, 2.5, 0, 0, 35, (1280, 577)),
+    "sv_wingN": ak.sv_cam(-3.8, 66.2, 4.4, 180, 0, 40, (1280, 577)),
+    "sv_E_end": ak.sv_cam(65.2, 12.9, 2.5, 270, 0, 28, (1280, 577)),
+    "sv_W_end": ak.sv_cam(-73.6, 35.4, 3.0, 90, 0, 80, (1280, 577)),
+}
 
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Yamnuska Hall",
                   storeys=7,
                   notes="OSM way/165680964, 7 levels, 18 m tag; modelled from LiDAR: roof 21.1 m, wing 7.1 m, plant "
-                        "23.5 m over the south ground. North wing, courtyard/east faces and most window positions "
-                        "are inferred. z=0 is the south ground floor; the north entrance floor sits at z=1.4.")
+                        "23.5 m over the south ground. Entrances, end walls and the S facade follow Street View photos (view-only); courtyard/east faces and most window positions "
+                        "are inferred. z=0 is the south ground floor; the wing entrance floor sits at z=1.9.")
 
 
 if __name__ == "__main__":
