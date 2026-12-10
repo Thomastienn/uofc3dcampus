@@ -1,12 +1,12 @@
 // Hybrid seasonal satellite ground (Medium + High, toggleable in Settings): world-aligned Esri aerials over the
-// terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills (30% on surveyed paving), water vector.
+// terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills, water vector.
 import * as THREE from "three";
 import type { Level } from "../../quality.ts";
 import type { Stage } from "../../stage.ts";
 import type { TerrainFile } from "./terrain.ts";
 
 export const SATELLITE_KEY = "campusfinder.satellite";
-/** Satellite overlay opacity on paved ground (roads, parking, plazas, paths); surveyed paving gets half to stay crisp. */
+/** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
 export const SAT_PAVED_OPACITY = 0.6;
 /** Aerial opacity over roofs; below 1 so the roof colour softens baked photo shadows and lean misfits. */
 const SAT_ROOF_OPACITY = 0.9;

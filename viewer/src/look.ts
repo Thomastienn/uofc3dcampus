@@ -1,7 +1,6 @@
 // Lit ground on the high level: map fills and the land take sun, sky light and shadows like the buildings, with a faint
 // world-space grain so lawns and paving are not flat colour (life/nature/grass.ts paints the lawns). Other levels draw them unlit, exactly as MeshBasicMaterial did.
 import * as THREE from "three";
-import { PAVING_GLSL, PAVING_UNIFORM } from "./map/ground/paving";
 import { surface } from "./life/hooks";
 import { world } from "./life/glsl";
 import { satUniforms } from "./map/ground/satellite";
@@ -15,15 +14,12 @@ export const groundTint = { value: new THREE.Color(1, 1, 1) };
 export function litGround(params: THREE.MeshLambertMaterialParameters) {
   const m = new THREE.MeshLambertMaterial(params);
   m.onBeforeCompile = (s) => {
-    s.uniforms.pav = { value: PAVING_UNIFORM };
-    s.uniforms.pavPlain = satUniforms.cfSatOn; // the aerial shows the real paving: stripes only where it is off
     s.uniforms.cfGroundTint = groundTint;
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
+      .replace("#include <common>", `#include <common>\nuniform vec3 cfGroundTint;`)
       .replace("#include <color_fragment>", `#include <color_fragment>
-        vec2 vXZ = vLifeW.xz;
-        ${PAVING_GLSL.body}
         #ifdef LIT
+          vec2 vXZ = vLifeW.xz;
           // soft ground (lawns, woods, pitches, hills) is completely replaced by grass.ts on high: skip 2 dead noise fetches
           if (diffuseColor.g - max(diffuseColor.r, diffuseColor.b) <= 0.015)
             diffuseColor.rgb *= 1.0 + 0.4 * (0.6 * lifeN(vXZ / 40.0).r + 0.4 * lifeN(vXZ / 4.0).r - 0.51); // blobs ~1-10 m and ~0.1-1 m
