@@ -9,7 +9,8 @@ z = 0 = ground at the building (main entrance). Walls follow the floor-plan outl
 [plan]; the roof slab follows the OSM roof outline, so it overhangs the walls [osm, seen].
 Entrance: the glazed vestibule on the south face of the front wing (x 10.2-13.3). OSM has no
 entrance node on this building (osm_doors.py lists none); position and look are [seen] from
-Street View 2021-04 (TCMO4oKOAY..., J4G3AGlPI7...): double door, transom bar, brown frames.
+Street View 2021-04 (TCMO4oKOAY..., J4G3AGlPI7...): double door [leaf count inferred], transom bar, brown frames.
+Second entrances: flush brown single steel doors, front wing x 1.4-2.6 and west wing u 8.0-9.2 [seen sv 2021-04, 2026-07].
 """
 
 import os
@@ -51,6 +52,9 @@ VEST = [(10.2, -15.7), (13.3, -15.7), (13.3, -13.1), (10.2, -13.1)]
 VEST_ROOF = [(9.5, -16.1), (14.3, -16.1), (14.3, -13.0), (9.5, -13.0)]
 
 CAMERAS = {"ent_south": (((13.5, -26.0, 1.7), (11.75, -15.7, 1.6), 24.0), (1024, 640))}
+# view-only Street View matches [seen sv 2021-04]: pano TCMO4oKOAY (x 8.5, y -34.6) h10 vfov30; pano 8q5r_7Ti6k h12 vfov30
+VIEWS = {"sv_entS_zoom": ak.sv_cam(8.54, -34.64, 2.5, 10, 0, 30, (940, 393)),
+         "sv_S_door_mid": ak.sv_cam(-1.16, -34.5, 2.5, 12, 0, 30, (940, 393))}
 
 
 def roof_slab(K, ring, z0, z1, tint=None):
@@ -90,6 +94,12 @@ def lights(K, w, u0, u1):
         w.quad(K, "hi", GLASS, u0 + i * step + 0.2, u0 + (i + 1) * step - 0.2, 1.75, 2.0, -DEPTH + 0.01)
 
 
+def brown_door(K, w, u0, u1):
+    """Flush single brown steel door, no glazing, no transom, no canopy, no steps [seen sv 2021-04, 2026-07]."""
+    ak.entrance(K, w, u0, u1, z=0.0, doors=1, leaf=0.95, head=2.1, top=2.15, recess=0.1,
+                glass=BRONZE, frame=BRONZE, wall=BLOCK, stone=BLOCK)
+
+
 def wall(K, w, ops, tint=T_BLOCK, sill=None):
     with K.tinted(tint):
         ak.punched(K, w, BASE, SOFFIT, BLOCK, ops, GLASS, DEPTH, 0.0, BRONZE, sill)
@@ -124,7 +134,9 @@ def build():
 
     # south face of the west wing: one overhead door, clerestory west of it; east of it behind trees, plain [seen]
     d = (3.7, 7.1)
-    wall(K, south_w, clerestory(0.1, 3.5, [1.8]) + [door(*d, 2.8)])
+    bd = (8.0, 9.2)                                      # brown single door east of it [seen sv 2026-07]
+    wall(K, south_w, clerestory(0.1, 3.5, [1.8]) + [door(*d, 2.8), (*bd, 0.0, 2.15, BLOCK)])
+    brown_door(K, south_w, *bd)
     lights(K, south_w, *d)
     beam_ends(K, south_w, [1.8])
 
@@ -134,10 +146,12 @@ def build():
     ops = clerestory(0.2, u(9.4), cps) + clerestory(u(14.4), u(18.2), [])
     for x, wd in ((-0.8, 0.8), (3.2, 0.45), (4.15, 0.45), (5.1, 0.45), (8.1, 0.45), (8.95, 0.45), (16.0, 0.45)):
         ops.append((u(x - wd / 2), u(x + wd / 2), 1.0, 2.4))
+    ops.append((u(1.4), u(2.6), 0.0, 2.15, BLOCK))        # hole for the single brown steel door [seen sv 2021-04]
     wall(K, south, ops, sill=BRONZE)
+    brown_door(K, south, u(1.4), u(2.6))
     beam_ends(K, south, cps)
-    for x in (1.6, 7.3, 14.9):                           # wall air conditioners
-        south.box(K, "hi", WHITE, u(x - 0.3), u(x + 0.3), 2.0, 2.42, 0, 0.3)
+    for x, z0 in ((2.0, 2.2), (7.3, 2.0), (14.9, 2.0)):  # wall air conditioners (first one above the door) [seen sv]
+        south.box(K, "hi", WHITE, u(x - 0.3), u(x + 0.3), z0, z0 + 0.4, 0, 0.3)
 
     # east end (u from y = -13.1): tall windows; north of y = -4 trees hide the wall [seen]
     u = lambda y: y + 13.1  # noqa: E731
@@ -162,6 +176,8 @@ def build():
     ak.entrance(K, v[0], 0.0, v[0].L, z=0.0, doors=2, leaf=0.9, head=2.15, top=2.75, recess=0.2,
                 glass=GLASS, frame=BRONZE, wall=BRONZE, stone=BLOCK)
     roof_slab(K, mk.ring(VEST_ROOF), 2.75, 3.2)
+    for x in (9.7, 14.1):                                # thin square brown posts at the canopy corners [seen sv, partly hidden]
+        ak.prism(K, mk.rect(x, -15.95, 0.12, 0.12, 0), BASE, 2.75, BRONZE, None)
 
     # roof units (aerial positions, [lidar] heights 0.45-0.7 m)
     for x, y, w, d, h in ((-16.5, -2.2, 0.9, 0.9, 0.7), (-10.0, -2.8, 0.7, 0.7, 0.45), (0.6, -3.0, 1.0, 0.8, 0.55),
@@ -172,7 +188,7 @@ def build():
 
 
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Grounds Building", storeys=1,
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Grounds Building", storeys=1,
                   notes="entrance node not in OSM; vestibule position [seen]")
 
 

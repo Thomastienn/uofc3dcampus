@@ -72,3 +72,18 @@ Massing: walls z -0.05..3.25 (north-east block 2.7), fascia slab 3.25-3.85 (bloc
 
 West face: two at y 29.2-32.4 and 23.7-27.5 (3.0 m high); south face of the west wing: one at
 x -25.8 to -22.4 (2.8 m). Four small lights each at 1.75-2.0 m. [inferred] recess 0.15 m.
+
+### Photo pass (Street View screenshots, view-only; SHOTS.md in the main checkout)
+
+- [seen sv 2021-04] Single flush brown steel door, front-wing south face, x 1.4-2.6 (about 10 m west of the
+  vestibule): no glazing, transom, canopy or steps; wall air conditioner above it. Added.
+- [seen sv 2026-07] Brown single door east of the west-wing overhead door (u 8.0-9.2 from x -29.5). Added.
+- [seen sv 2026-07] Two white overhead doors, west face north end: modelled (model has 4 lights per door,
+  photo shows 3: count [inferred] kept).
+- [seen sv 2021-04] Pierced-block screen wall, south-face clerestory, block piers, fascia, east end: match.
+- [seen sv 2021-04] Vestibule frames brown, glazed sides, flat overhanging roof; two thin square posts at the
+  front corners added (partly hidden by trees).
+- Walls render a little yellower than the grey-cream photo under the render sun; tint left.
+- Still [inferred]: vestibule leaf count (2) and width, transom bar height, recess, side mullion spacing,
+  4-vs-3 lights, handles; north end, courtyard faces, north-east block (no pano).
+- Checks: renders/view_only/cmp_sv_entS_zoom.jpg, cmp_sv_S_door_mid.jpg (not committed).
