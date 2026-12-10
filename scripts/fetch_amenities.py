@@ -79,8 +79,10 @@ CREDITS = [
       for what, layer in [("Automatic doors", "entrance/FeatureServer/1"), ("Benches", "bench/FeatureServer/0"),
                           ("Bike racks", "stations/FeatureServer/6")]],
 ]
-# map_layers.json layer -> (kind, the attrs of a feature to keep): automatic doors only, bicycle stations only
-POINT_LAYERS = {"automaticDoors": ("door", lambda a: a["Door_Type"] == 1), "benches": ("bench", lambda a: True),
+# map_layers.json layer -> (kind, the attrs of a feature to keep): automatic doors only (not the ones the source
+# remarks "No door" on), bicycle stations only
+POINT_LAYERS = {"automaticDoors": ("door", lambda a: a["Door_Type"] == 1 and (a.get("Description") or a.get("Discription") or "").strip() != "No door"),
+                "benches": ("bench", lambda a: True),
                 "transitStations": ("bike", lambda a: a["Station_Type"] == 1)}
 NEAR_M = 10.0  # a point this close to a building's outline is "near" it
 KML_NS = "{http://www.opengis.net/kml/2.2}"

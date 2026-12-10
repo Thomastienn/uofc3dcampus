@@ -59,11 +59,12 @@ def test_water_point_floor_from_level_ref_or_ground():
 
 def test_map_points_keeps_automatic_doors_and_bike_stations_with_building_or_near():
     f = lambda x, attrs, **more: {"x": x, "z": 0, "attrs": {"OBJECTID": x, **attrs}, **more}  # noqa: E731
-    layers = {"automaticDoors": {"features": [f(1, {"Door_Type": 1, "Discription": "No door "}, b="A"), f(2, {"Door_Type": 2})]},
+    layers = {"automaticDoors": {"features": [f(1, {"Door_Type": 1, "Discription": "Obstacle "}, b="A"), f(2, {"Door_Type": 2}),
+                                           f(5, {"Door_Type": 1, "Discription": "No door"})]},
               "benches": {"features": [f(15, {"Description": None}), f(50, {})]},
               "transitStations": {"features": [f(3, {"Station_Type": 1}, b="A"), f(4, {"Station_Type": 3})]}}
     assert fa.map_points(layers, {"A": (box(0, -5, 10, 5), [])}) == [
-        {"kind": "door", "x": 1, "z": 0, "oid": 1, "b": "A", "note": "No door"},
+        {"kind": "door", "x": 1, "z": 0, "oid": 1, "b": "A", "note": "Obstacle"},
         {"kind": "bench", "x": 15, "z": 0, "oid": 15, "near": "A"},  # 5 m off the outline
         {"kind": "bench", "x": 50, "z": 0, "oid": 50},
         {"kind": "bike", "x": 3, "z": 0, "oid": 3, "b": "A"}]

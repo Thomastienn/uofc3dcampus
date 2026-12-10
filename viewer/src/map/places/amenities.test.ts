@@ -35,7 +35,7 @@ test("waterRef: floor, unconfirmed floor, outdoors", () => {
 
 test("pointRef: a door names its building, the rest say where in the sub", () => {
   const p = { kind: "door" as const, x: 1, z: 2, oid: 7 };
-  assert.deepEqual(pointRef({ ...p, b: "CC", note: "No door" }), { kind: "door", name: "Automatic door (CC)", sub: "Automatic door · CC · No door", x: 1, z: 2 });
+  assert.deepEqual(pointRef({ ...p, b: "CC", note: "Obstacle" }), { kind: "door", name: "Automatic door (CC)", sub: "Automatic door · CC · Obstacle", x: 1, z: 2 });
   assert.equal(pointRef({ ...p, near: "BI" }).name, "Automatic door (near BI)");
   assert.deepEqual(pointRef(p), { kind: "door", name: "Automatic door", sub: "Automatic door · outdoors", x: 1, z: 2 });
   assert.deepEqual(pointRef({ ...p, kind: "bench", near: "SA" }), { kind: "bench", name: "Bench", sub: "Bench · near SA", x: 1, z: 2 });
