@@ -48,8 +48,8 @@ unrelated panos, so they use the SE system [inferred].
 
 - **SE face** [seen SV 2026]: white restored precast panels; recessed bay columns ~2.3 m wide at a
   4.75 m pitch. Each column, bottom up: grey panel (0-0.9), window (0.9-3.4), grey spandrel
-  (3.4-5.4), window (5.4-7.6), grey band under the eave. Windows: two lights, light frames, low
-  transom. Main entrance in the 3rd bay from the S corner: glass doors, white canopy, coloured
+  (3.4-5.4), window (5.4-7.6), grey band under the eave. Windows: two lights, white frames, low
+  transom [seen sv Jun 2026]. Main entrance in the 3rd bay from the S corner: glass doors, white canopy, coloured
   glass mosaic over the upper storey [seen SV, rendering]. Second door at the SE jog near the NE
   block [plan notch; door inferred].
 - **SW end** [seen SV 2026, through trees]: blank white panels for ~12 m from the S corner, then
@@ -72,8 +72,12 @@ Built with `ak.entrance`; cameras `ent_main`, `ent_SE2`.
 
 | Entrance | Node | Position | Look |
 |---|---|---|---|
-| Main, SE face, 3rd bay from the S corner | (-28.7, -34.5) entrance=yes door=double level 0 | [osm]; on the 4.2 m wall | Glass pair, sidelights, transom, recess 0.2 [inferred leaf layout]; white canopy 2.2 m, mosaic above [seen SV, rendering] |
-| 2nd, SE face | (30.6, -1.4) entrance=yes door=double level 0 | [osm]; moved here from the former plan-notch guess (wall at u 20.4) | Glass pair, small white canopy [inferred] |
+| Main, SE face, 3rd bay from the S corner | (-28.7, -34.5) entrance=yes door=double level 0 | [osm]; on the 4.2 m wall | Dark-framed glass pair, sidelights, transom, recess 0.2 [leaf count inferred: 2 assumed]; white canopy 2.2 m [seen sv Jun 2026; front edge soft-curved, modelled flat]; mosaic above: lower 2 rows of 4 red/yellow/pink/orange squares, upper 8 narrow clear strips with sparse coloured cells [seen sv Jun 2026]; tall 2-column glazed strip (6 panes) right of the door on the next wall [seen sv Jun 2026]; steps none [seen, fence hides] |
+| 2nd, SE face | (30.6, -1.4) entrance=yes door=double level 0 | [osm]; moved here from the former plan-notch guess (wall at u 20.4) | Glass pair, small white canopy [inferred]; existence per OSM only, not identifiable in sv_se2b [seen: nothing] |
 
 Not modelled: node (51.3, 8.6) entrance=yes level 1 (4.4 m off the NE end, probably a link or stair), and nodes (-66.2, 8.2)
 wheelchair=yes and (-59.7, 21.1) wheelchair=limited, 10 and 18 m off the SW end (other buildings).
+
+## Photo check (Street View Jun 2026, view-only)
+
+Seen: white panels, light grey spandrels, white window frames, clear/grey glass, dark curved eave, window-pair rhythm on the SE face, entrance bay. Still [inferred]: door leaf count, canopy lights, SE2 door look, west/east doors (no photo), SW-end bay layout. Cmp: `renders/view_only/cmp_main.jpg` (not committed).

@@ -36,6 +36,7 @@ CAMERAS = {"ref1_jgcab_ms": (mk.fit_camera([w for w, _ in REF1_PTS], [p for _, p
 VIEWS = {"vo_sv_se": ak.sv_cam(10.5, -41.3, 2.5, 318, 8, 55, (1280, 800)),
          "vo_sv_ne": ak.sv_cam(10.5, -41.3, 2.5, 20, 8, 60, (1280, 800)),
          "vo_sv_ent": ak.sv_cam(-18.6, -53.2, 2.5, 330, 10, 70, (1280, 800)),
+         "vo_sv_main": ak.sv_cam(-25.8, -50.0, 2.5, 331, 0, 80, (1280, 800)),   # @51.0786577,-114.1284471,80y,331h
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 210.0), (768, 768))}   # vs Esri z20, 120 m
 LO_MERGE = {"cf_metal_silver": "cf_metal_white", "cf_mullion_silver": "cf_metal_white",
             "cf_trim_dark": "cf_roof_white", "cf_rooftop_mech": "cf_roof_white",
@@ -47,7 +48,7 @@ LO_MERGE = {"cf_metal_silver": "cf_metal_white", "cf_mullion_silver": "cf_metal_
 ZB = -3.6                        # NW grade = bottom of the walls
 ZW = 8.5                         # top of the facade under the eave soffit
 Z_ROOF = 8.9                     # eave top / main roof [lidar 8.8-8.9]
-EAVE = 0.9                       # eave overhang [seen SV 2026]
+EAVE = 0.9                       # eave overhang [seen sv Jun 2026]
 BAY, COL = 4.75, 2.3             # bay pitch; recessed column width [SV: column ~ pier width]
 DEPTH = 0.15                     # column recess behind the white panels
 ROWS = [(0.9, 3.4), (5.4, 7.6)]  # window sill/head per storey [SV]
@@ -75,6 +76,7 @@ def window(K, w, a, b, za, zb, o):
     w.quad(K, "md", GLASS, a, b, za, zb, o)
     w.quad(K, "lo_only", GLASS, a, b, za, zb, 0.04)
     m, t = (a + b) / 2, za + 0.28 * (zb - za)
+    FRAME = WHITE                                       # white window frames [seen sv Jun 2026]
     w.box(K, "md", FRAME, m - 0.04, m + 0.04, za, zb, o, o + 0.06)
     w.box(K, "md", FRAME, a, m - 0.04, t - 0.03, t + 0.03, o, o + 0.05)
     w.box(K, "md", FRAME, m + 0.04, b, t - 0.03, t + 0.03, o, o + 0.05)
@@ -109,30 +111,45 @@ def bays(L):
 
 def entrance(K, w):
     """Main entrance, OSM node (-28.7, -34.5) entrance=yes door=double [osm]; 3rd bay from the S corner.
-    Glass pair with sidelights and transom, white canopy [seen SV 2026; leaf count [inferred]], coloured
-    glass mosaic above [seen SV, rendering]."""
+    Glass pair with sidelights and transom, dark frames, white canopy [seen sv Jun 2026; leaf count
+    [inferred], front edge soft-curved but modelled flat], coloured mosaic above [seen sv Jun 2026]."""
     a, b = 0.6, w.L - 0.6
     w.quad(K, "lo", WHITE, 0, a, ZB, ZW)
     w.quad(K, "lo", WHITE, b, w.L, ZB, ZW)
     w.quad(K, "lo", WHITE, a, b, ZB, 0.0)
     w.quad(K, "lo", WHITE, a, b, 3.2, ZW)
-    ak.entrance(K, w, a, b, doors=2, head=2.4, top=3.2, recess=0.2, glass=GLASS, frame=FRAME, wall=WHITE,
+    ak.entrance(K, w, a, b, doors=2, head=2.4, top=3.2, recess=0.2, glass=GLASS, frame=TRIM, wall=WHITE,
                 stone=WHITE, canopy=dict(out=2.2, z=3.5, thick=0.25, u=(a - 0.5, b + 0.5), mat=WHITE))
-    cols = [(0.85, 0.18, 0.14), (0.97, 0.78, 0.15), (0.95, 0.5, 0.15), (0.25, 0.45, 0.8), (0.35, 0.65, 0.35),
-            (1.0, 1.0, 1.0)]
-    nu, nz, z0, z1 = 4, 6, 3.9, 8.2
-    for i in range(nu):
-        for j in range(nz):
-            with K.tinted(cols[(i * 7 + j * 3) % len(cols)]):
-                w.quad(K, "lo", WHITE, a + i * (b - a) / nu, a + (i + 1) * (b - a) / nu,
-                       z0 + j * (z1 - z0) / nz, z0 + (j + 1) * (z1 - z0) / nz, 0.03)
-    for i in range(1, nu):                             # mosaic frame bars
-        uc = a + i * (b - a) / nu
-        w.box(K, "hi", FRAME, uc - 0.03, uc + 0.03, z0, z1, 0.03, 0.08)
+    # mosaic [seen sv Jun 2026]: lower 2 rows of 4 red/yellow/pink/orange squares, upper rows 8 narrow clear
+    # strips with sparse coloured cells; the canopy front edge is soft-curved there, modelled flat
+    pal = [(0.85, 0.18, 0.14), (0.97, 0.78, 0.15), (0.92, 0.45, 0.62), (0.95, 0.5, 0.15)]
+    zs = [3.9, 5.0, 6.1, 6.9, 7.6, 8.2]
+    for j in range(5):
+        nu = 4 if j < 2 else 8
+        for i in range(nu):
+            lo = j < 2 or (i * 3 + j) % 5 == 0
+            with K.tinted(pal[(i * 3 + j * 2) % 4] if lo else (1.0, 1.0, 1.0)):
+                w.quad(K, "lo", WHITE if lo else GLASS, a + i * (b - a) / nu, a + (i + 1) * (b - a) / nu,
+                       zs[j], zs[j + 1], 0.03)
+    for i in range(1, 8):                              # mosaic frame bars
+        uc = a + i * (b - a) / 8
+        w.box(K, "hi", FRAME, uc - 0.025, uc + 0.025, 3.9, 8.2, 0.03, 0.08)
+
+
+def strip(K, w, a, b):
+    """Tall 2-column glazed strip beside the main door, ground to eave, ~6 panes high [seen sv Jun 2026]."""
+    w.quad(K, "md", GLASS, a, b, 0.1, ZW - 0.1, 0.05)
+    w.quad(K, "lo_only", GLASS, a, b, 0.1, ZW - 0.1, 0.06)
+    for u0, u1 in ((a, a + 0.08), ((a + b) / 2 - 0.03, (a + b) / 2 + 0.03), (b - 0.08, b)):
+        w.box(K, "md", WHITE, u0, u1, 0.1, ZW - 0.1, 0.05, 0.11)
+    for k in range(7):
+        z = 0.1 + k * (ZW - 0.2) / 6
+        w.box(K, "hi", WHITE, a, b, z - 0.03, z + 0.03, 0.05, 0.1)
 
 
 def second(K, w):
-    """SE face 2nd entrance (OSM node (30.6, -1.4), level 0): glass pair, small white canopy [look inferred]."""
+    """SE face 2nd entrance (OSM node (30.6, -1.4), level 0): glass pair, small white canopy [look inferred: SE2 door not visible in any photo, shaded bay at the NE end of the
+    SE face in sv_se2b only; position [osm]]. Not modelled, no photo: OSM nodes (51.3, 8.6), (-66.2, 8.2), (-59.7, 21.1)."""
     a, b = 0.6, w.L - 0.6
     w.quad(K, "lo", WHITE, 0, a, ZB, ZW)
     w.quad(K, "lo", WHITE, b, w.L, ZB, ZW)
@@ -178,6 +195,9 @@ def build():
         elif w.L > 40 and w.n[0] * D[0] + w.n[1] * D[1] < -0.95:   # SW end: blank near the S corner,
             cs = [c if math.dist(w.a, S) < 1 else w.L - c for c in (18.5, 25.5, 32.5, 39.5)]  # wide bays [seen SV]
             facade(K, w, sorted((c - 1.8, c + 1.8, 0.0) for c in cs), ROWS)
+        elif abs(w.L - 26.3) < 0.05 and w.n[1] < -0.5:    # strip right of the main door (OSM wall 8)
+            strip(K, w, 0.7, 2.6)
+            facade(K, w, [(a + 3.4, b + 3.4, 0.0) for a, b in bays(w.L - 3.4)], ROWS)
         elif w.L >= 4.5:
             zb = ZB if nw else 0.0
             facade(K, w, [(a, b, zb) for a, b in bays(w.L)], ROWS + ([B1_ROW] if nw else []))
