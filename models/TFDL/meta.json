@@ -6,8 +6,8 @@
   ],
   "height_m": 37.7,
   "triangles": 10521,
-  "bytes": 170436,
-  "bytes_with_texture": 192544,
+  "bytes": 170804,
+  "bytes_with_texture": 192912,
   "draw_calls": 8,
   "materials": [
     "cf_glass_blue",
@@ -23,8 +23,8 @@
     "md": {
       "file": "TFDL_md.glb",
       "triangles": 5497,
-      "bytes": 96964,
-      "bytes_with_texture": 119072,
+      "bytes": 97256,
+      "bytes_with_texture": 119364,
       "draw_calls": 8,
       "materials": [
         "cf_glass_blue",
