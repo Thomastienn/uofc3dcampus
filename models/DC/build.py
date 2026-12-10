@@ -142,11 +142,15 @@ def folded_canopy(K, w, u0, u1, n, off, z_eave, z_ridge, t=0.25):
 
 
 def nw_entrance(K):
-    """Glazed vestibule 8.2 x 3.6 m, z 0-2.7, two double-door pairs with sidelights [seen hero],
+    """Glazed vestibule 8.2 x 3.6 m, z 0-2.7, two double-door pairs at the left and centre, glazed run right [seen hero],
     under a 3-gable folded-plate canopy on black posts (11 m wide, 4.3 m out, eaves 3.0, ridges 3.6)."""
     u0, u1, d = VEST
-    ak.entrance(K, V, 0.4, V.L - 0.4, z=0.0, doors=4, leaf=0.95, head=2.3, top=2.7, recess=0.3, glass=CLEAR,
-                frame=WHITE, wall=WHITE, stone=BOARD, transom=(0.8, 0.8, 0.85))
+    # Two door pairs at the left and centre, long glazed run to the right [seen hero]; pair count beyond the frame [inferred] none.
+    for a, b in ((0.4, 2.6), (2.9, 5.1)):
+        ak.entrance(K, V, a, b, z=0.0, doors=2, leaf=0.95, head=2.3, top=2.7, recess=0.3, glass=CLEAR,
+                    frame=WHITE, wall=WHITE, stone=BOARD, transom=(0.8, 0.8, 0.85))
+    V.quad(K, "lo", WHITE, 2.6, 2.9, 0, 2.7)
+    ak.curtain(K, ak.Wall(V.p(5.1, -0.3, 0)[:2], V.p(V.L - 0.4, -0.3, 0)[:2]), 0, 2.7, CLEAR, WHITE, mullion=1.35)
     for a, b in ((0, 0.4), (V.L - 0.4, V.L)):
         V.quad(K, "lo", WHITE, a, b, 0, 2.7)
     # side glazing: u0 side faces away from +u, u1 side faces toward +u
