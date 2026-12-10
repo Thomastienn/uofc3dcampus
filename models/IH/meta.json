@@ -4,43 +4,53 @@
     51.0761453,
     -114.1328926
   ],
-  "height_m": 23.0,
-  "triangles": 2830,
-  "bytes": 56948,
-  "bytes_with_texture": 217080,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 23.6,
+  "triangles": 11264,
+  "bytes": 179532,
+  "bytes_with_texture": 258552,
+  "draw_calls": 7,
+  "materials": [
+    "cf_concrete_board",
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_ribbed_dark",
+    "cf_roof_grey"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/273190755",
   "lods": {
     "md": {
       "file": "IH_md.glb",
-      "triangles": 2790,
-      "bytes": 56284,
-      "bytes_with_texture": 216416,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 10548,
+      "bytes": 167664,
+      "bytes_with_texture": 246684,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_board",
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_ribbed_dark",
+        "cf_roof_grey"
+      ]
     },
     "lo": {
       "file": "IH_lo.glb",
-      "triangles": 1908,
-      "bytes": 42984,
-      "bytes_with_texture": 203116,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1252,
+      "bytes": 28724,
+      "bytes_with_texture": 100656,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_board",
+        "cf_glass_blue",
+        "cf_metal_white"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/273190755",
   "name": "International House",
   "levels": {
     "level2_z": 4.2,
