@@ -47,9 +47,13 @@ No committable ground photo found (Commons geosearch 200 m: none of the bridge).
 - archkit tiers, .blend kept; parts and materials as CHE's half (bridgekit `pedway`): cream
   precast band, clear glass ribbon with black mullions on 1.5 m, cream upper fascia with coping,
   ribbed dark soffit; lo merged like CHE [seen SV 2014, CHE sv6].
-- SV 2014 shows the upper fascia mauve-grey (about 18 % darker than the band) and bronze-dark
-  mullions, with steel truss diagonals behind the glass. Kept cream / black to match CHE's half
-  (CHE sv6 is 2026); the truss is interior, left out [seen SV 2014].
+- Colours [seen sv Jul 2026, sv_W_zoom/sv_E_zoom]: band taupe-grey (cf_concrete_grey), fascia dark brown-grey
+  (cf_mullion_bronze), mullions dark grey (cf_metal_dark). CHE's half is still cream/black, so a colour seam sits at
+  the cut A-B; fixing CHE is out of scope here. Window rhythm 1.5 m bays, ribbon ~1.2-1.5 m [seen sv Jul 2026].
+- Entrances: none on this bridge, no door leaves visible in any of the 6 shots [seen sv Jul 2026]. Both ends open into CHE/AB.
+- [inferred]: steel truss diagonals behind the glass (interior, left out); ~3 slim columns under the span at the
+  road edge (2026 SV) probably belong to CHE's N part, so "no piers" in this model stays [seen sv 2014] but is
+  contradicted by 2026 imagery if the columns are under this half; tan stair tower at the S landing is AB's.
 - Roof: gravel [seen Esri].
 
 ## How z = 0 is set
