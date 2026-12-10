@@ -22,7 +22,7 @@ REFS = 0                         # committable reference photos in refs/
 # Heights in this file are above grade (LiDAR datum + 0.15 = 1111.15 m asl). build() lowers the model by F01
 # so z 0 = floor 01 = 1115.5 m asl, the datum of ENA, ENC, ENG (data/terrain.json places all EN* there).
 F01 = 4.35
-CAMERAS = {}                     # overview set in main() (from the NE: the S and W faces are party walls)
+CAMERAS = {}                     # overview set in main() (from the NE: the S and W faces are party walls); ent_E in build
 # view-only Street View (UC Geospatial photo spheres, Jul 2026), refs/view_only/sv_ne2.png; vo_top vs vo_esri_top.jpg
 VIEWS = {"vo_sv_ne": ak.sv_cam(30.76, 36.78, 1.92 - F01, 225.96, 7.25, 47.5, (1280, 720)),   # fitted, rms 2.8 px
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.01, 0.0), 485.0), (512, 512))}
@@ -47,6 +47,8 @@ TIERS = (5.3, 9.4, 13.6)          # N-face window sills [seen sv, fitted camera]
 CORNER = 0.8                     # cream corner pilaster at the NE corner [seen]
 TAN = (0.80, 0.78, 0.71)         # E-face stucco [seen, sv]
 SHED = (0.92, 0.93, 0.95)
+_E = ak.walls([(XE, YS), (XE, YN), (XW, YN), (XW, YS)])[0]
+CAMERAS["ent_E"] = ((_E.p(6.5, 10.0, 1.7 - F01), _E.p(7.0, 0, 1.2 - F01), 24.0), (1024, 640))   # eye level, doors
 
 
 def punched_lo(K, w, z0, z1, mat, openings, glass, **kw):
@@ -63,16 +65,24 @@ def punched_lo(K, w, z0, z1, mat, openings, glass, **kw):
 
 
 def east_face(K, w):
-    """Stucco, near blank: 4 small windows high up, two doors, louvres, concrete plinth [seen sv]."""
-    doors = [(4.3, 5.3, 0.0, 2.3, "cf_rooftop_mech"), (7.4, 9.4, 0.0, 2.5, "cf_rooftop_mech")]
+    """Stucco, near blank: 4 small windows high up, two doors, louvres, concrete plinth [seen sv].
+    Doors [seen sv_c250/sv_c310, position seen; OSM node (15.3, 1.4) entrance=yes access=permissive lies
+    ~3 m N of the double door]: single at u 4.15..5.45 (head 2.3), double at u 7.3..9.5 (head 2.5, small
+    concrete canopy). Solid leaves in the louvre-grey door material [seen]; recess 0.12, no steps."""
     wins = [(11.6 + 1.75 * i, 12.6 + 1.75 * i, 10.5, 12.8) for i in range(4)]
+    h1, h2, t1, t2 = (4.15, 5.45), (7.3, 9.5), 2.4, 2.6               # facade holes at floor 0
     with K.tinted(TAN):
-        punched_lo(K, w, 0, PTOP, "cf_stucco", doors + wins, "cf_glass_dark", depth=0.12, u1=w.L - CORNER)
-    for a, b in ((0, 4.2), (5.4, 7.3), (9.5, w.L - CORNER)):          # plinth stops at the doors
+        for u0, u1, z0, ops in ((0, h1[0], 0, []), (h1[1], h2[0], 0, []), (h2[1], w.L - CORNER, 0, wins),
+                                (*h1, t1, []), (*h2, t2, [])):
+            punched_lo(K, w, z0, PTOP, "cf_stucco", ops, "cf_glass_dark", depth=0.12, u0=u0, u1=u1)
+    door = ("cf_rooftop_mech", SHED)
+    ak.entrance(K, w, *h1, doors=1, head=2.3, top=t1, recess=0.12, glass=door, frame="cf_concrete_grey", wall="cf_stucco")
+    ak.entrance(K, w, *h2, doors=2, head=2.5, top=t2, recess=0.12, glass=door, frame="cf_concrete_grey", wall="cf_stucco",
+                canopy=dict(out=0.5, z=2.85, thick=0.15, u=(7.2, 9.6), mat="cf_concrete_grey"))
+    for a, b in ((0, h1[0]), (h1[1], h2[0]), (h2[1], w.L - CORNER)):  # plinth stops at the doors
         ak.band(K, w, 0, 0.7, 0.04, "cf_concrete_grey", a, b)
     for u, z in ((9.0, 6.5), (19.3, 8.6)):                          # louvres
         w.box(K, "hi", "cf_rooftop_mech", u, u + 0.9, z, z + 0.6, 0, 0.05)
-    ak.canopy(K, w, 7.2, 9.6, 2.85, 0.5, "cf_concrete_grey", thick=0.15)
 
 
 def north_face(K, w):
