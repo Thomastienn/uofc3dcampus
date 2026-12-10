@@ -100,17 +100,22 @@ def grid_face(K, w, z0, rows, doors=()):
 
 
 def east_entrances(K, w, holes):
-    """E face doors at grade, two glazed pairs in dark metal frames with a transom. Bay 0 beside the SE
-    blade [seen SV 2026 sv_se; OSM node on the E wall, double, permissive]. Bay 12 [OSM node, level 0:
-    position from the node, look inferred: copied from bay 0; no photo]."""
+    """E bay 0 door at grade beside the SE blade [seen sv 2026-07 sv_e0; OSM node (29.5,-11.2) double,
+    permissive]: ONE dark recessed single leaf (~1.2 m) centred in the bay, no transom, no canopy, no steps
+    (flush path), cream panel either side and above [seen sv 2026-07]. No door at bay 12: the ground row
+    shows windows in every bay [seen sv 2026-06 sv_e12]; the OSM node (12.2,22.3) is not modelled."""
     for a, b in holes:
-        ak.entrance(K, w, a, b, z=0.0, doors=2, head=2.5, top=Z0 + HEAD, recess=DEPTH, glass="cf_glass_dark",
+        m, h = (a + b) / 2, 0.75
+        ak.entrance(K, w, m - h, m + h, z=0.0, doors=1, leaf=1.2, head=2.5, top=2.5, recess=DEPTH, glass="cf_glass_dark",
                     frame="cf_trim_dark", wall="cf_precast_cream", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
+        with K.tinted(CREAM):    # solid cream infill of the rest of the bay opening
+            for u0, u1, z0, z1 in ((a, m - h, 0, Z0 + HEAD), (m + h, b, 0, Z0 + HEAD), (m - h, m + h, 2.5, Z0 + HEAD)):
+                w.box(K, "md", "cf_precast_cream", u0, u1, z0, z1, -DEPTH, -DEPTH + 0.15)
 
 
 def podium_entrance(K, w):
     """Podium W-side entrance [OSM node level 1, hinged, permissive; position [seen] on the node, look
-    inferred]: two glazed pairs in the glazing line at plaza level, no canopy [ref1: fascia above]."""
+    [inferred, no photo]: two glazed pairs in the glazing line at plaza level, no canopy [ref1: fascia above]."""
     ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", 0, 3.5, mullion=1.6, transoms=[5.2])
     ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", 7.5, w.L, mullion=1.6, transoms=[5.2])
     ak.curtain(K, w, 5.2, 6.4, "cf_glass_dark", "cf_trim_dark", 3.5, 7.5, mullion=1.6)
@@ -136,13 +141,18 @@ def end_face(K, w, z_panel, panel, base):
 
 
 def south_base(K, w, u0, u1):
-    """Corten panel band at the S base (SV 2026)."""
+    """Cream panel wall with vertical corten fins ~1 m apart at the S base [seen sv 2026-07 sv_s, sv_s_far;
+    fin height ~7 m [inferred]: sv_s_far shows them up to ~2 storeys]."""
+    with K.tinted(CREAM):
+        w.quad(K, "lo", "cf_precast_cream", u0, u1, 0, 7.0)
     with K.tinted((0.78, 0.68, 0.62)):  # weathered, browner than the library swatch
-        w.box(K, "lo", "cf_metal_corten", u0, u1, 0, 7.0, 0, 0.2)
+        for i in range(int((u1 - u0) / 1.0)):
+            u = u0 + 0.5 + i * 1.0
+            w.box(K, "md", "cf_metal_corten", u - 0.15, u + 0.15, 0, 7.0, 0, 0.25)
 
 
 def north_base(K, w, u0, u1):
-    """N base: cream wall with a glazed door in the middle [plan recess; look inferred]. It is inside the
+    """N base: cream wall with a glazed door in the middle [plan recess; look inferred, no exterior photo]. It is inside the
     Science Theatres podium (ST OSM footprint shares this wall; DSM 9.0-9.1 m over the whole strip 3-14 m N
     of it = ST roof [lidar]), so no outdoor canopy: the old one hung 3.2 m over ground inside ST."""
     m = w.L / 2
@@ -172,7 +182,7 @@ def build():
     K = ak.Kit()
     ring = mk.ring(TOWER)
     s, e, n, wst = ak.walls(ring)
-    east_entrances(K, e, grid_face(K, e, 0, range(NR), doors=(0, 12)))
+    east_entrances(K, e, grid_face(K, e, 0, range(NR), doors=(0,)))
     grid_face(K, wst, POD_ROOF, range(2, NR))
     with K.tinted(CREAM):        # NW blade below the podium roof (the podium stops 2.8 m short of the N end)
         wst.box(K, "lo", "cf_precast_cream", 0, 2.76, 0, POD_ROOF, 0, 0.15)
@@ -232,7 +242,8 @@ def eye(w, u, out, du=0.0, g=0.0):
 CAMERAS |= {"ent_E": eye(_TW, 5.8, 10.0, -2.0), "ent_E12": eye(_TW, 44.45, 10.0, -2.0),
             "ent_W": eye(_PW, 5.5, 9.0, -1.0, g=2.2)}
 # View-only: Street View 2026 of the E face from the east; roof straight down vs the Esri z19 tile.
-VIEWS = {"sv_e": ak.sv_cam(86.1, 6.7, 2.1 - DZ, 250, 15, 90, (1280, 800)),
+VIEWS = {"sv_e0": ak.sv_cam(51.5, -12.1, 2.0 - DZ, 280, 0, 50, (1280, 800)),
+         "sv_e": ak.sv_cam(86.1, 6.7, 2.1 - DZ, 250, 15, 90, (1280, 800)),
          "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}
 
 
