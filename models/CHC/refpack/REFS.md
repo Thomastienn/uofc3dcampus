@@ -60,23 +60,26 @@ against this model's walls. Node ids unavailable (Overpass blocked).
 
 | Door | OSM position (x, y), tags | Model | Status |
 |---|---|---|---|
-| Main, glazed "Craigie Hall" entrance, E corner recess wall (21.55,-4.49)-(25.67,-2.29), u 2.1 of 4.67 | (23.1, -3.0) entrance=yes, door=hinged, level 0 | 2 leaves of 1.0 m, 3.3 m bay recessed 0.6 m, sidelights and transom, flat canopy 1.8 m out with fascia, 2-step landing, opener post, 2 storeys of windows above | position [OSM; seen in the heritage photo]; recess, canopy, steps, leaves [inferred] |
-| Wing NE wall, u 4.7 | (13.1, 14.4) hinged, level 0 | 1 solid leaf, 0.15 m recess | [OSM]; look [inferred] |
-| Wing E facet (16.48,12.8)-(17.31,11.35) | (15.7, 13.9) door=double, level 1 | 1 leaf in the 1.7 m facet (a double did not fit) | [OSM] snapped 1.3 m; [inferred] |
+| Main, glazed "Craigie Hall" entrance, E corner recess wall (21.55,-4.49)-(25.67,-2.29), u 2.1 of 4.67 | (23.1, -3.0) entrance=yes, door=hinged, level 0 | 3 units (3 x 0.98 m leaves), 0.3 m recess, silver frames, 4-light transom, no canopy, steps or landing (level forecourt), opener post W of the doors, dark perforated screen above to the roof (MECH, dark tint); E wall (B-N): brown stone pier, green-grey louvre, plain pale wall | position, door count, recess, no canopy/steps, transom, screen, pier, louvre [seen sv_main_B_close, sv_main_A_close, sv_main_C, May-Jun 2026]; leaves per unit (1 vs 2) [inferred]; screen perforation not modelled |
+| Wing NE wall, u 4.7 | (13.1, 14.4) hinged, level 0 | 1 plain grey leaf, flush (0.05 m), no canopy, blank wall | [seen sv_wing_ne_D240 Sep 2026] (distant, roughly) |
+| Wing E facet (16.48,12.8)-(17.31,11.35) | (15.7, 13.9) door=double, level 1 | 1 leaf in the 1.7 m facet (a double did not fit) | [OSM] snapped 1.3 m; [inferred], not visible in any photo |
 | not modelled | (-11.4,-22.8), (-18.9,-9.3) | on the CHD side of the party wall | CHD |
 
-Eye-level refs: only the view-only heritage photo (June 2025) shows the entrance; it was not
-available in this worktree, so no entrance cmp against a photo exists. Cameras `ent_ne`,
-`ent_wing1`, `ent_wing2`; before/after `renders/cmp_ent_main_before_after.jpg`.
+Eye-level refs: Street View (UC Geospatial, May-Sep 2026), see `refs/view_only/SHOTS.md`. Views
+`sv_main_B_close`, `sv_main_A_close`, `sv_main_C` (MK_CAMS=...) render to `renders/view_only/`; cmp
+`renders/view_only/cmp_*.jpg` (not committed). Cameras `ent_ne`, `ent_wing1`, `ent_wing2`;
+before/after `renders/cmp_ent_main_before_after.jpg`. Not modelled: wayfinding pylon, bins, bollards,
+black-railed ramp E of the entrance (model ground is flat) [seen].
 
 ## Faces
 
 | Face | Content | Status |
 |---|---|---|
-| SE (long, to University Way) | beige exposed-aggregate piers 1.6 m wide, 0.3 m proud, 3.05 m bay, one window per bay per storey, piers to the coping | [seen] ref1, hero, heritage; bay [plan] |
-| NE end (to MFH) | punched precast, glazed entrance in the E corner recess | [inferred]; entrance [seen heritage, location inferred] |
+| SE (long, to University Way) | pale cream piers 1.6 m wide, 0.3 m proud, 3.05 m bay, darker beige aggregate panels, one white 1.1 x 1.2 m window (sill 0.9 m) per bay per storey, piers to the coping | [seen sv_se_face_S, sv_main_A_close May 2026, ref1]; bay [plan] |
+| NE end (to MFH) | entrance block with stone pier and louvre, then plain pale wall to u 9.9, punched precast beyond | [seen sv_main_C] up to u 9.9; rest [inferred] |
 | NW of bar above the wing, F03 setback wall | punched precast | [inferred] |
-| Theatre wing NW / NE / SW | windowless beige precast | [inferred] (room 119 "no windows") |
+| Theatre wing NE | windowless grey-beige precast | [seen sv_wing_ne_D240] |
+| Theatre wing NW / SW | windowless grey-beige precast | [inferred] (room 119 "no windows") |
 | SW (party wall with CHD) | plain precast | [inferred] |
 | Roofs | gravel, white penthouse with membrane top | [seen Esri] |
 
@@ -95,3 +98,8 @@ tinted precast.
 No photo of the wing, NE or SW faces: windowless wing walls and 1.2 x 2.3 m windows on the same
 3.05 m rhythm elsewhere are [inferred]. No view-only photo was available in this pass
 (refs/view_only/ absent in worktrees): refs/SOURCES.md lists them for retrieval.
+
+Still [inferred]: SE-face service door ~15 m SW of the main entrance (dark recess in sv_se_face_S, unconfirmed,
+not modelled); wing level-1 door; NW face, SW end, NE side of bar beyond u 9.9; 1 vs 2 leaves per main door unit;
+window rhythm and 1.1 x 1.2 m size on non-SE faces. Colours are tints on the library textures
+(piers 0.84/0.82/0.77, panels x0.78, wing x0.82); the texture reads yellower than the photos.
