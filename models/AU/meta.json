@@ -5,47 +5,55 @@
     -114.134137
   ],
   "height_m": 31.0,
-  "triangles": 1801,
-  "bytes": 35368,
-  "bytes_with_texture": 195500,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 8785,
+  "bytes": 142108,
+  "bytes_with_texture": 199292,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_roof_gravel",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/392876765",
   "lods": {
     "md": {
       "file": "AU_md.glb",
-      "triangles": 1801,
-      "bytes": 35376,
-      "bytes_with_texture": 195508,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 6649,
+      "bytes": 111140,
+      "bytes_with_texture": 168324,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_roof_gravel",
+        "cf_rooftop_mech"
+      ]
     },
     "lo": {
       "file": "AU_lo.glb",
-      "triangles": 1801,
-      "bytes": 35376,
-      "bytes_with_texture": 195508,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1395,
+      "bytes": 27260,
+      "bytes_with_texture": 30490,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_metal_white"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/392876765",
   "name": "Aurora Hall",
-  "levels": {
-    "level2_z": 3.2,
-    "roof_z": 26.8,
-    "plant_z": 31.0,
-    "skirt_z": -0.76
-  }
+  "storeys": 9,
+  "notes": "Pinwheel: east side [seen], west/north sides rotated copies [inferred]. Footprint OSM way/392876765; roof levels NRCan HRDEM DSM (26.8, 29.5, 31)."
 }

@@ -13,14 +13,22 @@ export interface Amenities {
   gendered: { b: string; room: string; gender: "men" | "women" }[];
   water: { name: string; floorId: string | null; x: number; z: number; floorConfirmed: boolean; source: string }[];
   microwave: { b: string; note: string }[];
+  /** Outdoor points of data/map_layers.json (oid: OBJECTID there). b: the building it stands on; near: else the one
+   *  within 10 m; note: the source's remark. Missing in a file cached before they came. */
+  points?: { kind: PointKind; x: number; z: number; oid: number; b?: string; near?: string; note?: string }[];
 }
+export const POINT_LABELS = { door: "Automatic door", bench: "Bench", bike: "Bike rack" } as const;
+export type PointKind = keyof typeof POINT_LABELS;
 
-export type Amenity = "washroom" | "water" | "microwave";
+export type Amenity = "washroom" | "water" | "microwave" | PointKind;
 /** Words an amenity is also found by, e.g. "toilet" for a washroom (search.ts). */
 export const WORDS: Record<string, Amenity> = {
   toilet: "washroom", washroom: "washroom", bathroom: "washroom", restroom: "washroom", wc: "washroom", loo: "washroom",
   water: "water", fountain: "water", "water fountain": "water", refill: "water", drink: "water", "drinking water": "water", bottle: "water",
   microwave: "microwave",
+  door: "door", "automatic door": "door", entrance: "door", "accessible entrance": "door",
+  bench: "bench", seat: "bench", seating: "bench", sit: "bench",
+  bike: "bike", bicycle: "bike", "bike rack": "bike", "bike parking": "bike", rack: "bike",
 };
 
 /** Items nearest first from at (straight line, horizontal metres), at most n, each with its distance. */
@@ -47,4 +55,10 @@ export function waterRef(w: Amenities["water"][number], level?: string): PoiRef 
   const where = !w.floorId ? "outdoors"
     : `${buildingId(w.floorId)} floor ${level ?? w.floorId.split("/")[1]}${w.floorConfirmed ? "" : " (floor not confirmed)"}`;
   return { kind: "water", name: w.name, sub: `Drinking water · ${where}`, x: w.x, z: w.z, floorId: w.floorId ?? undefined };
+}
+
+/** A door, bench or bike rack as a map place. A door's name says its building: every one is an "Automatic door". */
+export function pointRef(p: NonNullable<Amenities["points"]>[number]): PoiRef {
+  const label = POINT_LABELS[p.kind], at = p.b ?? (p.near && `near ${p.near}`);
+  return { kind: p.kind, name: p.kind === "door" && at ? `${label} (${at})` : label, sub: [label, at ?? "outdoors", p.note].filter(Boolean).join(" · "), x: p.x, z: p.z };
 }

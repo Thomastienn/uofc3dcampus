@@ -8,7 +8,7 @@ Marks: **[seen]** = visible in a listed photo (all photos are view-only, see `..
 **[plan]** = read from the floor plans in `plans/`, **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/23647433
-(51.0822312, -114.1304339). z = 0 = L1 floor.
+(51.0822312, -114.1304339). z = 0 = L1 floor (E loading yard; the S/N entrances are at L2, z 4.0).
 
 ## Photos
 
@@ -69,6 +69,26 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 - **Bar NE corner**: tall blank stair tower rising slightly above the roof [seen, ref1; not modelled].
 - **Roofs**: light grey membrane on all levels [seen, satellite]; rooftop units shown as the
   penthouse box [inferred simplification].
+
+## archkit remodel (3 LOD tiers, 8 library materials)
+
+- Facade [seen uc_hero S face; other faces inferred]: cream precast (`cf_precast_cream`) with dark
+  ribbon windows (`cf_glass_dark`, recessed 0.2 m, mullion 1.7 m), piers between window bays (0.9 x 0.3 m,
+  slightly darker tint) and dark slab bands (`cf_trim_dark`) between piers at each storey line. Window
+  pitch 4.8 m / width 3.4 m is [inferred] from the hero photo; projecting bays are modelled as piers only.
+- Main entrance [seen uc_hero]: S face of the west block (wall u 6.4..9.4 of 15.1 m): recessed (0.8 m)
+  double door with transom in a glazed L2 lobby (u 0.6..14.6, z 4-7), 3 steps with two handrails, opener
+  post, terrace (`cf_concrete_grey`, top z 3.5, 5 m deep) in front. Door position along the face from the
+  hero pixel ratio [inferred]; no OSM entrance node exists in `data/osm_paths.json` and Overpass was
+  unreachable (IP banned), so no node id. Red portal band z 7.0-7.9 projecting 0.6 m over u 0.3..14.9 with
+  a red leg at the x -9.4 step [seen]: `cf_trim_white` tinted (0.80, 0.10, 0.08).
+- N entrance [inferred]: N face of the west block, L2 at grade on the parking side (City 3D ground 3.9 m
+  above the E yard); double door, 1.8 m canopy, 3 steps. No photo, no OSM node.
+- Wing E face [seen ref1 blank + dark top fascia; door positions inferred]: two 4 x 4.5 m loading doors
+  (service, `cf_trim_dark` panels) with small canopies, fascia band; wing S face ribbon windows on 2 storeys.
+- Rooftop units [inferred]: 2 boxes on the bar roof (hi tier) plus the penthouse (`cf_rooftop_mech` louvre
+  band z 25.6-28).
+- Cameras: `ent_S`, `ent_N`, `ent_Eload`, `ref1_kv_ne` (rough, not fitted); view-only `vo_hero`.
 
 ## Not modelled
 

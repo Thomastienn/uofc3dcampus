@@ -31,7 +31,7 @@ async function waysIn(b: Building): Promise<PoiRef[]> {
   const [g, c] = await Promise.all([navGraph(b.id), navGraph("campus")]), at = new Map(g.nodes.map((n) => [n.id, n]));
   return [...new Set(c.edges.flatMap((e) => [e.from, e.to]))].flatMap((id) => {
     const n = at.get(id);
-    return n ? [{ kind: "door" as const, name: b.name, sub: "Way in", x: n.point[0], z: n.point[1], floorId: n.floorId }] : [];
+    return n ? [{ kind: "entrance" as const, name: b.name, sub: "Way in", x: n.point[0], z: n.point[1], floorId: n.floorId }] : [];
   });
 }
 const ROUTE_Y = 0.5; // above the nav overlay

@@ -45,13 +45,36 @@ The Esri image matches it. Nodes shared with ENG (link and E edge) are moved 8-1
 | Rooftop units | 6 x 2.5 x 1.5 m on the south part, N of the box | [seen] aerial; size [inferred] |
 | Walls below z 0 | every wall runs down to its lowest grade 1.5 m outside [lidar DTM]: W lot -5.5 and N-wing E court -4.5 as one B1 window row; elsewhere a plain plinth (S -5.0, NW end -2.9, W lane -2.1, E lane -1.8) | grade [lidar]; B1 windows on the W lot side [seen] ref1, elsewhere [inferred] |
 
-## Materials
+## Materials (archkit, shared PBR library)
 
-| Face | Tile | Mark |
+| Face | Material | Mark |
 |---|---|---|
-| North wing, south part | precast_punched_40 tinted (0.86, 0.82, 0.75), cream_precast parapet band | [seen] W (ref1, aerial lean shows window grid), E south part (vo); sawtooth faces [inferred] |
-| Upper box | cream_precast tinted (0.88, 0.83, 0.76), blank | [inferred] (seen only from above) |
-| Roofs | roof_membrane, grey_mid cap, concrete parapet inner face | [seen] aerial |
+| North wing, south part | `cf_precast_cream` tinted (0.86, 0.82, 0.75), windows `cf_glass_dark` recessed 0.2 m with `cf_concrete_grey` sills, piers 0.5 x 0.15 m between windows in a lighter tint (3 rows, 1.8 m wide every 3 m) | rows/piers [seen] ref1 (W face, sawtooth wing); E face of the south part [seen] vo; window width/pitch [inferred] |
+| Upper box | `cf_precast_cream` tinted (0.88, 0.83, 0.76), blank | [inferred] (seen only from above) |
+| Roofs | `cf_roof_grey`, `cf_trim_dark` coping, 0.6 m parapet | [seen] aerial; colours [inferred] |
+| Rooftop unit | `cf_rooftop_mech`, 6 x 2.5 x 1.5 m | [seen] aerial; size [inferred] |
+| Entrances | `cf_mullion_silver` frames, `cf_glass_clear` (service: `cf_trim_dark` panels) | [inferred] |
+
+lo tier merges coping onto roof, mullion/clear glass onto dark glass, rooftop unit and sills onto precast.
+
+## Entrances (ak.entrance; OSM nodes via models/_tools/osm_doors.py, ids not kept in data/osm_paths.json)
+
+| Door | OSM tags | Model | Mark |
+|---|---|---|---|
+| main (-5.9, 3.1) | entrance=yes, wheelchair=yes, access=permissive | single leaf in the 1.38 m edge of the sawtooth notch on the W face, floor at W lane grade -2.1 (below z 0: B1 level) | position [seen] OSM; look [inferred] |
+| north (-5.8, 37.0) | entrance=yes | single leaf in the 1.0 m notch edge, grade -2.9 | position [seen] OSM; look [inferred] |
+| service (-7.5, -53.2) | entrance=service | double door, opaque dark panels, S part W face on the W lot, floor -5.48 | position [seen] OSM; look [inferred]. ref1 shows a door with steps near the middle of the W face, not matched to an OSM node |
+
+Rejected nodes: (15.7, -11.6) level 1 = ENG link; (15.5, -1.0) level 0 = ENG side; (-19, 47) and
+the staircase / service nodes at y < -68 are in the yard, off the footprint. Eye-level cameras:
+`ent_main`, `ent_north`, `ent_service` (rendered with the ground plane lowered to -6).
+No eye-level photo of the doors was found (the view-only refs listed above were not available in
+this remodel). No canopies, steps or ramps modelled: unseen.
+
+## Known gaps
+
+Window width/pitch, glass colour, entrance looks, box facades, rooftop-unit sizes are [inferred].
+Old modelkit build: git history of models/ENE/build.py.
 
 ## Neighbour checks
 

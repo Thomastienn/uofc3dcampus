@@ -5,41 +5,55 @@
     -114.1304339
   ],
   "height_m": 28.0,
-  "triangles": 738,
-  "bytes": 20460,
-  "bytes_with_texture": 180592,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 5266,
+  "bytes": 86736,
+  "bytes_with_texture": 115910,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/23647433",
   "lods": {
     "md": {
       "file": "MEB_md.glb",
-      "triangles": 738,
-      "bytes": 20468,
-      "bytes_with_texture": 180600,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 4596,
+      "bytes": 75852,
+      "bytes_with_texture": 105026,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_rooftop_mech",
+        "cf_trim_dark",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "MEB_lo.glb",
-      "triangles": 720,
-      "bytes": 19872,
-      "bytes_with_texture": 180004,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1010,
+      "bytes": 22320,
+      "bytes_with_texture": 38558,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
     }
   },
-  "notes": "Rings use OSM + plan features (F03 east end; F07 penthouse sheet still misplaced, shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; penthouse top 28 m from City of Calgary 3D Buildings (struct 1006144). L1 exposed only on the E (loading yard); L2 at grade on the N and S. One committable KartaView photo (NE, wing E face)."
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/23647433",
+  "name": "Mechanical Engineering Building",
+  "storeys": 6,
+  "notes": "OSM + plan rings (F03 east end; F07 penthouse sheet misplaced, shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; penthouse top 28 m from City 3D Buildings (struct 1006144). L1 exposed only on the E (loading yard); L2 at grade on the N and S. S entrance [seen]; N entrance, bays on unseen faces, loading doors, rooftop units [inferred]. One committable KartaView photo (NE, wing E face)."
 }

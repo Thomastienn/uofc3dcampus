@@ -1,58 +1,56 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""CC (University Child Care Centre) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
+Copy to models/<CODE>/build.py and edit the BUILD section.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/<CODE>/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: <CODE>.blend, <CODE>.glb (hi), <CODE>_md.glb, <CODE>_lo.glb, meta.json, renders/.
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
-import mktiers as mt  # noqa: E402
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # committable reference photos in refs/
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-CAMERAS = {
-    "vo_top": (((0.0, 0.0, 400.0), (0.0, 0.001, 0.0), 205.7), (640, 640)),       # vs Esri, 70 m square
-    "vo_entry": (((-26.2, 67.2, 1.7), (-7.25, 26.05, 3.0), 42.0), (900, 360)),     # vs facilities page photo
-}
-
-
-# -------------------------------------------------------------------- BUILD ----
-# CC, University Child Care Centre (1993, Goodfellow Savill Goss): one storey, beige EIFS with
-# teal trim, hipped metal roof over the central playroom, arched entry gable at the NNW end,
-# two barrel-vault skylights on the flat roofs. Footprint: OSM way/4976775 (plan IoU 0.93).
-# Building grid axis A points SSE (bearing ~150 deg), BV points ENE. refpack/REFS.md has sources.
 import math  # noqa: E402
 
+REFS = 0                         # no committable photos (see refs/SOURCES.md)
+CAMERAS = {}                     # filled below
+VIEWS = {
+    "vo_top": (((0.0, 0.0, 400.0), (0.0, 0.001, 0.0), 205.7), (640, 640)),       # vs Esri tile, 70 m square
+    "vo_entry": (((-26.2, 67.2, 1.7), (-7.25, 26.05, 3.0), 42.0), (900, 360)),   # vs UCalgary facilities photo
+}
+LO_MERGE = {"cf_trim_white": "cf_stucco", "cf_mullion_silver": "cf_glass_blue",
+            "cf_glass_green": "cf_roof_grey", "cf_metal_silver": "cf_roof_grey"}
+
+# -------------------------------------------------------------------- BUILD ----
+# CC, University Child Care Centre (1993, Goodfellow Savill Goss; Imperial Oil Child Care Building,
+# 450 Campus Place NW, UCalgary building 43). One storey, beige EIFS with teal trim, hipped metal
+# roof over the central playroom, arched entry gable at the NNW end, two barrel-vault skylights on
+# the flat roofs. Footprint: OSM way/4976775 (ODbL; plan IoU 0.93). Not geo-registered beyond OSM.
+# Building grid axis A points SSE (bearing ~150 deg), BV points ENE. refpack/REFS.md has sources.
+# z = 0: entry floor = ground (LiDAR ground by side: N/NE/E +0.2, rest 0.0 above its datum).
 A = (0.497, -0.868)
 BV = (0.868, 0.497)
-ROOF_Z = 3.8                    # flat roof surface
-PAR_Z = 4.1                     # top of teal parapet band
-HIP_C, HIP_HA, HIP_HB = (-4.88, 1.96), 8.2, 5.45   # hip roof eave rectangle (Esri roof)
-HIP_EAVE, HIP_RIDGE = 5.0, 9.3  # ridge = City 3D Buildings rooftop - ground (1115.79 - 1106.5)
-GABLE_APEX = 8.0                # entry gable apex (photo proportions vs 6.2 m porch width)
+ROOF_Z = 3.8                    # flat roof surface [seen: photo proportions; lidar flat roofs 4.1 incl. coping]
+PAR_Z = 4.1                     # top of teal coping band [lidar 4.1 (345 m2 level)]
+HIP_C, HIP_HA, HIP_HB = (-4.88, 1.96), 8.2, 5.45   # hip eave rectangle, long axis A [seen: Esri]
+HIP_EAVE, HIP_RIDGE = 5.0, 9.3  # ridge [lidar 9.3; City 3D Buildings 1115.79 - 1106.5]; eave, drum [inferred]
+GABLE_APEX = 8.0                # entry gable apex [seen: photo proportions vs 6.2 m porch]
 HEIGHT = HIP_RIDGE
-
-BEIGE = (0.96, 0.87, 0.72)
-TEAL = (0.30, 0.58, 0.55)
-ROOF_GREY = (0.62, 0.64, 0.66)
-SKY = (0.72, 0.86, 0.82)
-
-F1, F2 = (-11.47, 23.59), (-16.92, 20.56)   # OSM entry-porch front wall (faces NNW)
-PORCH_D = 4.6                                 # gable depth along A
-VAULTS = [((-9.77, 14.35), 4.2, 8.4), ((5.3, -9.85), 4.8, 9.0)]   # centre, width, length along A
+F1, F2 = (-11.47, 23.59), (-16.92, 20.56)   # OSM entry-porch front wall (faces NNW); OSM vertex between is collinear
+PORCH_D, OV = 4.6, 0.3                      # gable depth along A, eave overhang
+VAULTS = [((-9.77, 14.35), 4.2, 8.4), ((5.3, -9.85), 4.8, 9.0)]   # centre, width, length along A [seen: Esri; rise inferred]
+STUCCO, TEAL = (0.96, 0.87, 0.72), (0.30, 0.58, 0.55)
+GREY, RED = (0.62, 0.64, 0.66), (0.75, 0.38, 0.30)
+S, TR, GL, MU = "cf_stucco", "cf_trim_white", "cf_glass_blue", "cf_mullion_silver"
+ARC = 12
 
 
 def P(c, a, b, z=None):
@@ -60,122 +58,121 @@ def P(c, a, b, z=None):
     return (x, y) if z is None else (x, y, z)
 
 
-def slope(B, pts, tile, tint, eave_dir):
-    """Sloped roof face; U runs along eave_dir in metres, V spans the strip (stretch tiles only)."""
-    w = mk.TRIM["tiles"][tile]["width_m"]
-    b, t = B.strip(tile)
-    us = [(p[0] * eave_dir[0] + p[1] * eave_dir[1]) / w for p in pts]
-    zs = [p[2] for p in pts]
-    z0, z1 = min(zs), max(zs)
-    k = math.floor(min(us))
-    uvs = [(u - k, b + (z - z0) / (z1 - z0 or 1) * (t - b)) for u, z in zip(us, zs)]
-    B.face(pts, uvs, tint, facing=(0, 0, 1))
+def arc(w, uc, half, spring, o, n=ARC):
+    """Semicircle on wall w, centre u uc, from left to right, plane offset o."""
+    return [w.p(uc - half * math.cos(math.pi * i / n), o, spring + half * math.sin(math.pi * i / n)) for i in range(n + 1)]
 
 
-def tri_wall(B, a, b, z0, apex, tint):
-    """Vertical gable triangle a->b (outward normal on the right)."""
-    W = mk.Wall(B, a, b)
-    pts = [W.p(0, 0, z0), W.p(W.L, 0, z0), W.p(W.L / 2, 0, apex)]
-    w = mk.TRIM["tiles"]["stucco"]["width_m"]
-    bb, t = B.strip("stucco")
-    B.face(pts, [(0, bb), (W.L / w, bb), (W.L / 2 / w, t)], tint, facing=(W.n[0], W.n[1], 0))
+def front_wall(K, w, h, hole):
+    """Entry front wall [seen]: full height to the gable apex with a semicircular portal cut out.
+    The portal is a hole u0..u1 below the spring; entrance() and the fan glass fill it."""
+    u0, u1, spring = hole
+    uc, half = (u0 + u1) / 2, (u1 - u0) / 2
+    pts = [w.p(0, 0, 0), w.p(u0, 0, 0), w.p(u0, 0, spring)] + arc(w, uc, half, spring, 0)[1:-1] + \
+          [w.p(u1, 0, spring), w.p(u1, 0, 0), w.p(w.L, 0, 0), w.p(w.L, 0, PAR_Z), w.p(w.L / 2, 0, GABLE_APEX), w.p(0, 0, PAR_Z)]
+    K.face("lo", S, pts, (*w.n, 0))
+    with K.tinted(RED):                                              # red-brown arched surround [seen]
+        for i in range(ARC):
+            a, b = arc(w, uc, half + 0.3, spring, 0.03), arc(w, uc, half, spring, 0.03)
+            K.face("md", S, [a[i], a[i + 1], b[i + 1], b[i]], (*w.n, 0))
+        for u in (u0 - 0.3, u1):
+            w.box(K, "md", S, u, u + 0.3, 0, spring, 0, 0.03)
+    fan = arc(w, uc, half, spring, -0.8)                             # fan transom at the door plane
+    K.face("lo_only", GL, arc(w, uc, half, spring, 0), (*w.n, 0))
+    K.face("md", GL, fan, (*w.n, 0))
+    with K.tinted((0.85, 0.7, 0.6)):                                 # arched reveal / soffit [seen: ribbed]
+        o = arc(w, uc, half, spring, 0)
+        for i in range(ARC):
+            K.face("md", S, [o[i], o[i + 1], fan[i + 1], fan[i]], (0, 0, -1))
 
 
-def hip_roof(B):
-    c = HIP_C
-    blk = [P(c, s * (HIP_HA - 0.5), t * (HIP_HB - 0.5)) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    blk = mk.ring(blk)
-    mk.extrude(B, blk, [(ROOF_Z, HIP_EAVE, "stucco", BEIGE)], roof=None)      # clerestory drum [inferred]
-    e = {k: P(c, s * HIP_HA, t * HIP_HB, HIP_EAVE) for k, s, t in
-         (("nw", -1, -1), ("ne", -1, 1), ("se", 1, 1), ("sw", 1, -1))}
-    r0, r1 = P(c, -(HIP_HA - HIP_HB), 0, HIP_RIDGE), P(c, HIP_HA - HIP_HB, 0, HIP_RIDGE)
-    slope(B, [e["ne"], e["se"], r1, r0], "metal_seam", ROOF_GREY, A)              # ENE slope
-    slope(B, [e["sw"], e["nw"], r0, r1], "metal_seam", ROOF_GREY, A)              # WSW slope
-    slope(B, [e["nw"], e["ne"], r0], "metal_seam", ROOF_GREY, BV)                 # NNW hip
-    slope(B, [e["se"], e["sw"], r1], "metal_seam", ROOF_GREY, BV)                 # SSE hip
-    B.poly([e["nw"][:2], e["sw"][:2], e["se"][:2], e["ne"][:2]], HIP_EAVE, "grey_mid", up=False)
-
-
-def entry_gable(B, front):
-    """Arched entry pavilion: gable roof, gable ends, arched portal on the NNW face."""
+def gable(K, w):
+    """Entry gable roof: ridge along A, slopes in metal, back gable wall [inferred]."""
     m = ((F1[0] + F2[0]) / 2, (F1[1] + F2[1]) / 2)
-    hw, ov = math.dist(F1, F2) / 2, 0.3
-    rise = GABLE_APEX - PAR_Z
-    z_ov = PAR_Z - rise / hw * ov
-    fr, bk = -ov, PORCH_D                       # along A from the front wall
-    L = [P(m, fr, -hw - ov, z_ov), P(m, bk, -hw - ov, z_ov)]
-    R = [P(m, fr, hw + ov, z_ov), P(m, bk, hw + ov, z_ov)]
+    hw = math.dist(F1, F2) / 2
+    z_ov = PAR_Z - (GABLE_APEX - PAR_Z) / hw * OV
+    fr, bk = -OV, PORCH_D
+    L = [P(m, fr, -hw - OV, z_ov), P(m, bk, -hw - OV, z_ov)]
+    R = [P(m, fr, hw + OV, z_ov), P(m, bk, hw + OV, z_ov)]
     rg = [P(m, fr, 0, GABLE_APEX), P(m, bk, 0, GABLE_APEX)]
-    slope(B, [L[0], L[1], rg[1], rg[0]], "metal_seam", ROOF_GREY, A)
-    slope(B, [R[1], R[0], rg[0], rg[1]], "metal_seam", ROOF_GREY, A)
-    tri_wall(B, F1, F2, PAR_Z, GABLE_APEX, BEIGE)                                  # front gable [seen]
-    tri_wall(B, P(m, bk, -hw), P(m, bk, hw), PAR_Z, GABLE_APEX, BEIGE)             # back gable [inferred]
-    # arched portal: red-brown brick surround, dark recess, door [seen]
-    u0 = front.u_of(m)
-    for half, top, off, sw in ((1.75, 5.6, 0.03, "brick"), (1.45, 5.3, 0.06, "grey_dark")):
-        spring = top - half
-        pts = [front.p(u0 - half, off, 0.0), front.p(u0 + half, off, 0.0)] + \
-              [front.p(u0 + half * math.cos(math.pi * i / 8), off, spring + half * math.sin(math.pi * i / 8))
-               for i in range(9)]
-        B.face(pts, B.uv_flat(sw, pts), facing=(front.n[0], front.n[1], 0))
-    front.quad(u0 - 0.9, u0 + 0.9, 0.0, 2.6, "storefront", off=0.09, fit=True)
+    with K.tinted(GREY):
+        K.face("lo", "cf_metal_silver", [L[0], L[1], rg[1], rg[0]], (0, 0, 1))
+        K.face("lo", "cf_metal_silver", [R[1], R[0], rg[0], rg[1]], (0, 0, 1))
+    b = ak.Wall(P(m, bk, hw), P(m, bk, -hw))
+    K.face("lo", S, [b.p(0, 0, PAR_Z), b.p(b.L, 0, PAR_Z), b.p(b.L / 2, 0, GABLE_APEX)], (*b.n, 0))
 
 
-def vault(B, c, w, length, base=ROOF_Z, curb=0.3, n=6):
-    """Barrel-vault skylight on a low curb, axis along A [seen from above]."""
-    r = w / 2
-    ring = mk.ring([P(c, s * length / 2, t * r) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    mk.extrude(B, ring, [(base, base + curb, "neutral", (0.55, 0.56, 0.57))], roof=None)
-    z0 = base + curb
-    arc = [(-r * math.cos(math.pi * i / n), z0 + r * 0.75 * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    for (b0, za), (b1, zb) in zip(arc, arc[1:]):
-        pts = [P(c, length / 2, b0, za), P(c, length / 2, b1, zb), P(c, -length / 2, b1, zb), P(c, -length / 2, b0, za)]
-        slope(B, pts, "metal_seam", SKY, A)
-    for s in (-1, 1):   # end walls
-        pts = [P(c, s * length / 2, b, z) for b, z in arc]
-        B.face(pts, B.uv_flat("white", pts), SKY, facing=(A[0] * s, A[1] * s, 0))
+def hip(K):
+    c = HIP_C
+    ak.prism(K, mk.ring([P(c, s * (HIP_HA - 0.5), t * (HIP_HB - 0.5)) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]),
+             ROOF_Z, HIP_EAVE, S)                                    # clerestory drum [inferred]
+    ring4 = [P(c, s * HIP_HA, t * HIP_HB) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    with K.tinted(GREY):                                            # standing-seam grey metal [seen: Esri]
+        ak.pitched(K, ring4, HIP_EAVE, HIP_RIDGE - HIP_EAVE, "cf_metal_silver", hip=True)
+    K.poly("lo", S, ring4, HIP_EAVE - 0.01, up=False)               # soffit
+
+
+def vault(K, c, width, length):
+    """Barrel-vault skylight on a 0.3 m curb, axis along A [seen: Esri]."""
+    ring = mk.ring([P(c, s * length / 2, t * width / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    ak.prism(K, ring, ROOF_Z, ROOF_Z + 0.3, "cf_roof_grey")
+    ak.vault(K, P(c, -length / 2, 0), P(c, length / 2, 0), width, ROOF_Z + 0.3, width / 2 * 0.75, "cf_glass_green")
 
 
 def build():
-    fp = mk.ring(O["osm_footprint"])
-    B = mk.Builder()
-    rng = random.Random(1)
-    W = mk.walls(B, fp)
+    K = ak.Kit()
+    K.tint[S], K.tint[TR] = STUCCO, TEAL
+    ring = mk.ring(O["osm_footprint"])
+    ring = [p for p in ring if math.dist(p, (-14.21, 22.06)) > 0.05]    # collinear vertex mid-porch front
+    W = ak.walls(ring)
     front = next(w for w in W if math.dist(w.a, F1) < 0.05)
-    porch = {id(front)} | {id(w) for w in W if math.dist(w.a, F2) < 0.05 or math.dist(w.p(w.L, 0, 0)[:2], F1) < 0.05}
+    porch = {id(front)}
     for w in W:
-        k = rng.uniform(0.95, 1.0)
-        tint = tuple(c * k for c in BEIGE)
-        if w.L >= 5.0 and id(w) not in porch:
-            w.quad(0, None, 0.0, ROOF_Z, "ribbon_window", tint=tint)                 # strip windows [inferred]
+        if id(w) in porch:
+            continue
+        if w.L >= 5.0:
+            ak.ribbon(K, w, 0, ROOF_Z, S, [(0.9, 2.5)], GL, margin=0.6, mullion=1.5, frame=MU, sill=TR)   # [inferred]
         else:
-            w.quad(0, None, 0.0, ROOF_Z, "stucco", tint=tint)
-        w.quad(0, None, ROOF_Z, PAR_Z, "neutral", tint=TEAL)                         # teal coping band [seen]
-    mk.parapet(B, fp, ROOF_Z, h=PAR_Z - ROOF_Z, t=0.25, outer=None, inner="stucco",
-               cap="concrete", roof="roof_membrane")
-    hip_roof(B)
-    entry_gable(B, front)
-    for c, w, L in VAULTS:
-        vault(B, c, w, L)
-    return mk.finish(B, CODE)
+            w.quad(K, "lo", S, 0, w.L, 0, ROOF_Z)
+        w.quad(K, "lo", TR, 0, w.L, ROOF_Z, PAR_Z)                  # teal coping band [seen]
+    # OSM entrance node (14.9, 0.6) sits on a corner: door moved onto edge 4 [inferred]
+    ed = W[4]
+    d0, d1 = 1.3, 2.5
+    ed.quad(K, "lo", S, 0, d0, 0, ROOF_Z)
+    ed.quad(K, "lo", S, d1, ed.L, 0, ROOF_Z)
+    ed.quad(K, "lo", S, d0, d1, 2.4, ROOF_Z)
+    ak.entrance(K, ed, d0, d1, doors=1, leaf=0.9, head=2.1, top=2.4, recess=0.15, glass=GL, frame=MU, wall=S)
+    hole = (front.L / 2 - 1.45, front.L / 2 + 1.45, 3.85)
+    front_wall(K, front, 0, hole)
+    ak.entrance(K, front, hole[0], hole[1], doors=2, leaf=0.9, head=2.4, top=hole[2], recess=0.8, glass=GL, frame=MU,
+                wall=S)
+    ak.parapet(K, ring, ROOF_Z, PAR_Z - ROOF_Z, S, TR, "cf_roof_grey", t=0.25)
+    near = lambda q: (-0.5 <= ((q[0] - front.a[0]) * front.t[0] + (q[1] - front.a[1]) * front.t[1]) <= front.L + 0.5 and ROOF_Z - 0.01 <= q[2] <= PAR_Z + 0.01
+                      and -0.3 <= (q[0] - front.a[0]) * front.n[0] + (q[1] - front.a[1]) * front.n[1] <= 0.2)
+    for key in (("lo", S), ("lo", TR)):                              # parapet must not cross the open gable front
+        keep = [i for i, f in enumerate(K.parts.get(key, [])) if not all(near(q) for q in f)]
+        K.parts[key], K.cols[key] = [K.parts[key][i] for i in keep], [K.cols[key][i] for i in keep]
+    hip(K)
+    gable(K, front)
+    for c, wd, L in VAULTS:
+        vault(K, c, wd, L)
+    return K
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
-                         notes="OSM way/4976775 (unnamed; matched by address/footprint, confirmed with Esri roof and "
-                               "UCalgary photos). Ridge 9.3 m from City of Calgary 3D Buildings struct 1382987. "
-                               "No committable photos; faces other than the NNW entry are inferred.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def eye(w, u, du, out, z=1.7, tz=1.6, lens=24.0, size=(1024, 640)):
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), lens), size)
 
 
-if __name__ == "__main__":
-    main()
+_ring = [p for p in mk.ring(O["osm_footprint"]) if math.dist(p, (-14.21, 22.06)) > 0.05]
+_W = ak.walls(_ring)
+_F = next(w for w in _W if math.dist(w.a, F1) < 0.05)
+CAMERAS["ent_NNW"] = eye(_F, _F.L / 2, 2.5, 11.0, tz=2.2)
+CAMERAS["ent_E"] = eye(_W[4], 1.9, 1.0, 5.0, tz=1.2, lens=20.0)
+
+
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, osm="way/4976775",
+                  name="Child Care Centre", storeys=1,
+                  notes="OSM way/4976775 (unnamed; matched by address/footprint, confirmed with Esri roof and UCalgary photos). "
+                        "Ridge 9.3 m [lidar + City of Calgary 3D Buildings struct 1382987]. No committable photos; faces other "
+                        "than the NNW entry are inferred.")
