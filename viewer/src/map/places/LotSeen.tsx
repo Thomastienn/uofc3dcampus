@@ -1,6 +1,7 @@
-// How full a lot was on one aerial photo (data/parking_seen.json, scripts/count_parked.py): a verdict in words, the count,
-// and the lot drawn from above, north up, with every car the counter found where it stood. One day's look, said as such.
-// Under it, how full the lot gets on a summer weekday and a bar for each year's photo (all but 2026 flown May to August).
+// How full a lot was on the aerial photos (data/parking_seen.json, scripts/count_parked.py): a verdict in words, a bar
+// for fall term (the 2026 photo) and one for summer weekdays, and the lot drawn from above, north up, with every car the
+// counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August), shown in Details.
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
@@ -42,11 +43,12 @@ const pct = (share: number) => `${Math.round(share * 100)}%`;
 const DAY: Record<Photo["when"], string> = { term: "fall term weekday", summer: "summer weekday", weekend: "weekend", holiday: "holiday", closed: "COVID-19 closure" };
 
 /** One bar per year's photo, filled as full as the lot was on it; data-when colours it by the kind of day. */
-function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
+export function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
   const shots = photos.filter((p) => lot.photos?.[p.year] != null);
   if (shots.length < 2) return null;
   return (
     <VStack gap={1}>
+      <Text color="secondary">How full on each year’s photo</Text>
       <ol className="lot-years">
         {shots.map((p) => {
           const cars = lot.photos![p.year];
@@ -69,35 +71,28 @@ function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
   );
 }
 
-/** The fullness fact of a picked lot; nothing for a lot the photo's count does not cover. photos: Parking.photos. */
-export function LotSeen({ lot, photos = [] }: { lot: Lot; photos?: Photo[] }) {
+/** How full, as a bar with its share: the bar says it at a glance. */
+const Full = ({ label, share }: { label: string; share: number }) => (
+  <ProgressBar label={label} value={Math.round(share * 100)} hasValueLabel variant="neutral" />
+);
+
+/** The fullness fact of a picked lot; nothing for a lot the photo's count does not cover. */
+export function LotSeen({ lot }: { lot: Lot }) {
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => void loadSeen().then(setSeen), []);
   const f = fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;
   const summer = lot.summer && fullness(lot, lot.summer.cars);
-  const yrs = lot.summer?.years ?? [];
   return (
     <HStack gap={2} vAlign="start">
       <Gauge size={16} aria-hidden className="ui-fact-icon" />
       <StackItem size="fill">
         <VStack gap={2}>
-          <VStack gap={0}>
-            <Text weight="semibold">{`${f.say} at midday in fall term`}</Text>
-            <Text color="secondary" hasTabularNumbers>
-              {`${lot.seen.cars.toLocaleString("en-CA")} ${lot.seen.cars === 1 ? "car" : "cars"} parked, ${f.share >= 0.99 ? "nearly every space taken"
-                : `${lot.stalls.basis === "estimate" ? "about " : ""}${pct(f.share)} of the spaces`}`}
-            </Text>
-          </VStack>
+          <Text weight="semibold">{`${f.say} at midday`}</Text>
+          <Full label="Fall term" share={f.share} />
+          {summer && <Full label="Summer weekdays" share={summer.share} />}
           {seen && <Drawing lot={lot} seen={seen} />}
-          {summer && (
-            <VStack gap={0}>
-              <Text weight="semibold">{`${summer.say} on summer weekdays`}</Text>
-              <Text color="secondary" hasTabularNumbers>{`About ${pct(summer.share)} of the spaces on the ${yrs[0]}–${yrs.at(-1)} photos`}</Text>
-            </VStack>
-          )}
-          <Years lot={lot} photos={photos} />
-          <Text type="supporting">Cars counted on city aerial photos, one a year. The drawing is a weekday in mid-September 2026, the only photo taken during classes. Not a live count.</Text>
+          <Text type="supporting">Aerial photo, September 2026. Not live.</Text>
         </VStack>
       </StackItem>
     </HStack>

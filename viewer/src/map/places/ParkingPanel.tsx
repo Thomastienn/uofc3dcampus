@@ -17,7 +17,7 @@ import { campusClock } from "../../campus/facts/hours";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
-import { LotSeen } from "./LotSeen";
+import { LotSeen, Years } from "./LotSeen";
 import { hourSay, lotSpot, publicKinds, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
@@ -112,12 +112,13 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
-      <LotSeen lot={lot} photos={p.photos} />
+      <LotSeen lot={lot} />
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>
           {notes.map((n) => <Text key={n}>{n}</Text>)}
           {pays && p.payment.map((x) => <Text key={x}>{x}</Text>)}
+          <Years lot={lot} photos={p.photos ?? []} />
           {s && <Text type="supporting">{s.basis === "estimate" ? "Space count estimated from the lot’s paved area, and never below the cars seen on the photo." : "Space count from OpenStreetMap."}</Text>}
         </VStack>
       </Collapsible>
