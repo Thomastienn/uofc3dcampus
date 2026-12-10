@@ -20,16 +20,24 @@ import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
 import { CAMPUSES } from "../campus/sites";
-import { MODEL_KINDS } from "./models";
+import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
+import { BARE } from "../quality";
 import { SEASONS, TIMES, type Clock } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 
-const LAYERS: [Layer, string][] = [
-  ["ground", "Ground"], ["walls", "Walls"], ["shells", "Shells"], ["textures", "Textures"],
+/** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
+const LAYERS: [Layer, string, string][] = [
+  ["ground", "Ground", "Roads, paths, grass and water."],
+  ["textures", "Building textures", "Brick, glass and roofs on the 3D buildings."],
+  ["shells", "Outer walls", "The outside walls of an open floor."],
+  ["walls", "Room walls", "The walls between rooms on an open floor."],
 ];
-type TabName = "map" | "models" | "view" | "about" | "dev";
-const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["view", "View"], ["about", "About"], ["dev", "Dev"]];
+type TabName = "map" | "models" | "graphics" | "about" | "dev";
+const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["graphics", "Graphics"], ["about", "About"], ["dev", "Dev"]];
+/** Model switches: those Graphics owns are not here (models.ts GRAPHICS_KINDS). */
+const MODEL_SWITCHES = Object.fromEntries(Object.entries(MODEL_KINDS).filter(([k]) => !GRAPHICS_KINDS.includes(k as ModelKind))) as Record<ModelKind, string>;
+const NEEDS_SCENERY = "Needs Scenery on (Graphics tab).";
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 /** Sources whose content the map shows; amenity and place credits come with amenities.json and places.json. */
@@ -66,7 +74,7 @@ const SWITCHES: [keyof Graphics, string, string][] = [
   ["scenery", "Scenery", "Sky, seasons, textures, trees, cars and animals. Off shows the map alone."],
   ["smooth", "Smooth edges", "Changes after a reload."],
 ];
-const TRAFFIC: Record<Traffic, string> = { auto: "Auto", light: "Light", normal: "Normal", heavy: "Heavy" };
+const TRAFFIC: Record<Traffic, string> = { auto: "Auto", off: "Off", light: "Light", normal: "Normal", heavy: "Heavy" };
 const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
@@ -80,11 +88,18 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         </RadioList>
         <Text type="supporting" color="secondary">The map starts on the campus you last picked or opened a building on.</Text>
       </Section>
+      <Section title="Labels">
+        <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
+      </Section>
       <Section title="Layers">
-        {LAYERS.map(([l, label]) => <Switch key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />)}
-        <Switches label="Labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
+        {LAYERS.map(([l, label, say]) => {
+          const off = l === "textures" && !s.graphics.scenery;
+          return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
+            onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />;
+        })}
         <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
+        <Text type="supporting" color="secondary">How far apart the floors of an open building stand.</Text>
       </Section>
       <Section title="Offline">
         <OfflineSettings o={s.offline} />
@@ -99,24 +114,25 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       </Section>
     </>,
     models: <Section title="Models">
-      <Switches label="All models" names={MODEL_KINDS} value={s.models} set={actions.setModels} />
-      <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
+      <Text type="supporting" color="secondary">The 3D things on the map. Hide some to make it lighter on a slow device. Trees, parked cars and traffic are under Graphics.</Text>
+      <Switches label="All models" names={MODEL_SWITCHES} value={s.models} set={actions.setModels} why={(k) =>
+        !s.graphics.scenery && BARE.includes(k) ? NEEDS_SCENERY : k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined} />
     </Section>,
-    view: <>
+    graphics: <>
       <GraphicsSettings s={s} />
       <Section title="Scene">
         {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => <Fragment key={k}>
           <Text>{label}</Text>
-          <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
+          <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} isDisabled={!s.graphics.scenery} disabledMessage={NEEDS_SCENERY} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
             {Object.entries(names).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
           </SegmentedControl>
         </Fragment>)}
         <Text type="supporting" color="secondary">Needs Scenery on. Auto follows Calgary's clock and calendar. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
         <Text>Traffic</Text>
-        <SegmentedControl label="Traffic" layout="fill" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}>
+        <SegmentedControl label="Traffic" layout="fill" className="seg-fit" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}>
           {Object.entries(TRAFFIC).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
         </SegmentedControl>
-        <Text type="supporting" color="secondary">Cars driving the roads. Auto follows the scene's clock: busy at rush hour, quiet at night. Needs Moving scenery on.</Text>
+        <Text type="supporting" color="secondary">Cars and buses on the roads. Auto follows the scene's clock: busy at rush hour, quiet at night. They hold still while Moving scenery is off.</Text>
       </Section>
       {!touch && (
         <Section title="Drone view">
@@ -205,16 +221,18 @@ function GraphicsSettings({ s }: { s: UIState }) {
   );
 }
 
-/** A main switch for a group of category switches, on while any is, and the categories under it. */
-function Switches<K extends string>({ label, names, value, set }: { label: string; names: Record<K, string>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void }) {
+/** A main switch for a group of category switches, on while any is, and the categories under it; why(k): a reason k does nothing now,
+ *  shown under it, greyed out. Kinds not in names keep their value. */
+function Switches<K extends string>({ label, names, value, set, why }: { label: string; names: Partial<Record<K, string>>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void; why?: (k: K) => string | undefined }) {
   const kinds = Object.keys(names) as K[];
   return (
     <>
-      <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set(Object.fromEntries(kinds.map((k) => [k, on])) as Record<K, boolean>)}
+      <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set({ ...value, ...Object.fromEntries(kinds.map((k) => [k, on])) })}
         labelPosition="start" labelSpacing="spread" width="100%" />
       <VStack gap={2} paddingInlineStart={5}>
         {kinds.map((k) => (
-          <Switch key={k} label={names[k]} size="sm" value={value[k]} onChange={(on) => set({ ...value, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />
+          <Switch key={k} label={names[k]!} description={why?.(k)} isDisabled={!!why?.(k)} size="sm" value={value[k]} onChange={(on) => set({ ...value, [k]: on })}
+            labelPosition="start" labelSpacing="spread" width="100%" />
         ))}
       </VStack>
     </>

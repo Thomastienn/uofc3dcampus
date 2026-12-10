@@ -36,7 +36,9 @@ test("the Traffic setting: auto follows the clock but never under light; the res
   assert.equal(carShare("auto", new Date("2026-12-02T03:00")), TRAFFIC.light);
   assert.equal(carShare("normal", new Date("2026-12-02T03:00")), TRAFFIC.normal);
   assert.equal(carShare("light", new Date("2026-12-02T17:00")), TRAFFIC.light);
+  assert.equal(carShare("off", new Date("2026-12-02T17:00")), 0);
   assert.equal(readTraffic("heavy"), "heavy");
+  assert.equal(readTraffic("off"), "off");
   assert.equal(readTraffic("toString"), "auto");
   assert.equal(readTraffic(null), "auto");
 });

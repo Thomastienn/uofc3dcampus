@@ -41,7 +41,7 @@ function DevClock() {
     location.search = withClock(location.search, iso);
   };
   return <VStack gap={2}>
-    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and sets Time of day and Season to Auto. Needs Scenery on (Settings, View)." value={at} onChange={setAt} hourFormat="24h" size="sm" width="100%" />
+    <DateTimeInput label="Scene date and time" description="Apply reloads the map at this moment and sets Time of day and Season to Auto. Needs Scenery on (Settings, Graphics)." value={at} onChange={setAt} hourFormat="24h" size="sm" width="100%" />
     <HStack gap={2}>
       <Button size="sm" label="Apply" onClick={() => go(at)} isDisabled={!at} />
       <Button size="sm" label="Back to now" onClick={() => go()} />
