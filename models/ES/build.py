@@ -71,9 +71,10 @@ def R(pts):
     return mk.ring([(x + DX, y) for x, y in pts])
 
 
-def facade(K, w, floors, z0, z1, spans=None, hole=None):
+def facade(K, w, floors, z0, z1, spans=None, hole=None, zsteps=None):
     """Cream wall with a strip-window row per storey (floors = floor levels), thin fins and sill ledges
-    [seen ref1, ref2]. spans: u ranges that get windows (default all); hole (u0, u1, top): left empty for an entrance."""
+    [seen ref1, ref2]. spans: u ranges that get windows (default all); hole (u0, u1, top): left empty for an entrance.
+    zsteps: [(u_from, z0)] ground steps along the wall; windows only where their sill is above that z0."""
     spans = spans or [(0.0, w.L)]
     cuts = [w.L * 0.25, w.L * 0.75] if w.L > 30 else []     # dark vertical joints at the quarter points [seen ref1, ref3]
     bays = []
@@ -91,8 +92,11 @@ def facade(K, w, floors, z0, z1, spans=None, hole=None):
             fins += [(f + 1.15, f + 2.65, a + i * (b - a) / k) for i in range(1, k)]
             ak.band(K, w, f + 0.9, f + 1.15, 0.18, CREAM, a - 0.1, b + 0.1, tag="hi")
     segs = [(0.0, w.L, z0)] if not hole else [(0.0, hole[0], z0), (hole[1], w.L, z0), (hole[0], hole[1], hole[2])]
+    if zsteps and not hole:
+        us = [u for u, _ in zsteps] + [w.L]
+        segs = [(us[i], us[i + 1], zsteps[i][1]) for i in range(len(zsteps))]
     for u0, u1, zb in segs:
-        ak.punched(K, w, zb, z1, CREAM, [o for o in ops if o[0] >= u0 - 1e-6 and o[1] <= u1 + 1e-6 and o[3] > zb], GLASS,
+        ak.punched(K, w, zb, z1, CREAM, [o for o in ops if o[0] >= u0 - 1e-6 and o[1] <= u1 + 1e-6 and o[2] >= zb], GLASS,
                    depth=0.18, u0=u0, u1=u1)
     with K.tinted((0.9, 0.88, 0.84)):
         for za, zb, u in fins:
@@ -132,7 +136,9 @@ def build():
         east = w.n[0] > 0.7
         spans = [(0, 20.8), (26.0, w.L)] if i == 1 else None   # E: skip the vestibule (u 20.7..26)
         hole = (u_w[0], u_w[1], 3.6) if i == 3 else None
-        facade(K, w, ([B1] if east else []) + [0.0, POD1], ZB if east else -1.0, POD + 0.6, spans=spans, hole=hole)
+        # S wall: Science B is not attached here; LiDAR falls from -1 (x<-13) to -4.3 at the E end, so B1 shows from u 10.8 [lidar]
+        zs = [(0.0, -1.0), (10.8, ZB)] if i == 0 else None
+        facade(K, w, ([B1] if east or zs else []) + [0.0, POD1], ZB if east else -1.0, POD + 0.6, spans=spans, hole=hole, zsteps=zs)
     ak.entrance(K, pw[3], u_w[0], u_w[1], z=0.0, doors=4, leaf=1.0, head=2.4, top=3.6, recess=0.9, glass=GBLUE, frame=FRAME,
                 wall=TRIM, stone=STONE,
                 canopy=dict(out=2.2, z=4.1, thick=0.5, fascia=0.5, u=(u_w[0] - 0.6, u_w[1] + 0.6), mat=TRIM, soffit=TRIM),

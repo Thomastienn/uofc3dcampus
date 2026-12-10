@@ -44,8 +44,8 @@ LO_MERGE = {"cf_metal_silver": "cf_metal_white", "cf_mullion_silver": "cf_metal_
 
 # -------------------------------------------------------------------- BUILD ----
 # z = 0: storey 01 floor = SE grade at the main entrance (NRCan LiDAR datum + 3.6 m). The NW
-# side (parking) lies 3.6 m lower, so the basement storey is exposed there [lidar].
-ZB = -3.6                        # NW grade = bottom of the walls
+# side (parking) lies ~3.6-4.0 m lower, so the basement storey is exposed there [lidar].
+ZB = -4.1                        # NW grade = bottom of the walls; lidar NW ground -3.6..-3.97 (FB1 floor -4.0 in layout.json)
 ZW = 8.5                         # top of the facade under the eave soffit
 Z_ROOF = 8.9                     # eave top / main roof [lidar 8.8-8.9]
 EAVE = 0.9                       # eave overhang [seen sv Jun 2026]

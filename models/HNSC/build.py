@@ -70,6 +70,33 @@ DOORS = [
     (-12.7, 10.6, "nw2", 1.8, 2, 0.8, 2.6, dict(head=2.3, recess=0.1))]
 
 
+# Sunken well in the notch between the wing's SSE end and MT: the 2020 LiDAR ground drops to 2.4 m under base around
+# world (59, 46), a Street View shows the path dipping under the glass link there (sv_wing_from_s). The ground storey
+# is carried down into it, continuing the dark glazing of the storey above [inferred, no photo of the lower part].
+# Depth under the model base (m), 2 m grid, world x 50..68 east, z 40..54 south; HNSC origin is world (57.14, 4.63).
+PIT_W, PIT_X0, PIT_Z0 = (57.14, 4.63), 50.0, 40.0
+PIT = [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.6, 1.4, 1.2, 1.0, 0.4, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.8, 2.0, 2.4, 2.2, 1.6, 0.6, 0.0, 0.0],
+       [0.0, 0.0, 0.4, 1.5, 2.2, 2.0, 0.9, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.0, 0.8, 1.4, 1.0, 0.4, 0.0, 0.0, 0.0],
+       [0.4, 0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+
+
+def pit(x, y):
+    """Ground depth under the model base at (x, y), bilinear on PIT."""
+    fx, fz = (PIT_W[0] + x - PIT_X0) / 2, (PIT_W[1] - y - PIT_Z0) / 2
+    if not (0 <= fx < 9 and 0 <= fz < 7):
+        return 0.0
+    i, j = int(fx), int(fz)
+    tx, tz = fx - i, fz - j
+    top = PIT[j][i] * (1 - tx) + PIT[j][i + 1] * tx
+    bot = PIT[j + 1][i] * (1 - tx) + PIT[j + 1][i + 1] * tx
+    return top * (1 - tz) + bot * tz
+
+
 def uv_of(x, y):
     return (x * UAX[0] + y * UAX[1], x * VAX[0] + y * VAX[1])
 
@@ -226,6 +253,13 @@ def facade(K, w, holes, rng):
         else:
             panel(a, b, 0, PANEL)
             ak.curtain(K, w, PANEL, F1, M_DARK, M_MUL, a, b, mullion=2.5)
+    for a, b in segs:                           # ground storey continued down into the well
+        k = max(1, math.ceil((b - a) / 1.5))
+        for i in range(k):
+            pa, pb = a + (b - a) * i / k, a + (b - a) * (i + 1) / k
+            d = max(pit(*w.p(t, 0, 0)[:2]) for t in (pa, (pa + pb) / 2, pb))
+            if d > 0.1:
+                w.quad(K, "lo", M_PAN if se else M_DARK, pa, pb, -d, 0)
     for a, b, top in hs:                        # above the entrance holes
         if not se:
             ak.curtain(K, w, top, F1, M_DARK, M_MUL, a, b, mullion=2.0)

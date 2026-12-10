@@ -189,6 +189,7 @@ def deck(K):
         w = ak.Wall(a, b)
         w.quad(K, "lo", CONC, 0, w.L, Z_B1, Z_DECK)
     K.poly("lo", PAVE, DECK, Z_DECK)
+    K.poly("lo", CONC, DECK, Z_B1)                       # B1 extension floor under the walk: closes the void so the slab does not hang over the dip
 
 
 def build():

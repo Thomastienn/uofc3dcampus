@@ -184,6 +184,7 @@ def build():
                 ak.rod(K, "hi", MULL, w.p(uu, 1.4, h - 0.1), w.p(uu, 1.4, h + 0.9), 0.03)
             # fieldstone retaining wall in front [seen sv sv_SEface], position [inferred]
             w.box(K, "md", STONE, 8.0, w.L - 0.5, 0, 1.0, 6.0, 6.8)
+            w.box(K, "md", STONE, 8.0, 10.6, -1.0, 0, 6.0, 6.8)    # wall runs down to grade where the ground dips 0.9 m [lidar]
         else:
             ground(K, w)
     # upper box: cream precast, soffit, parapet, gravel roof

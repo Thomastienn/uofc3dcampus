@@ -5,9 +5,9 @@
     -114.1265308
   ],
   "height_m": 16.4,
-  "triangles": 4180,
-  "bytes": 78364,
-  "bytes_with_texture": 246160,
+  "triangles": 4190,
+  "bytes": 78548,
+  "bytes_with_texture": 246344,
   "draw_calls": 8,
   "materials": [
     "cf_brick_brown",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "EDC_md.glb",
-      "triangles": 3088,
-      "bytes": 63624,
-      "bytes_with_texture": 231420,
+      "triangles": 3098,
+      "bytes": 63820,
+      "bytes_with_texture": 231616,
       "draw_calls": 8,
       "materials": [
         "cf_brick_brown",

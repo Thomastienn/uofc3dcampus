@@ -5,9 +5,9 @@
     -114.1439867
   ],
   "height_m": 24.7,
-  "triangles": 8220,
-  "bytes": 108132,
-  "bytes_with_texture": 159244,
+  "triangles": 8240,
+  "bytes": 108656,
+  "bytes_with_texture": 159768,
   "draw_calls": 8,
   "materials": [
     "cf_brick_brown",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "CDC_md.glb",
-      "triangles": 6892,
-      "bytes": 89956,
-      "bytes_with_texture": 141068,
+      "triangles": 6912,
+      "bytes": 90344,
+      "bytes_with_texture": 141456,
       "draw_calls": 8,
       "materials": [
         "cf_brick_brown",
@@ -39,9 +39,9 @@
     },
     "lo": {
       "file": "CDC_lo.glb",
-      "triangles": 486,
-      "bytes": 14696,
-      "bytes_with_texture": 29126,
+      "triangles": 498,
+      "bytes": 15024,
+      "bytes_with_texture": 29454,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",

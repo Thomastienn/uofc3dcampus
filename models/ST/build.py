@@ -61,6 +61,9 @@ BROWN = (1.5, 1.0, 0.7)          # dark brown fascia over the link [seen sv_Link
 ROOF = "cf_roof_gravel"
 
 
+GR = 1.1                         # columns and E parapet reach grade, ~0.9 m under the door floor in front [lidar]
+
+
 def lobe_z(x, y):                # both theatre lobes: one plane falling E [lidar fit, rms 0.2 m]
     return 7.83 - 0.047 * x - 0.01 * y
 
@@ -160,8 +163,8 @@ def facet_door(K, w, z, top=PT):
     ak.entrance(K, w, u0, u1, z=z, doors=2, leaf=0.55, head=z + 2.2, top=z + 2.6, recess=0.9,
                 glass="cf_glass_dark", frame="cf_mullion_black", wall=AGG, stone=AGG)
     for c in (-0.6, L + 0.6):                                               # pale square columns
-        w.box(K, "md", AGG, c - 0.25, c + 0.25, z, z + 3.0, 0.3, 0.8)
-    w.box(K, "md", AGG, -0.85, L + 0.85, z, z + 1.0, 1.9, 2.1)              # ~1 m concrete parapet
+        w.box(K, "md", AGG, c - 0.25, c + 0.25, z - GR, z + 3.0, 0.3, 0.8)
+    w.box(K, "md", AGG, -0.85, L + 0.85, z - GR, z + 1.0, 1.9, 2.1)        # ~1 m concrete parapet, runs down to the lower grade
 
 
 FACET_DOORS = {(20.99, -12.87): -3.2, (7.87, -31.7): -3.0}      # facet midpoint -> floor z (grade [lidar])

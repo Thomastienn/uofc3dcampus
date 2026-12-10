@@ -26,9 +26,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
+
+from footing import drop_fn, foot  # noqa: E402  exposed foundation down to the drawn ground [lidar]
+
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+DROP = drop_fn(O["centroid_latlon"])
 REFS = 0
 
 PANEL, GLASS, MUL, TRIM = "cf_metal_silver", "cf_glass_blue", "cf_mullion_silver", "cf_trim_dark"
@@ -88,10 +92,11 @@ def colonnade(K, w, hole):
                  (w.a[0] + w.t[0] * w.L - w.n[0] * REC_S, w.a[1] + w.t[1] * w.L - w.n[1] * REC_S))
     ground_floor(K, w2, hole)
     with K.tinted((0.62, 0.64, 0.66)):
+        foot(K, w2, CONC, DROP, step=4.5)                               # shopfront base and piers reach the sloping ground [lidar]
         w.box(K, "md", CONC, 0, w.L, 3.4, 3.55, -REC_S, 0)
         for a, b in ak.spaced(w.L, 0.45, 5.0, 0.8):
             if not (a - 0.5 < hole[1] and b + 0.5 > hole[0]):
-                w.box(K, "md", CONC, a, b, 0, 3.4, -0.45, 0)
+                w.box(K, "md", CONC, a, b, -max(0.0, DROP(*w.p((a + b) / 2, -0.2, 0)[:2]) + 0.1), 3.4, -0.45, 0)
 
 
 def panel_face(K, w, rng, skip=lambda u, z: False, hole=None, gf=None):
@@ -208,6 +213,9 @@ def build():
     for w in ak.walls(ring):
         nx, ny = w.n
         mid = w.p(w.L / 2, 0, 0)
+        if not (ny < -0.7 and abs(mid[1] + 35.25) < 0.3):    # (the colonnade face has its own base)
+            with K.tinted(TAN if abs(nx) > 0.7 else PANEL_T):   # facade panel down to the sloping ground [lidar]
+                foot(K, w, PANEL, DROP, step=4.5)   # 4.5 m: md tier budget
         if abs(nx) > 0.7:
             if 20 < w.L < 30:                            # the link's two faces [W seen, E inferred]
                 curtain_face(K, w)

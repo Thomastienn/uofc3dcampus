@@ -99,6 +99,8 @@ WING_HIDDEN = [(X_N, Y_IN), (Y_IN, I_SW)]
 PIER_U0, BAY, PIER_W, PIER_D = 0.83, 3.05, 1.6, 0.3
 WIN_W, SILL, HEAD = 1.1, 0.9, 2.1   # white aluminium window ~1.1 x 1.2 m, sill 0.9 m, per bay per storey [seen sv May 2026]
 
+SUNK, SUNK_Z = (25.4, 34.2), -1.5   # SE-face stretch over the lidar dip, wall foot z [lidar]
+
 # Penthouse on the SW half of the F03 roof, 1.2 m behind the SE face [ref1 fit, hero, Esri].
 PH_ALONG, PH_ACROSS = (0.6, 16.0), (1.2, 7.2)
 
@@ -198,6 +200,11 @@ def se_face(K):
     with K.tinted(BAYS):
         ak.punched(K, se, 0, top, WALL, ops, GLASS, depth=0.15, mullion=0.6, frame=MUL, sill=COPING)
     ak.piers(K, se, ps, PIER_W, 0, top - 0.1, PIER_D, WALL)
+    # Sunken apron by the E end: lidar ground drops to -1.4 m at u 26-34 (-0.6 base) [lidar]; the bays and
+    # piers continue down to it [inferred: no photo shows the face below grade]
+    with K.tinted(BAYS):
+        se.quad(K, "lo", WALL, SUNK[0], SUNK[1], SUNK_Z, 0)
+    ak.piers(K, se, [p for p in ps if SUNK[0] < p < SUNK[1]], PIER_W, SUNK_Z, 0, PIER_D, WALL)
 
 
 def bar(K):

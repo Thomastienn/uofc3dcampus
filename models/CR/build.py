@@ -20,9 +20,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
+
+from footing import drop_fn, foot  # noqa: E402  exposed foundation down to the drawn ground [lidar]
+
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+DROP = drop_fn(O["centroid_latlon"])
 REFS = 1                         # refs/ref1_cr_s.jpg (KartaView, CC BY-SA)
 LO_MERGE = {"cf_metal_white": "cf_metal_silver", "cf_glass_green": "cf_glass_blue",
             "cf_concrete_grey": "cf_roof_grey", "cf_mullion_black": "cf_glass_blue"}
@@ -71,6 +75,12 @@ CAMERAS = {
 # view-only Street View cameras (pano P2 on the ramp, Jul 2026): model x,y from the pano lat/lon, z = ground + 2.5
 VIEWS = {"sv_main_zoom": ak.sv_cam(-20.0, -39.0, 1.7, 0, 0, 45, (1024, 462)),
          "sv_main_ramp": ak.sv_cam(-20.0, -39.0, 1.7, 0, 0, 80, (1024, 462))}
+
+
+def sunk(x, y, margin=0.1):
+    """z of the ground at (x, y) where it lies below the z = 0 floor, else 0 [lidar]."""
+    d = DROP(x, y)
+    return -(d + margin) if d > 0.03 else 0.0
 
 
 def segs(spans, L):
@@ -125,14 +135,15 @@ def undercroft(K, w, uc, depth=3.0):
     floor, one exit door at u=uc [columns, parking and open ground storey seen sv Jul 2026; spacing estimated]."""
     L = w.L
     pts = [w.p(u, o, 0)[:2] for u, o in ((0, 0), (L, 0), (L, -depth), (0, -depth))]
-    K.poly("hi", CON, pts, 0.0)
+    K.face("hi", CON, [(x, y, sunk(x, y)) for x, y in pts], (0, 0, 1))       # floor follows the sloping ground [lidar]
     K.poly("lo", CON, pts, G, up=False)
     n = round(L / 5.0)
     for i in range(n + 1):
         x, y = w.p(i * L / n, 0.4, 0)[:2]
-        ak.prism(K, ak.circle((x, y), 0.25, 8), 0.0, G, CON, tag="hi")
+        ak.prism(K, ak.circle((x, y), 0.25, 8), sunk(x, y), G, CON, tag="hi")
     back = ak.Wall(w.p(0, -depth, 0)[:2], w.p(L, -depth, 0)[:2])
     with K.tinted(RUST):
+        foot(K, back, WHT, DROP)
         for a, b in ((0.0, uc - 0.6), (uc + 0.55, L)):
             back.quad(K, "lo", WHT, a, b, 0.0, G)
         back.quad(K, "lo", WHT, uc - 0.6, uc + 0.55, 3.0, G)
@@ -206,12 +217,13 @@ def passage(K):
     x0, y0 = SOUTH[0]
     x1, y1 = x0 + PORCH_W, y0 + PORCH_D
     floor = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    K.poly("md", CON, floor, 0.0)
+    K.face("md", CON, [(x, y, sunk(x, y)) for x, y in floor], (0, 0, 1))   # floor follows the sloping ground [lidar]
     K.poly("lo", CON, floor, G, up=False)
     for cx in (x0 + 0.4, x0 + 4.3):                                   # two round front columns [seen sv Jul 2026]
-        column(K, cx, y0 + 0.4, 0.0, G)
+        column(K, cx, y0 + 0.4, sunk(cx, y0 + 0.4), G)
     back = ak.Wall((x0, y1), (x1, y1))                                # faces south into the passage
     with K.tinted(DOOR_WALL):
+        foot(K, back, WHT, DROP)
         back.quad(K, "lo", WHT, 0.0, 0.1, 0.0, G)
         back.quad(K, "lo", WHT, 1.2, 1.4, 0.0, G)
         back.quad(K, "lo", WHT, 3.4, 4.3, 0.0, G)
@@ -248,6 +260,8 @@ def link_pod(K, ring, z_roof, glass_h, panel, skip):
         mx, my = w.p(w.L / 2, 0, 0)[:2]
         if w.n[1] != 0 and any(abs(my - s) < 0.4 for s in skip):
             continue
+        with K.tinted(panel):
+            foot(K, w, SIL, DROP, z=-0.25)                              # panel base down to the ground [lidar]
         ak.curtain(K, w, -0.25, glass_h, GGR, MUL, mullion=1.6)
         with K.tinted(panel):
             w.quad(K, "lo", SIL, 0, w.L, glass_h, z_roof + 0.3)
@@ -284,6 +298,9 @@ def slab(K, ring, n, z_roof, bay_top, rng, south):
             if not south and not facing_s:                              # N slab north face exit door x -24
                 uc = (-24.0 - w.a[0]) / w.t[0]
                 undercroft(K, w, uc)
+            if south or facing_s:                                       # (the open undercroft has no ground wall)
+                with K.tinted(RUST):
+                    foot(K, w, WHT, DROP, z=-0.25)                      # rust ground storey down to the ground [lidar]
             long_face(K, w, n, storey, bands, rng, ranges, hole, open_ground=not south and not facing_s)
         else:
             east = w.n[0] > 0
@@ -292,6 +309,8 @@ def slab(K, ring, n, z_roof, bay_top, rng, south):
                 door = node_y - w.a[1]
             else:
                 door = None
+            with K.tinted(RUST):
+                foot(K, w, WHT, DROP, z=-0.25, u1=w.L - (PORCH_D if (south and not east) else 0.0))
             end_face(K, w, n, storey, east, rng, PORCH_D if (south and not east) else 0.0, door)
     ak.parapet(K, r, z_roof, PAR, SIL, SIL, ROOF)
     xs, ys = [p[0] for p in r], [p[1] for p in r]

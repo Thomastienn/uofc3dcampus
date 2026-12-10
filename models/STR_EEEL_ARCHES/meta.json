@@ -6,8 +6,8 @@
   ],
   "height_m": 4.0,
   "triangles": 2654,
-  "bytes": 40388,
-  "bytes_with_texture": 200520,
+  "bytes": 40648,
+  "bytes_with_texture": 200786,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_EEEL_ARCHES_md.glb",
       "triangles": 2646,
-      "bytes": 40200,
-      "bytes_with_texture": 200332,
+      "bytes": 40456,
+      "bytes_with_texture": 200594,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_EEEL_ARCHES_lo.glb",
       "triangles": 2646,
-      "bytes": 40200,
-      "bytes_with_texture": 200332,
+      "bytes": 40456,
+      "bytes_with_texture": 200594,
       "draw_calls": 1,
       "materials": 1
     }
