@@ -27,7 +27,7 @@ test("labels and alternatives", () => {
   assert.equal(insideSay(toK(-0.5)), "Goes outside, even when that's up to 3× longer");
   assert.equal(insideSay(Infinity), "Never goes outside");
   assert.equal(roomsSay(Infinity), "Through rooms only when there's no other way");
-  assert.equal(stairsSay(toK(0.5)), "Takes stairs only if they save 36 m of walking a floor");
+  assert.equal(stairsSay(toK(0.5)), "Takes stairs only if they save 63 m of walking a floor");
   assert.deepEqual(harder(BEST, "outdoor"), { ...BEST, outdoor: toK(1) });
   assert.equal(harder({ ...BEST, stairs: Infinity }, "stairs"), null);
   assert.equal(minutes(400, "normal"), 5);

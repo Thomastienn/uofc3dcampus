@@ -9,11 +9,12 @@ export interface Place { id: string; floorId: string; x: number; z: number }
  *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` alone may be negative (prefer outside), down to OUTSIDE_MIN - 1. */
 export interface Prefs { outdoor: number; stairs: number; rooms: number }
 
-/** Seconds a metre of rise on stairs (and walks that climb), on top of walking: a 4 m storey is 16 s up, 10 s down. */
-const UP = 4, DOWN = 2.5;
+/** Seconds a metre of rise on stairs (and walks that climb), on top of walking: a 4 m storey is 18 s up, 14 s down, its
+ *  two flights (~0.6 m/s up, ~0.75 m/s down along the treads) plus the landings and turns between them. */
+const UP = 4.5, DOWN = 3.5;
 /** Elevator, in seconds: a wait (with the doors), then 1 s a metre of ride, and each floor passed is a stop for someone else
- *  (10 s) one time in 4, so the higher the ride the more stops. The elevator wins from 2 storeys up and 4 down. */
-const WAIT = 15, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
+ *  (10 s) one time in 4, so the higher the ride the more stops. The elevator wins from 2 storeys up and 3 down. */
+const WAIT = 20, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
 /** Corridor metres a second of climbing or waiting costs: the normal 80 m/min pace. */
 const M_PER_S = 80 / 60;
 

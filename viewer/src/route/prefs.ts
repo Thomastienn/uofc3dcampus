@@ -38,11 +38,11 @@ export const roomsSay = (k: number) =>
   k === Infinity ? "Through rooms only when there's no other way"
     : k < 0.05 ? "No preference: cuts through rooms when shorter"
     : `Stays in corridors, even when that's up to ${times(1 + k)} longer`;
-/** Stairs slider in words: what a floor of them is worth in walking (nav.ts prices a 4 m storey at 12 m). */
+/** Stairs slider in words: what a floor of them is worth in walking (nav.ts prices a 4 m storey at 21 m: 18 s up, 14 s down). */
 export const stairsSay = (k: number) =>
   k === Infinity ? "Never takes stairs or steps"
     : k < 0.05 ? "No preference: stairs when shorter"
-    : `Takes stairs only if they save ${Math.round(12 * (1 + k))} m of walking a floor`;
+    : `Takes stairs only if they save ${Math.round(21 * (1 + k))} m of walking a floor`;
 
 /** Extra ways shown beside a route: the same Prefs avoiding one more thing hard (not Never, so there is always a route). */
 export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: keyof Prefs }[] = [
