@@ -7,7 +7,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { Header } from "../ui/Header";
-import { loadCourses, loadSubject, openTerms, times, type CourseRef, type SubjectFile, type Term } from "./courses";
+import { day, loadCourses, loadSubject, openTerms, times, type CourseRef, type SubjectFile, type Term } from "./courses";
+
+/** The class search's status words, said plainly. */
+const STATUS: Record<string, string> = { Open: "Seats open", "Wait List": "Full, wait list", Closed: "Closed" };
 
 export function CoursePanel({ course: { subject, number, title }, onClose }: { course: CourseRef; onClose: () => void }) {
   /** undefined: loading; null: the fetch failed. */
@@ -37,7 +40,8 @@ export function CoursePanel({ course: { subject, number, title }, onClose }: { c
               return sections.length ? (
                 <Collapsible key={t.id} defaultIsOpen={false} trigger={<Text weight="semibold">{t.name}<Text color="secondary" hasTabularNumbers>{` · ${sections.length} ${sections.length > 1 ? "sections" : "section"}`}</Text></Text>}>
                   <VStack gap={1} paddingBlock={2}>
-                    {sections.map((s, i) => <Text key={i} hasTabularNumbers><Text color="secondary">{`${s.component} ${s.section}: `}</Text>{times(s)}</Text>)}
+                    {sections.map((s, i) => <Text key={i} hasTabularNumbers><Text color="secondary">{`${s.component} ${s.section}: `}</Text>{times(s)}{s.status && <Text color="secondary">{` · ${STATUS[s.status] ?? s.status}`}</Text>}</Text>)}
+                    <Text type="supporting">{`Times and seats as of ${day(t.fetched)}. They change through the term.`}</Text>
                   </VStack>
                 </Collapsible>
               ) : <Text key={t.id} color="secondary">{`No sections in ${t.name}.`}</Text>;

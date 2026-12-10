@@ -3,13 +3,13 @@
 // (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts.
 // Run: node bake/courses.ts
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import type { Course, CourseIndex, Section, SubjectFile } from "../src/courses/courses.ts";
+import { addLoad, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 
 const catalog: { credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
-const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {} };
+const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {}, load: {} };
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
   (index.subjects[c.subject] ??= []).push([c.number, c.title]);
@@ -18,10 +18,11 @@ for (const c of catalog.courses) {
 
 let unlisted = 0;
 for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")).sort()) {
-  const t: { term: string; termName: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
+  const t: { term: string; termName: string; fetchedAt: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
   index.credits.push(...t.credits);
   // a term is over after its last meeting
-  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "" });
+  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10) });
+  addLoad(index.load, t.sections);
   for (const s of t.sections) {
     const file = files[s.subject];
     // a section of a course the catalog no longer lists has no course to show under
