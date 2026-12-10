@@ -8,7 +8,7 @@ import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { lampPools } from "./lampPools";
 
 /** 0 by day (and always on very low), 1 at night; every edit here reads it. */
-const dark = { value: 0 };
+export const dark = { value: 0 };
 /** Declare cfNight once: a trim-atlas lamp gets both the window and the lamp edit. */
 const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag : frag.replace("#include <common>", "#include <common>\nuniform float cfNight;"));
 
