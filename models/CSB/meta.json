@@ -4,42 +4,55 @@
     51.1599904,
     -114.2170291
   ],
-  "height_m": 11.0,
-  "triangles": 642,
-  "bytes": 14788,
-  "bytes_with_texture": 174920,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 10.95,
+  "triangles": 5256,
+  "bytes": 83276,
+  "bytes_with_texture": 104240,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_ribbed_silver",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/307470161",
   "lods": {
     "md": {
       "file": "CSB_md.glb",
-      "triangles": 642,
-      "bytes": 14792,
-      "bytes_with_texture": 174924,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 4098,
+      "bytes": 65368,
+      "bytes_with_texture": 86332,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_ribbed_silver",
+        "cf_roof_white"
+      ]
     },
     "lo": {
       "file": "CSB_lo.glb",
-      "triangles": 642,
-      "bytes": 14792,
-      "bytes_with_texture": 174924,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 584,
+      "bytes": 16552,
+      "bytes_with_texture": 24230,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_white",
+        "cf_roof_white"
+      ]
     }
   },
-  "notes": "No free-licence photo found; massing from OSM, 2020 plan, Esri aerial and view-only photos. NW addition is outside the OSM way."
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/307470161",
+  "name": "Clinical Skills Building",
+  "storeys": 1,
+  "notes": "No free photo. Heights from 2020 LiDAR; west sawtooth sheds, SE shed roof, tall strip, spine gable. NW addition is outside the OSM way. Side doors inferred."
 }
