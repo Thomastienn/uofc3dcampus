@@ -75,14 +75,18 @@ node ids). Doors come from the view-only photos; positions follow the plan notch
 
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
-| N main (camera `ent_N`) | back wall of the 2.9 x 2.1 m N inset at x 0.6-3.5, y 25.0 (plan F01), beside the orange panel | pair of glass leaves, transom to z 3.6, recess 0.15, side walls glazed with 1.05 m bays, soffit L2, opener post | inset [plan]+[seen]; leaves, glass, opener [inferred] |
-| NE dock (`ent_NE_dock`) | back wall of the NE recess, facing E, u 2.5-6.0 | one white overhead door 3.3 m wide, 3.6 m high, soffit 5.0 m | [seen] kasian_1; width [inferred] |
-| Storage N overhead (`ent_storage_N`) | storage N face east part, 23.5-26.5 m from the NE corner | white overhead door 2.8 m wide, 4.0 m high, next to ground glazing | [seen] kasian_1; width [inferred] |
+| N main (`ent_N`, view-only cmp `renders/view_only/cmp_N_main*.jpg`) | back wall of the 2.9 x 2.1 m N inset at x 0.6-3.5, y 25.0 (plan F01), W of the orange panel | glass pair, white frames, glazed sidelights and transom, flat ochre canopy + fascia (1.0 m out), no steps; inset E side = orange panel, inset W side glazed | [seen sv Jul 2026] sv_N_main_zoom; inset notch [plan]; leaf width 0.95 [inferred] |
+| NE dock (`ent_NE_dock`) | back wall of the NE recess, facing E, u 2.5-6.0 | white overhead door 3.3 x 3.6 m, dark bumper shroud with yellow tops, 3 yellow bollards, pale concrete apron | [seen sv Jul 2026] sv_NE_recess; door width, bollard spacing [inferred] |
+| Storage N overhead (`ent_storage_N`) | storage N face east part, 23.5-26.5 m from the NE corner | white overhead door 2.8 x 4.0 m, dark bumper shroud, 2 yellow bollards, concrete apron, steel stair + landing with rails W of the door | [seen sv Jul 2026] sv_N_storage_dock / _door; stair position, width [inferred] |
+| Storage E vestibule | E face near N end, u 17.6-20.8 | small white flat-roofed box 1.6 m out, glazed side | [seen sv Jul 2026] sv_E; size [inferred] |
+| W man doors (2) | W face, wall 1 u 17, wall 2 u 10 | small single doors, 1.3 m opening, white frame, at ground | [seen sv Jul 2026] sv_W_zoom, far; positions [inferred] |
 
-Steps/ramp not modelled (grade slopes a little to the N, no clear view) [inferred].
+Photo date for all [seen sv Jul 2026] marks: Street View, UC Geospatial, Jul 2026, view-only (`refs/view_only/SHOTS.md` in the main checkout, gitignored).
+Storage E face: ground glazing band 3.6 m high, mullions every 3 m, light-grey ribbed panels above [seen sv Jul 2026] sv_E, sv_E_north.
+Storage S face: blank [seen sv Jul 2026] sv_S (model blank, matches). Wall, roof and trim colours (dark charcoal ribbed wing, light grey storage panels, orange entrance panel) and the 2-row punched N windows match the sv shots.
+Possible man doors flanking the storage dock door: unclear in sv_N_storage_door, not modelled.
+Main entrance steps/ramp: none, path flush [seen sv Jul 2026]. Dock stair: 5 risers [inferred].
 Not modelled: roof seam at y about -20 (shown as a step wall), ductwork on the wing roof, light poles, the lettering.
-No Street View or web lookups were made in the remodel (no saved view-only files in this worktree);
-all [seen] marks are from the original session's reading of the listed photos.
+Street View shots (5 panos, Jul 2026) were read from the main checkout `refs/view_only/`; older [seen] marks come from the original session.
 
-[inferred]: S face and W face of the storage block (plain grey panels), W face of the wing (4 upper
-windows), door leaf counts and widths, inset side glazing, orange batten lines, grade.
+[inferred] (no photo shows it): wing W face (4 upper windows), door leaf and opening widths, W man door positions, dock stair size, bollard spacing, orange batten lines, grade, man doors flanking the storage dock (not modelled).
