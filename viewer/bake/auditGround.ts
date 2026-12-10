@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname } from "node:path";
 import type { NavGraph, NavNode } from "../../schema/floorplan";
+import { foundationTris } from "../src/campus/foundation.ts";
 import { latLonToWorld } from "../src/campus/model.ts";
 import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
 import { CLASSES, edgeClass, pathHits, type Edge } from "../src/dev/pathBlock.ts";
@@ -98,7 +99,10 @@ for (const code of readdirSync(ROOT + "models").sort()) {
     continue;
   }
   const min = Math.min(...ms.map((m) => Math.min(...m.pos.filter((_, i) => i % 3 === 1))));
-  const g = bottomGap(ms.flatMap((m) => bottomEdges(m, [x, y, z], min)), y, T.y, columnMin(ms, [x, y, z]));
+  // the viewer's foundations (campus/exterior.ts) fill the gap under wall feet, so they count as model geometry below them
+  const f = foundationTris(ms.flatMap(({ pos, tris: ts }) => ts.flatMap((i) => [x + pos[3 * i], y + pos[3 * i + 1], z + pos[3 * i + 2]])), y, T.y);
+  const found = { pos: f.map((v, i) => v - [x, y, z][i % 3]), tris: [...Array(f.length / 3).keys()] };
+  const g = bottomGap(ms.flatMap((m) => bottomEdges(m, [x, y, z], min)), y, T.y, columnMin([...ms, found], [x, y, z]));
   models.push({ code, on: T.base(code) === undefined ? "origin" : "base", y: r2(y), float: r2(g.float), sink: r2(g.sink), floatAt: g.floatAt.map(Math.round), sinkAt: g.sinkAt.map(Math.round) });
 }
 
