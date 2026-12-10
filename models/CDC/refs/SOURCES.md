@@ -17,3 +17,5 @@ ODbL, (c) OpenStreetMap contributors.
 | ma1.jpg | https://www.metalarchitecture.com/?p=6800 (media/archive/977-1.jpg) | Metal Architecture | All rights reserved | SE corner: zinc S face, PV louvres, handprint E face, ground glazing |
 | uc_hero.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/child-development-centre | University of Calgary | All rights reserved | Handprint E end, looking up |
 | sat.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export (bbox -114.14524,51.07396,-114.14274,51.07556, 800x814; the server widens the lat range to 283 m to keep the pixel aspect) | Esri World Imagery | Esri terms, view only | Roof layout, penthouse, PV patches |
+| sv_S1.png, sv_S2.png | Google Street View, Sep 2026 (UC Geospatial), screenshots near 51.07440, -114.14355 | Google | All rights reserved, view only | Main S entrance: brick ground floor, glazed storefront, zinc + PV louvres above |
+| lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m (2020) via `models/_tools/lidar_heights.py` | NRCan | Open Government Licence Canada | DSM/DTM, roof levels |
