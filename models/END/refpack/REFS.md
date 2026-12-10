@@ -43,7 +43,7 @@ headless Chrome). No user photo spheres near END; both panos are Google's own.
 | Face | Description | Mark |
 |---|---|---|
 | N F01-F03 | exposed-aggregate tan precast in shallow V bays 3.19 m wide, 0.37 m deep, a smooth light fin (0.25 x 0.42 m) at each valley; F02 bays shifted half a bay, so fins and window pairs stagger storey to storey; one tall narrow window (0.9 x 2.5 m) on each V face, the pair close at the peak; plain fascia over F03 with the fin heads poking up | [seen] both panos, bay pitch [plan] F01 serrations |
-| N B1 | light grey concrete block, a few small windows high in the wall, light precast ledge under F01 | [seen]; window positions approx |
+| N B1 | warm tan-grey limestone-like block (tint 0.88,0.84,0.76; was cool grey, retinted [seen sv 2023-05]), a few small windows high in the wall, light precast ledge under F01 | [seen sv 2023-05]; window positions approx |
 | W | blue horizontally ribbed metal overcladding, full height, thin white reveals at the floor lines; a row of 5 slit windows (F02, y 3-7) and one window on F03 (y ~1) | [seen] 2026 pano; slit positions approx |
 | S | x < -3.2 faces a courtyard; ENE covers the rest up to ~11.4 | flat precast with window pairs [inferred], ENE height [lidar] |
 | E | hidden by ENG and ENC | plain [inferred] |
@@ -88,3 +88,10 @@ render ground to the N grade so B1 shows).
 | S side node (-0.2, -13.1) | OSM entrance=yes, access=permissive | not modelled: 4.6 m S of END's S wall, on ENE's N wing |
 
 No eye-level photo of END exists in refs/ or view_only, so no web search was spent. `renders/cmp_ent_W.jpg`: after (left) | before (right).
+
+## Street View 2023-05 pass (view-only, `refs/view_only/sv_gpu_*.jpg`, 2026-12-10)
+
+- sv_gpu_Nlot_h200: N lot pano B0cEgk7I.. (build.py `vo_sv_n23`, vertical fov 80 = the URL `80y`, camera (-5.0, 36.8)); NW corner, B1 band, 3 storeys, blue W face beyond the corner all line up. [seen sv 2023-05]: N face has NO entrance (B1 has small windows only, bike racks and utility cabinets at its foot).
+- sv_gpu_W_h90 / W_h95_fov30: the requested viewpoint (28 m W of END) snapped to a pano in the N lot looking E along END's N face (right side of the frame, oblique). The glass tower with the beige base and brown canopy entrance is the NE glass block (not END): not END's door. The shots show no W face, so the W entrance stays [inferred].
+- Fixed: B1 colour cool grey -> warm tan-grey. Matches [seen sv 2023-05]: beige-tan precast, lighter fins, tall dark windows in pairs, parapet band, blue ribbed W cladding (navy).
+- Still [inferred]: W entrance look (2 doors, transom, white frame), S face windows, E face, window frame colour.

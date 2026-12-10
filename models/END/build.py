@@ -27,6 +27,8 @@ CAMERAS = {}                     # overview set in main() (from the NW: the N an
 # sit 3-4 m from the pano lat/lon (N lot 51.0808419,-114.1326767; NW lane 51.0807897,-114.1329741).
 VIEWS = {
     "vo_sv_n": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 200, 12, 73.74, (1024, 768)),    # pano B0cEgk7I.., N lot
+    # 2023-05 shot of the same pano, h200 80y (vertical fov 80, Maps URL) on 1463 x 674
+    "vo_sv_n23": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 200, 0, 80, (1024, 472)),
     "vo_sv_ne": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 150, 12, 73.74, (1024, 768)),
     "vo_sv_nw": ak.sv_cam(-24.0, 34.2, -1.7 - DZ, 160, 22, 59.8, (1024, 768)),   # pano wJOEpugw.., NW lane
     "vo_top": (((-1.9, 4.8, 700.0), (-1.9, 4.81, 0.0), 350.0), (768, 768)),  # Esri z20 mosaic, 72 m
@@ -55,10 +57,10 @@ FIN_W, FIN_D = 0.25, 0.42
 WIN_W, SILL, HEAD = 0.9, 1.2, 3.7   # one tall window on each V face [seen]
 BEIGE = (0.9, 0.86, 0.82)         # exposed-aggregate precast, tan
 BLUE = (0.08, 0.3, 0.56)         # W face ribbed metal overcladding, steel navy [seen 2025-26, matched to p1 pano]
-CMU = (0.93, 0.93, 0.91)         # B1 grey block
+CMU = (0.88, 0.84, 0.76)         # B1 block: warm tan-grey limestone-like [seen sv 2023-05, was cool grey]
 FIN = (1.0, 0.95, 0.88)          # fins and the F01 ledge: smooth precast, lighter than the panels [seen]
 # W entrance: OSM node (-13.4, -2.9) [entrance=yes, no other tags], S of CCIT's link. Position [seen: OSM];
-# look [inferred]: no eye-level photo exists, so a glazed double door with sidelights, recessed 0.2 m,
+# look [inferred] (sv 2023-05 shots show only the N face and a glimpse of the W blue cladding; N face has no door [seen sv 2023-05]): no eye-level photo exists, so a glazed double door with sidelights, recessed 0.2 m,
 # at the B1 grade (W grade -2.9..-3.27 [lidar]) in the blue overcladding.
 E0, E1 = 15.9, 18.5              # u on the W wall (from the NW corner, +u south): y -1.6..-4.2
 ENT_Z, ENT_TOP = -3.28, -0.55
