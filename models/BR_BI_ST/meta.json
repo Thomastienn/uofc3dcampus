@@ -4,10 +4,10 @@
     51.0794988,
     -114.1264717
   ],
-  "height_m": 6.79,
+  "height_m": 6.57,
   "triangles": 804,
-  "bytes": 19628,
-  "bytes_with_texture": 70942,
+  "bytes": 19572,
+  "bytes_with_texture": 70886,
   "draw_calls": 5,
   "materials": [
     "cf_concrete_grey",
@@ -20,8 +20,8 @@
     "md": {
       "file": "BR_BI_ST_md.glb",
       "triangles": 764,
-      "bytes": 18688,
-      "bytes_with_texture": 70002,
+      "bytes": 18632,
+      "bytes_with_texture": 69946,
       "draw_calls": 5,
       "materials": [
         "cf_concrete_grey",
@@ -34,8 +34,8 @@
     "lo": {
       "file": "BR_BI_ST_lo.glb",
       "triangles": 64,
-      "bytes": 5492,
-      "bytes_with_texture": 16138,
+      "bytes": 5436,
+      "bytes_with_texture": 16082,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
@@ -53,9 +53,9 @@
     "ST": "01 (corridor 103Z; ST F01 is 0.7 m higher in the viewer, step hidden in ST)"
   },
   "levels": {
-    "soffit_z": 2.69,
-    "deck_z": 3.19,
-    "roof_z": 6.74,
-    "viewer_ground_y_at_origin": -2.49
+    "soffit_z": 2.47,
+    "deck_z": 2.97,
+    "roof_z": 6.52,
+    "viewer_ground_y_at_origin": -2.27
   }
 }

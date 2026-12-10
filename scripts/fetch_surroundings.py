@@ -26,6 +26,8 @@ from rasterio.vrt import WarpedVRT
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
+from terrain import ground
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MODELS = ROOT / "models"
@@ -56,26 +58,10 @@ def unproject(x: float, z: float) -> tuple[float, float]:
 
 
 def terrain_sampler(t: dict):
-    """Exact match to viewer/src/map/ground/terrain.ts y(x, z)."""
-    step, nx, nz = t["step"], t["nx"], t["nz"]
-    gx, gz = t["x0"] + step * 0.5, t["z0"] + step * 0.5
-    heights = t["heights"]
+    """viewer/src/map/ground/terrain.ts y(x, z), and the bounds of the ground mesh."""
+    m = t["tin"]
+    return ground(t), (m["x0"], m["z0"], m["x0"] + m["w"] * m["step"], m["z0"] + m["h"] * m["step"])
 
-    def h(i: int, j: int) -> float:
-        return heights[j * nx + i] / 10.0
-
-    def y(x: float, z: float) -> float:
-        a = min(max((x - gx) / step, 0.0), nx - 1.0)
-        b = min(max((z - gz) / step, 0.0), nz - 1.0)
-        i, j = min(int(a), nx - 2), min(int(b), nz - 2)
-        fu, fv = a - i, b - j
-        h00, h11 = h(i, j), h(i + 1, j + 1)
-        if fu >= fv:
-            return h00 + fu * (h(i + 1, j) - h00) + fv * (h11 - h(i + 1, j))
-        return h00 + fv * (h(i, j + 1) - h00) + fu * (h11 - h(i, j + 1))
-
-    bounds = (gx, gz, gx + (nx - 1) * step, gz + (nz - 1) * step)
-    return y, bounds
 
 
 def fetch_osm(lat_s: float, lon_w: float, lat_n: float, lon_e: float) -> dict:

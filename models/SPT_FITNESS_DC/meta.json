@@ -4,10 +4,10 @@
     51.0761082,
     -114.134518
   ],
-  "height_m": 2.52,
+  "height_m": 2.59,
   "triangles": 450,
-  "bytes": 11908,
-  "bytes_with_texture": 30232,
+  "bytes": 11904,
+  "bytes_with_texture": 30228,
   "draw_calls": 4,
   "materials": [
     "cf_concrete_grey",
@@ -19,8 +19,8 @@
     "md": {
       "file": "SPT_FITNESS_DC_md.glb",
       "triangles": 378,
-      "bytes": 11020,
-      "bytes_with_texture": 29344,
+      "bytes": 11016,
+      "bytes_with_texture": 29340,
       "draw_calls": 4,
       "materials": [
         "cf_concrete_grey",
@@ -32,8 +32,8 @@
     "lo": {
       "file": "SPT_FITNESS_DC_lo.glb",
       "triangles": 108,
-      "bytes": 6324,
-      "bytes_with_texture": 24648,
+      "bytes": 6320,
+      "bytes_with_texture": 24644,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
@@ -48,7 +48,7 @@
   "name": "Outdoor Fitness Area",
   "levels": {
     "pitch_fill_z": -0.91,
-    "terrain_m_at_origin": -1.05,
+    "terrain_m_at_origin": -1.06,
     "note": "objects stand on data/terrain.json, relative to the origin"
   },
   "osm_nodes": [

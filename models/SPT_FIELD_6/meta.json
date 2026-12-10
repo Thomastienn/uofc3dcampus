@@ -6,8 +6,8 @@
   ],
   "height_m": 18.0,
   "triangles": 1750,
-  "bytes": 23388,
-  "bytes_with_texture": 183520,
+  "bytes": 23640,
+  "bytes_with_texture": 183778,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "SPT_FIELD_6_md.glb",
       "triangles": 1462,
-      "bytes": 20656,
-      "bytes_with_texture": 180788,
+      "bytes": 20900,
+      "bytes_with_texture": 181038,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_FIELD_6_lo.glb",
       "triangles": 622,
-      "bytes": 11616,
-      "bytes_with_texture": 171748,
+      "bytes": 11620,
+      "bytes_with_texture": 171758,
       "draw_calls": 1,
       "materials": 1
     }
@@ -44,7 +44,7 @@
   "name": "Hawkings Field (Field 6)",
   "levels": {
     "pitch_fill_z": -0.91,
-    "terrain_m_at_origin": 2.47,
+    "terrain_m_at_origin": 2.36,
     "note": "objects stand on data/terrain.json, relative to the origin"
   },
   "osm_nodes": {

@@ -33,7 +33,7 @@ KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R    # viewer projection (
 RING = mk.ring([((lon - LON0) * KX, (lat - LAT0) * KY) for lat, lon in CITY])   # ~11.7 x 11.9 m
 
 # ---------------------------------------------------------------- BUILD ----
-GROUND_VIEWER = 1112.51         # terrain.json at the origin (m above sea level)
+GROUND_VIEWER = 1112.32         # terrain.json at the origin (m above sea level)
 TOP = 1116.18 - GROUND_VIEWER   # City rooftop elevation = parapet top [city]
 BASE = 1110.87 - GROUND_VIEWER - 0.1    # lowest City ground, a little below
 PANEL = (0.86, 0.87, 0.88)      # light grey metal panels on a grid [seen, gsv]

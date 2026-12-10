@@ -3,8 +3,11 @@ import { test } from "node:test";
 import { terrain, type TerrainFile } from "../map/ground/terrain.ts";
 import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "./groundAudit.ts";
 
-// 3 x 3 grid points at x, z = 5, 15, 25; a 2 m bump in the middle, flat 0 elsewhere
-const file: TerrainFile = { datumM: 1100, x0: 0, z0: 0, step: 10, nx: 3, nz: 3, buildings: {}, heights: [0, 0, 0, 0, 20, 0, 0, 0, 0] };
+// 3 x 3 lattice points at x, z = 5, 15, 25; a 2 m bump in the middle, flat 0 elsewhere: the 4 triangles around it
+const file: TerrainFile = {
+  datumM: 1100, x0: 0, z0: 0, step: 20, nx: 2, nz: 2, buildings: {},
+  tin: { x0: 5, z0: 5, step: 10, n: 2, w: 2, h: 2, v: [0, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 1, 1, 20], t: [1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3, 4] },
+};
 const ground = terrain(file).y;
 
 test("bottomGap finds the bump between the ends of a wall, not only at its corners", () => {

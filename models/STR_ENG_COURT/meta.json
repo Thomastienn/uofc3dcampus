@@ -4,10 +4,10 @@
     51.07993,
     -114.13171
   ],
-  "height_m": 3.79,
+  "height_m": 4.9,
   "triangles": 2063,
-  "bytes": 28224,
-  "bytes_with_texture": 188356,
+  "bytes": 28588,
+  "bytes_with_texture": 188726,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_ENG_COURT_md.glb",
       "triangles": 659,
-      "bytes": 12672,
-      "bytes_with_texture": 172804,
+      "bytes": 12648,
+      "bytes_with_texture": 172786,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_ENG_COURT_lo.glb",
       "triangles": 473,
-      "bytes": 9476,
-      "bytes_with_texture": 169608,
+      "bytes": 9460,
+      "bytes_with_texture": 169598,
       "draw_calls": 1,
       "materials": 1
     }

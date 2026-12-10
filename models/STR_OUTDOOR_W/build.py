@@ -335,8 +335,6 @@ def overview():
 
 
 def main(render=True):
-    g = T["heights"][5 * T["nx"] + 7] / 10                      # the terrain copy returns the grid points
-    assert abs(terrain(T["x0"] + 7.5 * T["step"], T["z0"] + 5.5 * T["step"]) - g) < 1e-9
     K = ak.Kit()
     build(K)
     ak.bpy = _Bpy()

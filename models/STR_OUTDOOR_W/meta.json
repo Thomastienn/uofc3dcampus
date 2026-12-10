@@ -4,10 +4,10 @@
     51.077,
     -114.136
   ],
-  "height_m": 25.52,
+  "height_m": 25.95,
   "triangles": 5302,
-  "bytes": 137984,
-  "bytes_with_texture": 153050,
+  "bytes": 138072,
+  "bytes_with_texture": 153138,
   "draw_calls": 5,
   "materials": [
     "cf_concrete_grey",
@@ -20,8 +20,8 @@
     "md": {
       "file": "STR_OUTDOOR_W_md.glb",
       "triangles": 2140,
-      "bytes": 58912,
-      "bytes_with_texture": 73978,
+      "bytes": 58864,
+      "bytes_with_texture": 73930,
       "draw_calls": 5,
       "materials": [
         "cf_concrete_grey",
@@ -34,8 +34,8 @@
     "lo": {
       "file": "STR_OUTDOOR_W_lo.glb",
       "triangles": 1176,
-      "bytes": 35324,
-      "bytes_with_texture": 40094,
+      "bytes": 35340,
+      "bytes_with_texture": 40110,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",

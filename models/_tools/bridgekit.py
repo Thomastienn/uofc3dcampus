@@ -13,6 +13,7 @@ runs linearly from one end to the other; post() goes last, from the viewer terra
 import json
 import math
 import os
+import sys
 
 import archkit as ak
 import modelkit as mk
@@ -21,6 +22,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 _R, _RAD = 6371008.8, math.pi / 180
 KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R      # viewer projection (model.ts LAT0/LON0)
 TER = json.load(open(os.path.join(ROOT, "data", "terrain.json")))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from terrain import ground  # noqa: E402  terrain.ts y() in Python
+_Y = ground(TER)
 LAYOUT = json.load(open(os.path.join(ROOT, "data", "layout.json")))["buildings"]
 
 
@@ -30,16 +34,8 @@ def world(lat, lon):
 
 
 def terrain_y(x, yn):
-    """Viewer terrain height at world (x, y north): viewer/src/map/ground/terrain.ts y(), same cell split."""
-    st, nx, nz, H = TER["step"], TER["nx"], TER["nz"], TER["heights"]
-    a = min(max((x - TER["x0"] - st / 2) / st, 0), nx - 1)
-    b = min(max((-yn - TER["z0"] - st / 2) / st, 0), nz - 1)
-    i, j = min(int(a), nx - 2), min(int(b), nz - 2)
-    fu, fv = a - i, b - j
-    h = lambda i, j: H[j * nx + i] / 10
-    if fu >= fv:
-        return h(i, j) + fu * (h(i + 1, j) - h(i, j)) + fv * (h(i + 1, j + 1) - h(i + 1, j))
-    return h(i, j) + fv * (h(i, j + 1) - h(i, j)) + fu * (h(i + 1, j + 1) - h(i, j + 1))
+    """Viewer terrain height at world (x, y north): viewer/src/map/ground/terrain.ts y()."""
+    return _Y(x, -yn)
 
 
 def _meta(code):

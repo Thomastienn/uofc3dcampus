@@ -9,17 +9,17 @@ import fetch_terrain as ft  # noqa: E402
 
 
 def test_pads_nearest_footprint_wins_and_low_ground_keeps():
-    # a row of grid points every PAD / 2 m; footprint A (base 5) over x 0..2 s, B (base 1) over x 3..5 s
-    s = ft.PAD / 2
-    gx = np.arange(-4, 13) * s
-    gz, cells = np.zeros_like(gx), np.zeros_like(gx)
-    near = {"A": box(0, -1, 2 * s, 1), "B": box(3 * s, -1, 5 * s, 1)}
-    out = ft.pads(cells, gx, gz, near, {"A": 5.0, "B": 1.0}, set())
-    assert out.tolist() == [0, 0, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]  # A's side within B's pad: A, not B's lower base
-    # B measured, the ground under it a storey down: kept, and A does not claim B's side either
-    cells[gx > 2.5 * s] = -3.0
-    out = ft.pads(cells, gx, gz, near, {"A": 5.0, "B": 1.0}, {"B"})
-    assert out.tolist() == [0, 0, 5, 5, 5, 5, 5, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3]
+    # one lattice row (z 0) every LAT m from x -16 to 24; footprint A (base 5) over x 0..4, B (base 1) over x 6..10
+    assert (ft.LAT, ft.FLAT, ft.RAMP) == (2, 4.0, 8.0)
+    lat = np.zeros((1, 21))
+    near = {"A": box(0, -1, 4, 1), "B": box(6, -1, 10, 1)}
+    out = ft.pads(lat, -16, 0, near, {"A": 5.0, "B": 1.0}, set())
+    # flat to FLAT m, then back to the ground over RAMP m; A's side within B's apron: A, not B's lower base
+    assert out[0].tolist() == [0, 0, 0, 1.25, 2.5, 3.75, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 0.75, 0.5, 0.25, 0, 0]
+    # B measured, the ground at it a storey down: kept, and A does not claim B's side either
+    lat[0, 11:] = -3.0
+    out = ft.pads(lat, -16, 0, near, {"A": 5.0, "B": 1.0}, {"B"})
+    assert out[0].tolist() == [0, 0, 0, 1.25, 2.5, 3.75, 5, 5, 5, 5, 5] + [-3] * 10
 
 
 def test_fill_raises_only_the_pit():

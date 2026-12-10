@@ -377,10 +377,13 @@ def test_deck_profile_takes_the_lowest_smooth_reading_and_caps_the_slope():
     assert osm_decks.profile([1.0, 2.0], [False, False]) == [None, None]
 
 
-# terrain.ts y() at these points on the same grid (node, viewer/src/map/ground/terrain.ts): both triangles, a grid point, clamped
-GRID = {"x0": 0, "z0": 0, "step": 10, "nx": 3, "nz": 3, "heights": [0, 10, 30, 50, 20, 70, 90, 40, 100]}
-TS_Y = [((5, 5), 0), ((12, 8), 1), ((8, 12), 2.6), ((17.5, 21), 4.7), ((24, 13), 6), ((-30, 40), 9), ((100, -7), 3),
-        ((15, 15), 2), ((25, 25), 10)]
+# terrain.ts y() at these points on the same mesh (viewer/src/map/ground/terrain.test.ts): a 2 m bump in the middle of
+# 3 x 3 lattice points at x, z = 5, 15, 25; a vertex, both legs, past the edge (clamped)
+GRID = {"x0": 0, "z0": 0, "step": 20, "nx": 2, "nz": 2,
+        "tin": {"x0": 5, "z0": 5, "step": 10, "n": 2, "w": 2, "h": 2, "v": [0, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 1, 1, 20],
+                "t": [1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3, 4]}}
+TS_Y = [((5, 5), 0), ((15, 15), 2), ((10, 10), 1), ((12, 8), 0.6), ((8, 12), 0.6), ((22, 15), 0.6), ((-30, 40), 0),
+        ((15, -500), 0)]
 
 
 def test_ground_matches_the_viewers_terrain():
@@ -393,7 +396,7 @@ def test_ground_matches_the_viewers_terrain():
 def test_floor_heights_add_the_building_base_or_the_ground_at_its_centre():
     t = {**GRID, "buildings": {"A": 1.5}}
     layout = {"A": {"center": [0, 0], "floors": {"A/F01": {"y": 0.0}, "A/F02": {"y": 4.0}}},
-              "B": {"center": [12, 8], "floors": {"B/F01": {"y": 0.0}}}}  # no base: ground 1 m at its centre
+              "B": {"center": [10, 10], "floors": {"B/F01": {"y": 0.0}}}}  # no base: ground 1 m at its centre
     assert terrain.floor_heights(t, layout) == {"A/F01": 1.5, "A/F02": 5.5, "B/F01": 1.0}
 
 

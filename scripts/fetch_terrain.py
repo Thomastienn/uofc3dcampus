@@ -4,11 +4,12 @@ Usage: python3 scripts/fetch_terrain.py   (needs rasterio: pip install rasterio)
 
 Source: NRCan HRDEM 1 m mosaic, bare-earth DTM (LiDAR "Calgary West", 2020), Open Government Licence - Canada.
 Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP range requests.
-- grid: heights (decimetres above datumM) every STEP m in world metres (x east, z south, build_layout.py origin),
-  row by row from (x0, z0); the viewer draws the ground on it and drapes the map over it
+- window: x0, z0, nx, nz cells of STEP m (x east, z south, build_layout.py origin); the ground spans the cell centres
+- tin: the ground the viewer draws and drapes the map over, an adaptive mesh (rtin.py) on a LAT m lattice of the
+  1 m data: small triangles where the ground bends, at most TOL m off it (tighter near the buildings)
 - buildings: y of each building's ground floor (models and floors stand on it): measured in data/floor_levels.json,
-  else from the 1 m data; grid points within PAD of a footprint are set to the nearest footprint's, so the slope does
-  not cut through its ground-floor plan
+  else from the 1 m data; the ground within FLAT of a footprint is levelled to it, so the slope does not cut through
+  its ground-floor plan
 Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
 """
 
@@ -18,21 +19,24 @@ from pathlib import Path
 
 import numpy as np
 import shapely
+from scipy import ndimage
 from shapely.geometry import Point, Polygon, box
 
 import build_layout  # lat/lon -> world metres
+import rtin
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DTM = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dtm.tif"
 NEAR = 2000.0  # m from the origin: main campus, Foothills, the Oval
 MARGIN = 450.0  # m past the footprints: fetch_osm.py GROUND_RADIUS (400 m) map, and some
-# m, viewer grid cell. 12 m halves the float under buildings (1 m DTM samples 1567 -> 885) but drapes the map into
-# 670 k triangles (16 m: 542 k), osm.bin +0.57 MB gzipped, with the download already past budget.test.ts; 8 m ~1 M
-STEP = 16
+STEP = 16  # m, window cell (the extent fetch_satellite.py and fetch_trees.py cover)
+LAT = 2  # m, mesh lattice: each point the mean of LAT x LAT 1 m samples
+# m, the mesh's largest height error: TOL[0] within TOL_AT[0] m of a footprint, rising to TOL[1] past TOL_AT[1]
+TOL, TOL_AT = (0.2, 1.0), (50.0, 300.0)
 RIM = 2.0  # m outside the walls, where the base height is sampled
 BASE_PCT = 10  # percentile of the ground around the walls taken as the base
-PAD = STEP  # m around a footprint levelled to its base
+FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back to the real ground
 # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
@@ -65,19 +69,57 @@ def fill(h, x0, z0, datum):
     return h
 
 
-def pads(cells, gx, gz, near, bases, measured):
-    """Level the grid around the footprints: a point within PAD of footprints takes the base of the nearest one, so
-    touching buildings each stand on their own base up to the line between them (the lower base everywhere floated
-    the higher one's edge). cells, bases: metres above datumM; returns a copy."""
-    out, dist = cells.copy(), np.full(cells.shape, np.inf)
+def lattice(h, nx, nz):
+    """The 1 m data (rows z, cols x, from the window corner) averaged onto the mesh lattice, from the first cell centre:
+    (nz - 1) * STEP / LAT + 1 rows."""
+    w, d, o = (nx - 1) * STEP // LAT + 1, (nz - 1) * STEP // LAT + 1, STEP // 2 - LAT // 2
+    return np.nanmean(h[o:o + d * LAT, o:o + w * LAT].reshape(d, LAT, w, LAT), axis=(1, 3))
+
+
+def pads(lat, gx, gz, near, bases, measured):
+    """Level the ground around the footprints (lat: lattice from (gx, gz), bases: metres above datumM): within FLAT m
+    of a footprint a point takes the nearest one's base, so touching buildings each stand on their own base up to the
+    line between them, then blends back to the real ground over RAMP m. Returns a copy."""
+    out, dist, r = lat.copy(), np.full(lat.shape, np.inf), FLAT + RAMP
     for k, y in bases.items():
-        d = shapely.distance(near[k], shapely.points(gx, gz))
-        w = (d <= PAD) & (d < dist)
+        x0, z0, x1, z1 = near[k].bounds
+        i0, j0 = max(int((x0 - r - gx) // LAT), 0), max(int((z0 - r - gz) // LAT), 0)
+        i1, j1 = min(int((x1 + r - gx) // LAT) + 2, lat.shape[1]), min(int((z1 + r - gz) // LAT) + 2, lat.shape[0])
+        if i0 >= i1 or j0 >= j1:
+            continue
+        X, Z = np.meshgrid(gx + np.arange(i0, i1) * LAT, gz + np.arange(j0, j1) * LAT)
+        d, real = shapely.distance(near[k], shapely.points(X, Z)), lat[j0:j1, i0:i1]
+        w = np.clip((r - d) / RAMP, 0, 1) * (d < dist[j0:j1, i0:i1])
         # a measured base can stand a storey above the real ground on the downhill side: keep that ground, not a
         # plinth over the building's lower doors (an estimated base is the low ground already)
-        keep = (cells < y - DROP) & (k in measured)
-        out, dist = np.where(w & ~keep, y, np.where(w, cells, out)), np.where(w, d, dist)
+        w = np.where((real < y - DROP) & (k in measured), 0, w)
+        out[j0:j1, i0:i1] = np.where(d < dist[j0:j1, i0:i1], real + w * (y - real), out[j0:j1, i0:i1])
+        dist[j0:j1, i0:i1] = np.minimum(d, dist[j0:j1, i0:i1])
     return out
+
+
+def tolerance(shape, gx, gz, near):
+    """Per lattice point, the mesh's allowed height error (TOL, TOL_AT) by its distance from the nearest footprint."""
+    from rasterio import features
+    from rasterio.transform import from_origin
+    inside = features.rasterize(near.values(), out_shape=shape, transform=from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT))
+    d = ndimage.distance_transform_edt(inside == 0) * LAT
+    return (TOL[0] + (TOL[1] - TOL[0]) * np.clip((d - TOL_AT[0]) / (TOL_AT[1] - TOL_AT[0]), 0, 1)).astype(np.float32)
+
+
+def tin(lat, tol):
+    """Adaptive mesh of the lattice (rtin.py; padded to a power-of-2 square by its edge heights, triangles wholly past
+    the lattice dropped): its used points [i, j, dm, ...] (dm: lat in decimetres) and triangles [a, b, c, ...] (indices
+    into the points; hypotenuse a-b, right angle c)."""
+    d, w = lat.shape
+    n = 1 << int(np.ceil(np.log2(max(w, d) - 1)))
+    pad = lambda a: np.pad(a, ((0, n + 1 - d), (0, n + 1 - w)), mode="edge")
+    t = rtin.mesh(pad(lat), pad(tol), lambda ax, ay, bx, by, cx, cy: (np.minimum(np.minimum(ax, bx), cx) < w - 1) &
+                  (np.minimum(np.minimum(ay, by), cy) < d - 1)).reshape(-1, 2)
+    hm = pad(np.round(lat * 10).astype(int))
+    keys, idx = np.unique(t[:, 1] * (n + 1) + t[:, 0], return_inverse=True)
+    i, j = keys % (n + 1), keys // (n + 1)
+    return n, np.stack([i, j, hm[j, i]], 1).ravel().tolist(), idx.tolist()
 
 
 def main():
@@ -105,27 +147,34 @@ def main():
                                               resampling=Resampling.bilinear, src_nodata=src.nodata, nodata=np.nan) as vrt:
         h = vrt.read(1, out_dtype="float32")  # row r = world z0 + r + 0.5, column c = x0 + c + 0.5
     print(f"read {w} x {hgt} m, {np.isnan(h).mean():.1%} without data")
+    doc = build(h, x0, z0, nx, nz, near, layout)
+    (DATA / "terrain.json").write_text(json.dumps(doc, separators=(",", ":")))
+    t = doc["tin"]
+    print(f"wrote data/terrain.json: {len(t['t']) // 3} triangles on {len(t['v']) // 3} points of a {LAT} m lattice, "
+          f"datum {doc['datumM']} m, {len(doc['buildings'])} building bases")
+
+
+def build(h, x0, z0, nx, nz, near, layout):
+    """data/terrain.json from the 1 m data h (metres above sea level, row = world z0 + r + 0.5, col = x0 + c + 0.5)."""
     datum = round(float(h[int(-z0), int(-x0)]), 1)  # ground at the origin is y = 0
     h = fill(h, x0, z0, datum)
-    cells = np.nanmean(h.reshape(nz, STEP, nx, STEP), axis=(1, 3))  # one height per cell, at its centre
-    cells = np.where(np.isfinite(cells), cells, datum)  # shortcut: a hole in the LiDAR is drawn at the datum
     bases = {k: round(v - datum, 1) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}
     # measured floor 01 height -> base: the y of the layout's floor 01 (F01, or F1) lands on it
     levels = json.loads((DATA / "floor_levels.json").read_text())["buildings"]
     one = lambda k: next(f["y"] for i, f in layout[k]["floors"].items() if i in (f"{k}/F01", f"{k}/F1"))
     measured = {k: round(v["floor01_y"] - one(k), 1) for k, v in levels.items() if k in near}
     bases |= measured
-    gx, gz = np.meshgrid(x0 + (np.arange(nx) + 0.5) * STEP, z0 + (np.arange(nz) + 0.5) * STEP)
-    grid = np.round(pads(cells - datum, gx, gz, near, bases, measured) * 10).astype(int)
-    doc = {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada",
-           "note": "heights: decimetres above datumM, row by row (z, then x) at x0 + (i + 0.5) * step, z0 + (j + 0.5) * step; "
-                   "buildings: ground-floor y in metres above datumM",
-           "datumM": datum, "x0": x0, "z0": z0, "step": STEP, "nx": nx, "nz": nz,
-           "buildings": bases, "heights": grid.ravel().tolist()}
-    (DATA / "terrain.json").write_text(json.dumps(doc, separators=(",", ":")))
-    print(f"wrote data/terrain.json: {nx} x {nz} cells of {STEP} m, datum {datum} m, {len(bases)} building bases, "
-          f"y {grid.min() / 10:+.1f} to {grid.max() / 10:+.1f} m")
-
+    gx, gz = x0 + STEP / 2, z0 + STEP / 2  # lattice point (0, 0)
+    lat = lattice(h, nx, nz) - datum
+    lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
+    n, v, t = tin(pads(lat, gx, gz, near, bases, measured), tolerance(lat.shape, gx, gz, near))
+    return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada",
+            "note": "window: nx x nz cells of step m from (x0, z0), the ground spans their centres; tin: adaptive mesh "
+                    "(scripts/rtin.py) on a lattice of step m from (x0, z0), an n x n tile cut to w x h cells, points "
+                    "[i, j, decimetres above datumM, ...], triangles [a, b, c, ...] (hypotenuse a-b, right angle c); "
+                    "buildings: ground-floor y in metres above datumM",
+            "datumM": datum, "x0": x0, "z0": z0, "step": STEP, "nx": nx, "nz": nz, "buildings": bases,
+            "tin": {"x0": gx, "z0": gz, "step": LAT, "n": n, "w": lat.shape[1] - 1, "h": lat.shape[0] - 1, "v": v, "t": t}}
 
 if __name__ == "__main__":
     main()

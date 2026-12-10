@@ -4,10 +4,10 @@
     51.0810098,
     -114.1346365
   ],
-  "height_m": 3.67,
+  "height_m": 3.86,
   "triangles": 43,
-  "bytes": 2768,
-  "bytes_with_texture": 162900,
+  "bytes": 2788,
+  "bytes_with_texture": 162926,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_HUT_LOT_NW_md.glb",
       "triangles": 43,
-      "bytes": 2776,
-      "bytes_with_texture": 162908,
+      "bytes": 2792,
+      "bytes_with_texture": 162930,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_HUT_LOT_NW_lo.glb",
       "triangles": 43,
-      "bytes": 2776,
-      "bytes_with_texture": 162908,
+      "bytes": 2792,
+      "bytes_with_texture": 162930,
       "draw_calls": 1,
       "materials": 1
     }

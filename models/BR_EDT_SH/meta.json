@@ -6,8 +6,8 @@
   ],
   "height_m": 8.45,
   "triangles": 1068,
-  "bytes": 27336,
-  "bytes_with_texture": 45070,
+  "bytes": 27356,
+  "bytes_with_texture": 45090,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
@@ -21,8 +21,8 @@
     "md": {
       "file": "BR_EDT_SH_md.glb",
       "triangles": 960,
-      "bytes": 25044,
-      "bytes_with_texture": 42778,
+      "bytes": 25032,
+      "bytes_with_texture": 42766,
       "draw_calls": 6,
       "materials": [
         "cf_concrete_grey",
@@ -36,8 +36,8 @@
     "lo": {
       "file": "BR_EDT_SH_lo.glb",
       "triangles": 180,
-      "bytes": 8380,
-      "bytes_with_texture": 19026,
+      "bytes": 8352,
+      "bytes_with_texture": 18998,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
@@ -56,8 +56,8 @@
   },
   "levels": {
     "soffit_z": 4.2,
-    "deck_z": 4.32,
+    "deck_z": 4.37,
     "roof_z": 8.1,
-    "viewer_ground_y_at_origin": -1.72
+    "viewer_ground_y_at_origin": -1.77
   }
 }

@@ -50,21 +50,9 @@ MATS = {"white": "cf_trim_white", "neutral": "cf_metal_white", "metal_light": "c
 
 # --------------------------------------------------------------- terrain ----
 _T = json.load(open(os.path.join(MODELS, "..", "data", "terrain.json")))
-
-
-def terrain_y(x, z):
-    """Ground height (m) at viewer world x (east), z (south): port of terrain.ts y()."""
-    t, step, nx, nz = _T, _T["step"], _T["nx"], _T["nz"]
-    gx, gz = t["x0"] + step / 2, t["z0"] + step / 2
-    h = lambda i, j: t["heights"][j * nx + i] / 10
-    a = min(max((x - gx) / step, 0), nx - 1)
-    b = min(max((z - gz) / step, 0), nz - 1)
-    i, j = min(int(math.floor(a)), nx - 2), min(int(math.floor(b)), nz - 2)
-    fu, fv = a - i, b - j
-    h00, h11 = h(i, j), h(i + 1, j + 1)
-    if fu >= fv:
-        return h00 + fu * (h(i + 1, j) - h00) + fv * (h11 - h(i + 1, j))
-    return h00 + fv * (h(i, j + 1) - h00) + fu * (h11 - h(i, j + 1))
+sys.path.insert(0, os.path.join(MODELS, "..", "scripts"))
+from terrain import ground  # noqa: E402  terrain.ts y() in Python
+terrain_y = ground(_T)  # ground height (m) at viewer world x (east), z (south)
 
 
 def _unit(v):

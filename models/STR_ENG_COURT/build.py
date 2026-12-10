@@ -26,7 +26,7 @@ SEAT_REF = (51.07953, -114.13200)
 # colours sampled from the Look Around views (sRGB)
 BLOCK, TOPC, DOOR, METAL = (0.34, 0.36, 0.37), (0.62, 0.62, 0.60), (0.30, 0.33, 0.34), (0.62, 0.64, 0.66)
 GLASS, CONC, SLAT, GRASS = (0.12, 0.13, 0.14), (0.70, 0.70, 0.71), (0.38, 0.38, 0.37), (0.24, 0.30, 0.13)
-Z0 = 3.71                       # viewer terrain at ORIGIN above datum (data/terrain.json); LiDAR heights below are above datum
+Z0 = 2.60                       # viewer terrain at ORIGIN above datum (data/terrain.json); LiDAR heights below are above datum
 # wall: face x, back x (ENG's OSM edge is x = 0); y of wing foot, wing head, step down to the terrace, south end
 FX, BX = -1.15, -0.05
 Y_FOOT, Y_HEAD, Y_WING, Y_END = 6.65, 0.0, -1.9, -25.0
