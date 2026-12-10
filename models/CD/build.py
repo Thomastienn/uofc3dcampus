@@ -36,7 +36,7 @@ SV = {"ent_s": ((-6.2, -14.5, 1.7), (-6.2, -4.5, 1.6), 24.0),     # main entranc
 CAMERAS = {"ref1_cd_s": (((1.0, -48.0, 1.7), (5.5, -7.0, 11.0), 31.0), (592, 400)),
            "ref2_cd_e": (((50.7, -26.7, 1.7), (64.4, 10.9, 10.7), 28.0), (768, 432)),
            **{k: (v, (1024, 640)) for k, v in SV.items()}}
-VIEWS = {}
+VIEWS = {"sv_main": ak.sv_cam(-9.0, -8.5, 1.8, 40, 0, 80, (1280, 577))}   # Street View Jun 2026, view-only
 
 
 def merged(pts, drop):
@@ -49,16 +49,30 @@ def windows(K, w, z1, bay=None, skip=()):
     nst = round(z1 / ST)
     cols = [c for c in ak.spaced(w.L, 1.3, 3.3, 1.0)
             if not any(c[0] < b and c[1] > a for a, b in skip)]
-    ak.punched(K, w, 0, z1 + PAR, BRICK, ak.grid(cols, ak.rows(0, nst, ST, sill=0.9, head=2.4)), GLASS,
-               depth=0.12, frame=WHITE, sill=CONC)
+    ops = ak.grid(cols, ak.rows(0, nst, ST, sill=0.9, head=2.4))
+    ak.punched(K, w, 0, z1 + PAR, BRICK, ops, GLASS, depth=0.12, frame=WHITE, sill=CONC)
+    with K.tinted((0.25, 0.5, 0.5)):                         # dark-teal window heads [seen sv_chamfer, sv_w_c]
+        for a, b, _, z, *_ in ops:
+            w.box(K, "hi", GREEN, a, b, z, z + 0.15, 0.0, 0.05)
+
+
+def awning(K, w, u0, u1, z, out=1.0, drop=0.35):
+    """Sloped louvre awning: top rises to the wall, tip `drop` lower, 0.6 m deep wedge [seen sv_main, sv_s_a]."""
+    P = w.p
+    n, d = (*w.n, 0), (0, 0, -1)
+    K.face("md", WHITE, [P(u0, 0.6, z), P(u1, 0.6, z), P(u1, 0.6 + out, z - drop), P(u0, 0.6 + out, z - drop)], (0, 0, 1))
+    K.face("md", WHITE, [P(u0, 0.6, z - 0.05), P(u1, 0.6, z - 0.05), P(u1, 0.6 + out, z - drop - 0.05),
+                         P(u0, 0.6 + out, z - drop - 0.05)], d)
+    K.face("md", WHITE, [P(u0, 0.6 + out, z - drop - 0.05), P(u1, 0.6 + out, z - drop - 0.05),
+                         P(u1, 0.6 + out, z - drop), P(u0, 0.6 + out, z - drop)], n)
 
 
 def bay_stack(K, w, c, z1):
-    """Projecting glazed bay stack with white slab edges, as on the S front [seen ref1]."""
+    """Projecting glazed bay stack with grey-white sloped awnings at the storey lines [seen sv_main, sv_s_a]."""
     u0, u1 = c - 1.6, c + 1.6
     w.box(K, "md", GLASS, u0, u1, 0, z1 - 0.2, 0.0, 0.6)
     for s in range(1, round(z1 / ST)):
-        w.box(K, "md", WHITE, u0 - 0.1, u1 + 0.1, s * ST - 0.1, s * ST + 0.12, 0.6, 0.8)
+        awning(K, w, u0 - 0.1, u1 + 0.1, s * ST + 0.2)
     w.box(K, "md", WHITE, u0 - 0.15, u1 + 0.15, z1 - 0.2, z1 - 0.05, 0.0, 1.2)
 
 
@@ -83,24 +97,28 @@ def door_wall(K, w, u0, u1, **kw):
 
 
 def main_entrance(K, w):
-    """Glazed vestibule in the grey-green stair grid under a deep grey slab canopy [seen ref1; canopy
-    depth and columns inferred]."""
+    """Two pairs of glass doors (4 leaves, pale silver frames, no transom, flush landing) between white panel
+    walls, under a deep grey slab canopy, grey-green stair grid above [seen sv 2026-06 sv_main; canopy
+    column at the E end seen commons ref1_cd_s.jpg; canopy depth and opener post inferred; the narrow fixed
+    panel between the pairs is a 0.1 m mullion]."""
     ak.curtain(K, w, 3.0, ROOF, GREEN, SILVER, mullion=1.2, transoms=[s * ST + 1.0 for s in range(1, N)])
-    w.quad(K, "lo", GREEN, 0, 1.6, 0, 3.0)
-    w.quad(K, "lo", GREEN, 4.9, w.L, 0, 3.0)
+    w.quad(K, "lo", WHITE, 0, 1.2, 0, 3.0)                  # plain white panel walls beside the doors [seen sv_main]
+    w.quad(K, "lo", WHITE, 4.9, w.L, 0, 3.0)
     w.quad(K, "lo", BRICK, 0, w.L, ROOF, TOP)
-    ak.entrance(K, w, 1.6, 4.9, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.5, glass=GREEN,
-                frame=SILVER, wall=SILVER, stone=CONC, transom=(0.6, 0.7, 0.75), opener=(5.4, 0.6),
-                canopy=dict(out=2.8, z=3.4, thick=0.3, fascia=0.3, u=(-0.1, w.L + 0.1), cols=[w.L - 0.3],
-                            mat=CONC, soffit=CONC))
+    ak.entrance(K, w, 1.2, 4.9, z=0.0, doors=4, leaf=0.82, head=3.0, top=3.0, recess=0.5, glass=GLASS,
+                frame=SILVER, wall=SILVER, stone=CONC, opener=(5.4, 0.6),
+                canopy=dict(out=2.8, z=3.4, thick=0.3, fascia=0.5, u=(-0.1, w.L + 0.1), cols=[w.L - 0.3],
+                            mat=WHITE, soffit=CONC))   # white-grey fascia, grey soffit [seen sv_main]
 
 
-def side_entrance(K, w, u, wide=2.2):
-    """Plain recessed double glass door with a short canopy [inferred]."""
+def side_entrance(K, w, u, wide=2.2, canopy=True):
+    """Plain recessed double glass door under a white soffit; canopy only where `canopy` [inferred for N;
+    the chamfer door has none, seen sv 2026-08 sv_chamfer]."""
     u0, u1 = u - wide / 2, u + wide / 2
     door_wall(K, w, u0, u1)
     ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.85, head=2.4, top=3.0, recess=0.4, glass=GLASS,
-                frame=SILVER, wall=SILVER, stone=CONC, canopy=dict(out=1.8, z=3.3, thick=0.25, mat=CONC, soffit=CONC))
+                frame=SILVER, wall=WHITE, stone=CONC,
+                canopy=dict(out=1.8, z=3.3, thick=0.25, mat=CONC, soffit=CONC) if canopy else None)
 
 
 def build():
@@ -125,7 +143,7 @@ def build():
         elif w.n[1] < -0.7 and abs(my - SIDE_V[1]) < 0.3 and SIDE_V[0] < mx < -3.4:
             main_entrance(K, w)
         elif abs(mx - 39.5) < 1.2 and abs(my - 0.2) < 1.2 and w.L < 3.5:
-            side_entrance(K, w, 1.3)
+            side_entrance(K, w, 1.3, canopy=False)
         elif abs(my - 36.9) < 0.3 and 41 < mx < 47 and w.n[1] > 0.7:
             side_entrance(K, w, 1.9)
         else:
