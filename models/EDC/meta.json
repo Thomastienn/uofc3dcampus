@@ -4,43 +4,56 @@
     51.076837,
     -114.1265308
   ],
-  "height_m": 15.5,
-  "triangles": 1292,
-  "bytes": 16664,
-  "bytes_with_texture": 176796,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 16.4,
+  "triangles": 3786,
+  "bytes": 65776,
+  "bytes_with_texture": 128530,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/4973050",
   "lods": {
     "md": {
       "file": "EDC_md.glb",
-      "triangles": 1292,
-      "bytes": 16672,
-      "bytes_with_texture": 176804,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 3554,
+      "bytes": 62352,
+      "bytes_with_texture": 125106,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "EDC_lo.glb",
-      "triangles": 1292,
-      "bytes": 16672,
-      "bytes_with_texture": 176804,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 124,
+      "bytes": 7280,
+      "bytes_with_texture": 59738,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/4973050",
   "name": "Education Classroom Block",
-  "notes": "F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01"
+  "storeys": 3,
+  "notes": "LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link"
 }
