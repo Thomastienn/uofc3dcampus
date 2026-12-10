@@ -22,3 +22,5 @@ View only (`view_only/`, gitignored, not committed, all rights reserved):
 | vo_news_skylight.jpg | same page | Skylight roof under construction (interior) |
 | vo_sv2026_se_wide.jpg, vo_sv2026_annex.jpg | Google Street View, UC Geospatial, Jun 2026, pano @51.0769096,-114.1243154 (h 311 / 338) | SE face from the MTH colonnade: entrance annex, plaza level |
 | vo_esri_annex_osm.jpg | Esri World Imagery z20 tiles, OSM annex ring drawn on | Annex roof on the SE face |
+
+Street View shots used for the 2026 photo match (sv_main, sv_annex_right, sv_ne, sv_sw, sv_swS, sv_sw_corner, sv_nwA; Google, UC Geospatial, May 2026) are view only: details in `view_only/SHOTS.md`, never committed.
