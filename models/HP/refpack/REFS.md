@@ -27,10 +27,10 @@ Coverage per face:
 
 | Face | Committable | View only |
 |---|---|---|
-| E | 1 (ref1, S hall only) | 4 (hero, 3 KartaView) |
+| E | 1 (ref1, S hall only) | 4 (hero, 3 KartaView) + 8 Street View shots (SHOTS.md, view only, Jul-Aug 2026) |
 | S | 0 | 0 |
 | W | 0 | 1 (rendering, far) |
-| N | 0 | 1 (rendering, far) |
+| N | 0 | 1 (rendering, far) + 1 Street View |
 | Roof | 0 | 2 (Esri) + LiDAR [lidar] |
 
 ## Plans (`plans/`)
@@ -96,12 +96,23 @@ entrances of neighbours). Overpass is blocked from this machine: no node ids. Al
 
 | Door | Where (wall, u) | Look | Mark |
 |---|---|---|---|
-| Hall E, big double door | tall hall E face (x 19.26), u 2.5-8.0 from the S end, y 24.2-29.7 | 2 flush red steel leaves, 2.55 m wide, 6 m high, recess 0.1 | [seen hero] |
-| Hall E, man door | same face, u 10.5-11.7, y 32.3-33.4 | red leaf and frame, 2.2 m, recess 0.1 | [seen hero] |
-| Hall E bump, man door | bump E face (x 20.1), u 1.9-3.2, y 18.2-19.5 | red leaf and frame in the green base | [seen hero] |
-| Office main entrance | office strip E face (x 14.7), u 13.45-15.95, y about 7.7-10.2 | glazed pair with transom, recess 0.4, black canopy 2.4 m out with 0.5 m fascia, two columns, opener post | canopy [seen hero, far]; position and glazing [inferred] |
+| Hall E, big door | tall hall E face (x 19.26), u 3.0-6.4 from the S end | ONE flush red panel door, 3 m wide x 3.5 m, no glazing, no canopy, no steps (replaces the old 2 x 2.55 m pair, 6 m high) | [seen sv 2026-08 hallE_long_N, hallE_long_door]; u approximate (trees) |
+| Hall E, man door | same face, u 7.0-8.2 | flush red single leaf, 2.2 m | [seen sv 2026-08 hallE_long_door]; u [inferred] (was 10.5-11.7, moved: the NE glazed strip now sits there) |
+| Hall E bump, man door | bump E face (x 20.1), u 1.9-3.2 | flush red leaf in the dark green base | [seen sv 2026-08 hallE_long_N]; u approximate |
+| Hall NE corner strip | E face u 10.2-12.4 and N face u 0-2.2 | full-height (12.6 m) black-framed glazed strip, transoms every 3 m | [seen sv 2026-08 hallE_long_N]; width approximate |
+| Office main entrance | office strip E face (x 14.7), u 13.45-15.95, y about 7.7-10.2 | glazed pair, light grey frames, narrow sidelites, green transom, recess 0.4 under a near-black block; thin dark steel-and-glass canopy 2.3 m out, no columns; white pedestal S of it; flush concrete pad | [seen sv 2026-08 office_E_door, _b]; wall position [inferred] (no OSM node) |
+| Office storefront | same face, u 15.95-20.8 | 4 glazed bays, grey frames, green transom row, under the same canopy | [seen sv 2026-08]; extent approximate |
+| S hall E, steel stair | S hall E face, u 1-11 | galvanised switchback stair (2 flights both rising N, rails both sides) to a landing at 4.9 m | [seen sv 2026-07 SE_stairs_red]; position [inferred] (angle); mesh enclosure under it NOT modelled |
+| S hall E, upper door | upper plane u 9.9-11.1, z 4.9 | single dark steel leaf, landing with rail | [seen sv 2026-07]; position [inferred] |
+| S hall E, ground door | base wall u 9.4-10.6 | single flush red steel door, no canopy | [seen sv 2026-07]; position [inferred] |
 
-Cameras: `ent_E_office`, `ent_E_hall`, `ent_E_bump` in build.py; main-entrance before/after in
+Colours [seen sv Aug 2026, overcast]: hall and office panels are dark grey-green (0.16, 0.30, 0.25), not the
+brighter hero green; office has grey, blue and red accent piers (3 m pitch), light green glazing, near-black block
+at the door. Hall louvre band and red base as before. Window rhythm of the office (~3 m bays, 2 rows) kept [seen].
+Not covered by any photo (still [inferred]): W and S faces, annex, N face door (none seen), roof plant, parapet.
+Vent cap on the N roof [seen sv N face], position approximate.
+
+Cameras: `ent_E_office`, `ent_E_hall`, `ent_E_bump`, `ent_E_stair` in build.py; view-only `sv_office_E_door` (hand-placed, pano position inconsistent with the footprint); main-entrance before/after in
 `../renders/cmp_main_entrance_before_after.jpg` (old model left, new right).
 
 ## Known gaps
