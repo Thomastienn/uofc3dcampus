@@ -47,3 +47,9 @@ No name band on the wall: the slate segment beside the north doors is blank; the
 | Not modelled | entrance=emergency (-10.1,-23.5), (-20.2, 8.8), (-20.3,-10.3); entrance=yes level 1 (-22.7,-6.2) 5.9 m off; level 0 (-38.3,-1.4) 7.8 m off, (-32.9, 32.0) 16.6 m off; 2x entrance=main level 0.5 at (-56.9,-0.3), (-60.7,-2.5) 18-22 m off, not on this building | private or off-footprint |
 
 No free-licence photo exists: no committed ref cmp. Before/after of the main entrance: renders/cmp_ent_main_before_after.jpg (old modelkit model | archkit, same camera).
+
+## Photo check (Mapillary, committed in refs/, CC BY-SA 4.0)
+
+- [seen mapillary 492748925265071] NE end: pale grey concrete columns (about 1 m, square and slanted) and pale soffit under the cantilever; model now pale, columns 0.8 m. Slanted columns not modelled. Upper volume there reads dark blue-grey panels with lilac window frames, unlike the white bands modelled elsewhere: kept white [inferred], one face only.
+- [seen mapillary 1128408497662708] SE-wing ground floor: dark 2-row glass ribbon over a 0.8 m pale concrete plinth, pale grey fascia; model glass_runs now matches (dark glass, 0.8 m plinth, pale fascia). Wall index not matched, so applied to all glazed runs [low confidence].
+- Street View: all IH tiles 403; no door photo exists. Both entrances, door leaves, frame, canopy, transom, steps, ramp stay [inferred]. No ent_main sv_cam view set (no main-door SV URL). The existing SV 2026 note (north pair, blank slate) is unchanged.
