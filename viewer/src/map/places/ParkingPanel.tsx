@@ -1,6 +1,6 @@
 // Car parks in the overlay. WhereToPark: the lots by the walk from each to the place the user is going, with who may
 // park there and the rate, so price trades against distance; a tap routes from that lot. LotFacts: a picked lot's kinds,
-// rates, stalls, how full it was on one aerial photo (LotSeen) and how to pay. Kinds and rates are as the university's pages printed them on Parking.checked.
+// rates, stalls, how full it gets on the aerial photos (LotSeen) and how to pay. Kinds and rates are as the university's pages printed them on Parking.checked.
 // The sources and their date are in Settings, Data credits (Parking.credits).
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -112,7 +112,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
-      <LotSeen lot={lot} />
+      <LotSeen lot={lot} photos={p.photos} />
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>

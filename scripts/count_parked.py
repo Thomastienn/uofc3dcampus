@@ -1,8 +1,9 @@
-"""Cars parked in each surface car park on an aerial photo -> data/parking_seen.json.
+"""Cars parked in each surface car park on the City's aerial photos -> data/parking_seen.json (2026), data/parking_seen_years/<year>.json.
 
-Usage: python3 scripts/count_parked.py   (needs ultralytics and a GPU or patience; run scripts/fetch_parking.py after it)
+Usage: python3 scripts/count_parked.py [YEAR ...]   (default 2026; needs ultralytics and a GPU or patience; run scripts/fetch_parking.py after it)
 
-The photo: the City of Calgary's 2026 aerial (EagleView Pictometry, 7.5 cm, taken 16-18 Sep 2026, a Wednesday to Friday of fall term),
+The photos (PHOTOS): the City of Calgary's 2026 aerial (EagleView Pictometry, 7.5 cm, taken 16-18 Sep 2026, a Wednesday to Friday of fall
+term) and its yearly orthophotos of 2016-2025 (10 cm, 7.5 cm in 2025), all flown in May to August, outside fall and winter term. Each
 read as zoom-20 web tiles (about 9.4 cm a pixel here). Free to view, not to redistribute: tiles are cached in gitignored data/ref, and only
 the counted cars are kept. The counter: Ultralytics YOLO11x-OBB trained on DOTA v1 (aerial photos), whose "small vehicle" and "large
 vehicle" boxes are taken as cars. Checked by eye on Lots 10, 11 and 32: it finds nearly every car at full resolution and conf 0.15;
@@ -12,7 +13,9 @@ Per OSM outline of a surface lot in data/parking.json, kept in world metres (x e
 - cars: every box inside the outline at least car-sized (MIN_LONG by MIN_SHORT), as FIELDS
 - fragments: smaller boxes, mostly a car cut by a tile edge or a shadow; not counted, kept for the record
 - outline: the outline's outer ring
-The hour is not on record: shadows point about north, so near solar noon. That guess sits apart in "time".
+The hour is not on record: on the 2026 photo shadows point about north, so near solar noon. That guess sits apart in "time".
+A yearly orthophoto is a mosaic of several flight days; the day over campus is from the City's Aerial_Photography_Centre_Points layer
+(frames up to 2021) or Esri World Imagery Wayback's metadata (2024), and null where neither says.
 """
 
 import io
@@ -32,9 +35,24 @@ from fetch_parking import shape  # noqa: E402
 from fetch_satellite import to_latlon  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-TILES = DATA / "ref" / "pictometry_2026" / "z20"
 WEIGHTS = DATA / "ref" / "yolo11x-obb.pt"
-SERVICE = "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer"
+SERVICES = "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/"
+CENTRES = "https://data.calgary.ca/ (Aerial_Photography_Centre_Points)"
+WAYBACK = "https://livingatlas.arcgis.com/wayback/"
+# taken: the flight days the City lists for the whole photo; campus: the day over campus, and what says so
+PHOTOS = {
+    "2016": {"taken": ["2016-05-01", "2016-06-05"], "campus": "2016-05-01", "campusFrom": CENTRES, "resolution": 0.10},
+    "2017": {"taken": ["2017-05-28", "2017-06-12"], "campus": "2017-05-30", "campusFrom": CENTRES, "resolution": 0.10},
+    "2018": {"taken": ["2018-05-13", "2018-05-15"], "campus": "2018-05-15", "campusFrom": CENTRES, "resolution": 0.10},
+    "2019": {"taken": ["2019-05-27", "2019-05-28", "2019-06-12"], "campus": "2019-05-27", "campusFrom": CENTRES, "resolution": 0.10},
+    "2020": {"taken": ["2020-05-28", "2020-05-30", "2020-06-10"], "campus": "2020-05-28", "campusFrom": CENTRES, "resolution": 0.10},
+    "2021": {"taken": ["2021-05-30", "2021-05-31", "2021-06-11"], "campus": "2021-05-30", "campusFrom": CENTRES, "resolution": 0.10},
+    "2022": {"taken": ["2022-07-11", "2022-07-12", "2022-07-15", "2022-08-01"], "campus": None, "resolution": 0.10},
+    "2023": {"taken": ["2023-06-26", "2023-06-29", "2023-08-14", "2023-09-16"], "campus": None, "resolution": 0.10},
+    "2024": {"taken": ["2024-06-11", "2024-06-20", "2024-07-20", "2024-08-29"], "campus": "2024-08-29", "campusFrom": WAYBACK, "resolution": 0.10},
+    "2025": {"taken": ["2025-07-01", "2025-07-08", "2025-08-12"], "campus": None, "resolution": 0.075},
+    "2026": {"taken": ["2026-09-16", "2026-09-18"], "campus": None, "resolution": 0.075},
+}
 Z, TILE, CROP, OVERLAP, CONF = 20, 256, 1024, 128, 0.15
 MIN_LONG, MIN_SHORT, SAME = 3.0, 1.4, 1.2  # m: smallest car box; two boxes closer than SAME are one car
 FIELDS = ["x", "z", "heading", "length", "width", "conf", "large"]  # heading: degrees of the long side from east, clockwise (z is south)
@@ -73,16 +91,30 @@ def keep(boxes, same=SAME):
     return kept
 
 
-def tile(t):
+def service(year):
+    return SERVICES + ("Pictometry_Calgary_Web_2026" if year == "2026" else f"Calgary_Orthophoto_Web_{year}") + "/MapServer"
+
+
+def tiles(year):
+    return DATA / "ref" / ("pictometry_2026" if year == "2026" else f"orthophoto_{year}") / f"z{Z}"
+
+
+def tile(year, t):
     x, y = t
-    path = TILES / str(y) / f"{x}.jpg"
+    path = tiles(year) / str(y) / f"{x}.jpg"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(urllib.request.urlopen(f"{SERVICE}/tile/{Z}/{y}/{x}", timeout=60).read())
+        for tries in range(3, 0, -1):  # the tile service times out or drops the connection now and then
+            try:
+                path.write_bytes(urllib.request.urlopen(f"{service(year)}/tile/{Z}/{y}/{x}", timeout=60).read())
+                break
+            except OSError:  # timeouts, URLError and dropped TLS
+                if tries == 1:
+                    raise
     return path.read_bytes()
 
 
-def mosaic(bounds):
+def mosaic(year, bounds):
     """The photo over a lat/lon bounds dict: (PIL image, pixel x, y of its top left)."""
     from PIL import Image
     x0, y0 = (int(v // TILE) for v in pixel(bounds["maxlat"], bounds["minlon"]))
@@ -90,16 +122,16 @@ def mosaic(bounds):
     image = Image.new("RGB", ((x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE))
     ts = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
     with ThreadPoolExecutor(8) as pool:
-        for (x, y), raw in zip(ts, pool.map(tile, ts)):
+        for (x, y), raw in zip(ts, pool.map(lambda t: tile(year, t), ts)):
             image.paste(Image.open(io.BytesIO(raw)).convert("RGB"), ((x - x0) * TILE, (y - y0) * TILE))
     return image, x0 * TILE, y0 * TILE
 
 
-def count(model, element):
-    """{"cars", "fragments", "outline"} for one OSM outline."""
+def count(model, year, element):
+    """{"cars", "fragments", "outline"} for one OSM outline on the photo of `year`."""
     from PIL import Image, ImageDraw
     ground = shape(element)
-    image, ox, oy = mosaic(element["bounds"])
+    image, ox, oy = mosaic(year, element["bounds"])
     # black out all but the lot, as in the by-eye check
     mask = Image.new("L", image.size, 0)
     for part in getattr(ground, "geoms", [ground]):
@@ -127,7 +159,32 @@ def count(model, element):
             "outline": [[round(x, 1), round(z, 1)] for x, z in outer.exterior.coords[:-1]]}
 
 
-def main():
+def doc(year, seen):
+    """The output file of one photo: its counts by OSM id and all that says how they were made."""
+    url, info = service(year), PHOTOS[year]
+    city = "The City of Calgary, EagleView (Pictometry)" if year == "2026" else "The City of Calgary"
+    photo = {"what": url.split("/")[-2], **info, "zoom": Z, "url": url, "copyright": city}
+    return {
+        "formatVersion": 1,
+        "photo": photo,
+        "counter": {"model": "yolo11x-obb", "trained": "DOTA v1", "classes": ["small vehicle", "large vehicle"], "conf": CONF,
+                    "crop": CROP, "overlap": OVERLAP, "minLong": MIN_LONG, "minShort": MIN_SHORT, "same": SAME},
+        "time": {"guess": "around midday", "why": "shadows point about north"} if year == "2026" else {"guess": None, "why": "not on record"},
+        "fields": FIELDS,
+        "credits": [
+            {"what": f"Aerial photo{' of September' if year == '2026' else ''} {year} the parked cars were counted on", "source": city, "url": url},
+            {"what": "Car detector that counted them (YOLO11x-OBB, DOTA v1)", "source": "Ultralytics (AGPL-3.0)", "url": "https://docs.ultralytics.com/tasks/obb/"},
+            *([{"what": f"Day the {year} photo was flown over campus", "source": "The City of Calgary" if info["campusFrom"] == CENTRES else "Esri World Imagery Wayback",
+                "url": info["campusFrom"]}] if info.get("campusFrom") else [])],
+        "lots": seen,
+    }
+
+
+def out(year):
+    return DATA / "parking_seen.json" if year == "2026" else DATA / "parking_seen_years" / f"{year}.json"
+
+
+def main(years):
     from ultralytics import YOLO
     lots = json.loads((DATA / "parking.json").read_text())["lots"]
     ids = sorted({o["id"] for l in lots for o in l["osm"] if o["tags"].get("parking", "surface") in SURFACE and o["area"]})
@@ -135,26 +192,15 @@ def main():
     elements = {f"{e['type']}/{e['id']}": e for e in overpass(f"[out:json][timeout:90];({query});out geom;")}
     WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
     model = YOLO(str(WEIGHTS))  # downloads the weights there on first run
-    seen = {}
-    for i in ids:
-        seen[i] = count(model, elements[i])
-        print(f"{i:20} {len(seen[i]['cars']):4} cars {len(seen[i]['fragments']):3} fragments")
-    doc = {
-        "formatVersion": 1,
-        "photo": {"what": "Pictometry_Calgary_Web_2026", "taken": ["2026-09-16", "2026-09-18"], "resolution": 0.075, "zoom": Z, "url": SERVICE,
-                  "copyright": "The City of Calgary, EagleView (Pictometry)"},
-        "counter": {"model": "yolo11x-obb", "trained": "DOTA v1", "classes": ["small vehicle", "large vehicle"], "conf": CONF,
-                    "crop": CROP, "overlap": OVERLAP, "minLong": MIN_LONG, "minShort": MIN_SHORT, "same": SAME},
-        "time": {"guess": "around midday", "why": "shadows point about north"},
-        "fields": FIELDS,
-        "credits": [
-            {"what": "Aerial photo of September 2026 the parked cars were counted on", "source": "The City of Calgary, EagleView (Pictometry)", "url": SERVICE},
-            {"what": "Car detector that counted them (YOLO11x-OBB, DOTA v1)", "source": "Ultralytics (AGPL-3.0)", "url": "https://docs.ultralytics.com/tasks/obb/"}],
-        "lots": seen,
-    }
-    (DATA / "parking_seen.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
-    print(f"{sum(len(s['cars']) for s in seen.values())} cars in {len(seen)} outlines")
+    for year in years:
+        seen = {}
+        for i in ids:
+            seen[i] = count(model, year, elements[i])
+            print(f"{year} {i:20} {len(seen[i]['cars']):4} cars {len(seen[i]['fragments']):3} fragments")
+        out(year).parent.mkdir(exist_ok=True)
+        out(year).write_text(json.dumps(doc(year, seen), separators=(",", ":")) + "\n")
+        print(f"{year}: {sum(len(s['cars']) for s in seen.values())} cars in {len(seen)} outlines")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or ["2026"])
