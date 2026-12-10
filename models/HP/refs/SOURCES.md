@@ -21,6 +21,12 @@ Searched without new results: Wikimedia Commons (full text and geosearch 250 m: 
 KartaView (all frames within 140 m that face HP; the S road frames show only trees),
 Stantec project pages (access denied to scripts).
 
+## LiDAR (view only, `refs/view_only/lidar.*`)
+
+NRCan HRDEM 1 m DSM and DTM (2020), Open Government Licence - Canada, read with `models/_tools/lidar_heights.py HP`.
+Roof levels, rooftop plant and the stack position/height come from it (refpack/REFS.md).
+The UCalgary hero photo was fetched again (`ucws_hero_cta_tablet`, 768 px) as `refs/view_only/hero768.jpg`.
+
 ## Footprint and heights
 
 - OSM way/271935039 (c) OpenStreetMap contributors, ODbL. Model origin = its vertex-mean centroid.

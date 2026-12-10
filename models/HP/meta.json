@@ -4,41 +4,53 @@
     51.0749986,
     -114.1387062
   ],
-  "height_m": 30.0,
-  "triangles": 418,
-  "bytes": 10580,
-  "bytes_with_texture": 170712,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 24.45,
+  "triangles": 10350,
+  "bytes": 143480,
+  "bytes_with_texture": 222500,
+  "draw_calls": 7,
+  "materials": [
+    "cf_concrete_board",
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_black",
+    "cf_ribbed_silver",
+    "cf_roof_white",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/271935039",
   "lods": {
     "md": {
       "file": "HP_md.glb",
-      "triangles": 418,
-      "bytes": 10588,
-      "bytes_with_texture": 170720,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 4802,
+      "bytes": 71332,
+      "bytes_with_texture": 150352,
+      "draw_calls": 6,
+      "materials": [
+        "cf_concrete_board",
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_ribbed_silver",
+        "cf_roof_white"
+      ]
     },
     "lo": {
       "file": "HP_lo.glb",
-      "triangles": 418,
-      "bytes": 10588,
-      "bytes_with_texture": 170720,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 388,
+      "bytes": 13560,
+      "bytes_with_texture": 21238,
+      "draw_calls": 3,
+      "materials": [
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_roof_white"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/271935039",
+  "name": "Heating Plant",
+  "storeys": 2,
+  "notes": "Heights [lidar]; OSM has no entrance nodes near HP; stack placed from LiDAR"
 }
