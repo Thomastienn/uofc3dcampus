@@ -6,6 +6,10 @@
 |---|---|---|---|---|
 | ref1_kv_ne.jpg | https://kartaview.org, photo id 28332540, sequence 123309 (2017-04-19); found via https://api.kartaview.org/2.0/photo/?lat=51.08223&lng=-114.13043&radius=120 and nearby queries, image via cdn.kartaview.org (large thumbnail) | KartaView contributor | CC BY-SA 4.0 (1280x720 downscaled to 768x432) | From the east road NE of the wing, looking S: wing E face, NE stair tower |
 
+## Street View / Mapillary
+
+Checked 2026-12-10: no Street View or Mapillary imagery at the building; nothing added.
+
 ## Earlier search
 
 No other committable (CC0 / CC BY / CC BY-SA / PD) exterior photo of MEB was found. Searched: Wikimedia

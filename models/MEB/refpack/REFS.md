@@ -88,6 +88,17 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
   (service, `cf_trim_dark` panels) with small canopies, fascia band; wing S face ribbon windows on 2 storeys.
 - Rooftop units [inferred]: 2 boxes on the bar roof (hi tier) plus the penthouse (`cf_rooftop_mech` louvre
   band z 25.6-28).
+- Pass 2026-12-10 vs uc_hero [seen uc_hero 2026-12-10]: white panel strip (`cf_trim_white`, z 7.9-8.9) above the
+  red band; grey cladding piers (tinted `cf_concrete_grey`) either side of the door zone; glazing W of the door
+  is a dark strip, E of it a low dark ribbon only (z 4.9-6.2); steps widened (door zone +-1 m), 3 low treads,
+  rails removed (none visible); S-face upper storeys: every 2nd window column is a projecting bay (0.5 m,
+  dark-reveal `cf_trim_dark` box, glass face), flat ribbon windows between [seen]; the splay (angled sides)
+  is [inferred] not modelled. Wall/trim/roof colours (beige precast, dark bands, grey roof) already match.
+  Window pitch/width stay [inferred] on S (photo shows bays about 1 per 4.8 m, close). Street View and
+  Mapillary have NO imagery here, so no `ak.sv_cam` view could be set; `vo_hero` (uc_hero camera, hand
+  placed) is checked in `renders/view_only/cmp_vo_hero.jpg` (not committed).
+  Still [inferred]: door leaf count (2), transom, frame colour (dark, photo only shows dark glass), N entrance,
+  E loading doors, all faces except S of the west block.
 - Cameras: `ent_S`, `ent_N`, `ent_Eload`, `ref1_kv_ne` (rough, not fitted); view-only `vo_hero`.
 
 ## Not modelled
