@@ -5,9 +5,9 @@
     -114.1406226
   ],
   "height_m": 4.55,
-  "triangles": 1954,
-  "bytes": 38676,
-  "bytes_with_texture": 60784,
+  "triangles": 2342,
+  "bytes": 42900,
+  "bytes_with_texture": 65008,
   "draw_calls": 6,
   "materials": [
     "cf_glass_dark",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "GR_md.glb",
-      "triangles": 1428,
-      "bytes": 29536,
-      "bytes_with_texture": 49004,
+      "triangles": 1584,
+      "bytes": 31380,
+      "bytes_with_texture": 50848,
       "draw_calls": 5,
       "materials": [
         "cf_glass_dark",
@@ -34,9 +34,9 @@
     },
     "lo": {
       "file": "GR_lo.glb",
-      "triangles": 194,
-      "bytes": 8948,
-      "bytes_with_texture": 25186,
+      "triangles": 232,
+      "bytes": 9724,
+      "bytes_with_texture": 25962,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
