@@ -22,7 +22,7 @@ file are from that lawn; build.py draws them so and moves the model by DZ = -1.1
 | ref4_kv_w.jpg | CC BY-SA 4.0 (KartaView 105702077, also ENE's ref1) | W parking lot, ~65 m, 24 Aug 2017 | W face, W stair tower, loading door, guardrail |
 | view_only/vo_esri_top.jpg | Esri terms | aerial (roofs lean ~4-5 m E) | roof, P1 boxes, rooftop units |
 
-Street View: Google car panos render black headless and in headed mode; the pano thumbnail
+Street View (view-only, never committed): UC Geospatial photospheres, Jun-Jul 2026, shots in refs/view_only/SHOTS.md; `VIEWS["sv_Eclose2"]` renders the E stair door. S face: ground storey blank, ~3 m dark gate/louvre panel near the W end (not modelled, [seen sv Jun 2026 sv_S2]); no S doors [seen]. Wall colour, window rows and piers checked on sv_S, sv_S2: match. [inferred] still: W loading/man/stair doors and their canopies, N face, OSM N service door (no photo). Earlier note: Google car panos render black headless and in headed mode; the pano thumbnail
 endpoint returns 403; no photo spheres near ENF (only inside the Taylor Institute). Not used.
 N face (exposed parts x -25.1..-5.6 and 21.5..29.3): no usable photo.
 
@@ -47,7 +47,8 @@ N face (exposed parts x -25.1..-5.6 and 21.5..29.3): no usable photo.
 | S | piers 0.3 x 0.45 every ~1.5 m (plan sawtooth); F02/F03 windows 1.04 x 2.7 in two of four bays (pairs flank every other pier); the top 1.0-1.3 m of each storey leans back 0.35 m (the lit sloped panels); plain 1.2 m top band flush with the piers; F01 blank (top of the double-height B1 lab) | [seen] ref1, ref2; window counts approximate |
 | N exposed parts | same as S plus F01 windows; B1 blank on the NW part | [inferred] from the 01 plan |
 | N against ENE | plain wall, hidden by ENE | [plan] |
-| E, E bump | blank precast, panel joints every ~2.4 m; school name in plain lettering on the S part (u 3.6, z 10.4-12.1, md + hi; round logo N of it not drawn) | [seen] |
+| E, E bump | blank precast, panel joints every ~2.4 m; school name in plain lettering on the S part (u 3.6, z 10.4-12.1) with a 16-point gear logo to its right (u 8.9, z 11.7, r 0.6); dark glazed slot of 3 stacked windows (u 0.2-1.4) at the junction with the bump | [seen sv Jul 2026 sv_E, sv_Eclose2]; slot and logo size approximate |
+| E stair door | OSM node (30.8, 0.1): single 0.9 m leaf at grade, solid grey with one narrow glazed lite, grey frame, no transom, canopy, steps or ramp | [seen sv Jul 2026 sv_Eclose, sv_Eclose2] |
 | W, W bump | blank precast with joints; overhead loading door (y -9.3..-5.5) and a man door at yard level; roof guardrail on the S part | [seen] ref4; door sizes [inferred] |
 | P1 boxes | plain precast, joints every ~3 m, low parapet | [seen] S and E sides; N, W [inferred] |
 | Colour | cf_precast_cream tint (0.74, 0.76, 0.81): sunlit wall ~1 : 0.96 : 0.86 | [seen] |
