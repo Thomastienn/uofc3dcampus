@@ -4,26 +4,51 @@
     51.0762772,
     -114.144056
   ],
-  "height_m": 6.4,
-  "triangles": 156,
-  "bytes": 4932,
-  "bytes_with_texture": 165064,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 6.1,
+  "triangles": 564,
+  "bytes": 17420,
+  "bytes_with_texture": 23290,
+  "draw_calls": 6,
+  "materials": [
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_ribbed_dark",
+    "cf_ribbed_silver",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "lods": {
+    "md": {
+      "file": "GS_md.glb",
+      "triangles": 174,
+      "bytes": 10432,
+      "bytes_with_texture": 16302,
+      "draw_calls": 5,
+      "materials": [
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_ribbed_dark",
+        "cf_ribbed_silver",
+        "cf_trim_dark"
+      ]
+    },
+    "lo": {
+      "file": "GS_lo.glb",
+      "triangles": 32,
+      "bytes": 5232,
+      "bytes_with_texture": 11102,
+      "draw_calls": 3,
+      "materials": [
+        "cf_metal_silver",
+        "cf_ribbed_dark",
+        "cf_ribbed_silver"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/271935037",
   "name": "General Services Building",
-  "ground_floor_z": 0.0,
-  "notes": "Gable metal shed; size from the floor plan, centred on the OSM way. East, south and west walls are plain (hardly visible in imagery)."
+  "storeys": 1,
+  "notes": "Gable metal shed; plan outline 30.7 x 45.5 m, not geo-registered. East, south and west walls are plain (hardly visible in imagery)."
 }
