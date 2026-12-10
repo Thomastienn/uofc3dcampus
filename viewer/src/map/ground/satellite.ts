@@ -80,6 +80,17 @@ vec3 cfSatSeason(vec3 sat, float green) {
   return mix(sat, straw, gMask * (1.0 - green) * 0.85);
 }`;
 
+/** cfRoofSat(c): roof colour c with the core aerial over it at world xz vLifeW.xz, on up-facing faces (needs SAT_GLSL, world()). */
+export const ROOF_SAT_GLSL = `
+uniform float cfSatRoof;
+uniform vec2 cfSatLean; // photo xz shift per metre of height: the aerial is not true-ortho, tall roofs lean
+vec3 cfRoofSat(vec3 c) {
+  vec3 f = cross(dFdx(vLifeW), dFdy(vLifeW));
+  vec2 uv = (vLifeW.xz + vLifeW.y * cfSatLean - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
+  return k > 0.0 ? mix(c, texture2D(cfSatCore, uv).rgb, k) : c;
+}`;
+
 const fallback = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 fallback.needsUpdate = true;
 
@@ -92,6 +103,8 @@ export const satUniforms = {
   cfSatCore: { value: fallback as THREE.Texture },
   cfSatCoreOn: { value: 0 },
   cfSatCoreBounds: { value: new THREE.Vector4(...SAT_CORE_RECT) },
+  cfSatRoof: { value: 0.9 }, // aerial opacity over roofs (core aerial, High); below 1 so the trim colour softens baked photo shadows and lean misfits
+  cfSatLean: { value: new THREE.Vector2(0.2, 0.05) }, // fit by eye on TFDL parapets: photo roofs sit ~0.2 m east per metre up
 };
 
 /** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as quality level and Settings switch change. */

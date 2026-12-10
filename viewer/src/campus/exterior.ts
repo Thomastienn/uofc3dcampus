@@ -12,6 +12,7 @@ import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
 import { patch, surface } from "../life/hooks";
 import { fragDecl, world } from "../life/glsl";
+import { ROOF_SAT_GLSL, SAT_GLSL, satUniforms } from "../map/ground/satellite";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
@@ -57,23 +58,36 @@ vec4 cfTrim(sampler2D t, vec2 uv) {
   vec3 f = cross(dFdx(vLifeW), dFdy(vLifeW));
   if (abs(f.y) < 0.9 * length(f)) return c;
   float n = 1.0 + 0.25 * (lifeN(vLifeW.xz / 6.0).r - 0.51) + 0.2 * (lifeN(vLifeW.xz / 0.5).g - 0.51);
-  return vec4((mem ? vec3(0.631, 0.644, 0.644) : vec3(0.287, 0.27, 0.238)) * n, c.a);
+  return vec4(cfRoofSat((mem ? vec3(0.631, 0.644, 0.644) : vec3(0.287, 0.27, 0.238)) * n), c.a);
 }`;
+/** Library roof materials: the no-repeat read, with the aerial over it. */
+const ROOF_TEX = `
+vec4 cfRoofTex(sampler2D t, vec2 uv) {
+  vec4 c = lifeTex(t, uv);
+  return vec4(cfRoofSat(c.rgb), c.a);
+}`;
+/** Declare code (callers first: fragDecl puts each before the last) plus the aerial's GLSL and uniforms. */
+function roofSat(s: THREE.WebGLProgramParametersWithUniforms, code: string) {
+  Object.assign(s.uniforms, satUniforms);
+  fragDecl(s, code, ROOF_SAT_GLSL, SAT_GLSL);
+}
 
 const MAP = "texture2D( map, vMapUv )";
 const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map, vMapUv )`);
 
 /** Break the visible tiling of m's texture, if it is one of the materials above. */
 function noTile(m: THREE.Material) {
+  const roof = m.name.startsWith("cf_roof_");
   if (NOISY.test(m.name))
-    patch(m, "noTile", (s) => {
+    patch(m, roof ? "noTileRoof" : "noTile", (s) => { // own key: same-key materials share one compiled program
       world(s);
-      s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead("lifeTex"));
+      if (roof) roofSat(s, ROOF_TEX);
+      s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
     });
   else if (m.name === "facade_trim")
     patch(m, "trimRoof", (s) => {
       world(s);
-      fragDecl(s, TRIM_ROOF);
+      roofSat(s, TRIM_ROOF);
       s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead("cfTrim"));
     });
   return m;
