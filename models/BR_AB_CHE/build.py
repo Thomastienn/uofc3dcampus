@@ -20,7 +20,8 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 1323994778)
 CHE = runpy.run_path(os.path.join(HERE, "..", "CHE", "build.py"))
-LO_MERGE = CHE["LO_MERGE"]                          # reads as CHE's half at distance
+LO_MERGE = {**CHE["LO_MERGE"], "cf_concrete_grey": "cf_stucco", "cf_mullion_bronze": "cf_glass_clear",
+            "cf_metal_dark": "cf_glass_clear"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Art Building - Craigie Hall E bridge"
@@ -36,8 +37,11 @@ E0, E18, E17, E16 = ((_e[k][0] + AX[0] * 0.45, _e[k][1] + AX[1] * 0.45) for k in
 # Levels and parts as CHE's half (soffit, glass sill, head, roof) [CHE: lidar, seen sv6]. SV May 2014 from
 # University Way: one clear span over the road, no piers [seen]; band : glazing : fascia 57 : 87 : 47 px.
 Z = tuple(F.nbz("CHE", CHE[k]) for k in ("Z_BR0", "Z_BRG0", "Z_BRG1", "Z_BR1"))
-MATS = {"band": "cf_precast_cream", "glass": "cf_glass_clear", "frame": "cf_mullion_black",
-        "fascia": "cf_precast_cream", "roof": "cf_roof_gravel", "soffit": "cf_ribbed_dark"}
+# Colours [seen sv Jul 2026, sv_E_zoom/sv_W_zoom]: band taupe-grey, fascia dark brown-grey, mullions dark grey.
+# CHE's half (cream/black) differs; its colours are CHE's to fix. Truss diagonals behind glass and the ~3 slim
+# columns under the span at the road edge are [inferred] to belong to CHE's N part; no door on this half [seen sv Jul 2026].
+MATS = {"band": "cf_concrete_grey", "glass": "cf_glass_clear", "frame": "cf_metal_dark",
+        "fascia": "cf_mullion_bronze", "roof": "cf_roof_gravel", "soffit": "cf_ribbed_dark"}
 
 
 def build():
