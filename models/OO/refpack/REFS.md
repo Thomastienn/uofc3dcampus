@@ -67,15 +67,24 @@ the B1 outline runs ~15 m outside OSM on the SW straight (bermed rooms, not mode
 - Buttress spacing on the arcs, the ring count of the lattice and the deck height are approximate.
 - Annex SE and SW walls (towards the hall) have no photo; given the NE-face storefront pattern.
 
-## Entrances (position [seen]: OSM entrance=yes nodes at both gallery gable ends, NW also in sv; look [inferred])
+## Entrances (position [seen]: OSM entrance=yes nodes at both gallery gable ends, NW also in sv)
 
-Pair of glass doors, silver frame, transom, 0.3 m recess, under the gable's full-height glazing; floor
-z 0 (annex grade). No canopy, steps or ramp known.
+NW [seen sv 2026-06, view_only/sv_ent_nw*.png]: 6 leaves (3 pairs) in one row, light-silver frames, tall glass over a
+dark lower panel, no transom, flush with the wall (0.3 m recess kept), no canopy, steps, ramp or opener post, flat
+paved path to the sill (z 0). Solid beige fascia band above the doors to z 3.0 carrying lettering (not modelled);
+the 4-tier glazed gable starts above it [seen]. Fixed dark glazing either side [seen] = the storefront of the
+neighbouring walls. Width [inferred]: the OSM wall is 3.4 m, so leaves are 0.47 m (real group ~5 m, leaf ~0.85 m).
+Gable glazing is 2 panes wide x 2 tall in the model, real is ~4 x 4 plus a triangular group [seen, not matched].
+SE: pair of glass doors, silver frame, transom [inferred]: no photo (no Street View coverage).
 
 | ent_ cam | OSM node (model x, y) | Model |
 |---|---|---|
-| ent_nw | (29.3, 34.9) | NW gallery gable end (glazed gabled entrance [seen sv]) |
-| ent_se | (45.2, 8.0) | SE gallery gable end |
+| ent_nw | (29.3, 34.9) | NW gallery gable end [seen sv] |
+| ent_se | (45.2, 8.0) | SE gallery gable end [inferred look] |
+
+Still [inferred]: SE doors, NE gable (no doors), SW wall, SE arc, small blue service doors at the base of the hall
+NE wall and their position (seen in sv_hall_ne_a, not modelled: no OSM node, position unresolved), 3-rail deck
+railing (model has a single rail), concrete deck base wall with recessed dark band.
 
 The NE gable end (55.1, 32.8) has full-height glass but no OSM node: no doors modelled [inferred].
 No other OSM entrance within 30 m of the footprint.

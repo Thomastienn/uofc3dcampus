@@ -197,10 +197,15 @@ GAL_ENDS = (gal_pt(-15.2, 0), gal_pt(16.4, 0), gal_pt(0, 19.5))   # NW entrance 
 
 
 # Entrances at the NW and SE gable ends of the glazed galleries: wall start (rounded) -> (u0, u1) of the doors.
-# Positions [seen: OSM entrance=yes nodes at both gable ends, NW also seen in sv]; look [inferred]: a pair of
+# Positions [seen: OSM entrance=yes nodes at both gable ends, NW also seen in sv]; look NW [seen sv], SE [inferred]: a pair of
 # glass doors with a transom under the gable's full-height glazing. Notes in refpack/REFS.md.
-ENT = {(32.3, 36.5): (0.7, 2.9), (45.2, 8.0): (0.6, 2.7)}
-ENT_H = 3.0
+# NW [seen sv 2026-06 sv_ent_nw_close]: 6 leaves (3 pairs) in a row, light-silver frames, tall glass over a dark lower
+# panel, no transom; a solid lettered fascia band above the doors (to z 3.0), the 4-tier glazed gable starts above it;
+# flush with the wall, no canopy/steps/ramp; the fixed dark glazing either side is the neighbouring storefront.
+# The OSM wall is only 3.4 m, so leaves are 0.47 m (real group ~5 m, leaf ~0.85 m) [inferred: width].
+# SE: pair of doors with transom [inferred].
+# value: (u0, u1, doors, leaf, head, top of hole, solid fascia band up to z (0 = none)).
+ENT = {(32.3, 36.5): (0.05, 3.34, 6, 0.47, 2.4, 2.4, 3.0), (45.2, 8.0): (0.6, 2.7, 2, 0.95, 2.4, 3.0, 0.0)}
 
 
 def annex_wall(K, w, ops):
@@ -210,14 +215,14 @@ def annex_wall(K, w, ops):
         ak.punched(K, w, 0, ANNEX_TOP, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15,
                    mullion=1.5, frame="cf_mullion_silver")
         return
-    e0, e1 = ek
-    for a, b, z0 in ((0.0, e0, 0.0), (e1, w.L, 0.0), (e0, e1, ENT_H)):
+    e0, e1, nd, leaf, head, top, band = ek
+    for a, b, z0 in ((0.0, e0, 0.0), (e1, w.L, 0.0), (e0, e1, top)):
         sub = ak.Wall(w.p(a, 0, 0)[:2], w.p(b, 0, 0)[:2])
-        sops = [(max(o[0], a) - a, min(o[1], b) - a, max(o[2], z0), o[3]) for o in ops
+        sops = [(max(o[0], a) - a, min(o[1], b) - a, max(o[2], z0, band if z0 == top else 0.0), o[3]) for o in ops
                 if min(o[1], b) - max(o[0], a) > 0.5]
         ak.punched(K, sub, z0, ANNEX_TOP, "cf_precast_cream", sops, "cf_glass_clear", depth=0.15,
                    mullion=1.5, frame="cf_mullion_silver")
-    ak.entrance(K, w, e0, e1, z=0.0, doors=2, head=2.4, top=ENT_H, glass="cf_glass_clear",
+    ak.entrance(K, w, e0, e1, z=0.0, doors=nd, leaf=leaf, head=head, top=top, glass="cf_glass_clear",
                 frame="cf_mullion_silver", wall="cf_precast_cream", stone="cf_concrete_grey")
 
 
@@ -294,6 +299,7 @@ CAMERAS = {
 VIEWS = {
     "vo_annex": (((-5.0, 85.0, 30.0), (35.0, 22.0, 3.0), 30.0), (1024, 640)),
     "vo_top": (((29.5, 4.95, 700.0), (29.5, 4.951, 0.0), 87.5), (768, 768)),
+    "sv_ent_nw": ak.sv_cam(24.3, 45.0, 2.5, 151, 0, 70, (1280, 577)),   # pano 1115a, sv_ent_nw_close.png
     "sv_ne": ak.sv_cam(*SV, 220, 5, 90, (1280, 800)),
     "sv_ne150": ak.sv_cam(*SV, 150, 8, 80, (1280, 800)),
     "sv_ne255": ak.sv_cam(*SV, 255, 8, 80, (1280, 800)),
