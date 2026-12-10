@@ -70,14 +70,36 @@ spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 
   windows; the rest [inferred] same.
 - **N (NW block, recess, high bay)** [inferred]: same grey punched panels; high-bay top band blank.
 - **E block S and E faces** [inferred]: same grey punched panels (ref1 shows only a light colour).
-- Entrances, canopies, signage [inferred: not modelled, positions unknown].
+- Entrances: see Entrances below. Signage [inferred: not modelled].
 - Penthouse side walls: metal_panel_h, light [inferred].
+
+## Entrances
+
+OSM nodes (`python3 models/_tools/osm_doors.py CCIT`, local osm_paths.json positions, no node ids: Overpass blocked):
+
+| Door | OSM tags | Model | Look |
+|---|---|---|---|
+| Main, W face of the glazed neck at (-27.3, 0.2) | `entrance=main, access=permissive, wheelchair=yes` | built: 2 leaves 0.95 m, 3.2 m opening in the curtain wall, 0.4 m recess, clear glass, silver storefront frame, transom to 3.6 m, 1.8 m flat white canopy at 4.2 m, door-opener post; floor z 0.05 (LiDAR ground at the node = floor 01) | position [inferred] from the node (it snaps onto a wall vertex, placed centred on it); look [inferred], no eye-level photo found; no ramp/steps [inferred] |
+| E block S face near the E end, node (45.8, 12.0), 1.7 m off the wall | `entrance=yes` | built: 2 leaves 0.9 m, 0.3 m recess, clear glass, floor z -3.3 (DTM +1.16 above datum) | position [inferred] (node snapped to the S wall of the E arm); look [inferred] |
+| (59.0, 1.9), 17.7 m from the footprint | `entrance=yes, access=permissive` | not modelled (too far from the building) | |
+| S face (-21.2, -48.9), N face (-10.1, 29.7) | `entrance=staircase, access=private` | not modelled (private) | |
+| (-23.7, 7.9), E side of the neck | `entrance=emergency, access=private` | not modelled (private) | |
+
+Cameras `ent_W`, `ent_E` (eye level, 1.7 m; `ent_E` needs `MK_GROUND=-3.3`). Before/after of the main door: `renders/ent_W_before_after.jpg` (old model | new, same camera).
+
+## Materials (archkit library, 8)
+
+cf_glass_blue (tint 0.8/0.85/0.95; W strip and S column darker 0.6/0.7/0.9 [seen ref2]), cf_mullion_silver,
+cf_ribbed_silver (S strip, tint blue 0.30/0.45/0.85 [seen ref2/ref3]; parapet band of the W strip),
+cf_metal_white (light grey panels, tint 0.9/0.92/0.95, also fin, coping and canopy [seen ref2]),
+cf_concrete_grey (plinth, sills), cf_roof_grey, cf_rooftop_mech, cf_glass_clear (entrances).
+Window grid on the N and E faces (1.8 m wide every 6 m) is [inferred]; the S-face stack and strip windows [seen].
 
 ## Cameras
 
-- ref1: hand-set far camera (bearing 170 deg, ~36 deg down, 470 mm). The point fit (`REF1_PTS`)
-  drifts with rms ~15 px on the blurry aerial, so the cmp is a rough massing check only.
-- ref2: `mk.fit_camera` on 8 points (`REF2_PTS`), rms 8.4 px.
-- ref3: hand-set from the GPS position (-40, -128), 32 mm, pitched up 13 deg; the point fit slides
-  along the lens/distance valley because the S face is nearly planar. Render and photo agree on
-  the top of every part within ~3 px.
+All hand-set (the old point fits are kept only as notes): ref2 and ref3 from the S parking lot at B1 level
+(render with `MK_GROUND=-4.5`); ref3 from GPS (-40, -128), 32 mm, pitched up 13 deg, because the S face is
+nearly planar and the point fit slides along the lens/distance valley. ref1 (Qyd aerial, hand-set far camera,
+bearing 170 deg, ~36 deg down, 470 mm; point fit drifts with rms ~15 px) is no longer rendered; no cmp is kept (old one removed, it showed the old model).
+Old build (git history, models/CCIT/build.py before the archkit commit) used these point lists as checks:
+ref2 8 points rms 8.4 px.

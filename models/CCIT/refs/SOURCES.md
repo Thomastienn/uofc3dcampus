@@ -26,3 +26,5 @@ other buildings' SOURCES.md (ENE ref1_kv_sw.jpg is the same sequence; END, ENA, 
 
 Footprint: OpenStreetMap way/270493215 "Calgary Centre for Innovative Technology",
 (c) OpenStreetMap contributors, ODbL.
+
+Entrances: OSM entrance nodes via models/_tools/osm_doors.py (osm_paths.json, ODbL), see refpack/REFS.md.
