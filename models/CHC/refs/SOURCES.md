@@ -37,3 +37,8 @@ KartaView API was unreachable. No photo of the CHC NW (theatre wing), NE or SW f
   (https://data.calgary.ca/resource/cchr-krqg.json), struct_id 1557113 covers the whole complex
   (ground 1106.89-1108.79 m, rooftop 1138.71 m = CHD tower); struct_id 4897 is the MFH pedway
   (rooftop 1116.89 m). Open Government Licence - City of Calgary. Not usable per block.
+
+## Remodel additions
+
+- Heights: NRCan HRDEM 1 m LiDAR DSM/DTM 2020 (Open Government Licence - Canada) via models/_tools/lidar_heights.py CHC; derived raster stays in refs/view_only/ (gitignored).
+- Entrance positions: data/osm_paths.json entrances, (c) OpenStreetMap contributors, ODbL.

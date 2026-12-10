@@ -1,52 +1,51 @@
-"""CHC (Craigie Hall Block C) mobile exterior on the shared trim sheet. Standard pipeline
-(models/_tools/TEMPLATE.md); references and the [seen]/[plan]/[inferred] notes are in
-refpack/REFS.md.
+"""CHC (Craigie Hall Block C) exterior on archkit (models/_tools/REMODEL.md). Sources, heights and
+the [seen]/[lidar]/[plan]/[inferred] tags are in refpack/REFS.md and refs/SOURCES.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/CHC/build.py"); result = ns["main"]()
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/CHC/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: CHC.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Outputs in OUT: CHC.blend, CHC.glb (hi), CHC_md.glb, CHC_lo.glb, meta.json, renders/.
+
+Frame: no OSM ring for the block (OSM way/4973053 is the whole Craigie Hall complex), so the origin
+is the centroid of the CHC plan outlines (outlines.json). The plans match that way along every CHC
+wall. z = 0 is the floor of F01 at the SE face / main entrance.
+Entrances (osm_paths.json positions, snapped to this model's walls; no node ids, Overpass blocked):
+  main  (23.1, -3.0) hinged, level 0: glazed entrance in the E-corner recess, wall A-B [position
+        seen in OSM and the heritage photo; recess depth, canopy, door count inferred].
+  wing  (13.1, 14.4) hinged, level 0: single door in the lecture-wing NE wall [OSM; look inferred].
+  wing  (15.7, 13.9) double, level 1: in the short E facet of the wing [OSM; modelled as one
+        leaf in the 1.7 m facet, level 1 ignored; inferred].
+  not modelled: (-11.4, -22.8) and (-18.9, -9.3) belong to CHD (party wall side).
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
-import mktiers as mt  # noqa: E402
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 2                        # committable reference photos in refs/
+LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_mullion_silver": "cf_precast_cream",
+            "cf_glass_clear": "cf_glass_blue", "cf_metal_white": "cf_precast_cream", "cf_rooftop_mech": "cf_roof_gravel"}
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# ref1_jgcab: window-column centres of the SE face (u from the S corner) at the coping and at
-# grade, read on refs/ref1_jgcab.jpg (614 x 768). Coplanar, so fitted from a guess.
-_S, _AX = (-8.027, -23.755), (0.869, 0.495)
-_U = [2.355 + 3.05 * k for k in range(5)]
-_REF1_PX = [(369.5, 566.5), (404, 567.5), (436.5, 567), (475.5, 566.5), (511.5, 565.5),
-            (373, 745), (411.5, 745), (452, 746.5), (491.5, 748), (537.5, 750)]
-_REF1_W = [(_S[0] + _AX[0] * u, _S[1] + _AX[1] * u, z) for z in (13.4, 0.0) for u in _U]
-CAMERAS = {
-    "ref1_jgcab": (mk.fit_camera(_REF1_W, _REF1_PX, (614, 768), guess=((20, -66, 1.6), (-2, -35, 20), 33)), (614, 768)),
-}
+WALL, GLASS, CLEAR, MUL = "cf_precast_cream", "cf_glass_blue", "cf_glass_clear", "cf_mullion_silver"
+COPING, GRAVEL, MECH = "cf_concrete_grey", "cf_roof_gravel", "cf_rooftop_mech"
 
-
-# -------------------------------------------------------------------- BUILD ----
-# Frame: no OSM ring for the block, so the origin is the centroid of the CHC plan outlines
-# (outlines.json). The plans match OSM way/4973053 "Craigie Hall" along every CHC wall.
-Z1, Z2, Z3 = 4.35, 8.7, 13.0   # F02 floor, F03 floor, main roof [ref1 fit: coping 13.4 m, 3 storeys]
-PAR = 0.4                       # coping band above the top windows [seen]
-Z_WING = 4.95                   # lecture-theatre wing coping: roof 4.35 [lidar 1113.0 m asl] + 0.6 parapet
-PH = (Z3, Z3 + 5.0)             # white penthouse, about one tall storey [seen ref1, hero; Esri]
+# Heights above the F01 floor: [lidar] roofs 13.9 (coping top), 8.7 (NW strip), 5.1 (wing), 19.1
+# (penthouse) over a datum that equals SE grade (+0.0); storey split [ref1 camera fit: 3 storeys].
+Z1, Z2, Z3 = 4.4, 8.8, 13.5     # F02 floor, F03 floor, main roof [inferred split of the lidar total]
+PAR = 0.4                       # coping band above the top windows: top 13.9 [lidar], 8.7 strip
+Z_WING, WING_PAR = 4.5, 0.6     # lecture wing roof 4.5 + parapet = 5.1 [lidar 317 m2]
+PH = (Z3, 19.1)                 # white penthouse top [lidar 19.1 m, 48 m2]
 HEIGHT = PH[1]
 GAP = 0.05                      # stand-off from the CHD wall (no coplanar faces)
-
-BEIGE = (0.92, 0.89, 0.82)      # window bays between the piers [seen]
-PIER = (0.90, 0.87, 0.80)       # exposed-aggregate beige piers, on the cream swatch [seen]
+BEIGE = (0.80, 0.77, 0.72)      # window bays, plain walls [seen]
+PIER = (0.80, 0.76, 0.68)       # exposed-aggregate beige piers: a shade darker [seen]
 
 
 def shift(a, b, d):
@@ -64,10 +63,11 @@ def meet(p, d, q, e):
 
 
 # Main bar, F02 plan outline [plan]. SW wall (shared with CHD) moved GAP inward.
-S_C, W_C = shift((-8.07, -23.78), (-16.76, -8.81), -GAP)  # south and west corners of the bar
+S_C, W_C = shift((-8.07, -23.78), (-16.76, -8.81), -GAP)
 E_C, N_C = (22.66, -6.42), (18.34, 10.31)
+A_C, B_C = (21.55, -4.49), (25.67, -2.29)      # E-corner recess edge (main entrance wall A-B)
 NW_SW = (-13.58, -7.02)         # where F03 widens to the full bar at the SW end [plan F03]
-NE_END = [E_C, (21.55, -4.49), (25.67, -2.29), N_C, (14.28, 8.01)]
+NE_END = [E_C, A_C, B_C, N_C, (14.28, 8.01)]
 STRIP_NW = [(14.28, 8.01), (13.99, 8.51), (11.97, 7.58), NW_SW]   # NW wall under the F02 roof strip
 BAR = [S_C] + NE_END + STRIP_NW[1:] + [W_C]
 AX = (0.869, 0.495)             # bar long axis (SW -> NE), 29.7 deg
@@ -81,20 +81,26 @@ P2 = meet(nw0, AX, NW_SW, NW_N)
 F03 = [S_C] + NE_END + [P1, P2, NW_SW, W_C]
 STRIP = STRIP_NW + [P2, P1]
 
-# Lecture-theatre wing, F01 only [plan F01]. Its NE wall stops 5 cm before the bar's N corner;
-# the closing edges run inside the bar (hidden).
+# Lecture-theatre wing, F01 only [plan F01]; closing edges run inside the bar (hidden, not walled).
 WG_S, WG_W = shift((-16.6, -9.4), (-25.09, 6.09), -GAP)
 nwi = (W_C[0] + NW_N[0] * 0.1, W_C[1] + NW_N[1] * 0.1)
 I_SW = meet(nwi, AX, S_C, (W_C[0] - S_C[0], W_C[1] - S_C[1]))
-X_N = (N_C[0] - 0.503 * GAP, N_C[1] + 0.865 * GAP)   # GAP before N_C, on the NE wall line
-Y_IN = (17.0, 9.0)              # 1.2 m inside the bar's NW wall
+X_N = (N_C[0] - 0.503 * GAP, N_C[1] + 0.865 * GAP)
+Y_IN = (17.0, 9.0)
 WING = [I_SW, WG_S, WG_W, (5.41, 23.31), (13.78, 9.36), (17.31, 11.35), (16.48, 12.8), (16.75, 12.95), X_N, Y_IN]
+WING_HIDDEN = [(X_N, Y_IN), (Y_IN, I_SW)]
 
 # SE face piers: 1.6 m wide, 0.3 m proud, 3.05 m bay [plan F01 saw-tooth, seen photos].
 PIER_U0, BAY, PIER_W, PIER_D = 0.83, 3.05, 1.6, 0.3
+WIN_W, SILL, HEAD = 1.2, 0.9, 3.2   # window 1.2 m in each 1.45 m bay, per storey [inferred]
 
 # Penthouse on the SW half of the F03 roof, 1.2 m behind the SE face [ref1 fit, hero, Esri].
 PH_ALONG, PH_ACROSS = (0.6, 16.0), (1.2, 7.2)
+
+# Main entrance on wall A-B (L 4.67 m): hole u 0.7-3.97 [OSM node at u 2.1].
+E0, E1, E_TOP = 0.7, 3.97, 3.1
+# Wing doors: (wall a, wall b, u0, u1) found by endpoints; single leaves [OSM; inferred].
+WING_DOORS = [((13.78, 9.36), (5.41, 23.31), 4.05, 5.35), ((16.48, 12.8), (17.31, 11.35), 0.2, 1.45)]
 
 
 def bar_pt(along, across):
@@ -102,89 +108,176 @@ def bar_pt(along, across):
     return (S_C[0] + AX[0] * along - NW_N[0] * across, S_C[1] + AX[1] * along - NW_N[1] * across)
 
 
-def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-    for r in (BAR, F03, STRIP):
-        assert mk.area(r) > 0, "rings must be CCW"
+def _between(w, a, b):
+    near = lambda p, q: abs(p[0] - q[0]) < 0.05 and abs(p[1] - q[1]) < 0.05
+    e = w.p(w.L, 0, 0)
+    return (near(w.a, a) and near(e, b)) or (near(w.a, b) and near(e, a))
 
-    # Wing: windowless lecture theatres, beige precast [inferred], parapet and gravel roof.
-    wing = mk.ring(WING)
-    mk.extrude(B, wing, [(0, Z_WING, "cream_precast", BEIGE)], roof=None, rng=rng, jit=(0.94, 1.0))
-    mk.parapet(B, wing, Z_WING - 0.6, h=0.6, outer=None, inner="cream_precast", cap="cream", roof="roof_gravel")
 
-    # Bar F01-F02 on the F02 outline (SE face built bay by bay below).
-    for i in range(1, len(BAR)):
-        W = mk.Wall(B, BAR[i], BAR[(i + 1) % len(BAR)])
-        W.quad(0, None, 0, Z2, "cream_precast" if BAR[i] == W_C else "precast_punched_25", tint=BEIGE, stack=True)
-    # NW strip at F02 roof level: parapet on the NW wall, gravel roof.
-    for a, b in zip(STRIP_NW, STRIP_NW[1:]):
-        W = mk.Wall(B, a, b)
-        W.quad(0, None, Z2, Z2 + PAR, "cream_precast", tint=BEIGE)
-        inner = mk.Wall(B, W.p(W.L, -0.3, 0)[:2], W.p(0, -0.3, 0)[:2])
-        inner.quad(0, None, Z2, Z2 + PAR, "cream_precast", tint=BEIGE)
-        W.hquad(0, W.L, -0.3, 0, Z2 + PAR, "cream")
-    B.poly(mk.ring(STRIP), Z2, "roof_gravel")
+def find(ws, a, b):
+    """The wall running between points a and b (either direction)."""
+    for w in ws:
+        if _between(w, a, b):
+            return w
+    raise KeyError((a, b))
 
-    # F03 walls (SE face apart), plain band to the coping, parapet and roof.
-    for i in range(1, len(F03)):
-        W = mk.Wall(B, F03[i], F03[(i + 1) % len(F03)])
-        W.quad(0, None, Z2, Z3, "cream_precast" if F03[i] == W_C else "precast_punched_25", tint=BEIGE, stack=True)
-        W.quad(0, None, Z3, Z3 + PAR, "cream_precast", tint=BEIGE)
-    mk.parapet(B, mk.ring(F03), Z3, h=PAR, outer=None, inner="cream_precast", cap="cream", roof="roof_gravel")
 
-    # SE face: window bays centred between the piers, piers full height to above the coping.
-    se = mk.Wall(B, S_C, E_C)
-    piers = []
-    u = PIER_U0
+WALLS = ak.walls(mk.ring(BAR))
+MAIN = find(WALLS, A_C, B_C)
+WING_WALLS = ak.walls(mk.ring(WING))
+
+# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
+# ref1_jgcab: window-column centres of the SE face (u from the S corner) at the coping and at
+# grade, read on refs/ref1_jgcab.jpg (614 x 768). Coplanar, so fitted from a guess.
+_U = [2.355 + 3.05 * k for k in range(5)]
+_REF1_PX = [(369.5, 566.5), (404, 567.5), (436.5, 567), (475.5, 566.5), (511.5, 565.5),
+            (373, 745), (411.5, 745), (452, 746.5), (491.5, 748), (537.5, 750)]
+_REF1_W = [(S_C[0] + AX[0] * u, S_C[1] + AX[1] * u, z) for z in (13.4, 0.0) for u in _U]
+
+
+def _ent_cam(w, u, du, out=10.0):
+    return ((w.p(u + du, out, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))
+
+
+_w1, _w2 = (find(WING_WALLS, *WING_DOORS[i][:2]) for i in (0, 1))
+CAMERAS = {
+    "ref1_jgcab": (mk.fit_camera(_REF1_W, _REF1_PX, (614, 768), guess=((20, -66, 1.6), (-2, -35, 20), 33)), (614, 768)),
+    "ent_ne": _ent_cam(MAIN, 2.3, 3.0),
+    "ent_wing1": _ent_cam(_w1, 4.7, 2.5, 8.0),
+    "ent_wing2": _ent_cam(_w2, 0.83, 1.5, 8.0),
+}
+VIEWS = {}
+
+
+# -------------------------------------------------------------------- BUILD ----
+def rows_for(z0, z1):
+    """Window rows (sill, head) of the storeys that start inside z0..z1 (coping band excluded)."""
+    return [(b + SILL, b + HEAD) for b in (0.0, Z1, Z2) if z0 <= b + 0.01 and b + HEAD < z1]
+
+
+def punch(K, w, z0, z1, u0=0.0, u1=None, rows=None):
+    """Plain-pattern wall: window rows in the 1.45 m-bay rhythm on walls long enough, flat otherwise."""
+    u1 = w.L if u1 is None else u1
+    cols = ak.spaced(u1 - u0, WIN_W, BAY, 0.9)
+    rws = rows_for(z0, z1) if rows is None else rows
+    ops = [(a + u0, b + u0, s, h) for a, b in cols for s, h in rws]
+    ak.punched(K, w, z0, z1, WALL, ops, GLASS, depth=0.15, mullion=0.0, frame=MUL, sill=COPING, u0=u0, u1=u1)
+
+
+def holed(K, w, u0, u1, top, zt):
+    """Plain wall z 0..zt with an empty hole u0..u1 x 0..top (entrance() fills it)."""
+    w.quad(K, "lo", WALL, 0, u0, 0, zt)
+    w.quad(K, "lo", WALL, u1, w.L, 0, zt)
+    w.quad(K, "lo", WALL, u0, u1, top, zt)
+
+
+def se_face(K):
+    """SE face: bays with recessed windows, beige piers 0.3 m proud to just under the coping [seen]."""
+    se = WALLS[0]
+    top = Z3 + PAR
+    ps, u = [], PIER_U0
     while u + PIER_W / 2 < se.L - 0.5:
-        piers.append(u)
+        ps.append(u)
         u += BAY
-    se.quad(0, piers[0], 0, Z3 + PAR, "cream_precast", tint=BEIGE)
-    se.quad(piers[-1], se.L, 0, Z3 + PAR, "cream_precast", tint=BEIGE)
-    for p, q in zip(piers, piers[1:]):
+    ops = []
+    for p, q in zip(ps, ps[1:]):
         c = (p + q) / 2
-        bay = mk.Wall(B, se.p(c - 1.5, 0, 0)[:2], E_C)
-        for z0, z1 in ((0, Z1), (Z1, Z2), (Z2, Z3)):
-            bay.quad(p - c + 1.5, q - c + 1.5, z0, z1, "precast_punched_25", tint=BEIGE)
-        bay.quad(p - c + 1.5, q - c + 1.5, Z3, Z3 + PAR, "cream_precast", tint=BEIGE)
-    zt = Z3 + PAR + 0.05
-    for p in piers:                                      # front, two ends and top (no bottom on grade)
-        u0, u1 = p - PIER_W / 2, p + PIER_W / 2
-        se.quad(u0, u1, 0, zt, "cream", off=PIER_D, tint=PIER)
-        mk.Wall(B, se.p(u0, 0, 0)[:2], se.p(u0, PIER_D, 0)[:2]).quad(0, None, 0, zt, "cream", tint=PIER)
-        mk.Wall(B, se.p(u1, PIER_D, 0)[:2], se.p(u1, 0, 0)[:2]).quad(0, None, 0, zt, "cream", tint=PIER)
-        se.hquad(u0, u1, 0, PIER_D, zt, "cream")
+        ops += [(c - WIN_W / 2, c + WIN_W / 2, b + SILL, b + HEAD) for b in (0.0, Z1, Z2)]
+    ak.punched(K, se, 0, top, WALL, ops, GLASS, depth=0.15, mullion=0.6, frame=MUL, sill=COPING)
+    with K.tinted(PIER):
+        ak.piers(K, se, ps, PIER_W, 0, top - 0.1, PIER_D, WALL)
 
-    # Entrance doors in the E corner recess [inferred from the "Craigie Hall" entrance, view only].
-    ent = mk.Wall(B, (21.55, -4.49), (25.67, -2.29))
-    ent.quad(0.3, ent.L - 0.3, 0, 3.0, "storefront", off=0.02)
 
-    # Mechanical penthouse: white panels, louvre on the SE face [seen].
+def bar(K):
+    for a, b in zip(BAR[1:], BAR[2:] + BAR[:1]):
+        w = find(WALLS, a, b)
+        if w is MAIN:
+            holed(K, w, E0, E1, E_TOP, Z3 + PAR)
+            punch(K, w, E_TOP, Z3 + PAR, E0, E1, rows=[(Z1 + SILL, Z1 + HEAD), (Z2 + SILL, Z2 + HEAD)])
+        elif w.L < 3.0 or (a == W_C):                  # recess jog, strip end, CHD party wall
+            w.quad(K, "lo", WALL, 0, w.L, 0, Z2 + PAR if a in STRIP_NW[:3] else Z3 + PAR)
+        elif a in STRIP_NW[:3]:                        # NW wall under the F02 strip roof
+            punch(K, w, 0, Z2 + PAR)
+        else:
+            punch(K, w, 0, Z3 + PAR)
+    # F03-only walls around the strip (from Z2) [plan F03]
+    for a, b in ((NE_END[-1], P1), (P1, P2), (P2, NW_SW)):
+        w = ak.walls([a, b])[0]
+        punch(K, w, Z2, Z3 + PAR) if w.L > 3.0 else w.quad(K, "lo", WALL, 0, w.L, Z2, Z3 + PAR)
+    # NW strip parapet and gravel roof at the F02 level [plan F03, Esri]
+    for a, b in zip(STRIP_NW, STRIP_NW[1:]):
+        w = ak.walls([a, b])[0]
+        w.quad(K, "lo", WALL, 0, w.L, Z2, Z2 + PAR, o=-0.3, facing=-1)
+        w.box(K, "lo", COPING, 0, w.L, Z2 + PAR, Z2 + PAR + 0.05, -0.35, 0.04)
+    K.poly("lo", GRAVEL, mk.ring(STRIP), Z2)
+    ak.parapet(K, mk.ring(F03), Z3, PAR, WALL, COPING, GRAVEL)
+    se_face(K)
+
+
+def wing(K):
+    """Windowless lecture-theatre wing, precast, parapet and gravel roof [plan F01; inferred]."""
+    ring = mk.ring(WING)
+    top = Z_WING + WING_PAR
+    for w in ak.walls(ring):
+        if any(_between(w, p, q) for p, q in WING_HIDDEN):
+            continue
+        door = next((x for x in WING_DOORS if _between(w, x[0], x[1])), None)
+        if door:
+            holed(K, w, door[2], door[3], 2.4, top)
+        else:
+            w.quad(K, "lo", WALL, 0, w.L, 0, top)
+    ak.parapet(K, ring, Z_WING, WING_PAR, WALL, COPING, GRAVEL)
+    for cx, cy, a, b, ang in ((-2.0, 4.0, 3.2, 2.0, 30), (4.0, 12.0, 2.6, 2.0, 30), (-9.0, -1.0, 2.2, 2.2, 30)):
+        assert ak.inside((cx, cy), ring)
+        ak.prism(K, mk.rect(cx, cy, a, b, ang), Z_WING, Z_WING + 1.5, MECH, MECH, tag="hi")   # [inferred, Esri]
+
+
+def entrances(K):
+    # Main: glazed double door, deep recess, flat canopy [position OSM; look inferred]
+    ak.entrance(K, MAIN, E0, E1, z=0.0, doors=2, leaf=1.0, head=2.4, top=E_TOP, recess=0.6, glass=CLEAR,
+                frame=MUL, wall=WALL, stone=COPING,
+                canopy=dict(out=1.8, z=E_TOP + 0.3, thick=0.25, fascia=0.3, u=(E0 - 0.3, E1 + 0.3), mat=COPING),
+                steps=dict(ground=-0.3, n=2, run=0.4, landing=1.6, u=(E0, E1)), opener=(E1 - 0.3, 1.0))
+    for a, b, u0, u1 in WING_DOORS:
+        w = find(WING_WALLS, a, b)
+        ak.entrance(K, w, u0, u1, z=0.0, doors=1, leaf=0.95, head=2.2, top=2.4, recess=0.15, glass=MECH,
+                    frame=MECH, wall=WALL, stone=COPING)
+
+
+def penthouse(K):
+    """White mechanical penthouse, louvre on the SE face, guard rail in front [seen ref1, hero]."""
     a0, a1 = PH_ALONG
     c0, c1 = PH_ACROSS
-    ph = mk.ring([bar_pt(a0, c0), bar_pt(a1, c0), bar_pt(a1, c1), bar_pt(a0, c1)])
-    mk.prism(B, ph, PH[0], PH[1], "cream_precast", top="roof_membrane", tint=(0.98, 0.98, 0.97))
-    lv = mk.Wall(B, bar_pt(a0, c0), bar_pt(a1, c0))
-    lv.quad(lv.L * 0.55, lv.L * 0.85, PH[0] + 1.0, PH[1] - 0.4, "louvre_mech", off=0.02)
-    return mk.finish(B, CODE)
+    ring = mk.ring([bar_pt(a0, c0), bar_pt(a1, c0), bar_pt(a1, c1), bar_pt(a0, c1)])
+    ak.prism(K, ring, PH[0], PH[1], "cf_metal_white", "cf_metal_white")   # white panels [seen]
+    sw = max(ak.walls(ring), key=lambda w: w.n[0] * AX[1] - w.n[1] * AX[0])      # the SE-facing wall
+    sw.quad(K, "md", MECH, sw.L * 0.55, sw.L * 0.85, PH[0] + 1.0, PH[1] - 0.4, o=0.02)
+    z = PH[0] + 1.1
+    while z < PH[1] - 0.5:
+        ak.band(K, sw, z, z + 0.05, 0.1, MECH, sw.L * 0.55, sw.L * 0.85)
+        z += 0.2
+    ak.railing(K, [bar_pt(a0, 0.6), bar_pt(a1, 0.6)], Z3, MECH, h=1.05, post=2.0)
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
-                         osm=None, osm_crosscheck="way/4973053 (Craigie Hall, whole complex)",
-                         footprint="UCalgary plan outlines CHC F01-F03 placed by data/layout.json",
-                         notes="Block C only; SW wall 5 cm short of CHD. MFH owns the level-02 pedway.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def build():
+    K = ak.Kit()
+    for r in (BAR, F03, STRIP):
+        assert mk.area(r) > 0, "rings must be CCW"
+    K.tint[WALL] = BEIGE
+    bar(K)
+    wing(K)
+    entrances(K)
+    penthouse(K)
+    return K
+
+
+def main(render=True):
+    K = build()
+    cams = {"overview": (ak.overview(K, 150, 28), (640, 480)), **CAMERAS}   # from the SE: the street face
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, cams, render, views=VIEWS, name="Craigie Hall Block C",
+                  osm_crosscheck="way/4973053 (Craigie Hall, whole complex)",
+                  footprint="UCalgary plan outlines CHC F01-F03 placed by data/layout.json",
+                  notes="Block C only; SW wall 5 cm short of CHD. MFH owns the level-02 pedway.")
 
 
 if __name__ == "__main__":
