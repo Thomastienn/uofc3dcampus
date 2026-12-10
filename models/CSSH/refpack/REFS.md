@@ -22,12 +22,13 @@ or comparison image is committed.
   on silver rails with white brackets under the overhang, 3 dark units across the ridge [sat]. Ridge
   5.5 m mid-house [lidar], about 4.2 m at the west rim; eave 2.34 m over the deck at the west corner
   and deck 0.9 m (4 steps) from the 2014 SW photo, about +/- 0.3 m.
-- **West** [seen]: recessed boarded end wall, boarded bump-out with a high window and two grey
-  electrical boxes, glass door south of it, tall window north of it, stairs at the SW, concrete
+- **West** [seen]: recessed boarded end wall, boarded bump-out with a high window, grey panel and meter on its SOUTH face [seen flickr 2014] (moved from the west face), glass door south of it, tall window north of it, stairs at the SW, concrete
   ramp at the NW, black railings.
 - **North** [seen]: white shell down to the deck. No openings were visible; none modelled.
-- **South** [seen]: boards (vertical in 2014), deck edge, one glazed door pair toward the east end
-  (position approximate), short railing at the east end.
+- **South** [seen flickr 2014]: long closed run of weathered silver-brown vertical boards, NO windows (the two
+  windows from the 2011 rendering were removed), one glazed door pair (2 leaves, thin silver frame, no
+  transom, no canopy) at the far east end on plan segment 3 (u 1.3..3.1), grey-weathered horizontal deck skirt,
+  short railing at the east end. Board texture in the model is horizontal (tool limit), colour only matched.
 - **East** [seen, 2011]: recessed cedar end wall and bump-out (floor plan) with a tall narrow window
   mid-box, a square window north of it and a door south of it, from the 2011 Solar Decathlon photos.
   Not checked against a recent photo.
@@ -59,7 +60,11 @@ Name sign and logo, shrubs, temporary fencing and bins, rafter tails, lamp and a
 
 - No OSM entrance node on the house (nearest: a private staircase 16 m away). Three doors from the
   photo notes above, all modelled with `ak.entrance` (hole in the boards / cedar wall, 12 cm recess):
-  S glazed pair [seen, 2011 rendering; position approximate], W single glazed door in the recessed end
-  wall [seen, 2014 SW photo], E single glazed door [seen, 2011 elevation]. Leaf width 0.8 m, frame
-  and handles [inferred]. Door sills 2 cm over the deck.
+  S glazed pair [seen flickr 2014, far east end], W single glazed door in the recessed end
+  wall [seen, 2014 SW photo], E single glazed door [seen, 2011 elevation]. Leaf width 0.8 m [inferred, photo foreshortened]; frame silver, no transom [seen flickr 2014]; handles [inferred]. Door sills 2 cm over the deck.
 - Cameras `ent_S` (before/after: `renders/ent_S_before_after.jpg`), `ent_W`, `ent_E`. No web search.
+
+## Still [inferred] (no photo shows it)
+- E door, E bump-out window positions, north faces, leaf widths, door handles, exact S door pair u position.
+- No Street View, Commons or Mapillary imagery exists for CSSH, so no sv_cam view and no committed photos.
+  renders/ent_S_before_after.jpg: left = after (ent_S camera moved to the east end), right = before.
