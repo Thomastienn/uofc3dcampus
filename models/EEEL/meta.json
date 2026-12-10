@@ -5,27 +5,27 @@
     -114.1294343
   ],
   "height_m": 32.0,
-  "triangles": 13697,
-  "bytes": 150284,
-  "bytes_with_texture": 239834,
+  "triangles": 13373,
+  "bytes": 165144,
+  "bytes_with_texture": 259520,
   "draw_calls": 8,
   "materials": [
     "cf_brick_brown",
+    "cf_cedar",
     "cf_concrete_grey",
     "cf_glass_blue",
     "cf_metal_silver",
     "cf_mullion_silver",
     "cf_roof_green",
-    "cf_roof_white",
-    "cf_trim_white"
+    "cf_roof_white"
   ],
   "lods": {
     "md": {
       "file": "EEEL_md.glb",
-      "triangles": 11549,
-      "bytes": 115676,
-      "bytes_with_texture": 205226,
-      "draw_calls": 8,
+      "triangles": 11171,
+      "bytes": 131260,
+      "bytes_with_texture": 220810,
+      "draw_calls": 7,
       "materials": [
         "cf_brick_brown",
         "cf_concrete_grey",
@@ -33,15 +33,14 @@
         "cf_metal_silver",
         "cf_mullion_silver",
         "cf_roof_green",
-        "cf_roof_white",
-        "cf_trim_white"
+        "cf_roof_white"
       ]
     },
     "lo": {
       "file": "EEEL_lo.glb",
-      "triangles": 217,
-      "bytes": 9012,
-      "bytes_with_texture": 24106,
+      "triangles": 297,
+      "bytes": 10004,
+      "bytes_with_texture": 25098,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",

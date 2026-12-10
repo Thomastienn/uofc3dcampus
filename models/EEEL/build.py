@@ -2,9 +2,9 @@
 depth and library PBR materials (models/_tools/REMODEL.md). Archkit remodel of the old modelkit
 build (git history keeps it). Facts, sources and [tags]: refpack/REFS.md.
 
-Entrances: osm_doors.py lists no OSM entrance node for EEEL and Overpass was unreachable, so the
-three entrances come from plan 01 and photos: south pavilion (main), east canopy, west canopy.
-Positions [plan + seen]; leaf counts, steps and opener posts [inferred].
+Entrances: osm_doors.py lists no OSM entrance node for EEEL, so the entrances come from plan 01 and
+Street View (view-only, refs/view_only/SHOTS.md): west colonnade [seen sv 2026-07], east canopy [seen sv 2026-05/07],
+small south tower door [seen sv 2026-07, x +-4 m], south pavilion (plan main entrance) [inferred: no close photo].
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/EEEL/build.py")["main"]()
@@ -12,6 +12,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: EEEL.blend, EEEL.glb (hi), EEEL_md.glb, EEEL_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -25,10 +26,11 @@ OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 3                         # committable reference photos in refs/ (Daderot 141, 147, 150)
 CAMERAS = {}                     # name -> ((loc, target, lens) or mk.fit_camera dict, (w, h)); committable photos
-VIEWS = {}                       # same, view-only photos
+VIEWS = {}                       # same, view-only photos (Street View)
 GLASS, MUL, MET, BRK = "cf_glass_blue", "cf_mullion_silver", "cf_metal_silver", "cf_brick_brown"
-CONC, ROOFM, WHITE, GRASSM = "cf_concrete_grey", "cf_roof_white", "cf_trim_white", "cf_roof_green"
-LO_MERGE = {MUL: GLASS, MET: GLASS, BRK: CONC, WHITE: ROOFM, GRASSM: CONC}   # lo tier: 3 materials
+CONC, ROOFM, CEDAR, GRASSM = "cf_concrete_grey", "cf_roof_white", "cf_cedar", "cf_roof_green"
+WHITE = MET                      # canopy fascia, lime louvres, pavilion roof: tinted silver metal (8-material budget)
+LO_MERGE = {MUL: GLASS, MET: GLASS, BRK: CONC, CEDAR: CONC, GRASSM: CONC}   # lo tier: 3 materials
 
 # -------------------------------------------------------------------- BUILD ----
 # Plans are shifted +1.20 m E, +0.67 m N: centres the floor 02-05 rectangle in the OSM rectangle.
@@ -43,6 +45,8 @@ ZP = -1.4                                     # plinth bottom: LiDAR grade -0.9 
 GREEN = (0.45, 0.85, 0.12)                    # lime panels: tint the white trim
 DARK = (0.4, 0.42, 0.45)
 GROUND = (0.62, 0.66, 0.7)                    # ground storey glass reads darker [seen]
+PALE = (0.93, 0.94, 0.95)                     # pale-grey canopy fascia [seen sv_Eside, sv_W2]
+DKG = (0.5, 0.55, 0.6)                        # dark glass bands between the silver shingle bands [seen sv_Stower, sv_E]
 BX0, BX1, BY = -33.0, -10.5, 20.5             # north charcoal-brick block [seen Look Around 2025; top LiDAR]
 BRICK, GRASS = (0.45, 0.5, 0.6), (0.7, 0.85, 0.55)
 SOUTH, EAST, NORTH, WEST = range(4)
@@ -63,8 +67,34 @@ CAMERAS["ent_east"] = ((_wt[EAST].p(11.0, 11.0, 1.7), _wt[EAST].p(8.1, 0, 1.6), 
 CAMERAS["ent_west"] = ((_wt[WEST].p(23.0, 10.0, 1.7), _wt[WEST].p(19.4, 0, 1.6), 24.0), (1024, 640))
 
 
+def upper(K, w, u0=0.0, u1=None):
+    """Storeys 2-5 [seen sv_E, sv_Stower, sv_W2]: silver shingle bands (0-1.2, 2.4-3.6 m above each floor)
+    alternating with dark glass strips on a 4.5 m mullion grid (md budget)."""
+    u1 = w.L if u1 is None else u1
+    for k in range(4):
+        z = G + k * S
+        for a, b in ((0, 1.2), (2.4, 3.6)):
+            w.quad(K, "lo", MET, u0, u1, z + a, z + b)
+        with K.tinted(DKG):
+            for a, b in ((1.2, 2.4), (3.6, S)):
+                ak.curtain(K, w, z + a, z + b, GLASS, MUL, u0, u1, mullion=4.5)
+
+
+def ll(lat, lon):
+    return ((lon - O["centroid_latlon"][1]) * 111320 * math.cos(math.radians(O["centroid_latlon"][0])),
+            (lat - O["centroid_latlon"][0]) * 110540)
+
+
+# Street View shots, view only (refs/view_only/SHOTS.md): 1280 x 577 screenshots, z = ground 0 + 2.5 m
+VIEWS["sv_W"] = ak.sv_cam(-61.4, -6.2, 2.5, 90, 0, 80, (1280, 577))   # pano lat/lon (-60.1, -9.0) shifted to centre the door pairs
+VIEWS["sv_Wcanopy"] = ak.sv_cam(*ll(51.0810266, -114.130294), 2.5, 60, 0, 60, (1280, 577))
+VIEWS["sv_E"] = ak.sv_cam(*ll(51.0809687, -114.1282964), 2.5, 270, 0, 80, (1280, 577))
+VIEWS["sv_Eside"] = ak.sv_cam(*ll(51.0808427, -114.1284324), 2.5, 300, 0, 80, (1280, 577))
+VIEWS["sv_Stower"] = ak.sv_cam(*ll(51.0806442, -114.1290887), 2.5, 0, 0, 80, (1280, 577))
+
+
 def storeys(K, w, z0, u0=0.0, u1=None):
-    """Curtain wall, darker ground storey then 4 upper storeys with a transom line each [seen]."""
+    """Curtain wall, darker ground storey then 4 upper storeys [seen]; north face stays pale [inferred]."""
     with K.tinted(GROUND):
         ak.curtain(K, w, z0, G, GLASS, MUL, u0, u1)
     for k in range(4):
@@ -75,7 +105,14 @@ def south(K, w):
     """Long south face [seen 141/147/150]: per storey a silver louvre band over the upper ~half, 0.9 m
     out (6 slats; the real facade has ~2 thinner shelves); lime panels: storey 2 above the pavilion
     (x -28..-16), storeys 3-4 at x 17..31 [seen 147, 150]."""
-    storeys(K, w, 0)
+    SD = 96.9                                     # small glazed double door right of centre, x ~40 [seen sv_Stower, position +-4 m]
+    with K.tinted(GROUND):
+        ak.curtain(K, w, 0, G, GLASS, MUL, 0, SD - 1.2)
+        ak.curtain(K, w, 0, G, GLASS, MUL, SD + 1.2, w.L)
+        ak.curtain(K, w, 3.0, G, GLASS, MUL, SD - 1.2, SD + 1.2)
+    ak.entrance(K, w, SD - 1.2, SD + 1.2, z=0.0, doors=2, leaf=1.0, head=2.3, top=3.0, recess=0.3, glass=GLASS,
+                frame=MUL, wall=MET, stone=CONC)
+    upper(K, w)
     lime = {G + S: [(-28, -16)], G + 2 * S: [(17, 31)], G + 3 * S: [(17, 31)]}
     for k in range(5):
         zt = G + k * S
@@ -90,25 +127,47 @@ def south(K, w):
                     ak.band(K, w, z, z + 0.05, 1.0 if lm else 0.9, WHITE if lm else MET, a, b, tag="hi")
 
 
-def end(K, w, e0, e1, doors, leaf, cu, out):
-    """East/west ends: square-grid curtain wall [seen 147/150, view-only ArchDaily]; storefront
-    entrance hole e0..e1 under a white canopy cu, z 4.4-5.2 [plan 01 + photos]."""
+def end(K, w, e0, e1, doors, leaf, cu, out, at=None, cols=(), bay=None, block=None):
+    """East/west ends [seen sv_E, sv_Eside, sv_W, sv_Wcanopy, sv_W2]: dark ground glass, silver shingle bands
+    above; entrance hole e0..e1 (door leaves with mid rails, transom to 3.8) under a deep flat canopy cu with
+    cedar-look soffit and square columns `cols`; `bay` = solid silver panel bay; `block` = glass-block wall."""
+    top = 3.8
     with K.tinted(GROUND):
-        ak.curtain(K, w, 0, 4.4, GLASS, MUL, 0, e0)
-        ak.curtain(K, w, 0, 4.4, GLASS, MUL, e1, w.L)
-        ak.curtain(K, w, 4.4, G, GLASS, MUL)
-    for k in range(4):
-        ak.curtain(K, w, G + k * S, G + (k + 1) * S, GLASS, MUL)
-    ak.canopy(K, w, cu[0], cu[1], 5.2, out, WHITE, thick=0.8, soffit=WHITE)
-    ak.entrance(K, w, e0, e1, z=0.0, doors=doors, leaf=leaf, head=3.0, top=4.4, recess=0.3, glass=GLASS, frame=MUL,
-                wall=MET, stone=CONC, opener=(e1 + 0.4, 0.8))
+        for a, b in ((0, e0), (e1, w.L)):
+            ak.curtain(K, w, 0, G, GLASS, MUL, a, bay[0] if bay and a == 0 else b)   # bay ends at e0
+        ak.curtain(K, w, top, G, GLASS, MUL, e0, e1)
+    upper(K, w)
+    with K.tinted(PALE):
+        ak.canopy(K, w, cu[0], cu[1], 5.2, out, WHITE, thick=0.6, soffit=CEDAR)
+    for c in cols:
+        with K.tinted(PALE):
+            w.box(K, "md", WHITE, c - 0.2, c + 0.2, 0, 4.6, out - 0.5, out - 0.1)
+    if doors == 4:                                              # column between the two door pairs [seen sv_W]
+        with K.tinted(PALE):
+            w.box(K, "md", WHITE, (e0 + e1) / 2 - 0.2, (e0 + e1) / 2 + 0.2, 0, 4.6, 0.2, 0.6)
+    if bay:
+        w.quad(K, "lo", MET, bay[0], bay[1], 0, G, 0.0)
+        for u in [bay[0] + 1.0 * i for i in range(1, int(bay[1] - bay[0]))]:
+            w.box(K, "hi", MUL, u, u + 0.03, 0, G, 0.05, 0.08)
+    if block:
+        with K.tinted((0.75, 0.8, 0.8)):
+            w.box(K, "md", GLASS, block[0], block[1], 0, 4.4, 0, 0.1)
+    ak.entrance(K, w, e0, e1, z=0.0, doors=doors, leaf=leaf, at=at, head=2.3, top=top, recess=0.3, glass=GLASS,
+                frame=MUL, wall=MET, stone=CONC, transom=(0.6, 0.65, 0.65), opener=(e1 + 0.4, 0.8))
+    if doors == 4:                                              # mid rail on each leaf [seen sv_W]
+        x0 = (at if at is not None else (e0 + e1) / 2) - 2 * leaf
+        for i in range(4):
+            w.box(K, "hi", MUL, x0 + i * leaf, x0 + (i + 1) * leaf, 0.95, 1.1, -0.3, -0.22)
 
 
 def tower(K):
     ws = ak.walls(mk.ring(TOWER))
     south(K, ws[SOUTH])
-    end(K, ws[EAST], 5.6, 10.6, 4, 1.1, (1.4, 15.9), 4.6)       # y -23.5..-9.0 (widened to the photos) [seen + plan]
-    end(K, ws[WEST], 16.7, 22.1, 4, 1.2, (9.9, 28.8), 3.6)      # y -15.2..3.7 [plan 01 + view-only photo]
+    # east: one door pair + sidelight, solid silver bay to its south, pale-grey canopy, no columns [seen sv_Eside]
+    end(K, ws[EAST], 5.6, 10.6, 2, 1.15, (1.4, 15.9), 4.6, at=7.0, bay=(1.6, 5.6))   # [seen sv 2026-07]
+    # [seen sv 2026-07] west: 2 door pairs in a long colonnade, columns ~4 m [seen sv_W, sv_W2]; glass-block corner [seen sv_Wcanopy]
+    end(K, ws[WEST], 16.7, 22.1, 4, 1.2, (3.0, 36.0), 4.0, cols=(4.5, 8.5, 12.5, 16.2, 22.6, 26.6, 30.6, 34.6),
+        block=(0.0, 2.6))
     storeys(K, ws[NORTH], 0)                                    # plain pale curtain wall [inferred, no photo]
     for i in (NORTH, WEST):                                     # concrete plinth where the grade drops [lidar]
         ws[i].quad(K, "lo", CONC, 0, ws[i].L, ZP, 0)
