@@ -12,7 +12,9 @@ test("exteriorKind sorts exterior models by code prefix", () => {
 });
 
 test("readModels reads back what was saved and falls back to on", () => {
-  const m = { ...allModels(true), trees: false, birds: false };
+  const m = { ...allModels(true), art: false, birds: false };
   assert.deepEqual(readModels(() => JSON.stringify(m)), m);
+  // Graphics owns these: an off saved before they left the Models tab reads on
+  assert.deepEqual(readModels(() => JSON.stringify({ ...m, trees: false, cars: false, traffic: false })), m);
   assert.deepEqual(readModels(() => null), allModels(true));
 });

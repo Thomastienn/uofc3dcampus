@@ -152,7 +152,8 @@ setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 function setModels(m: Models) {
   ui.set({ models: m });
   const bare = !st.graphics().scenery;
-  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k));
+  const still = ui.get().traffic === "off"; // Traffic Off hides the moving cars, buses and plow (traffic.ts parks none either)
+  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
   surr.setEnabled(m.surroundings);
   try {
     if (link.keep) localStorage.setItem(MODELS_KEY, JSON.stringify(m));
@@ -167,6 +168,7 @@ const TRAFFIC_KEY = "campusfinder.traffic";
 /** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
 function setTraffic(t: Traffic) {
   ui.set({ traffic: t });
+  setModels(ui.get().models);
   try {
     localStorage.setItem(TRAFFIC_KEY, t);
   } catch {} // as setLabels
