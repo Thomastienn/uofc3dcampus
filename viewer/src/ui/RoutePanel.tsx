@@ -1,4 +1,5 @@
-// The route on screen, top to bottom: summary, view and preview (or where GPS has you), other routes, stops, route options.
+// The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you), other routes,
+// the stops of a route with several, then everything else folded into Route options.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -32,7 +33,7 @@ const PRESET_HINT: Record<string, string> = {
   warm: "Stays inside where it can, even if longer.",
   easy: "Elevators and ramps, but stairs when the other way is much longer.",
   stepfree: "Elevators and ramps only, never stairs or steps. For wheelchairs, strollers, luggage.",
-  custom: "Your own settings, below.",
+  custom: "Your own settings, under Fine-tune.",
 };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -69,7 +70,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
       {!fold && <>
         {found && s.walk && <Preview w={s.walk} />}
         {found && <Alternatives s={s} />}
-        {!r.busy && <Stops r={r} />}
+        {!r.busy && r.stops.length > 1 && <Stops r={r} />}
         <Divider />
         <RouteOptions s={s} />
       </>}
@@ -101,51 +102,43 @@ function Alternatives({ s }: { s: UIState }) {
   );
 }
 
-/** The stops as visited, numbered like their tags on the map: drop one, or (in your own order) move it earlier. Then how
- *  they are ordered, and whether the route ends back at its start. A stop is added from a place's card (App.tsx). */
+const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed, loop = r.loop) => actions.tour(r.from, stops, listed, loop);
+
+/** The stops of a route with several, numbered like their tags on the map: drop one, or (in your own order) move it earlier.
+ *  Then how they are ordered. A stop is added from a place's card (App.tsx). */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
-  const go = (stops: Spot[], listed = r.listed, loop = r.loop) => actions.tour(r.from, stops, listed, loop);
-  const many = r.stops.length > 1;
   return (
     <VStack gap={2}>
-      {many && <>
-        <Text color="secondary">Stops</Text>
-        <List density="compact">
-          {r.stops.map((x, k) => (
-            <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
-              endContent={
-                <HStack gap={1}>
-                  {r.listed && k > 0 && <IconButton size={size} label={`Move ${spotName(x)} earlier`} variant="ghost" icon={<ArrowUp size={18} />}
-                    onClick={() => go(r.stops.map((y, i) => (i === k ? r.stops[k - 1] : i === k - 1 ? x : y)))} />}
-                  <IconButton size={size} label={`Remove ${spotName(x)}`} variant="ghost" icon={<X size={18} />} onClick={() => go(r.stops.filter((y) => y !== x))} />
-                </HStack>
-              } />
-          ))}
-        </List>
-        <SegmentedControl size={size} label="Order of the stops" layout="fill" value={r.listed ? "listed" : "shortest"} onChange={(v) => go(r.stops, v === "listed")}>
-          <SegmentedControlItem value="shortest" label="Shortest order" />
-          <SegmentedControlItem value="listed" label="This order" />
-        </SegmentedControl>
-      </>}
-      <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => go(r.stops, r.listed, v)} />
-      <Text type="supporting" color="secondary">
-        {r.stops.length < MAX_STOPS ? "To add a stop, pick another place, then Add stop." : `A route takes at most ${MAX_STOPS} stops.`}
-      </Text>
+      <Text color="secondary">Stops</Text>
+      <List density="compact">
+        {r.stops.map((x, k) => (
+          <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
+            endContent={
+              <HStack gap={1}>
+                {r.listed && k > 0 && <IconButton size={size} label={`Move ${spotName(x)} earlier`} variant="ghost" icon={<ArrowUp size={18} />}
+                  onClick={() => tour(r, r.stops.map((y, i) => (i === k ? r.stops[k - 1] : i === k - 1 ? x : y)))} />}
+                <IconButton size={size} label={`Remove ${spotName(x)}`} variant="ghost" icon={<X size={18} />} onClick={() => tour(r, r.stops.filter((y) => y !== x))} />
+              </HStack>
+            } />
+        ))}
+      </List>
+      <SegmentedControl size={size} label="Order of the stops" layout="fill" value={r.listed ? "listed" : "shortest"} onChange={(v) => tour(r, r.stops, v === "listed")}>
+        <SegmentedControlItem value="shortest" label="Shortest order" />
+        <SegmentedControlItem value="listed" label="This order" />
+      </SegmentedControl>
     </VStack>
   );
 }
 
-/** The route ahead is wrong, blocked or unsafe: a new route around the next stretch. Ghost, beside what it applies to. */
-const avoidBtn = <Button size={size} label="Avoid ahead" variant="ghost" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />;
-
-/** The camera view (always there, so GPS navigation can use Follow and Walk too), and the preview: one "Preview route" button
- *  until used, then the player (play, scrub, speed). While GPS has the walker (`live`), where you are shows instead of the player. */
+/** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
+ *  the walker (`live`), where you are and the view show instead (so GPS navigation can use Follow and Walk), the preview below. */
 function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
   const [opened, setOpened] = useState(false);
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   const player = w.playing || (!w.live && (opened || w.s !== 0));
   const preview = <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />}
     onClick={() => (setOpened(true), actions.setPlaying(true))} />;
+  if (!player && !w.live && w.view === "map") return preview;
   return (
     <VStack gap={2}>
       {player && (
@@ -159,28 +152,22 @@ function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
           <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
         </HStack>
       )}
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill">
-          {player || w.live
-            ? <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
-            : preview}
-        </StackItem>
-        {(player || !w.live) && avoidBtn}
-      </HStack>
+      <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
         <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />
         <SegmentedControlItem value="walk" label="Walk" icon={<Footprints size={16} />} />
       </SegmentedControl>
       {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
-      {w.live && !player && <HStack gap={2} vAlign="center"><StackItem size="fill">{preview}</StackItem>{avoidBtn}</HStack>}
+      {!player && preview}
     </VStack>
   );
 }
 
-/** Everything that changes how routes are found, folded away: presets (with what the picked one does), pace, then sliders.
- *  A slider re-routes when let go, not while dragged. */
+/** Everything a first route does not need, folded away: presets (with what the picked one does), pace, round trip, a way
+ *  around what is just ahead, then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. */
 function RouteOptions({ s }: { s: UIState }) {
+  const r = s.route!;
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
   const preset = presetOf(draft);
@@ -213,10 +200,29 @@ function RouteOptions({ s }: { s: UIState }) {
             <SegmentedControlItem value="fast" label="Fast" />
           </SegmentedControl>
         </VStack>
-        {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN,
-          [{ value: SLIDER_MIN, label: "Outside" }, { value: 0, label: "Either" }, { value: 1, label: "Inside" }])}
-        {knob("stairs", "Stairs", stairsSay)}
-        {knob("rooms", "Cutting through rooms", roomsSay)}
+        {!r.busy && (
+          <VStack gap={1}>
+            <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
+            <Text type="supporting" color="secondary">
+              {r.stops.length < MAX_STOPS ? "To add a stop, pick another place, then Add stop." : `A route takes at most ${MAX_STOPS} stops.`}
+            </Text>
+          </VStack>
+        )}
+        {/* The route ahead is wrong, blocked or unsafe: a new route around the next stretch. */}
+        {!r.busy && r.meters !== undefined && s.walk && (
+          <VStack gap={1}>
+            <Button size={size} label="Avoid the way ahead" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />
+            <Text type="supporting" color="secondary">Blocked or closed? Finds a way around the next stretch.</Text>
+          </VStack>
+        )}
+        <Collapsible defaultIsOpen={preset === "custom"} trigger={<Text weight="semibold">Fine-tune</Text>}>
+          <VStack gap={4} paddingBlock={2}>
+            {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN,
+              [{ value: SLIDER_MIN, label: "Outside" }, { value: 0, label: "Either" }, { value: 1, label: "Inside" }])}
+            {knob("stairs", "Stairs", stairsSay)}
+            {knob("rooms", "Cutting through rooms", roomsSay)}
+          </VStack>
+        </Collapsible>
       </VStack>
     </Collapsible>
   );
