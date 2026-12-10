@@ -4,41 +4,56 @@
     51.0667871,
     -114.1342854
   ],
-  "height_m": 29.5,
-  "triangles": 839,
-  "bytes": 22008,
-  "bytes_with_texture": 182140,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 29.1,
+  "triangles": 6043,
+  "bytes": 98636,
+  "bytes_with_texture": 165838,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_mullion_bronze",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_roof_grey"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/487856207",
   "lods": {
     "md": {
       "file": "HMRB_md.glb",
-      "triangles": 839,
-      "bytes": 22016,
-      "bytes_with_texture": 182148,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 4679,
+      "bytes": 76796,
+      "bytes_with_texture": 143998,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_mullion_bronze",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_roof_grey"
+      ]
     },
     "lo": {
       "file": "HMRB_lo.glb",
-      "triangles": 839,
-      "bytes": 22016,
-      "bytes_with_texture": 182148,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 917,
+      "bytes": 22688,
+      "bytes_with_texture": 75146,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_clear",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/487856207",
+  "name": "Heritage Medical Research Building",
+  "storeys": 5,
+  "notes": "Foothills campus; atrium SW/SE sides abut HSC (not walled)"
 }

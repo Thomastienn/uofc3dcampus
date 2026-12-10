@@ -20,3 +20,6 @@ searched.
 |---|---|---|
 | Footprint | OpenStreetMap way/487856207 "Heritage Medical Research Building" | ODbL, (c) OpenStreetMap contributors |
 | Floor plans (`../refpack/plans/`, derived outline plots only) | `data/HMRB.json`, UCalgary wayfinding plans | (c) University of Calgary |
+
+Remodel: `view_only/vo_uc_hero.jpg` re-fetched from the same UCalgary URL (hero, 2020-06). The cmp against it
+is in `renders/view_only/` (gitignored; camera hand-placed, not a fit, and it does not match well).
