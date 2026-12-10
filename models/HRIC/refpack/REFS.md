@@ -106,7 +106,7 @@ No OSM entrance nodes exist for HRIC (`osm_doors.py HRIC` lists none; Overpass b
 
 | Id | Where | Look | Marks |
 |---|---|---|---|
-| N | N end, wall 5 (from (23.24, 47.52)), u 3.4..6.0, flush at grade | glass pair (0.8 m leaves) with side lights and transom, silver frame, no canopy, opener post | door [seen] hero (small glass door at the bottom of the N glass face, ~22 % from the E edge); leaf size, opener [inferred] |
+| N | N end, wall 5 (from (23.24, 47.52)), u 4.1..5.3, flush at grade | single glass leaf (0.95 m), thin silver frame, flush, no canopy, steps, rail or opener post | [seen hero uc_hero.jpg 2015-03-02, view-only]: single leaf, silver frame, flush, no canopy; u 4.1..5.3 and leaf width [inferred] (oblique, low res) |
 | W | W face colonnade, s ~ 50 (u 24.2..27.8 on wall 9), set 1.5 m back | glass pair with side lights and transom in the colonnade storefront | position and look [inferred] (colonnade [seen] hero) |
 | E | Atrium E wall, s ~ 40 | glass pair with side lights, transom, flat silver canopy on two columns, opener post | [inferred] (the atrium links to HMRB/HSC; no photo of the door) |
 

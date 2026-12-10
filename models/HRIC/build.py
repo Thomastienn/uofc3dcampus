@@ -172,10 +172,10 @@ def build():
     for w in wt:
         if cut_at(w, S_TIP):
             continue
-        tile(K, w, LOW, hole=(3.4, 6.0, 3.8) if w is w5 else None)
-    ak.entrance(K, w5, 3.4, 6.0, doors=2, leaf=0.8, head=2.4, top=3.8, recess=0.25, glass=CLEAR, frame=MUL,
-                opener=(6.4, 1.0))
-    ent["N"] = (w5, 4.7)
+        tile(K, w, LOW, hole=(4.1, 5.3, 3.8) if w is w5 else None)
+    # single leaf, thin silver frame, flush, no canopy/steps/opener post [seen hero uc_hero.jpg 2015-03-02, view-only]
+    ak.entrance(K, w5, 4.1, 5.3, doors=1, leaf=0.95, head=2.4, top=3.8, recess=0.05, glass=CLEAR, frame=MUL)
+    ent["N"] = (w5, 4.7)  # u [inferred]; door [seen hero]
     ak.parapet(K, tip, LOW, PARA, PANEL, PANEL, ROOFM)
 
     # --- main bar, nine upper bands
