@@ -5,9 +5,9 @@
     -114.1336557
   ],
   "height_m": 5.58,
-  "triangles": 2468,
-  "bytes": 61884,
-  "bytes_with_texture": 138642,
+  "triangles": 2440,
+  "bytes": 61044,
+  "bytes_with_texture": 137802,
   "draw_calls": 8,
   "materials": [
     "cf_cedar",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "CSSH_md.glb",
-      "triangles": 824,
-      "bytes": 35972,
-      "bytes_with_texture": 112730,
+      "triangles": 796,
+      "bytes": 34760,
+      "bytes_with_texture": 111518,
       "draw_calls": 8,
       "materials": [
         "cf_cedar",
@@ -39,9 +39,9 @@
     },
     "lo": {
       "file": "CSSH_lo.glb",
-      "triangles": 492,
-      "bytes": 20116,
-      "bytes_with_texture": 92048,
+      "triangles": 484,
+      "bytes": 19948,
+      "bytes_with_texture": 91880,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_board",
