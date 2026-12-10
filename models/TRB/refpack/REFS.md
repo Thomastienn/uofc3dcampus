@@ -46,14 +46,22 @@ weathered timber, rails with many balusters [seen sv 2026-07]. Saved view-only i
 
 ## Faces
 
-- North: five white-framed windows, door at the west end with a landing and stairs [seen].
-- East: two doors on a railed deck with stairs, two grey vent hoods [seen]. A railed ramp leaves
+- North: six white-framed windows in three pairs, 3 x 3 panes, white grid and sills, about 1.1 x 0.95 m,
+  centres x 6.4, 4.9, 1.6, 0.1, -2.9, -4.4 (about 1 m accuracy) [seen sv 2026-07 sv_N]. Stairs with dark
+  treads rise along the wall to the west end [seen sv 2026-07 sv_N_door]. The NW door leaf, frame and
+  landing are hidden by a tree: door at x -5.65 and its look [inferred, from 2023 notes]. Two small
+  low grilles at the wall foot not modelled. Wall: tan grooved board, dark brown roof band [seen].
+- East: two doors on a railed deck with stairs [seen]. Leaves and frames grey-khaki like the wall, thin dark
+  frame edge, one small white-framed lite centred in the upper third, no transom, no canopy [seen sv 2026-07
+  sv_E]. Siding vertical corrugated sheet, khaki, vertical joint trim at y about 4.3, lighter horizontal band
+  about 0.55 m above ground, dark downpipe at y about 2.7, one grey vent hood high at y 6-6.9 [seen sv 2026-07].
+  The old second hood (y -6) was not in frame: dropped [inferred absent]. Small wall boxes, room plate: left out. A railed ramp leaves
   the deck eastward [seen]; its length is approximate because trees hide its foot.
-- West: blank siding [seen].
+- West: blank siding [seen sv 2023-05, no longer resolves; the 2026 pano does not cover it].
 - South: not visible in any panorama. Blank [inferred]. The south-west landing and stairs are
   from the aerial view and the OSM outline; no door is added above them.
-- Roof edge: dark brown band 0.18 m, 0.08 m proud [seen]. Siding grooves every 1.22 m [seen].
-- Roof: flat white membrane, small vent [seen from above]; black unit near the north-east corner
+- Roof edge: dark brown band 0.3 m, 0.08 m proud [seen sv 2026-07]. North/south/west grooves every 1.22 m [inferred spacing]; east face ribs every 0.15 m [seen].
+- Roof: flat white membrane, small silver dome vent near (3, 7) [seen sv 2026-07 sv_N], other vent [seen from above]; black unit near the north-east corner
   [seen, position approximate].
 
 ## Left out
@@ -67,8 +75,8 @@ Yellow bin, parking sign, lamp post, trees.
 | Body | rectangle x -7.4..11.2, y -7.3..7.8 (OSM way without its three stair bumps) | [osm] |
 | Roof | 3.8 m above ground = z 3.0, flat | [lidar] |
 | Deck / floor | 0.8 m above ground | [seen] |
-| Windows (N) | 5 x 1.2-1.3 m, z 1.15-2.1; centres x 6.35, 2.95, 1.35, -2.0, -3.5; ~1 m accuracy | [seen] |
-| Vent hoods (E) | 0.9 x 0.7 m x 0.4 deep at y 5.95-6.85 (z 1.95-2.65); 0.8 x 0.45 x 0.3 at y -6.4..-5.6 | [seen] |
+| Windows (N) | 6 x 1.1 m in 3 pairs, z 1.15-2.1; centres x 6.4, 4.9, 1.6, 0.1, -2.9, -4.4; ~1 m accuracy | [seen sv 2026-07] |
+| Vent hood (E) | 0.9 x 0.7 m x 0.4 deep at y 5.95-6.85 (z 1.95-2.65) | [seen sv 2026-07] |
 | Roof unit | black/grey, x 9.1-9.8, y 5.1-5.8, 0.9 m, near NE corner | [seen from above, position approximate] |
 | Roof vent | 0.45 m square, 0.35 m, at (-2.2, -4.8) | [seen from above] |
 | Deck legs, rails | 0.12 m legs, 1.0 m rails, balusters every 0.45 m | [inferred] |
@@ -81,3 +89,14 @@ frames, glass_dark, roof_white, rooftop_mech.
 Render ent_* from TRB.blend with the ground plane moved to z = -0.82 (stairs sit below the default
 -0.02 ground). Committed: renders/overview.jpg, renders/ent_E_before_after.jpg (old model left, new
 right). View-only cmp with the 2026-07 pano: renders/view_only/ (not committed).
+
+## Still [inferred]
+
+NW door leaf/landing (tree hides it), exact window x on the north face, west and south faces
+(no coverage), the south-west deck and stairs, south end of the east face (second hood assumed
+absent), deck leg/rail details, groove spacing on N/S/W, roof unit positions.
+
+## View-only check (2026-07 pano)
+
+Camera `sv_E` in build.py (heading 270, vfov 80; position set by eye, about 5 m east of the face):
+renders/view_only/cmp_sv_E.jpg (not committed). Doors, joint, downpipe, hood, rail agree.
