@@ -12,10 +12,15 @@ stalls is OSM's capacity where every outline of the lot has one (basis "osm"). E
 trees OSM maps inside them (a tree row as a TREE_ROW_M wide island), over M2_PER_STALL, rounded to 10, and never fewer than the cars seen there (basis "estimate": a guess, shown as one).
 A parkade without a mapped capacity has none: its area says nothing of its floors.
 seen: the cars counted on an aerial photo (data/parking_seen.json, scripts/count_parked.py), where every outline of the lot was counted.
+photos: the same count on each of the City's photos (data/parking_seen_years/<year>.json and the 2026 one), as {year: cars}. The day each
+was flown over campus where known, and what kind of day it shows (WHEN), sit in the document's "photos", marked where that is a guess.
+summer: the median cars of the summer weekday photos since SUMMER_SINCE. No term figure is drawn from them: a lot's summer rank says
+little of its term rank (Lot 10, the biggest, is about 5% full on summer weekdays and 64% on the September 2026 one).
 """
 
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -29,11 +34,31 @@ from fetch_osm import overpass  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 SEEN = DATA / "parking_seen.json"
+YEARS = DATA / "parking_seen_years"
 # Gross lot area a stall takes, with its share of the aisles. Checked 2026-12-10 against the 28 surface lots within 3 km that OSM
 # maps with a capacity: 13 to 70 m2 a stall, median 30 (32 over the 13 lots of 20 stalls and up). So an estimate can be a third off.
 M2_PER_STALL = 30
 # OSM maps a lot's planted islands as natural=tree_row lines, no width; a guess at an island's width, in m
 TREE_ROW_M = 4
+# What each photo shows, by year: "term", "summer" (a weekday out of fall and winter term), "weekend", "holiday" or "closed" (COVID-19),
+# why, and whether that is a guess (the City lists several flight days and no record says which was over campus)
+WHEN = {
+    "2016": ("weekend", "Sunday 1 May", False),
+    "2017": ("summer", "Tuesday 30 May", False),
+    "2018": ("summer", "Tuesday 15 May", False),
+    "2019": ("summer", "Monday 27 May", False),
+    "2020": ("closed", "Thursday 28 May, campus closed by COVID-19", False),
+    "2021": ("closed", "Sunday 30 May, campus closed by COVID-19", False),
+    "2022": ("summer", "flown 11, 12 or 15 July or 1 August (Heritage Day); as many cars as a weekday", True),
+    "2023": ("summer", "flown 26 or 29 June, 14 August or 16 September (a Saturday); shadows far shorter than on the September 2026 photo, "
+                       "so a June or August weekday", True),
+    "2024": ("summer", "Thursday 29 August, before fall term", False),
+    "2025": ("holiday", "flown 1 July (Canada Day), 8 July or 12 August; a seventh of the cars of the summer weekdays before, and event tents "
+                        "on campus, so Canada Day", True),
+    "2026": ("term", "Wednesday to Friday 16-18 September, fall term", False),
+}
+# Summers before COVID-19 had about twice the cars (34-42% of the spaces on campus against 15-22% since): the typical summer is since then
+SUMMER_SINCE = "2022"
 # OSM names that differ from the university's by more than "University of Calgary Lot 09" does
 ALIASES = {"art parkade": "arts parkade", "macewan student centre parkade": "msc parkade"}
 OSM_CREDIT = {"what": "Car park outlines, stall counts and tags", "source": "OpenStreetMap contributors (ODbL)", "url": "https://www.openstreetmap.org/copyright"}
@@ -109,6 +134,14 @@ def kinds_of(name, manual):
     return out
 
 
+def summer_of(photos):
+    """{"cars": median, "years"} over a lot's {year: cars} of summer weekday photos since SUMMER_SINCE, or None without one."""
+    counts = [(y, c) for y, c in photos.items() if WHEN.get(y, ("",))[0] == "summer" and y >= SUMMER_SINCE]
+    if not counts:
+        return None
+    return {"cars": round(statistics.median(c for _, c in counts)), "years": [y for y, _ in counts]}
+
+
 def seen_of(osm, seen):
     """{"cars": n} counted in all of a lot's outlines, or None when one was not counted."""
     counts = [seen.get(e["id"]) for e in osm]
@@ -117,9 +150,30 @@ def seen_of(osm, seen):
     return {"cars": sum(len(c["cars"]) for c in counts)}
 
 
-def build(points, manual, elements, grounds, greens=Polygon(), seen=None):
+def years_credits(years):
+    """One credit for the yearly photos and one per source of their flight days, in place of one each a year."""
+    if not years:
+        return []
+    span = f"{years[0]['photo']['taken'][0][:4]}-{years[-1]['photo']['taken'][0][:4]}"
+    days = {c["source"]: c["url"] for d in years for c in d["credits"] if c["what"].startswith("Day")}
+    return [{"what": f"Aerial photos of {span} the parked cars were also counted on", "source": "The City of Calgary",
+             "url": "https://data.calgary.ca/"},
+            *({"what": "Days the photos were flown over campus", "source": k, "url": v} for k, v in days.items())]
+
+
+def photo_list(photos):
+    """What each count file's photo shows: year, flight days, the day over campus where known, and WHEN's kind of day, why and guess."""
+    out = []
+    for d in photos:
+        year = d["photo"]["taken"][0][:4]
+        when, why, guess = WHEN[year]
+        out.append({"year": year, "taken": d["photo"]["taken"], "day": d["photo"]["campus"], "when": when, "why": why, "guess": guess})
+    return out
+
+
+def build(points, manual, elements, grounds, greens=Polygon(), seen=None, photos=()):
     """points: Parking_Points features of data/map_layers.json; elements: OSM amenity=parking; grounds: the main campus (lon/lat);
-    greens: OSM grass and trees (world metres); seen: data/parking_seen.json's counts by OSM id."""
+    greens: OSM grass and trees (world metres); seen: data/parking_seen.json's counts by OSM id; photos: every count file, oldest first."""
     by_key = {}
     for e in elements:
         if e.get("tags", {}).get("name"):
@@ -129,9 +183,12 @@ def build(points, manual, elements, grounds, greens=Polygon(), seen=None):
         osm = [{"id": f"{e['type']}/{e['id']}", "tags": e["tags"], "area": round(shape(e).area), "green": round(shape(e).intersection(greens).area)}
                for e in by_key.get(key(name), [])]
         counted = seen_of(osm, seen or {})
+        shots = {d["photo"]["taken"][0][:4]: c["cars"] for d in photos if (c := seen_of(osm, d["lots"]))}
         (x, z), = to_world([[lat, lon]])
         return {"name": name, "label": manual["names"].get(name), "at": at, "x": round(float(x), 1), "z": round(float(z), 1), "lat": lat, "lon": lon,
-                "kinds": kinds_of(name, manual), "stalls": stalls(osm, counted["cars"] if counted else 0), "seen": counted, "attrs": attrs, "osm": osm}
+                "kinds": kinds_of(name, manual), "stalls": stalls(osm, counted["cars"] if counted else 0), "seen": counted,
+                "photos": shots, "summer": summer_of(shots),
+                "attrs": attrs, "osm": osm}
 
     lots = [lot(f["attrs"]["NAME"], "ucalgary", f["lat"], f["lon"], f["attrs"]) for f in points
             if f["attrs"].get("NAME") and grounds.contains(Point(f["lon"], f["lat"]))]
@@ -154,12 +211,14 @@ def main():
     parks = [e for e in elements[1:] if e.get("tags", {}).get("amenity") == "parking"]
     greens = unary_union([green(e) for e in elements[1:] if e.get("tags", {}).get("amenity") != "parking"])
     seen_doc = json.loads(SEEN.read_text()) if SEEN.exists() else {"lots": {}, "credits": []}
-    lots = build(points["features"], manual, parks, grounds, greens, seen_doc["lots"])
+    years = [json.loads(f.read_text()) for f in sorted(YEARS.glob("*.json"))]
+    photos = years + ([seen_doc] if SEEN.exists() else [])
+    lots = build(points["features"], manual, parks, grounds, greens, seen_doc["lots"], photos)
     credits = [c for c in layers["credits"] if c["url"] == points["source"]] + [
         {"what": f"Car park kinds, payment and {manual['ratesYear']} rates, read {manual['checked']}", "source": "University of Calgary Parking Services", "url": manual["sources"]["find"]},
-        OSM_CREDIT, *seen_doc["credits"]]
+        OSM_CREDIT, *seen_doc["credits"], *years_credits(years)]
     doc = {"formatVersion": 1, "checked": manual["checked"], "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
-           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "lots": lots}
+           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "lots": lots}
     (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     for l in lots:
         s = l["stalls"]

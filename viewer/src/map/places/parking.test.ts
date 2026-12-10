@@ -50,4 +50,5 @@ test("a lot's fullness is the cars seen over its spaces, in words a driver reads
   assert.deepEqual([seen(120, 100)!.share, seen(70, 100)!.say, seen(40, 100)!.say, seen(39, 100)!.say], [1, "Mostly full", "Some room", "Plenty of room"]);
   assert.equal(fullness(lot("a", [], { seen: { cars: 9 } })), null); // a parkade: no space count to measure against
   assert.equal(fullness(lot("a", [], { stalls: { n: 9, basis: "osm" } })), null);
+  assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room" }); // another photo's count
 });

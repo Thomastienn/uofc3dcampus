@@ -95,3 +95,19 @@ def test_green_takes_a_tree_row_as_a_strip_and_a_lone_tree_as_nothing():
     assert abs(fp.green(row).area - 100 * fp.TREE_ROW_M) < 5
     assert abs(fp.green(way(1, "grass", 30, natural="scrub")).area - 900) < 20
     assert fp.green({"type": "node", "tags": {"natural": "tree"}, "lat": LAT, "lon": LON}).area == 0
+
+
+def test_summer_is_the_median_of_summer_weekdays_since_covid():
+    shots = {"2016": 900, "2019": 500, "2022": 10, "2023": 30, "2024": 20, "2025": 1, "2026": 99}
+    assert fp.summer_of(shots) == {"cars": 20, "years": ["2022", "2023", "2024"]}  # not the Sunday, the pre-COVID summer, Canada Day nor term
+    assert fp.summer_of({"2026": 5}) is None
+
+
+def test_build_keeps_each_photos_count_and_what_day_it_shows():
+    def doc(year, cars):
+        return {"photo": {"taken": [f"{year}-07-01"], "campus": None}, "lots": {"way/1": {"cars": [[0, 0]] * cars}}, "credits": []}
+    photos = [doc("2023", 40), doc("2024", 60), doc("2026", 100)]
+    lot9, = fp.build([point("Lot 9")], MANUAL, [way(1, "University of Calgary Lot 09", 60)], GROUNDS, seen=photos[-1]["lots"], photos=photos)
+    assert lot9["photos"] == {"2023": 40, "2024": 60, "2026": 100}
+    assert lot9["summer"] == {"cars": 50, "years": ["2023", "2024"]} and lot9["seen"] == {"cars": 100}
+    assert [(p["year"], p["when"], p["guess"]) for p in fp.photo_list(photos)] == [("2023", "summer", True), ("2024", "summer", False), ("2026", "term", False)]

@@ -1,12 +1,14 @@
 // How full a lot was on one aerial photo (data/parking_seen.json, scripts/count_parked.py): a verdict in words, the count,
 // and the lot drawn from above, north up, with every car the counter found where it stood. One day's look, said as such.
+// Under it, how full the lot gets on a summer weekday and a bar for each year's photo (all but 2026 flown May to August).
 import { StackItem } from "@astryxdesign/core/Stack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
-import { useEffect, useState } from "react";
-import { fullness, lotName, type Lot } from "./parking";
+import { useEffect, useState, type CSSProperties } from "react";
+import { fullness, lotName, type Lot, type Photo } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
 interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
@@ -36,26 +38,66 @@ function Drawing({ lot, seen }: { lot: Lot; seen: Seen }) {
   );
 }
 
-/** The fullness fact of a picked lot; nothing for a lot the photo's count does not cover. */
-export function LotSeen({ lot }: { lot: Lot }) {
+const pct = (share: number) => `${Math.round(share * 100)}%`;
+const DAY: Record<Photo["when"], string> = { term: "fall term weekday", summer: "summer weekday", weekend: "weekend", holiday: "holiday", closed: "COVID-19 closure" };
+
+/** One bar per year's photo, filled as full as the lot was on it; data-when colours it by the kind of day. */
+function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
+  const shots = photos.filter((p) => lot.photos?.[p.year] != null);
+  if (shots.length < 2) return null;
+  return (
+    <VStack gap={1}>
+      <ol className="lot-years">
+        {shots.map((p) => {
+          const cars = lot.photos![p.year];
+          const share = fullness(lot, cars)!.share;
+          const say = `${p.year}, ${DAY[p.when]}${p.guess ? " (likely)" : ""}: ${cars.toLocaleString("en-CA")} ${cars === 1 ? "car" : "cars"}, ${pct(share)} full`;
+          return (
+            <li key={p.year} className="lot-years-year" data-when={p.when} title={`${say}. ${p.why}`}>
+              <span className="lot-years-bar" style={{ "--share": share } as CSSProperties} aria-hidden />
+              <span aria-hidden>{`’${p.year.slice(2)}`}</span>
+              <VisuallyHidden>{say}</VisuallyHidden>
+            </li>
+          );
+        })}
+      </ol>
+      <Text type="supporting">
+        <span className="lot-years-key" data-when="term" /> Fall term <span className="lot-years-key" data-when="summer" /> Summer weekday{" "}
+        <span className="lot-years-key" data-when="weekend" /> Weekend, holiday or COVID-19 closure
+      </Text>
+    </VStack>
+  );
+}
+
+/** The fullness fact of a picked lot; nothing for a lot the photo's count does not cover. photos: Parking.photos. */
+export function LotSeen({ lot, photos = [] }: { lot: Lot; photos?: Photo[] }) {
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => void loadSeen().then(setSeen), []);
   const f = fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;
+  const summer = lot.summer && fullness(lot, lot.summer.cars);
+  const yrs = lot.summer?.years ?? [];
   return (
     <HStack gap={2} vAlign="start">
       <Gauge size={16} aria-hidden className="ui-fact-icon" />
       <StackItem size="fill">
         <VStack gap={2}>
           <VStack gap={0}>
-            <Text weight="semibold">{`${f.say} around midday`}</Text>
+            <Text weight="semibold">{`${f.say} at midday in fall term`}</Text>
             <Text color="secondary" hasTabularNumbers>
               {`${lot.seen.cars.toLocaleString("en-CA")} ${lot.seen.cars === 1 ? "car" : "cars"} parked, ${f.share >= 0.99 ? "nearly every space taken"
-                : `${lot.stalls.basis === "estimate" ? "about " : ""}${Math.round(f.share * 100)}% of the spaces`}`}
+                : `${lot.stalls.basis === "estimate" ? "about " : ""}${pct(f.share)} of the spaces`}`}
             </Text>
           </VStack>
           {seen && <Drawing lot={lot} seen={seen} />}
-          <Text type="supporting">Each mark is a car counted on a city aerial photo of a weekday in mid-September 2026. One day’s look, not a live count.</Text>
+          {summer && (
+            <VStack gap={0}>
+              <Text weight="semibold">{`${summer.say} on summer weekdays`}</Text>
+              <Text color="secondary" hasTabularNumbers>{`About ${pct(summer.share)} of the spaces on the ${yrs[0]}–${yrs.at(-1)} photos`}</Text>
+            </VStack>
+          )}
+          <Years lot={lot} photos={photos} />
+          <Text type="supporting">Cars counted on city aerial photos, one a year. The drawing is a weekday in mid-September 2026, the only photo taken during classes. Not a live count.</Text>
         </VStack>
       </StackItem>
     </HStack>
