@@ -73,7 +73,8 @@ export interface UIState {
   prefs: Prefs;
   /** Walking pace for the minutes shown. */
   pace: Pace;
-  walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number } | null;
+  /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
+  walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
   /** Map seen from straight above (camera/topDown.ts, saved across reloads); false: tilted 3D. */
   topDown: boolean;

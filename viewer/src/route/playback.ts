@@ -84,7 +84,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   function startWalk(nodes: NavNode[], meters: number) {
     const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
-    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters } });
+    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters, live: false } });
     mini.view("map");
     scene.add(marker);
     setPlaying(false);

@@ -1,4 +1,4 @@
-// The route on screen, top to bottom: summary, other routes, preview (one button that opens the player), route options.
+// The route on screen, top to bottom: summary, view and preview (or where GPS has you), other routes, stops, route options.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -138,34 +138,34 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
 /** The route ahead is wrong, blocked or unsafe: a new route around the next stretch. Ghost, beside what it applies to. */
 const avoidBtn = <Button size={size} label="Avoid ahead" variant="ghost" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />;
 
-/** One "Preview route" button until used; then the player (play, scrub, speed), where it is, and the camera view. */
+/** The camera view (always there, so GPS navigation can use Follow and Walk too), and the preview: one "Preview route" button
+ *  until used, then the player (play, scrub, speed). While GPS has the walker (`live`), where you are shows instead of the player. */
 function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
   const [opened, setOpened] = useState(false);
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
-  if (!opened && !w.playing && w.s === 0 && w.view === "map")
-    return (
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill">
-          <Button size={size} label="Preview route" variant="primary" width="100%" icon={<Play size={16} />}
-            onClick={() => (setOpened(true), actions.setPlaying(true))} />
-        </StackItem>
-        {avoidBtn}
-      </HStack>
-    );
+  const player = w.playing || (!w.live && (opened || w.s !== 0));
+  const preview = <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />}
+    onClick={() => (setOpened(true), actions.setPlaying(true))} />;
   return (
     <VStack gap={2}>
+      {player && (
+        <HStack gap={2} vAlign="center">
+          <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
+            icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
+          <StackItem size="fill">
+            <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
+              value={w.s} onChange={(v: number) => actions.scrub(v)} />
+          </StackItem>
+          <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
+        </HStack>
+      )}
       <HStack gap={2} vAlign="center">
-        <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
-          icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
         <StackItem size="fill">
-          <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
-            value={w.s} onChange={(v: number) => actions.scrub(v)} />
+          {player || w.live
+            ? <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
+            : preview}
         </StackItem>
-        <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
-      </HStack>
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill"><Text color="secondary" hasTabularNumbers>{`${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text></StackItem>
-        {avoidBtn}
+        {(player || !w.live) && avoidBtn}
       </HStack>
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
@@ -173,6 +173,7 @@ function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
         <SegmentedControlItem value="walk" label="Walk" icon={<Footprints size={16} />} />
       </SegmentedControl>
       {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
+      {w.live && !player && <HStack gap={2} vAlign="center"><StackItem size="fill">{preview}</StackItem>{avoidBtn}</HStack>}
     </VStack>
   );
 }

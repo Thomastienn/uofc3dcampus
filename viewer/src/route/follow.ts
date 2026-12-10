@@ -90,6 +90,8 @@ export function gpsFollow(h: FollowHooks) {
     s = hit;
     offSince = 0;
     h.scrub(s);
+    const u = ui.get().walk;
+    if (u && !u.live) ui.set({ walk: { ...u, live: true } });
     h.pin(new THREE.Vector3(...w.track.at(s).p));
   });
 
