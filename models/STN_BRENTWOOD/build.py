@@ -147,6 +147,24 @@ def granite(K, w, z1):
         w.quad(K, "lo", GRAN, 0, w.L, Z_PLAT, z1)
 
 
+def hall_doors(K, w, base, z_aisle):
+    """Hall A NW end (the platform end) [OSM: six entrance nodes along it, u 26.0-26.4, v -3.4..3.8; the
+    layout is inferred]: a sliding pair in the middle (nodes at v -0.6..1.1) and a single door each side
+    (v -3.4, 3.8). Glass and teal frames as the hall [inferred]; no photo shows this end."""
+    top = base + 2.4                                    # = the hall's first transom line
+    holes = [(0.3, 1.5, 1), (3.0, 5.5, 2), (7.1, 8.3, 1)]     # wall-local u (u = 4.5 - v), leaves
+    edges = [0.0] + [x for h in holes for x in h[:2]] + [w.L]
+    for a, b in zip(edges[::2], edges[1::2]):
+        if b - a > 0.01:
+            with K.tinted(GRANITE):
+                w.quad(K, "lo", GRAN, a, b, Z_PLAT, base)
+            glazed(K, w, base, z_aisle, [top], u0=a, u1=b)
+    for a, b, n in holes:
+        glazed(K, w, top, z_aisle, u0=a, u1=b)
+        ak.entrance(K, w, a, b, z=Z_PLAT, doors=n, leaf=0.95, head=Z_PLAT + 2.4, top=top, recess=0.25, glass=GLASS,
+                    frame=(METAL, TEAL), wall=(METAL, TEAL), stone=CONC)
+
+
 def hip(K, s0, s1, t0, t1, ze, zr, ins0, ins1, axis, end=None, end_tint=(1, 1, 1), ends=(True, True), tag="lo"):
     """Teal glass hip roof over s0..s1 x t0..t1, ridge along s (axis 'u' or 'v') at mid t, ze -> zr;
     ins0/ins1 = ridge inset at the s ends (0 = vertical gable end in `end`, skipped if not in ends)."""
@@ -295,6 +313,9 @@ def station(K):
     z_aisle, z_clere, z_top, vi = Z_PLAT + 4.3, Z_PLAT + 5.8, Z_PLAT + 8.4, 2.5
     wa = ak.walls(rect(U_A, U_T, V_S, V_N))
     for i in (0, 2, 3):                             # SE side butts block T
+        if i == 3:
+            hall_doors(K, wa[i], base, z_aisle)
+            continue
         granite(K, wa[i], base)
         glazed(K, wa[i], base, z_aisle, [base + 2.4])
     o = [(U_A, V_S), (U_T, V_S), (U_T, V_N), (U_A, V_N)]
@@ -332,12 +353,19 @@ def station(K):
         uc, k = at(55.0), at(56.0)
         y0, y1 = sorted((at(U_B0), k))
         g0, g1 = sorted((k, at(U_B1)))
+        ha, hb = sorted((at(53.8), at(56.0)))       # door hole beside the yellow/glass seam at u 56
+        zt = zd + 3.0
         with K.tinted(YELLOW):
-            w.quad(K, "lo", METAL, y0, y1, zd, z_eave_b)
+            for a, b, z0 in ((y0, ha, zd), (hb, y1, zd), (ha, hb, zt)):
+                w.quad(K, "lo", METAL, a, b, z0, z_eave_b)
         glazed(K, w, zd, z_eave_b, u0=g0, u1=g1)
-        with K.tinted((0.6, 0.42, 0.38)):           # granite door portal
-            w.box(K, "md", GRAN, uc - 1.6, uc + 1.6, DECK + 0.01, DECK + 3.3, 0, 0.15)
-        w.quad(K, "md", DARK, uc - 0.9, uc + 0.9, DECK + 0.01, DECK + 2.4, 0.16)
+        # bridge entrance [OSM entrance nodes layer 1 at u 55.0 on both faces; seen 2006 photo: granite
+        # portal and glazed doors; leaves, frame and transom inferred]
+        ak.entrance(K, w, ha, hb, z=zd, doors=2, leaf=0.95, head=zd + 2.4, top=zt, recess=0.3, glass=DARK,
+                    frame=(METAL, TEAL), wall=(GRAN, GRANITE), stone=(GRAN, GRANITE))
+        with K.tinted(GRANITE):                      # granite portal round the opening
+            for a, b, z0, z1 in ((ha - 0.35, ha, zd, zt), (hb, hb + 0.35, zd, zt), (ha - 0.35, hb + 0.35, zt, zt + 0.35)):
+                w.box(K, "md", GRAN, a, b, z0, z1, 0, 0.15)
     hip(K, V_S, V_N, U_B0, U_B1, z_eave_b, z_apex, 0, 0, "v", end=METAL, end_tint=YELLOW)
     # elevator shaft through the hall roof (OSM way/1459372749), louvred top
     with K.tinted((0.8, 0.85, 0.85)):
@@ -405,7 +433,10 @@ def bridges(K):
     with K.tinted((0.85, 0.85, 0.85)):                                       # link to the elevator
         box(K, "lo", CONC, BR_U1, 59.6, -53.4, -51.4, DECK - DECK_T, DECK, bottom=CONC, skip=(1, 3))
     K.poly("lo", PAVE, rect(BR_U1, 59.6, -53.4, -51.4), DECK)
-    for w in ak.walls(rect(59.6, 64.6, -54.6, -50.2)):                       # elevator node/2754981751
+    for i, w in enumerate(ak.walls(rect(59.6, 64.6, -54.6, -50.2))):          # elevator node/2754981751
+        if i == 3:                                   # NW face: street-level lift door [OSM entrance node
+            lift_door(K, w)                          # 1.2 m off the face at v -51.5; door inferred]
+            continue
         w.quad(K, "lo", CONC, 0, w.L, Z_FOUND, Z_PLAT)
         glazed(K, w, Z_PLAT, 10.5, [DECK])
     hip(K, 59.6, 64.6, -54.6, -50.2, 10.5, 11.9, 2.2, 2.2, "u")               # City 3D roof 12.42 m
@@ -437,6 +468,30 @@ def build():
     bridges(K)
     check_envelope(K)
     return K
+
+
+def lift_door(K, w):
+    """Bus-loop elevator tower NW face: one lift door at street level (z -0.5), beside the deck link."""
+    a, b, z = 1.7, 2.9, Z_RAIL + 0.02
+    top = z + 2.7
+    for u0, u1 in ((0, a), (b, w.L)):
+        w.quad(K, "lo", CONC, u0, u1, Z_FOUND, Z_PLAT)
+        glazed(K, w, Z_PLAT, 10.5, [DECK], u0=u0, u1=u1)
+    w.quad(K, "lo", CONC, a, b, Z_FOUND, z)
+    glazed(K, w, top, 10.5, [DECK], u0=a, u1=b)
+    ak.entrance(K, w, a, b, z=z, doors=1, leaf=1.0, head=z + 2.4, top=top, recess=0.3, glass=GLASS,
+                frame=(METAL, TEAL), wall=(METAL, TEAL), stone=CONC)
+
+
+_BW = ak.walls(rect(51.3, 58.7, V_S, V_N))          # block B walls: 0 SW face, 2 NE face
+_WA = ak.walls(rect(26.2, 42.0, V_S, V_N))          # hall A: 3 = NW end
+_WT = ak.walls(rect(59.6, 64.6, -54.6, -50.2))      # lift tower: 3 = NW face
+CAMERAS |= {
+    "ent_bridge_SW": (((*_BW[0].p(3.7, 9.0, 0)[:2], 8.4), (*_BW[0].p(3.7, 0, 0)[:2], 8.0), 24.0), (1024, 640)),
+    "ent_bridge_NE": (((*_BW[2].p(3.7, 9.0, 0)[:2], 8.4), (*_BW[2].p(3.7, 0, 0)[:2], 8.0), 24.0), (1024, 640)),
+    "ent_hall": (((*_WA[3].p(4.5, 10.0, 0)[:2], 1.2), (*_WA[3].p(4.5, 0, 0)[:2], 1.5), 28.0), (1024, 640)),
+    "ent_lift": (((*_WT[3].p(2.3, 8.0, 0)[:2], 1.2), (*_WT[3].p(2.3, 0, 0)[:2], 1.2), 26.0), (1024, 640)),
+}
 
 
 def street_ground():

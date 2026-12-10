@@ -70,3 +70,15 @@ above rail, models/_transit/SOURCES.md); foundations -1.0.
 - Benches: four on the open platform south of the headhouse [inferred positions].
 - Not modelled: tracks, catenary, lamp posts, small platform wind screens, help points, the
   traction substation (way/1329935729), roads, trains.
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes within ~30 m (data/osm_paths.json), projected to (s, v); no committable eye-level photo.
+
+| Where | OSM node(s) | Position | Look |
+|---|---|---|---|
+| Upper storey (concourse) N face, bridge level z 5.6, two pairs | entrance=yes, layer 1, at s -7.5, v -2.1 and v 2.8 (bridge-deck nodes meet the headhouse here) | [seen] nodes | glazed pairs with transom, silver frames [inferred] |
+| South wing S end, platform level | entrance=yes, s 32.5, v 0.2 (0.7 m off the wall) | [seen] node | one glazed pair with transom [inferred] |
+
+Cameras: renders/ent_N (from the bridge deck side), ent_S (from the platform; the shelter blocks a view
+from further south). No before/after photo cmp: no committable photo of the doors exists.

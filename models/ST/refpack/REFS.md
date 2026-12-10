@@ -72,3 +72,19 @@ on the 01 plan is the BI skybridge (modelled as `BR_BI_ST`, not here).
 - Lobe roofs are one plane; the real roofs are faceted (ridge lines in sat and drone).
 - Rounded parapet corners and curved upstands are drawn as straight segments.
 - Second pyramid skylight seen in the drone near MS not placed.
+
+## Entrances (ak.entrance)
+
+Source: OSM entrance nodes (data/osm_paths.json) within ~30 m of the footprint; no eye-level photo of
+any ST door exists. Cameras: renders/ent_N, ent_link, ent_E, ent_S (ent_N, ent_E, ent_S need the
+render ground lowered: `MK_GROUND=-3.5 MK_CAMS=ent_N,ent_E,ent_S`).
+
+| Where | OSM tags | Position | Look |
+|---|---|---|---|
+| N-wing theatre N face, in the full-height slot (u 0.85-1.95 from (-8.67, 39.72)), grade z -3.4 | entrance=yes, door=hinged, level 0 | [seen] node sits on the slot [SV] | [inferred]: one glazed leaf and transom glazing up the slot, bronze frame (was a fixed window) |
+| Glazed MS link, W end (z -0.3) | entrance=yes (node 3 m N of the wall, at the MS end) | [inferred] | [inferred]: glazed pair with transom in the link's curtain wall, bronze frame |
+| E podium, 1.4 m facet at (20.4, -13.2), grade -3.2 | entrance=yes, door=double, level 0 | [seen] node on the facet vertex; facet chosen [inferred] | [inferred]: one glazed leaf (the facet is too narrow for a pair) |
+| S box, 1.5 m facet at (7.2, -32.0), grade -3.0 | entrance=yes, access=permissive, level 0 | [seen] node on the facet vertex; facet chosen [inferred] | [inferred]: one glazed leaf |
+
+Skipped: node (16.4, -29.5) access=private, node (-28.1, -47.9) (outside the building), service
+trapdoor node.

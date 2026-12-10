@@ -279,6 +279,24 @@ def platform(K):
     return s1
 
 
+def loc(w, s, v):
+    """Wall-local u of the model point P(s, v)."""
+    return float(np.dot(np.array(P(s, v)) - np.array(w.a), np.array(w.t)))
+
+
+def south_door(K, w):
+    """South end of the brick wing [OSM entrance node at s 32.5, v 0.2, 0.7 m off the wall; door inferred]:
+    one glazed pair under a transom, white frame."""
+    c = loc(w, 31.8, VC + 0.1)
+    a, b = c - 1.1, c + 1.1
+    top = PLAT + 2.6
+    w.quad(K, "lo", BRICK, 0, a, PLAT, 3.3)
+    w.quad(K, "lo", BRICK, b, w.L, PLAT, 3.3)
+    w.quad(K, "lo", BRICK, a, b, top, 3.3)
+    ak.entrance(K, w, a, b, z=PLAT, doors=2, leaf=0.95, head=PLAT + 2.2, top=top, recess=0.2, glass=GLASS,
+                frame=MUL, wall=BRICK, stone=CONC)
+
+
 def headhouse(K):
     """University station building (way/197609299): two-storey headhouse on the north 22 m of the
     island (upper storey = bridge-level concourse), single-storey brick wing to the south."""
@@ -291,19 +309,34 @@ def headhouse(K):
         for side, w in rect(s0, s1, VC - half, VC + half)[1].items():
             if side in "ew":
                 ak.punched(K, w, PLAT, 3.3, BRICK, win(w), GLASS, depth=0.12, sill=CONC)
+            elif side == "s" and half == 2.6:
+                south_door(K, w)
             elif side != skip:
                 w.quad(K, "lo", BRICK, 0, w.L, PLAT, 3.3)
     hip(K, sMid, sS, VC - 3.7, VC + 3.7, 3.3, 1.6, hip_s0=False)
     # upper storey: white band, blue siding, glazing from deck level (frames md, mullions hi), white band
     ring, ws = rect(sN + 0.3, sMid, VC - 3.9, VC + 3.9)
     z0, z1 = DECK + 0.1, ZE - 0.4
-    for w in ws.values():
+    for side, w in ws.items():
+        holes = []
+        if side == "n":     # bridge entrances [OSM nodes layer 1 at v -2.1 and 2.8 on this face; look inferred]
+            holes = sorted((loc(w, sN + 0.3, v) - 1.0, loc(w, sN + 0.3, v) + 1.0) for v in (-2.1, 2.8))
         w.quad(K, "lo", WHITE, 0, w.L, 3.3, 3.8)
+        edges = [0.0] + [x for h in holes for x in h] + [w.L]
+        runs = list(zip(edges[::2], edges[1::2]))
         with K.tinted(BLUE):
-            w.quad(K, "lo", BLUE_M, 0, w.L, 3.8, z0)
-        ak.curtain(K, w, z0, z1, GLASS, MUL, mullion=w.L)
-        ak.piers(K, w, [u for u, _ in ak.spaced(w.L, 0.0, 1.5, 0.7)], 0.05, z0 + 0.06, z1 - 0.06, 0.08, MUL, tag="hi")
+            for a, b in runs:
+                w.quad(K, "lo", BLUE_M, a, b, 3.8, z0)
+            for a, b in holes:
+                w.quad(K, "lo", BLUE_M, a, b, 3.8, DECK)
+        for a, b in runs:
+            ak.curtain(K, w, z0, z1, GLASS, MUL, a, b, mullion=b - a)
+        ak.piers(K, w, [u for u, _ in ak.spaced(w.L, 0.0, 1.5, 0.7) if not any(a - 0.1 < u < b + 0.1 for a, b in holes)],
+                 0.05, z0 + 0.06, z1 - 0.06, 0.08, MUL, tag="hi")
         w.quad(K, "lo", WHITE, 0, w.L, z1, ZE)
+        for a, b in holes:
+            ak.entrance(K, w, a, b, z=DECK, doors=2, leaf=0.9, head=z1 - 0.4, top=z1, recess=0.25, glass=GLASS,
+                        frame=MUL, wall=WHITE, stone=CONC)
     K.poly("lo", WHITE, ring, 3.3, up=False)       # soffit of the overhang
     hip(K, sN - 0.4, sMid + 0.7, VC - 5.0, VC + 5.0, ZE, 2.3)
     # west cross gable with the arched window [seen, ref2], a third of the way from the north end
@@ -435,6 +468,10 @@ def check_envelope(K):
 CAMERAS = {
     "walk_sw": (((-60.0, -45.0, 1.2), (0.0, -5.0, 4.0), 24.0), (960, 540)),
     "map_ne": (((150.0, 120.0, 110.0), (0.0, -10.0, 0.0), 35.0), (960, 640)),
+}
+CAMERAS |= {
+    "ent_N": (((*P(-7.2 - 9.0, 0.4), DECK + 1.7), (*P(-7.2, 0.4), DECK + 1.5), 26.0), (1024, 640)),
+    "ent_S": (((*P(36.3, VC + 2.0), PLAT + 1.7), (*P(31.8, VC + 0.1), PLAT + 1.5), 26.0), (1024, 640)),
 }
 VIEWS = {   # cameras matched by eye to view-only photos: renders/view_only/, only with MK_CAMS
     "ref1_bridge_s": (((-16.0, -0.6, DECK + 1.6), (20.3, -35.0, DECK + 7.7), 28.0), (1280, 853)),
