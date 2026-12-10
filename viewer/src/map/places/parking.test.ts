@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fullness, kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { dayKind, fullness, kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "./poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -51,4 +51,21 @@ test("a lot's fullness is the cars seen over its spaces, in words a driver reads
   assert.equal(fullness(lot("a", [], { seen: { cars: 9 } })), null); // a parkade: no space count to measure against
   assert.equal(fullness(lot("a", [], { stalls: { n: 9, basis: "osm" } })), null);
   assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room" }); // another photo's count
+});
+
+test("a date's kind of day: classes, exams, spring and summer term, weekends and the closure between terms", () => {
+  const terms = [
+    { name: "Summer 2026", start: "2026-06-29", end: "2026-08-23", classes: ["2026-06-29", "2026-08-12"] as [string, string] },
+    { name: "Fall 2026", start: "2026-08-24", end: "2026-12-24", classes: ["2026-09-01", "2026-12-04"] as [string, string] },
+    { name: "Winter 2027", start: "2027-01-04", end: "2027-04-30", classes: ["2027-01-11", "2027-04-13"] as [string, string] },
+  ];
+  assert.equal(dayKind(terms, "2026-09-16", 3), "term");
+  assert.equal(dayKind(terms, "2027-02-03", 3), "term"); // winter classes: no photo of one, but a class day
+  assert.equal(dayKind(terms, "2026-12-10", 4), "exams");
+  assert.equal(dayKind(terms, "2026-08-26", 3), "exams"); // block week
+  assert.equal(dayKind(terms, "2026-07-15", 3), "summer");
+  assert.equal(dayKind(terms, "2026-09-19", 6), "off");
+  assert.equal(dayKind(terms, "2026-12-29", 2), "off"); // winter closure
+  assert.equal(dayKind(terms, "2027-05-04", 2), null);
+  assert.equal(dayKind([], "2026-09-16", 3), null);
 });

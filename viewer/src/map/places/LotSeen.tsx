@@ -1,6 +1,6 @@
-// How full a lot was on the aerial photos (data/parking_seen.json, scripts/count_parked.py): a verdict in words, a bar
-// for fall term (the 2026 photo) and one for summer weekdays, and the lot drawn from above, north up, with every car the
-// counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August), shown in Details.
+// How full a lot likely is today at midday (Lot.expect, from every aerial photo, for today's kind of day): a verdict in
+// words and a bar, and the lot drawn from above as on the 2026 photo (data/parking_seen.json, scripts/count_parked.py),
+// north up, with every car the counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August), shown in Details.
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -9,7 +9,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { fullness, lotName, type Lot, type Photo } from "./parking";
+import { campusClock } from "../../campus/facts/hours";
+import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
 interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
@@ -76,23 +77,26 @@ const Full = ({ label, share }: { label: string; share: number }) => (
   <ProgressBar label={label} value={Math.round(share * 100)} hasValueLabel variant="neutral" />
 );
 
-/** The fullness fact of a picked lot; nothing for a lot the photo's count does not cover. */
-export function LotSeen({ lot }: { lot: Lot }) {
+const TODAY: Record<DayKind, string> = { term: "a class day", exams: "an exam day", summer: "a summer term day", off: "a weekend or holiday" };
+
+/** The fullness fact of a picked lot: likely today where its expect and the terms say, else as on the 2026 photo; nothing for a
+ *  lot the photo's count does not cover. */
+export function LotSeen({ lot, terms }: { lot: Lot; terms: Term[] }) {
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => void loadSeen().then(setSeen), []);
-  const f = fullness(lot);
+  const kind = dayKind(terms, new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date()), campusClock().day);
+  const likely = kind ? lot.expect?.[kind] : undefined;
+  const f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;
-  const summer = lot.summer && fullness(lot, lot.summer.cars);
   return (
     <HStack gap={2} vAlign="start">
       <Gauge size={16} aria-hidden className="ui-fact-icon" />
       <StackItem size="fill">
         <VStack gap={2}>
           <Text weight="semibold">{`${f.say} at midday`}</Text>
-          <Full label="Fall term" share={f.share} />
-          {summer && <Full label="Summer weekdays" share={summer.share} />}
+          <Full label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, 2026"} share={f.share} />
           {seen && <Drawing lot={lot} seen={seen} />}
-          <Text type="supporting">Aerial photo, September 2026. Not live.</Text>
+          <Text type="supporting">{likely != null ? `A guess from ${Object.keys(lot.photos ?? {}).length} years of aerial photos. Not live. Drawing: September 2026.` : "Aerial photo, September 2026. Not live."}</Text>
         </VStack>
       </StackItem>
     </HStack>

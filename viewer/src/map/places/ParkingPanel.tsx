@@ -112,7 +112,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
-      <LotSeen lot={lot} />
+      <LotSeen lot={lot} terms={p.terms ?? []} />
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>
