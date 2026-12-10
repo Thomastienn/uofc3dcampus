@@ -55,7 +55,7 @@ P_NE = [-19.1, -8.5, -4.9, 4.2, 7.9, 19.1]
 P_SW = [-19.1, -7.9, -4.3, 4.7, 8.4, 19.1]
 TOWER = [(28.8, 27.8), (28.2, 30.08), (28.8, 32.36), (36.25, 32.36), (36.9, 30.08), (36.25, 27.8)]  # [plan P1]
 
-WALL_T = (0.90, 0.86, 0.82)      # beige, slightly pink concrete [drone, Street View]
+WALL_T = (0.88, 0.85, 0.78)      # warm beige/cream concrete [seen sv Jun-Jul 2026; was slightly pink]
 PH_T = (0.95, 0.93, 0.72)        # olive-brown penthouse cladding [drone]
 
 
@@ -100,7 +100,7 @@ def build():
     # SE B1 row only on the downhill SW half (grade rises 3 m to the E corner) [lidar]
     se = [(s + AR, e + AR) for s, e in bays(-tw, tw, P_LONG)]
     # SE B1 entrance [OSM node a -23.9, plan frame; level 0]: replaces the B1 window of the first bay
-    # (u 6.45..12.1), floor at the local grade -2.8 [lidar, interpolated]; look [inferred]
+    # (u 6.45..12.1), floor at the local grade -2.8 [lidar, interpolated]; look [seen sv Jun 2026]: recessed dark glazed door, spandrel overhang, no step
     h0, h1, zf = se[0][0], se[0][1], -2.8
     facade(K, w[0], se, ROWS, u0=AR - tw, u1=AR + tw, z0=0.0)
     b1 = [(s, e, *B1ROW) for s, e in se[1:] if s < AR + 5]
@@ -109,6 +109,9 @@ def build():
     facade(K, w[0], [], [], u0=h0, u1=h1, z1=zf)
     facade(K, w[0], [], [], u0=h0, u1=h1, z0=-0.6, z1=0.0)
     entrance(K, w[0], h0, h1, z=zf, at=AR - 23.9, head=-0.65, top=-0.6)
+    # low concrete retaining/seat block ~0.5 m high in front of the door [seen sv Jun 2026]
+    ak.prism(K, [w[0].p(u, o, 0)[:2] for u, o in ((h0 - 0.8, 1.0), (h1 + 0.8, 1.0), (h1 + 0.8, 1.5), (h0 - 0.8, 1.5))],
+             zf, zf + 0.5, CREAM, CREAM)
     facade(K, w[6], [(AR - e, AR - s) for s, e in bays(-tw, tw, P_LONG)], ROWS, u0=AR - tw, u1=AR + tw)
     ak.piers(K, w[0], [p + AR for p in P_LONG], PW, ZB, ZPIER, PD, CREAM, tag="lo")
     ak.piers(K, w[6], [AR - p for p in P_LONG], PW, ZB, ZPIER, PD, CREAM, tag="lo")
@@ -121,7 +124,7 @@ def build():
     vis = 27.8 - BR
     win, far = [(1.6, vis - 1.0)], [(B - 27.8 + 1.0, B - BR - 1.6)]
     facade(K, w[1], far, ROWS, u0=B - 27.8)
-    # NE entrance [OSM node at u 2.8 on this face, level 1; glazed bay seen in Street View, low res]:
+    # NE entrance [OSM node at u 2.8 on this face, level 1; glazed bay [seen sv Jul 2026, low res]; double door, transom, canopy [inferred]:
     # double door + sidelights under the transom, hole u 1.6..6.8 x 0..3.15 under the old canopy
     d0, d1 = 1.6, vis - 1.0
     facade(K, w[5], win, ROWS[1:], u1=vis, z0=3.15)
@@ -130,8 +133,18 @@ def build():
     facade(K, w[5], [], [], u0=d0, u1=d1, z1=0.0)
     entrance(K, w[5], d0, d1, z=0.0, at=3.0, head=2.4, top=3.15,
              canopy=dict(out=1.4, z=3.6, thick=0.45, u=(0.6, vis), mat=CREAM))
+    # low stepped concrete wall ~1 m high in front of the bay [seen sv Jul 2026]
+    ak.prism(K, [w[5].p(u, o, 0)[:2] for u, o in ((d0, 2.2), (d1, 2.2), (d1, 2.7), (d0, 2.7))], 0.0, 1.0, CREAM, CREAM)
     facade(K, w[7], far, six, u0=B - 27.8)
-    facade(K, w[11], win, six, u1=vis)
+    # SW corner bay: B1 narrow single dark door at the S tower foot, ~1 m wide, floor at grade -3.0 [seen sv Jul 2026]
+    e0, e1, zg = vis - 2.1, vis - 0.8, -3.0
+    facade(K, w[11], win, ROWS, u1=vis, z0=0.0)
+    facade(K, w[11], [], [], [(win[0][0], e0 - 0.5, *B1ROW)], u1=e0, z1=0.0)
+    facade(K, w[11], [], [], u0=e1, u1=vis, z1=0.0)
+    facade(K, w[11], [], [], u0=e0, u1=e1, z1=zg)
+    facade(K, w[11], [], [], u0=e0, u1=e1, z0=-0.6, z1=0.0)
+    ak.entrance(K, w[11], e0, e1, z=zg, doors=1, leaf=0.8, at=(e0 + e1) / 2, head=-0.65, top=-0.6, glass=GLASS,
+                frame=FRAME, wall=CREAM, stone=(CREAM, (0.7, 0.7, 0.7)), recess=0.35)
     for i in (2, 4, 8, 10):                           # short blank returns at the steps
         w[i].quad(K, "lo", CREAM, 0, w[i].L, ZB, ZC)
     ak.parapet(K, body, ZR, ZC - ZR, CREAM, CREAM, PAVERS, t=0.35)
@@ -190,6 +203,7 @@ CAMERAS["ent_NE"] = (((*xy(AR + 12.0, BR + 0.5), 1.7), (*xy(AR, BR + 3.0), 1.8),
 CAMERAS["ent_SE"] = (((*xy(-26.0, -B - 12.0), -1.1), (*xy(-23.9, -B), -1.9), 24.0), (1024, 640))
 # view only: Street View Jul 2026 (UC Geospatial pano on Campus Drive, NE face); ground +0.75
 VIEWS["sv_ne1"] = ak.sv_cam(69.4, 35.8, 3.4, 240.4, 6, 90, (1280, 800))  # fitted: 6 pier tops + 2 rows, rms ~2 px
+VIEWS["sv_seB1"] = ak.sv_cam(8.4, -53.6, -0.5, 331, 0, 35, (1280, 577))  # Street View Jun 2026, entrance 1; URL in refpack/REFS.md
 VIEWS["vo_top"] = (((2.0, 0.0, 700.0), (2.0, 0.01, 0.0), 36.0 * 700 / 110.0), (768, 768))
 
 

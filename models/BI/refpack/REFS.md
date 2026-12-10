@@ -83,7 +83,8 @@ Roof [seen drone, sat]
 
 ## Known gaps
 
-- Ground-level doors other than the NE and SE B1 entrances (S tower door, loading) not modelled.
+- Loading doors not modelled. Pedway landing on the SW face is the separate model `BR_BI_ST`.
+- SE B1 door: photo shows a ~3 m blank spandrel stack above the door head, model ~1.5 m before the floor-01 window [seen sv Jun 2026; not fixed]. NW, N and E towers: no photo [inferred].
 - B1/B2 below the uphill grade not modelled separately (walls run down to z -3.4 everywhere).
 - Window transoms and spandrel panel joints not modelled.
 
@@ -95,4 +96,14 @@ Roof [seen drone, sat]
 - SE face, first bay from the S tower (OSM node at plan a -23.9, level 0) [position from OSM, look
   inferred]: double glazed door in the B1 window bay, floor at the local grade -2.8 [lidar,
   interpolated]. The render ground sits at -0.02: `ent_SE` is rendered from the .blend with the ground lowered.
-- No web search (two OSM nodes, both placed). cmp: before | after `renders/ent_NE_before_after.jpg`.
+- SE B1 door [seen sv Jun 2026, https://www.google.com/maps/@51.079436,-114.1256082,1112a,35y,331h,90t]:
+  recessed dark glazed door, dark thin frames, spandrel overhang, no step, flat paving; low concrete
+  retaining/seat block ~0.5 m in front (modelled as a plain block, benches not modelled) [seen sv].
+  cmp: `renders/view_only/cmp_sv_seB1.jpg` (view only, not committed).
+- NE bay [seen sv Jul 2026, low res]: dark ground glazing behind a low stepped concrete wall ~1 m (modelled
+  as a plain block, planter and sign pillar not). Double door, sidelights, transom, canopy [inferred].
+- SW corner bay, S tower foot [seen sv Jul 2026]: narrow dark single door ~0.8 m, B1 grade (added, floor
+  -3.0 [inferred from grade -3.3]); dark B1 openings beside it match the B1 window row [seen sv].
+- Wall colour [seen sv]: warm beige/cream, model tint (0.88, 0.85, 0.78) (was pinker). Window rhythm
+  (strip bands between deep spandrels, ~7 panes per 4 m bay) matches [seen sv].
+- No web search beyond Street View (two OSM nodes, both placed). cmp: before | after `renders/ent_NE_before_after.jpg`.
