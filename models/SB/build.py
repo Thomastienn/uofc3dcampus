@@ -27,6 +27,9 @@ CAMERAS = {"ref1_daderot": (((-1.5, -69.3, 1.0), (-15.7, -22.8, 12.6), 31.0), (7
 VIEWS = {"vo_sv_s": ak.sv_cam(-3.3, -63.6, 1.8, 340, 5, 60, (768, 539)),
          "vo_sv_n": ak.sv_cam(-17.0, 41.6, 3.3, 150, 0, 50, (768, 432)),
          "vo_sv_w": ak.sv_cam(-65.2, -13.1, 3.5, 95, 0, 75, (768, 432)),
+         "vo_sv_lobby": ak.sv_cam(-7.3, -54.3, 1.8, 356, 0, 40, (768, 346)),   # [seen sv Jun 2026] sv_lobby_z
+         "vo_sv_sw": ak.sv_cam(-41.0, -50.8, 1.8, 20, 0, 80, (768, 346)),      # [seen sv Jul 2026] sv_sw2
+         "vo_sv_edoor": ak.sv_cam(18.3, -49.6, 1.8, 7, 0, 40, (768, 346)),     # [seen sv Nov 2024] sv_edoorS_z
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 150.0), (768, 768))}
 BRICK, CREAM, GLASS, CONC = "cf_brick_red", "cf_precast_cream", "cf_glass_dark", "cf_concrete_grey"
 FRAME, ROOFG, GRAVEL, MECH = "cf_mullion_black", "cf_roof_grey", "cf_roof_gravel", "cf_rooftop_mech"
@@ -46,8 +49,8 @@ PLINTH = -6.2                    # grade falls to the SE (lowest at the SE tip) 
 PH, HOUSING, STACK_TOP = 3.7, 1.8, 31.8   # penthouse, duct housings, exhaust stack tops [lidar 32.7, 30.9, max 36.0]
 RIB_PITCH, RIB_W, RIB_D = 1.25, 0.3, 0.3  # vertical precast ribs on the N/S faces [seen]
 WIN_W, SILL, HEAD = 0.75, 1.0, 2.7        # narrow slit windows between ribs [seen]
-CREAMT = (0.9, 0.88, 0.82)       # pale tan-grey precast [seen ref1, SV S]
-BRICKT = (0.72, 0.58, 0.52)      # dark red-brown brick [seen]
+CREAMT = (0.86, 0.84, 0.78)       # pale tan-grey precast, less yellow than before [seen ref1, SV S, SV W]
+BRICKT = (0.62, 0.5, 0.45)      # dark red-brown brick [seen]
 STACKS = [(-43.4, -2.5), (-26.0, -3.5), (-22.5, -3.5)]   # [drone count; positions inferred]
 E_SLOTS = [3.5, 7.0, 10.0, 12.8, 15.8, 18.8]            # E/W end-bay slot windows, u in m of 22 [drone, SV W]
 LOWBLK = [(-4.7, 14.6), (-0.9, 14.6), (-0.9, 32.8), (-6.5, 32.7), (-6.5, 27.2), (-8.8, 27.1), (-8.8, 20.0),
@@ -63,6 +66,7 @@ E_DOOR = (16.85, -31.0)                                   # E wing S face wall (
 #   "main entrance" in REFS.md and the glazed front [seen ref1].
 LOBBY_DOOR = (5.5, 9.7)                                   # wall 31 (15.2 m), 4 leaves
 # (wall midpoint, u0, u1, leaf) single glazed doors on brick walls
+W_ENT = (-51.75, -22.9)                                   # W end wall midpoint: glazed entrance, OSM (-48.8,-20.6) [seen sv_W]
 SINGLES = [((0.15, 13.05), 1.0, 2.8, 0.95), ((0.2, 37.35), 1.6, 3.4, 0.95), ((26.75, -17.25), 0.3, 1.4, 0.9)]
 
 
@@ -121,13 +125,41 @@ def holed(K, w, u0, u1, zf, zt):
 
 
 def glazed_front(K, w, u0, u1, doors, leaf=0.95):
-    """Lobby-style storefront 0..3.4 with the door hole u0..u1 left to ak.entrance; brick below, grey fascia above."""
+    """Lobby storefront 0..3.4 [seen ref1, sv_lobby_z]: door hole u0..u1 left to ak.entrance, brick piers at both
+    ends, deep grey fascia on 6 slender columns, no steps (paving level into the bay)."""
     w.quad(K, "lo", BRICK, 0, w.L, PLINTH, 0)
-    for a, b in ((0, u0), (u1, w.L)):
+    for a, b in ((0.9, u0), (u1, w.L - 0.9)):
         ak.curtain(K, w, 0, 3.4, GLASS, FRAME, a, b, mullion=1.6, transoms=[2.6])
+    for a, b in ((0, 0.9), (w.L - 0.9, w.L)):             # dark red-brown piers frame the glazed bay [seen]
+        w.box(K, "md", BRICK, a, b, 0, 3.4, 0, 0.35)
+        w.quad(K, "lo", BRICK, a, b, 0, 3.4)
     w.quad(K, "lo", CONC, 0, w.L, 3.4, POD_TOP)
+    cols = [1.6 + i * (w.L - 3.2) / 5 for i in range(6)]
     ak.entrance(K, w, u0, u1, doors=doors, leaf=leaf, head=2.6, top=3.4, recess=0.4, glass=GLASS, frame=FRAME,
-                wall=CONC, stone=CONC)
+                wall=CONC, stone=CONC, canopy=dict(out=2.4, z=4.2, thick=0.2, fascia=0.8, u=(0, w.L), cols=cols, mat=CONC))
+
+
+def sw_doors(K, w, leaves=3, leaf=0.66):
+    """SW wing entrance [seen commons ref1_daderot]: cream solid leaves with a small square vision panel each,
+    cream frame, no canopy, level with the plaza."""
+    u0, u1 = 0.05, w.L - 0.05
+    w.quad(K, "lo", CREAM, 0, w.L, PLINTH, 0)
+    w.quad(K, "lo", CREAM, 0, w.L, 2.5, POD_TOP)
+    for a, b in ((0, u0), (u1, w.L)):
+        w.quad(K, "lo", CREAM, a, b, 0, 2.5)
+    ak.entrance(K, w, u0, u1, doors=leaves, leaf=leaf, head=2.3, top=2.5, recess=0.15, glass=CREAM, frame=CREAM,
+                wall=CREAM, stone=CONC)
+    for i in range(leaves):
+        c = w.L / 2 + (i + 0.5 - leaves / 2) * leaf
+        w.box(K, "hi", GLASS, c - 0.1, c + 0.1, 1.35, 1.7, -0.15 + 0.07, -0.15 + 0.09, back=True)
+
+
+def sw_glass(K, w):
+    """SW wing glazing [seen sv_sw2, commons ref1_daderot]: cream stone plinth ~1 m under a 3-row dark glass grid
+    (mullions 1.3 m, 2 transoms) under a grey fascia."""
+    w.quad(K, "lo", CREAM, 0, w.L, PLINTH, 1.0)
+    ak.curtain(K, w, 1.0, 3.9, GLASS, FRAME, mullion=1.3, transoms=[1.97, 2.93])
+    w.quad(K, "lo", CONC, 0, w.L, 3.9, POD_TOP)
 
 
 def podium(K, pod, tw):
@@ -140,12 +172,14 @@ def podium(K, pod, tw):
             glazed_front(K, w, *LOBBY_DOOR, doors=4)
             continue
         if near(w, [(-23.4, -48.8)], 0.5):                 # SW wing entrance corner, OSM node at its E end
-            glazed_front(K, w, 0.3, 2.2, doors=2, leaf=0.85)
+            sw_doors(K, w)
             continue
         if near(w, LOBBY) or near(w, SW_GLASS):
+            if near(w, SW_GLASS):                          # cream stone plinth under a 3-row dark glass grid [seen sv_sw2]
+                sw_glass(K, w)
+                continue
             w.quad(K, "lo", BRICK, 0, w.L, PLINTH, 0)
-            ak.curtain(K, w, 0, 3.4, GLASS, FRAME, mullion=1.6,
-                       transoms=[2.6])
+            ak.curtain(K, w, 0, 3.4, GLASS, FRAME, mullion=1.6, transoms=[2.6])
             w.quad(K, "lo", CONC, 0, w.L, 3.4, POD_TOP)    # grey fascia [seen]
             continue
         if near(w, [E_DOOR], 0.5):                         # E wing S face: level-0 glazed pair at the OSM node (20.5, -31.0)
@@ -154,6 +188,15 @@ def podium(K, pod, tw):
             ak.entrance(K, w, u0, u1, z=-0.7, doors=2, head=2.3, top=2.9, recess=0.3, glass=GLASS, frame=FRAME,
                         wall=BRICK, stone=CONC, canopy=dict(out=1.2, z=3.3, thick=0.2, u=(u0 - 0.5, u1 + 0.5), mat=CONC),
                         opener=(u1 - 2.5, 1.0))
+            for o in (0.15, 1.1, 2.0):                     # thin dark handrail left of the doors, ~1 m [seen sv_edoorS_z]
+                w.box(K, "hi", FRAME, u0 - 1.35, u0 - 1.3, -0.7, 0.25, o, o + 0.05, back=True)
+            w.box(K, "hi", FRAME, u0 - 1.35, u0 - 1.3, 0.2, 0.25, 0.15, 2.05, back=True)
+            continue
+        if near(w, [W_ENT], 0.5):
+            u0, u1 = 0.7, 3.9                              # W end: glazed entrance under a flat grey canopy [seen sv_W]
+            holed(K, w, u0, u1, 0.0, 2.9)
+            ak.entrance(K, w, u0, u1, doors=4, leaf=0.7, head=2.3, top=2.9, recess=0.3, glass=GLASS, frame=FRAME,
+                        wall=BRICK, stone=CONC, canopy=dict(out=2.0, z=3.4, thick=0.25, u=(u0 - 0.6, u1 + 0.6), mat=CONC))
             continue
         hit = next((d for d in SINGLES if near(w, [d[0]], 0.6)), None)
         if hit:                                            # single glazed doors on brick walls [look inferred]
@@ -165,14 +208,14 @@ def podium(K, pod, tw):
         if ak.inside(mid[:2], ak.offset_ring(tw, 1.5)):    # W foot of the tower: cream louvre boxes [seen SV W]
             w.quad(K, "lo", CREAM, 0, w.L, PLINTH, POD_TOP)
             continue
-        if w.L > 15 and w.n[1] < -0.7:                     # SW wing long S face: ribbon window [inferred]
-            ak.ribbon(K, w, PLINTH, POD_TOP, BRICK, [(1.0, 3.2)], GLASS)
+        if w.L > 15 and w.n[1] < -0.7:                     # SW wing long S face: plinth + glass grid [seen sv_sw2]
+            sw_glass(K, w)
             continue
         w.quad(K, "lo", BRICK, 0, w.L, PLINTH, POD_TOP)    # plain brick [seen SE/W; E and N inferred]
     ak.parapet(K, pod, POD, POD_TOP - POD, BRICK, CONC, GRAVEL)
     # stone pier at the SW wing's SE tip, between its glazed E face and the doors [seen ref1, SV S 2026]
     w = ak.Wall((-17.1, -34.6), (-22.9, -47.6))
-    w.box(K, "hi", CONC, w.L - 1.2, w.L, -0.7, POD_TOP + 0.4, 0, 0.6, back=True)
+    w.box(K, "hi", CREAM, w.L - 2.0, w.L, -0.7, POD_TOP + 1.2, 0, 0.9, back=True)   # battered block taller than the glass [seen]
 
 
 def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
@@ -187,7 +230,7 @@ def ent_cams():
     n1, n2, ee = g(SINGLES[0][0], 0.6), g(SINGLES[1][0], 0.6), g(SINGLES[2][0], 0.6)
     return {"ent_lobby": eye(lobby, sum(LOBBY_DOOR) / 2, 12.0, 3.0), "ent_SW": eye(sw, 1.25, 9.0, 2.0),
             "ent_E": eye(e, 5.8, 10.0, 3.0), "ent_N1": eye(n1, 1.9, 8.0, 2.0), "ent_N2": eye(n2, 2.5, 8.0, 2.0),
-            "ent_EE": eye(ee, 0.85, 7.0, 1.5)}
+            "ent_EE": eye(ee, 0.85, 7.0, 1.5), "ent_W": eye(g(W_ENT), 2.3, 10.0, 2.0)}
 
 
 def build():
