@@ -66,15 +66,33 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 | A-frame entrance | E corner cut by a triangle on each face: ground 6.5 m along each face, apex 10 m on the corner edge; white legs. Open covered porch under it (OSM covered footway way/1329938940 runs from the corner 5.8 m in to the doors); vestibule doors 6.2 m in on the corner bisector, soffit sloping from the apex to 4 m over the doors | [seen] 043, 037, vstrat; doors [plan] 1 (door line ~6 m in); porch depth [inferred] |
 | Basement | none exposed; F1 at grade (doors -0.6..-1.0 m, data/floor_levels.json). The 2020 LiDAR DTM shows a 4.8 m deep pit over the bar's WSW half and the wing: that is the construction excavation (the 2020 DSM has no building, only tower-crane jibs), not today's grade | [seen] city ground elevations, [lidar] |
 
-## Materials
+## Materials (archkit build, shared library)
 
-| Item | Tile | Mark |
+| Item | Library material | Mark |
 |---|---|---|
-| Ground storey | `panel_white` tinted beige-grey (0.80, 0.78, 0.74); `curtain_grey` band on top | [seen] ENE end and SE face; NW face and WSW end [inferred] |
-| Storeys 2-4 | `glass_pale`, PV frit bays `curtain_grey`: 45 % SE face, 12 % ENE end, 25 % elsewhere | [seen] SE, ENE; NW face and WSW end [inferred] |
-| Wing | `storefront` ground storey, `glass_pale` above | [seen] ENE face in 010; other wing faces [inferred] |
-| Parapet, trellis, drums, A-frame legs | `metal_light`; drum tops `glass_black`; A-frame glass `curtain_clear` | [seen] |
-| Roof | `roof_membrane` | [seen] sat |
+| Ground storey panels 0-3.6 m | `cf_precast_cream` tinted (0.92, 0.90, 0.86), joints at 1.2 and 2.4 m; SE face: row of 1.2 m windows 1.2-2.6 m | [seen] ENE end and SE face; windows [seen] vstrat; NW face, WSW end [inferred] |
+| Ground clerestory 3.6-5.6 m | `cf_glass_dark`, `cf_mullion_silver` bars every ~2.5 m | [seen] 037, vstrat |
+| Storeys 2-4 | `cf_glass_blue` curtain, 3.5 m bays, transoms at storey lines; PV frit bays = thin `cf_glass_dark` panels: 45 % SE face, 12 % ENE end, 25 % elsewhere (seeded random) | [seen] SE, ENE; other faces and bay size [inferred] |
+| Wing | `cf_glass_clear` storefront ground storey, `cf_glass_blue` above | [seen] ENE face in 010; other wing faces [inferred] |
+| Parapet, trellis, drums, A-frame legs and soffit | `cf_metal_white`; drum tops `cf_glass_dark`; A-frame glass `cf_glass_clear` | [seen] |
+| Roof | `cf_roof_white` (white wing roof in sat) | [seen] sat |
+
+7 materials in hi/md; lo merges glass_dark/clear into glass_blue and mullion/roof into metal_white (3).
+The old build used `glass_pale`, `curtain_grey`, `curtain_clear`, `glass_black`, `panel_white`, `roof_membrane`.
+
+## Entrances (OSM nodes from `osm_doors.py HNSC`; Overpass blocked, so no node ids: positions are osm_paths.json nodes)
+
+| Camera | Door | Position (x, y) | Look | Mark |
+|---|---|---|---|---|
+| `ent_aframe` | A-frame porch, OSM entrance=yes, door=double, level=0, wheelchair=yes (3.9 m inside the footprint = the door line) | (50.7, 16.6) | 4 leaves + 1.4 m transom in a 6 m storefront 6.2 m in from the corner on the bisector; glazed triangles to the leg feet; sloping soffit to 4 m; opener post | position [seen]; look [seen] 043 doors, leaf count [inferred] |
+| `ent_wsw` | OSM entrance=main, door=hinged, wing WSW jog (1.9 m edge) | (-7.6, -26.2) | single leaf in a 1.7 m storefront hole, small flat canopy | position [seen]; look [inferred] |
+| `ent_wing` | door=hinged, wing ENE face (1.8 m edge) | (12.8, -15.7) | single leaf | position [seen]; look [inferred] |
+| `ent_nw1` | entrance=yes, bar NW face | (29.5, 35.0) | single leaf in the precast ground storey, 1.8 m hole | position [seen]; look [inferred] |
+| `ent_nw2` | entrance=yes, NW pod | (-11.3, 11.5) | single leaf | position [seen]; look [inferred] |
+
+The OSM node at (-32.4, -41.1), level=1, wheelchair=yes, is 21 m outside the footprint (MacKimmie Tower side): not modelled.
+Which door is the public "main" is open: OSM tags the WSW jog `main`; photos and the covered footway make the A-frame the
+visible main entrance, so the A-frame is the before/after camera.
 
 ## Remaining [inferred]
 
@@ -83,3 +101,13 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 - Wing WSW face and the wing's link to MT: no photo.
 - The cantilevered box position on the wing.
 - Trellis grid density and exact heights (proportion only, no fitted point on the trellis).
+- Entrance look on all but the A-frame (no eye-level photo); door leaf counts.
+- Window grid (bay width 3.5 m) and PV frit pattern.
+
+## Remodel notes (archkit)
+
+Only the committable-free view-only photo 037 was re-fetched (UCalgary media URL
+`https://ucalgary.ca/sites/default/files/2023-05/230523_Spring-Season-on-Campus-037.jpg`, saved at 1500 px in
+`refs/view_only/`); the other view-only photos were not available in this worktree. No LiDAR run: the 2020 DSM has
+no building. A-frame geometry is hand-built with `K.face` (clipped triangles, legs, soffit); only the door wall is an
+`ak.entrance` in a synthetic 4-vertex wall. Gap in the kit: no triangle/sloped-cut facade helper.
