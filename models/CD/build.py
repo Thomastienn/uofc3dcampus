@@ -1,167 +1,149 @@
-"""CD (Cascade Hall) mobile exterior on the shared trim sheet. Sources: refpack/REFS.md.
+"""CD (Cascade Hall) exterior on archkit. Sources, tags and gaps: refpack/REFS.md.
 
 Run inside Blender (headless is fine):
-    import runpy; runpy.run_path("/abs/models/CD/build.py")["main"]()
-
-Frame and terrain: models/_residence/reskit.py.
+    import runpy; meta = runpy.run_path("/abs/models/<CODE>/build.py")["main"]()
+Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
+Outputs in OUT: <CODE>.blend, <CODE>.glb (hi), <CODE>_md.glb, <CODE>_lo.glb, meta.json, renders/.
 """
 
-import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "_residence"))
-import reskit as rk  # noqa: E402
-from reskit import mk, mt  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
+import modelkit as mk  # noqa: E402
 
-GROUND_H, STOREY, N, PAR = 3.8, 3.3, 5, 0.5          # 5 storeys [osm, seen]
-Z_ROOF = GROUND_H + (N - 1) * STOREY
-TOP_WALL = Z_ROOF + PAR
-TOP = 20.0                                            # stair penthouse [osm height]
+CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
+OUT = os.environ.get("MK_OUT") or HERE
+O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+REFS = 2                         # ref1_cd_s (S front), ref2_cd_e (E wing)
+BRICK, GLASS, GREEN, WHITE = "cf_brick_buff", "cf_glass_blue", "cf_glass_green", "cf_trim_white"
+SILVER, CONC, GRAVEL = "cf_metal_silver", "cf_concrete_grey", "cf_roof_gravel"
+LO_MERGE = {CONC: BRICK, WHITE: BRICK, SILVER: GLASS, GREEN: GLASS}   # 8 library materials in hi/md, 3 in lo
+ST, N = 2.95, 5                  # storey height, storeys [lidar: roof 15.5 m over datum, floor 0 = datum + 0.4]
+ROOF, PAR = ST * N, 0.4          # main roof deck / parapet [lidar peak 15.5]
+TOP = ROOF + PAR
+LOW = ST * (N - 1)               # the two south end blocks are one storey lower [lidar 12.1 m]
+LTOP = LOW + PAR
+PENT = 19.5                      # entrance stair penthouse [lidar 19.9 m, osm 20 m]
+SIDE_V = (-9.5, -4.4)            # main entrance bay: OSM edges 39+40 merged (node main at -6.0, -4.5)
+BUFF = (0.9, 0.88, 0.82)         # buff brick a shade darker [seen ref1]
 
-BUFF = (0.86, 0.90, 1.0)            # brick_buff: light tan brick [seen]
-WHITE = (0.94, 0.95, 0.95)
-BLUE = (0.33, 0.47, 0.57)           # window heads [seen]
-SAGE = (0.58, 0.65, 0.61)           # stair grid and penthouse panels [seen]
-GLASS = (0.46, 0.55, 0.64)          # metal_light: sky-reflecting glass [seen]
-DEEP = (0.34, 0.43, 0.41)           # metal_light: tall stair glazing
-GREY = (0.75, 0.77, 0.79)
-ENTRY_X = (-9.5, -3.4)              # entrance recess on the south face [seen]
-
-# hand-placed to the committed photos: entrance drive; KartaView GPS east of the east wing
+SV = {"ent_s": ((-6.2, -14.5, 1.7), (-6.2, -4.5, 1.6), 24.0),     # main entrance [OSM node main, -6.0 -4.5]
+      "ent_ne": ((43.4, -4.5, 1.7), (39.7, 0.0, 1.6), 24.0),      # east wing chamfer [OSM node main, 39.0 0.1]
+      "ent_n": ((44.8, 47.0, 1.7), (44.8, 36.9, 1.6), 24.0)}      # north [OSM node entrance=yes, 44.8 36.7]
 CAMERAS = {"ref1_cd_s": (((1.0, -48.0, 1.7), (5.5, -7.0, 11.0), 31.0), (592, 400)),
-           "ref2_cd_e": (((50.7, -26.7, 1.7), (64.4, 10.9, 10.7), 28.0), (768, 432))}
+           "ref2_cd_e": (((50.7, -26.7, 1.7), (64.4, 10.9, 10.7), 28.0), (768, 432)),
+           **{k: (v, (1024, 640)) for k, v in SV.items()}}
+VIEWS = {}
 
 
-def level(s):
-    return 0.0 if s == 0 else GROUND_H + (s - 1) * STOREY
+def merged(pts, drop):
+    """Ring without the near-collinear vertices in `drop` (two OSM edges that are one wall)."""
+    return [p for p in pts if all(abs(p[0] - d[0]) > 0.3 or abs(p[1] - d[1]) > 0.3 for d in drop)]
 
 
-def window(W, u, s, w=1.5):
-    """Punched window with a white frame and a blue head."""
-    z, a, h, rim = level(s) + 0.95, u - w / 2, 1.65, 0.08
-    with mt.tier(W.B, "md"):                   # LOD: lo keeps the glass only (frame as rk.window draws it)
-        W.quad(a - rim, a + w + rim, z - rim, z + h + rim, "neutral", off=0.04, tint=WHITE)
-    W.quad(a, a + w, z, z + h, "metal_light", off=0.08, tint=GLASS)
-    with mt.tier(W.B, "md"):
-        W.quad(u - w / 2 - 0.12, u + w / 2 + 0.12, z + 1.73, z + 1.98, "neutral", off=0.04, tint=BLUE)
-        W.quad(u - 0.035, u + 0.035, z, z + 1.65, "neutral", off=0.11, tint=WHITE)
+def windows(K, w, z1, bay=None, skip=()):
+    """Punched windows per storey; none left of `skip` (u0, u1) spans and the bay."""
+    nst = round(z1 / ST)
+    cols = [c for c in ak.spaced(w.L, 1.3, 3.3, 1.0)
+            if not any(c[0] < b and c[1] > a for a, b in skip)]
+    ak.punched(K, w, 0, z1 + PAR, BRICK, ak.grid(cols, ak.rows(0, nst, ST, sill=0.9, head=2.4)), GLASS,
+               depth=0.12, frame=WHITE, sill=CONC)
 
 
-def bay(W, c, w=3.2):
-    """Projecting glazed bay stack with white slab edges and a sunshade on top [seen]."""
-    u0, u1 = c - w / 2, c + w / 2
-    top = Z_ROOF - 0.2
-    W.box(u0, u1, 0.0, top, 0.0, 0.6, "metal_light")
-    for s in range(N):
-        z0 = level(s) + (0.5 if s == 0 else 0.75)
-        z1 = min(level(s + 1) - 0.25, top - 0.25)
-        W.quad(u0 + 0.15, u1 - 0.15, z0, z1, "metal_light", off=0.64, tint=GLASS)
-        with mt.tier(W.B, "md"):               # LOD: lo drops bay mullions and slab edges
-            for k in (-0.55, 0.55):
-                W.quad(c + k - 0.04, c + k + 0.04, z0, z1, "neutral", off=0.68, tint=WHITE)
-            if s:
-                W.box(u0 - 0.12, u1 + 0.12, level(s) - 0.1, level(s) + 0.12, 0.6, 0.85, "white")
-    W.box(u0 - 0.2, u1 + 0.2, top, top + 0.15, 0.0, 1.35, "metal_light")
+def bay_stack(K, w, c, z1):
+    """Projecting glazed bay stack with white slab edges, as on the S front [seen ref1]."""
+    u0, u1 = c - 1.6, c + 1.6
+    w.box(K, "md", GLASS, u0, u1, 0, z1 - 0.2, 0.0, 0.6)
+    for s in range(1, round(z1 / ST)):
+        w.box(K, "md", WHITE, u0 - 0.1, u1 + 0.1, s * ST - 0.1, s * ST + 0.12, 0.6, 0.8)
+    w.box(K, "md", WHITE, u0 - 0.15, u1 + 0.15, z1 - 0.2, z1 - 0.05, 0.0, 1.2)
 
 
-def stair_grid(W):
-    """Grey-green panel grid over the entrance: tall glazing on the left, small windows right [seen]."""
-    W.quad(0, None, 0, TOP_WALL, "neutral", tint=SAGE)
-    W.quad(0.4, 2.8, 4.8, TOP_WALL - 0.8, "metal_light", off=0.04, tint=DEEP)
-    for s in range(1, N):
-        rk.window(W, W.L - 2.0, level(s) + 1.0, 1.1, 1.2, frame=WHITE, rim=0.06, swatch="metal_light", glass=GLASS)
-    for z in [level(s) + k for s in range(1, N) for k in (0.0, STOREY / 2)]:
-        W.quad(0, 3.2, z, z + 0.07, "neutral", off=0.08, tint=GREY)
-    for u in (0.4, 1.2, 2.0, 2.8):
-        W.quad(u - 0.03, u + 0.03, 0, TOP_WALL, "neutral", off=0.11, tint=GREY)
-
-
-def face(W):
-    """One OSM wall: brick, with a bay stack on the ~9.4 m projections and punched windows."""
-    mid = W.p(W.L / 2, 0, 0)
-    if rk.facing(W) == "S" and ENTRY_X[0] < mid[0] < ENTRY_X[1] and -5 < mid[1] < -4:
-        stair_grid(W)
+def facade(K, w, z1):
+    """Brick wall of height z1 + parapet: bay stack on ~9.4 m walls, punched windows elsewhere [inferred
+    from the sawtooth plan; ref1 shows the S front]."""
+    if w.L < 2.9:
+        w.quad(K, "lo", BRICK, 0, w.L, 0, z1 + PAR)
         return
-    with mt.tier(W.B, "md"):                   # LOD: lo has one flat brick-coloured quad per wall
-        W.quad(0, None, 0, TOP_WALL, "brick_buff", tint=BUFF, stack=True)
-    with mt.tier(W.B, "lo_only"):
-        W.quad(0, None, 0, TOP_WALL, "neutral", tint=(0.73, 0.67, 0.57))    # mean of brick_buff x BUFF
-    W.quad(0, None, TOP_WALL - 0.3, TOP_WALL, "neutral", off=0.04, tint=WHITE)
-    if 8.5 < W.L < 10.5:
-        # bay stack: middle of most projections, to one side west of the entrance [seen]
-        west_of_door = rk.facing(W) == "S" and -19 < mid[0] < -9.5
-        c = 2.2 if west_of_door else W.L / 2
-        bay(W, c)
-        cols = [W.L - 2.4] if west_of_door else [1.35, W.L - 1.35]
-        width = 1.5
+    if 8.5 < w.L < 10.5:
+        bay_stack(K, w, w.L / 2, z1)
+        windows(K, w, z1, skip=[(w.L / 2 - 1.6, w.L / 2 + 1.6)])
     else:
-        cols = rk.bays(W.L, 3.3) if W.L >= 2.9 else []
-        width = 1.5 if W.L >= 3.2 else 1.2
-    for u in cols:
-        for s in range(N):
-            window(W, u, s, width)
+        windows(K, w, z1)
 
 
-def entrance(B, site):
-    """Glazed vestibule under a deep grey box canopy [seen]."""
-    x0, x1 = -9.4, -3.5
-    hall = [(x0 + 0.5, -9.8), (x1 - 0.5, -9.8), (x1 - 0.5, -4.5), (x0 + 0.5, -4.5)]
-    for W in mk.walls(B, mk.ring(hall)):
-        if rk.facing(W) == "N":
-            continue
-        W.quad(0, None, -site.drop, 0, "neutral", tint=GREY)
-        W.quad(0, None, 0, 3.2, "storefront", tint=(0.85, 0.87, 0.9))
-    deck = [(x0 - 1.2, -11.8), (x1 + 0.4, -11.8), (x1 + 0.4, -4.5), (x0 - 1.2, -4.5)]
-    mk.extrude(B, deck, [(3.2, 4.6, "neutral", (0.68, 0.70, 0.72))], roof="roof_membrane")
-    B.poly(deck, 3.2, "grey_mid", up=False)
-    for W in mk.walls(B, mk.rect(x0 - 0.9, -10.6, 0.35, 1.8)):
-        W.quad(0, None, -site.drop, 3.2, "neutral", tint=GREY)
+def door_wall(K, w, u0, u1, **kw):
+    """Brick wall with an empty hole u0..u1 x 0..3 for ak.entrance."""
+    w.quad(K, "lo", BRICK, 0, u0, 0, TOP)
+    w.quad(K, "lo", BRICK, u1, w.L, 0, TOP)
+    w.quad(K, "lo", BRICK, u0, u1, 3.0, TOP)
 
 
-def penthouse(B, ring, z1):
-    """Sage glass-and-panel roof box with a wider cap."""
-    mk.extrude(B, ring, [(Z_ROOF, z1 - 0.9, "curtain_green", (0.9, 0.95, 0.9))], roof=None)
-    cap = mk.offset_ring(ring, 0.35)
-    mk.extrude(B, cap, [(z1 - 0.9, z1, "neutral", SAGE)], roof="roof_membrane")
-    B.ribbon(cap, ring, z1 - 0.9, "grey_mid", up=False)
+def main_entrance(K, w):
+    """Glazed vestibule in the grey-green stair grid under a deep grey slab canopy [seen ref1; canopy
+    depth and columns inferred]."""
+    ak.curtain(K, w, 3.0, ROOF, GREEN, SILVER, mullion=1.2, transoms=[s * ST + 1.0 for s in range(1, N)])
+    w.quad(K, "lo", GREEN, 0, 1.6, 0, 3.0)
+    w.quad(K, "lo", GREEN, 4.9, w.L, 0, 3.0)
+    w.quad(K, "lo", BRICK, 0, w.L, ROOF, TOP)
+    ak.entrance(K, w, 1.6, 4.9, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.5, glass=GREEN,
+                frame=SILVER, wall=SILVER, stone=CONC, transom=(0.6, 0.7, 0.75), opener=(5.4, 0.6),
+                canopy=dict(out=2.8, z=3.4, thick=0.3, fascia=0.3, u=(-0.1, w.L + 0.1), cols=[w.L - 0.3],
+                            mat=CONC, soffit=CONC))
 
 
-def build(B, site):
-    rng = random.Random(5)
-    site.plinth(B)
-    # the entrance recess is two OSM edges: drop the middle vertex so the stair grid is one wall
-    ring = [p for p in site.ring if math.dist(p, (-5.98, -4.5)) > 0.3]
-    assert len(ring) == len(site.ring) - 1
-    for W in mk.walls(B, ring):
-        face(W)
-    mk.parapet(B, ring, Z_ROOF, h=PAR, t=0.3, outer=None, inner="metal_light", cap="white",
-               roof="roof_gravel")
-    entrance(B, site)
-    penthouse(B, mk.rect(-6.4, 4.4, 6.6, 9.0), TOP)                    # entrance stair [seen]
-    penthouse(B, mk.rect(30.9, 6.0, 4.2, 5.0, -45.0), TOP - 0.8)       # east stair [seen aerial]
-    apex = (35.2, -2.2, Z_ROOF + 1.3)                                  # pyramid skylight [seen aerial]
-    base = mk.rect(35.2, -2.2, 2.6, 2.6, 0.0)
-    for a, b in zip(base, base[1:] + base[:1]):
-        pts = [(*a, Z_ROOF), (*b, Z_ROOF), apex]
-        B.face(pts, B.uv_flat("glass_black", pts))
+def side_entrance(K, w, u, wide=2.2):
+    """Plain recessed double glass door with a short canopy [inferred]."""
+    u0, u1 = u - wide / 2, u + wide / 2
+    door_wall(K, w, u0, u1)
+    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.85, head=2.4, top=3.0, recess=0.4, glass=GLASS,
+                frame=SILVER, wall=SILVER, stone=CONC, canopy=dict(out=1.8, z=3.3, thick=0.25, mat=CONC, soffit=CONC))
+
+
+def build():
+    K = ak.Kit()
+    K.tint[BRICK] = BUFF
+    K.tint[GREEN] = (0.85, 0.9, 0.88)
+    osm = mk.ring(O["osm_footprint"])
+    # low end blocks: OSM vertices 13..21 (W) and 61..68 (E), roof one storey down
+    west, east = osm[13:22], osm[61:69]
+    tall = osm[:14] + osm[21:61] + osm[69:]
+    tall = merged(tall, [osm[40], osm[77], osm[96]])
+    for lo_ring in (west, east):
+        for w in ak.walls(lo_ring):
+            if w.n[1] > 0.7:                                 # shared with the tall slab: no wall
+                continue
+            facade(K, w, LOW)
+        ak.parapet(K, lo_ring, LOW, PAR, BRICK, WHITE, GRAVEL)
+    for w in ak.walls(tall):
+        mx, my = w.p(w.L / 2, 0, 0)[:2]
+        if w.n[1] < -0.7 and abs(my + 24.3) < 0.4 and w.L > 10:      # south face above the low blocks
+            w.quad(K, "lo", BRICK, 0, w.L, LOW, TOP)
+        elif w.n[1] < -0.7 and abs(my - SIDE_V[1]) < 0.3 and SIDE_V[0] < mx < -3.4:
+            main_entrance(K, w)
+        elif abs(mx - 39.5) < 1.2 and abs(my - 0.2) < 1.2 and w.L < 3.5:
+            side_entrance(K, w, 1.3)
+        elif abs(my - 36.9) < 0.3 and 41 < mx < 47 and w.n[1] > 0.7:
+            side_entrance(K, w, 1.9)
+        else:
+            facade(K, w, ROOF)
+    ak.parapet(K, tall, ROOF, PAR, BRICK, WHITE, GRAVEL)
+    ak.prism(K, mk.rect(-6.4, 4.4, 6.6, 9.0), ROOF, PENT, GREEN, GRAVEL)          # entrance stair [seen aerial]
+    ak.prism(K, mk.rect(30.9, 6.0, 4.2, 5.0, -45.0), ROOF, PENT - 0.8, GREEN, GRAVEL)   # east stair [seen aerial]
+    ak.skylight(K, mk.rect(35.2, -2.2, 2.6, 2.6), ROOF, 0.2, GLASS, SILVER, rise=1.3)   # pyramid [seen aerial]
     for x, y in ((-45.0, 8.0), (-45.0, -14.0), (-30.0, 1.0), (14.0, 1.0), (32.0, -15.0), (47.0, 27.0)):
-        k = rng.uniform(0.6, 0.9)
-        with mt.tier(B, "md"):
-            mk.prism(B, mk.rect(x, y, k, k), Z_ROOF, Z_ROOF + 0.9, "ribbed_metal", top="metal_light")
-
-
-NOTES = ("OSM: 5 levels, 20 m. Faces other than the south entrance front are partly inferred. "
-         "z=0 is the terrain under the origin; the ground floor is at ground_floor_z.")
+        ak.prism(K, mk.rect(x, y, 0.8, 0.8), ROOF, ROOF + 0.9, SILVER, SILVER, tag="hi")   # vents [inferred]
+    return K
 
 
 def main(render=True):
-    meta = rk.run(rk.Site(HERE), build, TOP, cameras=CAMERAS, refs=2, name="Cascade Hall", notes=NOTES,
-                  render=render)
-    print(meta)
-    return meta
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
+                  name="Cascade Hall", storeys=N,
+                  notes="Upper-year residence, built 1999. z=0 = main entrance floor (datum + 0.4 m). Heights [lidar]; "
+                        "facade pattern other than the S front is [inferred].")
 
 
 if __name__ == "__main__":

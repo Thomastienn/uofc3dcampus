@@ -17,3 +17,5 @@ Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
 |---|---|---|
 | https://www.ucalgary.ca/ancillary/residence/live-with-us/places-to-live/upper-year/cascade-hall (hero photo) | University of Calgary | Bay stacks, window heads, canopy, stair grid |
 | Esri World Imagery tiles, zoom 20 | Esri, Maxar and partners | Roof, stair penthouses, skylight, canopy position |
+
+Heights: NRCan HRDEM 1 m LiDAR (2020), Open Government Licence - Canada, view-only (refs/view_only/, not committed).

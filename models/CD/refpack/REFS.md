@@ -1,22 +1,47 @@
 # CD (Cascade Hall) reference notes
 
-Upper-year residence at the west end of the residence area, built 1999. No floor plans. Marks:
-[seen] in a photo or aerial, [osm] from OpenStreetMap, [inferred] deduced.
+Upper-year residence at the west end of the residence area, built 1999 [ucalgary page]. No floor
+plans. Tags: [seen] photo/aerial, [lidar] NRCan HRDEM 1 m 2020 (view-only, refs/view_only/lidar_heights.txt),
+[osm] OpenStreetMap way/25619413 (ODbL), [inferred] deduced. Facts carried over from the old modelkit
+build (git history, models/CD/build.py before the remodel) are marked [old].
 
-## Massing
-- Footprint with a long middle bar and two cross wings, east wing bent [osm, seen aerial].
-- 5 storeys, 20 m [osm, seen]: 3.8 m ground floor + 4 x 3.3 m + 0.5 m parapet = 17.5 m; entrance
-  stair penthouse to 20.0 m.
+## Sources
+- ref1_cd_s.jpg: Wikimedia Commons "Cascade Hall, U of C.jpg" (2010-10-01, Shahroze Raza, public domain), S front.
+- ref2_cd_e.jpg: KartaView 39924177 (2017-05-30, CC BY-SA 4.0), E wing from the access road.
+- View only: UCalgary residence page hero photo (bay stacks, window heads, canopy, stair grid); Esri World
+  Imagery z20 (roof, stair penthouses, skylight, canopy position) [old]; LiDAR (heights).
+- Footprint: OSM way/25619413, 142 vertices, centroid 51.0760013, -114.1374598. Terrain: data/terrain.json
+  (NRCan HRDEM, OGL-Canada) [old].
+- Overpass blocked: no OSM node ids; doors cited by osm_paths.json position (osm_doors.py).
 
-## Faces
+## Massing (z = 0 = main entrance floor = datum + 0.4 m)
+| Item | Value |
+|---|---|
+| Storeys | 5 x 2.95 m, roof deck 14.75 m, parapet to 15.15 m [lidar: main roof peak 15.5 m over datum, 1857 m2]. Old build had 3.8 + 4 x 3.3 m = 17 m [old, osm 20 m]: LiDAR contradicts it; 20 m = the penthouses |
+| South end blocks | W (x -52..-37, y < -24.4) and E (x 24.5..40, y < -24.3): 4 storeys, roof 11.8 m, parapet 12.15 m [lidar 12.1-12.5 m, 84 m2]. Old build treated them as full height |
+| Entrance stair penthouse | rect(-6.4, 4.4, 6.6 x 9.0), to 19.5 m [lidar 19.9 m over datum; old rect and sage glass/panel look, seen aerial] |
+| East stair penthouse | rect(30.9, 6.0, 4.2 x 5.0) rotated -45 deg, to 18.7 m [lidar 18.9 m at x 33 y 5; old seen aerial] |
+| Pyramid skylight | 2.6 m square at (35.2, -2.2), rise 1.3 m [old seen aerial; lidar 17.9 m peak, 15 m2] |
+| Roof vents | six 0.8 m boxes, 0.9 m high at old positions [old, inferred] |
+| Footprint | sawtooth: ~9.4 m bays with 2.4 m wing returns, east wing bent 45 deg [osm, seen aerial]. OSM edges 39+40 (entrance recess), 76+77 (chamfer) and 95+96 are collinear pairs, merged into one wall each [inferred] |
+
+## Facades
 | Face | Content |
 |---|---|
-| South front | light tan brick, white-framed windows with blue heads, glazed bay stacks with white slab edges and a sunshade, grey-green stair grid over a grey box canopy [seen ref1] |
-| East wing, east | same kit [seen ref2, partly] |
-| North, west and courtyard faces | same kit placed by wall length: bay stack on each ~9.4 m wall, windows elsewhere [inferred] |
-| Roof | flat grey, white parapet cap, two stair penthouses, pyramid skylight [seen aerial and ref1]; vents placed roughly, heights [inferred] |
+| South front | buff brick, white-framed punched windows, glazed bay stacks with white slab edges and a sunshade, grey-green stair grid over a slab canopy [seen ref1]. Old colours: buff brick, blue window heads, sage grid panels (heads not modelled) [old] |
+| East wing east face | same kit [seen ref2, partly] |
+| All other faces | bay stack on each ~8.5-10.5 m wall, 1.3 m windows every ~3.3 m elsewhere, none on walls under 2.9 m [inferred] |
+| Roof | gravel, white coping, two stair penthouses, skylight, vents [seen aerial + ref1] |
 
-## Placement
-No data/terrain.json building base for CD. The ground floor sits at the 10th percentile of the
-visible ground around the walls with a plinth below (models/_residence/reskit.py). Not checked in
-the running viewer.
+## Entrances (OSM nodes by position, ids unknown)
+| Entrance | Position | Look |
+|---|---|---|
+| Main, S | node entrance=main at (-6.0, -4.5), edge 39 u 3.5 [osm]; hole u 1.6..4.9 | double glass doors in a green-glazed vestibule, transom, silver storefront, grey slab canopy 2.8 m out at 3.4 m with one column, push-button post [seen ref1: canopy, glazing, doors; canopy depth, column, opener inferred]. Old build had a 7 m deep canopy deck and projecting vestibule from Esri imagery; not reproduced (ref1 shows a shallower slab) [old] |
+| NE chamfer | node entrance=main at (39.0, 0.1), edge 77 u 0 [osm]; hole u 0.2..2.4 | recessed double glass door, short canopy [inferred] |
+| N | node entrance=yes at (44.8, 36.7), edge 95 u 1.9 [osm]; hole u 0.8..3.0 | same [inferred] |
+| not modelled | service node (51.2, 52.7), 13 m off the footprint, access=private; main node (11.2, -52.8), 26 m off, access=private | belong to other buildings |
+
+## Known gaps
+- Not geo-checked in the viewer; ground floor datum from LiDAR ground (S side +0.5 m, others +0.1..0.4 m); terrain steps ignored.
+- No eye-level view-only refs saved; facade colour is a shade more orange than ref1.
+- ref1 camera is hand-placed (no clear corners).
