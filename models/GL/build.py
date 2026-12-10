@@ -7,7 +7,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Facts carried from the old modelkit build: 3 storeys, 11.5 m per OSM way/25619419 [osm]; eave 8.7 m;
 roof ridges W wing, middle wing, NE diagonal, E wing [seen aerial]; red-brown brick ground floor, tan stucco
 above, cream window surrounds and three-sided cream bays under gablets [seen UCalgary photo, OL twin];
-gabled porch on two round columns [seen]; bay positions and window rhythm generated from wall length
+gabled porch on slim posts, arch panel, no steps [seen sv Jun 2026]; bay positions and window rhythm generated from wall length
 [inferred]. New: ridge 11.3 m above ground [lidar], ground +0.3 m over the LiDAR datum [lidar].
 """
 
@@ -24,7 +24,8 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # committable reference photos in refs/ (none; OL twin photo is in ../OL/refs)
-VIEWS = {}
+VIEWS = {"sv_entMain_door": ak.sv_cam(-20.6, -28, 2.5, 0, 0, 29, (768, 346)),     # pano URL, Jun 2026 [seen sv]
+         "sv_entSvc_door": ak.sv_cam(41.0, -28, 2.5, 0, 0, 29, (768, 346))}
 LO_MERGE = {"cf_mullion_bronze": "cf_brick_brown", "cf_concrete_grey": "cf_stucco", "cf_glass_dark": "cf_roof_grey"}
 
 # -------------------------------------------------------------------- BUILD ----
@@ -74,7 +75,7 @@ def _on(p):
 WM, UM = _on(MAIN)
 WS, US = _on(SERVICE)
 US = max(US, 1.3)                        # the node sits on a corner: door shifted onto the wall [inferred]
-ENT = {id(WM): (UM - 1.7, UM + 1.7), id(WS): (US - 0.6, US + 0.6)}
+ENT = {id(WM): (UM - 1.5, UM + 1.5), id(WS): (US - 1.0, US + 1.0)}   # porch ~3 m, 2 leaves [seen sv]; E door 2 leaves [seen sv]
 CAMERAS = {"ent_s": ((WM.p(UM + 3.0, 10.0, 1.7), WM.p(UM, 0, 1.6), 24.0), (1024, 640)),
            "ent_service": ((WS.p(US + 2.0, 7.0, 1.7), WS.p(US, 0, 1.4), 24.0), (1024, 640))}
 
@@ -85,18 +86,22 @@ def facade(K, w):
     hole = ENT.get(id(w))
     skip = hole or (-9, -9)
     cols = [c for c in ak.spaced(L, 1.3, 3.2, 0.9) if c[1] < skip[0] - 0.2 or c[0] > skip[1] + 0.2]
-    bays = [L * (i + 0.5) / int(L // 9.6) for i in range(int(L // 9.6))] if L > 9.6 else []
+    bays = [L * (i + 0.5) / int(L // 7.5) for i in range(int(L // 7.5))] if L > 7.5 else []
     bays = [b for b in bays if not (skip[0] - 1.5 < b < skip[1] + 1.5)]
     up_cols = [c for c in cols if all(abs((c[0] + c[1]) / 2 - b) > 1.8 for b in bays)]
     lo_ops = ak.grid(cols, ak.rows(0, 1, F, sill=0.9, head=2.1))
     up_ops = ak.grid(up_cols, ak.rows(F, 2, F, sill=0.9, head=2.1))
+    gm = MUL if w is WM or w.p(L / 2, 0, 0)[0] > 25 else BRICK                     # middle + E wing ground floor: brown-stained wall, W wing brick [seen sv Aug 2026]; N/E faces [inferred]
+    if w is WM:
+        lo_ops = ak.grid([c for c in ak.spaced(L, 2.4, 2.6, 0.6) if c[1] < skip[0] - 0.2 or c[0] > skip[1] + 0.2],
+                         ak.rows(0, 1, F, sill=0.9, head=2.1))
     for a, b in ([(0, hole[0]), (hole[1], L)] if hole else [(0, L)]):
-        ak.punched(K, w, 0, F, BRICK, [o for o in lo_ops if o[0] >= a - 1e-6 and o[1] <= b + 1e-6], GLASS,
+        ak.punched(K, w, 0, F, gm, [o for o in lo_ops if o[0] >= a - 1e-6 and o[1] <= b + 1e-6], GLASS,
                    depth=0.2, mullion=0.9, frame=MUL, sill="cf_concrete_grey", u0=a, u1=b)
         ak.punched(K, w, F, EAVE, STUCCO, [o for o in up_ops if o[0] >= a - 1e-6 and o[1] <= b + 1e-6], GLASS,
                    depth=0.2, mullion=0.9, frame=MUL, sill="cf_concrete_grey", u0=a, u1=b)
     if hole:
-        w.quad(K, "lo", BRICK, hole[0], hole[1], hole_top(w), F)
+        w.quad(K, "lo", gm, hole[0], hole[1], hole_top(w), F)
         w.quad(K, "lo", STUCCO, hole[0], hole[1], F, EAVE)
     gz = EAVE - 0.5
     for u in bays:                                     # cream three-sided bay with glazed front [seen]
@@ -137,22 +142,33 @@ def build():
 def main_entrance(K, w, hole):
     """Main entrance, S face of the middle wing, OSM entrance=yes at (-20.6, -7.1) [osm; node id not
     fetched, Overpass blocked]: gabled porch on two columns over a recessed double door [seen UCalgary
-    photo, OL twin KartaView ref]; 2 steps and door width [inferred]."""
+    photo, OL twin KartaView ref]. [seen sv Jun 2026]: ~3 m porch, slim brown posts, dark brown pitched roof, cream
+    gable face with semicircular arch panel, dark glazed double door, level walkway (no steps/ramp). Transom,
+    hardware not visible [inferred]."""
     e0, e1 = hole
     ak.entrance(K, w, e0, e1, z=0.0, doors=2, leaf=0.95, head=2.2, top=2.55, recess=0.5, glass=GLASS,
                 frame=MUL, wall=STUCCO, stone="cf_concrete_grey",
                 canopy=dict(out=2.8, z=3.3, fascia=0.35, u=(e0 - 0.3, e1 + 0.3), cols=[e0 - 0.1, e1 + 0.1],
-                            mat=STUCCO),
-                steps=dict(ground=-0.4, n=2, run=0.33, landing=1.6, u=(e0 - 0.3, e1 + 0.3)))
+                            mat=MUL))
     pts = [w.p(e0 - 0.3, 0.0, 0)[:2], w.p(e0 - 0.3, 2.8, 0)[:2], w.p(e1 + 0.3, 2.8, 0)[:2], w.p(e1 + 0.3, 0.0, 0)[:2]]
     ak.pitched(K, pts, 3.5, 0.9, ROOF, end=STUCCO)
+    uc, R = (e0 + e1) / 2, 0.6                         # semicircular arch panel on the gable face [seen sv]
+    arch = [w.p(uc + R * math.cos(a), 2.83, 3.55 + R * math.sin(a)) for a in [math.pi * i / 10 for i in range(11)]]
+    with K.tinted((0.98, 0.95, 0.85)):
+        K.face("md", STUCCO, arch, (*w.n, 0))
 
 
 def service_door(K, w, hole):
-    """Private door, OSM entrance=yes access=private at (41.2, -7.1) [osm]; single solid leaf [inferred]."""
+    """Private door, OSM entrance=yes access=private at (41.2, -7.1) [osm]. [seen sv Jun 2026]: hipped dark-tile
+    canopy ~3 m out on one square concrete column at the open corner, deep alcove, 2 dark glazed leaves,
+    level floor, no steps. Transom, hardware not visible [inferred]."""
     e0, e1 = hole
-    ak.entrance(K, w, e0, e1, z=0.0, doors=1, leaf=0.9, head=2.1, top=2.2, recess=0.15,
-                glass=(STUCCO, (0.7, 0.55, 0.4)), frame=MUL, wall=MUL)
+    ak.entrance(K, w, e0, e1, z=0.0, doors=2, leaf=0.9, head=2.2, top=2.4, recess=0.6, glass=GLASS,
+                frame=MUL, wall=MUL, stone="cf_concrete_grey",
+                canopy=dict(out=3.0, z=3.0, fascia=0.3, u=(e0 - 0.3, e1 + 0.8), cols=[e1 + 0.7], mat="cf_concrete_grey"))
+    u0, u1 = e0 - 0.3, e1 + 0.8
+    ring = [w.p(u0, 3.0, 0)[:2], w.p(u1, 3.0, 0)[:2], w.p(u1, 0.0, 0)[:2], w.p(u0, 0.0, 0)[:2]]
+    ak.pitched(K, ring, 3.0, 0.9, ROOF, hip=True)
 
 
 def main(render=True):
