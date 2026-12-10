@@ -43,6 +43,16 @@ TREE_ROW_M = 4
 # What each photo shows, by year: "term", "summer" (a weekday out of fall and winter term), "weekend", "holiday" or "closed" (COVID-19),
 # why, and whether that is a guess (the City lists several flight days and no record says which was over campus)
 WHEN = {
+    "1995": ("summer", "flown 4-11 May or 12 July, out of term; greyscale, so the count may be low", True),
+    "2006": ("weekend", "Sunday 24 September", False),
+    "2007": ("weekend", "Saturday or Sunday 13-14 October", False),
+    "2008": ("weekend", "flown Thursday 9 or Saturday 11 October; a fortieth of the cars of the fall class days, so the Saturday", True),
+    "2010": ("term", "flown 23-28 September (Thursday to Tuesday); as many cars as a fall class day, so a weekday", True),
+    "2011": ("term", "Tuesday 27 or Friday 30 September, fall term", False),
+    "2012": ("weekend", "Sunday 23 September", False),
+    "2013": ("term", "Thursday 12 September, fall term", False),
+    "2014": ("term", "flown 2-4 October (Thursday to Saturday); as many cars as a fall class day, so the Thursday or Friday", True),
+    "2015": ("summer", "Friday 22 May", False),
     "2016": ("weekend", "Sunday 1 May", False),
     "2017": ("summer", "Tuesday 30 May", False),
     "2018": ("summer", "Tuesday 15 May", False),

@@ -3,11 +3,14 @@
 Usage: python3 scripts/count_parked.py [YEAR ...]   (default 2026; needs ultralytics and a GPU or patience; run scripts/fetch_parking.py after it)
 
 The photos (PHOTOS): the City of Calgary's 2026 aerial (EagleView Pictometry, 7.5 cm, taken 16-18 Sep 2026, a Wednesday to Friday of fall
-term) and its yearly orthophotos of 2016-2025 (10 cm, 7.5 cm in 2025), all flown in May to August, outside fall and winter term. Each
+term) and its yearly orthophotos of 2015-2025 (10 cm, 7.5 cm in 2025), all flown in May to August, outside fall and winter term, of
+2006-2014 (25-30 cm, flown in September and October, in fall term) and of 1995 (15 cm, greyscale, May and July). The 1997-2005 ones
+(40-50 cm) are too coarse: on Lot 10 of 1997 the counter found no car among hundreds; the 2005 and 2013 flood ones miss campus. Each
 read as zoom-20 web tiles (about 9.4 cm a pixel here). Free to view, not to redistribute: tiles are cached in gitignored data/ref, and only
 the counted cars are kept. The counter: Ultralytics YOLO11x-OBB trained on DOTA v1 (aerial photos), whose "small vehicle" and "large
 vehicle" boxes are taken as cars. Checked by eye on Lots 10, 11 and 32: it finds nearly every car at full resolution and conf 0.15;
-at half resolution it missed about half, mostly dark cars.
+at half resolution it missed about half, mostly dark cars. Photos coarser than SHARPEN_OVER are sharpened first.
+On photos before today's lots were laid out, an OSM outline may cover a field or a building: few or no cars there need not mean empty.
 
 Per OSM outline of a surface lot in data/parking.json, kept in world metres (x east, z south, scripts/build_layout.py):
 - cars: every box inside the outline at least car-sized (MIN_LONG by MIN_SHORT), as FIELDS
@@ -41,6 +44,16 @@ CENTRES = "https://data.calgary.ca/ (Aerial_Photography_Centre_Points)"
 WAYBACK = "https://livingatlas.arcgis.com/wayback/"
 # taken: the flight days the City lists for the whole photo; campus: the day over campus, and what says so
 PHOTOS = {
+    "1995": {"taken": ["1995-05-04", "1995-05-11", "1995-07-12"], "campus": None, "resolution": 0.15},
+    "2006": {"taken": ["2006-09-24"], "campus": None, "resolution": 0.30},
+    "2007": {"taken": ["2007-10-13", "2007-10-14"], "campus": None, "resolution": 0.30},
+    "2008": {"taken": ["2008-10-09", "2008-10-11"], "campus": None, "resolution": 0.30},
+    "2010": {"taken": ["2010-09-23", "2010-09-28"], "campus": None, "resolution": 0.30},  # some day from 23 to 28
+    "2011": {"taken": ["2011-09-27", "2011-09-30"], "campus": None, "resolution": 0.25},
+    "2012": {"taken": ["2012-09-23"], "campus": None, "resolution": 0.25},
+    "2013": {"taken": ["2013-09-12"], "campus": None, "resolution": 0.25},
+    "2014": {"taken": ["2014-10-02", "2014-10-04"], "campus": None, "resolution": 0.25},  # some day from 2 to 4
+    "2015": {"taken": ["2015-05-22"], "campus": "2015-05-22", "campusFrom": CENTRES, "resolution": 0.10},
     "2016": {"taken": ["2016-05-01", "2016-06-05"], "campus": "2016-05-01", "campusFrom": CENTRES, "resolution": 0.10},
     "2017": {"taken": ["2017-05-28", "2017-06-12"], "campus": "2017-05-30", "campusFrom": CENTRES, "resolution": 0.10},
     "2018": {"taken": ["2018-05-13", "2018-05-15"], "campus": "2018-05-15", "campusFrom": CENTRES, "resolution": 0.10},
@@ -55,6 +68,9 @@ PHOTOS = {
 }
 Z, TILE, CROP, OVERLAP, CONF = 20, 256, 1024, 128, 0.15
 MIN_LONG, MIN_SHORT, SAME = 3.0, 1.4, 1.2  # m: smallest car box; two boxes closer than SAME are one car
+# Photos coarser than this (m a pixel) are sharpened first: on the 0.25 m 2013 photo of Lot 10 the counter found no car without it, 296
+# of about 300 with it
+SHARPEN_OVER, SHARPEN = 0.12, {"unsharpMask": {"radius": 3, "percent": 200, "threshold": 2}, "contrast": 1.4}
 FIELDS = ["x", "z", "heading", "length", "width", "conf", "large"]  # heading: degrees of the long side from east, clockwise (z is south)
 SURFACE = ("surface", "street_side")
 
@@ -137,6 +153,10 @@ def count(model, year, element):
     for part in getattr(ground, "geoms", [ground]):
         ImageDraw.Draw(mask).polygon([(x - ox, y - oy) for x, y in (pixel(*to_latlon(wx, wz)) for wx, wz in part.exterior.coords)], fill=255)
     image = Image.composite(image, Image.new("RGB", image.size), mask)
+    if PHOTOS[year]["resolution"] > SHARPEN_OVER:
+        from PIL import ImageEnhance, ImageFilter
+        u = SHARPEN["unsharpMask"]
+        image = ImageEnhance.Contrast(image.filter(ImageFilter.UnsharpMask(u["radius"], u["percent"], u["threshold"]))).enhance(SHARPEN["contrast"])
     mpp = metres_per_pixel((element["bounds"]["minlat"] + element["bounds"]["maxlat"]) / 2)
     vehicles = {k for k, v in model.names.items() if v in ("small vehicle", "large vehicle")}
     found = []
@@ -168,7 +188,8 @@ def doc(year, seen):
         "formatVersion": 1,
         "photo": photo,
         "counter": {"model": "yolo11x-obb", "trained": "DOTA v1", "classes": ["small vehicle", "large vehicle"], "conf": CONF,
-                    "crop": CROP, "overlap": OVERLAP, "minLong": MIN_LONG, "minShort": MIN_SHORT, "same": SAME},
+                    "crop": CROP, "overlap": OVERLAP, "minLong": MIN_LONG, "minShort": MIN_SHORT, "same": SAME,
+                    **({"sharpened": SHARPEN} if info["resolution"] > SHARPEN_OVER else {})},
         "time": {"guess": "around midday", "why": "shadows point about north"} if year == "2026" else {"guess": None, "why": "not on record"},
         "fields": FIELDS,
         "credits": [

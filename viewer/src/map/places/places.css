@@ -93,6 +93,7 @@
 }
 .lot-years-year {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,6 +101,10 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
+}
+/* every other year's label, so 20-odd years fit a phone; each bar's title and hidden text still say its year */
+.lot-years-year:nth-child(even):not(:last-child) > span:nth-child(2) {
+  visibility: hidden;
 }
 .lot-years-bar {
   width: 100%;
