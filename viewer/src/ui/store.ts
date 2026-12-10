@@ -66,8 +66,9 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
-  /** A search's spots pinned on the map all at once (Show all on map): its query and how many were pinned. */
-  shown: { q: string; n: number } | null;
+  /** A search's spots pinned on the map all at once (Show all on map): its query, the spots pinned (nearest first), and the
+   *  spots of the pin tapped when it holds several (a washroom on every floor), listed to pick one. */
+  shown: { q: string; spots: Spot[]; stack: Spot[] | null } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[] } | null;

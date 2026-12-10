@@ -364,8 +364,8 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  const spot = shown.hit(e);
-  if (spot) return pickSpot(spot); // a Show all pin: like picking it in search
+  const ss = shown.hit(e), sh = ui.get().shown; // a Show all pin: one spot picks it, several list in the panel to pick
+  if (ss && sh) return ss.length > 1 ? ui.set({ shown: { ...sh, stack: ss } }) : pickSpot(ss[0]);
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
@@ -443,7 +443,7 @@ async function main() {
 bind({
   search: search.search,
   pickRoom: pickSpot,
-  showAll: (q) => ui.set({ shown: { q, n: shown.show(search.search(q, true, true) as Spot[]) } }),
+  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]), stack: null } }),
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to)),
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
