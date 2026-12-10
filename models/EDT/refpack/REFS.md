@@ -80,10 +80,18 @@ ref1: fitted from 5 points, slid to 1.5 km by `closer()`. Street View cameras vi
 OSM entrance nodes (model frame, all `door=double`, level 0): (-18.0, -3.1) wing NW face, wheelchair
 yes; (-8.8, -8.6) wing SE face, limited; (-18.3, -13.8) wing S corner, limited; (15.5, 3.4) annex SE end;
 (10.1, 12.8) annex NW end. Positions [OSM]; looks [inferred] unless noted.
-- Wing NW face (main): two glazed door pairs with sidelights and a transom under the small canopy,
-  recessed 0.3 m [seen NW Jun 2026: storefront, two door sets; canopy inferred].
-- Wing SE face: glazed pair with transom and sidelights at the tower end of the cedar panel [seen SE Jul 2026].
-- Wing SW face near the S corner: glazed pair in the cream wall [position OSM only; nothing seen].
-- Annex NE wall (door seen in SV ne; OSM node 10.1,12.8 is the nearest, 3 m off) and annex SE end wall
-  (OSM node 15.5,3.4): glazed pair each, recess 0.15 m.
-- No web search. cmp: before | after `renders/ent_NW_before_after.jpg`.
+- Wing NW face (main): two glazed door pairs (4 leaves), brass/gold frames, no visible transom over the
+  leaves, bronze-brown curtain mullions above, flush approach, no steps/ramp [seen NW Jun 2026]; small
+  canopy [inferred, slab overhang seen]; recess 0.3 m [inferred].
+- Wing SE face (plaza): two glazed pairs flanking a cedar slat wall under the glass volume, dark frames
+  [seen SV mid Jul 2026]; right pair = OSM node (-8.8,-8.6) [position OSM, look seen], left pair position
+  [inferred by eye]; grey sign panels and lettering omitted.
+- Wing SW face near the S corner (OSM node -18.3,-13.8): glazed pair in the cream wall [inferred]. sv_sw
+  deep arcade bays are board-formed grey concrete of a neighbouring block, not EDT: not modelled.
+- Annex SE end wall (OSM 15.5,3.4): glazed pair, brass frames, projecting cream surround 0.5 m wide x
+  0.35 m deep, sign band above, flush walk, no steps [seen SV se / face_e Jun 2026].
+- Annex NE wall (OSM 10.1,12.8): door not visible in SV ne; kept from OSM [inferred].
+- Tower N face: no photo [inferred].
+- Facade check [seen]: cream precast with vertical piers and tall slim recessed window pairs matches
+  sv_face_s / sv_face_e (~0.9 m windows, 3 m bay); wing upper curtain wall now bronze mullions.
+- Cmp: before | after `renders/ent_NW_before_after.jpg`; SV cmp renders in `renders/view_only/` (not committed).
