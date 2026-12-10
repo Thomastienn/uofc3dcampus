@@ -62,3 +62,32 @@ Tags: [seen] in a photo, [plan] from the UCalgary plans or architect drawings, [
 - `ref_150`: 6 points (3 roof-overhang corners, 3 base corners; far bases partly hidden), rms 8.7 px.
 - `ref_147`: 6 points (2 roof corners, 2 bases, canopy ends), rms 15.2 px (far SW corner uncertain).
 - `daderot_141` has no visible building corner, so no camera.
+
+## Archkit remodel (this build)
+
+Materials (8): cf_glass_blue, cf_mullion_silver, cf_metal_silver (louvres, fascia, penthouses, duct), cf_brick_brown
+(north block, tinted charcoal), cf_concrete_grey, cf_roof_white, cf_trim_white (canopies; lime panels = tinted),
+cf_roof_green (grass bank). lo merges to glass_blue / concrete_grey / roof_white. Ground-storey glass tinted darker [seen].
+All source data above (plan shift, G/S heights, P1 boxes, duct, bank profile, cameras) is carried over unchanged from the old
+modelkit build (history keeps it). Louvre slats are `hi`; curtain mullions (1.5 m pitch) and entrance frames are `md`.
+The tower footprint stays the plan rectangle (X0..X1, Y0..Y1); the OSM ring is only the roof-slab outline (+0.7 m overhang).
+
+## Entrances
+
+No OSM entrance nodes are stored for EEEL (`osm_doors.py EEEL` prints none; Overpass refused the query), so no node ids.
+Eye-level refs were not available (view-only ArchDaily/CSLA/Look Around photos were absent from this worktree), so looks come
+from the old notes plus Daderot 147/150. Cameras `ent_south|east|west` in build.py.
+
+- **South pavilion (main)**: x -32.5..-11.3, y -29.1; hole u 6.6..14.6 on the pavilion south face [plan 01 + seen 141: glazed
+  pavilion]; 4 leaves of 1.1 m, head 2.6, transom glass to 4.1, recess 0.4, white canopy 2.4 m out with fascia and 2 columns,
+  2 steps, opener post [inferred: door position, leaves, canopy, steps, opener]. Pavilion 5.0 m high, white roof edge.
+- **East**: canopy 4.6 m deep, z 4.4-5.2, y -23.5..-9.0 [seen 147/150 + plan]; doors u 5.6..10.6 (y -19.3..-14.3) [inferred
+  position under the canopy; 4 leaves, opener post inferred].
+- **West**: canopy 3.6 m deep, y -15.2..3.7 [plan 01 + view-only ArchDaily photo, not re-seen]; doors u 16.7..22.1
+  (y -3.1..-8.5) [inferred: centred; 4 leaves 1.2 m, opener inferred].
+- Not modelled: diagonal fin screens on E (north half, storeys 2-5) and W (middle) ends [seen]; no kit helper for angled fins
+  on a curtain wall. No north entrance known.
+
+## Known gaps
+
+- Facade glass reads darker than the pale photos (`renders/cmp_ref_150.jpg`); 6 louvre slats per storey stand in for ~2 real shelves.

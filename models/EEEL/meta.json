@@ -5,40 +5,55 @@
     -114.1294343
   ],
   "height_m": 32.0,
-  "triangles": 285,
-  "bytes": 8024,
-  "bytes_with_texture": 168156,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 13697,
+  "bytes": 150284,
+  "bytes_with_texture": 239834,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_brown",
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_metal_silver",
+    "cf_mullion_silver",
+    "cf_roof_green",
+    "cf_roof_white",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 3,
-  "osm": "way/4970219",
   "lods": {
     "md": {
       "file": "EEEL_md.glb",
-      "triangles": 285,
-      "bytes": 8032,
-      "bytes_with_texture": 168164,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 11549,
+      "bytes": 115676,
+      "bytes_with_texture": 205226,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_brown",
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_mullion_silver",
+        "cf_roof_green",
+        "cf_roof_white",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "EEEL_lo.glb",
-      "triangles": 285,
-      "bytes": 8032,
-      "bytes_with_texture": 168164,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 217,
+      "bytes": 9012,
+      "bytes_with_texture": 24106,
+      "draw_calls": 3,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_roof_white"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 3,
+  "osm": "way/4970219",
+  "name": "Energy Environment Experiential Learning Building",
+  "storeys": 5,
+  "notes": "Archkit remodel; see refpack/REFS.md. Diagonal fin screens on the E/W ends not modelled."
 }
