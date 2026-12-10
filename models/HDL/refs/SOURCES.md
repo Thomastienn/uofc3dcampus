@@ -25,3 +25,6 @@ View-only files (`view_only/`, gitignored, never commit):
 | vo_ucfac.jpg | https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/styles/ucws_hero_cta_desktop/public/2020-05/High%20Density%20Photo%201%20Updated.jpg | University of Calgary | all rights reserved |
 | vo_ua.jpg | https://universityaffairs.ca/wp-content/uploads/2024/11/UA-2020-NovDec_03_Campus_PPT-644x374-1.jpg | University Affairs | all rights reserved |
 | vo_esri_sat.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export (bbox -114.21569,51.15890,-114.21339,51.16034) | Esri World Imagery | view only |
+
+Heights: NRCan HRDEM 2020 1 m LiDAR (open government licence), read with `_tools/lidar_heights.py`
+(wing 12.0, storage strips 12.7 / 13.5, rooftop unit 15.7 m above z 0). Remodel on archkit: see `build.py`.

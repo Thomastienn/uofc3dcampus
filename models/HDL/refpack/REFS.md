@@ -45,26 +45,44 @@ ring is used. Plan vs OSM: the plan wing is 24 m deep and starts 18 m from the W
 | Item | Value | Mark |
 |---|---|---|
 | Footprint | plan F02 outer ring: storage block 107 x 42 m (SE notch 8.4 x 1.3 m), wing 58 x 24 m on its N side, 2.5 m step at the wing SE corner | [plan] |
-| Roof height, storage block and wing | 11.4 m, flat, no visible parapet. Equal shadows on the satellite; equal tops at the junction in kasian_1 | [seen] |
+| Roof heights (z 0 = floor) | flat, no visible parapet: wing 12.0, storage north strip 12.7, south strip 13.5 m, strip edge y -20.8 at the E notch; rooftop unit top 15.7 m. NRCan HRDEM 2020 LiDAR (the old 11.4 m guess from equal shadows was low) | [lidar] |
 | Wing level 2 | ≈ 5.0 m (window rows z 0.5-3.8 and 5.6-8.6 from cana_p2a) | [seen] |
 | NE loading recess | 10.4 x 8.4 m undercroft under L2 (plan F01 notch), soffit 5.0 m, dock door on the back wall facing E | [plan] + [seen] |
 | N entrance inset | 2.9 x 2 m glazed inset at x 0.6-3.5 | [plan], glazing [inferred] |
-| Rooftop unit | 14 x 9.6 m at x 34-48, y -18.4 to -8.8, 2.4 m tall | [seen] satellite, height [inferred] |
+| Rooftop unit | 14 x 9.6 m at x 34-48, y -18.4 to -8.8, top 15.7 m (3.0 m above the middle strip) | [seen] satellite, height [lidar] |
 | Low enclosure along the wing E face | 10 x 2 m, 2.6 m tall, dark | [seen] |
 | Grade | walls run to z -0.5 to hide small grade changes; the N side has steps | [inferred] |
 
-## Materials
+## Materials (archkit library)
 
-| Part | Tile | Mark |
+| Part | Material | Mark |
 |---|---|---|
-| Storage block walls | `neutral` x (0.80, 0.81, 0.83), light grey metal panels | [seen] N and E; S and W [inferred] |
-| Wing walls | `metal_seam` x (0.36, 0.37, 0.40), charcoal standing seam | [seen] N and E; W [inferred] |
-| Wing windows | `curtain_grey` quads, N face spans read from cana_p2a (mirrored) | [seen]; W face 4 windows [inferred] |
-| Entrance panel | `neutral` x (0.95, 0.58, 0.24), orange horizontal cladding, x 3.5-13.7, z 0-4.6 | [seen] |
-| Storage N face east part | `glass_pale` ground glazing (19 m from the NE corner), white `garage_door` | [seen] |
-| Storage N face west part | small `glass_pale` patch | [seen, far] |
-| Roof | `roof_membrane` x 0.85 | [seen] satellite |
+| Storage block walls, light grey panels | `cf_metal_silver` x (0.86, 0.87, 0.89) | [seen] N and E; S and W [inferred] |
+| Wing walls, charcoal standing seam | `cf_ribbed_dark` | [seen] N and E; W [inferred] |
+| Entrance panel, orange horizontal cladding (x 3.5-13.7, z 0-4.6, 4 batten lines) | `cf_metal_white` x (0.95, 0.58, 0.24) | [seen]; batten spacing [inferred] |
+| Windows (recessed 0.15 m, sills) | `cf_glass_blue`, `cf_mullion_black`, sills `cf_metal_silver` | [seen] N spans from cana_p2a (mirrored); W face 4 windows [inferred] |
+| Storage N face east part ground glazing (19 m from the NE corner), white overhead door | `cf_glass_blue` curtain, `cf_metal_white` | [seen] |
+| Storage N face west part small glazing | `cf_glass_blue` curtain | [seen, far] |
+| Roof | `cf_roof_grey` | [seen] satellite |
+| Rooftop unit | `cf_rooftop_mech` | [seen] |
 
-[inferred]: S face and W face of the storage block (plain grey panels, no openings modelled),
-W face of the wing (4 upper windows), rooftop unit height, entrance inset glazing, grade.
-Not modelled: roof seam at y ≈ -20, ductwork on the wing roof, light poles, the lettering.
+Lo tier: 3 materials (`cf_metal_white` to silver, `cf_mullion_black` and `cf_glass_blue` to ribbed_dark, `cf_rooftop_mech` to roof grey).
+
+## Entrances
+
+No OSM entrance node is stored for HDL (`osm_doors.py HDL` lists none; Overpass unreachable, so no
+node ids). Doors come from the view-only photos; positions follow the plan notches, doors [inferred].
+
+| Entrance | Where | Look | Mark |
+|---|---|---|---|
+| N main (camera `ent_N`) | back wall of the 2.9 x 2.1 m N inset at x 0.6-3.5, y 25.0 (plan F01), beside the orange panel | pair of glass leaves, transom to z 3.6, recess 0.15, side walls glazed with 1.05 m bays, soffit L2, opener post | inset [plan]+[seen]; leaves, glass, opener [inferred] |
+| NE dock (`ent_NE_dock`) | back wall of the NE recess, facing E, u 2.5-6.0 | one white overhead door 3.3 m wide, 3.6 m high, soffit 5.0 m | [seen] kasian_1; width [inferred] |
+| Storage N overhead (`ent_storage_N`) | storage N face east part, 23.5-26.5 m from the NE corner | white overhead door 2.8 m wide, 4.0 m high, next to ground glazing | [seen] kasian_1; width [inferred] |
+
+Steps/ramp not modelled (grade slopes a little to the N, no clear view) [inferred].
+Not modelled: roof seam at y about -20 (shown as a step wall), ductwork on the wing roof, light poles, the lettering.
+No Street View or web lookups were made in the remodel (no saved view-only files in this worktree);
+all [seen] marks are from the original session's reading of the listed photos.
+
+[inferred]: S face and W face of the storage block (plain grey panels), W face of the wing (4 upper
+windows), door leaf counts and widths, inset side glazing, orange batten lines, grade.
