@@ -16,6 +16,7 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it);
   a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill)
 - locked doors: edges through doors known to need a card or key get locked (nav_access.py)
+- public corridors: corridor edges along an OSM indoor=yes way get public (nav_access.py)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
@@ -30,7 +31,7 @@ from collections import Counter
 from pathlib import Path
 
 import shapely
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402  lat/lon -> world metres
@@ -87,6 +88,12 @@ def main(ids):
     ways_in = [e for e in osm["entrances"] if e["tags"]["entrance"] not in nav_access.NO_WAY_IN]
     entrances = [Point(p) for p in build_layout.to_world([e["at"] for e in ways_in])] if ways_in else []
     shut_at = {(round(p.x, 2), round(p.y, 2)) for p, e in zip(entrances, ways_in) if nav_access.shut(e["tags"])}
+    indoor = {}  # OSM level -> the indoor ways on it, world
+    for w in osm["ways"]:
+        if w.get("indoor") == "yes" and len(w["ring"]) > 1:
+            for lv in nav_access.levels(w):
+                indoor.setdefault(lv, []).append(LineString(build_layout.to_world(w["ring"])))
+    indoor = {lv: shapely.union_all(ls) for lv, ls in indoor.items()}
     secured = set(json.loads((DATA / "access.json").read_text())["secured"])
     rims = {b: Polygon(build_layout.to_world(f["ring"])).exterior
             for b, f in json.loads((DATA / "osm.json").read_text())["buildings"].items()}
@@ -103,11 +110,14 @@ def main(ids):
         plans = json.loads((DATA / b["file"]).read_text())
         graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None)
         locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)
+        order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
+        home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
+        shown = nav_access.public(graph, order, order.index(home[0][0]) if home else 0, indoor)
         graphs[b["id"]] = graph
         path.write_text(json.dumps(graph, separators=(",", ":")))
         doors = [n for n in graph["nodes"] if n["kind"] == "door"]
         print(f"{b['id']}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
-              f"{sum('rot' not in n for n in doors)}/{len(doors)} doors guessed, {len(lonely)} unconnected, {locked} locked edges",
+              f"{sum('rot' not in n for n in doors)}/{len(doors)} doors guessed, {len(lonely)} unconnected, {locked} locked edges, {shown} m public",
               (" e.g. " + ", ".join(lonely[:5])) if lonely else "")
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}

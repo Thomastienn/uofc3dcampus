@@ -40,12 +40,15 @@ export const AVOID = 10_000;
 /** Metres added to an edge through a door that needs a card or key (NavEdge.locked): such a way is taken only when there is
  *  no other, as when the destination is behind the door. */
 export const LOCKED = AVOID;
+/** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
+ *  ones are more often back corridors behind a card door. A guess, so it only steers; such a corridor is still walked when shorter by half. */
+export const UNPROVEN = 2;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
 export const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
-function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, p: Prefs): number {
-  const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
+function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, back: boolean, p: Prefs): number {
+  const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
   return x === Infinity ? Infinity : b * x + (e.locked ? LOCKED : 0); // a 0 m edge times Infinity would be NaN
 }
 
@@ -62,6 +65,9 @@ export function navigator(nav: NavGraph) {
   // through a room: a room-to-room door, or a room's door onto a corridor (unflagged, so a hall with two doors was a free shortcut)
   const space = nav.nodes.map((n) => n.kind === "space");
   const room = nav.edges.map((e, i) => !!e.room || space[ends[i][0]] || space[ends[i][1]]);
+  const floor = (i: number) => nav.nodes[ends[i][0]].floorId, hall = (v: number) => nav.nodes[v].kind === "corridor" || nav.nodes[v].kind === "exit";
+  const shown = new Set(nav.edges.flatMap((e, i) => (e.public ? [floor(i)] : []))); // floors with public corridors mapped
+  const back = nav.edges.map((e, i) => !e.public && e.kind === "walk" && shown.has(floor(i)) && hall(ends[i][0]) && hall(ends[i][1]));
   const car = nav.nodes.map((n) => n.kind === "elevator");
   const lift = nav.edges.map((e, i) => e.kind !== "elevator" && (car[ends[i][0]] || car[ends[i][1]]));
   const b = [true, false].map((fwd) => nav.edges.map((e, i) => base(e, lift[i], fwd)));
@@ -75,7 +81,7 @@ export function navigator(nav: NavGraph) {
     const key = `${p.outdoor},${p.stairs},${p.rooms}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = b.map((bd) => nav.edges.map((e, i) => cost(e, bd[i], outdoor[i], room[i], p))), w = new Float32Array(g.w.length);
+      const c = b.map((bd) => nav.edges.map((e, i) => cost(e, bd[i], outdoor[i], room[i], back[i], p))), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[along(s, g)][g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -101,7 +107,7 @@ export function navigator(nav: NavGraph) {
     for (const v of [s, t])
       if (space[v])
         for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = (s: number) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, prefs);
+          const i = pg.id[k], u = pg.to[k], c = (s: number) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], prefs);
           w[k] = c(k);
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
         }

@@ -7,13 +7,21 @@ No public source lists the campus's card readers, so this joins what public sour
   (UCalgary Design Standards 9.7 Room Naming Convention; 5.19 puts card readers on critical equipment rooms)
 An edge without the mark is unknown, not proven open.
 
+And which corridors the public walks: edges along an OSM indoor=yes way (mapped where people walk through) get public=True.
+
 Usage: python3 scripts/nav_access.py   (self-check)
 """
 
 import re
 
+import shapely
+from shapely.geometry import LineString
+
 NO_WAY_IN = ("emergency", "exit", "service")  # entrance=* that is no way in for visitors: not an exit of the graph
 STAFF = re.compile(r"\d[UV]$")
+NEAR = 3.0  # m, a corridor edge with both ends this close to an OSM indoor way runs along it (the ways are drawn by eye)
+MAPPED = 20  # m of corridor along the ways for a floor to count as mapped: less is a stair landing or a way of the floor above
+HOME = 1.1  # another floor must fit this many times more metres than the exit floor to be OSM level 0 instead
 
 
 def shut(tags):
@@ -34,6 +42,45 @@ def lock(graph, plans, secured, shut_at):
     return n
 
 
+def levels(tags):
+    """Whole OSM levels of an indoor way; untagged is 0. Half levels are stair flights, no corridor."""
+    out = set()
+    for v in (tags.get("level") or "0").split(";"):
+        try:
+            if float(v) == int(float(v)):
+                out.add(int(float(v)))
+        except ValueError:
+            pass
+    return out
+
+
+def public(graph, order, home, ways):
+    """Mark, in place, the corridor edges of one building's graph along an OSM indoor way public. order: its floor ids bottom up;
+    home: index of the exit floor; ways: {OSM level: world geometry of the indoor ways}. OSM level 0 is not always the exit
+    floor (ST, DC: the basement), so the level -> floor shift is the one, at most a floor off, that fits the most metres. Returns metres marked."""
+    at = {n["id"]: n for n in graph["nodes"]}
+    area = {lv: shapely.prepare(a) or a for lv, a in ((lv, g.buffer(NEAR)) for lv, g in ways.items())}
+    hits = {}  # (floor index, level) -> edges along that level's ways
+    for e in graph["edges"]:
+        a, b = at[e["from"]], at[e["to"]]
+        if e["kind"] != "walk" or a["floorId"] != b["floorId"] or a["floorId"] not in order or {a["kind"], b["kind"]} - {"corridor", "exit"}:
+            continue
+        line = LineString([a["point"], b["point"]])
+        for lv, ar in area.items():
+            if ar.contains(line):
+                hits.setdefault((order.index(a["floorId"]), lv), []).append(e)
+    fit = {k: sum(e["meters"] for (i, lv), es in hits.items() if i - lv == k for e in es) for k in (home - 1, home, home + 1)}
+    k = max(fit, key=lambda k: fit[k] * (HOME if k == home else 1))
+    per = {}  # floor index -> its edges along the ways
+    for (i, lv), es in hits.items():
+        if i - lv == k:
+            per.setdefault(i, []).extend(es)
+    done = [e for es in per.values() if sum(e["meters"] for e in es) >= MAPPED for e in es]
+    for e in done:
+        e["public"] = True
+    return round(sum(e["meters"] for e in done))
+
+
 if __name__ == "__main__":
     assert shut({"access": "private"}) and shut({"locked": "yes"}) and not shut({"access": "permissive"}) and not shut({})
     g = {"nodes": [{"id": "c", "kind": "corridor", "point": [0, 0]}, {"id": "x1", "kind": "exit", "point": [1.5, 2]},
@@ -42,4 +89,15 @@ if __name__ == "__main__":
     plans = {"floors": [{"spaces": [{"id": "s0", "label": "117"}, {"id": "s1", "label": "12V"}]}]}
     assert lock(g, plans, False, {(1.5, 2)}) == 2 and [e.get("locked") for e in g["edges"]] == [True, None, None, True]
     assert lock(g, plans, True, set()) == 3 and g["edges"][1]["locked"]
+    assert levels({"level": "0;0.5"}) == {0} and levels({}) == {0} and levels({"level": "-1;1"}) == {-1, 1} and levels({"level": "0.5"}) == set()
+    c = lambda i, f, x: {"id": i, "floorId": f, "kind": "corridor", "point": [x, 0]}  # noqa: E731
+    w = lambda a, b: {"from": a, "to": b, "kind": "walk", "meters": 30}  # noqa: E731
+    g = {"nodes": [c("a", "B1", 0), c("b", "B1", 10), c("c", "B1", 40), c("d", "F1", 0), c("e", "F1", 10)],
+         "edges": [w("a", "b"), w("b", "c"), w("d", "e")]}
+    way = {0: LineString([(0, 1), (10, 1)])}
+    assert public(g, ["B1", "F1"], 1, way) == 30 and [e.get("public") for e in g["edges"]] == [None, None, True]  # stacked: exit floor wins
+    for e in g["edges"]:
+        e.pop("public", None)
+    assert public(g, ["B1", "F1"], 1, {0: LineString([(0, 1), (40, 1)])}) == 60 and [e.get("public") for e in g["edges"]] == [True, True, None]
+    assert public(g, ["B1", "F1"], 1, {0: LineString([(90, 90), (99, 99)])}) == 0
     print("ok")

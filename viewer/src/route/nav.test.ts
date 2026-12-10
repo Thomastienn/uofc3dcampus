@@ -195,6 +195,16 @@ test("avoided nodes price the edges between them up, so the route goes around; s
   assert.deepEqual(ids(["B", "E"], "E"), ["A", "B", "E"]);
 });
 
+test("a corridor not mapped as public costs double on a floor where others are", () => {
+  const c = (id: string, x: number) => node(id, "F1", x, "corridor");
+  const nav: NavGraph = { nodes: [c("A", 0), c("B", 10), c("C", 20)], edges: [edge("A", "C", 30), edge("A", "B", 20, { public: true }), edge("B", "C", 20, { public: true })] };
+  assert.deepEqual(navigator(nav)(at("A"), at("C"), best)!.nodes.map((n) => n.id), ["A", "B", "C"]); // 40 m public beats 30 m unknown
+  nav.edges[0].meters = 19; // under half: the unknown corridor is still taken
+  assert.deepEqual(navigator(nav)(at("A"), at("C"), best)!.nodes.map((n) => n.id), ["A", "C"]);
+  for (const e of nav.edges) delete e.public; // nothing mapped on the floor: no corridor is priced up
+  assert.equal(navigator(nav)(at("A"), at("C"), best)!.cost, 19);
+});
+
 test("a locked door is walked round, and still taken when the destination is behind it", () => {
   const c = (id: string, x: number) => node(id, "F1", x, "corridor");
   const nav: NavGraph = {
