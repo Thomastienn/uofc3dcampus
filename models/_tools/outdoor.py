@@ -4,6 +4,7 @@ tinted solids on the trim's neutral tile, terrain heights as viewer/src/map/grou
 import json
 import math
 import os
+import sys
 
 import mktiers as mt
 import modelkit as mk
@@ -11,6 +12,9 @@ import modelkit as mk
 _R, _RAD = 6371008.8, math.pi / 180
 KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R
 _T = json.load(open(os.path.join(mk.MODELS, "..", "data", "terrain.json")))
+sys.path.insert(0, os.path.join(mk.MODELS, "..", "scripts"))
+from terrain import ground as _ground  # noqa: E402  terrain.ts y() in Python
+_Y = _ground(_T)
 
 
 def offset(origin, ref):
@@ -20,16 +24,8 @@ def offset(origin, ref):
 
 def ground(origin, x, y):
     """Terrain height at model (x, y) relative to the ground at the model origin."""
-    def h(x_, y_):
-        nx, s = _T["nx"], _T["step"]
-        a = ((origin[1] + 114.13) * KX + x_ - _T["x0"]) / s - 0.5
-        b = (-(origin[0] - 51.078) * KY - y_ - _T["z0"]) / s - 0.5
-        i, j = int(a), int(b)
-        u, v = a - i, b - j
-        g = lambda i, j: _T["heights"][j * nx + i] / 10
-        p, q = g(i, j), g(i + 1, j + 1)
-        return p + u * (g(i + 1, j) - p) + v * (q - g(i + 1, j)) if u >= v else p + v * (g(i, j + 1) - p) + u * (q - g(i, j + 1))
-    return h(x, y) - h(0, 0)
+    wx, wz = (origin[1] + 114.13) * KX, -(origin[0] - 51.078) * KY
+    return _Y(wx + x, wz - y) - _Y(wx, wz)
 
 
 def face(B, pts, tint, out):

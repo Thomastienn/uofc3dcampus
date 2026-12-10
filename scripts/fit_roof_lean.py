@@ -20,6 +20,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from fetch_satellite import CORE_RECT, LAT0, LON0, MX, MY
+from terrain import ground
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -73,7 +74,7 @@ def main() -> None:
         return float(s.max()), float(RES[j]), float(RES[i])
 
     terrain = json.loads((DATA / "terrain.json").read_text())
-    heights = np.array(terrain["heights"], float).reshape(terrain["nz"], terrain["nx"]) / 10
+    ground_at = ground(terrain)
     roofs = json.loads((ROOT / "local" / "roof_tris.json").read_text())
     ground_xz, ground_y, fit = [], [], {}
     for m in json.loads((DATA / "models.json").read_text())["models"]:
@@ -81,9 +82,7 @@ def main() -> None:
         cx, cz = (m["centroidLatLon"][1] - LON0) * MX, (LAT0 - m["centroidLatLon"][0]) * MY
         if not len(tris) or not (X0 < cx < X0 + W and Z0 < cz < Z0 + H):
             continue
-        i = int(np.clip((cx - terrain["x0"]) / terrain["step"], 0, terrain["nx"] - 1))
-        j = int(np.clip((cz - terrain["z0"]) / terrain["step"], 0, terrain["nz"] - 1))
-        base_y = terrain["buildings"].get(code, heights[j, i])
+        base_y = terrain["buildings"].get(code) if code in terrain["buildings"] else ground_at(cx, cz)
         v = tris.reshape(-1, 3)[::3, [0, 2]] + [cx, cz]
         ground_xz.append(v)
         ground_y.append(np.full(len(v), base_y))

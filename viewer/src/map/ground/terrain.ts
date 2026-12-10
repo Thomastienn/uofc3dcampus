@@ -3,6 +3,7 @@
 
 export interface TerrainFile {
   datumM: number;
+  /** The window: nx x nz cells of `step` m from (x0, z0); the ground spans their centres. */
   x0: number;
   z0: number;
   step: number;
@@ -10,8 +11,20 @@ export interface TerrainFile {
   nz: number;
   /** Ground-floor y per building code, metres. */
   buildings: Record<string, number>;
-  /** Decimetres, row by row (z, then x); grid point (i, j) is at x0 + (i + 0.5) * step, z0 + (j + 0.5) * step. */
-  heights: number[];
+  /** The ground: an adaptive mesh (scripts/rtin.py) on a lattice of `step` m from (x0, z0), point (i, j) at
+   *  x0 + i * step, z0 + j * step; an n x n tile cut to w x h cells. */
+  tin: {
+    x0: number;
+    z0: number;
+    step: number;
+    n: number;
+    w: number;
+    h: number;
+    /** Points: i, j, decimetres above datumM. */
+    v: number[];
+    /** Triangles: point indices a, b, c (hypotenuse a-b, right angle c). */
+    t: number[];
+  };
 }
 
 type V = [number, number]; // x, z
@@ -31,95 +44,129 @@ function cut(poly: V[], f: (p: V) => number): [V[], V[]] {
   return [a, b];
 }
 
-/** Cut a polygon along the lines f(p) = k for whole k in 0..n-1 (f linear): the pieces in order. */
-export function slice(poly: V[], f: (p: V) => number, n: number): V[][] {
-  const fs = poly.map(f);
-  const out: V[][] = [];
+/** Cut a polygon along the lines f(p) = k for each k in ks (ascending, f linear): the pieces. */
+function sliceAt(poly: V[], f: (p: V) => number, ks: number[]): V[][] {
+  const fs = poly.map(f), lo = Math.min(...fs), hi = Math.max(...fs), out: V[][] = [];
   let rest = poly;
-  for (let k = Math.max(Math.floor(Math.min(...fs)) + 1, 0); k < Math.min(Math.max(...fs), n); k++) {
-    const [lo, hi] = cut(rest, (p) => f(p) - k);
-    if (lo.length > 2) out.push(lo);
-    rest = hi;
+  for (const k of ks) {
+    if (k <= lo || k >= hi) continue;
+    const [a, b] = cut(rest, (p) => f(p) - k);
+    if (a.length > 2) out.push(a);
+    rest = b;
   }
   if (rest.length > 2) out.push(rest);
   return out;
 }
 
-/** The ground surface: through the grid points, each cell split along its (i, j)-(i+1, j+1) diagonal, so planar per
- *  triangle. Past the grid the edge heights carry straight on, so far sites and long roads do not drop off a cliff.
+/** Split a polygon at a <= p[axis] <= b: [below, between, above] with the side (-1, 0, 1), empty ones dropped. */
+function bands(poly: V[], axis: 0 | 1, a: number, b: number): [V[], number][] {
+  const [lo, rest] = cut(poly, (p) => p[axis] - a), [mid, hi] = cut(rest, (p) => p[axis] - b);
+  return ([[lo, -1], [mid, 0], [hi, 1]] as [V[], number][]).filter(([p]) => p.length > 2);
+}
+
+/** The ground surface: planar on each triangle of the file's adaptive mesh (small triangles where the ground bends).
+ *  Past the mesh the edge heights carry straight on, so far sites and long roads do not drop off a cliff.
  *  No file: flat at y = 0. */
 export function terrain(t?: TerrainFile | null) {
-  const flat = !t || t.nx < 2 || t.nz < 2;
-  const { step = 1, nx = 0, nz = 0, heights = [] } = t ?? {};
-  const gx = (t?.x0 ?? 0) + step / 2, gz = (t?.z0 ?? 0) + step / 2; // grid point (0, 0)
-  const h = (i: number, j: number) => heights[j * nx + i] / 10;
-  // grid coordinates, clamped to the grid
-  const u = (x: number) => Math.min(Math.max((x - gx) / step, 0), nx - 1);
-  const v = (z: number) => Math.min(Math.max((z - gz) / step, 0), nz - 1);
+  const m = t?.tin, flat = !m;
+  const { x0 = 0, z0 = 0, step = 1, n = 1, w = 0, h = 0, v = [], t: tri = [] } = m ?? {};
+  // lattice points (i, j) by key j * N + i; a leaf triangle by its right-angle corner and hypotenuse middle
+  const N = n + 1, key = (p: V) => p[1] * N + p[0], hgt = new Map<number, number>(), leaves = new Set<number>();
+  for (let k = 0; k < v.length; k += 3) hgt.set(v[k + 1] * N + v[k], v[k + 2] / 10);
+  for (let k = 0; k < tri.length; k += 3) {
+    const [a, b, c] = [tri[k], tri[k + 1], tri[k + 2]].map((i) => 3 * i);
+    leaves.add(key([v[c], v[c + 1]]) * N * N + key([(v[a] + v[b]) / 2, (v[a + 1] + v[b + 1]) / 2]));
+  }
+  const mid = (a: V, b: V): V => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const leaf = (c: V, md: V) => leaves.has(key(c) * N * N + key(md));
+  const finest = (a: V, c: V) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) <= 1;
+  // which side of the line c-md p is on, signed so a's side is positive
+  const side = (c: V, md: V, a: V) => {
+    const s = (p: V) => (md[0] - c[0]) * (p[1] - c[1]) - (md[1] - c[1]) * (p[0] - c[0]), sa = Math.sign(s(a));
+    return (p: V) => s(p) * sa;
+  };
+  const roots = (u: number, q: number): [V, V, V] => (u >= q ? [[0, 0], [n, n], [n, 0]] : [[n, n], [0, 0], [0, n]]);
+
+  /** Ground y at lattice coordinates u, q (clamped to the mesh): the plane of the leaf triangle under it. */
+  function at(u: number, q: number) {
+    u = Math.min(Math.max(u, 0), w - 1e-9), q = Math.min(Math.max(q, 0), h - 1e-9);
+    let [a, b, c] = roots(u, q);
+    for (let md = mid(a, b); !leaf(c, md); md = mid(a, b)) {
+      if (finest(a, c)) throw new Error(`terrain: no triangle at ${u}, ${q}`); // a broken file
+      [a, b, c] = side(c, md, a)([u, q]) >= 0 ? [c, a, md] : [b, c, md];
+    }
+    // right angle at c: the point's position along the legs c-a and c-b
+    const ha = hgt.get(key(a))!, hb = hgt.get(key(b))!, hc = hgt.get(key(c))!;
+    const la = ((u - c[0]) * (a[0] - c[0]) + (q - c[1]) * (a[1] - c[1])) / ((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2);
+    const lb = ((u - c[0]) * (b[0] - c[0]) + (q - c[1]) * (b[1] - c[1])) / ((b[0] - c[0]) ** 2 + (b[1] - c[1]) ** 2);
+    return hc + la * (ha - hc) + lb * (hb - hc);
+  }
 
   /** Ground y (m) at world x, z. */
-  function y(x: number, z: number) {
-    if (flat) return 0;
-    const a = u(x), b = v(z), i = Math.min(Math.floor(a), nx - 2), j = Math.min(Math.floor(b), nz - 2);
-    const fu = a - i, fv = b - j, h00 = h(i, j), h11 = h(i + 1, j + 1);
-    return fu >= fv ? h00 + fu * (h(i + 1, j) - h00) + fv * (h11 - h(i + 1, j)) : h00 + fv * (h(i, j + 1) - h00) + fu * (h11 - h(i, j + 1));
-  }
+  const y = (x: number, z: number) => (flat ? 0 : at((x - x0) / step, (z - z0) / step));
 
-  /** The one height of every grid point around the cells a polygon touches (clamped), or undefined if they differ. */
-  function level(poly: V[]) {
-    const us = poly.map(([x]) => u(x)), vs = poly.map(([, z]) => v(z));
-    const i0 = Math.min(Math.floor(Math.min(...us)), nx - 2), i1 = Math.min(Math.floor(Math.max(...us)) + 1, nx - 1);
-    const j0 = Math.min(Math.floor(Math.min(...vs)), nz - 2), j1 = Math.min(Math.floor(Math.max(...vs)) + 1, nz - 1);
-    const h0 = h(i0, j0);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (h(i, j) !== h0) return undefined;
-    return h0;
-  }
+  // where the ground along each mesh edge bends (whole lattice steps: every triangle edge crosses them there), so a fill
+  // past the edge is cut only there; built on the first drape
+  let edges: Record<string, number[]> | undefined;
+  const bends = (p: number[]) => p.flatMap((_, k) => (k > 0 && k < p.length - 1 && Math.abs(p[k - 1] + p[k + 1] - 2 * p[k]) > 1e-9 ? [k] : []));
+  const profile = (len: number, f: (k: number) => number) => bends(Array.from({ length: len + 1 }, (_, k) => f(k)));
 
-  /** Flat fill triangles (xyz, one colour and one y per triangle) cut along the grid and its diagonals, each piece
-   *  raised onto the ground, so it lies exactly on the drawn surface at its own height above it. */
+  /** Flat fill triangles (xyz, one colour and one y per triangle) cut along the mesh's triangles, each piece raised
+   *  onto the ground, so it lies exactly on the drawn surface at its own height above it. */
   function drape(pos: number[], col: number[]) {
     if (flat) return { pos, col };
+    edges ??= { "u-1": profile(h, (k) => at(0, k)), u1: profile(h, (k) => at(w, k)), "q-1": profile(w, (k) => at(k, 0)), q1: profile(w, (k) => at(k, h)) };
     const P: number[] = [], C: number[] = [];
     for (let k = 0; k < pos.length; k += 9) {
       const y0 = pos[k + 1], c = col.slice(k, k + 3);
-      const tri: V[] = [[pos[k], pos[k + 2]], [pos[k + 3], pos[k + 5]], [pos[k + 6], pos[k + 8]]];
-      const lvl = level(tri);
-      if (lvl !== undefined) { // on level ground (a building pad): no cuts
-        for (const [x, z] of tri) P.push(x, y0 + lvl, z), C.push(...c);
-        continue;
-      }
-      for (const strip of slice(tri, ([x]) => (x - gx) / step, nx)) {
-        for (const cell of slice(strip, ([, z]) => (z - gz) / step, nz)) {
-          // the diagonal fu = fv of the cell this piece is in; outside the grid the surface is already planar
-          const cx = cell.reduce((s, p) => s + p[0], 0) / cell.length, cz = cell.reduce((s, p) => s + p[1], 0) / cell.length;
-          const i = Math.floor((cx - gx) / step), j = Math.floor((cz - gz) / step);
-          // a planar cell (flat, as on building pads) needs no diagonal
-          const bent = i >= 0 && j >= 0 && i < nx - 1 && j < nz - 1 && h(i, j) + h(i + 1, j + 1) !== h(i + 1, j) + h(i, j + 1);
-          const parts = bent ? cut(cell, ([x, z]) => (x - gx) / step - i - ((z - gz) / step - j)) : [cell];
-          for (const p of parts) {
-            for (let n = 2; n < p.length; n++) {
-              const [a, b, d] = [p[0], p[n - 1], p[n]];
-              if (Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])) < 1e-6) continue; // sliver
-              for (const [x, z] of [a, b, d]) P.push(x, y0 + y(x, z), z), C.push(...c);
-            }
-          }
+      const emit = (p: V[]) => {
+        for (let i = 2; i < p.length; i++) {
+          const [a, b, d] = [p[0], p[i - 1], p[i]];
+          if (Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])) < 1e-9) continue; // sliver
+          for (const [u, q] of [a, b, d]) P.push(x0 + u * step, y0 + at(u, q), z0 + q * step), C.push(...c);
         }
-      }
+      };
+      // down the bintree, cutting the piece along each split line until it is in one leaf
+      const walk = (p: V[], a: V, b: V, c: V): void => {
+        if (p.length < 3) return;
+        const md = mid(a, b);
+        if (leaf(c, md)) return emit(p);
+        if (finest(a, c)) return; // a sliver on a line past the mesh's edge
+        const [other, own] = cut(p, side(c, md, a));
+        walk(own, c, a, md), walk(other, b, c, md);
+      };
+      const lat: V[] = [0, 3, 6].map((o) => [(pos[k + o] - x0) / step, (pos[k + o + 2] - z0) / step]);
+      for (const [pu, su] of bands(lat, 0, 0, w))
+        for (const [p, sq] of bands(pu, 1, 0, h)) {
+          if (su === 0 && sq === 0) {
+            const [lo, hi] = cut(p, ([u, q]) => q - u); // the two roots: q <= u, q >= u
+            walk(lo, ...roots(1, 0)), walk(hi, ...roots(0, 1));
+          } else if (su === 0) sliceAt(p, ([u]) => u, edges[`q${sq}`]).forEach(emit);
+          else if (sq === 0) sliceAt(p, ([, q]) => q, edges[`u${su}`]).forEach(emit);
+          else emit(p); // past a corner: level
+        }
     }
     return { pos: P, col: C };
   }
 
-  /** Ground mesh over the grid (xyz positions and triangle indices, faces up), split like y(). */
+  /** Ground mesh over the lattice's w x h cells (xyz positions and triangle indices, faces up). */
   function mesh() {
-    const pos = new Float32Array(nx * nz * 3), index: number[] = [];
-    for (let j = 0; j < nz; j++)
-      for (let i = 0; i < nx; i++) pos.set([gx + i * step, h(i, j), gz + j * step], (j * nx + i) * 3);
-    for (let j = 0; j < nz - 1; j++)
-      for (let i = 0; i < nx - 1; i++) {
-        const a = j * nx + i, b = a + 1, c = a + nx + 1, d = a + nx;
-        index.push(a, c, b, a, d, c); // up-facing: x east, z south
+    const pos: number[] = [], index: number[] = [], ids = new Map<number, number>();
+    // corners past the edge are clipped on whole lattice steps (triangle edges are axis-aligned or 45 degrees)
+    const id = (p: V) => {
+      const k = key(p);
+      if (!ids.has(k)) ids.set(k, pos.length / 3), pos.push(x0 + p[0] * step, at(p[0], p[1]), z0 + p[1] * step);
+      return ids.get(k)!;
+    };
+    for (let k = 0; k < tri.length; k += 3) {
+      let p: V[] = [tri[k], tri[k + 1], tri[k + 2]].map((i) => [v[3 * i], v[3 * i + 1]]);
+      if (p.some(([u, q]) => u > w || q > h)) p = cut(cut(p, ([u]) => u - w)[0], ([, q]) => q - h)[0];
+      for (let i = 2; i < p.length; i++) {
+        const [a, b, d] = [p[0], p[i - 1], p[i]], s = (b[1] - a[1]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[1] - a[1]);
+        if (Math.abs(s) > 1e-9) index.push(...(s > 0 ? [a, b, d] : [a, d, b]).map(id)); // up-facing: x east, z south
       }
-    return { pos, index };
+    }
+    return { pos: new Float32Array(pos), index };
   }
 
   /** Ground-floor y of a building measured from the 1 m data; undefined if not in the file. */

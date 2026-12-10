@@ -6,8 +6,8 @@
   ],
   "height_m": 4.0,
   "triangles": 744,
-  "bytes": 12252,
-  "bytes_with_texture": 172384,
+  "bytes": 12216,
+  "bytes_with_texture": 172354,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "SPT_CASCADE_COURTS_md.glb",
       "triangles": 744,
-      "bytes": 12260,
-      "bytes_with_texture": 172392,
+      "bytes": 12224,
+      "bytes_with_texture": 172362,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_CASCADE_COURTS_lo.glb",
       "triangles": 264,
-      "bytes": 5964,
-      "bytes_with_texture": 166096,
+      "bytes": 5984,
+      "bytes_with_texture": 166122,
       "draw_calls": 1,
       "materials": 1
     }

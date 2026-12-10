@@ -20,7 +20,6 @@ science_a also checked in Google Street View (UC Geospatial, Jul 2026): every mo
 import json
 import math
 import os
-import runpy
 import sys
 
 from mathutils import Matrix, Vector
@@ -32,7 +31,7 @@ import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 from lettering import letters  # noqa: E402
 
-KA = runpy.run_path(os.path.join(MODELS, "KA", "build.py"))            # world(), ground()
+import bridgekit as bk  # noqa: E402  world(), terrain_y()
 CODE = "STR_SIGNS"
 
 PAINT, PRECAST, CONC = "cf_metal_white", "cf_precast_cream", "cf_concrete_grey"
@@ -342,25 +341,25 @@ def inside(p, ring):
 
 
 def build(centre):
-    cx, cy = KA["world"](*centre)
-    base = KA["ground"](cx, cy)
+    cx, cy = bk.world(*centre)
+    base = bk.terrain_y(cx, cy)
     outlines = json.load(open(os.path.join(MODELS, "..", "data", "osm.json")))["buildings"]
     K = ak.Kit()
     for key, (lat, lon, bearing, draw) in SITES.items():
         for code, b in outlines.items():
             assert not inside((lat, lon), b["ring"]), f"{key} is inside building {code}"
-        x, y = KA["world"](lat, lon)
-        m = Matrix.Translation((x - cx, y - cy, KA["ground"](x, y) - base)) @ Matrix.Rotation(math.radians(180 - bearing), 4, "Z")
+        x, y = bk.world(lat, lon)
+        m = Matrix.Translation((x - cx, y - cy, bk.terrain_y(x, y) - base)) @ Matrix.Rotation(math.radians(180 - bearing), 4, "Z")
         sub, beds = ak.Kit(), ak.Kit()
         draw(sub, beds)
         merge(K, sub, m)
-        merge(K, beds, m, lambda px, py, z: KA["ground"](cx + px, cy + py) - base + (0.05 if z > 0 else -0.3))
+        merge(K, beds, m, lambda px, py, z: bk.terrain_y(cx + px, cy + py) - base + (0.05 if z > 0 else -0.3))
     return K
 
 
 def site_xy(key, centre):
-    (x, y), (cx, cy) = KA["world"](*SITES[key][:2]), KA["world"](*centre)
-    return x - cx, y - cy, KA["ground"](x, y) - KA["ground"](cx, cy)
+    (x, y), (cx, cy) = bk.world(*SITES[key][:2]), bk.world(*centre)
+    return x - cx, y - cy, bk.terrain_y(x, y) - bk.terrain_y(cx, cy)
 
 
 class _Ops:
@@ -392,8 +391,8 @@ def main(render=True):
                                        ("sv_pylon_e", "pylon_east", (51.0753713, -114.1228993), 291),
                                        ("sv_taylor", "taylor", (51.0794189, -114.1309374), 145),
                                        ("sv_avenue", "avenue_wall", (51.0818252, -114.1273483), 172)):
-        (px, py), (cx, cy) = KA["world"](lat, lon), KA["world"](*centre)
-        z = KA["ground"](px, py) - KA["ground"](cx, cy) + 2.5
+        (px, py), (cx, cy) = bk.world(lat, lon), bk.world(*centre)
+        z = bk.terrain_y(px, py) - bk.terrain_y(cx, cy) + 2.5
         views[name] = ak.sv_cam(px - cx, py - cy, z, hdg, 0, 75, (640, 380))
     for key in ("eeel", "science_a", "taylor", "macewan_hall", "engineering", "science_b"):  # v2 close-ups beside the refs
         x, y, z = site_xy(key, centre)

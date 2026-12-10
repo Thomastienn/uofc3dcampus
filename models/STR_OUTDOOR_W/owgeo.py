@@ -4,6 +4,7 @@ Imported by build.py."""
 import json
 import math
 import os
+import sys
 
 import bmesh
 import numpy as np
@@ -19,18 +20,10 @@ LAWN, PAVED = -0.95, -0.73
 FLOOR_PAD = -0.50               # the Kananaskis floor plan's own lawn, drawn at the tunnel pavilion
 
 
-def terrain(x, z):
-    """Python copy of viewer/src/map/ground/terrain.ts y(): world x east, z south."""
-    nx, nz, s = T["nx"], T["nz"], T["step"]
-    a = min(max((x - T["x0"] - s / 2) / s, 0), nx - 1)
-    b = min(max((z - T["z0"] - s / 2) / s, 0), nz - 1)
-    i, j = min(int(a), nx - 2), min(int(b), nz - 2)
-    fu, fv = a - i, b - j
-    h = lambda i, j: T["heights"][j * nx + i] / 10
-    h00, h11 = h(i, j), h(i + 1, j + 1)
-    if fu >= fv:
-        return h00 + fu * (h(i + 1, j) - h00) + fv * (h11 - h(i + 1, j))
-    return h00 + fv * (h(i, j + 1) - h00) + fu * (h11 - h(i, j + 1))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
+from terrain import ground as _ground  # noqa: E402  viewer/src/map/ground/terrain.ts y() in Python
+
+terrain = _ground(T)  # world x east, z south
 
 
 def world(lat, lon):

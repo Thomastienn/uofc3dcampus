@@ -6,8 +6,8 @@
   ],
   "height_m": 1.5,
   "triangles": 616,
-  "bytes": 10820,
-  "bytes_with_texture": 170952,
+  "bytes": 11168,
+  "bytes_with_texture": 171306,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_TFDL_POND_md.glb",
       "triangles": 616,
-      "bytes": 10824,
-      "bytes_with_texture": 170956,
+      "bytes": 11172,
+      "bytes_with_texture": 171310,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_TFDL_POND_lo.glb",
       "triangles": 442,
-      "bytes": 8980,
-      "bytes_with_texture": 169112,
+      "bytes": 9168,
+      "bytes_with_texture": 169306,
       "draw_calls": 1,
       "materials": 1
     }

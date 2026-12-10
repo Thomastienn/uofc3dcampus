@@ -6,8 +6,8 @@
   ],
   "height_m": 2.6,
   "triangles": 184,
-  "bytes": 4652,
-  "bytes_with_texture": 164784,
+  "bytes": 4628,
+  "bytes_with_texture": 164766,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "SPT_FIELD_2_md.glb",
       "triangles": 184,
-      "bytes": 4660,
-      "bytes_with_texture": 164792,
+      "bytes": 4636,
+      "bytes_with_texture": 164774,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_FIELD_2_lo.glb",
       "triangles": 184,
-      "bytes": 4660,
-      "bytes_with_texture": 164792,
+      "bytes": 4636,
+      "bytes_with_texture": 164774,
       "draw_calls": 1,
       "materials": 1
     }
@@ -44,7 +44,7 @@
   "name": "Field 2",
   "levels": {
     "pitch_fill_z": -0.91,
-    "terrain_m_at_origin": 2.05,
+    "terrain_m_at_origin": 1.93,
     "note": "objects stand on data/terrain.json, relative to the origin"
   }
 }

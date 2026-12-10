@@ -6,8 +6,8 @@
   ],
   "height_m": 1.65,
   "triangles": 110,
-  "bytes": 4512,
-  "bytes_with_texture": 164644,
+  "bytes": 4532,
+  "bytes_with_texture": 164670,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,21 +27,21 @@
     "md": {
       "file": "STR_DOCK_ENC_md.glb",
       "triangles": 110,
-      "bytes": 4516,
-      "bytes_with_texture": 164648,
+      "bytes": 4540,
+      "bytes_with_texture": 164678,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_DOCK_ENC_lo.glb",
       "triangles": 110,
-      "bytes": 4516,
-      "bytes_with_texture": 164648,
+      "bytes": 4540,
+      "bytes_with_texture": 164678,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": null,
-  "ground_floor_z": -1.5,
+  "ground_floor_z": -1.41,
   "notes": "Loading-dock canopy on posts; the dock yard below the viewer ground is not modelled."
 }

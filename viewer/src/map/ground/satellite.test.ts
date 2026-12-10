@@ -26,7 +26,7 @@ test("satelliteCoreUrl loads the campus-core aerial only on high when enabled", 
 test("terrainRect matches terrain.ts mesh() grid-centre bounds and handles missing terrain", () => {
   assert.deepEqual(terrainRect(null), [0, 0, 1, 1]);
   assert.deepEqual(
-    terrainRect({ datumM: 1109, x0: -1481, z0: -1276, step: 16, nx: 157, nz: 197, buildings: {}, heights: [] }),
+    terrainRect({ datumM: 1109, x0: -1481, z0: -1276, step: 16, nx: 157, nz: 197, buildings: {}, tin: { x0: -1473, z0: -1268, step: 2, n: 2048, w: 1248, h: 1568, v: [], t: [] } }),
     [-1473, -1268, 156 * 16, 196 * 16],
   );
 });
