@@ -7,6 +7,7 @@ import { hash, pickTree, type Variant } from "../../../map/ground/variants";
 import type { Stage } from "../../../stage";
 import { sceneDate } from "../../clock";
 import { driving } from "../../hooks";
+import { dark } from "../../light/night";
 import { lights } from "../../light/signals";
 import { drive, type Car } from "./drive";
 import { carLamps, type Lamps } from "./lamps";
@@ -28,7 +29,7 @@ const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the c
 interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; x: number; z: number; y: number; fresh: boolean }
 
 export function traffic(st: Stage) {
-  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false;
+  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false, night = -1;
   let signs: Signs | undefined;
   const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
   let lamps: ReturnType<typeof carLamps> | null = null;
@@ -43,15 +44,15 @@ export function traffic(st: Stage) {
   setInterval(tick, 60e3);
   const group = movers(st, "traffic", (t, dt) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
-    // held still (dt 0): place the cars once, not on every frame that renders
-    if (!g || (!dt && held)) return;
-    held = !dt;
+    // held still (dt 0): place the cars once, not on every frame that renders, and again when night falls or lifts (their lamps)
+    if (!g || (!dt && held && night === dark.value)) return;
+    (held = !dt), (night = dark.value);
     if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js, signs);
     drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
     const k = 1 - Math.exp(-EASE * dt);
     cars.forEach((c, j) => {
       const d = drawn[j];
-      if (c.e < 0) return void ((d.fresh = true), d.im.setMatrixAt(d.i, gone), lamps?.place(d.kind, j, gone, 0, 0, t));
+      if (c.e < 0) return void ((d.fresh = true), d.im.setMatrixAt(d.i, gone), lamps?.off(j));
       // a propkit car's front is local +z
       const y = Math.atan2(c.dx, c.dz);
       if (d.fresh) Object.assign(d, { x: c.x, z: c.z, y, fresh: false });
@@ -96,7 +97,7 @@ export function traffic(st: Stage) {
       list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, x: 0, z: 0, y: 0, fresh: true })));
       ims.push(im);
     }));
-    lamps = carLamps(kinds.map((k) => k.lamps), cars.length);
+    lamps = carLamps(kinds.map((k) => k.lamps), cars.length, (x, z) => st.y(x, z) + MAP_KINDS.road.y, dark);
     // only now: till g is set nothing places them, and a fleet's instances start at the identity (a pile at the origin)
     group.add(...ims, lamps.group);
     (g = gr), (signs = s);
