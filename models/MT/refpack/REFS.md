@@ -66,3 +66,12 @@ UC Geospatial walking panoramas, none on the E plaza or the SW side.
 - W corner top radius and the NW bulkhead are uncertain (crane in the 2020 LiDAR).
 - No free-licence photo exists of the re-clad tower (see `../refs/SOURCES.md`).
 - Plans (`plans/`, all `raster_only`, placed on OSM) only confirm the footprint and 16 floors.
+
+## Entrances (ak.entrance)
+
+No OSM entrance node lies on the tower: the nearest are 11-18 m off the footprint (7.0, -34.2 "yes"; -6.5, 35.5; -27.0, 25.0
+"entrance=main", probably HNSC), so none was used. The refs hold no eye-level photo of a door (the UCalgary hero
+photo, view-only, is not stored here). One main entrance is therefore modelled on the NE face centre, under the
+covered walk: position [inferred], look [inferred] (two leaves, sidelights, transom in the dark glazing plane, 1.5 m
+behind the skin posts' line). `cmp_ent_NE_after_before.jpg` is after | before. Other doors (SE, SW, HNSC link,
+exits listed in `data/graph/MT.json` as `exit` nodes, plan coordinates) are not placed: no photo or node to fix them.

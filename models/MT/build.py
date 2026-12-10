@@ -68,6 +68,10 @@ def xy(u, v):
     return (u * math.cos(ANG) - v * math.sin(ANG), u * math.sin(ANG) + v * math.cos(ANG))
 
 
+# Entrance review camera: eye level 11 m out from the NE face centre, offset 3 m along the face
+CAMERAS["ent_NE"] = (((*xy(U_EXT[1] + 9.0, -2.4 - 4.5), 1.7 - DZ), (*xy(U_EXT[1] - 3.5, -2.4), 1.5 - DZ), 30.0), (1024, 640))
+
+
 def uv(p):
     return (p[0] * math.cos(ANG) + p[1] * math.sin(ANG), -p[0] * math.sin(ANG) + p[1] * math.cos(ANG))
 
@@ -156,8 +160,12 @@ def ground(K):
     for i in range(NP):
         j = (i + 1) % NP
         K.face("lo", "cf_concrete_grey", [(*outer[i], F1), (*outer[j], F1), (*inner[j], F1), (*inner[i], F1)], (0, 0, -1))
+    # NE face (+u) entrance: the two middle straight facets of the inner glazing become one hole
+    ne = [w for w in ak.walls(inner) if w.n[0] * math.cos(ANG) + w.n[1] * math.sin(ANG) > 0.999 and w.L > 1]
+    h0 = len(ne) // 2 - 1
+    hole = ne[h0:h0 + 2]
     for w in ak.walls(inner):
-        if in_hnsc(w.p(w.L / 2, RECESS, 0)):
+        if in_hnsc(w.p(w.L / 2, RECESS, 0)) or any(w is h for h in hole):
             continue
         w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, F1)
         w.box(K, "md", "cf_mullion_silver", 0.0, 0.08, 0, F1, 0, 0.1)
@@ -170,6 +178,18 @@ def ground(K):
             if in_hnsc(w.p(u, 0, 0)):
                 continue
             w.box(K, "md", "cf_concrete_grey", u - 0.35, u + 0.35, 0, F1, -1.0, -0.3, back=True)
+    ne_entrance(K, hole)
+
+
+def ne_entrance(K, hole):
+    """Main entrance on the NE face, under the covered walk: pair of leaves with sidelights and a transom in
+    the dark glazing plane, behind the skin posts. Position and look [inferred]: no OSM entrance node lies on
+    the tower (nearest 11-18 m away) and no eye-level photo is in the refs."""
+    w = ak.Wall(hole[0].a, hole[1].p(hole[1].L, 0, 0)[:2])
+    ak.entrance(K, w, 0.1, w.L - 0.1, doors=2, leaf=0.95, head=3.0, top=4.4, recess=0.15, glass="cf_glass_dark",
+                frame="cf_mullion_silver", wall="cf_concrete_grey")
+    w.quad(K, "lo", "cf_glass_dark", 0.1, w.L - 0.1, 4.4, F1)
+    w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.1, 4.375, 4.425, 0, 0.08)
 
 
 def roof(K):
