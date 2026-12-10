@@ -3,7 +3,7 @@
 Footprint and parts: OpenStreetMap way/265524575 (parts way/1327696207, 1327696217, 1327696215,
 380337684), (c) OpenStreetMap contributors, ODbL.
 
-Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
+Roof heights and ground: NRCan HRDEM 1 m (2020), Open Government Licence - Canada, via models/_tools/lidar_heights.py (outputs gitignored in refs/view_only/). Outlines: refpack/plans/outlines.json (OSM, ODbL).
 
 ## Committable photos (`refs/`)
 
