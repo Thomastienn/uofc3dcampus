@@ -45,6 +45,17 @@ def ring(pts):
 CAMERAS = {"ref1_msc_summer": (((*L(-19.16, -51.34), 1.6), (*L(-6.47, -35.89), 4.34), 48.0), (300, 400))}
 
 
+def eye(u, v, du, dv, z=1.7):
+    """Eye-level camera at grid (u + du, v + dv) looking at the door at (u, v)."""
+    return (((*L(u + du, v + dv), z), (*L(u, v), 1.5), 24.0), (1024, 640))
+
+
+# Entrance review cameras, eye level, 11 m out. ent_SE_D is the before/after pair.
+CAMERAS |= {"ent_SE_D": eye(-14.1, -35.6, 1.5, -11.0), "ent_SE_C": eye(-2.9, -35.6, 1.5, -11.0),
+            "ent_SE_E": eye(-27.35, -34.1, 3.0, -10.0), "ent_NW_A": eye(-15.4, 38.3, -1.5, 11.0),
+            "ent_NW_B": eye(-4.2, 38.3, 1.5, 11.0), "ent_NE_G": eye(31.4, 26.8, 2.0, 10.0)}
+
+
 def _sv(x, y, heading, pitch, vfov, z=2.5):
     """Street View screenshot (1600 x 1000; Google's `fov` is vertical) -> camera at 768 x 480."""
     h, p = math.radians(heading), math.radians(pitch)
@@ -106,6 +117,17 @@ R4 = [(-35.8, -28.2), (20.3, -28.2), (20.3, -5.5), (10.5, -5.5), (10.5, 29.0), (
 TOWERS = [((-18.9, -38.0), -1), ((1.85, -37.65), -1), ((-20.3, 40.0), 1), ((0.25, 40.45), 1)]
 DRUMS = [((-8.65, -35.75), 3.65), ((-10.15, 38.25), 3.75)]
 BAYS = [((-21.2, -35.6), (2.3, -35.6)), ((-1.9, 38.3), (-18.0, 38.3))]   # entrance curtain walls between towers
+
+
+# F1 entrances on the piered edges: door-pair centre in (u, v), leaf count. Each sits between two piers
+# [OSM nodes: SW part of the SE face -31.0, -34.2 (level 0); NE wing N face 14.6, 38.5 (double, wheelchair=limited);
+# look [inferred]: no photo of either face].
+F1_DOORS = [((-27.35, -34.1), 2), ((31.4, 26.8), 2)]
+# Entrances in the curtain-wall bays beside each drum: bay index, centre along the bay wall (a -> b).
+# SE [OSM nodes -14.1/-2.9, -35.7 (level 1)], NW [OSM nodes -15.4/-4.2, 38.3 (402 Collegiate, wheelchair=yes)];
+# pairs flank the drum, between it and the half-round towers [seen SE 2022/2026 Street View: doors beside the drum;
+# leaf count and look inferred].
+BAY_DOORS = [(0, 7.1), (0, 18.3), (1, 13.5), (1, 2.6)]
 
 
 def circle(c, r, n=16):
@@ -176,20 +198,38 @@ def slope_bars(K, lo, zlo, hi, zhi, pitch=1.6, mat=BRONZE, tag="hi"):
             K.face(tag, mat, pts, nn)
 
 
+def doors_on(a, b, doors):
+    """Door centres (u along the edge a -> b, leaves) of `doors` [(u, v), leaves] lying on that edge."""
+    return sorted((math.dist(a, c), n) for c, n in doors if on_ring(c, [a, b], 0.3, closed=False))
+
+
+def entrance_pair(K, w, u, **kw):
+    """Double-leaf entrance with sidelights, 3 m wide, centred at u of wall w; head 2.4, transom to SOFFIT."""
+    ak.entrance(K, w, u - 1.5, u + 1.5, doors=2, leaf=0.95, head=2.4, top=SOFFIT, glass=GLASS, frame=SILVER,
+                wall=kw.pop("wall", SILVER), stone=kw.pop("stone", CONC), **kw)
+
+
 def storey_f1(K):
-    """F1: glazing recessed behind cream piers under a deep cream band; patio edges get a coping."""
+    """F1: glazing recessed behind cream piers under a deep cream band; patio edges get a coping.
+    Entrances (F1_DOORS) leave a 3 m hole in the glazing plane, filled by ak.entrance."""
     win = ak.walls(ak.offset_ring(ak.offset_ring(ring(R1), -MH_GAP), -RECESS))
+    n = len(R1)
     for i, (w, mid) in enumerate(edges(R1)):
         if skipped(mid):
             continue
         g = win[i]
-        w.quad(K, "lo_only", DARK, 0, w.L, Z1, SOFFIT)
-        g.quad(K, "md", DARK, 0, g.L, Z1, SOFFIT)
-        K.face("md", CREAM, [w.p(0, 0, SOFFIT), w.p(w.L, 0, SOFFIT), g.p(g.L, 0, SOFFIT), g.p(0, 0, SOFFIT)], (0, 0, -1))
-        for u0, u1 in ak.spaced(g.L, 0.06, 1.5, 0.3):
-            g.box(K, "md", BRONZE, u0, u1, Z1, SOFFIT, 0, 0.06)
-        if g.L > 1.0:
-            g.box(K, "md", BRONZE, 0, g.L, 2.35, 2.42, 0, 0.05)                    # transom
+        holes = [u for u, _ in doors_on(R1[i], R1[(i + 1) % n], F1_DOORS)]
+        cuts = [0.0, *(x for u in holes for x in (u - 1.5, u + 1.5)), g.L]
+        for u0, u1 in zip(cuts[::2], cuts[1::2]):
+            w.quad(K, "lo_only", DARK, u0, u1, Z1, SOFFIT)
+            g.quad(K, "md", DARK, u0, u1, Z1, SOFFIT)
+            K.face("md", CREAM, [w.p(u0, 0, SOFFIT), w.p(u1, 0, SOFFIT), g.p(u1, 0, SOFFIT), g.p(u0, 0, SOFFIT)], (0, 0, -1))
+            for a0, a1 in ak.spaced(u1 - u0, 0.06, 1.5, 0.3):
+                g.box(K, "md", BRONZE, u0 + a0, u0 + a1, Z1, SOFFIT, 0, 0.06)
+            if u1 - u0 > 1.0:
+                g.box(K, "md", BRONZE, u0, u1, 2.35, 2.42, 0, 0.05)                # transom
+        for u in holes:
+            entrance_pair(K, w, u, recess=RECESS, wall=CREAM)
         for u0, u1 in ak.spaced(w.L, 0.6, 7.5, 0.8):
             w.box(K, "md", CREAM, u0, u1, Z1, SOFFIT + 0.05, -RECESS, -0.03)       # piers (top hidden in the band)
         w.quad(K, "lo", CREAM, 0, w.L, SOFFIT, Z2)
@@ -235,9 +275,15 @@ def towers_drums(K):
                 w.box(K, "md", SILVER, 0.04, w.L - 0.04, z, z + 0.08, 0, 0.06)
         m = L(*c)
         ak.prism(K, mk.rect(m[0], m[1], 0.16, 0.16), DRUM_TOP + 0.6, DRUM_TOP + 3.6, SILVER, SILVER, tag="hi")   # mast
-    for a, b in BAYS:
+    for k, (a, b) in enumerate(BAYS):
         w = ak.Wall(L(*a), L(*b))
-        ak.curtain(K, w, 0, BAY_TOP, GLASS, SILVER, mullion=1.5, transoms=[SOFFIT, 6.6, 9.8])
+        us = [u for j, u in BAY_DOORS if j == k]
+        cuts = [0.0, *(x for u in sorted(us) for x in (u - 1.5, u + 1.5)), w.L]
+        for u0, u1 in zip(cuts[::2], cuts[1::2]):
+            ak.curtain(K, w, 0, BAY_TOP, GLASS, SILVER, u0, u1, mullion=1.5, transoms=[SOFFIT, 6.6, 9.8])
+        for u in us:
+            ak.curtain(K, w, SOFFIT, BAY_TOP, GLASS, SILVER, u - 1.5, u + 1.5, mullion=1.5, transoms=[6.6, 9.8])
+            entrance_pair(K, w, u, recess=0.5)
         w.box(K, "md", SILVER, 0, w.L, BAY_TOP, BAY_TOP + 0.15, -0.6, 0.12, back=True)
 
 

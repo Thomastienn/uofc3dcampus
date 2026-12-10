@@ -76,3 +76,22 @@ wing and the N corner are [inferred] from it (partly seen through trees):
 - The ground rises 1-3.7 m to the NW; the model keeps a flat base at z = 0.
 - NE junction with MacEwan Hall follows OSM [inferred].
 - No signage, banners or posters.
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes on or within 5 m of the footprint (`data/osm_paths.json`). The refs hold no eye-level
+photo of any door, so every look is [inferred] (3 m opening: two 0.95 m leaves, sidelights, transom to the
+3.4 m band, silver frame); positions are [seen] in OSM, moved at most 4 m to sit between piers or beside
+the drum. Cameras `ent_<face>`; before/after `renders/cmp_ent_SE_D_after_before.jpg` (after | before).
+
+| Door | OSM (grid u, v) | Model | Mark |
+|---|---|---|---|
+| SE bay, W of drum | -14.1, -35.8 (level 1) | flush-curtain bay, recess 0.5 | position [seen]; look [inferred] |
+| SE bay, E of drum | -2.9, -35.6 (level 1) | same | position [seen]; look [inferred] |
+| SE face, SW part | -31.0, -34.2 (level 0), modelled at -27.35 | recess 1.2 in the glazing plane, cream returns | position [inferred, moved 3.6 m off a pier]; look [inferred] |
+| NW bay, W of drum | -15.4, 38.2 (402 Collegiate Blvd, wheelchair=yes) | as SE bay | position [seen]; look [inferred] |
+| NW bay, E of drum | -4.2, 38.5 (same tags) | as SE bay | position [seen]; look [inferred] |
+| NE wing N face | 31.4, 26.7 (double, wheelchair=limited) | recess 1.2, as the SE face | position [seen]; look [inferred] |
+
+Skipped: access=private (-22.0, -34.1), (50.4 service), trapdoor (-36.5, -56.8); nodes 9-25 m off the
+footprint belong to MacEwan Hall and neighbours.
