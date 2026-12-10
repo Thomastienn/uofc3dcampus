@@ -48,6 +48,8 @@ ORANGE = (0.88, 0.36, 0.11)     # orange end bay [seen]
 TAN = (0.77, 0.68, 0.53)        # tan end volume [seen]
 BUTTER = (0.90, 0.82, 0.52)     # window column spandrels [seen]
 LIGHT = (0.86, 0.87, 0.88)
+DOOR = (0.36, 0.14, 0.10)     # dark red-brown leaves and back wall [seen sv Jul 2026]
+DOOR_WALL = (0.45, 0.20, 0.14)  # passage back wall, dark red-brown [seen sv Jul 2026]
 DARK = (0.34, 0.36, 0.38)
 SILVER = (0.84, 0.86, 0.9)     # silver panels [seen]
 
@@ -66,7 +68,9 @@ CAMERAS = {
     "ent_n": (((-20.0, 41.0, 1.7), (-24.0, 30.7, 1.6), 24.0), (1024, 640)),
     "ent_w": (((-33.0, -25.0, 1.7), (-22.5, -19.0, 1.6), 24.0), (1024, 640)),
 }
-VIEWS = {}
+# view-only Street View cameras (pano P2 on the ramp, Jul 2026): model x,y from the pano lat/lon, z = ground + 2.5
+VIEWS = {"sv_main_zoom": ak.sv_cam(-20.0, -39.0, 1.7, 0, 0, 45, (1024, 462)),
+         "sv_main_ramp": ak.sv_cam(-20.0, -39.0, 1.7, 0, 0, 80, (1024, 462))}
 
 
 def segs(spans, L):
@@ -116,11 +120,32 @@ def ground(K, w, ranges, glaze, hole=None):
             w.quad(K, "lo", WHT, hole[0], hole[1], 3.0, G)
 
 
-def long_face(K, w, n, storey, bands, rng, ranges=None, hole=None):
+def undercroft(K, w, uc, depth=3.0):
+    """Open column undercroft under a long face: columns every ~5 m, recessed rust wall, concrete soffit and
+    floor, one exit door at u=uc [columns, parking and open ground storey seen sv Jul 2026; spacing estimated]."""
+    L = w.L
+    pts = [w.p(u, o, 0)[:2] for u, o in ((0, 0), (L, 0), (L, -depth), (0, -depth))]
+    K.poly("hi", CON, pts, 0.0)
+    K.poly("lo", CON, pts, G, up=False)
+    n = round(L / 5.0)
+    for i in range(n + 1):
+        x, y = w.p(i * L / n, 0.4, 0)[:2]
+        ak.prism(K, ak.circle((x, y), 0.25, 8), 0.0, G, CON, tag="hi")
+    back = ak.Wall(w.p(0, -depth, 0)[:2], w.p(L, -depth, 0)[:2])
+    with K.tinted(RUST):
+        for a, b in ((0.0, uc - 0.6), (uc + 0.55, L)):
+            back.quad(K, "lo", WHT, a, b, 0.0, G)
+        back.quad(K, "lo", WHT, uc - 0.6, uc + 0.55, 3.0, G)
+    ak.entrance(K, back, uc - 0.6, uc + 0.55, z=0.0, doors=1, leaf=0.9, head=2.4, top=3.0, recess=0.2,
+                glass=SIL, frame=MUL, wall=(WHT, RUST), stone=CON)
+
+
+def long_face(K, w, n, storey, bands, rng, ranges=None, hole=None, open_ground=False):
     """Silver panel face: ground storey, n window rows, accent bands as separate wall runs [seen / inferred]."""
     L = w.L
     cols = ak.spaced(L, 1.5, 3.45, 0.5)
-    ground(K, w, ranges or [(0.0, L)], [(a + b) / 2 for a, b in cols[1::3]], hole)
+    if not open_ground:
+        ground(K, w, ranges or [(0.0, L)], [(a + b) / 2 for a, b in cols[1::3]], hole)
     for s in range(1, n + 1):
         z0 = G + (s - 1) * storey
         z1 = z0 + storey + (PAR if s == n else 0)
@@ -186,7 +211,7 @@ def passage(K):
     for cx in (x0 + 0.4, x0 + 4.3):                                   # two round front columns [seen]
         column(K, cx, y0 + 0.4, 0.0, G)
     back = ak.Wall((x0, y1), (x1, y1))                                # faces south into the passage
-    with K.tinted(RUST):
+    with K.tinted(DOOR_WALL):
         back.quad(K, "lo", WHT, 0.0, 0.1, 0.0, G)
         back.quad(K, "lo", WHT, 1.2, 1.4, 0.0, G)
         back.quad(K, "lo", WHT, 3.4, 4.3, 0.0, G)
@@ -194,7 +219,7 @@ def passage(K):
     ak.curtain(K, back, 0.0, G, GGR, MUL, u0=4.3, mullion=1.4)
     side = ak.Wall((x1, y1), (x1, y0))                                # east return, glazed [seen]
     ak.curtain(K, side, 0.0, G, GGR, MUL, mullion=1.4)
-    entrance_door(K, back, 1.4, 3.4, 2, 0.9, GGR, opener=(3.1, 0.6))          # main door [seen]
+    entrance_door(K, back, 1.4, 3.4, 2, 0.9, (WHT, DOOR), opener=(3.1, 0.6))   # dark red-brown pair [seen sv Jul 2026]
     ak.entrance(K, back, 0.1, 1.2, z=0.0, doors=1, leaf=0.9, head=2.4, top=3.0, recess=0.2, glass=SIL,
                 frame=MUL, wall=(WHT, RUST), stone=CON)                 # west exit, opaque leaf
     # ramp up from Collegiate Blvd with top and bottom rail both sides [seen]
@@ -258,11 +283,8 @@ def slab(K, ring, n, z_roof, bay_top, rng, south):
                 ranges = [(PORCH_W, a), (b, w.L)]
             if not south and not facing_s:                              # N slab north face exit door x -24
                 uc = (-24.0 - w.a[0]) / w.t[0]
-                hole = (uc - 0.6, uc + 0.55)
-            long_face(K, w, n, storey, bands, rng, ranges, hole)
-            if hole:
-                ak.entrance(K, w, hole[0], hole[1], z=0.0, doors=1, leaf=0.9, head=2.4, top=3.0,
-                            recess=0.2, glass=SIL, frame=MUL, wall=(WHT, RUST), stone=CON)
+                undercroft(K, w, uc)
+            long_face(K, w, n, storey, bands, rng, ranges, hole, open_ground=not south and not facing_s)
         else:
             east = w.n[0] > 0
             if east:
