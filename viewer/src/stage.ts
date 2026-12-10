@@ -22,7 +22,7 @@ export type Stage = ReturnType<typeof stage>;
 
 export function stage(app: HTMLElement) {
   // graphics quality (quality.ts): the level caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   let level = startLevel(quality, phone, learned);
   const dprOf = (l: Level) => Math.min(devicePixelRatio, LEVELS[l].dpr);
@@ -203,18 +203,19 @@ export function stage(app: HTMLElement) {
    *  and `progress` (0 to 1) fills the UI's bar. */
   type OnLevel = (l: Level, progress: (share: number) => void) => unknown;
   const levelChanged: OnLevel[] = [];
-  /** Level changes still loading: the UI shows `switching` and auto quality does not sample until they settle. */
+  /** Level changes still loading: auto quality does not sample until they settle. */
   let switches = 0;
   /** The switch bar of the latest change (ui/fakeProgress.ts). */
   let bar: ReturnType<typeof fakeProgress> | undefined;
-  /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. */
-  function setLevel(l: Level) {
+  /** Switch to level l: pixel ratio and shadow map size now, MSAA on the next load. `shown`: the UI shows `switching` (a level
+   *  picked in Settings); auto's own steps load in the background. */
+  function setLevel(l: Level, shown = false) {
     level = l;
     look(l === "high");
     scene.background = skyFor(l);
     switches++;
     bar?.stop();
-    const b = (bar = fakeProgress((switching) => ui.set({ switching })));
+    const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
     Promise.allSettled(levelChanged.map((f) => f(l, b.set))).then(() => {
       b.stop();
       if (--switches) return;
@@ -286,7 +287,7 @@ export function stage(app: HTMLElement) {
       quality = q;
       if (!new URLSearchParams(location.search).has("quality")) localStorage.setItem(QUALITY_KEY, q);
       ui.set({ quality: q });
-      setLevel(startLevel(q, phone));
+      setLevel(startLevel(q, phone), true);
     },
     /** The Moving scenery switch: off holds the scene still on every level. */
     setMotion(on: boolean) {
@@ -317,7 +318,7 @@ export function stage(app: HTMLElement) {
         if (!dirty) return void ((rendered = false), live || frame.refine(level === "high"), probe?.end(false));
         if (!moves) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && ui.get().switching === null) measure(ms);
+        if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame

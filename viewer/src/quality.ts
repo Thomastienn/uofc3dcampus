@@ -1,7 +1,8 @@
 // Graphics quality: the saved setting (Very low, Low, Medium, High, Auto) and ?quality= in the URL, which wins and is not saved.
 // High, Medium and Low have the same features at falling quality; Low holds still (no frames but on a change). Very low is the map
 // alone: no textures, trees, cars or sky effects. Auto starts at the device's level (or the one it settled on last time) and steps
-// down while frames run slow, timed only while the camera moves once loading is done. It never steps up: each step loads models.
+// down while frames run slow, timed only while the camera moves once loading is done. It never steps up: each step loads models,
+// in the background (only a picked level shows the switching screen).
 import type { ModelKind } from "./ui/models.ts";
 
 export type Quality = "auto" | Level;
@@ -26,10 +27,10 @@ export const BARE: ModelKind[] = ["surroundings", "trees", "cars", "traffic", "t
 export const QUALITY_KEY = "quality";
 const isQuality = (q: string | null): q is Quality => q === "auto" || ORDER.includes(q as Level);
 
-/** ?quality= in the URL, else the saved setting, else auto. */
-export const readQuality = (search: string, saved: string | null): Quality => {
+/** ?quality= in the URL, else the saved setting, else auto on phones and high on the rest. */
+export const readQuality = (search: string, saved: string | null, phone: boolean): Quality => {
   const q = new URLSearchParams(search).get("quality");
-  return isQuality(q) ? q : isQuality(saved) ? saved : "auto";
+  return isQuality(q) ? q : isQuality(saved) ? saved : phone ? "auto" : "high";
 };
 
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */
