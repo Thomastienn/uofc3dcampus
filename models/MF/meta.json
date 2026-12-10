@@ -6,8 +6,8 @@
   ],
   "height_m": 8.0,
   "triangles": 556,
-  "bytes": 17712,
-  "bytes_with_texture": 34228,
+  "bytes": 17704,
+  "bytes_with_texture": 34220,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
@@ -21,8 +21,8 @@
     "md": {
       "file": "MF_md.glb",
       "triangles": 164,
-      "bytes": 10312,
-      "bytes_with_texture": 26828,
+      "bytes": 10308,
+      "bytes_with_texture": 26824,
       "draw_calls": 5,
       "materials": [
         "cf_concrete_grey",
@@ -35,8 +35,8 @@
     "lo": {
       "file": "MF_lo.glb",
       "triangles": 40,
-      "bytes": 4172,
-      "bytes_with_texture": 6812,
+      "bytes": 4164,
+      "bytes_with_texture": 6804,
       "draw_calls": 2,
       "materials": [
         "cf_ribbed_silver",
