@@ -29,6 +29,7 @@ VIEWS = {
     "vo_sv_w7": ak.sv_cam(-25.57, 43.54, -3.4, 165, 7, 40),
     "vo_sv_w10": ak.sv_cam(-45.25, 39.5, -3.45, 172, 6, 50),
     "vo_sv_e": ak.sv_cam(45.38, -3.3, -2.07, 310, 5, 60),
+    "vo_sv_entE": ak.sv_cam(45.0, -3.0, -2.1, 279, 0, 80, size=(768, 346)),   # sv_entE (URL h279 f80 = vertical fov)
     "vo_top": (((-5.0, 0.0, 700.0), (-5.0, 0.01, 0.0), 210.0), (600, 550)),     # vs refs/view_only/vo_esri_top.jpg
 }
 LO_MERGE = {"cf_glass_skylight": "cf_glass_clear", "cf_mullion_silver": "cf_concrete_grey",
@@ -62,6 +63,7 @@ DOCK = [(-27.0, -14.0), (-21.55, -14.0), (-21.55, 29.5), (-27.0, 29.5), (-32.0, 
         (-32.0, 5.0), (-27.0, -1.0)]
 
 GLASS = "cf_glass_clear"
+LT_DOOR, LT_DZ = (2.3, 3.5), -4.5   # LT E-face ground-storey door: u range, floor z
 SPANDREL_TINT = (0.78, 0.84, 0.86)
 DARK_GLASS = (0.3, 0.32, 0.35)   # glass_clear darkened: deep-set lab glazing, recessed storeys
 
@@ -191,22 +193,28 @@ def dock(K):
 
 
 def east(K):
-    """Glazed E entrance: two storeys of curtain wall, glass cube with doors [seen SV E]. Entrance at
-    the E face u 1.4..5.4 (y -1.1..2.9) [position: OSM node (20.2, 0.8) entrance=yes access=permissive]:
-    4 leaves of 0.9 m with sidelights and a transom, 0.3 m recess, dark frames [inferred], no steps."""
+    """Glazed E entrance: two storeys of curtain wall in dark frames, glass cube with 2 pairs of double
+    doors in its E face (u 1.1..3.1 and 4.0..6.0) and a 3rd pair in the E strip's E face (u 2.9..4.9)
+    [seen SV 2026-05 sv_entE, sv_entE_zoom, sv_E_cube_N]. OSM node (20.2, 0.8) entrance=yes access=permissive
+    is the cube's E face. Doors: light grey/silver frames, one large pane per leaf, flush plaza, no recess,
+    canopy or steps [seen]; door height 2.2 m with the transom line at 2.5 m [seen, ~]; leaf width 0.9 m
+    [inferred from the pair width]. The pair on the E strip face [position seen, u inferred]."""
     w = ak.walls(E_STRIP)
     kw = dict(pitch=1.5, frame="cf_trim_dark")
     bands = [(-0.5, 0.3), (EAST - 0.2, EAST + 0.5)]
-    for i in (1, 2, 4, 5):
+    for i in (2, 4, 5):
         cwall(K, w[i], G_S, EAST + 0.5, bands=bands, **kw)
-    # E face: facade hole u 1.4..5.4 x -4.1..-1.4 for the entrance (door floor = grade -4.1 [lidar])
-    h0, h1, zf, top = 1.4, 5.4, -4.1, 2.7
-    cwall(K, w[3], G_S, EAST + 0.5, 0, h0, bands=bands, **kw)
-    cwall(K, w[3], G_S, EAST + 0.5, h1, w[3].L, bands=bands, **kw)
-    cwall(K, w[3], zf + top, EAST + 0.5, h0, h1, bands=bands, **kw)
-    w[3].quad(K, "lo", "cf_concrete_grey", h0, h1, G_S, zf)                       # sill under the doors
-    ak.entrance(K, w[3], h0, h1, z=zf, doors=4, leaf=0.9, head=2.1, top=top, recess=0.3, glass=GLASS,
-                frame="cf_trim_dark", wall="cf_trim_dark", stone="cf_concrete_grey")
+    zf, top = -4.1, 2.5                                           # door floor = grade [lidar]
+    door = dict(z=zf, doors=2, leaf=0.9, head=2.2, top=top, recess=0, glass=GLASS,
+                frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey")
+    for i, holes in ((3, [(1.1, 3.1), (4.0, 6.0)]), (1, [(2.9, 4.9)])):
+        pts = [0.0] + [u for h in holes for u in h] + [w[i].L]
+        for a, b in zip(pts[::2], pts[1::2]):
+            cwall(K, w[i], G_S, EAST + 0.5, a, b, bands=bands, **kw)
+        cwall(K, w[i], zf + top, EAST + 0.5, holes[0][0], holes[-1][1], bands=bands, **kw)
+        for h0, h1 in holes:
+            w[i].quad(K, "lo", "cf_concrete_grey", h0, h1, G_S, zf)               # sill under the doors
+            ak.entrance(K, w[i], h0, h1, **door)
     w[7].quad(K, "lo", "cf_concrete_grey", 0, w[7].L, MID, EAST + 0.5)             # above the middle roof
     ak.parapet(K, E_STRIP, EAST, 0.5, "cf_concrete_grey", "cf_trim_dark", "cf_roof_white")
 
@@ -224,11 +232,23 @@ def box(K):
     for side, a in ((w[0], us), (w[1], 0.0)):
         sawtooth(K, side, a, side.L, zf, top)
         with K.tinted(DARK_GLASS):
-            side.quad(K, "lo", GLASS, a, side.L - (1.5 if side is w[0] else 0), G_N, zf, o=-1.5)
+            u1 = side.L - (1.5 if side is w[0] else 0)
+            if side is w[1]:                                    # hole for the single door (below)
+                side.quad(K, "lo", GLASS, a, LT_DOOR[0], G_N, zf, o=-1.5)
+                side.quad(K, "lo", GLASS, LT_DOOR[1], u1, G_N, zf, o=-1.5)
+                side.quad(K, "lo", GLASS, LT_DOOR[0], LT_DOOR[1], G_N, LT_DZ, o=-1.5)
+                side.quad(K, "lo", GLASS, LT_DOOR[0], LT_DOOR[1], LT_DZ + 2.6, zf, o=-1.5)
+            else:
+                side.quad(K, "lo", GLASS, a, u1, G_N, zf, o=-1.5)
         K.face("lo", "cf_trim_dark", [side.p(a, -1.5, zf), side.p(side.L, -1.5, zf), side.p(side.L, 0, zf),
                                       side.p(a, 0, zf)], (0, 0, -1))
         for c0, c1 in ak.spaced(side.L - a, 0.5, 6.0, 1.0):
             side.box(K, "md", "cf_concrete_grey", a + c0, a + c1, G_N, zf, -1.0, -0.5)
+    # single glazed door in the recessed E ground storey near its S end [seen SV sv_E_cube_N, sv_E_LT;
+    # u 2.3..3.5 and light frame seen, leaf width inferred]
+    rw = ak.Wall(w[1].p(0, -1.5, 0)[:2], w[1].p(w[1].L, -1.5, 0)[:2])
+    ak.entrance(K, rw, *LT_DOOR, z=LT_DZ, doors=1, leaf=1.0, head=2.2, top=2.6, recess=0, glass=GLASS,
+                frame="cf_mullion_silver", wall="cf_mullion_silver", stone="cf_concrete_grey")
     # recess returns: S face at the E strip, E face at the N end (brick base on the N face)
     K.face("lo", brick, [w[0].p(us, -1.5, G_N), w[0].p(us, 0, G_N), w[0].p(us, 0, zf), w[0].p(us, -1.5, zf)],
            (1, 0, 0))

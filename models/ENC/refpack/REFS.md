@@ -49,7 +49,7 @@ committable cmp exists; view-only cmps are in `renders/view_only/`.
 | Penthouse | Plain light-grey panels, louvre panel on the N face [seen N] |
 | Middle N and W | Broad concrete piers, thin concrete fins, deep-set dark glazing, concrete fascia [seen N, NW]. Fins in the photo are angled; modelled straight |
 | Dock canopy | Thick concrete slab on columns, service wall behind [seen NW]; columns [inferred] |
-| E strip E face, entrance cube | Two storeys of clear glazing in dark frames, doors in the cube's E face [seen E] |
+| E strip E face, entrance cube | Two storeys of clear glazing in dark frames, 3 double-door pairs (2 in the cube E face, 1 in the E strip E face) in silver frames, no recess [seen sv 2026-05] |
 | Lecture theatre E and S | Glass panels angled in plan between silver fins, over a recessed dark-glazed ground storey on columns [seen E] |
 | Lecture theatre N | Charcoal brick base; fin skin on the E ~3/4, brick full height at the W end [seen N] |
 | Lecture theatre W | Charcoal brick, a tall glazed slot near the NW corner [seen N; position inferred] |
@@ -70,4 +70,11 @@ OSM nodes within 30 m (data/osm_paths.json): (20.2, 0.8) entrance=yes, access=pe
 
 | Entrance (camera `ent_E`) | Position | Look | Mark |
 |---|---|---|---|
-| E cube face, u 1.4..5.4 (y -1.1..2.9), floor -4.1 | OSM node + [seen SV E] doors in the cube's E face | 4 leaves 0.9 m, sidelights, transom, dark frames, 0.3 m recess, no steps | position [seen]; leaf count, frame, recess [inferred] |
+| E cube face, 2 pairs u 1.1..3.1 and 4.0..6.0, floor -4.1 | OSM node (20.2, 0.8) + [seen sv 2026-05 sv_entE, sv_entE_zoom, sv_E_cube_N] | 2 double-door pairs, 4 leaves 0.9 m, light grey/silver frames, one large pane per leaf, transom line 2.5 m, no recess, canopy, steps or ramp; dark-frame curtain wall around | pair count, frames, no recess/canopy/steps [seen sv 2026-05]; u positions, leaf width [inferred from pixel scale] |
+| E strip E face, pair u 2.9..4.9, floor -4.1 | [seen sv 2026-05 sv_entE_zoom], left of the cube | 1 double-door pair, same look | existence [seen sv 2026-05]; u [inferred] |
+| LT E face, recessed ground storey, single door u 2.3..3.5, floor -4.5 | [seen sv 2026-05 sv_E_cube_N, sv_E_LT] | 1 glazed leaf 1.0 m, light frame, on the recessed plane | existence, frame [seen sv 2026-05]; u, width [inferred] |
+
+Not seen: OSM node (37.1, -19.1) (no door at the wall base in sv_E_LT_S; ENB's door anyway), (-60.7, -52.5) (no pano), a possible second LT door at the far S end of the E face (sv_E_LT, unclear), doors of the S block S/E/W faces and the middle's N face (none seen).
+SHOTS.md placed a 3rd pair "on the cube's N return": from the pano (SE of the cube) a N return is not visible, so the pair at the left is on the E strip's E face [reasoned].
+Cmp: renders/cmp_entE_before_after.jpg (model before | after); view-only: renders/view_only/cmp_entE.jpg (model | sv_entE, camera vo_sv_entE).
+Walls, trim, roof and window rhythm checked against all 10 shots: S block curtain, middle piers, dock slab, LT fins/brick match [seen]; glass reads bluer than the green-grey tint in the photos (kept); the beige board-formed wall W of the cube is ENB's, not ENC's.
