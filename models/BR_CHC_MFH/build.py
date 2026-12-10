@@ -20,7 +20,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 35961865)
 MFH = runpy.run_path(os.path.join(HERE, "..", "MFH", "build.py"))
-LO_MERGE = {"cf_roof_white": "cf_concrete_grey", "cf_mullion_black": "cf_concrete_grey"}
+LO_MERGE = {"cf_precast_cream": "cf_glass_green", "cf_roof_white": "cf_concrete_grey", "cf_mullion_black": "cf_concrete_grey"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Craigie Hall C - Murray Fraser Hall pedway"
@@ -37,6 +37,7 @@ NE_FACE = (F.nb("CHC", 5.41, 23.31), F.nb("CHC", 13.78, 9.36))
 BUMP = (F.nb("CHC", 17.31, 11.35), F.nb("CHC", 16.48, 12.8))
 SOFFIT, DECK, ROOF = (F.nbz("MFH", z) for z in MFH["PED_Z"])    # as MFH's half [roof: lidar 11.1]
 BRICK = MFH["BRICK"]
+SPANDREL = MFH["CREAM"]                             # tinted pale grey-green below [seen sv SE 2026-09]
 
 
 def meet(p, a, b, into=0.1):
@@ -48,7 +49,8 @@ def meet(p, a, b, into=0.1):
 
 def build():
     K = ak.Kit()
-    K.tint[BRICK] = (1.0, 0.9, 0.95)                # salmon brick, as MFH
+    K.tint[BRICK] = (1.0, 0.9, 0.95)                # salmon brick, as MFH [seen sv SE 2026-09: orange-salmon]
+    K.tint[SPANDREL] = (0.78, 0.88, 0.82)
     a2, b2 = meet(A, *NE_FACE), meet(Bm, *BUMP)
     ring = mk.ring([A, a2, b2, Bm])
     for i, w in enumerate(ak.walls(ring)):
@@ -58,9 +60,15 @@ def build():
         if w.L < 5:                                 # shut far end against the CHC wing: plain brick [unseen]
             w.quad(K, "lo", BRICK, 0, w.L, DECK, ROOF)
             continue
-        # Windows as MFH's half: brick 1 m below, 1.5 m above [seen MFH sv_nw4]
-        ops = [(a, b, DECK + 1.0, ROOF - 1.5) for a, b in ak.spaced(w.L, 1.8, 2.6, 0.5)]
-        MFH["windows"](K, w, DECK, ROOF, BRICK, ops, mullion=0.9)
+        # Panes ~3.4 m wide on ~4.6 m pitch (brick piers ~1.2 m) [seen sv SE 2026-09]; pale spandrel on the lower
+        # 40% of each pane [seen sv SE 2026-09]. Sill/head heights (DECK+1.0 / ROOF-1.5) stay as MFH's half
+        # [seen MFH sv_nw4]; the photo suggests a lower sill and a 1 m brick head [inferred: lidar roof 11.1 m
+        # may include a parapet/plant the photo does not separate].
+        ops = []
+        for a, b in ak.spaced(w.L, 3.4, 4.6, 0.6):
+            zm = DECK + 1.0 + 0.4 * (ROOF - 2.5 - DECK)
+            ops += [(a, b, DECK + 1.0, zm, SPANDREL), (a, b, zm, ROOF - 1.5)]
+        MFH["windows"](K, w, DECK, ROOF, BRICK, ops, mullion=1.7)
     K.poly("lo", "cf_roof_white", ring, ROOF)
     K.poly("lo", "cf_concrete_grey", ring, SOFFIT, up=False)
     return K
@@ -68,10 +76,13 @@ def build():
 
 # ----------------------------------------------------------- cameras ----
 OVERVIEW = ((-22.0, 26.0, 14.0), (0.0, -1.0, DECK), 35.0)
+# Street View (view only, renders/view_only/): pano 51.0766103,-114.1285434, heading 330, tilt 98, vfov 35 [sv_SE_zoom]
+_PX, _PY = F.osm(51.0766103, -114.1285434)
+VIEWS = {"sv_SE": ak.sv_cam(_PX, _PY, F.ground(_PX, _PY) + 1.0, 322, 6, 35, (1280, 577))}
 
 
 def main(render=True):
-    return bk.run(build(), F, CODE, OUT, LO_MERGE, ("MFH", "CHC"), OVERVIEW, {}, render, name=NAME,
+    return bk.run(build(), F, CODE, OUT, LO_MERGE, ("MFH", "CHC"), OVERVIEW, VIEWS, render, name=NAME,
                   joins=JOINS, levels={"soffit_z": round(SOFFIT, 2), "deck_z": round(DECK, 2),
                                        "roof_z": round(ROOF, 2), "viewer_ground_y_at_origin": round(F.G0, 2)})
 
