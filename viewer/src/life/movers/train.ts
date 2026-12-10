@@ -29,17 +29,25 @@ export function train(st: Stage) {
     const p = path(t.pts), end = 1.5 * len;
     return { p, end, ...schedule(p.len - 2 * end, t.stops.map((s) => s - end), V, A, DWELL) };
   };
-  /** Parked trains on the movers' tracks; the downtown ones stay. */
-  const near = (im: THREE.InstancedMesh) => {
-    if (!im.boundingSphere) im.computeBoundingSphere();
-    const c = im.boundingSphere!.center;
-    return runs.some(({ p }) => nearestArc(p, c.x, c.z).d < 100);
-  };
-  /** Parked trains out while the movers run, back when they stop; the static shadow map redraws without (or with) them. */
+  /** Each parked mesh's own matrices, kept while its cars on the movers' tracks are zeroed. */
+  const own = new Map<THREE.InstancedMesh, Float32Array>();
+  /** Parked cars on the movers' tracks out while the movers run, back when they stop; the static shadow map redraws without (or with)
+   *  them. Per car, not per mesh: one mesh holds the campus and downtown cars, and the downtown ones stay. */
   const hide = (on: boolean) => {
     moving = on;
     if (!runs.length) return;
-    for (const im of parked) if (near(im)) im.visible = !on;
+    for (const im of parked) {
+      const arr = im.instanceMatrix.array as Float32Array;
+      if (!own.has(im)) own.set(im, arr.slice());
+      const src = own.get(im)!;
+      for (let i = 0; i < im.count; i++) {
+        const o = 16 * i;
+        if (!runs.some(({ p }) => nearestArc(p, src[o + 12], src[o + 14]).d < 100)) continue;
+        if (on) arr.fill(0, o, o + 16); // a zero matrix draws nothing
+        else arr.set(src.subarray(o, o + 16), o);
+      }
+      im.instanceMatrix.needsUpdate = true;
+    }
     st.renderer.shadowMap.needsUpdate = true;
   };
   const g = movers(st, "trains", (t) => {
