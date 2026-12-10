@@ -33,3 +33,7 @@ View only (`view_only/`, gitignored, never committed; all rights reserved unless
 | sa_banner04.jpg | https://www.smithandandersen.com/sites/default/files/styles/1280px_wide/public/2023-04/UofCMathison_BannerSize-04_2270x1335.jpg | E face at dusk (engineer's page) |
 | muda.pdf, muda-1.jpg | https://calgary.ca/content/dam/www/muda/pdf/Green%20and%20Resilient%20-%20WINNER%20-%20Mathison%20Hall.pdf | Mayor's Urban Design Award text (no photos, not used) |
 | esri_180m.jpg | https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export (bbox 180 m square on the centroid, bboxSR/imageSR 3857, 1200 px) | Roof: 5 sawtooth monitors, NW rooftop units, link to SH; Esri, Maxar, Earthstar Geographics |
+
+2026 view-only Street View set (12 shots, gitignored, `refs/view_only/SHOTS.md` in the main checkout): UC Geospatial, (c) Google. Commons re-checked:
+only File:Haskayne School of Business 1.jpg / 2.jpg (Thivierr, CC BY-SA 3.0) and UofC Haskayne 2.png (SupaDawg, CC BY-SA 3.0), all pre-MTH Scurfield Hall:
+not copied. Free photos committed: none.
