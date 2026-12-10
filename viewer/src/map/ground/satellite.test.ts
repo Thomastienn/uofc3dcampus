@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SAT_PAVED_OPACITY, satEdge, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
+import { SAT_PAVED_OPACITY, satEdge, satelliteCoreUrl, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
 
 test("paved satellite overlay defaults to 60% opacity", () => {
   assert.equal(SAT_PAVED_OPACITY, 0.6);
@@ -14,6 +14,13 @@ test("satelliteUrl loads only on medium and high when enabled", () => {
   assert.equal(satelliteUrl("high", true), "/images/satellite_hi.webp");
   assert.equal(satelliteUrl("medium", false), null);
   assert.equal(satelliteUrl("high", false), null);
+});
+
+test("satelliteCoreUrl loads the campus-core aerial only on high when enabled", () => {
+  assert.equal(satelliteCoreUrl("high", true), "/images/satellite_core.webp");
+  assert.equal(satelliteCoreUrl("medium", true), null);
+  assert.equal(satelliteCoreUrl("low", true), null);
+  assert.equal(satelliteCoreUrl("high", false), null);
 });
 
 test("terrainRect matches terrain.ts mesh() grid-centre bounds and handles missing terrain", () => {
