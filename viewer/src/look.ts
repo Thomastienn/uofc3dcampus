@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { PAVING_GLSL, PAVING_UNIFORM } from "./map/ground/paving";
 import { surface } from "./life/hooks";
 import { world } from "./life/glsl";
+import { satUniforms } from "./map/ground/satellite";
 
 const lit: THREE.Material[] = [];
 let on = false;
@@ -15,6 +16,7 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
   const m = new THREE.MeshLambertMaterial(params);
   m.onBeforeCompile = (s) => {
     s.uniforms.pav = { value: PAVING_UNIFORM };
+    s.uniforms.pavPlain = satUniforms.cfSatOn; // the aerial shows the real paving: stripes only where it is off
     s.uniforms.cfGroundTint = groundTint;
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>\nuniform vec3 cfGroundTint;\n${PAVING_GLSL.decl}`)
