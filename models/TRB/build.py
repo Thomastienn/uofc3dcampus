@@ -1,4 +1,4 @@
-"""TRB (Trailer B - Math Sciences): one-storey portable, tan vertical-groove siding, dark brown roof
+"""TRB (Trailer B - Math Sciences): one-storey portable, khaki corrugated (east) / vertical-groove (north) siding, dark brown roof
 edge, timber decks, stairs and a ramp. Sources and what is seen or inferred: refpack/REFS.md.
 Remodelled on archkit (models/_tools/REMODEL.md); the old modelkit build is in git history.
 
@@ -13,8 +13,10 @@ Walls run 0.3 m below ground. The footprint is the OSM way without its three sta
 Entrances (OSM nodes not queried: Overpass blocks this IP; positions from osm_paths.json via
 models/_tools/osm_doors.py TRB):
 - East main (OSM entrance=main, x 11.2 y 0.4, edge 11 u 6.5, [osm]): two single doors at y -0.35 and
-  y 1.15 on a railed deck with stairs east and a ramp south-east [seen sv RDYZ.. 2022-06].
-- North west: single door on a deck with parallel stairs [seen sv 4MRF.. 2023-05].
+  y 1.15, wall-coloured leaves, small white-framed lite, no transom or canopy, on a railed deck with
+  stairs east and a ramp south-east [seen sv 2026-07 sv_E, sv RDYZ.. 2022-06].
+- North west: single door on a deck with parallel stairs: stairs [seen sv 2026-07 sv_N_door], the door
+  leaf is hidden by a tree [inferred].
 - South west: deck and stairs only, no door [inferred, aerial + OSM].
 The render ground sits at z = -0.02: render the cameras below from the saved .blend with the
 ground moved down to z = -0.82 (see REFS.md).
@@ -44,17 +46,17 @@ def col(r, g, b):
     return (r / 255, g / 255, b / 255)
 
 
-SIDING = col(150, 142, 116)      # tan vertical-groove siding [seen]
-GROOVE = (0.91, 0.91, 0.91)      # grooves a shade darker than the siding
+SIDING = col(148, 142, 108)      # tan/khaki siding: vertical corrugated sheet on the east face, grooved board north [seen sv 2026-07]
+GROOVE = (0.8, 0.8, 0.8)      # grooves a shade darker than the siding
 EDGE = col(86, 68, 56)           # dark brown roof edge [seen]
-DOOR = col(172, 164, 146)        # painted door leaves [seen]
-WOOD = col(222, 236, 250)        # weathered deck timber [seen]
+DOOR = col(152, 148, 122)        # painted door leaves [seen]
+WOOD = col(170, 215, 255)        # weathered deck timber [seen]
 HOOD = col(150, 154, 156)        # grey vent hoods [seen]
 
 GR = -0.8                        # ground below the floor [seen, 0.8 m deck height]
 BASE = GR - 0.3
 TOP = 3.0                        # roof: LiDAR 3.8-3.9 m above ground, flat [lidar]
-WT = TOP - 0.18                  # siding top; 0.18 m roof edge band above
+WT = TOP - 0.3                   # siding top; 0.3 m dark roof-edge band above [seen sv 2026-07]
 HEAD, DTOP = 2.1, 2.17           # door height [seen, 0.1 m accuracy]
 X0, X1, Y0, Y1 = -7.4, 11.2, -7.3, 7.8
 WALLS = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)]          # CCW: south, east, north, west
@@ -67,8 +69,8 @@ CAMERAS = {
 }
 
 
-# Street View UC Geospatial Jul 2026, view-only: E face from 23 m east, heading 270, 75 deg vfov, z = ground + 2.5
-VIEWS = {"sv_E": (ak.sv_cam(22.8, 4.75, 1.7, 270, 0, 75, (1024, 462)), (1024, 462))}
+# Street View UC Geospatial Jul 2026, view-only: E face from 5 m east of the face (actual pano, not the requested viewpoint), heading 270, 80 deg vfov, z = ground + 2.5
+VIEWS = {"sv_E": ak.sv_cam(16.3, 3.3, 1.7, 270, 0, 80, (1024, 640))}
 
 
 def deck(K, w, u0, u1, d, rails):
@@ -123,9 +125,13 @@ def door(K, w, u, leaf):
     """Single painted service door in an empty hole in w (ak.entrance fills lo, md and hi)."""
     hw = leaf / 2 + 0.1
     ak.entrance(K, w, u - hw, u + hw, z=0, doors=1, leaf=leaf, head=HEAD, top=DTOP, recess=0.06,
-                glass=(WHITE, DOOR), frame=(WHITE, (0.78, 0.76, 0.68)), wall=SIDE, stone=(TIMBER, WOOD))
-    with K.tinted((0.5, 0.5, 0.5)):                                       # small dark door lite [seen]
-        w.quad(K, "hi", "cf_glass_dark", u - 0.15, u + 0.15, 1.35, 1.85, -0.045)
+                glass=(WHITE, DOOR), frame=(WHITE, col(128, 120, 100)), wall=SIDE, stone=(TIMBER, WOOD))
+    # small square lite in the upper third, white frame, pale glass [seen sv 2026-07]
+    lu, l0, l1 = u, 1.35, 1.8
+    with K.tinted(WOOD):
+        w.box(K, "hi", WHITE, lu - 0.17, lu + 0.17, l0 - 0.04, l1 + 0.04, -0.07, -0.04)
+    with K.tinted((0.75, 0.78, 0.8)):
+        w.quad(K, "hi", "cf_glass_dark", lu - 0.12, lu + 0.12, l0, l1, -0.075)
     return u - hw, u + hw
 
 
@@ -136,14 +142,19 @@ def build():
     south, east, north, west = w = ak.walls(ring)
     # openings in wall u: north from x = X1, east from y = Y0
     nu, eu = (lambda x: X1 - x), (lambda y: y - Y0)
-    wins = [(nu(x), wd) for x, wd in ((6.35, 1.3), (2.95, 1.2), (1.35, 1.3), (-2.0, 1.3), (-3.5, 1.3))]
+    # six windows in three pairs, 3 x 3 panes [seen sv 2026-07 sv_N]; x about 1 m accuracy
+    wins = [(nu(x), 1.1) for x in (6.4, 4.9, 1.6, 0.1, -2.9, -4.4)]
     dn, de = nu(-5.65), (eu(-0.35), eu(1.15))
-    centres = {id(north): [c for c, _ in wins] + [dn], id(east): [*de, eu(6.4), eu(-6.0)]}
+    centres = {id(north): [c for c, _ in wins] + [dn], id(east): [*de, eu(6.4)]}
 
-    # ---- north: five white-framed windows and a door at the west end
+    # ---- north: six white-framed windows (three pairs) and a door at the west end
     n0, n1 = door(K, north, dn, 0.95)
     ak.punched(K, north, BASE, WT, SIDE, [(c - wd / 2, c + wd / 2, 1.15, 2.1) for c, wd in wins],
-               "cf_glass_dark", depth=0.07, mullion=0.65, frame=WHITE, sill=WHITE, u1=n0)
+               "cf_glass_dark", depth=0.07, mullion=0.0, frame=WHITE, sill=WHITE, u1=n0)
+    for c, wd in wins:                                                    # white 3 x 3 pane grid
+        for k in (-1, 1):
+            north.box(K, "hi", WHITE, c + k * wd / 6 - 0.015, c + k * wd / 6 + 0.015, 1.15, 2.1, -0.07, -0.05)
+            north.box(K, "hi", WHITE, c - wd / 2, c + wd / 2, 1.625 + k * 0.158 - 0.015, 1.625 + k * 0.158 + 0.015, -0.07, -0.05)
     north.quad(K, "lo", SIDE, n1, north.L, BASE, WT)
     north.quad(K, "lo", SIDE, n0, n1, DTOP, WT)
     north.quad(K, "lo", SIDE, n0, n1, BASE, 0)
@@ -167,9 +178,13 @@ def build():
                                                [(eu(2.3) - 0.05, 0), (eu(2.3) - 0.05, 2.05)]])
         flight(K, east, True, eu(0.1), eu(2.3), 2.1, 1, run=0.425)
         ramp(K, east, eu(-1.3), eu(0.0), 2.1, 6.3)
-    with K.tinted(HOOD):
+    with K.tinted(HOOD):                                                  # one hood seen; the south one was not in frame, dropped
         east.box(K, "hi", ROOFM, eu(5.95), eu(6.85), 1.95, 2.65, 0, 0.4)
-        east.box(K, "hi", ROOFM, eu(-6.4), eu(-5.6), 1.9, 2.35, 0, 0.3)
+    with K.tinted(col(70, 62, 54)):                                       # dark downpipe right of the doors [seen sv 2026-07]
+        east.box(K, "hi", TRIM, eu(2.67), eu(2.75), GR, WT, 0.0, 0.08)
+    with K.tinted(col(168, 160, 132)):                                    # vertical joint trim and lower band [seen sv 2026-07]
+        east.box(K, "hi", SIDE, eu(4.25), eu(4.37), GR, WT, 0.0, 0.03)
+        east.box(K, "hi", SIDE, 0, east.L, GR + 0.55, GR + 0.62, 0.0, 0.03)
 
     # ---- west and south: blank siding; south-west deck and stairs, no door
     west.quad(K, "lo", SIDE, 0, west.L, BASE, WT)
@@ -177,9 +192,12 @@ def build():
     with K.tinted(WOOD):
         deck(K, south, 0.85, 3.2, 1.05, [[(0.85, 1.0), (3.15, 1.0), (3.15, 0)]])
         flight(K, south, False, 0, 1.05, 0.85, -1)
-    # siding grooves every sheet width, clear of the openings [seen]
+    # siding grooves every sheet width, clear of the openings [seen north]; east: corrugation ribs
     with K.tinted(GROOVE):
-        for wl in w:
+        for u in [0.15 * i for i in range(1, int(east.L / 0.15))]:
+            if all(abs(u - c) > 0.65 for c in centres[id(east)]):
+                east.quad(K, "hi", SIDE, u - 0.02, u + 0.02, GR, WT, 0.01)
+        for wl in (south, north, west):
             n = round(wl.L / 1.22)
             for i in range(1, n):
                 u = wl.L * i / n
@@ -194,6 +212,8 @@ def build():
     with K.tinted(col(110, 112, 114)):
         ak.prism(K, mk.rect(9.45, 5.45, 0.7, 0.7), TOP, TOP + 0.9, ROOFM, ROOFM, tag="hi")
     ak.prism(K, mk.rect(-2.2, -4.8, 0.45, 0.45, 45), TOP, TOP + 0.35, ROOFM, ROOFM, tag="hi")
+    with K.tinted(col(200, 204, 208)):                                    # small silver dome vent, north edge [seen sv 2026-07 sv_N]
+        ak.prism(K, mk.rect(3.0, 7.0, 0.3, 0.3, 45), TOP, TOP + 0.22, ROOFM, ROOFM, tag="hi")
     return K
 
 
