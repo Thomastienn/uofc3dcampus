@@ -22,3 +22,6 @@ struct_id 1383018, Open Government Licence - City of Calgary. Ground and rooftop
 Checked, no exterior view: https://archmagazine.ucalgary.ca/in-focus-artist-studios-above-a-parkade/ (interior),
 https://arts.ucalgary.ca/news/art-department-entrance-gets-refresh-vibrant-new-mural (interior mural),
 https://live-ucalgary.ucalgary.ca/facilities/buildings-grounds/buildings/art (generic campus hero, interior).
+
+Entrances: OSM entrance nodes (c) OpenStreetMap contributors, ODbL; model-frame positions from models/_tools/osm_doors.py
+(node ids not looked up: Overpass blocked).
