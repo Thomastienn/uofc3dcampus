@@ -13,10 +13,13 @@ export interface View { x: number; z: number; y: number; dist: number; pitch: nu
 
 interface Deps {
   campus: CampusScene;
-  cam: { look(at: THREE.Vector3, size: number, ms?: number): void; readonly mode: string };
+  cam: { look(at: THREE.Vector3, size: number, ms?: number): void; go(m: string): void; readonly mode: string };
   exteriors: { visible(code: string): boolean };
   select(id: string | null): void;
   showFloor(floorId: string | null): Promise<void>;
+  /** Route finder and walk-through (route/route.ts, route/playback.ts), for raw. */
+  route: unknown;
+  walker: unknown;
 }
 
 declare global {
@@ -35,7 +38,7 @@ export async function settled(st: Pick<Stage, "rendered">, cam: { readonly mode:
 }
 
 /** The window.cf handle; `loaded` settles once main() has loaded the campus. */
-export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exteriors, select, showFloor }: Deps) {
+export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exteriors, select, showFloor, route, walker }: Deps) {
   const { renderer, scene, camera, controls } = st;
   const gl = renderer.getContext();
   const ext = gl.getExtension("WEBGL_debug_renderer_info");
@@ -95,6 +98,6 @@ export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exter
       };
     },
     y: (x: number, z: number) => st.y(x, z),
-    raw: { st, scene, camera, controls, campus, THREE },
+    raw: { st, scene, camera, controls, campus, cam, exteriors, route, walker, THREE },
   };
 }

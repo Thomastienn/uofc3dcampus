@@ -3,7 +3,7 @@ import type { BBox, NavNode } from "../../../schema/floorplan";
 import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
-import { buildingId, floorIn, floorY, resolve, type Room } from "./floors";
+import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
 
 export interface BuiltFloor {
   id: string;
@@ -63,6 +63,8 @@ export function campusScene(ground: (x: number, z: number) => number) {
     },
     buildings: () => built.values(),
     ids: () => built.keys(),
+    /** Loaded building by its code. */
+    get: (id: string) => built.get(id),
     /** Loaded building of a floor id, even when that floor is not loaded. */
     buildingOf: (floorId: string) => built.get(buildingId(floorId)),
     floor: (floorId: string) => of(floorId)?.[1],
@@ -87,8 +89,9 @@ export function campusScene(ground: (x: number, z: number) => number) {
       return (current = id ? built.get(id) ?? null : null);
     },
     /** Show one floor of the selected building with the floors above cut away and only its room tags; null shows all.
+     *  `also`: other open buildings (a route's next one), cut away above that floor's height too.
      *  Returns the floor, undefined when it is not in the selected building. */
-    showFloor(floorId: string | null) {
+    showFloor(floorId: string | null, also: Iterable<Built> = []) {
       for (const o of hidden) o.visible = true;
       hidden = [];
       const f = current?.floors.find((x) => x.id === floorId);
@@ -100,6 +103,8 @@ export function campusScene(ground: (x: number, z: number) => number) {
         o.visible = false;
       };
       for (const o of current.floors) if (o.order > f.order) hide(o.group); // cut away floors above
+      const top = floorY(current, f, explode) + 1; // m: a neighbour's floor level with this one, give or take, stays
+      for (const b of also) if (b !== current) for (const o of b.floors) if (floorY(b, o, explode) > top) hide(o.group);
       for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
       return f;
     },
