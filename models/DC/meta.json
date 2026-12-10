@@ -4,42 +4,53 @@
     51.0758705,
     -114.13348
   ],
-  "height_m": 11.65,
-  "triangles": 1052,
-  "bytes": 16888,
-  "bytes_with_texture": 177020,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 12.45,
+  "triangles": 5234,
+  "bytes": 85180,
+  "bytes_with_texture": 172760,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_board",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/25603078",
   "lods": {
     "md": {
       "file": "DC_md.glb",
-      "triangles": 1052,
-      "bytes": 16896,
-      "bytes_with_texture": 177028,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 3334,
+      "bytes": 57284,
+      "bytes_with_texture": 142224,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_board",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_trim_dark",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "DC_lo.glb",
-      "triangles": 1052,
-      "bytes": 16896,
-      "bytes_with_texture": 177028,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 272,
+      "bytes": 10824,
+      "bytes_with_texture": 27062,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
     }
   },
-  "notes": "Irregular octagon from the OSM way edge lines plus wing and annexes (IoU 0.987 vs OSM); drum from Esri satellite; height from City of Calgary 3D Buildings struct 1383020; F01 plan sheet within ~0.4 m of OSM, unused."
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/25603078",
+  "notes": "Irregular octagon from the OSM way edge lines plus wing and annexes (IoU 0.987 vs OSM); drum from Esri satellite; heights from NRCan HRDEM LiDAR (roof 8.3, drum 11.7) and City of Calgary 3D Buildings struct 1383020; F01 plan sheet within ~0.4 m of OSM, unused."
 }
