@@ -4,11 +4,11 @@ Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/CR/build.py")["main"]()
 z = 0 is the ground floor (south passage floor), about 0.3 m above the LiDAR ground datum.
 Entrances (OSM entrance nodes, positions from osm_paths.json / osm_doors.py; no node ids, Overpass blocked):
-  main   S passage back wall, door pair at x -21.9..-19.9 [seen Look Around] + ramp and steps (way/990215701)
+  main   S passage back wall, door pair at x -21.9..-19.9, dark red-brown leaves and wall [seen sv Jul 2026] + ramp and steps (way/990215701)
   exit W passage back wall, x -22.9..-21.8, node (-23.0, -17.2) exit [inferred: snaps into the passage]
   E1     S slab east end, node (43.8, -14.8) access=private [seen end door, UCalgary hero]
   E2     N slab east end, node (36.7, 21.9) access=private [inferred: same door as E1]
-  N exit N slab north face, node (-24.0, 30.5) exit [inferred look]
+  N exit N slab north face, node (-24.0, 30.5) exit, in the back wall of the open column undercroft [seen sv Jul 2026: undercroft; door too small to see, look inferred]
 """
 
 import os
@@ -208,7 +208,7 @@ def passage(K):
     floor = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     K.poly("md", CON, floor, 0.0)
     K.poly("lo", CON, floor, G, up=False)
-    for cx in (x0 + 0.4, x0 + 4.3):                                   # two round front columns [seen]
+    for cx in (x0 + 0.4, x0 + 4.3):                                   # two round front columns [seen sv Jul 2026]
         column(K, cx, y0 + 0.4, 0.0, G)
     back = ak.Wall((x0, y1), (x1, y1))                                # faces south into the passage
     with K.tinted(DOOR_WALL):
