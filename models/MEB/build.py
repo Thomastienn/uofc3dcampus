@@ -47,7 +47,7 @@ CAMERAS = {
     "ent_Eload": (((60.0, 5.0, 1.7), (45.6, 12.0, 2.0), 24.0), (1024, 640)),
 }
 VIEWS = {   # view-only UCalgary hero (S face, from SE, ground)
-    "vo_hero": (((-21.0, -38.0, 5.4), (-15.0, -4.0, 12.0), 26.0), (768, 432)),
+    "vo_hero": (((-24.0, -34.0, 5.2), (-10.0, -4.0, 11.0), 26.0), (768, 432)),
 }
 
 FP = O["osm_footprint"]
@@ -90,6 +90,18 @@ def storeys_ops(w, first, pitch=4.8, width=3.4):
     return cols, piers, ak.grid(cols, ak.rows(first * STOREY, N_BAR - first, STOREY, sill=0.9, head=3.0))
 
 
+def bays(K, w, cols, first):
+    """Projecting bays (every 2nd window column, L2+): dark-reveal box 0.5 m out with a glass face
+    [seen uc_hero S face: projecting splayed bays with dark reveals; splay itself not modelled]."""
+    for i, (a, b) in enumerate(cols):
+        if i % 2:
+            continue
+        for k in range(max(first, 1), N_BAR):
+            z0, z1 = k * STOREY + 0.6, k * STOREY + 3.3
+            w.box(K, "md", TRIM, a - 0.15, b + 0.15, z0, z1, 0.0, 0.5)
+            w.quad(K, "md", GLASS, a + 0.1, b - 0.1, z0 + 0.25, z1 - 0.25, 0.51)
+
+
 def facade(K, w, first, u0=0.0, u1=None):
     """Beige precast wall with dark ribbon windows, piers (bays) and slab bands between them [seen uc_hero;
     on faces without a photo inferred]."""
@@ -98,8 +110,11 @@ def facade(K, w, first, u0=0.0, u1=None):
     if not cols or u1 - u0 < 1.0:
         w.quad(K, "lo", PRE, u0, u1, 0, TOP)
         return
-    ak.punched(K, w, 0, TOP, PRE, [o for o in ops if o[0] >= u0 and o[1] <= u1], GLASS, depth=0.2, mullion=1.7,
-               frame=MULL, u0=u0, u1=u1)
+    south = w.n[1] < -0.7                                  # S faces carry the bays [seen uc_hero]
+    keep = [o for o in ops if o[0] >= u0 and o[1] <= u1 and not (south and cols.index((o[0], o[1])) % 2 == 0 and o[2] >= STOREY)]
+    ak.punched(K, w, 0, TOP, PRE, keep, GLASS, depth=0.2, mullion=1.7, frame=MULL, u0=u0, u1=u1)
+    if south:
+        bays(K, w, [c for c in cols if c[0] >= u0 and c[1] <= u1], first)
     with K.tinted((0.92, 0.9, 0.86)):
         ak.piers(K, w, [p for p in piers if u0 < p < u1], 0.9, max(STOREY * first - 0.3, 0.0), TOP - 0.15, 0.3, PRE)
     edges = [0.0, *piers, w.L]
@@ -123,25 +138,35 @@ def terrace(K, w, u0, u1):
 
 
 def main_entrance(K, W):
-    """S face of the west block: glazed L2 lobby under a red band, recessed door pair, 3 steps, rails [seen
+    """S face of the west block: glazed L2 lobby under a red band, recessed door pair, 3 wide shallow steps, no rails [seen uc_hero 2026-12-10: white strip over the red band, grey piers
+    beside the door zone, low dark ribbon E of it; seen] [seen
     uc_hero; position along the face by pixel ratio; no OSM node found]. Red leg at the x -9.4 step."""
     L = W.L
     u0, u1, d0, d1 = 0.6, 14.6, 6.4, 9.4
     W.quad(K, "lo", PRE, 0, L, 0, 4.0)
     W.quad(K, "lo", PRE, 0, u0, 4.0, 7.0)
     W.quad(K, "lo", PRE, u1, L, 4.0, 7.0)
-    ak.curtain(K, W, 4.0, 7.0, GLASS, MULL, u0, d0, mullion=1.5)
-    ak.curtain(K, W, 4.0, 7.0, GLASS, MULL, d1, u1, mullion=1.5)
+    ak.curtain(K, W, 4.0, 7.0, GLASS, MULL, u0, d0 - 1.0, mullion=1.5)          # W of the door: dark glass strip [seen, behind wrap]
+    W.quad(K, "lo", PRE, d1 + 1.0, u1, 4.0, 4.9)                                  # E of the door: low dark ribbon only [seen]
+    W.quad(K, "lo", PRE, d1 + 1.0, u1, 6.2, 7.0)
+    ak.curtain(K, W, 4.9, 6.2, GLASS, MULL, d1 + 1.0, u1, mullion=1.5)
+    W.quad(K, "lo", PRE, d0 - 1.0, d0, 4.0, 7.0)
+    W.quad(K, "lo", PRE, d1, d1 + 1.0, 4.0, 7.0)
+    with K.tinted((0.62, 0.62, 0.6)):                                             # grey cladding piers either side of the door zone [seen]
+        W.box(K, "md", CONC, d0 - 1.0, d0, 4.0, 7.0, 0.0, 0.25)
+        W.box(K, "md", CONC, d1, d1 + 1.0, 4.0, 7.0, 0.0, 0.25)
     W.quad(K, "lo", PRE, 0, L, 7.0, 7.9)
-    cols, _, _ = storeys_ops(W, 2)
-    ak.punched(K, W, 7.9, TOP, PRE, ak.grid(cols, ak.rows(8.0, 4, STOREY, sill=0.9, head=3.0)), GLASS, depth=0.2,
-               mullion=1.7, frame=MULL)
+    W.box(K, "md", RED_M, u0 - 0.3, u1 + 0.3, 7.9, 8.9, 0.0, 0.1)                 # white panel strip above the red band [seen]
+    cols, _, ops = storeys_ops(W, 2)
+    keep = [o for o in ops if o[2] >= 8.0 and cols.index((o[0], o[1])) % 2]
+    ak.punched(K, W, 7.9, TOP, PRE, keep, GLASS, depth=0.2, mullion=1.7, frame=MULL)
+    bays(K, W, [c for i, c in enumerate(cols) if i % 2 == 0], 2)
     with K.tinted(RED):
         W.box(K, "md", RED_M, u0 - 0.3, u1 + 0.3, 7.0, 7.9, 0.0, 0.6)
         W.box(K, "md", RED_M, u1 - 0.3, u1 + 0.3, 4.0, 7.0, 0.0, 0.6)
     ak.entrance(K, W, d0, d1, z=4.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.8, glass=GLASS, frame=MULL,
-                wall=PRE, stone=CONC, steps=dict(ground=GRADE, n=3, run=0.33, landing=2.0, u=(d0 - 0.5, d1 + 0.5),
-                                                 rails=[d0 - 0.4, d1 + 0.4]), opener=(d1 + 0.6, 0.6))
+                wall=PRE, stone=CONC, steps=dict(ground=GRADE, n=3, run=0.33, landing=2.0, u=(d0 - 1.0, d1 + 1.0)),
+                opener=(d1 + 0.6, 0.6))
     terrace(K, W, 0.0, L - 0.05)
 
 
