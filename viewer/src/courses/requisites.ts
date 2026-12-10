@@ -63,3 +63,12 @@ export function clauses(text: string, self: string, ix: CourseIndex): { join?: s
     return { join: j?.[1].toLowerCase(), bits: mentions(j ? t.slice(j[0].length) : t, ix) };
   });
 }
+
+/** How a requirement's clauses combine: "all" when every clause after the first is bare or "and" (the calendar's
+ *  "A; B; and C"), "one" when each starts with "or"; undefined for one clause or a mix, which keeps its own words. */
+export function need(rows: { join?: string }[]): "all" | "one" | undefined {
+  const joins = rows.slice(1).map((r) => r.join);
+  if (!joins.length) return;
+  if (joins.every((j) => j !== "or")) return "all";
+  if (joins.every((j) => j === "or")) return "one";
+}
