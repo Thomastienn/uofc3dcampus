@@ -18,7 +18,10 @@ OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no committable photo exists (refs/SOURCES.md)
 CAMERAS = {}                     # + ent_* cameras added by build()
-VIEWS = {}
+# Street View (view-only) cameras: pano lat/lon -> model frame, z = ground ~0 + 2.5 [pano ground inferred]
+VIEWS = {"sv_wsw": ak.sv_cam(-22.9, -37.5, 2.5, 62, 0, 80, (1280, 577)),     # main entrance, Sep 2026
+         "sv_wing": ak.sv_cam(30.2, -20.9, 2.5, 320, 0, 80, (1280, 577)),
+         "sv_aframe": ak.sv_cam(63.0, 9.0, 2.5, 316, 0, 80, (1280, 577))}
 LO_MERGE = {"cf_glass_dark": "cf_glass_blue", "cf_glass_clear": "cf_glass_blue",
             "cf_mullion_silver": "cf_metal_white", "cf_roof_white": "cf_metal_white"}   # lo tier: 3 materials
 
@@ -51,12 +54,20 @@ ENT_CAMS = {}
 M_PAN, M_BLUE, M_DARK, M_CLEAR = "cf_precast_cream", "cf_glass_blue", "cf_glass_dark", "cf_glass_clear"
 M_MET, M_MUL, M_ROOF = "cf_metal_white", "cf_mullion_silver", "cf_roof_white"
 
-# OSM entrance nodes (osm_doors.py HNSC; Overpass unreachable, so no node ids): (x, y, name, hole width, doors, leaf, top).
-# Positions [seen osm_paths.json]; look [inferred] (no eye-level photo except the A-frame).
-DOORS = [(-7.6, -26.2, "wsw", 1.7, 1, 1.0, 3.0),      # entrance=main, door=hinged, wing WSW jog
-         (12.8, -15.7, "wing", 1.6, 1, 0.9, 2.5),     # door=hinged, wing ENE face
-         (29.5, 35.0, "nw1", 1.8, 1, 0.95, 2.5),      # entrance=yes, bar NW face
-         (-11.3, 11.5, "nw2", 1.2, 1, 0.9, 2.5)]      # entrance=yes, NW pod
+# OSM entrance nodes (osm_doors.py HNSC; Overpass unreachable, so no node ids): (x, y, name, hole width, doors, leaf, top, extra).
+# Positions [seen osm_paths.json]; look [seen sv 2026-06..09] (refs/view_only/SHOTS.md), details per door below.
+CANOPY = dict(out=5.0, z=5.2, thick=0.4, fascia=0.4, mat=M_MET, soffit=M_MET, cols=[0.5, 3.5])
+DOORS = [
+    # main, wing WSW jog [seen sv 2026-09]: deep columned canopy, glazed lobby (2-leaf units + transom row), silver frames.
+    # The OSM edge is 1.9 m, so the lobby sits on the 4.0 m edge next to it (3 units do not fit: 2 units) [position inferred].
+    # Steps/rails [seen sv] are not built: the model ground is flat at F1 (see REFS.md).
+    (-5.4, -30.1, "wsw", 3.8, 4, 0.85, 4.0, dict(head=2.4, recess=0.3, canopy="wsw")),
+    # wing ENE face [seen sv 2026-07]: door + side-opener unit recessed under a big silver overhang (flat here, sloped in the photo)
+    (12.8, -15.7, "wing", 1.6, 2, 0.7, 2.6, dict(head=2.3, recess=0.4, canopy=dict(out=2.8, z=3.2, thick=0.3, fascia=0.35, mat=M_MUL, soffit=M_MUL))),
+    # nw1, bar NW face [seen sv 2026-06]: 1 unit, 2 leaves, silver frames, flush, no transom, no canopy, level apron
+    (29.5, 35.0, "nw1", 1.8, 2, 0.8, 2.5, dict(head=2.4, recess=0.1)),
+    # nw2, NW pod [seen sv 2026-06; moved 1.5 m along the pod face onto the 3.3 m edge, the OSM 1.5 m edge is too short for a pair]: 1 unit, 2 leaves, silver frame, small header, no canopy, level path
+    (-12.7, 10.6, "nw2", 1.8, 2, 0.8, 2.6, dict(head=2.3, recess=0.1))]
 
 
 def uv_of(x, y):
@@ -150,8 +161,13 @@ def aframe(K, ws):
             K.face("md", M_MET, q, nf)
     back = (out[0] * 0.3, out[1] * 0.3)
     dw = ak.walls([a0, b0, (b0[0] - back[0], b0[1] - back[1]), (a0[0] - back[0], a0[1] - back[1])])[0]
-    ak.entrance(K, dw, 0.0, DOOR_W, doors=4, leaf=0.95, head=2.6, top=DOOR_H, recess=0.3, glass=M_CLEAR,
-                frame=M_MUL, wall=M_MET, opener=(0.4, 1.0))         # 4 leaves + transom [inferred], wheelchair=yes
+    # [seen sv 2026-07]: ONE 2-leaf door with sidelights inside the frame, narrower than the 6 m base; dark glass at the
+    # foot of the legs; triangle infill split by 3 horizontal bars; level paving, no steps
+    ua, ub = DOOR_W / 2 - 1.6, DOOR_W / 2 + 1.6
+    ak.curtain(K, dw, 0, DOOR_H, M_DARK, M_MUL, 0.0, ua, mullion=2.0)
+    ak.curtain(K, dw, 0, DOOR_H, M_DARK, M_MUL, ub, DOOR_W, mullion=2.0)
+    ak.entrance(K, dw, ua, ub, doors=2, leaf=0.9, head=2.6, top=DOOR_H, recess=0.3, glass=M_CLEAR,
+                frame=M_MUL, wall=M_MET, opener=(ub + 0.4, 1.0))    # wheelchair=yes; opener post [inferred]
     ENT_CAMS["ent_aframe"] = ((dw.p(DOOR_W / 2 + 1.5, 11, 1.7), dw.p(DOOR_W / 2, 0, 1.6), 24.0), (1024, 640))
 
 
@@ -181,7 +197,7 @@ def facade(K, w, holes, rng):
         uc, e = w.L, w.L - CUT_D
     if uc is not None:          # A-frame cut: clipped flat patches
         za, zb = (0, CUT_D) if uc == 0 else (w.L - CUT_D, w.L)
-        for z0, z1, mat in ((0, PANEL, M_PAN), (PANEL, F1, M_DARK), (F1, ROOF, M_BLUE), (ROOF, Z_TOP, M_MET)):
+        for z0, z1, mat in ((0, F1, M_DARK), (F1, ROOF, M_BLUE), (ROOF, Z_TOP, M_MET)):
             clip_quad(K, w, mat, za, zb, z0, z1, uc)
     if e - s < 0.15:
         return
@@ -205,14 +221,14 @@ def facade(K, w, holes, rng):
                 ak.band(K, w, 2.38, 2.42, 0.03, M_PAN, a, b)
 
     for a, b in segs:                           # ground storey
-        if wing:
-            ak.curtain(K, w, 0, F1, M_CLEAR, M_MUL, a, b, mullion=3.0, transoms=[3.0])
+        if not se:                              # dark tinted curtain wall, thin mullions [seen sv 2026-06/07]
+            ak.curtain(K, w, 0, F1, M_DARK, M_MUL, a, b, mullion=2.0, transoms=[3.0])
         else:
             panel(a, b, 0, PANEL)
             ak.curtain(K, w, PANEL, F1, M_DARK, M_MUL, a, b, mullion=2.5)
     for a, b, top in hs:                        # above the entrance holes
-        if wing:
-            ak.curtain(K, w, top, F1, M_CLEAR, M_MUL, a, b, mullion=3.0)
+        if not se:
+            ak.curtain(K, w, top, F1, M_DARK, M_MUL, a, b, mullion=2.0)
         elif top < PANEL:
             w.quad(K, "lo", M_PAN, a, b, top, PANEL)
             ak.curtain(K, w, PANEL, F1, M_DARK, M_MUL, a, b, mullion=2.5)
@@ -234,27 +250,29 @@ def facade(K, w, holes, rng):
 
 def build():
     K = ak.Kit()
-    K.tint[M_PAN] = (0.92, 0.90, 0.86)          # beige-grey ground panels [seen 037]
+    K.tint[M_PAN] = (0.52, 0.53, 0.55)          # grey precast, SE face only [seen sv wsw 2026-09 wall; SE face inferred]
     rng = random.Random(1)
     ring = mk.ring(O["osm_footprint"])
     ws = ak.walls(ring)
 
     holes, ent = {}, []                         # entrance holes first, filled after the facade
-    for x, y, name, hw, doors, leaf, top in DOORS:
+    for x, y, name, hw, doors, leaf, top, extra in DOORS:
         w, u = near(ws, x, y)
         hw = min(hw, w.L - 0.2)
         u = min(max(u, hw / 2 + 0.1), w.L - hw / 2 - 0.1)
         holes.setdefault(id(w), []).append((u - hw / 2, u + hw / 2, top))
-        ent.append((name, w, u, hw, doors, leaf, top))
+        ent.append((name, w, u, hw, doors, leaf, top, extra))
     for w in ws:
         facade(K, w, holes.get(id(w), []), rng)
     ak.parapet(K, ring, ROOF, PARA, M_MET, M_MET, M_ROOF)
     aframe(K, ws)
 
-    for name, w, u, hw, doors, leaf, top in ent:    # OSM entrances
-        kw = dict(canopy=dict(out=1.3, z=top + 0.4, thick=0.15, fascia=0.15, mat=M_MET, soffit=M_MET)) if name == "wsw" else {}
-        ak.entrance(K, w, u - hw / 2, u + hw / 2, doors=doors, leaf=leaf, head=2.3, top=top, recess=0.15,
-                    glass=M_CLEAR, frame=M_MUL, wall=M_MUL if is_wing(w) else M_PAN, **kw)
+    for name, w, u, hw, doors, leaf, top, extra in ent:    # OSM entrances
+        kw = dict(extra)
+        if kw.get("canopy") == "wsw":
+            kw["canopy"] = {**CANOPY, "cols": [u - hw / 2 + 0.3, u + hw / 2 - 0.3]}
+        ak.entrance(K, w, u - hw / 2, u + hw / 2, doors=doors, leaf=leaf, top=top,
+                    glass=M_CLEAR, frame=M_MUL, wall=M_MUL, **kw)
         ENT_CAMS[f"ent_{name}"] = ((w.p(u + 2.0, 8.0, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))
 
     # skylight drums ("vessels"), Esri positions lean-corrected [seen sat]; real ones are tilted
