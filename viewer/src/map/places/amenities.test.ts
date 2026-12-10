@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearest, washroomNote, washroomNotes, waterRef, type Amenities } from "./amenities.ts";
+import { nearest, pointRef, washroomNote, washroomNotes, waterRef, type Amenities } from "./amenities.ts";
 
 test("nearest sorts by straight-line distance and caps the list", () => {
   const pts: [number, number][] = [[30, 40], [0, 1], [3, 4], [100, 0]];
@@ -31,4 +31,13 @@ test("waterRef: floor, unconfirmed floor, outdoors", () => {
   const out = waterRef({ ...w, floorId: null });
   assert.equal(out.sub, "Drinking water · outdoors");
   assert.equal(out.floorId, undefined);
+});
+
+test("pointRef: a door names its building, the rest say where in the sub", () => {
+  const p = { kind: "door" as const, x: 1, z: 2, oid: 7 };
+  assert.deepEqual(pointRef({ ...p, b: "CC", note: "Obstacle" }), { kind: "door", name: "Automatic door (CC)", sub: "Automatic door · CC · Obstacle", x: 1, z: 2 });
+  assert.equal(pointRef({ ...p, near: "BI" }).name, "Automatic door (near BI)");
+  assert.deepEqual(pointRef(p), { kind: "door", name: "Automatic door", sub: "Automatic door · outdoors", x: 1, z: 2 });
+  assert.deepEqual(pointRef({ ...p, kind: "bench", near: "SA" }), { kind: "bench", name: "Bench", sub: "Bench · near SA", x: 1, z: 2 });
+  assert.equal(pointRef({ ...p, kind: "bike", b: "ES" }).sub, "Bike rack · ES");
 });

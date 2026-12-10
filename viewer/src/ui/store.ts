@@ -1,7 +1,8 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
-import type { Credit } from "../map/places/amenities";
+import type { Credit, PointKind } from "../map/places/amenities";
+import type { Facts } from "../campus/facts/facts";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
@@ -27,7 +28,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind;
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind | PointKind;
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -109,8 +110,10 @@ export interface UIState {
   /** Locate me: watching, a fix came in, a plain message when the dot cannot show, and the raw fix for the dev readout;
    *  the tracked floor ("ENG · Floor 2?", "" outdoors), and for ?dev the tracker state and the recorder's entry count (null: off). */
   gps: { on: boolean; fixed: boolean; msg: string; raw: string; floor: string; track: string; rec: number | null };
-  /** Data sources to credit (amenities.json, places.json). */
+  /** Data sources to credit (amenities.json, places.json, building_info.json). */
   credits: Credit[];
+  /** Building facts and hours (campus/facts/facts.ts); null until loaded, or when the file is missing. */
+  facts: Facts | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
   mood: { night: boolean; season: Season | null };
   /** Offline use (offline/offline.ts): network up, a new build waiting, the cache's build ("" before the worker runs),
@@ -209,6 +212,7 @@ let state: UIState = {
   insets: { top: 0, bottom: 0, left: 0 },
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
+  facts: null,
   mood: { night: false, season: null },
   offline: { online: true, update: false, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
 };

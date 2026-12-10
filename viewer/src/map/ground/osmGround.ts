@@ -72,8 +72,8 @@ export interface OsmGround {
   props?: { kind: string; at: number[]; dir: number | null }[];
   /** Mapped fences on the core main campus; type = OSM fence_type. */
   barriers?: { type: string | null; line: number[][] }[];
-  /** LiDAR tree tops (data/trees.json from scripts/fetch_trees.py): [lat, lon, height m, kind ("c", "b" or a models/_trees kind)]. */
-  lidar?: [number, number, number, string][];
+  /** LiDAR tree tops (data/trees.json from scripts/fetch_trees.py): [lat, lon, height m, kind ("c", "b" or a models/_trees kind), city record id when the kind is that record's species]. */
+  lidar?: [number, number, number, string, string?][];
   /** Road marks on the main campus (scripts/osm_roads.py): painted crosswalks, traffic signals, stop / yield signs; dir in degrees or null. */
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
@@ -121,7 +121,7 @@ export function scatter(rings: Point[][], step = TREE_STEP): Point[] {
 
 /** Trees as flat [x, z, h, kind] (h: LiDAR height in m, 0 unknown; kind: index into kinds, 0 = any): every LiDAR top, OSM trees
  *  with no top within TREE_DUP (young or planted since 2020), and wood scatter only outside the LiDAR's reach. */
-export function mergeTrees(osm: Point[], wood: Point[], lidar: [number, number, number, string][] = []): { trees: number[]; kinds: string[] } {
+export function mergeTrees(osm: Point[], wood: Point[], lidar: [number, number, number, string, string?][] = []): { trees: number[]; kinds: string[] } {
   const kinds = [""];
   const tops = lidar.map(([lat, lon, h, kind]) => {
     if (!kinds.includes(kind)) kinds.push(kind);

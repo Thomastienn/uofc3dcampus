@@ -7,7 +7,7 @@ import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { Stage } from "../stage";
-import { waterRef, type Amenities } from "../map/places/amenities.ts";
+import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { PoiRef } from "../ui/store";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -15,6 +15,8 @@ const NAME_NEAR = 400;
 const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
 /** Campus places show from a little farther than rooms; residences, being whole buildings, from farther still. */
 const PLACE_NEAR = 250, RESIDENCE_NEAR = 700;
+/** Benches are many (352): only close up. Search's Show all on map pins them from any distance. */
+const BENCH_NEAR = 70;
 
 export type Tags = ReturnType<typeof campusTags>;
 
@@ -108,12 +110,16 @@ export function campusTags(st: Stage, campus: CampusScene) {
       st.scene.add(label);
     },
     poi,
-    /** Water point tags (indoor ones on their floor) and a microwave mark on the tags of buildings that have one. */
+    /** Water point tags (indoor ones on their floor), door, bench and bike rack tags, and a microwave mark on the tags of buildings that have one. */
     amenities(a: Amenities) {
       microwave = new Set(a.microwave.map((m) => m.b));
       for (const w of a.water) {
         if (!w.floorId) poi(waterRef(w), "water", w.name, w.x, 1, w.z, ROOM_NEAR);
         else addIndoor({ p: waterRef(w), cls: "water", near: ROOM_NEAR });
+      }
+      for (const q of a.points ?? []) {
+        const p = pointRef(q);
+        poi(p, `place ${p.kind}`, p.name, p.x, 2, p.z, p.kind === "bench" ? BENCH_NEAR : ROOM_NEAR);
       }
       for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();

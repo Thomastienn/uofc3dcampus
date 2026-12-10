@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Armchair, Banknote, Bed, Bike, Building2, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -24,6 +24,7 @@ import { nothingMatches } from "./results";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { DevPanel } from "../dev/DevPanel";
+import { BuildingPanel } from "../campus/facts/BuildingPanel";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -39,6 +40,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
+  door: DoorClosed, bench: Armchair, bike: Bike,
 };
 
 export function App() {
@@ -68,7 +70,7 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
-    : s.building ? <BuildingPanel b={s.building} />
+    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */
@@ -207,15 +209,6 @@ function ShownPanel({ shown: { q, spots } }: { shown: NonNullable<UIState["shown
           {spots.map((x) => <SpotItem key={spotKey(x)} r={x} onPick={() => actions.pickRoom(x)} />)}
         </List>
       </VStack>
-    </VStack>
-  );
-}
-
-function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
-  return (
-    <VStack gap={2}>
-      <Header title={b.name} sub={`${b.id} · ${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`} onClose={() => actions.selectBuilding(null)} />
-      <Text color="secondary">Pick a floor on the right, or tap a room number.</Text>
     </VStack>
   );
 }

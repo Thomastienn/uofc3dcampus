@@ -4,11 +4,12 @@
 // category words (WORDS in map/places/places.ts and map/places/amenities.ts) find it: "coffee" cafés, "toilet"
 // washrooms. A category word matches every one of its kind alike, whatever their names say, so "water" lists every
 // water point and "coffee" every café nearest first. Query words match across all of it: "craigie 110", "washroom es",
-// "coffee msc".
+// "coffee msc". A building is also found by a unit inside it (data/building_info.json): "nickle galleries" lists the
+// Taylor Family Digital Library, saying why in its sub.
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
-import { away, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
+import { away, pointRef, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { position } from "./map/location/gps.ts";
 import { termScore, words } from "./map/places/match.ts";
 import { WORDS as PLACE_WORDS } from "./map/places/places.ts";
@@ -32,8 +33,10 @@ const FILLER = new Set(["in", "at", "near", "by", "the", "me", "room", "rm"]);
 
 /** One thing search can list. keys: its names (a room's is its number); tags: its category words; context: where it
  *  is (a room's building, code and name; a place's line under its name), all as words (match.ts). make: its result at a
- *  distance. */
-interface Entry { keys: string[][]; tags: string[][]; context: string[][]; x: number; z: number; make: (m: number) => Hit; building: boolean }
+ *  distance. id: its building, for a building and for a unit inside one (unit), which lists as its building, once. */
+interface Entry { keys: string[][]; tags: string[][]; context: string[][]; x: number; z: number; make: (m: number) => Hit; building: boolean; id?: string; unit?: boolean }
+/** A unit inside goes under an equal match of a building, room or place by its own name. */
+const UNIT_PENALTY = 0.25;
 
 /** How t matches the best of ws, not counting where in it. */
 const best = (t: string, ws: string[][], typos: boolean) => Math.max(0, ...ws.map((w) => termScore(t, w, typos, 0)));
@@ -58,7 +61,7 @@ function score(e: Entry, terms: string[], typos: boolean): number {
   }
   if (!own) return sum * CONTEXT_ONLY;
   // half a step for a building: "sci b" is Science B before room B001 of Health Sciences
-  return sum + (e.keys.some((k) => k.every((w) => named.includes(w))) ? 1 : 0) + (e.building ? 0.5 : 0);
+  return sum + (e.keys.some((k) => k.every((w) => named.includes(w))) ? 1 : 0) + (e.unit ? -UNIT_PENALTY : e.building ? 0.5 : 0);
 }
 
 /** target: the view's centre on the ground, where distances measure from when nothing else says. */
@@ -66,6 +69,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   /** Map places search finds (poi.ts), filled as the map and the models load; one per kind, name and spot. */
   const places: PoiRef[] = [], seen = new Set<string>();
   let amenities: Amenities | null = null, notes = new Map<string, string>();
+  /** Units inside each building, by building id (campus/facts/facts.ts). */
+  let inside: Record<string, string[] | undefined> = {};
 
   const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef =>
     ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0], ...(r[4] && { note: washroomNote(notes, b.id, r[0]) }) });
@@ -86,17 +91,24 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
    *  on every key press. */
   let entries: Entry[] = [], stamp = "";
   function pool(): Entry[] {
-    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}`;
+    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}|${Object.keys(inside).length}`;
     if (now === stamp) return entries;
     (stamp = now), (entries = []);
     const add = (keys: string[], tags: string[][] = [], context: string[][], x: number, z: number, make: (m: number) => Hit, building = false) =>
       entries.push({ keys: keys.map(words), tags, context, x, z, make, building });
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
+    // a unit that is a place already (Student Success Centre, with its room) lists as that place only
+    const placed = new Set(places.map((p) => words(p.name).join(" ")));
     for (const b of bs) {
       const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = [words(b.id), words(b.name)];
       // its campus too: "foothills" lists the Foothills buildings
       add(site ? [b.id, b.name, site] : [b.id, b.name], mw ? TAGS.microwave : [], [], x, z,
         (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }), true);
+      entries[entries.length - 1].id = b.id;
+      for (const u of inside[b.id] ?? []) if (!placed.has(words(u).join(" "))) {
+        add([u], [], inB, x, z, (m) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${away(m)}` }), true);
+        Object.assign(entries[entries.length - 1], { id: b.id, unit: true });
+      }
       // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
       for (const f of b.floors) for (const r of f.rooms) add([r[0]], r[4] ? TAGS.washroom : [], inB, r[1], r[2], (m) => {
         const s = ref(b, f, r);
@@ -105,7 +117,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     }
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
-    for (const p of places) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
     for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
@@ -129,7 +141,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       }
     }
     hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
-    return (best ? hits.filter((h) => h[1] === hits[0][1]) : hits.slice(0, MAX)).map(([e, , m]) => e.make(m));
+    // a building lists once: as itself, or else by its best-matching unit
+    const listed = new Set<string>(), once = hits.filter(([e]) => !e.id || (!listed.has(e.id) && !!listed.add(e.id)));
+    return (best ? once.filter((h) => h[1] === once[0][1]) : once.slice(0, MAX)).map(([e, , m]) => e.make(m));
   }
 
   return {
@@ -144,5 +158,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     },
     /** data/amenities.json; without it washrooms still list, with no gender. */
     setAmenities: (a: Amenities) => void ((amenities = a), (notes = washroomNotes(a))),
+    /** data/building_info.json's units by building id; without it buildings are found by name only. */
+    setInside: (by: Record<string, string[] | undefined>) => void (inside = by),
   };
 }

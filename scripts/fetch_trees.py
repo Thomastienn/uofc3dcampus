@@ -9,6 +9,7 @@ Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap con
 - not a tree: a top whose canopy drops away within 2.5 m (shoulder under NOT_TREE) is a pole or wall edge, dropped
 - kind: "c" conifer when the crown falls away steeply from its top (shoulder < CONIFER), else "b" broadleaf;
   data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees planted since 2020
+- species: scripts/fetch_city_trees.py names the tops that a City of Calgary tree record stands on (5th item: its WAM_ID)
 The window is data/terrain.json's (main campus, Foothills and the Oval with their 450 m margin).
 """
 
@@ -21,6 +22,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 import build_layout  # lat/lon <-> world metres
+import fetch_city_trees
 from fetch_osm import overpass
 from fetch_terrain import DTM
 
@@ -131,10 +133,11 @@ def main():
     conifer, not_tree = cal.get("conifer", CONIFER), cal.get("not_tree", NOT_TREE)
     trees = [[round(float(a), 6), round(float(o), 6), round(float(e), 1), "c" if s < conifer else "b"]
              for a, o, e, s in zip(lat, lon, hs, sh) if s >= not_tree]
-    trees = survey(trees)
+    trees = fetch_city_trees.apply(survey(trees), fetch_city_trees.read())
     doc = {"source": "NRCan HRDEM 1 m DSM - DTM (LiDAR Calgary West 2020), Open Government Licence - Canada; building mask "
-                     "(c) OpenStreetMap contributors, ODbL; kinds checked in Google Street View (data/tree_survey.json)",
-           "note": "trees: [lat, lon, height m, kind]; kind: c conifer, b broadleaf, or a models/_trees kind",
+                     "(c) OpenStreetMap contributors, ODbL; kinds checked in Google Street View (data/tree_survey.json)"
+                     + fetch_city_trees.SOURCE_ADD,
+           "note": fetch_city_trees.NOTE,
            "trees": trees}
     (DATA / "trees.json").write_text(json.dumps(doc, separators=(",", ":")))
     print(f"wrote data/trees.json: {len(trees)} trees, {sum(t[3] == 'c' for t in trees)} conifers, "
