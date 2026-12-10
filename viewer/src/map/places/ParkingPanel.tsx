@@ -1,6 +1,6 @@
 // Car parks in the overlay. WhereToPark: the lots by the walk from each to the place the user is going, with who may
 // park there and the rate, so price trades against distance; a tap routes from that lot. LotFacts: a picked lot's kinds,
-// rates, stalls and how to pay. Everything is as the university's pages printed it on Parking.checked; nothing says how full a lot is.
+// rates, stalls, how full it was on one aerial photo (LotSeen) and how to pay. Kinds and rates are as the university's pages printed them on Parking.checked.
 // The sources and their date are in Settings, Data credits (Parking.credits).
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -17,6 +17,7 @@ import { campusClock } from "../../campus/facts/hours";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
+import { LotSeen } from "./LotSeen";
 import { hourSay, lotSpot, publicKinds, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
@@ -73,7 +74,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
 }
 
 /** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
- *  cost, how big is it. The long wording of each kind, how to pay and where the stall count comes from fold under Details. */
+ *  cost, how big is it, how full it gets. The long wording of each kind, how to pay and where the stall count comes from fold under Details. */
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const s = lot.stalls;
   if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
@@ -111,12 +112,13 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
+      <LotSeen lot={lot} />
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>
           {notes.map((n) => <Text key={n}>{n}</Text>)}
           {pays && p.payment.map((x) => <Text key={x}>{x}</Text>)}
-          {s && <Text type="supporting">{s.basis === "estimate" ? "Space count estimated from the lot’s area." : "Space count from OpenStreetMap."}</Text>}
+          {s && <Text type="supporting">{s.basis === "estimate" ? "Space count estimated from the lot’s paved area, and never below the cars seen on the photo." : "Space count from OpenStreetMap."}</Text>}
         </VStack>
       </Collapsible>
     </VStack>

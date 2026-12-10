@@ -66,3 +66,20 @@
 .tag.place.indoor {
   translate: 0 -0.875rem;
 }
+/* LotSeen: a lot from above, north up; the lot is pavement grey, each counted car a dark mark */
+.lot-seen {
+  display: block;
+  width: 100%;
+  max-height: 14rem;
+  border-radius: var(--radius-container);
+  background: var(--color-background-muted);
+}
+.lot-seen-ground {
+  fill: var(--color-background-gray);
+  stroke: var(--color-border-emphasized);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.lot-seen-car {
+  fill: var(--color-icon-primary);
+}
