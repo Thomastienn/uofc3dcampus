@@ -61,6 +61,7 @@ CAMERAS = {
 VIEWS = {
     "sv_se": ak.sv_cam(-1.48, -28.8, 1.1, 345, 10, 75, (1280, 800)),
     "sv_east": ak.sv_cam(55.1, -8.8, 1.1, 289, 10, 80, (1280, 800)),   # pano yaw off ~11 deg
+    "sv_door": ak.sv_cam(30.19, -3.44, 1.1, 330, -5, 40, (1280, 800)),   # @51.0764172,-114.1291866,40y,330h,85t
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 280.0), (768, 768)),   # 90 m square, Esri crop
 }
 LO_MERGE = {"cf_aggregate": "cf_precast_cream", "cf_sandstone": "cf_precast_cream",
@@ -109,8 +110,10 @@ LIGHT = (0.9, 0.9, 0.88)         # light panels of the overhang [seen SV east]
 #  ent_NW: F01 vestibule NW front, OSM node (-24.8, -3.2) {entrance: yes} [position inferred: the node
 #          sits on the core line, the vestibule front is the only F01 wall facing out; look inferred]:
 #          2 leaves + sidelights, transom, silver frames, cream piers.
-#  ent_SE: east glass stair SE face, OSM node (22.8, 4.8) {permissive, hinged, level 0} [look inferred]:
-#          2 leaves + sidelights, black frames, stone returns.
+#  ent_SE: east glass stair SE face, OSM node (22.8, 4.8) {permissive, hinged, level 0} [seen sv 2026-07
+#          sv_stair_door_zoom]: 3 leaves (single + pair), silver/grey frames, sidelights both sides, 3-pane
+#          transom, flat grey lintel then dark glazing, stone jambs, low black rails both sides [seen sv 2026-07].
+#          Sloped paved landing and rail run lengths [inferred]; the ground plane hides the 1.6 m drop.
 #  ent_NE: NE F01 bump NW face, OSM node (15.3, 18.4) {permissive, hinged, level 0} [look inferred]:
 #          single leaf, stone surround.
 # Other OSM nodes within 60 m belong to CHE/CHC/CHF.
@@ -177,8 +180,12 @@ def glazed(K, w, z0, z1, frame, jamb, mat, tint, transoms, mullion=1.3, door=Non
         w.quad(K, "lo", mat, jamb, w.L - jamb, z1, TOP)
     ak.curtain(K, w, zc, z1, GLASS, frame, jamb, w.L - jamb, mullion=mullion, transoms=within(transoms, zc, z1))
     if door is not None:
-        ak.entrance(K, w, jamb, w.L - jamb, doors=2, head=2.4, top=door, recess=0.3, glass=GLASS, frame=frame,
+        ak.entrance(K, w, jamb, w.L - jamb, doors=3, head=2.4, top=door, recess=0.3, glass=GLASS, frame=frame,
                     wall=(STONE, STONE_T), stone=(STONE, STONE_T))
+        for u in (jamb + 0.1, w.L - jamb - 0.1):                # low black rails each side of the landing [seen sv]
+            w.box(K, "hi", BLACK, u - 0.025, u + 0.025, 0.85, 0.9, 0.5, 2.5)
+            for o in (0.5, 1.5, 2.45):
+                w.box(K, "hi", BLACK, u - 0.025, u + 0.025, 0.0, 0.9, o, o + 0.05)
 
 
 def build():
@@ -213,8 +220,8 @@ def build():
                 frame=SILVER, wall=(CREAM, PIER), stone=(CREAM, PIER))
     ak.parapet(K, vest, 3.7, 0.3, CREAM, CREAM, GRAVEL)
 
-    # East glass stair on the SE face (black frames) between stone jambs [seen ref1, SV].
-    glazed(K, W((U_E, V_STAIR), E_SE), 0.0, 25.4, BLACK, 0.5, STONE, STONE_T, halves, 1.15, door=3.0)
+    # East glass stair on the SE face (silver/grey frames [seen sv 2026-07 stair_a]) between stone jambs [seen ref1, SV].
+    glazed(K, W((U_E, V_STAIR), E_SE), 0.0, 25.4, SILVER, 0.5, STONE, STONE_T, halves, 1.15, door=3.0)
     ov_s = (e_at(V_P1S), V_P1S)
     stone_wall(K, W(E_SE, ov_s), BELOW, TOP)                    # east face of the stair [seen SV]
     stone_wall(K, W(ov_s, E_NE), BELOW, OVER_Z0 + 0.3)          # behind CHC (hidden)
