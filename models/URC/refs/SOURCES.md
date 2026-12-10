@@ -26,3 +26,7 @@ Ground and rooftop elevations only; 3TM (EPSG:3776) points converted to the mode
 
 Footprint: OpenStreetMap way/23647430, (c) OpenStreetMap contributors, ODbL.
 Floor plans: (c) University of Calgary; only the derived outline plots in `../refpack/plans/` are committed.
+
+Height data added in the archkit remodel: NRCan HRDEM 1 m LiDAR DSM/DTM (2020, Open Government Licence - Canada),
+read with `models/_tools/lidar_heights.py URC` (datum 1107.92 m asl; derived rasters stay in the gitignored
+`view_only/`). The CANA photos were re-saved to `view_only/` (gitignored, not committed).

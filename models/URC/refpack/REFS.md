@@ -5,11 +5,11 @@ Research Park), University of Calgary. The UCalgary Research Park map (view only
 `../refs/SOURCES.md`) labels this building "URC". It is the former **Esso / Imperial Oil Research
 Centre**, built by CANA in 1990: an office wing and a lab wing joined by full-height covered atria.
 
-Marks: **[seen]** = visible in a listed photo or the aerial. **[plan]** = read from the floor
+Marks: **[lidar]** = NRCan HRDEM 1 m LiDAR (2020), `lidar_heights.py`. **[seen]** = visible in a listed photo or the aerial. **[plan]** = read from the floor
 plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/23647430
-(51.0849647, -114.1359765). z = 0 is the floor of storey 01, about the N grade.
+(51.0849647, -114.1359765). z = 0 is the floor of storey 01 at the N entrance, 0.3 m above the LiDAR ground datum (1107.92 m asl; N/NE/NW ground +0.3, E/W +0.2, S +0.1; S service yard -0.5 at (-3.2, -25.4)).
 
 ## Photos and data
 
@@ -46,32 +46,57 @@ which is 22.7 m above the N grade. Struct 1376839 is a separate 5 m outbuilding 
   y_osm = 0.9365 * y_plan - 2.06, x_osm = x_plan - 1.1.
 - B1 (fixed layout.json, IoU 0.78) runs about 4.8 m N of the W two N faces, partly under the N glazing strips.
 
-## Massing
+## Massing (remodel: archkit, heights from LiDAR)
+
+The old model used one flat 18.5 m roof from the photo fit. LiDAR (6 m cell medians, parapets and plant
+included, minus 0.3 m) shows the roof is stepped, so the model uses level zones (`zones.py` clips level
+rectangles to the OSM ring; tops are zone tops incl. 0.6 m parapet [inferred]). LiDAR roof levels
+(DSM peaks, above datum): 5.9 (303 m2), 8.7 (60), 16.1 (502), 17.7 (668), 21.5 (1680), 25.3 (134); top 27.9
+(99th pct 25.9), footprint 7113 m2. The City rooftop max (1134.0 m asl = 26.1 above datum) agrees with the
+LiDAR top; the old "22.7 m" was measured from the 1111.3 m N berm walkway (+3.4 above the datum; LiDAR
+ground at the walkway (13.5, 60.4) is +2.84, at the entrance (12, 48) +0.33).
 
 | Item | Value | Mark |
 |---|---|---|
 | Main block | OSM ring minus S annex and SW shed, 4 storeys | [plan] F02-F04 + [seen] |
-| Floor lines | F1 0, F2 5.0, F3 9.0, F4 13.2, roof 18.5, parapet top 19.7 | [seen] photo fit + City data; ±0.5 m |
+| Floor lines | F1 0, F2 5.0, F3 9.0, F4 13.2 | [seen] photo fit + City data; +-0.5 m |
+| Tall N and E roof level | 21.2 (x -52..-21 y>34; x -21..21 y>28; x 15..45 y 22..39; x 45..68 y 18..33) | [lidar] |
+| W wing | 17.3 (y -10..24.5), 19.1 strip x -27..-21 | [lidar] |
+| Core / labs | 16.0 | [lidar] |
+| Atrium glazed roofs | 18.5 (x -52..-27, y 24.5..34), 17.9 (x -21..15, y 22..28), 19.0 (x 15..45, y 15..22), 18.4 (x 45..68, y 7.5..18); pyramid skylight on the inset rectangle | [lidar] levels; [seen] Esri/Bing strips; the old build had them at y 32.5..36.9 / 26.9..31.3 / 20.4..24.6 / 15..19.4, LiDAR levels fit better |
+| Raised blocks | R3 x -48..-21, y 14..24.5 top 21.9; R1 x 12.5..41, y 3..15 top 21.8; R2 x 41..68.5, y -6..7.5 top 21.9 | [lidar] + [seen] aerial shadows (old: R1/R2 22.0, R3 21.0) |
+| Roof plant | x -33..-21 y 13.5..22 top 24.0; x -21..-15 y 4..10 top 25.8; x 12.5..30 y 4..11 top 25.0; x 42..56 y -6..3 top 24.8 | [lidar] heights, [seen] aerial footprints; cladding [inferred] |
 | N face | 4 segments stepping S going E: y 51 (x -51..-21), 45.8 (-21..20.6), 38.9 (20.6..44.5), 33.4 (44.5..68) | [seen] photo + OSM |
 | N glazing | sloped glazing 5.4-6 m deep along each N segment, 1.6 m at the wall to 0.4 m | [seen] aerials; height [inferred] |
-| Entrance | glazed vestibule x 9.4..14, y 44..49.5, 11.5 m, in a red frame to 12 m; glazed walkway x 10..16 to y 65 at 3.8 m; red arches at y 57 and 62.5 to 6 m | [seen] photo + Bing; arch shape simplified (photo: gabled tops) |
-| W red portal | full-height red frame round the W atrium end, y 29..38, top 20.5 m | [seen] photo + aerial |
+| Entrance | see Entrances | |
+| W red portal | full-height red frame round the W atrium end, y 29..38, top 22.0 (old 20.5 = roof 19.7 + 0.8) | [seen] photo + aerial |
 | E red portal | same, y 11..20 | [seen] aerials only; E face itself [inferred] |
-| Atrium roofs | 4 glazed strips 0.8 m above the roof, positions from Bing | [seen] aerial |
-| Raised roof blocks | R1 x 12.5..41, y 3..15, top 22.0; R2 x 41..65, y -6..7.5, top 22.0; R3 x -48..-21, y 14..24.5, top 21.0 | [seen] aerial shadows + City rooftop max; heights ±1 m, cladding [inferred] |
-| Roof plant | 5 louvred boxes, tops 21.0-22.7 | [seen] aerial; heights [inferred] except R1 plant (City max) |
-| S annex | 1 storey, 5.0 m + 0.8 m parapet | [plan] F01 + aerial; height [inferred] |
-| SW shed | 1 storey, 4.5 m | OSM + aerial; height and cladding [inferred] |
+| S annex | 8.4 (x -20..-8.4, y -16..-3), 7.5 (x -8.4..17.7, y -16..-9), 6.6 (x -14..-4.1, y -23.4..-16), 5.7 rest; old 5.0 + 0.8 parapet = 5.8 | [lidar]; plan F01 + aerial for the outline |
+| SW shed | 4.8 (old 4.5) | [lidar] + OSM; cladding [inferred] |
+
+## Entrances
+
+No OSM entrance node near the footprint (osm_doors.py lists none; Overpass not queried, node ids unknown).
+
+| Entrance | Position | Look | Mark |
+|---|---|---|---|
+| Main (N) | glazed vestibule x 9.4..14, y 45.8..49.5 (face y 49.5), top 10.7 (LiDAR (12, 48) +11.0 - 0.3) | in a tall red frame (posts 0.6 m, lintel to 11.4); glass curtain with 3.6 and 7.2 m transoms; door pair 2 x 1.0 m in a silver storefront with transom, 0.3 m recess; no steps (ground +0.33) | position and glazed look [seen] CANA photo + Bing; door leaves, recess, hardware [inferred] |
+| Walkway | glazed canopy x 10..16, y 49.6..65 at 3.4..3.8; two red arches at y 57 and 62.5, 6 m posts rising with the berm ground (0.33 + 0.27 per m beyond y 52, LiDAR +2.84 at y 60) | | [seen] photo + Bing; gabled arch tops simplified; berm itself not modelled |
+| W / E red portals | glazed stair slots, not doors | | [seen] W, [inferred] E |
+
+Camera `ent_N` (renders/ent_N.png); before/after in `renders/cmp_ent_N_before_after.jpg`.
 
 ## Facades
 
-- N face: white precast, storeys 1-3 `ribbon_window`, storey 4 `precast_punched_60`, a solid band
-  and white parapet [seen].
+- N face: white precast, storeys 1-3 ribbon windows (bands 1.0-3.4, 6.0-8.2, 10.0-12.2) [seen], top storey a
+  row of tall dark windows (3 m wide, 4.5 m pitch, z 14.6 to top - 1.4) [seen], parapet 0.6 m [inferred].
 - W face: N part as the N face, red portal [seen]. S of the portal [inferred].
 - S and E faces: same treatment [inferred]. The lab-side S face may have fewer windows.
-- S annex walls `ribbon_window`, shed grey precast [inferred].
-- Ground slope [seen in City data, not modelled]: the S service yard is about 4.4 m below the
-  N grade, so the S walls of the annex and the main block probably expose part of B1 there. No
-  photo of the S side was found.
-- Not modelled: chamfered parapet corners and the white piers that rise above the parapet at
-  segment joins [seen], the dark glazed stair slot at the NW corner [seen], flagpoles.
+- S annex walls ribbon windows (storey 1 only), shed grey precast [inferred].
+- Ground slope [seen in City data]: the S service yard is about 4.4 m below the N berm walkway (LiDAR: S
+  ground only -0.5 .. +0.1 against the entrance, so no basement exposure is modelled). No photo of the S side.
+- Not modelled: chamfered parapet corners and the white piers that rise above the parapet at segment joins
+  [seen], the dark glazed stair slot at the NW corner [seen], flagpoles, the N berm.
+- Materials: cf_precast_cream (photo shows near-white), cf_glass_green (teal ribbons), cf_glass_dark (tall
+  windows, slots), cf_mullion_silver, cf_roof_grey, cf_metal_white tinted red, cf_rooftop_mech. Roof
+  colour [inferred] (membrane in the old build).
