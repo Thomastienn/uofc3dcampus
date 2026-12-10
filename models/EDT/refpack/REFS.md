@@ -74,3 +74,16 @@ vent on the penthouse roof, two units in the yard [inferred size].
 ref1: fitted from 5 points, slid to 1.5 km by `closer()`. Street View cameras via `ak.sv_cam`
 (headings corrected by eye; photo-sphere positions are approximate, so scale differs).
 `vo_top`: straight down from 700 m for the roof check.
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes (model frame, all `door=double`, level 0): (-18.0, -3.1) wing NW face, wheelchair
+yes; (-8.8, -8.6) wing SE face, limited; (-18.3, -13.8) wing S corner, limited; (15.5, 3.4) annex SE end;
+(10.1, 12.8) annex NW end. Positions [OSM]; looks [inferred] unless noted.
+- Wing NW face (main): two glazed door pairs with sidelights and a transom under the small canopy,
+  recessed 0.3 m [seen NW Jun 2026: storefront, two door sets; canopy inferred].
+- Wing SE face: glazed pair with transom and sidelights at the tower end of the cedar panel [seen SE Jul 2026].
+- Wing SW face near the S corner: glazed pair in the cream wall [position OSM only; nothing seen].
+- Annex NE wall (door seen in SV ne; OSM node 10.1,12.8 is the nearest, 3 m off) and annex SE end wall
+  (OSM node 15.5,3.4): glazed pair each, recess 0.15 m.
+- No web search. cmp: before | after `renders/ent_NW_before_after.jpg`.
