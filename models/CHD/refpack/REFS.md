@@ -68,10 +68,10 @@ line, u -13..16.5 [sat]; P1 roof gravel [inferred].
 
 ## Entrances
 
-OSM `entrance` nodes (data/osm_paths.json, ODbL) within ~3 m of the walls; no committed or view-only photo shows a door, so every look is [inferred]; modelled with `ak.entrance`.
+OSM `entrance` nodes (data/osm_paths.json, ODbL) within ~3 m of the walls; ent_SE is [seen sv 2026-07] (sv_stair_a, sv_stair_door_zoom); ent_NW and ent_NE have no photo (no Street View/Mapillary/Commons coverage), so they stay [inferred]; modelled with `ak.entrance`.
 
 - `ent_NW`: F01 vestibule NW front, node (-24.8, -3.2) `entrance=yes`. Position [inferred] (node lies on the core line), 2 leaves + sidelights + transom, silver frames, cream piers [inferred].
-- `ent_SE`: east glass stair SE face, node (22.8, 4.8) `access=permissive door=hinged level=0`. Position [inferred], 2 leaves + sidelights, black frames, stone returns [inferred]. Door sill at z 0 although the SE grade may be lower: no steps modelled.
+- `ent_SE`: east glass stair SE face, node (22.8, 4.8) `access=permissive door=hinged level=0`. Position [inferred]; look [seen sv 2026-07]: 3 leaves (single + pair), silver/grey frames, sidelights both sides, 3-pane transom, flat grey lintel, brown stone jamb, low black rails both sides, stair glazing silver/grey framed. Sloped paved landing and rail run lengths [inferred]; door sill at z 0, ground plane hides the drop. Slab SE face: no door in the photos, none modelled [seen sv 2026-07 se_mid]. Window rhythm ~3 m, 2-pane slot windows, basement grille windows, beige piers [seen sv 2026-07 se_mid].
 - `ent_NE`: NE F01 bump NW face, node (15.3, 18.4) `access=permissive door=hinged level=0`. Single leaf, stone surround [inferred].
 
 ## Sibling boundaries
