@@ -2,11 +2,11 @@
 
 Footprint: OpenStreetMap way/25619419, (c) OpenStreetMap contributors, ODbL.
 
-Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
+LiDAR heights: NRCan HRDEM 1 m (2020), Open Government Licence - Canada (view-only outputs).
 
 ## Committable photos (`refs/`)
 
-None found for this hall. ../OL/refs/ref1_ol_e.jpg shows its twin.
+None found for this hall. ../OL/refs/ref1_ol_e.jpg (CC BY-SA 4.0, KartaView) shows its twin.
 
 ## Viewed only (not stored in the repo)
 

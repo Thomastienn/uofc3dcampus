@@ -4,44 +4,52 @@
     51.0756511,
     -114.1360002
   ],
-  "height_m": 10.31,
-  "triangles": 2594,
-  "bytes": 64688,
-  "bytes_with_texture": 224820,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 11.3,
+  "triangles": 5896,
+  "bytes": 103872,
+  "bytes_with_texture": 162146,
+  "draw_calls": 6,
+  "materials": [
+    "cf_brick_brown",
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_bronze",
+    "cf_roof_grey",
+    "cf_stucco"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/25619419",
   "lods": {
     "md": {
       "file": "GL_md.glb",
-      "triangles": 2594,
-      "bytes": 64696,
-      "bytes_with_texture": 224828,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 3578,
+      "bytes": 73032,
+      "bytes_with_texture": 131306,
+      "draw_calls": 6,
+      "materials": [
+        "cf_brick_brown",
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_bronze",
+        "cf_roof_grey",
+        "cf_stucco"
+      ]
     },
     "lo": {
       "file": "GL_lo.glb",
-      "triangles": 2594,
-      "bytes": 64696,
-      "bytes_with_texture": 224828,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1254,
+      "bytes": 33012,
+      "bytes_with_texture": 80990,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_brown",
+        "cf_roof_grey",
+        "cf_stucco"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/25619419",
   "name": "Glacier Hall",
-  "ground_floor_z": -1.19,
-  "notes": "OSM: 3 levels, 11.5 m. Bay and window positions are generated from the footprint; the entrance position is inferred. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
+  "storeys": 3,
+  "notes": "OSM: 3 levels, 11.5 m; LiDAR ridge 11.3 m above ground. z=0 = ground floor / main entrance, ground +0.3 m over the LiDAR datum. See refpack/REFS.md."
 }
