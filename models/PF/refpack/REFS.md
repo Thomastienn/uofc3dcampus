@@ -76,3 +76,22 @@ applied.
 
 F01 W link to Murray Fraser Hall (the "white glazed SW box": no photo evidence) and the N stub
 (F01 only, N grade +4.7 m), column notches, raised plaza and railing, canopies and signs, B1.
+
+## Entrances (modelled with `ak.entrance`)
+
+OSM entrance nodes within 30 m (data/osm_paths.json, local frame): (-2.2, 8.4) yes; (46.2, 35.6) yes; (29.5, 39.6) exit, wheelchair=no
+(not modelled, exit only); (-46.2, -41.7) yes, hinged, wheelchair=yes, level 0 (3.9 m off the SW face; not modelled, see gaps);
+(-55.0, -9.2) yes, hinged, level 0; (-61.3, -12.8), (-74.7, -18.3), (-68.1, -56.6) and two at (-14.7, 40.9), (24.8, 63.4) are
+beyond or on neighbouring buildings (MFH link) and not modelled.
+
+| Entrance | Where | Look | Mark |
+|---|---|---|---|
+| SW main | SW end, wall from vertex (-43.0, -39.3), u 12-16.5, floor -1.6 (court) | 4 glazed leaves, sidelights, transom, curtain glass up to the F02 precast beam (2-storey front), 0.3 m recess | position and 2-storey glazing [seen hero, SV 2014]; leaf count, recess [inferred] |
+| W | wall from vertex (-49.4, -8.8), u 1.45-3.7; OSM node (-55.0, -9.2) | 2 leaves, transom, 0.3 m recess, floor on the court | position [OSM, shifted ~2 m onto the wall]; look and floor [inferred] |
+| NE end | wall from vertex (46.2, 35.6), u 0.3-2.6; OSM node (46.2, 35.6) | 2 leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
+| NW notch | wall from vertex (-0.6, 10.1), u 0.1-2.3; OSM node (-2.2, 8.4) | 2 narrower leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
+
+Gaps: the OSM SW node (-46.2, -41.7) conflicts with the SW main position taken from the hero photo (about 14 m apart), unresolved
+without photos; the SW end may carry a second door near the W corner. No eye-level photo of the NE, NW or W doors exists locally.
+Cameras `ent_SW`, `ent_W`, `ent_NE`, `ent_NW` (SW/W renders use a ground lowered to -1.9 via `MK_CAMS`);
+before/after `renders/ent_SW_before_after.jpg` (old single glazed opening | `ak.entrance`).
