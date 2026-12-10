@@ -57,7 +57,10 @@ _A_PX = [(120, 180), (80, 150), (276, 75), (245, 55), (122, 218)]
 CAMERAS = {"ref1_aerial": (mk.fit_camera(_A_W, _A_PX, (400, 260), guess=(
     (-252.9, -1105.5, 826.1 - Z0), (-243.5, -1066.0, 796.8 - Z0), 280.0), iters=8), (400, 260))}
 # Street View, view only: 2014 SW plaza looking NE at the SW end; 2026 UC Geospatial at the SE base.
-VIEWS = {"vo_sv_sw": ak.sv_cam(-55.4, -68.2, 4.9 - Z0, 35, 5, 75, (800, 562)),
+VIEWS = {"vo_sv_swmain": ak.sv_cam(-53.0, -47.0, 0.6, 45, 0, 80, (1280, 577)),   # sv 2026-09 [seen]
+         "vo_sv_s": ak.sv_cam(15.0, -25.0, 2.2, 300, 0, 80, (1280, 577)),         # sv 2026-07 [seen]
+        
+         "vo_sv_sw": ak.sv_cam(-55.4, -68.2, 4.9 - Z0, 35, 5, 75, (800, 562)),
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 150.0), (768, 768))}
 
 
@@ -88,9 +91,13 @@ def free_spans(w, rings, tol=0.8, step=0.25):
 
 # Entrances: wall start vertex (OSM ring) -> opening u0..u1, floor z, ak.entrance kwargs; `glaze` = top of a
 # curtain-wall run over the doors (the 2-storey SW front). Floors: SW/W on the court [lidar]; NE and NW notch at
-# floor 01 [inferred]. Door positions: SW main [seen hero, SV 2014]; the other three OSM nodes (REFS.md).
+# floor 01 [inferred]. SW main: pair of doors in the glazed 2-storey bay [seen sv 2026-09, hero]; S pair under the
+# pedway bridge, dark transom, light frames, S grade [seen sv 2026-07, position +-2 m inferred]. W, NE, NW: OSM nodes
+# (REFS.md), look [inferred]; W seen only glimpsed in a sunken court [seen sv 2026-09, level unverified].
 ENT = {
-    (-43.0, -39.3): dict(u=(12.0, 16.5), z=ENTRY_Z, doors=4, head=2.4, top=3.4, recess=0.3, glaze=POD - 1.2),
+    (-43.0, -39.3): dict(u=(12.0, 16.5), z=ENTRY_Z, doors=2, head=2.4, top=3.4, recess=0.3, glaze=POD - 1.2),
+    (1.4, -29.0): dict(u=(8.2, 10.6), z=-0.3, doors=2, head=2.3, top=3.0, recess=0.3,
+                       transom=(0.12, 0.14, 0.17)),
     (-49.4, -8.8): dict(u=(1.45, 3.7), z=ENTRY_Z, doors=2, head=2.4, top=3.0, recess=0.3),
     (46.2, 35.6): dict(u=(0.3, 2.6), z=0.0, doors=2, head=2.4, top=3.0, recess=0.3),
     (-0.6, 10.1): dict(u=(0.1, 2.3), z=0.0, doors=2, leaf=0.9, head=2.3, top=2.7, recess=0.25),
@@ -113,7 +120,7 @@ def punch(K, w, z0, z1, mat, ops, e, **kw):
                        u0=lo, u1=hi, **kw)
     z, top, gl = e["z"], e["top"], e.get("glaze")
     ak.entrance(K, w, a, b, z=z, glass=GLASS, frame=FRAME, wall=mat, stone=(PRE, (0.8, 0.8, 0.8)),
-                **{k: v for k, v in e.items() if k in ("doors", "leaf", "head", "top", "recess")})
+                **{k: v for k, v in e.items() if k in ("doors", "leaf", "head", "top", "recess", "transom")})
     w.quad(K, "lo", mat, a, b, z0, z)
     if gl:
         ak.curtain(K, w, top, gl, GLASS, FRAME, a, b, mullion=1.5)
@@ -137,10 +144,16 @@ def parapet(K, w, z, spans):
 def podium(K, fp, uppers):
     for w in ak.walls(fp):
         spans = free_spans(w, uppers)
-        if sum(b - a for a, b in spans) < 0.5 * w.L:
+        if ent_for(w) is ENT[(-43.0, -39.3)]:   # SW end: brick tower and wing down to a pink precast plinth [seen sv 2026-09]
+            brick_wall(K, w, ZB, POD, (0.0, F2))
+        elif sum(b - a for a, b in spans) < 0.5 * w.L:
             # light precast base under the flush 4-storey walls: big recessed windows, 2 rows [seen SV SE, hero]
             ops = [(a, b, f + 0.8, f + 3.6) for a, b in ak.spaced(w.L, 2.6, 3.2, 0.6) for f in (0.0, F2)]
-            punch(K, w, ZB, POD, PRE, ops, ent_for(w), depth=0.3, mullion=1.3, frame=FRAME)
+            e = ent_for(w)
+            punch(K, w, ZB, POD, PRE, ops, e, depth=0.3, mullion=1.3, frame=FRAME)
+            for a, b in ak.spaced(w.L, 2.6, 3.2, 0.6):      # orange brick sill band under the ground windows [seen SV SE]
+                if not e or b < e["u"][0] or a > e["u"][1]:
+                    w.quad(K, "md", BRICK, a, b, -0.5, 0.8, o=0.03)
         else:                       # free-standing podium under a terrace: brick, punched [seen SV NW, hero right]
             brick_wall(K, w, ZB, POD, (0.0, F2))
         parapet(K, w, POD, spans)
@@ -189,7 +202,8 @@ def _wall(k):
 _EC = {"ent_SW": ((-43.0, -39.3), 14.25, 11.0, 2.0, ENTRY_Z + 1.7, ENTRY_Z + 1.5),
        "ent_W": ((-49.4, -8.8), 2.6, 8.0, 1.5, ENTRY_Z + 1.7, ENTRY_Z + 1.5),
        "ent_NE": ((46.2, 35.6), 1.45, 9.0, 2.0, 1.7, 1.5),
-       "ent_NW": ((-0.6, 10.1), 1.2, 2.6, 1.5, 1.7, 1.5)}
+       "ent_NW": ((-0.6, 10.1), 1.2, 2.6, 1.5, 1.7, 1.5),
+       "ent_S": ((1.4, -29.0), 9.4, 6.0, 1.0, 1.4, 1.2)}
 CAMERAS |= {n: eye(_wall(k), u, o, du, z, tz) for n, (k, u, o, du, z, tz) in _EC.items()}
 
 _render_setup = mk.render_setup
@@ -198,7 +212,7 @@ _render_setup = mk.render_setup
 def render_setup(*a, **kw):
     """shortcut: the SW/W doors stand on the sunken court; lower the render ground there (MK_CAMS runs only)."""
     objs = _render_setup(*a, **kw)
-    if set(os.environ.get("MK_CAMS", "-").split(",")) <= {"ent_SW", "ent_W"}:
+    if set(os.environ.get("MK_CAMS", "-").split(",")) <= {"ent_SW", "ent_W", "vo_sv_swmain"}:
         objs[0].location.z = -1.9
     return objs
 

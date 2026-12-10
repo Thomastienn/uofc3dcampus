@@ -86,12 +86,16 @@ beyond or on neighbouring buildings (MFH link) and not modelled.
 
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
-| SW main | SW end, wall from vertex (-43.0, -39.3), u 12-16.5, floor -1.6 (court) | 4 glazed leaves, sidelights, transom, curtain glass up to the F02 precast beam (2-storey front), 0.3 m recess | position and 2-storey glazing [seen hero, SV 2014]; leaf count, recess [inferred] |
-| W | wall from vertex (-49.4, -8.8), u 1.45-3.7; OSM node (-55.0, -9.2) | 2 leaves, transom, 0.3 m recess, floor on the court | position [OSM, shifted ~2 m onto the wall]; look and floor [inferred] |
+| SW main | SW end, wall from vertex (-43.0, -39.3), u 12-16.5, floor -1.6 (court) | 2 glazed leaves (a pair) at the base of a 2-storey glazed bay, sidelights, transom, 0.3 m recess, brick wall around the bay | 2 doors, full-height glazed bay, brick (not precast) wall at the SW end base [seen sv 2026-09]; recess depth, door width [inferred] |
+| S pair | S face, wall from vertex (1.4, -29.0), u 8.2-10.6, floor -0.3 | 2 leaves, dark transom, light frames, 0.3 m recess, under the pedway bridge; brick sill band under the wide ground windows | look [seen sv 2026-07 sv_S]; position +-2 m, steps and mat omitted [inferred] |
+| W | wall from vertex (-49.4, -8.8), u 1.45-3.7; OSM node (-55.0, -9.2) | 2 leaves, transom, 0.3 m recess, floor on the court | pair of light-framed doors in a sunken court glimpsed [seen sv 2026-09 sv_Wpath_E/S]; level, recess, transom [inferred] |
 | NE end | wall from vertex (46.2, 35.6), u 0.3-2.6; OSM node (46.2, 35.6) | 2 leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
 | NW notch | wall from vertex (-0.6, 10.1), u 0.1-2.3; OSM node (-2.2, 8.4) | 2 narrower leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
 
+Not seen, still [inferred]: NE door, NW notch door, W door detail, SE-face podium pier rhythm (photo bays 3-5 m, model 3.2 m pitch), S pair steps and mat.
+SE face ground floor: wavy orange-brick sill band under wide dark glazing between pale precast piers; modelled as a flat brick band [seen sv 2026-06 sv_SEface].
+View-only cams `vo_sv_swmain` (heading 45, approximate: tower sits right in the photo) and `vo_sv_s`; cmps in renders/view_only/ (gitignored).
 Gaps: the OSM SW node (-46.2, -41.7) conflicts with the SW main position taken from the hero photo (about 14 m apart), unresolved
 without photos; the SW end may carry a second door near the W corner. No eye-level photo of the NE, NW or W doors exists locally.
 Cameras `ent_SW`, `ent_W`, `ent_NE`, `ent_NW` (SW/W renders use a ground lowered to -1.9 via `MK_CAMS`);
-before/after `renders/ent_SW_before_after.jpg` (old single glazed opening | `ak.entrance`).
+before/after `renders/ent_SW_before_after.jpg` (left: now, 2 doors, brick base; right: before, 4 doors, precast base). Added `ent_S`.
