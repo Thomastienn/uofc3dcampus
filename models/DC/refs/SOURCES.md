@@ -26,3 +26,8 @@ Searched without usable results: Wikimedia Commons text search and geosearch (35
 UofC-Aerial.JPG), Flickr web search "university of calgary dining centre" (sports and interior
 photos only), KartaView API (no photos within 150 m), UCalgary digital collections (1987 oblique
 aerial CU15109535 exists but the site refuses curl).
+
+Added for the archkit remodel (view-only, gitignored): `hero_full.png` / `hero_768.jpg` = the UCalgary hero photo (same
+URL as uc_hero.png above, 1500x600 hero style, University of Calgary, all rights reserved); `lidar.npz`,
+`lidar_heights.txt`, `lidar.png` = NRCan HRDEM 1 m DSM/DTM (2020), Open Government Licence - Canada, from
+`models/_tools/lidar_heights.py DC`.

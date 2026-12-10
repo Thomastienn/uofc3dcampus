@@ -5,7 +5,7 @@ architect Alberta Dept. of Public Works, contractor Poole Construction (UCalgary
 page). Interior renovated 2018 as "The Landing". Maclean's calls it "tent-like".
 
 Marks: **[seen]** = visible in a listed photo or the satellite, **[plan]** = from the floor plans,
-**[data]** = City of Calgary 3D Buildings, **[inferred]** = deduced, not seen. Model frame:
+**[data]** = City of Calgary 3D Buildings, **[lidar]** = NRCan HRDEM 1 m DSM/DTM 2020 (view-only raster, `lidar_heights.py`), **[sat]** = Esri satellite, **[inferred]** = deduced, not seen. Model frame:
 metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/25603078 (51.0758705, -114.13348).
 
 ## Photos and data
@@ -42,13 +42,13 @@ residence viewbook, the UCalgary digital collections (blocked to curl).
 | Item | Value | Mark |
 |---|---|---|
 | Footprint (roof edge) | Irregular octagon: the 8 straight edge lines of the OSM way, intersected. Face apothems 29.6 (NE) to 34.5 m (E), so not regular. IoU 0.987 vs OSM with wing and annexes | [seen] satellite + OSM |
-| Perimeter wall | 0.6 m inside the roof edge, z 0-5.6, one tall storey | [seen] hero photo (glazing runs well above the canopy); top height [inferred] |
-| Fascia | z 5.6-6.4, light cream, soffit | [seen] aerial (colour); size [inferred] |
-| Lower roof | 8 planar hipped panels from the eave (6.4) up to the drum base (8.3); grey membrane, hip seams | [seen] satellite + aerial; slope [inferred] |
-| Drum | Regular octagon, circumradius 12.7 m, centre (0.0, 0.9), same 7.5 deg orientation; walls 8.3-11.35, parapet to 11.65 | [seen] satellite (plan); top [data] 1118.85 - datum ~1107.2 (NW grade) = 11.65 m (+-0.8 m: datum assumed); base [inferred]. The coarse aerial fit prefers the drum ~2 m further S (rms 9.7 vs 14.4 px); the 0.12 m/px satellite wins |
+| Perimeter wall | 0.6 m inside the roof edge, glazing z 0-6.2 between white piers 0.6 x 0.35 m every ~3.35 m (old build: top 5.6) | [seen] hero photo (glazing runs well above the canopy); top height [inferred] |
+| Fascia | z 6.2-7.4 (old build 5.6-6.4), light cream, soffit | colour [seen] aerial; top 7.4 [lidar] (E/S edge cells read 7.3-7.4); base [inferred] |
+| Lower roof | 8 hipped panels from the eave (7.4) up to the drum base (8.35); grey membrane | [lidar] level 8.3 m (1780 m2) = 8.35 in the model frame (datum is 0.1 m below the NW grade); hips [seen] satellite + aerial. N/NW edge cells read 8.4-8.6, so the eave is probably ~1 m higher there: not modelled |
+| Drum | Regular octagon, circumradius 12.7 m, centre (0.0, 0.9), same 7.5 deg orientation; walls 8.35-11.45, parapet to 11.75 | [seen] satellite (plan); roof [lidar] 11.7 m (440 m2); City 3D 1118.85 - ~1107.2 = 11.65 m [data] agrees; base [inferred]. The coarse aerial fit prefers the drum ~2 m further S (rms 9.7 vs 14.4 px); the 0.12 m/px satellite wins |
 | Drum roof units | 4 boxes at the satellite positions, 1 m tall | [seen] satellite; height [inferred] |
-| Loading wing | OSM wing on the SE face, flat roof, z 0-4.5 plus 0.4 parapet, dock doors on the E face | [seen] satellite (roof, truck at the dock); walls [inferred] |
-| Annexes | Small flat boxes where OSM / City 3D stick out of the octagon lines: E/NE corner, SW/S corner (3.6 m), N vestibule (City 3D only, 3.0 m) | [seen] satellite (plan); heights [inferred] |
+| Loading wing | OSM wing on the SE face, flat roof 7.4 plus 0.4 parapet (old build: 4.5), double dock door on the E face | [seen] satellite (roof, truck at the dock); roof [lidar] 7.3-7.8 over ground +1.7; walls, door [inferred] |
+| Annexes | Small flat boxes where OSM / City 3D stick out of the octagon lines: E/NE corner, SW/S corner (3.6 m), N vestibule (City 3D only, 3.0 m) | [seen] satellite (plan); E and S roofs 7.5 / 7.4 [lidar]; N vestibule 3.0 [inferred] |
 | N link stub | 3 m stub N of the NE corner toward the building N of DC (half of the ~6 m link) | [seen] satellite (plan); height [inferred] |
 | NW entrance | Glazed vestibule 8.2 x 3.6 m, z 0-2.7, under a 3-gable folded-plate canopy 11 m wide, 4.3 m deep from the wall, eaves 3.0, ridges 3.6, black posts | [seen] hero photo + OSM bump |
 | Ground | Slopes ~2.2 m up from NW to E/SE. The model keeps z = 0 at the NW entrance grade; on the E side about 2 m of the wall is below grade | [data] |
@@ -62,3 +62,35 @@ residence viewbook, the UCalgary digital collections (blocked to curl).
 | N, NE, E, SE | Same | [inferred] (no photo) |
 | Drum walls | Cream precast band, no windows | [seen] aerial (colour); clerestory windows, if any, [inferred] absent |
 | Wing, annexes | Board-formed concrete / cream precast | [inferred] |
+
+## Heights (LiDAR, 2020 NRCan HRDEM, `refs/view_only/lidar_heights.txt`)
+
+Datum (10th pct of the ground outside the walls) 1107.31 m asl; NW grade is -0.1 m. Ground by
+side [lidar]: N +0.4, NE +1.6, E +1.9, SE +1.7, S +1.5, SW +1.5, W +0.5, NW -0.1. Roof levels:
+8.3 m (1780 m2), 11.7 m (440 m2, drum), two 16 m2 patches at 14.3-14.5 m (position not in the
+histogram; probably trees or a rooftop item, not modelled). Footprint 3537 m2. Trees read as roofs
+(W and SW cells 12-18 m are trees). The render ground is flat, so doors on the E/S sides sit at
+their side's ground z (1.5-1.9 m) while the walls run down to z = 0.
+
+## Entrances (all via `ak.entrance`; OSM node ids unavailable: Overpass blocked, positions from osm_paths.json)
+
+| Door | Position (model frame) | OSM tags | Look |
+|---|---|---|---|
+| NW main | canopy front, nodes (-15.8, 30.1) and (-19.6, 27.9) | entrance=main, level 0.5, wheelchair=no | [seen] hero photo: glazed vestibule 8.2 x 3.6 m, two white-framed double-door pairs with sidelights and transom, 3-gable folded-plate canopy on 4 black posts (11 m wide, 4.3 m out), dark fascia, white piers and dark glazing above. Leaf width, transom height [inferred] |
+| N annex | (2.7, 29.0), W face of the N vestibule | yes, hinged, level 0, wheelchair=yes, access permissive | position OSM; look [inferred]: double glass doors, small canopy, opener post |
+| N link | (18.4, 24.2), W face of the link stub | yes, hinged, level 1, wheelchair=yes, automatic_door=no | position OSM; look [inferred]: single glass door, opener post |
+| S | (-6.5, -35.5), S face | yes, level 0.5 | position OSM; look [inferred]: double glass doors, canopy |
+| SW exit | (-29.2, -12.6), SW face | exit, double, wheelchair=no | position OSM; look [inferred]: double glass doors, canopy |
+| NE emergency x2 | (20.7, 20.1) and (31.0, 6.9), NE face (the second is 2.4 m off the OSM edge) | emergency, access private | [inferred]: single solid dark door |
+| Dock | E face of the loading wing, u 1.5-5.0 | none in OSM | [inferred]: double dock door |
+
+Not modelled: (20.9, 39.1) emergency and (39.2, 37.5) main, 14-25 m off the footprint (neighbour to the N).
+No eye-level photo exists for any door but the NW one (Street View not captured).
+Cameras `ent_<face>` in `build.py`; before/after of the NW door: `renders/cmp_ent_NW_before_after.jpg`
+(old modelkit build | new). `renders/view_only/cmp_vo_hero.jpg` compares to the hero photo (framing is loose).
+
+## Kit gaps
+
+- Projecting vestibule: built by hand (an `ak.Wall` in front of the facade plus `ak.curtain` side walls) with `ak.entrance` on its front.
+- Folded-plate (gable) canopy: hand-made faces; `ak.canopy` is flat only.
+- Eave heights that follow rising ground (7.3 on the E/S side, 8.4 on the N): no sloped-fascia helper.
