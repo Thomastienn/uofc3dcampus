@@ -27,6 +27,12 @@ Position and look of all three are [seen] in Street View (north face, view-only)
 2. Man door east of it (x 0.45-1.3 from the old plan centre), dark leaf, lamp above.
 3. Man door west of the bay (`ent_north_w`), dark leaf.
 
+## Street View Jun 2024 check (pano A9sjjczHvqE7KHnRdNqIoQ, McCaig St, h215 fov15, view-only; cmp in renders/view_only/)
+- [seen sv Jun 2024] tan ribbed siding, charcoal bay with white overhead door in its west half, man door west of the bay, gable roofline, long east face. Render from the estimated pano pose (~220 m NE) matches layout and proportions.
+- Roof reads dark blue-grey at low angle in the photo but light in aerial [sat]: tint set to mid blue-grey (compromise).
+- No windows on the visible north/east faces. East man door hidden by a truck: [seen] earlier panorama only.
+- Still [inferred]: south and west faces (not in any photo), door leaf counts, east man door detail, pano position (no lat/lon read).
+
 ## Gaps
 No eye-level photo stored; door widths and heights are estimates (+-0.2 m). Street panorama poses kept in
 build.py `VIEWS["nw"]`. Old model heights were 4.3 / 5.5 m (panoramas only); lidar refined the eave to 4.4 m.

@@ -6,8 +6,8 @@
   ],
   "height_m": 6.1,
   "triangles": 564,
-  "bytes": 17420,
-  "bytes_with_texture": 23290,
+  "bytes": 17412,
+  "bytes_with_texture": 23282,
   "draw_calls": 6,
   "materials": [
     "cf_metal_silver",
@@ -21,8 +21,8 @@
     "md": {
       "file": "GS_md.glb",
       "triangles": 174,
-      "bytes": 10432,
-      "bytes_with_texture": 16302,
+      "bytes": 10428,
+      "bytes_with_texture": 16298,
       "draw_calls": 5,
       "materials": [
         "cf_metal_silver",
@@ -35,8 +35,8 @@
     "lo": {
       "file": "GS_lo.glb",
       "triangles": 32,
-      "bytes": 5232,
-      "bytes_with_texture": 11102,
+      "bytes": 5236,
+      "bytes_with_texture": 11106,
       "draw_calls": 3,
       "materials": [
         "cf_metal_silver",
