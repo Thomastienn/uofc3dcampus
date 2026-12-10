@@ -191,14 +191,58 @@ canvas {
   border-bottom: 0;
   border-top-color: var(--color-accent);
 }
-/* "Show all on map" pins (map/places/shown.ts): card-coloured so the picked one stays the accent pin; they take clicks */
-.tag.pin.shown {
-  pointer-events: auto;
-  background: var(--color-background-card);
-  color: inherit;
+/* "Show all on map" pins (map/places/shown.ts): a dot on the spot, a column of chips over it (top floor first), card-coloured
+   so the picked one stays the accent pin. Far out (.far) the chips fold to a count over the dot. */
+.shown-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-0-5);
+  translate: 0 calc(-50% - 0.5rem);
+  pointer-events: none;
 }
-.tag.pin.shown::after {
-  border-top-color: var(--color-background-card);
+.shown-pin::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 0.125rem var(--color-background-card);
+}
+.tag.shown-chip {
+  height: 1.25rem;
+  pointer-events: auto;
+  font-size: var(--font-size-sm);
+}
+.tag.shown-chip small {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+.shown-pin.far {
+  translate: 0 calc(-50% - 0.375rem);
+}
+.shown-pin.far .shown-chip {
+  display: none;
+}
+.shown-pin.far::before {
+  content: attr(data-n);
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 var(--spacing-1);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-med);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.shown-pin.far::after {
+  top: calc(100% + 0.125rem);
 }
 /* ?shot (camera/link.ts): the map and its tags alone, for screenshots */
 html.shot #boot,

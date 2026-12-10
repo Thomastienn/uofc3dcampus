@@ -6,6 +6,7 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
+import { batchWarmer } from "./campus/floorBatch";
 import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
 import { loadMap } from "./map/ground/dressing";
 import { SATELLITE_KEY, satelliteGround } from "./map/ground/satellite";
@@ -72,6 +73,7 @@ ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
 const { bus, animal, plow } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
+const warm = batchWarmer(renderer, camera); // route buildings' floors to the GPU ahead of the walk
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 /** 2D / 3D map and the compass (camera/topDown.ts). */
@@ -86,6 +88,7 @@ const { nextBus, nextAnimal, goToPlow } = flyTo({ bus, animal, plow }, look, dev
 /** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
+  warm.frame();
   walker.frame(dt);
   cam.frame(dt);
 }, () => (top.project(), tags.frame(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
@@ -223,7 +226,8 @@ const OPENING = "Loading building…";
 function showExteriors() {
   const { models } = ui.get();
   // in walk view, also the one the walker is in: from inside, its model would wall them in
-  const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn);
+  const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn) ||
+    ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
   exteriors.show((code) => models[exteriorKind(code)] && !(open(code) && filled.has(code)));
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
@@ -261,7 +265,7 @@ async function showFloor(floorId: string | null) {
   plans.clear();
   tags.unpin();
   if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
-  const f = campus.showFloor(floorId);
+  const f = campus.showFloor(floorId, cam.mode === "follow" ? walker.nearBuilt() : []); // a route crossing's next building, cut too
   const wasGround = ground.visible;
   ground.visible = layer("ground") && (!f || f.order >= 1);
   if (ground.visible !== wasGround) renderer.shadowMap.needsUpdate = true;
@@ -282,7 +286,7 @@ const search = campusSearch(campus, () => controls.target);
 /** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 /** A search's spots pinned all at once (map/places/shown.ts), until closed or a route starts. */
-const shown = shownPins(st, campus, (at, size) => look(at, size, 1200));
+const shown = shownPins(st, campus, (at, size) => look(at, size, 1200), (s) => pickSpot(s));
 const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };
 
@@ -334,7 +338,8 @@ const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
 const route = router(st, campus, {
   startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => (walker.end(), follow.reset()), select, showFloor, look,
-  fill: (b) => (fillFloors(b), b.fill()), // fillFloors' settings run first: they wait on the same promise
+  // fillFloors' settings run first: they wait on the same promise. Then to the GPU, so the walk opens each building without a stall
+  fill: (b) => (fillFloors(b), b.fill().then(() => warm.add(b.group))),
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
@@ -367,8 +372,7 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  const ss = shown.hit(e), sh = ui.get().shown; // a Show all pin: one spot picks it, several list in the panel to pick
-  if (ss && sh) return ss.length > 1 ? ui.set({ shown: { ...sh, stack: ss } }) : pickSpot(ss[0]);
+  if (shown.click(e)) return; // a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
@@ -446,7 +450,7 @@ async function main() {
 bind({
   search: search.search,
   pickRoom: pickSpot,
-  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]), stack: null } }),
+  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]) } }),
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to)),
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
@@ -493,4 +497,4 @@ const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1
 // for test runs (agent-browser wait --fn "document.documentElement.dataset.ready"): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
 loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));
-if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor });
+if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor, route, walker });

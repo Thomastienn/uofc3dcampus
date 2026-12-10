@@ -1,8 +1,10 @@
-// "Show all on map": every spot a search lists as a pin at once (every washroom near you, every washroom in ES). Pins are
-// CSS2D tags, drawn over the 3D view, so buildings and floors never hide them. Spots stacked on one another (a washroom on
-// every floor) share one pin that names how many and their floors; a click hands back all of them, to list and pick one.
+// "Show all on map": every spot a search lists, pinned at once where it is (every washroom near you, every washroom in ES).
+// Pins are CSS2D tags, drawn over the 3D view, so buildings and floors never hide them. A dot marks each pin's spot; close
+// up, a chip per spot stands over it, top floor first (a washroom on every floor: a column of floors), each picked by a tap.
+// A pin whose chips would cover a nearer pin's folds to a count over its dot, so every spot shows without the chips piling
+// up (far out, most fold); a tap on a count zooms in.
 import * as THREE from "three";
-import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { CSS2DObject, type CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../../campus/scene";
 import type { Stage } from "../../stage";
 import { spotName, type Spot } from "../../ui/store.ts";
@@ -11,15 +13,24 @@ import { spotName, type Spot } from "../../ui/store.ts";
 const NEAR_M = 6;
 /** The camera frames this many pins, the first (nearest) ones: framing every washroom on campus shows none readably. */
 const FRAME = 8;
+/** Screen size (px) of a chip, per character and fixed, and of a folded pin. */
+const CHAR_PX = 7.5, CHIP_PX = 30, ROW_PX = 22, FOLD_PX = 26;
 
-/** A pin's text: a room's name and floor ("ES 162 · Floor 1"), a place's name; for spots sharing it, listed bottom
- *  floor first, how many and their floors ("10 in ES · Floors 01–10"), or the first place's name and how many more. */
-export function pinText(ss: Spot[]): string {
-  const [s] = ss, last = ss[ss.length - 1];
-  if ("kind" in s) return ss.length > 1 ? `${s.name} +${ss.length - 1}` : s.name;
-  if (ss.length === 1) return `${spotName(s)} · Floor ${s.level}`;
-  const span = "kind" in last || last.level === s.level ? `Floor ${s.level}` : `Floors ${s.level}–${last.level}`;
-  return `${ss.length} in ${s.b} · ${span}`;
+/** A chip's text: a room's name and its floor, or a place's name. */
+export const chipText = (s: Spot) => ("kind" in s ? [s.name] : [spotName(s), s.level]);
+
+/** A pin on screen: its point, and its chips' box (w across, h up from the point). */
+interface OnScreen { x: number; y: number; w: number; h: number }
+/** Which pins fold, in order (first = nearest to the user, kept open): each whose chips would cover a pin placed before it. */
+export function declutter(ps: (OnScreen | null)[]): boolean[] {
+  const placed: { l: number; r: number; t: number; b: number }[] = [];
+  const box = (p: OnScreen, w: number, h: number) => ({ l: p.x - w / 2, r: p.x + w / 2, t: p.y - h, b: p.y });
+  return ps.map((p) => {
+    if (!p) return false;
+    const open = box(p, p.w, p.h), hit = placed.some((q) => open.l < q.r && q.l < open.r && open.t < q.b && q.t < open.b);
+    placed.push(hit ? box(p, FOLD_PX, FOLD_PX) : open);
+    return hit;
+  });
 }
 
 /** Points grouped greedily, in order, each with the first group within r of its first member: their indices. */
@@ -33,11 +44,11 @@ export function stacks(ps: { x: number; z: number }[], r: number): number[][] {
   return out;
 }
 
-export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vector3, size: number) => void) {
+export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vector3, size: number) => void, pick: (s: Spot) => void) {
   const pins = new THREE.Group();
   st.scene.add(pins);
-  /** Pin element -> its spots, bottom floor first, for the map's click handler (MapControls takes the pointer, as in campus/tags.ts). */
-  const spotOf = new WeakMap<Element, Spot[]>();
+  /** Chip element -> its spot, folded pin -> its point, for the map's click handler (MapControls takes the pointer, as in campus/tags.ts). */
+  const spotOf = new WeakMap<Element, Spot>(), pointOf = new WeakMap<Element, THREE.Vector3>();
   /** World point of s: a room or indoor place over its floor, an outdoor place high, clear of the models (main.ts goToPoi). */
   function at(s: Spot): THREE.Vector3 | null {
     if ("kind" in s) {
@@ -47,6 +58,15 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
     const r = campus.resolve(s);
     return r && new THREE.Vector3(r[2][1], campus.y(r[1]) + 0.6, r[2][2]);
   }
+  const v = new THREE.Vector3();
+  function fold(r: CSS2DRenderer, cam: THREE.Camera) {
+    const { width, height } = r.getSize(), os = pins.children as CSS2DObject[];
+    const folded = declutter(os.map((o) => {
+      v.copy(o.position).project(cam);
+      return v.z > 1 ? null : { x: (v.x + 1) / 2 * width, y: (1 - v.y) / 2 * height, w: o.userData.w, h: o.userData.h };
+    }));
+    os.forEach((o, i) => o.element.classList.toggle("far", folded[i]));
+  }
   const clear = () => {
     if (!pins.children.length) return;
     pins.clear();
@@ -54,19 +74,31 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
   };
   return {
     clear,
-    /** Pin every spot and frame the first FRAME; the spots pinned (those with a place on the map), in order. */
+    /** Pin every spot and frame the first FRAME pins; the spots pinned (those with a place on the map), in order. */
     show(spots: Spot[]): Spot[] {
       clear();
       const box = new THREE.Box3();
       const found = spots.map((s) => [s, at(s)] as const).filter((a): a is [Spot, THREE.Vector3] => !!a[1]);
       for (const [n, g] of stacks(found.map(([, p]) => p), NEAR_M).entries()) {
-        const up = g.map((i) => found[i]).sort((a, b) => a[1].y - b[1].y);
+        const down = g.map((i) => found[i]).sort((a, b) => b[1].y - a[1].y);
         const el = document.createElement("div");
-        el.className = "tag pin shown";
-        el.textContent = pinText(up.map(([s]) => s));
-        spotOf.set(el, up.map(([s]) => s));
+        el.className = "shown-pin";
+        el.dataset.n = String(g.length);
+        for (const [s] of down) {
+          const chip = document.createElement("div"), [name, level] = chipText(s);
+          chip.className = "tag shown-chip";
+          chip.textContent = name;
+          if (level) chip.append(Object.assign(document.createElement("small"), { textContent: level }));
+          spotOf.set(chip, s);
+          el.append(chip);
+        }
         const o = new CSS2DObject(el);
-        o.position.copy(up[up.length - 1][1]); // over the top one
+        o.position.copy(down[0][1]); // over the top one
+        o.userData.w = CHIP_PX + CHAR_PX * Math.max(...down.map(([s]) => chipText(s).join(" ").length));
+        o.userData.h = ROW_PX * down.length;
+        pointOf.set(el, o.position);
+        // CSS2DRenderer calls this before placing the pins, the first one first: fold them all for this view
+        if (!n) o.onBeforeRender = (r, _s, cam) => fold(r as unknown as CSS2DRenderer, cam);
         if (n < FRAME) box.expandByPoint(o.position);
         pins.add(o);
       }
@@ -77,10 +109,13 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
       st.redraw();
       return found.map(([s]) => s);
     },
-    /** The spots of the pin under a click, if any. */
-    hit: (e: MouseEvent) => {
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tag.shown");
-      return el ? spotOf.get(el) : undefined;
+    /** A click on a pin: a chip picks its spot, a folded pin zooms in on it. Whether it was on one. */
+    click(e: MouseEvent): boolean {
+      const el = document.elementFromPoint(e.clientX, e.clientY), chip = el?.closest(".shown-chip"), pin = el?.closest(".shown-pin.far");
+      const s = chip && spotOf.get(chip), p = pin && pointOf.get(pin);
+      if (s && !pin) pick(s);
+      else if (p) look(p, 120);
+      return !!(s || p);
     },
   };
 }
