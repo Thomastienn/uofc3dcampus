@@ -57,3 +57,25 @@ height: ref3 (4 roof points, rms ~7 px) prefers slightly taller, ref1 (rms ~24 p
 - Core: `cream_precast` with a `louvre_mech` band; stack glazing `curtain_grey`. [seen ref3]
 - Penthouse: `ribbed_metal` tinted dark. [seen ref3]
 - N face and E face details at ground level, podium W and S faces: [inferred] same as the seen faces.
+
+## Archkit remodel (2026-12)
+
+Rebuilt on archkit (`build.py`; old modelkit script in git history). All facts above kept.
+- Facade: strip-window row per storey (sill +1.15, head +2.65 above each floor; glass `cf_glass_dark`
+  recessed 0.18), thin fins every ~1.6 m, projecting sill ledges, dark joints at the quarter points of
+  the long faces. [seen ref1, ref2; row geometry and fin pitch inferred]
+- Podium: same rows, F01-F02 4.5 m. B1 row on the E-facing faces only; walls run to z -1.0 on the buried W/N/S sides.
+- Ribs: `cf_glass_blue` window per storey with ledges [seen hero, ref2]; N bump blank [inferred].
+- Core / stack / P1: as above; core louvre band `cf_ribbed_dark`, stack glazing `cf_glass_dark`.
+- Materials (8): precast_cream (tint 0.92, 0.88, 0.83), glass_dark, glass_blue, mullion_bronze, trim_dark, concrete_grey, ribbed_dark, roof_gravel.
+- Budgets: see meta.json (hi 13.2k tris, md 2.4k, lo 0.9k).
+
+## Entrances (ak.entrance)
+
+| Entrance | OSM | Look | Camera |
+|---|---|---|---|
+| W podium, y -7.3..-2.0: 4 leaves, transom, flat canopy beam 2.2 m out, 4 steps to grade -0.7 | nodes (-29.9,-7.7), (-30.0,-1.5) lie 5.5 m W of the wall and bracket it; position [plan 01, OSM] | [inferred] (no eye-level ref; old build had a storefront with a canopy beam) | ent_w (before/after: cmp_ent_w_before_after.jpg) |
+| W stair rib, y 18.3..21.1: one pair, small recess, steps | node (-24.3, 18.2) on the OSM W line [OSM] | [inferred] | ent_rib |
+| E vestibule (bridge landing to MS), E face: 1 pair, flush at z 0 | OSM footprint bump x 19.4..21.4, y -7.3..-2.0; no entrance node [plan 01] | [inferred] | ent_e |
+
+Not modelled: OSM node (26.0, 21.9) entrance=service access=no (NE areaway); node (-17.0, -39.4) is Science B's.

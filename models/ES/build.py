@@ -1,169 +1,193 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""ES (Earth Sciences, 844 Campus Place NW, 1972) on the archkit pipeline (models/_tools/REMODEL.md).
+Cream precast 10-storey tower (F03-F10 over a 2-storey podium S of it), strip-window rows between thin
+fins, E/W stair ribs, N bump, S core + projecting window stack, dark mechanical penthouse P1, B1 exposed on
+the E side (Campus Place). Facts and tags: refpack/REFS.md. Old modelkit build: git history.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
-Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Entrances (OSM nodes via _tools/osm_doors.py; the nodes sit on the simplified OSM footprint, the model
+uses the plan outline shifted onto OSM):
+  W podium, y -7.3..-2.0 [plan 01]: OSM nodes (-29.9,-7.7) and (-30.0,-1.5) bracket it [seen position];
+    look (4 leaves, flat canopy beam over the joint) [inferred].
+  W stair rib, y 18.2 [OSM node (-24.3,18.2)]: one pair of doors on the rib face [inferred look].
+  E vestibule (OSM footprint bump x 19.4..21.4, y -7.3..-2.0), bridge landing to MS [plan 01]; look [inferred].
+Not modelled: OSM service node (26.0,21.9) access=no (NE areaway); node (-17,-39.4) belongs to Science B.
+
+Run inside Blender: import runpy; meta = runpy.run_path("/abs/models/ES/build.py")["main"]()
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
-import mktiers as mt  # noqa: E402
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 3                        # committable reference photos in refs/
+REFS = 3                         # committable reference photos in refs/
+CREAM, GLASS, GBLUE, DARK, TRIM = "cf_precast_cream", "cf_glass_dark", "cf_glass_blue", "cf_ribbed_dark", "cf_trim_dark"
+FRAME, STONE, ROOFM = "cf_mullion_bronze", "cf_concrete_grey", "cf_roof_gravel"
+LO_MERGE = {TRIM: CREAM, GBLUE: GLASS, FRAME: GLASS, STONE: CREAM, ROOFM: DARK}
 
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# Fit one per committable photo; the overview is always rendered.
-# ref3: 4 tower-roof points (SW, NW corners, W rib, core top), eye 1.7 m, lens 39 mm and roll 0 fixed
-# (phone, portrait); rms ~7 px. With podium points added the fit failed (rms 22).
-CAMERAS = {
-    # ref1: from Campus Place (bus stop), NE corner top + base, SE corner top, E rib and N bump tops;
-    # eye 1.6 m, roll 0. A NW view fits equally well (the E rib and N bump are the same size);
-    # rms ~24 px (base and far roof picks are loose)
-    "ref1_daderot152": ({"loc": (50.13, 65.361, 1.6), "euler": (1.914, 0.0, -3.963), "lens": 42.0}, (512, 768)),
-    "ref3_jgcab_sw": ({"loc": (-106.782, -71.655, 1.7), "euler": (1.77, 0.0, -0.877), "lens": 39.0}, (576, 768)),
-}
-
-
-# -------------------------------------------------------------------- BUILD ----
 # Plan outlines sit 0.6 m east of OSM way/539325873 (same size); shift them west onto OSM.
 DX = -0.6
 POD1, POD2 = 4.5, 4.5            # podium storeys (F01, F02); roof 9.0 [lidar 9.0, F01 at datum + 4.36]
 B1, ZB = -4.4, -4.8              # B1 floor = Campus Place ground E of the tower [lidar -4.4..-4.6]; walls stop 0.4 below
 TOWER_N, STOREY = 8, 3.95        # F03-F10 [plan count; height inferred from photos]
-POD = POD1 + POD2                # podium roof / tower F03 floor
-ROOF = POD + TOWER_N * STOREY    # tower roof
+POD = POD1 + POD2
+ROOF = POD + TOWER_N * STOREY    # 40.6 [lidar 40.7]
 PAR = 0.8                        # tower parapet
 P1_H = 5.8                       # dark mechanical penthouse [seen ref3]; roof 46.4 [lidar]
 CORE_H = 6.6                     # cream stair/lift core above the roof [seen ref3]
-HEIGHT = ROOF + CORE_H
-BEIGE = (0.95, 0.89, 0.80)       # warm precast [seen ref1-3]
+
+# ref1: from Campus Place (bus stop), NE corner top + base, SE corner top, E rib and N bump tops; eye 1.6 m,
+# roll 0; rms ~24 px (base and far roof picks loose). ref3: 4 tower-roof points, eye 1.7 m, lens 39 mm, roll 0
+# fixed (phone, portrait); rms ~7 px.
+CAMERAS = {
+    "ref1_daderot152": ({"loc": (50.13, 65.361, 1.6), "euler": (1.914, 0.0, -3.963), "lens": 42.0}, (512, 768)),
+    "ref3_jgcab_sw": ({"loc": (-106.782, -71.655, 1.7), "euler": (1.77, 0.0, -0.877), "lens": 39.0}, (576, 768)),
+    "ent_w": (((-35.0, -8.5, 1.7), (-24.4, -4.65, 1.6), 24.0), (1024, 640)),            # podium W entrance (main)
+    "ent_rib": (((-36.0, 12.0, 1.7), (-25.0, 19.5, 1.6), 24.0), (1024, 640)),           # W stair-rib entrance
+    "ent_e": (((33.0, -14.0, 1.7), (21.4, -4.65, 1.6), 24.0), (1024, 640)),             # E vestibule
+}
+VIEWS = {}
+
+TOWER = [(-23.8, -1.8), (19.5, -1.8), (19.5, 17.8), (20.8, 17.8), (20.8, 21.6), (19.5, 21.6),
+         (19.5, 41.2), (-0.1, 41.2), (-0.1, 42.4), (-4.0, 42.4), (-4.0, 41.2), (-23.8, 41.2),
+         (-23.8, 21.6), (-25.0, 21.6), (-25.0, 17.8), (-23.8, 17.8)]          # F03-F10 (plan 03): E/W ribs, N bump
+PODIUM = [(-23.8, -28.0), (19.4, -28.0), (19.4, -1.8), (-23.8, -1.8)]         # F01-F02 (plan 02); link S of y -28 is SB
+CORE_W = [(-9.9, -4.4), (5.5, -4.4), (5.5, 1.4), (-9.9, 1.4)]                 # core, wide part (P1 south)
+CORE_N = [(-4.7, -8.4), (0.3, -8.4), (0.3, -4.4), (-4.7, -4.4)]               # projecting window stack
+P1 = [(-13.8, 1.4), (0.8, 1.4), (0.8, 33.1), (-13.8, 33.1)]                   # mechanical penthouse
+E_VEST = [(19.4, -7.3), (21.4, -7.3), (21.4, -2.0), (19.4, -2.0)]             # E entrance vestibule (OSM)
 
 
 def R(pts):
     return mk.ring([(x + DX, y) for x, y in pts])
 
 
-# tower F03-F10 (plan 03): square with E/W stair ribs and a small N bump
-TOWER = [(-23.8, -1.8), (19.5, -1.8), (19.5, 17.8), (20.8, 17.8), (20.8, 21.6), (19.5, 21.6),
-         (19.5, 41.2), (-0.1, 41.2), (-0.1, 42.4), (-4.0, 42.4), (-4.0, 41.2), (-23.8, 41.2),
-         (-23.8, 21.6), (-25.0, 21.6), (-25.0, 17.8), (-23.8, 17.8)]
-# podium F01-F02 south of the tower (plan 02); the F01 link south of y -28 belongs to SB
-PODIUM = [(-23.8, -28.0), (19.4, -28.0), (19.4, -1.8), (-23.8, -1.8)]
-CORE_W = [(-9.9, -4.4), (5.5, -4.4), (5.5, 1.4), (-9.9, 1.4)]        # core, wide part (P1 south)
-CORE_N = [(-4.7, -8.4), (0.3, -8.4), (0.3, -4.4), (-4.7, -4.4)]      # projecting window stack
-P1 = [(-13.8, 1.4), (0.8, 1.4), (0.8, 33.1), (-13.8, 33.1)]          # mechanical penthouse
-E_VEST = [(19.4, -7.3), (21.4, -7.3), (21.4, -2.0), (19.4, -2.0)]    # east entrance vestibule (OSM)
+def facade(K, w, floors, z0, z1, spans=None, hole=None):
+    """Cream wall with a strip-window row per storey (floors = floor levels), thin fins and sill ledges
+    [seen ref1, ref2]. spans: u ranges that get windows (default all); hole (u0, u1, top): left empty for an entrance."""
+    spans = spans or [(0.0, w.L)]
+    cuts = [w.L * 0.25, w.L * 0.75] if w.L > 30 else []     # dark vertical joints at the quarter points [seen ref1, ref3]
+    bays = []
+    for a, b in spans:
+        edges = [a] + [c for c in cuts if a + 1 < c < b - 1] + [b]
+        n = len(edges) - 1
+        bays += [(p + (0.3 if i else 0.6), q - (0.3 if i < n - 1 else 0.6)) for i, (p, q) in enumerate(zip(edges, edges[1:]))]
+    ops, fins = [], []
+    for f in floors:
+        for a, b in bays:
+            if hole and a < hole[1] and b > hole[0] and f < hole[2]:
+                continue
+            ops.append((a, b, f + 1.15, f + 2.65))
+            k = max(1, round((b - a) / 1.6))
+            fins += [(f + 1.15, f + 2.65, a + i * (b - a) / k) for i in range(1, k)]
+            ak.band(K, w, f + 0.9, f + 1.15, 0.18, CREAM, a - 0.1, b + 0.1, tag="hi")
+    segs = [(0.0, w.L, z0)] if not hole else [(0.0, hole[0], z0), (hole[1], w.L, z0), (hole[0], hole[1], hole[2])]
+    for u0, u1, zb in segs:
+        ak.punched(K, w, zb, z1, CREAM, [o for o in ops if o[0] >= u0 - 1e-6 and o[1] <= u1 + 1e-6 and o[3] > zb], GLASS,
+                   depth=0.18, u0=u0, u1=u1)
+    with K.tinted((0.9, 0.88, 0.84)):
+        for za, zb, u in fins:
+            w.box(K, "hi", CREAM, u - 0.1, u + 0.1, za, zb, 0, 0.12)
+    for c in cuts:
+        w.box(K, "md", TRIM, c - 0.2, c + 0.2, z0, z1, 0, 0.03)
 
 
-def wall_near(B, ring, x, y):
-    """Wall of ring whose midpoint is nearest (x, y) (plan coords, before DX)."""
-    x += DX
-    return min(mk.walls(B, ring), key=lambda W: (W.p(W.L / 2, 0, 0)[0] - x) ** 2 + (W.p(W.L / 2, 0, 0)[1] - y) ** 2)
-
-
-def storey_glass(W, z0, n, h, tile, tint=(1, 1, 1), margin=0.4):
-    for i in range(n):
-        z = z0 + i * h
-        W.quad(margin, W.L - margin, z + 0.9, z + 2.7, tile, off=0.03, tint=tint)
+def rib_face(K, w, floors, hole=None):
+    """E/W stair-rib end: blue-grey glazing each storey, projecting ledges [seen hero, ref1, ref2]."""
+    for f in floors:
+        if hole and f < hole[2]:
+            continue
+        w.quad(K, "md", GBLUE, 0.4, w.L - 0.4, f + 1.1, f + 2.7, o=0.04)
+        w.box(K, "hi", CREAM, 0.15, w.L - 0.15, f + 0.85, f + 1.1, 0, 0.2)
 
 
 def build():
-    B = mk.Builder()
-    rng = random.Random(1)
-    tower, podium = R(TOWER), R(PODIUM)
+    K = ak.Kit()
+    K.tint[CREAM] = (0.92, 0.88, 0.83)          # warm grey-beige precast [seen ref1-3]
+    podium, tower = R(PODIUM), R(TOWER)
+    pw, tw = ak.walls(podium), ak.walls(tower)
+    tfl = [POD + i * STOREY for i in range(TOWER_N)]
 
-    # podium: two precast storeys, flat roof [seen ref3 (S/E part), Williams photo]
-    mk.extrude(B, podium, [(0, POD1, "precast_punched_40", BEIGE), (POD1, POD, "precast_punched_40", BEIGE)],
-               roof=None, rng=rng, jit=(0.94, 1.0))
-    mk.parapet(B, podium, POD, h=0.6, t=0.3, outer="cream_precast", inner="cream_precast", cap="cream", roof="roof_gravel")
-    # entrances in the tower/podium joint, W and E [plan 01]
-    for x in (-23.8, 19.4):
-        W = wall_near(B, podium, x, -4.6)
-        u0, u1 = sorted((W.u_of((x + DX, -7.3)), W.u_of((x + DX, -2.0))))
-        W.quad(u0, u1, 0.0, 3.6, "storefront", off=0.03)
-        W.box(u0 - 0.5, u1 + 0.5, 3.6, 4.0, 0.0, 1.8, "grey_dark")
-    mk.prism(B, R(E_VEST), 0, 3.6, "storefront", top="roof_gravel")
-    # B1 and plinth below F01 [lidar, ground-fit]: the ground falls from -0.7 (W, N) to -4.4 on the E side
-    # (Campus Place), where B1 stands at grade under the bridge to MS; its E faces carry the punched rows
-    # of the floors above [seen ref1, rows run to the base]. Other faces: plain precast base, mostly buried.
-    for ring, punched in ((podium, "precast_punched_40"), (tower, "precast_punched_25")):
-        for W in mk.walls(B, ring):
-            if W.n[0] > 0.7:
-                W.quad(0, None, B1, 0, punched, tint=BEIGE, stack=True)
-                W.quad(0, None, ZB, B1, "cream_precast", tint=BEIGE)
+    # ---- podium F01-F02 [seen ref3, Williams photo]; wall 0 S, 1 E, 2 N (inside tower), 3 W
+    ak.parapet(K, podium, POD, 0.6, CREAM, TRIM, ROOFM)
+    u_w = (0.2, 5.5)                                           # W entrance hole y -7.3..-2.0 (u runs south)
+    for i, w in enumerate(pw):
+        if i == 2:
+            continue
+        east = w.n[0] > 0.7
+        spans = [(0, 20.8), (26.0, w.L)] if i == 1 else None   # E: skip the vestibule (u 20.7..26)
+        hole = (u_w[0], u_w[1], 3.6) if i == 3 else None
+        facade(K, w, ([B1] if east else []) + [0.0, POD1], ZB if east else -1.0, POD + 0.6, spans=spans, hole=hole)
+    ak.entrance(K, pw[3], u_w[0], u_w[1], z=0.0, doors=4, leaf=1.0, head=2.4, top=3.6, recess=0.9, glass=GBLUE, frame=FRAME,
+                wall=TRIM, stone=STONE,
+                canopy=dict(out=2.2, z=4.1, thick=0.5, fascia=0.5, u=(u_w[0] - 0.6, u_w[1] + 0.6), mat=TRIM, soffit=TRIM),
+                steps=dict(ground=-0.7, n=4, landing=1.5))
+
+    # ---- E vestibule / bridge landing [plan 01, OSM]; wall 0 S, 1 E, 2 N, 3 W (against the podium)
+    vw = ak.walls(R(E_VEST))
+    for i in (0, 2):
+        vw[i].quad(K, "lo", CREAM, 0, vw[i].L, ZB, 3.6)
+    vw[1].quad(K, "lo", CREAM, 0, vw[1].L, ZB, 0)
+    ak.entrance(K, vw[1], 0.4, vw[1].L - 0.4, z=0.0, doors=2, leaf=1.0, head=2.4, top=3.6, recess=0.3, glass=GBLUE,
+                frame=FRAME, wall=CREAM, stone=STONE)
+    vw[1].quad(K, "lo", CREAM, 0, 0.4, 0, 3.6)
+    vw[1].quad(K, "lo", CREAM, vw[1].L - 0.4, vw[1].L, 0, 3.6)
+    K.poly("lo", ROOFM, R(E_VEST), 3.6)
+
+    # ---- tower F03-F10 from the ground on W, N, E [seen ref1, ref3]; the S wall is above the podium only
+    ak.parapet(K, tower, ROOF, PAR, CREAM, TRIM, ROOFM)
+    top = ROOF + PAR
+    for w in tw:
+        mid_y = w.p(w.L / 2, 0, 0)[1]
+        east = w.n[0] > 0.7
+        zb = ZB if east else -1.0
+        floors = ([B1] if east else []) + [0.0, POD1] + tfl
+        if w.L < 5 and abs(w.n[0]) > 0.9:                      # E/W stair ribs: end faces
+            if w.n[0] < 0 and abs(mid_y - 19.7) < 0.5:         # W rib: entrance
+                hole = (0.5, 3.3, 2.8)
+                w.quad(K, "lo", CREAM, 0, hole[0], zb, top)
+                w.quad(K, "lo", CREAM, hole[1], w.L, zb, top)
+                w.quad(K, "lo", CREAM, hole[0], hole[1], hole[2], top)
+                rib_face(K, w, floors, hole)
+                ak.entrance(K, w, hole[0], hole[1], z=0.0, doors=2, leaf=0.95, head=2.4, top=hole[2], recess=0.3, glass=GBLUE,
+                            frame=FRAME, wall=TRIM, stone=STONE, steps=dict(ground=-0.7, n=4, landing=1.2))
             else:
-                W.quad(0, None, ZB, 0, "cream_precast", tint=BEIGE, stack=True)
-    mk.extrude(B, R(E_VEST), [(ZB, 0, "cream_precast", BEIGE)], roof=None)   # vestibule base under the bridge landing
+                w.quad(K, "lo", CREAM, 0, w.L, zb, top)
+                rib_face(K, w, floors)
+        elif w.L < 5:                                           # rib sides, N bump faces: blank
+            w.quad(K, "lo", CREAM, 0, w.L, zb, top)
+        elif w.n[1] < -0.9:                                     # S face above the podium, W/E of the core
+            facade(K, w, tfl, POD, top, spans=[(0, 13.0), (29.0, w.L)])
+        else:
+            facade(K, w, floors, zb, top)
 
-    # tower: full height from the ground on W, N, E; rows of narrow punched windows; the 25 % punched
-    # tile keeps the light tone (ribbon_window read too dark) [seen ref1, ref3, hero]
-    bands = [(0, POD1, "precast_punched_25", BEIGE), (POD1, POD, "precast_punched_25", BEIGE)]
-    bands += mk.storeys(POD, ROOF, TOWER_N, "precast_punched_25", BEIGE)
-    mk.extrude(B, tower, bands, roof=None, rng=rng, jit=(0.95, 1.0))
-    mk.parapet(B, tower, ROOF, h=PAR, t=0.3, outer="cream_precast", inner="cream_precast", cap="cream", roof="roof_gravel")
-    for W in mk.walls(B, tower):
-        if W.L > 30:   # main faces: dark recessed joints at the quarter points [seen ref1, ref3]
-            for u in (W.L * 0.25, W.L * 0.75):
-                W.quad(u - 0.2, u + 0.2, 0.0, ROOF + PAR, "grey_dark", off=0.02, tint=(0.8, 0.8, 0.8))
-        elif W.L < 5 and abs(W.d[1]) > 0.9:   # E/W stair ribs: blue-grey glass each storey [seen hero, ref1]
-            storey_glass(W, POD, TOWER_N, STOREY, "glass_pale", (0.8, 0.85, 0.9))
-            storey_glass(W, POD1, 1, POD2, "glass_pale", (0.8, 0.85, 0.9))
+    # ---- S core above the podium: blank cream block + projecting dark window stack [seen ref3]
+    ak.prism(K, R(CORE_W), POD, ROOF + CORE_H, CREAM, ROOFM)
+    cw = ak.walls(R(CORE_W))[0]
+    cw.quad(K, "md", DARK, 0.5, cw.L - 0.5, ROOF + CORE_H - 1.6, ROOF + CORE_H - 0.4, o=0.04)
+    ak.prism(K, R(CORE_N), POD, ROOF + 2.0, CREAM, ROOFM)
+    for w in ak.walls(R(CORE_N)):
+        if w.n[1] < 0.9:                                        # N side is inside the core
+            for f in tfl:
+                w.quad(K, "md", GLASS, 0.3, w.L - 0.3, f + 0.9, f + 2.7, o=0.04)
+                w.box(K, "hi", CREAM, 0.0, w.L, f + 0.7, f + 0.9, 0, 0.2)
+    sw = ak.walls(R(CORE_N))[0]
+    sw.quad(K, "md", DARK, 0.3, sw.L - 0.3, ROOF, ROOF + 2.0, o=0.04)
 
-    # south core above the podium: blank cream block + projecting dark window stack [seen ref3]
-    mk.prism(B, R(CORE_W), POD, ROOF + CORE_H, "cream_precast", top="roof_gravel", tint=BEIGE)
-    W = wall_near(B, R(CORE_W), -2.2, -4.4)
-    W.quad(0, None, ROOF + CORE_H - 1.6, ROOF + CORE_H - 0.4, "louvre_mech", off=0.03, tint=(0.35, 0.35, 0.35))
-    stack = R(CORE_N)
-    mk.prism(B, stack, POD, ROOF + 2.0, "cream_precast", top="roof_gravel", tint=BEIGE)
-    for W in mk.walls(B, stack):
-        if W.n[1] < 0.9:   # N side is inside the core
-            storey_glass(W, POD, TOWER_N, STOREY, "curtain_grey", (0.7, 0.7, 0.7), margin=0.3)
-    W = wall_near(B, stack, -2.2, -8.4)
-    W.quad(0, None, ROOF, ROOF + 2.0, "louvre_mech", off=0.03, tint=(0.3, 0.3, 0.3))
-
-    # P1 mechanical penthouse: dark ribbed cladding [seen ref3, Esri roof]
-    mk.prism(B, R(P1), ROOF, ROOF + P1_H, "ribbed_metal", top="roof_membrane", tint=(0.32, 0.31, 0.3))
-    return mk.finish(B, CODE)
+    # ---- P1 mechanical penthouse [seen ref3, Esri roof]
+    with K.tinted((0.5, 0.5, 0.5)):
+        ak.prism(K, R(P1), ROOF, ROOF + P1_H, DARK, DARK)
+    return K
 
 
-_bake_ao = mk.bake_ao
-
-
-def bake_ao(obj, samples=64):
-    """shortcut: modelkit's AO ground plane sits at z 0, which would shade the exposed E B1 as if buried;
-    lift the model so B1 sits on it (as ENB does). The buried W/N base gets light AO, unseen."""
-    obj.location.z -= B1
-    try:
-        _bake_ao(obj, samples)
-    finally:
-        obj.location.z += B1
-
-
-mk.bake_ao = bake_ao
-
-
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-    return meta
+def main(render=True):
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Earth Sciences",
+                  storeys="B1, F01-F10, P1, P2", notes="F01 floor = z 0; plan outlines shifted 0.6 m W onto OSM")
 
 
 if __name__ == "__main__":
