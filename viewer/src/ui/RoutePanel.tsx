@@ -1,5 +1,6 @@
-// The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you), other routes,
-// the stops of a route with several, Add stop (App.tsx searches for it), then everything else folded into Route options.
+// The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you) with the
+// add-stop icon beside it (App.tsx searches for the stop), other routes,
+// the stops of a route with several, then everything else folded into Route options.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -14,7 +15,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Plus, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
@@ -45,6 +46,9 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
   const r = s.route!;
   const [folded, setFolded] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
+  const full = r.stops.length >= MAX_STOPS, addSay = full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop";
+  /** A pin with a plus beside the preview: enough for an action this plain, and no row of its own. */
+  const add = !r.busy && <IconButton size={size} label={addSay} tooltip={addSay} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={onAddStop} />;
   return (
     <VStack gap={4}>
       <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute}
@@ -68,12 +72,9 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         </HStack>
       )}
       {!fold && <>
-        {found && s.walk && <Preview w={s.walk} />}
+        {found && s.walk ? <Preview w={s.walk} add={add} /> : add}
         {found && <Alternatives s={s} />}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
-        {!r.busy && (r.stops.length < MAX_STOPS
-          ? <Button size={size} label="Add stop" width="100%" icon={<Plus size={16} />} onClick={onAddStop} />
-          : <Text type="supporting" color="secondary">{`A route takes at most ${MAX_STOPS} stops.`}</Text>)}
         <Divider />
         <RouteOptions s={s} />
       </>}
@@ -135,13 +136,13 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
 
 /** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
  *  the walker (`live`), where you are and the view show instead (so GPS navigation can use Follow and Walk), the preview below. */
-function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
+function Preview({ w, add }: { w: NonNullable<UIState["walk"]>; add: React.ReactNode }) {
   const [opened, setOpened] = useState(false);
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   const player = w.playing || (!w.live && (opened || w.s !== 0));
   const preview = <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />}
     onClick={() => (setOpened(true), actions.setPlaying(true))} />;
-  if (!player && !w.live && w.view === "map") return preview;
+  if (!player && !w.live && w.view === "map") return <HStack gap={2} vAlign="center"><StackItem size="fill">{preview}</StackItem>{add}</HStack>;
   return (
     <VStack gap={2}>
       {player && (
@@ -153,9 +154,15 @@ function Preview({ w }: { w: NonNullable<UIState["walk"]> }) {
               value={w.s} onChange={(v: number) => actions.scrub(v)} />
           </StackItem>
           <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
+          {add}
         </HStack>
       )}
-      <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill">
+          <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
+        </StackItem>
+        {!player && add}
+      </HStack>
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
         <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />
