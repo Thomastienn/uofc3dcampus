@@ -12,6 +12,46 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 long axis at 29.6 deg from +X (ENE). Local coordinates in `build.py`: u along the long axis,
 v across toward NW. Faces: SE and NW (long), NE and SW (short).
 
+## Archkit remodel (build.py, 2026-12)
+
+Heights re-measured with `lidar_heights.py SH` (NRCan HRDEM 2020, view only `refs/view_only/lidar*`).
+z = 0 is floor 01 = LiDAR datum + ~2.0 m: the annex roof reads 7.3-7.4 above datum and Street View puts it
+at 5.3 above floor 01, so both agree on +2.0 [lidar + seen]. Ground by side above datum: N +1.2, NE +1.5, E +4.5,
+SE 0.0 (Mathison dig pit), S +0.2, SW +1.0, W +1.5, NW +1.3.
+
+| Item | Value | Tag |
+|---|---|---|
+| Footprint | OSM way/4973048 (ODbL): 77.9 x 47.6 m rectangle (centre (-1.35, 10.05), 29.6 deg) + annex ring; modelled as rectangle + annex ring from the OSM vertices | OSM |
+| Flat roof | 18.1 above floor 01 (LiDAR peak 20.1, 1946 m2; the old model had 16.3 from ref1 px) | [lidar] |
+| Parapet | 0.6 m, top 18.7 | [inferred] |
+| Ribbon bands | ground glazing 0-3.3, cream 3.3-5.3, glass 5.65-8.07, cream, 9.69-12.46, cream, 14.08-16.85, top band to 18.7 (old ref1 bands stretched x1.155 above 5.3 to fit the LiDAR roof) | [seen ref1 proportions] [lidar total] |
+| Skylight | gable v -1.0..12.0 (from the centre toward NW), ridge v 5.5, ridge z 22.3 (LiDAR transect: 20.1 at v -4, 22.3 at v 1, ridge 24.3 above datum at v 5, 21.0 at v 11); 0.4 m curb; glazing bars every ~3 m; metal end gables | [lidar] [inferred bars/gables] |
+| Pilasters | 1.3 m wide, 0.6 m proud every 12 m from u 8.9 (long faces), 11.9 / 23.8 / 35.7 (short faces) | [plan] [seen ref1] |
+| Annex | one storey, roof 5.3, fascia 3.8-5.3, charcoal panel u 0-13.3, curtain glazing, 2 entrances; SW end slanted as OSM | [seen SV 2026] [lidar] |
+| Rooftop units | none (LiDAR 22.3 m / 161 m2 peak is the skylight slope) | |
+
+Materials (8): cf_precast_cream, cf_glass_blue, cf_glass_dark, cf_glass_skylight, cf_mullion_black, cf_trim_dark,
+cf_concrete_grey, cf_roof_white. Cream tinted (0.95, 0.93, 0.88).
+
+### Entrances (OSM nodes by position from `osm_doors.py SH`; node ids not looked up on Overpass)
+
+| Door | Position (model frame) | Look | Cam |
+|---|---|---|---|
+| Main, annex front u 15.2 | (17.49, -15.35) entrance=yes | double doors in storefront with sidelights and transom, charcoal reveal, opener post [position OSM, storefront seen SV 2026 (old build note u 12.9-16.3); leaf count and post inferred] | ent_main |
+| Annex front u 23.7 | (24.82, -11.02) entrance=yes | double doors in the grey curtain wall [position OSM, look inferred] | ent_annex2 |
+| NE end u 32.9 | (27.97, 37.12) entrance=yes | double doors in the solid precast end [position OSM, look inferred] | ent_ne |
+| SW end u 15.1 | (-39.6, -1.7) door=double, wheelchair, level 0 | double doors + opener post [OSM tags; look inferred] | ent_sw |
+| SW end u 6.3 | (-43.9, 6.0) entrance=staircase, level 0 | single door [OSM; look inferred] | ent_sw |
+| SE exit u 1.7 | (-20.3, -31.8) entrance=exit, 3.2 m off the wall | single glazed service door [node moved onto the wall, inferred] | ent_exit |
+
+Not modelled (no-signage rule): lettering "Scurfield Hall / Haskayne School of Business" on the NE face
+(2026 survey, second-storey band, ~0.55 m and 0.34 m letters, grey) and the small red square beside it.
+The old build drew them; history keeps the script. The red portal and sign box of ref1-3 are gone (see annex).
+Old build.py facts kept above: bands from ref1 (145 px per 3.8 m storey), pilaster 12 m bay, SW face ribbons
+only in the 8 m end bays (aerial), skylight on plan holes F03/F04.
+`refs/view_only/` was empty in this worktree (view-only files are gitignored); no Street View was re-read.
+Camera ref4_aerial fitted on the old corner picks (aerial predates the annex). ref1-3 show the removed portal: no camera.
+
 ## Photos
 
 See `../refs/SOURCES.md` for URLs and licences.
