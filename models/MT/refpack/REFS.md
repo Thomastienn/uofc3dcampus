@@ -69,9 +69,21 @@ UC Geospatial walking panoramas, none on the E plaza or the SW side.
 
 ## Entrances (ak.entrance)
 
-No OSM entrance node lies on the tower: the nearest are 11-18 m off the footprint (7.0, -34.2 "yes"; -6.5, 35.5; -27.0, 25.0
-"entrance=main", probably HNSC), so none was used. The refs hold no eye-level photo of a door (the UCalgary hero
-photo, view-only, is not stored here). One main entrance is therefore modelled on the NE face centre, under the
-covered walk: position [inferred], look [inferred] (two leaves, sidelights, transom in the dark glazing plane, 1.5 m
-behind the skin posts' line). `cmp_ent_NE_after_before.jpg` is after | before. Other doors (SE, SW, HNSC link,
-exits listed in `data/graph/MT.json` as `exit` nodes, plan coordinates) are not placed: no photo or node to fix them.
+Photos: Street View Sep 2026 `sv_S_zoom`, `sv_S_door` (view-only, pano 51.0770279,-114.1288399); the NE face has no outdoor pano
+and the N and E panos show HNSC / a neighbouring low building, so nothing there is seen.
+
+| Item | Mark |
+|---|---|
+| SE door bay (`se_entrance`): between the first two piers from the S corner, near OSM node (7.0, -34.2) entrance=yes (1.8 m off) | [seen sv Sep 2026] |
+| 3 low grey steps up, no rail, dark glazed double door with dark frame, glazing set back behind the pier line | [seen sv Sep 2026] |
+| Door floor 0.45 m above the plaza, leaf 0.95 m, transom height 4.4 m, step depth 0.3 m | [inferred] (door/leaf count not clearly visible) |
+| Piers ~1 m square, pitch ~3.6 m (8 bays per face, was 0.7 m x 5), mid grey | [seen sv Sep 2026]; piers on the other faces [inferred] from the SE/SW rhythm |
+| Ground glazing dark, recessed behind the pier line, skin soffit above | [seen sv Sep 2026] |
+| Skin: pleated glass with white flaps in a diamond rhythm, teal/grey-green (tinted) | [seen sv Sep 2026] colour approximate: real glass reflects sky |
+| NE main entrance (`ne_entrance`): 2 leaves, sidelights, transom, covered walk | [inferred]: no photo; position and look unverified |
+| OSM nodes (-6.5, 35.5), (45.9, -18.5), (-27.0, 24.9) main (HNSC) | not on the tower, not modelled |
+
+Review: `renders/cmp_ent_SE_after_before.jpg` is after | before (before: continuous glazing, no door); `cmp_ent_NE_after_before.jpg` is the
+earlier NE pair. Street View cameras `vo_S_door` (URL heading), `vo_S_zoom` are view-only (`renders/view_only/`); the true eye position
+differs from the pano point (the viewer snapped), so the match is by eye. Old Commons photos (2007, 2013) are the pre-re-clad tower, not
+used for the current look.

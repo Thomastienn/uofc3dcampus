@@ -2,15 +2,18 @@
 
 ## Committable photos (refs/)
 
-None. No CC0 / CC BY / CC BY-SA / PD photo of the re-clad tower (2019) was found, so `refs/`
-holds no photo. Searched: Wikimedia Commons (Category:MacKimmie Library Tower: only the 2007
-pre-renovation photos; full-text "MacKimmie"; geosearch 400 m around the tower: 2026 CC0 photos
-by Ash-M-Bishop show a pedway, a lawn and a lecture theatre, not MT), KartaView (no coverage
+Both predate the 2017-19 re-clad: they show the old 1972 tower, not the current look (reference only, `REFS = 0`).
+
+| File | URL | Author | Licence | Shows |
+|---|---|---|---|---|
+| commons_2007_darcy.jpg | https://commons.wikimedia.org/wiki/File:MacKimmie_Library_Tower,_2007-07-04.jpg | D'Arcy Norman | CC BY 2.0 | old tower from below, 2007-07-04 (downscaled to 768 px) |
+| commons_2013_daderot.jpg | https://commons.wikimedia.org/wiki/File:MacKimmie_Library_Tower_-_University_of_Calgary_-_DSC00129.JPG | Daderot | CC0 | old tower, beige precast fins, 2013-09-20 (downscaled to 768 px) |
+
+No CC0 / CC BY / CC BY-SA / PD photo of the re-clad tower (2019) was found. Searched: Wikimedia Commons (Category:MacKimmie Library Tower, full-text "MacKimmie", geosearch 400 m around the tower), KartaView (no coverage
 within 200 m), web searches (UCalgary news / facilities / sustainability pages, DIALOG,
 Knippers Helbig, Bird, Transsolar, Sustainable Business News, Canadian Architect, Archpaper,
 CBE Facade Map, Skyscraper Center, Gauntlet, Flickr via web search). DIALOG, Archpaper and the
-CBE Facade Map serve script-only pages. Commons File:UofC-Aerial.JPG predates the re-clad and
-the two added floors, so it was not used.
+CBE Facade Map serve script-only pages. Not tried: Mapillary, Flickr CC search.
 
 ## View-only (refs/view_only/, gitignored, never commit)
 
@@ -20,6 +23,7 @@ Re-fetched for the 2026 remodel: `vo_fac_hero_048.jpg`, `vo_kh_142621.jpg`, `vo_
 | File | URL | Author | Licence | Use |
 |---|---|---|---|---|
 | svC.png, svA.png, svN.png, svSE.png | Google Maps Street View, panos at 51.0763055,-114.1279817 / 51.0786229,-114.1280758 / 51.0782841,-114.1301205 / 51.0767357,-114.1277014 | UC Geospatial (University of Calgary) via Google | Google terms, view only | Jul/Sep 2026 facade and silhouette; cameras `vo_svC`, `vo_svA` |
+| sv_S_door.png, sv_S_zoom.png (+ sv_S_h60, sv_E_*, sv_NE_zoom, sv_N_A: no MT door) | Google Maps Street View, pano 51.0770279,-114.1288399 (h 354, 80y; zoom 45y), Sep 2026; see `refs/view_only/SHOTS.md` | UC Geospatial via Google | Google terms, view only | S/SE door bay; cameras `vo_S_door`, `vo_S_zoom`, `ent_SE` |
 | esri_z19.jpg, esri_z19c.jpg, esri_z20.jpg, sat/ | Esri World Imagery tiles (server.arcgisonline.com .../World_Imagery/MapServer/tile/{z}/{y}/{x}), z19-20 | Esri, Maxar and contributors | Esri terms, view only | roof layout; camera `vo_top` |
 | lidar.npz, lidar.png, lidar_heights.txt | NRCan HRDEM 1 m DSM/DTM (2020) via `models/_tools/lidar_heights.py` | Natural Resources Canada | Open Government Licence - Canada | every height |
 

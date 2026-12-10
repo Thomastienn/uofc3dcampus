@@ -200,7 +200,7 @@ def ground(K):
 def ne_entrance(K, hole):
     """Main entrance on the NE face, under the covered walk: pair of leaves with sidelights and a transom in
     the dark glazing plane, behind the skin posts. Position and look [inferred]: no OSM entrance node lies on
-    the tower (nearest 11-18 m away) and no eye-level photo is in the refs."""
+    the tower (nearest 11-18 m away) and no photo shows the NE face (no outdoor Street View pano there, Jul 2026)."""
     w = ak.Wall(hole[0].a, hole[1].p(hole[1].L, 0, 0)[:2])
     ak.entrance(K, w, 0.1, w.L - 0.1, doors=2, leaf=0.95, head=3.0, top=4.4, recess=0.15, glass="cf_glass_dark",
                 frame="cf_mullion_silver", wall="cf_concrete_grey")
