@@ -73,8 +73,7 @@ ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
 const { bus, animal, plow } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
-/** Route buildings' floors to the GPU ahead of the walk (campus/floorBatch.ts). */
-const warm = batchWarmer(renderer, camera);
+const warm = batchWarmer(renderer, camera); // route buildings' floors to the GPU ahead of the walk
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 /** 2D / 3D map and the compass (camera/topDown.ts). */
