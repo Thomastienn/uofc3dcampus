@@ -12,7 +12,7 @@ import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
 import { patch, surface } from "../life/hooks";
 import { fragDecl, world } from "../life/glsl";
-import { ROOF_SAT_GLSL, SAT_GLSL, satUniforms } from "../map/ground/satellite";
+import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
@@ -70,6 +70,8 @@ vec4 cfRoofTex(sampler2D t, vec2 uv) {
 function roofSat(s: THREE.WebGLProgramParametersWithUniforms, code: string) {
   Object.assign(s.uniforms, satUniforms);
   fragDecl(s, code, ROOF_SAT_GLSL, SAT_GLSL);
+  const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green or blue photo roof is not read as lawn or water
+  s.fragmentShader = s.fragmentShader.replace(base, `${base}\n${ROOF_SAT_MIX}`);
 }
 
 const MAP = "texture2D( map, vMapUv )";
