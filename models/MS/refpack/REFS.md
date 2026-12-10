@@ -19,6 +19,7 @@ No committable photo exists (see `../refs/SOURCES.md`). All photos are view only
 |---|---|---|---|
 | vo_st_drone.jpg / vo_drone_ms.jpg | All rights reserved | UCalgary drone pano, from the E, high, ~150 m | E face, N face (oblique), roof, penthouse, E wing; camera fitted (7 points, rms 9.7 px), cmp in `renders/view_only/` |
 | vo_esri_wide.jpg | Proprietary | Satellite, vertical | Roof panel grid, penthouse box near the N edge, N band roof strip |
+| sv_main_door_n.png, sv_main_door_detail.png, sv_n_band_glazing.png | Google, all rights reserved (view only) | Street View UC Geospatial Jul 2026, N of the entrance, 15-20 m (requested viewpoint 51.0802203,-114.1277286; true camera unverified) | Main entrance box, canopy, doors, N band, tower windows; cmp in `renders/view_only/` |
 | vo_fac_980.png | All rights reserved | Interior of the N corridor band | Glazed outer wall, brick piers, timber ceiling |
 
 Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched windows,
@@ -58,9 +59,9 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 ## Materials (archkit library; `K.tint` for colour)
 
 - Walls: `cf_precast_cream` tinted (0.93, 0.9, 0.92), warm grey-beige [seen; SV 2023 from the N, pano 51.0808976,-114.1275357].
-- Long N/S faces: small punched windows (0.9 x 1.4 m, 3 m pitch, `cf_glass_dark`, 0.2 m reveals, concrete sills), 7 rows [seen N oblique; size and pitch inferred]. End cores blank with a 0.8 m glazed slit [seen E].
+- Long N/S faces: punched window pairs (1.7 x 1.7 m, sill 1.0, 3 m pitch, `cf_glass_dark`, 0.2 m reveals, concrete sills), 7 rows [seen sv 2026-07 N: cream precast, dark window pairs in a regular grid; sizes fitted by eye, pitch inferred]. End cores blank with a 0.8 m glazed slit [seen E].
 - Roof: tan panels, `cf_roof_gravel` tinted (0.74, 0.7, 0.64) [seen]; panel grid not modelled.
-- N band: `cf_glass_clear` curtain, bronze mullions every 3 m, precast fascia above 3.6 m [seen interior: tall glazing, brick piers, timber ceiling; exterior inferred]. E wing: clerestory band 2.2-3.8 m, `cf_glass_dark` [seen in drone, roughly].
+- N band: grey board-formed concrete skirt 0-1.5 m, dark glass strip 1.5-3.4 m (mullions every 3 m), dark-brown fascia 3.4-4.0 m, precast to 4.8 [seen sv 2026-07 N, sv_n_band_glazing; skirt/strip heights read by eye; mullion pitch inferred; interior seen: brick piers, timber ceiling]. E wing: clerestory band 2.2-3.8 m, `cf_glass_dark` [seen in drone, roughly].
 - Rooftop units (`cf_rooftop_mech`, hi tier): two small boxes on the penthouse, one on the N edge of the main roof [seen drone + satellite; position and size inferred]. They put the model top at 36.4 m, 1.2 m over the dataset penthouse max (35.2).
 - lo tier: concrete, pavement -> precast; mullion, clear glass -> dark glass; mech -> gravel.
 
@@ -68,7 +69,10 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 
 OSM entrance nodes (no ids kept in data/osm_paths.json; `osm_doors.py MS`):
 
-- Main: node `entrance=main` at (-6.8, 34.6), 20 m N of the footprint on the path. Modelled on the N face of the glass vestibule (F01 room 1042, x -2..5, y 13..21), 2 leaves 0.95 m, recess 0.3, transom, 2 steps (grade -0.6 [lidar]), rails, opener post, roof slab 0.3 m overhang [position, look inferred; no eye-level photo].
-- E wing E face: node (44.6, -10.1) at the S corner of the E wing, on the raised walk. Door shifted to u 0.5-2.9 of that face; 2 leaves, 1 step up from the deck (z -0.3), rails [position inferred, look inferred].
-- Not modelled: node (1.0, 13.1) on the N band wall inside the vestibule (interior door); node (58.1, -2.1) level 0, 13 m E of the E wing on the walk (neighbour or stair).
-- No eye-level ref (Street View not read for MS): all entrance looks [inferred].
+- Main: node `entrance=main` at (-6.8, 34.6), 20 m N of the footprint on the path. Modelled on the N face of the entrance box (F01 room 1042, x -2..5, y 13..21). Look [seen sv 2026-07, sv_main_door_n/detail]: opaque cream walls, one bay 3.4 m wide with 4 glazed leaves (0.75 m) in dark frames, recessed 0.6 m, dark glass sidelight left, no transom, no steps (level apron falling to the lidar grade), sloped dark-brown canopy with deep fascia, brown roof slab. Box size, bay width, bay position along the wall, canopy depth, opener (none modelled): [inferred]; the photospheres' true camera position is unverified (URL echoes the requested viewpoint), so cmp is by eye.
+- E wing E face: node (44.6, -10.1) at the S corner of the E wing, on the raised walk. Door shifted to u 0.5-2.9 of that face; 2 leaves, 1 step up from the deck (z -0.3), rails [position inferred, look inferred; no exterior photo].
+- Not modelled: node (1.0, 13.1) on the N band wall inside the entrance box (interior door; no photo); node (58.1, -2.1) level 0, 13 m E of the E wing on the walk (neighbour or stair; no photo).
+
+## Still [inferred] (no photo)
+
+E wing door and E face clerestory, B1 door, S face, W face and end cores, rooftop units, B1/deck. The low beige 1-storey building with paired white-framed sashes (sv_n_lowbldg_a/b) was not matched to a model part, so the E wing and N band windows are unchanged there.

@@ -6,6 +6,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: MS.blend, MS.glb (hi), MS_md.glb, MS_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -22,6 +23,9 @@ REFS = 0                         # committable reference photos in refs/ (none: 
 PREC, CONC, PAVE = "cf_precast_cream", "cf_concrete_grey", "cf_pavement"
 DARK, CLEAR, MULL = "cf_glass_dark", "cf_glass_clear", "cf_mullion_bronze"
 GRAVEL, MECH = "cf_roof_gravel", "cf_rooftop_mech"
+BROWN = (0.32, 0.22, 0.16)       # dark-brown eave/canopy tint on grey concrete [seen sv 2026-07]
+FRAME = (MULL, (0.45, 0.4, 0.38))   # dark brown-black door frames [seen sv]
+CREAM = (1.0, 0.95, 0.78)        # entrance box walls, yellower than the tower precast [seen sv]
 LO_MERGE = {CONC: PREC, PAVE: PREC, MULL: DARK, CLEAR: DARK, MECH: GRAVEL}   # lo tier: 3 materials
 
 # Mathematical Sciences (lower 3 floors 1969, upper 5 floors 1972): 8-storey precast slab
@@ -50,15 +54,15 @@ CORES = [mk.rect(37.25, -4.6, 3.5, 17.8), mk.rect(-35.05, -4.15, 3.5, 17.8)]  # 
 # z -0.8 (N) .. +0.2 (S), the bare ground E of it at -4 and N of it at -1.4.
 DECK = [(44.72, -13.1), (50.3, -13.1), (50.3, 10.3), (43.67, 10.3)]   # (43.67, 10.3) on the NE wing face
 Z_DECK = -0.3                    # shortcut: flat walk top, real one slopes +-0.5 m; slope it if paths need it
-# N vestibule (F01 room 1042) [plan; glass inferred]; S edge on the band's N wall (y 13.05).
+# N entrance box (F01 room 1042) [plan; cream walls, canopy, doors seen sv 2026-07]; S edge on the band's N wall (y 13.05).
 VEST = [(2.91, 13.05), (2.91, 14.2), (4.6, 19.04), (-0.56, 20.62), (-2.1, 14.2), (-2.1, 13.05)]
 VW = ak.walls(VEST)
 FP = mk.ring(O["osm_footprint"])
 FW = ak.walls(FP)
-V_U = (1.1, 4.3)                 # main entrance span on VW[2] (5.4 m long) [inferred]
+V_U = (1.0, 4.4)                 # main entrance bay on VW[2] (5.4 m long): bay ~3 m wide [seen sv], position [inferred]
 E_U = (0.5, 2.9)                 # E wing door on FW[13], off the OSM node at its S corner [inferred]
 
-# Eye-level cameras (no committable photo: framing only). ent_* are rendered from the saved .blend
+# Eye-level cameras (framing only; the main entrance is checked against Street View in VIEWS). ent_* are rendered from the saved .blend
 # with the ground plane lowered: plinth and steps sit under the render ground (-0.02).
 CAMERAS = {
     "ent_main": ((VW[2].p(2.7 - 3.0, 11.0, 1.7), VW[2].p(2.7, 0, 1.6), 24.0), (1024, 640)),
@@ -69,7 +73,16 @@ CAMERAS = {
 _DRONE_W = [(39.0, -13.5, 31.7), (39.0, 4.3, 31.7), (39.0, 4.3, 4.8), (38.9, -13.5, 4.8),
             (35.7, 8.1, 30.2), (1.1, -3.5, 29.4), (1.1, -3.5, 35.2)]
 _DRONE_PX = [(135, 350), (375, 348), (375, 660), (138, 655), (430, 372), (350, 230), (350, 178)]
-VIEWS = {"vo_drone": (mk.fit_camera(_DRONE_W, _DRONE_PX, (686, 800), guess=((480, -40, 160), (0, 0, 15), 150)), (686, 800))}
+def sv(lat, lon, heading, vfov, size, ground=-0.6, pitch=0):
+    """Street View screenshot -> camera. The URL keeps the REQUESTED viewpoint, not the true camera [inferred]."""
+    la0, lo0 = O["centroid_latlon"]
+    return ak.sv_cam((lon - lo0) * 111320 * math.cos(math.radians(la0)), (lat - la0) * 110540, ground + 2.5,
+                     heading, pitch, vfov, size)
+
+
+VIEWS = {"sv_main_door": sv(51.0802203, -114.1277286, 200, 80, (1280, 577)),
+         "sv_main_door_detail": sv(51.0802203, -114.1277286, 215, 35, (1280, 577)),
+         "vo_drone": (mk.fit_camera(_DRONE_W, _DRONE_PX, (686, 800), guess=((480, -40, 160), (0, 0, 15), 150)), (686, 800))}
 
 
 def ground(x):
@@ -83,8 +96,8 @@ def ground(x):
 def tower(K, ring):
     for w in ak.walls(ring):
         w.quad(K, "lo", PREC, 0, w.L, Z_B1, 0.0)
-        if abs(w.t[0]) > abs(w.t[1]) and w.L > 6:        # long N/S faces: small punched windows [seen N oblique]
-            win = ak.grid(ak.spaced(w.L, 0.9, 3.0, 1.5), ak.rows(0, 7, STOREY, sill=1.2, head=2.6))
+        if abs(w.t[0]) > abs(w.t[1]) and w.L > 6:        # long N/S faces: window pairs, 1.7 x 1.7 m [seen sv 2026-07 N; pitch inferred]
+            win = ak.grid(ak.spaced(w.L, 1.7, 3.0, 1.5), ak.rows(0, 7, STOREY, sill=1.0, head=2.7))
             ak.punched(K, w, 0.0, TOP, PREC, win, DARK, depth=0.2, sill=CONC, frame=MULL)
         else:                                            # end cores and short returns: blank
             w.quad(K, "lo", PREC, 0, w.L, 0.0, TOP)
@@ -109,9 +122,12 @@ def podium(K, tw):
             continue                                     # on the tower, or inside the vestibule
         z0 = ground(min(w.a[0], end[0]))
         w.quad(K, "lo", PREC, 0, w.L, z0, 0.0)
-        if w.n[1] > 0.7 and w.L > 3:                     # N face: glazed corridor, fascia above [seen interior]
-            ak.curtain(K, w, 0.0, 3.6, CLEAR, MULL, mullion=3.0, transoms=[2.6])
-            w.quad(K, "lo", PREC, 0, w.L, 3.6, Z_POD)
+        if w.n[1] > 0.7 and w.L > 3:                     # N face: grey concrete skirt, dark glass strip, brown fascia [seen sv 2026-07]
+            w.quad(K, "lo", CONC, 0, w.L, 0.0, 1.5)
+            ak.curtain(K, w, 1.5, 3.4, DARK, MULL, mullion=3.0)
+            with K.tinted(BROWN):
+                w.quad(K, "lo", CONC, 0, w.L, 3.4, 4.0)
+            w.quad(K, "lo", PREC, 0, w.L, 4.0, Z_POD)
         elif i == 13:                                    # E wing E face: clerestory band [seen in drone] + door hole
             e0, e1 = E_U
             w.quad(K, "lo", PREC, 0, e0, 0.0, Z_POD)
@@ -129,24 +145,42 @@ def podium(K, tw):
                 steps=dict(ground=Z_DECK, n=2, run=0.3, landing=1.4, rails=[e0 + 0.15, e1 - 0.15]))
 
 
+def wedge(K, w, u0, u1, out, z_back, z_top, z_bot, z_soff):
+    """Sloped canopy over wall w: top falls from z_back at the wall to z_top at `out`, soffit z_soff at the wall
+    to z_bot at the front (fascia z_bot..z_top)."""
+    P, n, t = w.p, (*w.n, 0), (*w.t, 0)
+    with K.tinted(BROWN):
+        K.face("md", CONC, [P(u0, 0, z_back), P(u1, 0, z_back), P(u1, out, z_top), P(u0, out, z_top)], (0, 0, 1))
+        K.face("md", CONC, [P(u0, out, z_bot), P(u1, out, z_bot), P(u1, out, z_top), P(u0, out, z_top)], n)
+        K.face("md", CONC, [P(u0, 0, z_soff), P(u1, 0, z_soff), P(u1, out, z_bot), P(u0, out, z_bot)], (0, 0, -1))
+        K.face("md", CONC, [P(u0, 0, z_soff), P(u0, out, z_bot), P(u0, out, z_top), P(u0, 0, z_back)], tuple(-c for c in t))
+        K.face("md", CONC, [P(u1, 0, z_soff), P(u1, out, z_bot), P(u1, out, z_top), P(u1, 0, z_back)], t)
+
+
 def vestibule(K):
-    """Glass vestibule of F01 room 1042 on the N band, main entrance on its N face [OSM entrance=main
-    node at (-6.8, 34.6) is ~15 m further N on the path: door position [inferred]; glass [inferred]]."""
+    """Entrance box of F01 room 1042 on the N band, main entrance on its N face [OSM entrance=main node at
+    (-6.8, 34.6) is ~15 m further N on the path: door position [inferred]]. Opaque cream walls, one bay of 4 glazed
+    leaves in dark frames, dark sidelight left, no steps, level apron, sloped dark-brown canopy [seen sv 2026-07,
+    sv_main_door_*]. Box size, bay width (3.4 m) and canopy depth are fitted by eye [inferred]."""
     u0, u1 = V_U
     for i, w in enumerate(VW[:5]):
+        with K.tinted(CREAM):
+            if i == 2:
+                w.quad(K, "lo", PREC, u1, w.L, -0.7, 3.6)
+                w.quad(K, "lo", PREC, 0, u0, 2.4, 3.6)
+                w.quad(K, "lo", PREC, u0, u1, 2.4, 3.6)
+                w.quad(K, "lo", PREC, 0, u0, -0.7, 0.0)
+            else:
+                w.quad(K, "lo", PREC, 0, w.L, -0.7, 3.6)
         if i == 2:
-            ak.curtain(K, w, 0.0, 3.6, CLEAR, MULL, 0.0, u0, mullion=1.35)
-            ak.curtain(K, w, 0.0, 3.6, CLEAR, MULL, u1, w.L, mullion=1.35)
-            ak.curtain(K, w, 3.1, 3.6, CLEAR, MULL, u0, u1, mullion=1.4)
-            w.quad(K, "lo", CONC, 0, u0, -0.7, 0.0)
-            w.quad(K, "lo", CONC, u1, w.L, -0.7, 0.0)
-        else:
-            ak.curtain(K, w, 0.0, 3.6, CLEAR, MULL, mullion=1.4)
-            w.quad(K, "lo", CONC, 0, w.L, -0.7, 0.0)      # plinth: LiDAR grade -0.6 at the door
-    ak.slab(K, mk.offset_ring(VEST, 0.3), 3.6, 4.0, PREC, CONC)
-    ak.entrance(K, VW[2], u0, u1, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.1, recess=0.3, glass=CLEAR,
-                frame=MULL, wall=CONC, stone=CONC,
-                steps=dict(ground=-0.6, n=2, run=0.3, landing=1.5, rails=[u0 + 0.1, u1 - 0.1]), opener=(u1 + 0.3, 0.9))
+            ak.curtain(K, w, 0.0, 2.4, DARK, MULL, 0.0, u0, mullion=1.1)   # dark sidelight [seen sv]
+    with K.tinted(BROWN):
+        ak.slab(K, mk.offset_ring(VEST, 0.3), 3.6, 3.9, CONC)
+    ak.entrance(K, VW[2], u0, u1, z=0.0, doors=4, leaf=0.75, head=2.4, top=2.4, recess=0.6, glass=DARK,
+                frame=FRAME, wall=PREC, stone=CONC)
+    wedge(K, VW[2], u0 - 0.6, u1 + 0.6, 2.2, 4.6, 4.0, 3.45, 3.6)
+    w = VW[2]                                            # level apron, falls to the lidar grade (-0.6) [seen sv: no steps]
+    K.face("md", PAVE, [w.p(u0 - 0.3, 0, 0.0), w.p(u1 + 0.3, 0, 0.0), w.p(u1 + 0.3, 6, -0.6), w.p(u0 - 0.3, 6, -0.6)], (0, 0, 1))
 
 
 def deck(K):
