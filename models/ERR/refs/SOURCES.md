@@ -13,6 +13,7 @@ Category:Buildings of the University of Calgary, the Qyd aerial File:UofC-Aerial
 | File | Source | Author | Licence | Use |
 |---|---|---|---|---|
 | vo_kartaview_242940107.jpg | https://kartaview.org (photo id 242940107, sequence 1180165, 2018-05-10) | KartaView contributor | not verified, treated as view only | N wing W face from 33 St NW: brick, full-height slot windows with cream fins, beige fascia, height ~7 m |
+| lidar.npz, lidar_heights.txt, lidar.png | NRCan HRDEM 1 m DSM/DTM (2020), models/_tools/lidar_heights.py | NRCan | Open Government Licence Canada; rasters kept view only | Roof levels, ground by side |
 | vo_esri_z19.jpg, vo_esri_z17.jpg | Esri World Imagery tiles | Esri and partners | Esri terms (view only) | Roof layout, roof plant, shadow lengths |
 
 ## Footprint

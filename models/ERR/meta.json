@@ -4,42 +4,56 @@
     51.0838109,
     -114.133557
   ],
-  "height_m": 8.8,
-  "triangles": 720,
-  "bytes": 15600,
-  "bytes_with_texture": 175732,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 9.3,
+  "triangles": 2557,
+  "bytes": 54384,
+  "bytes_with_texture": 108170,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/23647426",
   "lods": {
     "md": {
       "file": "ERR_md.glb",
-      "triangles": 720,
-      "bytes": 15608,
-      "bytes_with_texture": 175740,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 2303,
+      "bytes": 50256,
+      "bytes_with_texture": 104042,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_rooftop_mech",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "ERR_lo.glb",
-      "triangles": 720,
-      "bytes": 15608,
-      "bytes_with_texture": 175740,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 553,
+      "bytes": 16472,
+      "bytes_with_texture": 55828,
+      "draw_calls": 3,
+      "materials": [
+        "cf_brick_red",
+        "cf_glass_dark",
+        "cf_roof_grey"
+      ]
     }
   },
-  "notes": "Energy Resources Research Building. No free photos found; massing from Esri shadows and one view-only KartaView frame (N wing W face). Most faces inferred."
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/23647426",
+  "name": "Energy Resources Research Building",
+  "storeys": 2,
+  "notes": "Massing from LiDAR (HRDEM 2020) and Esri shadows; facade from one view-only KartaView frame (N wing W face), other faces inferred. Entrance inferred (no OSM node, no photo)."
 }
