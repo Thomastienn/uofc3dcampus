@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { findCourses, openTerms, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, openTerms, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
-  credits: [], terms: [],
+  credits: [], terms: [], load: {},
   subjects: { ART: [["231", "Drawing I"]], ARTS: [["501", "Topics"]], CPSC: [["217", "Intro I"], ["219", "Intro II"], ["502B", "Project"], ["599.01", "Topic"]] },
 };
 const labels = (q: string) => findCourses(ix, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
@@ -51,8 +51,24 @@ test("section times: each once, dates off the regular session, the place off mai
 });
 
 test("terms not over are shown, else the last", () => {
-  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-18" }, { id: "2271", name: "Winter 2027", to: "2027-05-21" }];
+  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-18", fetched: "" }, { id: "2271", name: "Winter 2027", to: "2027-05-21", fetched: "" }];
   assert.deepEqual(openTerms(terms, "2026-12-10").map((t) => t.id), ["2267", "2271"]);
   assert.deepEqual(openTerms(terms, "2027-01-05").map((t) => t.id), ["2271"]);
   assert.deepEqual(openTerms(terms, "2027-09-01").map((t) => t.id), ["2271"]);
+});
+
+test("class load: main campus classes per half hour, on the dates and week days they meet", () => {
+  const s = (location: string, days: string, start: string, end: string): Section =>
+    ({ subject: "A", number: "1", section: "01", component: "LEC", session: "Regular", location, meetings: [{ days, start, end, from: "2027-01-11", to: "2027-01-17" }, { time: "TBA" }] });
+  const load = {};
+  // 2027-01-11 is a Monday
+  addLoad(load, [s("Main UofC Campus", "MoWe", "09:00", "09:50"), s("Main UofC Campus", "Mo", "09:30", "10:45"), s("Web Based Course", "Mo", "09:00", "09:50")]);
+  assert.deepEqual(Object.keys(load).sort(), ["2027-01-11", "2027-01-13"]);
+  assert.deepEqual(classesNow(load, "2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
+  assert.deepEqual(classesNow(load, "2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
+  assert.equal(classesNow(load, "2027-01-11", 11 * 60)!.now, 0);
+  assert.equal(classesNow(load, "2027-01-13", 9 * 60 + 49)!.now, 1);
+  assert.equal(classesNow(load, "2027-01-12", 9 * 60), null);
+  assert.equal(findCourses(ix, "courses").all, true);
+  assert.equal(findCourses(ix, "cpsc courses").all, undefined);
 });

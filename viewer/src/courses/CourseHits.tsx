@@ -1,8 +1,11 @@
 // Courses as rows of the search list (courses.ts findCourses): a subject row opens its courses, a course row its card.
+// Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
-import { BookOpen, GraduationCap } from "lucide-react";
+import { BookOpen, Gauge, GraduationCap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { findCourses, loadCourses, type CourseIndex, type CourseRef } from "./courses";
+import { Text } from "@astryxdesign/core/Text";
+import { campusClock } from "../campus/facts/hours";
+import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
 /** The courses for q; none until the index is in. */
@@ -12,9 +15,26 @@ export function useCourses(q: string) {
   return useMemo(() => (ix ? findCourses(ix, q) : NONE), [ix, q]);
 }
 
-export function CourseHits({ hits, onSubject, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; onSubject: (s: string) => void; onCourse: (c: CourseRef) => void }) {
+/** The classes scheduled on main campus now, as a row that picks nothing. */
+function ClassesNow() {
+  const [ix, setIx] = useState<CourseIndex | null>(null);
+  useEffect(() => void loadCourses().then(setIx), []);
+  if (!ix?.terms.length) return null;
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date());
+  const c = classesNow(ix.load, date, campusClock().min), n = (k: number) => `${k.toLocaleString("en-CA")} ${k === 1 ? "class" : "classes"}`;
+  return (
+    <ListItem align="first-line" startContent={<Gauge size={18} />}
+      label={c ? `${c.now ? n(c.now) : "No classes"} scheduled now on main campus` : "No classes scheduled today on main campus"}
+      description={<Text type="supporting" color="secondary" hasTabularNumbers>
+        {`${c ? `Most today: ${n(c.peak)} at ${c.at}. ` : ""}Classes, not people. Schedule as of ${day(openTerms(ix.terms, date)[0].fetched)}.`}
+      </Text>} />
+  );
+}
+
+export function CourseHits({ hits, all, onSubject, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; onSubject: (s: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
+      {all && <ClassesNow />}
       {hits.map((h) => "count" in h ? (
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.count} in the calendar`}
           startContent={<GraduationCap size={18} />} onClick={() => onSubject(h.subject)} />

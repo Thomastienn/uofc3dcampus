@@ -204,7 +204,7 @@ Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb f
 - **Size:** "lg" on touch or narrow screens, "md" otherwise.
 
 ### Search Bar
-White elevated card holding a search TextInput (search icon, clear button) and a ghost Settings icon button. Results drop into the same card as a compact list, max 22rem (30dvh on phones), with Building2 or DoorOpen icons and a secondary description line. Courses list in the same list by code only (GraduationCap for a subject, BookOpen for a course), above places when the query names a course, and open a card with no Directions. While the field is empty and focused, a row of Token chips (Food, Washrooms, Parking, Courses; 16 px icons) under it runs those searches.
+White elevated card holding a search TextInput (search icon, clear button) and a ghost Settings icon button. Results drop into the same card as a compact list, max 22rem (30dvh on phones), with Building2 or DoorOpen icons and a secondary description line. Courses list in the same list by code only (GraduationCap for a subject, BookOpen for a course), above places when the query names a course, and open a card with no Directions. The list of every subject ("courses") starts with a row that picks nothing (Gauge): the classes scheduled on main campus now, the most today, and the schedule date. While the field is empty and focused, a row of Token chips (Food, Washrooms, Parking, Courses; 16 px icons) under it runs those searches.
 
 ### Cards / Containers
 - **Corner Style:** container radius.

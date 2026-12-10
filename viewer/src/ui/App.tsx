@@ -156,7 +156,7 @@ function SearchBar({ s, onSettings, onCourse, rowRef }: { s: UIState; onSettings
   const courses = useCourses(dq);
   const hits = all.length + courses.hits.length, spots = all.filter(isSpot).length;
   const done = () => setQ("");
-  const courseHits = <CourseHits hits={courses.hits} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
+  const courseHits = <CourseHits hits={courses.hits} all={courses.all} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
   return (
     <Card elevation="med" padding={0} className="ui-search">
       <HStack gap={1} padding={1} vAlign="center" ref={rowRef}>
