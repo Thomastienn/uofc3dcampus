@@ -1,0 +1,79 @@
+// Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
+// public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to.
+// Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
+import type { Credit } from "../map/places/amenities.ts";
+import { addCredits } from "../ui/store.ts";
+
+/** One catalog record, every field data/courses.json gives. */
+export interface Course {
+  code: string; subject: string; number: string; title: string; shortTitle: string; description: string; career: string; faculty: string;
+  departments: string[]; units: { min: number; max: number; operator: string }; gfcHours: string; components: { code: string; name: string }[];
+  inCalendar: boolean; effectiveFrom: string;
+}
+/** days: "MoWeFr"; a meeting with no set time has `time: "TBA"` instead. */
+export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
+export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; [field: string]: unknown }
+/** to: the day of its last meeting. */
+export interface Term { id: string; name: string; to: string }
+/** data/course_index.json: every course's [number, title] by subject code. */
+export interface CourseIndex { credits: Credit[]; terms: Term[]; subjects: Record<string, [number: string, title: string][]> }
+/** data/subjects/<SUBJECT>.json: courses by number, and their sections by number, then term id. */
+export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined> }
+
+/** A course search lists, or a subject with how many courses it has. */
+export interface CourseRef { subject: string; number: string; title: string }
+export type CourseHit = CourseRef | { subject: string; count: number };
+
+/** Courses for a search. Only codes match: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row),
+ *  "cps" the subjects starting so (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses"
+ *  every CPSC course. first: the query names courses, so they list above places. */
+export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean } {
+  const all = q.toUpperCase().split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
+  const asked = rest.length < all.length, none = { hits: [], first: false };
+  const row = (s: string): CourseHit => ({ subject: s, count: ix.subjects[s].length });
+  if (!rest.length) return asked ? { hits: Object.keys(ix.subjects).sort().map(row), first: true } : none;
+  const m = /^([A-Z]+)(\d[\dA-Z.]*)?$/.exec(rest.join(""));
+  if (!m) return none;
+  const [, subject, number] = m, list = ix.subjects[subject];
+  if (number || (list && asked))
+    return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true };
+  if (list) return { hits: [row(subject)], first: true };
+  if (!asked && subject.length < 3) return none;
+  return { hits: Object.keys(ix.subjects).filter((s) => s.startsWith(subject)).sort().map(row), first: asked };
+}
+
+const DAYS: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun" };
+const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+/** "Mon Wed 12:30–13:45". */
+export const when = (m: Meeting) =>
+  m.days && m.start ? `${m.days.match(/../g)!.map((d) => DAYS[d] ?? d).join(" ")} ${m.start}–${m.end}` : "Time to be announced";
+/** When a section meets, each time once; its dates when it does not run the whole term, and where it is when not on main campus. */
+export function times(s: Section): string {
+  const dates = s.meetings.flatMap((m) => (m.from && m.to ? [m.from, m.to] : [])).sort();
+  return [
+    [...new Set(s.meetings.map(when))].join(", "),
+    s.session !== "Regular" && dates.length && `${day(dates[0])} to ${day(dates.at(-1)!)}`,
+    s.location !== "Main UofC Campus" && s.location,
+  ].filter(Boolean).join(" · ");
+}
+/** The terms not over on `today` ("2026-12-10"); when all are, the last one. */
+export const openTerms = (terms: Term[], today: string) => {
+  const open = terms.filter((t) => t.to >= today);
+  return open.length ? open : terms.slice(-1);
+};
+
+let index: Promise<CourseIndex | null> | undefined;
+/** The index, fetched once; null when the file is missing or the network is down. */
+export const loadCourses = () =>
+  (index ??= fetch("/course_index.json").then((r) => r.json() as Promise<CourseIndex>).then((f) => (addCredits(f.credits), f)).catch(() => null));
+const subjects = new Map<string, Promise<SubjectFile>>();
+/** A subject's courses and sections, fetched once; a failed fetch is tried again on the next open. */
+export function loadSubject(s: string): Promise<SubjectFile> {
+  let p = subjects.get(s);
+  if (!p) {
+    p = fetch(`/subjects/${s}.json`).then((r) => r.json() as Promise<SubjectFile>);
+    subjects.set(s, p);
+    p.catch(() => subjects.delete(s));
+  }
+  return p;
+}

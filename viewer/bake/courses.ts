@@ -1,0 +1,37 @@
+// Offline: data/courses.json (scripts/fetch_courses.py) and data/sections/<term>.json (scripts/fetch_sections.py) ->
+// data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
+// (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts.
+// Run: node bake/courses.ts
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { Course, CourseIndex, Section, SubjectFile } from "../src/courses/courses.ts";
+
+const DATA = new URL("../../data/", import.meta.url).pathname;
+const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
+
+const catalog: { credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
+const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {} };
+const files: Record<string, SubjectFile> = {};
+for (const c of catalog.courses) {
+  (index.subjects[c.subject] ??= []).push([c.number, c.title]);
+  (files[c.subject] ??= { courses: {}, sections: {} }).courses[c.number] = c;
+}
+
+let unlisted = 0;
+for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")).sort()) {
+  const t: { term: string; termName: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
+  index.credits.push(...t.credits);
+  // a term is over after its last meeting
+  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "" });
+  for (const s of t.sections) {
+    const file = files[s.subject];
+    // a section of a course the catalog no longer lists has no course to show under
+    if (!file?.courses[s.number]) unlisted++;
+    else ((file.sections[s.number] ??= {})[t.term] ??= []).push(s);
+  }
+}
+
+rmSync(DATA + "subjects", { recursive: true, force: true }); // a subject the catalog dropped leaves no stale file
+mkdirSync(DATA + "subjects");
+for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
+writeFileSync(DATA + "course_index.json", JSON.stringify(index));
+console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);

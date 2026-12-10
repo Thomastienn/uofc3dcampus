@@ -277,6 +277,15 @@ html.shot .devlog {
 .ui-results {
   max-height: min(50dvh, 22rem);
 }
+/* search suggestions: only while the search field (or a chip) has focus; one row, scrolled sideways when narrow */
+.ui-chips {
+  display: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ui-search:focus-within .ui-chips {
+  display: flex;
+}
 .ui-card {
   overflow-y: auto;
 }
