@@ -108,12 +108,38 @@ def u_of(w, p):
     return (p[0] - w.a[0]) * w.t[0] + (p[1] - w.a[1]) * w.t[1]
 
 
-def punched_md(K, w, z0, z1, mat, openings, glass, row_tint=(0.7, 0.7, 0.68), **kw):
+def ground_ring():
+    """Entrance wing ground floor outline, clipped against EDC."""
+    g01 = [(-10.7, 0.8), (-15.5, -1.9), (-16.0, -0.9), (-20.0, -3.2), (-20.6, -3.5),
+           (-20.1, -4.5), (-24.9, -7.2), (-20.8, -15.0), (-6.1, -7.2)]
+    return mk.ring(clip([into_tower(g01[0])] + g01[1:-1] + [into_tower(g01[-1])], 4.05))
+
+
+def annex_ring():
+    ne_in = (-B_[0], -B_[1])
+    return mk.ring([(13.9 + ne_in[0] * 0.5, 3.2 + ne_in[1] * 0.5), (17.5, 4.0), (12.1, 13.3),
+                    (9.6 + ne_in[0] * 0.5, 10.6 + ne_in[1] * 0.5)])
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+# Entrance review cameras. ent_NW is also the before/after pair.
+_G, _N = ak.walls(ground_ring()), ak.walls(annex_ring())
+CAMERAS |= {"ent_NW": eye(_G[2], 2.3, 9.0, -2.0), "ent_SE": eye(_G[7], 9.0, 10.0, -3.0),
+            "ent_SW": eye(_G[6], 7.6, 9.0, -3.0), "ent_annexSE": eye(_N[0], 2.0, 8.0, -2.0),
+            "ent_annexNE": eye(_N[1], 8.9, 8.0, -3.0)}
+
+
+def punched_md(K, w, z0, z1, mat, openings, glass, row_tint=(0.7, 0.7, 0.68), u0=0.0, u1=None, **kw):
     """ak.punched without its lo_only glass ribbons (kit gap 1: they read as strip windows):
     lo gets the plain wall plus darker cream bands over each window row instead."""
     T = ak.Kit()
     T.shade = K.shade
-    ak.punched(T, w, z0, z1, mat, openings, glass, **kw)
+    u1 = w.L if u1 is None else u1
+    ak.punched(T, w, z0, z1, mat, openings, glass, u0=u0, u1=u1, **kw)
     for key, faces in T.parts.items():
         if key[0] != "lo_only":
             K.parts[key] += faces
@@ -122,13 +148,13 @@ def punched_md(K, w, z0, z1, mat, openings, glass, row_tint=(0.7, 0.7, 0.68), **
     for za, zb in zip(zs, zs[1:]):
         row = [o for o in openings if o[2] <= za and o[3] >= zb]
         if not row:
-            w.quad(K, "lo_only", mat, 0, w.L, za, zb)
+            w.quad(K, "lo_only", mat, u0, u1, za, zb)
             continue
         lo, hi_ = min(o[0] for o in row), max(o[1] for o in row)
-        w.quad(K, "lo_only", mat, 0, lo, za, zb)
+        w.quad(K, "lo_only", mat, u0, lo, za, zb)
         with K.tinted(row_tint):
             w.quad(K, "lo_only", mat, lo, hi_, za, zb)
-        w.quad(K, "lo_only", mat, hi_, w.L, za, zb)
+        w.quad(K, "lo_only", mat, hi_, u1, za, zb)
 
 
 def tower_face(K, w, skip, fin_z0):
@@ -220,28 +246,64 @@ def wing(K):
             k = w.L * 0.6
             with K.tinted((0.8, 0.74, 0.68)):
                 w.quad(K, "lo", "cf_cedar", 0, k, 0, Z1)
-            ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", u0=k, mullion=1.2, transoms=[2.6])
+            # OSM node (-8.8, -8.6) at u 9.0 [seen: doors near the tower; look inferred]
+            h0, h1, ht = 7.9, 10.1, 3.4
+            for u0, u1, z0, z1 in ((k, h0, 0, Z1), (h1, w.L, 0, Z1), (h0, h1, ht, Z1)):
+                ak.curtain(K, w, z0, z1, "cf_glass_clear", "cf_mullion_black", u0=u0, u1=u1, mullion=1.2,
+                           transoms=[2.6] if z0 == 0 else [])
+            door(K, w, h0, h1, doors=2, head=2.6, top=ht)
         elif side(w) == "NW" and w.L > 3:   # storefront with two door sets
-            ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", mullion=1.5, transoms=[2.6])
+            if w.L < 5:                     # OSM node (-18.0, -3.1) at u 2.8: two door pairs [seen NW Jun 2026]
+                h0, h1 = 0.3, w.L - 0.3
+                for u0, u1, z0 in ((0.0, h0, 0), (h1, w.L, 0), (h0, h1, Z1 - 0.3)):
+                    ak.curtain(K, w, z0, Z1, "cf_glass_clear", "cf_mullion_black", u0=u0, u1=u1, mullion=1.5,
+                               transoms=[2.6] if z0 == 0 else [])
+                door(K, w, h0, h1, doors=4, leaf=0.85, head=2.6, top=Z1 - 0.3)
+            else:
+                ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", mullion=1.5, transoms=[2.6])
             ak.canopy(K, w, 0.5, w.L - 0.5, Z1 - 0.05, 0.5, "cf_metal_white", thick=0.25)
+        elif side(w) == "SW" and w.L > 8:   # OSM node (-18.3, -13.8) at the wing's S corner [position seen on OSM only]
+            h0, h1, ht = 6.5, 8.7, 3.4
+            with K.tinted(PRECAST):
+                for u0, u1, z0 in ((0.0, h0, 0), (h1, w.L, 0), (h0, h1, ht)):
+                    w.quad(K, "lo", "cf_precast_cream", u0, u1, z0, Z1)
+            door(K, w, h0, h1, doors=2, head=2.6, top=ht, glass="cf_glass_clear", wall="cf_precast_cream")
         else:
             with K.tinted(PRECAST):
                 w.quad(K, "lo", "cf_precast_cream", 0, w.L, 0, Z1)
 
 
+def door(K, w, u0, u1, **kw):
+    """Glazed double door set(s) at ground level (floor z 0), 0.3 m recess, EDT's own materials."""
+    kw = dict(glass="cf_glass_clear", frame="cf_mullion_black", wall="cf_precast_cream",
+              stone=("cf_precast_cream", (0.8, 0.8, 0.8)), recess=0.3) | kw
+    ak.entrance(K, w, u0, u1, z=0.0, **kw)
+
+
 def annex(K):
-    """One storey under the BR_EDT_SH skybridge; cream walls, doors and narrow windows [seen SV ne]."""
-    ne_in = (-B_[0], -B_[1])
-    ring = mk.ring([(13.9 + ne_in[0] * 0.5, 3.2 + ne_in[1] * 0.5), (17.5, 4.0), (12.1, 13.3),
-                    (9.6 + ne_in[0] * 0.5, 10.6 + ne_in[1] * 0.5)])
+    """One storey under the BR_EDT_SH skybridge; cream walls, doors and narrow windows [seen SV ne].
+    Doors: NE wall near its NW end [seen SV ne; OSM node (10.1, 12.8) is the nearest] and the SE end
+    wall [OSM node (15.5, 3.4)]; looks inferred."""
+    ring = annex_ring()
     for w in ak.walls(ring):
         if side(w) == "SW":
             continue                        # inside the tower
-        ops = []
+        ops, hole = [], None
         if side(w) == "NE":
-            ops = [(1.5 + i * 1.6, 2.2 + i * 1.6, 0.9, 3.0) for i in range(3)] + [(w.L - 3.4, w.L - 1.4, 0.0, 2.4, "cf_glass_dark")]
+            ops = [(1.5 + i * 1.6, 2.2 + i * 1.6, 0.9, 3.0) for i in range(3)]
+            hole = (w.L - 3.5, w.L - 1.3)
+        elif side(w) == "SE":
+            hole = (w.L / 2 - 1.1, w.L / 2 + 1.1)
         with K.tinted(PRECAST):
-            punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15)
+            if hole:
+                h0, h1 = hole
+                punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15, u0=0.0, u1=h0)
+                punched_md(K, w, 2.6, ANNEX + 0.3, "cf_precast_cream", [], "cf_glass_clear", depth=0.15, u0=h0, u1=h1)
+                punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", [], "cf_glass_clear", depth=0.15, u0=h1, u1=w.L)
+            else:
+                punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15)
+        if hole:
+            door(K, w, *hole, doors=2, head=2.4, top=2.6, recess=0.15)
     with K.tinted(PRECAST):
         ak.parapet(K, ring, ANNEX, 0.3, "cf_precast_cream", "cf_metal_white", "cf_roof_white", t=0.2)
 

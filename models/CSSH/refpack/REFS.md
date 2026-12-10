@@ -54,3 +54,12 @@ Name sign and logo, shrubs, temporary fencing and bins, rafter tails, lamp and a
   sheet), hidden back-to-back faces, glass and PV panels standing off their frames/rails (reported as
   floating), 3 inconsistent-winding edges on the shared `ak.stairs` steps, 1 coplanar tri pair inside
   the west/east cedar end-wall n-gon.
+
+## Entrances (ak.entrance)
+
+- No OSM entrance node on the house (nearest: a private staircase 16 m away). Three doors from the
+  photo notes above, all modelled with `ak.entrance` (hole in the boards / cedar wall, 12 cm recess):
+  S glazed pair [seen, 2011 rendering; position approximate], W single glazed door in the recessed end
+  wall [seen, 2014 SW photo], E single glazed door [seen, 2011 elevation]. Leaf width 0.8 m, frame
+  and handles [inferred]. Door sills 2 cm over the deck.
+- Cameras `ent_S` (before/after: `renders/ent_S_before_after.jpg`), `ent_W`, `ent_E`. No web search.

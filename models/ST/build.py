@@ -23,6 +23,17 @@ CAMERAS = {}
 # walkway between MS and ST (UC Geospatial, Jul 2026), the UCalgary drone photo (2020, from the E)
 # and a top view for the Esri tile. The sphere's GPS reads (-18.7, 43.9); its view only fits from
 # about 8 m further N on the same walkway (deck z 0 [lidar]).
+def eye(w, u, out, du=0.0, g=0.0):
+    """Eye-level (1.7 m over the floor g) camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, g + 1.7), w.p(u, 0, g + 1.6), 24.0), (1024, 640))
+
+
+CAMERAS |= {
+    "ent_N": eye(ak.Wall((-8.67, 39.72), (-11.17, 39.16)), 1.4, 5.0, 0.0, g=-3.4),
+    "ent_link": eye(ak.Wall((-11.24, 28.9), (-22.05, 28.74)), 9.5, 7.0, -2.0, g=-0.3),
+    "ent_E": eye(ak.Wall((20.37, -13.2), (21.61, -12.54)), 0.6, 9.0, 1.0, g=-3.2),
+    "ent_S": eye(ak.Wall((7.17, -32.04), (8.56, -31.37)), 0.7, 9.0, -1.0, g=-3.0),
+}
 VIEWS = {
     "vo_sv_nw140": ak.sv_cam(-19.0, 52.0, 1.7, 140, 5, 60, (1280, 800)),
     "vo_sv_nw110": ak.sv_cam(-19.0, 52.0, 1.7, 110, 10, 90, (1280, 800)),
@@ -75,16 +86,27 @@ NWT = [(-11.2, 29.2), (2.0, 29.6), (2.0, 39.6), (-6.14, 40.3), (-8.67, 39.72), (
        (-11.77, 38.44), (-11.89, 31.93), (-11.69, 31.34), (-11.16, 31.33)]
 
 
+def slot_top():
+    """Top of the N-wing theatre's door slot: 1.2 m under the sloped roof at u 1.4 on its N face."""
+    return nwt_z(*ak.Wall((-8.67, 39.72), (-11.17, 39.16)).p(1.4, 0, 0)[:2]) - 1.2
+
+
 def key(w):
     return (round(w.a[0], 2), round(w.a[1], 2))
 
 
-def sloped(K, ring, z0, zf, coping=UP, t=0.3, tag="lo"):
+def sloped(K, ring, z0, zf, coping=UP, t=0.3, tag="lo", hole=None):
     """Walls from z0 to the roof plane zf(x, y) + coping, upstand inner face, coping top, sloped roof."""
     inner = mk.offset_ring(ring, -t)
     top = lambda p: zf(*p) + coping
     for w in ak.walls(ring):
         a, b = w.a, w.p(w.L, 0, 0)[:2]
+        if hole and key(w) == hole[0]:      # (wall key, u0, u1, z top of the hole): left, right, above
+            _, h0, h1, hz = hole
+            tp = lambda u: top(a) + (top(b) - top(a)) * u / w.L
+            for u0, u1, zb in ((0, h0, z0), (h1, w.L, z0), (h0, h1, hz)):
+                K.face(tag, AGG, [w.p(u0, 0, zb), w.p(u1, 0, zb), w.p(u1, 0, tp(u1)), w.p(u0, 0, tp(u0))], (*w.n, 0))
+            continue
         K.face(tag, AGG, [(*a, z0), (*b, z0), (*b, top(b)), (*a, top(a))], (*w.n, 0))
     for w in ak.walls(inner):
         a, b = w.a, w.p(w.L, 0, 0)[:2]
@@ -109,6 +131,25 @@ def upstand(K, pts, zf, h=UP, t=0.3, tag="lo"):
                           w.p(0, t / 2, za + h)], (0, 0, 1))
 
 
+def facet_door(K, w, z, top=PT):
+    """1.4-1.5 m wall facet with a single glazed door at grade z [OSM entrance on the facet; look inferred]."""
+    u0, u1 = w.L / 2 - 0.6, w.L / 2 + 0.6
+    w.quad(K, "lo", AGG, 0, w.L, ZB, z)
+    w.quad(K, "lo", AGG, 0, u0, z, top)
+    w.quad(K, "lo", AGG, u1, w.L, z, top)
+    w.quad(K, "lo", AGG, u0, u1, z + 2.5, top)
+    ak.entrance(K, w, u0, u1, z=z, doors=1, leaf=0.9, head=z + 2.2, top=z + 2.5, recess=0.2,
+                glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
+
+
+FACET_DOORS = {(20.99, -12.87): -3.2, (7.87, -31.7): -3.0}      # facet midpoint -> floor z (grade [lidar])
+
+
+def door_floor(w):
+    m = w.p(w.L / 2, 0, 0)
+    return next((z for (x, y), z in FACET_DOORS.items() if abs(m[0] - x) < 0.1 and abs(m[1] - y) < 0.1), None)
+
+
 def podium(K):
     ring = mk.ring(PODIUM)
     for w in ak.walls(ring):
@@ -116,8 +157,12 @@ def podium(K):
         if a == (-11.24, 28.9):          # glazed link to the MS walkway [seen SV, Jul 2026]
             w.quad(K, "lo", AGG, 0, w.L, ZB, -0.3)
             w.box(K, "md", AGG, 0, w.L, -0.6, -0.3, 0, 0.3)              # walkway-level kerb
-            ak.curtain(K, w, -0.3, 2.7, "cf_glass_dark", "cf_mullion_bronze", u0=0.5, u1=w.L - 0.5,
+            ak.curtain(K, w, -0.3, 2.7, "cf_glass_dark", "cf_mullion_bronze", u0=0.5, u1=w.L - 2.8,
                        mullion=1.8, transoms=[2.2])
+            # MS-end door pair [OSM entrance node at the link's W end, 3 m N of the wall; position and
+            # look inferred]
+            ak.entrance(K, w, w.L - 2.8, w.L - 0.5, z=-0.3, doors=2, head=2.0, top=2.7, recess=0.3,
+                        glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
             w.quad(K, "lo", AGG, 0, 0.5, -0.3, 2.7)
             w.quad(K, "lo", AGG, w.L - 0.5, w.L, -0.3, 2.7)
             w.box(K, "lo", "cf_metal_dark", 0, w.L, 2.7, 3.9, 0, 0.35)      # dark ribbed fascia
@@ -126,6 +171,8 @@ def podium(K):
             w.quad(K, "lo", AGG, 0, w.L, RN, PT)
         elif a == (-1.62, -20.82):       # inside the S box: internal
             continue
+        elif door_floor(w) is not None:
+            facet_door(K, w, door_floor(w))
         else:
             w.quad(K, "lo", AGG, 0, w.L, ZB, PT)
     ak.parapet(K, ring, RP, PT - RP, AGG, AGG, ROOF)
@@ -166,19 +213,25 @@ def north_wing(K):
             w.quad(K, "lo", AGG, 0, w.L, ZB, -0.2)
             ops = [(u0, u1, -0.2, 2.2) for u0, u1 in ak.spaced(w.L, 1.7, 2.1, 0.5)]
             ak.punched(K, w, -0.2, NT, AGG, ops, "cf_glass_dark", depth=0.3, frame="cf_mullion_bronze")
+        elif a == (-8.67, 39.72):        # door slot: the hole is left to ak.entrance (below)
+            w.quad(K, "lo", AGG, 0, 0.85, ZB, NT)
+            w.quad(K, "lo", AGG, 1.95, w.L, ZB, NT)
+            w.quad(K, "lo", AGG, 0.85, 1.95, ZB, -3.4)
         else:
             w.quad(K, "lo", AGG, 0, w.L, ZB, NT)
     ak.parapet(K, ring, RN, NT - RN, AGG, AGG, ROOF)
     # raked theatre volume on the W part; its walls stand on the low parapet
-    sloped(K, mk.ring(NWT), NT, nwt_z, coping=0.3)
-    # deep full-height slot window near the NW corner of its N face [seen SV]
+    sloped(K, mk.ring(NWT), NT, nwt_z, coping=0.3, hole=((-8.67, 39.72), 0.85, 1.95, slot_top()))
+    # full-height slot [seen SV]; the OSM door node (level 0, hinged) sits on it: a single glazed door
+    # in the slot down to grade [position seen, door inferred]
     w = ak.Wall((-8.67, 39.72), (-11.17, 39.16))
     u = 1.4
-    zt = nwt_z(*w.p(u, 0, 0)[:2]) - 1.2
-    w.quad(K, "md", "cf_glass_dark", u - 0.25, u + 0.25, -1.5, zt, o=0.02)
-    for u0 in (u - 0.55, u + 0.25):
-        w.box(K, "md", AGG, u0, u0 + 0.3, -1.5, zt + 0.4, 0, 0.35)
-    w.box(K, "md", AGG, u - 0.25, u + 0.25, zt, zt + 0.4, 0, 0.35)
+    zt = slot_top()
+    ak.entrance(K, w, u - 0.55, u + 0.55, z=-3.4, doors=1, leaf=0.9, head=-1.1, top=zt, recess=0.4,
+                glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
+    for u0 in (u - 0.85, u + 0.55):
+        w.box(K, "md", AGG, u0, u0 + 0.3, -3.4, zt + 0.4, 0, 0.35)
+    w.box(K, "md", AGG, u - 0.55, u + 0.55, zt, zt + 0.4, 0, 0.35)
 
 
 def south_box(K):
@@ -186,6 +239,8 @@ def south_box(K):
     for w in ak.walls(ring):
         if key(w) == (14.5, -19.12):
             w.quad(K, "lo", AGG, 0, w.L, PT, 5.6)                         # above the podium parapet
+        elif door_floor(w) is not None:
+            facet_door(K, w, door_floor(w), 5.6)
         else:
             w.quad(K, "lo", AGG, 0, w.L, ZB, 5.6)
     for i in range(len(ring)):                                          # low hip [drone, lidar 6.3-7.3]
@@ -201,6 +256,20 @@ def build():
     north_wing(K)
     south_box(K)
     return K
+
+
+_render_setup = mk.render_setup
+
+
+def render_setup(*a, **kw):
+    """MK_GROUND=z lowers the render ground so the low-grade entrance cameras (z -3.5) see the door."""
+    objs = _render_setup(*a, **kw)
+    if os.environ.get("MK_GROUND"):
+        objs[0].location.z = float(os.environ["MK_GROUND"])
+    return objs
+
+
+mk.render_setup = render_setup
 
 
 def main(render=True):

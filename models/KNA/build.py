@@ -89,11 +89,30 @@ BOXES = [(36.5, 43.6, -13.6, 0.5), (32.9, 43.6, 46.0, 59.5)]
 VAULT_U, VAULT_V, VAULT_R, VAULT_WALL = (-38.85, -30.95, -23.05), (43.5, 51.0), 3.75, 3.5
 SCREEN_U, SCREEN_Z = (-19.3, 3.5), 6.4   # dark screen on the plaza wall [seen i; lidar]
 SLOTS_V = (8.0, 22.0, 36.0)       # narrow dark window slots in the gym SE face [seen e, f; spacing inferred]
+# Public entrances (OSM nodes within 1 m of the footprint, wall start -> hole u0, u1, doors, opener). The
+# nodes sit on wall vertices, so the door positions along the walls are [inferred]; the look (glazed
+# pair, transom, dark ribbed canopy over it) follows the storefront [seen a, b, c, d].
+#   node 12 (-60.0, -13.3) entrance=yes wheelchair=limited, W face; node 2 (-34.2, -58.1) entrance=yes
+#   wheelchair=yes, SW end; node (-77.2, 16.6) entrance=yes wheelchair=yes, W alcove [osm].
+DOORS = {(-59.5, -14.2): (0.3, 2.7, None), (-34.2, -58.1): (0.45, 3.15, 3.3), (-78.5, 18.7): (0.2, 2.3, 2.4)}
+# Plaza entrance [osm node (32.2, 45.6) entrance=yes, seen i]: glazed pair in the front of the SE vault.
+VAULT_DOOR = (2.55, 4.95, 5.3)
 
 
 def no_hut(pts):
     """The glazed tunnel stair hut off the SW finger is drawn by models/STR_OUTDOOR_W."""
     return [p for p in pts if not (-28.5 < p[0] < -22 and -65 < p[1] < -57)]
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+_W = {(round(w.a[0], 1), round(w.a[1], 1)): w for w in ak.walls(mk.ring(no_hut(O["osm_footprint"])))}
+_FR = ak.Wall(L(VAULT_U[2] + VAULT_R, VAULT_V[1]), L(VAULT_U[2] - VAULT_R, VAULT_V[1]))   # vault front, faces NE
+CAMERAS |= {"ent_W1": eye(_W[(-59.5, -14.2)], 1.5, 10.0, 2.0), "ent_SW": eye(_W[(-34.2, -58.1)], 1.8, 10.0, 2.0),
+            "ent_W3": eye(_W[(-78.5, 18.7)], 1.2, 10.0, 2.0), "ent_plaza": eye(_FR, 3.75, 12.0, 3.0)}
 
 
 def uv_of(p):
@@ -152,6 +171,15 @@ def screen(K, w):
             K.face("md", RIB, [w.p(u, 0, z0), w.p(u, 0, z1), w.p(u, -2, z0 + 0.05)], (w.t[0] * f, w.t[1] * f, 0))
 
 
+def door(K, w, u0, u1, opener):
+    """W-face glazed pair under the dark canopy: curtain split around the hole, ak.entrance fills it."""
+    for a, b in ((0, u0), (u1, w.L)):
+        if b - a > 0.05:
+            ak.curtain(K, w, 0, 3.2, GLASS, FRAME, a, b, mullion=1.6)
+    ak.entrance(K, w, u0, u1, head=2.4, top=3.2, recess=0.3, glass=GLASS, frame=FRAME, wall=(CREAM, GREY),
+                stone=(CREAM, GREY), opener=(opener, 1.0) if opener else None)
+
+
 def base(K):
     """One-storey base on the OSM footprint, faced per side."""
     gyms = [mk.ring(RED), mk.ring(GOLD)]
@@ -160,12 +188,17 @@ def base(K):
         if in_box(w):                          # gym corner glass boxes [seen g, h]
             glass_box(K, w, 0, Z_BASE)
         elif s == "sw" and um < 17:              # W face: storefront, ribbed canopy, brick + piers [seen c, d]
-            ak.curtain(K, w, 0, 3.2, GLASS, FRAME, mullion=1.6)
+            d = DOORS.get((round(w.a[0], 1), round(w.a[1], 1)))
+            if d:
+                door(K, w, *d)
+            else:
+                ak.curtain(K, w, 0, 3.2, GLASS, FRAME, mullion=1.6)
             w.quad(K, "lo", BRICK, 0, w.L, 3.2, Z_BASE)
             with K.tinted(DARK):
                 ak.canopy(K, w, 0, w.L, 3.6, 1.8, RIB, thick=0.45, tag="md")
             with K.tinted(GREY):
-                ak.piers(K, w, [(a + b) / 2 for a, b in ak.spaced(w.L, 0.8, 7.2, 1.0)], 0.8, 3.2, 6.3, 0.25, CREAM)
+                ak.piers(K, w, [c for c in ((a + b) / 2 for a, b in ak.spaced(w.L, 0.8, 7.2, 1.0))
+                                if not d or not d[0] - 0.9 < c < d[1] + 0.9], 0.8, 3.2, 6.3, 0.25, CREAM)
         elif s == "nw" and w.L > 8:            # NW entrances: glazing under a dark canopy [seen a, b]
             with K.tinted(TAN):
                 w.quad(K, "lo", CREAM, 0, w.L, 3.2, Z_BASE)
@@ -255,7 +288,14 @@ def vaults(K):
             ak.Wall(w.p(0, o, 0)[:2], w.p(w.L, o, 0)[:2]).quad(K, "lo", GLASS, 0, w.L, 0, VAULT_WALL,
                                                                 facing=1 if o > 0 else -1)
         fr = ak.Wall(w.p(w.L, VAULT_R, 0)[:2], w.p(w.L, -VAULT_R, 0)[:2])
-        ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, mullion=1.25)
+        if u == VAULT_U[2]:
+            d0, d1, op = VAULT_DOOR
+            for a, b in ((0, d0), (d1, fr.L)):
+                ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, a, b, mullion=1.25)
+            ak.entrance(K, fr, d0, d1, head=2.4, top=VAULT_WALL, recess=0.3, glass=GLASS, frame=FRAME,
+                        wall=CREAM, stone=CREAM, opener=(op, 1.0))
+        else:
+            ak.curtain(K, fr, 0, VAULT_WALL, GLASS, FRAME, mullion=1.25)
         for u0 in (0, fr.L - 0.2):             # white jambs of the arched front [seen i]
             fr.box(K, "md", CREAM, u0, u0 + 0.2, 0, VAULT_WALL, 0, 0.2)
 

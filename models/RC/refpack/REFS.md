@@ -78,3 +78,16 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 - ref2 suggests the pavilion core rises a little above its W arm; LiDAR puts the arms at the
   same level (the W arm is under trees), so the whole cross is one block.
 - Hall roof seams and wall panel joints come from textures only.
+
+## Entrances (modelled with `ak.entrance`; no eye-level photo of RC found, all looks are [inferred])
+
+| Entrance | Where | Look | Mark |
+|---|---|---|---|
+| Main (NE) | MAIN wall 16, the short ENE wall beside the octagon; OSM node `entrance=main` at (10.0, 15.6), its S end | 2 glazed leaves, transom, 0.3 m recess, flat white canopy 1.6 m out | position [OSM, plan]; look [inferred] |
+| W | LINK wall 3, in the notch between the pavilion and the wing | 2 glazed leaves, transom, 0.3 m recess, no canopy | position [plan marker]; look [inferred] |
+| E | end wall of the NE link, OSM node (31.2, 1.5) `door=double`, level 0 | 2 glazed leaves, transom, 0.3 m recess, 3 steps down to grade -0.44 | position [OSM]; look [inferred] |
+| SW service | MAIN wall 3, u 3.9-5.9 | 2 solid leaves | position and look [inferred] |
+
+Entrance floors sit at z = 0 (the old door geometry stood at the local grade, -0.2 on the NE). Cameras `ent_NE`, `ent_W`,
+`ent_E`, `ent_SWsvc`; before/after of the main entrance `renders/ent_NE_before_after.jpg` (hand-made door | `ak.entrance`).
+The W camera sits in the 1.9 m wide notch. The E steps are hidden under the render ground (z = -0.02).

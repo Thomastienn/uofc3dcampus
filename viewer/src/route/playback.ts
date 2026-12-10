@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { NavNode } from "../../../schema/floorplan";
 import { SHELL_H, WALL_H } from "../campus/building";
-import type { CampusScene } from "../campus/scene";
+import type { BuiltFloor, CampusScene } from "../campus/scene";
 import type { Mode } from "../camera/camera";
 import type { cameraModes } from "../camera/cameraModes";
 import { EYE } from "../camera/walkView";
@@ -58,7 +58,10 @@ interface PlaybackHooks {
   clip: ReturnType<typeof walkClip>;
   select(id: string | null, frame: boolean): void;
   showFloor(floorId: string): void;
-  showExteriors(): void;
+  /** renew: the shadow map even when no exterior changed (a crossing's call passes false). */
+  showExteriors(renew?: boolean): void;
+  /** Draw a floor's plan ahead of showing it (campus/plans.ts); null drops it. */
+  prepareFloor(f: BuiltFloor | null): void;
 }
 
 /** Route view (walk, follow or map) a camera mode shows. */
@@ -102,6 +105,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     cam.go("map");
     walk = null;
     near = new Set();
+    hooks.prepareFloor(null);
     marker.removeFromParent();
     mini.view(null);
     ui.set({ walk: null });
@@ -178,17 +182,21 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     clip.facade(human ? campus.floor(n.floorId) : undefined);
     clip.door(walk.nodes, human ? new THREE.Vector3(x, y + EYE, z) : null);
     const ahead = new Set<string>();
+    let next = ""; // the next floor the route reaches within NEAR m
     for (let k = walk.track.at(walk.s - NEAR).i, end = walk.track.at(walk.s + NEAR).i + 1; k <= end && k < walk.nodes.length; k++) {
-      const o = campus.buildingOf(walk.nodes[k].floorId)?.id;
+      const id = walk.nodes[k].floorId, o = campus.buildingOf(id)?.id;
       if (o && o !== bid) ahead.add(o);
+      if (k > i && o && !next && id !== n.floorId) next = id;
     }
+    // follow view: its plan drawn and uploaded now, so reaching it does not stall
+    if (cam.mode === "follow" && next) hooks.prepareFloor(campus.floor(next) ?? null);
     const nearMoved = ahead.size !== near.size || [...ahead].some((o) => !near.has(o));
     near = ahead;
     if (bid !== walkIn || nearMoved) {
       walkIn = bid;
       // follow view: cut the neighbours' upper floors away too (the cut-away alone: hooks.showFloor would redraw the plan)
       if (cam.mode === "follow" && nearMoved) campus.showFloor(followFloor, nearBuilt());
-      if (human || cam.mode === "follow") hooks.showExteriors();
+      if (human || cam.mode === "follow") hooks.showExteriors(false); // the same exteriors (near opened them): no shadow rebuild
     }
     const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
     // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows

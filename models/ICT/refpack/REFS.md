@@ -74,10 +74,26 @@ d155 seems to show 7 rows above the W colonnade. The curtain wall has two light 
 - The wedge's fan-shaped raised theatre roof and curved fascia (badger, sat) are flat here.
 - The glazed strip along the wedge's N edge may be a sloped skylight rather than a wall.
 - N end and the W wing's N face: no photos.
-- Tower F01 detail on the S and N ends (recessed entrances, B1 at the S end) not modelled.
+- Tower F01 detail on the S end (B1 at the S end) not modelled.
 - Red-framed operable vents on the long faces not modelled.
 
 ## Plans
 
 `extract_plans.py ICT`: plan footprint vs OSM IoU 0.98 on every level, so placement is good.
 Floors F01-F07, P1 (penthouse) and B1 (S end only, below z 0, not modelled).
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes within 30 m of the footprint (`data/osm_paths.json`; local x, y from the model origin).
+No eye-level photo of any door was in the refs, so all looks are [inferred] from the OSM tags and the
+facade; positions are [seen] in OSM. Cameras `ent_<face>`; before/after `renders/cmp_ent_W_after_before.jpg`
+(after | before).
+
+| Door | OSM (x, y) | Model | Mark |
+|---|---|---|---|
+| W colonnade | -22.0, -8.0 (entrance=yes) | 2 leaves + sidelights + transom in the colonnade glazing plane, centred 1.6 m S of the node between columns | position [seen]; look [inferred] (SV 2026 W pano mentions an entrance, not in refs) |
+| N end | 12.9, 22.1 (double door, wheelchair=yes, level 0) | recessed pair in the silver panel wall at the step, opener post | position [seen]; look [inferred] |
+| E annex S face | 57.5, -13.0 (entrance=yes) | glazed pair, dark reveal, in the tan block | position [seen]; look [inferred] |
+| E annex N face | 57.4, -6.9 (entrance=yes) | same | position [seen]; look [inferred] |
+
+Skipped: entrance=emergency nodes (-40.8, 10.8), (-42.8, 11.3), (-55.9, 22.1) on the W wing (not public).

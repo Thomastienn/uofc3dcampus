@@ -111,3 +111,11 @@ monitors at the plan position, so they stay; their 2.6 m peak is still [inferred
 
 lo merges `mullion_black` into `glass_blue` and `metal_dark`, `cedar`, `metal_white` into
 `metal_silver`.
+
+## Entrances (ak.entrance)
+
+OSM entrance nodes near the footprint (`data/osm_paths.json`, grid a, e): (24.3, -17.7) "yes" on the SW passage's
+glass wall: modelled, a 3 m opening with two 0.95 m leaves, sidelights and transom, 0.3 m recess [position seen in OSM,
+look inferred]. Not modelled: (-38.6, -10.2) entrance=exit on the N face (not public); (-34.6, 39.3) and (-34.4, 30.7)
+"yes", 8-17 m E of the N end, on neighbouring structures. The refs hold no eye-level photo of a door and no source
+placed the E plaza (main) entrance, so none is modelled there [gap]. `cmp_ent_W_after_before.jpg` is after | before.

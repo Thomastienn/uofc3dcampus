@@ -59,16 +59,25 @@ def rect_uv(u0, u1, v0, v1):
     return pts if area > 0 else pts[::-1]
 
 
-def grid_face(K, w, z0, rows, door=False):
+def grid_face(K, w, z0, rows, doors=()):
     """Long face: precast egg-crate of 15 paired-window bays between two proud end blades.
-    door: the first bay's ground-row window is a door (E face next to the SE blade, SV 2026)."""
+    doors: bay indices whose ground-row window is left open for ak.entrance (E face, see entrances)."""
     pitch = (w.L - 2 * BLADE) / NBAY
     cols = [(BLADE + (i + 0.5) * pitch - WIN / 2, BLADE + (i + 0.5) * pitch + WIN / 2) for i in range(NBAY)]
     ops = ak.grid(cols, [(Z0 + k * ST + SILL, Z0 + k * ST + HEAD) for k in rows])
-    if door:
-        ops[0] = (cols[0][0], cols[0][1], z0, Z0 + HEAD)
+    holes = [cols[i] for i in doors]
+    ops = [o for o in ops if not (o[2] < Z0 + HEAD and (o[0], o[1]) in holes)]
+    zh = Z0 + HEAD                                  # holes span z0..zh, the top of the ground-row windows
     with K.tinted(CREAM):
-        ak.punched(K, w, z0, TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
+        us = [BLADE] + [x for h in holes for x in h] + [w.L - BLADE]
+        if holes:                                   # lower band in runs between the door holes, upper band whole
+            for a, b in zip(us[::2], us[1::2]):
+                ak.punched(K, w, z0, zh, "cf_precast_cream", [o for o in ops if o[3] <= zh and a <= o[0] and o[1] <= b],
+                           "cf_glass_dark", depth=DEPTH, u0=a, u1=b)
+            ak.punched(K, w, zh, TOP, "cf_precast_cream", [o for o in ops if o[2] >= zh], "cf_glass_dark",
+                       depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
+        else:
+            ak.punched(K, w, z0, TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
         for u0, u1 in ((0, BLADE), (w.L - BLADE, w.L)):
             w.box(K, "lo", "cf_precast_cream", u0, u1, z0, TOP - 0.05, 0, 0.15)
         with K.tinted(JOINT):    # joints between the precast frames [seen ref5, SV 2026]
@@ -78,7 +87,8 @@ def grid_face(K, w, z0, rows, door=False):
             for k in rows:
                 z = Z0 + k * ST
                 if z > z0 + 0.1:
-                    w.quad(K, "hi", "cf_precast_cream", BLADE, w.L - BLADE, z - 0.04, z + 0.04, o=0.015)
+                    for a, b in zip(us[::2], us[1::2]) if z < zh else [(BLADE, w.L - BLADE)]:
+                        w.quad(K, "hi", "cf_precast_cream", a, b, z - 0.04, z + 0.04, o=0.015)
     # untinted library cream: window frames and the centre mullion of each pair are lighter [seen ref1, ref5]
     for a, b, za, zb in ops:
         m = (a + b) / 2
@@ -86,6 +96,26 @@ def grid_face(K, w, z0, rows, door=False):
         for u0, u1, z_0, z_1 in ((a, a + 0.1, za, zb), (b - 0.1, b, za, zb),
                                  (a + 0.1, b - 0.1, za, za + 0.1), (a + 0.1, b - 0.1, zb - 0.1, zb)):
             w.quad(K, "hi", "cf_precast_cream", u0, u1, z_0, z_1, o=-DEPTH + 0.03)
+    return holes
+
+
+def east_entrances(K, w, holes):
+    """E face doors at grade, two glazed pairs in dark metal frames with a transom. Bay 0 beside the SE
+    blade [seen SV 2026 sv_se; OSM node on the E wall, double, permissive]. Bay 12 [OSM node, level 0:
+    position from the node, look inferred: copied from bay 0; no photo]."""
+    for a, b in holes:
+        ak.entrance(K, w, a, b, z=0.0, doors=2, head=2.5, top=Z0 + HEAD, recess=DEPTH, glass="cf_glass_dark",
+                    frame="cf_trim_dark", wall="cf_precast_cream", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
+
+
+def podium_entrance(K, w):
+    """Podium W-side entrance [OSM node level 1, hinged, permissive; position [seen] on the node, look
+    inferred]: two glazed pairs in the glazing line at plaza level, no canopy [ref1: fascia above]."""
+    ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", 0, 3.5, mullion=1.6, transoms=[5.2])
+    ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", 7.5, w.L, mullion=1.6, transoms=[5.2])
+    ak.curtain(K, w, 5.2, 6.4, "cf_glass_dark", "cf_trim_dark", 3.5, 7.5, mullion=1.6)
+    ak.entrance(K, w, 3.5, 7.5, z=2.2, doors=2, head=4.5, top=5.2, recess=0.4, glass="cf_glass_dark",
+                frame="cf_trim_dark", wall="cf_trim_dark", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
 
 
 def end_face(K, w, z_panel, panel, base):
@@ -130,7 +160,10 @@ def podium(K):
             w.quad(K, "lo", "cf_precast_cream", 0, w.L, 0, 2.2)
             w.box(K, "md", "cf_precast_cream", 0, w.L, 6.4, POD_TOP, 0, 0.25)
             w.quad(K, "lo_only", "cf_precast_cream", 0, w.L, 6.4, POD_TOP)
-        ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", mullion=1.6, transoms=[5.2])
+        if abs(w.a[0] + 28.1) < 0.1 and abs(w.a[1] - 8.5) < 0.1:
+            podium_entrance(K, w)
+        else:
+            ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", mullion=1.6, transoms=[5.2])
     with K.tinted(GREY):
         ak.parapet(K, ring, POD_ROOF, POD_TOP - POD_ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
 
@@ -139,7 +172,7 @@ def build():
     K = ak.Kit()
     ring = mk.ring(TOWER)
     s, e, n, wst = ak.walls(ring)
-    grid_face(K, e, 0, range(NR), door=True)
+    east_entrances(K, e, grid_face(K, e, 0, range(NR), doors=(0, 12)))
     grid_face(K, wst, POD_ROOF, range(2, NR))
     with K.tinted(CREAM):        # NW blade below the podium roof (the podium stops 2.8 m short of the N end)
         wst.box(K, "lo", "cf_precast_cream", 0, 2.76, 0, POD_ROOF, 0, 0.15)
@@ -187,6 +220,17 @@ CAMERAS = {}
 # edge at seven frame tops, four coping bay joints, the NW blade top; rms 7 px). All the points are on
 # one plane, so mk.fit_camera drifted to a 58 mm lens below ground.
 CAMERAS["ref1_nw"] = ({"loc": (-45.875, -27.993, 9.297 - DZ), "euler": (2.035, -0.185, -0.983), "lens": 39.0}, (576, 768))
+# Eye-level entrance cameras (1.7 m over the local ground); post-shift z.
+_TW = ak.walls(mk.ring(TOWER))[1]
+_PW = ak.Wall((-28.1, 8.5), (-18.2, 5.7))
+
+
+def eye(w, u, out, du=0.0, g=0.0):
+    return ((w.p(u + du, out, g + 1.7 - DZ), w.p(u, 0, g + 1.6 - DZ), 24.0), (1024, 640))
+
+
+CAMERAS |= {"ent_E": eye(_TW, 5.8, 10.0, -2.0), "ent_E12": eye(_TW, 44.45, 10.0, -2.0),
+            "ent_W": eye(_PW, 5.5, 9.0, -1.0, g=2.2)}
 # View-only: Street View 2026 of the E face from the east; roof straight down vs the Esri z19 tile.
 VIEWS = {"sv_e": ak.sv_cam(86.1, 6.7, 2.1 - DZ, 250, 15, 90, (1280, 800)),
          "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}

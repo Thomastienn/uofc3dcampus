@@ -5,14 +5,13 @@
     -114.126119
   ],
   "height_m": 58.9,
-  "triangles": 19172,
-  "bytes": 271036,
-  "bytes_with_texture": 297970,
-  "draw_calls": 8,
+  "triangles": 21056,
+  "bytes": 300956,
+  "bytes_with_texture": 327890,
+  "draw_calls": 7,
   "materials": [
     "cf_cedar",
     "cf_glass_clear",
-    "cf_glass_dark",
     "cf_metal_white",
     "cf_mullion_black",
     "cf_precast_cream",
@@ -22,14 +21,13 @@
   "lods": {
     "md": {
       "file": "EDT_md.glb",
-      "triangles": 11082,
-      "bytes": 164908,
-      "bytes_with_texture": 191842,
-      "draw_calls": 8,
+      "triangles": 11574,
+      "bytes": 171452,
+      "bytes_with_texture": 198386,
+      "draw_calls": 7,
       "materials": [
         "cf_cedar",
         "cf_glass_clear",
-        "cf_glass_dark",
         "cf_metal_white",
         "cf_mullion_black",
         "cf_precast_cream",
@@ -39,9 +37,9 @@
     },
     "lo": {
       "file": "EDT_lo.glb",
-      "triangles": 708,
-      "bytes": 17116,
-      "bytes_with_texture": 33354,
+      "triangles": 728,
+      "bytes": 17608,
+      "bytes_with_texture": 33846,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",

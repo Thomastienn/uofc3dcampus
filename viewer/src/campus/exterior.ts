@@ -308,13 +308,17 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
   return {
     /** The building's exterior model is shown. */
     visible: (code: string) => !!all.get(code)?.visible,
+    /** Show the exteriors `on` picks; true when one changed. */
     show(on: (code: string) => boolean) {
+      let changed = false;
       for (const [code, e] of all) {
         const v = on(code);
+        changed ||= e.visible !== v;
         e.visible = v;
         if (e.root) e.root.visible = v;
         if (e.slots) for (const [b, id] of e.slots) b.setVisibleAt(id, v);
       }
+      return changed;
     },
     textures(on: boolean) {
       for (const e of all.values()) if (e.root) setTextures(e.root, on);

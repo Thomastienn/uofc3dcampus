@@ -79,3 +79,17 @@ Not modelled: roof plant, the dark louvre detail inside the screen, the 6.3 m ra
 the plaza wall (u -17..3, v 26..42, [lidar] only).
 
 The dinosaur statue, the bike parking and the picnic tables on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`, `../../STR_KNA_TABLES`.
+
+## Entrances
+
+OSM entrance nodes within 1 m of the footprint (all sit on wall vertices, so the position along the wall is [inferred]).
+Built with `ak.entrance`; cameras `ent_*` in `build.py`.
+
+| Entrance | Node | Position | Look |
+|---|---|---|---|
+| Plaza, front of the SE glass vault | (32.2, 45.6) entrance=yes | [seen i] arched glass front; door bay centred [inferred] | Pair of glazed leaves with transom, recess 0.3, white jambs, opener post [inferred] |
+| W face, near the S end of the storefront | (-60.0, -13.3) entrance=yes wheelchair=limited | [inferred] 1 m along the wall | Glazed pair, transom, under the dark ribbed canopy [seen c, d] |
+| SW end | (-34.2, -58.1) entrance=yes wheelchair=yes level 0 | [inferred] | As above, opener post [inferred] |
+| W alcove | (-77.2, 16.6) entrance=yes wheelchair=yes | [inferred] | As above, opener post [inferred] |
+
+Not modelled: exits (door=double, entrance=exit), private/service/emergency nodes, nodes of the STR tunnel hut and of KNB.
