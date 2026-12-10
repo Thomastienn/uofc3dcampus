@@ -65,3 +65,24 @@ export function floorBatches(all: THREE.Mesh[]): THREE.Object3D[] {
   }
   return [...by.values()].map((parts) => new FloorBatch(parts));
 }
+
+/** Uploads buildings' floor batches to the GPU ahead of showing them, one batch per frame into a 1x1 target, so a building opened
+ *  later (a route's next one) costs no upload stall in the frame it shows. `frame()` every frame; three keeps uploaded buffers. */
+export function batchWarmer(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
+  const queue: THREE.Object3D[] = [], queued = new WeakSet<THREE.Object3D>();
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  return {
+    /** Queue a building group's batches (fill() made them). */
+    add: (group: THREE.Object3D) => group.traverse((o) => o instanceof FloorBatch && !queued.has(o) && (queued.add(o), queue.push(o))),
+    frame() {
+      const o = queue.shift();
+      if (!o) return;
+      const { visible, frustumCulled } = o, prev = renderer.getRenderTarget();
+      Object.assign(o, { visible: true, frustumCulled: false }); // the renderer uploads only what it would draw
+      renderer.setRenderTarget(target);
+      renderer.render(o, camera);
+      renderer.setRenderTarget(prev);
+      Object.assign(o, { visible, frustumCulled });
+    },
+  };
+}

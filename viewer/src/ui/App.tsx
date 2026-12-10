@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -198,17 +198,14 @@ function PlacePanel({ place, onDirections, onAdd, onBack }: { place: Spot; onDir
   );
 }
 
-/** A search pinned all at once (Show all on map): every spot listed too, nearest first, or the spots of the pin tapped. */
-function ShownPanel({ shown }: { shown: NonNullable<UIState["shown"]> }) {
-  const { q, spots, stack } = shown;
+/** A search pinned all at once (Show all on map): its pins take clicks like tags; every spot listed too, nearest first. */
+function ShownPanel({ shown: { q, spots } }: { shown: NonNullable<UIState["shown"]> }) {
   return (
     <VStack gap={2}>
-      <Header title={stack ? `${stack.length} at this pin` : `“${q}” on map`} sub={stack ? `“${q}” · bottom floor first` : `${spots.length} found · nearest first`}
-        onClose={actions.clearShown} />
-      {stack && <Button size={size} label={`All ${spots.length}`} icon={<ArrowLeft size={16} />} onClick={() => ui.set({ shown: { ...shown, stack: null } })} />}
+      <Header title={`“${q}” on map`} sub={`${spots.length} found · tap a pin, or a number to zoom in`} onClose={actions.clearShown} />
       <VStack isScrollable className="ui-results">
         <List density="compact">
-          {(stack ?? spots).map((x) => <SpotItem key={spotKey(x)} r={x} onPick={() => actions.pickRoom(x)} />)}
+          {spots.map((x) => <SpotItem key={spotKey(x)} r={x} onPick={() => actions.pickRoom(x)} />)}
         </List>
       </VStack>
     </VStack>
