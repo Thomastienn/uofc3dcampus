@@ -69,6 +69,9 @@ def _sv(x, y, heading, pitch, vfov, z=2.5):
 # 1-2 m higher, probably a different datum).
 VIEW_ONLY = {"vo_sv_se_g": _sv(29.4, -55.8, 300, 22, 60, 4.6), "vo_sv_nw2": _sv(-54.2, 37.2, 140, 18, 60, 4.9),
              "vo_sv_n2": _sv(-0.5, 64.8, 175, 18, 60, 5.2),
+             # pano K024iQmCGemxJE5BV-hqFQ (51.0777032,-114.1315345), May 2014, 1463x674; fov is vertical (checked against the drum width)
+             "vo_sv_se_h331": ak.sv_cam(12.3, -56.1, 2.5, 331, 0, 80, (768, 354)),
+             "vo_sv_se_h345": ak.sv_cam(12.3, -56.1, 2.5, 345, 0, 35, (768, 354)),
              "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 194.0), (768, 768)),
              "vo_se_high": (((70.0, -120.0, 60.0), (2.0, -10.0, 6.0), 35.0), (768, 480))}
 if os.environ.get("MSC_VIEW_ONLY"):
@@ -121,12 +124,13 @@ BAYS = [((-21.2, -35.6), (2.3, -35.6)), ((-1.9, 38.3), (-18.0, 38.3))]   # entra
 
 # F1 entrances on the piered edges: door-pair centre in (u, v), leaf count. Each sits between two piers
 # [OSM nodes: SW part of the SE face -31.0, -34.2 (level 0); NE wing N face 14.6, 38.5 (double, wheelchair=limited);
-# look [inferred]: no photo of either face].
+# look [inferred]: no photo of either face; silver frame is a guess].
 F1_DOORS = [((-27.35, -34.1), 2), ((31.4, 26.8), 2)]
 # Entrances in the curtain-wall bays beside each drum: bay index, centre along the bay wall (a -> b).
 # SE [OSM nodes -14.1/-2.9, -35.7 (level 1)], NW [OSM nodes -15.4/-4.2, 38.3 (402 Collegiate, wheelchair=yes)];
-# pairs flank the drum, between it and the half-round towers [seen SE 2022/2026 Street View: doors beside the drum;
-# leaf count and look inferred].
+# pairs flank the drum, between it and the half-round towers [seen sv 2014-05 (SE): a pair each side of the drum,
+# two leaves + sidelight, dark bronze frames, glazed transom, dark reflective glass. NW pairs: look [inferred],
+# copied from SE].
 BAY_DOORS = [(0, 7.1), (0, 18.3), (1, 13.5), (1, 2.6)]
 
 
@@ -205,8 +209,9 @@ def doors_on(a, b, doors):
 
 def entrance_pair(K, w, u, **kw):
     """Double-leaf entrance with sidelights, 3 m wide, centred at u of wall w; head 2.4, transom to SOFFIT."""
-    ak.entrance(K, w, u - 1.5, u + 1.5, doors=2, leaf=0.95, head=2.4, top=SOFFIT, glass=GLASS, frame=SILVER,
-                wall=kw.pop("wall", SILVER), stone=kw.pop("stone", CONC), **kw)
+    frame = kw.pop("frame", BRONZE)                       # dark bronze frames [seen sv 2014-05 bay doors]
+    ak.entrance(K, w, u - 1.5, u + 1.5, doors=2, leaf=0.95, head=2.4, top=SOFFIT, glass=GLASS, frame=frame,
+                wall=kw.pop("wall", frame), stone=kw.pop("stone", CONC), **kw)
 
 
 def storey_f1(K):
@@ -229,7 +234,7 @@ def storey_f1(K):
             if u1 - u0 > 1.0:
                 g.box(K, "md", BRONZE, u0, u1, 2.35, 2.42, 0, 0.05)                # transom
         for u in holes:
-            entrance_pair(K, w, u, recess=RECESS, wall=CREAM)
+            entrance_pair(K, w, u, recess=RECESS, wall=CREAM, frame=SILVER)   # look [inferred]
         for u0, u1 in ak.spaced(w.L, 0.6, 7.5, 0.8):
             w.box(K, "md", CREAM, u0, u1, Z1, SOFFIT + 0.05, -RECESS, -0.03)       # piers (top hidden in the band)
         w.quad(K, "lo", CREAM, 0, w.L, SOFFIT, Z2)
@@ -270,9 +275,9 @@ def towers_drums(K):
         ak.prism(K, cyl, 0, DRUM_TOP, GLASS)
         ak.prism(K, ring(circle(c, r + 0.15)), DRUM_TOP, DRUM_TOP + 0.75, SILVER, ROOF)   # top clear of the F3 roof
         for w in ak.walls(cyl):                                     # a mullion per facet, 5 transoms
-            w.box(K, "md", SILVER, -0.04, 0.04, 0, DRUM_TOP, 0, 0.08)
+            w.box(K, "md", BRONZE, -0.04, 0.04, 0, DRUM_TOP, 0, 0.08)
             for z in (0.05, 2.9, 5.5, 8.1, 10.7):
-                w.box(K, "md", SILVER, 0.04, w.L - 0.04, z, z + 0.08, 0, 0.06)
+                w.box(K, "md", BRONZE, 0.04, w.L - 0.04, z, z + 0.08, 0, 0.06)
         m = L(*c)
         ak.prism(K, mk.rect(m[0], m[1], 0.16, 0.16), DRUM_TOP + 0.6, DRUM_TOP + 3.6, SILVER, SILVER, tag="hi")   # mast
     for k, (a, b) in enumerate(BAYS):
@@ -280,11 +285,11 @@ def towers_drums(K):
         us = [u for j, u in BAY_DOORS if j == k]
         cuts = [0.0, *(x for u in sorted(us) for x in (u - 1.5, u + 1.5)), w.L]
         for u0, u1 in zip(cuts[::2], cuts[1::2]):
-            ak.curtain(K, w, 0, BAY_TOP, GLASS, SILVER, u0, u1, mullion=1.5, transoms=[SOFFIT, 6.6, 9.8])
+            ak.curtain(K, w, 0, BAY_TOP, GLASS, BRONZE, u0, u1, mullion=1.5, transoms=[SOFFIT, 6.6, 9.8])
         for u in us:
-            ak.curtain(K, w, SOFFIT, BAY_TOP, GLASS, SILVER, u - 1.5, u + 1.5, mullion=1.5, transoms=[6.6, 9.8])
+            ak.curtain(K, w, SOFFIT, BAY_TOP, GLASS, BRONZE, u - 1.5, u + 1.5, mullion=1.5, transoms=[6.6, 9.8])
             entrance_pair(K, w, u, recess=0.5)
-        w.box(K, "md", SILVER, 0, w.L, BAY_TOP, BAY_TOP + 0.15, -0.6, 0.12, back=True)
+        w.box(K, "md", BRONZE, 0, w.L, BAY_TOP, BAY_TOP + 0.15, -0.6, 0.12, back=True)
 
 
 def vault(half_w, half_l=15.75, c=(-9.25, 2.0), n=8):
@@ -326,8 +331,9 @@ def roofs(K):
 
 def build():
     K = ak.Kit()
-    K.tint[CREAM] = (0.95, 0.93, 0.89)
-    K.tint[CONC] = (0.93, 0.92, 0.9)
+    K.tint[CREAM] = (0.80, 0.77, 0.72)       # buff-grey precast, less yellow than before [seen sv 2014-05]
+    K.tint[CONC] = (0.88, 0.86, 0.84)        # towers: light warm grey [seen sv 2014-05]
+    K.tint[GLASS] = (0.62, 0.66, 0.72)       # dark reflective glazing [seen sv 2014-05]
     storey_f1(K)
     storey_f2(K)
     terrace(K, R3, Z3, Z4)

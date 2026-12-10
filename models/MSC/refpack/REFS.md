@@ -24,6 +24,7 @@ ground; the DSM shows the SE plaza at 1109.2-1109.3 m. With the right datum the 
 |---|---|---|---|
 | ../refs/ref1_msc_summer.jpg (Commons, public domain) | c. 2005 | SE drum, tower SE2 | committed cmp; predates the towers and drum as they are now |
 | Google Street View, UC Geospatial panoramas | May-Jul 2026 | SE (drum, towers, SW part through trees), NW (W part, drum), N corner, SW (through trees), E patio | facade layering, tower/drum heights; `refs/view_only/sv_*.jpg` |
+| Google Street View, pano K024iQmCGemxJE5BV-hqFQ (51.0777032,-114.1315345) | May 2014 | SE bays: both towers, drum, both door pairs, F1-F2 wing at left | [seen sv 2014-05] entrances, frame/glass/wall colours; `refs/view_only/sv_gpu_SE_*.jpg`, cmps `renders/view_only/cmp_vo_sv_se_h*.jpg` |
 | Google Street View, "Choose UCalgary" user panoramas | Oct 2022 | SE entrance close up | drum, curtain walls, tower tops |
 | Flickr hhs/6040430028 (all rights reserved) | 2011 | SE frontal | storey bands (view only) |
 | NRCan HRDEM 1 m DSM/DTM mosaic | 2020 | roof | every height and terrace outline |
@@ -79,19 +80,25 @@ wing and the N corner are [inferred] from it (partly seen through trees):
 
 ## Entrances (ak.entrance)
 
-OSM entrance nodes on or within 5 m of the footprint (`data/osm_paths.json`). The refs hold no eye-level
-photo of any door, so every look is [inferred] (3 m opening: two 0.95 m leaves, sidelights, transom to the
-3.4 m band, silver frame); positions are [seen] in OSM, moved at most 4 m to sit between piers or beside
-the drum. Cameras `ent_<face>`; before/after `renders/cmp_ent_SE_D_after_before.jpg` (after | before).
+OSM entrance nodes on or within 5 m of the footprint (`data/osm_paths.json`). The SE bay doors are [seen sv 2014-05]
+(3 m opening: two 0.95 m leaves, sidelight, glazed transom to the 3.4 m band, dark bronze frames, dark
+reflective glass); the other looks are [inferred] (same, silver frame on the F1 pairs); positions are [seen] in OSM, moved at most 4 m to sit between piers or beside
+the drum. Cameras `ent_<face>`; before/after `renders/cmp_ent_SE_D_before_after.jpg` (before | after this pass).
 
 | Door | OSM (grid u, v) | Model | Mark |
 |---|---|---|---|
-| SE bay, W of drum | -14.1, -35.8 (level 1) | flush-curtain bay, recess 0.5 | position [seen]; look [inferred] |
-| SE bay, E of drum | -2.9, -35.6 (level 1) | same | position [seen]; look [inferred] |
+| SE bay, W of drum | -14.1, -35.8 (level 1) | flush-curtain bay, recess 0.5, bronze frames | position [seen]; look [seen sv 2014-05] |
+| SE bay, E of drum | -2.9, -35.6 (level 1) | same | position [seen]; look [seen sv 2014-05] |
 | SE face, SW part | -31.0, -34.2 (level 0), modelled at -27.35 | recess 1.2 in the glazing plane, cream returns | position [inferred, moved 3.6 m off a pier]; look [inferred] |
-| NW bay, W of drum | -15.4, 38.2 (402 Collegiate Blvd, wheelchair=yes) | as SE bay | position [seen]; look [inferred] |
-| NW bay, E of drum | -4.2, 38.5 (same tags) | as SE bay | position [seen]; look [inferred] |
+| NW bay, W of drum | -15.4, 38.2 (402 Collegiate Blvd, wheelchair=yes) | as SE bay | position [seen]; look [inferred, copied from SE] |
+| NW bay, E of drum | -4.2, 38.5 (same tags) | as SE bay | position [seen]; look [inferred, copied from SE] |
 | NE wing N face | 31.4, 26.7 (double, wheelchair=limited) | recess 1.2, as the SE face | position [seen]; look [inferred] |
 
 Skipped: access=private (-22.0, -34.1), (50.4 service), trapdoor (-36.5, -56.8); nodes 9-25 m off the
 footprint belong to MacEwan Hall and neighbours.
+
+Colours [seen sv 2014-05, SE bays and wing]: precast is buff grey (tint 0.80, 0.77, 0.72), towers light warm
+grey, glazing dark and reflective (glass tint 0.62, 0.66, 0.72), curtain-wall/drum/door frames dark bronze (not
+silver). Wing rhythm (dark F1 glazing behind piers, deep band, ribbon window, band) matches the photo.
+Still [inferred]: raked tower tops (modelled flat; photo shows a slanted top), NW doors, F1 pairs (SE_E, NE_G),
+NW face colours; banners and signs are temporary and not modelled. Transom heights (3.4, 6.6, 9.8) not re-measured.
