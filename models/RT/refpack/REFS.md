@@ -4,7 +4,7 @@ Reeve Theatre, University of Calgary, 210 University Court NW (building 28). Com
 1981. Architect: Hugh McMillan Architect Ltd. (UCalgary facilities page). Drama department
 studio theatre: a faceted theatre drum over a one-storey brick base, with a taller brick SW wing.
 
-Marks: **[seen]** visible in a listed photo or Street View screenshot (date given). **[lidar]**
+Marks: **[seen sv <date>]** = UC Geospatial Street View (view-only, `refs/view_only/SHOTS.md`). **[seen]** visible in a listed photo or Street View screenshot (date given). **[lidar]**
 NRCan HRDEM 1 m (2020). **[sat]** Esri World Imagery z20. **[plan]** UCalgary F01-F03 plans in
 `plans/`. **[inferred]** deduced, not seen.
 
@@ -51,10 +51,13 @@ LiDAR wins.
 
 - **N (entrance)** [seen Jun 2026, partly behind trees]: buff brick, dark ribbed fascia; deep flat
   canopy x -4.5..4 with a dark ribbed fascia (carries "REEVE THEATRE" letters, not modelled) on
-  brown posts; glazed entrance front x -4..3.5 under it. No other N windows seen. The
-  cream-framed glazed doors W of the canopy in svn1 belong to the Rozsa Centre.
+  brown posts; glazed entrance front x -4..3.5 under it. No other N windows seen. Square
+  brown posts, flat ribbed fascia, brown rail across the glazing at about 1 m [seen sv Jun 2026 sv_N_main,
+  sv_N_storefront]. Leaf count, transom, recess: trees hide the doors [inferred]. The cream-framed gridded
+  double door W of the canopy (OSM -14.9,22.9; transom/side lights, step, no canopy) [seen sv Jun 2026
+  sv_N_west] sits on the Rozsa side of the brick pier: left to RC.
 - **NE wall** [seen Jul 2026]: brick on the S 55 % (washrooms [plan]), glazed corridor wall with
-  black mullions and a transom on the N 45 %, dark fascia from 2.7 m.
+  dark bronze mullions, panes 1.6 m, rails at 1.0 and 2.3 m [seen sv May 2026 sv_E_NE] on the N 45 %, dark fascia from 2.7 m.
 - **Link** [seen Jul 2026, CHE]: glazed corridor, dark ribbed fascia; RT models its half only,
   no wall on the cut (CHE's half starts 5 cm past it).
 - **SE wall, E wall, SE wing S wall** [seen SE/S Jul 2026; E wall behind trees, inferred]: brick
@@ -78,7 +81,7 @@ LiDAR wins.
 | Drum hatches: curb, overhanging lid, big ones in 3 panels; brown wing unit in 3 panels | hi | [sat]; lid overhang [inferred] |
 
 Not modelled: the "REEVE THEATRE" letters (signage), red fire connections, a small sign, a
-possible mid rail in the corridor glass (reads as a reflection; CHE's link half has none).
+mid rail in CHE's link half of the corridor glass (RT's NE wall has it, seen).
 
 ## Known gaps
 
@@ -99,6 +102,8 @@ lo: glass and mullions onto ribbed_dark, cedar and silver onto brick, gravel ont
 |---|---|---|---|
 | Main, N front | N wall u 3.3-11.0 (model x 3.5 to -4.0), under the cedar-post canopy; no OSM node within 30 m | black-framed storefront, 4 leaves of 0.95 m with sidelights, transom, recessed 0.3 m, concrete threshold | position [seen svn1/svn2/UC hero]; leaf count, recess [inferred] |
 
-Not modelled: OSM entrance nodes (-14.9, 22.9) (NW corner, belongs to the Rozsa Centre party wall, RC models it) and
-(21.1, 27.8), (25.0, 22.0) (ends of the glazed CHE link, CHE's half). The glazed NE corridor has no seen door.
-Cameras: `ent_N` (before/after `renders/ent_N_before_after.jpg`, old punched glass | `ak.entrance`).
+| NE corridor | NE glazed wall u 10.9-13.2 (OSM (21.1,27.8)/(25.0,22.0) are link ends; exact node unknown) | flush double glazed door, 2 leaves of 0.95 m, dark bronze frame, transom at 2.2-2.7 m, no canopy or steps | look [seen sv May 2026 sv_E_door_zoom, sv_E_NE]; position along the wall [inferred] |
+
+Not modelled: OSM entrance nodes (-14.9, 22.9) (Rozsa side, see N face; RC models it) and
+(21.1, 27.8), (25.0, 22.0) (link ends, CHE's half). The NE glazed corridor door is modelled (above).
+Cameras: `ent_NE` (E lawn), `ent_N`; view-only `vo_svn_main`, `vo_sve_door` (renders/view_only/, cmp_N_main.jpg, never committed) (before/after `renders/ent_N_before_after.jpg`, old punched glass | `ak.entrance`).
