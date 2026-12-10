@@ -4,43 +4,55 @@
     50.8685111,
     -114.291361
   ],
-  "height_m": 6.85,
-  "triangles": 543,
-  "bytes": 15036,
-  "bytes_with_texture": 175168,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 6.04,
+  "triangles": 983,
+  "bytes": 28984,
+  "bytes_with_texture": 44128,
+  "draw_calls": 8,
+  "materials": [
+    "cf_cedar",
+    "cf_glass_dark",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_black",
+    "cf_ribbed_silver",
+    "cf_roof_grey",
+    "cf_trim_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/171846800",
   "lods": {
     "md": {
       "file": "RAOIC_md.glb",
-      "triangles": 543,
-      "bytes": 15044,
-      "bytes_with_texture": 175176,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 635,
+      "bytes": 24172,
+      "bytes_with_texture": 39316,
+      "draw_calls": 8,
+      "materials": [
+        "cf_cedar",
+        "cf_glass_dark",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_ribbed_silver",
+        "cf_roof_grey",
+        "cf_trim_white"
+      ]
     },
     "lo": {
       "file": "RAOIC_lo.glb",
-      "triangles": 543,
-      "bytes": 15044,
-      "bytes_with_texture": 175176,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 373,
+      "bytes": 12432,
+      "bytes_with_texture": 24346,
+      "draw_calls": 3,
+      "materials": [
+        "cf_cedar",
+        "cf_ribbed_silver",
+        "cf_roof_grey"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/171846800",
   "name": "Rothney Astrophysical Observatory Interpretive Centre",
-  "notes": "Rothney Astrophysical Observatory, Priddis. Includes the neighbouring telescope dome, its sheds and the roll-off shed. East face openings and heights are approximate or inferred. No concrete pads or fence."
+  "notes": "Rothney Astrophysical Observatory, Priddis. Includes the neighbouring telescope dome, its sheds and the roll-off shed. East face openings are inferred. No concrete pads or fence."
 }
