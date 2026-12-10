@@ -12,6 +12,7 @@ build (git history, models/CD/build.py before the remodel) are marked [old].
   Imagery z20 (roof, stair penthouses, skylight, canopy position) [old]; LiDAR (heights).
 - Footprint: OSM way/25619413, 142 vertices, centroid 51.0760013, -114.1374598. Terrain: data/terrain.json
   (NRCan HRDEM, OGL-Canada) [old].
+- Eye-level (view-only, not committed): Street View [sv] Jun 2026 main entrance, Aug 2026 chamfer/S end/W face; notes in refs/view_only/SHOTS.md (main checkout).
 - Overpass blocked: no OSM node ids; doors cited by osm_paths.json position (osm_doors.py).
 
 ## Massing (z = 0 = main entrance floor = datum + 0.4 m)
@@ -28,20 +29,21 @@ build (git history, models/CD/build.py before the remodel) are marked [old].
 ## Facades
 | Face | Content |
 |---|---|
-| South front | buff brick, white-framed punched windows, glazed bay stacks with white slab edges and a sunshade, grey-green stair grid over a slab canopy [seen ref1]. Old colours: buff brick, blue window heads, sage grid panels (heads not modelled) [old] |
-| East wing east face | same kit [seen ref2, partly] |
-| All other faces | bay stack on each ~8.5-10.5 m wall, 1.3 m windows every ~3.3 m elsewhere, none on walls under 2.9 m [inferred] |
+| South front | buff brick, white-framed punched windows with dark-teal heads and white sills, glazed bay stacks with grey-white sloped louvre awnings at storey lines, grey-green stair grid over a slab canopy [seen ref1, seen sv 2026-06/08 sv_main, sv_s_a, sv_w_c, sv_chamfer] |
+| East wing east face | same kit [seen ref2, seen sv 2026-08 sv_chamfer] |
+| All other faces | bay stack on each ~8.5-10.5 m wall, 1.3 m windows every ~3.3 m elsewhere, none on walls under 2.9 m [inferred from plan; kit and colours seen sv_s_a, sv_w_c: windows ~1.2 m wide, 1 per ~2.2-3.3 m, not measured] |
 | Roof | gravel, white coping, two stair penthouses, skylight, vents [seen aerial + ref1] |
 
 ## Entrances (OSM nodes by position, ids unknown)
 | Entrance | Position | Look |
 |---|---|---|
-| Main, S | node entrance=main at (-6.0, -4.5), edge 39 u 3.5 [osm]; hole u 1.6..4.9 | double glass doors in a green-glazed vestibule, transom, silver storefront, grey slab canopy 2.8 m out at 3.4 m with one column, push-button post [seen ref1: canopy, glazing, doors; canopy depth, column, opener inferred]. Old build had a 7 m deep canopy deck and projecting vestibule from Esri imagery; not reproduced (ref1 shows a shallower slab) [old] |
-| NE chamfer | node entrance=main at (39.0, 0.1), edge 77 u 0 [osm]; hole u 0.2..2.4 | recessed double glass door, short canopy [inferred] |
-| N | node entrance=yes at (44.8, 36.7), edge 95 u 1.9 [osm]; hole u 0.8..3.0 | same [inferred] |
+| Main, S | node entrance=main at (-6.0, -4.5), edge 39 u 3.5 [osm]; hole u 1.2..4.9 | two pairs of glass double doors (4 leaves), pale silver frames, no transom, flush landing, white panel walls each side, grey slab canopy with white-grey fascia and grey soffit [seen sv 2026-06 sv_main; render check renders/view_only/cmp_sv_main.jpg]. Canopy column at the E end [seen commons ref1_cd_s.jpg]. Fixed panel between the pairs is only a 0.1 m mullion (archkit has no wider `mid`); canopy W-corner wrap, depth 2.8 m, opener post [inferred] |
+| NE chamfer | node entrance=main at (39.0, 0.1), edge 77 u 0 [osm]; hole u 0.2..2.4 | recessed double glass door, white soffit, no canopy, flush [seen sv 2026-08 sv_chamfer] |
+| N | node entrance=yes at (44.8, 36.7), edge 95 u 1.9 [osm]; hole u 0.8..3.0 | recessed double door, short canopy [inferred: no photo or pano coverage] |
 | not modelled | service node (51.2, 52.7), 13 m off the footprint, access=private; main node (11.2, -52.8), 26 m off, access=private | belong to other buildings |
 
 ## Known gaps
 - Not geo-checked in the viewer; ground floor datum from LiDAR ground (S side +0.5 m, others +0.1..0.4 m); terrain steps ignored.
-- No eye-level view-only refs saved; facade colour is a shade more orange than ref1.
+- Still [inferred]: N door, facade pattern on faces no photo shows, vents, roof, canopy depth, opener post. Mapillary, Flickr, ucalgary.ca not tried.
+- Facade colour is a shade more orange than ref1.
 - ref1 camera is hand-placed (no clear corners).
