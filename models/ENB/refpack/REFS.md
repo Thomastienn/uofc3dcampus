@@ -60,7 +60,7 @@ beyond its N end. The 2016 UCalgary photo the old pack used for the N face is no
 ## Entrances
 
 OSM nodes within 30 m (data/osm_paths.json): (15.3, 1.4) entrance=yes, access=permissive (E face, ~3 m N of the
-double door); (-1.7, 21.3) entrance=yes lies on the plaza N of the block, in front of ENC's CNRL entrance, not ENB.
+double door); (-1.7, 21.3) entrance=yes is ENC's E entrance (same node as ENC (20.2, 0.8)), not ENB.
 Emergency nodes (39, -44), (24, -33), (37, -44) are far S/E, not ENB.
 
 | Entrance (camera `ent_E`) | Position | Look | Mark |

@@ -61,3 +61,13 @@ committable cmp exists; view-only cmps are in `renders/view_only/`.
   re-cladding; LiDAR and 2026 photos replace it.
 - Storey lines on the curtain wall are evenly split [inferred]; the photo shows ~5 rows from grade.
 - Pano camera heights read ~1-2 m low against the photos (Street View altitude uncertainty).
+
+## Entrances
+
+OSM nodes within 30 m (data/osm_paths.json): (20.2, 0.8) entrance=yes, access=permissive, on the glass cube's E face.
+(37.1, -19.1) is ENB's E door node. Emergency node (46, -53) is far SE. No other OSM entrance on ENC; other doors
+(N plaza, B1 hall, dock) have no refs in the worktree and are not modelled.
+
+| Entrance (camera `ent_E`) | Position | Look | Mark |
+|---|---|---|---|
+| E cube face, u 1.4..5.4 (y -1.1..2.9), floor -4.1 | OSM node + [seen SV E] doors in the cube's E face | 4 leaves 0.9 m, sidelights, transom, dark frames, 0.3 m recess, no steps | position [seen]; leaf count, frame, recess [inferred] |
