@@ -9,6 +9,7 @@ about 0.3 m above the LiDAR datum (10th percentile of ground outside the walls, 
 - Footprint: OSM way/25619421 (4 levels, 13 m) [osm]. Entrance nodes via `osm_doors.py` (osm_paths.json; Overpass not queried, no node ids).
 - LiDAR: `refs/view_only/lidar_heights.txt` (gitignored). Roof levels 8.7 m (210 m2), 10.3 m (126 m2), 13.1 m (168 m2); ground E +0.2, N +0.5, NE +0.8, rest +0.1..0.2.
 - ref1: KartaView photo 25982857 (2017-04-10, heading 231, CC BY-SA 4.0), `refs/ref1_ol_e.jpg`: east side with the porch.
+- Street View, Aug 2026, UC Geospatial (view-only, `refs/view_only/SHOTS.md`, gitignored): E1 x3, E3 x1, north block x3. Tag `[seen sv Aug 2026]`.
 - Viewed only, not stored: UCalgary residence page hero photo; KartaView 30415002; Esri World Imagery z20 (roof ridges, entrance corner).
 
 ## Massing
@@ -28,15 +29,15 @@ about 0.3 m above the LiDAR datum (10th percentile of ground outside the walls, 
 | East side by the porch | brick ground floor, tan stucco, cream three-sided bays under gablets (3.5 m wide, 0.95 m out), gabled porch on round columns [seen ref1] |
 | Bays and windows elsewhere | bays forced at wall midpoints (15.3, 6.05), (20.55, -3.25) [seen]; other walls ~7.5 m sections, a bay on wide ones alternating, windows 1.4 x 1.35 every ~2.9 m [inferred, generated from wall length] |
 | Roof | brown, low pitch, hipped ends [seen aerial] |
-| Colours | brick red-brown, stucco tan, cream bays, brown roofing, dark fascia [seen ref1] |
+| Colours | brick tan-brown (tint lightened, was too red), stucco beige-tan, cream bays, brown roofing, dark fascia [seen ref1, seen sv Aug 2026]; upper-floor windows have cream surrounds and grey/dark frames, north block ground floor has a ribbon window [seen sv, north block rhythm not rebuilt] |
 | Not modelled | name sign in ref1 |
 
 ## Entrances (osm_doors.py positions)
 | Id | Position | Look |
 |---|---|---|
-| E1 east porch (13.1, 12.7), mid of the wall (15.21,9.12)-(11.01,16.34) | no OSM node; position [seen ref1, aerial] | 4.6 m wide, 5 m deep gabled porch, two round columns, cream arched front with dark arch, glazed double door in a dark frame [seen ref1]; leaf width, transom [inferred] |
-| E2 (9.0, 20.0), edge 30 u 3.6 | OSM entrance=yes [osm]; moved 0.6 m along the wall [inferred] | in the alcove between the middle wing and the north block; single door, 0.4 m recess, small canopy [inferred] |
-| E3 (-26.0, -19.2), edge 78 u 2.1 | OSM entrance=yes [osm] | west end of the SW wing; single door, small canopy [inferred] |
+| E1 east porch (13.1, 12.7), mid of the wall (15.21,9.12)-(11.01,16.34) | no OSM node; position [seen ref1, aerial] | 4.6 m wide, 5 m deep gabled porch, two round columns, cream arched front, brown shingle roof, dark fascia (canopy now dark), glazed double door in dark frames, no steps or ramp, bollard beside the path (position approx) [seen sv Aug 2026]; leaf width, transom [inferred, dark interior] |
+| E2 (9.0, 20.0), edge 30 u 3.6 | OSM entrance=yes [osm]; moved 0.6 m along the wall [inferred] | in the alcove between the middle wing and the north block; single door, 0.4 m recess, small canopy [inferred]; NOT visible in any Street View pano, unconfirmed |
+| E3 (-26.0, -19.2), edge 78 u 2.1 | OSM entrance=yes [osm] | west end of the SW wing; single door, 0.5 m recess (deeper), small brown canopy [seen sv Aug 2026, tree-covered]; leaf colour [inferred] |
 | (23.5, 62.1) | OSM entrance, access=private, 19 m off the footprint | not modelled |
 
 ## Gaps
