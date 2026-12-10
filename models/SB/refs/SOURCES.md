@@ -6,7 +6,7 @@
 |---|---|---|---|
 | ref1_daderot.jpg | https://commons.wikimedia.org/wiki/File:Science_B_-_University_of_Calgary_-_DSC00133.JPG | Daderot | CC0 1.0 (public domain dedication) |
 
-Downscaled to 768 px on the long side. No other free-licence exterior photo of Science B was
+Downscaled to 768 px on the long side (original 1920x1280, kept view-only in refs/view_only/ for detail). No other free-licence exterior photo of Science B was
 found (Commons search and categories, Jgcab uploads, Flickr CC search; second pass: Commons
 "Category:University of Calgary" and "Category:Buildings of the University of Calgary", 16 thumbnails
 checked, none shows SB).
