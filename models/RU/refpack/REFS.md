@@ -26,7 +26,9 @@ old viewer ground along the ring -0.23..+0.06 m, walls down to -0.53 (new feet a
 | 7 window rows over a half-sunk basement row (1.65 m), 2.75 m storeys | [seen] KA ref1, vo_ucal_ka_exterior; [lidar] total height |
 | Pier-and-spandrel precast, one wide window per bay (OSM length / 3.75 m), piers 0.45 m | [seen] KA photos; bay count [inferred] |
 | Tan precast colour, grey basement band | [seen] KA vo_ucal_ka_exterior (RU colour [inferred]) |
-| Red / dark / teal panel strip on junction faces and wing ends | [inferred, unverified]: seen on KA only; no recent RU exterior photo found |
+| Red/blue panel strip over the NE door and junction corners | [seen sv 2026-06 sv_NE, sv_face_NE_wing] (colours approximate: model teal/red/dark); other junction [inferred]. Removed from wing ends (blank walls seen sv_E, sv_exit) and over the W door (none seen) |
+| Bowed spandrels | [seen sv 2026-06 sv_W_wide, sv_face_*]; modelled as a 7 cm proud slab, not a curve |
+| Wall colour cream/tan precast, ribbon windows dark, basement windows | [seen sv 2026-06] matches the model; window rhythm (pier about 2.4 m in photo vs bay 3.75 m model) not measured |
 | Hex centre louvres (3 per face near the top) | [seen] KA; [inferred] on RU |
 | Roof: gravel, 0.3 m parapet, penthouse with gravel roof | [inferred] |
 | Short jogs of the ring (< 2.8 m) | plain wall |
@@ -35,17 +37,19 @@ old viewer ground along the ring -0.23..+0.06 m, walls down to -0.53 (new feet a
 
 | Door | Position | Look |
 |---|---|---|
-| W junction (7,13), entrance=yes (-10.4, 2.1), main | [OSM] centred on the chord | [inferred] from KA ref1: glazed double door (2 x 0.95 m), 0.4 m recess, bronze frames, flat concrete canopy 1.6 m out at 2.95 m, strip above. Old build had the door here too |
-| NE junction (34,0), entrance=yes (5.3, 6.4), courtyard | [OSM] centred on the chord | same as W [inferred] |
-| SW wing end jog (18,19), entrance=exit (-21.8, -27.0) | [OSM] (snaps to vertex 18) | single leaf 0.75 m, dark solid door, [inferred] |
+| W junction (7,13), entrance=yes (-10.4, 2.1), main | [OSM] centred on the chord | [seen sv 2026-06 sv_W, sv_W_close, sv_W_wide]: dark brown leaf pair, glazed upper part, lighter transom, dark frame, 0.4 m recess, 2 grey concrete steps (rise about 0.4 m total, estimate), thin flat canopy (fascia 0.2) about 3 piers wide, brick-infill side windows, low dark rubble wall right of the steps, no strip/panels above. Leaf glazing is 1/3 of the leaf in the photo; model glazes the whole leaf dark [approximation] |
+| NE junction (34,0), entrance=yes (5.3, 6.4), courtyard | [OSM] centred on the chord | [seen sv 2026-06 sv_NE, sv_NE_close]: dark leaves in a recess, flush path, no steps, no canopy, red panels above. Leaf count 2 and glazing [inferred] (tree hides it). Under-overhang recess not modelled |
+| SW wing end jog (18,19), entrance=exit (-21.8, -27.0) | [OSM] (snaps to vertex 18) | [inferred] single leaf 0.75 m, dark solid door; spruce hides it in sv_exit, sv_exit_wide (end wall seen blank tan panels) |
 
 Cameras: ent_W, ent_NE, ent_exit (renders/). Before/after of ent_W: renders/cmp_ent_W_before_after.jpg.
 
 ## Sources
 ref1_qyd_aerial.jpg (CC BY 2.5, distant winter aerial, 270 px crop): massing only. View only (not committed):
 Esri World Imagery (vo_esri_sat.jpg), UCalgary KA exterior photo (vo_ucal_ka_exterior.jpg), lidar.npz|txt|png.
-No camera fitted: no free eye-level photo of RU exists. A web search for Rundle exterior photos found none.
+View-only Street View (UC Geospatial, Jun 2026; renders/view_only/, not committed): sv_W (and _close, _wide), sv_NE (_close), sv_E, sv_exit (_wide), sv_face_SW/NE/NW_wing. VIEWS sv_W, sv_W_close in build.py; MK_CAMS=sv_W. No free (Commons) photo exists; Mapillary/Flickr/ucalgary.ca not tried. A web search for Rundle exterior photos found none.
 
 ## Known gaps
 Real RU entrance look, panel strips and roof plant unverified. UCalgary Digital Collections
 (digitalcollections.ucalgary.ca) has aerials of Rundle and Kananaskis Halls, not checked in detail.
+
+Still [inferred]: SW exit door look (tree hides it), NE door leaf count/glazing, E/S faces (no pano), roof/penthouse, hex louvres, the second junction's panel strip, S/E wing window rhythm.
