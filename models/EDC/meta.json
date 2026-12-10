@@ -5,43 +5,43 @@
     -114.1265308
   ],
   "height_m": 16.4,
-  "triangles": 3786,
-  "bytes": 65776,
-  "bytes_with_texture": 128530,
+  "triangles": 4180,
+  "bytes": 78364,
+  "bytes_with_texture": 246160,
   "draw_calls": 8,
   "materials": [
-    "cf_concrete_grey",
+    "cf_brick_brown",
     "cf_glass_clear",
     "cf_glass_dark",
     "cf_mullion_black",
     "cf_mullion_silver",
     "cf_precast_cream",
     "cf_roof_gravel",
-    "cf_trim_white"
+    "cf_sandstone"
   ],
   "lods": {
     "md": {
       "file": "EDC_md.glb",
-      "triangles": 3554,
-      "bytes": 62352,
-      "bytes_with_texture": 125106,
+      "triangles": 3088,
+      "bytes": 63624,
+      "bytes_with_texture": 231420,
       "draw_calls": 8,
       "materials": [
-        "cf_concrete_grey",
+        "cf_brick_brown",
         "cf_glass_clear",
         "cf_glass_dark",
         "cf_mullion_black",
         "cf_mullion_silver",
         "cf_precast_cream",
         "cf_roof_gravel",
-        "cf_trim_white"
+        "cf_sandstone"
       ]
     },
     "lo": {
       "file": "EDC_lo.glb",
-      "triangles": 124,
-      "bytes": 7280,
-      "bytes_with_texture": 59738,
+      "triangles": 254,
+      "bytes": 10276,
+      "bytes_with_texture": 62734,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
@@ -55,5 +55,5 @@
   "osm": "way/4973050",
   "name": "Education Classroom Block",
   "storeys": 3,
-  "notes": "LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link"
+  "notes": "LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link (OSM door, brass) + 2 on its SE side, SE alcove door, SE service door"
 }

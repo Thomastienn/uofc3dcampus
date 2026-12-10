@@ -20,12 +20,12 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
-VIEWS = {}
-LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_trim_white": "cf_precast_cream",
+LO_MERGE = {"cf_brick_brown": "cf_glass_dark", "cf_sandstone": "cf_precast_cream",
             "cf_mullion_black": "cf_glass_dark", "cf_mullion_silver": "cf_glass_dark", "cf_glass_clear": "cf_glass_dark"}   # lo tier: 3 materials
 
-CREAM, CONC, GLASS, MULL, TRIM, GRAVEL = ("cf_precast_cream", "cf_concrete_grey", "cf_glass_dark",
-                                                  "cf_mullion_black", "cf_trim_white", "cf_roof_gravel")
+CREAM, BRICK, GLASS, MULL, GRAVEL, STONE = ("cf_precast_cream", "cf_brick_brown", "cf_glass_dark",
+                                            "cf_mullion_black", "cf_roof_gravel", "cf_sandstone")
+BRASS = ("cf_mullion_silver", (0.85, 0.62, 0.25))   # brass-tone door frames [seen sv 2026-07 sv_N]
 
 # Education Classroom Block: 3 storeys above grade on a recessed, colonnaded ground floor; cream
 # precast upper box; one mechanical penthouse.
@@ -39,12 +39,12 @@ HEIGHT = ZP
 # of the roof box seen there, so the ring is recentred on (4.6, -31.6) (roof-box centre (4.4, -29.3)).
 PH_CENTRE = (4.6, -31.6)
 FIN = 3.0                        # precast pilaster spacing on the upper box [seen] vo drone + flickr
-LINK_D = 4.0                     # ground-floor link to the Education Tower, depth out of the NE face [inferred]
+LINK_D = 8.0                     # link to the Education Tower, depth out of the NE face: outer face at the sv_N door (OSM (10.8, 22.3)) [seen sv 2026-07 sv_N] +-2 m
 LINK_H = Z1 - 0.3                # link roof [inferred]
 DOOR_SW = (-30.7, -6.6)          # OSM entrance, door=hinged, wheelchair=yes, level 0 [osm]
-DOOR_LINK = (10.5, 11.6)         # OSM entrance, door=double, wheelchair=limited, level 0 [osm]
-# Two more OSM doors, (10.8, 22.3) and (20.0, 16.8), stand 8 and 14 m off the footprint in the
-# Education Tower yard: EDT doors, not modelled here.
+DOOR_LINK = (10.8, 22.3)         # OSM entrance, door=double, wheelchair=yes, level 0 [osm]; brass link door of sv_N [seen sv 2026-07]
+# OSM (10.5, 11.6) (on the EDC face, inside the link) and (20.0, 16.8) (EDT yard) are not modelled
+# separately; the SE side of the link has two door sets instead [seen sv 2026-07 sv_link_E].
 
 
 def ring_of(level):
@@ -78,9 +78,13 @@ def geom():
 
 UP, G, PH, UW, LINK = geom()
 LW = ak.walls(LINK)[1]                                   # outer (NE) face of the link
-LU = uo(LW, DOOR_LINK)[0]
+LU = min(uo(LW, DOOR_LINK)[0], LW.L - 1.6)
 SW_G, SW_U = locate(ak.walls(G), DOOR_SW)
 SW_N = (-0.867, -0.497)
+SE_G = ak.walls(G)[9]            # 4.8 m alcove in the SE face: glazed double door [seen sv 2026-07 sv_SEface], pos +-4 m
+SV_G = ak.walls(G)[11]           # SE face east of the alcove: ramp + dark service door [seen sv 2026-07 sv_SEface]
+SV = (3.6, 38.0, 2.5)            # Street View pano of sv_N [seen]
+VIEWS = {"sv_N": ak.sv_cam(*SV, 155, 0, 80, (768, 346))}
 
 CAMERAS = {}
 # ref1 (Qyd aerial crop, 750 x 550): roof corners W, S, E (parapet top), soffit S, E, penthouse
@@ -93,33 +97,97 @@ CAMERAS["ref1_aerial_qyd"] = (mk.fit_camera(
 # eye-level views of the two entrances: SW (main), 12 m out along the face normal; link, 11 m out
 CAMERAS["ent_sw"] = (((DOOR_SW[0] + SW_N[0] * 12, DOOR_SW[1] + SW_N[1] * 12, 1.7),
                       (DOOR_SW[0], DOOR_SW[1], 1.6), 28.0), (1024, 640))
-CAMERAS["ent_link"] = ((LW.p(LU + 3, 11, 1.7), LW.p(LU, 0, 1.6), 24.0), (1024, 640))
+CAMERAS["ent_se"] = ((SE_G.p(SE_G.L / 2 + 1, 11, 1.7), SE_G.p(SE_G.L / 2, 0, 1.6), 24.0), (1024, 640))
+CAMERAS["ent_link"] =((LW.p(LU + 3, 11, 1.7), LW.p(LU, 0, 1.6), 24.0), (1024, 640))
 
 
 # -------------------------------------------------------------------- BUILD ----
-def storefront(K, w, u, width, top, h):
-    """Curtain wall of w from z 0 to h with an entrance (hole `width` wide at u, opening to `top`)."""
+def ground(K, w, hole=None, mat=BRICK):
+    """Dark-brown solid ground storey with narrow slit windows [seen sv 2026-07 sv_SEface, sv_Eface];
+    hole=(a, b, top) left empty for an entrance."""
+    n = max(1, round(w.L / FIN))
+    sl = [((k + 0.5) * w.L / n - 0.25, (k + 0.5) * w.L / n + 0.25, 1.0, Z1 - 0.9) for k in range(n)] if w.L > 4 else []
+    if not hole:
+        return ak.punched(K, w, 0, Z1, mat, sl, GLASS, depth=0.2)
+    a, b, top = hole
+    ak.punched(K, w, 0, Z1, mat, [o for o in sl if o[1] < a], GLASS, depth=0.2, u0=0, u1=a)
+    ak.punched(K, w, 0, Z1, mat, [o for o in sl if o[0] > b], GLASS, depth=0.2, u0=b, u1=w.L)
+    w.quad(K, "md", mat, a, b, top, Z1)
+    w.quad(K, "lo_only", mat, a, b, top, Z1)
+
+
+def storefront(K, w, u, width, top):
+    """Main SW entrance (look [inferred]): hole `width` wide at u in the dark ground storey."""
     a, b = u - width / 2, u + width / 2
-    ak.curtain(K, w, 0, h, GLASS, MULL, u0=0, u1=a, mullion=1.8)
-    ak.curtain(K, w, 0, h, GLASS, MULL, u0=b, u1=w.L, mullion=1.8)
-    ak.curtain(K, w, top, h, GLASS, MULL, u0=a, u1=b, mullion=1.8)
+    ground(K, w, (a, b, top))
     ak.entrance(K, w, a, b, z=0.0, doors=2, leaf=0.95, head=2.4, top=top, recess=0.3, glass="cf_glass_clear",
-                frame="cf_mullion_silver", wall=CONC, stone=CONC)
+                frame="cf_mullion_silver", wall=BRICK, stone=STONE)
+
+
+def link_face(K, w, u, wide):
+    """Link outer face: brass double door, dark fixed glass above, brick-tile piers, thin flat canopy,
+    low black-framed glazing beside [seen sv 2026-07 sv_N]."""
+    a, b = u - 1.2, u + 1.2
+    for p0, p1 in ((a - 2.5, a), (b, b + 2.5)):                      # tile piers 2.5 m wide
+        w.quad(K, "lo", BRICK, max(p0, 0), min(p1, w.L), 0, LINK_H)
+    ak.curtain(K, w, 0, 2.6, GLASS, MULL, u0=0, u1=max(a - 2.5, 0), mullion=1.8)
+    ak.curtain(K, w, 0, 2.6, GLASS, MULL, u0=min(b + 2.5, w.L), u1=w.L, mullion=1.8)
+    for u0, u1 in ((0, max(a - 2.5, 0)), (min(b + 2.5, w.L), w.L)):
+        if u1 > u0:
+            w.quad(K, "lo", BRICK, u0, u1, 2.6, LINK_H)
+    w.quad(K, "lo", BRICK, a, b, 3.0, LINK_H)
+    ak.entrance(K, w, a, b, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.3, glass="cf_glass_clear",
+                frame=BRASS, wall=BRICK, stone=STONE, transom=(0.25, 0.25, 0.3),
+                canopy=dict(out=1.2, z=3.3, thick=0.12, u=(a - 0.6, b + 0.6), mat=CREAM))
+
+
+def link_side(K, w):
+    """SE side of the link: two glass door sets flanking a wood-slat screen [seen sv 2026-07 sv_link_E]."""
+    L = w.L
+    d0, d1 = 0.35, L - 0.35 - 1.2
+    for d in (d0, d1):
+        ak.curtain(K, w, 3.0, LINK_H, GLASS, MULL, u0=d, u1=d + 1.2, mullion=1.8)
+    w.quad(K, "lo", BRICK, 0, d0, 0, LINK_H)
+    w.quad(K, "lo", BRICK, d1 + 1.2, L, 0, LINK_H)
+    with K.tinted((0.6, 0.4, 0.2)):                                     # wood slats (tinted cream) between the doors
+        w.quad(K, "lo", CREAM, d0 + 1.2, d1, 0, LINK_H)
+    for d in (d0, d1):
+        ak.entrance(K, w, d, d + 1.2, z=0.0, doors=1, leaf=0.9, head=2.4, top=3.0, recess=0.3,
+                    glass="cf_glass_clear", frame=MULL, wall=BRICK, stone=STONE)
 
 
 def build():
     K = ak.Kit()
-    K.tint[CREAM] = (0.93, 0.92, 0.88)
-    # ground floor: dark glazing on the F01 outline [plan]; main (SW) entrance in its colonnaded recess
+    K.tint[CREAM] = (0.86, 0.82, 0.72)        # tan/beige precast [seen sv 2026-07 sv_SEface, sv_N]
+    K.tint[BRICK] = (0.55, 0.5, 0.45)         # dark recessed ground storey [seen sv 2026-07 sv_Eface]
+    # ground floor: dark solid recess on the F01 outline [plan][seen sv sv_Eface, sv_SEface]
     for w in ak.walls(G):
         if w.L < 0.8:
-            w.quad(K, "lo", GLASS, 0, w.L, 0, Z1)
-        elif w is SW_G:
-            storefront(K, w, SW_U, 3.2, 3.9, Z1)
+            w.quad(K, "lo", BRICK, 0, w.L, 0, Z1)
+        elif w.a == SW_G.a:
+            storefront(K, w, SW_U, 3.2, 3.9)           # main entrance, look [inferred] (trees block sv_SW)
+        elif w.a == SE_G.a:
+            u = w.L / 2                                # glazed double door, silver frames, side lights [seen sv sv_SEface]
+            ground(K, w, (u - 1.3, u + 1.3, 3.0))
+            ak.entrance(K, w, u - 1.3, u + 1.3, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.3,
+                        glass="cf_glass_clear", frame="cf_mullion_silver", wall=BRICK, stone=STONE)
+        elif w.a == SV_G.a:
+            # ramp with dark rail beside a dark service door [seen sv sv_SEface], position [inferred] +-3 m
+            ground(K, w, (6.0, 7.4, 2.4))
+            ak.entrance(K, w, 6.0, 7.4, z=0.0, doors=1, leaf=1.0, head=2.3, top=2.4, recess=0.3,
+                        glass=MULL, frame=MULL, wall=BRICK, stone=STONE)
+            K.face("md", STONE, [w.p(1.2, 0, 0.45), w.p(1.2, 1.5, 0.45), w.p(5.4, 1.5, 0.0), w.p(5.4, 0, 0.0)], (0, 0, 1))
+            K.face("md", STONE, [w.p(1.2, 1.5, 0.45), w.p(1.2, 1.5, -0.3), w.p(5.4, 1.5, -0.3), w.p(5.4, 1.5, 0.0)], (*w.n, 0))
+            ak.rod(K, "hi", MULL, w.p(1.2, 1.4, 1.35), w.p(5.4, 1.4, 0.9), 0.03)
+            for uu in (1.2, 3.3, 5.4):
+                h = 0.45 * (1 - (uu - 1.2) / 4.2)
+                ak.rod(K, "hi", MULL, w.p(uu, 1.4, h - 0.1), w.p(uu, 1.4, h + 0.9), 0.03)
+            # fieldstone retaining wall in front [seen sv sv_SEface], position [inferred]
+            w.box(K, "md", STONE, 8.0, w.L - 0.5, 0, 1.0, 6.0, 6.8)
         else:
-            ak.curtain(K, w, 0, Z1, GLASS, MULL, mullion=1.8)
+            ground(K, w)
     # upper box: cream precast, soffit, parapet, gravel roof
-    K.poly("lo", CONC, UP, Z1, up=False)
+    K.poly("lo", BRICK, UP, Z1, up=False)
     for w in UW:
         n = round(w.L / FIN)
         step = w.L / n
@@ -128,21 +196,26 @@ def build():
             slots = [((k + j + 0.5) * step - 0.3, (k + j + 0.5) * step + 0.3, Z1 + 0.6, ZR - 0.6)
                      for k in range(2, n - 2, 6) for j in range(4)]
             ak.punched(K, w, Z1, TOP, CREAM, slots, GLASS, depth=0.2)
+        elif w.n[0] > 0.2 and w.n[1] < -0.5:
+            # SE face: groups of 3 narrow slit windows in the fin bays, 3 m bays [seen sv 2026-07 sv_SEface]
+            slots = [((k + j + 0.5) * step - 0.2, (k + j + 0.5) * step + 0.2, Z1 + 0.8, ZR - 0.8)
+                     for k in range(1, n - 2, 5) for j in range(3)]
+            ak.punched(K, w, Z1, TOP, CREAM, slots, GLASS, depth=0.2)
         else:
             w.quad(K, "lo", CREAM, 0, w.L, Z1, TOP)     # NE face blank [seen] vo drone; SE, NW [inferred]
-        ak.piers(K, w, [min(max(k * step, 0.2), w.L - 0.2) for k in range(n + 1)], 0.4, Z1, TOP - 0.1, 0.3, CREAM)
+        ak.piers(K, w, [min(max(k * step, 0.2), w.L - 0.2) for k in range(n + 1)], 0.45, Z1, TOP - 0.1, 0.4, CREAM)   # deep fins [seen sv 2026-07 sv_Eface]
         # columns where the ground floor is recessed
         m = int(w.L // 7.0)
         for k in range(m + 1):
             u = 0.4 + k * (w.L - 0.8) / m
             if not ak.inside(w.p(u, -1.0, 0)[:2], G):
                 w.box(K, "md", CREAM, u - 0.3, u + 0.3, 0, Z1 - 0.01, -0.7, -0.1)
-    ak.parapet(K, UP, ZR, PAR, CREAM, TRIM, GRAVEL)
+    ak.parapet(K, UP, ZR, PAR, CREAM, CREAM, GRAVEL)
     # half of the ground-floor link to the Education Tower on the NE face; entrance on its outer face
     lw = ak.walls(LINK)
-    for i in (0, 2):
-        ak.curtain(K, lw[i], 0, LINK_H, GLASS, MULL, mullion=1.8)
-    storefront(K, lw[1], LU, 3.0, 3.6, LINK_H)
+    link_side(K, lw[0])
+    lw[2].quad(K, "lo", BRICK, 0, lw[2].L, 0, LINK_H)
+    link_face(K, lw[1], LU, 3.0)
     K.poly("lo", GRAVEL, LINK, LINK_H)
     ak.prism(K, PH, ZR, ZP, CREAM, GRAVEL)              # white walls [seen] ref1 (cream, no lighter library material)
     return K
@@ -152,7 +225,7 @@ def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Education Classroom Block", storeys=3,
                   notes="LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse placed on the Esri roof box; "
-                        "3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link")
+                        "3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link (OSM door, brass) + 2 on its SE side, SE alcove door, SE service door")
 
 
 if __name__ == "__main__":
