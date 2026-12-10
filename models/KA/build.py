@@ -7,10 +7,11 @@ Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of OSM way/2561942
 z = 0 = grade at the main (east) entrance. Heights [lidar] NRCan HRDEM 1 m, datum + 0.3 = z 0.
 
 OSM entrance nodes (osm_doors.py; Overpass blocked, so no node ids, positions from osm_paths.json):
-  east junction vertex 25 (10.8, -1.3) entrance=yes  -> main entrance [seen ref1 door, position OSM]
-  SW junction vertex 10 (-3.9, -6.8)   entrance=yes  -> second entrance, look [inferred]
-  south wing end vertex 23 (15.1, -26.6) entrance=exit -> service exit, look [inferred]
-  (-43.0, 26.3) access=private entrance=yes lies 18 m off the footprint: not modelled.
+  east junction vertex 25 (10.8, -1.3) entrance=yes  -> main entrance [seen sv Jul 2026 + ref1], position OSM
+  SW junction vertex 10 (-3.9, -6.8)   entrance=yes  -> second entrance; door hidden by dumpster/truck in sv
+                                          Aug 2026, look [inferred]
+  south wing end vertex 23 (15.1, -26.6) entrance=exit -> service exit; not visible in sv Aug 2026, [inferred]
+  (-43.0, 26.3) access=private entrance=yes lies 18 m off the footprint: not modelled (not seen in sv Aug 2026).
 """
 
 import os
@@ -42,7 +43,7 @@ RED, TEAL = (0.78, 0.16, 0.16), (0.55, 0.80, 0.74)
 PANELS = [(RED, RED), ("D", TEAL), (TEAL, "D"), (RED, "D"), (TEAL, RED), ("D", RED), (RED, TEAL)]
 WALL, GLASS, SILL = "cf_precast_cream", "cf_glass_blue", "cf_concrete_grey"
 MUL, DARK, PANEL = "cf_mullion_silver", "cf_glass_dark", "cf_metal_white"
-K_WALL = (0.93, 0.90, 0.84)       # tan precast [seen vo_ucal_ka_exterior, 2020s; ref1 of 2006 looks whiter]
+K_WALL = (0.86, 0.83, 0.77)       # tan precast [seen vo_ucal_ka_exterior, sv Jul/Aug 2026: grey-buff, duller than before; ref1 of 2006 looks whiter]
 
 # OSM ring indices (same as the old build)
 CORE = [7, 13, 24, 26, 35, 38]
@@ -53,6 +54,10 @@ ENDS = {(2, 3), (18, 19), (29, 30)}
 # eye-level cameras; ent_* from the junction chords, see build()
 CAMERAS = {"ref1_grizzwald": ({"loc": [100.24, -19.85, 1.6], "euler": [1.6921, -0.0079, 1.4028], "lens": 46.75},
                               (768, 576))}   # old fit: 6 points, eye 1.6 m, rms 6.9 px; junction = east one [inferred]
+
+# view-only Street View matches (pano lat/lon -> model frame, eye 2.5 m; (c) Google, never committed)
+VIEWS = {"sv_entE": ak.sv_cam(24.38, -0.98, 2.5, 270, 0, 80, (1280, 577)),
+         "sv_entE_door": ak.sv_cam(24.38, -0.98, 2.5, 245, 0, 60, (1280, 577))}
 
 
 def rows():
@@ -94,10 +99,13 @@ def strip(K, w, u0, u1, z0):
     w.quad(K, "lo_only", DARK, u0, u1, z0, ROOF, o=0.02)
 
 
-def wing_end(K, w):
-    """Wing end: plain precast with the central panel strip [seen vo_ucal_ka_exterior; other ends inferred]."""
+def wing_end(K, w, blank=False):
+    """Wing end: plain precast with the central panel strip [seen vo_ucal_ka_exterior; other ends inferred].
+    blank: west end, plain wall without windows or strip [seen sv Aug 2026 faceW]."""
     c = w.L / 2
     ak.punched(K, w, SK, WING_TOP, WALL, [], GLASS)
+    if blank:
+        return
     strip(K, w, c - 1.6, c + 1.6, BASE)
     piers(K, w, [c - 1.8, c + 1.8], WING_TOP - 0.1, width=0.4)
 
@@ -142,13 +150,22 @@ def root(K, w):
 
 
 def main_entrance(K, w, u0, u1):
-    """East junction, door [seen ref1]: glazed double door in a recess, flat concrete canopy; steps omitted
-    (ground within 0.3 m of the floor [lidar]); canopy depth and storefront look [inferred]."""
+    """East junction, door [seen ref1, sv Jul 2026 entE_door]: dark-framed glazed double door in a recess
+    between piers, flat soffit and NO projecting canopy [seen sv Jul 2026, tree in the way], 3 shallow steps
+    up from the path [seen sv Jul 2026], brick planter wall with stone cap right of the steps [seen sv Jul 2026],
+    wider dark panel beside the glazed leaves [seen sv Jul 2026]; transom not visible so rendered dark
+    [seen sv Jul 2026]; leaf width, recess depth, step size [inferred]."""
     c = (u0 + u1) / 2
-    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.95, at=c, head=2.3, top=3.0, recess=0.4, glass=GLASS,
-                frame=MUL, wall=WALL, stone=SILL, transom=(0.5, 0.5, 0.55),
-                canopy=dict(out=2.0, z=3.3, thick=0.25, fascia=0.3, u=(u0 - 1.0, u1 + 1.0), cols=[u0 - 0.8, u1 + 0.8],
-                            mat=SILL, soffit=SILL))
+    dk = (MUL, (0.13, 0.13, 0.14))
+    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.95, at=c - 0.55, head=2.3, top=3.0, recess=0.4, glass=GLASS,
+                frame=dk, wall=WALL, stone=SILL, transom=(0.2, 0.2, 0.22),
+                steps=dict(ground=-0.45, n=3, run=0.33, landing=0.6, u=(u0 + 0.1, u1 - 0.1)))
+    g = -0.4 + 0.03                                         # dark solid panel over the right sidelight
+    with K.tinted((1, 1, 1)):
+        w.quad(K, "md", DARK, c + 0.45, u1 - 0.05, 0.12, 2.3, o=g)
+    with K.tinted((0.42, 0.22, 0.17)):                      # brick planter wall, stone cap
+        w.box(K, "md", SILL, u1 + 0.15, u1 + 1.6, -0.45, 0.55, 0.0, 1.5, back=True)
+    w.box(K, "md", SILL, u1 + 0.1, u1 + 1.65, 0.55, 0.62, -0.05, 1.55, back=True)
 
 
 def build():
@@ -176,7 +193,7 @@ def build():
             elif e in LONG:
                 wing_long(K, w)
             elif e in ENDS:
-                wing_end(K, w)
+                wing_end(K, w, blank=e == (2, 3))
             else:
                 wing_short(K, w)
         ak.parapet(K, wr, ROOF, WING_TOP - ROOF, WALL, WALL, "cf_roof_gravel")
@@ -186,7 +203,7 @@ def build():
     for k in range(6):
         w = ak.Wall(hexa[k], hexa[(k + 1) % 6])
         if k == 2:                                          # east junction: main entrance, OSM vertex 25
-            u0, u1 = w.L / 2 - 1.4, w.L / 2 + 1.4
+            u0, u1 = w.L / 2 - 1.6, w.L / 2 + 1.6
             junction(K, w, door=(u0 - 0.0, u1 + 0.0))
             main_entrance(K, w, u0, u1)
             cams["ent_east"] = ((w.p(w.L / 2 + 3, 11, 1.7), w.p(w.L / 2, 0, 1.6), 24.0), (1024, 640))
@@ -213,7 +230,7 @@ def build():
 
 def main(render=True):
     K = build()
-    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Kananaskis Hall", storeys=7,
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Kananaskis Hall", storeys=7,
                   levels={"roof_z": ROOF, "core_z": CORE_Z, "pent_z": PENT_TOP},
                   notes="1965 Y-plan hall; z 0 = east entrance grade; heights [lidar]")
 
