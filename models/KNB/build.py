@@ -30,6 +30,8 @@ CAMERAS = {
     "ref2_qyd_aerial_crop": (((484.0, -1196.0, 860.0), (54.0, -41.0, 5.0), 200.0), (840, 520)),
 }
 VIEWS = {                        # view-only Street View screenshots (refs/view_only/), ak.sv_cam from the pano URLs
+    "sv_nwing_door": ak.sv_cam(-3.82, 74.49, 2.6, 195, -3, 30, (768, 321)),    # main entrance, pano HWfn1Tiv, Jun 2024
+    "sv_se_door376": ak.sv_cam(76.11, -11.61, 2.4, 282, 0, 30, (768, 321)),   # door 376, trekker May 2014
     "sv_n_sw": ak.sv_cam(-3.82, 74.49, 4.3, 200, 10, 90, (768, 480)),        # Google car, Jun 2024
     "sv_n_ne": ak.sv_cam(-3.82, 74.49, 4.3, 120, 15, 90, (768, 480)),
     "sv_se_2014": ak.sv_cam(76.11, -11.61, 2.4, 270, 10, 90, (768, 480)),    # Google trekker, May 2014
@@ -72,16 +74,26 @@ def W(a, b):
     return ak.Wall(P(a), P(b))
 
 
-# Gym hall NW face doors [seen sv_nwhall 2026, positions along the wall inferred; no OSM entrance nodes
-# on KNB: the two Collegiate Blvd nodes lie on STR_LINK_KNB]. ent_* cameras look at them from the NW lot.
-_H = ak.Wall(P((-1.0, 24.3)), P((-70.7, 24.3)))
-CAMERAS |= {f"ent_hall{-d:.0f}": ((_H.p(-1.0 - d + 2.0, 11.0, 1.7), _H.p(-1.0 - d, 0, 1.6), 24.0), (1024, 640))
-            for d in (-24.0, -38.0, -60.0)}
+# Entrances [osm]: the two "376 Collegiate Blvd" nodes are the SE-section door 376 (uv 59,-30.3) and the E-block
+# court door (uv 58.6,-21.1) [seen sv 2014 / sv 2026]; the N wing NW front door is [seen sv 2024], the N wing NE-end door
+# [seen sv 2026]. The hall NW face has NO doors [seen sv 2026]: blank grey precast. Door = (u0, u1, doors, leaf, head, top).
+BRONZE = ("cf_mullion_silver", (0.28, 0.19, 0.12))      # door 376 frames [seen sv 2014]
+DARK = ("cf_mullion_silver", (0.14, 0.14, 0.16))        # dark-anodised frames elsewhere [seen sv 2024/2026]
+D_NWING = (19.0, 21.0, 2, 0.9, 2.2, 2.6)                # N wing front, s along edge 10 [seen sv 2024]
+D_NEEND = (1.5, 3.1, 1, 0.95, 2.2, 2.6)                 # N wing NE end, edge 1 of the F03 ring [seen sv 2026]
+D_COURT = (2.5, 5.5, 2, 1.0, 2.4, 3.0)                  # E-block court, edge 1 of the 1-storey ring [seen sv 2026]
+D_376 = (26.2, 28.4, 2, 1.0, 2.3, 2.55)                 # SE section NE face, edge 1 [seen sv 2014]
+_ENTS = {"nwing": (((28.3, 53.5), (-4.8, 53.5)), D_NWING), "ne_end": (((51.7, 27.9), (51.7, 39.8)), D_NEEND),
+         "court": (((49, -21), (49, 7.6)), D_COURT), "d376": (((52.2, -57.6), (52.2, -21)), D_376)}
+for _n, (_e, _d) in _ENTS.items():
+    _w = W(*_e)
+    _c = (_d[0] + _d[1]) / 2
+    CAMERAS[f"ent_{_n}"] = ((_w.p(_c + 3.0, 11.0, 1.7), _w.p(_c, 0, 1.6), 24.0), (1024, 640))
 
 
-def recess(K, w, ua, ub, zr, d, col=6.0, pier=0.6):
+def recess(K, w, ua, ub, zr, d, col=6.0, pier=0.6, door=None, frame=DARK):
     """Ground storey glazed `d` m behind the wall plane under the floor above: corner piers,
-    returns, soffit, glass (lo), mullions (md) and columns (hi)."""
+    returns, soffit, glass (lo), mullions (md) and columns (hi). `door`: ak.entrance in the glass plane."""
     a, b = ua + pier, ub - pier
     w.quad(K, "lo", CREAM, ua, a, 0, zr)
     w.quad(K, "lo", CREAM, b, ub, 0, zr)
@@ -89,15 +101,29 @@ def recess(K, w, ua, ub, zr, d, col=6.0, pier=0.6):
     K.face("lo", CREAM, [w.p(a, 0, 0), w.p(a, -d, 0), w.p(a, -d, zr), w.p(a, 0, zr)], t)
     K.face("lo", CREAM, [w.p(b, 0, 0), w.p(b, -d, 0), w.p(b, -d, zr), w.p(b, 0, zr)], tuple(-c for c in t))
     K.face("lo", CREAM, [w.p(a, 0, zr), w.p(b, 0, zr), w.p(b, -d, zr), w.p(a, -d, zr)], (0, 0, -1))
-    w.quad(K, "lo", GLASS, a, b, 0, zr, o=-d)
+    g0, g1 = (door[0], door[1]) if door else (b, b)                  # door hole in the glass plane
+    for x0, x1 in ((a, g0), (g1, b)):
+        if x1 - x0 > 0.01:
+            w.quad(K, "lo", GLASS, x0, x1, 0, zr, o=-d)
+    if door:
+        top = door[5]
+        if top < zr:
+            w.quad(K, "lo", GLASS, g0, g1, top, zr, o=-d)
+        ws = ak.Wall(w.p(0, -d, 0)[:2], w.p(w.L, -d, 0)[:2])         # the glass plane as a wall
+        ak.entrance(K, ws, g0, g1, doors=door[2], leaf=door[3], head=door[4], top=top, recess=0.15, glass=GLASS,
+                    frame=frame, wall=CREAM, stone=CREAM, opener=(g1 + 0.35, 0.9) if door[2] == 2 and zr > 4 else None)
     n = max(1, round((b - a) / 1.8))
     for i in range(1, n):
         u = a + i * (b - a) / n
-        w.box(K, "md", MULL, u - 0.03, u + 0.03, 0, zr, -d, -d + 0.06)
-    w.box(K, "md", MULL, a, b, 2.6, 2.66, -d, -d + 0.05)
+        if not (g0 - 0.1 < u < g1 + 0.1):
+            w.box(K, "md", MULL, u - 0.03, u + 0.03, 0, zr, -d, -d + 0.06)
+    for x0, x1 in ((a, g0), (g1, b)):
+        if x1 - x0 > 0.01:
+            w.box(K, "md", MULL, x0, x1, 2.6, 2.66, -d, -d + 0.05)
     with K.tinted(BLUE):
         for u0, u1 in ak.spaced(b - a, 0.36, col, 1.5):
-            w.box(K, "hi", METAL, a + u0, a + u1, 0, zr, -d * 0.6 - 0.18, -d * 0.6 + 0.18, back=True)
+            if not (a + u0 < g1 and a + u1 > g0):
+                w.box(K, "hi", METAL, a + u0, a + u1, 0, zr, -d * 0.6 - 0.18, -d * 0.6 + 0.18, back=True)
 
 
 def ribbons(K, w, ua, ub, z0, z1, bands, margin=0.8):
@@ -107,27 +133,19 @@ def ribbons(K, w, ua, ub, z0, z1, bands, margin=0.8):
                u0=ua, u1=ub)
 
 
-def hallwall(K, w, ua, ub, z0, z1, doors=()):
-    """Blank light-grey precast with panel-joint pilasters every 9 m; optional doors from the ground."""
+def hallwall(K, w, ua, ub, z0, z1):
+    """Blank light-grey precast [seen sv_hall_nw 2026: no doors] with panel-joint pilasters every 9 m [inferred]."""
     with K.tinted(HALL_TINT):
-        if doors:                               # glazed pairs by ak.entrance, the facade left empty over each hole
-            edges = [ua] + [x for u in sorted(doors) for x in (u - 1.1, u + 1.1)] + [ub]
-            for a, b in zip(edges[::2], edges[1::2]):
-                w.quad(K, "lo", CREAM, a, b, z0, z1)
-            for u in doors:
-                w.quad(K, "lo", CREAM, u - 1.1, u + 1.1, 3.0, z1)
-                ak.entrance(K, w, u - 1.1, u + 1.1, head=2.4, top=3.0, recess=0.3, glass=GLASS, frame=MULL,
-                            wall=CREAM, stone=CREAM)
-        else:
-            w.quad(K, "lo", CREAM, ua, ub, z0, z1)
+        w.quad(K, "lo", CREAM, ua, ub, z0, z1)
         us = [ua + 4.5 + 9.0 * i for i in range(max(0, int((ub - ua - 6.5) // 9.0) + 1))]
-        ak.piers(K, w, [u for u in us if all(abs(u - d) > 1.6 for d in doors)], 0.5, z0, z1 - 0.15, 0.1, CREAM)
+        ak.piers(K, w, us, 0.5, z0, z1 - 0.15, 0.1, CREAM)
 
 
 def face(K, a, b, spans, top):
-    """Facade on the uv edge a -> b: spans (u0, u1, z0, kind), u in metres along the edge."""
+    """Facade on the uv edge a -> b: spans (u0, u1, z0, kind[, door]), u in metres along the edge."""
     w = W(a, b)
-    for ua, ub, z0, kind in spans:
+    for ua, ub, z0, kind, *dr in spans:
+        door = dr[0] if dr else None
         ub = w.L if ub is None else ub
         if kind == "plain":
             w.quad(K, "lo", CREAM, ua, ub, z0, top)
@@ -136,15 +154,19 @@ def face(K, a, b, spans, top):
         elif kind == "n":                       # N wing: ribbon storeys, glazed ground storey
             ribbons(K, w, ua, ub, z0, top, N_BANDS)
         elif kind == "nrec":                    # N wing NW front: ground storey recessed behind columns
-            recess(K, w, ua, ub, 4.3, 1.8)
+            recess(K, w, ua, ub, 4.3, 1.8, door=door)
             ribbons(K, w, ua, ub, 4.3, top, N_BANDS)
+        elif kind == "d376":                    # recessed bronze glazed pair, flush threshold, no canopy
+            ribbons(K, w, ua, ub, 2.55, top, TWO_BANDS)
+            ak.entrance(K, w, ua, ub, doors=door[2], leaf=door[3], head=door[4], top=door[5], recess=0.3,
+                        glass=GLASS, frame=BRONZE, wall=CREAM, stone=CREAM)
         elif kind == "two":
             ribbons(K, w, ua, ub, z0, top, TWO_BANDS)
             if z0 == 0:
                 with K.tinted((0.75, 0.74, 0.72)):          # exposed-aggregate plinth [seen 2014]
                     ak.band(K, w, 0.0, 0.75, 0.04, CREAM, ua, ub)
         elif kind == "low":                     # 1-storey block: precast fascia over recessed glazing
-            recess(K, w, ua, ub, 3.0, 1.5, col=7.0)
+            recess(K, w, ua, ub, 3.0, 1.5, col=7.0, door=door)
             w.quad(K, "lo", CREAM, ua, ub, 3.0, top)
             ak.band(K, w, 3.0, 3.25, 0.05, CREAM, ua, ub)
 
@@ -157,7 +179,7 @@ def mass(K, ring, roof_z, par, edges, roof_tint=PAVERS):
         ak.parapet(K, R(ring), roof_z, par, CREAM, CREAM, ROOF, t=0.3)
 
 
-def slope(K, u0, u1, doors):
+def slope(K, u0, u1):
     """Gym hall NW face: dark ribbed metal curving back from the 3.6 m base wall to the 11.7 m roof."""
     prof = [(24.3, 3.6), (24.1, 6.5), (23.3, 9.0), (21.8, 10.9), (19.5, 11.7)]      # (v, z) [seen, lidar]
     up = (*P((0, 1)), 1)
@@ -174,7 +196,7 @@ def slope(K, u0, u1, doors):
         for u, s in ((u0, -1), (u1, 1)):       # end caps
             K.face("lo", CREAM, [(*P((u, v)), z) for v, z in [(19.5, 0.0), (24.3, 0.0)] + prof], (*P((s, 0)), 0))
     w = W((u1, 24.3), (u0, 24.3))
-    hallwall(K, w, 0, w.L, 0, 3.6, doors=[u1 - u for u in doors])
+    hallwall(K, w, 0, w.L, 0, 3.6)
     ak.band(K, w, 3.55, 3.8, 0.12, METAL, 0, w.L)                                  # gutter
 
 
@@ -186,9 +208,10 @@ def tower(K, uc):
     ak.skylight(K, R([(uc - 2, 21), (uc + 2, 21), (uc + 2, 25), (uc - 2, 25)]), 16.0, 0.3, SKY, METAL, rise=1.0)
     vest = ccw(ak.half_round(P((uc, 26.3)), 2.3, 0.5, AXIS + 90, 6))
     ak.prism(K, vest, 0, 3.0, GLASS, CREAM)
-    for a, b in zip(vest, vest[1:]):
-        wl = ak.Wall(a, b)
-        wl.box(K, "hi", METAL, 0, wl.L, 2.85, 3.0, 0, 0.08)
+    with K.tinted(BLUE):                       # blue-steel framed [seen sv_hall_nw 2026]
+        for a, b in zip(vest, vest[1:]):
+            wl = ak.Wall(a, b)
+            wl.box(K, "hi", METAL, 0, wl.L, 2.85, 3.0, 0, 0.08)
 
 
 def monitor(K, uc):
@@ -214,7 +237,7 @@ def build():
                               1: [(0, 21, 8.8, "hall"), (21, 50.9, 4.7, "hall")],
                               2: [(0, 14.2, 9.0, "plain"), (14.2, None, 11.7, "plain")],
                               3: [(0, None, 0, "hall")], 4: [(0, None, 0, "hall")], 5: [(0, None, 0, "hall")]})
-    slope(K, -70.7, -1.0, doors=(-24.0, -38.0, -60.0))
+    slope(K, -70.7, -1.0)
     for uc in (-53.5, -18.0):
         tower(K, uc)
         monitor(K, uc)
@@ -233,9 +256,9 @@ def build():
     # N wing: 3 storeys (13.3) with the 2016 4th-storey blocks (17.7) [lidar, plan F03/F04]
     nw = [(13.2, 27.9), (51.7, 27.9), (51.7, 39.8), (48.6, 39.8), (48.6, 46.3), (46.9, 48.3), (44, 48.7),
           (36.4, 48.7), (36.4, 33), (28.3, 33), (28.3, 53.5), (-4.8, 53.5), (-4.8, 38.8), (13.2, 38.8)]
-    mass(K, nw, 13.3, 0.6, {1: [(0, None, 0, "n")], 2: [(0, None, 0, "plain")], 3: [(0, None, 0, "n")],
+    mass(K, nw, 13.3, 0.6, {1: [(0, None, 0, "nrec", D_NEEND)], 2: [(0, None, 0, "plain")], 3: [(0, None, 0, "n")],
                             4: [(0, None, 0, "plain")], 5: [(0, None, 0, "plain")],
-                            10: [(0, None, 0, "nrec")], 11: [(0, None, 0, "n")],
+                            10: [(0, None, 0, "nrec", D_NWING)], 11: [(0, None, 0, "n")],
                             12: [(0, None, 4.8, "n")], 13: [(0, None, 4.8, "n")]}, roof_tint=WHITE)
     e = [(13.2, 8.9), (51.7, 8.9), (51.7, 27.9), (13.2, 27.9)]
     mass(K, e, 17.7, 0.6, {0: [(0, None, 4.7, "n")], 1: [(0, None, 4.7, "n")], 2: [(0, None, 13.3, "n")],
@@ -258,11 +281,13 @@ def build():
 
     # 1-storey block E of the hall (4.7) and the 2-storey SE section (8.8) with its hip skylight
     low = [(13.2, -21), (49, -21), (49, 7.6), (55.3, 7.6), (55.3, 27.9), (51.7, 27.9), (51.7, 8.9), (13.2, 8.9)]
-    mass(K, low, 4.7, 0.4, {1: [(0, None, 0, "low")], 2: [(0, None, 0, "low")], 3: [(0, None, 0, "low")],
+    mass(K, low, 4.7, 0.4, {1: [(0, None, 0, "low", D_COURT)], 2: [(0, None, 0, "low")], 3: [(0, None, 0, "low")],
                             4: [(0, None, 0, "low")]})
     se = [(13.2, -57.6), (52.2, -57.6), (52.2, -21), (13.2, -21)]
-    mass(K, se, 8.8, 0.5, {0: [(0, 16.9, 0, "plain"), (16.9, None, 0, "two")], 1: [(0, None, 0, "two")],
-                           2: [(0, 3.2, 0, "two"), (3.2, None, 4.7, "two")], 3: [(21, None, 4.7, "two")]})
+    with K.tinted((0.97, 0.94, 0.9)):           # SE section reads grey-brown [seen sv_se 2014]
+        mass(K, se, 8.8, 0.5, {0: [(0, 16.9, 0, "plain"), (16.9, None, 0, "two")],
+                               1: [(0, D_376[0], 0, "two"), (D_376[0], D_376[1], 0, "d376", D_376), (D_376[1], None, 0, "two")],
+                               2: [(0, 3.2, 0, "two"), (3.2, None, 4.7, "two")], 3: [(21, None, 4.7, "two")]})
     ak.prism(K, rect(21, -46, 37, -35), 8.8, 9.2, METAL, None, tag="hi")
     ak.pitched(K, rect(21, -46, 37, -35), 9.2, 2.9, SKY, hip=True, tag="hi")
 
