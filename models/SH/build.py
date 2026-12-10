@@ -6,11 +6,12 @@ skylight over a full-length atrium, parapet. A one-storey charcoal entrance anne
 with Mathison Hall). Footprint: OSM way/4973048 (main rectangle + annex). z = 0 is floor 01 (plaza level,
 = LiDAR datum + ~2.0 m); main roof 18.1 [lidar]; annex roof 5.3 [lidar 7.3-7.4 above datum, SV 2026].
 Entrances (OSM nodes in the model frame, osm_doors.py; node ids not looked up on Overpass):
-  main     annex front u 15.2 (17.49,-15.35) [seen SV 2026: charcoal panel, storefront doors, fascia]
-  annex 2  annex front u 23.7 (24.82,-11.02) [position OSM; look inferred]
-  NE end   (27.97, 37.12) u 32.9 [position OSM; look inferred]
-  SW end   double door (-39.6,-1.7) u 15.1, wheelchair, level 0 [OSM; look inferred]
-  SW stair door (-43.9, 6.0) u 6.3, level 0 [OSM; look inferred]
+  main     annex front u 15.2 (17.49,-15.35) [seen SV 2026: charcoal panel, two doors, transom, black fascia]
+  annex 2  annex front u 23.7 (24.82,-11.02): NO DOOR, continuous curtain glazing [seen SV 2026 sv_annex_right]
+  NE end   (27.97, 37.12) u 32.9 [position OSM; double dark doors, dark canopy, no steps seen SV 2026 sv_ne]
+  SW end   double door (-39.6,-1.7) u 15.1, wheelchair, level 0 [OSM; recessed bay under the level-2 link
+           (BR_EDT_SH), glass doors seen SV 2026 sv_swS; leaf count inferred]
+  SW stair door (-43.9, 6.0) u 6.3, level 0 [OSM; dark leaf under a small dark canopy seen SV 2026 sv_swS]
   SE exit  node (-20.3,-31.8) is 3.2 m off the wall; door put on the wall at u 1.7 [inferred]
 """
 
@@ -76,10 +77,16 @@ def ground(K, w, glazed, holes, skip=()):
             w.quad(K, "lo", CREAM, c, d, 0.0, Z_GL)
 
 
+def round_piers(K, w, us, z0, z1, r=0.65):
+    """Half-round pilasters: 10-sided columns centred on the wall plane [seen SV 2026: round, not flat]."""
+    for u in us:
+        ak.cylinder(K, w.p(u, 0, 0)[:2], r, z0, z1, CREAM, n=10, tag="md")
+
+
 def storeys(K, w, z0, u0, u1, bands):
     """Cream spandrel wall z0..TOP with ribbon openings (a, b) x RIB."""
     op = [(a, b, s, h) for a, b in bands for s, h in RIB]
-    ak.punched(K, w, z0, TOP, CREAM, op, GLASS, depth=0.25, mullion=3.0, frame=MUL, sill=CONC, u0=u0, u1=u1)
+    ak.punched(K, w, z0, TOP, CREAM, op, CLEAR, depth=0.25, mullion=3.0, frame=MUL, sill=CONC, u0=u0, u1=u1)   # dark ribbon glass [seen SV 2026]
 
 
 def door(K, w, u0, u1, **kw):
@@ -95,16 +102,28 @@ def long_face(K, w, holes=(), annex=None):
         ground(K, w, [(0.3, ua), (ub, L_ - 0.3)], holes, skip=[(ua, ub)])
         for a, b, z0 in ((0.0, ua, Z_GL), (ua, ub, Z_ANX), (ub, L_, Z_GL)):
             storeys(K, w, z0, a, b, [(max(a, 0.3), min(b, L_ - 0.3))])
-    else:
-        ground(K, w, [(0.3, L_ - 0.3)], holes)
+    else:                                                     # NW: small dark punched ground windows, not curtain [seen SV 2026 sv_nwA]
+        pil = [8.9 + 12 * k for k in range(6)]
+        wins = [(c - 0.7, c + 0.7, 0.9, 2.7) for c in (1.5 + 3.0 * k for k in range(26)) if all(abs(c - p) > 1.5 for p in pil)]
+        ak.punched(K, w, 0.0, Z_GL, CREAM, wins, CLEAR, depth=0.25, mullion=3.0, frame=MUL, sill=CONC, u0=0.0, u1=L_)
         storeys(K, w, Z_GL, 0.0, L_, [(0.3, L_ - 0.3)])
 
 
-def short_face(K, w, holes):
-    """NE/SW face: solid precast; ribbons and ground glazing only in the 8 m end bays [seen aerial, vo_uc_hero]."""
+def short_face(K, w, holes, narrow=False, mid=None):
+    """NE/SW face: solid precast; ribbons and ground glazing only in the 8 m end bays [seen aerial, vo_uc_hero].
+    narrow: the u 0-8 bay has tall narrow single-pane dark windows instead of ribbons [seen SV 2026 sv_sw]."""
     L_ = w.L
-    ground(K, w, [(0.3, 8.0), (L_ - 8.0, L_ - 0.3)], holes)
-    storeys(K, w, Z_GL, 0.0, L_, [(0.3, 8.0), (L_ - 8.0, L_ - 0.3)])
+    if mid:                                                   # NE: ribbons above the door bay + end-bay stack, ground window left of the door [seen sv_ne; u approx]
+        ground(K, w, [(0.3, 8.0), (24.0, 26.0)], holes)
+        storeys(K, w, Z_GL, 0.0, L_, [(0.3, 8.0), mid])
+        return
+    if not narrow:
+        ground(K, w, [(0.3, 8.0), (L_ - 8.0, L_ - 0.3)], holes)
+        storeys(K, w, Z_GL, 0.0, L_, [(0.3, 8.0), (L_ - 8.0, L_ - 0.3)])
+        return
+    ground(K, w, [(L_ - 8.0, L_ - 0.3)], holes)
+    op = [(c - 0.55, c + 0.55, s, h) for c in (2.0, 5.0) for s, h in RIB] + [(L_ - 8.0, L_ - 0.3, s, h) for s, h in RIB]
+    ak.punched(K, w, Z_GL, TOP, CREAM, op, CLEAR, depth=0.25, mullion=3.0, frame=MUL, sill=CONC, u0=0.0, u1=L_)
 
 
 def annex(K, se):
@@ -118,11 +137,9 @@ def annex(K, se):
     ak.entrance(K, f, 13.3, 17.1, z=0.0, doors=2, leaf=1.0, at=15.2, head=2.4, top=Z_FASCIA, recess=0.4, glass=CLEAR,
                 frame=MUL, wall=DARK, stone=CONC, transom=(0.3, 0.3, 0.35), opener=(17.6, 0.8))
     ak.curtain(K, f, 0.0, Z_FASCIA, GLASS, MUL, 17.1, 22.4, mullion=1.5, transoms=[2.4])
-    ak.entrance(K, f, 22.4, 25.0, z=0.0, doors=2, leaf=0.9, head=2.3, top=Z_FASCIA, recess=0.3, glass=CLEAR,
-                frame=MUL, wall=DARK, stone=CONC, transom=(0.3, 0.3, 0.35))
-    ak.curtain(K, f, 0.0, Z_FASCIA, GLASS, MUL, 25.0, f.L, mullion=1.5, transoms=[2.4])
+    ak.curtain(K, f, 0.0, Z_FASCIA, GLASS, MUL, 22.4, f.L, mullion=1.5, transoms=[2.4])   # no second door [seen sv_annex_right]
     f.quad(K, "lo", DARK, 0, f.L, Z_FASCIA, Z_ANX)           # fascia, top level with the first spandrel top
-    f.box(K, "md", DARK, 0, f.L, Z_FASCIA, Z_ANX, 0.0, 0.18)
+    f.box(K, "md", DARK, 0, f.L, Z_FASCIA, Z_ANX, 0.0, 0.45)   # deep overhanging fascia [seen sv_main, sv_annex_right]
     K.poly("lo", ROOF, ring, Z_ANX)
     for w in (ws[0], ws[3]):                                  # coping on the roof edge
         w.box(K, "hi", CONC, 0, w.L, Z_ANX, Z_ANX + 0.08, 0.0, 0.1)
@@ -149,7 +166,7 @@ def skylight(K):
 
 def build():
     K = ak.Kit()
-    K.tint[CREAM] = (0.95, 0.93, 0.88)
+    K.tint[CREAM] = (0.72, 0.72, 0.69)      # warm grey-beige precast [seen SV 2026 all faces]
     R = mk.rect(C[0], C[1], LEN, WID, ANG)                    # walls: 0 SE, 1 NE, 2 NW, 3 SW
     se, ne, nw, sw = ak.walls(R)
     ua = (ANNEX[0][0] - se.a[0]) * se.t[0] + (ANNEX[0][1] - se.a[1]) * se.t[1]
@@ -158,19 +175,25 @@ def build():
 
     long_face(K, se, holes=[(1.0, 2.6)], annex=(ua, ub))
     long_face(K, nw)
-    short_face(K, ne, [(31.7, 34.1)])
-    short_face(K, sw, [(5.4, 7.2), (13.9, 16.3)])
+    short_face(K, ne, [(31.7, 34.1)], mid=(28.0, 37.5))
+    short_face(K, sw, [(5.4, 7.2), (13.9, 16.3)], narrow=True)
     door(K, se, 1.0, 2.6, doors=1, leaf=0.9, recess=0.12)     # SE exit [inferred]
-    door(K, ne, 31.7, 34.1, doors=2, leaf=0.95, recess=0.3)   # NE end [OSM; look inferred]
-    door(K, sw, 5.4, 7.2, doors=1, leaf=0.9, recess=0.3)      # stair door [OSM; look inferred]
-    door(K, sw, 13.9, 16.3, doors=2, leaf=0.95, recess=0.3, opener=(16.8, 0.8))   # wheelchair double door
+    door(K, ne, 31.7, 34.1, doors=2, leaf=0.95, recess=0.3,   # NE end [seen SV 2026 sv_ne: dark double doors, small dark canopy]
+         canopy=dict(out=1.4, z=Z_GL, thick=0.25, fascia=0.3, mat=DARK))
+    # ramp handrail beside the door [seen sv_ne; geometry inferred]
+    ak.rod(K, "hi", MUL, ne.p(29.4, 0.9, 0.95), ne.p(26.0, 0.9, 0.75), 0.022)
+    for u, h in ((29.4, 0.95), (27.7, 0.85), (26.0, 0.75)):
+        ak.rod(K, "hi", MUL, ne.p(u, 0.9, 0.0), ne.p(u, 0.9, h), 0.02)
+    door(K, sw, 5.4, 7.2, doors=1, leaf=0.9, recess=0.3,      # stair door [seen SV 2026 sv_swS: dark leaf, small dark canopy]
+         canopy=dict(out=1.1, z=Z_GL, thick=0.2, fascia=0.25, mat=DARK))
+    door(K, sw, 13.9, 16.3, doors=2, leaf=0.95, recess=0.3, opener=(16.8, 0.8))   # wheelchair double door [seen: under link]
 
     bay = [8.9 + 12 * k for k in range(6)]                    # pilasters every 12 m [plan notches, seen ref1]
-    ak.piers(K, nw, bay, 1.3, 0.0, TOP - 0.1, 0.6, CREAM)
+    round_piers(K, nw, bay, 0.0, TOP - 0.1)
     for u in bay:
-        ak.piers(K, se, [u], 1.3, Z_ANX if ua < u < ub else 0.0, TOP - 0.1, 0.6, CREAM)
+        round_piers(K, se, [u], Z_ANX if ua < u < ub else 0.0, TOP - 0.1)
     for w in (ne, sw):
-        ak.piers(K, w, [11.9, 23.8, 35.7], 1.3, 0.0, TOP - 0.1, 0.6, CREAM)
+        round_piers(K, w, [11.9, 23.8, 35.7], 0.0, TOP - 0.1)
 
     ak.parapet(K, R, Z_ROOF, PAR, CREAM, CONC, ROOF, t=0.3)
     skylight(K)
@@ -198,10 +221,20 @@ def _eye(w, u, du, out, lens=24.0):
 _ws = ak.walls(ANNEX)
 _R = ak.walls(mk.rect(C[0], C[1], LEN, WID, ANG))
 CAMERAS["ent_main"] = _eye(_ws[1], 15.2, 3.0, 12.0)           # annex front, main doors
-CAMERAS["ent_annex2"] = _eye(_ws[1], 23.7, 3.0, 12.0)
 CAMERAS["ent_ne"] = _eye(_R[1], 32.9, 3.0, 11.0)
 CAMERAS["ent_sw"] = _eye(_R[3], 11.0, 3.0, 12.0)              # stair door + wheelchair double door
 CAMERAS["ent_exit"] = _eye(_R[0], 1.8, 3.0, 9.0)
+
+
+def _sv(lat, lon, heading, vfov, z=2.5):
+    """Street View (view only; Google, UC Geospatial, May 2026) pano `@lat,lon,..a,<y>y,<heading>h,90t` -> 768 x 346.
+    The URL's y is NOT the shot's vertical fov here: matched by eye, vfov = ~1.4 x the URL y (45 -> 62, 60 -> 80)."""
+    la, lo = O["centroid_latlon"]
+    return ak.sv_cam((lon - lo) * 111320 * math.cos(math.radians(la)), (lat - la) * 110540, z, heading, 0, vfov, (768, 346))
+
+
+VIEWS.update({"sv_main": _sv(51.0769888, -114.1243887, 330, 62), "sv_annex_right": _sv(51.0769888, -114.1243887, 350, 62),
+              "sv_ne": _sv(51.0776822, -114.1240655, 240, 80), "sv_nwA": _sv(51.0779352, -114.1242576, 180, 80)})
 
 
 def main(render=True):

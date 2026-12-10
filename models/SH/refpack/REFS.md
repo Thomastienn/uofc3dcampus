@@ -37,12 +37,12 @@ cf_concrete_grey, cf_roof_white. Cream tinted (0.95, 0.93, 0.88).
 
 | Door | Position (model frame) | Look | Cam |
 |---|---|---|---|
-| Main, annex front u 15.2 | (17.49, -15.35) entrance=yes | double doors in storefront with sidelights and transom, charcoal reveal, opener post [position OSM, storefront seen SV 2026 (old build note u 12.9-16.3); leaf count and post inferred] | ent_main |
-| Annex front u 23.7 | (24.82, -11.02) entrance=yes | double doors in the grey curtain wall [position OSM, look inferred] | ent_annex2 |
-| NE end u 32.9 | (27.97, 37.12) entrance=yes | double doors in the solid precast end [position OSM, look inferred] | ent_ne |
-| SW end u 15.1 | (-39.6, -1.7) door=double, wheelchair, level 0 | double doors + opener post [OSM tags; look inferred] | ent_sw |
-| SW end u 6.3 | (-43.9, 6.0) entrance=staircase, level 0 | single door [OSM; look inferred] | ent_sw |
-| SE exit u 1.7 | (-20.3, -31.8) entrance=exit, 3.2 m off the wall | single glazed service door [node moved onto the wall, inferred] | ent_exit |
+| Main, annex front u 15.2 | (17.49, -15.35) entrance=yes | two side-by-side full-glass doors, black frames, dark transom band, glazing both sides, charcoal solid panel left, black overhanging fascia, opener post right [seen sv 2026-05 sv_main, sv_annex_right]; leaf split per door not distinguishable [inferred] | ent_main, view sv_main |
+| Annex front u 23.7 | (24.82, -11.02) entrance=yes | REMOVED: right end of the annex is continuous curtain glazing, no door [seen sv 2026-05 sv_annex_right]; the OSM node probably marks the glazing end | none |
+| NE end u 32.9 | (27.97, 37.12) entrance=yes | recessed dark double doors, small dark canopy, level paving, ramp handrail to the left, narrow window left, wide ribbons above the bay [seen sv 2026-05 sv_ne]; canopy is flat here (photo gabled/hipped) and rail geometry [inferred] | ent_ne, view sv_ne |
+| SW end u 15.1 | (-39.6, -1.7) door=double, wheelchair, level 0 | recessed bay under the level-2 link bridge (separate model BR_EDT_SH), glass doors, dark frames, sign post, no steps [seen sv 2026-05 sv_sw, sv_swS]; leaf count and opener post [inferred] | ent_sw |
+| SW end u 6.3 | (-43.9, 6.0) entrance=staircase, level 0 | single dark-framed glass door under a small dark canopy, no steps [seen sv 2026-05 sv_swS] | ent_sw |
+| SE exit u 1.7 | (-20.3, -31.8) entrance=exit, 3.2 m off the wall | single glazed service door [node moved onto the wall; no photo: [inferred]] | ent_exit |
 
 Not modelled (no-signage rule): lettering "Scurfield Hall / Haskayne School of Business" on the NE face
 (2026 survey, second-storey band, ~0.55 m and 0.34 m letters, grey) and the small red square beside it.
@@ -134,3 +134,14 @@ modelled below z 0. The pit is still in the DTM and in the viewer terrain.
 
 NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (2026 street level
 survey, view only; height and position along the face inferred).
+
+## Photo match, 2026-12 (view only Street View May/Jun 2026, `refs/view_only/SHOTS.md`)
+
+- Precast is warm grey-beige, tinted (0.72, 0.72, 0.69) [seen sv all faces]; pilasters are round (10-sided half columns r 0.65, every 12 m) [seen sv_annex_right, sv_nwA].
+- Ribbon glass is dark grey in dark frames (cf_glass_dark), annex curtain stays grey-blue [seen sv_main, sv_nwA].
+- NW ground floor: small dark punched windows (1.4 x 1.8 m, 3 m pitch), not curtain [seen sv_nwA; size and pitch inferred].
+- SW end: u 0-8 bay has tall narrow single-pane windows (1.1 m), ribbons only in the south end bay [seen sv_sw; counts inferred]. The level-2 glazed link over the entrance bay is BR_EDT_SH, not repeated here.
+- NE end: ribbons above the door bay (u 28-37.5) plus end-bay stack, narrow ground window left of the door [seen sv_ne; u positions approx].
+- Annex fascia 1.5 m deep and 0.45 m proud [seen sv_main, sv_annex_right].
+- Still [inferred]: SE exit door, SE long face away from the annex (no photo), NW ribbon sizes, leaf counts at SW, rail/canopy shapes, skylight, parapet.
+- View cams sv_main, sv_annex_right, sv_ne, sv_nwA (renders/view_only/cmp_sv_*.jpg): URL y underestimates the real vertical fov here (scaled ~1.4x by eye).
