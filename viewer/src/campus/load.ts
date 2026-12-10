@@ -68,7 +68,21 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     filled = undefined; // a dropped connection: the next call tries again
     throw e;
   }));
+  /** Undo fill(): free the floors' geometry, batches and raster plans (GPU and RAM); the next fill() fetches them again. */
+  const unload = () => {
+    filled = undefined;
+    for (const o of group.children.filter((c) => c.name === "floorBatch")) (o as THREE.BatchedMesh).dispose(), o.removeFromParent();
+    for (const f of floors) {
+      f.walls = undefined;
+      for (const o of f.group.children.filter((c) => c !== f.tags) as THREE.Mesh[]) {
+        o.removeFromParent();
+        o.geometry?.dispose();
+        const m = o.material as THREE.MeshBasicMaterial;
+        if (m?.map) m.map.dispose(), m.dispose(); // a raster plan's own; the parts' materials are shared
+      }
+    }
+  };
   const top = Math.max(0, ...floors.map((f) => f.group.position.y)) + SHELL_H + 4;
   tags.building(b, entry, y + top); // outside the group: the group hides behind the building's exterior model, its tag must not
-  return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors, fill };
+  return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors, fill, unload };
 }

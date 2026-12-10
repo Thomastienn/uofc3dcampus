@@ -147,6 +147,14 @@ export function campusTags(st: Stage, campus: CampusScene) {
         f.group.add(f.tags);
       }
     },
+    /** Drop a building's room tags and their elements, so closed buildings keep none in the DOM; rooms() makes them again. */
+    dropRooms(b: Built) {
+      for (const f of b.floors) {
+        f.tags?.traverse((o) => (o as CSS2DObject).element?.remove());
+        f.tags?.removeFromParent();
+        f.tags = undefined;
+      }
+    },
     /** The tag under a click: its room, its place, or its building id (null: the empty map). */
     hit(e: MouseEvent) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
