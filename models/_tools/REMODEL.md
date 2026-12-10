@@ -16,8 +16,10 @@ committed (no `work.blend`), outlines are in `models/<CODE>/refpack/plans/outlin
 - Downscale every image to 768 px or less before viewing (`magick in -resize 768x768\> out`);
   crop (`magick in -crop WxH+X+Y out`) instead of re-viewing a full image.
 - Do not re-read large files (this one, build outputs, MSC). Grep for what you need.
-- At most 2-3 build/compare iterations. Massing and heights first; stop when silhouette and main
-  materials match.
+- At most 2-3 build/compare iterations. Massing and heights first, then entrances; stop when
+  silhouette, main materials and every entrance match.
+- Quality first: detail the refs show beats a low triangle count. Spend the hi budget on it
+  (entrances, canopies, rails) before simplifying; the budgets below are caps, not targets.
 
 ## Rules
 
@@ -88,6 +90,25 @@ lowest above-ground storey (main entrance). lat/lon to model frame:
 - Old photos may predate renovations (MSC's drum and towers were raised): trust LiDAR and recent
   Street View for heights, date every source.
 
+## Entrances (mandatory)
+
+People find a building by its doors, so every public entrance is modelled, always with
+`ak.entrance` (no hand-made doors).
+
+- **Where**: OSM entrance nodes on or near the footprint (Overpass:
+  `way(<osm id>);node(w)[entrance];out;` plus `node(around:30,<lat>,<lon>)[entrance];out;`), then
+  doors seen in photos. Name each node id in the docstring; mark position and look [seen]/[inferred].
+- **Look**: match eye-level refs (Street View, Apple Look Around, UCalgary and Wikimedia photos):
+  recess depth, leaf count and width, transom, canopy and fascia, columns, steps, rails, ramp,
+  opener post. Mark each [seen] or [inferred] in `refpack/REFS.md`.
+- **Hole**: leave the facade empty over `u0..u1 x z..top` (split curtain/pattern runs at the hole
+  edges, start mullions above it); `entrance()` fills it, lo included.
+- **Cameras**: one eye-level camera per entrance in `CAMERAS`, `ent_<face>` (1.7 m high, 8-15 m
+  out, e.g. `((w.p(u + du, out, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))`), plus a before/after
+  `cmp.sh` pair of the main entrance. Cmps against view-only refs go to `renders/view_only/`.
+- The render ground sits at z = -0.02: steps down to a lower grade are hidden under it. Render
+  those cameras from the saved `.blend` with the ground plane (`mk.render_setup()[0]`) moved down.
+
 ## Budgets (checked by `ak.budget`; the build raises when over)
 
 | Tier | File | Triangles | Materials (= draw calls) | Contents |
@@ -134,6 +155,8 @@ runs from vertex i to i+1 and faces out on its right; u = metres along it, o = m
 | `ak.piers(K, w, us, width, z0, z1, depth, mat)` | piers/pilasters (md); thin + `tag="hi"` = fins |
 | `ak.band(K, w, z0, z1, depth, mat, u0, u1)` | spandrel band, cornice (md); repeat thin ones for louvres |
 | `ak.canopy(K, w, u0, u1, z, out, mat, thick, soffit)` | canopy/overhang (hi) |
+| `ak.entrance(K, w, u0, u1, z, doors, leaf, at, head, top, recess, glass, frame, wall, stone, transom, canopy, steps, ramp, opener)` | entrance in the empty hole `u0..u1 x z..top`: lo_only flat glass; md recess returns/soffit/floor, glass, storefront frame, transom, canopy with fascia and columns, landing, steps, ramp; hi door leaves, pulls, push bars, handrails, opener post. Materials are names or `(name, rgb tint)`; `canopy`, `steps`, `ramp` are dicts (see the docstring) |
+| `ak.rod(K, tag, mat, p, q, r)` | square bar between two 3D points (sloped rails, hanger rods, struts) |
 | `ak.prism(K, ring, z0, z1, side, top, tag)` | massing, penthouse (lo); rooftop unit with `tag="hi"` |
 | `ak.slab(K, ring, z0, z1, mat, soffit)` | overhanging roof or floor plate (lo) |
 | `ak.parapet(K, ring, z_roof, h, mat, coping, roof, t)` | inner face, coping with lip, roof (lo); facades must reach z_roof + h |
@@ -153,7 +176,7 @@ runs from vertex i to i+1 and faces out on its right; u = metres along it, o = m
 
 `mk.rect(cx, cy, w, d, angle)`, `mk.offset_ring(ring, d)` (d < 0 inward), `mk.load_outlines`,
 `mk.fit_camera`, `mk.render(path, cam, size)`, `mk.render_setup()` come from `modelkit`.
-Self-checks: `python3 $M/_tools/archgeo.py`, `archshapes.py`, `archcams.py`.
+Self-checks: `python3 $M/_tools/archgeo.py`, `archshapes.py`, `archcams.py`, `archentry.py`.
 
 ## Materials (`models/_shared/materials/`)
 
@@ -190,5 +213,6 @@ holds building, centroid_latlon, height_m, triangles/bytes/draw_calls/materials 
 
 ## Report back
 
-Triangles and bytes per tier, materials used, faces covered by photos, everything [inferred],
-any IoU or placement warning, and any helper or material you lacked.
+Triangles and bytes per tier, materials used, faces covered by photos, each entrance (OSM node,
+refs, [seen]/[inferred], render), everything [inferred], any IoU or placement warning, and any
+helper or material you lacked.

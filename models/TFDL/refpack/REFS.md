@@ -42,8 +42,14 @@ Faces as modelled:
   most glass strips (very visible on the E face, Sep 2026). The pattern is random, not traced.
 - **Tower to grade**: whole E face, the E 6.6 m of the N face, the E 13 m of the S face [plan, seen
   ref1, sv_E]: the same pattern on F01-F02. Loading dock on the E laneway: not seen, not modelled.
-- **Entrance** (W face between wing and SW strip) [seen sv_W]: 2-storey glazed atrium, flat white
-  canopy at 4.2 m projecting 2.6 m, two door pairs.
+- **Entrance** (W face between wing and SW strip) [seen sv_W, sv14_W2]: 2-storey glazed atrium, flat white
+  canopy at 4.2 m projecting 2.6 m with a 0.4 m fascia, one white column at the S end, dark
+  hanger rods to the atrium glass, two door pairs in a 0.5 m deep storefront, opener post [seen].
+- **E entrance** (E face, OSM node 12215142006) [seen la_E1, la_E2]: two door pairs under a dark
+  2-row transom, white piers each side, 5 steps with 3 handrails down to the E road (~0.8 m),
+  ramp along the face to the S, opener post [seen]. Real layout is 1+2+1 leaves; modelled as 2 pairs.
+- **E service door** (E face, S of the main door) [inferred]: opaque white pair, flush.
+- **N wing exit** (NE face, OSM node 12251409190) [bay inferred]: single glass door in the curtain wall.
 - **NW wing NW/NE faces** [seen ref1, sv_N]: 2-storey clear curtain wall, mullions 1.5 m, F02 slab band.
 - **NW wing W face + W 20 m of S face** [seen sv_W2, sv_NW2]: glass behind a stainless woven-mesh
   screen 1.1 m proud, 4.5 m to 12.1 m, 6 m bays with dark joints and outriggers. Mesh is modelled

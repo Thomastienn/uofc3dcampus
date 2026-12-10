@@ -65,9 +65,27 @@ PEDWAY = [(18.37, 10.9), (45.24, 23.96), (43.18, 27.48), (16.77, 14.7)]
 # Tower wall u-ranges that run down to grade (the rest starts on the podium roof) [plan, seen].
 TO_GRADE = {"S": [(20.33, 33.77)], "E": [(0.0, 1e9)], "N": [(0.0, 6.6)], "W": []}
 ENTRANCE = (34.05, 44.37)        # W face under the tower between the wing and the SW strip
+# E face grade cuts (u0, u1, top, floor) [seen la_E1/E2]: doors + flanking white piers under the pedway, service pair.
+E_HOLES = [(59.0, 67.0, F02 - 0.4, 0.08), (91.5, 93.5, 2.45, -0.25)]
 # Twin roof ducts in the tower frame (a east, b north) [sat, approximate].
 DUCTS = [[(-10.5, 12), (-10.5, 33), (-1, 33)], [(-8.7, 12), (-8.7, 31.2), (-1, 31.2)],
          [(-9.5, -12), (-9.5, -39), (2, -39)], [(-7.7, -12), (-7.7, -37.2), (2, -37.2)]]
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level (1.7 m over the local ground) camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+# Entrance review cameras, eye level. ent_W matches the pre-entrance-kit render (before/after pair).
+_E = ak.Wall(T[1], T[2])
+CAMERAS |= {
+    "ent_W": (((-24.77, -2.06, 1.7), (-14.63, 2.21, 2.4), 24.0), (1024, 640)),
+    "ent_E": eye(_E, 63.0, 12.0, -2.0, z=0.9, tz=1.8),
+    "ent_E2": eye(_E, 66.0, 13.0, 12.0, z=1.3, tz=0.5),
+    "ent_Esvc": eye(_E, 92.5, 9.0, -3.0, z=1.45, tz=1.2),
+    "ent_Nexit": eye(ak.Wall(WING[4], WING[3]), 27.8, 8.0, -2.0),
+}
 
 
 def tower_frame(a, b):
@@ -97,12 +115,14 @@ def pattern(K, w, u0, u1, rows, rng):
             u, white = v, not white
 
 
-def bars(K, w, u0, u1, z0, z1, floors, pitch=1.75):
-    """Curtain-wall relief standing in front of the pattern: full-height mullions, slab-edge transoms (md)."""
+def bars(K, w, u0, u1, z0, z1, floors, pitch=1.75, holes=()):
+    """Curtain-wall relief standing in front of the pattern: full-height mullions, slab-edge transoms (md).
+    Mullions over a door hole (u0, u1, top, ...) start at its top."""
     k = max(1, round((u1 - u0) / pitch))
     for i in range(1, k):
         u = u0 + i * (u1 - u0) / k
-        w.box(K, "md", MUL, u - 0.04, u + 0.04, z0, z1, 0, 0.1)
+        zb = max([h[2] + 0.005 for h in holes if h[0] - 0.05 < u < h[1] + 0.05], default=z0)   # 5 mm off the soffit plane
+        w.box(K, "md", MUL, u - 0.04, u + 0.04, zb, z1, 0, 0.1)
     for z in floors:
         w.box(K, "md", MUL, u0, u1, z - 0.12, z + 0.12, 0, 0.08)
 
@@ -111,25 +131,65 @@ def tower(K, rng):
     for name, w in zip("SENW", ak.walls(T)):
         low = TO_GRADE[name]
         cuts = sorted({0.0, w.L, *(min(x, w.L) for r in low for x in r)})
+        holes = E_HOLES if name == "E" else []
         for a, b in zip(cuts, cuts[1:]):
             grade = any(r[0] <= a and min(r[1], w.L) >= b for r in low)
-            if grade:
-                pattern(K, w, a, b, [(ZB, F02), (F02, POD)], rng)
+            if grade:                                                    # door holes: pattern only above them
+                us = sorted({a, b, *(x for h in holes for x in h[:2] if a < x < b)})
+                for c, d in zip(us, us[1:]):
+                    top = next((h[2] for h in holes if h[0] <= c and d <= h[1]), ZB)
+                    pattern(K, w, c, d, [(top, F02), (F02, POD)], rng)
             pattern(K, w, a, b, list(zip(TOWER[1:], TOWER[2:])), rng)
             w.quad(K, "lo", CLEAR, a, b, TOWER[0], TOWER[1])            # F03: clear glass band [seen ref1]
             w.quad(K, "lo", WHITE, a, b, TOWER[-1], TOP)                 # roof-edge fascia
-            bars(K, w, a, b, ZB if grade else POD, TOWER[-1], TOWER[1:-1] + ([F02, POD] if grade else []))
-        if name == "W":                                                  # main entrance [seen sv_W]
-            e0, e1 = ENTRANCE
-            ak.curtain(K, w, ZB, POD, CLEAR, MUL, e0, e1, mullion=1.5, transoms=[4.4, 8.0])
-            ak.band(K, w, F02 - 0.3, F02 + 0.3, 0.15, MUL, e0, e1)
-            ak.canopy(K, w, e0 + 1.5, e1 - 1.5, 4.2, 2.6, WHITE, thick=0.25, soffit=WHITE)
-            with K.tinted(DARK):
-                for c in (e0 + 3.2, e1 - 3.2):                          # two pairs of doors: frames
-                    w.box(K, "hi", MUL, c - 1.6, c + 1.6, 2.6, 2.8, 0.13, 0.2)
-                    for u in (c - 1.6, c, c + 1.6):
-                        w.box(K, "hi", MUL, u - 0.05, u + 0.05, 0, 2.6, 0.13, 0.2)
+            bars(K, w, a, b, ZB if grade else POD, TOWER[-1], TOWER[1:-1] + ([F02, POD] if grade else []),
+                 holes=holes if grade else ())
+        if name == "W":
+            entrance_W(K, w)
+        if name == "E":
+            entrances_E(K, w)
     ak.parapet(K, T, TOWER[-1], TOP - TOWER[-1], WHITE, MUL, ROOF, t=0.25)
+
+
+def entrance_W(K, w):
+    """Main entrance [seen sv14_W1/W2, OSM node 2328301709 (wheelchair=yes)]: storefront recessed
+    0.5 m, 4 leaves S of centre, sidelights; white canopy with a deep fascia on one front column and
+    hangers up to the 2-storey atrium curtain wall. Opener post [inferred]."""
+    e0, e1 = ENTRANCE
+    ak.entrance(K, w, e0, e1, z=0.05, doors=4, at=40.5, head=2.4, top=3.6, recess=0.5, glass=CLEAR,
+                frame=MUL, wall=WHITE, stone=(CREAM, (0.8, 0.8, 0.8)),
+                canopy=dict(out=2.6, z=4.2, fascia=0.4, u=(e0 + 0.1, e1 - 0.3), cols=[e0 + 0.4], mat=WHITE),
+                opener=(43.6, 1.0))
+    with K.tinted((0.8, 0.8, 0.8)):
+        w.quad(K, "lo", CREAM, e0, e1, ZB, 0.05)                         # threshold
+    ak.curtain(K, w, 3.6, POD, CLEAR, MUL, e0, e1, mullion=1.15, transoms=[4.6, 6.9, 8.2, 9.5])
+    ak.band(K, w, F02 - 0.3, F02 + 0.3, 0.15, MUL, e0, e1)
+    k = round((e1 - e0) / 1.15)
+    with K.tinted(DARK):                                                 # canopy hangers, on the mullions
+        for i in range(1, k):
+            u = e0 + i * (e1 - e0) / k
+            ak.rod(K, "hi", MUL, w.p(u, 2.3, 4.22), w.p(u, 0.06, 6.6), 0.03)
+
+
+def entrances_E(K, w):
+    """E entrance under the pedway [seen la_E2, OSM node 12215142006]: 4 leaves, dark 2-row transom
+    up to the pedway, white piers, 5 steps with 3 handrails, ramp N along the wall [seen la_E1], opener
+    post. Service pair N of it [seen la_E1; position inferred]: solid leaves, no transom. Concrete plinth."""
+    ak.entrance(K, w, 60.0, 66.0, z=0.08, doors=4, leaf=0.92, top=F02 - 0.4, glass=CLEAR, frame=MUL,
+                wall=WHITE, stone=(CREAM, (0.8, 0.8, 0.8)), transom=(0.4, 0.4, 0.45),
+                steps=dict(ground=-0.8, n=5, run=0.35, landing=2.6, u=(58.6, 66.6), rails=[58.75, 63.0, 66.45]),
+                ramp=dict(length=9.0, drop=0.48, width=1.8), opener=(66.2, 1.2))
+    ak.entrance(K, w, 91.5, 93.5, z=-0.25, leaf=0.85, head=2.35, top=2.45, recess=0.12,
+                glass=(WHITE, (0.92, 0.92, 0.94)), frame=MUL, wall=MUL)
+    for a, b in ((59.0, 60.0), (66.0, 67.0)):                            # white piers flanking the doors
+        w.quad(K, "lo", WHITE, a, b, ZB, F02 - 0.4)
+        w.box(K, "md", WHITE, a + 0.01, b - 0.01, ZB + 0.01, F02 - 0.41, 0, 0.06)
+    with K.tinted((0.8, 0.8, 0.8)):
+        for a, b, z in ((60.0, 66.0, 0.08), (91.5, 93.5, -0.25)):        # sills under the doors
+            w.quad(K, "lo", CREAM, a, b, ZB, z)
+    with K.tinted((0.72, 0.74, 0.77)):                                   # grey concrete base [seen la_E1]
+        for a, b in ((0.0, 58.5), (67.1, 91.4), (93.6, w.L)):
+            w.box(K, "md", CREAM, a, b, ZB + 0.01, 0.3, 0, 0.04)
 
 
 def on_tower(w):
@@ -144,12 +204,30 @@ def wing(K):
             continue
         if w.n[0] < -0.5 and abs(w.n[1]) < 0.6 or w.n[1] < -0.9:        # W and S faces: glass behind the mesh
             ak.curtain(K, w, ZB, POD, CLEAR, MUL, mullion=1.5, transoms=[4.4, F02 + 0.3])
+        elif w.a == WING[4]:                                             # NE face with the exit door
+            wing_exit(K, w)
+            ak.band(K, w, F02 - 0.35, F02 + 0.35, 0.16, MUL)
         else:
             ak.curtain(K, w, ZB, POD, CLEAR, MUL, mullion=1.5, transoms=[4.0, 8.2])
             ak.band(K, w, F02 - 0.35, F02 + 0.35, 0.16, MUL)              # F02 slab band
         w.quad(K, "lo", MUL, 0, w.L, POD, POD_TOP)                       # metal fascia under the coping
     ak.parapet(K, ring, POD, POD_TOP - POD, WHITE, MUL, ROOF)
     mesh(K)
+
+
+def wing_exit(K, w):
+    """Exit near the wing's N corner [OSM node 12251409190 at the corner; bay and door inferred]: one
+    glazed leaf in the curtain bay 1.5-3 m from the corner, the curtain split around it."""
+    p = w.L / round(w.L / 1.5)                                           # the curtain's mullion pitch
+    a, b = 18 * p + 0.03, 19 * p - 0.03                                  # bay 18 of 20, between its mullions
+    for u0, u1 in ((0, a), (b, w.L)):
+        ak.curtain(K, w, ZB, POD, CLEAR, MUL, u0, u1, mullion=1.5, transoms=[4.0, 8.2])
+    ak.entrance(K, w, a, b, doors=1, head=2.3, top=2.45, recess=0.15, glass=CLEAR, frame=MUL, wall=MUL)
+    w.quad(K, "lo", CLEAR, a, b, 2.45, POD)
+    for z in (2.475, 4.0, 8.2, POD - 0.03):                              # 1 cm into the bay mullions, thinner
+        w.box(K, "md", MUL, a - 0.01, b + 0.01, z - 0.025, z + 0.025, 0, 0.09)   # and shallower: no shared planes
+    with K.tinted(DARK):
+        w.quad(K, "lo", MUL, a, b, ZB, 0.0)                              # sill
 
 
 def mesh(K):
