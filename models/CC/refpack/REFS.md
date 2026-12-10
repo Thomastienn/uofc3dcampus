@@ -44,28 +44,37 @@ View-only cmps: `../renders/view_only/cmp_vo_entry.jpg`, `../renders/view_only/c
 
 ## Entrances
 
-- NNW main entrance (no OSM node) [seen: UCalgary 2020 + 1993 photos]: semicircular arched portal in the gable
-  front, red-brown surround 0.3 m wide, half-width 1.45 m, top 5.3 m [seen; sizes from photo proportions].
-  Recessed 0.8 m: glazed double door (0.9 m leaves, 2.4 m head), storefront sidelights, fan transom glass in
-  the arch, arched soffit [seen; the photo shows soffit ribs, not modelled]. Level paving, no steps [seen].
-  Model: `front_wall()` + `ak.entrance(doors=2, leaf=0.9, recess=0.8)`. Camera `ent_NNW`.
-- E door: OSM entrance node (14.9, 0.6), `{"entrance": "yes"}` (osm_doors.py CC; node id not looked up),
-  snapped to edge 4 (u 2.8 = its corner). Single 0.9 m glazed leaf moved onto edge 4 at u 1.3-2.5 [inferred].
-  Look (door, level threshold, no canopy) [inferred]. Camera `ent_E`.
+Street View refs (c) Google, Jun 2026, view-only (`refs/view_only/`, SHOTS.md); no free photo exists.
+
+- NNW main entrance A (no OSM node): semicircular arched portal in the gable front, tall, under a steep
+  gable [seen sv Jun 2026]. Arch infill = horizontal ribbed/louvre panel [seen sv Jun 2026]; below it a dark brown
+  door area in a brown-framed deep recess [seen sv Jun 2026]. Red-brown arch surround 0.3 m [inferred: SV shows plain
+  stucco jambs, kept from the UCalgary photos]. Door leaf count (2 x 0.9 m), glazing, transom, steps (none, level path) are
+  [inferred]: tree-occluded. Bike rack at the foot [seen sv, not modelled]. Model: `front_wall()` + `ak.entrance`.
+  Camera `ent_NNW`; before/after `renders/cmp_ent_NNW_before_after.jpg`; view-only check `renders/view_only/cmp_sv_front_zoom.jpg`.
+- S wing door: one flush dark-red leaf in a recessed wall at u 2.2-3.3 of edge 36, beside the 3x2 white window
+  grid [seen sv Jun 2026]. Camera `ent_S`.
+- W wing door: recessed dark door under a small flat canopy on two posts, play-yard side, edge 23 u 5.0-6.1
+  [seen sv Jun 2026]. Exact position along the wall [inferred]. Camera `ent_W`.
+- E door: OSM entrance node (14.9, 0.6), `{"entrance": "yes"}` (osm_doors.py CC; node id not looked up), snapped to
+  edge 4 (u 2.8 = its corner). Single 0.9 m glazed leaf at u 1.3-2.5 [inferred]. No pano within ~60 m on that side,
+  so existence and look are unverified [inferred]. Kept (OSM lists it). Camera `ent_E`.
 
 ## Faces
 
-- NNW (entry): beige EIFS/stucco, teal coping band, gable with a large semicircular arched portal
-  (red-brown surround, recessed glazed entry, door) [seen]. NNW walls of the NE wing: beige stucco
-  with teal coping [seen].
-- ENE, SSE, WSW faces: beige stucco with teal coping [inferred from the NNW face and the 1993 photo];
-  strip windows (sill 0.9 m, head 2.5 m, 0.6 m margins) on every wall 5 m or longer [inferred: count and position unknown].
-- Roofs: hip and gable in grey standing-seam metal [seen: Esri; the 1993 photo shows a red gable
-  roof, so it was re-roofed or repainted]. Skylights pale green-grey [seen]. Flat roofs: membrane [seen].
+- Walls: beige stucco [seen sv Jun 2026]; coping/trim cream-white, not teal [seen sv Jun 2026] (earlier model: teal).
+- NNW (entry): gable with arched portal [seen]. NNW walls of the NE wing: stucco with coping [seen].
+- S/SSE wing (edges 36, 40, 44): red-brick base band ~1 m [seen sv Jun 2026], stucco above, flat roofs with stepped-up
+  stucco parapet blocks [seen sv Jun 2026; step positions and 0.6 m height inferred]. Window sill ~1 m.
+- Windows: white frames, grouped 2-3 pane (3x2 grid at S door; 2-light and narrow windows) not an even ribbon
+  [seen sv Jun 2026]. Group positions on the other walls repeat the rhythm: [inferred]. Walls with no photo (N, E,
+  NE wing, SW) use the same rhythm and stucco [inferred].
+- Roofs: hip and gable in light grey/green standing-seam metal [seen sv + Esri; the 1993 photo shows red]. Skylights
+  pale green-grey [seen: Esri]. Flat roofs: membrane [seen].
 
 ## Materials
 
-stucco (beige tint), trim_white (teal tint: coping, sills), glass_blue, mullion_silver, metal_silver (grey tint: hip and
+stucco (beige tint), trim_white (cream-white tint: coping, sills, window frames), glass_blue, mullion_silver, metal_silver (grey tint: hip and
 gable roofs), roof_grey (membrane, skylight curbs), glass_green (vaults). The surround is stucco tinted red-brown.
 
 ## Not modelled

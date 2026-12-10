@@ -28,6 +28,12 @@ measuring only.
 | uofc_aerial_full.jpg | https://commons.wikimedia.org/wiki/File:UofC-Aerial.JPG | Qyd | CC BY 2.5 | Campus aerial from the SW; CC not identifiable at this resolution (not used) |
 | vo_fac.jpg, vo_news002.jpg, vo_news005.jpg, vo_news010.jpg, vo_news_v5ve0000.jpg, vo_news_v8ce0096.jpg, vo_fac_westfront.jpg, vo_fac_playground.jpg | same two UCalgary pages | University of Calgary | All rights reserved | Interiors, people, or the West Campus site (Child Development Centre): not CC, not used |
 
+## Street View (view-only, refs/view_only/sv_*.png, never committed)
+
+Google Street View, (c) Google / UC Geospatial, capture Jun 2026. 7 shots, URLs and facts in `refs/view_only/SHOTS.md`
+(entrance A from ~35 m, W wing, S wing). Used for entrance A infill, S red door, W door, brick base, parapets, window
+rhythm and trim colour. No free (Commons / Mapillary CC) photo found, so nothing committable was added.
+
 ## Searched without a usable result
 
 Wikimedia Commons (full-text and geosearch within 250 m: nothing of CC; Daderot's UCalgary set does
