@@ -58,6 +58,8 @@ Z_W0 = E0 - 0.9                 # W face: fins start here, recessed dark glazing
 # and the SW glazed strip, white round columns, cedar soffit at Z_W0, glass entrance wall behind [seen m3,
 # m4]; clear height Z_W0 = 2.9 m. North end ~7 m past the mid column [m3, rough]. (a0, a1, e0, e1):
 PASS = (12.0, 27.95, -24.6, -17.72)
+# Entrance in the passage's glass wall at a = 24.3 [OSM entrance node (a 24.3, e -17.7): position seen; look inferred]
+ENT_A = 24.3
 MON = 2.6                       # sawtooth monitor peak above the roof
 A_NW = -31.8                    # W face: terracotta block north of this a [seen W photo]
 
@@ -69,6 +71,9 @@ def W(pts):
 def local(p):
     return (p[0] * DA[0] + p[1] * DA[1], p[0] * DE[0] + p[1] * DE[1])
 
+
+# Entrance review camera: eye level, 11 m west of the passage's glass wall, looking at the doors
+CAMERAS["ent_W"] = (((*W([(ENT_A + 3.0, -28.5)])[0], 1.7), (*W([(ENT_A, -17.72)])[0], 1.5), 24.0), (1024, 640))
 
 # Lower rings (a, e). L2: F1-F2, east face recessed to e = 18.5 (colonnade under the F3-F4 box),
 # SE box overhang recessed to a = 28.6. The W face is flush with the box.
@@ -217,7 +222,12 @@ def passage(K):
     cedar soffit, two white columns on the W face line 9 m apart [seen m3, m4]."""
     a0, a1, e0, e1 = PASS
     door = ak.Wall(*W([(a0, e1), (a1, e1)]))
-    ak.curtain(K, door, FOOT, Z_W0, GLASS, FIN, 0, door.L, mullion=1.5, transoms=[2.3])
+    h0, h1 = ENT_A - a0 - 1.5, ENT_A - a0 + 1.5               # entrance hole [OSM node 24.3, -17.7]
+    for u0, u1 in ((0, h0), (h1, door.L)):
+        ak.curtain(K, door, FOOT, Z_W0, GLASS, FIN, u0, u1, mullion=1.5, transoms=[2.3])
+    terra(K, door, h0, h1, FOOT, 0.0)                         # below the sill, under grade
+    ak.entrance(K, door, h0, h1, z=0.0, doors=2, leaf=0.95, head=2.3, top=Z_W0, recess=0.3, glass=GLASS,
+                frame=FIN, wall=FIN, stone=PANEL)
     terra(K, ak.Wall(*W([(a0, e0), (a0, e1)])), 0, e1 - e0, FOOT, Z_W0)
     K.poly("lo", CEDAR, mk.ring(W([(a0, e0), (a1, e0), (a1, e1), (a0, e1)])),
            Z_W0 - 0.02, up=False)   # 2 cm under mullion ends: no z-fight
