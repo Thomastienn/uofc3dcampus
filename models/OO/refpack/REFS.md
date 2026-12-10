@@ -66,3 +66,16 @@ the B1 outline runs ~15 m outside OSM on the SW straight (bermed rooms, not mode
   shows ~1.3 m more wall than in reality there.
 - Buttress spacing on the arcs, the ring count of the lattice and the deck height are approximate.
 - Annex SE and SW walls (towards the hall) have no photo; given the NE-face storefront pattern.
+
+## Entrances (position [seen]: OSM entrance=yes nodes at both gallery gable ends, NW also in sv; look [inferred])
+
+Pair of glass doors, silver frame, transom, 0.3 m recess, under the gable's full-height glazing; floor
+z 0 (annex grade). No canopy, steps or ramp known.
+
+| ent_ cam | OSM node (model x, y) | Model |
+|---|---|---|
+| ent_nw | (29.3, 34.9) | NW gallery gable end (glazed gabled entrance [seen sv]) |
+| ent_se | (45.2, 8.0) | SE gallery gable end |
+
+The NE gable end (55.1, 32.8) has full-height glass but no OSM node: no doors modelled [inferred].
+No other OSM entrance within 30 m of the footprint.
