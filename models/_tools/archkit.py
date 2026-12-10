@@ -18,6 +18,7 @@ import modelkit as mk
 from archgeo import *  # noqa: F401,F403  (the geometry API: Kit, Wall, walls, punched, curtain, ...)
 from archshapes import *  # noqa: F401,F403  (circle, half_round, stadium, loft, dome, vault, cylinder, ...)
 from archcams import overview, sv_cam  # noqa: F401
+from archentry import entrance, rod  # noqa: F401
 
 try:
     import bmesh

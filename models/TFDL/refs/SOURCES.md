@@ -23,6 +23,13 @@ Cameras: ref1 and ref2 reuse the old model's fits; ref3 was placed by eye
 | sat_z19.jpg | Esri World Imagery tiles, zoom 19 | Esri, Maxar, Earthstar Geographics | roof layout, ducts, roof colour |
 | lidar.npz, lidar_heights.txt, lidar.png | NRCan HRDEM 1 m LiDAR (2020), via `models/_tools/lidar_heights.py` | Natural Resources Canada, Open Government Licence - Canada | every height |
 | vo1_mdv | https://www.flickr.com/photos/m_d_v_c_a/5401511282 | MDV, CC BY-NC-ND 2.0 | fins on a long face (older pass) |
+| sv14_W1, sv14_W2 | Google Maps Street View, May 2014 | Google | W entrance: canopy, fascia, column, hangers, door pairs, opener post |
+| sv19_W3 | Google Maps Street View (University of Calgary pano, Jul 2019) | University of Calgary / Google | W entrance from the plaza |
+| la_E1, la_E2, la_E2_doors | Apple Maps Look Around (E side road) | Apple | E entrance: steps, rails, ramp, piers, dark transom, door pairs; E service door |
+
+Entrance positions: OpenStreetMap entrance nodes 2328301709 (W main), 12215142006 (E main),
+12251409190 (N wing exit), (c) OpenStreetMap contributors, ODbL. The E service door and the wing
+exit's exact bay are inferred (no clear photo).
 
 Floor plans: UCalgary wayfinding plans (`data/TFDL.json`), derived plots only in `refpack/plans/`.
 
