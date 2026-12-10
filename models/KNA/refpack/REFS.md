@@ -36,6 +36,20 @@ View only (gitignored; Street View in `.claude/model-audit/refs/kna_mth/`, never
 | vo_news_hero.jpg | UCalgary news, Feb 2026 renaming | All rights reserved | Plaque wall, close | Mixed pink-tan-red brick (not sandstone) |
 | vo_al_aquatic.jpg | Active Living aquatic centre page | All rights reserved | Pool hall, inside | Blue steel trusses, row of clerestory windows high on the long wall |
 
+Street View 2026 shots (view-only, `refs/view_only/`, main checkout): sv_plaza, sv_plaza2 (plaza vault door), sv_Wc, sv_Wdoor,
+sv_Wnear (W door), sv_SE_g (gym SE box).
+
+Entrances (photo review Dec 2026):
+
+| Item | Look | Mark |
+|---|---|---|
+| Plaza vault door (32.2, 45.6) | One glass pair, white frame, side lites, no steps, no canopy; arch front dark-tinted panes in 3 columns (door + 2 side panes, 2.6 m) | [seen sv_plaza2 2026] |
+| W-face door (-59.5, -14.2) | Pair, brown/tan (bronze tint) frame, dark canopy, flush walk; wall around it hidden by a mesh hoarding in 2026 | [seen sv_Wnear 2026]; open curtain wall [inferred] |
+| W alcove door (-78.5, 18.7), SW end door (-34.2, -58.1), OSM main node (-3.2, -82.9), NW faces | no photo | [inferred] |
+| Gym SE glass box | grey-green ribbed metal, 1.8 m plinth, clear + translucent panes | [seen sv_SE_g 2026]; stair with rails beside it not modelled (position unknown) |
+| W face walls | brick, grey piers, tan fascia, brown-grey ribbed roof, grey-glass band | [seen sv_Wc, sv_Wdoor 2026] |
+| Plaza wall | white panel wall, dark strips, louvred screen above | [seen sv_plaza, sv_plaza2 2026] |
+
 Coverage per face: W, NW, SE gym, NE plaza [seen]; roof [sat, lidar]; N gym and courtyard [inferred].
 
 ## Plans (`plans/`)

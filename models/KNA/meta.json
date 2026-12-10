@@ -5,9 +5,9 @@
     -114.1328741
   ],
   "height_m": 18.6,
-  "triangles": 6805,
-  "bytes": 108144,
-  "bytes_with_texture": 159256,
+  "triangles": 6785,
+  "bytes": 110108,
+  "bytes_with_texture": 161220,
   "draw_calls": 7,
   "materials": [
     "cf_brick_brown",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "KNA_md.glb",
-      "triangles": 6065,
-      "bytes": 97988,
-      "bytes_with_texture": 149100,
+      "triangles": 6045,
+      "bytes": 99112,
+      "bytes_with_texture": 150224,
       "draw_calls": 7,
       "materials": [
         "cf_brick_brown",
@@ -38,8 +38,8 @@
     "lo": {
       "file": "KNA_lo.glb",
       "triangles": 647,
-      "bytes": 18736,
-      "bytes_with_texture": 33166,
+      "bytes": 18824,
+      "bytes_with_texture": 33254,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",
