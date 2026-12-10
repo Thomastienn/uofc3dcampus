@@ -59,7 +59,7 @@ PH = (-23.0, 10.5, 5.0, 4.5, 29.5, 22.9)         # stair penthouse cx, cy, w, d,
 UNITS = [(-18, -6, 2.0, 2.0, 1.2), (1, -17, 2.0, 1.5, 1.0), (4, -7, 1.5, 1.5, 1.0), (19, -22, 2.5, 3.0, 1.2)]
 
 
-# Entrances [OSM nodes near the footprint, tags in refpack/REFS.md; position [seen in OSM], look [inferred]]: wall start -> (u0, u1, floor z,
+# Entrances [OSM nodes near the footprint, tags in refpack/REFS.md; position [seen in OSM], look [inferred]: sv_E/sv_S/sv_L1/sv_NW checked Dec 2026, trees hide every door, none resolvable]: wall start -> (u0, u1, floor z,
 # top above floor, ak.entrance kwargs). Positions snapped to the nearest wall [inferred look, no photo].
 ENT = {
     (47.1, -8.8): (1.58, 3.88, 0.0, 3.0, dict(doors=2, head=2.4, opener=(1.2, 0.9))),     # plaza room E, wheelchair
@@ -303,6 +303,7 @@ VIEWS = {
     "sv_ne3": ak.sv_cam(14.0, 40.0, 3.5, 215, 10, 75, (1280, 800)),
     "sv_nw4": ak.sv_cam(-61.0, 12.0, 4.7, 140, 10, 80, (1280, 800)),
     "sv_se2": ak.sv_cam(30.5, -41.9, 4.0, 320, 8, 80, (1280, 800)),
+    "sv_E": ak.sv_cam(43.6, -30.0, 1.7, 12, 0, 80, (1280, 800)),   # pano 51.0768267,-114.1277004 (Sep 2026) E block from the plaza; pano position off 8-15 m, no match [inferred]
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.01, 0.0), 180.0), (700, 700)),
 }
 
