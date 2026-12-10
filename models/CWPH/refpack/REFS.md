@@ -60,10 +60,10 @@ No placement correction applied.
 |---|---|---|
 | Footprint | OSM ring without the east link stub; ~82 x 29 m, W face bowed ~1.7 m | [plan] |
 | Storeys | G1 + 01-07 = 8 above ground | [seen] (ref1, fac_hero) [plan] |
-| G1 height | 5.0 m | [inferred] |
-| 01-07 height | 4.2 m each, roof (top of glass) 34.4 m | [inferred] from band ratios |
-| Roof canopy | 0.7 m white slab, 1.2 m overhang all round, dark soffit | [seen] ref2; all-round overhang [inferred] |
-| Roof boxes | metal-panel boxes 4.5 m tall on the E half (s 10-72) | [seen] aerial; height and cladding [inferred] |
+| G1 height | 4.8 m (old build 5.0) | [inferred] |
+| 01-07 height | 3.94 m each, underside of roof canopy 32.4 m (old build 4.2 m / 34.4 m) | [lidar] total, split [inferred] from band ratios |
+| Roof canopy | top 33.1 m [lidar]; 0.7 m white slab, 1.2 m overhang all round, dark soffit | [seen] ref2; all-round overhang [inferred] |
+| Roof boxes | boxes on the E half (s 10-72), top 36.7 m, 3.6 m above the canopy (old build 4.5 m) | [seen] aerial plan; [lidar] height; cladding [inferred] |
 | Link to HRIC | G1 only, 4.5 m, glazed, modelled to the stub midpoint | [plan]; materials [inferred] |
 | Ground | flat on all sides, no exposed basement | [seen] W; E [inferred] |
 
@@ -75,3 +75,29 @@ No placement correction applied.
 | S end | W segment glass, E segment `panel_white`; colonnade | [seen] (Hunter Douglas view-only, ref1 edge) |
 | N end | mirrored from the S end: W segment glass, E segment `panel_white` | [inferred] |
 | E (toward HRIC) | same glass curtain wall and colonnade as the W face, no recess | [inferred] |
+
+## LiDAR (NRCan HRDEM 2020, `lidar_heights.py CWPH`, view-only output)
+
+Footprint 2352 m2, top 40.8 m (99th pct 38.6, a mast or equipment), roof deck 33.0-33.3 m, rooftop
+boxes 36.6-37.0 m (one 38.5 m spot), east link stub 12.5-13.4 m above datum (higher than the 4.5 m
+link guessed before; kept at 4.5 m [inferred], the strip may include trees or the HRIC podium).
+Datum = 10th percentile of the ground outside the walls; z = 0 taken as that datum. The old build
+(roof 35.1, boxes 39.6) was about 2 m too high [lidar].
+
+## Entrances
+
+| OSM | Where | Look |
+|---|---|---|
+| entrance=main, door=hinged, level=0, wheelchair=yes, access=permissive, node at x -13.6 y 5.7 (`osm_doors.py`; Overpass node id not looked up, offline) | W face, at the bend between the two W segments, FP edge 8 u 0.5-4.5 on the inset G1 glazing [seen: OSM node] | [inferred]: 2 hinged leaves, storefront transom, small white canopy with one column, 2.3 m deep, opener post. Colonnade, recessed glazing and small canopy seen in view-only fac_hero [seen]; door count and size [inferred] |
+
+Camera `ent_W` (eye level, 12 m out). Before/after: `renders/cmp_ent_W_before_after.jpg` (old
+modelkit model | new). View-only refs were not available in this worktree; their notes above come
+from the earlier REFS and were not re-checked.
+
+## Remodel notes
+
+G1 glazing is `cf_glass_green` set back 2.5 m behind white columns (about every 8.4 m, [seen W, S;
+inferred N, E]). Level-02 recess (19-52 m from SW, 1.5 m deep) with white columns [seen]. End walls:
+east half white panel (`cf_trim_white`) with one vertical slot [seen S, N inferred]. Link to HRIC
+modelled as a `cf_glass_green` block. Materials: glass_green, mullion_silver, metal_silver,
+trim_white, trim_dark (soffit), rooftop_mech (roof, boxes).
