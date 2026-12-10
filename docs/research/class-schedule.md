@@ -51,6 +51,14 @@ out even where a source has them (decision 4).
 - Public code that replays the form posts: `swanserquack/study-abroad-matcher`
   (`scraper/helpers/peoplesoft.py`, AGPL-3.0). `robots.txt` is a 404. No terms page found.
 - Use without rooms: when each course meets, by time slot. Not enough for "what is in this room".
+- Confirmed 2026-12-10 by script: the results table has a Room column header, but no row has a
+  room cell for guests.
+- Flow: load the form (sets cookies, gives `ICSID` and `ICStateNum`), post the term
+  (`ICAction=CLASS_SRCH_WRK2_STRM$35$`), post the search (`CLASS_SRCH_WRK2_SSR_PB_CLASS_SRCH`,
+  subject plus course number "greater than or equal to 0"), and over 50 classes confirm with
+  `#ICSave`. Over 250 sections the search refuses; split by career, then by course number.
+- Fetched by `scripts/fetch_sections.py`: every column to `local/peoplesoft/sections-<term>.json`,
+  everything except instructor names to `data/sections/<term>.json`.
 
 ## Third-party tools
 
