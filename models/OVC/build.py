@@ -80,11 +80,22 @@ def red_frames(K, w, ops, d=0.12):
                 w.box(K, "hi", "cf_metal_white", uc - 0.04, uc + 0.04, za, zb, -d, -d + 0.07)
 
 
-def box_walls(K, w, ops, zt_of, top0):
-    """Grey panel wall with recessed openings to top0, sloping infill, red band under a light cap lip."""
+def box_walls(K, w, ops, zt_of, top0, ents=()):
+    """Grey panel wall with recessed openings to top0, sloping infill, red band under a light cap lip.
+    `ents`: ak.entrance specs (u=(a, b), top, kwargs): their holes stay empty and the wall closes over them."""
+    cuts = [0.0] + [u for e in ents for u in e["u"]] + [w.L]
     with K.tinted(GREY):
-        ak.punched(K, w, 0, top0, "cf_metal_white", ops, "cf_glass_dark", depth=0.12)
+        for lo, hi in zip(cuts[::2], cuts[1::2]):
+            seg = [o for o in ops if lo - 1e-6 <= o[0] and o[1] <= hi + 1e-6]
+            ak.punched(K, w, 0, top0, "cf_metal_white", seg, "cf_glass_dark", depth=0.12, u0=lo, u1=hi)
+        for e in ents:
+            w.quad(K, "lo", "cf_metal_white", *e["u"], e["top"], top0)
         slope_quad(K, "lo", "cf_metal_white", w, 0, w.L, top0, zt_of, dz=0.35)
+    for e in ents:
+        a, b = e["u"]
+        ak.entrance(K, w, a, b, z=0.0, glass=e.get("glass", "cf_glass_dark"), frame=("cf_metal_white", RED),
+                    wall=("cf_metal_white", GREY), stone=("cf_precast_cream", (0.8, 0.8, 0.78)),
+                    **{k: v for k, v in e.items() if k not in ("u", "glass")})
     for z0, z1, rgb in ((0.35, 0.12, RED), (0.12, 0.0, (0.92, 0.92, 0.91))):   # red band, light cap lip
         with K.tinted(rgb):
             K.face("lo", "cf_metal_white", [w.p(0, 0, zt_of(0) - z0), w.p(w.L, 0, zt_of(w.L) - z0),
@@ -119,8 +130,9 @@ def build():
     L = nw.L
     b0, b1 = 23.2, 29.4                                   # centre bay
     rib = [(0.9, b0 - 0.4, 0.6, 2.7), (b0 + 0.4, b1 - 0.4, 0.6, 2.7), (b1 + 0.4, L - 4.0, 0.6, 2.7),
-           (L - 3.4, L - 0.6, 0.0, 2.7)]                  # last: W-corner entrance glazing
-    box_walls(K, nw, rib, lambda u: Z_NW + PAR, 8.55)
+           ]
+    nw_e = dict(u=(L - 3.3, L - 0.7), top=2.7, doors=2, head=2.3, recess=0.3)   # W-corner door pair [seen sv_w; leaf count, recess inferred]
+    box_walls(K, nw, rib, lambda u: Z_NW + PAR, 8.55, [nw_e])
     with K.tinted(GREY):
         ak.piers(K, nw, [b0, b1], 0.7, 0, 8.45, 0.25, "cf_metal_white")
         ak.band(K, nw, 0, 0.6, 0.06, "cf_metal_white", 0.05, L - 3.6)                  # plinth
@@ -137,16 +149,20 @@ def build():
 
     # SW face [seen sv_w Jun 2024]: corner entrance, four tall windows, two upper windows;
     # its SE half is buried in the stadium berm (modelled down to z 0)
-    sw_ops = [(0.8, 3.2, 0.0, 2.6), *[(5.0 + i * 2.2, 6.0 + i * 2.2, 0.6, 2.8) for i in range(4)],
+    sw_ops = [*[(5.0 + i * 2.2, 6.0 + i * 2.2, 0.6, 2.8) for i in range(4)],
               (19.0, 19.8, 5.4, 7.4), (20.6, 21.4, 5.4, 7.4)]
-    box_walls(K, sw, sw_ops, lambda u: ztop(sw.p(u, 0, 0)), 8.55)
+    sw_e = dict(u=(0.8, 3.2), top=2.6, doors=2, head=2.3, recess=0.3)   # corner double door [seen sv_w; recess inferred]
+    box_walls(K, sw, sw_ops, lambda u: ztop(sw.p(u, 0, 0)), 8.55, [sw_e])
     stripe(K, sw, 4.5, 4.7, 0.05, 22.0)
     with K.tinted((0.95, 0.95, 0.94)):
         sw.box(K, "md", "cf_metal_white", 6.4, 8.0, 5.1, 7.1, 0, 0.08)                 # sign panel
 
     # NE face [seen sv_ne Jun 2023]: two upper windows, service doors and a grille near the N end
-    ne_ops = [(19.6, 20.6, 5.6, 7.6), (21.3, 22.3, 5.6, 7.6), (26.9, 28.6, 0.0, 2.6), (29.1, 30.8, 0.0, 2.6)]
-    box_walls(K, ne, ne_ops, lambda u: ztop(ne.p(u, 0, 0)), 8.55)
+    ne_ops = [(19.6, 20.6, 5.6, 7.6), (21.3, 22.3, 5.6, 7.6)]
+    # two service doors [seen sv_ne; solid single leaves, recess inferred]
+    ne_es = [dict(u=u, top=2.45, doors=1, leaf=0.85, head=2.35, recess=0.12,
+                  glass=("cf_metal_white", (0.6, 0.6, 0.62))) for u in ((26.9, 28.6), (29.1, 30.8))]
+    box_walls(K, ne, ne_ops, lambda u: ztop(ne.p(u, 0, 0)), 8.55, ne_es)
     stripe(K, ne, 4.5, 4.7)
     with K.tinted((0.45, 0.46, 0.47)):
         ne.box(K, "md", "cf_metal_white", 20.3, 22.3, 0.3, 1.6, 0, 0.05)              # grille
@@ -220,6 +236,19 @@ _PX = [(68, 183), (345, 183), (345, 620), (70, 620), (92, 525), (92, 278), (156,
 CAMERAS = {
     "ref1_roof_soloviev": (mk.fit_camera(_W, _PX, (597, 768),
                            guess=((_c[0] - 30 * _ne[0], _c[1] - 30 * _ne[1], 200.0), (*_c, 0.0), 99.0)), (597, 768)),
+}
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+_nw, _sw, _, _ne = ak.walls([B_, A, D, C])
+CAMERAS |= {
+    "ent_NW": eye(_nw, _nw.L - 2.0, 9.0, -3.0),
+    "ent_SW": eye(_sw, 2.0, 9.0, 3.0),
+    "ent_NE": eye(_ne, 28.85, 9.0, -3.0, tz=1.3),
 }
 VIEWS = {                                                # Street View screenshots, 1280x800 [view only]
     "sv_nw": ak.sv_cam(-23.2, 49.1, 2.6, 150, 2, 75, (1280, 800)),
