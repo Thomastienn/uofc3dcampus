@@ -34,6 +34,7 @@ ICT photos and the Qyd aerial (MS a few pixels, not identifiable) were checked a
 | vo_drone_ms.jpg | crop 900x1050+3000+1850 of vo_st_drone.jpg, resized to 686x800 | All rights reserved | cmp reference |
 | vo_esri_wide.jpg | Esri World Imagery export (server.arcgisonline.com World_Imagery/MapServer/export, 320 m box) | Proprietary | roof: panel grid, penthouse, N band |
 | vo_fac_hero.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-04/Math%20Sciences.jpg | All rights reserved | not certain: cream ribbed slab + tower, does not match the drone view of MS; not used |
+| sv_main_door_n.png, sv_main_door_detail.png, sv_n_band_glazing.png, sv_n_lowbldg_a.png, sv_n_lowbldg_b.png | Google Street View, UC Geospatial photospheres Jul 2026 (URLs in refs/view_only/SHOTS.md, main checkout) | All rights reserved (view only) | yes: main entrance box, N band, tower windows; lowbldg_a/b: a beige low building, part not identified |
 | vo_fac_980.png | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-04/math_sciences980.png | All rights reserved | interior of the glazed N corridor band (brick piers, timber ceiling) |
 | vo_bi_drone.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-03/DJI_0911-Pano-No%20Crane.jpg | All rights reserved | no (MS hidden) |
 | vo_hero_earth-sciences.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-06/181107_Winter-Banners-007%20%281%29%20%28compressed%29%20.jpg | All rights reserved | no (ES tower) |
