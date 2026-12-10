@@ -18,7 +18,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
-LO_MERGE = {"cf_mullion_black": "cf_glass_clear", "cf_metal_white": "cf_precast_cream",
+LO_MERGE = {"cf_mullion_black": "cf_glass_clear", "cf_mullion_bronze": "cf_glass_clear", "cf_metal_white": "cf_precast_cream",
             "cf_cedar": "cf_precast_cream", "cf_rooftop_mech": "cf_precast_cream"}
 
 
@@ -40,7 +40,9 @@ CAMERAS = {"ref1_aerial_qyd": (closer(mk.fit_camera(
     [(175, 95), (345, 175), (440, 168), (321, 322), (298, 470)],
     (720, 600), guess=((-129, -1525, 1200), (4, -2, 25), 375))), (720, 600))}
 # Street View (UC Geospatial photo spheres, Jun-Jul 2026), screenshots 1600 x 1100; z = LiDAR ground + 2.5.
-VIEWS = {"sv_se": ak.sv_cam(16.61, -55.09, 1.9, 345, 22, 60, (1600, 1100)),
+VIEWS = {"sv_nw": ak.sv_cam(-29.0, 12.0, 2.3, 143, 0, 80, (1600, 1100)),
+         "sv_mid": ak.sv_cam(0.0, -13.0, 2.3, 337, 0, 80, (1600, 1100)),
+         "sv_se": ak.sv_cam(16.61, -55.09, 1.9, 345, 22, 60, (1600, 1100)),
          "sv_ne": ak.sv_cam(30.58, 27.72, 2.3, 229, 20, 75, (1600, 1100)),
          "sv_w150": ak.sv_cam(-28.92, 11.56, 2.3, 150, 15, 90, (1600, 1100)),
          "vo_top": (((4.0, -2.2, 700.0), (4.0, -2.19, 0.0), 280), (768, 768))}
@@ -61,6 +63,7 @@ C = (4.0, -2.2)                  # tower centre
 A_ = (-0.497, 0.868)             # tower long axis (towards the NW end)
 B_ = (0.868, 0.497)              # across (towards the NE face)
 PRECAST = (0.97, 0.95, 0.9)
+BRASS = ("cf_mullion_bronze", (1.7, 1.35, 0.7))   # gold/brass door frames [seen SV nw, se Jun 2026]
 # EDC's NE wall (its F02 outline, this frame): EDC models the ground half of the link from this
 # wall out to 4.0 m (z 0-4.2), so the wing stays NE of it.
 EDC_P0, EDC_N = (4.70, -58.47), (0.8684, 0.4959)
@@ -233,7 +236,7 @@ def wing(K):
                 w.quad(K, "lo", "cf_precast_cream", 0, w.L, Z1, ZWT)
         if side(w) in ("NW", "SE"):
             with K.tinted((0.85, 0.88, 0.88)):
-                ak.curtain(K, w, zc0, zc1, "cf_glass_clear", "cf_mullion_black", mullion=1.25,
+                ak.curtain(K, w, zc0, zc1, "cf_glass_clear", "cf_mullion_bronze", mullion=1.25,
                            transoms=[Z1 + STOREY + 0.3, zc0 + 0.6])
     with K.tinted((0.9, 0.9, 0.88)):
         K.poly("lo", "cf_precast_cream", upper, Z1, up=False)
@@ -242,25 +245,27 @@ def wing(K):
     for w in ak.walls(ground):
         if w.L < 0.3 or abs(w.n[0] * EDC_N[0] + w.n[1] * EDC_N[1]) > 0.9 and edc_dist(w.a) > 6:
             continue
-        if side(w) == "SE":                 # cedar slat panel, then glass doors at the tower end
-            k = w.L * 0.6
+        if side(w) == "SE":                 # two door pairs flanking a cedar slat wall [seen SV mid Jul 2026]
+            # OSM node (-8.8, -8.6) at u 9.0 = right pair; left pair mirrored by eye [inferred position];
+            # dark frames, grey sign panels beside them [seen], lettering omitted
+            pairs = ((0.9, 3.1), (7.9, 10.1))
             with K.tinted((0.8, 0.74, 0.68)):
-                w.quad(K, "lo", "cf_cedar", 0, k, 0, Z1)
-            # OSM node (-8.8, -8.6) at u 9.0 [seen: doors near the tower; look inferred]
-            h0, h1, ht = 7.9, 10.1, 3.4
-            for u0, u1, z0, z1 in ((k, h0, 0, Z1), (h1, w.L, 0, Z1), (h0, h1, ht, Z1)):
-                ak.curtain(K, w, z0, z1, "cf_glass_clear", "cf_mullion_black", u0=u0, u1=u1, mullion=1.2,
-                           transoms=[2.6] if z0 == 0 else [])
-            door(K, w, h0, h1, doors=2, head=2.6, top=ht)
+                w.quad(K, "lo", "cf_cedar", pairs[0][1], pairs[1][0], 0, Z1)
+            with K.tinted(PRECAST):
+                w.quad(K, "lo", "cf_precast_cream", 0, pairs[0][0], 0, Z1)
+                w.quad(K, "lo", "cf_precast_cream", pairs[1][1], w.L, 0, Z1)
+            for h0, h1 in pairs:
+                ak.curtain(K, w, 3.4, Z1, "cf_glass_clear", "cf_mullion_black", u0=h0, u1=h1, mullion=1.2)
+                door(K, w, h0, h1, doors=2, head=2.6, top=3.4)
         elif side(w) == "NW" and w.L > 3:   # storefront with two door sets
             if w.L < 5:                     # OSM node (-18.0, -3.1) at u 2.8: two door pairs [seen NW Jun 2026]
                 h0, h1 = 0.3, w.L - 0.3
                 for u0, u1, z0 in ((0.0, h0, 0), (h1, w.L, 0), (h0, h1, Z1 - 0.3)):
-                    ak.curtain(K, w, z0, Z1, "cf_glass_clear", "cf_mullion_black", u0=u0, u1=u1, mullion=1.5,
+                    ak.curtain(K, w, z0, Z1, "cf_glass_clear", "cf_mullion_bronze", u0=u0, u1=u1, mullion=1.5,
                                transoms=[2.6] if z0 == 0 else [])
-                door(K, w, h0, h1, doors=4, leaf=0.85, head=2.6, top=Z1 - 0.3)
+                door(K, w, h0, h1, doors=4, leaf=0.85, head=2.6, top=Z1 - 0.3, frame=BRASS)
             else:
-                ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_black", mullion=1.5, transoms=[2.6])
+                ak.curtain(K, w, 0, Z1, "cf_glass_clear", "cf_mullion_bronze", mullion=1.5, transoms=[2.6])
             ak.canopy(K, w, 0.5, w.L - 0.5, Z1 - 0.05, 0.5, "cf_metal_white", thick=0.25)
         elif side(w) == "SW" and w.L > 8:   # OSM node (-18.3, -13.8) at the wing's S corner [position seen on OSM only]
             h0, h1, ht = 6.5, 8.7, 3.4
@@ -281,9 +286,10 @@ def door(K, w, u0, u1, **kw):
 
 
 def annex(K):
-    """One storey under the BR_EDT_SH skybridge; cream walls, doors and narrow windows [seen SV ne].
-    Doors: NE wall near its NW end [seen SV ne; OSM node (10.1, 12.8) is the nearest] and the SE end
-    wall [OSM node (15.5, 3.4)]; looks inferred."""
+    """One storey under the BR_EDT_SH skybridge; cream walls and narrow windows [seen SV ne Jun 2026].
+    Doors: SE end wall [OSM node (15.5, 3.4); position + projecting cream surround + brass frames
+    seen SV se / face_e Jun 2026] and NE wall near its NW end [OSM node (10.1, 12.8); door NOT visible
+    in SV ne, so position and look are inferred]."""
     ring = annex_ring()
     for w in ak.walls(ring):
         if side(w) == "SW":
@@ -303,7 +309,12 @@ def annex(K):
             else:
                 punched_md(K, w, 0, ANNEX + 0.3, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15)
         if hole:
-            door(K, w, *hole, doors=2, head=2.4, top=2.6, recess=0.15)
+            door(K, w, *hole, doors=2, head=2.4, top=2.6, recess=0.15, frame=BRASS)
+            if side(w) == "SE":             # projecting cream surround + sign band [seen SV se, face_e Jun 2026]
+                h0, h1 = hole
+                with K.tinted(PRECAST):
+                    for a, b, z0, z1 in ((h0 - 0.5, h0, 0, 3.1), (h1, h1 + 0.5, 0, 3.1), (h0 - 0.5, h1 + 0.5, 2.6, 3.1)):
+                        w.box(K, "md", "cf_precast_cream", a, b, z0, z1, 0.0, 0.35)
     with K.tinted(PRECAST):
         ak.parapet(K, ring, ANNEX, 0.3, "cf_precast_cream", "cf_metal_white", "cf_roof_white", t=0.2)
 
