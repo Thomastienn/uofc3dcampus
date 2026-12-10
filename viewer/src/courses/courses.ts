@@ -8,7 +8,7 @@ import { addCredits } from "../ui/store.ts";
 export interface Course {
   code: string; subject: string; number: string; title: string; shortTitle: string; description: string; career: string; faculty: string;
   departments: string[]; units: { min: number; max: number; operator: string }; gfcHours: string; components: { code: string; name: string }[];
-  inCalendar: boolean; effectiveFrom: string;
+  inCalendar: boolean; effectiveFrom: string; subjectName: string;
 }
 /** days: "MoWeFr"; a meeting with no set time has `time: "TBA"` instead. */
 export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
@@ -16,8 +16,9 @@ export interface Meeting { days?: string; start?: string; end?: string; time?: s
 export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; [field: string]: unknown }
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search. */
 export interface Term { id: string; name: string; to: string; fetched: string }
-/** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11"). */
-export interface CourseIndex { credits: Credit[]; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]> }
+/** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
+ *  names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it. */
+export interface CourseIndex { credits: Credit[]; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string> }
 /** data/subjects/<SUBJECT>.json: courses by number, and their sections by number, then term id. */
 export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined> }
 
@@ -41,22 +42,6 @@ export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; fi
   if (list) return { hits: [row(subject)], first: true };
   if (!asked && subject.length < 3) return none;
   return { hits: Object.keys(ix.subjects).filter((s) => s.startsWith(subject)).sort().map(row), first: asked };
-}
-
-/** The calendar's labelled paragraphs ("Prerequisite(s): ...") under one name each, in the order shown. */
-const REQS: [RegExp, string][] = [
-  [/^pre-?r\w*quisites?(\(s\))? or co-?requisites?(\(s\))?$/i, "Pre- or corequisites"],
-  [/^pre-?r\w*quisites?(\(s\))?$/i, "Prerequisites"], [/^co-?requisites?(\(s\))?$/i, "Corequisites"],
-  [/^anti-?requisites?(\(s\))?$/i, "Antirequisites"], [/^notes?$/i, "Notes"], [/^also known as( \(formerly\))?$/i, "Also known as"],
-];
-/** A description split into its plain paragraphs and its labelled requirements; an unknown label stays in `about`. */
-export function splitDescription(d: string) {
-  const about: string[] = [], reqs: { label: string; text: string }[] = [];
-  for (const p of d.split(/\n+/).map((p) => p.trim()).filter(Boolean)) {
-    const m = /^([^:]{3,40}):\s*(.+)$/s.exec(p), label = m && REQS.find(([re]) => re.test(m[1].trim()))?.[1];
-    if (label) reqs.push({ label, text: m[2] }); else about.push(p);
-  }
-  return { about, reqs };
 }
 
 const MAIN = "Main UofC Campus";

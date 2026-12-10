@@ -75,7 +75,7 @@ export function App() {
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
-  const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} />
+  const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
         const r = s.route!;
