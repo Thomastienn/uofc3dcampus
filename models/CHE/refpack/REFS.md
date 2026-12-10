@@ -37,7 +37,7 @@ Marks: [seen] in a photo or Street View, [plan] floor plans, [lidar] NRCan HRDEM
 ## Faces
 - SW (Jul 2026) [seen sv1, sv1b, sv1c, sv1d]: sawtooth of 3.04 m bays [plan]: each bay a blank
   angled panel and a flat window panel, separated by white smooth fins; one window per storey per
-  window bay (about 1.05 x 1.6 m, white frames, transom). Panels pale yellow-cream pebble-dash
+  window bay (about 1.05 x 1.6 m, white frames, double-hung with a mid meeting rail, blinds) [seen sv 2026-07 sv_S_close, sv_SW]. Low plinth band ~0.7 m with recessed panels, river-stone strip at the foot: band modelled, stone strip not [seen sv_S_close]. Panels pale yellow-cream pebble-dash
   (cf_stucco, tinted). Thin light coping. 13 bays + plain NW stretch behind the RT link.
 - NE [seen UCalgary 2022, shade only]: same fin rhythm, 9 bays; the S part is CHD's party wall.
   Bay count and windows [inferred] from the SW face.
@@ -54,10 +54,11 @@ Marks: [seen] in a photo or Street View, [plan] floor plans, [lidar] NRCan HRDEM
   brown ribbed soffit, square cream columns (positions [inferred] from sv3b and sv6).
 
 ## Entrances
-- `ent_S`: S end under the bridge landing, 2 leaves, dark frames, 5 steps down 0.9 m, 3 handrails. Position and recess [seen sv3b] (old model's opening, widened to 2.2 m for ak.entrance); leaf count, steps and rails [inferred]. No OSM node within 30 m of it.
+- `ent_S`: S end under the bridge landing, 2 leaves, dark frames, 4 steps down 0.9 m, no handrails. Position, recess ~2 m wide, cream jambs, flat lintel, 4 steps, no rails, no outside ramp/canopy [seen sv 2026-07: sv_S_a, sv_S_close, sv_S_under]; leaf count/colour/transom [inferred: dark recess]. No OSM node within 30 m of it.
 - OSM `entrance=yes` nodes at (-25.8, 10.7) and (-22.0, 4.8) sit on the RT link's cut edge (RT side), (-11.3, 23.6) on the CHF party wall, (15.0, -2.1) beyond the NE wall in CHD: none modelled here [inferred to belong to RT/CHF/CHD].
 
 ## Known gaps
 - Window size and the window-bay/blank-bay assignment (flat vs angled) are estimated from oblique
   panos; the real sawtooth is a plan simplification.
+- NE face and penthouse unseen: all [inferred]. SE-end bay count inferred. No other doors seen on SW/SE faces.
 - Horizontal panel joints of the pebble-dash panels not modelled.
