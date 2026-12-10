@@ -2,6 +2,7 @@
 // each area as one fill in a key colour; the ground shader (look.ts) swaps the key for the pattern in world space, so a pattern costs
 // no extra draw call and only its outline in triangles. Contrast is kept low and strips fade to their mean colour once thinner than
 // a few pixels, so from above they read as paving, not as crosswalk paint.
+// With the aerial on (medium, high) each area draws its mean tone instead, and the aerial shows the real paving over it.
 import type { Color } from "../../../../schema/floorplan";
 
 type LatLon = [number, number];
@@ -85,6 +86,7 @@ export const PAVING_UNIFORM = PAVINGS.flatMap((p) => {
 /** GLSL for the ground's fragment shader: declarations, and the swap after <color_fragment> (needs vXZ, the world x, z). */
 export const PAVING_GLSL = {
   decl: `uniform vec4 pav[${PAVINGS.length * 4}];
+    uniform float pavPlain; // 1: mean tone only
     float pavHash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }`,
   body: `#ifdef USE_COLOR
     {
@@ -104,7 +106,7 @@ export const PAVING_GLSL = {
           c = fract(v / a.z) < a.w ? t0.rgb : t1.rgb;
           mean = mix(t1.rgb, t0.rgb, a.w);
         }
-        diffuseColor.rgb = mix(c, mean, smoothstep(0.15, 0.4, length(fwidth(vXZ)) / a.z));
+        diffuseColor.rgb = mix(c, mean, max(pavPlain, smoothstep(0.15, 0.4, length(fwidth(vXZ)) / a.z)));
       }
     }
     #endif`,
