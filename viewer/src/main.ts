@@ -411,11 +411,9 @@ async function main() {
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found
-  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits)))
-    .catch((e) => console.warn("no amenities.json", e));
+  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
-  fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.map(placeRef)), addCredits(p.credits)))
-    .catch((e) => console.warn("no places.json", e));
+  fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
   loadFacts(search.setInside, addCredits);
 
   let done = 0;
