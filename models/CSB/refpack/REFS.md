@@ -31,7 +31,38 @@ No committable photo found (Commons had none; Flickr/Openverse only CC BY-NC-ND)
 - NW addition x -42.5..-9, y 52.6..73.8 [seen aerial]: a flat-roofed block with an RTU north
   of the west teeth. It is not in the OSM way nor in the 2020 plan; probably post-2018 work.
 
-## Massing
+## Remodel notes (archkit build)
+
+Heights re-measured from NRCan HRDEM 1 m LiDAR (2020), datum +0.15 m = floor; z = DSM - 0.15.
+Ground by side is within +0.0..0.2 m of the datum everywhere; at the pavilion the ground falls
+to -0.2 m at x 78 (steps to the lower grade). Old build values (6.0 low roofs, 9.5/11.0 spine, 7.6
+lobby, 9.0/12.4 pavilion/drum, all [inferred]) are superseded by the [lidar] ones below.
+LiDAR roof levels: 1.5, 3.5, 5.3 (1312 m2), 7.7 (1910 m2), 11.1 m (321 m2); top 13.2 m (99th pct 11.4).
+
+| Item | Value | Mark |
+|---|---|---|
+| NE/NW low blocks, flat, parapet 0.4 | roof top 5.1 | [lidar 5.3] |
+| west teeth x -44..-7 | 5 shed roofs, period 22 m (1.5 m slots at y -35, -13, 9, 30.6, ~53), each rising north 5.1 -> 8.2 | [lidar], slots [plan] OSM |
+| tall strip x -7.2..1.5, y -43.7..45.5 | roof 10.95, E/W glass band 8.2-10.2 | [lidar 11.0], glazing [inferred vo4] |
+| spine gable x 1.5..27.5, y -37.3..60.7 | eave 7.0, ridge 8.5 at x 14.5, N-S | [lidar 7.2 / 8.7] |
+| SE block (y < -4) | shed roof rising east 6.2 (x 30) -> 7.8 (x 66) | [lidar] |
+| lobby strip x 33..61.5, y 27..38.7 | shed roof 5.9 -> 8.3 rising east | [lidar], extent [seen aerial shadow] |
+| pavilion x 61.5..72.2, y 29.5..38.7 | roof 8.6, canopy slab 8.7-9.1 out 4 m E (to x ~76) | [lidar 8.85 / 9.2-9.6], [seen vo3] |
+| cistern drum r 1.7, top 10.3 | straddles the canopy, base 1.2 m under it | [seen vo1-vo3], top [lidar 10.5 at (71,31)], centre [inferred] |
+| NW addition x -42.5..-9, y 52.6..73.8, roof 5.1; RTU 6x5 m to 8.1 at (-29.6, 64.4) | | [lidar 5.5 / 8.1], extent [seen aerial] |
+| 3 more rooftop units (-25,20) (-25,-25) (48,-25) | 1.9 m | [inferred] (old build) |
+
+## Entrances
+
+OSM has no entrance node on this building (osm_doors.py CSB lists none; Overpass blocked, no ids).
+- Main: E face of the glass pavilion, 4 leaves 0.95 m, recess 0.45, transom to 3.4 m, 2 steps down to
+  the lower grade, opener post, two round canopy posts and diagonal struts. Position [seen vo1-vo3] on
+  the OSM bump; leaf count, recess, steps [inferred]. Camera `ent_E`.
+- Side door on the E wall of the SE block (66.6, -24) and on the N wall of the NE block (46, 51.6):
+  one pair, small canopy; both [inferred] from the small doors in the ribbon wall of vo1. Cameras `ent_Es`, `ent_N`.
+- Other doors (west teeth, spine, south) not seen; none modelled.
+
+## Massing (old build, kept for the record)
 
 | Item | Value | Mark |
 |---|---|---|

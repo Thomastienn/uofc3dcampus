@@ -1,129 +1,224 @@
-"""<CODE> mobile exterior on the shared trim sheet. Copy to models/<CODE>/build.py and edit
-the BUILD section; everything else is the standard pipeline (models/_tools/TEMPLATE.md).
+"""CSB (Clinical Skills Building, Vet Med, Spy Hill) on archkit (models/_tools/REMODEL.md).
+Run inside Blender: import runpy; runpy.run_path("/abs/models/CSB/build.py")["main"]()
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/<CODE>/build.py"); result = ns["main"]()
-Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
-Outputs in OUT: <CODE>.glb (textures referenced as ../_shared/*.webp), meta.json, renders/*.png.
+Sources: OSM way/307470161 (ODbL) footprint [plan]; NRCan HRDEM 1 m LiDAR 2020 for every height
+[lidar] (floor = datum + 0.15 m, z = DSM - 0.15); view-only vo1-vo5 photos/aerial [seen]
+(refs/view_only, gitignored; see refpack/REFS.md). OSM has no entrance node on CSB (osm_doors.py
+lists none; Overpass is blocked, so no node ids): the main entrance is the glass pavilion
+[seen vo1-vo3] on the OSM bump (osm_paths.json position); the two side doors are [inferred] from vo1.
+Old modelkit build is in git history; its facts are ported here (heights now [lidar]).
 """
 
 import math
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
-import mktiers as mt  # noqa: E402
+import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                        # committable reference photos in refs/ (none found)
-
-# Cameras: name -> ((loc, target, lens_mm) or mk.fit_camera(...) dict, (w, h)).
-# No committable photo exists, so the only camera is a hand-set guess for the view-only
-# east-face photo; its render and cmp go to renders/view_only/.
-CAMERAS = {}
-VO_CAMERAS = {"vo1_east_campus": (((160.0, 100.0, 2.5), (45.0, 15.0, 4.0), 38.0), (768, 307))}
-
+REFS = 0                                   # no committable photo exists
+WALL, ROOF, SLOPE, GL = "cf_metal_white", "cf_roof_white", "cf_metal_silver", "cf_glass_blue"
+MUL, DRUM, MECH, STONE = "cf_mullion_silver", "cf_ribbed_silver", "cf_rooftop_mech", "cf_concrete_grey"
+LO_MERGE = {MUL: WALL, DRUM: WALL, MECH: ROOF, STONE: ROOF, SLOPE: ROOF}
 
 # -------------------------------------------------------------------- BUILD ----
-# Heights [inferred from refs/view_only/vo1 + aerial shadows, see refpack/REFS.md]
-LOW = 6.0           # roof of the one-storey high-bay blocks
-PAR = 0.6           # parapet
-RIB = 3.8           # ribbon-window band height (tile height)
-SP_EAVE, SP_RIDGE = 9.5, 11.0       # central spine, gable ridge N-S
-SP_X0, SP_X1, SP_Y0, SP_Y1 = -3.5, 27.5, -37.2, 60.5
-LOBBY = [(33.0, 27.0), (61.0, 27.0), (61.0, 37.5), (33.0, 37.5)]   # E-W lobby strip, z to 7.6
-LOBBY_H = 7.6
-ENT = [(61.2, 29.5), (72.2, 29.5), (72.2, 38.8), (61.2, 38.8)]     # glass entrance pavilion
-ENT_H = 9.0
-# NW addition: in the Esri aerial, not in OSM way/307470161 nor the 2020 plan [seen aerial].
-NW_ADD = [(-42.5, 52.6), (-9.2, 53.0), (-9.0, 66.0), (-14.6, 66.0), (-14.6, 73.8), (-42.5, 73.8)]
-HEIGHT = SP_RIDGE
+LOW = 5.1               # NE/NW low flat roofs, parapet top [lidar 5.3]
+PAR = 0.4
+EAVE, RIDGE = 7.0, 8.5  # central spine gable, ridge N-S at x 14.5 [lidar 7.2 / 8.7]
+STRIP = 10.95           # tall strip on the west side of the spine [lidar 11.0]
+PAV = 8.6               # glass pavilion roof [lidar 8.85]
+SLOT0 = -57.0           # west sawtooth: shed roofs rising north 5.1 -> 8.2 over 22 m [lidar]
 
 
-def low_walls(B, ring, rng):
-    """One-storey high-bay walls: ribbon windows on the east blocks, plain panels on the west teeth."""
-    for W in mk.walls(B, ring):
-        mx = W.a[0] + W.d[0] * W.L / 2
-        k = rng.uniform(0.93, 1.0)
-        t = (k, k, k)
-        if mx > 28.0 and W.L > 3.0:          # NE/SE office + teaching blocks [seen vo1 for the E face]
-            W.quad(0, None, 0.0, RIB, "ribbon_window", tint=t)
-            W.quad(0, None, RIB, LOW + PAR, "panel_white", tint=t)
-        else:                                 # animal-housing teeth, west [inferred]
-            W.quad(0, None, 0.0, LOW + PAR, "panel_white", tint=t)
+def tooth(y):
+    return math.floor((y - SLOT0) / 22.0)
 
 
-def gable(B, x0, x1, y0, y1, z_eave, z_ridge, tile, wall):
-    """N-S ridged roof over a rectangle plus the two gable-end triangles."""
-    xm = (x0 + x1) / 2
-    b, t = B.strip(tile)
-    w = mk.TRIM["tiles"][tile]["width_m"]
-    k = math.floor(y0 / w)                  # keep U small for Draco
-    for xe in (x0, x1):                     # slope: U along the ridge, V up the slope
-        pts = [(xe, y0, z_eave), (xe, y1, z_eave), (xm, y1, z_ridge), (xm, y0, z_ridge)]
-        uvs = [(y0 / w - k, b), (y1 / w - k, b), (y1 / w - k, t), (y0 / w - k, t)]
-        B.face(pts, uvs, facing=(xe - xm, 0, 1))
-    for y, s in ((y0, -1), (y1, 1)):
-        pts = [(x0, y, z_eave), (x1, y, z_eave), (xm, y, z_ridge)]
-        B.face(pts, B.uv_flat(wall, pts), facing=(0, s, 0))
+def z_tooth(y, k):
+    return 5.1 + 3.1 * (y - (SLOT0 + 22 * k)) / 22.0
+
+
+def z_se(x):
+    return 6.15 + 0.041 * (x - 30.0)        # SE block shed roof, rising east [lidar 6.2 -> 7.8]
+
+
+def kind(mx, my):
+    if mx > 62 and 29 < my < 39.2:
+        return "pav"
+    if -8.6 < mx < -4 and my < -37.5:
+        return "strip"
+    if mx < -5:
+        return "tooth"
+    if mx < 29:
+        return "spine"
+    return "se" if my < -4.0 else "flat"
+
+
+def top_at(kd, x, y, k=0):
+    if kd == "tooth":
+        return z_tooth(y, k)
+    return {"spine": EAVE, "strip": STRIP, "se": z_se(x), "flat": LOW, "nw": LOW, "pav": PAV}[kd]
+
+
+def wedge(K, w, ta, tb, zm):
+    if abs(ta - tb) > 0.02:
+        K.face("lo", WALL, [w.p(0, 0, zm), w.p(w.L, 0, zm), w.p(w.L, 0, tb), w.p(0, 0, ta)], (*w.n, 0))
+
+
+def tops(w, kd):
+    a, b = w.p(0, 0, 0), w.p(w.L, 0, 0)
+    k = tooth((a[1] + b[1]) / 2)
+    return top_at(kd, a[0], a[1], k), top_at(kd, b[0], b[1], k)
+
+
+def facade(K, w, kd, z0=0.0):
+    ta, tb = tops(w, kd)
+    zm = min(ta, tb)
+    if kd in ("flat", "se") and w.L > 6 and z0 == 0:           # ribbon windows under white siding [seen vo1]
+        ak.ribbon(K, w, z0, zm, WALL, [(0.9, 2.5)], GL, margin=0.7, mullion=1.5, frame=MUL)
+    else:
+        w.quad(K, "lo", WALL, 0, w.L, z0, zm)
+    wedge(K, w, ta, tb, zm)
+
+
+def near(ws, x, y):
+    return min(ws, key=lambda w: math.dist(w.p(w.L / 2, 0, 0)[:2], (x, y)))
+
+
+def door(K, w, kd, x, y, wd):
+    """Side door [inferred]: ribbon facade with a hole over u0..u1 filled by ak.entrance."""
+    u = (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
+    u0, u1 = u - wd / 2, u + wd / 2
+    ta, tb = tops(w, kd)
+    zm = min(ta, tb)
+    ak.punched(K, w, 0, zm, WALL, [(0.7, u0 - 1.0, 0.9, 2.5)], GL, mullion=1.5, frame=MUL, u0=0, u1=u0 - 0.5)
+    ak.punched(K, w, 0, zm, WALL, [(u1 + 1.5, w.L - 0.7, 0.9, 2.5)], GL, mullion=1.5, frame=MUL, u0=u1 + 0.5, u1=w.L)
+    w.quad(K, "lo", WALL, u0 - 0.5, u0, 0, zm)
+    w.quad(K, "lo", WALL, u1, u1 + 0.5, 0, zm)
+    w.quad(K, "lo", WALL, u0, u1, 2.5, zm)
+    ak.entrance(K, w, u0, u1, z=0.02, doors=2, leaf=0.95, head=2.3, top=2.5, recess=0.15,
+                glass=GL, frame=MUL, wall=WALL, stone=STONE, canopy=dict(out=1.2, z=2.9, fascia=0.1, mat=WALL))
+    wedge(K, w, ta, tb, zm)
+
+
+def flat_roof(K, ring, z):
+    ak.parapet(K, ring, z - PAR, PAR, WALL, WALL, ROOF)
 
 
 def build():
-    fp = mk.ring(O["osm_footprint"])
-    nw = mk.ring(NW_ADD)
-    B = mk.Builder()
-    rng = random.Random(1)
-    for r in (fp, nw):
-        low_walls(B, r, rng)
-        mk.parapet(B, r, LOW, h=PAR, t=0.3, outer=None, inner="metal_light", cap="metal_light", roof="roof_membrane")
-    # central spine: clerestory walls above the low roofs, standing-seam gable roof [seen aerial]
-    sp = mk.rect((SP_X0 + SP_X1) / 2, (SP_Y0 + SP_Y1) / 2, SP_X1 - SP_X0, SP_Y1 - SP_Y0)
-    for W in mk.walls(B, sp):
-        if abs(W.n[0]) > 0.9:
-            W.quad(0, None, LOW, LOW + 1.9, "panel_white")
-            W.quad(0, None, LOW + 1.9, SP_EAVE, "glass_pale", tint=(0.9, 0.9, 0.9))  # clerestory strip [seen vo4 inside]
+    K = ak.Kit()
+    K.tint[GL] = (0.7, 0.75, 0.8)
+    K.tint[SLOPE] = (0.82, 0.84, 0.86)
+    ring = mk.ring(O["osm_footprint"])
+    nw = mk.ring([(-42.5, 52.6), (-9.2, 53.0), (-9.0, 66.0), (-14.6, 66.0), (-14.6, 73.8), (-42.5, 73.8)])   # not in OSM [seen aerial]
+    W = ak.walls(ring)
+    wa, wb = near(W, 66.5, -24.0), near(W, 47.0, 51.6)               # side-door walls [inferred]
+    # ---- ring walls
+    for w in W:
+        mid = w.p(w.L / 2, 0, 0)
+        kd = kind(mid[0], mid[1])
+        if kd == "pav":
+            continue
+        if w is wa:
+            door(K, w, kd, 66.6, -24.0, 2.2)
+        elif w is wb:
+            door(K, w, kd, 46.0, 51.6, 2.2)
         else:
-            W.quad(0, None, LOW, SP_EAVE, "panel_white")
-    gable(B, SP_X0, SP_X1, SP_Y0, SP_Y1, SP_EAVE, SP_RIDGE, "metal_seam", "white")
-    # lobby strip from the spine to the entrance [seen aerial: casts a shadow on the NE roof]
-    mk.prism(B, mk.ring(LOBBY), LOW, LOBBY_H, "panel_white", top="roof_membrane")
-    # glass entrance pavilion + canopy + cistern drum [seen vo1-vo3]
-    ent = mk.ring(ENT)
-    for W in mk.walls(B, ent):
-        W.quad(0, None, 0.0, ENT_H, "curtain_clear")
-    B.poly(ent, ENT_H, "roof_membrane")
-    east = [W for W in mk.walls(B, ent) if W.n[0] > 0.9][0]
-    east.box(-1.0, east.L + 1.0, ENT_H, ENT_H + 0.6, -2.0, 6.0, "white")              # canopy slab
-    for u in (0.5, east.L - 0.5):
-        east.box(u - 0.2, u + 0.2, 0.0, ENT_H, 5.4, 5.8, "metal_light")                  # canopy posts
-    drum = [(68.5 + 2.2 * math.cos(a * math.pi / 4), 34.0 + 2.2 * math.sin(a * math.pi / 4)) for a in range(8)]
-    mk.prism(B, drum, ENT_H + 0.6, ENT_H + 3.4, "ribbed_metal", top="metal_light")
-    # rooftop units [seen aerial: NW addition; others inferred]
-    for cx, cy, w, d in ((-29.6, 64.4, 6.0, 5.0), (-25.0, 20.0, 5.0, 3.0), (-25.0, -25.0, 5.0, 3.0), (48.0, -25.0, 6.0, 4.0)):
-        mk.prism(B, mk.rect(cx, cy, w, d), LOW, LOW + 1.8, "louvre_mech", top="metal_light")
-    return mk.finish(B, CODE)
+            facade(K, w, kd, LOW if (kd == "tooth" and 52.4 < mid[1] < 53.2) else 0.0)
+    for w in ak.walls(nw):
+        if w.n[1] > -0.5:                                           # the south edge abuts the OSM ring
+            facade(K, w, "nw")
+    flat_roof(K, nw, LOW)
+    # ---- west sawtooth sheds (roof planes)
+    spans = [(-60.0, -35.9), (-34.1, -13.9), (-12.1, 8.1), (9.8, 29.8), (31.5, 52.7)]
+    rects = [(-44.4, -7.2, y0, y1, k) for k, (y0, y1) in enumerate(spans)]
+    rects[0] = (-44.4, -7.2, -57.1, -35.9, 0)
+    rects.append((-32.0, -7.2, -60.0, -57.1, 0))
+    for xa, xb, ya, yb, k in rects:
+        za, zb = z_tooth(ya, k), z_tooth(yb, k)
+        K.face("lo", SLOPE, [(xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)], (0, 0, 1))
+    # ---- tall west strip of the spine (glazed clerestory) [lidar 11.0, seen vo4 interior]
+    strip = mk.rect(-2.85, 4.1, 8.7, 82.8)                           # x -7.2..1.5, y -37.3..45.5
+    for w in ak.walls(strip):
+        if w.n[1] < -0.5:
+            continue
+        z0 = 5.0 if w.n[0] < -0.5 or w.n[1] > 0.5 else 6.9
+        w.quad(K, "lo", WALL, 0, w.L, z0, 8.2 if abs(w.n[0]) > 0.5 else STRIP)
+        if abs(w.n[0]) > 0.5:
+            ak.curtain(K, w, 8.2, 10.2, GL, MUL, mullion=1.6)
+            w.quad(K, "lo", WALL, 0, w.L, 10.2, STRIP)
+    K.poly("lo", ROOF, mk.ring(strip), STRIP)
+    K.poly("lo", ROOF, mk.rect(-5.75, -40.5, 2.9, 6.4), STRIP)       # south extension x -7.2..-4.3 to y -43.7
+    # ---- spine gable x 1.5..27.5, ridge N-S [lidar, seen aerial]
+    ak.pitched(K, [(27.5, -37.3), (27.5, 60.7), (1.5, 60.7), (1.5, -37.3)], EAVE, RIDGE - EAVE, SLOPE, end=WALL)
+    K.poly("lo", ROOF, mk.rect(-0.75, 53.1, 5.5, 15.2), EAVE)        # flat bit west of the gable, x -3.5..1.5
+    ew = ak.walls([(27.5, -37.3), (27.5, 45.3)])[0]                  # spine east eave wall above the low roofs
+    ew.quad(K, "lo", WALL, 0, 33.0, 6.2, EAVE)
+    ak.curtain(K, ew, LOW + 0.1, 6.6, GL, MUL, u0=33.0, u1=82.6, mullion=1.8)
+    ew.quad(K, "lo", WALL, 33.0, 82.6, 6.6, EAVE)
+    ak.walls([(34.0, -4.3), (27.5, -4.3)])[0].quad(K, "lo", WALL, 0, 6.5, LOW, 6.2)
+    # ---- NE/E flat roof with parapet, SE shed roof
+    ef = [(27.5, -4.3), (34.01, -4.32), (34.14, -1.32), (35.24, -1.38), (35.43, 10.32), (33.4, 10.29), (33.03, 15.84),
+          (66.26, 15.52), (66.14, 29.78), (61.55, 38.7), (61.21, 51.76), (32.07, 51.5), (32.29, 46.78), (27.74, 46.61)]
+    flat_roof(K, mk.ring(ef), LOW)
+    se = [(27.5, -37.3), (30.19, -37.1), (30.26, -44.52), (59.52, -44.74), (59.53, -38.86), (66.79, -38.83),
+          (66.38, -10.07), (59.51, -10.43), (59.44, -4.11), (34.01, -4.32), (27.5, -4.3)]
+    K.face("lo", SLOPE, [(x, y, z_se(x)) for x, y in se], (0, 0, 1))
+    # ---- lobby strip with shed roof rising east to the pavilion [lidar 5.9 -> 8.3, seen aerial shadow]
+    ly0, ly1, lx0, lx1 = 27.0, 38.7, 33.0, 61.5
+    zl = lambda x: 5.9 + (x - lx0) * 2.4 / (lx1 - lx0)
+    for y, s in ((ly0, -1), (ly1, 1)):
+        K.face("lo", WALL, [(lx0, y, LOW), (lx1, y, LOW), (lx1, y, zl(lx1)), (lx0, y, zl(lx0))], (0, s, 0))
+    K.face("lo", WALL, [(lx0, ly0, LOW), (lx0, ly1, LOW), (lx0, ly1, zl(lx0)), (lx0, ly0, zl(lx0))], (-1, 0, 0))
+    K.face("lo", SLOPE, [(lx0, ly0, zl(lx0)), (lx1, ly0, zl(lx1)), (lx1, ly1, zl(lx1)), (lx0, ly1, zl(lx0))], (0, 0, 1))
+    # ---- glass pavilion = main entrance, E face
+    pring = mk.ring([(61.5, 29.7), (72.23, 29.54), (72.04, 38.75), (61.55, 38.7)])
+    PW = ak.walls(pring)
+    e = max(PW, key=lambda w: w.p(0, 0, 0)[0] + w.p(w.L, 0, 0)[0])
+    for w in PW:
+        if w is not e:
+            ak.curtain(K, w, 0, PAV, GL, MUL, mullion=1.4, transoms=[3.4, 6.0])
+    u0, u1 = e.L / 2 - 2.4, e.L / 2 + 2.0
+    ak.curtain(K, e, 0, PAV, GL, MUL, 0, u0, mullion=1.35, transoms=[3.4, 6.0, 8.0])
+    ak.curtain(K, e, 0, PAV, GL, MUL, u1, e.L, mullion=1.35, transoms=[3.4, 6.0, 8.0])
+    ak.curtain(K, e, 3.4, PAV, GL, MUL, u0, u1, mullion=1.3, transoms=[6.0, 8.0])
+    ak.entrance(K, e, u0, u1, z=0.02, doors=4, leaf=0.95, head=2.4, top=3.4, recess=0.45, glass=GL, frame=MUL,
+                wall=WALL, stone=STONE, transom=(0.55, 0.6, 0.65),
+                steps=dict(ground=-0.25, n=2, run=0.3, landing=1.8, u=(u0 - 0.3, u1 + 0.3), rails=[u0 - 0.2, u1 + 0.2]),
+                opener=(u1 + 0.25, 1.0))
+    K.poly("lo", ROOF, pring, PAV)
+    cs = [e.p(-0.3, 0.2, 0)[:2], e.p(e.L + 0.3, 0.2, 0)[:2], e.p(e.L + 0.3, 4.0, 0)[:2], e.p(-0.3, 4.0, 0)[:2]]
+    ak.slab(K, mk.ring(cs), PAV + 0.1, PAV + 0.5, WALL, tag="md")    # canopy to x ~76 [lidar]
+    for u in (0.9, e.L - 0.9):                                       # round canopy posts [seen vo3]
+        ak.cylinder(K, e.p(u, 3.6, 0)[:2], 0.17, 0.0, PAV + 0.1, SLOPE, n=10, tag="md")
+    ak.cylinder(K, e.p(e.L / 2 - 0.4, 2.4, 0)[:2], 1.7, PAV - 1.2, 10.3, DRUM, top=SLOPE, n=14)   # cistern drum through the canopy [seen vo1-vo3, lidar 10.5]
+    for u in (0.9, e.L - 0.9):                                       # diagonal canopy struts [seen vo3]
+        ak.rod(K, "hi", SLOPE, e.p(u, 3.6, 5.6), e.p(u, 1.4, PAV), 0.05)
+    # ---- rooftop units [lidar 8.1 at NW; others inferred, old build]
+    for cx, cy, w_, d_, z in ((-29.6, 64.4, 6.0, 5.0, LOW), (-25.0, 20.0, 5.0, 3.0, z_tooth(20, 3) - 0.4),
+                              (-25.0, -25.0, 5.0, 3.0, z_tooth(-25, 1) - 0.4), (48.0, -25.0, 6.0, 4.0, z_se(48) - 0.3)):
+        ak.prism(K, mk.rect(cx, cy, w_, d_), z, z + (2.8 if cy > 60 else 1.9), MECH, MECH, tag="hi")
+    return K, e
 
 
-# ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=10000, max_bytes=250_000):
-    mk.reset()
-    obj = build()
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
-    meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
-                         notes="No free-licence photo found; massing from OSM, 2020 plan, Esri aerial and view-only photos. NW addition is outside the OSM way.")
-    if render:
-        mk.render_setup()
-        mk.render(os.path.join(OUT, "renders", "overview.png"), mk.overview_cam(O, HEIGHT))
-        for name, (cam, size) in CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)
-        for name, (cam, size) in VO_CAMERAS.items():
-            mk.render(os.path.join(OUT, "renders", "view_only", f"{name}.png"), cam, size)
-    return meta
+CAMERAS = {}
+VIEWS = {"vo1": (((160.0, 100.0, 2.5), (45.0, 15.0, 4.0), 38.0), (768, 307)),
+         "vo3": (((80.0, 25.0, 1.7), (70.0, 34.0, 4.5), 22.0), (768, 432))}
+
+
+def main(render=True):
+    K, e = build()
+    uc = e.L / 2 - 0.3
+    CAMERAS["ent_E"] = ((e.p(uc + 3.0, 11.0, 1.7), e.p(uc, 0, 1.6), 24.0), (1024, 640))
+    for nm, (x, y, d) in {"ent_Es": (66.6, -24.0, (1, 0)), "ent_N": (46.0, 51.6, (0, 1))}.items():
+        CAMERAS[nm] = (((x + d[0] * 9 - d[1] * 3, y + d[1] * 9 + d[0] * 3, 1.7), (x, y, 1.6), 24.0), (1024, 640))
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Clinical Skills Building",
+                  storeys=1, notes="No free photo. Heights from 2020 LiDAR; west sawtooth sheds, SE shed roof, tall strip, spine gable. NW addition is outside the OSM way. Side doors inferred.")
 
 
 if __name__ == "__main__":

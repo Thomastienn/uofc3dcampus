@@ -21,3 +21,9 @@ CC BY-NC-ND photos of the campus. All photos used are view-only (below).
 OSM way/307470161 "Clinical Skills Building", ODbL, (c) OpenStreetMap contributors.
 Floor plan CSB/F01 (c) University of Calgary; only the derived outline plot `refpack/plans/01.png`
 and `outlines.json` are committed.
+
+## Heights
+
+NRCan HRDEM 1 m DSM/DTM (2020), via models/_tools/lidar_heights.py; output (lidar.npz, lidar_heights.txt,
+lidar.png) is saved under refs/view_only/ (gitignored). Contains information licensed under the Open
+Government Licence - Canada. Not a photo; no image is committed.
