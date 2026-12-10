@@ -232,6 +232,8 @@ function showExteriors() {
     b.group.visible = dev || !exteriors.visible(b.id);
     // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
     if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
+    // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
+    else if (filled.has(b.id) && !b.group.visible && !open(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
   }
   props.restack();
   renderer.shadowMap.needsUpdate = true;
@@ -239,7 +241,8 @@ function showExteriors() {
 }
 
 function select(id: string | null, frame = true) {
-  const current = campus.select(id);
+  const prev = campus.current, current = campus.select(id);
+  if (prev && prev !== current) tags.dropRooms(prev);
   if (current) tags.rooms(current), saveCampus(siteOf(current.id) ?? MAIN);
   showExteriors();
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });

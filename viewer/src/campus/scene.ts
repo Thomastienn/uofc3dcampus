@@ -30,6 +30,8 @@ export interface Built {
   floors: BuiltFloor[];
   /** Fetch the floors' geometry and raster plans into their groups: once, when the building first shows its floors. */
   fill: () => Promise<void>;
+  /** Free what fill() loaded, once its floors are hidden behind the exterior model. */
+  unload: () => void;
 }
 
 export type CampusScene = ReturnType<typeof campusScene>;
