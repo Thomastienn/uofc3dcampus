@@ -49,6 +49,8 @@ VIEWS = {
     "vo_sv1b": ak.sv_cam(31.3, 16.5, 2.95 - DZ, 215, 8, 90, SV),   # E lawn looking SW
     "vo_svn1": ak.sv_cam(2.3, 34.67, 2.71 - DZ, 180, 5, 90, SV),     # N entrance canopy from the loop road
     "vo_svs1": ak.sv_cam(4.73, -34.15, 2.61 - DZ, 0, 5, 90, SV),     # S wings from the S path
+    "vo_svn_main": ak.sv_cam(2.3, 34.67, 2.71 - DZ, 175, 0, 80, SV),  # sv_N_main URL (80y 175h): main entrance
+    "vo_sve_door": ak.sv_cam(31.3, 16.5, 2.95 - DZ, 315, 0, 45, SV),  # sv_E_door_zoom URL (45y 315h): NE door
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 315.0), (768, 768)),   # vs refs/view_only/vo_esri_z20.jpg
 }
 LO_MERGE = {"cf_glass_clear": "cf_ribbed_dark", "cf_mullion_black": "cf_ribbed_dark", "cf_cedar": "cf_brick_buff",
@@ -132,6 +134,7 @@ def _north():
 
 
 CAMERAS["ent_N"] = eye(_north(), 7.2, 11.0, 3.0)
+CAMERAS["ent_NE"] = ak.sv_cam(31.3, 16.5, 1.7 - DZ, 285, 0, 50, (1024, 640))   # NE door from the E lawn
 
 
 def fascia(K, w, z0):
@@ -224,7 +227,10 @@ def seams(K, x, y, w, d, deg, z):
 def entrance_N(K, w, ua, ub):
     """Main entrance, N front [seen Jun 2026 svn1/svn2/hero, partly behind trees; no OSM node, the nearby
     nodes belong to RC and the CHE link]: black-framed storefront x -4..3.5, 4 glazed leaves, a transom,
-    recessed 0.3 m under the cedar-post canopy (built below). Leaf count and recess [inferred].
+    recessed 0.3 m under the cedar-post canopy (built below). Leaf count and recess [inferred, trees hide
+    the doors in sv_N_main/sv_N_storefront Jun 2026]; frame colour, brown rail at 1 m, square brown posts, flat
+    ribbed fascia, no steps [seen sv Jun 2026]. N-W cream-framed double door (OSM -14.9,22.9) is on the
+    Rozsa side [seen sv_N_west], not built here.
     The wall around the hole stays brick."""
     h0, h1 = 2.2, 2.6                                        # door head, opening top (under the canopy soffit)
     w.quad(K, "lo", "cf_brick_buff", 0, ua, Z0, Z_BRICK)
@@ -258,13 +264,21 @@ def build():
     footing(K, north, Z_FOOT, 0, ua)
     footing(K, north, Z_FOOT, ub)
     c0, c1 = sorted((u_at(north, 4.0), u_at(north, -4.5)))
+    with K.tinted((0.35, 0.24, 0.15)):                      # brown rail across the glazing at about 1 m [seen sv_N_storefront]
+        north.box(K, "md", "cf_cedar", ua, ub, 0.95, 1.05, -0.3, -0.24)
     ak.canopy(K, north, c0, c1, 3.7, 3.5, "cf_ribbed_dark", thick=1.0, soffit="cf_cedar", tag="md")
     for u in (c0 + 0.3, (c0 + c1) / 2, c1 - 0.3):
         north.box(K, "md", "cf_cedar", u - 0.18, u + 0.18, Z0, 2.7, 3.0, 3.36, back=True)
     # NE wall: brick on the washroom half, glazed corridor on the N half, deeper fascia [seen sv1]
     ug = 0.55 * glazed.L
     glazed.quad(K, "lo", "cf_brick_buff", 0, ug, Z0, 2.7)
-    ak.curtain(K, glazed, Z0, 2.7, "cf_glass_clear", "cf_mullion_black", u0=ug, mullion=1.6, transoms=[2.3])
+    da, db = ug + 3.0, ug + 5.3                            # door hole; position [inferred], look [seen sv_E_door_zoom May 2026]
+    for a, b in ((ug, da), (db, glazed.L)):                # dark bronze panes 1.6 m, rails at 1.0 and 2.3 m [seen sv_E_NE]
+        ak.curtain(K, glazed, Z0, 2.7, "cf_glass_clear", "cf_mullion_black", u0=a, u1=b, mullion=1.6,
+                   transoms=[1.0, 2.3])
+    with K.tinted((0.3, 0.22, 0.16)):                      # flush double glazed door, transom, no canopy or steps
+        ak.entrance(K, glazed, da, db, z=0.0, doors=2, leaf=0.95, head=2.2, top=2.7, recess=0.0,
+                    glass="cf_glass_clear", frame="cf_mullion_black", wall="cf_brick_buff")
     fascia(K, glazed, 2.7)
     footing(K, glazed, Z_FOOT, 0, ug)
     glazed.box(K, "hi", "cf_mullion_black", ug, glazed.L, Z0, 0.35, 0, 0.14)     # dark kerb under the glass [seen sv1]
