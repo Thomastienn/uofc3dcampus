@@ -102,8 +102,13 @@ const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.jso
 const USES = new URL("../../local/astra/rooms.json", import.meta.url).pathname;
 const roomUses: Record<string, RoomUse> = existsSync(USES) ? JSON.parse(readFileSync(USES, "utf8")) : {};
 const furnished: Record<string, number> = {}, missing = new Map<string, number>();
-/** Seats by "<building id> <LABEL>" (Astra capacity) for the rooms our plans hold, for capacity.json: shown on a room's panel. */
-const capacity: Record<string, number> = {};
+// Classroom Search Tool pages (local/refs/rooms/gar/rooms.json, scraped by its scrape.py): every field but photos, for room_facts.json
+const GAR = new URL("../../local/refs/rooms/gar/rooms.json", import.meta.url).pathname;
+const gar = new Map<string, Record<string, unknown>>(existsSync(GAR)
+  ? JSON.parse(readFileSync(GAR, "utf8")).map(({ photos, ...g }: Record<string, unknown>) => [String(g.room).toUpperCase(), g])
+  : []);
+/** Facts by "<building id> <LABEL>" for the rooms our plans hold, for room_facts.json: shown on a room's panel. */
+const roomFacts: Record<string, { type?: string; cap?: number; classroom?: Record<string, unknown> }> = {};
 let useProps = 0;
 
 let total = 0;
@@ -113,8 +118,8 @@ for (const b of entries) {
   const d: BuildingFile = read(b.file);
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   for (const [label] of floors.flatMap((f) => f.rooms)) {
-    const key = `${b.id} ${label.toUpperCase()}`, cap = roomUses[key]?.cap;
-    if (cap) capacity[key] = cap;
+    const key = `${b.id} ${label.toUpperCase()}`, u = roomUses[key], g = gar.get(key);
+    if (u || g) roomFacts[key] = { ...(u?.use && { type: u.use }), ...(u?.cap && { cap: u.cap }), ...(g && { classroom: g }) };
   }
   const base = land.base(b.id);
   if (base !== undefined) onLand(blocks, base); // no measured base (sites past the grid): blocks stay flat
@@ -163,10 +168,15 @@ console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.leng
 console.log("rooms furnished by use:", Object.keys(roomUses).length ? furnished : "none (no local/astra/rooms.json)", useProps, "props");
 if (missing.size) console.warn("WARNING room-use props left out, no glb in models/_interior yet:", Object.fromEntries(missing));
 // written even when empty, so the viewer and its offline cache always find the file
-write("capacity.json", JSON.stringify({
-  credits: Object.keys(capacity).length ? [{ what: "Room capacities", source: "University of Calgary Astra room list", url: "https://ca.aaiscloud.com/UCalgary/" }] : [],
-  rooms: capacity,
+const factsOf = (k: "type" | "classroom") => Object.values(roomFacts).some((f) => f[k]);
+write("room_facts.json", JSON.stringify({
+  credits: [
+    ...(factsOf("type") ? [{ what: "Room types and capacities", source: "University of Calgary Astra room list", url: "https://ca.aaiscloud.com/UCalgary/" }] : []),
+    ...(factsOf("classroom") ? [{ what: "Classroom facts", source: "University of Calgary Classroom Search Tool", url: "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool" }] : []),
+  ],
+  rooms: roomFacts,
 }));
+console.log("room facts:", Object.keys(roomFacts).length, "rooms,", Object.values(roomFacts).filter((f) => f.classroom).length, "with classroom facts");
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");

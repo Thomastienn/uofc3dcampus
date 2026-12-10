@@ -23,7 +23,7 @@ import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, t
 import { nothingMatches } from "./results";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
-import { RoomCapacity } from "../campus/facts/RoomCapacity";
+import { RoomFacts } from "../campus/facts/RoomFacts";
 import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { lotOf } from "../map/places/parking";
@@ -204,7 +204,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
-      {!("kind" in place) && <RoomCapacity room={place} />}
+      {!("kind" in place) && <RoomFacts room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}
     </VStack>
   );
