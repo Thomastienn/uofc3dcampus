@@ -7,8 +7,12 @@ short on the wing. Below the L2 slab the ring has the NE loading recess and the 
 (plan F01). Roofs step up southward in three strips (Esri shadows; NRCan HRDEM 2020 LiDAR heights).
 osm_doors.py lists no OSM entrance for HDL, so there are no node ids: doors are [seen] in view-only
 photos (Kasian, CANA, UCalgary news/Williams), positions [inferred] from the plan notches.
-Entrances: N inset (main, glazed pair on the back wall of the inset, glazed side walls), NE dock
-overhead door (service), storage N face white overhead door (service). Marks: refpack/REFS.md.
+Entrances: N inset (main, white-framed glass pair with sidelights, transom and flat ochre canopy on the
+back wall of the inset; E inset side orange panel, W inset side glazed), NE dock overhead door
+(service, bollards, dark bumper shroud), storage N face white overhead door (service, bumpers,
+bollards, steel stair), storage E face ground glazing band + white vestibule, W face 2 man doors.
+Photo marks [seen sv Jul 2026] = Street View, UC Geospatial, view-only (refs/view_only/SHOTS.md).
+Marks: refpack/REFS.md.
 """
 
 import os
@@ -26,7 +30,8 @@ REFS = 0                         # committable reference photos in refs/
 
 SILVER, DARKR, WHITE = "cf_metal_silver", "cf_ribbed_dark", "cf_metal_white"
 GLASS, MUL, ROOF, MECH = "cf_glass_blue", "cf_mullion_black", "cf_roof_grey", "cf_rooftop_mech"
-LO_MERGE = {WHITE: SILVER, MUL: DARKR, MECH: ROOF, GLASS: DARKR}      # lo tier: 3 materials
+CONC = "cf_concrete_grey"
+LO_MERGE = {CONC: SILVER, WHITE: SILVER, MUL: DARKR, MECH: ROOF, GLASS: DARKR}      # lo tier: 3 materials
 
 H_WING, H_MID, H_S = 12.0, 12.7, 13.5   # wing, storage block north strip, south strip [lidar]
 Y_STEP = -20.8                  # mid/south strip edge, at the E notch (Esri, LiDAR rows) [seen]
@@ -36,6 +41,11 @@ HEIGHT = 15.7                   # top of the rooftop unit [lidar]
 ORANGE = (0.95, 0.58, 0.24)     # orange horizontal cladding at the entrance [seen]
 GREY_T = (0.86, 0.87, 0.89)     # storage block panels, light grey [seen]
 DOOR = (WHITE, (0.95, 0.95, 0.95))
+YELLOW = (WHITE, (0.95, 0.75, 0.05))     # bollards, bumper tops [seen sv Jul 2026]
+OCHRE = (WHITE, (0.78, 0.5, 0.12))       # flat canopy over the main door [seen sv Jul 2026]
+FRAME_W = (WHITE, (0.93, 0.93, 0.93))    # white/silver door frames [seen sv Jul 2026]
+STEEL = (WHITE, (0.45, 0.47, 0.5))       # steel stair and rails [seen sv Jul 2026]
+PLINTH = (CONC, (0.78, 0.78, 0.76))      # pale concrete plinth [seen sv Jul 2026]
 
 HI = [(-51.5, 2.5), (-51.33, Y_STEP), (-51.2, -39.2), (55.7, -38.4), (55.6, -20.7), (47.2, -20.8), (47.2, -19.6),
       (55.6, -19.2), (55.4, 3.4), (26.8, 3.2), (26.8, 5.7), (24.3, 5.7), (24.1, 27.3),
@@ -83,6 +93,37 @@ def flat(K, w, z0, z1, mat, holes=()):
             w.quad(K, "lo", mat, a, b, zb, z1)
 
 
+def bollards(K, w, us, out):
+    with K.tinted(YELLOW[1]):
+        for u in us:
+            w.box(K, "hi", YELLOW[0], u - 0.1, u + 0.1, 0, 1.1, out - 0.1, out + 0.1, back=True)
+
+
+def dock_surround(K, w, u0, u1, head):
+    """Dark bumper shroud with yellow tops around an overhead door, concrete apron [seen sv Jul 2026]."""
+    w.box(K, "md", DARKR, u0 - 0.35, u0, 0, head + 0.3, 0.0, 0.3)
+    w.box(K, "md", DARKR, u1, u1 + 0.35, 0, head + 0.3, 0.0, 0.3)
+    w.box(K, "md", DARKR, u0, u1, head, head + 0.3, 0.0, 0.3)
+    with K.tinted(YELLOW[1]):
+        for u in (u0 - 0.35, u1):
+            w.box(K, "hi", YELLOW[0], u, u + 0.35, 1.3, 1.45, 0.0, 0.31)
+    with K.tinted(PLINTH[1]):
+        w.box(K, "md", CONC, u0 - 1.5, u1 + 1.5, ZB, 0.12, 0.0, 3.0)
+
+
+def steel_stair(K, w, u0, u1, z1, n):
+    """Steel stair with handrails running out of the wall to a landing at z1 [seen sv Jul 2026]."""
+    ln, run = 1.2, 0.28
+    with K.tinted(STEEL[1]):
+        w.box(K, "md", STEEL[0], u0, u1, z1 - 0.1, z1, 0.0, ln)
+        for i in range(n):
+            w.box(K, "md", STEEL[0], u0, u1, z1 - (i + 1) * z1 / n, z1 - (i + 1) * z1 / n + 0.06, ln + i * run, ln + (i + 1) * run)
+        for u in (u0 + 0.03, u1 - 0.03):
+            ak.rod(K, "hi", STEEL[0], w.p(u, ln, z1 + 1.0), w.p(u, ln + n * run, 1.0), 0.025)
+            ak.rod(K, "hi", STEEL[0], w.p(u, ln, z1 + 1.0), w.p(u, 0.05, z1 + 1.0), 0.025)
+            ak.rod(K, "hi", STEEL[0], w.p(u, ln, z1), w.p(u, ln, z1 + 1.0), 0.025)
+
+
 def glazed_inset_side(K, w):
     flat(K, w, ZB, L2, DARKR, [(0, w.L, 0, 3.6)])
     ak.curtain(K, w, 0, 3.6, GLASS, MUL, mullion=1.05)
@@ -104,9 +145,23 @@ def build():
             ak.curtain(K, w, 0, 3.6, GLASS, MUL, 0.6, 19.0, mullion=1.5)
             ak.entrance(K, w, 23.5, 26.5, z=0, doors=1, leaf=2.8, head=4.0, top=4.0, recess=0.1,
                         glass=DOOR, frame=MUL)
+            dock_surround(K, w, 23.5, 26.5, 4.0)                  # bumpers, apron [seen sv Jul 2026]
+            bollards(K, w, (22.4, 27.6), 2.2)                     # 2 yellow bollards [seen sv Jul 2026]
+            steel_stair(K, w, 28.0, 29.3, 1.2, 5)                 # steel stair + landing, W of door [seen sv Jul 2026]
+        elif is_(w, 55.6, -19.2):                # E face: ground glazing band + white vestibule [seen sv Jul 2026]
+            flat(K, w, ZB, z, SILVER, [(1.0, w.L - 0.4, 0, 3.6)])
+            ak.curtain(K, w, 0, 3.6, GLASS, MUL, 1.0, w.L - 0.4, mullion=3.0)
+            with K.tinted((0.95, 0.95, 0.95)):                    # small flat-roofed vestibule near N end
+                w.box(K, "md", WHITE, 17.6, 20.8, 0, 3.0, 0.0, 1.6)
+            w.quad(K, "md", GLASS, 17.9, 20.5, 0.1, 2.6, 1.61)
         elif is_(w, -33.5, 2.7):                 # N face west part: small glazed bit [seen, far]
             flat(K, w, ZB, z, SILVER, [(13.0, 17.5, 0, 3.6)])
             ak.curtain(K, w, 0, 3.6, GLASS, MUL, 13.0, 17.5, mullion=1.5)
+        elif is_(w, -51.5, 2.5) or is_(w, -51.33, Y_STEP):   # W face: 2 small man doors [seen sv, far; positions inferred]
+            u = 17.0 if is_(w, -51.5, 2.5) else 10.0
+            flat(K, w, ZB, z, SILVER, [(u, u + 1.3, 0, 2.1)])
+            ak.entrance(K, w, u, u + 1.3, z=0, doors=1, leaf=0.9, at=u + 0.65, head=2.1, top=2.1, recess=0.1,
+                        glass=DOOR, frame=FRAME_W)
         else:
             flat(K, w, ZB, z, SILVER)
     # wing above L2: punched windows
@@ -142,12 +197,19 @@ def build():
             flat(K, w, ZB, L2, DARKR, [(2.5, 6.0, 0, 3.6)])
             ak.entrance(K, w, 2.5, 6.0, z=0, doors=1, leaf=3.3, head=3.6, top=3.6, recess=0.1,
                         glass=DOOR, frame=MUL)
-        elif is_(w, 3.5, 27.1) or is_(w, 0.6, 25.0):   # N inset side walls, glazed [inferred]
+            dock_surround(K, w, 2.5, 6.0, 3.6)                    # dark shroud, yellow tops, plinth [seen sv Jul 2026]
+            bollards(K, w, (2.2, 4.25, 6.3), 1.6)                 # 3 yellow bollards [seen sv Jul 2026]
+        elif is_(w, 3.5, 27.1):                  # inset E side: orange panel wall [seen sv Jul 2026]
+            with K.tinted(ORANGE):
+                w.quad(K, "lo", WHITE, 0, w.L, ZB, 4.6)
+            w.quad(K, "lo", DARKR, 0, w.L, 4.6, L2)
+        elif is_(w, 0.6, 25.0):                  # inset W side: glazed sidelight [seen sv Jul 2026]
             glazed_inset_side(K, w)
-        elif is_(w, 3.5, 25.0):                  # N inset back wall: MAIN ENTRANCE [seen, doors inferred]
+        elif is_(w, 3.5, 25.0):                  # inset back wall: MAIN ENTRANCE [seen sv Jul 2026]
             flat(K, w, ZB, L2, DARKR, [(0, w.L, 0, 3.6)])
             ak.entrance(K, w, 0.0, w.L, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.6, recess=0.15,
-                        glass=GLASS, frame=MUL, wall=DARKR, stone=(SILVER, (0.8, 0.8, 0.8)), opener=(2.65, 0.8))
+                        glass=GLASS, frame=FRAME_W, wall=DARKR, stone=(SILVER, (0.8, 0.8, 0.8)),
+                        canopy=dict(out=1.0, z=3.95, thick=0.15, fascia=0.35, u=(0.1, w.L - 0.1), mat=OCHRE))
         else:
             flat(K, w, ZB, L2, DARKR)
 
@@ -173,7 +235,10 @@ CAMERAS = {
     "ent_NE_dock": (((37.0, 23.5, 1.7), (13.8, 23.0, 1.6), 24.0), (1024, 640)),
     "ent_storage_N": (((35.0, 14.5, 1.7), (30.4, 3.3, 1.8), 24.0), (1024, 640)),
 }
-VIEWS = {}
+VIEWS = {      # view-only Street View, pano P1 (9, 48), refs/view_only/sv_N_main*.png
+    "vo_N_main_zoom": ak.sv_cam(9, 48, 2.0, 190, 0, 35, (768, 346)),
+    "vo_N_main": ak.sv_cam(9, 48, 2.0, 180, 0, 80, (768, 346)),
+}
 
 
 def main(render=True):

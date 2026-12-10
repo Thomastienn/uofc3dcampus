@@ -28,3 +28,5 @@ View-only files (`view_only/`, gitignored, never commit):
 
 Heights: NRCan HRDEM 2020 1 m LiDAR (open government licence), read with `_tools/lidar_heights.py`
 (wing 12.0, storage strips 12.7 / 13.5, rooftop unit 15.7 m above z 0). Remodel on archkit: see `build.py`.
+
+Street View (view-only, never committed): 15 screenshots of 5 panos, UC Geospatial, Jul 2026, Google, all rights reserved; list in the main checkout `refs/view_only/SHOTS.md`.
