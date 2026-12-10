@@ -17,7 +17,6 @@ import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { materialKey, modelPosition } from "./model";
-import { addFoundation } from "./foundation";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
@@ -189,7 +188,7 @@ interface Entry { url: string; visible: boolean; root?: THREE.Object3D; slots?: 
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, y, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
   const all = new Map<string, Entry>();
   const batchLive = new Map<THREE.BatchedMesh, number>();
   const pending = new Set<string>();
@@ -304,7 +303,6 @@ export function campusExteriors({ scene, baseY, y, level, onLevel }: Stage, text
     try {
       const o = await loadExterior(m, url);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
-      if (!m.code.startsWith("BR_")) addFoundation(o, y); // bridges stand on their own piers
       setTextures(o, textures());
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
