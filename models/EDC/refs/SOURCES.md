@@ -29,3 +29,7 @@ Heights: NRCan HRDEM 1 m LiDAR DSM/DTM (2020, Open Government Licence - Canada),
 `models/_tools/lidar_heights.py EDC`; outputs in `refs/view_only/` (gitignored). Roof 13.5 m, penthouse
 16.5 m above the ground datum (1107.75 m asl).
 Entrance positions: OpenStreetMap entrance nodes near way/4973050 (osm_paths.json), (c) OpenStreetMap contributors, ODbL.
+
+Street View (view only, refs/view_only/, gitignored, never committed): Google Street View, contributor UC Geospatial, Jul 2026,
+viewed 2026-12-10. Files sv_N, sv_link_E, sv_link_E2, sv_Eface, sv_SEface, sv_NW, sv_Wface, sv_SW, sv_SW_trees_h46 (pano URLs,
+positions and facts in refs/view_only/SHOTS.md). No free photos found (Commons: nothing relevant; Mapillary/Flickr not tried).
