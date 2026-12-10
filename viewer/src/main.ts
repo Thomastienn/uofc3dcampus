@@ -337,7 +337,7 @@ const walker = playback(st, campus, {
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
 const follow = gpsFollow({
-  walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: (from, to) => route.to(from, to, false), setView: (v) => cam.go(v),
+  walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: (from, w) => route.resume(from, w.track.at(w.s).i), setView: (v) => cam.go(v),
   floor: trackedFloor,
 });
 
@@ -437,6 +437,7 @@ bind({
   search: search.search,
   pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
   route: (from, to) => route.to(from, to),
+  tour: (from, stops, listed, loop) => route.tour(from, stops, listed, loop),
   here: () => {
     const p = position(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;

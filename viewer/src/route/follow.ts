@@ -44,6 +44,7 @@ export function snapFix(t: Track, floors: string[], fix: Pick<Position, "x" | "z
 interface Walk {
   nodes: NavNode[];
   track: Track;
+  s: number;
   playing: boolean;
 }
 interface FollowHooks {
@@ -53,7 +54,8 @@ interface FollowHooks {
   pin(at: THREE.Vector3 | null): void;
   /** The tracked floor indoors, else null. */
   floor(): string | null;
-  route(from: PoiRef, to: NonNullable<ReturnType<typeof ui.get>["route"]>["to"]): Promise<void>;
+  /** A new route from `from` to what is left of this one, for walk w. */
+  route(from: PoiRef, w: Walk): Promise<void>;
   setView(v: View): void;
 }
 
@@ -61,12 +63,12 @@ export function gpsFollow(h: FollowHooks) {
   let walk: Walk | null = null, s: number | null = null, offSince = 0, rerouting = false;
 
   async function reroute(p: Position) {
-    const r = ui.get().route, view = ui.get().walk?.view;
-    if (!r) return;
+    const w = h.walk(), view = ui.get().walk?.view;
+    if (!ui.get().route || !w) return;
     rerouting = true;
     const floorId = h.floor() ?? undefined;
     try {
-      await h.route({ kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId }, r.to);
+      await h.route({ kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId }, w);
       if (view && view !== "map" && h.walk()) h.setView(view); // a new route drops back to the map view
     } finally {
       rerouting = false;

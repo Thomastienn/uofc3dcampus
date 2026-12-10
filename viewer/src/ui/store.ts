@@ -66,8 +66,9 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
-  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and the other ways offered until the walk starts. */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; meters?: number; seconds?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
+  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, and the other ways offered until the walk starts.
+   *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; via?: string; alts?: RouteAlt[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** Walking pace for the minutes shown. */
@@ -119,6 +120,8 @@ export interface Actions {
   search(q: string, spotsOnly?: boolean): Hit[];
   pickRoom(r: Spot): void;
   route(from: Spot, to: Spot): void;
+  /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
+  tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */

@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, Navigation, Palette, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -21,6 +21,7 @@ import { SettingsScreen } from "./Settings";
 import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
+import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { DevPanel } from "../dev/DevPanel";
 
@@ -50,8 +51,11 @@ export function App() {
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
   // a GPS start is where you were then: route on from where you are now
-  const instead = (r: NonNullable<UIState["route"]>, to: Spot) => actions.route("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from, to);
-  const panel = over ? <PlacePanel place={s.place!} onDirections={() => instead(over, s.place!)} onBack={actions.clearPlace} />
+  const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
+  /** The place as one more stop of the route, where it takes one. */
+  const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
+    ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
+  const panel = over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route ? <RoutePanel s={s} narrow={narrow} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
@@ -169,12 +173,13 @@ function Status({ s }: { s: UIState }) {
 }
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
-function PlacePanel({ place, onDirections, onBack }: { place: Spot; onDirections: () => void; onBack?: () => void }) {
+function PlacePanel({ place, onDirections, onAdd, onBack }: { place: Spot; onDirections: () => void; onAdd?: () => void; onBack?: () => void }) {
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={spotSub(place)} onClose={actions.clearPlace} />
-      <HStack gap={2}>
+      <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
+        {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
     </VStack>

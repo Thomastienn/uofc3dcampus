@@ -18,6 +18,7 @@ import { smooth } from "./smooth";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walk";
+import { trip } from "./tour";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
@@ -68,6 +69,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   const dropWay = (w: (typeof ways)[number]) => (w.line.removeFromParent(), w.line.geometry.dispose(), w.chip?.removeFromParent());
   /** The chosen way's climb marks: a tag where it changes floor ("Stairs ↑ Floor 3"), and white rungs up its stair flights. */
   let marks: { tags: CSS2DObject[]; steps: LineSegments2 | null } = { tags: [], steps: null };
+  /** The chosen way's path index where each stop is reached, in visiting order; a round trip's last is the start again. */
+  let reached: number[] = [];
   const dropMarks = () => (marks.tags.forEach((t) => t.removeFromParent()), marks.steps?.removeFromParent(), marks.steps?.geometry.dispose(),
     (marks = { tags: [], steps: null }));
   /** Drop the route lines and the walk: back to the plain map. */
@@ -83,16 +86,22 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       marks.steps.renderOrder = 11;
       scene.add(marks.steps);
     }
+    const tag = (cls: string, text: string, n: NavNode) => {
+      const el = document.createElement("div");
+      el.className = `tag ${cls}`;
+      el.textContent = text;
+      const t = new CSS2DObject(el);
+      t.position.set(...routePts([n])[0]);
+      scene.add(t);
+      return t;
+    };
     marks.tags = floorChanges(w.o.nodes).map(({ at, end, by }) => {
       const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
-      const el = document.createElement("div");
-      el.className = "tag route-climb";
-      el.textContent = `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`;
-      const tag = new CSS2DObject(el);
-      tag.position.set(...routePts([w.o.nodes[at]])[0]);
-      scene.add(tag);
-      return tag;
+      return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
+    // several stops: each one's number in the visiting order
+    const stops = ui.get().route?.stops ?? [];
+    if (stops.length > 1) marks.tags.push(...stops.map((_, k) => tag("route-stop", `${k + 1}`, w.path[reached[k]])));
   }
   /** Off the shown floor (another floor of a building; outdoors never), the route line pales. */
   let fadedFor: string | null = null;
@@ -106,7 +115,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   let routeToken = 0;
   /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Set<string>();
-  let avoidTo = "";
+  let avoidTo = new Set<string>();
 
   /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
   function navPlace(s: Spot): Place | null {
@@ -115,20 +124,30 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
   }
 
-  /** offer: up to OPTIONS ways to pick from (a new destination), else just the best. */
-  async function routeTo(fromRef: Spot, toRef: Spot, offer = true) {
+  /** From fromRef through every stop. One stop: `offer` up to OPTIONS ways to pick from (a new destination), else just the
+   *  best. More stops, or `loop` (back to the start at the end): one trip (route/tour.ts), the stops as `listed` or in the shortest order. */
+  async function routeTo(fromRef: Spot, stops: Spot[], offer = true, listed = false, loop = false) {
     const t = ++routeToken;
-    if (spotName(toRef) !== avoidTo) avoid.clear(), (avoidTo = spotName(toRef));
+    const names = stops.map(spotName);
+    if (!names.every((n) => avoidTo.has(n))) avoid.clear(); // a stop passed keeps what is avoided; a new one starts over
+    avoidTo = new Set(names);
     dropRoute();
-    const a = navPlace(fromRef), z = navPlace(toRef);
-    const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: toRef } });
-    if (!a || !z) return say("That room is not loaded yet.");
+    const pts = [fromRef, ...stops].map(navPlace);
+    const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: stops[stops.length - 1], stops, listed, loop } });
+    if (!pts.every((p) => !!p)) return say("That room is not loaded yet.");
     say("Finding a route…", true);
-    let opts: RouteOption[];
+    let opts: RouteOption[], legs: NavNode[][] | undefined;
     try {
-      const find = await campusFinder();
+      const find = await campusFinder(), prefs = ui.get().prefs;
       if (t !== routeToken) return; // a newer route was asked for while this one waited
-      opts = routeOptions((p, detour) => find(a, z, p, avoid, detour), ui.get().prefs, offer ? OPTIONS : 1);
+      if (stops.length === 1 && !loop) opts = routeOptions((p, detour) => find(pts[0], pts[1], p, avoid, detour), prefs, offer ? OPTIONS : 1);
+      else {
+        await new Promise((r) => setTimeout(r)); // the order needs a route between every two stops: the spinner shows first
+        if (t !== routeToken) return;
+        const tr = trip((i, j) => find(pts[i], pts[j], prefs, avoid), pts.length, listed, loop);
+        opts = tr ? [{ ...tr, kind: "best" }] : [];
+        if (tr) (legs = tr.legs), (stops = tr.order.map((i) => stops[i - 1])), say("Finding a route…", true); // the stops as visited
+      }
     } catch (e) {
       console.error(e);
       if (t === routeToken) say("No navigation graph (run scripts/build_graph.py).");
@@ -141,7 +160,10 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
     ways = opts.map((o, i) => {
-      const path = climb(smooth(o.nodes, (id) => campus.floor(id)?.walls), stairs, (n) => campus.nodeY(n, 1), STOREY);
+      // each leg smoothed on its own, so the line still goes to every stop
+      const path: RouteNode[] = [];
+      reached = (legs ?? [o.nodes]).map((l, k) =>
+        path.push(...climb(smooth(l, (id) => campus.floor(id)?.walls), stairs, (n) => campus.nodeY(n, 1), STOREY).slice(k ? 1 : 0)) - 1);
       const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
       scene.add(line);
       if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };
@@ -172,11 +194,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     ways.forEach((x, k) => ((x.line.material = k === i ? routeMat : otherMat), (x.line.renderOrder = k === i ? 10 : 9), x.chip?.element.classList.toggle("picked", k === i)));
     hooks.endWalk();
     hooks.startWalk(w.path, w.o.meters);
-    const { from, to } = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o;
+    const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
     const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs }]));
-    ui.set({ route: { busy: false, msg: "", from, to, meters, seconds, outside, stairs, alts,
+    ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, alts,
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
@@ -236,8 +258,19 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY), defaultPrefs(season(sceneDate(location.search)) === "winter")));
   } catch {} // storage blocked: the defaults
 
+  /** A new route from `from` (the walker, or the user off the route) on to the stops not yet reached at path node i, in
+   *  the order they were to be visited; a round trip still ends at its start. */
+  function resume(from: Spot, i: number) {
+    const r = ui.get().route!, all = [...r.stops, ...(r.loop ? [r.from] : [])], left = all.filter((_, k) => reached[k] > i);
+    return routeTo(from, left.length ? left : all.slice(-1), false, true);
+  }
+
   return {
-    to: routeTo,
+    to: (from: Spot, to: Spot) => routeTo(from, [to]),
+    /** Several stops, or a round trip; `listed`: visit them in this order, else in the shortest. */
+    tour: (from: Spot, stops: Spot[], listed: boolean, loop: boolean) => routeTo(from, stops, true, listed, loop),
+    /** The user left the route: a new one from where they are (`from`), for a walker at path node i. */
+    resume,
     /** Map view: a tap on another way's line or time chip walks that way; false when it missed them (a tag under it wins). */
     pick(e: MouseEvent) {
       if (ways.length < 2) return false;
@@ -256,7 +289,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
         localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs, pace }));
       } catch {} // storage blocked: they work, just not remembered
       const r = ui.get().route;
-      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.to, ways.length > 1);
+      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
     clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),
@@ -272,7 +305,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const raw = ways[chosen]?.o.nodes ?? [], at = raw.flatMap((n, k) => (ids.has(n.id) ? [k] : []));
       for (let k = at[0] ?? 0; k <= (at[at.length - 1] ?? -1); k++) avoid.add(raw[k].id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
-      routeTo(w.s < 1 ? r.from : { kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, r.to, false);
+      if (w.s < 1) routeTo(r.from, r.stops, false, r.listed, r.loop);
+      else resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),

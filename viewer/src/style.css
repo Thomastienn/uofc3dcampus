@@ -325,3 +325,12 @@ html[data-season="fall"] [data-astryx-theme] {
 
 /* Astryx's "← → to navigate" hint on arrow-key widgets (useKeyboardHint): not wanted; scoped to anchored hints so non-modal <dialog popover="manual"> sheets stay visible */
 [popover][data-layer-anchored]:has(> span[aria-hidden="true"] kbd) { display: none !important; }
+/* a stop's number in the visiting order, on a route through several (route/route.ts): a readout, not a button */
+.tag.route-stop {
+  pointer-events: none;
+  justify-content: center;
+  min-width: 1.5rem;
+  background: var(--color-text-primary);
+  color: var(--color-background-card);
+  font-weight: var(--font-weight-semibold);
+}

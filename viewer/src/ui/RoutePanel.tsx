@@ -10,14 +10,16 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
+import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
+import { MAX_STOPS } from "../route/tour";
 import { Header, size, touch } from "./Header";
-import { actions, spotName, type UIState, type View } from "./store";
+import { actions, spotName, type Spot, type UIState, type View } from "./store";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
   ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }
@@ -44,7 +46,8 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
   return (
     <VStack gap={4}>
-      <Header title={spotName(r.to)} sub={`From ${spotName(r.from)}`} onClose={actions.clearRoute} />
+      <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute}
+        sub={`From ${spotName(r.from)}${r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""}`} />
       {r.busy ? (
         <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
       ) : r.meters === undefined ? (
@@ -66,6 +69,7 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
       {!fold && <>
         {found && s.walk && <Preview w={s.walk} />}
         {found && <Alternatives s={s} />}
+        {!r.busy && <Stops r={r} />}
         <Divider />
         <RouteOptions s={s} />
       </>}
@@ -93,6 +97,40 @@ function Alternatives({ s }: { s: UIState }) {
             startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>
+    </VStack>
+  );
+}
+
+/** The stops as visited, numbered like their tags on the map: drop one, or (in your own order) move it earlier. Then how
+ *  they are ordered, and whether the route ends back at its start. A stop is added from a place's card (App.tsx). */
+function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
+  const go = (stops: Spot[], listed = r.listed, loop = r.loop) => actions.tour(r.from, stops, listed, loop);
+  const many = r.stops.length > 1;
+  return (
+    <VStack gap={2}>
+      {many && <>
+        <Text color="secondary">Stops</Text>
+        <List density="compact">
+          {r.stops.map((x, k) => (
+            <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
+              endContent={
+                <HStack gap={1}>
+                  {r.listed && k > 0 && <IconButton size={size} label={`Move ${spotName(x)} earlier`} variant="ghost" icon={<ArrowUp size={18} />}
+                    onClick={() => go(r.stops.map((y, i) => (i === k ? r.stops[k - 1] : i === k - 1 ? x : y)))} />}
+                  <IconButton size={size} label={`Remove ${spotName(x)}`} variant="ghost" icon={<X size={18} />} onClick={() => go(r.stops.filter((y) => y !== x))} />
+                </HStack>
+              } />
+          ))}
+        </List>
+        <SegmentedControl size={size} label="Order of the stops" layout="fill" value={r.listed ? "listed" : "shortest"} onChange={(v) => go(r.stops, v === "listed")}>
+          <SegmentedControlItem value="shortest" label="Shortest order" />
+          <SegmentedControlItem value="listed" label="This order" />
+        </SegmentedControl>
+      </>}
+      <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => go(r.stops, r.listed, v)} />
+      <Text type="supporting" color="secondary">
+        {r.stops.length < MAX_STOPS ? "To add a stop, pick another place, then Add stop." : `A route takes at most ${MAX_STOPS} stops.`}
+      </Text>
     </VStack>
   );
 }
