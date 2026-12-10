@@ -30,8 +30,9 @@ for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")
   }
 }
 
-rmSync(DATA + "subjects", { recursive: true, force: true }); // a subject the catalog dropped leaves no stale file
-mkdirSync(DATA + "subjects");
+// The folder stays: a running dev server can lose its watch on a folder removed and remade, then serves no subject.
+mkdirSync(DATA + "subjects", { recursive: true });
+for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSync(`${DATA}subjects/${f}`); // a subject the catalog dropped leaves no stale file
 for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);
