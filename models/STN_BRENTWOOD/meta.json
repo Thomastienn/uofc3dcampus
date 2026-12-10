@@ -5,9 +5,9 @@
     -114.132098
   ],
   "height_m": 16.37,
-  "triangles": 6947,
-  "bytes": 126768,
-  "bytes_with_texture": 230808,
+  "triangles": 8855,
+  "bytes": 153436,
+  "bytes_with_texture": 257476,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "STN_BRENTWOOD_md.glb",
-      "triangles": 2347,
-      "bytes": 51884,
-      "bytes_with_texture": 155924,
+      "triangles": 3151,
+      "bytes": 63500,
+      "bytes_with_texture": 167540,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
@@ -39,9 +39,9 @@
     },
     "lo": {
       "file": "STN_BRENTWOOD_lo.glb",
-      "triangles": 269,
-      "bytes": 10896,
-      "bytes_with_texture": 24772,
+      "triangles": 311,
+      "bytes": 11888,
+      "bytes_with_texture": 25764,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
