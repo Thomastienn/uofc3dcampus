@@ -75,16 +75,29 @@ on the 01 plan is the BI skybridge (modelled as `BR_BI_ST`, not here).
 
 ## Entrances (ak.entrance)
 
-Source: OSM entrance nodes (data/osm_paths.json) within ~30 m of the footprint; no eye-level photo of
-any ST door exists. Cameras: renders/ent_N, ent_link, ent_E, ent_S (ent_N, ent_E, ent_S need the
-render ground lowered: `MK_GROUND=-3.5 MK_CAMS=ent_N,ent_E,ent_S`).
+Source: OSM entrance nodes (data/osm_paths.json) within ~30 m of the footprint; eye-level Street View
+(UC Geospatial, Jun-Jul 2026, view-only, `refs/view_only/SHOTS.md`). Cameras: renders/ent_N, ent_link,
+ent_E, ent_S and view-only vo_sv_Edoor, vo_sv_Sdoor (`MK_GROUND=-3.5 MK_CAMS=...`).
+Retagged 2026-12-10: [seen sv Jun-Jul 2026] = matched to the photo.
 
 | Where | OSM tags | Position | Look |
 |---|---|---|---|
-| N-wing theatre N face, in the full-height slot (u 0.85-1.95 from (-8.67, 39.72)), grade z -3.4 | entrance=yes, door=hinged, level 0 | [seen] node sits on the slot [SV] | [inferred]: one glazed leaf and transom glazing up the slot, bronze frame (was a fixed window) |
-| Glazed MS link, W end (z -0.3) | entrance=yes (node 3 m N of the wall, at the MS end) | [inferred] | [inferred]: glazed pair with transom in the link's curtain wall, bronze frame |
-| E podium, 1.4 m facet at (20.4, -13.2), grade -3.2 | entrance=yes, door=double, level 0 | [seen] node on the facet vertex; facet chosen [inferred] | [inferred]: one glazed leaf (the facet is too narrow for a pair) |
-| S box, 1.5 m facet at (7.2, -32.0), grade -3.0 | entrance=yes, access=permissive, level 0 | [seen] node on the facet vertex; facet chosen [inferred] | [inferred]: one glazed leaf |
+| N-wing theatre N face, slot (u 1.25-1.55 from (-8.67, 39.72)) | entrance=yes, door=hinged, level 0 | [seen sv Jul 2026] slot | [seen sv Jul 2026] ~0.3 m dark slit, full height. No door modelled: foot hidden by shrubs, existence [inferred] unconfirmed |
+| Glazed MS link, W end (z -0.3) | entrance=yes | [inferred] | glazing [seen sv Jul 2026]: ~2 m dark panes, pale concrete piers, dark brown fascia. Door pair [inferred]: leaves not visible |
+| E podium, 1.4 m facet at (20.4, -13.2), grade -3.2 | entrance=yes, door=double, level 0 | [seen sv Jun 2026] | [seen sv Jun 2026] deep recess (0.9 m), two square pale columns, ~1 m parapet in front, dark glazed bays. Leaf count [inferred] (not visible); deck overhang belongs to BR_BI_ST |
+| S box, 1.5 m facet at (7.2, -32.0), grade -3.0 | entrance=yes, access=permissive, level 0 | [seen sv Jun 2026] | [seen sv Jun 2026] grey steel pair, small vision panels (size est.), shallow recess, no transom, no canopy, no steps |
 
-Skipped: node (16.4, -29.5) access=private, node (-28.1, -47.9) (outside the building), service
-trapdoor node.
+Skipped: node (16.4, -29.5) access=private, nodes (-28.1, -47.9) and (-48.8, -57.9) (no outdoor pano),
+service trapdoor (19.3, -56.6).
+
+## Facade colour and rhythm (compared Jun-Jul 2026)
+
+Walls: bush-hammered aggregate, warm grey-tan [seen sv], tint reduced from khaki. Link: dark brown
+fascia, pale concrete piers [seen sv]. Low N wing: ~8 bays dark band under flat fascia, pale piers
+[seen sv_Nfac]. S face: convex curved wall in the photo, modelled as straight facets [inferred
+simplification]. W, E and S walls elsewhere [inferred] blank.
+
+## Still [inferred]
+
+N slot door; link door pair; E door leaf count; vision-panel size; W/S/E blank walls; low N wing N
+and E faces; all unseen OSM doors.

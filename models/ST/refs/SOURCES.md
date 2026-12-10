@@ -27,6 +27,7 @@ found. The two Commons files named after the building are interior views:
 | vo_esri_sat.jpg | Esri World Imagery export | Proprietary | roof |
 | sat/t_*.jpg, sat/mosaic.jpg | Esri World Imagery tiles z19 (https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/175334-175336/95933-95935), Esri and partners | Proprietary | roof (2026 pass) |
 | sv_nw_140.png, sv_nw_se.png, sv_nw_s.png, sv_nw_185.png, sv_p8_s.png, sv_n_s.png | Google Maps photo spheres by "UC Geospatial", Jul 2026 (pano URLs in sv_*.url) | Google Maps terms, view only | yes: N-wing theatre, glazed link, low N wing |
+| sv_E.png, sv_Edoor.png, sv_Sdoor.png, sv_Sfac.png, sv_N.png, sv_Nslot.png, sv_W.png, sv_Wwing.png, sv_Link.png, sv_Linkdoor.png, sv_Nfac.png | same contributor, Jun-Jul 2026 (see SHOTS.md) | Google Maps terms, view only | yes: E door, S door, N slot, link |
 | sv_ee_w.png, sv_ee_sw.png, sv_e2_w.png, sv_se.png, sv_e1.png | same contributor, Jun-Jul 2026 | Google Maps terms, view only | no (trees, BI, SS, skybridge) |
 | sv_w1.png, sv_w2.png, sv_s_n.png | Google Maps spheres "University of Calgary External Exam..." (Oct 2021) and "Choose UCalgary" (Jul 2019) | Google Maps terms, view only | no (interiors) |
 | gm_photos.png | Google Maps place photo by "DFX", Apr 2018 | Google Maps terms, view only | interior foyer (concrete finish) |

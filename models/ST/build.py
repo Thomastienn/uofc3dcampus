@@ -35,6 +35,9 @@ CAMERAS |= {
     "ent_S": eye(ak.Wall((7.17, -32.04), (8.56, -31.37)), 0.7, 9.0, -1.0, g=-3.0),
 }
 VIEWS = {
+    # main entrance = E door; Street View @51.0794072,-114.1264176,40y,302h,90t (UC Geospatial, Jun 2026)
+    "vo_sv_Edoor": ak.sv_cam(36.8, -23.4, 1.7 - 3.2, 302, 0, 40, (1280, 640)),
+    "vo_sv_Sdoor": ak.sv_cam(20.5, -42.1, 1.7 - 3.0, 307, 0, 50, (1280, 640)),   # SV @51.079238,-114.1266497,50y,307h
     "vo_sv_nw140": ak.sv_cam(-19.0, 52.0, 1.7, 140, 5, 60, (1280, 800)),
     "vo_sv_nw110": ak.sv_cam(-19.0, 52.0, 1.7, 110, 10, 90, (1280, 800)),
     "vo_drone": (((420.0, -5.0, 146.0), (-5.0, 11.7, 4.0), 125.0), (950, 400)),
@@ -52,7 +55,9 @@ ZB = -5.5                        # wall foot, under the lowest grade (W service 
 RP, PT = 4.9, 5.4                # podium roof / parapet top [lidar]
 RN, NT = 3.0, 3.5                # N wing low roof / parapet top [lidar]
 UP = 0.6                         # theatre roof upstand
-AGG = "cf_aggregate"             # warm khaki exposed-aggregate concrete [seen SV]
+AGG = "cf_aggregate"             # warm grey-tan bush-hammered aggregate concrete [seen SV Jun-Jul 2026]
+STEEL = ("cf_metal_dark", (0.9, 0.95, 1.0))   # grey painted steel door leaves [seen sv_Sdoor Jun 2026]
+BROWN = (1.5, 1.0, 0.7)          # dark brown fascia over the link [seen sv_Link Jul 2026]
 ROOF = "cf_roof_gravel"
 
 
@@ -132,14 +137,31 @@ def upstand(K, pts, zf, h=UP, t=0.3, tag="lo"):
 
 
 def facet_door(K, w, z, top=PT):
-    """1.4-1.5 m wall facet with a single glazed door at grade z [OSM entrance on the facet; look inferred]."""
-    u0, u1 = w.L / 2 - 0.6, w.L / 2 + 0.6
-    w.quad(K, "lo", AGG, 0, w.L, ZB, z)
+    """1.4-1.5 m wall facet with the OSM entrance (node on the facet; position [seen], facet [inferred])."""
+    L = w.L
+    if z == -3.0:        # S door: grey steel pair, small vision panels, no transom or canopy, flush apron [seen sv_Sdoor Jun 2026]
+        u0, u1 = 0.0, L
+        w.quad(K, "lo", AGG, 0, L, ZB, z)
+        w.quad(K, "lo", AGG, 0, u0, z, top)
+        w.quad(K, "lo", AGG, u1, L, z, top)
+        w.quad(K, "lo", AGG, u0, u1, z + 2.0, top)
+        ak.entrance(K, w, u0, u1, z=z, doors=2, leaf=0.62, head=z + 2.0, top=z + 2.0, recess=0.3,
+                    glass=STEEL, frame=STEEL, wall=AGG, stone=AGG)
+        for c in (L / 2 - 0.31, L / 2 + 0.31):                              # vision panels [seen, size est.]
+            w.quad(K, "md", "cf_glass_dark", c - 0.1, c + 0.1, z + 1.25, z + 1.55, o=-0.3 + 0.07)
+        return
+    # E door: deep recess under the BR_BI_ST deck between two square columns, ~1 m parapet in front,
+    # dark glazed bays [seen sv_E/sv_Edoor Jun 2026]; leaf count [inferred], deck belongs to BR_BI_ST
+    u0, u1 = 0.0, L
+    w.quad(K, "lo", AGG, 0, L, ZB, z)
     w.quad(K, "lo", AGG, 0, u0, z, top)
-    w.quad(K, "lo", AGG, u1, w.L, z, top)
-    w.quad(K, "lo", AGG, u0, u1, z + 2.5, top)
-    ak.entrance(K, w, u0, u1, z=z, doors=1, leaf=0.9, head=z + 2.2, top=z + 2.5, recess=0.2,
-                glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
+    w.quad(K, "lo", AGG, u1, L, z, top)
+    w.quad(K, "lo", AGG, u0, u1, z + 2.6, top)
+    ak.entrance(K, w, u0, u1, z=z, doors=2, leaf=0.55, head=z + 2.2, top=z + 2.6, recess=0.9,
+                glass="cf_glass_dark", frame="cf_mullion_black", wall=AGG, stone=AGG)
+    for c in (-0.6, L + 0.6):                                               # pale square columns
+        w.box(K, "md", AGG, c - 0.25, c + 0.25, z, z + 3.0, 0.3, 0.8)
+    w.box(K, "md", AGG, -0.85, L + 0.85, z, z + 1.0, 1.9, 2.1)              # ~1 m concrete parapet
 
 
 FACET_DOORS = {(20.99, -12.87): -3.2, (7.87, -31.7): -3.0}      # facet midpoint -> floor z (grade [lidar])
@@ -157,15 +179,16 @@ def podium(K):
         if a == (-11.24, 28.9):          # glazed link to the MS walkway [seen SV, Jul 2026]
             w.quad(K, "lo", AGG, 0, w.L, ZB, -0.3)
             w.box(K, "md", AGG, 0, w.L, -0.6, -0.3, 0, 0.3)              # walkway-level kerb
-            ak.curtain(K, w, -0.3, 2.7, "cf_glass_dark", "cf_mullion_bronze", u0=0.5, u1=w.L - 2.8,
-                       mullion=1.8, transoms=[2.2])
+            ak.curtain(K, w, -0.3, 2.7, "cf_glass_dark", AGG, u0=0.5, u1=w.L - 2.8,
+                       mullion=2.2, bar=(0.4, 0.2))      # ~2 m dark panes between pale concrete piers [seen SV Jul 2026]
             # MS-end door pair [OSM entrance node at the link's W end, 3 m N of the wall; position and
-            # look inferred]
+            # look inferred: door leaves not visible in sv_Linkdoor, glass reflective]
             ak.entrance(K, w, w.L - 2.8, w.L - 0.5, z=-0.3, doors=2, head=2.0, top=2.7, recess=0.3,
-                        glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
+                        glass="cf_glass_dark", frame="cf_mullion_black", wall=AGG, stone=AGG)
             w.quad(K, "lo", AGG, 0, 0.5, -0.3, 2.7)
             w.quad(K, "lo", AGG, w.L - 0.5, w.L, -0.3, 2.7)
-            w.box(K, "lo", "cf_metal_dark", 0, w.L, 2.7, 3.9, 0, 0.35)      # dark ribbed fascia
+            with K.tinted(BROWN):
+                w.box(K, "lo", "cf_metal_dark", 0, w.L, 2.7, 3.9, 0, 0.35)  # dark brown ribbed fascia [seen SV]
             w.quad(K, "lo", AGG, 0, w.L, 2.7, PT)
         elif a == (12.6, 27.17):         # above the N wing roof
             w.quad(K, "lo", AGG, 0, w.L, RN, PT)
@@ -212,26 +235,24 @@ def north_wing(K):
             # low wing: dark window band under a concrete fascia, between piers [seen SV W face; N, E inferred]
             w.quad(K, "lo", AGG, 0, w.L, ZB, -0.2)
             ops = [(u0, u1, -0.2, 2.2) for u0, u1 in ak.spaced(w.L, 1.7, 2.1, 0.5)]
-            ak.punched(K, w, -0.2, NT, AGG, ops, "cf_glass_dark", depth=0.3, frame="cf_mullion_bronze")
+            ak.punched(K, w, -0.2, NT, AGG, ops, "cf_glass_dark", depth=0.3, frame="cf_mullion_black")
         elif a == (-8.67, 39.72):        # door slot: the hole is left to ak.entrance (below)
-            w.quad(K, "lo", AGG, 0, 0.85, ZB, NT)
-            w.quad(K, "lo", AGG, 1.95, w.L, ZB, NT)
-            w.quad(K, "lo", AGG, 0.85, 1.95, ZB, -3.4)
+            w.quad(K, "lo", AGG, 0, 1.25, ZB, NT)
+            w.quad(K, "lo", AGG, 1.55, w.L, ZB, NT)
+            w.quad(K, "lo", AGG, 1.25, 1.55, ZB, -3.4)
         else:
             w.quad(K, "lo", AGG, 0, w.L, ZB, NT)
     ak.parapet(K, ring, RN, NT - RN, AGG, AGG, ROOF)
     # raked theatre volume on the W part; its walls stand on the low parapet
-    sloped(K, mk.ring(NWT), NT, nwt_z, coping=0.3, hole=((-8.67, 39.72), 0.85, 1.95, slot_top()))
-    # full-height slot [seen SV]; the OSM door node (level 0, hinged) sits on it: a single glazed door
-    # in the slot down to grade [position seen, door inferred]
+    sloped(K, mk.ring(NWT), NT, nwt_z, coping=0.3, hole=((-8.67, 39.72), 1.25, 1.55, slot_top()))
+    # full-height slot, ~0.3 m wide dark slit, no door visible (foot hidden by shrubs) [seen sv_Nslot Jul 2026];
+    # the OSM door node (level 0, hinged) is not modelled: door existence unconfirmed
     w = ak.Wall((-8.67, 39.72), (-11.17, 39.16))
-    u = 1.4
     zt = slot_top()
-    ak.entrance(K, w, u - 0.55, u + 0.55, z=-3.4, doors=1, leaf=0.9, head=-1.1, top=zt, recess=0.4,
-                glass="cf_glass_dark", frame="cf_mullion_bronze", wall=AGG, stone=AGG)
-    for u0 in (u - 0.85, u + 0.55):
-        w.box(K, "md", AGG, u0, u0 + 0.3, -3.4, zt + 0.4, 0, 0.35)
-    w.box(K, "md", AGG, u - 0.55, u + 0.55, zt, zt + 0.4, 0, 0.35)
+    w.quad(K, "lo", "cf_glass_dark", 1.25, 1.55, -3.4, zt, o=-0.2)
+    for u in (1.25, 1.55):
+        K.face("md", AGG, [w.p(u, 0, -3.4), w.p(u, -0.2, -3.4), w.p(u, -0.2, zt), w.p(u, 0, zt)],
+               tuple((-1 if u == 1.55 else 1) * c for c in (*w.t, 0)))
 
 
 def south_box(K):
@@ -249,7 +270,7 @@ def south_box(K):
 
 def build():
     K = ak.Kit()
-    K.tint[AGG] = (0.98, 0.95, 0.87)          # khaki exposed aggregate [seen SV]
+    K.tint[AGG] = (0.7, 0.7, 0.67)          # warm grey-tan aggregate [seen SV]
     K.tint[ROOF] = (0.98, 0.95, 0.9)         # tan gravel [sat]
     podium(K)
     lobes(K)
@@ -277,7 +298,7 @@ def main(render=True):
                   name="Science Theatres", storeys=2,
                   notes="Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; "
                         "facades from Jul 2026 Street View photo spheres (N side only) and a 2020 UCalgary "
-                        "drone photo (E side, roofs). W, S and E walls never seen at ground level: blank "
+                        "drone photo (E side, roofs); E, S doors and N slot from Jun-Jul 2026 eye-level views. Other W, S, E walls blank "
                         "concrete [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower W, S, E.")
 
 
