@@ -84,15 +84,23 @@ The old build used `glass_pale`, `curtain_grey`, `curtain_clear`, `glass_black`,
 
 | Camera | Door | Position (x, y) | Look | Mark |
 |---|---|---|---|---|
-| `ent_aframe` | A-frame porch, OSM entrance=yes, door=double, level=0, wheelchair=yes (3.9 m inside the footprint = the door line) | (50.7, 16.6) | 4 leaves + 1.4 m transom in a 6 m storefront 6.2 m in from the corner on the bisector; glazed triangles to the leg feet; sloping soffit to 4 m; opener post | position [seen]; look [seen] 043 doors, leaf count [inferred] |
-| `ent_wsw` | OSM entrance=main, door=hinged, wing WSW jog (1.9 m edge) | (-7.6, -26.2) | single leaf in a 1.7 m storefront hole, small flat canopy | position [seen]; look [inferred] |
-| `ent_wing` | door=hinged, wing ENE face (1.8 m edge) | (12.8, -15.7) | single leaf | position [seen]; look [inferred] |
-| `ent_nw1` | entrance=yes, bar NW face | (29.5, 35.0) | single leaf in the precast ground storey, 1.8 m hole | position [seen]; look [inferred] |
-| `ent_nw2` | entrance=yes, NW pod | (-11.3, 11.5) | single leaf | position [seen]; look [inferred] |
+| `ent_aframe` | A-frame porch, OSM entrance=yes, door=double, level=0, wheelchair=yes | (50.7, 16.6) | one 2-leaf door + sidelights, 3.2 m wide inside the 6 m frame, dark glass at the leg feet, 1.4 m transom bars, no steps; opener post | position [seen]; look [seen sv 2026-07] (opener post [inferred]) |
+| `ent_wsw` | OSM entrance=main, door=hinged, wing WSW jog | (-7.6, -26.2) built at (-5.4, -30.1) | 2 units (4 leaves), transom row, 5 m deep canopy at 5.2 m on 2 square columns, silver frames | look [seen sv 2026-09]; position [inferred] (OSM edge is 1.9 m, lobby moved to the 4.0 m edge 4 m away; photo shows ~3 units, 2 fit); steps and stainless rails [seen sv] NOT built (model ground is flat at F1); sign above doors not built |
+| `ent_wing` | door=hinged, wing ENE face | (12.8, -15.7) | door + side unit (2 leaves 0.7 m), recessed 0.4 m under a 2.8 m silver overhang (flat; photo slopes it) | position [seen]; look [seen sv 2026-07]; slope [inferred] |
+| `ent_nw1` | entrance=yes, bar NW face | (29.5, 35.0) | 1 unit, 2 leaves, silver frames, flush, no canopy, no steps, dark glass wall | [seen sv 2026-06] |
+| `ent_nw2` | entrance=yes, NW pod | (-12.7, 10.6) (OSM (-11.3, 11.5)) | 1 unit, 2 leaves, silver frame, flush, no canopy | look [seen sv 2026-06]; position moved 1.5 m [inferred] to fit a pair |
 
 The OSM node at (-32.4, -41.1), level=1, wheelchair=yes, is 21 m outside the footprint (MacKimmie Tower side): not modelled.
 Which door is the public "main" is open: OSM tags the WSW jog `main`; photos and the covered footway make the A-frame the
 visible main entrance, so the A-frame is the before/after camera.
+
+## Facade colours [seen sv 2026-06..09]
+
+Ground storey = dark tinted curtain wall (`cf_glass_dark`, thin silver mullions, one transom) on every face except the SE face
+(grey precast panel + small windows, [inferred]: no photo; tint now grey (0.52, 0.53, 0.55), was beige from the older photo 037).
+Upper storeys keep `cf_glass_blue` bays. Not modelled though seen: angled window pods on the tower side, solar-pattern spandrel
+cells beside the A-frame, grey concrete wall and slit window right of the main canopy, tan/grey panels left of the wing door, wall signs.
+Street View refs are view-only: `renders/view_only/cmp_sv_*.jpg` (gitignored). Photo panos snap, so the renders sit ~10 m off.
 
 ## Remaining [inferred]
 
@@ -101,7 +109,7 @@ visible main entrance, so the A-frame is the before/after camera.
 - Wing WSW face and the wing's link to MT: no photo.
 - The cantilevered box position on the wing.
 - Trellis grid density and exact heights (proportion only, no fitted point on the trellis).
-- Entrance look on all but the A-frame (no eye-level photo); door leaf counts.
+- Main entrance position/unit count, wing overhang slope, A-frame opener post; the OSM door (-32.4, -41.1) is not covered.
 - Window grid (bay width 3.5 m) and PV frit pattern.
 
 ## Remodel notes (archkit)

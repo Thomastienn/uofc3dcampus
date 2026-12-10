@@ -41,3 +41,8 @@ Remodel (archkit) note: vo_uc_spring2023_037.jpg re-downloaded from
 https://ucalgary.ca/sites/default/files/2023-05/230523_Spring-Season-on-Campus-037.jpg (Canon 5D Mark III,
 (c) University of Calgary 2023, all rights reserved), resized to 1500 px; view-only. The other view-only files
 listed above were not present in the remodel worktree.
+
+## Street View 2026 (view-only, not committed)
+
+Seven Google Street View screenshots (UC Geospatial tour, Jun-Sep 2026) in the gitignored `refs/view_only/sv_*.png`; log in
+`refs/view_only/SHOTS.md`. They set the entrance looks (`[seen sv <date>]` in build.py and refpack/REFS.md). No free photo found.
