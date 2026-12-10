@@ -52,20 +52,3 @@ test("mesh faces up and no file means flat ground", () => {
   assert.deepEqual(flat.drape([1, 2, 3], [4]), { pos: [1, 2, 3], col: [4] });
 });
 
-test("onPad keeps only the ground on the level pad, at its own height", () => {
-  const t = terrain(file); // level at 0 except around the bump at (15, 15)
-  const g = { fillPos: [-10, -0.4, -10, 40, -0.4, -10, -10, -0.4, 40], fillCol: Array(9).fill(1), linePos: [0, -0.25, -5, 30, -0.25, -5, 0, -0.25, 15, 30, -0.25, 15], lineCol: Array(12).fill(1) };
-  const whole = area(g.fillPos, 0);
-  t.onPad(g, 0);
-  let kept = 0;
-  for (let k = 0; k < g.fillPos.length; k += 9) {
-    kept += area(g.fillPos, k);
-    for (let v = 0; v < 9; v += 3) {
-      assert.equal(g.fillPos[k + v + 1], -0.4);
-      assert.ok(Math.abs(t.y(g.fillPos[k + v], g.fillPos[k + v + 2])) < 1e-9);
-    }
-  }
-  assert.ok(kept > 0 && kept < whole);
-  assert.deepEqual(g.linePos, [0, -0.25, -5, 30, -0.25, -5]); // the line over the bump is dropped
-  assert.equal(g.fillCol.length, g.fillPos.length);
-});

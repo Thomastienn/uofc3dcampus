@@ -8,7 +8,7 @@ import { FURNITURE, RESTYLE } from "./furniture.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 
-/** Map kinds: legend label, colour (sRGB hex) and height. All sit below the floorplan ground (-0.5..-0.25), so plans win. */
+/** Map kinds: legend label, colour (sRGB hex) and height. All sit below the plans' neighbour blocks. */
 export const MAP_KINDS = {
   grass: { label: "Grass", color: 0xc8d9b4, y: -0.95 },
   wood: { label: "Trees", color: 0xa8c495, y: -0.93 },

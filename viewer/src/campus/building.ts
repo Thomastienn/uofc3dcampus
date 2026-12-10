@@ -22,7 +22,6 @@ const OPEN_TOL = 0.03, MIN_WALL = 0.1; // m: an edge this close to a neighbour's
 const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
 const pad = (b: BBox, m: number): BBox => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
-const GROUND_Y: Record<string, number> = { property_boundary: -0.5, parking: -0.4, road: -0.35, sidewalk: -0.3 };
 
 /** Footprint bbox of a floor (page pt), or null for raster-only pages. */
 function footprint(floor: Floor): BBox | null {
@@ -84,27 +83,22 @@ export interface Campus {
   blockKeys: Set<string>;
 }
 
-function addGround(floor: Floor, x: Xform, c: Campus, g: Batch, blocks: Batch) {
+function addGround(floor: Floor, x: Xform, c: Campus, blocks: Batch) {
   const role = roles(floor);
   const neighbours = new Map(floor.features.filter((f) => f.kind === "neighbour_building").flatMap((f) => f.shapeIds.map((i) => [i, f] as const)));
   for (const p of floor.primitives) {
-    const r = role.get(p.id) ?? "";
-    if (p.kind !== "path" || !CONTEXT.has(r)) continue;
+    // only neighbour blocks: the plan's own ground (roads, sidewalks, lawn) never lines up with the OSM ground and covered it in plates
+    if (p.kind !== "path" || role.get(p.id) !== "neighbour_building") continue;
+    const f = neighbours.get(p.id)!;
+    if (f.refBuildingId && c.placedIds.has(f.refBuildingId)) continue;
+    const [cx, cz] = toWorld(x, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
+    if (c.placedBoxes.some((b) => cx > b[0] && cx < b[2] && cz > b[1] && cz < b[3])) continue;
+    const key = `${Math.round(cx / 4)},${Math.round(cz / 4)}`; // same block seen from several pages
+    if (c.blockKeys.has(key) || !p.fill) continue;
+    c.blockKeys.add(key);
     const rs = rings(p.commands);
-    if (r === "neighbour_building") {
-      const f = neighbours.get(p.id)!;
-      if (f.refBuildingId && c.placedIds.has(f.refBuildingId)) continue;
-      const [cx, cz] = toWorld(x, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
-      if (c.placedBoxes.some((b) => cx > b[0] && cx < b[2] && cz > b[1] && cz < b[3])) continue;
-      const key = `${Math.round(cx / 4)},${Math.round(cz / 4)}`; // same block seen from several pages
-      if (c.blockKeys.has(key) || !p.fill) continue;
-      c.blockKeys.add(key);
-      for (const ring of rs) blocks.walls(ring, 0, BLOCK_H);
-      blocks.fill(rs, BLOCK_H, p.fill);
-      continue;
-    }
-    if (p.fill && p.fillOpacity > 0) g.fill(rs, GROUND_Y[r] ?? -0.45, p.fill);
-    if (p.stroke) g.stroke(rs, -0.25, p.stroke);
+    for (const ring of rs) blocks.walls(ring, 0, BLOCK_H);
+    blocks.fill(rs, BLOCK_H, p.fill);
   }
 }
 
@@ -125,7 +119,7 @@ export interface BakedFloor {
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
-  let ground: Batch | null = null, blocks: Batch | null = null;
+  let blocks: Batch | null = null;
   const floors: BakedFloor[] = [];
   const sorted = [...d.floors].sort((a, b) => a.order - b.order);
   const groundFloor = sorted.find((f) => f.order >= 1) ?? sorted[0];
@@ -144,9 +138,8 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     });
     floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms });
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
-      ground = new Batch(x);
       blocks = new Batch(x);
-      addGround(floor, x, c, ground, blocks);
+      addGround(floor, x, c, blocks);
     }
     if (raster) {
       for (const w of floor.walls ?? []) plan.walls(w, 0, WALL_H); // traced spaces are too rough to wall
@@ -172,5 +165,5 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       else if (s.kind !== "corridor") for (const r of runs[i]) plan.walls(r, 0, WALL_H);
     });
   }
-  return { ground, blocks, floors };
+  return { blocks, floors };
 }

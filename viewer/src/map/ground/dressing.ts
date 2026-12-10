@@ -19,8 +19,8 @@ import { ladder, tierBatch, type Copy } from "./tierBatch";
 import { gotBanks, type Banks } from "./snowbanks";
 import { hash, pickTree, type Variant } from "./variants";
 
-/** m under the terrain height a model's origin (its lowest point) goes by default: the floorplan ground (campus/building.ts GROUND_Y
- *  property_boundary), which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
+/** m under the terrain height a model's origin (its lowest point) goes by default: the old floorplan lawn height (no longer drawn),
+ *  which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
 const SINK = -0.5;
 const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 320, low: Infinity, verylow: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
