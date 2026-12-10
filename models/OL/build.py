@@ -10,9 +10,11 @@ Heights [lidar]: low SW/S wings ridge 8.4 (2 storeys, count [inferred]); middle 
 (3 storeys, eave [seen ref1]); north 4-storey block eave 11.5 ridge 13.8 (OSM 4 levels, 13 m).
 Entrances (OSM nodes not queryable: positions from osm_paths.json via osm_doors.py):
   E1 porch, east wall (13.1, 12.7): NOT an OSM node. [seen ref1 KartaView 2017, UCalgary hero photo]
-     gabled porch on two round columns, cream arched front, glazed double door.
+     gabled porch on two round columns, cream arched front, brown shingle roof with dark fascia, glazed
+     double door in dark frames, no steps or ramp, bollard on the path [seen sv Aug 2026, UC Geospatial].
   E2 OSM entrance=yes at (9.0, 20.0), edge 30 u 3.6 (notch south of the north block): single door,
-     small canopy [inferred]; position moved 0.6 m in along the wall to fit.
+     small canopy [inferred]; position moved 0.6 m in along the wall to fit. No photo shows it
+     (not visible from any Street View pano, SHOTS.md): door stays [inferred].
   E3 OSM entrance=yes at (-26.0, -19.2), edge 78 u 2.1 (west end of the SW wing): single door,
      small canopy [inferred].
   (OSM entrance at (23.5, 62.1), access=private, is 19 m off the footprint: not modelled.)
@@ -41,7 +43,10 @@ CAMERAS.update({
     "ent_notch": (((8.9, 17.9, 1.7), (7.98, 19.6, 1.3), 18.0), (1024, 640)),       # E2, alcove door
     "ent_sw": (((-35.2, -15.2, 1.7), (-25.4, -18.4, 1.5), 24.0), (1024, 640)),     # E3, SW wing end
 })
-VIEWS = {}
+# Street View, view-only (renders/view_only/, never committed); pano x,y from SHOTS.md, vfov from the 768x346 screenshot
+VIEWS = {"sv_porch_E1_close": ak.sv_cam(22.8, 11.7, 2.4, 274, 0, 58, (768, 346)),
+         "sv_porch_E1": ak.sv_cam(26.2, 21.1, 2.4, 232, 0, 58, (768, 346)),
+         "sv_E3_diag": ak.sv_cam(-37.7, -9.0, 2.4, 131, 0, 58, (768, 346))}
 BRICK, STUCCO, CREAM, ROOF, GLASS = "cf_brick_brown", "cf_stucco", "cf_precast_cream", "cf_roof_grey", "cf_glass_dark"
 TRIM, CONC, MUL = "cf_trim_dark", "cf_concrete_grey", "cf_mullion_black"
 LO_MERGE = {BRICK: STUCCO, CREAM: STUCCO, CONC: STUCCO, TRIM: ROOF, MUL: GLASS}
@@ -149,9 +154,10 @@ def porch(K, w, u0, u1):
     D = PORCH_D
     ak.entrance(K, w, u0 + 0.2, u1 - 0.2, z=0.0, doors=2, leaf=0.95, head=2.3, top=ST - 0.1, recess=0.15,
                 glass=GLASS, frame=MUL, wall=BRICK, stone=CONC,
-                canopy=dict(out=D, z=ST - 0.2, thick=0.2, u=(u0, u1), mat=CREAM, soffit=TRIM))
+                canopy=dict(out=D, z=ST - 0.2, thick=0.2, u=(u0, u1), mat=TRIM, soffit=TRIM))     # dark fascia under the brown roof [seen sv]
     for u in (u0 + 0.45, u1 - 0.45):
         ak.cylinder(K, w.p(u, D - 0.35, 0)[:2], 0.22, 0, ST - 0.2, CONC, n=8)
+    ak.cylinder(K, w.p(u0 - 1.2, D + 2.5, 0)[:2], 0.1, 0, 0.9, TRIM, n=6)   # bollard by the path [seen sv; position approx]
     r = [w.p(u0 - 0.3, 0.3, 0), w.p(u0 - 0.3, D + 0.1, 0), w.p(u1 + 0.3, D + 0.1, 0), w.p(u1 + 0.3, 0.3, 0)]
     ak.pitched(K, [p[:2] for p in r], ST, 1.7, ROOF, end=CREAM)
     mid = (u0 + u1) / 2
@@ -161,8 +167,8 @@ def porch(K, w, u0, u1):
 
 def build():
     K = ak.Kit()
-    K.tint[BRICK] = (0.8, 0.68, 0.62)
-    K.tint[STUCCO] = (0.8, 0.66, 0.52)
+    K.tint[BRICK] = (0.95, 0.92, 0.82)      # photo: tan-brown brick, lighter than the old red [seen sv Aug 2026]
+    K.tint[STUCCO] = (0.86, 0.77, 0.62)
     K.tint[ROOF] = (0.72, 0.62, 0.58)
     K.tint[CREAM] = (0.9, 0.82, 0.68)
     ring = mk.ring(O["osm_footprint"])
@@ -221,8 +227,8 @@ def build():
             ak.entrance(K, w, 1.8, 3.2, doors=1, leaf=1.0, head=2.2, top=2.7, recess=0.4, glass=GLASS, frame=MUL,
                         wall=BRICK, stone=CONC, canopy=dict(out=1.3, z=2.8, thick=0.15, u=(1.5, 3.5), mat=TRIM))
         elif i == sw_i:
-            ak.entrance(K, w, 0.4, 1.7, doors=1, leaf=0.85, head=2.2, top=2.7, recess=0.3, glass=GLASS, frame=MUL,
-                        wall=BRICK, stone=CONC, canopy=dict(out=1.1, z=2.8, thick=0.15, u=(0.2, 1.9), mat=TRIM))
+            ak.entrance(K, w, 0.4, 1.7, doors=1, leaf=0.85, head=2.2, top=2.7, recess=0.5, glass=GLASS, frame=MUL,
+                        wall=BRICK, stone=CONC, canopy=dict(out=1.1, z=2.8, thick=0.15, u=(0.2, 1.9), mat=ROOF))  # deep recess, brown canopy [seen sv Aug 2026]
     sw = ak.Wall(SPLIT[1], SPLIT[0])              # step of the north block above the middle roof
     sw.quad(K, "lo", STUCCO, 0, sw.L, EAVE["mid"] - 0.1, EAVE["high"])
     for lv, hips in (("low", (True, True)), ("mid", (True, True)), ("high", (False, True))):
