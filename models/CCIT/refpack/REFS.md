@@ -65,7 +65,8 @@ spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 
 - **S (wing end)** [seen ref2, ref3]: W strip curtain glass (glass_blue, darkened), white fin
   (swatch white), 2.5 m glazed column, blue ribbed strip (metal_panel_h tinted blue) up to the
   penthouse parapet, grey panel part (precast_punched_25 tinted light grey, stucco band above).
-- **W (wing)** [seen kv 201/203, S half]: curtain glass of the W strip; N half [inferred] same.
+- **W (wing)** [seen kv 201/203, sv 2023-05]: curtain glass of the W strip with thin bars every ~1.17 m, ~1.4 m mullions, thick white band at each floor line [seen sv 2023-05]. **Neck W face** [seen sv 2023-05]: light grey panel wall (not glass), 5-row navy ribbon block 7.1 m wide from 5.5 to 9.7 m over the portal; above 10 m [inferred] plain panel.
+- **NW block W face** [mismatch, not fixed]: the photo shows a white block with navy ribbon windows and a pale spandrel band, 11 m wide, left of the neck; it could not be tied to a footprint face (trees), model keeps the punched grid [inferred].
 - **E (wing, faces the lawn)** [seen kv 205/206 near the S end only]: grey metal panels with small
   windows; the rest [inferred] same.
 - **N (NW block, recess, high bay)** [inferred]: same grey punched panels; high-bay top band blank.
@@ -79,13 +80,13 @@ OSM nodes (`python3 models/_tools/osm_doors.py CCIT`, local osm_paths.json posit
 
 | Door | OSM tags | Model | Look |
 |---|---|---|---|
-| Main, W face of the glazed neck at (-27.3, 0.2) | `entrance=main, access=permissive, wheelchair=yes` | built: 2 leaves 0.95 m, 3.2 m opening in the curtain wall, 0.4 m recess, clear glass, silver storefront frame, transom to 3.6 m, 1.8 m flat white canopy at 4.2 m, door-opener post; floor z 0.05 (LiDAR ground at the node = floor 01) | position [inferred] from the node (it snaps onto a wall vertex, placed centred on it); look [inferred], no eye-level photo found; no ramp/steps [inferred] |
+| Main, W face of the neck, centre (-27.35, -2.5) | `entrance=main, access=permissive, wheelchair=yes` (OSM node (-27.3, 0.2), 2.7 m north of the photo position) | built: white portal box 8.3 m wide, 5.5 m tall, 1 m proud; opening 3.8 m with 0.3 m recess, door pair (2 x 0.82 m, white frames) in the left part, 0.4 m dark transom, sidelights; 14 risers, 7 m long, 6.3 m wide stair down to plaza -2.5 with 4 blue handrails; no canopy, no opener post | position, door pair, white frames, transom, portal box, stair, blue rails [seen sv 2023-05, refs/view_only/sv_gpu_W_*]; riser count, plaza level, stair flare (real stair widens downward), wall-mounted opener plate [inferred] |
 | E block S face near the E end, node (45.8, 12.0), 1.7 m off the wall | `entrance=yes` | built: 2 leaves 0.9 m, 0.3 m recess, clear glass, floor z -3.3 (DTM +1.16 above datum) | position [inferred] (node snapped to the S wall of the E arm); look [inferred] |
 | (59.0, 1.9), 17.7 m from the footprint | `entrance=yes, access=permissive` | not modelled (too far from the building) | |
 | S face (-21.2, -48.9), N face (-10.1, 29.7) | `entrance=staircase, access=private` | not modelled (private) | |
 | (-23.7, 7.9), E side of the neck | `entrance=emergency, access=private` | not modelled (private) | |
 
-Cameras `ent_W`, `ent_E` (eye level, 1.7 m; `ent_E` needs `MK_GROUND=-3.3`). Before/after of the main door: `renders/ent_W_before_after.jpg` (old model | new, same camera).
+Cameras `ent_W` (needs `MK_GROUND=-2.5`), `ent_E` (needs `MK_GROUND=-3.3`); view-only `sv_W`, `sv_W30` (`VIEWS`, Street View May 2023, camera (-43.3,-1.6) solved from the glass wing corner, not the pano URL point; cmp in renders/view_only/, not committed). Before/after of the main door: `renders/ent_W_before_after.jpg` (old model | new, same camera).
 
 ## Materials (archkit library, 8)
 
