@@ -36,3 +36,8 @@ loading dock / lot L56). No architect or contractor project page was found for t
 | view_only/ucal_hero.jpg | https://ucalgary.ca/facilities/buildings-grounds/buildings/physical-plant (hero image "171020_Supply-Chain-Management-026") | University of Calgary | all rights reserved |
 | view_only/vo_esri_aerial.jpg | Esri World Imagery export, bbox -114.14428,51.07446,-114.14227,51.07572 | Esri and its providers | view-only (terms of use) |
 | view_only/kv/*.jpg, view_only/kvfull/*.jpg | KartaView frames found through https://api.kartaview.org/2.0/photo/?lat=51.07509&lng=-114.14328&radius=300 and sequences 963801, 965363, 969873, 895393, 1138789, 1167447, 932609 (file name = photo id) | KartaView users | CC BY-SA 4.0 (kept local: unused, or trees hide the building) |
+
+## Remodel additions
+
+- OSM entrance nodes (staircase, two exits) read from the local osm_paths data through
+  `models/_tools/osm_doors.py PP`; (c) OpenStreetMap contributors, ODbL.

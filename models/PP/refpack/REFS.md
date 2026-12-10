@@ -1,6 +1,6 @@
 # PP - Physical Plant (UCalgary building 17, 3838 24 Avenue NW)
 
-Reference pack for `models/PP/build.py`. Frame: model metres, +X east, +Y north, origin = OSM
+Reference pack for `models/PP/build.py` (archkit remodel; the old modelkit build is in git history). Frame: model metres, +X east, +Y north, origin = OSM
 way/25619408 vertex-mean centroid, z = 0 = floor 01. Tags: [seen] in a photo, [lidar] from the
 City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] deduced, not seen.
 
@@ -65,3 +65,27 @@ City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] de
   the south side with storefront glazing [plan; glazing inferred].
 - Stair bumps: same as the wing [inferred].
 - Colour: warm grey exposed aggregate [seen], `cream_precast` tinted (0.76, 0.75, 0.72).
+
+## Entrances (archkit remodel)
+
+No OSM entrance node sits on the plan outline; osm_paths.json / `osm_doors.py PP` gives (OSM frame,
+node ids not looked up, Overpass blocked): `entrance=staircase` at (36.9, -17.8) on OSM edge 18
+(u 0) and two `entrance=exit, door=hinged` at (-20.1, -22.9) and (-20.2, -35.5), 15-21 m from the
+footprint (not PP: left out). No eye-level photo of any door was found.
+- Main, south vestibule 100Z [plan: room; position, 2 leaves, 3.9 m storefront, 0.3 m recess,
+  blue-green glazing, no canopy: all inferred]. Camera `ent_s`; before/after
+  `renders/cmp_ent_s_before_after.jpg`.
+- Stair-bump exit on the wing's east end, south-facing short wall: single 0.9 m door, 3 steps
+  [inferred from the OSM staircase node (about 6 m west of it), look inferred]. Camera `ent_e`.
+- West dock: 4 overhead doors 3 x 3.6 m, ribbed silver [seen: ref2 and hero photo; count inferred]
+  on a platform 1.2 m above the lot [seen], dark canopy at 4.2-5.8 m on 3 struts [seen, struts
+  inferred]. Camera `ent_w`.
+- North service door u 30-34 m, z -1.2 [inferred]. Camera `ent_n`.
+
+## Remodel notes
+
+- Materials: aggregate walls (`cf_aggregate`, tint 0.64 0.62 0.60 so the render reads warm grey
+  [seen]), cream precast pilasters and fascia, grey coping, `cf_roof_grey`, blue glazing.
+- Wing parapet 5.0 m, B1 window rows, office windows, rooftop units: [inferred] as before.
+- The ref1 camera (north road) was hand-set for the old build and does not frame the wall well
+  now; ref2 matches the wall top and window row of the south-west dock end only roughly.
