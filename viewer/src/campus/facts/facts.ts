@@ -18,5 +18,6 @@ export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) 
   fetch("/building_info.json").then((r) => r.json()).then((facts: Facts) => {
     ui.set({ facts });
     setInside(Object.fromEntries(Object.entries(facts.buildings).map(([b, f]) => [b, f?.inside])));
-    addCredits(facts.credits);
+    // the hours list's date belongs with its credit in Settings, not in every building's panel
+    addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
   }).catch((e) => console.warn("no building_info.json", e));

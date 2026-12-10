@@ -111,7 +111,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       <Section title="Data credits">
         <Text type="supporting" color="secondary">Map data</Text>
         {MAP_CREDITS.map(credit)}
-        {s.credits.length > 0 && <Text type="supporting" color="secondary">Amenities and places</Text>}
+        {s.credits.length > 0 && <Text type="supporting" color="secondary">Buildings, amenities and places</Text>}
         {s.credits.map(credit)}
       </Section>
     </>,
