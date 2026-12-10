@@ -3,7 +3,6 @@
 // evergreens by a per-vertex flag dressing.ts sets.
 import * as THREE from "three";
 import { NO_AO } from "../../post";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, bloom, fresh, winter } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
@@ -32,7 +31,7 @@ export function trees(st: Stage) {
     snowyU.value = winter(d);
     freshU.value = fresh(d);
     blossomU.value = bloom(d);
-    onU.value = LEVELS[st.level()].scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
+    onU.value = st.graphics().scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
     // only compile discard when leaves are actually dropping, so hardware Early-Z stays on for the rest of the year
     const dropping = onU.value > 0 && dropU.value > 0;
     for (const m of treeMats) {
@@ -57,7 +56,7 @@ export function trees(st: Stage) {
     if (url === PREFIX + "batch.glb") (forest = ims[0]), (treeMats.length = 0), set();
     const m = ims[0]?.material;
     // on very low the material is left as it was (no discard in the shader); dressing.ts makes a new one when the level changes
-    if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !LEVELS[st.level()].scenery) return;
+    if (!url.startsWith(PREFIX) || !(m instanceof THREE.Material) || done.has(m) || !st.graphics().scenery) return;
     done.add(m);
     treeMats.push(m);
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");

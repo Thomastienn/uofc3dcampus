@@ -5,7 +5,6 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
 import { MAP_KINDS } from "../../map/ground/osmGround";
-import { LEVELS } from "../../quality";
 import { bare, leafPiles, winter } from "../clock";
 import { lookDate, onBuilt, onClock, onDressed, patch } from "../hooks";
 import { mapLines } from "../movers/lines";
@@ -66,7 +65,7 @@ export function leaves(st: Stage) {
   // pile glbs in winter, spring and summer so those seasons pay zero CPU/RAM/VRAM for them
   const fallOn = () => {
     const d = lookDate();
-    return LEVELS[st.level()].scenery && d.getMonth() >= 6 && bare(d) > 0 && winter(d) <= 0.5;
+    return st.graphics().scenery && d.getMonth() >= 6 && bare(d) > 0 && winter(d) <= 0.5;
   };
   const show = () => {
     const on = leafPiles(lookDate());

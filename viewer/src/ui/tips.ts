@@ -8,7 +8,7 @@ export const TIPS = [
   "Locate me shows where you are on campus, and the floor once you walk in a door.",
   "Settings can spread the floors apart so you can see every level of a building.",
   "Turn on Drone view in Settings to fly around campus with the keyboard.",
-  "Settings has a Map key, layer switches, and graphics quality for slower phones.",
+  "Settings has a Map key, layer switches, and graphics presets and settings for slower phones.",
   "Search finds washrooms, water fountains and microwaves too.",
   "Search a course code like “CPSC 219” to read what it covers and when it meets.",
   "Works offline: buildings you open are saved, and Settings can download the whole campus.",

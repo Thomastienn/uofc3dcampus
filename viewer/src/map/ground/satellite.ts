@@ -1,30 +1,26 @@
-// Hybrid seasonal satellite ground (Medium + High, toggleable in Settings): world-aligned Esri aerials over the
+// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Medium, Sharp on High): world-aligned Esri aerials over the
 // terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills, water vector.
 import * as THREE from "three";
-import type { Level } from "../../quality.ts";
+import type { Sat } from "../../quality.ts";
 import type { Stage } from "../../stage.ts";
 import type { TerrainFile } from "./terrain.ts";
 
-export const SATELLITE_KEY = "campusfinder.satellite";
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
 export const SAT_PAVED_OPACITY = 0.6;
 /** Aerial opacity over roofs: the photo alone, so a roof reads like the ground aerial around it. */
 const SAT_ROOF_OPACITY = 1;
 
-/** The satellite texture URL to load for quality level `l` and Settings switch `enabled`, or null when vector-only. */
-export function satelliteUrl(l: Level, enabled: boolean): string | null {
-  if (!enabled) return null;
-  if (l === "high") return "/images/satellite_hi.webp";
-  if (l === "medium") return "/images/satellite_md.webp";
-  return null;
+/** The satellite texture URL to load for the Satellite ground setting, or null when vector-only. */
+export function satelliteUrl(s: Sat): string | null {
+  return s === "sharp" ? "/images/satellite_hi.webp" : s === "standard" ? "/images/satellite_md.webp" : null;
 }
 
 /** Main campus [xMin, zMin, width, height] in world metres covered by the sharper core aerial; equals CORE_RECT in scripts/fetch_satellite.py. */
 export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500, 1720];
 
-/** The ~0.4 m/px campus-core aerial drawn over the base one, High only (~3 MB, ~80 MB GPU). */
-export function satelliteCoreUrl(l: Level, enabled: boolean): string | null {
-  return enabled && l === "high" ? "/images/satellite_core.webp" : null;
+/** The ~0.4 m/px campus-core aerial drawn over the base one, Sharp only (~3 MB, ~80 MB GPU). */
+export function satelliteCoreUrl(s: Sat): string | null {
+  return s === "sharp" ? "/images/satellite_core.webp" : null;
 }
 
 /** Exact world-space [xMin, zMin, width, height] spanned by terrain.ts mesh(), or a safe unit rect when flat. */
@@ -117,14 +113,13 @@ export const satUniforms = {
   cfSatLean: { value: fallback as THREE.Texture },
 };
 
-/** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as quality level and Settings switch change. */
+/** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as the Satellite ground setting changes. */
 export function satelliteGround(st: Stage) {
   const loader = new THREE.TextureLoader();
-  let enabled = true;
   let hasBounds = false;
 
   /** One lazily loaded texture bound to uniforms `map`/`on`, following `urlOf()`. */
-  function slot(map: { value: THREE.Texture }, on: { value: number }, urlOf: (l: Level) => string | null) {
+  function slot(map: { value: THREE.Texture }, on: { value: number }, urlOf: (s: Sat) => string | null) {
     let activeUrl: string | null = null;
     let loadedTex: THREE.Texture | null = null;
     let reqId = 0;
@@ -138,8 +133,8 @@ export function satelliteGround(st: Stage) {
     }
 
     return function sync() {
-      const level = st.level();
-      const url = hasBounds ? urlOf(level) : null;
+      const sat = st.graphics().satellite;
+      const url = hasBounds ? urlOf(sat) : null;
       if (!url) {
         reqId++;
         if (activeUrl || on.value > 0) (drop(), st.redraw());
@@ -161,7 +156,7 @@ export function satelliteGround(st: Stage) {
           tex.generateMipmaps = true;
           tex.minFilter = THREE.LinearMipmapLinearFilter;
           tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-          tex.anisotropy = Math.min(level === "high" ? 8 : 4, st.renderer.capabilities.getMaxAnisotropy());
+          tex.anisotropy = Math.min(sat === "sharp" ? 8 : 4, st.renderer.capabilities.getMaxAnisotropy());
           tex.needsUpdate = true;
           loadedTex?.dispose();
           loadedTex = tex;
@@ -179,12 +174,12 @@ export function satelliteGround(st: Stage) {
   }
 
   const u = satUniforms;
-  const base = slot(u.cfSatMap, u.cfSatOn, (l) => satelliteUrl(l, enabled));
-  const core = slot(u.cfSatCore, u.cfSatCoreOn, (l) => satelliteCoreUrl(l, enabled));
+  const base = slot(u.cfSatMap, u.cfSatOn, satelliteUrl);
+  const core = slot(u.cfSatCore, u.cfSatCoreOn, satelliteCoreUrl);
   let lean = false;
   /** Fetch the roof lean map the first time the core aerial is wanted (~80 kB); roofs stay plain until it is in. */
   function roofLean() {
-    if (lean || !hasBounds || !satelliteCoreUrl(st.level(), enabled)) return;
+    if (lean || !hasBounds || !satelliteCoreUrl(st.graphics().satellite)) return;
     lean = true;
     loader.load("/images/roof_lean.png", (tex) => {
       tex.flipY = false;
@@ -204,10 +199,6 @@ export function satelliteGround(st: Stage) {
     setBounds(t?: TerrainFile | null) {
       hasBounds = !!(t && t.nx >= 2 && t.nz >= 2);
       satUniforms.cfSatBounds.value.set(...terrainRect(t));
-      sync();
-    },
-    setEnabled(on: boolean) {
-      enabled = on;
       sync();
     },
   };

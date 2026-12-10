@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lotTrips, rush } from "./rush.ts";
+import { carShare, lotTrips, readTraffic, rush, TRAFFIC } from "./rush.ts";
 
 const at = (d: string) => rush(new Date(d)); // local time; 2026-12-02 is a Wednesday, 2026-12-05 a Saturday
 
@@ -29,4 +29,14 @@ test("every hour stays in 0.1..1 and wraps smoothly past midnight", () => {
 test("weekday mornings drive in to the lots, afternoons out of them", () => {
   const [fromAm, toAm] = lotTrips(new Date("2026-12-02T08:00")), [fromPm, toPm] = lotTrips(new Date("2026-12-02T17:00"));
   assert.ok(toAm > fromAm && fromPm > toPm);
+});
+
+test("the Traffic setting: auto follows the clock but never under light; the rest are fixed; junk reads auto", () => {
+  assert.equal(carShare("auto", new Date("2026-12-02T17:00")), 1);
+  assert.equal(carShare("auto", new Date("2026-12-02T03:00")), TRAFFIC.light);
+  assert.equal(carShare("normal", new Date("2026-12-02T03:00")), TRAFFIC.normal);
+  assert.equal(carShare("light", new Date("2026-12-02T17:00")), TRAFFIC.light);
+  assert.equal(readTraffic("heavy"), "heavy");
+  assert.equal(readTraffic("toString"), "auto");
+  assert.equal(readTraffic(null), "auto");
 });

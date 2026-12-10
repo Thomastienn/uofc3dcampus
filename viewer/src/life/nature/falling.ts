@@ -5,7 +5,6 @@
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { NO_AO } from "../../post";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare } from "../clock";
 import { lookDate, onClock } from "../hooks";
@@ -88,7 +87,7 @@ export function falling(st: Stage) {
   }).add(mesh);
   const set = () => {
     const d = lookDate(), drop = d.getMonth() >= 6 ? autumn(bare(d)).drop : 0;
-    fallU.value = LEVELS[st.level()].scenery ? 4 * drop * (1 - drop) : 0; // thickest half way down
+    fallU.value = st.graphics().scenery ? 4 * drop * (1 - drop) : 0; // thickest half way down
     mesh.visible = fallU.value > 0.02;
     st.redraw();
   };

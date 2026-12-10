@@ -1,7 +1,6 @@
 // Night on every level but very low: lit windows (some dark, some cool), glowing street-lamp heads and soft warm pools of light under them.
 // No real lights and no bloom: emissive shader edits and additive discs, all scaled by one shared night uniform.
 import * as THREE from "three";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { daylight, sunAt } from "../clock";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
@@ -78,7 +77,7 @@ export function night(st: Stage) {
     });
   });
   const update = () => {
-    dark.value = LEVELS[st.level()].scenery ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
+    dark.value = st.graphics().scenery ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
     st.redraw();
   };
   update();

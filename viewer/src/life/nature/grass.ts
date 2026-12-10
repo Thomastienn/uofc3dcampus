@@ -2,7 +2,6 @@
 // lush and dry patches over tens of metres, clumps over a few, blades underfoot; straw while the season is snowy, drying through
 // the fall, greening through the spring with dandelions in late May. Snow (snow.ts) and fallen leaves (litter.ts) lie over it.
 // The roads and paths carry the winter's sanding gravel till the spring sweep.
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, dandelions, greenUp, grit, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
@@ -19,7 +18,7 @@ const DRY = 0.7;
 
 export function grass(st: Stage) {
   const set = () => {
-    grassU.value = LEVELS[st.level()].scenery ? 1 : 0;
+    grassU.value = st.graphics().scenery ? 1 : 0;
     const d = lookDate();
     // spring greens on its own clock, ahead of the trees; the fall dries with them
     greenU.value = 1 - Math.max(winter(d), d.getMonth() < 6 ? 1 - greenUp(d) : DRY * bare(d));

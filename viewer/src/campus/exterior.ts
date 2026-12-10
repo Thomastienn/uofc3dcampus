@@ -154,7 +154,7 @@ export const loadGlb = load;
  *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */
 type Look = Pick<THREE.MeshStandardMaterial, "map" | "metalnessMap" | "roughnessMap" | "vertexColors" | "metalness" | "roughness"> & { color: number[] };
 const textured = new WeakMap<THREE.Material, Look>();
-/** Very low's look: plain matte white, like a basemap's buildings (no tint, no sky-blue glass). */
+/** Scenery off's look (Very low): plain matte white, like a basemap's buildings (no tint, no sky-blue glass). */
 const PLAIN: Look = { map: null, metalnessMap: null, roughnessMap: null, vertexColors: false, metalness: 0, roughness: 1, color: [1, 1, 1] };
 
 /** Show or hide the trim texture and vertex colours on one exterior (off: plain matte white). */

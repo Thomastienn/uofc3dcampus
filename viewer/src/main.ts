@@ -10,7 +10,8 @@ import { loadBuilding, pool } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
 import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
 import { loadMap } from "./map/ground/dressing";
-import { SATELLITE_KEY, satelliteGround } from "./map/ground/satellite";
+import { satelliteGround } from "./map/ground/satellite";
+import { readTraffic, type Traffic } from "./life/movers/cars/rush";
 import { surroundings } from "./map/ground/surroundings";
 import { campusBox, position } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
@@ -49,7 +50,7 @@ import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/s
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
-import { BARE, LEVELS } from "./quality";
+import { BARE } from "./quality";
 import { built, clockChanged } from "./life/hooks";
 import "./style.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
@@ -104,7 +105,7 @@ const tags = campusTags(st, campus);
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
-const exteriors = campusExteriors(st, () => layer("textures") && LEVELS[st.level()].scenery, showExteriors);
+const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -132,7 +133,7 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), (renderer.shadowMap.needsUpdate = true), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on);
-  else if (l === "textures") exteriors.textures(on && LEVELS[st.level()].scenery), redraw();
+  else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
   else if (l === "graph") setVisible("nav", on);
 }
 
@@ -146,11 +147,11 @@ function setLabels(l: Labels) {
 }
 setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
-/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. Very low hides
+/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. Scenery off hides
  *  the BARE kinds whatever the switches say; they come back as set on leaving it. */
 function setModels(m: Models) {
   ui.set({ models: m });
-  const bare = !LEVELS[st.level()].scenery;
+  const bare = !st.graphics().scenery;
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k));
   surr.setEnabled(m.surroundings);
   try {
@@ -159,28 +160,18 @@ function setModels(m: Models) {
   showExteriors(); // redraws and renews the shadow map
 }
 setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
-// very low: its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
-st.onLevel(() => (setModels(ui.get().models), exteriors.textures(layer("textures") && LEVELS[st.level()].scenery)));
+// scenery off (very low): its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
+st.onLevel(() => (setModels(ui.get().models), exteriors.textures(layer("textures") && st.graphics().scenery)));
 
-const MOTION_KEY = "campusfinder.motion";
-/** The Moving scenery switch: remembered. */
-function setMotion(on: boolean) {
-  ui.set({ motion: on });
-  st.setMotion(on);
+const TRAFFIC_KEY = "campusfinder.traffic";
+/** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
+function setTraffic(t: Traffic) {
+  ui.set({ traffic: t });
   try {
-    localStorage.setItem(MOTION_KEY, String(on));
+    localStorage.setItem(TRAFFIC_KEY, t);
   } catch {} // as setLabels
 }
-setMotion(localStorage.getItem(MOTION_KEY) !== "false");
-
-function setSatellite(on: boolean) {
-  ui.set({ satellite: on });
-  sat.setEnabled(on);
-  try {
-    localStorage.setItem(SATELLITE_KEY, String(on));
-  } catch {}
-}
-setSatellite(localStorage.getItem(SATELLITE_KEY) !== "false");
+setTraffic(readTraffic(localStorage.getItem(TRAFFIC_KEY)));
 
 /** The Time of day and Season picks (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
 function setClock(c: Clock) {
@@ -477,8 +468,8 @@ bind({
   compass: top.compass,
   compassNeedle: top.setNeedle,
   setQuality: st.setQuality,
-  setMotion,
-  setSatellite,
+  setGraphics: st.setGraphics,
+  setTraffic,
   setPlaying: walker.setPlaying,
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,

@@ -1,9 +1,8 @@
 // Calgary's time of day on every level but very low: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour,
-// a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Very low keeps the fixed noon look.
+// a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Scenery off keeps the fixed noon look.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
-import { LEVELS } from "../../quality";
 import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
 import { bare, season, sunAt } from "../clock";
@@ -32,7 +31,7 @@ export function timeOfDay(st: Stage) {
     dome.u.rockies.value = t;
     st.redraw();
   });
-  const on = () => LEVELS[st.level()].scenery;
+  const on = () => st.graphics().scenery;
   noAO(scene, dome.mesh, on);
   let changed = false;
 
@@ -53,8 +52,8 @@ export function timeOfDay(st: Stage) {
     const up = Math.max(s.y, MIN_SUN);
     st.aimSun(p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON);
     sun.color.copy(p.sun);
-    // the palette is high's; below high stage.ts look() keeps the unlit ground's stronger sky (2.2, not 1.1) and weaker sun (1.6, not 3.3)
-    const high = st.level() === "high";
+    // the palette is rich lighting's (high); without it stage.ts look() keeps the unlit ground's stronger sky (2.2, not 1.1) and weaker sun (1.6, not 3.3)
+    const high = st.graphics().lighting;
     sun.intensity = p.sunI * (high ? 1 : 1.6 / 3.3);
     hemi.color.copy(p.sky);
     hemi.groundColor.copy(p.ground);
@@ -76,7 +75,7 @@ export function timeOfDay(st: Stage) {
     st.redraw();
   }
 
-  /** Back to stage.ts's values exactly (look() already set the intensities, setLevel the background). */
+  /** Back to stage.ts's values exactly (look() already set the intensities, setGraphics the background). */
   function restore() {
     dome.mesh.visible = false;
     groundTint.value.setRGB(1, 1, 1);
