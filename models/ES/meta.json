@@ -5,40 +5,55 @@
     -114.1290711
   ],
   "height_m": 47.2,
-  "triangles": 952,
-  "bytes": 20500,
-  "bytes_with_texture": 180632,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 13168,
+  "bytes": 167904,
+  "bytes_with_texture": 233298,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_mullion_bronze",
+    "cf_precast_cream",
+    "cf_ribbed_dark",
+    "cf_roof_gravel",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 3,
-  "osm": "way/539325873",
   "lods": {
     "md": {
       "file": "ES_md.glb",
-      "triangles": 952,
-      "bytes": 20508,
-      "bytes_with_texture": 180640,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 2420,
+      "bytes": 45080,
+      "bytes_with_texture": 110474,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_mullion_bronze",
+        "cf_precast_cream",
+        "cf_ribbed_dark",
+        "cf_roof_gravel",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "ES_lo.glb",
-      "triangles": 952,
-      "bytes": 20508,
-      "bytes_with_texture": 180640,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 870,
+      "bytes": 17952,
+      "bytes_with_texture": 32382,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_ribbed_dark"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 3,
+  "osm": "way/539325873",
+  "name": "Earth Sciences",
+  "storeys": "B1, F01-F10, P1, P2",
+  "notes": "F01 floor = z 0; plan outlines shifted 0.6 m W onto OSM"
 }
