@@ -76,7 +76,7 @@ their side's ground z (1.5-1.9 m) while the walls run down to z = 0.
 
 | Door | Position (model frame) | OSM tags | Look |
 |---|---|---|---|
-| NW main | canopy front, nodes (-15.8, 30.1) and (-19.6, 27.9) | entrance=main, level 0.5, wheelchair=no | [seen] hero photo: glazed vestibule 8.2 x 3.6 m, two white-framed double-door pairs with sidelights and transom, 3-gable folded-plate canopy on 4 black posts (11 m wide, 4.3 m out), dark fascia, white piers and dark glazing above. Leaf width, transom height [inferred] |
+| NW main | canopy front, nodes (-15.8, 30.1) and (-19.6, 27.9) | entrance=main, level 0.5, wheelchair=no | [seen] hero photo: glazed vestibule 8.2 x 3.6 m, two white-framed double-door pairs at the left and centre (long mullioned glazed run to the right, no further door pairs) with transom, 3-gable folded-plate canopy on 4 black posts (11 m wide, 4.3 m out), dark fascia, white piers and dark glazing above. Door-pair positions [seen sv 2020-04 hero]; leaf width, transom height [inferred]. Photo shows 4 canopy gables, model 3 (OSM width kept); planters/bins by posts not modelled |
 | N annex | (2.7, 29.0), W face of the N vestibule | yes, hinged, level 0, wheelchair=yes, access permissive | position OSM; look [inferred]: double glass doors, small canopy, opener post |
 | N link | (18.4, 24.2), W face of the link stub | yes, hinged, level 1, wheelchair=yes, automatic_door=no | position OSM; look [inferred]: single glass door, opener post |
 | S | (-6.5, -35.5), S face | yes, level 0.5 | position OSM; look [inferred]: double glass doors, canopy |
@@ -94,3 +94,7 @@ Cameras `ent_<face>` in `build.py`; before/after of the NW door: `renders/cmp_en
 - Projecting vestibule: built by hand (an `ak.Wall` in front of the facade plus `ak.curtain` side walls) with `ak.entrance` on its front.
 - Folded-plate (gable) canopy: hand-made faces; `ak.canopy` is flat only.
 - Eave heights that follow rising ground (7.3 on the E/S side, 8.4 on the N): no sloped-fascia helper.
+
+## Photo pass (hero only)
+
+Only the UCalgary hero photo exists; no Street View URL or free photo shows any other face. [seen] now: NW door-pair layout. Still [inferred], no photo: N annex, N link, S, SW, NE emergency x2, dock doors; wall, trim, roof colours and window rhythm on all faces but NW; planters. `renders/view_only/cmp_vo_hero.jpg` (not committed) compares the NW view.
