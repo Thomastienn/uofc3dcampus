@@ -42,9 +42,11 @@ Faces as modelled:
   most glass strips (very visible on the E face, Sep 2026). The pattern is random, not traced.
 - **Tower to grade**: whole E face, the E 6.6 m of the N face, the E 13 m of the S face [plan, seen
   ref1, sv_E]: the same pattern on F01-F02. Loading dock on the E laneway: not seen, not modelled.
-- **Entrance** (W face between wing and SW strip) [seen sv_W, sv14_W2]: 2-storey glazed atrium, flat white
+- **Entrance** (W face between wing and SW strip) [seen sv_W, sv14_W2, sv 2026-07 sv_W_main_zoom]: 2-storey glazed atrium, flat light-grey [seen sv 2026-07]
   canopy at 4.2 m projecting 2.6 m with a 0.4 m fascia, one white column at the S end, dark
-  hanger rods to the atrium glass, two door pairs in a 0.5 m deep storefront, opener post [seen].
+  hanger rods to the atrium glass, two door pairs in a 0.5 m deep storefront, opener post [seen sv14; not visible sv 2026-07]. Level plaza, no steps/ramp [seen sv 2026-07]. Cream pier E of it: glass
+  slot to grade [seen sv 2026-07] = model slot; taupe board-formed wall beyond is not modelled [seen, inferred skip]. Wing S/W faces: no doors [seen sv_W2].
+  Wall/trim/roof colours and window rhythm of W, SW, N faces re-checked vs sv 2026-07: match. E entrance, E service pair, wing exit: no photo, still [inferred].
 - **E entrance** (E face, OSM node 12215142006) [seen la_E1, la_E2]: two door pairs under a dark
   2-row transom, white piers each side, 5 steps with 3 handrails down to the E road (~0.8 m),
   ramp along the face to the S, opener post [seen]. Real layout is 1+2+1 leaves; modelled as 2 pairs.

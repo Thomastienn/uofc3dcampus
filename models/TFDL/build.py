@@ -30,6 +30,7 @@ CAMERAS = {
 VIEWS = {
     "sv_W": ak.sv_cam(-68.66, -3.54, 2.7, 75, 10, 90, (1280, 800)),
     "sv_W2": ak.sv_cam(-53.37, -17.85, 2.3, 60, 12, 90, (1280, 800)),
+    "sv_Wmain": ak.sv_cam(-53.37, -17.85, 2.3, 64, 0, 35, (1280, 577)),
     "sv_N": ak.sv_cam(-12.93, 90.1, 2.4, 170, 8, 90, (1280, 800)),
     "vo_top": (((6.0, -3.0, 700.0), (6.0, -2.999, 0.0), 194.0), (768, 768)),
 }
@@ -152,13 +153,13 @@ def tower(K, rng):
 
 
 def entrance_W(K, w):
-    """Main entrance [seen sv14_W1/W2, OSM node 2328301709 (wheelchair=yes)]: storefront recessed
-    0.5 m, 4 leaves S of centre, sidelights; white canopy with a deep fascia on one front column and
-    hangers up to the 2-storey atrium curtain wall. Opener post [inferred]."""
+    """Main entrance [seen sv14_W1/W2, seen sv 2026-07 sv_W_main_zoom, OSM node 2328301709 (wheelchair=yes)]: storefront recessed
+    0.5 m, 4 leaves S of centre, sidelights, level plaza (no steps); light-grey canopy [seen sv 2026-07] with a deep fascia on one front column and
+    hangers up to the 2-storey atrium curtain wall [seen sv 2026-07]. Opener post [inferred; not visible in sv 2026-07]."""
     e0, e1 = ENTRANCE
     ak.entrance(K, w, e0, e1, z=0.05, doors=4, at=40.5, head=2.4, top=3.6, recess=0.5, glass=CLEAR,
                 frame=MUL, wall=WHITE, stone=(CREAM, (0.8, 0.8, 0.8)),
-                canopy=dict(out=2.6, z=4.2, fascia=0.4, u=(e0 + 0.1, e1 - 0.3), cols=[e0 + 0.4], mat=WHITE),
+                canopy=dict(out=2.6, z=4.2, fascia=0.4, u=(e0 + 0.1, e1 - 0.3), cols=[e0 + 0.4], mat=(WHITE, (0.78, 0.8, 0.82))),
                 opener=(43.6, 1.0))
     with K.tinted((0.8, 0.8, 0.8)):
         w.quad(K, "lo", CREAM, e0, e1, ZB, 0.05)                         # threshold
