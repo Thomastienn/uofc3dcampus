@@ -40,3 +40,8 @@ Searched without new free-licence MSC exterior photos: Commons geosearch (250 m)
 (Dec 2026: only interiors, e.g. "Students Union University of Calgary Offices.jpg", CC0, and the
 "Meshwest Calgary" set, CC BY-SA 2.0); earlier by the previous model: KartaView (no imagery within
 200 m), Flickr search, UCalgary Digital Collections (bot check).
+
+Also viewed (view-only, not committed): Google Street View pano K024iQmCGemxJE5BV-hqFQ, May 2014
+(`view_only/sv_gpu_SE_h331_2014-05.jpg`, `sv_gpu_SE_h345_fov35_2014-05.jpg`), Google terms. Commons
+MacEwan Hall photos (Daderot CC0, under_volcano CC BY-SA 2.0) show MacEwan Hall (MH) and its interior,
+not MSC, so they are not copied here.
