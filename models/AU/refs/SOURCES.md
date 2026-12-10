@@ -13,3 +13,5 @@ View only (refs/view_only/, not committed):
 - vo_ucal_aurora_hall_1.jpg (the "vo_ucal_aurora_2015" photo): https://ucalgary.ca/news/two-new-residence-buildings-open-campus (c) University of Calgary / Skogen Photography 2015
 - vo_ucal_150916_edit_crowsnest-aurora-opening-{0005_0,0010_0,0024}.jpg: same news page, opening ceremony 2015-09-16 (c) University of Calgary; show Crowsnest Hall, not Aurora
 - vo_esri_sat.jpg: Esri World Imagery export (c) Esri and its providers (not re-fetched; used for the roof outline)
+
+Street View (view only, not committed, screenshots in refs/view_only/sv_*.png): (c) Google / UC Geospatial contributor, panos Jun-Aug 2026, see refpack/REFS.md.

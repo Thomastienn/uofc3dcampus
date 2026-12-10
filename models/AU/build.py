@@ -5,7 +5,7 @@ windows on red ledges, then grey panels with punched windows), a stair bay with 
 (end of A, notch, start of C), a short grey face C and a red tip face D. The east tip stands on columns
 over the main entrance [seen]. The other two sides are rotated copies [inferred]. Entrance: no OSM
 entrance node lies on the footprint (nearest, node 5740242630 "exit", is 9.9 m off the west face);
-position and look of the east entrance [inferred] from the covered tip seen in the UCalgary photos.
+look of the east entrance [seen sv 2026-08] (Street View, refs/view_only); position along the tip [inferred] from the covered tip seen in the UCalgary photos.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/AU/build.py")["main"]()
@@ -45,12 +45,13 @@ A_RED = 10.2                     # length of the red zone at the start of A [fit
 A_GLASS = 2.7                    # stair glazing: end of A, the notch, start of C [fit]
 C_GLASS = 4.4
 A_COLS = [11.3, 14.1, 16.8, 19.5, 22.3, 25.1, 28.0, 31.0, 34.2]      # punched window centres on A [fit]
-ENT = (1.0, 13.2)                # entrance hole on the back wall of the covered tip [inferred]
-COLUMNS = [(21.6, -3.2), (27.2, -0.4), (31.9, 1.8), (26.5, 3.2), (21.0, 4.6)]     # [seen] count/positions [inferred]
+ENT = (4.2, 17.5)                # entrance hole on the back wall of the covered tip: red wall u 0..4.2 (south), one door pair + storefront to the north end [seen sv 2026-08]
+COLUMNS = [(21.6, -3.2), (27.2, -0.4), (31.9, 1.8), (26.5, 3.2), (21.0, 4.6)]     # [seen sv 2026-08] round r 0.3; count/positions [inferred]
 
 CAMERAS = {}                     # name -> ((loc, target, lens), (w, h)); committable photos
 CAMERAS["ent_east"] = (((25.5, 1.2, 1.7), (17.5, -4.0, 1.6), 20.0), (1024, 640))
-VIEWS = {}
+# Street View pano (51.074978,-114.1337429) 80y 270h 90t (URL heading is unreliable: rendered at 252 from (30, 3.8) to centre the doors), in the model frame; view-only render [seen sv 2026-08]
+VIEWS = {"sv_ent_east": ak.sv_cam(30.0, 3.8, 1.8, 252, 0, 80, (1280, 577))}
 
 
 def level(k):
@@ -92,7 +93,7 @@ def face_a(K, w, cut=0.0):
     L, end = w.L, w.L - A_GLASS
     ops = [win(k, u) for k in range(8) for u in A_COLS if u - 0.6 >= cut] + [win(k, 7.2) for k in range(8)]
     ops += [ribbon_win(k, 1.1, 5.0) for k in range(7)]
-    ops += [(u - 0.6, u + 0.6, 1.1, 2.3) for u in A_COLS if u - 0.6 >= cut]
+    ops += [(max(cut, A_RED) + 0.9, end - 0.6, 1.1, 2.3)]          # ground-floor ribbon strip [seen sv 2026-07]
     if cut:
         patch(K, w, GREY, 0, cut, SOFFIT, L2)
     patch(K, w, RED, cut, end, SKIRT, L2, ops)
@@ -168,18 +169,21 @@ def build():
 
 def entrance(K, ring, raw):
     """East tip on columns [seen]: back wall P8 -> P12 (red) with a lobby storefront, soffit and columns.
-    Storefront 12 m wide, 2 door pairs, transom, opener post [inferred; no OSM node here]."""
+    Red wall u 0..4.2, one door pair + storefront u 4.2-17.5, round columns, grey soffit [seen sv 2026-08]."""
     E = ak.Wall(ring[7], raw[12])
     e0, e1 = ENT
-    ak.entrance(K, E, e0, e1, z=0.05, doors=4, at=8.0, head=2.4, top=2.8, recess=0.35, glass=CLEAR, frame=MUL, wall=RED,
-                stone=CONC, transom=(0.5, 0.55, 0.6), opener=(5.6, 1.0))
+    ak.entrance(K, E, e0, e1, z=0.05, doors=2, at=6.0, head=2.4, top=2.8, recess=1.0, glass=CLEAR, frame=MUL, wall=GREY,
+                stone=CONC, transom=(0.5, 0.55, 0.6))      # one pair [seen sv 2026-08]; opener post not seen, dropped
     E.quad(K, "lo", RED, 0, e0, SKIRT, SOFFIT)
     E.quad(K, "lo", RED, e1, E.L, SKIRT, SOFFIT)
     E.quad(K, "lo", RED, e0, e1, SKIRT, 0.05)
-    E.quad(K, "lo", RED, e0, e1, 2.8, SOFFIT)
-    K.poly("lo", CONC, mk.ring([ring[7], ring[8], ring[9], raw[12]]), SOFFIT, up=False)
+    E.quad(K, "lo", GREY, e0, e1, 2.8, SOFFIT)
+    E.box(K, "md", CONC, 0.6, 2.4, 0.05, 0.5, 0.0, 0.5)      # bench at the red wall foot [seen sv 2026-08]
+    E.box(K, "md", MECH, 3.0, 3.5, 0.05, 1.0, 0.0, 0.5)      # 2 dark bins [seen sv 2026-08]
+    E.box(K, "md", MECH, 3.6, 4.1, 0.05, 1.0, 0.0, 0.5)
+    K.poly("lo", GREY, mk.ring([ring[7], ring[8], ring[9], raw[12]]), SOFFIT, up=False)     # flat pale grey soffit [seen sv 2026-08]
     for x, y in COLUMNS:
-        ak.prism(K, [(x + 0.35 * math.cos(i * math.pi / 4 + math.pi / 8), y + 0.35 * math.sin(i * math.pi / 4 + math.pi / 8)) for i in range(8)],
+        ak.prism(K, [(x + 0.3 * math.cos(i * math.pi / 6), y + 0.3 * math.sin(i * math.pi / 6)) for i in range(12)],
                  SKIRT, SOFFIT, CONC, CONC, tag="md")
 
 

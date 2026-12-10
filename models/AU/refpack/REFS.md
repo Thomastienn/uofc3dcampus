@@ -29,15 +29,26 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 
 ## Entrances
 
-No free photo shows doors. OSM entrance nodes near the footprint (`osm_doors.py`, OSM API check): node 5740242630
+Street View (view-only) shows the east doors. OSM entrance nodes near the footprint (`osm_doors.py`, OSM API check): node 5740242630
 `entrance=exit` at (-31.1, 15.9), 9.9 m off the west face of long face A (beyond the red tip), probably a misplaced
 service/stair exit; not modelled. Node 1772231288 `entrance=yes` (-35.3, 41.2) is 22 m away, a neighbour. Other nodes
 (279226357, 1772231314, ...) belong to buildings further north.
 
-- East entrance (`ent_east`): covered tip, back wall P8 -> P12 (red cladding, soffit 3.0 m, five octagonal concrete columns
-  r 0.35). Storefront u 1.0-13.2 (12.2 m), two door pairs (4 leaves 0.95 m) centred u 8.0, transom, recess 0.35, opener
-  post at u 5.6. The covered tip with a glazed lobby behind it is [seen] in the UCalgary photo; door count, storefront
-  width, recess, columns and opener are [inferred].
+- East entrance (`ent_east`), refs `refs/view_only/sv_E_*.png` (Street View, pano 51.074978,-114.1337429, Jun-Aug 2026, view only):
+  - [seen sv 2026-08] one glass double-door pair (2 leaves), pale silver frame, transom band, storefront glazing with narrow
+    mullions running north to the corner, doors about 1 m behind the column line (`recess=1.0`), no opener post.
+  - [seen sv 2026-08] round, thick pale-concrete columns (r 0.3 modelled), flat pale grey panel soffit (`GREY`), red wall south of the
+    doors with a bench and 2 dark bins at its foot (md boxes).
+  - [inferred] door centre u 6.0 (photo: doors nearer the north half than the red wall, no scale), hole u 4.2-17.5,
+    column count and positions (photo: 3 big + 2 further; positions guessed), door leaf width 0.95, bench/bin sizes; floor
+    mat, bollard and bike hoops not modelled; a second door pair is not visible (a column may hide it; none modelled).
+  - Camera `VIEWS["sv_ent_east"]` (view-only render, `renders/view_only/`): URL heading 270h is unreliable, rendered at 252 from
+    (30, 3.8); `renders/view_only/cmp_sv_ent_east.jpg` compares it. Committed before/after: `renders/cmp_ent_east_before_after.jpg`.
+- [seen sv 2026-07] South faces (sv_S, sv_S_f, sv_S_h): no doors, red ground band with a long horizontal window strip (modelled on
+  face A, u 11.1 to the stair glazing), red tip zone with ribbon windows on grey ledges, grey panel face with punched windows
+  (about 1.2 m wide, 8 storeys, vertical rhythm), stair bay with red-framed glazing. Colours match the model tints. A sloped
+  paved walk at the foot of the tip is [seen] but not modelled (ground is the viewer terrain).
+- [inferred] West and north sides, OSM exit node 5740242630: no photo (Street View black at about 10 probe points).
 
 ## Camera and comparison
 
@@ -48,5 +59,5 @@ model | archkit model, same camera).
 
 ## Known gaps
 
-No ground-level photo of the doors, the west and north tips, or the pocket floor level (the render ground at z = -0.02 hides
+No ground-level photo of the west and north tips, or the pocket floor level (the render ground at z = -0.02 hides
 any steps). No floor plan.
