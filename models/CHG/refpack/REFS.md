@@ -64,3 +64,9 @@ Not modelled: the radial roof seams on the hall (sat), interior-facing details, 
   CIHM0ogKEICAgICUzMTz1AE, Jul 2019). The pano is listed at (0.9, 45.1) but the views only fit from
   about (-19.3, 36.4, 2.6): placed from the N arm wall-top elevation angle and the bearing of its
   W corner. `vo_top` against `../refs/view_only/vo_esri.jpg` for the roof.
+
+## Entrances
+No OSM `entrance` node lies on the footprint (nearest public-looking ones, (8.3, 46.4) level 1 wheelchair and (-45.8, 9.9), are 15-30 m off and belong to TFDL/CHF; (-14.0, -16.9) and (-18.3, -19.2) are `access=private`). All four doors are modelled with `ak.entrance` (cameras `ent_N`, `ent_S`, `ent_Wlobby`, `ent_SE`):
+- `ent_Wlobby`: W lobby face, glazed pair with transom, dark frames. Position and look [inferred] (the plan shows a lobby, no photo shows its door). Likely the public entrance.
+- `ent_N` (exit stair 127Y) and `ent_S` (exit stair 105Y): solid metal pairs. Positions [plan], look [inferred].
+- `ent_SE`: SE stage-end loading door, 2.8 x 3.6 m, ribbed dark leaf. [seen 2008 Flickr, via the earlier pack].
