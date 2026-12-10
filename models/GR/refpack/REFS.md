@@ -43,3 +43,32 @@ Tags: [seen] in a photo, [plan] floor plan, [osm], [lidar], [inferred].
 
 Vehicles, bins and yard equipment; the free-standing wooden shed and green utility box west of
 the building (separate objects); the wood fence; the entrance sign; pipes and meters; trees.
+
+## Archkit remodel (build.py)
+
+Materials (library, tinted): `cf_precast_cream` block (212,205,188; east end 226,223,212; piers
+196,190,174 [seen]), `cf_mullion_bronze` fascia, beam ends, frames, sills (brown 90,71,63 in the
+old build [seen]; library bronze is a little darker), `cf_glass_dark`, `cf_metal_white` doors and
+air conditioners, `cf_roof_grey` (north-east block darker), `cf_rooftop_mech`. The old build used
+one neutral tile with these tints.
+
+Massing: walls z -0.05..3.25 (north-east block 2.7), fascia slab 3.25-3.85 (block 2.7-3.2)
+[lidar]. Fascia is a solid brown slab, 0.6 m deep [seen].
+
+### Entrance (the only public one)
+
+- OSM: no entrance node on way/271935828 (`osm_doors.py GR` lists none; node ids not looked up,
+  Overpass blocked). Position [seen] from panoramas TCMO4oKOAY-wEV7HA9jP7w and
+  J4G3AGlPI7XYvEzFMJ12lw (2021-04): glazed vestibule on the south face of the front wing,
+  x 10.2-13.3, y -15.7 to -13.1.
+- Look [seen]: glazed box 3.1 x 2.6 m with brown frames (posts at x 10.27, 11.15, 12.15, 13.23),
+  double door, transom bar at 2.15-2.25 m, own flat roof (x 9.5-14.3, 2.75-3.2 m).
+  [inferred]: recess 0.2 m, leaf 0.9 m, no steps or canopy columns, side-glass mullion every
+  0.87 m on the east and west faces. Door opener post, rails, ramp: not seen.
+- Camera `ent_south`: `renders/ent_south.jpg`; before/after `renders/cmp_ent_south_before_after.jpg`
+  (left old model, right new).
+
+### Overhead doors [seen]
+
+West face: two at y 29.2-32.4 and 23.7-27.5 (3.0 m high); south face of the west wing: one at
+x -25.8 to -22.4 (2.8 m). Four small lights each at 1.75-2.0 m. [inferred] recess 0.15 m.
