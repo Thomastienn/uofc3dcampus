@@ -114,8 +114,20 @@ lo merges `mullion_black` into `glass_blue` and `metal_dark`, `cedar`, `metal_wh
 
 ## Entrances (ak.entrance)
 
-OSM entrance nodes near the footprint (`data/osm_paths.json`, grid a, e): (24.3, -17.7) "yes" on the SW passage's
-glass wall: modelled, a 3 m opening with two 0.95 m leaves, sidelights and transom, 0.3 m recess [position seen in OSM,
-look inferred]. Not modelled: (-38.6, -10.2) entrance=exit on the N face (not public); (-34.6, 39.3) and (-34.4, 30.7)
-"yes", 8-17 m E of the N end, on neighbouring structures. The refs hold no eye-level photo of a door and no source
-placed the E plaza (main) entrance, so none is modelled there [gap]. `cmp_ent_W_after_before.jpg` is after | before.
+Street View (Jun/Jul 2026, view-only, `../refs/view_only/SHOTS.md`) checked every face; main-entrance check renders:
+`renders/view_only/cmp_sv_ent.jpg`, `cmp_sv_entclose.jpg` (render | photo, gitignored; cams `vo_sv_ent`, `vo_sv_entclose`).
+
+- Main (only) entrance, SW passage glass wall, a 24.3 (OSM node (24.3, -17.7) "yes"): position [seen sv_ent, sv_entclose Jun 2026].
+  Look [seen sv_entclose Jun 2026]: 2 double-leaf pairs = 4 leaves of 0.9 m, black frames, clear glass, sidelights, clear transom band,
+  flush with the paving (no steps, ramp or canopy: the glass box above and its cedar soffit cover it), 5 m opening. Model: `doors=4`.
+  White round columns with a dark base ring stand in front of the wall, one left of the doors and one right [seen sv_ent]: model
+  columns at a 18.3 / 27.3, 6 m off the wall [seen, position within ~1 m]. White opener post left of the doors [seen sv_entclose], modelled.
+- Not modelled, [seen] but movable or tiny: yellow bin, bike hoops, waste/recycling bins, long vertical pull handles, small round downlights
+  in the cedar soffit, lower solid panel on each leaf.
+- (-38.6, -10.2) entrance=exit (NW): not visible in sv_NW (dark panel wall, glazed recess at the SH junction) [inferred exit-only, not modelled].
+- (9.9, 45.1), (17.3, 49.4) "yes": Scurfield Hall doors [seen sv_N_SHentrance Nov 2018], not MTH, not modelled.
+- No door on the W, S or E faces in any photo [seen]; none modelled. E plaza/main-entrance gap: no door seen there.
+- Facade colour/rhythm vs sv_W_a, sv_W_b, sv_S_a, sv_S_b, sv_E_a, sv_Ecolon [seen 2026]: dark glass lower band, irregular fin/glass rhythm on W,
+  black terracotta S tower and NW block, 9 m white columns on E with cedar soffit all match the model; no change. Fin colour in the 2026 shots is dark
+  grey-green (model sage tint reads lighter in direct sun): left as is. [inferred] still: monitors' peak, N faces, parapet tone, tower sign text.
+`cmp_ent_W_after_before.jpg` is after (4 leaves) | before (2 leaves).

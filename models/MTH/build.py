@@ -28,7 +28,10 @@ CAMERAS = {}
 # E plaza 3.8, see refpack/REFS.md). The refs crop the top 120 px of the 1050 x 737 viewport:
 # crop the 768 x 539 render 768x451+0+88 before comparing.
 SV = (768, 539)
-VIEWS = {"vo_sv_m2": ak.sv_cam(56.0, 34.4, 6.3, 235, 10, 80, SV),
+SV_E = (768, 480)
+VIEWS = {"vo_sv_ent": ak.sv_cam(-18.7, -31.7, 2.5, 60, 0, 80, SV_E),
+         "vo_sv_entclose": ak.sv_cam(-18.7, -31.7, 2.5, 60, 0, 40, SV_E),
+         "vo_sv_m2": ak.sv_cam(56.0, 34.4, 6.3, 235, 10, 80, SV),
          "vo_sv_m3": ak.sv_cam(-41.1, -23.7, 2.5, 60, 10, 80, SV),
          "vo_sv_m4": ak.sv_cam(32.1, -61.0, 4.5, 330, 10, 80, SV)}
 LO_MERGE = {"cf_mullion_black": "cf_glass_blue", "cf_metal_dark": "cf_metal_silver",
@@ -58,7 +61,9 @@ Z_W0 = E0 - 0.9                 # W face: fins start here, recessed dark glazing
 # and the SW glazed strip, white round columns, cedar soffit at Z_W0, glass entrance wall behind [seen m3,
 # m4]; clear height Z_W0 = 2.9 m. North end ~7 m past the mid column [m3, rough]. (a0, a1, e0, e1):
 PASS = (12.0, 27.95, -24.6, -17.72)
-# Entrance in the passage's glass wall at a = 24.3 [OSM entrance node (a 24.3, e -17.7): position seen; look inferred]
+# Entrance in the passage's glass wall at a = 24.3 [OSM entrance node (a 24.3, e -17.7); [seen sv_ent, sv_entclose Jun 2026]:
+# 2 double-leaf pairs (4 leaves), black frames, clear glass, sidelights, transom, flush grade, no steps/ramp]. Not modelled:
+# yellow bin, bike hoops and bins (movable), cedar soffit downlights, vertical pull handles (too small) [inferred skipped].
 ENT_A = 24.3
 MON = 2.6                       # sawtooth monitor peak above the roof
 A_NW = -31.8                    # W face: terracotta block north of this a [seen W photo]
@@ -222,12 +227,12 @@ def passage(K):
     cedar soffit, two white columns on the W face line 9 m apart [seen m3, m4]."""
     a0, a1, e0, e1 = PASS
     door = ak.Wall(*W([(a0, e1), (a1, e1)]))
-    h0, h1 = ENT_A - a0 - 1.5, ENT_A - a0 + 1.5               # entrance hole [OSM node 24.3, -17.7]
+    h0, h1 = ENT_A - a0 - 2.5, ENT_A - a0 + 2.5               # 5 m hole: 4 leaves + sidelights [seen sv_entclose Jun 2026]
     for u0, u1 in ((0, h0), (h1, door.L)):
         ak.curtain(K, door, FOOT, Z_W0, GLASS, FIN, u0, u1, mullion=1.5, transoms=[2.3])
     terra(K, door, h0, h1, FOOT, 0.0)                         # below the sill, under grade
-    ak.entrance(K, door, h0, h1, z=0.0, doors=2, leaf=0.95, head=2.3, top=Z_W0, recess=0.3, glass=GLASS,
-                frame=FIN, wall=FIN, stone=PANEL)
+    ak.entrance(K, door, h0, h1, z=0.0, doors=4, leaf=0.9, head=2.3, top=Z_W0, recess=0.3, glass=GLASS,
+                frame=FIN, wall=FIN, stone=PANEL, opener=(h0 + 1.2, 1.2))
     terra(K, ak.Wall(*W([(a0, e0), (a0, e1)])), 0, e1 - e0, FOOT, Z_W0)
     K.poly("lo", CEDAR, mk.ring(W([(a0, e0), (a1, e0), (a1, e1), (a0, e1)])),
            Z_W0 - 0.02, up=False)   # 2 cm under mullion ends: no z-fight
