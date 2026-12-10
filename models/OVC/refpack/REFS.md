@@ -62,3 +62,17 @@ keeps walls down to z 0 there (viewer ground is flat).
 - Canopy sign text, Olympic logos and banners omitted (signage rule).
 - Roof pipes, small units, hatch not modelled.
 - Berm/terrain not modelled; end blocks and the SW face show full height above flat ground.
+
+## Entrances (modelled with `ak.entrance`)
+
+No OSM entrance node within 100 m of the footprint (data/osm_paths.json), and the Street View screenshots are not on disk any more, so
+positions are the ones read from them earlier ([seen sv_w, sv_ne], see Faces) and every look is [inferred].
+
+| Entrance | Where | Look | Mark |
+|---|---|---|---|
+| W corner, NW face | NW face, last 3.3-0.7 m before the W corner | 2 glazed leaves, transom, 0.3 m recess, red frames | position [seen sv_w]; look [inferred] |
+| W corner, SW face | SW face u 0.8-3.2 | 2 glazed leaves, transom, 0.3 m recess, red frames | position [seen sv_w]; look [inferred] |
+| NE service x2 | NE face u 26.9-28.6 and 29.1-30.8 | 1 solid leaf each, 0.12 m recess | position [seen sv_ne, +-1 m]; look [inferred] |
+
+Not found: a public door on the SE (field) face; F01 there is dark glazing under the balcony edge, doors hidden by the end-zone fence.
+Cameras `ent_NW`, `ent_SW`, `ent_NE`; before/after `renders/ent_NW_before_after.jpg` (flush glazed opening | `ak.entrance`).
