@@ -13,6 +13,41 @@ Marks: **[seen]** = visible in a listed photo or the aerial. **[plan]** = read f
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/487856206
 (51.0659451, -114.133977).
 
+## Remodel on archkit (current build.py)
+
+Heights now from **[lidar]** NRCan HRDEM 1 m (2020), `refs/view_only/lidar_heights.txt`, datum 1093.53 m asl
+(10th pct of the ground outside the walls); model z = 0 is datum + 0.4 m (E-side ground / main entrance).
+Ground by side above datum: N +0.2, NE +0.2, E +0.4, SE +3.9, S +2.6, SW +0.4, W +0.8, NW +0.8
+(the S and SE grade is higher than z = 0; walls there stop at the z = -0.02 ground plane [lidar]).
+Roof levels: 16.3 m (7004 m2), 21.9 m (362 m2), 24.7 m (226 m2); max 26.0 m (99th pct 24.8); footprint 14289 m2.
+**The old 18.5 m body and 29.5 m grey top were photo guesses and contradict LiDAR**: the whole footprint tops
+out at 16.3 m apart from the NE block. So: roof z 15.9 [lidar]; beige body to 11.5 [seen, proportions in hero and
+KartaView: the beige is ~60 % of the height up to the light band]; light-grey metal band 11.5-13.1 and dark grey
+metal 13.1-15.9, inset 2 m [seen hero/KartaView shape, split heights inferred]; pier tops 19.1 [lidar, 19.3-19.5 above
+datum at vertices 12 and 13]; NE yard block 21.5 and white fan penthouse 24.3 [lidar 21.9 / 24.7; box sizes and
+centres (47,49, 22x16.5) and (43,36.5, 20x12) inferred from the LiDAR cells, angle -26 deg from the old build].
+Rib screen on edges 10-12 up to 21.5 [seen hero, aerial].
+
+Facade [seen KartaView]: two window rows (green glass, z 0.9-3.1 and 4.7-6.9, 1.4 m wide every 3 m, pitch [inferred]),
+dark louvre band z 7.6-10.6 with slats [seen, heights inferred], blank precast above. Edge 12 [seen hero]: dark glazed
+curtain bays between three 5 m piers standing 2.5 m proud (u 6, 15, 24); real bays are deeper recesses.
+Piers (vertices 0, 8, 11, 12, 13, 15, 20; 11 and 12/13 [seen], rest [inferred, plan stair cores]), the atrium strip
+(10 m glazed, edges 13-14 [aerial], slope inferred), the silver duct (1.6 m) and the P1 ring (OSM inset 2 m minus
+atrium strip and NE block, simplified) are carried over from the old build.
+
+### Entrances (OSM node ids unavailable: Overpass blocked; positions from osm_paths.json via osm_doors.py; looks [inferred])
+
+| Key | Edge, u | OSM entrance node (model frame) | Notes |
+|---|---|---|---|
+| E (main) | 10, 1.4-5.7 | (63.9, 41.3) `entrance=yes` and (60.8, 34.9) `entrance=yes`, snapped to the ends of the 7.1 m jog (vertices 11 and 10) | 2 leaves, storefront, canopy on 2 columns; look [inferred] |
+| E9 | 9, 53-57 | same node (60.8, 34.9) | 2 leaves, flat canopy [inferred] |
+| E1 | 1, 52-56 | (21.5, -19.3) `door=hinged, entrance=yes`, 1.5 m off the wall | 2 leaves, flat canopy [inferred] |
+| bridge | 12, 20.3-23.7, floor z 4.4 | (31.8, 80.8) and (31.6, 80.9) `entrance=yes, level=1`, 7.2 m off the end of edge 12 | skywalk to HMRB / Parking Lot 6 [seen hero, aerial]; door moved into the bay between the NNE piers (the vertex-13 pier covers the node's u) with a 7 m glazed tube; floor height [inferred] |
+| svc | 1, 12.6-16.6 | (8.6, -61.4) `entrance=service, level=2`, 8.3 m off edge 1 | solid dark leaves; node level 2 and S grade +2.6/+3.9 m [lidar]: floor placed at z 0 [inferred] |
+
+Not modelled: other skywalks and pedways (Lot 6, Lot 8, hospital), signs, pyramid skylights, roof steps, the sloped
+light band at the dark level's base (drawn vertical). No entrance photo was found.
+
 ## Photos
 
 Committable: **none found.** View only (gitignored, `../refs/view_only/`):
