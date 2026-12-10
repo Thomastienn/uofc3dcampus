@@ -3,7 +3,7 @@
 Footprint: OpenStreetMap way/271935037, (c) OpenStreetMap contributors, ODbL.
 Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
 Floor plan: data/GS.json, (c) University of Calgary (derived outline plot only).
-No committable photos.
+No committable photos. Heights: NRCan HRDEM 1 m LiDAR 2020 (OGL-Canada), view-only raster in refs/view_only/.
 
 ## Viewed only (not stored in the repo)
 
