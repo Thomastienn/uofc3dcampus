@@ -46,10 +46,10 @@ keeps walls down to z 0 there (viewer ground is flat).
   ribbon glazing 0.6-2.7 m with red frames; red stripes at 2.7 and 4.5-4.7; red band under a
   light coping lip at the top. Centre bay (~6 m, mid-face) between two pilasters, extra red stripe
   at 6.4 and a sign panel (modelled blank). Red louvre panel on F02 near the W corner [seen sv_w].
-  W-corner entrance glazing [seen sv_w; recess depth inferred, not modelled].
-- SW [seen sv_w]: corner double door, four tall F01 windows, two narrow F02 windows, red stripe
+  W-corner entrance glazing, 1.0 m recess [seen sv_w].
+- SW [seen sv_w]: no door; four tall F01 windows, two narrow F02 windows, red stripe
   at F02 on the NW half, sign panel (blank). SE half buried in the berm [seen].
-- NE [seen sv_ne]: two F02 windows, two service doors and a low grille near the N end, red stripe
+- NE [seen sv_ne]: two F02 windows, two ground windows (sill 0.8) and a low grille near the N end, red stripe
   at F02. Exact window positions read from an oblique view [inferred +-1 m].
 - SE (field) [seen sv_se_sphere, vo_uc_aerial]: white curved canopy band; dark F02 glazing behind a
   balcony with a silver railing at 4.4; F01 dark glazing under a balcony-edge band; cream rounded
@@ -65,14 +65,14 @@ keeps walls down to z 0 there (viewer ground is flat).
 
 ## Entrances (modelled with `ak.entrance`)
 
-No OSM entrance node within 100 m of the footprint (data/osm_paths.json), and the Street View screenshots are not on disk any more, so
-positions are the ones read from them earlier ([seen sv_w, sv_ne], see Faces) and every look is [inferred].
+No OSM entrance node within 100 m of the footprint (data/osm_paths.json). Position and look from the Street View shots (view only, Jun 2023/2024).
 
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
-| W corner, NW face | NW face, last 3.3-0.7 m before the W corner | 2 glazed leaves, transom, 0.3 m recess, red frames | position [seen sv_w]; look [inferred] |
-| W corner, SW face | SW face u 0.8-3.2 | 2 glazed leaves, transom, 0.3 m recess, red frames | position [seen sv_w]; look [inferred] |
-| NE service x2 | NE face u 26.9-28.6 and 29.1-30.8 | 1 solid leaf each, 0.12 m recess | position [seen sv_ne, +-1 m]; look [inferred] |
+| W corner, NW face | NW face, last 3.3-0.7 m before the W corner | 2 glazed leaves, transom, 1.0 m dark recess, no canopy, no steps, flat threshold | [seen sv_w Jun 2024]; leaf frame colour (dark, red-trimmed) [inferred] |
 
-Not found: a public door on the SE (field) face; F01 there is dark glazing under the balcony edge, doors hidden by the end-zone fence.
-Cameras `ent_NW`, `ent_SW`, `ent_NE`; before/after `renders/ent_NW_before_after.jpg` (flush glazed opening | `ak.entrance`).
+Seen NOT to exist (removed): SW-face corner double door (photo shows windows there, sv_w); NE-face service doors (photo shows
+2 red-framed dark windows ~1 x 1.2 m, sill 0.8, now modelled as windows, sv_ne Jun 2023).
+NW centre bay red stripe is curved [seen sv_nw], modelled as a 0.35 m arch.
+Still [inferred]: leaf frame colour and exact leaf widths (dark glazing, no close shot); any F01 door on the SE (field) face (none visible, hidden by fence).
+Camera `ent_NW`; before/after `renders/ent_NW_before_after.jpg` (before = main-branch model | after).
