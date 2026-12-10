@@ -28,6 +28,7 @@ VIEWS = {
     "sv_ne_z": ak.sv_cam(72.6, 69.3, 1.2, 232, 3, 30, (1880, 785)),
     "sv_ne": ak.sv_cam(72.6, 69.3, 1.2, 225, 3, 75, (1880, 785)),
     "sv_e_265": ak.sv_cam(72.1, 0.4, 0.6, 265, 5, 60, (1880, 785)),
+    "sv_N_h175": ak.sv_cam(-5, 149, 1.2, 175, 5, 25, (1280, 577)),   # Oct 2025 TMC path pano, trees in front
     "vo_top": (((0.0, -3.0, 700.0), (0.0, -2.999, 0.0), 180.0), (768, 768)),
 }
 BRICK, GLASS, FRAME = "cf_brick_red", "cf_glass_clear", "cf_mullion_black"
@@ -75,7 +76,7 @@ PIECES = {
 MAIN_WALL, ENT_Z = (7.5, 34.8), 0.0     # NE face of the N wing, floor 01
 COLONNADE = {(-0.6, 24.1), (0.6, 27.6), (4.4, 26.2), (7.5, 34.8), (1.0, 44.2), (-8.6, 40.7)}
 _w = ak.Wall(MAIN_WALL, (1.0, 44.2))
-CAMERAS["ent_ne"] = ((_w.p(5.7 + 2, 11, 1.7), _w.p(5.7, 0, 1.6), 24.0), (1024, 640))
+CAMERAS["ent_ne"] = ((_w.p(2.2 + 6, 16, 1.7), _w.p(2.2, 0, 2.5), 20.0), (1024, 640))
 UPF = json.load(open(os.path.join(HERE, "refpack", "plans", "upper_rings.json")))
 
 
@@ -130,16 +131,17 @@ def parapet_run(K, ring, w, u0, u1, deck, top):
 
 def colonnade(K, w, u0, u1, z0, top):
     """N wing: glass recessed 1.2 m behind brick piers, dark floor band, brick fascia [seen sv_ne_z].
-    Main entrance (Shell Atrium doors, no OSM entrance node near): middle bay of the NE face, pair of
-    glass doors with dark transom, position [inferred from the colonnade; UCalgary names the atrium
-    the main entrance], look [inferred]."""
+    Dark projecting fascia under the upper ribbon [seen uc_2645, uc_2634b]. Main entrance (Shell Atrium
+    doors, no OSM entrance node near): corner bay of the NE face next to the E face, under the
+    projecting fascia, dark glass [seen uc_2645, uc_2638], bay +-1 [inferred]; pair of glass doors with
+    dark transom, 0.3 m recess [inferred, leaves not visible in any photo]."""
     R, ZF, PW = 1.2, 7.0, 1.0
     g = ak.Wall(w.p(0, -R, 0)[:2], w.p(w.L, -R, 0)[:2])
     n = max(1, round((u1 - u0 - PW) / 3.8))
     pier = [u0 + PW / 2 + k * (u1 - u0 - PW) / n for k in range(n + 1)]
     hole = None
-    if w.a == MAIN_WALL:                               # Shell Atrium doors fill the middle bay [inferred]
-        hole = (pier[1] + PW / 2, pier[2] - PW / 2)
+    if w.a == MAIN_WALL:                               # Shell Atrium doors in the corner bay [seen uc_2645]
+        hole = (pier[0] + PW / 2, pier[1] - PW / 2)
         ak.entrance(K, g, *hole, z=ENT_Z, doors=2, head=2.4, top=3.9, recess=0.3, glass=GLASS, frame=FRAME,
                     wall=FRAME, stone=BRICK, transom=(0.7, 0.7, 0.7), opener=(hole[1] - 0.25, 0.9))
     runs = [(u0 + PW / 2, u1 - PW / 2)] if not hole else [(u0 + PW / 2, hole[0]), (hole[1], u1 - PW / 2)]
@@ -147,6 +149,8 @@ def colonnade(K, w, u0, u1, z0, top):
         ak.curtain(K, g, z0, ZF, GLASS, FRAME, a, b, mullion=1.6, transoms=[2.8], spandrels=[(3.9, 5.1)])
     if hole:
         ak.curtain(K, g, 3.9, ZF, GLASS, FRAME, *hole, mullion=1.6, spandrels=[(3.9, 5.1)])
+    for a, b in zip(pier, pier[1:]):                   # dark fascia projecting under the upper ribbon [seen uc_2645]
+        w.box(K, "md", FRAME, a + PW / 2, b - PW / 2, 4.0, 4.8, -R, -0.5)
     w.quad(K, "lo", BRICK, u0, u1, ZF, top)
     K.face("lo", BRICK, [w.p(u0, -R, ZF), w.p(u1, -R, ZF), w.p(u1, 0, ZF), w.p(u0, 0, ZF)], (0, 0, -1))
     for uc in pier:

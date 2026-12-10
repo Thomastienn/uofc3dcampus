@@ -5,9 +5,9 @@
     -114.1399851
   ],
   "height_m": 21.0,
-  "triangles": 8155,
-  "bytes": 132912,
-  "bytes_with_texture": 215576,
+  "triangles": 8285,
+  "bytes": 134852,
+  "bytes_with_texture": 217516,
   "draw_calls": 8,
   "materials": [
     "cf_brick_red",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "LSIH_md.glb",
-      "triangles": 3685,
-      "bytes": 74604,
-      "bytes_with_texture": 157268,
+      "triangles": 3815,
+      "bytes": 76688,
+      "bytes_with_texture": 159352,
       "draw_calls": 8,
       "materials": [
         "cf_brick_red",

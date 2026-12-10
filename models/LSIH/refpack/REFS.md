@@ -79,6 +79,13 @@ sv_ne_z uses the URL vfov 30 and lines up within a few px (N wing piers, stacks,
 
 ## Entrances
 
-- Main (Shell Atrium) [inferred]: middle bay of the N wing NE colonnade, double glass doors with dark
-  transom, 0.3 m recess, push-button post. No OSM entrance node within 30 m; UCalgary news names the
-  atrium as the main entrance but no photo shows the door. Other entrances: none known.
+- Main (Shell Atrium): corner bay of the N wing NE face (low-u end, next to the E face), under a dark
+  projecting fascia [seen uc_2645, uc_2638, uc_2634b: UCalgary 2018 photos, view-only]. Bay is +-1
+  [inferred]. Double glass doors, dark transom, 0.3 m recess, push-button post, no steps, no canopy
+  [inferred]: leaves, transom and opener are not resolvable in any photo. No OSM entrance node within
+  30 m. Other entrances: none known. Render: `renders/cmp_ent_ne.jpg` (before | after).
+- N wing upper storey: dark window band behind a dark projecting fascia (0.7 m deep) [seen uc_2645].
+  Chamfered/curved corner bay of the photos is not modelled [inferred as square].
+- Colours re-checked against uc_2638 / uc_2645: brick, dark ribbons, dark penthouse screen match [seen].
+- Street View Oct 2025 TMC path pano 149 m N (sv_N_h175, view cam `sv_N_h175`): only a brick/dark-band
+  sliver behind trees; no check possible. Jul 2026 panos are gone.
