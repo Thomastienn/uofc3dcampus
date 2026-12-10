@@ -122,6 +122,18 @@ def u_at(w, x):
     return (x - w.a[0]) / w.t[0]
 
 
+def eye(w, u, out, du=0.0, z=1.7, tz=1.4):
+    """Eye-level camera `out` m in front of wall w, looking at u (world z, so DZ-shifted)."""
+    return ((w.p(u + du, out, z - DZ), w.p(u, 0, tz - DZ), 24.0), (1024, 640))
+
+
+def _north():
+    return next(w for w in ak.walls(mk.ring(BASE)) if same(w.a, (6.73, 25.73)))
+
+
+CAMERAS["ent_N"] = eye(_north(), 7.2, 11.0, 3.0)
+
+
 def fascia(K, w, z0):
     """Dark ribbed fascia standing 0.12 m proud from z0 to just under the coping; hi: metal cap over
     its top [seen svs1]."""
@@ -209,6 +221,20 @@ def seams(K, x, y, w, d, deg, z):
         ak.prism(K, mk.rect(cx, cy, 0.06, d, deg), z, z + 0.04, "cf_ribbed_silver", "cf_ribbed_silver", tag="hi")
 
 
+def entrance_N(K, w, ua, ub):
+    """Main entrance, N front [seen Jun 2026 svn1/svn2/hero, partly behind trees; no OSM node, the nearby
+    nodes belong to RC and the CHE link]: black-framed storefront x -4..3.5, 4 glazed leaves, a transom,
+    recessed 0.3 m under the cedar-post canopy (built below). Leaf count and recess [inferred].
+    The wall around the hole stays brick."""
+    h0, h1 = 2.2, 2.6                                        # door head, opening top (under the canopy soffit)
+    w.quad(K, "lo", "cf_brick_buff", 0, ua, Z0, Z_BRICK)
+    w.quad(K, "lo", "cf_brick_buff", ub, w.L, Z0, Z_BRICK)
+    w.quad(K, "lo", "cf_brick_buff", ua, ub, Z0, 0.0)        # plinth under the doors
+    w.quad(K, "lo", "cf_brick_buff", ua, ub, h1, Z_BRICK)    # brick over the opening
+    ak.entrance(K, w, ua, ub, z=0.0, doors=4, leaf=0.95, head=h0, top=h1, recess=0.3, glass="cf_glass_clear",
+                frame="cf_mullion_black", wall="cf_brick_buff", stone=("cf_roof_white", (0.72, 0.72, 0.69)))
+
+
 def build():
     K = ak.Kit()
     K.tint["cf_brick_buff"] = (0.6, 0.62, 0.54)      # muted brown-buff [seen]
@@ -227,12 +253,10 @@ def build():
         footing(K, w, Z_FOOT)
     # N front: storefront entrance under a deep canopy on cedar posts [seen svn1, svn2]
     ua, ub = sorted((u_at(north, 3.5), u_at(north, -4.0)))
-    ak.punched(K, north, Z0, Z_BRICK, "cf_brick_buff", [(ua, ub, Z0, 2.6, "cf_glass_clear")], "cf_glass_clear",
-               depth=0.3, mullion=1.2)
+    entrance_N(K, north, ua, ub)
     fascia(K, north, Z_BRICK)
     footing(K, north, Z_FOOT, 0, ua)
     footing(K, north, Z_FOOT, ub)
-    north.box(K, "md", "cf_mullion_black", ua, ub, 2.55, 2.65, -0.3, -0.24)   # door head
     c0, c1 = sorted((u_at(north, 4.0), u_at(north, -4.5)))
     ak.canopy(K, north, c0, c1, 3.7, 3.5, "cf_ribbed_dark", thick=1.0, soffit="cf_cedar", tag="md")
     for u in (c0 + 0.3, (c0 + c1) / 2, c1 - 0.3):
