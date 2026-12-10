@@ -282,7 +282,7 @@ const search = campusSearch(campus, () => controls.target);
 /** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 /** A search's spots pinned all at once (map/places/shown.ts), until closed or a route starts. */
-const shown = shownPins(st, campus, (at, size) => look(at, size, 1200));
+const shown = shownPins(st, campus, (at, size) => look(at, size, 1200), (s) => pickSpot(s));
 const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };
 
@@ -367,8 +367,7 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  const ss = shown.hit(e), sh = ui.get().shown; // a Show all pin: one spot picks it, several list in the panel to pick
-  if (ss && sh) return ss.length > 1 ? ui.set({ shown: { ...sh, stack: ss } }) : pickSpot(ss[0]);
+  if (shown.click(e)) return; // a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
@@ -446,7 +445,7 @@ async function main() {
 bind({
   search: search.search,
   pickRoom: pickSpot,
-  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]), stack: null } }),
+  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]) } }),
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to)),
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
