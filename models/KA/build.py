@@ -6,9 +6,6 @@ Run inside Blender:  import runpy; runpy.run_path("/abs/models/KA/build.py")["ma
 Frame: +X east, +Y north, +Z up, metres; origin = vertex mean of OSM way/25619423 (outlines.json);
 z = 0 = grade at the main (east) entrance. Heights [lidar] NRCan HRDEM 1 m, datum + 0.3 = z 0.
 
-RU/build.py and IH/build.py reuse frame(), hall(), run() and ROOF/CORE_TOP of the old modelkit build,
-kept verbatim in legacy_hall.py and re-exported below (their folders are not ours to edit).
-
 OSM entrance nodes (osm_doors.py; Overpass blocked, so no node ids, positions from osm_paths.json):
   east junction vertex 25 (10.8, -1.3) entrance=yes  -> main entrance [seen ref1 door, position OSM]
   SW junction vertex 10 (-3.9, -6.8)   entrance=yes  -> second entrance, look [inferred]
@@ -17,16 +14,12 @@ OSM entrance nodes (osm_doors.py; Overpass blocked, so no node ids, positions fr
 """
 
 import os
-import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
-
-_L = runpy.run_path(os.path.join(HERE, "legacy_hall.py"))
-frame, hall, run, ROOF, CORE_TOP, mt = (_L[k] for k in ("frame", "hall", "run", "ROOF", "CORE_TOP", "mt"))
 
 CODE = os.environ.get("MK_CODE") or "KA"
 OUT = os.environ.get("MK_OUT") or HERE
@@ -39,7 +32,8 @@ LO_MERGE = {"cf_concrete_grey": "cf_precast_cream", "cf_glass_dark": "cf_glass_b
 # ------------------------------------------------------------------ heights (z 0 = entrance grade) ----
 SK = -0.4                         # wall foot, under the render ground [lidar: ground +0.0..+0.3 above datum]
 BASE = 1.65                       # half-sunk basement with low windows [seen ref1]
-STOREY = 2.75                     # 7 window rows [seen ref1; osm levels=7]; ROOF = BASE + 7 * STOREY = 20.9 [lidar 21.0]
+STOREY = 2.75                     # 7 window rows [seen ref1; osm levels=7]
+ROOF = BASE + 7 * STOREY          # 20.9 wing roof [lidar 21.0]
 WING_TOP = ROOF + 0.3             # wing parapet
 CORE_Z = 24.6                     # hexagonal centre [lidar 24.9 - 0.3]
 PENT_TOP = 26.6                   # set-back penthouse [lidar 26.9 - 0.3]
@@ -221,7 +215,7 @@ def main(render=True):
     K = build()
     return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Kananaskis Hall", storeys=7,
                   levels={"roof_z": ROOF, "core_z": CORE_Z, "pent_z": PENT_TOP},
-                  notes="1965 Y-plan hall; z 0 = east entrance grade; heights [lidar]; RU and IH reuse legacy_hall.py")
+                  notes="1965 Y-plan hall; z 0 = east entrance grade; heights [lidar]")
 
 
 if __name__ == "__main__":
