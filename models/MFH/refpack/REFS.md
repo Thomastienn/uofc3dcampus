@@ -83,7 +83,7 @@ cf_pavement (plaza); cf_rooftop_mech. The lo tier merges to brick, cream, glass.
 - E face portal frame, E entrance recess, caged ladders and signage not modelled.
 - ref1_aerial camera fit is rough (near-orthographic photo, few points).
 
-## Entrances (OSM nodes within 30 m of the footprint or plaza rooms; no eye-level photo, so every look is [inferred])
+## Entrances (OSM nodes within 30 m of the footprint or plaza rooms; Dec 2026 re-check against sv_E, sv_E_a, sv_E_b, sv_S, sv_L1, sv_NW: trees hide or distance blurs every door, so every look stays [inferred]; no door confirmed or refuted)
 
 Position = OSM node snapped to the nearest wall; leaf count from the `door` tag. All doors:
 dark-framed glass with transom, 0.3 m recess, cream returns. No canopy, steps or ramp known.
@@ -97,3 +97,10 @@ dark-framed glass with transom, 0.3 m recess, cream returns. No canopy, steps or
 
 Not modelled: exits (5.2, 25.4) and (20.4, 16.8) (entrance=exit); nodes of CHC/Craigie
 (-40.7..-33, -30..-47) and beyond the plaza (33.7, 22.3), (40.1, 25.8).
+
+## Dec 2026 photo check (view-only SHOTS: sv_E*, sv_S, sv_L1, sv_NW)
+
+- [seen sv Sep 2026] orange-tan brick with cream bands/parapet, dark teal glazing, 3-4 storey window grid (2 lights per bay), low planter wall + pipe railing at the plaza base: match the model, nothing changed.
+- [inferred] all doors (E, S, L1, NW): none resolvable. OSM doors not modelled and not checkable: (-40.7,-30.4), (-43.3,-29.8), (-33.3,-47.2), (40.1,25.8), (33.7,22.3).
+- sv_Sfar is Craigie Hall, not MFH. No free Commons/Mapillary photo found.
+- VIEWS["sv_E"] (pano 51.0768267,-114.1277004) does not register: pano coords are off 8-15 m, no usable overlap found, no cmp kept.
