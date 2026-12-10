@@ -44,16 +44,22 @@ LO_MERGE = {"cf_trim_white": "cf_precast_cream", "cf_metal_white": "cf_precast_c
 DZ = -1.15
 CAMERAS = {n: (((l[0], l[1], l[2] + DZ), (t[0], t[1], t[2] + DZ), f), wh)    # the cameras move with it
            for n, ((l, t, f), wh) in CAMERAS.items()}
+Z_W, Z_NW = -3.4, -4.2           # grade at the W face / NW face (LiDAR)
+# Entrance cameras, eye level (drawn z + DZ). The W yard is under the z 0 render ground: render the
+# ent_W* ones with MK_GROUND=-4.55 (see render_setup).
+CAMERAS |= {n: (((x, y, z + 1.7 + DZ), (tx, ty, z + 1.5 + DZ), 24.0), (1024, 640)) for n, (x, y, z, tx, ty) in {
+    "ent_Wload": (-36.0, -3.0, Z_W, -25.1, -7.4), "ent_Wman": (-33.0, -9.0, Z_W, -25.1, -3.0),
+    "ent_Wstair": (-37.0, -4.0, Z_W, -26.85, 0.2), "ent_Estair": (41.0, -5.0, 0.0, 30.8, 0.1)}.items()}
 STOREY = 4.7                     # F02 4.7, F03 9.4 (photo rows, scaled to the LiDAR roof)
 ROOF = 14.5                      # LiDAR main roof 18.7 - 4.2
 TOP = 15.1                       # parapet top
 FASCIA = 13.9                    # plain top band (~1.2 m, ref1): piers stop under it
 PH_E, PH_W = 20.2, 18.4          # P1 east box / west strip + W stair roofs (LiDAR 24.4, 22.6)
-Z_W, Z_NW = -3.4, -4.2           # grade at the W face / NW face (LiDAR)
 BAY, PIER, PIER_D, SLOPE = 1.52, 0.3, 0.45, 0.35
 BEIGE = (0.74, 0.76, 0.81)       # grey-beige precast: sunlit wall ~1 : 0.96 : 0.86 (ref1, ref2)
 GREY_ROOF = (0.8, 0.82, 0.84)    # main roof and east box: mid-grey membrane (Esri)
 CREAM, GLASS, FRAME = "cf_precast_cream", "cf_glass_dark", "cf_mullion_bronze"
+DOOR = dict(doors=1, leaf=0.9, recess=0.15, glass=GLASS, frame=FRAME)   # single glazed steel door [inferred]
 
 # OSM way/270493220 without its collinear mid-edge nodes; the N edge between the nodes shared with
 # ENE's south block (x -5.6..21.5) is pulled 5 cm S and gets no facade (ENE stands against it).
@@ -82,12 +88,14 @@ def u_at(w, x, y):
     return (x - w.a[0]) * w.t[0] + (y - w.a[1]) * w.t[1]
 
 
-def joints(K, w, z0, z1, pitch=2.4):
+def joints(K, w, z0, z1, pitch=2.4, skip=()):
     """Precast panel joints on a blank wall: thin proud strips (hi)."""
     n = int(w.L / pitch)
     with K.tinted((0.8, 0.8, 0.8)):
         for k in range(1, n + 1):
             u = k * w.L / (n + 1)
+            if any(a < u < b for a, b in skip):
+                continue
             w.box(K, "hi", CREAM, u - 0.025, u + 0.025, z0, z1, 0, 0.02)
 
 
@@ -145,14 +153,18 @@ class Lettering:
 
 
 def blank(K, w, zb, z1, doors=()):
-    """Blank precast wall (E/W ends, bumps), optional doors (u0, u1, z0, z1, material)."""
-    if doors:
-        ak.punched(K, w, zb, z1, CREAM, list(doors), GLASS, depth=0.15)
-        for d in doors:
-            ak.canopy(K, w, d[0] - 0.3, d[1] + 0.3, d[3] + 0.35, 0.5, CREAM, thick=0.35)
-    else:
-        w.quad(K, "lo", CREAM, 0, w.L, zb, z1)
-    joints(K, w, zb, z1)
+    """Blank precast wall (E/W ends, bumps) with panel joints; doors: (u0, u1, floor z, top z, ak.entrance
+    kwargs). The wall stops around each opening, ak.entrance fills it."""
+    u = 0.0
+    for u0, u1, z, top, kw in sorted(doors, key=lambda d: d[0]):
+        w.quad(K, "lo", CREAM, u, u0, zb, z1)
+        if z > zb:
+            w.quad(K, "lo", CREAM, u0, u1, zb, z)
+        w.quad(K, "lo", CREAM, u0, u1, top, z1)
+        ak.entrance(K, w, u0, u1, z=z, top=top, wall=CREAM, stone=CREAM, **kw)
+        u = u1
+    w.quad(K, "lo", CREAM, u, w.L, zb, z1)
+    joints(K, w, zb, z1, skip=[(d[0] - 0.3, d[1] + 0.3) for d in doors])
 
 
 def build():
@@ -175,10 +187,19 @@ def build():
             if w.L > 10:                                  # S part: loading door + man door (ENE ref1)
                 u0, u1 = sorted((u_at(w, -25.1, -9.3), u_at(w, -25.1, -5.5)))
                 v = u_at(w, -25.1, -3.0)
-                doors = [(u0, u1, Z_W, Z_W + 4.3, "cf_metal_white"), (v - 0.5, v + 0.5, Z_W, Z_W + 2.3, FRAME)]
+                doors = [(u0, u1, Z_W, Z_W + 4.3, dict(doors=2, leaf=1.8, head=Z_W + 4.3, recess=0.15, glass="cf_metal_white",
+                                                      frame="cf_metal_white", canopy=dict(out=0.5, z=Z_W + 4.95, thick=0.35, u=(u0 - 0.3, u1 + 0.3), mat=CREAM))),
+                         (v - 0.55, v + 0.55, Z_W, Z_W + 2.3, DOOR | dict(head=Z_W + 2.2, canopy=dict(out=0.5, z=Z_W + 2.95, thick=0.35, u=(v - 0.85, v + 0.85), mat=CREAM)))]
+            elif w.L < 5:                                 # W bump end: stair exit [OSM node (-26.8, 0.2)]
+                v = u_at(w, -26.85, 0.2)
+                doors = [(v - 0.6, v + 0.6, Z_W, Z_W + 2.3, DOOR | dict(head=Z_W + 2.2))]
             blank(K, w, Z_W - 0.6, ROOF if w.L < 5 else TOP, doors)   # W bump: P1 prism goes on up
         elif s == "E":
-            blank(K, w, -0.3, TOP)
+            doors = []
+            if w.L < 5:                                   # E bump end: stair exit [OSM node (30.8, 0.1)]
+                v = u_at(w, 30.8, 0.1)
+                doors = [(v - 0.6, v + 0.6, 0.0, 2.3, DOOR | dict(head=2.2))]
+            blank(K, w, -0.3, TOP, doors)
             if w.L > 10:     # school name high on the S part of the E face (ref1); plain text, md + hi
                 # (ported from fbc7345, placed on ref1): the round logo N of the text is not drawn
                 for text, z, h in (("SCHULICH", 11.3, 0.8), ("School of Engineering", 10.4, 0.45)):   # [SV 2026]
@@ -235,7 +256,7 @@ def bake_ao(obj, samples=64):
 
 def render_setup(*a, **kw):
     objs = _render_setup(*a, **kw)
-    objs[0].location.z = DZ                       # render ground at the S/E lawn, as before the move
+    objs[0].location.z = float(os.environ.get("MK_GROUND", DZ))                       # render ground at the S/E lawn, as before the move
     return objs
 
 

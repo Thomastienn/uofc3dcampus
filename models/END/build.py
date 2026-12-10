@@ -57,7 +57,20 @@ BEIGE = (0.9, 0.86, 0.82)         # exposed-aggregate precast, tan
 BLUE = (0.08, 0.3, 0.56)         # W face ribbed metal overcladding, steel navy [seen 2025-26, matched to p1 pano]
 CMU = (0.93, 0.93, 0.91)         # B1 grey block
 FIN = (1.0, 0.95, 0.88)          # fins and the F01 ledge: smooth precast, lighter than the panels [seen]
-ROOF_SPLIT = 7.5                 # Esri: pale membrane W of x 7.5, grey E of it
+# W entrance: OSM node (-13.4, -2.9) [entrance=yes, no other tags], S of CCIT's link. Position [seen: OSM];
+# look [inferred]: no eye-level photo exists, so a glazed double door with sidelights, recessed 0.2 m,
+# at the B1 grade (W grade -2.9..-3.27 [lidar]) in the blue overcladding.
+E0, E1 = 15.9, 18.5              # u on the W wall (from the NW corner, +u south): y -1.6..-4.2
+ENT_Z, ENT_TOP = -3.28, -0.55
+ROOF_SPLIT = 7.5                # Esri: pale membrane W of x 7.5, grey E of it
+
+
+def eye(w, u, out, du, zg):
+    """Eye-level camera (1.7 m over drawn ground zg) `out` m in front of wall w, looking at u; DZ applied."""
+    return ((w.p(u + du, out, zg + 1.7 - DZ), w.p(u, 0, zg + 1.6 - DZ), 24.0), (1024, 640))
+
+
+CAMERAS["ent_W"] = eye(ak.Wall((X0, Y0), (X0, YS)), 17.2, 10.0, 3.0, ENT_Z)
 
 
 def phase(s):
@@ -156,10 +169,14 @@ def build():
     # W face: blue ribbed metal overcladding, full height [seen]; CCIT's link covers y -1.3..2.4 up to ~8.9 [lidar]
     wW = ak.Wall((X0, Y0), (X0, YS))
     slits = [(u, u + 0.3, 6.4, 8.0) for u in (7.0, 7.9, 8.8, 9.7, 10.6)] + [(13.0, 13.6, 11.0, 12.6)]  # [seen, approx]
-    ak.punched(K, wW, GR, TOP, "cf_metal_silver", slits, "cf_glass_dark", depth=0.1)
+    ak.punched(K, wW, GR, TOP, "cf_metal_silver", slits, "cf_glass_dark", depth=0.1, u1=E0)
+    ak.punched(K, wW, GR, TOP, "cf_metal_silver", [], "cf_glass_dark", u0=E1)
+    ak.punched(K, wW, ENT_TOP, TOP, "cf_metal_silver", [], "cf_glass_dark", u0=E0, u1=E1)   # over the door
+    ak.entrance(K, wW, E0, E1, z=ENT_Z, doors=2, leaf=0.95, head=ENT_Z + 2.25, top=ENT_TOP, recess=0.2,
+                glass="cf_glass_dark", frame="cf_metal_white", wall="cf_metal_silver", stone="cf_concrete_grey")
     for z in (0.0, H, 2 * H):                          # white horizontal reveals [seen]
         ak.band(K, wW, z - 0.04, z + 0.04, 0.05, "cf_metal_white")
-    ribs(K, wW, slits)
+    ribs(K, wW, slits + [(E0, E1, ENT_Z, ENT_TOP)])
 
     # S face: precast with window pairs [inferred]; ENE covers x > -3.2 up to ~11.4 [lidar]
     wS = ak.Wall((X0, YS), (X1, YS))
