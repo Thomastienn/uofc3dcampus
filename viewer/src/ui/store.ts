@@ -66,6 +66,8 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
+  /** A search's spots pinned on the map all at once (Show all on map): its query and how many were pinned. */
+  shown: { q: string; n: number } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[] } | null;
@@ -117,9 +119,12 @@ export interface UIState {
 }
 
 export interface Actions {
-  /** spotsOnly: no buildings, for a route's start. */
-  search(q: string, spotsOnly?: boolean): Hit[];
+  /** spotsOnly: no buildings, for a route's start; best: only the hits matching as well as the first. */
+  search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;
+  /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
+  showAll(q: string): void;
+  clearShown(): void;
   route(from: Spot, to: Spot): void;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
@@ -180,6 +185,7 @@ let state: UIState = {
   building: null,
   floor: null,
   place: null,
+  shown: null,
   route: null,
   prefs: BEST,
   pace: "normal",

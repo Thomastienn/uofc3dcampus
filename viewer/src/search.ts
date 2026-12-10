@@ -113,8 +113,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return entries;
   }
 
-  /** spotsOnly: rooms and places, no buildings (a route's start), left out before the cut to MAX. */
-  function search(q: string, spotsOnly = false): Hit[] {
+  /** spotsOnly: rooms and places, no buildings (a route's start), left out before the cut to MAX. best: only those
+   *  matching as well as the first, so Show all on map pins ES's washrooms for "washroom es", not the weaker ones under. */
+  function search(q: string, spotsOnly = false, best = false): Hit[] {
     if (!q.trim()) return [];
     const [ax, az] = origin(), es = spotsOnly ? pool().filter((e) => !e.building) : pool();
     const terms = words(q), hits: [e: Entry, score: number, m: number][] = [];
@@ -126,7 +127,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
         if (s) hits.push([e, s, Math.hypot(e.x - ax, e.z - az)]);
       }
     }
-    return hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, MAX).map(([e, , m]) => e.make(m));
+    hits.sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+    return (best ? hits.filter((h) => h[1] === hits[0][1]) : hits).slice(0, MAX).map(([e, , m]) => e.make(m));
   }
 
   return {

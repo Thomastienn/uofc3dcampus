@@ -82,3 +82,9 @@ test("a category word lists its whole kind nearest first, whatever their names s
   assert.deepEqual(w.search("cafe").map(name), ["Café Lisboa", "Coffee Co"]);
   assert.equal(w.search("coffee co").map(name)[0], "Coffee Co", "a name still wins on words that are not its kind's");
 });
+
+test("best keeps only the hits matching as well as the first (Show all on map)", () => {
+  assert.deepEqual(s.search("162").map(name), ["ES 162", "MH 162"]);
+  assert.deepEqual(s.search("earth", true, true).map(name), ["Good Earth"], "the rooms found by context alone are left out");
+  assert.deepEqual(s.search("coffee", true, true).map(name), ["Good Earth", "Tim Hortons"]);
+});

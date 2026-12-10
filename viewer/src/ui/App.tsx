@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Banknote, Bed, Building2, Bus, Coffee, CupSoda, DoorOpen, Droplet, Dumbbell, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, TrainFront, Trophy, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -67,6 +67,7 @@ export function App() {
     : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
+    : s.shown ? <ShownPanel shown={s.shown} />
     : s.building ? <BuildingPanel b={s.building} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
@@ -95,7 +96,7 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
+  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
@@ -133,7 +134,7 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
   // deferred too, so a store update while the campus loads does not score the old query again at once
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const hits = all.length;
+  const hits = all.length, spots = all.filter(isSpot).length;
   const done = () => setQ("");
   return (
     <Card elevation="med" padding={0} className="ui-search">
@@ -150,6 +151,8 @@ function SearchBar({ s, onSettings, rowRef }: { s: UIState; onSettings: () => vo
             <VStack padding={4}><Text color="secondary">Nothing matches “{q}”.</Text></VStack>
           ) : (
             <List density="compact">
+              {spots > 1 && <ListItem label="Show all on map" description="The best matches, pinned at once"
+                startContent={<MapPinned size={18} />} onClick={() => (actions.showAll(dq), done())} />}
               {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(x.id), done())} />
@@ -190,6 +193,16 @@ function PlacePanel({ place, onDirections, onAdd, onBack }: { place: Spot; onDir
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
+    </VStack>
+  );
+}
+
+/** A search pinned all at once (Show all on map): its pins take clicks like tags. */
+function ShownPanel({ shown }: { shown: NonNullable<UIState["shown"]> }) {
+  return (
+    <VStack gap={2}>
+      <Header title={`“${shown.q}” on map`} sub={`${shown.n} found`} onClose={actions.clearShown} />
+      <Text color="secondary">Tap a pin to pick it.</Text>
     </VStack>
   );
 }
