@@ -5,9 +5,9 @@
     -114.1281563
   ],
   "height_m": 3.9,
-  "triangles": 1772,
-  "bytes": 36848,
-  "bytes_with_texture": 60058,
+  "triangles": 2178,
+  "bytes": 42576,
+  "bytes_with_texture": 65786,
   "draw_calls": 7,
   "materials": [
     "cf_cedar",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "TRB_md.glb",
-      "triangles": 616,
-      "bytes": 19288,
-      "bytes_with_texture": 39858,
+      "triangles": 578,
+      "bytes": 18572,
+      "bytes_with_texture": 39142,
       "draw_calls": 6,
       "materials": [
         "cf_cedar",
@@ -37,8 +37,8 @@
     "lo": {
       "file": "TRB_lo.glb",
       "triangles": 50,
-      "bytes": 5276,
-      "bytes_with_texture": 21020,
+      "bytes": 5284,
+      "bytes_with_texture": 21028,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
