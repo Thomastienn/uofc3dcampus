@@ -4,7 +4,8 @@ University of Calgary Downtown Campus, 906 8 Avenue SW (north-west corner of 8 A
 A six-storey medical office block, reclad in 2010-11.
 
 Marks: **[seen]** in a listed photo, **[plan]** read from `plans/`, **[inferred]** deduced.
-Model frame: origin = vertex-mean centroid of OSM way/213878577. z = 0 is the ground floor.
+Model frame: origin = vertex-mean centroid of OSM way/213878577 (not geo-registered beyond OSM; plans are
+misplaced, see below). z = 0 is the street-level floor.
 
 ## Plans
 
@@ -35,3 +36,44 @@ are offset by the same amount). B1 is a partial basement. The model follows OSM 
 
 Not modelled: the diamond pattern of the shingles (horizontal panel joints stand in), lettering,
 the parkade next door and its kinetic artwork (a separate structure).
+
+## Heights (ported from the old build, archkit remodel 2026-12)
+
+| Item | Value | Mark |
+|---|---|---|
+| Storefront head / white fascia top / zinc bottom | 3.8 / 5.0 / 8.3 m | [seen] fitted to ref1, approx |
+| East block roof / parapet top | 23.0 / 23.6 m | [lidar] 23.0 (NRCan HRDEM 2020) |
+| Wing curtain wall top | 23.6 m, level with the east block | [seen] |
+| Wing roof / parapet top | 27.6 / 28.2 m | [lidar] 27.6 (99th pct 28.2) |
+| Louvred top storey of the wing | 23.6..28.2 m, thin horizontal bands | [seen] Street View 2014 (SkyriseCities), band spacing [inferred] |
+| North part parapet | 8.5 m | [plan] F02 vs F03 + aerial; height [inferred] |
+| Window rows (floors 3-6) | centres 10.9, 14.5, 18.2, 21.7 m; 1.2 x 1.75 m | [seen] ref1, count/spacing approximate |
+| Roof boxes on the wing | 2.2 x 2.2 x 1.0 and 5 x 3 x 1.5 m at (-14,-1), (-30,-3) | [seen] aerial, heights [inferred] |
+
+Footprint choices: the OSM ring is split into three parts (east zinc block, wing, north part). The east
+block's west face runs (11.4, -15.7) to (13, 22.4); the wing meets it at y -11.2 and y 4.8. The 8 Ave
+entrance recess is 2.7 m deep (y -13.9 to -11.2, x -0.6 to ~11.7) [plan + aerial]; OSM's own ring shows
+only a ~1 m notch there. The east face edge slopes down northward: glazing to u 21.7, zinc edge down to
+4.2 m at u 31.7 [seen] ref1.
+
+## Entrances (OSM entrance nodes from data/osm_paths.json; node ids not available offline)
+
+| Door | Position (model frame) | OSM tags | Model | Mark |
+|---|---|---|---|---|
+| Main | (9.6, -11.2), wing wall 2 (recess back), u 10.2 | entrance=main, door=hinged, wheelchair=limited, level 0 | 2 leaves 1.0 m, transom, 0.3 m recess, opener post; glazed canopy at 4.7..5.0 m over the recess | position [osm]; look [inferred]; canopy [seen aerial] |
+| Shop 731 | (31.5, -8.5), 8 St face u 7.7 | entrance=shop, access=customers, door=hinged, wheelchair=limited, 731 8 Street SW | same type, 2 leaves | position [osm]; look [inferred] |
+| Shop 727 | (31.7, -2.8), 8 St face u 13.4 | entrance=shop, door=hinged, wheelchair=limited, 727 8 Street SW | same type | position [osm]; look [inferred] |
+| 709 / 705 8 St | (19.2..19.9, 34.5..47.1) | entrance=shop (709 delivery=designated, wheelchair=yes; 705 access=no) | not modelled: north of the footprint | [osm] |
+
+No eye-level photo of the doors is committed (the old pass used view-only Street View): leaf count,
+recess depth and transom are [inferred] from the storefront rhythm (white piers every ~4.6 m).
+
+## Remodel notes
+
+- Materials (7): cf_metal_dark (zinc, louvres), cf_precast_cream (fascia, piers), cf_glass_clear
+  (curtain wall, storefront, tinted grey), cf_glass_dark (punched windows), cf_mullion_black,
+  cf_concrete_grey (rear walls), cf_roof_grey. lo merges to 3.
+- ref1 camera: the face points are nearly coplanar so `mk.fit_camera` drifts underground; the camera is
+  placed by hand (47, -33, 2.0), heading north, 10 degrees up, 28 mm. Match is approximate (building a
+  little too large).
+- Still missing: the shingle diamond pattern (zinc is flat), lettering, the parkade next door.

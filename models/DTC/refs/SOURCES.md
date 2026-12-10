@@ -17,3 +17,5 @@ Floor plans: UCalgary wayfinding PDF (derived outline plots only, `../refpack/pl
 | KartaView photos 24485727, 126155267, 24738705, 99385453 | KartaView contributor | Further views of the 8 St face (not committed) |
 | Esri World Imagery tiles, zoom 19, https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Esri, Maxar and partners | Roof levels, the low north part, the glazed canopy, roof boxes |
 | https://www.grahambuilds.com/?p=242699 and web search summaries | Graham, others | Six storeys, 2010-11 reuse of a medical office block, black zinc |
+
+OSM entrance nodes (main, 731 and 727 8 Street SW): data/osm_paths.json, (c) OpenStreetMap contributors, ODbL. No new photos were viewed in the archkit remodel.
