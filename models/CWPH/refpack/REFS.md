@@ -101,3 +101,14 @@ inferred N, E]). Level-02 recess (19-52 m from SW, 1.5 m deep) with white column
 east half white panel (`cf_trim_white`) with one vertical slot [seen S, N inferred]. Link to HRIC
 modelled as a `cf_glass_green` block. Materials: glass_green, mullion_silver, metal_silver,
 trim_white, trim_dark (soffit), rooftop_mech (roof, boxes).
+
+## Photo pass (SHOTS.md, 2026-12-10)
+
+- Colonnade (G1) and level-02 columns now round, 8-sided, r 0.28 m (was 0.6 m boxes) [seen uc_hero, view-only].
+- Still [inferred] (no photo shows it; no Street View or Mapillary coverage at the entrance): door count, leaf width, frame colour,
+  transom, steps/ramp, opener post of the main entrance; the long thin canopy over the middle third of
+  the W colonnade is [seen uc_hero] but its extent relative to the entrance is unknown, so only the
+  2.3 m door canopy is modelled; N, S-end detail, E face, other entrances (none in OSM).
+- Upper floors: ~1.5 m panes, silver floor caps, blue-green glass, white roof fascia with dark soffit match uc_hero and
+  commons_trw_signage [seen commons ref2_egibber]; compared visually, not numerically.
+- Street View: no imagery, so no ak.sv_cam view was set.

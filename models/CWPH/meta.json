@@ -5,9 +5,9 @@
     -114.1361285
   ],
   "height_m": 36.7,
-  "triangles": 6694,
-  "bytes": 100436,
-  "bytes_with_texture": 106306,
+  "triangles": 6958,
+  "bytes": 104376,
+  "bytes_with_texture": 110246,
   "draw_calls": 6,
   "materials": [
     "cf_glass_green",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "CWPH_md.glb",
-      "triangles": 6440,
-      "bytes": 95728,
-      "bytes_with_texture": 101598,
+      "triangles": 6704,
+      "bytes": 99660,
+      "bytes_with_texture": 105530,
       "draw_calls": 6,
       "materials": [
         "cf_glass_green",

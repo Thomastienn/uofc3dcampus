@@ -6,7 +6,7 @@ Heights [lidar] NRCan HRDEM 2020: roof canopy top 33.1 m, rooftop boxes 36.7 m a
 datum (z = 0 here); the old build had 35.1 / 39.6 (guessed too high). Storey 3.94 m, G1 4.8 m [inferred].
 Entrance: OSM node, entrance=main, door=hinged, wheelchair=yes, level 0, at x -13.6 y 5.7 (bend
 between the two W segments; node id not looked up, offline). Position [seen: OSM]; look [inferred]
-(no eye-level ref): recessed glazed double door under the colonnade, small canopy, opener post.
+(no eye-level ref; uc_hero [seen] shows only colonnade/canopy): recessed glazed double door under the colonnade, small canopy, opener post.
 Footprint: OSM ring minus the east link stub (the stub is half of the one-storey HRIC link).
 Roof boxes: slab frame s along the E face (NNE), origin mid S end, read from the Esri aerial [sat].
 Marks: [lidar] [seen] [sat] [plan] [inferred], details in refpack/REFS.md.
@@ -128,7 +128,7 @@ def upper(K, w, f, s_acc, floors):
         n = max(1, round((r1 - r0) / 8.4))
         for i in range(n + 1):
             u = r0 + 0.4 + (r1 - r0 - 0.8) * i / n
-            w.box(K, "md", WHITE, u - 0.3, u + 0.3, z1 + 0.02, z2 - 0.02, -0.6, 0.0)
+            ak.cylinder(K, w.p(u, -0.5, 0)[:2], 0.28, z1 + 0.02, z2 - 0.02, WHITE, n=8, tag="md")   # round [seen uc_hero]
     for z in floors[1:-1]:                                       # light cap at every floor line [seen]
         w.box(K, "md", "cf_metal_silver", 0, w.L, z - 0.15, z + 0.3, 0.0, 0.05)
 
@@ -150,7 +150,7 @@ def build():
     s_acc = 0.0
     for i, (w, v) in enumerate(zip(ak.walls(fp), ak.walls(inner))):
         f = face_of(w)
-        # G1: glazing behind a colonnade of white columns [seen W, S; inferred N, E]
+        # G1: glazing behind a colonnade of round white columns [seen uc_hero W, S; inferred N, E]
         if i == ENT_WALL:
             ak.curtain(K, v, 0, G1, GLASS, MUL, 0, ENT[0], mullion=2.0)
             ak.curtain(K, v, 0, G1, GLASS, MUL, ENT[1], v.L, mullion=2.0)
@@ -162,7 +162,7 @@ def build():
             n = max(1, round((w.L - 1.0) / 8.4))
             for k in range(n + 1):
                 u = 0.5 + (w.L - 1.0) * k / n
-                w.box(K, "md", WHITE, u - 0.3, u + 0.3, 0.0, G1 - 0.1, -0.8, -0.2)
+                ak.cylinder(K, w.p(u, -0.5, 0)[:2], 0.28, 0.0, G1 - 0.1, WHITE, n=8, tag="md")   # round [seen uc_hero]
         K.face("md", WHITE, [(*w.p(0, 0, 0)[:2], G1), (*w.p(w.L, 0, 0)[:2], G1),
                              (*v.p(v.L, 0, 0)[:2], G1), (*v.p(0, 0, 0)[:2], G1)], (0, 0, -1))
         upper(K, w, f, s_acc, floors)
