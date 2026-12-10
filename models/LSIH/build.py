@@ -22,7 +22,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no free-licence photo exists (refs/SOURCES.md)
-CAMERAS = {}
+CAMERAS = {}  # filled below once the entrance wall exists
 # Street View panos (Jul 2026, view-only): x, y from the pano lat/lon; z = LiDAR ground - 1.0 + 2.5.
 VIEWS = {
     "sv_ne_z": ak.sv_cam(72.6, 69.3, 1.2, 232, 3, 30, (1880, 785)),
@@ -72,7 +72,10 @@ PIECES = {
     "dock": (DOCK, 3.0, 3.3, "blank", GRAVEL),
 }
 # N wing faces with the two-storey colonnade: start vertices of those edges [seen sv_ne_z]
+MAIN_WALL, ENT_Z = (7.5, 34.8), 0.0     # NE face of the N wing, floor 01
 COLONNADE = {(-0.6, 24.1), (0.6, 27.6), (4.4, 26.2), (7.5, 34.8), (1.0, 44.2), (-8.6, 40.7)}
+_w = ak.Wall(MAIN_WALL, (1.0, 44.2))
+CAMERAS["ent_ne"] = ((_w.p(5.7 + 2, 11, 1.7), _w.p(5.7, 0, 1.6), 24.0), (1024, 640))
 UPF = json.load(open(os.path.join(HERE, "refpack", "plans", "upper_rings.json")))
 
 
@@ -126,16 +129,27 @@ def parapet_run(K, ring, w, u0, u1, deck, top):
 
 
 def colonnade(K, w, u0, u1, z0, top):
-    """N wing: glass recessed 1.2 m behind brick piers, dark floor band, brick fascia [seen sv_ne_z]."""
+    """N wing: glass recessed 1.2 m behind brick piers, dark floor band, brick fascia [seen sv_ne_z].
+    Main entrance (Shell Atrium doors, no OSM entrance node near): middle bay of the NE face, pair of
+    glass doors with dark transom, position [inferred from the colonnade; UCalgary names the atrium
+    the main entrance], look [inferred]."""
     R, ZF, PW = 1.2, 7.0, 1.0
     g = ak.Wall(w.p(0, -R, 0)[:2], w.p(w.L, -R, 0)[:2])
-    ak.curtain(K, g, z0, ZF, GLASS, FRAME, u0 + PW / 2, u1 - PW / 2, mullion=1.6,
-               transoms=[2.8], spandrels=[(3.9, 5.1)])
+    n = max(1, round((u1 - u0 - PW) / 3.8))
+    pier = [u0 + PW / 2 + k * (u1 - u0 - PW) / n for k in range(n + 1)]
+    hole = None
+    if w.a == MAIN_WALL:                               # Shell Atrium doors fill the middle bay [inferred]
+        hole = (pier[1] + PW / 2, pier[2] - PW / 2)
+        ak.entrance(K, g, *hole, z=ENT_Z, doors=2, head=2.4, top=3.9, recess=0.3, glass=GLASS, frame=FRAME,
+                    wall=FRAME, stone=BRICK, transom=(0.7, 0.7, 0.7), opener=(hole[1] - 0.25, 0.9))
+    runs = [(u0 + PW / 2, u1 - PW / 2)] if not hole else [(u0 + PW / 2, hole[0]), (hole[1], u1 - PW / 2)]
+    for a, b in runs:
+        ak.curtain(K, g, z0, ZF, GLASS, FRAME, a, b, mullion=1.6, transoms=[2.8], spandrels=[(3.9, 5.1)])
+    if hole:
+        ak.curtain(K, g, 3.9, ZF, GLASS, FRAME, *hole, mullion=1.6, spandrels=[(3.9, 5.1)])
     w.quad(K, "lo", BRICK, u0, u1, ZF, top)
     K.face("lo", BRICK, [w.p(u0, -R, ZF), w.p(u1, -R, ZF), w.p(u1, 0, ZF), w.p(u0, 0, ZF)], (0, 0, -1))
-    n = max(1, round((u1 - u0 - PW) / 3.8))
-    for k in range(n + 1):
-        uc = u0 + PW / 2 + k * (u1 - u0 - PW) / n
+    for uc in pier:
         w.box(K, "lo", BRICK, uc - PW / 2, uc + PW / 2, z0, ZF, -R, 0.0)
     ak.railing(K, [w.p(u0, -0.25, 0)[:2], w.p(u1, -0.25, 0)[:2]], top, FRAME)
 

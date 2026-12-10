@@ -75,4 +75,10 @@ sv_ne_z uses the URL vfov 30 and lines up within a few px (N wing piers, stacks,
 - Bar NE face: the pano shows ~1 m more brick between the top ribbon and the coping than the
   model. The E face matches, so all faces keep one ribbon level.
 - Bar E face: the 1.5 m jog at (41.5, -11.4) splits the ribbon in two; the pano reads it as one run.
-- Entrance doors, signage and the flag pole are not modelled.
+- Signage and the flag pole are not modelled.
+
+## Entrances
+
+- Main (Shell Atrium) [inferred]: middle bay of the N wing NE colonnade, double glass doors with dark
+  transom, 0.3 m recess, push-button post. No OSM entrance node within 30 m; UCalgary news names the
+  atrium as the main entrance but no photo shows the door. Other entrances: none known.
