@@ -10,21 +10,26 @@ import type { Credit } from "./amenities.ts";
 export interface LotKind { id: string; label: string; detail: string; public: "always" | "later" | "no"; rate: string | null }
 /** name: the university's ("Lot 10", "NOR"); label: what a code stands for ("North Oval"). stalls: OSM's count, or an
  *  estimate from the lot's area (basis). seen: the cars counted on the aerial photo of data/parking_seen.json; null when not counted.
- *  photos: cars counted on each year's photo (Parking.photos); summer: their median over summer weekdays since COVID, null without one.
+ *  photos: cars counted on each year's photo (Parking.photos); expect: the share of stalls likely taken at midday on each kind of day,
+ *  from all those photos (a guess; exams has no photo), null without a class-day photo.
  *  attrs: its row of the university's map layer, whose DETAILS may say a kind the pages do not. */
 export interface Lot {
   name: string; label: string | null; x: number; z: number; kinds: LotKind[];
   stalls: { n: number; basis: "osm" | "estimate"; accessible?: number } | null; seen?: { cars: number } | null;
-  photos?: Record<string, number>; summer?: { cars: number; years: string[] } | null;
+  photos?: Record<string, number>; expect?: Partial<Record<DayKind, number>> | null;
   attrs: { DETAILS?: string | null } | null; osm: { id?: string; tags: { name?: string } }[];
 }
 /** One year's aerial photo. day: the day it was flown over campus, null when not known (guess then says which it likely was in why).
  *  when: the kind of day; only "term" is during classes. */
 export interface Photo { year: string; day: string | null; when: "term" | "summer" | "weekend" | "holiday" | "closed"; why: string; guess: boolean }
+/** A kind of day the parking was seen on: a weekday of fall or winter classes, one of their exams or block week, of spring or summer term, or a weekend or holiday. */
+export type DayKind = "term" | "exams" | "summer" | "off";
+/** A term and its undergraduate classes, first and last day ("2026-09-01"). */
+export interface Term { name: string; start: string; end: string; classes: [string, string] }
 /** checked: the day the pages were read; publicAfter: the hour "later" lots open to everyone on a weekday. */
 export interface Parking {
   formatVersion: 1; checked: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
-  publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[];
+  publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[]; terms?: Term[];
 }
 
 export const lotName = (l: Lot) => (l.label ? `${l.label} (${l.name})` : l.name);
@@ -53,6 +58,16 @@ export function fullness(l: Lot, cars = l.seen?.cars): { share: number; say: str
   const share = Math.min(1, cars / l.stalls.n);
   const say = share >= 0.9 ? "Full" : share >= 0.7 ? "Mostly full" : share >= 0.4 ? "Some room" : "Plenty of room";
   return { share, say };
+}
+
+/** The kind of day `date` ("2026-12-10", week day `day`, 0 Sunday) is on campus; null past the terms known. Between terms
+ *  (the winter closure) counts as off. shortcut: holidays and reading weeks count as their week day; a holiday list would fix that */
+export function dayKind(terms: Term[], date: string, day: number): DayKind | null {
+  if (!terms.length || date > terms[terms.length - 1].end) return null;
+  const t = terms.find((t) => t.start <= date && date <= t.end);
+  if (day % 6 === 0 || !t) return "off";
+  if (/^(Spring|Summer)/.test(t.name)) return "summer";
+  return t.classes[0] <= date && date <= t.classes[1] ? "term" : "exams";
 }
 
 /** OSM names a lot "University of Calgary Lot 09"; the baked markers drop the university (map/ground/osmGround.ts). */

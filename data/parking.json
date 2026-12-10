@@ -46,6 +46,11 @@
    "what": "Days the photos were flown over campus",
    "source": "Esri World Imagery Wayback",
    "url": "https://livingatlas.arcgis.com/wayback/"
+  },
+  {
+   "what": "Term and class dates",
+   "source": "University of Calgary academic calendar (Coursedog)",
+   "url": "https://calendar.ucalgary.ca/"
   }
  ],
  "publicAfter": 15.5,
@@ -294,6 +299,215 @@
    "guess": false
   }
  ],
+ "terms": [
+  {
+   "name": "Winter 2025",
+   "start": "2025-01-06",
+   "end": "2025-04-30",
+   "classes": [
+    "2025-01-13",
+    "2025-04-11"
+   ]
+  },
+  {
+   "name": "Spring 2025",
+   "start": "2025-05-01",
+   "end": "2025-06-29",
+   "classes": [
+    "2025-05-05",
+    "2025-06-16"
+   ]
+  },
+  {
+   "name": "Summer 2025",
+   "start": "2025-06-30",
+   "end": "2025-08-24",
+   "classes": [
+    "2025-06-30",
+    "2025-08-12"
+   ]
+  },
+  {
+   "name": "Fall 2025",
+   "start": "2025-08-25",
+   "end": "2025-12-24",
+   "classes": [
+    "2025-09-02",
+    "2025-12-05"
+   ]
+  },
+  {
+   "name": "Winter 2026",
+   "start": "2026-01-05",
+   "end": "2026-04-30",
+   "classes": [
+    "2026-01-12",
+    "2026-04-14"
+   ]
+  },
+  {
+   "name": "Spring 2026",
+   "start": "2026-05-01",
+   "end": "2026-06-28",
+   "classes": [
+    "2026-05-04",
+    "2026-06-15"
+   ]
+  },
+  {
+   "name": "Summer 2026",
+   "start": "2026-06-29",
+   "end": "2026-08-23",
+   "classes": [
+    "2026-06-29",
+    "2026-08-12"
+   ]
+  },
+  {
+   "name": "Fall 2026",
+   "start": "2026-08-24",
+   "end": "2026-12-24",
+   "classes": [
+    "2026-09-01",
+    "2026-12-04"
+   ]
+  },
+  {
+   "name": "Winter 2027",
+   "start": "2027-01-04",
+   "end": "2027-04-30",
+   "classes": [
+    "2027-01-11",
+    "2027-04-13"
+   ]
+  },
+  {
+   "name": "Spring 2027",
+   "start": "2027-05-01",
+   "end": "2027-06-27",
+   "classes": [
+    "2027-05-03",
+    "2027-06-15"
+   ]
+  },
+  {
+   "name": "Summer 2027",
+   "start": "2027-06-28",
+   "end": "2027-08-22",
+   "classes": [
+    "2027-06-28",
+    "2027-08-11"
+   ]
+  },
+  {
+   "name": "Fall 2027",
+   "start": "2027-08-23",
+   "end": "2027-12-24",
+   "classes": [
+    "2027-09-01",
+    "2027-12-07"
+   ]
+  },
+  {
+   "name": "Winter 2028",
+   "start": "2028-01-04",
+   "end": "2028-04-30",
+   "classes": [
+    "2028-01-10",
+    "2028-04-07"
+   ]
+  },
+  {
+   "name": "Spring 2028",
+   "start": "2028-05-01",
+   "end": "2028-06-25",
+   "classes": [
+    "2028-05-03",
+    "2028-06-15"
+   ]
+  },
+  {
+   "name": "Summer 2028",
+   "start": "2028-06-26",
+   "end": "2028-08-27",
+   "classes": [
+    "2028-06-26",
+    "2028-08-09"
+   ]
+  },
+  {
+   "name": "Fall 2028",
+   "start": "2028-08-28",
+   "end": "2028-12-24",
+   "classes": [
+    "2028-09-05",
+    "2028-12-06"
+   ]
+  },
+  {
+   "name": "Winter 2029",
+   "start": "2029-01-02",
+   "end": "2029-04-29",
+   "classes": [
+    "2029-01-08",
+    "2029-04-11"
+   ]
+  },
+  {
+   "name": "Spring 2029",
+   "start": "2029-04-30",
+   "end": "2029-06-24",
+   "classes": [
+    "2029-05-02",
+    "2029-06-14"
+   ]
+  },
+  {
+   "name": "Summer 2029",
+   "start": "2029-06-25",
+   "end": "2029-08-26",
+   "classes": [
+    "2029-06-25",
+    "2029-08-08"
+   ]
+  },
+  {
+   "name": "Fall 2029",
+   "start": "2029-08-27",
+   "end": "2029-12-24",
+   "classes": [
+    "2029-09-04",
+    "2029-12-05"
+   ]
+  },
+  {
+   "name": "Winter 2030",
+   "start": "2030-01-02",
+   "end": "2030-04-30",
+   "classes": [
+    "2030-01-09",
+    "2030-04-09"
+   ]
+  },
+  {
+   "name": "Spring 2030",
+   "start": "2030-05-01",
+   "end": "2030-06-30",
+   "classes": [
+    "2030-05-06",
+    "2030-06-17"
+   ]
+  },
+  {
+   "name": "Summer 2030",
+   "start": "2030-07-02",
+   "end": "2030-08-25",
+   "classes": [
+    "2030-07-02",
+    "2030-08-14"
+   ]
+  }
+ ],
  "lots": [
   {
    "name": "AUR",
@@ -315,7 +529,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 29,
     "NAME": "AUR",
@@ -365,7 +579,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 9,
     "NAME": "Arts Parkade",
@@ -404,7 +618,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 70,
     "NAME": "CDC Parkade",
@@ -425,7 +639,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 69,
     "NAME": "COR",
@@ -454,7 +668,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 30,
     "NAME": "KAN",
@@ -510,13 +724,11 @@
     "2025": 0,
     "2026": 123
    },
-   "summer": {
-    "cars": 33,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.24,
+    "off": 0.11,
+    "term": 0.67,
+    "exams": 0.46
    },
    "attrs": {
     "OBJECTID": 10,
@@ -594,13 +806,11 @@
     "2025": 4,
     "2026": 135
    },
-   "summer": {
-    "cars": 28,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.25,
+    "off": 0.03,
+    "term": 0.56,
+    "exams": 0.41
    },
    "attrs": {
     "OBJECTID": 25,
@@ -670,13 +880,11 @@
     "2025": 5,
     "2026": 14
    },
-   "summer": {
-    "cars": 7,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.13,
+    "off": 0.16,
+    "term": 0.21,
+    "exams": 0.17
    },
    "attrs": {
     "OBJECTID": 13,
@@ -711,7 +919,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 26,
     "NAME": "Lot 3A",
@@ -767,13 +975,11 @@
     "2025": 2,
     "2026": 12
    },
-   "summer": {
-    "cars": 1,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.37,
+    "summer": 0.1,
+    "off": 0.05,
+    "exams": 0.23
    },
    "attrs": null,
    "osm": [
@@ -838,13 +1044,11 @@
     "2025": 0,
     "2026": 3
    },
-   "summer": {
-    "cars": 2,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.08,
+    "off": 0.1,
+    "term": 0.09,
+    "exams": 0.08
    },
    "attrs": {
     "OBJECTID": 59,
@@ -914,13 +1118,11 @@
     "2025": 1,
     "2026": 23
    },
-   "summer": {
-    "cars": 3,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.13,
+    "off": 0.07,
+    "term": 0.19,
+    "exams": 0.16
    },
    "attrs": {
     "OBJECTID": 7,
@@ -997,13 +1199,11 @@
     "2025": 19,
     "2026": 683
    },
-   "summer": {
-    "cars": 44,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.09,
+    "off": 0.04,
+    "term": 0.59,
+    "exams": 0.34
    },
    "attrs": {
     "OBJECTID": 1,
@@ -1078,13 +1278,11 @@
     "2025": 7,
     "2026": 530
    },
-   "summer": {
-    "cars": 112,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.24,
+    "off": 0.04,
+    "term": 0.49,
+    "exams": 0.36
    },
    "attrs": {
     "OBJECTID": 2,
@@ -1161,13 +1359,11 @@
     "2025": 13,
     "2026": 235
    },
-   "summer": {
-    "cars": 112,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.41,
+    "off": 0.02,
+    "term": 0.52,
+    "exams": 0.46
    },
    "attrs": {
     "OBJECTID": 3,
@@ -1237,13 +1433,11 @@
     "2025": 1,
     "2026": 12
    },
-   "summer": {
-    "cars": 9,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.17,
+    "off": 0.03,
+    "term": 0.18,
+    "exams": 0.17
    },
    "attrs": null,
    "osm": [
@@ -1325,13 +1519,11 @@
     "2025": 2,
     "2026": 6
    },
-   "summer": {
-    "cars": 6,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.17,
+    "summer": 0.15,
+    "off": 0.05,
+    "exams": 0.16
    },
    "attrs": {
     "OBJECTID": 19,
@@ -1408,13 +1600,11 @@
     "2025": 0,
     "2026": 24
    },
-   "summer": {
-    "cars": 9,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.31,
+    "off": 0.09,
+    "term": 0.42,
+    "exams": 0.36
    },
    "attrs": {
     "OBJECTID": 8,
@@ -1484,13 +1674,11 @@
     "2025": 1,
     "2026": 36
    },
-   "summer": {
-    "cars": 15,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.27,
+    "off": 0.02,
+    "term": 0.41,
+    "exams": 0.34
    },
    "attrs": {
     "OBJECTID": 20,
@@ -1522,7 +1710,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 67,
     "NAME": "Lot 17A",
@@ -1585,13 +1773,11 @@
     "2025": 0,
     "2026": 22
    },
-   "summer": {
-    "cars": 3,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.2,
+    "off": 0.0,
+    "term": 0.35,
+    "exams": 0.28
    },
    "attrs": {
     "OBJECTID": 68,
@@ -1658,13 +1844,11 @@
     "2025": 5,
     "2026": 21
    },
-   "summer": {
-    "cars": 11,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.1,
+    "off": 0.05,
+    "term": 0.14,
+    "exams": 0.12
    },
    "attrs": {
     "OBJECTID": 5,
@@ -1726,13 +1910,11 @@
     "2025": 1,
     "2026": 0
    },
-   "summer": {
-    "cars": 0,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.19,
+    "off": 0.14,
+    "term": 0.0,
+    "exams": 0.1
    },
    "attrs": {
     "OBJECTID": 63,
@@ -1822,13 +2004,11 @@
     "2025": 9,
     "2026": 194
    },
-   "summer": {
-    "cars": 71,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.35,
+    "off": 0.1,
+    "term": 0.37,
+    "exams": 0.36
    },
    "attrs": {
     "OBJECTID": 14,
@@ -1900,13 +2080,11 @@
     "2025": 1,
     "2026": 62
    },
-   "summer": {
-    "cars": 11,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.19,
+    "off": 0.01,
+    "term": 0.33,
+    "exams": 0.26
    },
    "attrs": {
     "OBJECTID": 4,
@@ -1976,13 +2154,11 @@
     "2025": 1,
     "2026": 7
    },
-   "summer": {
-    "cars": 0,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.16,
+    "off": 0.07,
+    "term": 0.35,
+    "exams": 0.26
    },
    "attrs": {
     "OBJECTID": 21,
@@ -2064,13 +2240,11 @@
     "2025": 1,
     "2026": 7
    },
-   "summer": {
-    "cars": 0,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.21,
+    "off": 0.05,
+    "summer": 0.06,
+    "exams": 0.14
    },
    "attrs": {
     "OBJECTID": 64,
@@ -2146,13 +2320,11 @@
     "2025": 1,
     "2026": 39
    },
-   "summer": {
-    "cars": 24,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.49,
+    "off": 0.05,
+    "term": 0.37,
+    "exams": 0.43
    },
    "attrs": {
     "OBJECTID": 15,
@@ -2231,13 +2403,11 @@
     "2025": 2,
     "2026": 66
    },
-   "summer": {
-    "cars": 38,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.45,
+    "off": 0.03,
+    "term": 0.4,
+    "exams": 0.43
    },
    "attrs": {
     "OBJECTID": 22,
@@ -2330,13 +2500,11 @@
     "2025": 0,
     "2026": 7
    },
-   "summer": {
-    "cars": 0,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.02,
+    "off": 0.0,
+    "term": 0.88,
+    "exams": 0.45
    },
    "attrs": {
     "OBJECTID": 24,
@@ -2409,13 +2577,11 @@
     "2025": 3,
     "2026": 749
    },
-   "summer": {
-    "cars": 153,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.25,
+    "off": 0.01,
+    "term": 0.65,
+    "exams": 0.45
    },
    "attrs": {
     "OBJECTID": 11,
@@ -2492,13 +2658,11 @@
     "2025": 7,
     "2026": 107
    },
-   "summer": {
-    "cars": 45,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.4,
+    "off": 0.07,
+    "term": 0.6,
+    "exams": 0.5
    },
    "attrs": {
     "OBJECTID": 23,
@@ -2576,13 +2740,11 @@
     "2025": 1,
     "2026": 117
    },
-   "summer": {
-    "cars": 67,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.5,
+    "off": 0.01,
+    "term": 0.43,
+    "exams": 0.46
    },
    "attrs": {
     "OBJECTID": 12,
@@ -2653,13 +2815,11 @@
     "2025": 4,
     "2026": 14
    },
-   "summer": {
-    "cars": 8,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.4,
+    "off": 0.1,
+    "term": 0.45,
+    "exams": 0.43
    },
    "attrs": {
     "OBJECTID": 58,
@@ -2721,13 +2881,11 @@
     "2025": 3,
     "2026": 10
    },
-   "summer": {
-    "cars": 3,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.27,
+    "off": 0.23,
+    "term": 0.51,
+    "exams": 0.39
    },
    "attrs": {
     "OBJECTID": 57,
@@ -2799,13 +2957,11 @@
     "2025": 3,
     "2026": 170
    },
-   "summer": {
-    "cars": 21,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.12,
+    "off": 0.23,
+    "term": 0.75,
+    "exams": 0.43
    },
    "attrs": null,
    "osm": [
@@ -2876,13 +3032,11 @@
     "2025": 9,
     "2026": 5
    },
-   "summer": {
-    "cars": 3,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.18,
+    "off": 0.33,
+    "term": 0.27,
+    "exams": 0.23
    },
    "attrs": {
     "OBJECTID": 31,
@@ -2954,13 +3108,11 @@
     "2025": 3,
     "2026": 22
    },
-   "summer": {
-    "cars": 4,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.42,
+    "off": 0.17,
+    "summer": 0.17,
+    "exams": 0.29
    },
    "attrs": {
     "OBJECTID": 32,
@@ -3022,13 +3174,11 @@
     "2025": 9,
     "2026": 10
    },
-   "summer": {
-    "cars": 6,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.22,
+    "summer": 0.19,
+    "off": 0.22,
+    "exams": 0.21
    },
    "attrs": {
     "OBJECTID": 56,
@@ -3111,13 +3261,11 @@
     "2025": 35,
     "2026": 158
    },
-   "summer": {
-    "cars": 76,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.4,
+    "off": 0.1,
+    "term": 0.48,
+    "exams": 0.44
    },
    "attrs": {
     "OBJECTID": 33,
@@ -3187,13 +3335,11 @@
     "2025": 1,
     "2026": 44
    },
-   "summer": {
-    "cars": 26,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.37,
+    "off": 0.02,
+    "term": 0.39,
+    "exams": 0.38
    },
    "attrs": {
     "OBJECTID": 35,
@@ -3255,13 +3401,11 @@
     "2025": 1,
     "2026": 3
    },
-   "summer": {
-    "cars": 3,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.04,
+    "off": 0.04,
+    "term": 0.05,
+    "exams": 0.04
    },
    "attrs": {
     "OBJECTID": 36,
@@ -3330,13 +3474,11 @@
     "2025": 7,
     "2026": 16
    },
-   "summer": {
-    "cars": 16,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.24,
+    "off": 0.1,
+    "term": 0.25,
+    "exams": 0.24
    },
    "attrs": {
     "OBJECTID": 34,
@@ -3370,7 +3512,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 65,
     "NAME": "Lot 57",
@@ -3391,7 +3533,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 66,
     "NAME": "Lot 58",
@@ -3447,13 +3589,11 @@
     "2025": 5,
     "2026": 3
    },
-   "summer": {
-    "cars": 7,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.12,
+    "off": 0.09,
+    "term": 0.08,
+    "exams": 0.1
    },
    "attrs": null,
    "osm": [
@@ -3518,13 +3658,11 @@
     "2025": 0,
     "2026": 7
    },
-   "summer": {
-    "cars": 1,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "term": 0.42,
+    "summer": 0.17,
+    "off": 0.0,
+    "exams": 0.29
    },
    "attrs": {
     "OBJECTID": 61,
@@ -3599,13 +3737,11 @@
     "2025": 1,
     "2026": 39
    },
-   "summer": {
-    "cars": 11,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.31,
+    "off": 0.02,
+    "term": 0.5,
+    "exams": 0.41
    },
    "attrs": {
     "OBJECTID": 17,
@@ -3675,13 +3811,11 @@
     "2025": 1,
     "2026": 3
    },
-   "summer": {
-    "cars": 5,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "off": 0.05,
+    "term": 0.07,
+    "summer": 0.13,
+    "exams": 0.1
    },
    "attrs": {
     "OBJECTID": 16,
@@ -3765,13 +3899,11 @@
     "2025": 3,
     "2026": 17
    },
-   "summer": {
-    "cars": 5,
-    "years": [
-     "2022",
-     "2023",
-     "2024"
-    ]
+   "expect": {
+    "summer": 0.2,
+    "off": 0.17,
+    "term": 0.57,
+    "exams": 0.39
    },
    "attrs": {
     "OBJECTID": 62,
@@ -3826,7 +3958,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 6,
     "NAME": "MSC Parkade",
@@ -3869,7 +4001,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 60,
     "NAME": "NOR",
@@ -3898,7 +4030,7 @@
    "stalls": null,
    "seen": null,
    "photos": {},
-   "summer": null,
+   "expect": null,
    "attrs": {
     "OBJECTID": 27,
     "NAME": "RUN",
