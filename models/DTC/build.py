@@ -7,10 +7,10 @@ Footprint: OSM way/213878577 (ODbL), split into the plan's three parts (east zin
 glass wing, two-storey north part). Not geo-registered beyond OSM; z = 0 is the street-level floor.
 Heights [lidar] NRCan HRDEM 2020 (roofs), [seen] fitted street photo (storefront, fascia, floors).
 Entrances (OSM entrance nodes; ids unavailable offline, positions from data/osm_paths.json,
-look [inferred] unless noted):
+look [inferred] unless noted; Street View/Mapillary 2016-18 show only distant views, no door is visible):
   main  (9.6, -11.2)  entrance=main, door=hinged, wheelchair=limited, level 0: back wall of the
         8 Ave recess; two glass door pairs in the storefront. The glazed canopy over the recess is
-        [seen aerial].
+        [seen aerial] and [seen mly 2018-08-01] (sloped glass, thin dark frame).
   shop  (31.5, -8.5)  entrance=shop, 731 8 Street SW, door=hinged, access=customers, wheelchair=limited
   shop  (31.7, -2.8)  entrance=shop, 727 8 Street SW, door=hinged, wheelchair=limited
   Other shop nodes (709/705 8 St, y 34..47) lie north of the footprint: not modelled.
@@ -74,7 +74,12 @@ CAMERAS = {
     "ent_south": ((_m.p(11.5, 12.0, 1.7), _m.p(10.2, 0, 1.6), 24.0), (1024, 640)),
     "ent_east": ((_e.p(10.5, 11.0, 1.7), _e.p(10.5, 0, 1.6), 24.0), (1024, 640)),
 }
-VIEWS = {}
+SV_SE = (75.1, -9.9, 2.5)           # Street View photosphere "Century Gardens" (David Zip, Jun 2016), @51.0462315,-114.080774
+# headings 284 / 302 fitted so the building lines up; the URL says 245 / 270 (screenshot yaw differs from the URL h)
+VIEWS = {   # view-only: no Street View exists on 8 Ave, so the main recess is only checked from the far SE shot
+    "sv_east_se": ak.sv_cam(*SV_SE, 284, 0, 60, (1280, 577)),
+    "sv_east_far": ak.sv_cam(*SV_SE, 302, 0, 80, (1280, 577)),
+}
 
 
 def shared(W, ring):
@@ -140,8 +145,11 @@ def street_east(K, w):
     for i in range(1, 11):                      # mullions of the sloped glazing
         u = flat * i / 11
         w.box(K, "md", MUL, u - 0.06, u + 0.06, BAND + 0.05, F3 - 0.05, 0, 0.1)
-    us = [1.5 + i * (end - 3.0) / 12 for i in range(13)]
-    zinc(K, w, F3, E_TOP, windows(us, ROWS))
+    # 17 per row, near-square 1.3 x 1.5 [seen sv 2016-06 east + SE shots: ~17 counted, windows wider than tall]
+    us = [1.5 + i * (end - 3.0) / 16 for i in range(17)]
+    zinc(K, w, F3, E_TOP, windows(us, ROWS, 1.3, 1.5))
+    # flat mid-grey canopy by the SE corner over the corner shopfront [seen sv 2016-06 SE shot], width approx
+    w.box(K, "md", GREY, 0.0, 6.0, SHOP, SHOP + 0.2, 0, 1.6)
     for u in us:                                # second-floor row where the zinc comes down
         if u > 28.9:
             w.box(K, "md", DARK, u - 0.6, u + 0.6, 6.2, 7.8, 0.01, 0.06)
