@@ -4,43 +4,56 @@
     51.0766982,
     -114.1291299
   ],
-  "height_m": 18.0,
-  "triangles": 426,
-  "bytes": 11692,
-  "bytes_with_texture": 171824,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 19.1,
+  "triangles": 3576,
+  "bytes": 70276,
+  "bytes_with_texture": 138900,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_metal_white",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_gravel",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 2,
-  "osm": null,
   "lods": {
     "md": {
       "file": "CHC_md.glb",
-      "triangles": 426,
-      "bytes": 11700,
-      "bytes_with_texture": 171832,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 2162,
+      "bytes": 49168,
+      "bytes_with_texture": 117792,
+      "draw_calls": 8,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_metal_white",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_gravel",
+        "cf_rooftop_mech"
+      ]
     },
     "lo": {
       "file": "CHC_lo.glb",
-      "triangles": 426,
-      "bytes": 11700,
-      "bytes_with_texture": 171832,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 432,
+      "bytes": 14184,
+      "bytes_with_texture": 66642,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_roof_gravel"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 2,
+  "osm": null,
+  "name": "Craigie Hall Block C",
   "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
   "footprint": "UCalgary plan outlines CHC F01-F03 placed by data/layout.json",
   "notes": "Block C only; SW wall 5 cm short of CHD. MFH owns the level-02 pedway."

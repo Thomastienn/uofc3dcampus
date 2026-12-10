@@ -35,16 +35,39 @@ Photos and URLs: `refs/SOURCES.md`. Plan plots: `plans/*.png`, `plans/outlines.j
 
 ## Heights
 
-- 3 storeys above grade on the SE face [seen ref1, hero, heritage]. Coping 13.4 m from the
-  ref1 camera fit (10 points, rms 1.4 px, camera height 1.6 m): Z 0 / 4.35 / 8.7 / 13.0,
-  coping band 0.4 m [seen].
-- White penthouse over the SW half, about one tall storey (5.0 m), 1.2 m behind the SE face,
-  along 0.6-16 m from the S corner, 6 m deep, louvre on its SE face, guard rail in front
-  (rail not modelled) [seen ref1, hero; position from ref1 fit and Esri].
-- Theatre wing roof 4.35 m, coping 4.95 m [lidar: DSM peak 1113.0 m asl over 317 m2; CHC z 0 = 1108.7 m].
+- Original build (old modelkit script, in git history): Z 0 / 4.35 / 8.7 / 13.0, coping band 0.4 m
+  (13.4 m from the ref1 camera fit: 10 points, rms 1.4 px, camera height 1.6 m), penthouse 5.0 m,
+  wing roof 4.35 + 0.6 parapet (z 0 taken as 1108.7 m asl there) [seen/fit].
+- Remodel [lidar] (NRCan HRDEM 2020, `lidar_heights.py CHC`, datum 1107.93 m asl = SE grade +0.0):
+  roof levels 13.9 m (228 m2, main roof incl. coping), 8.7 m (73 m2, NW F02 strip), 5.1 m (317 m2,
+  wing), 19.1 m (48 m2, penthouse); 30.9 m = CHD tower. Ground by side: N +0.1, NE +0.7, E +0.5,
+  SE 0.0, S +0.3, SW +0.9, W +0.6, NW +0.5. Model: main roof 13.5 + 0.4 coping = 13.9, strip
+  roof 8.8 (parapet to 9.2; lidar 8.7 is within 0.5 m), wing roof 4.5 + 0.6 = 5.1, penthouse
+  top 19.1. Storey split 4.4 / 4.4 / 4.7 to the roof [inferred; 3 storeys seen].
+  Lidar is 0.5 m above the old photo fit (13.4): lidar used.
+- White penthouse over the SW half, 5.6 m tall, 1.2 m behind the SE face, along 0.6-16 m from the
+  S corner, 6 m deep, louvre on its SE face, guard rail in front [seen ref1, hero; position from
+  ref1 fit and Esri].
 - B1 not exposed on the SE face [seen]. Ground of the complex falls 1.9 m (City data); B1 may be
-  partly exposed on the NE or NW sides [inferred, not modelled].
+  partly exposed on the NE or NW sides [inferred, not modelled]. NE grade is +0.7 m [lidar]; the
+  model keeps z 0 everywhere, so the E entrance has a 2-step landing [inferred].
 - City 3D struct 1557113 covers the whole complex (rooftop = CHD tower), so it gives no CHC height.
+
+## Entrances
+
+No OSM ring for the block, so osm_doors.py cannot run; positions from data/osm_paths.json computed
+against this model's walls. Node ids unavailable (Overpass blocked).
+
+| Door | OSM position (x, y), tags | Model | Status |
+|---|---|---|---|
+| Main, glazed "Craigie Hall" entrance, E corner recess wall (21.55,-4.49)-(25.67,-2.29), u 2.1 of 4.67 | (23.1, -3.0) entrance=yes, door=hinged, level 0 | 2 leaves of 1.0 m, 3.3 m bay recessed 0.6 m, sidelights and transom, flat canopy 1.8 m out with fascia, 2-step landing, opener post, 2 storeys of windows above | position [OSM; seen in the heritage photo]; recess, canopy, steps, leaves [inferred] |
+| Wing NE wall, u 4.7 | (13.1, 14.4) hinged, level 0 | 1 solid leaf, 0.15 m recess | [OSM]; look [inferred] |
+| Wing E facet (16.48,12.8)-(17.31,11.35) | (15.7, 13.9) door=double, level 1 | 1 leaf in the 1.7 m facet (a double did not fit) | [OSM] snapped 1.3 m; [inferred] |
+| not modelled | (-11.4,-22.8), (-18.9,-9.3) | on the CHD side of the party wall | CHD |
+
+Eye-level refs: only the view-only heritage photo (June 2025) shows the entrance; it was not
+available in this worktree, so no entrance cmp against a photo exists. Cameras `ent_ne`,
+`ent_wing1`, `ent_wing2`; before/after `renders/cmp_ent_main_before_after.jpg`.
 
 ## Faces
 
@@ -57,9 +80,18 @@ Photos and URLs: `refs/SOURCES.md`. Plan plots: `plans/*.png`, `plans/outlines.j
 | SW (party wall with CHD) | plain precast | [inferred] |
 | Roofs | gravel, white penthouse with membrane top | [seen Esri] |
 
-## Tiles
+## Materials (archkit library; was the old trim sheet)
 
-`precast_punched_25` tinted beige (window bays and other faces), `cream` swatch tinted for the
-piers and caps, `cream_precast` for plain walls and the penthouse, `louvre_mech`, `storefront`,
-`roof_gravel`, `roof_membrane`. No tile was missing; no pier/aggregate texture, so piers are a
-tinted swatch.
+`cf_precast_cream` tinted beige (0.80, 0.77, 0.72) for walls, a darker tint for the piers [colour
+inferred from ref1, hero], `cf_glass_blue` windows, `cf_glass_clear` + `cf_mullion_silver` entrance
+storefront, `cf_concrete_grey` coping, sills, canopy, landing, `cf_roof_gravel` roofs,
+`cf_metal_white` penthouse, `cf_rooftop_mech` louvre, guard rail, wing doors and 3 rooftop units on
+the wing roof (Esri shows HVAC there; count and place [inferred]). Lo merges grey, silver, clear,
+mech onto cream, glass_blue, gravel; metal_white onto cream. No aggregate texture: piers are
+tinted precast.
+
+## Known gaps
+
+No photo of the wing, NE or SW faces: windowless wing walls and 1.2 x 2.3 m windows on the same
+3.05 m rhythm elsewhere are [inferred]. No view-only photo was available in this pass
+(refs/view_only/ absent in worktrees): refs/SOURCES.md lists them for retrieval.
