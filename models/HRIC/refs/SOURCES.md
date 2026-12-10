@@ -20,3 +20,6 @@ View only (`view_only/`, gitignored, not committed):
 
 Footprint: OpenStreetMap way/487856208 (Health Research Innovation Centre), ODbL, (c) OpenStreetMap contributors.
 Plans: `data/HRIC.json` UCalgary wayfinding plans, (c) University of Calgary. Only the derived plots in `../refpack/plans/` are committed.
+
+Heights: NRCan HRDEM 1 m LiDAR DSM/DTM (2020), via models/_tools/lidar_heights.py HRIC; raster outputs stay gitignored in view_only/.
+View-only hero re-fetched for the remodel from the UCalgary page above (1024 px, view_only/vo_ucalgary_hero.jpg). Other view-only files listed above were not present in this worktree.

@@ -4,41 +4,55 @@
     51.0664767,
     -114.1352416
   ],
-  "height_m": 40.1,
-  "triangles": 733,
-  "bytes": 18580,
-  "bytes_with_texture": 178712,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 41.5,
+  "triangles": 12237,
+  "bytes": 174888,
+  "bytes_with_texture": 221426,
+  "draw_calls": 8,
+  "materials": [
+    "cf_glass_blue",
+    "cf_glass_clear",
+    "cf_glass_green",
+    "cf_glass_spandrel",
+    "cf_metal_silver",
+    "cf_mullion_silver",
+    "cf_roof_gravel",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 3,
-  "osm": "way/487856208",
   "lods": {
     "md": {
       "file": "HRIC_md.glb",
-      "triangles": 733,
-      "bytes": 18588,
-      "bytes_with_texture": 178720,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 11345,
+      "bytes": 158616,
+      "bytes_with_texture": 202514,
+      "draw_calls": 7,
+      "materials": [
+        "cf_glass_blue",
+        "cf_glass_clear",
+        "cf_glass_green",
+        "cf_glass_spandrel",
+        "cf_metal_silver",
+        "cf_mullion_silver",
+        "cf_roof_gravel"
+      ]
     },
     "lo": {
       "file": "HRIC_lo.glb",
-      "triangles": 733,
-      "bytes": 18588,
-      "bytes_with_texture": 178720,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1653,
+      "bytes": 32316,
+      "bytes_with_texture": 76214,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_roof_gravel"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 3,
+  "osm": "way/487856208",
+  "name": "Health Research Innovation Centre",
+  "storeys": "G1 + 9 bands (G1A..04A)",
+  "notes": "Foothills campus; slab frame 63.7 deg from east; door positions inferred (no OSM entrance nodes)"
 }
