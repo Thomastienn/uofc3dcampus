@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archgeo  # noqa: E402
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
@@ -22,14 +23,19 @@ O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 3                         # committable reference photos in refs/
 CAMERAS = {
     # before/after of the main entrance: same camera as the old modelkit render (renders/ent_old.jpg)
-    "ent_W": (((-37.4, -3.0, 1.7), (-27.35, -1.2, 1.6), 24.0), (1024, 640)),
+    "ent_W": (((-40.0, -2.0, -0.8), (-28.3, -2.5, 1.2), 24.0), (1024, 640)),   # run with MK_GROUND=-2.5
     "ent_E": (((44.0, 5.0, -1.6), (44.4, 13.7, -2.2), 24.0), (1024, 640)),   # run with MK_GROUND=-3.3
     # KartaView (CC BY-SA 4.0) from the S lot at B1 level, hand-set cameras (run with MK_GROUND=-4.5):
     # ref2 eye 1.7 m over the DTM (-3.5) at (-39, -96); ref3 from GPS (-40, -128), 32 mm, pitched up 13 deg
     "ref2_kv_s": (((-39.0, -96.0, -1.8), (-18.0, -50.0, 3.9), 26.0), (768, 576)),
     "ref3_kv_ssw": (((-40.0, -128.0, -2.3), (-28.3, -48.9, 16.8), 32.0), (768, 576)),
 }
-VIEWS = {}
+# Google Street View, view-only (refs/view_only/sv_gpu_W_*.jpg, May 2023): the pano URL point is ~2 m off, so the
+# camera is solved from the glass wing's corner and the portal [x -43.3, y -1.6, eye -0.3 over the plaza at -2.5]
+VIEWS = {
+    "sv_W": ak.sv_cam(-43.3, -1.6, -0.3, 90, 0, 80, (1463, 674)),
+    "sv_W30": ak.sv_cam(-43.3, -1.6, -0.3, 90, 5, 30, (1463, 674)),
+}
 LO_MERGE = {"cf_mullion_silver": "cf_glass_blue", "cf_glass_clear": "cf_glass_blue", "cf_concrete_grey": "cf_metal_white",
             "cf_roof_grey": "cf_metal_white", "cf_rooftop_mech": "cf_metal_white", "cf_ribbed_silver": "cf_metal_white"}
 
@@ -131,31 +137,22 @@ def build():
             ak.punched(K, w, ZB, ze, PANEL, wins, GLASS, depth=0.2, frame=MUL, sill=CONC)
     ak.parapet(K, eb, ZE, PAR, PANEL, WHITE, ROOF, t=0.3)
 
-    # ---- glazed west strip (WS): curtain on every outer face [seen ref2/ref3, kv 201/203]
+    # ---- glazed west strip (WS): curtain on every outer face [seen ref2/ref3, kv 201/203, sv 2023-05]
     zc = Z_WS - 0.4
-    trans = [ZB + 1.6 * k for k in range(1, 12)]
+    # glass wing [seen sv 2023-05]: thin bars every ~1.17 m, ~1.4 m mullions, thick white band at each floor line
+    trans = [ZB + 1.125 * k for k in (1, 2, 3)] + [i * S + 1.175 * k for i in range(3) for k in (1, 2, 3)]
     for w in ak.walls(ws):
         if not outer(w):
             continue
         w.quad(K, "lo", CONC, 0, w.L, ZG, ZB)
         w.quad(K, "lo", RIB, 0, w.L, zc, Z_WS)
-        if w.L > 15 and abs(w.t[0]) < 0.1:                       # neck W face: main entrance [OSM node, W face]
-            uc = u_of(w, (-27.35, 0.2))
-            hole = (uc - 1.6, uc + 1.6)
-            top = 3.6
-            with K.tinted(DARKG):
-                for a, b in ((0.0, hole[0]), (hole[1], w.L)):
-                    ak.curtain(K, w, ZB, zc, GLASS, MUL, u0=a, u1=b, mullion=1.5, transoms=trans)
-                ak.curtain(K, w, top, zc, GLASS, MUL, u0=hole[0], u1=hole[1], mullion=1.6,
-                           transoms=[z for z in trans if z > top])
-            w.quad(K, "lo", CONC, hole[0], hole[1], ZG, 0.05)
-            ak.entrance(K, w, *hole, z=0.05, doors=2, leaf=0.95, head=2.4, top=top, recess=0.4, glass=CLEAR,
-                        frame=MUL, wall=WHITE, stone=CONC,
-                        canopy=dict(out=1.8, z=4.2, fascia=0.3, u=(hole[0] - 0.2, hole[1] + 0.2), mat=WHITE),
-                        opener=(hole[1] + 0.4, 0.9))
+        if w.L > 15 and abs(w.a[0] + 27.35) < 0.5:               # neck W face: main entrance
+            neck(K, w, zc)
         else:
             with K.tinted(DARKG):
-                ak.curtain(K, w, ZB, zc, GLASS, MUL, mullion=1.5, transoms=trans)
+                ak.curtain(K, w, ZB, zc, GLASS, MUL, mullion=1.4, transoms=trans)
+            for z in (0.0, S, 2 * S):
+                ak.band(K, w, z - 0.14, z + 0.14, 0.06, WHITE)
     ak.parapet(K, ws, zc, 0.4, RIB, WHITE, ROOF, t=0.2)
 
     # ---- penthouse (P1): light panels, S end blue; flush with the wing face below
@@ -173,6 +170,42 @@ def build():
     for cx, cy, wd, d in ((-15.0, 25.0, 9.0, 4.5), (-7.5, 24.0, 4.0, 6.0)):
         ak.prism(K, mk.rect(cx, cy, wd, d), Z3, Z3 + 2.2, MECH, MECH, tag="md")
     return K
+
+
+def neck(K, w, zc):
+    """Main entrance, W face of the neck [seen sv 2023-05, refs/view_only/sv_gpu_W_*]: light grey panel wall, a 5-row
+    navy ribbon-window block above a white portal box (1 m proud) with a wide stair down to the plaza (-2.5) with
+    blue rails; door pair (white frames, 0.4 m transom, sidelights) in the left part of the opening. The OSM node
+    (-27.35, 0.2) is 2.7 m off: door centre solved from the glass wing's corner in the photo [seen]. No canopy,
+    no opener post (none seen). Engraved name and 1.5 m panel joints not modelled."""
+    uc = u_of(w, (-27.35, -2.5))
+    u0, u1, ub0, ub1, zb, D, top = uc - 1.9, uc + 1.9, uc - 3.2, uc + 5.1, 5.5, 1.0, 2.5
+    wins = [(uc - 1.8, uc + 5.3, 5.57 + 0.84 * i, 6.27 + 0.84 * i) for i in range(5)]
+    g = K.tint[GLASS]
+    K.tint[GLASS] = DARKG
+    ak.punched(K, w, ZB, zc, PANEL, wins, GLASS, depth=0.2, frame=MUL, sill=WHITE)
+    K.tint[GLASS] = g
+    w2 = archgeo.Wall(w.p(0, D, 0)[:2], w.p(w.L, D, 0)[:2])
+    for a, b, z0, z1 in ((ub0, u0, 0, zb), (u1, ub1, 0, zb), (u0, u1, top, zb)):
+        w2.quad(K, "lo", WHITE, a, b, z0, z1)
+    t = (*w.t, 0)
+    for u, f in ((ub0, tuple(-c for c in t)), (ub1, t)):
+        K.face("md", WHITE, [w.p(u, 0, 0), w.p(u, D, 0), w.p(u, D, zb), w.p(u, 0, zb)], f)
+    K.face("md", WHITE, [w.p(ub0, 0, zb), w.p(ub1, 0, zb), w.p(ub1, D, zb), w.p(ub0, D, zb)], (0, 0, 1))
+    w.box(K, "md", CONC, ub0, ub1, -2.6, 0.0, 0, D)
+    sa, sb, L, run, n = uc - 2.8, uc + 3.5, 0.6, 0.45, 14
+    ak.entrance(K, w2, u0, u1, z=0.05, doors=2, leaf=0.82, at=u0 + 1.28, head=2.1, top=top, recess=0.3, glass=CLEAR,
+                frame=WHITE, wall=WHITE, stone=CONC, transom=(0.5, 0.6, 0.75),
+                steps=dict(ground=-2.5, n=n, run=run, landing=L, u=(sa, sb)))
+    oe = L + (n - 1) * run
+    with K.tinted(BLUE):                                          # blue handrails (outer + two inner)
+        for u in (sa, uc - 1.1, uc + 2.1, sb):
+            zr = lambda o: 0.95 - (min(max(o, L), oe) - L) * (2.55 - 2.55 / n) / (oe - L)   # noqa: E731
+            pts = [w2.p(u, L - 0.3, 0.95), w2.p(u, L, 0.95), w2.p(u, oe, zr(oe)), w2.p(u, oe + 0.3, zr(oe))]
+            for p, q in zip(pts, pts[1:]):
+                ak.rod(K, "hi", RIB, p, q, 0.025)
+            for o in (L - 0.25, L + (oe - L) / 3, L + 2 * (oe - L) / 3, oe + 0.25):
+                w2.box(K, "hi", RIB, u - 0.025, u + 0.025, zr(o) - 1.0, zr(o), o - 0.025, o + 0.025, back=True)
 
 
 def south(K, w, zt):
