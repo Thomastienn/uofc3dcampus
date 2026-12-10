@@ -31,6 +31,11 @@ VIEWS = {
     # UCalgary oblique aerial from the W (2012, view only); 7 roof points, rms 10 px
     "vo1_uc_aerial": ({"loc": (-707.17, 112.45, 472.44), "euler": (0.982, -0.036, -1.696), "lens": 235.08},
                       (768, 457)),
+    # Street View (view-only, Jul 2026 UC Geospatial); URL @lat,lon,<a>,<vfov>y,<heading>h,<tilt>t; pano x, y from lat/lon
+    "sv_N_main_far": ak.sv_cam(9.5, 58.1, 2.5, 188, 0, 25, (768, 346)),     # @51.0770027,-114.1313825,1114a,25y,188h,90t
+    "sv_S_face": ak.sv_cam(4.4, -62.0, 1.1, 344, 0, 80, (768, 346)),        # @51.0759052,-114.1314546,1111a,80y,344h,90t
+    "sv_S_door_zoom": ak.sv_cam(4.4, -62.0, 1.1, 350, 0, 28, (768, 346)),   # same pano, 28y,350h
+    "sv_SW_zoom": ak.sv_cam(-30.7, -62.0, 1.1, 38, 0, 30, (768, 346)),      # @51.0759164,-114.1319567,1112a,30y,38h
     # straight down, matches refs/view_only/vo_esri_top.jpg (120 x 120 m around the origin)
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 162.0), (768, 768)),
 }
@@ -123,31 +128,53 @@ ENT = {
     # E entrance at the end of the NE link [OSM node, double door level 0]; three steps down to grade [inferred]
     ("NELOW", 5): dict(u=(0.4, 2.7), doors=2, head=2.3, top=2.6, recess=0.3,
                        steps=dict(ground=-0.44, n=3, run=0.3, landing=1.1)),
-    # SW service door [inferred]: solid leaves, no transom
-    ("MAIN", 3): dict(u=(3.9, 5.9), doors=2, leaf=0.9, head=2.3, top=2.4, recess=0.12, glass=(TRIM, (0.55, 0.57, 0.6))),
+    # S service face (MAIN wall 4, SSE end of the S block) [seen sv Jul 2026: sv_S_door_zoom, sv_S_face]: one grey steel
+    # single leaf door (no glass, no transom) up 2 steps with a pipe rail, and a yellow roll-up dock door (about 3 x 3.5 m)
+    # in a deep recess on a raised concrete dock. Wall position along the face from the pano heading [inferred, +-1 m].
+    ("MAIN", 4): [
+        dict(u=(3.7, 5.0), doors=1, leaf=1.0, head=2.1, top=2.2, recess=0.1, dz=0.5, glass=(TRIM, (0.5, 0.52, 0.55)),
+             steps=dict(ground=-0.0, n=2, run=0.3, landing=0.9, u=(3.6, 5.1), rails=[5.1])),
+        dict(u=(5.6, 8.9), doors=1, leaf=2.95, head=3.5, top=3.6, recess=0.5, dz=1.0, dock=1.0,
+             glass=(TRIM, (0.95, 0.72, 0.04))),
+    ],
 }
+# The SW wall of the S block (MAIN wall 3) has no door: windows only [seen sv Jul 2026: sv_SW_zoom]
 EWALL_SKIP = {("NELOW", 6), ("NELOW", 7)}
 _M = ak.walls(ZONES["MAIN"]["ring"])
 CAMERAS |= {
     "ent_NE": eye(_M[16], 1.4, 9.0, 2.5, tz=1.5),
     "ent_W": eye(ak.walls(ZONES["LINK"]["ring"])[3], 1.65, 1.0, 3.0, tz=1.4),
     "ent_E": eye(EWALL, 1.55, 9.0, 2.0, tz=1.4),
-    "ent_SWsvc": eye(_M[3], 4.9, 8.0, 2.0),
+    "ent_S": eye(_M[4], 5.6, 9.0, -1.5, z=1.7, tz=0.6),
 }
 
 
-def entrance_wall(K, w, g, zb, top, openings, e):
-    """Facade with a hole u0..u1 for ak.entrance: tan base and panels either side (windows kept), wall over it."""
+def entrance_wall(K, w, g, zb, top, openings, es):
+    """Facade with a hole u0..u1 per entrance for ak.entrance: tan base and panels between (windows kept), wall over it."""
+    es = es if isinstance(es, list) else [es]
+    e = es[0]
     u0, u1 = e["u"]
-    kw = {k: v for k, v in e.items() if k != "u"}
+    kw = {k: v for k, v in e.items() if k not in ("u", "dz", "dock")}
+    z = e.get("dz", 0.0) + (g if "dz" in e else 0.0)
+    if "steps" in kw:
+        kw["steps"] = dict(kw["steps"], ground=z - 0.5)
     if "canopy" in kw:
         kw["canopy"] = dict(kw["canopy"], u=(max(u0 - 0.5, 0.0), min(u1 + 0.5, w.L)))
-    ak.entrance(K, w, u0, u1, z=0.0, glass=kw.pop("glass", GLASS), frame=FRAME, wall=WALL, stone=(BASE, TAN), **kw)
+    if e.get("dock"):                                                   # raised concrete dock in front of the roll-up door
+        with K.tinted((0.62, 0.62, 0.6)):
+            w.box(K, "md", BASE, u0 - 0.3, u1 + 0.3, g - 0.1, z, 0, 1.2)
+    ak.entrance(K, w, u0, u1, z=z, glass=kw.pop("glass", GLASS), frame=FRAME, wall=WALL, stone=(BASE, TAN), **kw)
     w.quad(K, "lo", WALL, u0, u1, e["top"], top)
-    w.quad(K, "lo", WALL, u0, u1, zb, 0.0)
-    for lo, hi in ((0.0, u0), (u1, w.L)):
-        sub = ak.Wall(w.p(lo, 0, 0)[:2], w.p(hi, 0, 0)[:2])
-        ops = [(o[0] - lo, o[1] - lo, *o[2:]) for o in openings if o[0] >= lo - 1e-6 and o[1] <= hi + 1e-6]
+    w.quad(K, "lo", WALL, u0, u1, zb, z)
+    lo, hi = 0.0, u0
+    sub = ak.Wall(w.p(lo, 0, 0)[:2], w.p(hi, 0, 0)[:2])
+    facade(K, sub, g, zb, top, [(o[0], o[1], *o[2:]) for o in openings if o[1] <= hi + 1e-6])
+    lo, hi = u1, w.L
+    sub = ak.Wall(w.p(lo, 0, 0)[:2], w.p(hi, 0, 0)[:2])
+    ops = [(o[0] - lo, o[1] - lo, *o[2:]) for o in openings if o[0] >= lo - 1e-6]
+    if es[1:]:
+        entrance_wall(K, sub, g, zb, top, ops, [dict(x, u=(x["u"][0] - lo, x["u"][1] - lo)) for x in es[1:]])
+    else:
         facade(K, sub, g, zb, top, ops)
 
 
@@ -206,6 +233,10 @@ def openings_for(name, w, g):
         return [(w.L / 2 - 0.5, w.L / 2 + 0.5, g + 1.5, g + 4.4)]        # tall lobby windows [seen UC aerial]
     if name != "MAIN" or w.L < 9:
         return []
+    if n[0] < -0.8 and abs(w.L - 22.9) < 0.5:                            # SW wall of the S block [seen sv_SW_zoom]
+        return [(1.6, 2.5, g + 1.9, g + 3.0), (15.0, 17.4, g + 1.9, g + 3.0)]    # 2-pane small, 3-pane ribbon; u [inferred]
+    if n[1] < -0.8 and abs(w.L - 14.4) < 0.5:                            # S service face [seen sv_S_face]
+        return [(10.6, 11.5, g + 1.5, g + 4.0)]                          # tall narrow 4-pane right of the dock door
     if n[0] < -0.8:                                                      # WSW faces on University Gate
         return pairs(w.L, 2, g) if w.L > 25 else quads(w.L, 2, g)
     if n[1] < -0.8:                                                      # SSE faces (parking) [inferred]
