@@ -65,6 +65,11 @@ Emergency nodes (39, -44), (24, -33), (37, -44) are far S/E, not ENB.
 
 | Entrance (camera `ent_E`) | Position | Look | Mark |
 |---|---|---|---|
-| E single door, u 4.15..5.45 (y -7.1..-5.8) | [seen sv_c250/c310] | 1 leaf 0.95 m, solid louvre-grey door, head 2.3, 0.12 m recess, no steps | position [seen]; leaf [seen], frame [inferred] |
-| E double door, u 7.3..9.5 (y -3.9..-1.7), small concrete canopy 0.5 m out at 2.85 | [seen]; OSM node 2 m-ish off | 2 leaves 0.95 m, solid, head 2.5 | position [seen], look [seen] solid, canopy [seen] |
+| E single door, u 4.15..5.45 (y -7.1..-5.8) | [seen sv_c250/c310] | 1 leaf 0.95 m, solid louvre-grey door, head 2.3, 0.12 m recess, no steps | position [seen]; leaf [seen sv_E_doors_zoom 2026-05], frame grey [seen] |
+| E double door, u 7.3..9.5 (y -3.9..-1.7), no canopy, 2 vision panels | [seen]; OSM node 2 m-ish off | 2 leaves 0.95 m, solid grey, one 0.25 m square vision panel each, head 2.5 | [seen sv_E_doors_zoom 2026-05]: leaves, panels, no canopy; exact u [inferred] |
 | N face | none modelled | N face is blank at grade (windows only) | [seen sv_ne2] |
+
+## Photo pass 2026-12 (sv_E_doors_zoom, sv_N_225/270, sv_E_doors)
+
+[seen sv 2026-05]: E single door (plain grey leaf), E double door (2 solid grey leaves, small square vision panel each, no canopy, no steps), blank stucco N of the double door (OSM node (15.3, 1.4) not matched by a door), E-face stucco grey-tan, N face aggregate + cream NE pilaster.
+Still [inferred]: exact door u positions; door frame/leaf colour value; panel size (0.25 m); S, W faces and roof detail (party walls / not shot); view `vo_E_doors` heading 286 is fitted (URL heading 322 does not frame the doors, pano position approximate).
