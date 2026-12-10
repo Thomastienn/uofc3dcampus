@@ -47,6 +47,9 @@ export function App() {
   const [settings, setSettings] = useState(false);
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | null>(null);
+  /** A stop being picked for the route on screen (Add stop in its panel). */
+  const [adding, setAdding] = useState(false);
+  useEffect(() => { if (!s.route) setAdding(false); }, [!s.route]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -56,7 +59,12 @@ export function App() {
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   const panel = over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
-    : s.route ? <RoutePanel s={s} narrow={narrow} />
+    : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
+        const r = s.route!;
+        if (!r.stops.some((y) => spotKey(y) === spotKey(x))) actions.tour(start(r), [...r.stops, x], r.listed, r.loop);
+        setAdding(false);
+      }} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
     : s.place ? <PlacePanel place={s.place} onDirections={() => setDirTo(s.place)} />
     : s.building ? <BuildingPanel b={s.building} />
@@ -87,7 +95,7 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (over ? actions.clearPlace() : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
+  const close = () => (over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : s.place ? actions.clearPlace() : actions.selectBuilding(null));
 
   return (
     <>
@@ -195,7 +203,8 @@ function BuildingPanel({ b }: { b: NonNullable<UIState["building"]> }) {
   );
 }
 
-function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void; onStart: (from: Spot) => void }) {
+/** Picks the start of a route to `to`; with `stop`, one more stop of the route there (no "near you": a stop is not where you are). */
+function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot; onBack: () => void; onStart: (from: Spot) => void; stop?: boolean }) {
   const [q, setQ] = useState("");
   // deferred like the search bar's: the field updates at once, the list when React has time
   const dq = useDeferredValue(q), ds = useDeferredValue(useSyncExternalStore(ui.subscribe, ui.get));
@@ -203,27 +212,27 @@ function DirectionsPanel({ to, onBack, onStart }: { to: Spot; onBack: () => void
   // worked out once on open, so a new fix does not reorder the list under the user's finger
   const [near, setNear] = useState<Spot[]>([]);
   const [here] = useState(actions.here);
-  useEffect(() => (setNear(actions.nearYou()), actions.clearNear), []);
+  useEffect(() => (stop ? undefined : (setNear(actions.nearYou()), actions.clearNear)), []);
   const fixed = ui.get().gps.fixed;
   return (
     <VStack gap={3}>
-      <Header title="Directions" sub={`To ${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`} back={onBack} />
-      <TextInput size={size} label="Start" type="search" startIcon="search" hasClear hasAutoFocus={!touch}
-        placeholder="Room or place you start from, e.g. AD 100A" value={q} onChange={setQ} />
+      <Header title={stop ? "Add stop" : "Directions"} sub={`${stop ? "On the way to" : "To"} ${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`} back={onBack} />
+      <TextInput size={size} label={stop ? "Stop" : "Start"} type="search" startIcon="search" hasClear hasAutoFocus={!touch}
+        placeholder={stop ? "Room or place to stop at, e.g. AD 100A" : "Room or place you start from, e.g. AD 100A"} value={q} onChange={setQ} />
       {norm(q) && (
         <VStack isScrollable className="ui-results">
           {nothingMatches(q, dq, rooms.length) ? <Text color="secondary">Nothing matches “{q}”.</Text>
             : <List density="compact">{rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>}
         </VStack>
       )}
-      {!norm(q) && here && <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>}
+      {!norm(q) && !stop && here && <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>}
       {!norm(q) && near.length > 0 && (
         <VStack gap={1}>
           <Text color="secondary">Near you: pick the room whose number you can see on a door.</Text>
           <List density="compact">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>
         </VStack>
       )}
-      {!norm(q) && !near.length && fixed && <Text color="secondary">Not sure where you are? Type the room number on the nearest door.</Text>}
+      {!norm(q) && !stop && !near.length && fixed && <Text color="secondary">Not sure where you are? Type the room number on the nearest door.</Text>}
     </VStack>
   );
 }

@@ -1,5 +1,5 @@
 // The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you), other routes,
-// the stops of a route with several, then everything else folded into Route options.
+// the stops of a route with several, Add stop (App.tsx searches for it), then everything else folded into Route options.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -14,7 +14,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, Navigation, Pause, Play, Plus, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
@@ -41,7 +41,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const facts = (outside: number, stairs: number) =>
   [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
 
-export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
+export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boolean; onAddStop: () => void }) {
   const r = s.route!;
   const [folded, setFolded] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
@@ -71,6 +71,9 @@ export function RoutePanel({ s, narrow }: { s: UIState; narrow: boolean }) {
         {found && s.walk && <Preview w={s.walk} />}
         {found && <Alternatives s={s} />}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
+        {!r.busy && (r.stops.length < MAX_STOPS
+          ? <Button size={size} label="Add stop" width="100%" icon={<Plus size={16} />} onClick={onAddStop} />
+          : <Text type="supporting" color="secondary">{`A route takes at most ${MAX_STOPS} stops.`}</Text>)}
         <Divider />
         <RouteOptions s={s} />
       </>}
@@ -105,7 +108,7 @@ function Alternatives({ s }: { s: UIState }) {
 const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed, loop = r.loop) => actions.tour(r.from, stops, listed, loop);
 
 /** The stops of a route with several, numbered like their tags on the map: drop one, or (in your own order) move it earlier.
- *  Then how they are ordered. A stop is added from a place's card (App.tsx). */
+ *  Then how they are ordered. */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
     <VStack gap={2}>
@@ -201,12 +204,7 @@ function RouteOptions({ s }: { s: UIState }) {
           </SegmentedControl>
         </VStack>
         {!r.busy && (
-          <VStack gap={1}>
-            <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
-            <Text type="supporting" color="secondary">
-              {r.stops.length < MAX_STOPS ? "To add a stop, pick another place, then Add stop." : `A route takes at most ${MAX_STOPS} stops.`}
-            </Text>
-          </VStack>
+          <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
         )}
         {/* The route ahead is wrong, blocked or unsafe: a new route around the next stretch. */}
         {!r.busy && r.meters !== undefined && s.walk && (
