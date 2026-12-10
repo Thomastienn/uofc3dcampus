@@ -87,16 +87,20 @@ LiDAR cells at the south strip read 7.6-11.4 m: trees (the strip is 1 storey [pl
 
 | Door | OSM position / tags | Model | Status |
 |---|---|---|---|
-| main S | (33.3, -25.2) edge 7 u 0.0, entrance=main, wheelchair=yes, door=hinged | glass storefront, 2 leaves, transom, brick returns, brick pier east, opener post | position [OSM]; look [seen sv_S1, sv_S2]; leaf width, opener [inferred] |
-| main E | (38.0, -22.7) edges 8/9, entrance=main, wheelchair=yes | same storefront on the strip E face | position [OSM]; look [inferred] |
-| exit | (29.6, 1.1) edge 14 u 0.0, entrance=exit | single metal door, 0.12 m recess, curtain glass above | position [OSM]; look [inferred] |
-| exit | (29.6, 13.6) edge 14 u 12.5, entrance=exit | same | position [OSM]; look [inferred] |
+| main S | (33.3, -25.2) edge 7 u 0.0, entrance=main, wheelchair=yes | dark-brick surround, dark-framed glazed storefront 4.2 m wide (sidelights + transom row), 2 leaves at its right, recess 0.4, flush, no canopy, no steps | position [OSM]; look [seen sv 2026-12-10 sv_S2, sv_S3, sv_Edoor]; opener post [inferred] |
+| main E | (38.0, -22.7) edges 8/9, entrance=main | no door: brick wall, 2 teal windows | OSM node only; door absent in sv_E/E2/Edoor [seen sv 2026-12-10]; E end of strip not fully shown [inferred] |
+| sign wall | none | free-standing green-glass panels 1.6 m high, pale base, east of the S door | [seen sv 2026-12-10 sv_Edoor, sv_S2]; length 8 m, offset 2.5 m [inferred]. The "glass canopy" over the entry in sv_E is this wall; no canopy over the door [seen sv_S2] |
+| exit | (29.6, 1.1) edge 14 u 0.0, entrance=exit | 3 m curtain bay over 3 storeys, narrow 1-leaf glass door at its foot (dark frame), flush grey door 1 m north of the bay, lap zinc wall | look [seen sv 2026-12-10 sv_exitE/E2/E3]; position [OSM]; bay width [inferred] |
+| exit | (29.6, 13.6) edge 14 u 12.5, entrance=exit | same | as above; same pattern at both nodes [inferred] |
 
-S entrance [seen sv_S1/sv_S2]: ground floor of the lobby strip east end is dark brown brick with
-teal-framed punched windows (3 modelled, count [inferred]); glazed storefront at x 33.3..36.9;
-zinc and PV louvres on the S face above (set back). No canopy, no steps seen (flush).
-Before/after of the main entrance: `renders/cmp_ent_S_before_after.jpg` (old modelkit | archkit).
+Before/after of the main entrance: `renders/cmp_ent_S_before_after.jpg` (previous model | now). Street View twin:
+`renders/view_only/cmp_sv_S3.jpg` (gitignored; pano 51.0743936,-114.1435527, 20h 90t 80y, camera `VIEWS["sv_S3"]`).
+
+Faces compared with sv photos (2026-12-10): S zinc face of the W/SE blocks, teal ribbon windows [seen sv_Edoor, sv_S3] (glass now teal);
+PV louvres per floor [seen]; E face of the W block is lap zinc with bays, not checker [seen sv_exitE2] (changed); E wing
+checker with red squares [seen sv_E, sv_exitE2]; ground storey dark brown brick + teal glazing in light frames [seen sv_E, sv_S3].
+Window frames stay silver, not white (library colour).
 
 ### Still [inferred]
-Podium fascia, parapet 0.6 m, PV louvre positions at window heads, window rows and sizes on all faces,
+N and far-W faces (no Street View), E end of the lobby strip, which exit node the photos show, Podium fascia, parapet 0.6 m, PV louvre positions at window heads, window rows and sizes on all faces,
 red/grey square placement on the checker ends, rooftop units, W end and N faces, glass colours.

@@ -8,13 +8,20 @@ Outputs in OUT: CDC.blend, CDC.glb (hi), CDC_md.glb, CDC_lo.glb, meta.json, rend
 
 Footprint: OSM way/26809277 (ground storey = whole ring). F02-F04 = UPPER, the plan shapes moved
 onto the OSM edges (extract_plans IoU 0.83-0.98; sheet P1 not used, penthouse from LiDAR).
-Entrances (OSM nodes by position, Overpass is blocked so no ids; osm_paths.json / osm_doors.py):
+Entrances (OSM nodes by position, Overpass is blocked so no ids; osm_paths.json / osm_doors.py). sv = Google Street View
+(Jul 2026 capture, view-only, refs/view_only/SHOTS.md), tagged [seen sv 2026-12-10]:
   main  (33.3, -25.2)  S face of the lobby strip, edge 7 u 0.0, wheelchair=yes   [OSM]
-        look: glazed storefront, 2 leaves, brick pier at right, transom [seen sv_S1, sv_S2 Sep 2026]
+        look: dark brick, glazed storefront wider than the 2 dark-framed leaves (glazed sidelights left, transom row),
+        flush, no canopy, no steps [seen sv 2026-12-10 sv_S2/S3/Edoor]; opener post [inferred]
   main  (38.0, -22.7)  E face of the lobby strip, edge 9 u 0.0, wheelchair=yes   [OSM]
-        look [inferred]: same storefront as the S door (not seen)
-  exit  (29.6,   1.1)  E face of the W block, edge 14 u 0.0, door=hinged         [OSM] look [inferred]
-  exit  (29.6,  13.6)  E face of the W block, edge 14 u 12.5, door=hinged        [OSM] look [inferred]
+        no door on that face in sv_E/E2/Edoor: modelled as brick wall + teal windows [seen sv 2026-12-10 absent door]
+  sign wall: free-standing green-glass panels 1.6 m high in front of the strip, east of the S door [seen sv 2026-12-10 sv_Edoor/S2]
+  exit  (29.6,   1.1)  E face of the W block, edge 14 u 0.0, door=hinged         [OSM]
+  exit  (29.6,  13.6)  E face of the W block, edge 14 u 12.5, door=hinged        [OSM]
+        look: lap zinc wall, 3-storey curtain bay with one narrow dark-framed glass door at its foot, plain flush grey door
+        north of the bay, no canopy/steps [seen sv 2026-12-10 sv_exitE/E2/E3]; which node the photos show, bay width 3 m and
+        flush-door offset [inferred]
+Faces: S/N long faces zinc with teal ribbon glass [seen sv_Edoor, sv_S3]; ground storey dark brick + teal glazing [seen sv_E, S3].
 """
 
 import os
@@ -104,34 +111,62 @@ def checker(K, w, rng, hand_u=None):
             w.quad(K, "md", CREAM, hand_u + 3.0, hand_u + 5.2, 10.4, 11.6, 0.04)
 
 
-def zinc(K, w, pv):
+def zinc(K, w, pv, z0=Z1):
     """Zinc long face: ribbon windows per storey, PV sunshade louvres above them on the south [seen gab3, ma1]."""
     bands = [(Z1 + i * STOREY + 0.9, Z1 + i * STOREY + 3.3) for i in range(3)]
-    ak.ribbon(K, w, Z1, ZR + PARA, ZINC, bands, GLASS, margin=0.6, mullion=2.4, frame=MUL)
+    ak.ribbon(K, w, z0, ZR + PARA, ZINC, bands, GREEN, margin=0.6, mullion=2.4, frame=MUL)
     if pv:
         for z, _ in bands:
             w.box(K, "hi", DARK, 0.6, w.L - 0.6, z + 2.45, z + 2.6, 0.0, 1.1)
 
 
-def entrances(K, w6, w7, wE, w14, rng):
-    # S main door [seen sv_S1, sv_S2]: dark brick, glass storefront, 2 leaves at x 33.9..35.8, brick pier east of it
-    ak.entrance(K, w7, 0.0, 3.6, doors=2, leaf=0.95, at=1.4, head=2.4, top=3.2, recess=0.4, glass=GLASS, frame=MUL,
-                wall=BRICK, stone=(CREAM, (0.7, 0.7, 0.7)), transom=(0.6, 0.65, 0.7), opener=(3.9, 1.0))
-    w7.quad(K, "lo", BRICK, 0, 3.6, 3.2, Z1)
-    w7.quad(K, "lo", BRICK, 3.6, w7.L, 0, Z1)
-    # E main door [inferred]: same storefront on the east face of the strip
-    ak.entrance(K, wE, 1.3, 3.6, doors=2, leaf=0.9, at=2.45, head=2.4, top=3.2, recess=0.4, glass=GLASS, frame=MUL,
-                wall=BRICK, stone=(CREAM, (0.7, 0.7, 0.7)), transom=(0.6, 0.65, 0.7), opener=(3.9, 1.0))
-    wE.quad(K, "lo", BRICK, 0, 1.3, 0, Z1)
-    wE.quad(K, "lo", BRICK, 3.6, wE.L, 0, Z1)
-    wE.quad(K, "lo", BRICK, 1.3, 3.6, 3.2, Z1)
-    # two service exits on the E face of the W block [inferred look]
-    holes = []
-    for a, b in ((0.3, 1.5), (11.1, 12.3)):
-        ak.entrance(K, w14, a, b, doors=1, leaf=0.9, head=2.2, top=2.3, recess=0.12,
-                    glass=(MUL, (0.6, 0.62, 0.65)), frame=MUL, wall=MUL)
-        holes.append((a, b, 2.3))
-    return holes
+DKF = (MUL, (0.22, 0.23, 0.25))   # dark door frames [seen sv_S2, sv_Edoor, sv_exitE2]
+
+
+def entrances(K, w7, wE):
+    # S main door [seen sv_S2, sv_S3, sv_Edoor]: dark brick, glazed storefront wider than the door (glazed sidelights + transom
+    # row), 2 dark-framed leaves at the right, no canopy and no steps (flush); brick return east of it.
+    ak.entrance(K, w7, 0.0, 4.2, doors=2, leaf=0.95, at=3.0, head=2.4, top=3.2, recess=0.4, glass=GLASS, frame=DKF,
+                wall=BRICK, stone=(CREAM, (0.7, 0.7, 0.7)), transom=(0.6, 0.65, 0.7), opener=(4.5, 1.0))    # opener [inferred]
+    w7.quad(K, "lo", BRICK, 0, 4.2, 3.2, Z1)
+    w7.quad(K, "lo", BRICK, 4.2, w7.L, 0, Z1)
+    # OSM "main" node (38.0, -22.7), E face of the strip: no door in sv_E/E2/Edoor [seen absent], so a brick wall with teal windows
+    ak.punched(K, wE, 0, Z1, BRICK, [(1.0, 2.4, 0.9, 3.2), (3.4, 4.8, 0.9, 3.2)], GREEN, depth=0.2, mullion=0.0, frame=MUL,
+               sill=CREAM)
+    # free-standing sign wall of green glass panels in front of the strip, east of the door [seen sv_Edoor, sv_S2]
+    for u in range(0, 4):
+        w7.box(K, "md", GREEN, 4.8 + u * 2.0, 6.7 + u * 2.0, 0.35, 1.6, 2.5, 2.62)
+    w7.box(K, "md", CREAM, 4.8, 12.7, 0.0, 0.35, 2.4, 2.7)
+
+
+def exits(K, wX):
+    """E face of the W block [seen sv_exitE/E2/E3]: lap zinc wall, 3-storey curtain bay with a narrow glass door at its foot
+    (dark frame, no canopy, no steps), plain flush grey door right (north) of the bay. Bays at the OSM exit nodes
+    (y 1.1, 13.6 -> u 2.8, 15.4 on wX); a bay at both nodes and its 3 m width are [inferred]."""
+    bays = [(c - 1.5, c + 1.5) for c in (2.8, 15.4)]
+    flush = [(b + 1.0, b + 2.2) for _, b in bays]
+    tr = [Z1, Z1 + STOREY, Z1 + 2 * STOREY]
+    seg = lambda a, b: ak.Wall(wX.p(a, 0, 0)[:2], wX.p(b, 0, 0)[:2])
+    u = 0.0
+    for b0, b1 in bays + [(wX.L, wX.L)]:                    # zinc between the bays: ribbon windows above the ground wall
+        if b0 - u > 0.05:
+            zinc(K, seg(u, b0), pv=False, z0=Z1)
+        u = b1
+    u = 0.0
+    for a, b in sorted(bays + flush) + [(wX.L, wX.L)]:      # ground zinc (flush doors and bays are holes)
+        if a - u > 0.05:
+            wX.quad(K, "lo", ZINC, u, a, 0, Z1)
+        u = b
+    for b0, b1 in bays:
+        s = seg(b0, b1)
+        ak.curtain(K, s, 0, ZR + PARA, GLASS, MUL, 0, 1.0, mullion=1.5, transoms=tr)
+        ak.curtain(K, s, 0, ZR + PARA, GLASS, MUL, 2.2, 3.0, mullion=1.5, transoms=tr)
+        ak.curtain(K, s, 2.4, ZR + PARA, GLASS, MUL, 1.0, 2.2, mullion=1.5, transoms=tr)
+        ak.entrance(K, s, 1.0, 2.2, doors=1, leaf=0.9, head=2.2, top=2.4, recess=0.1, glass=GLASS, frame=DKF, wall=MUL)
+    for a, b in flush:
+        wX.quad(K, "lo", ZINC, a, b, 2.2, Z1)
+        ak.entrance(K, wX, a, b, doors=1, leaf=0.9, head=2.1, top=2.2, recess=0.05,
+                    glass=(ZINC, (0.62, 0.64, 0.66)), frame=DKF, wall=ZINC)
 
 
 def build():
@@ -141,19 +176,19 @@ def build():
     rng = random.Random(7)
     osm = mk.ring(O["osm_footprint"])
     W = ak.walls(osm)
-    w6, w7, w14 = W[6], W[7], W[14]
+    w6, w7 = W[6], W[7]
     wE = ak.Wall(W[8].a, W[10].a)                           # edges 8+9 are collinear: one east wall of the strip
     up = mk.ring(UPPER)
 
     # ground storey on the OSM ring
-    holes = entrances(K, w6, w7, wE, w14, rng)
+    entrances(K, w7, wE)
+    wX = ak.Wall(W[13].a, W[16].a)                          # edges 13-15 are collinear: one E wall of the W block
+    exits(K, wX)
     for i, w in enumerate(W):
-        if w.L < 0.05 or i in (7, 8, 9):
+        if w.L < 0.05 or i in (7, 8, 9, 13, 14, 15):
             continue
         f = facing(w)
-        if i == 14:
-            glazed(K, w, GREEN, holes)
-        elif i == 6:                                       # S strip: glass west, brick east with teal windows [seen sv_S1]
+        if i == 6:                                       # S strip: glass west, brick east with teal windows [seen sv_S1]
             ub = BRICK_X - w.a[0]
             ak.curtain(K, w, 0, Z1, GLASS, MUL, 0, ub, mullion=1.8, transoms=[3.0])
             ak.punched(K, w, 0, Z1, BRICK, [(ub + 1.2, ub + 2.6, 0.9, 3.2), (ub + 3.6, ub + 5.0, 0.9, 3.2),
@@ -170,6 +205,8 @@ def build():
     # F02-F04: zinc long faces (PV louvres on the south), checker ends
     for w in ak.walls(up):
         f = facing(w)
+        if f == "E" and abs(w.a[0] - 29.6) < 0.1:                       # E face of the W block: lap zinc + bays, see exits()
+            continue
         if f in "NS":
             zinc(K, w, pv=f == "S")
         else:
@@ -193,16 +230,19 @@ def build():
     # review cameras, eye level
     CAMERAS.update({
         "ent_S": (((38.8, -36.2, 1.7), (35.1, -25.2, 1.6), 24.0), (1024, 640)),
-        "ent_E": ((wE.p(2.45 - 3.5, 9.0, 1.7), wE.p(2.45, 0, 1.6), 24.0), (1024, 640)),
-        "ent_X1": ((w14.p(0.9 + 3.0, 9.0, 1.7), w14.p(0.9, 0, 1.4), 24.0), (1024, 640)),
-        "ent_X2": ((w14.p(11.7 - 3.0, 9.0, 1.7), w14.p(11.7, 0, 1.4), 24.0), (1024, 640)),
+        "ent_X1": ((wX.p(2.8 + 3.0, 9.0, 1.7), wX.p(2.8 + 0.6, 0, 1.4), 24.0), (1024, 640)),
+        "ent_X2": ((wX.p(15.4 + 3.0, 9.0, 1.7), wX.p(15.4 + 0.6, 0, 1.4), 24.0), (1024, 640)),
     })
     return K
 
 
+# Street View twin of the main entrance (view-only render): pano 51.0743936,-114.1435527, 20h 90t 80y (sv_S3), 1280x577
+VIEWS = {"sv_S3": ak.sv_cam(30.3, -41.0, 2.5, 20, 0, 80, (1280, 577))}
+
+
 def main(render=True):
     K = build()
-    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render,
+    return ak.run(K, CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Child Development Centre", storeys="4 + penthouse",
                   notes="No free photos; view-only refs (see refs/SOURCES.md). Plan sheets 01-04 sit on OSM; "
                         "penthouse + monitor placed from LiDAR; heights LiDAR. Not geo-checked beyond OSM.")
