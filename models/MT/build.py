@@ -25,6 +25,9 @@ CAMERAS = {}
 # Camera z = LiDAR ground at the pano + 2.5 m - 2.0 m (heights here: 0 = datum + 2.0), then - DZ.
 VIEWS = {
     "vo_svC": ak.sv_cam(64.6, -131.6, 1.1 - DZ, 330.0, 15.0, 45.0, (1280, 800)),
+    # Sep 2026 pano 51.0770279,-114.1288399 (S door bay), eye = plaza 0 + 2.5 m [refs/view_only/sv_S_door.png, sv_S_zoom.png]
+    "vo_S_door": ak.sv_cam(4.6, -52.1, 2.5, 354.0, 0.0, 80.0, (1280, 577)),
+    "vo_S_zoom": ak.sv_cam(4.6, -52.1, 2.5, 321.0, 0.0, 45.0, (1280, 577)),
     "vo_svA": ak.sv_cam(58.0, 124.6, 3.6 - DZ, 190.0, 22.0, 75.0, (1280, 800)),
     # Knippers Helbig photo (all rights reserved), long lens from the ENE; hand-set camera from the old model
     "vo_kh_142621": (((166.3, 35.3, 1.6 - DZ), (-3.3, 47.2, 34.0 - DZ), 25.0), (1920, 810)),
@@ -52,6 +55,10 @@ NP = 92                          # pleated panels per row (~1.67 m) [seen: beaks
 BEAK = 0.5                       # outward kink of each panel
 KINK = 0.85                      # odd panels kink this far above the storey line [seen]
 RECESS = 1.5                     # ground-storey glazing behind the skin line
+NPIER, PIER_W = 8, 1.0           # piers per face (pitch ~3.6 m) and width [seen sv_S_zoom: ~1 m square, ~3-4 m apart]
+PIER_TINT = (0.62, 0.63, 0.65)   # piers read mid grey, not beige [seen sv_S_zoom]
+GLASS_TINT = (0.7, 0.95, 0.95)   # skin glass reads teal/grey-green, less saturated blue [seen sv_S_zoom, sv_S_door]
+SE_STEP = 0.45                   # SE door floor above the plaza: 3 steps [seen sv_S_zoom]
 RECESS_NE = 3.5                  # NE face: deep colonnade over the covered walk (OSM way/1323366080) [SV Jul 2026: tables between piers and glass]
 # HNSC wing on the NW face. models/HNSC parapet is 20.5 above the shared viewer base, so 20.5 + DZ here;
 # HNSC_TOP is 0.1 over it. Skin rows up to the storey line 20.6 here (20.24 after the shift) are left
@@ -69,6 +76,7 @@ def xy(u, v):
 
 
 # Entrance review camera: eye level 11 m out from the NE face centre, offset 3 m along the face
+CAMERAS["ent_SE"] = (((*xy(-12.7, V_EXT[0] - 11.0), 1.7 - DZ), (*xy(-12.7, V_EXT[0] + 1.5), 1.2 - DZ), 26.0), (1024, 640))
 CAMERAS["ent_NE"] = (((*xy(U_EXT[1] + 9.0, -2.4 - 4.5), 1.7 - DZ), (*xy(U_EXT[1] - 3.5, -2.4), 1.5 - DZ), 30.0), (1024, 640))
 
 
@@ -131,9 +139,10 @@ def skin(K):
             n = out(bl, br)
             bc = (mid[0] + n[0] * BEAK, mid[1] + n[1] * BEAK, z0 + KINK * (i % 2))
             BL, BR, TL, TR = (*bl, z0), (*br, z0), (*tl, z1), (*tr, z1)
-            K.face("md", "cf_glass_blue", [TL, BL, bc], n)
-            K.face("md", "cf_glass_blue", [TL, bc, TR], n)
-            K.face("md", "cf_glass_blue", [TR, bc, BR], n)
+            with K.tinted(GLASS_TINT):
+                K.face("md", "cf_glass_blue", [TL, BL, bc], n)
+                K.face("md", "cf_glass_blue", [TL, bc, TR], n)
+                K.face("md", "cf_glass_blue", [TR, bc, BR], n)
             with K.tinted((0.8, 0.82, 0.85)):                                    # in shade: never as bright as the penthouse
                 K.face("md", "cf_metal_white", [BL, BR, bc], (n[0], n[1], -1))  # white kink underside
     # lo: the same surface without the kinks
@@ -144,7 +153,8 @@ def skin(K):
             j = (i + 1) % NP
             if z1 <= HNSC_TOP + 0.05 and in_hnsc(((a[i][0] + a[j][0]) / 2, (a[i][1] + a[j][1]) / 2)):
                 continue
-            K.face("lo_only", "cf_glass_blue", [(*a[i], z0), (*a[j], z0), (*b[j], z1), (*b[i], z1)], out(a[i], a[j]))
+            with K.tinted(GLASS_TINT):
+                K.face("lo_only", "cf_glass_blue", [(*a[i], z0), (*a[j], z0), (*b[j], z1), (*b[i], z1)], out(a[i], a[j]))
     # HNSC wing span: recessed dark wall behind the skin gap, soffit over it
     w = ak.Wall(xy(14.4, V_EXT[1]), xy(-12.9, V_EXT[1]))
     w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, HNSC_TOP, o=-RECESS - 0.1)
@@ -164,8 +174,12 @@ def ground(K):
     ne = [w for w in ak.walls(inner) if w.n[0] * math.cos(ANG) + w.n[1] * math.sin(ANG) > 0.999 and w.L > 1]
     h0 = len(ne) // 2 - 1
     hole = ne[h0:h0 + 2]
+    # SE face (-v) door bay between piers 0 and 1 [seen sv_S_zoom Sep 2026]: inner facets whose centre u lies in it
+    pu = [u0 + R0 + 1.0 + (u1 - u0 - 2 * R0 - 2.0) * i / NPIER for i in (0, 1)]
+    se_hole = [w for w in ak.walls(inner) if w.n[0] * math.sin(ANG) - w.n[1] * math.cos(ANG) > 0.999 and w.L > 1
+               and pu[0] + PIER_W / 2 < uv(w.p(w.L / 2, 0, 0))[0] < pu[1] - PIER_W / 2]
     for w in ak.walls(inner):
-        if in_hnsc(w.p(w.L / 2, RECESS, 0)) or any(w is h for h in hole):
+        if in_hnsc(w.p(w.L / 2, RECESS, 0)) or any(w is h for h in hole + se_hole):
             continue
         w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, F1)
         w.box(K, "md", "cf_mullion_silver", 0.0, 0.08, 0, F1, 0, 0.1)
@@ -173,12 +187,14 @@ def ground(K):
         w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.02, 2.95, 3.05, 0, 0.08)
     for a, b in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
         w = ak.Wall(xy(*a), xy(*b))
-        for i in range(5):
-            u = R0 + 1.0 + (w.L - 2 * R0 - 2.0) * i / 4
+        for i in range(NPIER + 1):
+            u = R0 + 1.0 + (w.L - 2 * R0 - 2.0) * i / NPIER
             if in_hnsc(w.p(u, 0, 0)):
                 continue
-            w.box(K, "md", "cf_concrete_grey", u - 0.35, u + 0.35, 0, F1, -1.0, -0.3, back=True)
+            with K.tinted(PIER_TINT):
+                w.box(K, "md", "cf_concrete_grey", u - PIER_W / 2, u + PIER_W / 2, 0, F1, -1.0, -0.3, back=True)
     ne_entrance(K, hole)
+    se_entrance(K, se_hole)
 
 
 def ne_entrance(K, hole):
@@ -190,6 +206,21 @@ def ne_entrance(K, hole):
                 frame="cf_mullion_silver", wall="cf_concrete_grey")
     w.quad(K, "lo", "cf_glass_dark", 0.1, w.L - 0.1, 4.4, F1)
     w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.1, 4.375, 4.425, 0, 0.08)
+
+
+def se_entrance(K, hole):
+    """SE face door bay [seen sv_S_zoom, sv_S_door, Street View Sep 2026]: between the first two concrete piers
+    from the S corner, near OSM node (7.0,-34.2) entrance=yes. Dark glazed double door with dark frame, 3 low
+    grey steps up (SE_STEP m) from the plaza, no rail visible, glazing set back behind the pier line. Leaf
+    width, transom height and exact step depth [inferred]: door count/leaves not clearly visible."""
+    w = ak.Wall(hole[0].a, hole[-1].p(hole[-1].L, 0, 0)[:2])
+    dark = ("cf_mullion_silver", (0.22, 0.23, 0.25))
+    ak.entrance(K, w, 0.1, w.L - 0.1, z=SE_STEP, doors=2, leaf=0.95, head=2.6, top=4.4, recess=0.15,
+                glass="cf_glass_dark", frame=dark, wall="cf_concrete_grey", stone="cf_concrete_grey",
+                steps=dict(ground=0.0, n=3, run=0.3, landing=1.0))
+    w.quad(K, "lo", "cf_glass_dark", 0.1, w.L - 0.1, 4.4, F1)
+    w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.1, 4.375, 4.425, 0, 0.08)
+    w.quad(K, "lo", "cf_concrete_grey", 0, w.L, 0, SE_STEP, o=0.0)      # plinth under the raised door floor
 
 
 def roof(K):
