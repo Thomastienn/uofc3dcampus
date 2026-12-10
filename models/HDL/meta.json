@@ -5,43 +5,53 @@
     -114.2145404
   ],
   "height_m": 15.7,
-  "triangles": 217,
-  "bytes": 7236,
-  "bytes_with_texture": 167368,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 1857,
+  "bytes": 38728,
+  "bytes_with_texture": 49046,
+  "draw_calls": 7,
+  "materials": [
+    "cf_glass_blue",
+    "cf_metal_silver",
+    "cf_metal_white",
+    "cf_mullion_black",
+    "cf_ribbed_dark",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/307470170",
   "lods": {
     "md": {
       "file": "HDL_md.glb",
-      "triangles": 217,
-      "bytes": 7244,
-      "bytes_with_texture": 167376,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1061,
+      "bytes": 26096,
+      "bytes_with_texture": 36414,
+      "draw_calls": 6,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_metal_white",
+        "cf_mullion_black",
+        "cf_ribbed_dark",
+        "cf_roof_grey"
+      ]
     },
     "lo": {
       "file": "HDL_lo.glb",
-      "triangles": 217,
-      "bytes": 7244,
-      "bytes_with_texture": 167376,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 171,
+      "bytes": 8700,
+      "bytes_with_texture": 19018,
+      "draw_calls": 3,
+      "materials": [
+        "cf_metal_silver",
+        "cf_ribbed_dark",
+        "cf_roof_grey"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/307470170",
   "name": "Taylor Family High Density Library",
+  "storeys": 2,
   "footprint": "plan F02 outer ring (OSM way/307470170 is ODbL, used for the origin)",
-  "notes": "Spy Hill campus. No free-licence photos found; massing from view-only photos and satellite."
+  "notes": "Spy Hill campus. No free-licence photos found; massing from view-only photos, satellite and LiDAR."
 }
