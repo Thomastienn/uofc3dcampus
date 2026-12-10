@@ -61,8 +61,10 @@ found no other free photo of KNB.
   ribbons at 1.0-3.6 m [inferred height].
 - 4th-storey blocks: ribbon at 15.0-16.5 m [inferred: matches the storey rhythm; the 2016
   levels look like the 1980s precast in Street View].
-- Gym hall NW [seen 2026]: light grey precast base with a few doors, dark horizontally ribbed
-  metal curving back to the roof, cream precast towers at the monitor ends.
+- Gym hall NW [seen sv 2026]: light grey blank precast base (NO doors, steps or canopy; a few darker
+  recessed panels left out), dark horizontally ribbed metal curving back to the roof, cream precast
+  towers at the monitor ends with a blue-steel framed glazed half-round vestibule bump. Pilasters
+  every 9 m [inferred] (the photo shows vertical panel joints).
 - Hall SW and SE faces: blank light precast [seen, SW only, behind trees]; pilasters every 9 m
   [inferred].
 - 1-storey E block and court block [seen 2026]: deep precast fascia over recessed dark glazing
@@ -72,9 +74,27 @@ found no other free photo of KNB.
 - Shared with KNA (KNB SE faces at v -57.6 for u -7..30 and v -71.7): plain walls. The link
   `STR_LINK_KNB` (separate model) meets the SE section NE face at v -21..-37.
 
+## Entrances (build.py D_* constants; OSM nodes via osm_doors.py)
+
+| Door | Where | Look | Source |
+|---|---|---|---|
+| Hall NW (old ent_hall24/38/60) | removed | no doors on the base wall | [seen sv_hall_nw Jul 2026] |
+| N wing NW front (Sport Medicine Centre), uv edge 10 at s 19-21 | recessed 1.8 m under the overhang | dark glazed pair, 0.9 m leaves, dark frame, transom, flush; opener post on the right; no steps | [seen sv_nwing_door Jun 2024]; position along the front, leaf count, transom [inferred]; handrail, bollard lamp, bin not modelled |
+| Door 376, SE section NE face, uv edge 1 at s 26.2-28.4 | OSM node (66.2, 2.9) | recessed 0.3 m bronze glazed pair, 1.0 m leaves, flush, no canopy | [seen sv_se_door376 May 2014]; position [osm]; lower half-pane split not modelled |
+| E-block court, uv edge 1 of the 1-storey ring at s 2.5-5.5 | OSM node (61.3, 10.7) | glazed pair + sidelights + dark transom in the recessed glazing under the fascia, flush | [seen sv_ne_wing_sw Jul 2026]; exact bay position [inferred] |
+| N wing NE end, F03 edge 1 at s 1.5-3.1 | recessed 1.8 m, ground storey | single dark glazed leaf near the first column, flush | [seen sv_ne_wing_door Jul 2026]; the grey solid panel beside it not modelled |
+
+Not photographed, so not modelled: OSM service trapdoor (71.9, -31.1) and the far S/SW nodes
+(-19,-111), (-84,-70), (-68,-97), (54.7,-72.5) [osm only].
+
+Wall colours (sv 2024/2026): N wing cream/beige, hall grey, SE section warmer grey-brown precast
+with aggregate plinth [seen sv_se 2014]. Window rhythm of the 2-storey and N wing faces unchanged.
+Street View cmps (`renders/view_only/`, gitignored) are off in heading (photo-sphere pano position and
+heading unreliable), so they are eyeballed only.
+
 ## Known gaps
 
-- The NW front's projecting sport-medicine entrance box, signage, bike racks: not modelled.
+- The NW front's curved sport-medicine wall bay, handrail, signage, bike racks: not modelled.
 - Monitor side walls are plain precast [inferred]: clerestory glazing could exist.
 - Roof units on the hall and N wing are approximate in size [sat].
 - Storey heights inside the hall/SE blocks are [inferred] from the roof levels.
