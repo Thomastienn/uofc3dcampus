@@ -17,3 +17,7 @@ Terrain: data/terrain.json (NRCan HRDEM, Open Government Licence - Canada).
 | https://www.ucalgary.ca/ancillary/residence/live-with-us/places-to-live/upper-year/olympus-hall (hero photo) | University of Calgary | Entrance porch, brick and stucco |
 | KartaView photo id 30415002 | KartaView contributor | Second view of the entrance and bays (not committed) |
 | Esri World Imagery tiles, zoom 20 | Esri, Maxar and partners | Roof ridges, entrance corner |
+
+## Added by the archkit remodel
+- LiDAR heights: NRCan HRDEM 1 m DSM/DTM (2020), Open Government Licence - Canada; raw output in refs/view_only/ (gitignored).
+- Heights, split line and entrance positions: refpack/REFS.md.

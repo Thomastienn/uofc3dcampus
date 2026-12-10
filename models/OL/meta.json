@@ -4,44 +4,56 @@
     51.0750249,
     -114.1357476
   ],
-  "height_m": 11.82,
-  "triangles": 2638,
-  "bytes": 66700,
-  "bytes_with_texture": 226832,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 13.8,
+  "triangles": 8163,
+  "bytes": 153932,
+  "bytes_with_texture": 223646,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_brown",
+    "cf_concrete_grey",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_stucco",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/25619421",
   "lods": {
     "md": {
       "file": "OL_md.glb",
-      "triangles": 2638,
-      "bytes": 66708,
-      "bytes_with_texture": 226840,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 5789,
+      "bytes": 118212,
+      "bytes_with_texture": 187926,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_brown",
+        "cf_concrete_grey",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_stucco",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "OL_lo.glb",
-      "triangles": 2638,
-      "bytes": 66708,
-      "bytes_with_texture": 226840,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1626,
+      "bytes": 36240,
+      "bytes_with_texture": 51984,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_roof_grey",
+        "cf_stucco"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/25619421",
   "name": "Olympus Hall",
-  "ground_floor_z": -1.18,
-  "notes": "OSM: 4 levels, 13 m: modelled as a 4-level north wing with 3-storey wings elsewhere. Bay and window positions are generated from the footprint. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
+  "storeys": "2-3 wings, 4 north block",
+  "notes": "Wing heights from LiDAR (HRDEM 2020); storey count of the low wings, windows, bays [inferred] from the kit pattern; porch [seen ref1]. See refpack/REFS.md."
 }
