@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CourseIndex } from "./courses.ts";
-import { clauses, mentions, splitDescription } from "./requisites.ts";
+import { clauses, mentions, need, splitDescription } from "./requisites.ts";
 
 test("a description splits into its text and its labelled requirements", () => {
   const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
@@ -36,4 +36,11 @@ test("a requirement splits into clauses, and an antirequisite lists only the oth
   assert.deepEqual(anti.map((r) => show(r.bits)), ["[CPSC 349]"]);
   const more = clauses("Credit for Computer Science 449 and 349 will not be allowed. Majors may not register.", "CPSC 449", ix);
   assert.deepEqual(more.map((r) => show(r.bits)), ["[CPSC 349]", "Majors may not register."]);
+});
+
+test("clauses combine as all, one, or as written", () => {
+  assert.equal(need([{}, {}, { join: "and" }]), "all");
+  assert.equal(need([{}, { join: "or" }]), "one");
+  assert.equal(need([{}, { join: "or" }, { join: "and" }]), undefined);
+  assert.equal(need([{}]), undefined);
 });
