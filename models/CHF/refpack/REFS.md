@@ -22,7 +22,7 @@ Full list with URLs and licences: `../refs/SOURCES.md`.
 | view_only/kv_225111611.jpg (KartaView, CC BY-SA 4.0) | 2018-04-09 | W office face close: white-framed window with a transom, deep reveal, panel joints |
 | view_only/vo_esri.jpg (Esri) | imagery date unknown, fetched 2026-12 | roof: one level, 4 joints, 2 hatches |
 | view_only/lidar_* (NRCan HRDEM) | 2020 | roof 8.9 m above the ground datum, flat ground |
-| Google Street View | tried 2026-12 | pano found on University Ct NW, viewer rendered black in the headless browser: not used |
+| Google Street View (view-only) pano eQrdQ_h69Of1vdAI6QuJYQ (51.0772591, -114.1309802), h150 vfov80 | 2014-05 | NW end: blank painted grey block wall, one single steel door, 2 low steps, flat roof with thin coping [seen sv 2014-05] |
 
 No newer photo found; no renovation of the CHF exterior is reported, so the 2017-18 photos are
 taken as current.
@@ -48,14 +48,15 @@ taken as current.
   reveal [seen]. Floor 01 blank [seen partly, trees].
 
 ### W junction recess
-- Glazed entrance pair under a dark canopy off corridor 111Z, window above [plan, inferred].
+- Glazed entrance pair under a dark canopy off corridor 111Z, window above [plan, inferred] (no photo shows it).
 
 ### W face, hall part
 - Blank aggregate panels between broad fins (0.6 m wide, 0.45 m deep) every ~2.5 m [seen].
 
 ### NW end (plaza)
-- Pilasters on 5 bays; windows on floors 01 and 02, blank stair bay at the W corner (stair
-  128Y), exit door next to it [inferred].
+- Blank wall, mid-light grey painted concrete block (fine block coursing), no windows, no
+  pilasters [seen sv 2014-05]. Thin lighter coping flush with the wall top [seen sv 2014-05].
+- Faint horizontal band at ~3.0 m left of the door and a small light above it [seen sv 2014-05]; not modelled.
 
 ### E face
 - Office part (courtyard, trees): 7 pilaster bays, windows on both floors [inferred].
@@ -80,12 +81,14 @@ coping, sills), `cf_glass_dark` (windows, entrance), `cf_trim_white` (window tra
 
 ## Known gaps
 
-- NW end, E face and SE end not seen in any photo: windows, doors and fins there are inferred.
+- E face and SE end not seen in any photo: windows, doors and fins there are inferred.
+- NW end seen only in a 2014 Street View shot (oblique wall shade, colour uncertain); the W face of the
+  NW part is still known only from the 2018 KartaView photo.
 - Floor 02 height and window sill/head heights eyeballed from oblique photos (+-0.3 m).
 - Panel joints (horizontal lines on the aggregate panels) not modelled.
 
 ## Entrances
-OSM `entrance=yes` nodes (data/osm_paths.json, ODbL), modelled with `ak.entrance`; no photo shows a door, so looks are [inferred].
-- `ent_NW`: NW end, node (-14.2, 28.1), 0.4 m from the wall at u 4.6 (office bay 1). Position [OSM]; 2 leaves + sidelights, dark frames [inferred]. Replaces the earlier inferred exit door at u 10.8.
+OSM `entrance=yes` nodes (data/osm_paths.json, ODbL), modelled with `ak.entrance`.
+- `ent_NW`: NW end, node (-14.2, 28.1), 0.4 m from the wall at u 4.6. Position [OSM] [seen sv 2014-05] (door at u ~4.7). Look [seen sv 2014-05]: one single steel door ~1.1 m x 2.1 m, light grey leaf and frame, two dark lites (tall upper, small lower), no transom, ~0.1 m reveal, short landing and 2 low steps, no canopy, no rails. Step riser height and exact lite sizes are eyeballed (+-0.05 m). Check: `renders/view_only/cmp_vo_sv_NW.jpg` (never committed), `renders/cmp_ent_NW_before_after.jpg`.
 - `ent_W`: junction recess back wall (corridor 111Z), node (-7.4, -4.2) at the wall midpoint. Position [OSM, plan]; glazed pair under a dark canopy [inferred].
 - Not modelled: (-49.8, -29.1) `entrance=main` (>30 m off the footprint), (13.3, -1.0) and (17.6, 1.3) `access=private`, (7.5, -38.3), (11.3, -44.2), (21.9, -25.4) off the footprint (CHE/CHG side).
