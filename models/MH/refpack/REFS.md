@@ -75,21 +75,33 @@ was found (Commons, Flickr, KartaView, UCalgary pages, CANA, architectuul search
 - The vo_sv_nw camera does not line up well (pano position uncertain); used for materials only.
 - Split-face block is `cf_sandstone` tinted (no split-face block in the library).
 
-## Entrances (OSM nodes on the footprint; position [seen in OSM], look [inferred]: no eye-level photo of the doors)
+## Entrances (OSM node positions [seen in OSM]; looks per row)
 
-All dark-framed blue glass doors with transom, 0.3 m recess, door floor = `grade()` at the wall. No
-canopy, steps or ramp known. The render ground is flat at the old z 0, so doors on the raised N and E
-sides float in the `ent_*` renders; in the viewer they sit on the terrain.
+Retagged 2026-12-10 against Street View (view-only `refs/view_only/SHOTS.md`, UC Geospatial spheres
+May-Jun 2026, tags `[seen sv <date>]`). Door floor = `grade()` at the wall. Render ground is flat, so
+doors on the raised N and E sides float in the `ent_*` renders. Frames: dark bronze on the 1967 block,
+pale grey (`cf_concrete_grey`) on the 2002 wing.
 
-| ent_ cam | OSM node (model x, y) | Tags | Model |
-|---|---|---|---|
-| ent_n | (-31.6, 8.1) | entrance=main, door=hinged, level 1, access=permissive | N face of the 1967 block, pair of doors, opener post |
-| ent_s | (-11.6, -23.5) | entrance=main, door=hinged, level 0 | S face, w_s2, pair of doors |
-| ent_sw | none (portal [seen sv_s1] between the tall piers) | - | doors added under the first transom of the glazed portal |
-| ent_lobby | (4.4, -18.1) | entrance=yes | hall-wing lobby S, single door |
-| ent_lobby2 | (16.1, -16.3) | entrance=yes | hall-wing lobby S, E return, single door |
-| ent_ne | (45.8, 25.5) | entrance=yes, level 0 | hall-wing lobby NE, single door |
+| ent_ cam | OSM node (model x, y) | Tags | Model | Mark |
+|---|---|---|---|---|
+| ent_n | (-31.6, 8.1) | entrance=main, door=hinged, level 1 | 4 leaves (3-4 dark bays), flat cream canopy on 4 slim cream columns, opener post | [seen sv 2026-05 sv_main_n]: columns, canopy, dark bays; leaf count/transom [inferred], hidden by a pine |
+| ent_s | (-11.6, -23.5) | entrance=main, door=hinged, level 0 | pair of dark doors, transom, 0.3 m recess | [inferred]: no pano coverage (tree + sculpture box block sv_main_s) |
+| ent_sw | none (portal) | - | tall glazed bay between block piers, flush pale-grey pair under the first transom, no canopy, no steps | [seen sv 2026-06 sv_sw, sv_lobby, sv_sw_2]; a possible 2nd pair [inferred]: the portal is only 4 m wide, photos disagree |
+| ent_lobby | (4.4, -18.1) | entrance=yes | single tall grey glazed door + transom, flush | [seen sv 2026-06 sv_lobby2] |
+| ent_lobby2 | (16.1, -16.3) | entrance=yes | single grey glazed door, flush | [inferred]: sv_lobby2 shows a bay right of slab 2, unconfirmed |
+| ent_ne | (45.8, 25.5) | entrance=yes, level 0 | pair, cream/tan frames, transom, 0.1 m recess, level pavement | [seen sv 2026-05 sv_ne] |
 
-Not modelled: (-31.7, -45.8) entrance=shop (MSC side), (-59.4, -36.7), (-69, -40.5), (-83.4, -9.1)
-(MSC / far W, beyond 8 m of this footprint), private/service nodes (-14.7, -54.6), (-47.6, -56.5),
-and (46.4, 42.9) (13 m off the footprint).
+Facade colours and rhythm compared with the photos (2026-12-10): 1967 cream precast and block tints match
+(block tint desaturated: photos read grey-buff); 2002 wing glazing (dark tinted, thin pale mullions) and dark
+standing-seam wall match [seen sv_lobby2, sv_ne].
+
+Remaining [inferred] / not matched:
+- Lobby S slabs: photos show two big tilted split-face slabs ~6-7 m tall; the model keeps the LiDAR 4.4-5.6 m
+  sawtooth with a 0.5 m back-lean only on long free walls. Slab height and lean not modelled exactly.
+- NE second glazed pair on the block pier (position not in OSM, no coordinates) not modelled; NE white
+  tube rail around the planted bed not modelled.
+- Signage boards above the lobby slabs (not modelled, no signage rule).
+- Not modelled: (-31.7, -45.8) shop (MSC side), (-59.4, -36.7), (-69, -40.5), (-83.4, -9.1) (MSC / far W, beyond
+  8 m of this footprint), service (-14.7, -54.6), (-47.6, -56.5), (46.4, 42.9) (13 m off): no pano.
+- Street View checks: the `vo_sv_*` cams (pano position uncertain, render ground flat) only roughly align;
+  `renders/view_only/` (gitignored) holds the cmps. Mapillary, Flickr, ucalgary.ca not tried.

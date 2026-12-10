@@ -35,6 +35,9 @@ CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3 - DZ), (50.0, 6.0, 8.9 - DZ), 35.0)
 # committed. Position from the pano URL; z = LiDAR ground at the pano + 2.5 m.
 VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 340, 10, 75, (768, 480)),
          "vo_sv_s4": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 300, 20, 60, (768, 480)),
+         "vo_sv_main_n": ak.sv_cam(-39.9, 27.9, 5.8 - DZ, 158, 0, 45, (768, 480)),   # sv_main_n.png
+         "vo_sv_lobby2": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 359, 0, 45, (768, 480)),   # sv_lobby2.png
+         "vo_sv_ne2": ak.sv_cam(68.3, 37.5, 4.9 - DZ, 242, 0, 45, (768, 480)),       # sv_ne.png
          "vo_sv_nw": ak.sv_cam(-39.9, 27.9, 5.8 - DZ, 150, 5, 75, (768, 480)),
          "vo_sv_ne": ak.sv_cam(68.3, 37.5, 4.9 - DZ, 225, 5, 75, (768, 480)),
          "vo_top": (((-10.0, -5.0, 700.0), (-10.0, -4.999, 0.0), 194.0), (768, 600))}
@@ -162,15 +165,19 @@ def grade(p):
 
 
 # Entrances: wall start (rounded) -> (u0, u1, kwargs for ak.entrance). Door floor = grade(), top 3.0 m above
-# it (or the portal transom). Positions: OSM entrance nodes snapped to zone walls [seen in OSM]; leaf count
-# and every look [inferred], no eye-level photo of the doors. Tags and node ids in refpack/REFS.md.
+# it (or the portal transom). Positions: OSM entrance nodes snapped to zone walls [seen in OSM]. Looks:
+# SW portal, lobby S, NE, N main [seen sv 2026-06/05, SHOTS.md]; S main (-11.6,-23.6) [inferred], no photo.
+# Tags and node ids in refpack/REFS.md. Canopy dz = canopy top above the door floor.
+PALE = dict(frame=PANEL)         # pale grey/aluminium frames on the 2002 wing [seen sv_lobby, sv_sw_2]
 ENT = {
-    (-31.6, 8.1): (0.4, 3.0, dict(doors=2, opener=(2.8, 0.9))),        # main, level 1, N face of the 1967 block
+    (-31.6, 8.1): (0.4, 4.2, dict(doors=4, leaf=0.85, opener=(4.8, 0.7),   # main, level 1, N face of the 1967 block: 3-4 dark door bays
+                           canopy=dict(out=1.5, dz=3.4, thick=0.3, u=(0.0, 4.6), mat=CREAM,   # flat canopy on slim cream columns [seen sv_main_n]
+                                       cols=[0.3, 1.5, 2.7, 3.9]))),
     (-11.6, -23.6): (0.3, 2.5, dict(doors=2)),                          # main, level 0, S face
-    (-1.5, -23.8): (1.0, 3.1, dict(doors=2)),                           # SW portal between the tall piers [seen sv_s1]
-    (4.3, -18.1): (0.5, 2.45, dict(doors=1)),                           # lobby S
-    (16.1, -16.3): (0.4, 1.8, dict(doors=1)),                           # lobby S, E return
-    (45.8, 25.5): (0.5, 2.5, dict(doors=1)),                            # lobby NE, level 0
+    (-1.5, -23.8): (1.0, 3.1, dict(doors=2, recess=0.0, **PALE)),  # SW portal between the tall piers, flush pale-grey pair, no canopy/steps [seen sv_lobby, sv_sw_2]
+    (4.3, -18.1): (0.5, 2.45, dict(doors=1, recess=0.0, **PALE)),       # lobby S: tall grey glazed single door in the slot between the tilted slabs [seen sv_lobby2]
+    (16.1, -16.3): (0.4, 1.8, dict(doors=1, recess=0.0, **PALE)),       # lobby S, E return: grey glazed door [inferred, sv_lobby2 unconfirmed]
+    (45.8, 25.5): (0.3, 2.6, dict(doors=2, recess=0.1, frame=BLOCK)),  # lobby NE, level 0: pair with transom, cream/tan frames, level pavement [seen sv_ne]
 }
 
 
@@ -180,7 +187,11 @@ def ekey(w):
 
 def entrance(K, w, z, top, mat, top_z=None):
     u0, u1, kw = ENT[ekey(w)]
-    ak.entrance(K, w, u0, u1, z=z, top=z + 3.0 if top_z is None else top_z, glass=GLASS, frame=MULL,
+    kw = dict(kw, frame=kw.get("frame", MULL))
+    if "canopy" in kw:
+        kw["canopy"] = dict(kw["canopy"], z=z + kw["canopy"]["dz"])
+        del kw["canopy"]["dz"]
+    ak.entrance(K, w, u0, u1, z=z, top=z + 3.0 if top_z is None else top_z, glass=GLASS,
                 wall=mat, stone=PANEL, **kw)
 
 
@@ -218,11 +229,15 @@ def f1967(K, w, z0, g, top, roof, u0=0.0, u1=None):
 
 
 def fblock(K, w, z0, g, top, roof):
-    """2002 split-face buff block; short sawtooth returns glazed nearly full height [seen ref1, sv_s1, sv_ne]."""
+    """2002 split-face buff block; short sawtooth returns glazed nearly full height [seen ref1, sv_s1, sv_ne];
+    long walls are tilted slabs."""
     if 1.5 <= w.L <= 6.2 and roof - 0.6 - g > 2.5:
         w.quad(K, "lo", BLOCK, 0, w.L, z0, g)
         ak.curtain(K, w, g, roof - 0.6, GLASS, MULL, mullion=1.4, transoms=[g + 2.8])
         w.quad(K, "lo", BLOCK, 0, w.L, roof - 0.6, top)
+    elif w.L > 6.2 and roof - z0 < 6.0 and ekey(w) not in ENT:        # long slabs lean back 0.5 m [seen sv_lobby, sv_lobby2]
+        P, n = w.p, (*w.n, 0.2)
+        K.face("lo", BLOCK, [P(0, 0, z0), P(w.L, 0, z0), P(w.L, -0.5, top), P(0, -0.5, top)], n)
     else:
         w.quad(K, "lo", BLOCK, 0, w.L, z0, top)
 
@@ -244,8 +259,8 @@ def sw_entrance(K, w, z0, g, top, roof):
     """SW hall-wing entrance on the v = -20.2 edge: tall glazing between two block piers [seen sv_s1]."""
     e0, e1, _ = ENT[ekey(w)]
     for a, b in ((0.7, e0), (e1, w.L - 0.7)):
-        ak.curtain(K, w, 0, roof, GLASS, MULL, u0=a, u1=b, mullion=1.3, transoms=[3.6, 4.5, 8.9])
-    ak.curtain(K, w, 3.6, roof, GLASS, MULL, u0=e0, u1=e1, mullion=1.3, transoms=[4.5, 8.9])
+        ak.curtain(K, w, 0, roof, GLASS, PANEL, u0=a, u1=b, mullion=1.3, transoms=[3.6, 4.5, 8.9])
+    ak.curtain(K, w, 3.6, roof, GLASS, PANEL, u0=e0, u1=e1, mullion=1.3, transoms=[4.5, 8.9])
     entrance(K, w, g, top, BLOCK, top_z=3.6)                         # doors under the first transom [inferred]
     w.quad(K, "lo", BLOCK, 0, 0.7, 0, top)
     w.quad(K, "lo", BLOCK, w.L - 0.7, w.L, 0, top)
@@ -366,7 +381,7 @@ def details(K):
 
 def build():
     K = ak.Kit()
-    K.tint[BLOCK] = (0.98, 0.95, 0.88)
+    K.tint[BLOCK] = (0.96, 0.94, 0.89)
     K.tint[CREAM] = (0.97, 0.94, 0.86)
     K.tint[ROOF] = (0.92, 0.94, 0.97)   # aerial roofs read light neutral grey [sat]
     zones(K)
