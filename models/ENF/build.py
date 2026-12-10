@@ -6,6 +6,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: ENF.blend, ENF.glb (hi), ENF_md.glb, ENF_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -47,6 +48,8 @@ CAMERAS = {n: (((l[0], l[1], l[2] + DZ), (t[0], t[1], t[2] + DZ), f), wh)    # t
 Z_W, Z_NW = -3.4, -4.2           # grade at the W face / NW face (LiDAR)
 # Entrance cameras, eye level (drawn z + DZ). The W yard is under the z 0 render ground: render the
 # ent_W* ones with MK_GROUND=-4.55 (see render_setup).
+# Main entrance (E stair door) Street View: pano @51.079383,-114.1320465,1118a,80y,270h,90t (view-only)
+VIEWS["sv_Eclose2"] = ak.sv_cam(40.3, -6.8, 2.5 + DZ, 270, 0, 80, (768, 346))
 CAMERAS |= {n: (((x, y, z + 1.7 + DZ), (tx, ty, z + 1.5 + DZ), 24.0), (1024, 640)) for n, (x, y, z, tx, ty) in {
     "ent_Wload": (-36.0, -3.0, Z_W, -25.1, -7.4), "ent_Wman": (-33.0, -9.0, Z_W, -25.1, -3.0),
     "ent_Wstair": (-37.0, -4.0, Z_W, -26.85, 0.2), "ent_Estair": (41.0, -5.0, 0.0, 30.8, 0.1)}.items()}
@@ -198,10 +201,23 @@ def build():
             doors = []
             if w.L < 5:                                   # E bump end: stair exit [OSM node (30.8, 0.1)]
                 v = u_at(w, 30.8, 0.1)
-                doors = [(v - 0.6, v + 0.6, 0.0, 2.3, DOOR | dict(head=2.2))]
+                # [seen sv Jul 2026 sv_Eclose2] single ~0.9 m leaf, solid grey, one narrow lite, grey frame, no transom/canopy/steps
+                doors = [(v - 0.6, v + 0.6, 0.0, 2.3, dict(doors=1, leaf=0.9, recess=0.15, glass=("cf_metal_white", (0.45, 0.5, 0.55)),
+                                                         frame=("cf_metal_white", (0.5, 0.52, 0.55)), head=2.2))]
+                w.box(K, "hi", GLASS, v - 0.09, v + 0.09, 0.7, 1.9, -0.16, -0.14)       # narrow lite [seen sv Jul 2026]
             blank(K, w, -0.3, TOP, doors)
+            if w.L > 10:     # dark glazed slot of 3 stacked windows beside the bump [seen sv Jul 2026 sv_Eclose2, sv_E]
+                for z in (0.8, STOREY + 0.8, 2 * STOREY + 0.8):
+                    w.box(K, "md", FRAME, 0.2, 1.4, z - 0.1, z + 2.8, 0, 0.03)
+                    w.box(K, "md", GLASS, 0.3, 1.3, z, z + 2.7, 0.03, 0.05)
+                # gear logo right of the school name [seen sv Jul 2026 sv_E]
+                cu, cz = 8.9, 11.7
+                pts = [w.p(cu + (0.62 if k % 2 == 0 else 0.46) * math.cos(math.pi * k / 8),
+                           0.03, cz + (0.62 if k % 2 == 0 else 0.46) * math.sin(math.pi * k / 8)) for k in range(16)]
+                with K.tinted((0.5, 0.47, 0.4)):
+                    K.face("md", "cf_metal_white", pts, w.n)
             if w.L > 10:     # school name high on the S part of the E face (ref1); plain text, md + hi
-                # (ported from fbc7345, placed on ref1): the round logo N of the text is not drawn
+                # (ported from fbc7345, placed on ref1)
                 for text, z, h in (("SCHULICH", 11.3, 0.8), ("School of Engineering", 10.4, 0.45)):   # [SV 2026]
                     letters(Lettering(K, "cf_metal_white", "md"), text, w.p(3.6, 0.03, z), h, right=w.t,
                             tint=(0.5, 0.47, 0.4), max_w=6.0)     # warm grey [sampled (90,81,65) in shade]
