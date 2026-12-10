@@ -222,14 +222,15 @@ function fillFloors(b: Built) {
 }
 const OPENING = "Loading building…";
 
-/** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show. */
-function showExteriors() {
+/** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show.
+ *  renew: the shadow map even when no exterior changed (new floors in, other models toggled). */
+function showExteriors(renew = true) {
   const { models } = ui.get();
   // in walk view, also the one the walker is in: from inside, its model would wall them in
   const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn) ||
     ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
-  exteriors.show((code) => models[exteriorKind(code)] && !(open(code) && filled.has(code)));
+  if (exteriors.show((code) => models[exteriorKind(code)] && !(open(code) && filled.has(code)))) renew = true;
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
   for (const b of campus.buildings()) {
@@ -240,7 +241,7 @@ function showExteriors() {
     else if (filled.has(b.id) && !b.group.visible && !open(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
   }
   props.restack();
-  renderer.shadowMap.needsUpdate = true;
+  if (renew) renderer.shadowMap.needsUpdate = true;
   redraw();
 }
 
@@ -343,9 +344,8 @@ const route = router(st, campus, {
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
-const walker = playback(st, campus, {
-  cam, route, mini: minimap(app), clip: walkClip(renderer, campus, props.onKit, () => layer("shells")), select, showFloor, showExteriors,
-});
+const walker = playback(st, campus, { cam, route, mini: minimap(app), select, showFloor, showExteriors, prepareFloor: plans.prepare,
+  clip: walkClip(renderer, campus, props.onKit, () => layer("shells")) });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
