@@ -8,8 +8,8 @@ import type { TerrainFile } from "./terrain.ts";
 export const SATELLITE_KEY = "campusfinder.satellite";
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
 export const SAT_PAVED_OPACITY = 0.6;
-/** Aerial opacity over roofs; below 1 so the roof colour softens baked photo shadows and lean misfits. */
-const SAT_ROOF_OPACITY = 0.9;
+/** Aerial opacity over roofs: the photo alone, so a roof reads like the ground aerial around it. */
+const SAT_ROOF_OPACITY = 1;
 
 /** The satellite texture URL to load for quality level `l` and Settings switch `enabled`, or null when vector-only. */
 export function satelliteUrl(l: Level, enabled: boolean): string | null {
@@ -82,18 +82,24 @@ vec3 cfSatSeason(vec3 sat, float green) {
   return mix(sat, straw, gMask * (1.0 - green) * 0.85);
 }`;
 
-/** cfRoofSat(c): roof colour c with the core aerial over it at world xz vLifeW.xz, on up-facing faces (needs SAT_GLSL, world()). */
+/** cfRoofSat(c): notes the core aerial at world xz vLifeW.xz for an up-facing face in cfRoofAerial (rgb, a = opacity) and
+ *  returns c as it came; ROOF_SAT_MIX then puts the aerial over the finished base colour, so the material's tint and the
+ *  baked AO do not darken the photo (needs SAT_GLSL, world()). */
 export const ROOF_SAT_GLSL = `
 uniform float cfSatRoof;
 uniform sampler2D cfSatLean; // scripts/fit_roof_lean.py: the aerial is not true-ortho, so roofs lean; rg = xz shift per metre of height, b = ground y
+vec4 cfRoofAerial = vec4(0.0);
 vec3 cfRoofSat(vec3 c) {
   vec3 f = cross(dFdx(vLifeW), dFdy(vLifeW));
   vec3 l = texture2D(cfSatLean, (vLifeW.xz - cfSatCoreBounds.xy) / cfSatCoreBounds.zw).rgb;
   float h = vLifeW.y - (l.b * 255.0 * 0.25 - 32.0);
   vec2 uv = (vLifeW.xz + h * (l.rg - 0.5) * 1.28 - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
   float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
-  return k > 0.0 ? mix(c, texture2D(cfSatCore, uv).rgb, k) : c;
+  if (k > 0.0) cfRoofAerial = vec4(texture2D(cfSatCore, uv).rgb, k);
+  return c;
 }`;
+/** Goes after <color_fragment>: the base colour is whole there (texture, material tint, vertex colour). */
+export const ROOF_SAT_MIX = "diffuseColor.rgb = mix(diffuseColor.rgb, cfRoofAerial.rgb, cfRoofAerial.a);";
 
 const fallback = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 fallback.needsUpdate = true;
