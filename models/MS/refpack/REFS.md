@@ -55,10 +55,20 @@ Coverage per face: E [seen] (drone). N [seen] oblique only (drone: small punched
 - The curved B1 N edge is below grade: not modelled.
 - N vestibule: concrete plinth to z -0.7 (LiDAR grade -0.6 at the door) [lidar].
 
-## Materials
+## Materials (archkit library; `K.tint` for colour)
 
-- Pinkish-beige precast, fine panel joints: `cream_precast` tinted (0.93, 0.9, 0.92), warm grey-beige [seen; SV 2023 from the N, pano 51.0808976,-114.1275357].
-- Long N/S faces: small punched windows, `precast_punched_25` per storey [seen N oblique; S inferred].
-- Roof: tan panels in a 2 x 4 grid, `roof_membrane` tinted [seen].
-- N band: `storefront` (tall glazing, dark fascia) [seen interior]. E wing: `ribbon_window`
-  (clerestory band) [seen in drone, roughly].
+- Walls: `cf_precast_cream` tinted (0.93, 0.9, 0.92), warm grey-beige [seen; SV 2023 from the N, pano 51.0808976,-114.1275357].
+- Long N/S faces: small punched windows (0.9 x 1.4 m, 3 m pitch, `cf_glass_dark`, 0.2 m reveals, concrete sills), 7 rows [seen N oblique; size and pitch inferred]. End cores blank with a 0.8 m glazed slit [seen E].
+- Roof: tan panels, `cf_roof_gravel` tinted (0.74, 0.7, 0.64) [seen]; panel grid not modelled.
+- N band: `cf_glass_clear` curtain, bronze mullions every 3 m, precast fascia above 3.6 m [seen interior: tall glazing, brick piers, timber ceiling; exterior inferred]. E wing: clerestory band 2.2-3.8 m, `cf_glass_dark` [seen in drone, roughly].
+- Rooftop units (`cf_rooftop_mech`, hi tier): two small boxes on the penthouse, one on the N edge of the main roof [seen drone + satellite; position and size inferred]. They put the model top at 36.4 m, 1.2 m over the dataset penthouse max (35.2).
+- lo tier: concrete, pavement -> precast; mullion, clear glass -> dark glass; mech -> gravel.
+
+## Entrances
+
+OSM entrance nodes (no ids kept in data/osm_paths.json; `osm_doors.py MS`):
+
+- Main: node `entrance=main` at (-6.8, 34.6), 20 m N of the footprint on the path. Modelled on the N face of the glass vestibule (F01 room 1042, x -2..5, y 13..21), 2 leaves 0.95 m, recess 0.3, transom, 2 steps (grade -0.6 [lidar]), rails, opener post, roof slab 0.3 m overhang [position, look inferred; no eye-level photo].
+- E wing E face: node (44.6, -10.1) at the S corner of the E wing, on the raised walk. Door shifted to u 0.5-2.9 of that face; 2 leaves, 1 step up from the deck (z -0.3), rails [position inferred, look inferred].
+- Not modelled: node (1.0, 13.1) on the N band wall inside the vestibule (interior door); node (58.1, -2.1) level 0, 13 m E of the E wing on the walk (neighbour or stair).
+- No eye-level ref (Street View not read for MS): all entrance looks [inferred].
