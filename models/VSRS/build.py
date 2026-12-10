@@ -1,5 +1,5 @@
 """VSRS (Veterinary Science Research Station, Spy Hill campus, 11481 85 St NW) on archkit
-(models/_tools/REMODEL.md). One storey, white ribbed-metal walls, low-pitch grey metal gables over the
+(models/_tools/REMODEL.md). One storey, white ribbed-metal rotunda, tan ribbed-metal wings, low-pitch grey metal gables over the
 west and north wings, a low conical roof over the SE rotunda (entrance), and a red barn-style monitor
 (F02 room 201V) running diagonally over the wing junction. Facts and tags: refpack/REFS.md.
 
@@ -31,6 +31,13 @@ HEIGHT = CUP_RIDGE
 ROT = math.radians(-4.2)         # wing grid vs model frame (OSM edges, aerials)
 WALL, ROOF, MET, GREY, GLASS = "cf_metal_white", "cf_roof_grey", "cf_metal_silver", "cf_concrete_grey", "cf_glass_dark"
 RED = (0.80, 0.17, 0.15)
+TAN = (0.70, 0.66, 0.54)         # wings: tan ribbed metal [seen sv Jul 2026 rot_S, rot_E, westwing_S/W]; N wing [inferred]
+RUST, SALMON = (0.50, 0.22, 0.18), (0.70, 0.40, 0.35)   # door frames and leaves [seen sv Jul 2026 door_close, rot_E]
+TAN_EDGES = {0, 1, 2, 3, 4, *range(14, 28)}              # OSM ring edges; 5-13 rotunda arc stays white [seen]
+# Service doors per ring edge: (u, steps?) [seen sv Jul 2026]: 4 on W wing S face (u inferred +-3 m from
+# pano ~20 deg), 1 on rotunda E facet at the seam, 1 on E wing E face with steel steps, 1 at W gable end.
+DOORS = {4: [7.0, 8.8, 10.6, 14.0], 13: [3.1], 14: [5.6], 27: [5.0]}
+NO_WIN = {0, 1, 2, 3, 4, 13, 14, 27}                     # no windows seen on these faces
 ROOF_T, CONE_T = (0.7, 0.71, 0.72), (0.6, 0.61, 0.63)   # cone: dark in photo, light in aerials, so mid
 GREY_T = (0.92, 0.92, 0.91)
 DOOR = (16.55, -22.7)            # entrance facet midpoint (OSM edge 19.1,-20.46 -> 13.96,-24.92)
@@ -55,7 +62,8 @@ def gable(K, x0, x1, y0, y1, axis, r, ze, zr, ends=(True, True), rot=to_model, m
     for u, d, on in ((u0, -1, ends[0]), (u1, 1, ends[1])):
         if on:
             c, m = P(u, r), P(u + d, r)
-            K.face("lo", WALL, [Z(P(u, v0), ze), Z(P(u, v1), ze), Z(c, zr)], (m[0] - c[0], m[1] - c[1], 0))
+            with K.tinted(TAN):                                 # wing gable ends tan [seen W end]
+                K.face("lo", WALL, [Z(P(u, v0), ze), Z(P(u, v1), ze), Z(c, zr)], (m[0] - c[0], m[1] - c[1], 0))
 
 
 def window(K, w, u):
@@ -67,7 +75,17 @@ def window(K, w, u):
             w.box(K, "md", GREY, a, b, z0, z1, 0, 0.03)
 
 
-def facade(K, w, is_door):
+def service_door(K, w, u, steps=False):
+    """Single rust-red steel door [seen sv Jul 2026]; steps = steel stairs and rail (E wing)."""
+    z = 0.6 if steps else 0.0
+    ak.entrance(K, w, u - 0.6, u + 0.6, z=z, doors=1, leaf=0.9, head=2.1 + z, top=2.2 + z, recess=0.1,
+                glass=("cf_metal_white", SALMON), frame=("cf_metal_white", RUST), wall=("cf_metal_white", TAN),
+                stone=("cf_metal_silver", (0.5, 0.5, 0.5)),
+                steps=dict(ground=0.0, n=3, landing=0.9, run=0.28, u=(u - 0.6, u + 0.6), rails=[u - 0.55, u + 0.55])
+                if steps else None)
+
+
+def facade(K, w, i, is_door):
     if is_door:
         m = w.L / 2
         a, b = m - ENT, m + ENT
@@ -82,13 +100,38 @@ def facade(K, w, is_door):
             w.box(K, "md", GREY, a, b, 2.3, 2.55, 0.0, 0.04)
             w.box(K, "hi", GREY, m - 2.3, m + 2.3, 2.55, 2.75, 0, 0.35)
             w.box(K, "hi", GREY, m - 2.0, m + 2.0, 0.0, 0.04, 0.04, 3.0)   # concrete apron, no steps [seen]
-        ak.entrance(K, w, a, b, z=0.0, doors=2, leaf=0.9, head=2.1, top=2.3, recess=0.35, glass=GLASS,
-                    frame=("cf_metal_white", RED), wall=("cf_concrete_grey", GREY_T), stone=GREY)
+        # one rust-framed leaf with sidelights and dark transom [seen sv door_close]
+        ak.entrance(K, w, a, b, z=0.0, doors=1, leaf=1.0, head=2.1, top=2.3, recess=0.35, glass=GLASS,
+                    frame=("cf_metal_white", RUST), wall=("cf_concrete_grey", GREY_T), stone=GREY)
+        with K.tinted(SALMON):                                  # solid salmon leaf with a small window
+            w.box(K, "hi", WALL, m - 0.46, m + 0.46, 0.04, 2.08, -0.34, -0.30)
+        with K.tinted((0.1, 0.12, 0.14)):
+            w.box(K, "hi", GLASS, m - 0.18, m + 0.18, 1.25, 1.85, -0.30, -0.285)
+            w.box(K, "hi", GLASS, m - 0.6, m + 0.6, 0.04, 0.06, 0.1, 0.9)   # doormat [seen]
         return
-    w.quad(K, "lo", WALL, 0, w.L, 0, EAVE)
-    if w.L >= 5.0:
-        for k in range(n := max(1, int(w.L // 9))):
-            window(K, w, w.L * (k + 0.5) / n)
+    tan = i in TAN_EDGES
+    if 5 <= i <= 13:                                            # rotunda fascia [seen]
+        ak.band(K, w, EAVE - 0.3, EAVE + 0.05, 0.06, WALL)
+    holes = [(u - 0.6, u + 0.6, 0.6 if i == 14 else 0.0, 2.2 + (0.6 if i == 14 else 0.0)) for u in DOORS.get(i, [])]
+    roll = (1.4, 3.7)                                           # roll-up dock door in a dark recess [seen rot_E]
+    with K.tinted(TAN if tan else (1, 1, 1)):
+        prev = 0.0
+        for u0, u1, z0, zt in sorted(holes + ([(*roll, 0.0, 2.6)] if i == 14 else []), key=lambda h: h[0]):
+            w.quad(K, "lo", WALL, prev, u0, 0, EAVE)
+            w.quad(K, "lo", WALL, u0, u1, zt, EAVE)
+            if z0:
+                w.quad(K, "lo", WALL, u0, u1, 0, z0)
+            prev = u1
+        if i == 14:
+            with K.tinted((0.12, 0.12, 0.13)):
+                w.box(K, "md", WALL, roll[0], roll[1], 0, 2.6, -0.3, -0.25)
+            w.box(K, "md", WALL, roll[0] + 0.1, roll[1] - 0.1, 0.1, 2.5, -0.2, -0.15)
+        if (w.L >= 5.0 or 5 <= i <= 12) and i not in NO_WIN:
+            for k in range(n := max(1, int(w.L // 9))):
+                window(K, w, w.L * (k + 0.5) / n)
+        w.quad(K, "lo", WALL, prev, w.L, 0, EAVE)
+    for u in DOORS.get(i, []):
+        service_door(K, w, u, steps=i == 14)
 
 
 def monitor(K):
@@ -121,8 +164,8 @@ def monitor(K):
 def build():
     K = ak.Kit()
     ring = mk.ring(O["osm_footprint"])
-    for w in ak.walls(ring):
-        facade(K, w, math.dist(w.p(w.L / 2, 0, 0)[:2], DOOR) < 1.0)
+    for i, w in enumerate(ak.walls(ring)):
+        facade(K, w, i, math.dist(w.p(w.L / 2, 0, 0)[:2], DOOR) < 1.0)
     K.poly("lo", ROOF, ring, EAVE)                              # flat fill under the gables
     # West wing: ridge E-W; east end runs into the monitor / rotunda.
     gable(K, -55.7, -4.0, -20.8, 10.9, "x", -3.9, EAVE, RIDGE, ends=(True, False))
@@ -151,7 +194,10 @@ def _cams():
 
 CAMERAS = _cams()
 # view-only: hero photo camera (UCalgary), Bing z20 top-down
-VIEWS = {"vo1_hero": (((36.8, -46.2, 1.6), (16.55, -22.7, 6.2), 28.0), (768, 432)),
+PANO = (24.12, -35.23, 2.0)      # SV photo sphere SE of the entrance (51.1579557,-114.2143466), eye ~2 m
+VIEWS = {"vo_sv_door": ((*ak.sv_cam(*PANO, 330, 0, 45, (1024, 462))[0],), (1024, 462)),
+         "vo_sv_ent": ((*ak.sv_cam(*PANO, 330, 0, 80, (1024, 462))[0],), (1024, 462)),
+         "vo1_hero": (((36.8, -46.2, 1.6), (16.55, -22.7, 6.2), 28.0), (768, 432)),
          "vo_b20": (((-14.3, 8.899, 1000.0), (-14.3, 8.9, 0.0), 375.4), (512, 640))}
 
 

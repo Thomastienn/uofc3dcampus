@@ -45,11 +45,13 @@ Eave y 860 -> 8.45 m, ridge y 732 -> 11.2 m, cupola top y 697 -> 11.9 m. The con
 
 | Face | Content | Status |
 |---|---|---|
-| Rotunda SE (entrance) | white vertical-rib metal walls (`neutral`), facets ~4.4 m; full-facet grey surround 4.4 x 2.55 m with cap; red storefront 2.9 x 2.3 m with dark sidelights; windows 1.5 x 1.65 m grey trim at z 0.85-2.5 | [seen] |
-| Rotunda S/E arcs | white walls, one window per facet, downspouts | [seen] partly (photo edges) |
-| West wing S, W, N | white walls, punched 1.2 x 1.2 m windows every ~9 m | [inferred] (no photo; aerial only shows the roof) |
-| North wing W, N, E | white walls, punched windows every ~9 m | [inferred] |
-| East cross gable E end | white gable wall | [inferred] |
+| Rotunda SE (entrance) | white vertical-rib metal walls, facets ~4.4 m; grey surround 4.4 x 2.55 m with cap; rust-framed storefront 2.9 x 2.3 m: one salmon solid leaf with small window, dark sidelights and transom, doormat, flat concrete apron | [seen sv Jul 2026 door_close] |
+| Rotunda S/E arcs | white walls, one window per facet, thin white fascia under the cone; rust single steel door on the E facet at the wing seam | [seen sv Jul 2026 rot_E, door_close]; other facets [inferred] |
+| West wing S, W | tan ribbed metal, no windows; S: 4 rust steel doors near the E end (u inferred +-3 m); W gable end: 1 rust door | [seen sv Jul 2026 rot_S, westwing_S, westwing_W] |
+| West wing N | tan, punched windows every ~9 m | [inferred] |
+| E wing E face (edge 14) | tan; white roll-up dock door in a dark recess; rust steel door with 3 steel steps and rail | [seen sv Jul 2026 rot_E]; u positions [inferred] |
+| North wing W, N, E | tan (wings are tan), punched windows every ~9 m | [inferred] |
+| East cross gable E end | tan gable wall | [inferred] |
 | Wing roofs | grey standing-seam metal (`metal_seam` x 0.63); seams visible on both aerials | [seen] aerial |
 | Rotunda roof | low facetted cone, hip lines on every facet; dark grey in the photo, light metal in both aerials, so mid grey (`metal_seam` x 0.55) | [seen] |
 | Red monitor | red board siding (`neutral` x red), light metal roof (aerials); SE gable: large louvre 1.75 x 1.1 m at z 7.2-8.3, small louvre 0.66 x 1.05 m at z 9.25-10.3 | [seen] SE end; NW end [inferred] same |
@@ -58,14 +60,13 @@ Eave y 860 -> 8.45 m, ridge y 732 -> 11.2 m, cupola top y 697 -> 11.9 m. The con
 ## Not modelled
 
 Gable trim, corner boards and fascia, downspouts, roof vents and the vent stack beside the
-monitor, the weathervane, the beige annex NE of the north wing and the beige shed east of the
-rotunda (separate buildings, not in the OSM way), the different-shade panel area on the SW of
+monitor, the weathervane, the beige annex NE of the north wing, yellow dumpsters, teal generator, chain-link fence, dock pad and chimney stack (seen sv Jul 2026, not modelled), the different-shade panel area on the SW of
 the west wing roof, sheds and equipment pads on the south side.
 
 ## Archkit remodel (hi 2007 tris, md 1755, lo 221; 6 library materials)
 
 Old modelkit build is in git history; every height and tag above is carried into `build.py`.
-Materials: walls `cf_metal_white` (no white ribbed metal in the library: vertical ribs [seen] lost),
+Materials: walls `cf_metal_white` (white rotunda; tan wings = same material tinted (0.70,0.66,0.54) [seen sv Jul 2026]; vertical ribs lost),
 roofs `cf_roof_grey` x 0.7 (wings) / x 0.6 (cone), red monitor = `cf_metal_white` x red,
 monitor roof `cf_metal_silver`, window and door glass `cf_glass_dark`, surround `cf_concrete_grey`.
 Simplifications: wing ridges as before (off-centre, per aerial); gable ends only where visible;
@@ -77,7 +78,11 @@ OSM has no entrance node on this building (`osm_doors.py VSRS` lists none; Overp
 
 | Entrance | Where | Look | Status |
 |---|---|---|---|
-| Main (rotunda SE, 11481) | facet midpoint (16.55, -22.7) = OSM edge 19.1,-20.46 -> 13.96,-24.92 | red storefront 2.9 m wide, double red-framed glass doors with sidelights, glass to 2.3 m, 0.35 m recess with light-grey jambs, light-grey surround 4.4 x 2.55 m with cap, no canopy, no steps, flat concrete apron to the road | [seen] hero photo (view-only); position [inferred] from photo and old build |
+| Main (rotunda SE, 11481) | facet midpoint (16.55, -22.7) = OSM edge 19.1,-20.46 -> 13.96,-24.92 | rust-framed storefront 2.9 m wide, one salmon solid leaf with small window, dark sidelights, transom, doormat, 0.35 m recess with light-grey jambs, light-grey surround 4.4 x 2.55 m with cap, no canopy, no steps, flat concrete apron | [seen sv Jul 2026 door_close, entrance_SE] (view-only); position [inferred] |
+| Rotunda E facet (edge 13) | single rust steel door near the wing seam, u 3.1 | [seen sv Jul 2026 rot_E] |
+| E wing E face (edge 14) | rust steel door u 5.6 with 3 steel steps + rail, roll-up dock door u 1.4-3.7 | [seen sv Jul 2026 rot_E]; u [inferred] |
+| W wing S face (edge 4) | 4 rust steel doors u 7, 8.8, 10.6, 14 | [seen sv Jul 2026 rot_S, westwing_S]; u [inferred] |
+| W gable end (edge 27) | 1 rust steel door u 5 | [seen sv Jul 2026 westwing_W]; u [inferred] |
 | Others (animal/service doors) | none visible in any photo | not modelled | [inferred] |
 
 Camera `ent_se` (eye level, 11 m out). Before/after: `renders/cmp_ent_before_after.jpg` (left new,

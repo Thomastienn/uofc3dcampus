@@ -23,6 +23,9 @@ for "Veterinary Science Research Station Calgary" and "VSRS Spy Hill", and the K
 (no imagery within 400 m). The downloads were deleted.
 | vo2_esri_aerial_z19.jpg | Esri World Imagery tiles z19 around the OSM centroid (crop, 0.187 m/px) | Esri and its providers | view-only (Esri terms) |
 
+Pass 3: Google user photo spheres "UC Geospatial" (Jul 2026, not car Street View), 8 shots in
+refs/view_only/ (sv_*.png, see SHOTS.md): view-only, never committed. Mapillary, Flickr, ucalgary.ca not tried.
+
 ## Footprint
 
 OSM way/307470166 "Veterinary Science Research Station", ODbL, (c) OpenStreetMap contributors.
