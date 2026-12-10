@@ -10,8 +10,14 @@ read from the floor plans in `plans/`. **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/26809277
 (51.0747623, -114.1439867). z = 0 is the ground floor (F01).
+Remodelled on archkit (3 LOD tiers, shared PBR materials); the old modelkit script is in git history.
+Marks also used: **[lidar]** = NRCan HRDEM 1 m DSM/DTM (2020) via `lidar_heights.py` (datum 1114.40 m asl;
+ground +0.0..+0.2 m around the building; `refs/view_only/lidar_heights.txt`).
 
 ## Photos
+
+Street View (view-only, Sep 2026, UC Geospatial): sv_S1 (from S, 30.6 / -35.6, heading 0) and sv_S2
+(from SSW, heading 20): main S entrance. Saved in `refs/view_only/` (gitignored).
 
 No committable photo exists (see `../refs/SOURCES.md`). View-only: gab1 (from E), gab2 and
 ma1 (from SE), gab3 (from SW), uc_hero (E end), sat (roof).
@@ -69,3 +75,28 @@ OSM edges and the roof view:
 - Checker = `precast_punched_25` (near white) plus `neutral` squares tinted red and grey.
 - Handprint = `grey_dark` quads (palm, four fingers, thumb).
 - PV louvres = `glass_black` boxes 1.1 m deep.
+
+## Remodel (archkit) additions
+
+Heights [lidar, minus 0.2 m ground]: main roof 18.1 asl-datum = 17.9 incl. parapet (ZR 17.5 + 0.6);
+penthouse W block 23.7 -> 6.0 m over ZR; E L 22.3 -> 4.6 m; louvred monitor 19.9 -> 2.2 m; stair 20.1 -> 2.4 m;
+NW wing 4.7 -> ground storey 4.6 [plan]. Whole top 25.5 (99th pct 24.5) incl. trees / rooftop units.
+LiDAR cells at the south strip read 7.6-11.4 m: trees (the strip is 1 storey [plan][sat]).
+
+### Entrances (all via `ak.entrance`; OSM nodes by position, ids not fetched: Overpass blocked)
+
+| Door | OSM position / tags | Model | Status |
+|---|---|---|---|
+| main S | (33.3, -25.2) edge 7 u 0.0, entrance=main, wheelchair=yes, door=hinged | glass storefront, 2 leaves, transom, brick returns, brick pier east, opener post | position [OSM]; look [seen sv_S1, sv_S2]; leaf width, opener [inferred] |
+| main E | (38.0, -22.7) edges 8/9, entrance=main, wheelchair=yes | same storefront on the strip E face | position [OSM]; look [inferred] |
+| exit | (29.6, 1.1) edge 14 u 0.0, entrance=exit | single metal door, 0.12 m recess, curtain glass above | position [OSM]; look [inferred] |
+| exit | (29.6, 13.6) edge 14 u 12.5, entrance=exit | same | position [OSM]; look [inferred] |
+
+S entrance [seen sv_S1/sv_S2]: ground floor of the lobby strip east end is dark brown brick with
+teal-framed punched windows (3 modelled, count [inferred]); glazed storefront at x 33.3..36.9;
+zinc and PV louvres on the S face above (set back). No canopy, no steps seen (flush).
+Before/after of the main entrance: `renders/cmp_ent_S_before_after.jpg` (old modelkit | archkit).
+
+### Still [inferred]
+Podium fascia, parapet 0.6 m, PV louvre positions at window heads, window rows and sizes on all faces,
+red/grey square placement on the checker ends, rooftop units, W end and N faces, glass colours.

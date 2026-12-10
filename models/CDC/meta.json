@@ -4,42 +4,56 @@
     51.0747623,
     -114.1439867
   ],
-  "height_m": 23.3,
-  "triangles": 464,
-  "bytes": 11824,
-  "bytes_with_texture": 171956,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 24.7,
+  "triangles": 8602,
+  "bytes": 108428,
+  "bytes_with_texture": 159540,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_brown",
+    "cf_glass_blue",
+    "cf_glass_dark",
+    "cf_glass_green",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_ribbed_silver",
+    "cf_roof_white"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/26809277",
   "lods": {
     "md": {
       "file": "CDC_md.glb",
-      "triangles": 464,
-      "bytes": 11832,
-      "bytes_with_texture": 171964,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 7062,
+      "bytes": 88476,
+      "bytes_with_texture": 139588,
+      "draw_calls": 8,
+      "materials": [
+        "cf_brick_brown",
+        "cf_glass_blue",
+        "cf_glass_dark",
+        "cf_glass_green",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_ribbed_silver",
+        "cf_roof_white"
+      ]
     },
     "lo": {
       "file": "CDC_lo.glb",
-      "triangles": 464,
-      "bytes": 11832,
-      "bytes_with_texture": 171964,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 416,
+      "bytes": 13368,
+      "bytes_with_texture": 27798,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_precast_cream",
+        "cf_ribbed_silver"
+      ]
     }
   },
-  "notes": "No free photos; view-only refs. Plan sheets 01-04 sit on OSM; penthouse + monitor placed from LiDAR."
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/26809277",
+  "name": "Child Development Centre",
+  "storeys": "4 + penthouse",
+  "notes": "No free photos; view-only refs (see refs/SOURCES.md). Plan sheets 01-04 sit on OSM; penthouse + monitor placed from LiDAR; heights LiDAR. Not geo-checked beyond OSM."
 }
