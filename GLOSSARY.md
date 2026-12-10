@@ -64,7 +64,7 @@ A door or exit known to need a card or key. Routes go round it, and warn when th
 _Avoid_: Blocked, restricted, private
 
 **Public corridor**:
-A corridor mapped in OpenStreetMap as a way people walk through a building. On a floor that has some, routes prefer them to corridors nobody mapped.
+A corridor mapped as a way people walk through a building, in OpenStreetMap or on the university's Indoor Building Routes map. On a floor that has some, routes prefer them to corridors nobody mapped.
 _Avoid_: Main corridor, open corridor
 
 ## Viewing

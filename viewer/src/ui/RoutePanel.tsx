@@ -15,7 +15,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Lock, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
@@ -65,7 +65,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
               {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
               {!!r.locked && (
                 <HStack gap={1} vAlign="center">
-                  <Lock size={16} color="var(--color-icon-warning)" aria-hidden />
+                  <IdCard size={16} color="var(--color-icon-warning)" aria-hidden />
                   <Text>{`Card access needed at ${plural(r.locked, "door")}`}</Text>
                 </HStack>
               )}

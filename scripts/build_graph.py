@@ -16,7 +16,8 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it);
   a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill)
 - locked doors: edges through doors known to need a card or key get locked (nav_access.py)
-- public corridors: corridor edges along an OSM indoor=yes way get public (nav_access.py)
+- public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
+  floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
@@ -53,7 +54,7 @@ DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that b
 def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "terrain.json", "ramps.json", "access.json")] + \
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "terrain.json", "ramps.json", "access.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
         [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_campus, nav_access)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
@@ -94,6 +95,11 @@ def main(ids):
             for lv in nav_access.levels(w):
                 indoor.setdefault(lv, []).append(LineString(build_layout.to_world(w["ring"])))
     indoor = {lv: shapely.union_all(ls) for lv, ls in indoor.items()}
+    ref = DATA / "ref" / "indoor_routes.json"  # the university's own map of the corridors between buildings, by floor
+    official = {}
+    for r in json.loads(ref.read_text())["routes"] if ref.exists() else []:
+        official.setdefault(r["floor"], []).append(LineString(r["line"]))
+    official = {f: shapely.union_all(ls) for f, ls in official.items()}
     secured = set(json.loads((DATA / "access.json").read_text())["secured"])
     rims = {b: Polygon(build_layout.to_world(f["ring"])).exterior
             for b, f in json.loads((DATA / "osm.json").read_text())["buildings"].items()}
@@ -113,6 +119,7 @@ def main(ids):
         order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
         home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
         shown = nav_access.public(graph, order, order.index(home[0][0]) if home else 0, indoor)
+        shown += nav_access.routed(graph, {f["id"]: f["level"] for f in plans["floors"]}, official)
         graphs[b["id"]] = graph
         path.write_text(json.dumps(graph, separators=(",", ":")))
         doors = [n for n in graph["nodes"] if n["kind"] == "door"]

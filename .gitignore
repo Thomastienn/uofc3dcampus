@@ -32,3 +32,6 @@ skills-lock.json
 
 # wrangler local state (local D1)
 viewer/.wrangler/
+
+# unlicensed reference copies (scripts/fetch_indoor_routes.py)
+data/ref

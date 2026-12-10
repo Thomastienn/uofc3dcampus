@@ -7,7 +7,8 @@ No public source lists the campus's card readers, so this joins what public sour
   (UCalgary Design Standards 9.7 Room Naming Convention; 5.19 puts card readers on critical equipment rooms)
 An edge without the mark is unknown, not proven open.
 
-And which corridors the public walks: edges along an OSM indoor=yes way (mapped where people walk through) get public=True.
+And which corridors the public walks: edges along an OSM indoor=yes way (mapped where people walk through) or along a line of
+the university's Indoor Building Routes map (data/ref/indoor_routes.json, when fetched) get public=True.
 
 Usage: python3 scripts/nav_access.py   (self-check)
 """
@@ -21,6 +22,7 @@ NO_WAY_IN = ("emergency", "exit", "service")  # entrance=* that is no way in for
 STAFF = re.compile(r"\d[UV]$")
 NEAR = 3.0  # m, a corridor edge with both ends this close to an OSM indoor way runs along it (the ways are drawn by eye)
 MAPPED = 20  # m of corridor along the ways for a floor to count as mapped: less is a stair landing or a way of the floor above
+ROUTED = 6.0  # m, the same for a line of the Indoor Routes map: floors sharing a corridor are drawn side by side, about 2 m apart
 HOME = 1.1  # another floor must fit this many times more metres than the exit floor to be OSM level 0 instead
 
 
@@ -54,21 +56,42 @@ def levels(tags):
     return out
 
 
+def halls(graph):
+    """(edge, floor id, its line) of every corridor edge on one floor."""
+    at = {n["id"]: n for n in graph["nodes"]}
+    for e in graph["edges"]:
+        a, b = at[e["from"]], at[e["to"]]
+        if e["kind"] == "walk" and a["floorId"] == b["floorId"] and not {a["kind"], b["kind"]} - {"corridor", "exit"}:
+            yield e, a["floorId"], LineString([a["point"], b["point"]])
+
+
+def routed(graph, floors, lines):
+    """Mark, in place, the corridor edges along a line of the Indoor Routes map on their own floor public. floors: {floor id: the
+    plan's level name}; lines: {the map's floor name: world geometry}. The map names the floor, so nothing is guessed. Returns metres newly marked."""
+    area = {k.lstrip("0"): shapely.prepare(a) or a for k, a in ((k, g.buffer(ROUTED)) for k, g in lines.items())}
+    per = {}  # floor -> [edges along its line], those OSM marked too
+    for e, f, line in halls(graph):
+        if e.get("public") or ((ar := area.get(floors.get(f, "").lstrip("0"))) and ar.contains(line)):
+            per.setdefault(f, []).append(e)
+    # under MAPPED metres on a floor is the fit's slack at a stair, not a corridor
+    done = [e for es in per.values() if sum(e["meters"] for e in es) >= MAPPED for e in es if not e.get("public")]
+    for e in done:
+        e["public"] = True
+    return round(sum(e["meters"] for e in done))
+
+
 def public(graph, order, home, ways):
     """Mark, in place, the corridor edges of one building's graph along an OSM indoor way public. order: its floor ids bottom up;
     home: index of the exit floor; ways: {OSM level: world geometry of the indoor ways}. OSM level 0 is not always the exit
     floor (ST, DC: the basement), so the level -> floor shift is the one, at most a floor off, that fits the most metres. Returns metres marked."""
-    at = {n["id"]: n for n in graph["nodes"]}
     area = {lv: shapely.prepare(a) or a for lv, a in ((lv, g.buffer(NEAR)) for lv, g in ways.items())}
     hits = {}  # (floor index, level) -> edges along that level's ways
-    for e in graph["edges"]:
-        a, b = at[e["from"]], at[e["to"]]
-        if e["kind"] != "walk" or a["floorId"] != b["floorId"] or a["floorId"] not in order or {a["kind"], b["kind"]} - {"corridor", "exit"}:
+    for e, f, line in halls(graph):
+        if f not in order:
             continue
-        line = LineString([a["point"], b["point"]])
         for lv, ar in area.items():
             if ar.contains(line):
-                hits.setdefault((order.index(a["floorId"]), lv), []).append(e)
+                hits.setdefault((order.index(f), lv), []).append(e)
     fit = {k: sum(e["meters"] for (i, lv), es in hits.items() if i - lv == k for e in es) for k in (home - 1, home, home + 1)}
     k = max(fit, key=lambda k: fit[k] * (HOME if k == home else 1))
     per = {}  # floor index -> its edges along the ways
@@ -100,4 +123,8 @@ if __name__ == "__main__":
         e.pop("public", None)
     assert public(g, ["B1", "F1"], 1, {0: LineString([(0, 1), (40, 1)])}) == 60 and [e.get("public") for e in g["edges"]] == [True, True, None]
     assert public(g, ["B1", "F1"], 1, {0: LineString([(90, 90), (99, 99)])}) == 0
+    assert routed(g, {"B1": "B1", "F1": "01"}, {"01": LineString([(0, 4), (40, 4)])}) == 30 and [e.get("public") for e in g["edges"]] == [True, True, True]
+    assert routed(g, {"B1": "B1", "F1": "01"}, {"B1": LineString([(0, 4), (40, 4)])}) == 0  # already marked: not counted twice
+    g["edges"] = [{"from": "a", "to": "b", "kind": "walk", "meters": 10}]
+    assert routed(g, {"B1": "B1"}, {"B1": LineString([(0, 4), (40, 4)])}) == 0 and "public" not in g["edges"][0]  # too little to call the floor mapped
     print("ok")
