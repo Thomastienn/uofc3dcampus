@@ -1,27 +1,40 @@
 // A course's card: what the calendar says and when its sections meet in the terms not over. No Directions: a course
 // has no room to walk to (courses.ts).
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
-import { Header } from "../ui/Header";
-import { day, loadCourses, loadSubject, openTerms, times, type CourseRef, type SubjectFile, type Term } from "./courses";
+import { Header, size } from "../ui/Header";
+import { day, loadCourses, loadSubject, openTerms, splitDescription, times, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 
-/** The class search's status words, said plainly. */
-const STATUS: Record<string, string> = { Open: "Seats open", "Wait List": "Full, wait list", Closed: "Closed" };
+/** The class search's status words, short beside their dot. */
+const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
+const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 
 export function CoursePanel({ course: { subject, number, title }, onClose }: { course: CourseRef; onClose: () => void }) {
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [terms, setTerms] = useState<Term[]>([]);
+  const [termId, setTermId] = useState<string>();
+  const [more, setMore] = useState(false);
   useEffect(() => {
     setFile(undefined);
     loadSubject(subject).then(setFile, () => setFile(null));
     loadCourses().then((ix) => setTerms(openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10))));
   }, [subject]);
+  useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
+  const { about, reqs } = splitDescription(c?.description ?? "");
+  const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
+  const term = offered.find((t) => t.id === termId) ?? offered[0];
+  const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
   return (
     <VStack gap={4}>
       <Header title={`${subject} ${number}`} sub={title} onClose={onClose} />
@@ -30,25 +43,56 @@ export function CoursePanel({ course: { subject, number, title }, onClose }: { c
         : (
           <>
             <Text color="secondary" hasTabularNumbers>
-              {[`${min === max ? min : `${min} to ${max}`} units`, c.gfcHours, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}
+              {[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}
             </Text>
-            <VStack gap={2}>{c.description.split(/\n+/).filter(Boolean).map((p, i) => <Text key={i}>{p}</Text>)}</VStack>
-            <Text color="secondary">{[c.career, c.faculty.replace(/^\w+ - /, "")].filter(Boolean).join(" · ")}</Text>
+            {about.length > 0 && (
+              <VStack gap={1} hAlign="start">
+                {more ? <VStack gap={2}>{about.map((p, i) => <Text key={i}>{p}</Text>)}</VStack>
+                  : <Text maxLines={3} hasTruncateTooltip={false}>{about.join(" ")}</Text>}
+                <Button size="sm" variant="ghost" label={more ? "Show less" : "Show more"} onClick={() => setMore(!more)} />
+              </VStack>
+            )}
+            {reqs.map((r, i) => (
+              <VStack key={i} gap={0.5}>
+                <Text type="label" color="secondary">{r.label}</Text>
+                <Text>{r.text}</Text>
+              </VStack>
+            ))}
             <Divider />
-            {terms.map((t) => {
-              const sections = file!.sections[number]?.[t.id] ?? [];
-              return sections.length ? (
-                <Collapsible key={t.id} defaultIsOpen={false} trigger={<Text weight="semibold">{t.name}<Text color="secondary" hasTabularNumbers>{` · ${sections.length} ${sections.length > 1 ? "sections" : "section"}`}</Text></Text>}>
-                  <VStack gap={1} paddingBlock={2}>
-                    {sections.map((s, i) => <Text key={i} hasTabularNumbers><Text color="secondary">{`${s.component} ${s.section}: `}</Text>{times(s)}{s.status && <Text color="secondary">{` · ${STATUS[s.status] ?? s.status}`}</Text>}</Text>)}
-                    <Text type="supporting">{`Times and seats as of ${day(t.fetched)}. They change through the term.`}</Text>
-                  </VStack>
-                </Collapsible>
-              ) : <Text key={t.id} color="secondary">{`No sections in ${t.name}.`}</Text>;
-            })}
-            <Text color="secondary">The university does not publish class rooms, so the map cannot show where a section meets.</Text>
+            <VStack gap={3}>
+              <Heading level={3}>Schedule</Heading>
+              {!term ? <Text color="secondary">{`No sections in ${missing || "the coming terms"}.`}</Text> : (
+                <>
+                  {offered.length > 1 && (
+                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={setTermId}>
+                      {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
+                    </SegmentedControl>
+                  )}
+                  {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
+                  <Sections sections={file!.sections[number]![term.id]!} />
+                  <Text type="supporting">{`Times and seats as of ${day(term.fetched)}; they change through the term. The university does not publish class rooms.`}</Text>
+                </>
+              )}
+            </VStack>
+            <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
           </>
         )}
     </VStack>
   );
+}
+
+/** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
+function Sections({ sections }: { sections: Section[] }) {
+  return [...new Set(sections.map((s) => s.component))].map((k) => (
+    <List key={k} density="compact" edge="flush" header={<Text type="label" color="secondary">{KINDS[k] ?? k}</Text>}>
+      {sections.filter((s) => s.component === k).map((s) => {
+        const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const];
+        return (
+          <ListItem key={s.section} label={<Text hasTabularNumbers>{times(s)}</Text>}
+            startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
+            endContent={word && <HStack gap={1} vAlign="center"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>} />
+        );
+      })}
+    </List>
+  ));
 }

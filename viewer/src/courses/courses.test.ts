@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, openTerms, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, splitDescription, openTerms, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], terms: [], load: {},
@@ -71,4 +71,14 @@ test("class load: main campus classes per half hour, on the dates and week days 
   assert.equal(classesNow(load, "2027-01-12", 9 * 60), null);
   assert.equal(findCourses(ix, "courses").all, true);
   assert.equal(findCourses(ix, "cpsc courses").all, undefined);
+});
+
+test("a description splits into its text and its labelled requirements", () => {
+  const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
+  assert.deepEqual(splitDescription(d), {
+    about: ["Basics of paradigms.", "Topics include: logic."],
+    reqs: [{ label: "Prerequisites", text: "CPSC 319." }, { label: "Antirequisites", text: "Credit for 449 and 349." }, { label: "Notes", text: "Waived." }],
+  });
+  assert.equal(splitDescription("Prererquisite(s): X.").reqs[0].label, "Prerequisites");
+  assert.equal(splitDescription("Prerequisite(s) or Corequisite(s): X.").reqs[0].label, "Pre- or corequisites");
 });

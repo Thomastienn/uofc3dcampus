@@ -43,6 +43,22 @@ export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; fi
   return { hits: Object.keys(ix.subjects).filter((s) => s.startsWith(subject)).sort().map(row), first: asked };
 }
 
+/** The calendar's labelled paragraphs ("Prerequisite(s): ...") under one name each, in the order shown. */
+const REQS: [RegExp, string][] = [
+  [/^pre-?r\w*quisites?(\(s\))? or co-?requisites?(\(s\))?$/i, "Pre- or corequisites"],
+  [/^pre-?r\w*quisites?(\(s\))?$/i, "Prerequisites"], [/^co-?requisites?(\(s\))?$/i, "Corequisites"],
+  [/^anti-?requisites?(\(s\))?$/i, "Antirequisites"], [/^notes?$/i, "Notes"], [/^also known as( \(formerly\))?$/i, "Also known as"],
+];
+/** A description split into its plain paragraphs and its labelled requirements; an unknown label stays in `about`. */
+export function splitDescription(d: string) {
+  const about: string[] = [], reqs: { label: string; text: string }[] = [];
+  for (const p of d.split(/\n+/).map((p) => p.trim()).filter(Boolean)) {
+    const m = /^([^:]{3,40}):\s*(.+)$/s.exec(p), label = m && REQS.find(([re]) => re.test(m[1].trim()))?.[1];
+    if (label) reqs.push({ label, text: m[2] }); else about.push(p);
+  }
+  return { about, reqs };
+}
+
 const MAIN = "Main UofC Campus";
 const DAYS: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun" };
 export const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" });
