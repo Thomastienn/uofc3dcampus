@@ -66,6 +66,33 @@ RECESS_NE = 3.5                  # NE face: deep colonnade over the covered walk
 HNSC_U, HNSC_TOP = (-10.4, 11.94), 20.6 + DZ
 
 
+# Sunken well in the notch between HNSC and MT's W corner: the 2020 LiDAR ground drops to 2.4 m under base around world
+# (59, 46). The ground storey (piers, glazing) is carried down into it [lidar]; the real lower-storey facade is
+# not photographed, so the dark glazing and piers of the storey above are continued [inferred].
+# Depth under the viewer base (m), 2 m grid, world x 50..68 east, z 40..54 south; MT origin is world (76.44, 56.08).
+PIT_W, PIT_X0, PIT_Z0 = (76.44, 56.08), 50.0, 40.0
+PIT = [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.6, 1.4, 1.2, 1.0, 0.4, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.8, 2.0, 2.4, 2.2, 1.6, 0.6, 0.0, 0.0],
+       [0.0, 0.0, 0.4, 1.5, 2.2, 2.0, 0.9, 0.0, 0.0, 0.0],
+       [0.0, 0.0, 0.0, 0.8, 1.4, 1.0, 0.4, 0.0, 0.0, 0.0],
+       [0.4, 0.0, 0.0, 0.4, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0],
+       [0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+
+
+def pit(x, y):
+    """Ground depth under the viewer base at model (x, y), bilinear on PIT."""
+    fx, fz = (PIT_W[0] + x - PIT_X0) / 2, (PIT_W[1] - y - PIT_Z0) / 2
+    if not (0 <= fx < 9 and 0 <= fz < 7):
+        return 0.0
+    i, j = int(fx), int(fz)
+    tx, tz = fx - i, fz - j
+    top = PIT[j][i] * (1 - tx) + PIT[j][i + 1] * tx
+    bot = PIT[j + 1][i] * (1 - tx) + PIT[j + 1][i + 1] * tx
+    return top * (1 - tz) + bot * tz
+
+
 def radius(z):
     t = max(0.0, (z - Z_RND) / (TOP - Z_RND))
     return tuple(R0 + (r - R0) * t * t for r in R_TOP)
@@ -158,6 +185,11 @@ def skin(K):
     # HNSC wing span: recessed dark wall behind the skin gap, soffit over it
     w = ak.Wall(xy(14.4, V_EXT[1]), xy(-12.9, V_EXT[1]))
     w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, HNSC_TOP, o=-RECESS - 0.1)
+    for i in range(int(w.L / 1.5) + 1):       # continued down into the well
+        a, b = i * 1.5, min(w.L, (i + 1) * 1.5)
+        d = max(pit(*w.p(t, -RECESS - 0.1, 0)[:2]) for t in (a, (a + b) / 2, b)) - DZ
+        if d > 0.1 and b > a:
+            w.quad(K, "lo", "cf_glass_dark", a, b, -d, 0, o=-RECESS - 0.1)
     K.face("lo", "cf_concrete_grey", [w.p(0, 0, HNSC_TOP), w.p(w.L, 0, HNSC_TOP),
                                       w.p(w.L, -RECESS - 0.1, HNSC_TOP), w.p(0, -RECESS - 0.1, HNSC_TOP)], (0, 0, -1))
 
@@ -182,6 +214,9 @@ def ground(K):
         if in_hnsc(w.p(w.L / 2, RECESS, 0)) or any(w is h for h in hole + se_hole):
             continue
         w.quad(K, "lo", "cf_glass_dark", 0, w.L, 0, F1)
+        d = max(pit(*w.p(t * w.L, 0, 0)[:2]) for t in (0, 0.5, 1)) - DZ   # glazing continued down into the well
+        if d > 0.1:
+            w.quad(K, "lo", "cf_glass_dark", 0, w.L, -d, 0)
         w.box(K, "md", "cf_mullion_silver", 0.0, 0.08, 0, F1, 0, 0.1)
         w.box(K, "md", "cf_mullion_silver", w.L / 2 - 0.04, w.L / 2 + 0.04, 0, F1, 0, 0.1)
         w.box(K, "md", "cf_mullion_silver", 0.1, w.L - 0.02, 2.95, 3.05, 0, 0.08)
@@ -192,7 +227,7 @@ def ground(K):
             if in_hnsc(w.p(u, 0, 0)):
                 continue
             with K.tinted(PIER_TINT):
-                w.box(K, "md", "cf_concrete_grey", u - PIER_W / 2, u + PIER_W / 2, 0, F1, -1.0, -0.3, back=True)
+                w.box(K, "md", "cf_concrete_grey", u - PIER_W / 2, u + PIER_W / 2, min(0.0, DZ - pit(*w.p(u, 0, 0)[:2])), F1, -1.0, -0.3, back=True)
     ne_entrance(K, hole)
     se_entrance(K, se_hole)
 

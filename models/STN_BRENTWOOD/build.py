@@ -22,6 +22,8 @@ import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 import numpy as np  # noqa: E402
 
+from footing import drop_fn, foot  # noqa: E402  exposed foundation down to the drawn ground [lidar]
+
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 REFS = 0                        # committable reference photos in refs/
@@ -73,6 +75,14 @@ def track_v(track, u):
 T_NE, T_SW = way_uv(TRACK_NE), way_uv(TRACK_SW)
 O = {"osm_footprint": [tuple(p) for p in _pts], "centroid_latlon": [round(CLAT, 7), round(CLON, 7)],
      "osm": {"id": f"way/{PLATFORM}"}, "floors": {}}
+
+DROP = drop_fn(O["centroid_latlon"])
+
+
+def gz(u, v):
+    """Local z of the drawn ground at station-frame (u, v), where it lies below the foundation level, else Z_FOUND."""
+    return min(Z_FOUND, -DROP(*P(u, v, 0)[:2]) - 0.1)
+
 
 _c = P(10.0, -10.0, 0)
 CAMERAS = {"overview": (((_c[0] - 110, _c[1] - 120, 84.5), (_c[0], _c[1], 1.5), 35.0), (640, 480))}
@@ -209,6 +219,27 @@ def flight(K, a, b, w, za, zb, steps=True, t=0.35):
                 K.face("hi", CONC, [P(*p(s0, side), z0), P(*p(s0, side), z1), P(*p(s1, side), z1)], vec(side * nu, side * nv))
     for side in (1, -1):
         rail(K, (a[0] + side * nu, a[1] + side * nv), (b[0] + side * nu, b[1] + side * nv), za, zb)
+    if zb == Z_RAIL:
+        fill(K, a, b, w, za, zb, t)
+
+
+def fill(K, a, b, w, za, zb, t):
+    """Solid concrete stair/ramp base under the low end of a flight, from the sloping ground up to the slab, as far
+    as the slab stays under z = 0.1 [lidar ground; fill and cheek walls inferred, no photo of the stair feet]."""
+    L, (du, dv), (nu, nv) = frame(a, b, w)
+    under = lambda s: zb - t + (za - zb) * s / L
+    p = lambda s, side: (b[0] - du * s + side * nu, b[1] - dv * s + side * nv)
+    g = lambda s, side: -DROP(*P(*p(s, side), 0)[:2]) - 0.1
+    sl = min(L, max(0.5, (0.15 - (zb - t)) / ((za - zb) / L)))
+    n = max(1, math.ceil(sl / 2.0))
+    ss = [sl * i / n for i in range(n + 1)]
+    with K.tinted((0.8, 0.8, 0.8)):
+        for side in (1, -1):
+            for s0, s1 in zip(ss, ss[1:]):
+                K.face("md", CONC, [P(*p(s0, side), g(s0, side)), P(*p(s1, side), g(s1, side)),
+                                    P(*p(s1, side), under(s1)), P(*p(s0, side), under(s0))], vec(side * nu, side * nv))
+        K.face("md", CONC, [P(*p(0, 1), g(0, 1)), P(*p(0, -1), g(0, -1)), P(*p(0, -1), under(0)), P(*p(0, 1), under(0))], vec(du, dv))
+        K.face("md", CONC, [P(*p(sl, 1), g(sl, 1)), P(*p(sl, -1), g(sl, -1)), P(*p(sl, -1), under(sl)), P(*p(sl, 1), under(sl))], vec(-du, -dv))
 
 
 def bar(K, a, b, za, zb, half):
@@ -253,7 +284,10 @@ def platform(K):
     sw = [(u, track_v(T_SW, u) + EDGE) for u in us]
     ne = [(u, track_v(T_NE, u) - EDGE) for u in us]
     with K.tinted((0.9, 0.9, 0.9)):
-        ak.prism(K, [P(u, v, 0)[:2] for u, v in sw + ne[::-1]], Z_FOUND, Z_PLAT, CONC)
+        ring = [P(u, v, 0)[:2] for u, v in sw + ne[::-1]]
+        ak.prism(K, ring, Z_FOUND, Z_PLAT, CONC)
+        for w in ak.walls(mk.ring(ring)):                      # concrete sides continue down to the sloping ground [lidar]
+            foot(K, w, CONC, DROP, z=Z_FOUND)
     sw_in = [(u, v + 0.6) for u, v in sw]           # 0.6 m yellow safety strips along both edges
     ne_in = [(u, v - 0.6) for u, v in ne]
     with K.tinted(YELLOW):
@@ -381,7 +415,7 @@ def station(K):
 
 def pier(K, u, v, z1, s=0.5):
     with K.tinted((0.88, 0.88, 0.88)):
-        box(K, "md", CONC, u - s, u + s, v - s, v + s, Z_FOUND, z1)
+        box(K, "md", CONC, u - s, u + s, v - s, v + s, min(gz(u - s, v - s), gz(u + s, v + s), gz(u - s, v + s), gz(u + s, v - s)), z1)
 
 
 def landing(K, u0, u1, v0, v1, z):
@@ -443,6 +477,7 @@ def bridges(K):
             lift_door(K, w)                          # 1.2 m off the face at v -51.5; door inferred]
             continue
         w.quad(K, "lo", CONC, 0, w.L, Z_FOUND, Z_PLAT)
+        foot(K, w, CONC, DROP, z=Z_FOUND)
         glazed(K, w, Z_PLAT, 10.5, [DECK])
     hip(K, 59.6, 64.6, -54.6, -50.2, 10.5, 11.9, 2.2, 2.2, "u")               # City 3D roof 12.42 m
     # SW end switchback stair (ways 1330535424, 270483741) [layout inferred]
@@ -479,6 +514,7 @@ def lift_door(K, w):
     """Bus-loop elevator tower NW face: one lift door at street level (z -0.5), beside the deck link."""
     a, b, z = 1.7, 2.9, Z_RAIL + 0.02
     top = z + 2.7
+    foot(K, w, CONC, DROP, z=Z_FOUND)
     for u0, u1 in ((0, a), (b, w.L)):
         w.quad(K, "lo", CONC, u0, u1, Z_FOUND, Z_PLAT)
         glazed(K, w, Z_PLAT, 10.5, [DECK], u0=u0, u1=u1)

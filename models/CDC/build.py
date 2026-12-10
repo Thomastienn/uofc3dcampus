@@ -199,6 +199,12 @@ def build():
         if not ak.on_ring(w.p(w.L / 2, 0, 0)[:2], up) or i == 5:
             u0 = w.L - 4.9 if i == 5 else 0.0
             w.quad(K, "lo", ZINC, u0, w.L, Z1, Z1 + 0.5)       # podium fascia [inferred]
+    # B1 parkade level (floor -4, layout FB1) exposed where the LiDAR ground falls 2-3.3 m west of the NW wing
+    # (parkade ramp side [lidar]); precast wall continuing the podium, one dark vehicle opening [inferred]
+    ZB = -3.5
+    ak.punched(K, W[0], ZB, 0, CREAM, [(7.0, 10.5, ZB, -0.9, DARK)], DARK, depth=0.2, u0=4.0, u1=W[0].L)
+    W[1].quad(K, "lo", CREAM, 0, W[1].L, ZB, 0)
+    W[2].quad(K, "lo", CREAM, 0, 7.5, ZB, 0)
     for pod in PODIUM:
         K.poly("lo", ROOFM, mk.ring(pod), Z1 + 0.2)
 

@@ -214,6 +214,27 @@ def entrance_pair(K, w, u, **kw):
                 wall=kw.pop("wall", frame), stone=kw.pop("stone", CONC), **kw)
 
 
+# The ground falls up to 1.8 m below the F1 floor along the SE face of the E wing (u 26-42); the wing's F1 recipe
+# (glazing behind piers) keeps going down to grade there. Bottom z per 2 m cell from u 26 [lidar DTM 2020; the
+# look of the lowered part is [inferred]: no photo of this face]. Edge v = -33.6 only.
+DIP_V, DIP_U0, DIP_Z = -33.6, 26.0, [-1.05, -1.75, -1.8, -1.8, -1.6, -1.55, -1.1, -0.3]
+
+
+def f1_bottom(a, b, u0, u1):
+    """Lowest grade z under the F1 span u0-u1 (along a -> b) of an edge on the dip line, else Z1."""
+    if not (a[1] == b[1] == DIP_V and b[0] > a[0]):
+        return Z1
+    k0 = int((a[0] + u0 - DIP_U0) // 2)
+    k1 = int((a[0] + u1 - DIP_U0) // 2)
+    return min([Z1] + [DIP_Z[k] for k in range(max(k0, 0), min(k1, len(DIP_Z) - 1) + 1)])
+
+
+def f1_spans(a, b, u0, u1):
+    """Split u0-u1 at the 2 m dip cells: (s0, s1, bottom z)."""
+    cuts = [u0] + [c - a[0] for c in (DIP_U0 + 2 * k for k in range(len(DIP_Z) + 1)) if u0 < c - a[0] < u1] + [u1]
+    return [(s0, s1, f1_bottom(a, b, s0 + 1e-6, s1 - 1e-6)) for s0, s1 in zip(cuts, cuts[1:])]
+
+
 def storey_f1(K):
     """F1: glazing recessed behind cream piers under a deep cream band; patio edges get a coping.
     Entrances (F1_DOORS) leave a 3 m hole in the glazing plane, filled by ak.entrance."""
@@ -225,18 +246,20 @@ def storey_f1(K):
         g = win[i]
         holes = [u for u, _ in doors_on(R1[i], R1[(i + 1) % n], F1_DOORS)]
         cuts = [0.0, *(x for u in holes for x in (u - 1.5, u + 1.5)), g.L]
+        a, b = R1[i], R1[(i + 1) % n]
         for u0, u1 in zip(cuts[::2], cuts[1::2]):
-            w.quad(K, "lo_only", DARK, u0, u1, Z1, SOFFIT)
-            g.quad(K, "md", DARK, u0, u1, Z1, SOFFIT)
+            for s0, s1, zb in f1_spans(a, b, u0, u1):
+                w.quad(K, "lo_only", DARK, s0, s1, zb, SOFFIT)
+                g.quad(K, "md", DARK, s0, s1, zb, SOFFIT)
             K.face("md", CREAM, [w.p(u0, 0, SOFFIT), w.p(u1, 0, SOFFIT), g.p(u1, 0, SOFFIT), g.p(u0, 0, SOFFIT)], (0, 0, -1))
             for a0, a1 in ak.spaced(u1 - u0, 0.06, 1.5, 0.3):
-                g.box(K, "md", BRONZE, u0 + a0, u0 + a1, Z1, SOFFIT, 0, 0.06)
+                g.box(K, "md", BRONZE, u0 + a0, u0 + a1, f1_bottom(a, b, u0 + a0, u0 + a1), SOFFIT, 0, 0.06)
             if u1 - u0 > 1.0:
                 g.box(K, "md", BRONZE, u0, u1, 2.35, 2.42, 0, 0.05)                # transom
         for u in holes:
             entrance_pair(K, w, u, recess=RECESS, wall=CREAM, frame=SILVER)   # look [inferred]
         for u0, u1 in ak.spaced(w.L, 0.6, 7.5, 0.8):
-            w.box(K, "md", CREAM, u0, u1, Z1, SOFFIT + 0.05, -RECESS, -0.03)       # piers (top hidden in the band)
+            w.box(K, "md", CREAM, u0, u1, f1_bottom(R1[i], R1[(i + 1) % n], u0, u1), SOFFIT + 0.05, -RECESS, -0.03)       # piers (top hidden in the band)
         w.quad(K, "lo", CREAM, 0, w.L, SOFFIT, Z2)
         if not on_ring(mid, R2):                                                    # patio edge: coping
             w.box(K, "hi", BRONZE, -0.02, w.L + 0.02, Z2 - 0.12, Z2 + 0.06, -0.3, 0.04, back=True)

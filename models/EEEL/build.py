@@ -127,10 +127,10 @@ def south(K, w):
                     ak.band(K, w, z, z + 0.05, 1.0 if lm else 0.9, WHITE if lm else MET, a, b, tag="hi")
 
 
-def end(K, w, e0, e1, doors, leaf, cu, out, at=None, cols=(), bay=None, block=None):
+def end(K, w, e0, e1, doors, leaf, cu, out, at=None, cols=(), bay=None, block=None, colz=None):
     """East/west ends [seen sv_E, sv_Eside, sv_W, sv_Wcanopy, sv_W2]: dark ground glass, silver shingle bands
     above; entrance hole e0..e1 (door leaves with mid rails, transom to 3.8) under a deep flat canopy cu with
-    cedar-look soffit and square columns `cols`; `bay` = solid silver panel bay; `block` = glass-block wall."""
+    cedar-look soffit and square columns `cols` (`colz` = {u: foot z} where the ground falls away [lidar]); `bay` = solid silver panel bay; `block` = glass-block wall."""
     top = 3.8
     with K.tinted(GROUND):
         for a, b in ((0, e0), (e1, w.L)):
@@ -141,7 +141,7 @@ def end(K, w, e0, e1, doors, leaf, cu, out, at=None, cols=(), bay=None, block=No
         ak.canopy(K, w, cu[0], cu[1], 5.2, out, WHITE, thick=0.6, soffit=CEDAR)
     for c in cols:
         with K.tinted(PALE):
-            w.box(K, "md", WHITE, c - 0.2, c + 0.2, 0, 4.6, out - 0.5, out - 0.1)
+            w.box(K, "md", WHITE, c - 0.2, c + 0.2, (colz or {}).get(c, 0), 4.6, out - 0.5, out - 0.1)
     if doors == 4:                                              # column between the two door pairs [seen sv_W]
         with K.tinted(PALE):
             w.box(K, "md", WHITE, (e0 + e1) / 2 - 0.2, (e0 + e1) / 2 + 0.2, 0, 4.6, 0.2, 0.6)
@@ -167,7 +167,7 @@ def tower(K):
     end(K, ws[EAST], 5.6, 10.6, 2, 1.15, (1.4, 15.9), 4.6, at=7.0, bay=(1.6, 5.6))   # [seen sv 2026-07]
     # [seen sv 2026-07] west: 2 door pairs in a long colonnade, columns ~4 m [seen sv_W, sv_W2]; glass-block corner [seen sv_Wcanopy]
     end(K, ws[WEST], 16.7, 22.1, 4, 1.2, (3.0, 36.0), 4.0, cols=(4.5, 8.5, 12.5, 16.2, 22.6, 26.6, 30.6, 34.6),
-        block=(0.0, 2.6))
+        block=(0.0, 2.6), colz={4.5: -0.95})   # NW column stands on ground 0.85 m below floor 01 [lidar]
     storeys(K, ws[NORTH], 0)                                    # plain pale curtain wall [inferred, no photo]
     for i in (NORTH, WEST):                                     # concrete plinth where the grade drops [lidar]
         ws[i].quad(K, "lo", CONC, 0, ws[i].L, ZP, 0)

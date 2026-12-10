@@ -107,7 +107,7 @@ def canopy(B):
         W.quad(0, None, DECK, SOFFIT, "storefront", fit=True)
     od.box(B, CX0, CX1, WALL_Y, ROOF_Y, SOFFIT, TOP, WHITE, bottom=True, under=WOOD)
     for x in POSTS:
-        od.box(B, x - 0.18, x + 0.18, POST_Y - 0.18, POST_Y + 0.18, DECK - 0.02, SOFFIT + 0.02, WHITE)
+        od.box(B, x - 0.18, x + 0.18, POST_Y - 0.18, POST_Y + 0.18, SIDE - 0.5, SOFFIT + 0.02, WHITE)   # foot buried in the stone tier: ground falls ~1 m below the deck [lidar]
 
 
 def build(B):

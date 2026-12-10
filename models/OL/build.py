@@ -31,9 +31,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
 
+
+from footing import drop_fn, foot  # noqa: E402  exposed foundation down to the drawn ground [lidar]
+
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+DROP = drop_fn(O["centroid_latlon"])
 REFS = 1                          # refs/ref1_ol_e.jpg (KartaView, CC BY-SA)
 # photo camera: KartaView heading 231, 10 m nearer than the GPS fix [seen]
 _x, _y, _h = 36.8, 18.9, math.radians(231)
@@ -220,6 +224,7 @@ def build():
             w.quad(K, "lo", BRICK, h0, h1, ST - 0.1, ST)
         else:
             ak.punched(K, w, 0, ST, BRICK, ground, **pk)
+        foot(K, w, BRICK, DROP)                    # ground-floor brick down to the sloping ground [lidar]
         ak.punched(K, w, ST, eave, STUCCO, upper, **pk)
         if i == porch_i:
             porch(K, w, *HOLES[i])

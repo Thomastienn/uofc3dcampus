@@ -44,7 +44,7 @@ DROP = 0.75
 # the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
 FILLS = {
     "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
-    "MTH": ((352, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH); plaza = SH/MTH floor 01
+    "MTH": ((326, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH; west edge at x 326-352 to -3.5); plaza = SH/MTH floor 01
 }
 
 

@@ -6,8 +6,8 @@
   ],
   "height_m": 32.0,
   "triangles": 13373,
-  "bytes": 165144,
-  "bytes_with_texture": 259520,
+  "bytes": 165172,
+  "bytes_with_texture": 259548,
   "draw_calls": 8,
   "materials": [
     "cf_brick_brown",
@@ -23,8 +23,8 @@
     "md": {
       "file": "EEEL_md.glb",
       "triangles": 11171,
-      "bytes": 131260,
-      "bytes_with_texture": 220810,
+      "bytes": 131280,
+      "bytes_with_texture": 220830,
       "draw_calls": 7,
       "materials": [
         "cf_brick_brown",

@@ -40,7 +40,7 @@ LO_MERGE = {"cf_glass_clear": "cf_glass_blue", "cf_mullion_silver": "cf_metal_wh
 
 # -------------------------------------------------------------------- BUILD ----
 # Heights [lidar]: HRDEM datum 1108.34 m asl; z = 0 is the W entrance plaza (datum + 1.0).
-ZB = -0.6                        # wall base, buried where the E/SE ground dips (down to datum + 0.0)
+ZB = -1.3                        # wall base, buried where the E/SE ground dips; LiDAR ground under the wing walls reaches origin-1.2 (world -1.0) [lidar]
 F02 = 5.5                        # podium storeys F01-F02 [inferred: podium roof / 2]
 POD = 11.0                       # podium roofs (wing, SW strip) [lidar 12.1 - 1.0]
 POD_TOP = POD + 0.6              # podium parapet top
