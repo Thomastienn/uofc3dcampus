@@ -74,8 +74,19 @@ Rebuilt on archkit (`build.py`; old modelkit script in git history). All facts a
 
 | Entrance | OSM | Look | Camera |
 |---|---|---|---|
-| W podium, y -7.3..-2.0: 4 leaves, transom, flat canopy beam 2.2 m out, 4 steps to grade -0.7 | nodes (-29.9,-7.7), (-30.0,-1.5) lie 5.5 m W of the wall and bracket it; position [plan 01, OSM] | [inferred] (no eye-level ref; old build had a storefront with a canopy beam) | ent_w (before/after: cmp_ent_w_before_after.jpg) |
-| W stair rib, y 18.3..21.1: one pair, small recess, steps | node (-24.3, 18.2) on the OSM W line [OSM] | [inferred] | ent_rib |
+| W podium, y -7.3..-2.0: 4 leaves, transom, flat canopy beam 2.2 m out, 4 steps to grade -0.7 | nodes (-29.9,-7.7), (-30.0,-1.5) lie 5.5 m W of the wall and bracket it; position [plan 01, OSM] | [inferred] (no eye-level ref: Street View blocked by trees and ICT, no photo found; old build had a storefront with a canopy beam) | ent_w (before/after: cmp_ent_w_before_after.jpg) |
+| W stair rib, y 18.3..21.1: one pair of dark glass doors, dark frame, dark transom panel, shallow 0.3 m recess, flat path at grade -0.7 (no steps, no rails), cream slab 0.5 m out above, tall dark pier left, short beige pier right, low blocks at the base | node (-24.3, 18.2) on the OSM W line [OSM] | [seen sv 2026-07] (sv_W4, sv_W4_zoom, view-only); door leaf width/exact heights [inferred] | ent_rib; sv_W4, sv_W4_zoom (renders/view_only/); cmp_ent_rib_before_after.jpg |
 | E vestibule (bridge landing to MS), E face: 1 pair, flush at z 0 | OSM footprint bump x 19.4..21.4, y -7.3..-2.0; no entrance node [plan 01] | [inferred] | ent_e |
 
 Not modelled: OSM node (26.0, 21.9) entrance=service access=no (NE areaway); node (-17.0, -39.4) is Science B's.
+
+## Photo check 2026-12 (sv Jul 2026 view-only, commons daderot152/153)
+
+- Wall colour: grey-beige precast, greyer than the old cream; tint now (0.80, 0.76, 0.72). [seen commons daderot152/153, sv]
+- Window rhythm: strip rows with thin deep fins; fin pitch now ~1.3 m (was 1.6). [seen commons daderot153]
+- Rib: per storey projecting precast box (alternately deeper), 3-pane blue-grey glazing, capped ledge, dark fluted panel
+  between (`cf_ribbed_dark`). [seen commons daderot153]
+- W rib door: see table above. [seen sv 2026-07]
+- Still [inferred] (no photo): W podium 4-door entrance (leaves, canopy, steps); E vestibule 2-door entrance; E
+  service door node (26.0,21.9) (not modelled); node (-17.0,-39.4) (not ES); E, N, S face window rhythm and base
+  details; roof colour (ref3/Esri only).
