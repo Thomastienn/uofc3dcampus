@@ -196,6 +196,31 @@ def gal_pt(s, t):
 GAL_ENDS = (gal_pt(-15.2, 0), gal_pt(16.4, 0), gal_pt(0, 19.5))   # NW entrance [seen sv], SE, NE
 
 
+# Entrances at the NW and SE gable ends of the glazed galleries: wall start (rounded) -> (u0, u1) of the doors.
+# Positions [seen: OSM entrance=yes nodes at both gable ends, NW also seen in sv]; look [inferred]: a pair of
+# glass doors with a transom under the gable's full-height glazing. Notes in refpack/REFS.md.
+ENT = {(32.3, 36.5): (0.7, 2.9), (45.2, 8.0): (0.6, 2.7)}
+ENT_H = 3.0
+
+
+def annex_wall(K, w, ops):
+    """ak.punched for an annex wall; entrance walls get the doors' hole left empty (glass above it)."""
+    ek = ENT.get((round(w.a[0], 1), round(w.a[1], 1)))
+    if not ek:
+        ak.punched(K, w, 0, ANNEX_TOP, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15,
+                   mullion=1.5, frame="cf_mullion_silver")
+        return
+    e0, e1 = ek
+    for a, b, z0 in ((0.0, e0, 0.0), (e1, w.L, 0.0), (e0, e1, ENT_H)):
+        sub = ak.Wall(w.p(a, 0, 0)[:2], w.p(b, 0, 0)[:2])
+        sops = [(max(o[0], a) - a, min(o[1], b) - a, max(o[2], z0), o[3]) for o in ops
+                if min(o[1], b) - max(o[0], a) > 0.5]
+        ak.punched(K, sub, z0, ANNEX_TOP, "cf_precast_cream", sops, "cf_glass_clear", depth=0.15,
+                   mullion=1.5, frame="cf_mullion_silver")
+    ak.entrance(K, w, e0, e1, z=0.0, doors=2, head=2.4, top=ENT_H, glass="cf_glass_clear",
+                frame="cf_mullion_silver", wall="cf_precast_cream", stone="cf_concrete_grey")
+
+
 def annex(K):
     ring = ccw(ANNEX)
     for w in ak.walls(ring):
@@ -212,8 +237,7 @@ def annex(K):
         for a, b in zip(cuts[::2], cuts[1::2]):                             # ground-floor storefront [seen sv]
             if b - a > 4.0:
                 ops.append((a + 1.0, b - 1.0, 0.0, 3.0))
-        ak.punched(K, w, 0, ANNEX_TOP, "cf_precast_cream", ops, "cf_glass_clear", depth=0.15,
-                   mullion=1.5, frame="cf_mullion_silver")
+        annex_wall(K, w, ops)
         if w.L > 4.0:                                                       # precast panel joints [seen sv]
             for z in (4.4, 5.9):
                 ak.band(K, w, z - 0.03, z + 0.03, 0.02, "cf_precast_cream", 0.0, w.L, tag="hi")
@@ -264,6 +288,8 @@ def build():
 SV = (21.8, 54.8, 2.5)          # UC Geospatial photo sphere N of the annex, Jun 2026 (refs/view_only/sv_ne*.png)
 CAMERAS = {
     "ref2_thivierr": ((W2(-H - R - 100, 0) + (2.9,), W2(0, 0) + (7.0,), 48.0), (768, 573)),   # on the axis, NW of the NW arc [seen]
+    "ent_nw": (((24.2, 43.5, 1.7), (30.7, 35.7, 1.6), 24.0), (1024, 640)),
+    "ent_se": (((53.4, 1.1, 1.7), (46.6, 8.8, 1.6), 24.0), (1024, 640)),
 }
 VIEWS = {
     "vo_annex": (((-5.0, 85.0, 30.0), (35.0, 22.0, 3.0), 30.0), (1024, 640)),

@@ -82,3 +82,18 @@ cf_pavement (plaza); cf_rooftop_mech. The lo tier merges to brick, cream, glass.
 
 - E face portal frame, E entrance recess, caged ladders and signage not modelled.
 - ref1_aerial camera fit is rough (near-orthographic photo, few points).
+
+## Entrances (OSM nodes within 30 m of the footprint or plaza rooms; no eye-level photo, so every look is [inferred])
+
+Position = OSM node snapped to the nearest wall; leaf count from the `door` tag. All doors:
+dark-framed glass with transom, 0.3 m recess, cream returns. No canopy, steps or ramp known.
+
+| ent_ cam | Node (model x, y) | Tags | Model |
+|---|---|---|---|
+| ent_e | (48.8, -6.6) | entrance=yes, door=hinged, level 0, wheelchair=yes | plaza-room E wall, pair of doors [pair inferred], opener post |
+| ent_s | (26.9, -21.5) | same | plaza-room S wall, single door, opener post |
+| ent_plaza | (16.2, -9.6) | entrance=yes, level 1 | notch facet onto the plaza deck (z 3.7), single door |
+| ent_nw | (-33.7, 9.7) | entrance=yes | NW arc facet, single door at ground z 2.6 (render ground hides the grade) |
+
+Not modelled: exits (5.2, 25.4) and (20.4, 16.8) (entrance=exit); nodes of CHC/Craigie
+(-40.7..-33, -30..-47) and beyond the plaza (33.7, 22.3), (40.1, 25.8).

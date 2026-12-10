@@ -23,7 +23,14 @@ REFS = 1                         # committable reference photos in refs/
 DZ = 0.35                        # viewer base - height datum below (m)
 
 # ref1 (Daderot, CC0): E face of the 2002 hall wing from the E lawn, hand-placed (ground there z 0.9).
-CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3 - DZ), (50.0, 6.0, 8.9 - DZ), 35.0), (768, 512))}
+CAMERAS = {"ref1_daderot": (((92.0, 6.0, 2.3 - DZ), (50.0, 6.0, 8.9 - DZ), 35.0), (768, 512)),
+           # eye-level entrance cameras: (loc, target, lens); z = door floor + 1.7 / 1.6, minus DZ
+           "ent_n": (((-31.5, 13.5, 4.4 - DZ), (-29.9, 8.1, 4.0 - DZ), 20.0), (1024, 640)),
+           "ent_s": (((-6.9, -29.0, 3.0 - DZ), (-10.4, -22.9, 2.2 - DZ), 20.0), (1024, 640)),
+           "ent_sw": (((8.1, -32.2, 2.5 - DZ), (0.3, -22.8, 2.4 - DZ), 24.0), (1024, 640)),
+           "ent_lobby": (((12.2, -25.2, 2.65 - DZ), (5.7, -17.4, 2.55 - DZ), 24.0), (1024, 640)),
+           "ent_lobby2": (((9.1, -24.2, 2.5 - DZ), (16.7, -17.3, 2.4 - DZ), 24.0), (1024, 640)),
+           "ent_ne": (((54.2, 31.9, 4.0 - DZ), (45.3, 26.9, 3.9 - DZ), 24.0), (1024, 640))}
 # View-only checks (UC Geospatial photo spheres in Google Maps, Jun/Jul 2026; Esri imagery): never
 # committed. Position from the pano URL; z = LiDAR ground at the pano + 2.5 m.
 VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 340, 10, 75, (768, 480)),
@@ -154,6 +161,29 @@ def grade(p):
     return DZ if g < 0.6 else min(g, 3.8)
 
 
+# Entrances: wall start (rounded) -> (u0, u1, kwargs for ak.entrance). Door floor = grade(), top 3.0 m above
+# it (or the portal transom). Positions: OSM entrance nodes snapped to zone walls [seen in OSM]; leaf count
+# and every look [inferred], no eye-level photo of the doors. Tags and node ids in refpack/REFS.md.
+ENT = {
+    (-31.6, 8.1): (0.4, 3.0, dict(doors=2, opener=(2.8, 0.9))),        # main, level 1, N face of the 1967 block
+    (-11.6, -23.6): (0.3, 2.5, dict(doors=2)),                          # main, level 0, S face
+    (-1.5, -23.8): (1.0, 3.1, dict(doors=2)),                           # SW portal between the tall piers [seen sv_s1]
+    (4.3, -18.1): (0.5, 2.45, dict(doors=1)),                           # lobby S
+    (16.1, -16.3): (0.4, 1.8, dict(doors=1)),                           # lobby S, E return
+    (45.8, 25.5): (0.5, 2.5, dict(doors=1)),                            # lobby NE, level 0
+}
+
+
+def ekey(w):
+    return round(w.a[0], 1), round(w.a[1], 1)
+
+
+def entrance(K, w, z, top, mat, top_z=None):
+    u0, u1, kw = ENT[ekey(w)]
+    ak.entrance(K, w, u0, u1, z=z, top=z + 3.0 if top_z is None else top_z, glass=GLASS, frame=MULL,
+                wall=mat, stone=PANEL, **kw)
+
+
 def zone_at(p):
     for name, r, z, _ in ZONES:
         if ak.inside(p, r):
@@ -212,7 +242,11 @@ def fannex(K, w, z0, g, top, roof):
 
 def sw_entrance(K, w, z0, g, top, roof):
     """SW hall-wing entrance on the v = -20.2 edge: tall glazing between two block piers [seen sv_s1]."""
-    ak.curtain(K, w, 0, roof, GLASS, MULL, u0=0.7, u1=w.L - 0.7, mullion=1.3, transoms=[3.6, 4.5, 8.9])
+    e0, e1, _ = ENT[ekey(w)]
+    for a, b in ((0.7, e0), (e1, w.L - 0.7)):
+        ak.curtain(K, w, 0, roof, GLASS, MULL, u0=a, u1=b, mullion=1.3, transoms=[3.6, 4.5, 8.9])
+    ak.curtain(K, w, 3.6, roof, GLASS, MULL, u0=e0, u1=e1, mullion=1.3, transoms=[4.5, 8.9])
+    entrance(K, w, g, top, BLOCK, top_z=3.6)                         # doors under the first transom [inferred]
     w.quad(K, "lo", BLOCK, 0, 0.7, 0, top)
     w.quad(K, "lo", BLOCK, w.L - 0.7, w.L, 0, top)
     w.quad(K, "lo", BLOCK, 0.7, w.L - 0.7, roof, top)
@@ -253,7 +287,16 @@ def zones(K):
             nn, nz = zone_at(out)
             if nz is None:                                          # outer facade (or onto the courtyard)
                 f = sw_entrance if is_sw_entrance(w) else fnblock if is_nw_block(w) else STYLE[style]
-                f(K, w, 0.0, grade(out), top, z)
+                if ekey(w) in ENT and f is not sw_entrance:        # facade either side of and above the doors
+                    u0, u1, _ = ENT[ekey(w)]
+                    g = grade(out)
+                    for a, b in ((0.0, u0), (u1, w.L)):
+                        f(K, ak.Wall(w.p(a, 0, 0)[:2], w.p(b, 0, 0)[:2]), 0.0, g, top, z)
+                    w.quad(K, "lo", mat, u0, u1, 0.0, g)
+                    w.quad(K, "lo", mat, u0, u1, g + 3.0, top)
+                    entrance(K, w, g, top, mat)
+                else:
+                    f(K, w, 0.0, grade(out), top, z)
             elif nz + PAR < top:                                    # step down to a lower neighbour
                 if z - nz > 5.0 and style == "w67" and not ak.inside(out, HALL):
                     f1967(K, w, nz + PAR, nz + PAR, top, z)         # 1967 face above a low roof
