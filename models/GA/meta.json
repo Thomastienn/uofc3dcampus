@@ -4,43 +4,49 @@
     51.1581649,
     -114.2135638
   ],
-  "height_m": 5.0,
-  "triangles": 64,
-  "bytes": 3540,
-  "bytes_with_texture": 163672,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 4.0,
+  "triangles": 456,
+  "bytes": 16408,
+  "bytes_with_texture": 38022,
+  "draw_calls": 6,
+  "materials": [
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_ribbed_silver",
+    "cf_roof_grey",
+    "cf_stucco",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/307470167",
   "lods": {
     "md": {
       "file": "GA_md.glb",
-      "triangles": 64,
-      "bytes": 3544,
-      "bytes_with_texture": 163676,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 114,
+      "bytes": 7176,
+      "bytes_with_texture": 26150,
+      "draw_calls": 3,
+      "materials": [
+        "cf_metal_white",
+        "cf_roof_grey",
+        "cf_stucco"
+      ]
     },
     "lo": {
       "file": "GA_lo.glb",
-      "triangles": 64,
-      "bytes": 3544,
-      "bytes_with_texture": 163676,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 26,
+      "bytes": 5156,
+      "bytes_with_texture": 24130,
+      "draw_calls": 3,
+      "materials": [
+        "cf_metal_white",
+        "cf_roof_grey",
+        "cf_stucco"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/307470167",
   "name": "Spy Hill Garage",
-  "notes": "Spy Hill campus. No free-licence photo; massing from view-only panoramas and aerial. North, east and south faces are plain (not seen close). Heights are approximate."
+  "storeys": 1,
+  "notes": "Spy Hill campus, not geo-registered. No free-licence photo; massing from view-only panoramas, aerial and LiDAR. North, east and south faces are plain [inferred]. No OSM entrance node."
 }
