@@ -15,6 +15,9 @@ measuring only.
   Licence - City of Calgary. Ground 1106.40-1106.65 m, rooftop 1115.79 m at model (-4.9, 3.0)
   (3TM 114 projected locally): ridge about 9.3 m above ground, over the hipped roof.
 
+- NRCan HRDEM 1 m DSM/DTM (2020), Open Government Licence - Canada, via `models/_tools/lidar_heights.py CC`: flat roofs 4.1 m, 5.5 m patches, top 9.3 m above its datum 1106.59 m asl.
+- OSM entrance node (14.9, 0.6) `{"entrance": "yes"}`, ODbL (c) OpenStreetMap contributors, via `osm_doors.py CC`.
+
 ## View-only (refs/view_only/, gitignored, never committed)
 
 | File | URL | Author / owner | Licence | Shows |
