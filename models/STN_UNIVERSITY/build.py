@@ -56,7 +56,7 @@ ENV_HALF, ENV_TOP = 1.5, GROUND + 4.5    # train dynamic envelope (half width, t
 # ----------------------------------------------------------- materials ----
 CONC, PAVE, BRICK = "cf_concrete_grey", "cf_pavement", "cf_brick_red"
 BLUE_M, WHITE, GLASS = "cf_ribbed_silver", "cf_trim_white", "cf_glass_clear"   # BLUE_M: blue-tinted roofs, siding
-MUL, DARK = "cf_mullion_silver", "cf_trim_dark"                                # frames, railings; benches
+MUL, DARK = "cf_mullion_black", "cf_trim_dark"                                 # frames, railings: dark blue-grey paint [seen sv Jun 2026, commons ref2]; benches
 LO_MERGE = {PAVE: CONC, WHITE: CONC, GLASS: BLUE_M, MUL: BLUE_M, DARK: BLUE_M}  # lo: concrete, brick, blue metal
 BLUE = (0.5, 0.68, 1.0)             # blue metal roofs and siding (tints only darken)
 YELLOW = (1.0, 0.8, 0.1)            # tactile strips on trim white
@@ -286,7 +286,7 @@ def loc(w, s, v):
 
 def south_door(K, w):
     """South end of the brick wing [OSM entrance node at s 32.5, v 0.2, 0.7 m off the wall; door inferred]:
-    one glazed pair under a transom, white frame."""
+    one glazed pair under a transom, dark frame [inferred]."""
     c = loc(w, 31.8, VC + 0.1)
     a, b = c - 1.1, c + 1.1
     top = PLAT + 2.6
@@ -304,11 +304,22 @@ def headhouse(K):
     sN, sS = min(ss), max(ss)                       # -7.5 .. 32.6 (OSM roof outline)
     sMid = 14.1                                     # end of the wide (two-storey) part in OSM
     # brick lower storey under the upper box, and the south wing (its north wall is inside the box)
-    win = lambda w: ak.grid(ak.spaced(w.L, 1.1, 2.6, 0.8), [(PLAT + 0.9, PLAT + 2.2)])
+    # grouped tall panes: ~2.2 m groups with thin mullions, nearly floor to eave [seen commons ref2, rhythm approximate]
+    win = lambda w: ak.grid(ak.spaced(w.L, 2.2, 3.4, 1.0), [(PLAT + 0.5, PLAT + 2.2)])
     for (s0, s1, half), skip in (((sN + 0.3, sMid, 3.0), ""), ((sMid, sS - 0.8, 2.6), "n")):
         for side, w in rect(s0, s1, VC - half, VC + half)[1].items():
-            if side in "ew":
-                ak.punched(K, w, PLAT, 3.3, BRICK, win(w), GLASS, depth=0.12, sill=CONC)
+            if side == "w" and half == 3.0:     # lower-storey glazed door pair, right end of the headhouse part [seen commons ref2; leaf 0.9 inferred]
+                c = loc(w, 11.3, VC - 3.0)
+                a, b, top = c - 1.0, c + 1.0, PLAT + 2.4
+                ops = win(w)
+                for u0, u1 in ((0.0, a), (b, w.L)):
+                    ak.punched(K, w, PLAT, 3.3, BRICK, [o for o in ops if u0 <= o[0] and o[1] <= u1], GLASS,
+                               depth=0.12, mullion=1.1, sill=CONC, u0=u0, u1=u1)
+                w.quad(K, "lo", BRICK, a, b, top, 3.3)
+                ak.entrance(K, w, a, b, z=PLAT, doors=2, leaf=0.9, head=top - 0.3, top=top, recess=0.2, glass=GLASS,
+                            frame=MUL, wall=BRICK, stone=CONC)
+            elif side in "ew":
+                ak.punched(K, w, PLAT, 3.3, BRICK, win(w), GLASS, depth=0.12, mullion=1.1, sill=CONC)
             elif side == "s" and half == 2.6:
                 south_door(K, w)
             elif side != skip:
@@ -334,6 +345,8 @@ def headhouse(K):
         ak.piers(K, w, [u for u, _ in ak.spaced(w.L, 0.0, 1.5, 0.7) if not any(a - 0.1 < u < b + 0.1 for a, b in holes)],
                  0.05, z0 + 0.06, z1 - 0.06, 0.08, MUL, tag="hi")
         w.quad(K, "lo", WHITE, 0, w.L, z1, ZE)
+        if side == "w":     # recessed balcony band: white rail cap over the blue siding, north part [seen commons ref2, low confidence]
+            w.box(K, "md", WHITE, 0.0, 0.4 * w.L, 4.55, 4.65, 0.0, 0.14)
         for a, b in holes:
             ak.entrance(K, w, a, b, z=DECK, doors=2, leaf=0.9, head=z1 - 0.4, top=z1, recess=0.25, glass=GLASS,
                         frame=MUL, wall=WHITE, stone=CONC)
@@ -471,10 +484,13 @@ CAMERAS = {
 }
 CAMERAS |= {
     "ent_N": (((*P(-7.2 - 9.0, 0.4), DECK + 1.7), (*P(-7.2, 0.4), DECK + 1.5), 26.0), (1024, 640)),
+    "ent_Wd": (((*P(11.3, VC - 12.0), PLAT + 1.7), (*P(11.3, VC - 3.0), PLAT + 1.4), 26.0), (1024, 640)),
     "ent_S": (((*P(36.3, VC + 2.0), PLAT + 1.7), (*P(31.8, VC + 0.1), PLAT + 1.5), 26.0), (1024, 640)),
 }
 VIEWS = {   # cameras matched by eye to view-only photos: renders/view_only/, only with MK_CAMS
     "ref1_bridge_s": (((-16.0, -0.6, DECK + 1.6), (20.3, -35.0, DECK + 7.7), 28.0), (1280, 853)),
+    # Street View UC Geospatial Jun 2026, https://www.google.com/maps/@51.0799289,-114.1237568,1123a,80y,90h,90t
+    "sv_w_mid": ak.sv_cam((-114.1237568 - LON0) * KX, (51.0799289 - LAT0) * KY, GROUND + 2.0, 90, 0, 80, (1280, 577)),
     "ref2_west": (((-33.0, -16.0, 6.5), (3.6, -7.2, 5.0), 35.0), (720, 403)),
 }
 

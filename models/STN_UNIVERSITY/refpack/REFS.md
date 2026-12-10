@@ -82,3 +82,18 @@ OSM entrance nodes within ~30 m (data/osm_paths.json), projected to (s, v); no c
 
 Cameras: renders/ent_N (from the bridge deck side), ent_S (from the platform; the shelter blocks a view
 from further south). No before/after photo cmp: no committable photo of the doors exists.
+
+## Photo pass 2026-12 (photo tags)
+
+- [seen sv Jun-Jul 2026] Bridge, spiral ramp, west steps exist where modelled. Railings and frames are dark
+  blue-grey painted pickets, not silver: all frames/railings now `cf_mullion_black`.
+- [seen commons commons_University_Ctrain_Station.jpg] West brick storey: red-brown brick, dark frames, grouped
+  tall panes (~2.2 m groups, now modelled), one glazed door pair near the right end of the headhouse part
+  (added at s 11.3; leaf width 0.9 inferred). White fascia, blue siding, hip roofs, arched gable already matched.
+- [seen commons, low confidence] Recessed balcony band with white rail cap on the north part of the west upper
+  storey: modelled only as a white cap ledge (no recess).
+- [inferred] N face: two bridge-level door pairs; S wing end door (dark frame, transom). No photo shows them
+  (Street View of the headhouse is black or absent). Exact pane counts and positions in the brick storey.
+- Checks: renders/cmp_ent_Wd.jpg (render | commons photo); Street View cam `sv_w_mid` (view-only,
+  renders/view_only/) vs the west-steps pano: ramp form and rail colour match. Steps are hidden under the
+  render ground (z -0.02), so not comparable.
