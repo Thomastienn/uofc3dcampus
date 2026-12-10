@@ -54,5 +54,5 @@
   "osm": "way/4976776",
   "name": "Science Theatres",
   "storeys": 2,
-  "notes": "Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; facades from Jul 2026 Street View photo spheres (N side only) and a 2020 UCalgary drone photo (E side, roofs). W, S and E walls never seen at ground level: blank concrete [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower W, S, E."
+  "notes": "Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; facades from Jul 2026 Street View photo spheres (N side only) and a 2020 UCalgary drone photo (E side, roofs); E, S doors and N slot from Jun-Jul 2026 eye-level views. Other W, S, E walls blank concrete [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower W, S, E."
 }
