@@ -5,41 +5,54 @@
     -114.1325642
   ],
   "height_m": 19.1,
-  "triangles": 531,
-  "bytes": 13788,
-  "bytes_with_texture": 173920,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 7941,
+  "bytes": 132036,
+  "bytes_with_texture": 161210,
+  "draw_calls": 8,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_mullion_silver",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 1,
-  "osm": "way/270493221",
   "lods": {
     "md": {
       "file": "ENE_md.glb",
-      "triangles": 531,
-      "bytes": 13796,
-      "bytes_with_texture": 173928,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 4717,
+      "bytes": 86728,
+      "bytes_with_texture": 113262,
+      "draw_calls": 7,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_mullion_silver",
+        "cf_precast_cream",
+        "cf_roof_grey",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "ENE_lo.glb",
-      "triangles": 531,
-      "bytes": 13796,
-      "bytes_with_texture": 173928,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1063,
+      "bytes": 24872,
+      "bytes_with_texture": 41110,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
     }
   },
-  "name": "Engineering Block E"
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 1,
+  "osm": "way/270493221",
+  "name": "Engineering Block E",
+  "storeys": 3,
+  "notes": "OSM way/270493221 footprint; heights NRCan HRDEM 2020 [lidar]; see refpack/REFS.md"
 }

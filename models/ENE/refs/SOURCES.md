@@ -36,3 +36,5 @@ Footprint: OpenStreetMap way/270493221 "Engineering Block E", (c) OpenStreetMap 
 Floor plans: data/ENE.json (c) University of Calgary; its pages hold no plan geometry and the floors
 have no layout placement, so no plan plots exist.
 Heights: NRCan HRDEM 1 m DSM/DTM (LiDAR Calgary West 2020), Open Government Licence - Canada (north wing roof).
+
+OpenStreetMap entrance nodes (ODbL, (c) OpenStreetMap contributors), read with models/_tools/osm_doors.py: main (-5.9, 3.1) wheelchair=yes; north (-5.8, 37.0); service (-7.5, -53.2). Node ids not kept in data/osm_paths.json.
