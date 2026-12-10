@@ -9,10 +9,11 @@ const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 
 const catalog: { credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
-const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {}, load: {} };
+const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {}, load: {}, names: {} };
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
   (index.subjects[c.subject] ??= []).push([c.number, c.title]);
+  index.names[c.subject] = c.subjectName;
   (files[c.subject] ??= { courses: {}, sections: {} }).courses[c.number] = c;
 }
 

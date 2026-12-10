@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { CourseIndex } from "./courses.ts";
+import { clauses, mentions, splitDescription } from "./requisites.ts";
+
+test("a description splits into its text and its labelled requirements", () => {
+  const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
+  assert.deepEqual(splitDescription(d), {
+    about: ["Basics of paradigms.", "Topics include: logic."],
+    reqs: [{ label: "Prerequisites", text: "CPSC 319." }, { label: "Antirequisites", text: "Credit for 449 and 349." }, { label: "Notes", text: "Waived." }],
+  });
+  assert.equal(splitDescription("Prererquisite(s): X.").reqs[0].label, "Prerequisites");
+  assert.equal(splitDescription("Prerequisite(s) or Corequisite(s): X.").reqs[0].label, "Pre- or corequisites");
+});
+
+const ix: CourseIndex = {
+  credits: [], terms: [], load: {},
+  names: { CPSC: "Computer Science", PHIL: "Philosophy", NURS: "Nursing", NRSG: "Nursing", HTST: "History", ART: "Art" },
+  subjects: { CPSC: [["319", ""], ["331", ""], ["449", ""]], PHIL: [["279", ""]], NURS: [["201", ""]], NRSG: [["501", ""]], HTST: [], ART: [] },
+};
+const show = (bits: ReturnType<typeof mentions>) => bits.map((b) => (typeof b === "string" ? b : `[${b.subject} ${b.number}]`)).join("");
+
+test("course mentions become codes, numbers after a name keep its subject", () => {
+  assert.equal(show(mentions("Computer Science 319 or 331", ix)), "[CPSC 319] or [CPSC 331]");
+  assert.equal(show(mentions("History 397.01, 402, and 573.", ix)), "[HTST 397.01], [HTST 402], and [HTST 573].");
+  assert.equal(show(mentions("CPSC 449 and Philosophy 279", ix)), "[CPSC 449] and [PHIL 279]");
+  assert.equal(show(mentions("9 units of Art at the 300-level, including 6 units from Art 332", ix)), "9 units of Art at the 300-level, including 6 units from [ART 332]");
+  assert.equal(show(mentions("Nursing 501 or Nursing 201", ix)), "[NRSG 501] or [NURS 201]");
+  assert.equal(show(mentions("Nursing (NURS) 501 and either 502 or 506", ix)), "[NURS 501] and either [NURS 502] or [NURS 506]");
+});
+
+test("a requirement splits into clauses, and an antirequisite lists only the other courses", () => {
+  const rows = clauses("Computer Science 319 or 331; and Philosophy 279.", "CPSC 449", ix);
+  assert.deepEqual(rows.map((r) => [r.join, show(r.bits)]), [[undefined, "[CPSC 319] or [CPSC 331]"], ["and", "[PHIL 279]"]]);
+  const anti = clauses("Credit for Computer Science 449 and 349 will not be allowed.", "CPSC 449", ix);
+  assert.deepEqual(anti.map((r) => show(r.bits)), ["[CPSC 349]"]);
+  const more = clauses("Credit for Computer Science 449 and 349 will not be allowed. Majors may not register.", "CPSC 449", ix);
+  assert.deepEqual(more.map((r) => show(r.bits)), ["[CPSC 349]", "Majors may not register."]);
+});

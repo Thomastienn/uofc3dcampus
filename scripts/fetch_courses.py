@@ -2,7 +2,7 @@
 """UCalgary course catalog (Coursedog, behind calendar.ucalgary.ca) -> local/coursedog/courses.json (every field, kept
 out of git) and data/courses.json (one row per active course, the fields the app can use, credited).
 
-Usage: python3 scripts/fetch_courses.py
+Usage: python3 scripts/fetch_courses.py [--raw]   (--raw: rebuild data/courses.json from the local copy, no fetch)
 
 Calls the same public API the calendar site calls from a visitor's browser. Its catalog endpoints answer only with the
 site's Origin header (no login). Catalog only: no sections, times or rooms (docs/research/class-schedule.md).
@@ -10,6 +10,8 @@ Re-run each term; the catalog changes once a year but courses are added and reti
 """
 import datetime
 import json
+import re
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -60,13 +62,19 @@ def slim(c):
         "units": c["credits"]["creditHours"], "gfcHours": c["customFields"].get("qfFsD", ""),
         "components": [{"code": k["code"], "name": k["name"]} for k in c["components"]],
         "inCalendar": c["catalogPrint"], "effectiveFrom": c["effectiveStartDate"],
+        # "<p>CPSC - Computer Science</p>": the name descriptions use for the subject ("Computer Science 319")
+        "subjectName": re.sub(r"<[^>]+>", "", c["customFields"].get("w3rO8", "")).partition(" - ")[2].strip(),
     }
 
 
 if __name__ == "__main__":
-    today, rows = fetch()
-    RAW.parent.mkdir(parents=True, exist_ok=True)
-    RAW.write_text(json.dumps({"fetchedAt": today, "source": SITE, "courses": rows}, indent=0) + "\n")
+    if "--raw" in sys.argv:
+        raw = json.loads(RAW.read_text())
+        today, rows = raw["fetchedAt"], raw["courses"]
+    else:
+        today, rows = fetch()
+        RAW.parent.mkdir(parents=True, exist_ok=True)
+        RAW.write_text(json.dumps({"fetchedAt": today, "source": SITE, "courses": rows}, indent=0) + "\n")
     out = sorted((slim(c) for c in rows), key=lambda c: (c["code"], c["effectiveFrom"]))
     OUT.write_text(json.dumps({"formatVersion": 1, "fetchedAt": today, "credits": [{
         "what": "Course catalog (active courses)", "source": "University of Calgary Calendar (Coursedog)", "url": SITE + "/courses"}],

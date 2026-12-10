@@ -12,25 +12,28 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { Header, size } from "../ui/Header";
-import { day, loadCourses, loadSubject, openTerms, splitDescription, times, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { day, loadCourses, loadSubject, openTerms, times, type CourseIndex, type CourseRef, type Section, type SubjectFile } from "./courses";
+import { Requirement } from "./Requirement";
+import { splitDescription } from "./requisites";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
 const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 
-export function CoursePanel({ course: { subject, number, title }, onClose }: { course: CourseRef; onClose: () => void }) {
+export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
-  const [terms, setTerms] = useState<Term[]>([]);
+  const [ix, setIx] = useState<CourseIndex | null>(null);
   const [termId, setTermId] = useState<string>();
   const [more, setMore] = useState(false);
   useEffect(() => {
     setFile(undefined);
     loadSubject(subject).then(setFile, () => setFile(null));
-    loadCourses().then((ix) => setTerms(openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10))));
+    loadCourses().then(setIx);
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
+  const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
@@ -53,10 +56,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose }: { c
               </VStack>
             )}
             {reqs.map((r, i) => (
-              <VStack key={i} gap={0.5}>
-                <Text type="label" color="secondary">{r.label}</Text>
-                <Text>{r.text}</Text>
-              </VStack>
+              <Requirement key={i} {...r} self={`${subject} ${number}`} ix={ix} onOpen={onOpen} />
             ))}
             <Divider />
             <VStack gap={3}>
