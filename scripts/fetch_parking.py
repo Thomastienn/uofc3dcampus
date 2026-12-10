@@ -1,0 +1,141 @@
+"""University of Calgary car parks -> data/parking.json: where each lot is, who may park there, what it costs and how many stalls it has.
+
+Usage: python3 scripts/fetch_parking.py
+
+Three sources, kept apart in each lot:
+- attrs: the university's public Parking_Points map layer (data/map_layers.json, scripts/fetch_map_layers.py). Gives the name and the point.
+- kinds: data/parking_manual.json, transcribed by hand from the university's Find Parking and Parking Rates pages (dated there).
+- osm: every OpenStreetMap amenity=parking element with the lot's name (Overpass), all its tags, and its outline's area in m2.
+
+A lot is every Parking_Points point on the main campus, plus every lot the pages list that OSM maps on the main campus (at: "osm").
+stalls is OSM's capacity where every outline of the lot has one (basis "osm"). Else, for a surface lot, the outlines' area over
+M2_PER_STALL, rounded to 10 (basis "estimate": a guess, shown as one). A parkade without a mapped capacity has none: its area says nothing of its floors.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import polygonize, unary_union
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_layout import to_world  # noqa: E402  lat/lon -> world metres
+from fetch_amenities import CAMPUS  # noqa: E402
+from fetch_osm import overpass  # noqa: E402
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+# Gross lot area a stall takes, with its share of the aisles. Checked 2026-12-10 against the 28 surface lots within 3 km that OSM
+# maps with a capacity: 13 to 70 m2 a stall, median 30 (32 over the 13 lots of 20 stalls and up). So an estimate can be a third off.
+M2_PER_STALL = 30
+# OSM names that differ from the university's by more than "University of Calgary Lot 09" does
+ALIASES = {"art parkade": "arts parkade", "macewan student centre parkade": "msc parkade"}
+OSM_CREDIT = {"what": "Car park outlines, stall counts and tags", "source": "OpenStreetMap contributors (ODbL)", "url": "https://www.openstreetmap.org/copyright"}
+
+
+def key(name):
+    """A lot's name as both sources agree on it: "University of Calgary Lot 09" and "Lot 9" -> "lot 9"."""
+    k = re.sub(r"^university of calgary ", "", " ".join((name or "").lower().split()))
+    k = re.sub(r"^lot 0*(\d)", r"lot \1", k)
+    return ALIASES.get(k, k)
+
+
+def area(element):
+    """m2 inside an OSM way or multipolygon relation (outer rings less inner ones); 0 for a node or an open way."""
+    def line(geometry):
+        return LineString(to_world([[p["lat"], p["lon"]] for p in geometry]))
+    if element["type"] == "way":
+        ring = line(element.get("geometry", [{"lat": 0, "lon": 0}] * 2))
+        return Polygon(ring).area if ring.is_ring else 0.0
+    if element["type"] != "relation":
+        return 0.0
+    rings = {role: unary_union(list(polygonize([line(m["geometry"]) for m in element["members"] if m.get("role") == role and "geometry" in m])))
+             for role in ("outer", "inner")}
+    return rings["outer"].difference(rings["inner"]).area
+
+
+def centre(element):
+    """[lat, lon] of an OSM element: a node's own, else the middle of its bounds."""
+    if "lat" in element:
+        return [element["lat"], element["lon"]]
+    b = element["bounds"]
+    return [(b["minlat"] + b["maxlat"]) / 2, (b["minlon"] + b["maxlon"]) / 2]
+
+
+def stalls(osm):
+    """{"n", "accessible"?, "basis"} from a lot's OSM elements, or None when nothing says."""
+    if not osm:
+        return None
+    counts = [e["tags"].get("capacity", "") for e in osm]
+    if all(c.isdigit() for c in counts):
+        out = {"n": sum(map(int, counts)), "basis": "osm"}
+        disabled = [e["tags"].get("capacity:disabled", "") for e in osm]
+        if all(d.isdigit() for d in disabled):
+            out["accessible"] = sum(map(int, disabled))
+        return out
+    total = sum(e["area"] for e in osm)
+    if total and all(e["tags"].get("parking", "surface") in ("surface", "street_side") for e in osm):
+        return {"n": max(10, round(total / M2_PER_STALL / 10) * 10), "basis": "estimate"}
+    return None
+
+
+def kinds_of(name, manual):
+    """The lot's kinds from the pages, each with its rate where one is listed: the lot's own rate before its kind's."""
+    out = []
+    for k in manual["kinds"]:
+        if name not in k["lots"]:
+            continue
+        rates = [r for r in manual["rates"] if r["kind"] == k["id"]]
+        rate = next((r for r in rates if name in r.get("lots", [])), None) or next((r for r in rates if "lots" not in r), None)
+        out.append({"id": k["id"], "label": k["label"], "detail": k["detail"], "public": k["public"], "rate": rate and rate["text"]})
+    return out
+
+
+def build(points, manual, elements, grounds):
+    """points: Parking_Points features of data/map_layers.json; elements: OSM amenity=parking; grounds: the main campus (lon/lat)."""
+    by_key = {}
+    for e in elements:
+        if e.get("tags", {}).get("name"):
+            by_key.setdefault(key(e["tags"]["name"]), []).append(e)
+
+    def lot(name, at, lat, lon, attrs):
+        osm = [{"id": f"{e['type']}/{e['id']}", "tags": e["tags"], "area": round(area(e))} for e in by_key.get(key(name), [])]
+        (x, z), = to_world([[lat, lon]])
+        return {"name": name, "label": manual["names"].get(name), "at": at, "x": round(float(x), 1), "z": round(float(z), 1), "lat": lat, "lon": lon,
+                "kinds": kinds_of(name, manual), "stalls": stalls(osm), "attrs": attrs, "osm": osm}
+
+    lots = [lot(f["attrs"]["NAME"], "ucalgary", f["lat"], f["lon"], f["attrs"]) for f in points
+            if f["attrs"].get("NAME") and grounds.contains(Point(f["lon"], f["lat"]))]
+    have = {key(l["name"]) for l in lots}
+    for name in dict.fromkeys(n for k in manual["kinds"] for n in k["lots"]):  # the pages' lots with no point: where OSM has them
+        found = [e for e in by_key.get(key(name), []) if grounds.contains(Point(*centre(e)[::-1]))]
+        if key(name) not in have and found:
+            lots.append(lot(name, "osm", *centre(max(found, key=area)), None))
+    lots.sort(key=lambda l: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", l["name"])])
+    return lots
+
+
+def main():
+    manual = json.loads((DATA / "parking_manual.json").read_text())
+    layers = json.loads((DATA / "map_layers.json").read_text())
+    points = layers["layers"]["parkingPoints"]
+    elements = overpass(f"[out:json][timeout:90];way({CAMPUS});out geom;map_to_area->.c;nwr[amenity=parking](area.c);out geom;")
+    grounds = Polygon([(p["lon"], p["lat"]) for p in elements[0]["geometry"]])
+    lots = build(points["features"], manual, elements[1:], grounds)
+    credits = [c for c in layers["credits"] if c["url"] == points["source"]] + [
+        {"what": f"Car park kinds, payment and {manual['ratesYear']} rates, read {manual['checked']}", "source": "University of Calgary Parking Services", "url": manual["sources"]["find"]},
+        OSM_CREDIT]
+    doc = {"formatVersion": 1, "checked": manual["checked"], "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
+           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "lots": lots}
+    (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    for l in lots:
+        s = l["stalls"]
+        print(f"{l['name']:14} {l['at']:8} {','.join(k['id'] for k in l['kinds']) or '-':40} {f'{s['n']} ({s['basis']})' if s else '-':16} {len(l['osm'])} osm")
+    listed = {n for k in manual["kinds"] for n in k["lots"]}
+    print(f"{len(lots)} lots; listed on the pages but not found on the main campus: {sorted(listed - {l['name'] for l in lots})}")
+    print(f"on the map but on no list of the pages: {[l['name'] for l in lots if not l['kinds']]}")
+
+
+if __name__ == "__main__":
+    main()

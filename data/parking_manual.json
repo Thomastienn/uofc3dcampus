@@ -1,0 +1,64 @@
+{
+ "note": "Transcribed by hand from the two university pages in `sources`, as they read on `checked`. Read by scripts/fetch_parking.py. Lot names are spelled as the university's Parking_Points map layer spells them (Lot 1, NOR, MSC Parkade, Arts Parkade), so the pages' '1' is 'Lot 1' and 'Art Parkade' is 'Arts Parkade'. Lots the pages list that are not on the main campus (92, 93, Spy Hill, CWPH Parkade, McMahon, Olympic Volunteer Centre) are kept in the lists and simply find no lot.",
+ "checked": "2026-12-10",
+ "ratesYear": "2026/2027",
+ "sources": {
+  "find": "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking",
+  "rates": "https://www.ucalgary.ca/ancillary/parking/parking-permits/parking-rates"
+ },
+ "names": {
+  "note": "Our reading, not the pages' words: the map layer's codes against the Find Parking list 'NOR (North Oval)' and 'Rundle/Aurora/Kananaskis loops'.",
+  "NOR": "North Oval",
+  "RUN": "Rundle Hall loop",
+  "AUR": "Aurora Hall loop",
+  "KAN": "Kananaskis Hall loop"
+ },
+ "publicAfter": {
+  "hour": 15.5,
+  "note": "Lots of kind `later`. Find Parking says public parking begins at 3 p.m.; Parking Rates prices it 'after 3:30 p.m.'. The later of the two is used."
+ },
+ "kinds": [
+  {"id": "hourly", "label": "Hourly", "detail": "Hourly public parking", "public": "always", "source": "find",
+   "lots": ["Lot 1", "Lot 3", "Lot 5", "Lot 9", "NOR", "Lot 16", "Lot 22", "Lot 23", "Lot 29", "Lot 30", "Lot 50", "Lot 62", "Lot 63", "RUN", "AUR", "KAN"]},
+  {"id": "someHourly", "label": "Some hourly stalls", "detail": "Reserved, with some hourly public stalls", "public": "always", "source": "find",
+   "lots": ["Lot 21", "Lot 51", "Lot 53", "MSC Parkade", "CWPH Parkade"]},
+  {"id": "flat", "label": "Flat rate", "detail": "Flat-rate public parking", "public": "always", "source": "find",
+   "lots": ["Arts Parkade", "Lot 10", "Lot 11", "Lot 32", "Lot 64", "McMahon", "Olympic Volunteer Centre", "Lot 92", "Lot 93"]},
+  {"id": "later", "label": "Public after 3 p.m.", "detail": "Reserved; public parking from 3 p.m. on weekdays, and on weekends and holidays", "public": "later", "source": "find",
+   "lots": ["Lot 12", "Lot 14", "Lot 21", "Lot 25", "Lot 28", "Lot 33", "Lot 34", "Lot 81", "Lot 90", "ARTC"]},
+  {"id": "annual", "label": "Annual permit", "detail": "Annual permit (Campus Service Centre, not sold online)", "public": "no", "source": "find",
+   "lots": ["Arts Parkade", "Lot 2", "Lot 4", "Lot 12", "Lot 13", "Lot 14", "Lot 17", "Lot 18", "Lot 21", "Lot 25", "Lot 28", "Lot 33", "Lot 34", "Lot 47", "Lot 53", "Lot 54", "Lot 56", "Lot 60", "Lot 65", "MSC Parkade", "CWPH Parkade", "Lot 90", "ARTC", "Lot 81", "Lot 82", "URC"]},
+  {"id": "semester", "label": "Semester permit", "detail": "Semester permit", "public": "no", "source": "find",
+   "lots": ["Arts Parkade", "Lot 10", "McMahon", "Spy Hill"]},
+  {"id": "residence", "label": "Residence permit", "detail": "Residence semester permit (for people living in residence that term)", "public": "no", "source": "find",
+   "lots": ["Arts Parkade", "Lot 2", "Lot 49", "Lot 65"]},
+  {"id": "motorcycle", "label": "Motorcycle permit", "detail": "Motorcycle parking, annual permit only", "public": "no", "source": "find",
+   "lots": ["Lot 14", "Lot 16", "Lot 18", "Lot 19", "Lot 21", "Lot 24", "Lot 29", "Lot 50", "Lot 53", "Lot 65", "Lot 90", "University Theater Loop"]}
+ ],
+ "rates": [
+  {"kind": "hourly", "text": "$5.50 an hour, $24 a day at most"},
+  {"kind": "someHourly", "text": "Hourly lots are $5.50 an hour, $24 a day at most"},
+  {"kind": "someHourly", "lots": ["MSC Parkade"], "text": "$6.50 an hour, $26 a day at most"},
+  {"kind": "someHourly", "lots": ["CWPH Parkade"], "text": "$6.50 an hour, $24 a day at most"},
+  {"kind": "flat", "lots": ["Lot 10", "Lot 11", "Lot 32"], "text": "$10.50 a day; $6.50 a day after 5 p.m. and on weekends"},
+  {"kind": "flat", "lots": ["Arts Parkade"], "text": "$14 an entry; $9 an entry in the evening (after 6 p.m.)"},
+  {"kind": "flat", "lots": ["McMahon"], "text": "$7 a day; free after 6 p.m. and on weekends"},
+  {"kind": "flat", "lots": ["Lot 92", "Lot 93", "Spy Hill"], "text": "$7 a day"},
+  {"kind": "later", "text": "$10.50 an entry after 3:30 p.m."},
+  {"kind": "annual", "text": "$130 + GST a month"},
+  {"kind": "annual", "lots": ["Arts Parkade"], "text": "$162.50 + GST a month"},
+  {"kind": "annual", "lots": ["MSC Parkade", "CWPH Parkade"], "text": "$190 + GST a month"},
+  {"kind": "semester", "lots": ["Arts Parkade"], "text": "$650 + GST a semester"},
+  {"kind": "semester", "lots": ["Lot 10"], "text": "$520 + GST a semester (student permit)"},
+  {"kind": "semester", "lots": ["McMahon", "Spy Hill"], "text": "$272 + GST a semester"},
+  {"kind": "residence", "lots": ["Lot 2", "Lot 49", "Lot 65"], "text": "$520 + GST a semester"},
+  {"kind": "residence", "lots": ["Arts Parkade"], "text": "$650 + GST a semester"},
+  {"kind": "motorcycle", "text": "$87 + GST a year (May 1 to April 30)"}
+ ],
+ "ratesNote": "Public rates include GST. A flat-rate lot with no rate here (Lot 64) has none on the Parking Rates page. 'Hourly lots are ...' on the reserved lots with some hourly stalls: the page prices 'Hourly lots' and does not name these lots.",
+ "payment": [
+  "Pay stations take Visa, Mastercard, American Express or coins.",
+  "A parking app is available in all pay lots.",
+  "No EV charging on campus."
+ ]
+}
