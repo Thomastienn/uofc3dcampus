@@ -23,24 +23,24 @@ REFS = 0
 CAMERAS = {
     "ent_W": (((-14.0, 0.5, 1.7), (-4.5, 0.0, 1.5), 24.0), (1024, 640)),     # west gable, both doors
 }
-VIEWS = {}
+VIEWS = {"sv_W2": ak.sv_cam(-18.7, -0.8, 2.5, 90, 0, 60, (1280, 577))}   # Street View @51.1581556,-114.2138306,60y,90h,90t; render with MK_CAMS=sv_W2
 LO_MERGE = {}                       # lo uses wall, roof, door panel: 3 already
 
 # -------------------------------------------------------------------- BUILD ----
 EAVE, RIDGE = 3.0, 4.0              # [lidar] roof peak 4.0 m, slope mean 3.5 m above ground; old build 3.4/4.9 [seen, scaled]
-OVER = 0.45                         # eave overhang [seen]
-DOOR_W, DOOR_H = 2.7, 2.5           # overhead doors [seen, scaled to the LiDAR eave]
-DOORS_U = (1.33, 4.73)              # west gable u (south to north) of the door starts [seen]
-SIDING, ROOF = (0.90, 0.85, 0.69), (0.60, 0.56, 0.50)
+OVER = 0.45                         # eave overhang [seen sv Jul 2026]
+DOOR_W, DOOR_H = 2.7, 2.5           # overhead doors [seen sv Jul 2026, scaled to the LiDAR eave]
+DOORS_U = (1.33, 4.73)              # west gable u (south to north) of the door starts [seen sv Jul 2026]
+SIDING, ROOF = (0.80, 0.76, 0.58), (0.60, 0.56, 0.50)   # khaki-olive stucco, grey-brown shingles [seen sv Jul 2026, eyeballed]
 
 
 def build():
     K = ak.Kit()
-    K.tint["cf_stucco"] = SIDING                       # tan siding [seen]
-    K.tint["cf_roof_grey"] = ROOF                      # grey-brown shingles [seen]
+    K.tint["cf_stucco"] = SIDING                       # khaki siding [seen sv Jul 2026]
+    K.tint["cf_roof_grey"] = ROOF                      # grey shingles [seen sv Jul 2026]
     ring = mk.ring(O["osm_footprint"])
     w = ak.walls(ring)
-    for i in (0, 1, 2):                                # N eave, E gable, S eave: plain [inferred]
+    for i in (0, 1, 2):                                # N eave, E gable: plain [inferred, no photo]; S eave plain [seen sv_SW Jul 2026]
         w[i].quad(K, "lo", "cf_stucco", 0, w[i].L, 0, EAVE)
     g = w[3]
     ends = [0.0] + [x for u in DOORS_U for x in (u, u + DOOR_W)] + [g.L]
@@ -50,12 +50,11 @@ def build():
         g.quad(K, "lo", "cf_stucco", u, u + DOOR_W, DOOR_H, EAVE)
         ak.entrance(K, g, u, u + DOOR_W, z=0.0, doors=1, leaf=DOOR_W - 0.2, head=DOOR_H, top=DOOR_H, recess=0.08,
                     glass="cf_metal_white", frame="cf_metal_white", wall="cf_metal_white", stone="cf_metal_white")
-        for i in range(1, 5):                           # sectional panel seams
-            z = DOOR_H * i / 5
-            g.box(K, "hi", "cf_trim_dark", u, u + DOOR_W, z - 0.015, z + 0.015, -0.08, -0.05)
-        a = u + DOOR_W / 2 - 0.275                      # one small window per door [seen]
-        g.box(K, "hi", "cf_glass_dark", a, a + 0.55, DOOR_H * 0.63, DOOR_H * 0.77, -0.08, -0.04)
-    g.box(K, "hi", "cf_ribbed_silver", g.L / 2 - 0.22, g.L / 2 + 0.22, 3.2, 3.6, 0.0, 0.06)   # gable vent [seen]
+        # panel seams dropped: door reads as plain white panel, section count not resolvable [seen sv Jul 2026]
+        # per door: blank tan plate at 9-23 % of the width, dark window at 77-92 %, both at 51-65 % of height [seen sv Jul 2026]
+        for f0, f1, mat in ((0.09, 0.23, "cf_stucco"), (0.77, 0.92, "cf_glass_dark")):
+            g.box(K, "hi", mat, u + DOOR_W * f0, u + DOOR_W * f1, DOOR_H * 0.51, DOOR_H * 0.65, -0.08, -0.04)
+    g.box(K, "hi", "cf_ribbed_silver", g.L / 2 - 0.22, g.L / 2 + 0.22, 3.2, 3.6, 0.0, 0.06)   # gable vent [seen sv Jul 2026]
     a, b, c, d = ring[3], ring[2], ring[1], ring[0]    # SW, SE, NE, NW: ridge runs west to east
     nx, ny = w[0].n
     push = lambda p, s: (p[0] + nx * s, p[1] + ny * s)
@@ -65,7 +64,7 @@ def build():
 
 
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, name="Spy Hill Garage",
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Spy Hill Garage",
                   storeys=1,
                   notes="Spy Hill campus, not geo-registered. No free-licence photo; massing from view-only panoramas, "
                         "aerial and LiDAR. North, east and south faces are plain [inferred]. No OSM entrance node.")
