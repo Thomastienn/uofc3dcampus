@@ -1,134 +1,127 @@
-"""AU: Aurora Hall mobile exterior on the shared trim sheet. References in refpack/REFS.md.
-Uses frame() and run() from models/KA/build.py (same OSM-only residence pipeline).
+"""AU: Aurora Hall (UCalgary residence, 9 levels) on the archkit pipeline. Sources: refpack/REFS.md.
 
-Run inside Blender (headless is fine), from any .blend:
-    import runpy; ns = runpy.run_path("/abs/models/AU/build.py"); result = ns["main"]()
+Three-pointed pinwheel (OSM way/392876765), every side the same: long face A (red tip zone with ribbon
+windows on red ledges, then grey panels with punched windows), a stair bay with red-framed glazing
+(end of A, notch, start of C), a short grey face C and a red tip face D. The east tip stands on columns
+over the main entrance [seen]. The other two sides are rotated copies [inferred]. Entrance: no OSM
+entrance node lies on the footprint (nearest, node 5740242630 "exit", is 9.9 m off the west face);
+position and look of the east entrance [inferred] from the covered tip seen in the UCalgary photos.
+
+Run inside Blender (headless is fine):
+    import runpy; meta = runpy.run_path("/abs/models/AU/build.py")["main"]()
 """
 
 import math
 import os
-import runpy
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KA = runpy.run_path(os.path.join(HERE, "..", "KA", "build.py"))
-mk = KA["mk"]
+sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import archkit as ak  # noqa: E402
+import modelkit as mk  # noqa: E402
 
-CODE = "AU"
-NAME = "Aurora Hall"
-O, PTS, SKIRT = KA["frame"](HERE, 392876765)
+CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
+OUT = os.environ.get("MK_OUT") or HERE
+O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
+REFS = 0                         # no free-licence photo exists: refs/view_only only
+GREY, RED, GLASS, CLEAR, CONC, MUL, MECH, GRAVEL = ("cf_metal_silver", "cf_metal_white", "cf_glass_blue", "cf_glass_clear",
+                                                     "cf_concrete_grey", "cf_mullion_silver", "cf_rooftop_mech", "cf_roof_gravel")
+LO_MERGE = {CLEAR: GLASS, CONC: GREY, GRAVEL: GREY, MECH: GREY, MUL: GREY}      # lo tier: 3 materials
 
-# Heights above z = 0 [DSM roof 26.8; split by the fitted ref camera, refpack/REFS.md]
-L2 = 3.2                        # level 2 floor
-STOREY = 2.95                   # 8 upper storeys (9 levels, osm)
-ROOF = L2 + 8 * STOREY          # 26.8
-TOP = ROOF + 0.4                # parapet
-GLASS_TOP = 28.4                # stair glazing stands above the parapet [seen]
-SOFFIT = 3.0                    # east tip stands on columns over the entrance [seen]
+# Corner vertices of the OSM ring (raw ring has collinear extras at 1, 11, 12, 16, 17, 18) [osm]
+CORNERS = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15]
+# Per pinwheel side, ring-wall indices: long face A, notch walls, short face C, red tip face D
+SIDES = [(0, [1], 2, 3), (4, [5, 6], 7, 8), (9, [10], 11, 12)]
+EAST = 1                         # side whose C and D (and the next side's first 18 m) stand over the entrance
 
-GREY = (0.80, 0.81, 0.84)
-RED = (0.70, 0.05, 0.09)
-# One pinwheel side, three times (CCW): long face A, notch, short grey face C, red tip face D
-SIDES = [((0, 2), [2, 3], (3, 4), (4, 5)),
-         ((5, 6), [6, 7, 8], (8, 9), (9, 10)),
-         ((10, 13), [13, 14], (14, 15), (15, 0))]
-EAST = 1                        # side whose C and D (and the next side's tip) are open at ground
-A_RED = 10.2                    # length of the red zone at the start of A [fit]
-A_GLASS = 2.7                   # stair glazing: end of A, the notch, start of C [fit]
+L2 = 3.2                         # level 2 floor [lidar split: DSM roof 26.8, fitted ref camera]
+STOREY = 2.95                    # 8 upper storeys (9 levels, osm)
+ROOF = L2 + 8 * STOREY           # 26.8
+TOP = ROOF + 0.4                 # parapet
+GLASS_TOP = 28.4                 # stair glazing stands above the parapet [seen]
+SOFFIT = 3.0                     # east tip stands on columns over the entrance [seen]
+SKIRT = -0.76                    # wall foot, 0.3 m under the lowest viewer ground along the ring
+A_RED = 10.2                     # length of the red zone at the start of A [fit]
+A_GLASS = 2.7                    # stair glazing: end of A, the notch, start of C [fit]
 C_GLASS = 4.4
-A_COLS = [11.3, 14.1, 16.8, 19.5, 22.3, 25.1, 28.0, 31.0, 34.2]     # punched window centres on A [fit]
+A_COLS = [11.3, 14.1, 16.8, 19.5, 22.3, 25.1, 28.0, 31.0, 34.2]      # punched window centres on A [fit]
+ENT = (1.0, 13.2)                # entrance hole on the back wall of the covered tip [inferred]
+COLUMNS = [(21.6, -3.2), (27.2, -0.4), (31.9, 1.8), (26.5, 3.2), (21.0, 4.6)]     # [seen] count/positions [inferred]
+
+CAMERAS = {}                     # name -> ((loc, target, lens), (w, h)); committable photos
+CAMERAS["ent_east"] = (((25.5, 1.2, 1.7), (17.5, -4.0, 1.6), 20.0), (1024, 640))
+VIEWS = {}
 
 
 def level(k):
-    """z of upper floor k (0 = level 2)."""
     return L2 + k * STOREY
 
 
-def window(W, u0, u1, z0, z1):
-    W.quad(u0, u1, z0, z1, "glass_pale", off=0.04, tint=(0.72, 0.82, 0.82), fit=True)
+def win(k, u, w=1.2):
+    return (u - w / 2, u + w / 2, level(k) + 0.85, level(k) + 2.3)
 
 
-def punched(W, u, k, w=1.2):
-    window(W, u - w / 2, u + w / 2, level(k) + 0.85, level(k) + 2.3)
+def ribbon_win(k, u0, u1):
+    return (u0, u1, level(k) + 0.95, level(k) + 2.4)
 
 
-def grey(W, u0, u1, z0, z1):
-    W.quad(u0, u1, z0, z1, "metal_panel_h", tint=GREY, stack=True)
-
-
-def red(W, u0, u1, z0, z1, off=0.0):
-    W.quad(u0, u1, z0, z1, "neutral", tint=RED, off=off)
-
-
-def shelf(B, W, u0, u1, z0, z1, depth=0.35):
-    """Red box standing out under a ribbon window [seen]."""
-    W.quad(u0, u1, z0, z1, "neutral", off=depth, tint=RED)
-    for u, flip in ((u0, False), (u1, True)):
-        a, b = W.p(u, 0, 0)[:2], W.p(u, depth, 0)[:2]
-        mk.Wall(B, *((b, a) if flip else (a, b))).quad(0, None, z0, z1, "neutral", tint=RED)
-    ring = mk.ring([W.p(u, o, 0)[:2] for u, o in ((u0, 0), (u1, 0), (u1, depth), (u0, depth))])
-    B.poly(ring, z1, "neutral", tint=RED)
-    B.poly(ring, z0, "neutral", up=False, tint=RED)
-
-
-def face_a(B, W, foot):
-    """Long face: red tip zone with ribbon windows, then grey with punched windows.
-    foot: wall bottom (the skirt, or SOFFIT where this face stands over the open entrance)."""
-    end = W.L - A_GLASS
-    ground = foot < L2 - 1
-    if ground:
-        red(W, 0, end, foot, L2)
+def patch(K, w, mat, u0, u1, z0, z1, ops=()):
+    """Cladding patch u0..u1 x z0..z1 with the openings fully inside it."""
+    if u1 - u0 < 0.05 or z1 - z0 < 0.05:
+        return
+    ins = [o for o in ops if o[0] >= u0 - 1e-6 and o[1] <= u1 + 1e-6 and o[2] >= z0 - 1e-6 and o[3] <= z1 + 1e-6]
+    if ins:
+        ak.punched(K, w, z0, z1, mat, ins, GLASS, depth=0.12, mullion=1.3, frame=MUL, u0=u0, u1=u1, mtag="hi")
     else:
-        grey(W, 0, end, foot, L2)
-    red(W, 0, A_RED, L2, level(7))
-    grey(W, 0, A_RED, level(7), TOP)
-    grey(W, A_RED, end, L2, TOP)
-    for k in range(7):
-        window(W, 1.1, 5.0, level(k) + 0.95, level(k) + 2.4)
-        shelf(B, W, 0.7, 5.6, level(k) + 0.25, level(k) + 0.9)
-        punched(W, 7.2, k)
-    punched(W, 7.2, 7)
-    for u in A_COLS:
-        for k in range(8):
-            punched(W, u, k)
-    if ground:
-        for u in A_COLS:
-            window(W, u - 0.6, u + 0.6, 1.1, 2.3)
+        w.quad(K, "lo", mat, u0, u1, z0, z1)
 
 
-def face_c(W, foot):
-    grey(W, C_GLASS, W.L, foot, TOP)
-    punched(W, (C_GLASS + W.L) / 2, 7)
+def shelf(K, w, u0, u1, z0, z1, depth=0.35):
+    """Red box standing out under a ribbon window [seen]."""
+    w.box(K, "hi", RED, u0, u1, z0, z1, 0.0, depth)
 
 
-def face_d(B, W, foot):
-    """Red tip face: grey level 2 band and top storey, small windows, ribbon windows at the tip."""
-    L = W.L
-    if foot < L2 - 1:
-        red(W, 0, L, foot, L2)
-    grey(W, 0, L, max(foot, L2), level(1))
-    grey(W, 0, 1.0, level(1), TOP)
-    red(W, 1.0, L, level(1), level(7))
-    grey(W, 1.0, L, level(7), TOP)
-    for k in range(8):
-        punched(W, 2.2, k)
-    for k in (2, 4, 6, 7):
-        punched(W, 8.2, k)
-    for k in range(1, 8):
-        window(W, 9.6, L - 0.5, level(k) + 0.95, level(k) + 2.4)
-        if k < 7:
-            shelf(B, W, 9.3, L - 0.05, level(k) + 0.25, level(k) + 0.9)
-
-
-def glazing(W, u0, u1, foot):
+def glazing(K, w, u0, u1, foot):
     """Stair bay: tall glazing with red frame lines [seen]."""
-    W.quad(u0, u1, foot, GLASS_TOP, "curtain_clear", off=0.0)
-    n = max(1, round((u1 - u0) / 1.5))
-    for i in range(n + 1):
-        u = min(max(u0 + (u1 - u0) * i / n, u0 + 0.08), u1 - 0.08)
-        red(W, u - 0.08, u + 0.08, foot, GLASS_TOP, off=0.07)
-    for z in [L2 + k * STOREY for k in range(9)] + [GLASS_TOP - 0.15]:
-        if z > foot:
-            red(W, u0, u1, z - 0.07, z + 0.07, off=0.045)
+    ak.curtain(K, w, foot, GLASS_TOP, CLEAR, RED, u0, u1, mullion=1.5,
+               transoms=[level(k) for k in range(9)] + [GLASS_TOP - 0.15], bar=(0.16, 0.07))
+
+
+def face_a(K, w, cut=0.0):
+    """Long face. cut: first metres stand over the open entrance (grey from SOFFIT, no ground floor)."""
+    L, end = w.L, w.L - A_GLASS
+    ops = [win(k, u) for k in range(8) for u in A_COLS if u - 0.6 >= cut] + [win(k, 7.2) for k in range(8)]
+    ops += [ribbon_win(k, 1.1, 5.0) for k in range(7)]
+    ops += [(u - 0.6, u + 0.6, 1.1, 2.3) for u in A_COLS if u - 0.6 >= cut]
+    if cut:
+        patch(K, w, GREY, 0, cut, SOFFIT, L2)
+    patch(K, w, RED, cut, end, SKIRT, L2, ops)
+    patch(K, w, RED, 0, A_RED, L2, level(7), ops)
+    patch(K, w, GREY, 0, A_RED, level(7), TOP, ops)
+    patch(K, w, GREY, A_RED, end, L2, TOP, ops)
+    for k in range(7):
+        shelf(K, w, 0.7, 5.6, level(k) + 0.25, level(k) + 0.9)
+    glazing(K, w, end, L, SKIRT)
+
+
+def face_c(K, w, foot):
+    patch(K, w, GREY, C_GLASS, w.L, foot, TOP, [win(7, (C_GLASS + w.L) / 2)])
+    glazing(K, w, 0, C_GLASS, SKIRT)
+
+
+def face_d(K, w, foot):
+    """Red tip face: grey level 2 band and top storey, small windows, ribbon windows at the tip."""
+    L = w.L
+    ops = [win(k, 2.2) for k in range(8)] + [win(k, 8.2) for k in (2, 4, 6, 7)]
+    ops += [ribbon_win(k, 9.6, L - 0.5) for k in range(1, 8)]
+    if foot < L2 - 1:
+        patch(K, w, RED, 0, L, foot, L2)
+    patch(K, w, GREY, 0, L, L2 if foot < L2 - 1 else foot, level(1), ops)
+    patch(K, w, GREY, 0, 1.0, level(1), TOP)
+    patch(K, w, RED, 1.0, L, level(1), level(7), ops)
+    patch(K, w, GREY, 1.0, L, level(7), TOP, ops)
+    for k in range(1, 7):
+        shelf(K, w, 9.3, L - 0.05, level(k) + 0.25, level(k) + 0.9)
 
 
 def along(a, b, d):
@@ -137,86 +130,63 @@ def along(a, b, d):
 
 
 def build():
-    B = mk.Builder()
-    P = PTS
-    tip, back = 10, 12                                   # east tip and where the entrance wall meets side N
+    K = ak.Kit()
+    K.tint[RED] = (0.70, 0.05, 0.09)                         # red panels: the white metal darkened to Aurora red
+    K.tint[GREY] = (0.88, 0.89, 0.92)
+    raw = [tuple(p) for p in O["osm_footprint"]]
+    ring = mk.ring([raw[i] for i in CORNERS])                # 13 corners, CCW, same order as CORNERS
+    w = ak.walls(ring)
+    cut = math.dist(ring[9], raw[12])                         # east tip to where the entrance wall meets A of side N
     for s, (a, notch, c, d) in enumerate(SIDES):
-        A, C, D = mk.Wall(B, P[a[0]], P[a[1]]), mk.Wall(B, P[c[0]], P[c[1]]), mk.Wall(B, P[d[0]], P[d[1]])
-        over = s == EAST
-        foot = SOFFIT if over else SKIRT
-        if s == EAST + 1:                                # side N: its first part is over the entrance
-            cut = math.dist(P[tip], P[back])
-            mid = along(P[a[0]], P[a[1]], cut)
-            H = mk.Wall(B, P[a[0]], mid)
-            grey(H, 0, None, SOFFIT, L2)
-            red(H, 0, A_RED, L2, level(7))
-            grey(H, 0, A_RED, level(7), TOP)
-            grey(H, A_RED, None, L2, TOP)
-            for k in range(7):
-                window(H, 1.1, 5.0, level(k) + 0.95, level(k) + 2.4)
-                shelf(B, H, 0.7, 5.6, level(k) + 0.25, level(k) + 0.9)
-                punched(H, 7.2, k)
-            punched(H, 7.2, 7)
-            for u in A_COLS:
-                if u + 0.6 <= cut:
-                    for k in range(8):
-                        punched(H, u, k)
-            R = mk.Wall(B, mid, P[a[1]])                 # rest of the face, down to the ground
-            end = R.L - A_GLASS
-            red(R, 0, end, SKIRT, L2)
-            grey(R, 0, end, L2, TOP)
-            for u in A_COLS:
-                if u - 0.6 >= cut:
-                    for k in range(8):
-                        punched(R, u - cut, k)
-                    window(R, u - cut - 0.6, u - cut + 0.6, 1.1, 2.3)
-            glazing(R, end, R.L, SKIRT)
-        else:
-            face_a(B, A, SKIRT)
-            glazing(A, A.L - A_GLASS, A.L, SKIRT)
-        for i, j in zip(notch, notch[1:]):
-            glazing(mk.Wall(B, P[i], P[j]), 0, math.dist(P[i], P[j]), SKIRT)
-        glazing(C, 0, C_GLASS, SKIRT)
-        face_c(C, foot)
-        face_d(B, D, foot)
-
-    ring = mk.ring([P[i] for i in (0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15)])
-    mk.parapet(B, ring, ROOF, h=TOP - ROOF, t=0.35, outer=None, inner="metal_light", cap="metal_light",
-               roof="roof_membrane")
+        foot = SOFFIT if s == EAST else SKIRT
+        face_a(K, w[a], cut if s == EAST + 1 else 0.0)
+        for i in notch:
+            glazing(K, w[i], 0, w[i].L, SKIRT)
+        face_c(K, w[c], foot)
+        face_d(K, w[d], foot)
+    ak.parapet(K, ring, ROOF, TOP - ROOF, GREY, GREY, GRAVEL)
 
     # stair bays above the roof
     cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
     for a, notch, c, d in SIDES:
-        face = [along(P[a[1]], P[a[0]], A_GLASS)] + [P[i] for i in notch] + [along(P[c[0]], P[c[1]], C_GLASS)]
+        end = w[notch[0]].a
+        face = [along(end, w[a].a, A_GLASS)] + [w[i].a for i in notch] + [w[c].a, along(w[c].a, w[d].a, C_GLASS)]
         inner = [(x + (cx - x) * 0.18, y + (cy - y) * 0.18) for x, y in (face[-1], face[0])]
         bay = face + inner
-        for i in range(len(face) - 1, len(bay)):         # sides and back; the front is glazing() above
-            mk.Wall(B, bay[i], bay[(i + 1) % len(bay)]).quad(0, None, ROOF, GLASS_TOP, "metal_panel_h", tint=GREY)
-        B.poly(bay, GLASS_TOP, "roof_membrane")
+        for i in range(len(face) - 1, len(bay)):             # sides and back; the front is glazing() above
+            ak.walls([bay[i], bay[(i + 1) % len(bay)]])[0].quad(K, "lo", GREY, 0, math.dist(bay[i], bay[(i + 1) % len(bay)]),
+                                                               ROOF, GLASS_TOP)
+        K.poly("lo", GRAVEL, bay, GLASS_TOP)
 
-    # east tip: entrance wall, soffit, columns [seen]
-    E = mk.Wall(B, P[8], P[back])
-    red(E, 0, None, SKIRT, SOFFIT)
-    E.quad(1.0, E.L - 5.0, 0.0, SOFFIT - 0.2, "storefront", off=0.04)
-    B.poly(mk.ring([P[8], P[9], P[tip], P[back]]), SOFFIT, "concrete", up=False)
-    for x, y in ((21.6, -3.2), (27.2, -0.4), (31.9, 1.8), (26.5, 3.2), (21.0, 4.6)):
-        mk.prism(B, [(x + 0.35 * math.cos(i * math.pi / 4), y + 0.35 * math.sin(i * math.pi / 4)) for i in range(8)],
-                 SKIRT, SOFFIT, "concrete", "concrete")
-
+    entrance(K, ring, raw)
     # roof plant [DSM 29.6 and 31; Esri aerial]
     pent = mk.ring([(-2.6, -11.5), (-7.0, -8.3), (-8.0, 3.4), (-0.4, 4.5), (9.0, -1.2), (6.9, -8.3), (2.7, -11.5)])
-    mk.prism(B, pent, ROOF, 29.5, "louvre_mech", "roof_gravel")
-    mk.prism(B, mk.rect(-2.6, -4.8, 6.0, 6.5), 29.5, 31.0, "metal_panel_h", "grey_mid")
-    return mk.finish(B, CODE)
+    ak.prism(K, pent, ROOF, 29.5, MECH, GRAVEL)
+    ak.prism(K, mk.rect(-2.6, -4.8, 6.0, 6.5), 29.5, 31.0, GREY, GRAVEL)
+    return K
 
 
-# Fitted to refs/view_only/vo_ucal_aurora_exterior.jpg (a cropped banner, so no committed camera or cmp)
-VIEW_ONLY = {"loc": [41.65, -35.46, 1.6], "euler": [1.838, 0.015, 0.83], "lens": 16.24}
+def entrance(K, ring, raw):
+    """East tip on columns [seen]: back wall P8 -> P12 (red) with a lobby storefront, soffit and columns.
+    Storefront 12 m wide, 2 door pairs, transom, opener post [inferred; no OSM node here]."""
+    E = ak.Wall(ring[7], raw[12])
+    e0, e1 = ENT
+    ak.entrance(K, E, e0, e1, z=0.05, doors=4, at=8.0, head=2.4, top=2.8, recess=0.35, glass=CLEAR, frame=MUL, wall=RED,
+                stone=CONC, transom=(0.5, 0.55, 0.6), opener=(5.6, 1.0))
+    E.quad(K, "lo", RED, 0, e0, SKIRT, SOFFIT)
+    E.quad(K, "lo", RED, e1, E.L, SKIRT, SOFFIT)
+    E.quad(K, "lo", RED, e0, e1, SKIRT, 0.05)
+    E.quad(K, "lo", RED, e0, e1, 2.8, SOFFIT)
+    K.poly("lo", CONC, mk.ring([ring[7], ring[8], ring[9], raw[12]]), SOFFIT, up=False)
+    for x, y in COLUMNS:
+        ak.prism(K, [(x + 0.35 * math.cos(i * math.pi / 4 + math.pi / 8), y + 0.35 * math.sin(i * math.pi / 4 + math.pi / 8)) for i in range(8)],
+                 SKIRT, SOFFIT, CONC, CONC, tag="md")
 
 
 def main(render=True):
-    return KA["run"](CODE, HERE, O, build, 31.0, 0, {}, render, name=NAME,
-                     levels={"level2_z": L2, "roof_z": round(ROOF, 2), "plant_z": 31.0, "skirt_z": SKIRT})
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Aurora Hall", storeys=9,
+                  notes="Pinwheel: east side [seen], west/north sides rotated copies [inferred]. Footprint OSM way/392876765; "
+                        "roof levels NRCan HRDEM DSM (26.8, 29.5, 31).")
 
 
 if __name__ == "__main__":
