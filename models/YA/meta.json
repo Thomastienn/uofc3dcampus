@@ -4,44 +4,55 @@
     51.0750893,
     -114.1372153
   ],
-  "height_m": 22.21,
-  "triangles": 4899,
-  "bytes": 60172,
-  "bytes_with_texture": 220304,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "height_m": 23.5,
+  "triangles": 15917,
+  "bytes": 223068,
+  "bytes_with_texture": 278940,
+  "draw_calls": 8,
+  "materials": [
+    "cf_brick_red",
+    "cf_concrete_grey",
+    "cf_glass_blue",
+    "cf_metal_silver",
+    "cf_mullion_silver",
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_dark"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/165680964",
   "lods": {
     "md": {
       "file": "YA_md.glb",
-      "triangles": 4899,
-      "bytes": 60180,
-      "bytes_with_texture": 220312,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 11335,
+      "bytes": 168324,
+      "bytes_with_texture": 221556,
+      "draw_calls": 7,
+      "materials": [
+        "cf_brick_red",
+        "cf_concrete_grey",
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_mullion_silver",
+        "cf_roof_grey",
+        "cf_trim_dark"
+      ]
     },
     "lo": {
       "file": "YA_lo.glb",
-      "triangles": 1817,
-      "bytes": 24744,
-      "bytes_with_texture": 184876,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 933,
+      "bytes": 20144,
+      "bytes_with_texture": 27822,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_blue",
+        "cf_metal_silver",
+        "cf_roof_grey"
+      ]
     }
   },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/165680964",
   "name": "Yamnuska Hall",
-  "ground_floor_z": -1.19,
-  "notes": "OSM: 7 levels, 18 m; modelled 21.7 m parapet from 7 storeys in photos. North wing, courtyard faces and most heights are inferred. The north entrance is set at the uphill ground. z=0 is the terrain under the origin; the ground floor is at ground_floor_z."
+  "storeys": 7,
+  "notes": "OSM way/165680964, 7 levels, 18 m tag; modelled from LiDAR: roof 21.1 m, wing 7.1 m, plant 23.5 m over the south ground. North wing, courtyard/east faces and most window positions are inferred. z=0 is the south ground floor; the north entrance floor sits at z=1.4."
 }
