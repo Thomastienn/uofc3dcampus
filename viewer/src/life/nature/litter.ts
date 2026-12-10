@@ -6,7 +6,6 @@
 // and the snow (it thins out as the snow comes: only the season's last flurries lie on it).
 import type * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { bare, winter } from "../clock";
 import { fragDecl, world } from "../glsl";
@@ -155,7 +154,7 @@ export function litter(st: Stage) {
   const set = () => {
     const d = lookDate();
     // fall only (spring's lawns had the winter to rot them), gone under the first lasting snow
-    litterU.value = LEVELS[st.level()].scenery && d.getMonth() >= 6 ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * winter(d)) : 0;
+    litterU.value = st.graphics().scenery && d.getMonth() >= 6 ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * winter(d)) : 0;
     st.redraw();
   };
   set();

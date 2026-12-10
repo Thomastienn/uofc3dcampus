@@ -7,21 +7,14 @@ test("paved satellite overlay defaults to 60% opacity", () => {
   assert.equal(satUniforms.cfSatPaved.value, 0.6);
 });
 
-test("satelliteUrl loads only on medium and high when enabled", () => {
-  assert.equal(satelliteUrl("verylow", true), null);
-  assert.equal(satelliteUrl("low", true), null);
-  assert.equal(satelliteUrl("medium", true), "/images/satellite_md.webp");
-  assert.equal(satelliteUrl("high", true), "/images/satellite_hi.webp");
-  assert.equal(satelliteUrl("medium", false), null);
-  assert.equal(satelliteUrl("high", false), null);
+test("satelliteUrl and the core follow the Satellite ground setting", () => {
+  assert.equal(satelliteUrl("off"), null);
+  assert.equal(satelliteUrl("standard"), "/images/satellite_md.webp");
+  assert.equal(satelliteUrl("sharp"), "/images/satellite_hi.webp");
+  assert.equal(satelliteCoreUrl("standard"), null);
+  assert.equal(satelliteCoreUrl("sharp"), "/images/satellite_core.webp");
 });
 
-test("satelliteCoreUrl loads the campus-core aerial only on high when enabled", () => {
-  assert.equal(satelliteCoreUrl("high", true), "/images/satellite_core.webp");
-  assert.equal(satelliteCoreUrl("medium", true), null);
-  assert.equal(satelliteCoreUrl("low", true), null);
-  assert.equal(satelliteCoreUrl("high", false), null);
-});
 
 test("terrainRect matches terrain.ts mesh() grid-centre bounds and handles missing terrain", () => {
   assert.deepEqual(terrainRect(null), [0, 0, 1, 1]);

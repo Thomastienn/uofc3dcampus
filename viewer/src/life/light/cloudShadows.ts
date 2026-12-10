@@ -1,7 +1,6 @@
 // Cloud shadows: light soft patches, a couple hundred metres across over about a quarter of the ground, that take ~15% of the sun's light.
 // They drift with the wind where the scene moves, hold still where it does not, and very low has none.
 import * as THREE from "three";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { fragDecl, noiseAt, world } from "../glsl";
 import { onSurface, patch } from "../hooks";
@@ -11,7 +10,7 @@ const DARK = 0.15;
 const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() };
 
 export function cloudShadows(st: Stage) {
-  const set = () => void (darkU.value = LEVELS[st.level()].scenery ? DARK : 0);
+  const set = () => void (darkU.value = st.graphics().scenery ? DARK : 0);
   set();
   st.onLevel(set);
   st.animate((t) => void driftU.value.set(t * -4, t * -1.5)); // ~4 m/s, from the west

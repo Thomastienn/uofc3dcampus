@@ -8,7 +8,7 @@ import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../sky";
 import { addAll, mesh } from "../../mesh";
-import { LEVELS, tierUrl, type Level } from "../../quality";
+import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
 import type { PoiRef } from "../../ui/store";
@@ -31,7 +31,7 @@ const LAMP_PROP = new Set(["lamp", "road_lamp"]);
 
 /** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
-/** 0..1 per spot: a copy draws at a level while this is under the level's share (LEVELS), so a lower level shows a subset of a higher one. */
+/** 0..1 per spot: a copy draws at a level while this is under the share Graphics gives (quality.ts), so a lower level shows a subset of a higher one. */
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
@@ -39,7 +39,7 @@ const BLOOM = ["crabapple", "schubert_chokecherry"];
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. `add`: the places search finds. */
 export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
-  const { renderer, ground, redraw, level, onLevel, part } = st;
+  const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
   const tiers = await fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>());
   // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
@@ -119,7 +119,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   let lot: THREE.BatchedMesh | undefined;
   const carU = Array.from({ length: parked }, (_, i) => thin({ x: carCoords[3 * i], z: carCoords[3 * i + 1] }));
   const showCars = () => {
-    const s = Math.max(0, LEVELS[level()].cars - out / parked);
+    const s = Math.max(0, graphics().cars - out / parked);
     if (lot) carU.forEach((u, i) => lot!.setVisibleAt(i, u < s));
   };
   onDriving((n) => {
@@ -209,11 +209,11 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   let forest: THREE.BatchedMesh | undefined;
   const plant = async () => {
-    if (!LEVELS[level()].trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
+    if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps = ladder(level());
-    const shown = treePts.filter((t) => thin(t) < LEVELS[level()].trees);
+    const shown = treePts.filter((t) => thin(t) < graphics().trees);
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
@@ -242,7 +242,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
-    if (!LEVELS[level()].cars) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), redraw());
+    if (!graphics().cars) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), redraw());
     if (!parked) return;
     const kinds: Variant[] = await (await fetch("/models/_vehicles/variants.json")).json();
     const steps = ladder(level());

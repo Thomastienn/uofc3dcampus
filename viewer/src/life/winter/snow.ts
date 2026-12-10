@@ -1,7 +1,6 @@
 // Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
 // roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit at start; no per-frame cost.
 import * as THREE from "three";
-import { LEVELS } from "../../quality";
 import type { Stage } from "../../stage";
 import { sunAt, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
@@ -20,7 +19,7 @@ export function snow(st: Stage) {
   const set = () => {
     const d = lookDate();
     const w = winter(d);
-    snowU.value = LEVELS[st.level()].scenery ? w : 0;
+    snowU.value = st.graphics().scenery ? w : 0;
     frozenU.value = frozen(w);
     const s = sunAt(d);
     if (s.y > 0.05) snowSunU.value.set(s.x, s.z).normalize();

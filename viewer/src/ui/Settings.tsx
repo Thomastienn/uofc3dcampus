@@ -13,7 +13,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
-import type { Quality } from "../quality";
+import type { Graphics, Quality } from "../quality";
+import type { Traffic } from "../life/movers/cars/rush";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
@@ -40,6 +41,32 @@ const MAP_CREDITS: Credit[] = [
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
 ];
+/** What each Graphics preset does, under the preset control. */
+const PRESET_HINT: Record<Quality, string> = {
+  auto: "Starts at what suits this device and lowers it while the map moves slowly.",
+  high: "Everything at full quality.",
+  medium: "Lighter models, fewer trees and cars, simpler lighting.",
+  low: "Holds the scene still and draws fewer trees and cars, to save battery.",
+  verylow: "The map alone: no textures, trees, cars or sky effects.",
+  custom: "Your own mix of the settings below.",
+};
+const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["custom", "Custom"]];
+const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
+/** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
+const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
+  ["resolution", "Resolution", [[1, "Low"], [1.5, "Medium"], [2, "High"]]],
+  ["detail", "Model detail", [["low", "Low"], ["medium", "Medium"], ["high", "High"]]],
+  ["satellite", "Satellite ground", [["off", "Off"], ["standard", "Standard"], ["sharp", "Sharp"]]],
+  ["trees", "Trees", AMOUNT(0.35, 0.6)],
+  ["cars", "Parked cars", AMOUNT(0.25, 0.5)],
+];
+const SWITCHES: [keyof Graphics, string, string][] = [
+  ["lighting", "Rich lighting", "Lit ground, soft shading and crisper shadows."],
+  ["motion", "Moving scenery", "Wind, water and traffic. Off holds the scene still."],
+  ["scenery", "Scenery", "Sky, seasons, textures, trees, cars and animals. Off shows the map alone."],
+  ["smooth", "Smooth edges", "Changes after a reload."],
+];
+const TRAFFIC: Record<Traffic, string> = { auto: "Auto", light: "Light", normal: "Normal", heavy: "Heavy" };
 const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
@@ -76,26 +103,20 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
       <Text type="supporting" color="secondary">Hide models to make the map lighter to draw on a slow device.</Text>
     </Section>,
     view: <>
-      <Section title="Graphics">
-        <SegmentedControl label="Graphics quality" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
-          isDisabled={s.switching !== null} disabledMessage="Switching graphics…">
-          <SegmentedControlItem value="verylow" label="Very low" />
-          <SegmentedControlItem value="low" label="Low" />
-          <SegmentedControlItem value="medium" label="Medium" />
-          <SegmentedControlItem value="high" label="High" />
-          <SegmentedControlItem value="auto" label="Auto" />
-        </SegmentedControl>
-        <Text type="supporting" color="secondary">Auto lowers the quality when the map moves slowly. Low holds the scene still to save battery. Very low shows only the map: no textures, trees, cars or sky effects. Smoother edges change after a reload.</Text>
-        <Switch label="Moving scenery" value={s.motion} onChange={actions.setMotion} labelPosition="start" labelSpacing="spread" width="100%" />
-        <Switch label="Satellite ground" value={s.satellite} onChange={actions.setSatellite} labelPosition="start" labelSpacing="spread" width="100%" />
-        <Text type="supporting" color="secondary">Satellite ground shows on Medium and High.</Text>
+      <GraphicsSettings s={s} />
+      <Section title="Scene">
         {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => <Fragment key={k}>
           <Text>{label}</Text>
           <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
             {Object.entries(names).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
           </SegmentedControl>
         </Fragment>)}
-        <Text type="supporting" color="secondary">Above Very low. Auto follows Calgary's clock and calendar. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
+        <Text type="supporting" color="secondary">Needs Scenery on. Auto follows Calgary's clock and calendar. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
+        <Text>Traffic</Text>
+        <SegmentedControl label="Traffic" layout="fill" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}>
+          {Object.entries(TRAFFIC).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+        </SegmentedControl>
+        <Text type="supporting" color="secondary">Cars driving the roads. Auto follows the scene's clock: busy at rush hour, quiet at night. Needs Moving scenery on.</Text>
       </Section>
       {!touch && (
         <Section title="Drone view">
@@ -150,6 +171,37 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         {body}
       </VStack>
     </Dialog>
+  );
+}
+
+/** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
+function GraphicsSettings({ s }: { s: UIState }) {
+  const g = s.graphics, busy = s.switching !== null;
+  const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
+  const bare = (k: keyof Graphics) => !g.scenery && (k === "trees" || k === "cars");
+  return (
+    <Section title="Graphics">
+      <VStack gap={1}>
+        <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
+          isDisabled={busy} disabledMessage="Switching graphics…">
+          {PRESET_NAMES.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+        </SegmentedControl>
+        <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
+      </VStack>
+      {CHOICES.map(([k, label, names]) => (
+        <VStack key={k} gap={1}>
+          <Text>{label}</Text>
+          <SegmentedControl label={label} layout="fill" value={String(g[k])} isDisabled={busy || bare(k)} disabledMessage={bare(k) ? "Needs Scenery on" : "Switching graphics…"}
+            onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
+            {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
+          </SegmentedControl>
+        </VStack>
+      ))}
+      {SWITCHES.map(([k, label, say]) => (
+        <Switch key={k} label={label} description={say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy}
+          labelPosition="start" labelSpacing="spread" width="100%" />
+      ))}
+    </Section>
   );
 }
 

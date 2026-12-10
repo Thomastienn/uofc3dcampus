@@ -1,6 +1,6 @@
 // Cars driving the main roads round main campus (high only): they run the road graph (graph.ts) as drive.ts moves them, on trips
 // between the lots and the map's edge (route.ts), queueing and stopping for red at the signals; how many drive and where to follows
-// the clock (rush.ts). They are the parked cars: the lots draw as many fewer (hooks.ts driving).
+// the clock (rush.ts), or how many the Traffic setting picks. They are the parked cars: the lots draw as many fewer (hooks.ts driving).
 import * as THREE from "three";
 import { MAP_KINDS } from "../../../map/ground/osmGround";
 import { hash, pickTree, type Variant } from "../../../map/ground/variants";
@@ -16,12 +16,12 @@ import { mapLines } from "../lines";
 import { fleet, glbMesh, movers } from "../movers";
 import { share } from "../path";
 import { plan, pickDest, route } from "./route";
-import { lotTrips, rush } from "./rush";
+import { carShare, lotTrips } from "./rush";
+import { ui } from "../../../ui/store";
 
 // cars in all at the PM peak (a ninth of the ~8400 parked: more and queues back up across the junctions the rules hold them at),
 // m between cars on one lane at the start
 const CARS = 900, GAP = 12;
-const FLOOR = 0.35; // share of CARS still driving at the quietest hour, so the roads are never near empty
 const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the corners where edges and lanes meet
 
 /** A car as drawn: its instanced mesh and slot, its kind (variants.json index, for its lamps) and its eased pose (y: heading in
@@ -38,10 +38,12 @@ export function traffic(st: Stage) {
   const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
   const tick = () => {
     const d = sceneDate(location.search);
-    (level = Math.max(FLOOR, rush(d))), g && (g.trips = lotTrips(d)), out();
+    (level = carShare(ui.get().traffic, d)), g && (g.trips = lotTrips(d)), out();
   };
   tick();
   setInterval(tick, 60e3);
+  let picked = ui.get().traffic;
+  ui.subscribe(() => picked !== ui.get().traffic && ((picked = ui.get().traffic), tick()));
   const group = movers(st, "traffic", (t, dt) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
     // held still (dt 0): place the cars once, not on every frame that renders, and again when night falls or lifts (their lamps)

@@ -9,8 +9,10 @@ import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import { BEST, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
-import type { Quality } from "../quality.ts";
+import type { Graphics, Quality } from "../quality.ts";
+import type { Traffic } from "../life/movers/cars/rush.ts";
 import { allLabels, type Labels } from "./labels.ts";
+import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
 export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
@@ -92,12 +94,12 @@ export interface UIState {
   /** The Time of day and Season picks (life/clock.ts, saved across reloads). */
   clock: Clock;
   explode: number;
-  /** Graphics setting (quality.ts). */
+  /** The Graphics preset, or custom (quality.ts). */
   quality: Quality;
-  /** The Moving scenery switch (stage.ts setMotion, saved across reloads): off holds the scene still on every level. */
-  motion: boolean;
-  /** The Satellite ground switch (map/ground/satellite.ts, saved across reloads): Medium and High only. */
-  satellite: boolean;
+  /** The Graphics settings in use (stage.ts, saved across reloads when custom). */
+  graphics: Graphics;
+  /** How many cars drive (life/movers/cars/rush.ts, saved across reloads): auto follows the scene's clock. */
+  traffic: Traffic;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
   gfx: string;
   /** ?dev readout: the GPU renderer string (dev/api.ts), so a software (SwiftShader) run shows; "" outside ?dev. */
@@ -170,8 +172,9 @@ export interface Actions {
   /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
   compassNeedle(el: SVGElement | null): void;
   setQuality(q: Quality): void;
-  setMotion(on: boolean): void;
-  setSatellite(on: boolean): void;
+  /** Change Graphics settings: the preset they match, else Custom. */
+  setGraphics(g: Graphics): void;
+  setTraffic(t: Traffic): void;
   setPlaying(on: boolean): void;
   scrub(s: number): void;
   nextSpeed(): void;
@@ -211,8 +214,8 @@ let state: UIState = {
   clock: { time: "auto", season: "auto" },
   explode: 1,
   quality: "auto",
-  motion: true,
-  satellite: true,
+  graphics: PRESETS.high,
+  traffic: "auto",
   gfx: "",
   gpu: "",
   dev: false,
