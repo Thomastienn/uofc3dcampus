@@ -10,11 +10,12 @@ Frame: no OSM ring for the block (OSM way/4973053 is the whole Craigie Hall comp
 is the centroid of the CHC plan outlines (outlines.json). The plans match that way along every CHC
 wall. z = 0 is the floor of F01 at the SE face / main entrance.
 Entrances (osm_paths.json positions, snapped to this model's walls; no node ids, Overpass blocked):
-  main  (23.1, -3.0) hinged, level 0: glazed entrance in the E-corner recess, wall A-B [position
-        seen in OSM and the heritage photo; recess depth, canopy, door count inferred].
-  wing  (13.1, 14.4) hinged, level 0: single door in the lecture-wing NE wall [OSM; look inferred].
+  main  (23.1, -3.0) hinged, level 0: 3 glazed door units, silver frames, 4-light transom, ~0.3 m recess,
+        level forecourt (no canopy, steps or landing), dark perforated screen above to the roof, brown
+        stone pier + green-grey louvre on the E wall (B-N) [seen sv May/Jun 2026]; position [OSM, seen].
+  wing  (13.1, 14.4) hinged, level 0: single plain grey door, flush, no canopy, wall blank [seen sv Sep 2026 sv_wing_ne_D240; position OSM].
   wing  (15.7, 13.9) double, level 1: in the short E facet of the wing [OSM; modelled as one
-        leaf in the 1.7 m facet, level 1 ignored; inferred].
+        leaf in the 1.7 m facet, level 1 ignored; [inferred]: no photo shows it].
   not modelled: (-11.4, -22.8) and (-18.9, -9.3) belong to CHD (party wall side).
 """
 
@@ -44,8 +45,12 @@ Z_WING, WING_PAR = 4.5, 0.6     # lecture wing roof 4.5 + parapet = 5.1 [lidar 3
 PH = (Z3, 19.1)                 # white penthouse top [lidar 19.1 m, 48 m2]
 HEIGHT = PH[1]
 GAP = 0.05                      # stand-off from the CHD wall (no coplanar faces)
-BEIGE = (0.80, 0.77, 0.72)      # window bays, plain walls [seen]
-PIER = (0.80, 0.76, 0.68)       # exposed-aggregate beige piers: a shade darker [seen]
+BEIGE = (0.84, 0.82, 0.77)      # pale cream: piers, entrance-block walls [seen sv May 2026: piers lighter than panels]
+BAYS = (0.78, 0.77, 0.74)       # darker beige aggregate panels between the piers [seen sv May 2026]
+GREYWALL = (0.82, 0.82, 0.80)   # wing wall: grey-beige aggregate [seen sv Sep 2026]
+SCREEN = (0.30, 0.30, 0.32)     # dark perforated screen above the main doors [seen sv May 2026]
+LOUVRE = (0.40, 0.52, 0.45)     # same screen seen from the E, green-grey [seen sv Jun 2026]
+STONE = (0.55, 0.45, 0.38)      # brown stone pier at the entrance block [seen sv Jun 2026]
 
 
 def shift(a, b, d):
@@ -92,13 +97,13 @@ WING_HIDDEN = [(X_N, Y_IN), (Y_IN, I_SW)]
 
 # SE face piers: 1.6 m wide, 0.3 m proud, 3.05 m bay [plan F01 saw-tooth, seen photos].
 PIER_U0, BAY, PIER_W, PIER_D = 0.83, 3.05, 1.6, 0.3
-WIN_W, SILL, HEAD = 1.2, 0.9, 3.2   # window 1.2 m in each 1.45 m bay, per storey [inferred]
+WIN_W, SILL, HEAD = 1.1, 0.9, 2.1   # white aluminium window ~1.1 x 1.2 m, sill 0.9 m, per bay per storey [seen sv May 2026]
 
 # Penthouse on the SW half of the F03 roof, 1.2 m behind the SE face [ref1 fit, hero, Esri].
 PH_ALONG, PH_ACROSS = (0.6, 16.0), (1.2, 7.2)
 
 # Main entrance on wall A-B (L 4.67 m): hole u 0.7-3.97 [OSM node at u 2.1].
-E0, E1, E_TOP = 0.7, 3.97, 3.1
+E0, E1, E_TOP = 0.7, 3.97, 3.0
 # Wing doors: (wall a, wall b, u0, u1) found by endpoints; single leaves [OSM; inferred].
 WING_DOORS = [((13.78, 9.36), (5.41, 23.31), 4.05, 5.35), ((16.48, 12.8), (17.31, 11.35), 0.2, 1.45)]
 
@@ -146,7 +151,10 @@ CAMERAS = {
     "ent_wing1": _ent_cam(_w1, 4.7, 2.5, 8.0),
     "ent_wing2": _ent_cam(_w2, 0.83, 1.5, 8.0),
 }
-VIEWS = {}
+# View-only Street View checks of the main entrance (pano positions in the model frame, SHOTS.md): renders/view_only/.
+_sv = lambda x, y, h, vf: ak.sv_cam(x, y, 2.5, h, 0, vf, (1024, 462))
+VIEWS = {"sv_main_B_close": _sv(34.0, -18.1, 330, 35), "sv_main_A_close": _sv(24.0, -19.2, 355, 40),
+         "sv_main_C": _sv(50.5, -18.9, 300, 80)}
 
 
 # -------------------------------------------------------------------- BUILD ----
@@ -161,14 +169,18 @@ def punch(K, w, z0, z1, u0=0.0, u1=None, rows=None):
     cols = ak.spaced(u1 - u0, WIN_W, BAY, 0.9)
     rws = rows_for(z0, z1) if rows is None else rows
     ops = [(a + u0, b + u0, s, h) for a, b in cols for s, h in rws]
-    ak.punched(K, w, z0, z1, WALL, ops, GLASS, depth=0.15, mullion=0.0, frame=MUL, sill=COPING, u0=u0, u1=u1)
+    with K.tinted(BAYS):
+        ak.punched(K, w, z0, z1, WALL, ops, GLASS, depth=0.15, mullion=0.0, frame=MUL, sill=COPING, u0=u0, u1=u1)
 
 
-def holed(K, w, u0, u1, top, zt):
-    """Plain wall z 0..zt with an empty hole u0..u1 x 0..top (entrance() fills it)."""
+def holed(K, w, u0, u1, top, zt, above=None):
+    """Plain wall z 0..zt with an empty hole u0..u1 x 0..top (entrance() fills it); `above` = (mat, tint)
+    for the wall over the hole."""
     w.quad(K, "lo", WALL, 0, u0, 0, zt)
     w.quad(K, "lo", WALL, u1, w.L, 0, zt)
-    w.quad(K, "lo", WALL, u0, u1, top, zt)
+    m, c = above or (WALL, (1, 1, 1))
+    with K.tinted(c):
+        w.quad(K, "lo", m, u0, u1, top, zt)
 
 
 def se_face(K):
@@ -183,17 +195,23 @@ def se_face(K):
     for p, q in zip(ps, ps[1:]):
         c = (p + q) / 2
         ops += [(c - WIN_W / 2, c + WIN_W / 2, b + SILL, b + HEAD) for b in (0.0, Z1, Z2)]
-    ak.punched(K, se, 0, top, WALL, ops, GLASS, depth=0.15, mullion=0.6, frame=MUL, sill=COPING)
-    with K.tinted(PIER):
-        ak.piers(K, se, ps, PIER_W, 0, top - 0.1, PIER_D, WALL)
+    with K.tinted(BAYS):
+        ak.punched(K, se, 0, top, WALL, ops, GLASS, depth=0.15, mullion=0.6, frame=MUL, sill=COPING)
+    ak.piers(K, se, ps, PIER_W, 0, top - 0.1, PIER_D, WALL)
 
 
 def bar(K):
     for a, b in zip(BAR[1:], BAR[2:] + BAR[:1]):
         w = find(WALLS, a, b)
         if w is MAIN:
-            holed(K, w, E0, E1, E_TOP, Z3 + PAR)
-            punch(K, w, E_TOP, Z3 + PAR, E0, E1, rows=[(Z1 + SILL, Z1 + HEAD), (Z2 + SILL, Z2 + HEAD)])
+            holed(K, w, E0, E1, E_TOP, Z3 + PAR, above=(MECH, SCREEN))   # dark perforated screen to the roof [seen sv]
+        elif a == B_C:                                 # E wall of the entrance block [seen sv Jun 2026; u > 9.9 inferred]
+            w.quad(K, "lo", WALL, 0, 9.9, 0, Z3 + PAR)
+            with K.tinted(STONE):
+                w.box(K, "md", COPING, 0, 0.9, 0, Z3 + PAR, 0, 0.2)
+            with K.tinted(LOUVRE):
+                w.quad(K, "lo", MECH, 1.6, 5.6, 0, Z3 + PAR, o=0.02)
+            punch(K, w, 0, Z3 + PAR, 9.9, w.L)
         elif w.L < 3.0 or (a == W_C):                  # recess jog, strip end, CHD party wall
             w.quad(K, "lo", WALL, 0, w.L, 0, Z2 + PAR if a in STRIP_NW[:3] else Z3 + PAR)
         elif a in STRIP_NW[:3]:                        # NW wall under the F02 strip roof
@@ -218,14 +236,15 @@ def wing(K):
     """Windowless lecture-theatre wing, precast, parapet and gravel roof [plan F01; inferred]."""
     ring = mk.ring(WING)
     top = Z_WING + WING_PAR
-    for w in ak.walls(ring):
-        if any(_between(w, p, q) for p, q in WING_HIDDEN):
-            continue
-        door = next((x for x in WING_DOORS if _between(w, x[0], x[1])), None)
-        if door:
-            holed(K, w, door[2], door[3], 2.4, top)
-        else:
-            w.quad(K, "lo", WALL, 0, w.L, 0, top)
+    with K.tinted(GREYWALL):
+        for w in ak.walls(ring):
+            if any(_between(w, p, q) for p, q in WING_HIDDEN):
+                continue
+            door = next((x for x in WING_DOORS if _between(w, x[0], x[1])), None)
+            if door:
+                holed(K, w, door[2], door[3], 2.4, top)
+            else:
+                w.quad(K, "lo", WALL, 0, w.L, 0, top)
     ak.parapet(K, ring, Z_WING, WING_PAR, WALL, COPING, GRAVEL)
     for cx, cy, a, b, ang in ((-2.0, 4.0, 3.2, 2.0, 30), (4.0, 12.0, 2.6, 2.0, 30), (-9.0, -1.0, 2.2, 2.2, 30)):
         assert ak.inside((cx, cy), ring)
@@ -233,14 +252,12 @@ def wing(K):
 
 
 def entrances(K):
-    # Main: glazed double door, deep recess, flat canopy [position OSM; look inferred]
-    ak.entrance(K, MAIN, E0, E1, z=0.0, doors=2, leaf=1.0, head=2.4, top=E_TOP, recess=0.6, glass=CLEAR,
-                frame=MUL, wall=WALL, stone=COPING,
-                canopy=dict(out=1.8, z=E_TOP + 0.3, thick=0.25, fascia=0.3, u=(E0 - 0.3, E1 + 0.3), mat=COPING),
-                steps=dict(ground=-0.3, n=2, run=0.4, landing=1.6, u=(E0, E1)), opener=(E1 - 0.3, 1.0))
+    # Main: 3 glazed door units, flat forecourt, no canopy/steps, 4-light transom, 0.3 m recess [seen sv May 2026]
+    ak.entrance(K, MAIN, E0, E1, z=0.0, doors=3, leaf=0.98, head=2.4, top=E_TOP, recess=0.3, glass=CLEAR,
+                frame=MUL, wall=WALL, stone=COPING, opener=(E0 - 0.3, 0.8))
     for a, b, u0, u1 in WING_DOORS:
         w = find(WING_WALLS, a, b)
-        ak.entrance(K, w, u0, u1, z=0.0, doors=1, leaf=0.95, head=2.2, top=2.4, recess=0.15, glass=MECH,
+        ak.entrance(K, w, u0, u1, z=0.0, doors=1, leaf=0.95, head=2.2, top=2.4, recess=0.05, glass=MECH,
                     frame=MECH, wall=WALL, stone=COPING)
 
 
