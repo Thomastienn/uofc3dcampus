@@ -8,6 +8,8 @@ import type { TerrainFile } from "./terrain.ts";
 export const SATELLITE_KEY = "campusfinder.satellite";
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths); surveyed paving gets half to stay crisp. */
 export const SAT_PAVED_OPACITY = 0.6;
+/** Aerial opacity over roofs; below 1 so the roof colour softens baked photo shadows and lean misfits. */
+const SAT_ROOF_OPACITY = 0.9;
 
 /** The satellite texture URL to load for quality level `l` and Settings switch `enabled`, or null when vector-only. */
 export function satelliteUrl(l: Level, enabled: boolean): string | null {
@@ -83,10 +85,12 @@ vec3 cfSatSeason(vec3 sat, float green) {
 /** cfRoofSat(c): roof colour c with the core aerial over it at world xz vLifeW.xz, on up-facing faces (needs SAT_GLSL, world()). */
 export const ROOF_SAT_GLSL = `
 uniform float cfSatRoof;
-uniform vec2 cfSatLean; // photo xz shift per metre of height: the aerial is not true-ortho, tall roofs lean
+uniform sampler2D cfSatLean; // scripts/fit_roof_lean.py: the aerial is not true-ortho, so roofs lean; rg = xz shift per metre of height, b = ground y
 vec3 cfRoofSat(vec3 c) {
   vec3 f = cross(dFdx(vLifeW), dFdy(vLifeW));
-  vec2 uv = (vLifeW.xz + vLifeW.y * cfSatLean - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  vec3 l = texture2D(cfSatLean, (vLifeW.xz - cfSatCoreBounds.xy) / cfSatCoreBounds.zw).rgb;
+  float h = vLifeW.y - (l.b * 255.0 * 0.25 - 32.0);
+  vec2 uv = (vLifeW.xz + h * (l.rg - 0.5) * 1.28 - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
   float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
   return k > 0.0 ? mix(c, texture2D(cfSatCore, uv).rgb, k) : c;
 }`;
@@ -103,8 +107,8 @@ export const satUniforms = {
   cfSatCore: { value: fallback as THREE.Texture },
   cfSatCoreOn: { value: 0 },
   cfSatCoreBounds: { value: new THREE.Vector4(...SAT_CORE_RECT) },
-  cfSatRoof: { value: 0.9 }, // aerial opacity over roofs (core aerial, High); below 1 so the trim colour softens baked photo shadows and lean misfits
-  cfSatLean: { value: new THREE.Vector2(0.2, 0.05) }, // fit by eye on TFDL parapets: photo roofs sit ~0.2 m east per metre up
+  cfSatRoof: { value: 0 }, // aerial opacity over roofs (core aerial, High): SAT_ROOF_OPACITY once the lean map is in
+  cfSatLean: { value: fallback as THREE.Texture },
 };
 
 /** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as quality level and Settings switch change. */
@@ -171,7 +175,23 @@ export function satelliteGround(st: Stage) {
   const u = satUniforms;
   const base = slot(u.cfSatMap, u.cfSatOn, (l) => satelliteUrl(l, enabled));
   const core = slot(u.cfSatCore, u.cfSatCoreOn, (l) => satelliteCoreUrl(l, enabled));
-  const sync = () => (base(), core());
+  let lean = false;
+  /** Fetch the roof lean map the first time the core aerial is wanted (~80 kB); roofs stay plain until it is in. */
+  function roofLean() {
+    if (lean || !hasBounds || !satelliteCoreUrl(st.level(), enabled)) return;
+    lean = true;
+    loader.load("/images/roof_lean.png", (tex) => {
+      tex.flipY = false;
+      tex.colorSpace = THREE.NoColorSpace; // data, not colour
+      tex.generateMipmaps = false;
+      tex.minFilter = tex.magFilter = THREE.NearestFilter;
+      tex.needsUpdate = true;
+      u.cfSatLean.value = tex;
+      u.cfSatRoof.value = SAT_ROOF_OPACITY;
+      st.redraw();
+    }, undefined, () => (lean = false));
+  }
+  const sync = () => (base(), core(), roofLean());
 
   st.onLevel(sync);
   return {
