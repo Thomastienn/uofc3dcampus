@@ -191,6 +191,15 @@ canvas {
   border-bottom: 0;
   border-top-color: var(--color-accent);
 }
+/* "Show all on map" pins (map/places/shown.ts): card-coloured so the picked one stays the accent pin; they take clicks */
+.tag.pin.shown {
+  pointer-events: auto;
+  background: var(--color-background-card);
+  color: inherit;
+}
+.tag.pin.shown::after {
+  border-top-color: var(--color-background-card);
+}
 /* ?shot (camera/link.ts): the map and its tags alone, for screenshots */
 html.shot #boot,
 html.shot .overlay,

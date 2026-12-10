@@ -15,6 +15,7 @@ import { levelOf } from "./map/location/floorTrack";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
+import { shownPins } from "./map/places/shown.ts";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -42,7 +43,7 @@ import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, ui, type Layer, type PoiRef } from "./ui/store";
+import { bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
@@ -277,6 +278,10 @@ async function showFloor(floorId: string | null) {
 const search = campusSearch(campus, () => controls.target);
 /** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
+/** A search's spots pinned all at once (map/places/shown.ts), until closed or a route starts. */
+const shown = shownPins(st, campus, (at, size) => look(at, size, 1200));
+const clearShown = () => (shown.clear(), ui.set({ shown: null }));
+const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };
 
 function goToRoom(b: Built, f: BuiltFloor, r: Room) {
   const [label, x, z] = r;
@@ -359,6 +364,8 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
+  const spot = shown.hit(e);
+  if (spot) return pickSpot(spot); // a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
@@ -435,9 +442,11 @@ async function main() {
 
 bind({
   search: search.search,
-  pickRoom: (r) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
-  route: (from, to) => route.to(from, to),
-  tour: (from, stops, listed, loop) => route.tour(from, stops, listed, loop),
+  pickRoom: pickSpot,
+  showAll: (q) => ui.set({ shown: { q, n: shown.show(search.search(q, true, true) as Spot[]) } }),
+  clearShown,
+  route: (from, to) => (clearShown(), route.to(from, to)),
+  tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
   here: () => {
     const p = position(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
