@@ -18,12 +18,14 @@ Sources: OSM way/652311075 (ODbL); floor plan data/MF.json (UCalgary, outline on
 
 ## Facades
 
-- North face: tan ribbed siding, dark eave trim, wall lamp, low louvred vent, roof ladder [seen].
+- North face [seen sv 2024-06, pano A9sjjczHvqE7KHnRdNqIoQ, 110 m]: khaki-olive ribbed siding, dark eave trim, wall lamp, low louvred vent, roof ladder [seen].
 - Entrance: one single steel door on the north wall beside the wall lamp, 1.2 m wide. OSM has no entrance node
   (osm_doors.py MF lists none); position and look [inferred], no photo of a door. Overpass not queried.
 - Roof: air handler with two dark intakes, a second unit, four tall exhaust stacks, one short pipe [seen; positions within about 1 m].
 - East, south and west faces: plain tan siding [inferred]. No doors modelled there.
-- Siding tan = cf_ribbed_silver tinted (0.93, 0.82, 0.62) [inferred colour]. Roof uses the same.
+- Siding = cf_ribbed_silver tinted (0.92, 0.86, 0.66), khaki-olive, matched by eye to sv 2024-06 (render vs photo cmp) [seen sv 2024-06]. Roof uses the same [inferred; only edge seen, dark eave trim].
+- Rooftop units, tall stacks, wall ladder right of centre of the north face: position/count agree with sv 2024-06 [seen sv 2024-06].
+- Still [inferred]: door (not readable at 110 m), E/S/W faces, window absence.
 
 ## Known gaps
 

@@ -25,14 +25,15 @@ CAMERAS = {
     "ent_north": (((0.7, 21.0, 1.7), (-0.4, 11.3, 1.6), 24.0), (1024, 640)),
     "ent_cmp": (((0.7, 21.5, 1.7), (0.7, 11.3, 1.6), 24.0), (1024, 640)),   # same camera as the old-model render
 }
-VIEWS = {"n": (((27.6, 87.4, 4.8), (3.8, 9.6, 4.8), 113.7), (1000, 600))}   # old Street View check (view-only)
+VIEWS = {"sv_gpu_n": ak.sv_cam(21.2, 109.5, 2.5, 191, 0, 20, (1463, 674)),   # pano A9sjjczHvqE7KHnRdNqIoQ, Jun 2024 (view-only)
+         "n": (((27.6, 87.4, 4.8), (3.8, 9.6, 4.8), 113.7), (1000, 600))}   # old Street View check (view-only)
 LO_MERGE = {"cf_metal_dark": "cf_ribbed_silver", "cf_trim_dark": "cf_ribbed_silver"}
 
 # -------------------------------------------------------------------- BUILD ----
 W, D, CX = 23.1, 22.6, 2.4
 EAVE, RIDGE = 4.1, 5.25
 SIDING, ROOF, DARK, TRIM, UNIT = "cf_ribbed_silver", "cf_ribbed_silver", "cf_metal_dark", "cf_trim_dark", "cf_rooftop_mech"
-TAN = (0.93, 0.82, 0.62)         # tan ribbed siding [seen]
+TAN = (0.92, 0.86, 0.66)         # khaki-olive ribbed siding [seen sv 2024-06, was peach 0.93,0.82,0.62]
 # rooftop stacks (r, x, y) relative to the shell centre [seen, +-1 m]; top 8.0 m
 STACKS = ((2.4, 5.2, 0.10), (0.7, -1.6, 0.22), (0.7, -4.5, 0.22), (0.5, -7.8, 0.22))
 
