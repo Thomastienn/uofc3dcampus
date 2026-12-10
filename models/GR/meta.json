@@ -5,40 +5,50 @@
     -114.1406226
   ],
   "height_m": 4.55,
-  "triangles": 1370,
-  "bytes": 21712,
-  "bytes_with_texture": 181844,
-  "draw_calls": 1,
-  "materials": 1,
-  "texture_px": [
-    [
-      1024,
-      2048
-    ],
-    [
-      256,
-      512
-    ]
+  "triangles": 1954,
+  "bytes": 38676,
+  "bytes_with_texture": 60784,
+  "draw_calls": 6,
+  "materials": [
+    "cf_glass_dark",
+    "cf_metal_white",
+    "cf_mullion_bronze",
+    "cf_precast_cream",
+    "cf_roof_grey",
+    "cf_rooftop_mech"
   ],
-  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
-  "refs": 0,
-  "osm": "way/271935828",
   "lods": {
     "md": {
       "file": "GR_md.glb",
-      "triangles": 1370,
-      "bytes": 21720,
-      "bytes_with_texture": 181852,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 1428,
+      "bytes": 29536,
+      "bytes_with_texture": 49004,
+      "draw_calls": 5,
+      "materials": [
+        "cf_glass_dark",
+        "cf_metal_white",
+        "cf_mullion_bronze",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
     },
     "lo": {
       "file": "GR_lo.glb",
-      "triangles": 1370,
-      "bytes": 21720,
-      "bytes_with_texture": 181852,
-      "draw_calls": 1,
-      "materials": 1
+      "triangles": 194,
+      "bytes": 8948,
+      "bytes_with_texture": 25186,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_dark",
+        "cf_precast_cream",
+        "cf_roof_grey"
+      ]
     }
-  }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": "way/271935828",
+  "name": "Grounds Building",
+  "storeys": 1,
+  "notes": "entrance node not in OSM; vestibule position [seen]"
 }
