@@ -88,3 +88,23 @@ test("best keeps only the hits matching as well as the first (Show all on map)",
   assert.deepEqual(s.search("earth", true, true).map(name), ["Good Earth"], "the rooms found by context alone are left out");
   assert.deepEqual(s.search("coffee", true, true).map(name), ["Good Earth", "Tim Hortons"]);
 });
+
+test("a unit inside finds its building, which says why; never over a building, room or place by its own name", () => {
+  const b = (id: string, name: string, x: number, rooms: [string, number, number, string][] = []) => building(id, name, x, rooms);
+  const c = { buildings: () => [
+    b("TFDL", "Taylor Family Digital Library", 100), b("SB", "Science B", 200, [["148", 200, 0, "n1"]]),
+    b("PHY", "Physics Annex", 900), b("NG", "Nickle Arts", 950),
+  ], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
+  const u = campusSearch(c, () => ({ x: 0, z: 0 }));
+  u.add([place("service", "Student Success Centre", "Student service · TFDL floor 03, room 302", 100)]);
+  u.setInside({ TFDL: ["Nickle Galleries", "Student Success Centre", "Digital Media Commons"], SB: ["Department of Physics and Astronomy, main office", "Physics Help Room"] });
+  const hits = (q: string) => u.search(q).map((h) => `${name(h)}${"id" in h ? ` (${h.sub})` : ""}`);
+  assert.deepEqual(hits("Nickle Galleries"), ["TFDL (TFDL · Nickle Galleries · 100 m)"]);
+  assert.deepEqual(hits("nickle"), ["NG (NG · 950 m)", "TFDL (TFDL · Nickle Galleries · 100 m)"], "the building named so first, though farther");
+  assert.deepEqual(hits("physics"), ["PHY (PHY · 900 m)", "SB (SB · Physics Help Room · 200 m)"], "one line per building: its best-matching unit");
+  assert.deepEqual(hits("student success"), ["Student Success Centre"], "already a place with a room: not listed again as a unit");
+  assert.deepEqual(hits("media tfdl"), ["TFDL (TFDL · Digital Media Commons · 100 m)"], "a unit with its building's code");
+  assert.deepEqual(hits("taylor"), ["TFDL (TFDL · 100 m)"], "by its own name the building lists as itself, once");
+  assert.deepEqual(hits("sb"), ["SB (SB · 200 m)", "SB 148"]);
+  assert.deepEqual(u.search("physics", true), [], "a route's start lists no buildings, by unit either");
+});

@@ -236,6 +236,12 @@ html.shot .devlog {
 .ui-card {
   overflow-y: auto;
 }
+/* a fact's icon sits on its first text line */
+.ui-fact-icon {
+  flex: none;
+  margin-top: var(--spacing-0-5);
+  color: var(--color-icon-secondary);
+}
 .ui-status {
   align-self: start;
 }

@@ -4,6 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
+import { loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
@@ -411,6 +412,7 @@ async function main() {
   // optional: without it food, shops, ATMs and services are not found
   fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.map(placeRef)), addCredits(p.credits)))
     .catch((e) => console.warn("no places.json", e));
+  loadFacts(search.setInside, addCredits);
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
