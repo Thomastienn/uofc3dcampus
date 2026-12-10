@@ -26,7 +26,7 @@ CAMERAS = {
 }
 # Entrance review cameras, eye level (E annex ones are below the render ground plane: rendered from the .blend)
 CAMERAS |= {
-    "ent_W": (((-32.0, -13.0, 1.7), (-20.9, -9.55, 1.6), 24.0), (1024, 640)),
+    "ent_W": (((-32.0, -14.0, 1.7), (-20.9, -9.6, 1.6), 24.0), (1024, 640)),
     "ent_N": (((14.5, 33.0, 1.7), (12.8, 22.0, 1.4), 24.0), (1024, 640)),
     "ent_Es": (((61.0, -24.0, 0.2), (57.4, -13.0, -0.4), 24.0), (1024, 640)),
     "ent_En": (((62.0, 1.0, 0.2), (57.4, -6.85, -0.4), 24.0), (1024, 640)),
@@ -37,6 +37,9 @@ CAMERAS |= {
 VIEWS = {
     "vo_sv_se": ak.sv_cam(25.3, -38.5, 1.4, 353, 20, 64, (1280, 800)),
     "vo_sv_se2": ak.sv_cam(25.3, -38.5, 1.4, 313, 20, 64, (1280, 800)),
+    # main (W) entrance and N entrance, Street View Jul 2026: model heading = url heading - ~21 (photosphere offset)
+    "vo_sv_W": ak.sv_cam(-44.9, -7.4, 1.0, 69, 0, 60, (1280, 577)),
+    "vo_sv_N": ak.sv_cam(18.5, 33.05, 1.0, 207, 0, 60, (1280, 577)),
     "vo_top": (((-8.4, 0.0, 700.0), (-8.4, 0.01, 0.0), 175.0), (768, 480)),   # vs refs/view_only/esri_z19.jpg
 }
 LO_MERGE = {"cf_glass_green": "cf_glass_skylight", "cf_mullion_silver": "cf_metal_silver",
@@ -140,10 +143,16 @@ def colonnade(K, w, u0, u1, back, cols, door=None):
         w.box(K, "md", MULL, uc - 0.04, uc + 0.04, 0, G - 0.5, -back, -back + 0.1)
     for u in cols:                                          # columns [seen d155, sv 2026]
         w.box(K, "lo", SILVER, u - 0.25, u + 0.25, 0, G, -back + 0.3, -back + 0.8, back=True)
-    if door:                                                # entrance in the glazing plane [OSM node -22.0, -8.0]
+    if door:                                                # two double-door pairs in the glazing plane [seen sv_W_door 2026-07; OSM node -22.0, -8.0]
         wc = ak.Wall(w.p(0, -back, 0)[:2], w.p(w.L, -back, 0)[:2])
-        ak.entrance(K, wc, mu(door[0]) + 0.04, mu(door[1]) - 0.04, z=0.0, doors=2, leaf=0.95, head=2.65,
-                    top=G - 0.5, recess=0.12, glass=GLASS, frame=MULL, wall=SILVER)
+        a, b, pw = mu(door[0]) + 0.04, mu(door[1]) - 0.04, 2.1
+        for ua, ub in ((a, a + pw), (b - pw, b)):           # pair: 2 leaves, glazed upper, solid lower panel, transom band [seen sv_W_zoom]
+            ak.entrance(K, wc, ua, ub, z=0.0, doors=2, leaf=0.95, head=2.4, top=G - 0.5, recess=0.12,
+                        glass=GLASS, frame=MULL, wall=SILVER)
+            for lf in (ua + 0.1, ua + 1.05):
+                wc.box(K, "hi", MULL, lf + 0.1, lf + 0.8, 0.27, 0.95, -0.075, -0.05)
+        wc.quad(K, "lo", GLASS, a + pw, b - pw, 0, G - 0.5, o=-0.12)    # glazed panel between the pairs [seen sv_W_door]
+        w.box(K, "md", MULL, a + pw, b - pw, 2.4, 2.5, -back, -back + 0.1)
 
 
 def bay(K, w, inner_at_end):
@@ -167,14 +176,25 @@ def bay(K, w, inner_at_end):
 
 
 def n_door(K, w):
-    """N-end entrance [seen OSM node 12.9, 22.1: double door, wheelchair=yes, level 0]; the look
-    (recessed pair in the silver panel wall, no canopy) is [inferred]: no photo of the N end."""
-    u0, u1 = 1.0, 3.4
+    """N-end entrance [OSM node 12.9, 22.1: double door, wheelchair=yes, level 0]. Look [seen sv_N_door,
+    sv_N_zoom 2026-07, commons d157]: bay ~4 m wide cut 3 m deep under the cantilevered tower (grey
+    panel returns and soffit), two flat dark single leaves at the back, no glass, no steps, light
+    fixture left. Leaf width, soffit height 4.6 and the fixture are [inferred]. d139 glazed door
+    by a round column at the annex junction: unresolved."""
+    u0, u1, D, H = 0.3, 4.3, 3.0, 4.6
     w.quad(K, "lo", SILVER, 0, u0, 0, TOP)
     w.quad(K, "lo", SILVER, u1, w.L, 0, TOP)
-    w.quad(K, "lo", SILVER, u0, u1, 3.0, TOP)
-    ak.entrance(K, w, u0, u1, z=0.0, doors=2, leaf=0.95, head=2.4, top=3.0, recess=0.4, glass=GLASS,
-                frame=MULL, wall=SILVER, stone=SILVER, opener=(3.7, 0.8))
+    w.quad(K, "lo", SILVER, u0, u1, H, TOP)
+    for u, f in ((u0, w.t), (u1, tuple(-c for c in w.t))):               # returns
+        K.face("lo", SILVER, [w.p(u, 0, 0), w.p(u, -D, 0), w.p(u, -D, H), w.p(u, 0, H)], (*f, 0))
+    K.face("lo", SILVER, [w.p(u0, 0, H), w.p(u1, 0, H), w.p(u1, -D, H), w.p(u0, -D, H)], (0, 0, -1))
+    K.face("lo", SILVER, [w.p(u0, 0, 0), w.p(u1, 0, 0), w.p(u1, -D, 0), w.p(u0, -D, 0)], (0, 0, 1))
+    wb = ak.Wall(w.p(0, -D, 0)[:2], w.p(w.L, -D, 0)[:2])
+    wb.quad(K, "lo", SILVER, u0, u1, 0, H)                               # back wall
+    for at in (1.3, 3.3):
+        ak.entrance(K, wb, at - 0.65, at + 0.65, z=0.0, doors=1, leaf=0.95, head=2.2, top=2.3, recess=0.1,
+                    glass=DARK, frame=DARK, wall=SILVER, stone=SILVER)
+    w.box(K, "md", DARK, u0 + 0.15, u0 + 0.45, 2.6, 2.8, -D, -D + 0.25)   # wall light [seen sv_N_zoom]
 
 
 def tower(K):
@@ -194,7 +214,7 @@ def tower(K):
             grid_face(K, w, 0, w.L, G, ROOF)
             if w.L > 30:                                               # F01 colonnade y -14.3..5.9 [plan]
                 c0 = w.L - 20.2
-                colonnade(K, w, c0, w.L, 1.2, [c0 + 0.6 + i * (w.L - c0 - 1.2) / 3 for i in range(4)], door=(9, 11))
+                colonnade(K, w, c0, w.L, 1.2, [c0 + 0.6 + i * (w.L - c0 - 1.2) / 3 for i in range(4)], door=(9, 12))
             else:
                 grid_face(K, w, 0, w.L, 0, G)
             w.quad(K, "lo", SILVER, 0, w.L, ROOF, TOP)
@@ -281,12 +301,12 @@ def wedge(K):
             if doors is None:
                 w.quad(K, "lo", BLOCK, 0, w.L, BASE, 3.5)
                 continue
-            u0, u1 = doors - 1.0, doors + 1.0                            # [OSM nodes 57.4, -13.0 / -6.9; look inferred]
+            u0, u1 = doors - 1.0, doors + 1.0                            # [OSM nodes 57.4, -13.0 / -6.9; look inferred, doors not visible in sv_SE 2026-06: unconfirmed; wall tan stone block [seen sv_SE_a]]
             w.quad(K, "lo", BLOCK, 0, u0, BASE, 3.5)
             w.quad(K, "lo", BLOCK, u1, w.L, BASE, 3.5)
             w.quad(K, "lo", BLOCK, u0, u1, 2.6, 3.5)
             ak.entrance(K, w, u0, u1, z=BASE + 0.05, doors=2, leaf=0.9, head=2.3, top=2.6, recess=0.3,
-                        glass=GLASS, frame=MULL, wall=DARK, stone=SILVER)
+                        glass=GLASS, frame=MULL, wall=BLOCK, stone=SILVER)
     K.poly("lo", ROOFM, tip, 3.5)
 
 
