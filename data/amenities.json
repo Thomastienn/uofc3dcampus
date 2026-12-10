@@ -35,6 +35,21 @@
    "what": "Microwaves",
    "source": "UCalgary News: Food Insecurity and Campus Resources",
    "url": "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources"
+  },
+  {
+   "what": "Automatic doors",
+   "source": "UCalgary Map For All (ArcGIS)",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/entrance/FeatureServer/1"
+  },
+  {
+   "what": "Benches",
+   "source": "UCalgary Map For All (ArcGIS)",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/bench/FeatureServer/0"
+  },
+  {
+   "what": "Bike racks",
+   "source": "UCalgary Map For All (ArcGIS)",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6"
   }
  ],
  "allGender": [
@@ -763,6 +778,3643 @@
   {
    "b": "ICT",
    "note": "Exact spot not listed"
+  }
+ ],
+ "points": [
+  {
+   "kind": "door",
+   "x": 364.4,
+   "z": -60.8,
+   "oid": 1,
+   "b": "CC"
+  },
+  {
+   "kind": "door",
+   "x": 325.3,
+   "z": -253.1,
+   "oid": 2,
+   "near": "BI"
+  },
+  {
+   "kind": "door",
+   "x": 196.7,
+   "z": -208.6,
+   "oid": 3,
+   "b": "ST"
+  },
+  {
+   "kind": "door",
+   "x": 146.9,
+   "z": -235.2,
+   "oid": 4,
+   "b": "MS"
+  },
+  {
+   "kind": "door",
+   "x": 239.8,
+   "z": -111.5,
+   "oid": 5,
+   "near": "SS"
+  },
+  {
+   "kind": "door",
+   "x": 185.1,
+   "z": -131.9,
+   "oid": 6,
+   "b": "SS"
+  },
+  {
+   "kind": "door",
+   "x": 175.7,
+   "z": -127.2,
+   "oid": 7,
+   "near": "SA"
+  },
+  {
+   "kind": "door",
+   "x": 211.2,
+   "z": 56.8,
+   "oid": 8,
+   "b": "PF"
+  },
+  {
+   "kind": "door",
+   "x": 189.8,
+   "z": 111.3,
+   "oid": 9,
+   "near": "PF"
+  },
+  {
+   "kind": "door",
+   "x": 210.9,
+   "z": 133.1,
+   "oid": 10,
+   "b": "EDC"
+  },
+  {
+   "kind": "door",
+   "x": 247.8,
+   "z": 179.5,
+   "oid": 11,
+   "near": "EDC"
+  },
+  {
+   "kind": "door",
+   "x": 169.1,
+   "z": 93.3,
+   "oid": 12,
+   "b": "PF"
+  },
+  {
+   "kind": "door",
+   "x": 71.3,
+   "z": 128.5,
+   "oid": 13,
+   "b": "CHC",
+   "note": "No door"
+  },
+  {
+   "kind": "door",
+   "x": 82.6,
+   "z": 138.5,
+   "oid": 14,
+   "b": "CHC",
+   "note": "No door"
+  },
+  {
+   "kind": "door",
+   "x": 51.0,
+   "z": 168.1,
+   "oid": 15,
+   "b": "CHC"
+  },
+  {
+   "kind": "door",
+   "x": 0.1,
+   "z": 229.9,
+   "oid": 16,
+   "b": "AB",
+   "note": "Inaccessible; Surface inconsistencies"
+  },
+  {
+   "kind": "door",
+   "x": -33.3,
+   "z": 169.1,
+   "oid": 17,
+   "b": "CHE"
+  },
+  {
+   "kind": "door",
+   "x": -52.5,
+   "z": 129.3,
+   "oid": 18,
+   "b": "CHF"
+  },
+  {
+   "kind": "door",
+   "x": -5.3,
+   "z": 58.9,
+   "oid": 19,
+   "b": "TFDL"
+  },
+  {
+   "kind": "door",
+   "x": -16.5,
+   "z": -52.3,
+   "oid": 22,
+   "near": "MH"
+  },
+  {
+   "kind": "door",
+   "x": -32.8,
+   "z": -46.6,
+   "oid": 23,
+   "near": "MH"
+  },
+  {
+   "kind": "door",
+   "x": 25.4,
+   "z": -96.9,
+   "oid": 24,
+   "near": "MH"
+  },
+  {
+   "kind": "door",
+   "x": -52.0,
+   "z": -79.0,
+   "oid": 25,
+   "b": "MH"
+  },
+  {
+   "kind": "door",
+   "x": -113.2,
+   "z": 15.9,
+   "oid": 26,
+   "near": "MSC"
+  },
+  {
+   "kind": "door",
+   "x": -118.3,
+   "z": -111.0,
+   "oid": 28,
+   "b": "TI"
+  },
+  {
+   "kind": "door",
+   "x": -60.1,
+   "z": -144.4,
+   "oid": 29,
+   "near": "TI"
+  },
+  {
+   "kind": "door",
+   "x": 36.5,
+   "z": -235.7,
+   "oid": 30,
+   "b": "ICT"
+  },
+  {
+   "kind": "door",
+   "x": -8.4,
+   "z": -264.9,
+   "oid": 31,
+   "b": "ICT"
+  },
+  {
+   "kind": "door",
+   "x": 20.7,
+   "z": -319.3,
+   "oid": 32,
+   "near": "EEEL"
+  },
+  {
+   "kind": "door",
+   "x": -16.3,
+   "z": -337.0,
+   "oid": 34,
+   "b": "EEEL"
+  },
+  {
+   "kind": "door",
+   "x": -103.8,
+   "z": -318.9,
+   "oid": 35,
+   "near": "ENC"
+  },
+  {
+   "kind": "door",
+   "x": -161.5,
+   "z": -226.5,
+   "oid": 36,
+   "near": "ENG"
+  },
+  {
+   "kind": "door",
+   "x": -161.5,
+   "z": -219.3,
+   "oid": 37,
+   "near": "ENG"
+  },
+  {
+   "kind": "door",
+   "x": -117.7,
+   "z": -227.5,
+   "oid": 39,
+   "b": "ENG"
+  },
+  {
+   "kind": "door",
+   "x": -117.7,
+   "z": -217.4,
+   "oid": 40,
+   "b": "ENG",
+   "note": "No door"
+  },
+  {
+   "kind": "door",
+   "x": -263.1,
+   "z": -271.7,
+   "oid": 41,
+   "b": "CCIT"
+  },
+  {
+   "kind": "door",
+   "x": -273.7,
+   "z": -65.1,
+   "oid": 42,
+   "b": "KNB"
+  },
+  {
+   "kind": "door",
+   "x": -363.6,
+   "z": -102.3,
+   "oid": 43
+  },
+  {
+   "kind": "door",
+   "x": -340.7,
+   "z": 58.9,
+   "oid": 44,
+   "b": "OO"
+  },
+  {
+   "kind": "door",
+   "x": -327.0,
+   "z": 83.3,
+   "oid": 45,
+   "b": "OO"
+  },
+  {
+   "kind": "door",
+   "x": -230.2,
+   "z": 178.8,
+   "oid": 47,
+   "near": "KNA"
+  },
+  {
+   "kind": "door",
+   "x": -206.7,
+   "z": 200.8,
+   "oid": 48
+  },
+  {
+   "kind": "door",
+   "x": -262.7,
+   "z": 333.4,
+   "oid": 49
+  },
+  {
+   "kind": "door",
+   "x": -308.2,
+   "z": 325.6,
+   "oid": 50
+  },
+  {
+   "kind": "door",
+   "x": -480.8,
+   "z": 358.9,
+   "oid": 51,
+   "note": "No door"
+  },
+  {
+   "kind": "door",
+   "x": -518.0,
+   "z": 358.9,
+   "oid": 52
+  },
+  {
+   "kind": "door",
+   "x": -509.9,
+   "z": 298.2,
+   "oid": 53
+  },
+  {
+   "kind": "door",
+   "x": -481.9,
+   "z": 228.1,
+   "oid": 54
+  },
+  {
+   "kind": "door",
+   "x": -525.8,
+   "z": 236.5,
+   "oid": 55
+  },
+  {
+   "kind": "door",
+   "x": 101.3,
+   "z": -327.9,
+   "oid": 56,
+   "near": "EEEL"
+  },
+  {
+   "kind": "door",
+   "x": 29.5,
+   "z": -363.0,
+   "oid": 57,
+   "near": "EEEL"
+  },
+  {
+   "kind": "door",
+   "x": -173.5,
+   "z": 198.5,
+   "oid": 58
+  },
+  {
+   "kind": "door",
+   "x": 192.7,
+   "z": -211.2,
+   "oid": 59,
+   "near": "MS"
+  },
+  {
+   "kind": "door",
+   "x": 36.6,
+   "z": -230.7,
+   "oid": 60,
+   "b": "ICT"
+  },
+  {
+   "kind": "door",
+   "x": -2.6,
+   "z": -141.3,
+   "oid": 61,
+   "b": "SB",
+   "note": "Obstacle"
+  },
+  {
+   "kind": "door",
+   "x": -140.0,
+   "z": -54.9,
+   "oid": 62,
+   "b": "MSC"
+  },
+  {
+   "kind": "door",
+   "x": -113.1,
+   "z": -212.1,
+   "oid": 64,
+   "near": "ENG"
+  },
+  {
+   "kind": "door",
+   "x": 55.9,
+   "z": -132.1,
+   "oid": 65,
+   "b": "SB"
+  },
+  {
+   "kind": "door",
+   "x": 216.0,
+   "z": -96.5,
+   "oid": 66,
+   "b": "SS"
+  },
+  {
+   "kind": "door",
+   "x": 221.8,
+   "z": -147.3,
+   "oid": 67,
+   "near": "ST"
+  },
+  {
+   "kind": "door",
+   "x": 239.4,
+   "z": 3.7,
+   "oid": 68,
+   "near": "AD",
+   "note": "Inaccessible - stairs"
+  },
+  {
+   "kind": "door",
+   "x": 263.8,
+   "z": 34.5,
+   "oid": 69,
+   "near": "PF"
+  },
+  {
+   "kind": "door",
+   "x": 362.5,
+   "z": 170.0,
+   "oid": 73,
+   "b": "MTH"
+  },
+  {
+   "kind": "door",
+   "x": 56.2,
+   "z": 36.8,
+   "oid": 74,
+   "b": "HNSC"
+  },
+  {
+   "kind": "door",
+   "x": 26.0,
+   "z": 46.1,
+   "oid": 75,
+   "near": "TFDL"
+  },
+  {
+   "kind": "door",
+   "x": 43.5,
+   "z": 154.7,
+   "oid": 76,
+   "b": "CHC"
+  },
+  {
+   "kind": "door",
+   "x": 56.9,
+   "z": 100.6,
+   "oid": 79,
+   "near": "TFDL"
+  },
+  {
+   "kind": "door",
+   "x": 74.9,
+   "z": 131.1,
+   "oid": 80,
+   "b": "CHC"
+  },
+  {
+   "kind": "door",
+   "x": 85.4,
+   "z": 148.2,
+   "oid": 81,
+   "b": "CHC"
+  },
+  {
+   "kind": "door",
+   "x": 252.2,
+   "z": 103.1,
+   "oid": 83,
+   "near": "EDT"
+  },
+  {
+   "kind": "door",
+   "x": 134.8,
+   "z": 109.4,
+   "oid": 84,
+   "near": "MFH"
+  },
+  {
+   "kind": "door",
+   "x": 69.8,
+   "z": 21.7,
+   "oid": 86,
+   "b": "HNSC"
+  },
+  {
+   "kind": "door",
+   "x": 114.2,
+   "z": -10.4,
+   "oid": 87,
+   "near": "HNSC"
+  },
+  {
+   "kind": "door",
+   "x": 168.6,
+   "z": -28.7,
+   "oid": 88,
+   "b": "AD"
+  },
+  {
+   "kind": "door",
+   "x": 150.2,
+   "z": 77.2,
+   "oid": 91,
+   "near": "PF"
+  },
+  {
+   "kind": "door",
+   "x": 88.5,
+   "z": -29.4,
+   "oid": 92,
+   "b": "HNSC"
+  },
+  {
+   "kind": "door",
+   "x": 43.8,
+   "z": -4.0,
+   "oid": 93,
+   "b": "HNSC"
+  },
+  {
+   "kind": "door",
+   "x": -167.3,
+   "z": 70.4,
+   "oid": 95,
+   "near": "KNA"
+  },
+  {
+   "kind": "door",
+   "x": -39.4,
+   "z": 164.3,
+   "oid": 98,
+   "near": "RT"
+  },
+  {
+   "kind": "door",
+   "x": -250.1,
+   "z": 272.6,
+   "oid": 101,
+   "near": "DC"
+  },
+  {
+   "kind": "door",
+   "x": -262.5,
+   "z": 210.2,
+   "oid": 102,
+   "b": "DC"
+  },
+  {
+   "kind": "door",
+   "x": -275.6,
+   "z": 103.2,
+   "oid": 104,
+   "near": "KNA"
+  },
+  {
+   "kind": "door",
+   "x": 378.0,
+   "z": 90.8,
+   "oid": 107,
+   "b": "SH"
+  },
+  {
+   "kind": "door",
+   "x": -379.2,
+   "z": 273.0,
+   "oid": 113
+  },
+  {
+   "kind": "door",
+   "x": -389.1,
+   "z": 312.6,
+   "oid": 117
+  },
+  {
+   "kind": "bench",
+   "x": -6.2,
+   "z": -277.7,
+   "oid": 1,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -3.7,
+   "z": -278.1,
+   "oid": 2
+  },
+  {
+   "kind": "bench",
+   "x": -99.4,
+   "z": 32.5,
+   "oid": 3
+  },
+  {
+   "kind": "bench",
+   "x": -715.4,
+   "z": 55.4,
+   "oid": 4,
+   "note": "Sport field, Inaccessible due to fence"
+  },
+  {
+   "kind": "bench",
+   "x": -153.2,
+   "z": 49.7,
+   "oid": 5
+  },
+  {
+   "kind": "bench",
+   "x": -68.2,
+   "z": -344.4,
+   "oid": 6
+  },
+  {
+   "kind": "bench",
+   "x": -57.9,
+   "z": -176.7,
+   "oid": 7
+  },
+  {
+   "kind": "bench",
+   "x": -113.1,
+   "z": -196.0,
+   "oid": 8
+  },
+  {
+   "kind": "bench",
+   "x": -150.9,
+   "z": 53.8,
+   "oid": 9,
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": -499.1,
+   "z": 336.5,
+   "oid": 11
+  },
+  {
+   "kind": "bench",
+   "x": 113.3,
+   "z": 153.4,
+   "oid": 12
+  },
+  {
+   "kind": "bench",
+   "x": 59.2,
+   "z": -314.9,
+   "oid": 13,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 63.1,
+   "z": -120.1,
+   "oid": 14,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": -766.1,
+   "z": -264.5,
+   "oid": 15
+  },
+  {
+   "kind": "bench",
+   "x": 6.6,
+   "z": -316.3,
+   "oid": 16,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -12.1,
+   "z": -314.2,
+   "oid": 17,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 102.4,
+   "z": -321.8,
+   "oid": 18,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -25.9,
+   "z": 61.2,
+   "oid": 19
+  },
+  {
+   "kind": "bench",
+   "x": 71.5,
+   "z": 173.4,
+   "oid": 20,
+   "near": "CHC"
+  },
+  {
+   "kind": "bench",
+   "x": -67.0,
+   "z": -164.7,
+   "oid": 21
+  },
+  {
+   "kind": "bench",
+   "x": 11.0,
+   "z": -279.6,
+   "oid": 22
+  },
+  {
+   "kind": "bench",
+   "x": -31.6,
+   "z": -165.2,
+   "oid": 23
+  },
+  {
+   "kind": "bench",
+   "x": -27.4,
+   "z": 55.0,
+   "oid": 24,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": -67.7,
+   "z": -167.6,
+   "oid": 25
+  },
+  {
+   "kind": "bench",
+   "x": 115.5,
+   "z": 152.7,
+   "oid": 26
+  },
+  {
+   "kind": "bench",
+   "x": -10.1,
+   "z": -309.7,
+   "oid": 28
+  },
+  {
+   "kind": "bench",
+   "x": -747.6,
+   "z": -231.0,
+   "oid": 29,
+   "note": "Neighborhood"
+  },
+  {
+   "kind": "bench",
+   "x": -82.7,
+   "z": -320.7,
+   "oid": 30
+  },
+  {
+   "kind": "bench",
+   "x": -55.8,
+   "z": -161.0,
+   "oid": 31
+  },
+  {
+   "kind": "bench",
+   "x": -63.4,
+   "z": 85.8,
+   "oid": 32,
+   "near": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": 57.3,
+   "z": -314.9,
+   "oid": 33,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -50.8,
+   "z": 78.5,
+   "oid": 34,
+   "near": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -534.8,
+   "z": 321.6,
+   "oid": 35
+  },
+  {
+   "kind": "bench",
+   "x": -81.2,
+   "z": -320.8,
+   "oid": 36
+  },
+  {
+   "kind": "bench",
+   "x": -54.0,
+   "z": 80.4,
+   "oid": 37,
+   "near": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -275.8,
+   "z": 258.8,
+   "oid": 38,
+   "near": "DC",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -274.3,
+   "z": 261.4,
+   "oid": 40,
+   "near": "DC",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": 7.9,
+   "z": 149.9,
+   "oid": 41,
+   "near": "CHD"
+  },
+  {
+   "kind": "bench",
+   "x": -517.8,
+   "z": 322.7,
+   "oid": 43
+  },
+  {
+   "kind": "bench",
+   "x": -149.8,
+   "z": 55.7,
+   "oid": 44,
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": 12.9,
+   "z": -279.6,
+   "oid": 45
+  },
+  {
+   "kind": "bench",
+   "x": -14.2,
+   "z": -314.1,
+   "oid": 46,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -101.2,
+   "z": 33.4,
+   "oid": 47
+  },
+  {
+   "kind": "bench",
+   "x": -302.0,
+   "z": 213.1,
+   "oid": 48
+  },
+  {
+   "kind": "bench",
+   "x": -29.3,
+   "z": 54.5,
+   "oid": 50,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": -352.5,
+   "z": 26.7,
+   "oid": 51
+  },
+  {
+   "kind": "bench",
+   "x": -37.1,
+   "z": 84.8,
+   "oid": 52,
+   "b": "CHG",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": 33.7,
+   "z": -314.1,
+   "oid": 53,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -694.3,
+   "z": 55.1,
+   "oid": 54,
+   "note": "Sport field, Inaccessible due to fence"
+  },
+  {
+   "kind": "bench",
+   "x": -65.3,
+   "z": 78.6,
+   "oid": 55
+  },
+  {
+   "kind": "bench",
+   "x": -499.1,
+   "z": 323.2,
+   "oid": 56
+  },
+  {
+   "kind": "bench",
+   "x": -90.7,
+   "z": 27.5,
+   "oid": 57
+  },
+  {
+   "kind": "bench",
+   "x": -25.7,
+   "z": 59.2,
+   "oid": 58,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": -499.1,
+   "z": 329.5,
+   "oid": 59
+  },
+  {
+   "kind": "bench",
+   "x": -55.4,
+   "z": -175.8,
+   "oid": 60
+  },
+  {
+   "kind": "bench",
+   "x": -168.9,
+   "z": 9.4,
+   "oid": 61,
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -66.5,
+   "z": -345.6,
+   "oid": 62
+  },
+  {
+   "kind": "bench",
+   "x": -53.7,
+   "z": -163.0,
+   "oid": 63
+  },
+  {
+   "kind": "bench",
+   "x": -35.7,
+   "z": 108.9,
+   "oid": 64,
+   "b": "CHF",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -509.9,
+   "z": 323.2,
+   "oid": 67
+  },
+  {
+   "kind": "bench",
+   "x": -509.8,
+   "z": 337.3,
+   "oid": 68
+  },
+  {
+   "kind": "bench",
+   "x": 54.6,
+   "z": -314.2,
+   "oid": 69,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -58.8,
+   "z": 69.3,
+   "oid": 70
+  },
+  {
+   "kind": "bench",
+   "x": -94.3,
+   "z": 29.6,
+   "oid": 71
+  },
+  {
+   "kind": "bench",
+   "x": -21.7,
+   "z": 61.3,
+   "oid": 72,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": 103.8,
+   "z": -320.3,
+   "oid": 73,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -6.2,
+   "z": -309.7,
+   "oid": 74
+  },
+  {
+   "kind": "bench",
+   "x": -317.8,
+   "z": 218.2,
+   "oid": 75
+  },
+  {
+   "kind": "bench",
+   "x": -750.5,
+   "z": -231.1,
+   "oid": 76
+  },
+  {
+   "kind": "bench",
+   "x": -8.1,
+   "z": -309.7,
+   "oid": 77
+  },
+  {
+   "kind": "bench",
+   "x": 105.5,
+   "z": -320.4,
+   "oid": 78,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -369.5,
+   "z": -131.7,
+   "oid": 80
+  },
+  {
+   "kind": "bench",
+   "x": -89.3,
+   "z": 26.6,
+   "oid": 81
+  },
+  {
+   "kind": "bench",
+   "x": -113.1,
+   "z": -194.3,
+   "oid": 82
+  },
+  {
+   "kind": "bench",
+   "x": 69.1,
+   "z": 174.3,
+   "oid": 83,
+   "near": "CHC"
+  },
+  {
+   "kind": "bench",
+   "x": -55.2,
+   "z": 69.0,
+   "oid": 84
+  },
+  {
+   "kind": "bench",
+   "x": -37.5,
+   "z": 97.2,
+   "oid": 85,
+   "b": "CHG",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -766.2,
+   "z": -220.8,
+   "oid": 86
+  },
+  {
+   "kind": "bench",
+   "x": 325.1,
+   "z": -184.4,
+   "oid": 87,
+   "near": "BI"
+  },
+  {
+   "kind": "bench",
+   "x": -2.1,
+   "z": -278.1,
+   "oid": 88
+  },
+  {
+   "kind": "bench",
+   "x": 62.2,
+   "z": -127.7,
+   "oid": 89,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": -95.9,
+   "z": 30.5,
+   "oid": 90
+  },
+  {
+   "kind": "bench",
+   "x": -31.2,
+   "z": 54.2,
+   "oid": 91,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": -92.5,
+   "z": 28.6,
+   "oid": 92
+  },
+  {
+   "kind": "bench",
+   "x": -95.0,
+   "z": 149.9,
+   "oid": 93,
+   "near": "RC"
+  },
+  {
+   "kind": "bench",
+   "x": -10.6,
+   "z": -314.2,
+   "oid": 94,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -369.5,
+   "z": -133.5,
+   "oid": 96
+  },
+  {
+   "kind": "bench",
+   "x": 134.2,
+   "z": 150.3,
+   "oid": 97
+  },
+  {
+   "kind": "bench",
+   "x": -152.3,
+   "z": 51.5,
+   "oid": 98,
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": 1.6,
+   "z": -314.2,
+   "oid": 100,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -78.5,
+   "z": 129.4,
+   "oid": 101,
+   "near": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -17.9,
+   "z": -328.6,
+   "oid": 103,
+   "b": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 34.9,
+   "z": -312.6,
+   "oid": 104,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 36.0,
+   "z": -312.6,
+   "oid": 105,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 74.0,
+   "z": -318.0,
+   "oid": 106,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": 75.4,
+   "z": -318.0,
+   "oid": 107,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bench",
+   "x": -22.1,
+   "z": -279.0,
+   "oid": 108,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -23.3,
+   "z": -279.0,
+   "oid": 109,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -24.3,
+   "z": -279.7,
+   "oid": 110,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -25.5,
+   "z": -279.7,
+   "oid": 111,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -39.8,
+   "z": -275.1,
+   "oid": 112,
+   "near": "ICT"
+  },
+  {
+   "kind": "bench",
+   "x": -64.8,
+   "z": -145.1,
+   "oid": 113,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -66.7,
+   "z": -144.2,
+   "oid": 114,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -68.3,
+   "z": -143.3,
+   "oid": 115,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -79.4,
+   "z": -304.3,
+   "oid": 116,
+   "near": "ENB"
+  },
+  {
+   "kind": "bench",
+   "x": -84.3,
+   "z": -301.7,
+   "oid": 117,
+   "near": "ENB"
+  },
+  {
+   "kind": "bench",
+   "x": -106.2,
+   "z": -323.8,
+   "oid": 118,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -106.2,
+   "z": -325.4,
+   "oid": 119,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -103.7,
+   "z": -326.2,
+   "oid": 120,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -98.4,
+   "z": -326.1,
+   "oid": 121,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -96.9,
+   "z": -326.1,
+   "oid": 122,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -171.3,
+   "z": -310.6,
+   "oid": 123,
+   "near": "ENC"
+  },
+  {
+   "kind": "bench",
+   "x": -177.6,
+   "z": -314.8,
+   "oid": 124
+  },
+  {
+   "kind": "bench",
+   "x": -184.2,
+   "z": -295.3,
+   "oid": 125,
+   "near": "END"
+  },
+  {
+   "kind": "bench",
+   "x": -188.4,
+   "z": -295.4,
+   "oid": 126,
+   "near": "END"
+  },
+  {
+   "kind": "bench",
+   "x": -190.3,
+   "z": -295.4,
+   "oid": 127,
+   "near": "END"
+  },
+  {
+   "kind": "bench",
+   "x": -256.2,
+   "z": -213.0,
+   "oid": 128,
+   "near": "CCIT"
+  },
+  {
+   "kind": "bench",
+   "x": -200.2,
+   "z": -232.0,
+   "oid": 129
+  },
+  {
+   "kind": "bench",
+   "x": -199.5,
+   "z": -237.1,
+   "oid": 130,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -194.9,
+   "z": -235.0,
+   "oid": 131,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -195.0,
+   "z": -231.0,
+   "oid": 132,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -198.7,
+   "z": -227.4,
+   "oid": 133,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -194.2,
+   "z": -216.5,
+   "oid": 134,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -188.7,
+   "z": -235.3,
+   "oid": 135,
+   "near": "ENE"
+  },
+  {
+   "kind": "bench",
+   "x": -192.3,
+   "z": -62.3,
+   "oid": 136
+  },
+  {
+   "kind": "bench",
+   "x": -142.1,
+   "z": -65.7,
+   "oid": 137,
+   "near": "MSC"
+  },
+  {
+   "kind": "bench",
+   "x": -106.2,
+   "z": -67.9,
+   "oid": 138,
+   "near": "MSC",
+   "note": "Inaccessible from outside"
+  },
+  {
+   "kind": "bench",
+   "x": -105.8,
+   "z": -94.1,
+   "oid": 139
+  },
+  {
+   "kind": "bench",
+   "x": -106.9,
+   "z": -96.2,
+   "oid": 140
+  },
+  {
+   "kind": "bench",
+   "x": -107.8,
+   "z": -98.0,
+   "oid": 141
+  },
+  {
+   "kind": "bench",
+   "x": -113.8,
+   "z": -110.0,
+   "oid": 142,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -122.1,
+   "z": -119.8,
+   "oid": 143,
+   "near": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -114.7,
+   "z": -109.6,
+   "oid": 144,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -115.4,
+   "z": -109.2,
+   "oid": 145,
+   "b": "TI"
+  },
+  {
+   "kind": "bench",
+   "x": -284.3,
+   "z": -42.8,
+   "oid": 146,
+   "near": "KNB"
+  },
+  {
+   "kind": "bench",
+   "x": -140.1,
+   "z": -151.9,
+   "oid": 147,
+   "note": "Edge as bench"
+  },
+  {
+   "kind": "bench",
+   "x": -135.9,
+   "z": -158.8,
+   "oid": 148,
+   "note": "Edge as bench"
+  },
+  {
+   "kind": "bench",
+   "x": -133.0,
+   "z": -168.1,
+   "oid": 149,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -129.2,
+   "z": -165.5,
+   "oid": 150,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -130.7,
+   "z": -172.6,
+   "oid": 151,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -122.6,
+   "z": -185.9,
+   "oid": 152,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -118.3,
+   "z": -178.8,
+   "oid": 153,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -137.6,
+   "z": -188.8,
+   "oid": 154,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -139.5,
+   "z": -186.2,
+   "oid": 155
+  },
+  {
+   "kind": "bench",
+   "x": -140.1,
+   "z": -185.6,
+   "oid": 156
+  },
+  {
+   "kind": "bench",
+   "x": -145.6,
+   "z": -181.8,
+   "oid": 157,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -120.4,
+   "z": -215.7,
+   "oid": 158,
+   "near": "ENG"
+  },
+  {
+   "kind": "bench",
+   "x": -120.4,
+   "z": -214.3,
+   "oid": 159,
+   "near": "ENG"
+  },
+  {
+   "kind": "bench",
+   "x": -139.6,
+   "z": -214.8,
+   "oid": 160,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -113.4,
+   "z": -203.0,
+   "oid": 161,
+   "near": "ENG",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -108.8,
+   "z": -193.8,
+   "oid": 162
+  },
+  {
+   "kind": "bench",
+   "x": -107.8,
+   "z": -193.7,
+   "oid": 163
+  },
+  {
+   "kind": "bench",
+   "x": -109.0,
+   "z": -193.1,
+   "oid": 164
+  },
+  {
+   "kind": "bench",
+   "x": 40.8,
+   "z": -123.2,
+   "oid": 165,
+   "near": "SB",
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 41.7,
+   "z": -123.5,
+   "oid": 166,
+   "near": "SB",
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 42.6,
+   "z": -123.8,
+   "oid": 167,
+   "near": "SB",
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 48.5,
+   "z": -124.8,
+   "oid": 168,
+   "near": "SB",
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 49.4,
+   "z": -125.1,
+   "oid": 169,
+   "near": "SB",
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 47.0,
+   "z": -125.8,
+   "oid": 170,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 48.3,
+   "z": -126.4,
+   "oid": 171,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 49.7,
+   "z": -127.0,
+   "oid": 172,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 45.9,
+   "z": -128.5,
+   "oid": 173,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 50.4,
+   "z": -130.2,
+   "oid": 174,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 52.2,
+   "z": -122.9,
+   "oid": 175,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 54.9,
+   "z": -120.0,
+   "oid": 176
+  },
+  {
+   "kind": "bench",
+   "x": 63.8,
+   "z": -118.9,
+   "oid": 177,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 62.1,
+   "z": -126.7,
+   "oid": 178,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 62.1,
+   "z": -125.6,
+   "oid": 179,
+   "near": "SB"
+  },
+  {
+   "kind": "bench",
+   "x": 112.4,
+   "z": -85.7,
+   "oid": 180,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 117.6,
+   "z": -91.5,
+   "oid": 181,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 111.2,
+   "z": -88.5,
+   "oid": 182,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 123.4,
+   "z": -95.8,
+   "oid": 183,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 126.5,
+   "z": -97.5,
+   "oid": 184,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 130.2,
+   "z": -97.9,
+   "oid": 185,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 131.0,
+   "z": -98.2,
+   "oid": 186,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 131.9,
+   "z": -96.2,
+   "oid": 187,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 130.8,
+   "z": -95.5,
+   "oid": 188,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 133.1,
+   "z": -97.0,
+   "oid": 189,
+   "near": "SA"
+  },
+  {
+   "kind": "bench",
+   "x": 192.5,
+   "z": -125.7,
+   "oid": 190,
+   "near": "SS"
+  },
+  {
+   "kind": "bench",
+   "x": 193.5,
+   "z": -124.2,
+   "oid": 191,
+   "near": "SS"
+  },
+  {
+   "kind": "bench",
+   "x": 190.6,
+   "z": -124.6,
+   "oid": 192,
+   "near": "SS"
+  },
+  {
+   "kind": "bench",
+   "x": 190.2,
+   "z": -122.6,
+   "oid": 193,
+   "near": "SS"
+  },
+  {
+   "kind": "bench",
+   "x": 187.6,
+   "z": -122.6,
+   "oid": 194,
+   "near": "SS"
+  },
+  {
+   "kind": "bench",
+   "x": 147.5,
+   "z": -92.4,
+   "oid": 195,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 155.4,
+   "z": -97.6,
+   "oid": 196,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 295.9,
+   "z": -170.0,
+   "oid": 197,
+   "near": "BI"
+  },
+  {
+   "kind": "bench",
+   "x": 301.1,
+   "z": -168.3,
+   "oid": 198,
+   "near": "BI"
+  },
+  {
+   "kind": "bench",
+   "x": 260.9,
+   "z": 29.2,
+   "oid": 199,
+   "near": "PF"
+  },
+  {
+   "kind": "bench",
+   "x": 302.5,
+   "z": 139.0,
+   "oid": 200,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 290.9,
+   "z": 139.6,
+   "oid": 201,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 292.2,
+   "z": 142.7,
+   "oid": 202,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 281.0,
+   "z": 141.6,
+   "oid": 203,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 272.5,
+   "z": 143.7,
+   "oid": 204,
+   "near": "EDC"
+  },
+  {
+   "kind": "bench",
+   "x": 271.8,
+   "z": 142.4,
+   "oid": 205,
+   "near": "EDC"
+  },
+  {
+   "kind": "bench",
+   "x": 268.6,
+   "z": 138.7,
+   "oid": 206,
+   "near": "EDC"
+  },
+  {
+   "kind": "bench",
+   "x": 263.3,
+   "z": 135.6,
+   "oid": 207,
+   "near": "EDC"
+  },
+  {
+   "kind": "bench",
+   "x": 258.1,
+   "z": 127.7,
+   "oid": 208,
+   "near": "EDC"
+  },
+  {
+   "kind": "bench",
+   "x": 267.1,
+   "z": 117.4,
+   "oid": 209,
+   "near": "EDT"
+  },
+  {
+   "kind": "bench",
+   "x": 311.4,
+   "z": 169.3,
+   "oid": 210
+  },
+  {
+   "kind": "bench",
+   "x": 349.2,
+   "z": 164.6,
+   "oid": 211,
+   "near": "MTH"
+  },
+  {
+   "kind": "bench",
+   "x": 350.8,
+   "z": 166.8,
+   "oid": 212,
+   "near": "MTH"
+  },
+  {
+   "kind": "bench",
+   "x": 358.1,
+   "z": 184.9,
+   "oid": 213,
+   "note": "3 rows"
+  },
+  {
+   "kind": "bench",
+   "x": 370.6,
+   "z": 185.2,
+   "oid": 214,
+   "near": "MTH",
+   "note": "3 rows"
+  },
+  {
+   "kind": "bench",
+   "x": 325.1,
+   "z": 205.0,
+   "oid": 215
+  },
+  {
+   "kind": "bench",
+   "x": 222.5,
+   "z": 208.8,
+   "oid": 216
+  },
+  {
+   "kind": "bench",
+   "x": 26.1,
+   "z": 33.0,
+   "oid": 217,
+   "near": "TFDL",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 47.3,
+   "z": 31.8,
+   "oid": 218,
+   "near": "HNSC",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 33.2,
+   "z": 55.8,
+   "oid": 219,
+   "near": "TFDL",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 41.4,
+   "z": 75.6,
+   "oid": 220,
+   "near": "TFDL",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -3.8,
+   "z": 129.3,
+   "oid": 221,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -9.1,
+   "z": 128.1,
+   "oid": 222,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -14.9,
+   "z": 128.0,
+   "oid": 223,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -28.8,
+   "z": 136.1,
+   "oid": 224,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -31.8,
+   "z": 128.9,
+   "oid": 225,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -29.4,
+   "z": 127.6,
+   "oid": 226,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -26.9,
+   "z": 126.6,
+   "oid": 227,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -24.7,
+   "z": 125.3,
+   "oid": 228,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": 95.0,
+   "z": 167.8,
+   "oid": 229,
+   "near": "CHC"
+  },
+  {
+   "kind": "bench",
+   "x": 95.5,
+   "z": 169.0,
+   "oid": 230,
+   "near": "CHC"
+  },
+  {
+   "kind": "bench",
+   "x": 93.9,
+   "z": 172.6,
+   "oid": 231,
+   "near": "CHC"
+  },
+  {
+   "kind": "bench",
+   "x": 209.8,
+   "z": 168.6,
+   "oid": 232
+  },
+  {
+   "kind": "bench",
+   "x": 209.3,
+   "z": 167.5,
+   "oid": 233
+  },
+  {
+   "kind": "bench",
+   "x": 208.8,
+   "z": 166.6,
+   "oid": 234
+  },
+  {
+   "kind": "bench",
+   "x": 259.4,
+   "z": 96.1,
+   "oid": 235,
+   "near": "EDT"
+  },
+  {
+   "kind": "bench",
+   "x": 165.2,
+   "z": 106.0,
+   "oid": 236,
+   "near": "PF"
+  },
+  {
+   "kind": "bench",
+   "x": 163.3,
+   "z": 88.5,
+   "oid": 237,
+   "near": "PF",
+   "note": "Broken"
+  },
+  {
+   "kind": "bench",
+   "x": 140.4,
+   "z": 94.6,
+   "oid": 238,
+   "near": "MFH",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 142.5,
+   "z": 88.8,
+   "oid": 239,
+   "near": "MFH"
+  },
+  {
+   "kind": "bench",
+   "x": 138.5,
+   "z": 38.2,
+   "oid": 240,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 130.4,
+   "z": 40.7,
+   "oid": 241,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 128.3,
+   "z": 37.2,
+   "oid": 242
+  },
+  {
+   "kind": "bench",
+   "x": 123.3,
+   "z": 65.9,
+   "oid": 243,
+   "near": "MFH"
+  },
+  {
+   "kind": "bench",
+   "x": 128.0,
+   "z": 71.9,
+   "oid": 244,
+   "near": "MFH"
+  },
+  {
+   "kind": "bench",
+   "x": 135.6,
+   "z": 81.0,
+   "oid": 245,
+   "near": "MFH"
+  },
+  {
+   "kind": "bench",
+   "x": 129.5,
+   "z": 78.4,
+   "oid": 246,
+   "near": "MFH"
+  },
+  {
+   "kind": "bench",
+   "x": 98.5,
+   "z": 28.1,
+   "oid": 247,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 106.9,
+   "z": 26.1,
+   "oid": 248,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 92.9,
+   "z": 43.9,
+   "oid": 249,
+   "b": "MT"
+  },
+  {
+   "kind": "bench",
+   "x": 81.5,
+   "z": 29.8,
+   "oid": 250,
+   "near": "MT"
+  },
+  {
+   "kind": "bench",
+   "x": 79.3,
+   "z": 30.9,
+   "oid": 251,
+   "near": "MT"
+  },
+  {
+   "kind": "bench",
+   "x": 81.0,
+   "z": 21.9,
+   "oid": 252,
+   "near": "HNSC"
+  },
+  {
+   "kind": "bench",
+   "x": 81.7,
+   "z": 17.9,
+   "oid": 253,
+   "near": "HNSC",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 103.8,
+   "z": 8.0,
+   "oid": 254,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 107.8,
+   "z": 6.5,
+   "oid": 255
+  },
+  {
+   "kind": "bench",
+   "x": 117.7,
+   "z": -1.0,
+   "oid": 256
+  },
+  {
+   "kind": "bench",
+   "x": 161.0,
+   "z": -13.5,
+   "oid": 257
+  },
+  {
+   "kind": "bench",
+   "x": 158.3,
+   "z": -6.6,
+   "oid": 258
+  },
+  {
+   "kind": "bench",
+   "x": 196.9,
+   "z": 38.1,
+   "oid": 259,
+   "near": "AD"
+  },
+  {
+   "kind": "bench",
+   "x": 159.8,
+   "z": 42.5,
+   "oid": 260
+  },
+  {
+   "kind": "bench",
+   "x": 158.1,
+   "z": 69.0,
+   "oid": 261,
+   "near": "PF",
+   "note": "Inaccessible from inside and outside"
+  },
+  {
+   "kind": "bench",
+   "x": 107.4,
+   "z": -48.1,
+   "oid": 262,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 122.0,
+   "z": -53.1,
+   "oid": 263,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 127.3,
+   "z": -60.2,
+   "oid": 264,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": 83.2,
+   "z": -47.0,
+   "oid": 265
+  },
+  {
+   "kind": "bench",
+   "x": 36.3,
+   "z": -20.8,
+   "oid": 266
+  },
+  {
+   "kind": "bench",
+   "x": -22.4,
+   "z": -11.9,
+   "oid": 267
+  },
+  {
+   "kind": "bench",
+   "x": -38.2,
+   "z": -2.6,
+   "oid": 268
+  },
+  {
+   "kind": "bench",
+   "x": -50.5,
+   "z": -14.1,
+   "oid": 269,
+   "near": "MH"
+  },
+  {
+   "kind": "bench",
+   "x": -82.0,
+   "z": -23.4,
+   "oid": 270,
+   "b": "MSC",
+   "note": "Seating area; inaccessible from outside"
+  },
+  {
+   "kind": "bench",
+   "x": -97.5,
+   "z": 31.4,
+   "oid": 272
+  },
+  {
+   "kind": "bench",
+   "x": -24.3,
+   "z": 79.4,
+   "oid": 273,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -21.6,
+   "z": 77.9,
+   "oid": 274,
+   "b": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -15.1,
+   "z": 67.5,
+   "oid": 275,
+   "near": "TFDL"
+  },
+  {
+   "kind": "bench",
+   "x": -49.6,
+   "z": 71.8,
+   "oid": 276,
+   "near": "CHG"
+  },
+  {
+   "kind": "bench",
+   "x": -56.6,
+   "z": 93.9,
+   "oid": 277,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -60.1,
+   "z": 95.8,
+   "oid": 278,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -140.7,
+   "z": 75.1,
+   "oid": 279,
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -154.4,
+   "z": 90.4,
+   "oid": 280,
+   "near": "KNA"
+  },
+  {
+   "kind": "bench",
+   "x": -155.6,
+   "z": 88.0,
+   "oid": 281,
+   "near": "KNA"
+  },
+  {
+   "kind": "bench",
+   "x": -152.7,
+   "z": 89.0,
+   "oid": 282,
+   "near": "KNA"
+  },
+  {
+   "kind": "bench",
+   "x": -153.9,
+   "z": 86.7,
+   "oid": 283,
+   "near": "KNA"
+  },
+  {
+   "kind": "bench",
+   "x": -158.6,
+   "z": 84.7,
+   "oid": 284,
+   "near": "KNA",
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -160.8,
+   "z": 61.8,
+   "oid": 285,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -173.0,
+   "z": 56.9,
+   "oid": 286,
+   "near": "KNA"
+  },
+  {
+   "kind": "bench",
+   "x": -158.3,
+   "z": 57.8,
+   "oid": 287,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -156.0,
+   "z": 22.6,
+   "oid": 288,
+   "near": "MSC",
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": -142.9,
+   "z": 23.3,
+   "oid": 289,
+   "b": "MSC",
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": -152.3,
+   "z": 7.3,
+   "oid": 290,
+   "b": "MSC",
+   "note": "Bench and table"
+  },
+  {
+   "kind": "bench",
+   "x": -180.6,
+   "z": 17.3,
+   "oid": 291,
+   "near": "KNB",
+   "note": "Bench and table; surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -75.5,
+   "z": 133.5,
+   "oid": 292,
+   "near": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -74.9,
+   "z": 134.4,
+   "oid": 293,
+   "near": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -65.5,
+   "z": 125.8,
+   "oid": 294,
+   "b": "CHF"
+  },
+  {
+   "kind": "bench",
+   "x": -176.3,
+   "z": 204.5,
+   "oid": 295
+  },
+  {
+   "kind": "bench",
+   "x": -179.4,
+   "z": 206.5,
+   "oid": 296
+  },
+  {
+   "kind": "bench",
+   "x": -186.7,
+   "z": 215.8,
+   "oid": 297
+  },
+  {
+   "kind": "bench",
+   "x": -243.6,
+   "z": 294.0,
+   "oid": 299
+  },
+  {
+   "kind": "bench",
+   "x": -243.8,
+   "z": 282.7,
+   "oid": 300,
+   "near": "DC"
+  },
+  {
+   "kind": "bench",
+   "x": -267.4,
+   "z": 280.6,
+   "oid": 301
+  },
+  {
+   "kind": "bench",
+   "x": -261.8,
+   "z": 273.6,
+   "oid": 302,
+   "near": "DC"
+  },
+  {
+   "kind": "bench",
+   "x": -216.8,
+   "z": 197.3,
+   "oid": 303
+  },
+  {
+   "kind": "bench",
+   "x": -214.5,
+   "z": 198.2,
+   "oid": 304
+  },
+  {
+   "kind": "bench",
+   "x": -212.6,
+   "z": 198.8,
+   "oid": 305
+  },
+  {
+   "kind": "bench",
+   "x": -210.9,
+   "z": 199.0,
+   "oid": 306
+  },
+  {
+   "kind": "bench",
+   "x": -197.5,
+   "z": 194.8,
+   "oid": 307
+  },
+  {
+   "kind": "bench",
+   "x": -199.7,
+   "z": 151.1,
+   "oid": 308,
+   "near": "KNA",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -322.8,
+   "z": 96.6,
+   "oid": 309
+  },
+  {
+   "kind": "bench",
+   "x": -368.4,
+   "z": 63.1,
+   "oid": 310,
+   "near": "OO",
+   "note": "Surface inconsistencies; Inaccessible from outside"
+  },
+  {
+   "kind": "bench",
+   "x": -363.1,
+   "z": 72.4,
+   "oid": 311,
+   "near": "OO",
+   "note": "Inaccessible from inside and outside"
+  },
+  {
+   "kind": "bench",
+   "x": 400.5,
+   "z": 34.1,
+   "oid": 312,
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 401.7,
+   "z": 33.5,
+   "oid": 313,
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 402.6,
+   "z": 33.0,
+   "oid": 314,
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 403.4,
+   "z": 32.6,
+   "oid": 315,
+   "note": "Lounge"
+  },
+  {
+   "kind": "bench",
+   "x": 398.9,
+   "z": 35.1,
+   "oid": 316,
+   "near": "SH"
+  },
+  {
+   "kind": "bench",
+   "x": 401.8,
+   "z": 40.0,
+   "oid": 317,
+   "near": "SH"
+  },
+  {
+   "kind": "bench",
+   "x": 403.0,
+   "z": 36.4,
+   "oid": 318
+  },
+  {
+   "kind": "bench",
+   "x": 404.0,
+   "z": 38.1,
+   "oid": 319
+  },
+  {
+   "kind": "bench",
+   "x": 387.2,
+   "z": 88.0,
+   "oid": 320,
+   "b": "SH"
+  },
+  {
+   "kind": "bench",
+   "x": 405.0,
+   "z": 119.9,
+   "oid": 321
+  },
+  {
+   "kind": "bench",
+   "x": 409.9,
+   "z": 129.1,
+   "oid": 322
+  },
+  {
+   "kind": "bench",
+   "x": -295.1,
+   "z": 319.4,
+   "oid": 323
+  },
+  {
+   "kind": "bench",
+   "x": -292.2,
+   "z": 320.1,
+   "oid": 324
+  },
+  {
+   "kind": "bench",
+   "x": -259.8,
+   "z": 329.4,
+   "oid": 325
+  },
+  {
+   "kind": "bench",
+   "x": -258.6,
+   "z": 330.7,
+   "oid": 326
+  },
+  {
+   "kind": "bench",
+   "x": -261.1,
+   "z": 338.3,
+   "oid": 327
+  },
+  {
+   "kind": "bench",
+   "x": -297.2,
+   "z": 371.1,
+   "oid": 328
+  },
+  {
+   "kind": "bench",
+   "x": -513.1,
+   "z": 380.7,
+   "oid": 329
+  },
+  {
+   "kind": "bench",
+   "x": -512.2,
+   "z": 379.7,
+   "oid": 330
+  },
+  {
+   "kind": "bench",
+   "x": -512.3,
+   "z": 381.4,
+   "oid": 331
+  },
+  {
+   "kind": "bench",
+   "x": -517.1,
+   "z": 338.3,
+   "oid": 333
+  },
+  {
+   "kind": "bench",
+   "x": -533.7,
+   "z": 338.9,
+   "oid": 334
+  },
+  {
+   "kind": "bench",
+   "x": -515.0,
+   "z": 275.8,
+   "oid": 335
+  },
+  {
+   "kind": "bench",
+   "x": -513.3,
+   "z": 275.8,
+   "oid": 336
+  },
+  {
+   "kind": "bench",
+   "x": -515.5,
+   "z": 277.1,
+   "oid": 337
+  },
+  {
+   "kind": "bench",
+   "x": -502.5,
+   "z": 276.3,
+   "oid": 338
+  },
+  {
+   "kind": "bench",
+   "x": -502.5,
+   "z": 277.6,
+   "oid": 339
+  },
+  {
+   "kind": "bench",
+   "x": -683.9,
+   "z": 54.8,
+   "oid": 342,
+   "note": "Sport field, Inaccessible due to fence"
+  },
+  {
+   "kind": "bench",
+   "x": -753.2,
+   "z": -326.1,
+   "oid": 343,
+   "note": "Neighborhood"
+  },
+  {
+   "kind": "bench",
+   "x": -755.2,
+   "z": -329.2,
+   "oid": 344,
+   "note": "Neighborhood"
+  },
+  {
+   "kind": "bench",
+   "x": -751.0,
+   "z": -329.9,
+   "oid": 345
+  },
+  {
+   "kind": "bench",
+   "x": -746.9,
+   "z": -329.6,
+   "oid": 346
+  },
+  {
+   "kind": "bench",
+   "x": -763.9,
+   "z": -315.1,
+   "oid": 347
+  },
+  {
+   "kind": "bench",
+   "x": -747.9,
+   "z": -277.0,
+   "oid": 348,
+   "note": "Neighborhood"
+  },
+  {
+   "kind": "bench",
+   "x": -754.9,
+   "z": -277.9,
+   "oid": 349
+  },
+  {
+   "kind": "bench",
+   "x": -756.6,
+   "z": -279.3,
+   "oid": 350
+  },
+  {
+   "kind": "bench",
+   "x": -756.5,
+   "z": -277.9,
+   "oid": 351
+  },
+  {
+   "kind": "bench",
+   "x": -752.4,
+   "z": -235.0,
+   "oid": 352
+  },
+  {
+   "kind": "bench",
+   "x": -717.8,
+   "z": -137.7,
+   "oid": 353,
+   "near": "GR",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -716.1,
+   "z": -139.2,
+   "oid": 354,
+   "near": "GR",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -714.2,
+   "z": -140.8,
+   "oid": 355,
+   "near": "GR",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -713.6,
+   "z": -142.4,
+   "oid": 356,
+   "near": "GR",
+   "note": "Surface inconsistencies"
+  },
+  {
+   "kind": "bench",
+   "x": -365.4,
+   "z": -132.0,
+   "oid": 357
+  },
+  {
+   "kind": "bench",
+   "x": -368.5,
+   "z": -132.7,
+   "oid": 358
+  },
+  {
+   "kind": "bench",
+   "x": -388.8,
+   "z": -123.7,
+   "oid": 359
+  },
+  {
+   "kind": "bench",
+   "x": -378.9,
+   "z": -115.3,
+   "oid": 360,
+   "note": "Edge"
+  },
+  {
+   "kind": "bench",
+   "x": -376.4,
+   "z": -106.1,
+   "oid": 361
+  },
+  {
+   "kind": "bench",
+   "x": -376.3,
+   "z": -107.0,
+   "oid": 362
+  },
+  {
+   "kind": "bench",
+   "x": -367.8,
+   "z": -100.4,
+   "oid": 363
+  },
+  {
+   "kind": "bench",
+   "x": -352.8,
+   "z": -89.6,
+   "oid": 364
+  },
+  {
+   "kind": "bench",
+   "x": -337.4,
+   "z": -93.6,
+   "oid": 365
+  },
+  {
+   "kind": "bench",
+   "x": -334.8,
+   "z": -94.0,
+   "oid": 366
+  },
+  {
+   "kind": "bench",
+   "x": -394.8,
+   "z": -44.3,
+   "oid": 367
+  },
+  {
+   "kind": "bench",
+   "x": -90.6,
+   "z": 3.8,
+   "oid": 368,
+   "near": "MSC"
+  },
+  {
+   "kind": "bike",
+   "x": 95.4,
+   "z": -223.7,
+   "oid": 38
+  },
+  {
+   "kind": "bike",
+   "x": 273.8,
+   "z": -177.9,
+   "oid": 40,
+   "near": "BI"
+  },
+  {
+   "kind": "bike",
+   "x": 50.6,
+   "z": -115.5,
+   "oid": 41
+  },
+  {
+   "kind": "bike",
+   "x": -268.3,
+   "z": -207.9,
+   "oid": 42,
+   "near": "CCIT"
+  },
+  {
+   "kind": "bike",
+   "x": -278.8,
+   "z": -274.8,
+   "oid": 43,
+   "near": "CCIT"
+  },
+  {
+   "kind": "bike",
+   "x": -202.3,
+   "z": -27.9,
+   "oid": 44,
+   "near": "KNB"
+  },
+  {
+   "kind": "bike",
+   "x": -22.1,
+   "z": -343.9,
+   "oid": 45,
+   "near": "EEEL"
+  },
+  {
+   "kind": "bike",
+   "x": 108.8,
+   "z": -328.0,
+   "oid": 46
+  },
+  {
+   "kind": "bike",
+   "x": 325.6,
+   "z": -258.2,
+   "oid": 47,
+   "near": "BI"
+  },
+  {
+   "kind": "bike",
+   "x": -179.9,
+   "z": -53.8,
+   "oid": 49
+  },
+  {
+   "kind": "bike",
+   "x": -160.0,
+   "z": -57.9,
+   "oid": 50,
+   "near": "MSC"
+  },
+  {
+   "kind": "bike",
+   "x": -71.2,
+   "z": 292.2,
+   "oid": 51,
+   "near": "AB"
+  },
+  {
+   "kind": "bike",
+   "x": -109.5,
+   "z": -104.3,
+   "oid": 52,
+   "near": "TI"
+  },
+  {
+   "kind": "bike",
+   "x": 31.8,
+   "z": -240.2,
+   "oid": 53,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": -263.9,
+   "z": 207.7,
+   "oid": 55,
+   "near": "DC"
+  },
+  {
+   "kind": "bike",
+   "x": -477.9,
+   "z": 260.9,
+   "oid": 56
+  },
+  {
+   "kind": "bike",
+   "x": 21.0,
+   "z": -214.2,
+   "oid": 57,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": -47.2,
+   "z": -237.7,
+   "oid": 59,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": -310.7,
+   "z": -148.5,
+   "oid": 60
+  },
+  {
+   "kind": "bike",
+   "x": -157.2,
+   "z": 85.3,
+   "oid": 62,
+   "near": "KNA"
+  },
+  {
+   "kind": "bike",
+   "x": 42.5,
+   "z": 286.8,
+   "oid": 63,
+   "b": "AB"
+  },
+  {
+   "kind": "bike",
+   "x": -147.3,
+   "z": 16.1,
+   "oid": 64,
+   "b": "MSC"
+  },
+  {
+   "kind": "bike",
+   "x": 409.5,
+   "z": 79.4,
+   "oid": 65,
+   "near": "SH"
+  },
+  {
+   "kind": "bike",
+   "x": 324.5,
+   "z": -256.0,
+   "oid": 66,
+   "near": "BI"
+  },
+  {
+   "kind": "bike",
+   "x": 189.4,
+   "z": -238.4,
+   "oid": 67,
+   "near": "MS"
+  },
+  {
+   "kind": "bike",
+   "x": -4.3,
+   "z": -256.6,
+   "oid": 69,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": 12.1,
+   "z": -213.7,
+   "oid": 70,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": 45.5,
+   "z": -172.0,
+   "oid": 71,
+   "near": "SB"
+  },
+  {
+   "kind": "bike",
+   "x": -2.0,
+   "z": -169.2,
+   "oid": 72,
+   "near": "SB"
+  },
+  {
+   "kind": "bike",
+   "x": -3.7,
+   "z": -141.8,
+   "oid": 73,
+   "b": "SB"
+  },
+  {
+   "kind": "bike",
+   "x": -55.4,
+   "z": -147.7,
+   "oid": 74,
+   "near": "TI"
+  },
+  {
+   "kind": "bike",
+   "x": -84.1,
+   "z": -267.3,
+   "oid": 75,
+   "near": "ICT"
+  },
+  {
+   "kind": "bike",
+   "x": -48.6,
+   "z": -94.3,
+   "oid": 76,
+   "near": "MH"
+  },
+  {
+   "kind": "bike",
+   "x": -95.9,
+   "z": -311.2,
+   "oid": 77,
+   "near": "ENB"
+  },
+  {
+   "kind": "bike",
+   "x": -170.4,
+   "z": -295.8,
+   "oid": 78,
+   "near": "END"
+  },
+  {
+   "kind": "bike",
+   "x": -266.9,
+   "z": -277.3,
+   "oid": 79,
+   "b": "CCIT"
+  },
+  {
+   "kind": "bike",
+   "x": -189.7,
+   "z": -238.1,
+   "oid": 80,
+   "near": "ENE"
+  },
+  {
+   "kind": "bike",
+   "x": -188.5,
+   "z": -262.6,
+   "oid": 81,
+   "near": "ENE"
+  },
+  {
+   "kind": "bike",
+   "x": -293.0,
+   "z": -46.1,
+   "oid": 82,
+   "near": "KNB"
+  },
+  {
+   "kind": "bike",
+   "x": -142.8,
+   "z": -170.9,
+   "oid": 83,
+   "near": "ENF"
+  },
+  {
+   "kind": "bike",
+   "x": -129.4,
+   "z": -228.7,
+   "oid": 84,
+   "near": "ENG"
+  },
+  {
+   "kind": "bike",
+   "x": -101.0,
+   "z": -218.3,
+   "oid": 85,
+   "near": "ENA"
+  },
+  {
+   "kind": "bike",
+   "x": 42.6,
+   "z": -127.1,
+   "oid": 86,
+   "near": "SB"
+  },
+  {
+   "kind": "bike",
+   "x": 104.6,
+   "z": -85.0,
+   "oid": 87,
+   "near": "SA"
+  },
+  {
+   "kind": "bike",
+   "x": 177.4,
+   "z": -103.2,
+   "oid": 88
+  },
+  {
+   "kind": "bike",
+   "x": 176.1,
+   "z": -110.1,
+   "oid": 89
+  },
+  {
+   "kind": "bike",
+   "x": 218.9,
+   "z": -89.7,
+   "oid": 90,
+   "near": "SS"
+  },
+  {
+   "kind": "bike",
+   "x": 246.3,
+   "z": -165.3,
+   "oid": 91,
+   "near": "ST"
+  },
+  {
+   "kind": "bike",
+   "x": 216.9,
+   "z": -72.0,
+   "oid": 92
+  },
+  {
+   "kind": "bike",
+   "x": 258.3,
+   "z": 25.7,
+   "oid": 93,
+   "near": "PF"
+  },
+  {
+   "kind": "bike",
+   "x": 301.9,
+   "z": 85.8,
+   "oid": 94
+  },
+  {
+   "kind": "bike",
+   "x": 324.9,
+   "z": 113.2,
+   "oid": 95,
+   "near": "MTH",
+   "note": "Repair station available"
+  },
+  {
+   "kind": "bike",
+   "x": 359.3,
+   "z": 163.5,
+   "oid": 96,
+   "b": "MTH"
+  },
+  {
+   "kind": "bike",
+   "x": 30.9,
+   "z": 14.0,
+   "oid": 97,
+   "b": "HNSC"
+  },
+  {
+   "kind": "bike",
+   "x": 56.9,
+   "z": 46.6,
+   "oid": 98,
+   "near": "MT"
+  },
+  {
+   "kind": "bike",
+   "x": 41.3,
+   "z": 149.1,
+   "oid": 99,
+   "b": "CHC"
+  },
+  {
+   "kind": "bike",
+   "x": 96.0,
+   "z": 156.9,
+   "oid": 100,
+   "near": "CHC"
+  },
+  {
+   "kind": "bike",
+   "x": 205.0,
+   "z": 133.0,
+   "oid": 101,
+   "near": "EDC"
+  },
+  {
+   "kind": "bike",
+   "x": 219.2,
+   "z": 110.0,
+   "oid": 102,
+   "near": "EDC"
+  },
+  {
+   "kind": "bike",
+   "x": 258.9,
+   "z": 101.7,
+   "oid": 103,
+   "b": "EDT"
+  },
+  {
+   "kind": "bike",
+   "x": 151.1,
+   "z": 123.7,
+   "oid": 104
+  },
+  {
+   "kind": "bike",
+   "x": 136.3,
+   "z": 104.4,
+   "oid": 105,
+   "near": "MFH"
+  },
+  {
+   "kind": "bike",
+   "x": 85.7,
+   "z": 15.8,
+   "oid": 106,
+   "near": "HNSC"
+  },
+  {
+   "kind": "bike",
+   "x": 163.4,
+   "z": -32.8,
+   "oid": 107,
+   "near": "AD"
+  },
+  {
+   "kind": "bike",
+   "x": 198.7,
+   "z": 29.3,
+   "oid": 108,
+   "near": "AD"
+  },
+  {
+   "kind": "bike",
+   "x": 88.6,
+   "z": -32.9,
+   "oid": 109,
+   "near": "HNSC"
+  },
+  {
+   "kind": "bike",
+   "x": 44.2,
+   "z": -6.4,
+   "oid": 110,
+   "near": "HNSC"
+  },
+  {
+   "kind": "bike",
+   "x": -33.4,
+   "z": -11.2,
+   "oid": 111,
+   "near": "MH"
+  },
+  {
+   "kind": "bike",
+   "x": -19.3,
+   "z": 76.6,
+   "oid": 112,
+   "b": "CHG"
+  },
+  {
+   "kind": "bike",
+   "x": -76.8,
+   "z": 139.7,
+   "oid": 114,
+   "near": "CHF"
+  },
+  {
+   "kind": "bike",
+   "x": -79.7,
+   "z": 134.3,
+   "oid": 115,
+   "near": "CHF"
+  },
+  {
+   "kind": "bike",
+   "x": 8.5,
+   "z": 231.4,
+   "oid": 116,
+   "near": "AB"
+  },
+  {
+   "kind": "bike",
+   "x": 52.5,
+   "z": 173.4,
+   "oid": 117,
+   "near": "CHD"
+  },
+  {
+   "kind": "bike",
+   "x": -189.1,
+   "z": 317.2,
+   "oid": 118
+  },
+  {
+   "kind": "bike",
+   "x": -187.8,
+   "z": 225.0,
+   "oid": 119
+  },
+  {
+   "kind": "bike",
+   "x": -231.2,
+   "z": 198.1,
+   "oid": 120
+  },
+  {
+   "kind": "bike",
+   "x": -308.7,
+   "z": 104.1,
+   "oid": 122
+  },
+  {
+   "kind": "bike",
+   "x": -336.3,
+   "z": 49.7,
+   "oid": 123,
+   "near": "OO"
+  },
+  {
+   "kind": "bike",
+   "x": -339.7,
+   "z": 43.6,
+   "oid": 124
+  },
+  {
+   "kind": "bike",
+   "x": -331.7,
+   "z": 38.1,
+   "oid": 125,
+   "near": "KNB"
+  },
+  {
+   "kind": "bike",
+   "x": -364.5,
+   "z": 69.3,
+   "oid": 126,
+   "near": "OO"
+  },
+  {
+   "kind": "bike",
+   "x": -353.4,
+   "z": 70.0,
+   "oid": 127,
+   "near": "OO"
+  },
+  {
+   "kind": "bike",
+   "x": 365.1,
+   "z": -64.0,
+   "oid": 128,
+   "near": "CC"
+  },
+  {
+   "kind": "bike",
+   "x": -312.8,
+   "z": 287.9,
+   "oid": 129
+  },
+  {
+   "kind": "bike",
+   "x": -264.3,
+   "z": 330.3,
+   "oid": 130
+  },
+  {
+   "kind": "bike",
+   "x": -229.6,
+   "z": 326.4,
+   "oid": 131
+  },
+  {
+   "kind": "bike",
+   "x": -360.8,
+   "z": 296.3,
+   "oid": 132
+  },
+  {
+   "kind": "bike",
+   "x": -376.5,
+   "z": 274.7,
+   "oid": 133
+  },
+  {
+   "kind": "bike",
+   "x": -468.2,
+   "z": 308.1,
+   "oid": 134
+  },
+  {
+   "kind": "bike",
+   "x": -416.9,
+   "z": 315.3,
+   "oid": 135
+  },
+  {
+   "kind": "bike",
+   "x": -506.4,
+   "z": 375.3,
+   "oid": 136
+  },
+  {
+   "kind": "bike",
+   "x": -530.5,
+   "z": 256.4,
+   "oid": 137
+  },
+  {
+   "kind": "bike",
+   "x": -548.2,
+   "z": 256.2,
+   "oid": 138
+  },
+  {
+   "kind": "bike",
+   "x": -457.8,
+   "z": 251.6,
+   "oid": 139
+  },
+  {
+   "kind": "bike",
+   "x": -755.2,
+   "z": -331.4,
+   "oid": 140
+  },
+  {
+   "kind": "bike",
+   "x": -754.6,
+   "z": -279.9,
+   "oid": 141
+  },
+  {
+   "kind": "bike",
+   "x": -752.5,
+   "z": -237.2,
+   "oid": 142
+  },
+  {
+   "kind": "bike",
+   "x": -368.5,
+   "z": -113.9,
+   "oid": 143
+  },
+  {
+   "kind": "bike",
+   "x": 454.3,
+   "z": -219.0,
+   "oid": 144
+  },
+  {
+   "kind": "bike",
+   "x": 448.9,
+   "z": -217.3,
+   "oid": 145
+  },
+  {
+   "kind": "bike",
+   "x": 451.5,
+   "z": -213.6,
+   "oid": 146
   }
  ]
 }

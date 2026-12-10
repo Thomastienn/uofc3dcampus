@@ -9,6 +9,9 @@ Usage: python3 scripts/fetch_amenities.py
   inside the main campus grounds (no source maps one on the other campuses), in world metres (build_layout.to_world). floorId is the ground floor of the building
   the point stands in (floorConfirmed false), or the OSM level:ref floor when that maps to exactly one floor.
 - microwave: building-level only, from UCalgary News.
+- points: automatic doors, benches and bike racks from data/map_layers.json (scripts/fetch_map_layers.py), which keeps
+  every attribute; oid is the feature's OBJECTID there. b: the building the point stands on; near: else the building
+  within NEAR_M (worked out here, not from the source). --points writes only these again, with no network.
 """
 
 import json
@@ -71,7 +74,15 @@ CREDITS = [
      "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"},
     {"what": "Drinking water", "source": "© OpenStreetMap contributors, ODbL", "url": "https://www.openstreetmap.org/copyright"},
     {"what": "Microwaves", "source": "UCalgary News: Food Insecurity and Campus Resources", "url": NEWS},
+    *[{"what": what, "source": "UCalgary Map For All (ArcGIS)",
+       "url": f"https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/{layer}"}
+      for what, layer in [("Automatic doors", "entrance/FeatureServer/1"), ("Benches", "bench/FeatureServer/0"),
+                          ("Bike racks", "stations/FeatureServer/6")]],
 ]
+# map_layers.json layer -> (kind, the attrs of a feature to keep): automatic doors only, bicycle stations only
+POINT_LAYERS = {"automaticDoors": ("door", lambda a: a["Door_Type"] == 1), "benches": ("bench", lambda a: True),
+                "transitStations": ("bike", lambda a: a["Station_Type"] == 1)}
+NEAR_M = 10.0  # a point this close to a building's outline is "near" it
 KML_NS = "{http://www.opengis.net/kml/2.2}"
 
 
@@ -176,6 +187,26 @@ def building_at(x, z, shapes):
     return min(hits, key=lambda b: shapes[b][0].centroid.distance(Point(x, z)), default=None)
 
 
+def map_points(layers, shapes):
+    """map_layers.json layers + footprints -> [{kind, x, z, oid, b? | near?, note?}]. note: the source's own remark."""
+    out = []
+    for key, (kind, keep) in POINT_LAYERS.items():
+        for f in layers[key]["features"]:
+            a = f["attrs"]
+            if not keep(a):
+                continue
+            p = {"kind": kind, "x": f["x"], "z": f["z"], "oid": a["OBJECTID"]}
+            if "b" in f:
+                p["b"] = f["b"]
+            else:
+                d, b = min(((s.distance(Point(f["x"], f["z"])), b) for b, (s, _) in shapes.items()), default=(NEAR_M + 1, None))
+                if d <= NEAR_M:
+                    p["near"] = b
+            note = (a.get("Description") or a.get("Discription") or "").strip()  # the layers spell it both ways
+            out.append({**p, "note": note} if note else p)
+    return out
+
+
 def water_point(name, lat, lon, source, level_ref, shapes):
     (x, z), = to_world([[lat, lon]])
     b = building_at(x, z, shapes)
@@ -193,6 +224,11 @@ def water_point(name, lat, lon, source, level_ref, shapes):
 def main():
     campus = json.loads((DATA / "campus.json").read_text())["buildings"]
     shapes = footprints(campus)
+    points = map_points(json.loads((DATA / "map_layers.json").read_text())["layers"], shapes)
+    if "--points" in sys.argv:
+        doc = {**json.loads((DATA / "amenities.json").read_text()), "credits": CREDITS, "points": points}
+        (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+        return print(f"points: {len(points)}")
     gender, missed = {}, []  # (b, label) -> "all" | "men" | "women"; the SU guide first, so it wins a disagreement
     for b, room, g in [(b, r, "all") for b, r in ALL_GENDER] + OSM_GENDERED + layer_washrooms(shapes):
         spaces = [(f["id"], s) for f in json.loads((DATA / f"{b}.json").read_text())["floors"] for s in f["spaces"]]
@@ -218,7 +254,8 @@ def main():
     inside = [r for r in raw if grounds.contains(Point(r[2], r[1]))]
     water = dedupe([water_point(n, la, lo, src, ref, shapes) for n, la, lo, src, ref in inside])
 
-    doc = {"formatVersion": 1, "credits": CREDITS, "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE}
+    doc = {"formatVersion": 1, "credits": CREDITS, "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE,
+           "points": points}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")
     print(f"water: {len(raw)} fetched, {len(raw) - len(inside)} off campus, {len(inside) - len(water)} duplicates, "

@@ -1,7 +1,7 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
-import type { Credit } from "../map/places/amenities";
+import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
@@ -28,7 +28,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind;
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | PlaceKind | PointKind;
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
