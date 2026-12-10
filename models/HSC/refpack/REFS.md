@@ -28,7 +28,9 @@ datum at vertices 12 and 13]; NE yard block 21.5 and white fan penthouse 24.3 [l
 centres (47,49, 22x16.5) and (43,36.5, 20x12) inferred from the LiDAR cells, angle -26 deg from the old build].
 Rib screen on edges 10-12 up to 21.5 [seen hero, aerial].
 
-Facade [seen KartaView]: two window rows (green glass, z 0.9-3.1 and 4.7-6.9, 1.4 m wide every 3 m, pitch [inferred]),
+Facade update [seen sv 2026-07 sv_E, sv_E_wide, sv_face9, sv_E1, sv_svc]: walls are sand/tan textured panels (tint 0.80, 0.73, 0.62), not grey beige; windows narrow tall dark glass (1.0 m wide, pitch 1.8 m, rows z 0.9-3.1 and 4.7-6.9 [seen rhythm, heights inferred]); no louvre band on edges 9-10 where photos show none. Edge 9 [seen sv_E_wide, sv_face9]: ground floor to 4.2 m plain tan with small windows, upper storeys to 11.5 clad in blue / pale green / grey 3.2 m panel strips cantilevered 1.8 m on round columns (column pitch and panel widths inferred), windows in 2 rows of dark glass. Edge 1 S part [seen sv_svc, small]: pale cream-grey panels with wide ribbon windows. Edge 1 N end [seen sv_E1]: glass curtain wall. Edges 11, 12, 13+ coloured panels: NOT modelled, [inferred] (no photo of those faces except sv_E9 showing the same panels at the N end).
+
+Earlier facade (KartaView, kept for the other faces): two window rows, dark louvre band z 7.6-10.6 [seen, heights inferred], blank precast above.
 dark louvre band z 7.6-10.6 with slats [seen, heights inferred], blank precast above. Edge 12 [seen hero]: dark glazed
 curtain bays between three 5 m piers standing 2.5 m proud (u 6, 15, 24); real bays are deeper recesses.
 Piers (vertices 0, 8, 11, 12, 13, 15, 20; 11 and 12/13 [seen], rest [inferred, plan stair cores]), the atrium strip
@@ -39,11 +41,11 @@ atrium strip and NE block, simplified) are carried over from the old build.
 
 | Key | Edge, u | OSM entrance node (model frame) | Notes |
 |---|---|---|---|
-| E (main) | 10, 1.4-5.7 | (63.9, 41.3) `entrance=yes` and (60.8, 34.9) `entrance=yes`, snapped to the ends of the 7.1 m jog (vertices 11 and 10) | 2 leaves, storefront, canopy on 2 columns; look [inferred] |
-| E9 | 9, 53-57 | same node (60.8, 34.9) | 2 leaves, flat canopy [inferred] |
-| E1 | 1, 52-56 | (21.5, -19.3) `door=hinged, entrance=yes`, 1.5 m off the wall | 2 leaves, flat canopy [inferred] |
-| bridge | 12, 20.3-23.7, floor z 4.4 | (31.8, 80.8) and (31.6, 80.9) `entrance=yes, level=1`, 7.2 m off the end of edge 12 | skywalk to HMRB / Parking Lot 6 [seen hero, aerial]; door moved into the bay between the NNE piers (the vertex-13 pier covers the node's u) with a 7 m glazed tube; floor height [inferred] |
-| svc | 1, 12.6-16.6 | (8.6, -61.4) `entrance=service, level=2`, 8.3 m off edge 1 | solid dark leaves; node level 2 and S grade +2.6/+3.9 m [lidar]: floor placed at z 0 [inferred] |
+| E (main) | 10, 1.4-5.7 | (63.9, 41.3) `entrance=yes` and (60.8, 34.9) `entrance=yes`, snapped to the ends of the 7.1 m jog (vertices 11 and 10) | plain 1.0 m deep recess, no canopy, no columns, level threshold, silver frame, dark glass [seen sv 2026-07 sv_E]; leaf count 2 [inferred, dark interior] |
+| E9 | 9, 53-57 | same node (60.8, 34.9) | door not visible in sv_E9 / sv_face9 (behind columns); kept as OSM node, 2 leaves under the edge-9 overhang [inferred] |
+| E1 | 1, 51.6-56 | (21.5, -19.3) `door=hinged, entrance=yes`, 1.5 m off the wall | 2 silver glass leaves, sidelites, transom, white fascia canopy 1 m out, 2 white round columns, door-opener post, ramp with rail [seen sv 2026-07 sv_E1]; ramp side [inferred]; glass curtain wall left of it (u 38-51.6, z 0-9) [seen sv 2026-07 sv_E1, top inferred] |
+| bridge | 12, 20.3-23.7, floor z 4.4 | (31.8, 80.8) and (31.6, 80.9) `entrance=yes, level=1`, 7.2 m off the end of edge 12 | skywalk to HMRB / Parking Lot 6 [seen hero, aerial]; door moved into the bay between the NNE piers (the vertex-13 pier covers the node's u) with a 7 m glazed tube; floor height [inferred] ; no Street View imagery: all [inferred] |
+| svc | 1, 12.6-16.6 | (8.6, -61.4) `entrance=service, level=2`, 8.3 m off edge 1 | small glazed door with blue sign [seen sv 2026-07 sv_svc, low resolution]; solid leaves dropped; node level 2 and S grade +2.6/+3.9 m [lidar]: floor placed at z 0 [inferred] |
 
 Not modelled: other skywalks and pedways (Lot 6, Lot 8, hospital), signs, pyramid skylights, roof steps, the sloped
 light band at the dark level's base (drawn vertical). No entrance photo was found.

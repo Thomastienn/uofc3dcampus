@@ -27,8 +27,8 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 0                         # committable photos in refs/ (none found)
-LO_MERGE = {"cf_glass_green": "cf_glass_dark", "cf_mullion_black": "cf_metal_dark",
+REFS = 0                         # committable photos in refs/ (none found; Street View is view-only)
+LO_MERGE = {"cf_mullion_black": "cf_metal_dark",
             "cf_metal_silver": "cf_precast_cream", "cf_roof_grey": "cf_metal_dark",
             "cf_concrete_grey": "cf_precast_cream"}
 
@@ -42,7 +42,12 @@ Z_PIER = 19.1                   # [lidar] NE corner and HMRB-junction pier tops 
 Z_SCREEN = 21.5                 # [lidar] 21.9 level, 362 m2: NE yard block
 Z_MECH = 24.3                   # [lidar] 24.7 level, 226 m2: white penthouse with four fans
 HEIGHT = Z_MECH
-BEIGE = (0.80, 0.77, 0.73)      # cream precast tinted to the grey-tan beige in the photos
+BEIGE = (0.80, 0.73, 0.62)      # sand/tan textured panels [seen sv 2026-07 sv_E]
+PALE = (0.93, 0.92, 0.88)       # pale cream-grey panels S part of edge 1 [seen sv 2026-07 sv_svc, small]
+WHITE = (0.97, 0.97, 0.97)      # white entrance fascia and columns [seen sv 2026-07 sv_E1]
+PANELS = [(0.32, 0.56, 0.70), (0.64, 0.76, 0.58), (0.46, 0.48, 0.52)]   # blue, pale green, grey [seen sv 2026-07 sv_E_wide]
+Z_OV, OV = 4.2, 1.8             # edge 9: coloured storeys cantilever 1.8 m over a 4.2 m ground floor [seen sv 2026-07 sv_E_wide; heights inferred]
+Z_CURT = 9.0                    # E1 curtain wall height [seen sv 2026-07 sv_E1, top inferred]
 ZB = 0.05                       # entrance floor
 WIN_ROWS = [(0.9, 3.1), (4.7, 6.9)]    # [seen KartaView] two window rows, green glass
 LOUVRE = (7.6, 10.6)            # [seen KartaView] dark louvre band (interstitial intakes)
@@ -66,7 +71,7 @@ PIERS = {0: (8.0, 14.0, Z_PIER), 20: (9.0, 9.0, Z_PIER), 15: (9.0, 9.0, Z_PIER),
 BAY_PIERS = [6.0, 15.0, 24.0]   # edge 12 bay piers (5 m wide, 2.5 m proud) [seen hero]
 
 # Entrances: key -> (edge, u0, u1). Positions snapped from OSM nodes; looks [inferred].
-ENT = {"E": (10, 1.4, 5.7), "E9": (9, 53.0, 57.0), "E1": (1, 52.0, 56.0), "bridge": (12, 20.3, 23.7),
+ENT = {"E": (10, 1.4, 5.7), "E9": (9, 53.0, 57.0), "E1": (1, 51.6, 56.0), "bridge": (12, 20.3, 23.7),
        "svc": (1, 12.6, 16.6)}
 Z_BR = 4.4                      # level-1 skywalk floor [inferred]
 
@@ -83,6 +88,9 @@ CAMERAS = {"ent_E": eye(_W[10], 3.55, 10.0, -3.0), "ent_E9": eye(_W[9], 55.0, 10
 # Lot 6), vo_kv_e = KartaView 34613666 (E face N part), vo_top = Esri aerial.
 VIEWS = {"vo_hero": (((116.0, 77.0, 1.6), (66.8, 68.3, 10.4), 22.0), (1500, 600)),
          "vo_kv_e": (((125.0, 15.0, 1.5), (79.7, 36.1, 4.1), 26.0), (1280, 720)),
+         # Street View sv_E1 (pano URL in refs/view_only/SHOTS.md; URL lat/lon is a map-view point, so placed
+         # ~6.5 m from the door along heading 296, z 1.7 ground + eye)
+         "vo_sv_E1": ak.sv_cam(_W[1].p(54.0, 0, 0)[0] + 6.5 * 0.899, _W[1].p(54.0, 0, 0)[1] - 6.5 * 0.438, 1.7, 296, 0, 75, (1280, 577)),
          "vo_top": (((0.0, 0.0, 800.0), (0.0, 0.5, 0.0), 96.0), (1024, 1024))}
 
 
@@ -112,23 +120,47 @@ def segments(L, holes):
     return out + [(a, L)]
 
 
-def facade(K, w, i, n, holes, ztop):
+def facade(K, w, i, n, holes, ztop, rows=WIN_ROWS, louvre=True):
     zones = pier_zones(i, w.L, n)
+    tint = PALE if i == 1 else BEIGE
+    ww, pitch = (2.4, 3.2) if i == 1 else (1.0, 1.8)       # narrow tall windows [seen sv_E]; edge 1 wide ribbon [seen sv_svc]
     for a, b in segments(w.L, holes):
-        cols = [(a + c0, a + c1) for c0, c1 in ak.spaced(b - a, 1.4, 3.0, 1.2)]
+        cols = [(a + c0, a + c1) for c0, c1 in ak.spaced(b - a, ww, pitch, 1.2)]
         cols = [c for c in cols if not any(c[1] > z0 - 0.3 and c[0] < z1 + 0.3 for z0, z1 in zones)]
-        with K.tinted(BEIGE):
-            ak.punched(K, w, 0, ztop, CREAM, ak.grid(cols, WIN_ROWS), GLASS, depth=0.2, mullion=0.7, sill=CONC, u0=a, u1=b)
+        with K.tinted(tint):
+            ak.punched(K, w, 0, ztop, CREAM, ak.grid(cols, rows), DARKG, depth=0.2, mullion=0.7, sill=CONC, u0=a, u1=b)
         lo_a = max([z1 for z0, z1 in zones if z0 <= a + 0.1] + [a]) + 0.2
         lo_b = min([z0 for z0, z1 in zones if z1 >= b - 0.1] + [b]) - 0.2
-        if lo_b - lo_a > 2:
+        if louvre and lo_b - lo_a > 2:
             with K.tinted((0.5, 0.5, 0.52)):
                 ak.band(K, w, *LOUVRE, 0.02, MDARK, lo_a, lo_b)
                 for z in [LOUVRE[0] + 0.5 * k for k in range(6)]:      # louvre slats
                     ak.band(K, w, z, z + 0.3, 0.08, MDARK, lo_a, lo_b)
     for h in holes:                                         # wall over the entrance hole
-        with K.tinted(BEIGE):
+        with K.tinted(tint):
             w.quad(K, "lo", CREAM, h[0], h[1], h[2], ztop)
+
+
+def overhang(K, w, holes):
+    """Edge 9 coloured storeys on round columns over the ground floor [seen sv_E_wide, sv_face9]."""
+    L, k = w.L, 0
+    for a in [x * 3.2 for x in range(int(L / 3.2) + 1)]:
+        b = min(a + 3.2, L)
+        if b - a < 0.5:
+            continue
+        with K.tinted(PANELS[k % 3]):
+            w.box(K, "lo", CREAM, a, b, Z_OV, Z_B, 0.0, OV, bottom=CREAM)
+        k += 1
+    for rows in ((5.0, 7.2), (8.2, 10.4)):                 # 2 windows per bay [seen sv_E_wide]
+        for u in ak.spaced(L, 1.0, 1.6, 1.2):
+            w.box(K, "md", DARKG, u[0], u[1], rows[0], rows[1], OV, OV + 0.04)
+    for u in (4.0, 20.0, 36.0, 52.0):                      # round columns, pitch inferred
+        if not any(h[0] - 1 < u < h[1] + 1 for h in holes):
+            ak.cylinder(K, mk_pt(w, u, OV - 0.4), 0.3, 0.0, Z_OV, CONC, None, 12)
+
+
+def mk_pt(w, u, o):
+    return w.p(u, o, 0)[:2]
 
 
 def recessed_face(K, w, holes):
@@ -143,19 +175,24 @@ def recessed_face(K, w, holes):
 
 
 def entrances(K, W):
-    """OSM entrance nodes (ids unavailable); doors [inferred] storefronts, no entrance photo found.
-    E: edge 10 jog (OSM nodes at both jog ends, vertices 10/11), main entrance: 2 leaves, canopy on
-    two columns. E9: edge 9 N end, E1: edge 1 N end ({"door": "hinged"}): 2 leaves, flat canopy.
+    """OSM entrance nodes (ids unavailable). Looks [seen sv 2026-07] for E (plain recess) and E1 (glazed, canopy,
+    columns); E9, bridge [inferred], svc [seen, low res]. E: edge 10 jog (vertices 10/11), main entrance.
+    E9: edge 9 N end, E1: edge 1 N end ({"door": "hinged"}).
     bridge: level-1 node 7.2 m off edge 12 = skywalk to HMRB/Lot 6 [seen hero, aerial], placed in the
     bay between the NNE piers, glazed tube out 7 m. svc: service node (level 2): solid dark leaves."""
-    kw = dict(z=ZB, doors=2, leaf=0.95, head=2.4, top=3.0, glass=GLASS, frame=MUL, wall=CONC, stone=CONC)
-    _, u0, u1 = ENT["E"]
-    ak.entrance(K, W[10], u0, u1, recess=0.35, canopy=dict(out=2.2, z=3.6, fascia=0.3, u=(0.9, 6.2),
-                cols=[1.1, 6.0], mat=CREAM), **kw)
-    _, u0, u1 = ENT["E9"]
-    ak.entrance(K, W[9], u0, u1, recess=0.35, canopy=dict(out=1.8, z=3.5, fascia=0.25, mat=CREAM), **kw)
-    _, u0, u1 = ENT["E1"]
-    ak.entrance(K, W[1], u0, u1, recess=0.3, canopy=dict(out=1.8, z=3.5, fascia=0.25, mat=CREAM), **kw)
+    kw = dict(z=ZB, doors=2, leaf=0.95, head=2.4, top=3.0, glass=DARKG, frame=MSIL, wall=CONC, stone=CONC)
+    _, u0, u1 = ENT["E"]       # plain deep recess, no canopy, level threshold [seen sv 2026-07 sv_E]; leaves [inferred]
+    ak.entrance(K, W[10], u0, u1, recess=1.0, **kw)
+    _, u0, u1 = ENT["E9"]      # under the edge-9 overhang; no door visible in photos [inferred]
+    ak.entrance(K, W[9], u0, u1, recess=0.35, **kw)
+    _, u0, u1 = ENT["E1"]      # 2 silver leaves, sidelites, transom, white fascia canopy, round columns [seen sv 2026-07 sv_E1]
+    w = W[1]
+    ak.entrance(K, w, u0, u1, **{**kw, "top": 3.0, "recess": 0.2, "leaf": 0.9},
+                canopy=dict(out=1.0, z=3.4, fascia=0.5, u=(u0 - 1.0, 58.0), mat=(CREAM, WHITE)),
+                ramp=dict(length=3.0, drop=0.3, width=1.2, side=-1), opener=(u0 - 0.8, 1.4))
+    for u in (56.8, 57.6):
+        with K.tinted(WHITE):
+            ak.cylinder(K, w.p(u, 0.8, 0)[:2], 0.2, 0.0, 3.4, CREAM, None, 12)
     _, u0, u1 = ENT["bridge"]
     ak.entrance(K, W[12], u0, u1, **{**kw, "z": Z_BR, "top": Z_BR + 2.9, "recess": 0.3})
     w = W[12]
@@ -166,7 +203,7 @@ def entrances(K, W):
     for u in (u0 + 0.2, u1 - 0.5):
         w.box(K, "hi", MDARK, u, u + 0.3, ZB, Z_BR - 0.42, 6.4, 6.7)                # column pair
     _, u0, u1 = ENT["svc"]
-    ak.entrance(K, W[1], u0, u1, **{**kw, "top": 2.5, "recess": 0.15, "glass": (MDARK, (0.7, 0.7, 0.72))})
+    ak.entrance(K, W[1], u0, u1, **{**kw, "top": 2.5, "recess": 0.15})   # small glazed door [seen sv_svc, low res]
 
 
 def build():
@@ -176,14 +213,20 @@ def build():
     n = len(fp)
     W = ak.walls(fp)
     holes = {}
+    holes.setdefault(1, []).append((38.0, ENT["E1"][1] - 0.0, Z_CURT))   # glazed curtain wall left of E1 [seen sv_E1]
     for key, (e, a, b) in ENT.items():
         top = Z_BR + 2.9 if key == "bridge" else (2.5 if key == "svc" else 3.0)
         holes.setdefault(e, []).append((a, b, top))
     for i, w in enumerate(W):
         if i == RECESS:
             recessed_face(K, w, holes.get(i, []))
+        elif i == 9:
+            facade(K, w, i, n, holes.get(i, []), Z_OV, rows=WIN_ROWS[:1], louvre=False)
+            overhang(K, w, holes.get(i, []))
         else:
-            facade(K, w, i, n, holes.get(i, []), ROOF if i in NE_EDGES else Z_B)
+            facade(K, w, i, n, holes.get(i, []), ROOF if i in NE_EDGES else Z_B, louvre=i != 10)
+            if i == 1:
+                ak.curtain(K, w, 0, Z_CURT, DARKG, MSIL, 38.0, ENT["E1"][1], mullion=1.5)
     for i in NE_EDGES:                           # rib screen on the parapet line [seen hero, aerial]
         with K.tinted((0.85, 0.86, 0.88)):
             W[i].box(K, "lo", MSIL, 0.0, W[i].L, ROOF, Z_SCREEN, -0.3, 0.0)
@@ -225,7 +268,7 @@ def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Health Sciences Centre", storeys=3,
                   notes="LiDAR heights (roof 16.3 m above datum); two window rows + louvre band [seen]; "
-                        "piers, NE yard [seen hero/aerial]; entrance looks [inferred]")
+                        "piers, NE yard [seen hero/aerial]; E/E1 entrances, tan walls, edge-9 coloured overhang [seen sv 2026-07]; E9/bridge [inferred]")
 
 
 if __name__ == "__main__":

@@ -5,14 +5,13 @@
     -114.133977
   ],
   "height_m": 25.2,
-  "triangles": 12588,
-  "bytes": 199392,
-  "bytes_with_texture": 229156,
-  "draw_calls": 8,
+  "triangles": 13850,
+  "bytes": 221836,
+  "bytes_with_texture": 251600,
+  "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
     "cf_glass_dark",
-    "cf_glass_green",
     "cf_metal_dark",
     "cf_metal_silver",
     "cf_mullion_black",
@@ -22,14 +21,13 @@
   "lods": {
     "md": {
       "file": "HSC_md.glb",
-      "triangles": 8088,
-      "bytes": 133760,
-      "bytes_with_texture": 163524,
-      "draw_calls": 8,
+      "triangles": 8228,
+      "bytes": 141788,
+      "bytes_with_texture": 171552,
+      "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_dark",
-        "cf_glass_green",
         "cf_metal_dark",
         "cf_metal_silver",
         "cf_mullion_black",
@@ -39,9 +37,9 @@
     },
     "lo": {
       "file": "HSC_lo.glb",
-      "triangles": 510,
-      "bytes": 17024,
-      "bytes_with_texture": 32044,
+      "triangles": 804,
+      "bytes": 24200,
+      "bytes_with_texture": 39220,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
