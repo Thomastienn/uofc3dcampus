@@ -101,7 +101,32 @@ flat z = 0 [inferred].
 - **NW**: cream deck spandrels over deep dark openings [seen, KartaView, partial]; NW mid stair
   tower [plan]. The pedestrian bridge leaving the N tip toward the NNW is not modelled (only its root).
 
+## Entrances (archkit remodel)
+
+OSM nodes not queried (Overpass blocked); positions from `osm_doors.py AB` (osm_paths.json), snapped to
+the footprint edge index (ring as `mk.ring`). Door positions [seen: OSM tags]; look [inferred], no
+eye-level free photo exists. All sit in the open level-1 band (hole z 0-2.1, 2.0 m head, recessed
+storefront, dark leaves, no signage).
+
+| Entrance | OSM tags | Edge, u | Model |
+|---|---|---|---|
+| Main, N tip (bridge root) | entrance=yes, level 1 and level 0 (two nodes 0.2 m apart) | 39 u 0.0 / 37 u 3.2 | pair of 0.95 m leaves, recess 0.5 m, cam `ent_N` |
+| Secured bicycle parking, E | entrance=secondary, level 0 | 18 u 1.2 | single 0.8 m leaf, cam `ent_E` |
+| Stair, W | entrance=staircase, door=hinged, level 0 | 53 u 0.8 (modelled on edge 54: 0.83 m wall too short) | single leaf, cam `ent_W` |
+| Stair, SW-mid | entrance=staircase, door=hinged, level 1 | 47 u 1.8 (modelled on edge 48) | single leaf, cam `ent_SWmid` |
+| Stair, NE-mid | entrance=staircase, door=hinged, level 1 | 29 u 4.9 | single leaf, cam `ent_NEmid` |
+
+The Art Building entrance proper is on parkade level 6, not on the OSM ring [inferred, no node].
+
+## Facade build
+
+Per deck: lo = flat cream spandrel + flat dark band; md = dark band recessed 0.5 m, spandrel box
+0.06 m proud, level 6 window band as a dark curtain with 3 m bars; hi = round columns (r 0.28, one
+per ~7.2 m of wall, behind the spandrels [seen KartaView, partial]). Level 7 box: darkened brown brick
+tile with thin vertical joint piers [inferred]. Heights unchanged (city data); LiDAR not re-read.
+
 ## Trim tiles
 
-No open-parking-deck tile in the kit: faked with stacked `dark_band` (openings) and
-`cream_precast` (spandrels). No dark brown cladding tile: `neutral` tinted brown.
+No open-parking-deck tile in the kit: faked with `cf_trim_dark` (openings) and `cf_precast_cream`
+(spandrels, tinted 0.97/0.95/0.90). No dark brown cladding tile: `cf_brick_brown` darkened. Monitor
+glazing and tower glass = `cf_glass_dark`, monitor slopes `cf_concrete_grey`.
