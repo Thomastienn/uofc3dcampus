@@ -62,3 +62,17 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
 - ref1 camera: all fit points lie on the W face, fitted at a fixed 39 mm lens, rms ~7 px.
 - Street View camera at the S end pano did not line up with the screenshot (pano position or fov
   off): used by eye only.
+
+## Entrances (ak.entrance)
+
+Source: OSM entrance nodes (data/osm_paths.json) within ~30 m of the footprint; no eye-level photo is
+committed. Camera views: renders/ent_E, ent_E12, ent_W.
+
+| Where | OSM tags | Position | Look |
+|---|---|---|---|
+| E face bay 0 (u 4.6-7.0, beside the SE blade), grade | entrance=yes, door=double, access=permissive, level 0 | [seen] sv_se (view-only) + node | [inferred]: 2 glazed leaves, dark frame, transom |
+| E face bay 12 (u 43.3-45.7), grade | entrance=yes, access=permissive, level 0 | [inferred] from node (2.6 m off the wall) | [inferred]: copy of bay 0 |
+| Podium W side (wall (-28.1, 8.5)-(-18.2, 5.7), u 3.5-7.5), plaza level | entrance=yes, door=hinged, access=permissive, level 1 | [inferred] from node | [inferred]: 2 leaves, dark storefront in the glazing line, no canopy |
+
+Skipped: OSM nodes with access=private or entrance=service/trapdoor on the E face, nodes 23+ m off the
+building (N end, SE), and the S-end node (no wall).
