@@ -57,6 +57,7 @@ NW = [(X0, 10.06), (5.8, 10.06), (0.6, 35.98), (X0, 35.98)]       # north wing, 
 NE = [(5.8, 10.06), (9.12, 10.06), (9.24, 35.98), (0.6, 35.98)]   # north wing, low roof [lidar]
 STAIR = [(4.2, 30.0), (8.85, 30.0), (8.85, 35.75), (4.2, 35.75)]   # NE roof box [sat]
 _S = ak.walls(SB)[0]
+CAMERAS["ent_S_sv"] = ak.sv_cam(-2.0, -45.0, 2.0, 5, 0, 80, (768, 346))   # view-only: renders/view_only/
 CAMERAS["ent_S"] = ((_S.p(5.0, 9.0, 1.7), _S.p(7.0, 0, 1.6), 24.0), (1024, 640))   # eye level, door pair
 
 
@@ -119,7 +120,8 @@ def ribbed_face(K, w, z1):
 def south_face(K, w_ph, w_lo):
     """SW part S face: smooth cream panels, penthouse flush above; one door pair, two louvres [seen sv0, sv2].
     Door pair at u 5.9..8.1 (x -4.0..-1.8) [seen sv0]; OSM entrance node (-2.1, -29.1): entrance=yes,
-    door=double, locked=yes, access=permissive [OSM]. Small dark canopy [inferred], opener none.
+    door=double, locked=yes, access=permissive [OSM]. Two near-black solid leaves, flush dark frame, no
+    transom, no canopy, steps, ramp or opener (only a small wall light, not modelled) [seen sv S Jun 2026].
     The Schulich logo is not modelled (signage)."""
     d0, d1, top = 5.9, 8.1, 2.6                                     # facade hole d0..d1 x 0..top
     for u0, u1, z0, z1 in ((0, d0, S_BOT, PH_TOP), (d1, w_ph.L, S_BOT, PH_TOP), (d0, d1, S_BOT, 0.0), (d0, d1, top, PH_TOP)):
@@ -127,8 +129,8 @@ def south_face(K, w_ph, w_lo):
     w_lo.quad(K, "lo", CREAM, 0, w_lo.L, S_BOT, TOP)
     w_ph.box(K, "hi", MECH, 1.0, 2.2, 1.0, 2.0, 0, 0.05)
     w_lo.box(K, "hi", MECH, 1.5, 2.5, 10.4, 11.2, 0, 0.05)
-    ak.entrance(K, w_ph, d0, d1, z=0.0, doors=2, leaf=0.95, head=2.4, top=top, recess=0.2, glass=GLASS,
-                frame=DARK, wall=CREAM, canopy=dict(out=1.2, z=3.1, u=(5.6, 8.4), mat=DARK))
+    ak.entrance(K, w_ph, d0, d1, z=0.0, doors=2, leaf=0.95, head=2.4, top=top, recess=0.2, glass=DARK,
+                frame=DARK, wall=CREAM)
 
 
 def north_wing_east(K, w):

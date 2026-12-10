@@ -5,9 +5,9 @@
     -114.1314034
   ],
   "height_m": 18.7,
-  "triangles": 2127,
-  "bytes": 48216,
-  "bytes_with_texture": 157820,
+  "triangles": 2117,
+  "bytes": 47720,
+  "bytes_with_texture": 157324,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "ENA_md.glb",
-      "triangles": 1163,
-      "bytes": 31696,
-      "bytes_with_texture": 138660,
+      "triangles": 1153,
+      "bytes": 31188,
+      "bytes_with_texture": 138152,
       "draw_calls": 7,
       "materials": [
         "cf_aggregate",
@@ -39,8 +39,8 @@
     "lo": {
       "file": "ENA_lo.glb",
       "triangles": 325,
-      "bytes": 11672,
-      "bytes_with_texture": 58762,
+      "bytes": 11648,
+      "bytes_with_texture": 58738,
       "draw_calls": 3,
       "materials": [
         "cf_aggregate",
