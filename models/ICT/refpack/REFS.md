@@ -85,15 +85,19 @@ Floors F01-F07, P1 (penthouse) and B1 (S end only, below z 0, not modelled).
 ## Entrances (ak.entrance)
 
 OSM entrance nodes within 30 m of the footprint (`data/osm_paths.json`; local x, y from the model origin).
-No eye-level photo of any door was in the refs, so all looks are [inferred] from the OSM tags and the
-facade; positions are [seen] in OSM. Cameras `ent_<face>`; before/after `renders/cmp_ent_W_after_before.jpg`
-(after | before).
+Positions are [seen] in OSM. Looks from Street View Jul 2026 (view-only, `refs/view_only/SHOTS.md`) and
+Commons. Cameras `ent_<face>`; before/after `renders/cmp_ent_{W,N}_after_before.jpg` (after | before).
+Street View checks (view-only, not committed): `renders/view_only/cmp_sv_W.jpg`, `cmp_sv_N.jpg`
+(render | photo, cameras `vo_sv_W`, `vo_sv_N`).
 
 | Door | OSM (x, y) | Model | Mark |
 |---|---|---|---|
-| W colonnade | -22.0, -8.0 (entrance=yes) | 2 leaves + sidelights + transom in the colonnade glazing plane, centred 1.6 m S of the node between columns | position [seen]; look [inferred] (SV 2026 W pano mentions an entrance, not in refs) |
-| N end | 12.9, 22.1 (double door, wheelchair=yes, level 0) | recessed pair in the silver panel wall at the step, opener post | position [seen]; look [inferred] |
-| E annex S face | 57.5, -13.0 (entrance=yes) | glazed pair, dark reveal, in the tan block | position [seen]; look [inferred] |
-| E annex N face | 57.4, -6.9 (entrance=yes) | same | position [seen]; look [inferred] |
+| W colonnade | -22.0, -8.0 (entrance=yes) | two double-door pairs 0.57 m apart, white frames, glazed upper leaf + solid lower panel, transom band, glazed panel between, flush, no canopy; pair centre about 2.4 m S of the node (columns block a centred pair) | look [seen sv 2026-07 sv_W_door, sv_W_zoom]; position [seen OSM], offset from node [inferred]; leaf widths [inferred] |
+| N end | 12.9, 22.1 (double door, wheelchair=yes, level 0) | bay 4 m wide cut 3 m deep under the cantilevered tower (soffit 4.6 m), grey panel returns, two flat dark single leaves at the back, light fixture, no steps | look [seen sv 2026-07 sv_N_door, sv_N_zoom, commons d157]; leaf width, soffit height [inferred]; commons d139 glazed door by a round column at the annex junction unresolved |
+| E annex S face | 57.5, -13.0 (entrance=yes) | glazed pair, dark reveal, in the tan stone-block wall | position [seen OSM]; look [inferred]; door not visible in sv_SE (S face shows only a vertical glass slit): unconfirmed |
+| E annex N face | 57.4, -6.9 (entrance=yes) | same | position [seen OSM]; look [inferred]; no photo |
+
+Annex wall is tan split-face stone block [seen sv_SE_a, sv_SE20], not dark. Tower faces (W, N, SE)
+match the SV photos in colour, spandrel/mullion rhythm and silver panel wall; no change needed there.
 
 Skipped: entrance=emergency nodes (-40.8, 10.8), (-42.8, 11.3), (-55.9, 22.1) on the W wing (not public).
