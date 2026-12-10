@@ -42,7 +42,10 @@ out even where a source has them (decision 4).
   - `ucalgary_peoplesoft/general/localizations`, `ucalgary_peoplesoft/general/semesterNames`.
   - `ca/ucalgary_peoplesoft/catalogPages/<pageId>/courses` and
     `ca/ucalgary_peoplesoft/catalogPages/<pageId>/<id>`: catalog pages.
-- **The `ca/...` catalog endpoints need `Origin: https://calendar.ucalgary.ca`.** Without it they
+  - `cm/ucalgary_peoplesoft/courses/search/%24filters?catalogId=SlDy09dTGXISRt4FXDci&skip=&limit=...`:
+    the course list. Without `columns` it returns every field. A `status` is `Active` filter in
+    the POST body narrows 37195 course versions to about 6100 active courses.
+- **The `ca/...` and `cm/...` catalog endpoints need `Origin: https://calendar.ucalgary.ca`.** Without it they
   return `401 {"error":"Unauthenticated"}`; with it, `200`. This is the header every visitor's
   browser sends, so it reads the same public data the site shows.
 - `ucalgary_peoplesoft/rooms` returns `401` and is not used by the public site. Not pursued:
@@ -50,6 +53,8 @@ out even where a source has them (decision 4).
 - Course page example: `https://calendar.ucalgary.ca/courses/1071641` (CPSC 231).
 - Use: enrich a class once another source gives its course code (title, description, kind of
   class). The term dates can trigger the per-term rebuild.
+- Fetched by `scripts/fetch_courses.py`: every field to `local/coursedog/courses.json`, the
+  student-facing fields (no editor names or emails) to `data/courses.json`.
 
 ## Keeping data current
 
