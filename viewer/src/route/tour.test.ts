@@ -41,7 +41,7 @@ const node = (id: string, x: number): NavNode => ({ id, floorId: "F1", point: [x
 /** Points on a line at x; a route between two is the straight walk. */
 const line = (xs: number[]) => (i: number, j: number): Found => {
   const m = Math.abs(xs[i] - xs[j]);
-  return { meters: m, outside: 0, stairs: 0, seconds: 0, cost: m, nodes: [node(`p${i}`, xs[i]), node(`p${j}`, xs[j])] };
+  return { meters: m, outside: 0, stairs: 0, seconds: 0, locked: [], cost: m, nodes: [node(`p${i}`, xs[i]), node(`p${j}`, xs[j])] };
 };
 
 test("trip: the shortest order, the listed order, and back to the start; legs joined without doubling a stop", () => {

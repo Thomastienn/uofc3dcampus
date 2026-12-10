@@ -1,0 +1,5 @@
+{
+ "source": "University of Calgary Campus Security, UofC Building Hours (updated April 2026), https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
+ "note": "secured: buildings listed as Secured 24Hrs (CC is the list's CCC, Child Care Centre; RC has event exceptions): every way in needs a card",
+ "secured": ["CC", "OVC", "RC"]
+}

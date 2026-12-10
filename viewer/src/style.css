@@ -54,8 +54,14 @@ canvas {
   box-shadow: var(--shadow-high);
 }
 /* where a route changes floor (route/route.ts): a readout, not a button */
-.tag.route-climb {
+.tag.route-climb,
+.tag.route-locked {
   pointer-events: none;
+}
+/* a door on the route that needs a card */
+.tag.route-locked {
+  background: var(--color-warning);
+  color: var(--color-on-warning);
 }
 .tag .name {
   display: none;

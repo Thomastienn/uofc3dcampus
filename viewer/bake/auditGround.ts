@@ -155,7 +155,7 @@ const inside = [...insideCount].map(([code, n]) => ({ code, outdoorNodes: n }));
 
 // ---- d. outdoor walkways through models ----
 type Way = { id: number; nodes: number[]; tags?: Record<string, string> } & Record<string, unknown>;
-const osmPaths: { ways: Way[]; entrances: [number, number][] } = read("data/osm_paths.json");
+const osmPaths: { ways: Way[]; entrances: { at: [number, number] }[] } = read("data/osm_paths.json");
 const fileTags = new Map<number, Record<string, string>>(
   TAGS ? (JSON.parse(readFileSync(TAGS, "utf8")).elements as { id: number; tags: Record<string, string> }[]).map((e) => [e.id, e.tags]) : []);
 const tagged = !!TAGS || osmPaths.ways.some((w) => Object.keys(w).some((k) => !["id", "highway", "nodes", "ring"].includes(k)));
@@ -169,7 +169,7 @@ for (const e of campus.edges) {
   if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { from: e.from, to: e.to, a: a.point, b: b.point, ya: a.y, yb: b.y });
 }
 const doors = [...[...graphs.values()].flatMap((g) => g.nodes.filter((n) => n.kind === "exit").map((n) => n.point)),
-  ...osmPaths.entrances.map((p) => latLonToWorld(...p))];
+  ...osmPaths.entrances.map((e) => latLonToWorld(...e.at))];
 const hits = pathHits(tris, owner, [...walks.values()], T.y).map((h) => {
   const ws = [...waysOf(h.from)].filter((w) => waysOf(h.to).has(w)), cls = tagged ? edgeClass(ws.map((w) => wayTags.get(w)!)) : "unclassified";
   const door = doors.some((p) => Math.hypot(p[0] - h.at[0], p[1] - h.at[1]) < DOOR);

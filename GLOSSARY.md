@@ -59,6 +59,10 @@ _Avoid_: Connector, skywalk
 Where a building's ground-floor corridors meet the outdoor walkways.
 _Avoid_: Door (doors are between rooms and corridors)
 
+**Locked door**:
+A door or exit known to need a card or key. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
+_Avoid_: Blocked, restricted, private
+
 ## Viewing
 
 **Camera mode**:

@@ -99,6 +99,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
       return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
+    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)));
     // several stops: each one's number in the visiting order
     const stops = ui.get().route?.stops ?? [];
     if (stops.length > 1) marks.tags.push(...stops.map((_, k) => tag("route-stop", `${k + 1}`, w.path[reached[k]])));
@@ -194,11 +195,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     ways.forEach((x, k) => ((x.line.material = k === i ? routeMat : otherMat), (x.line.renderOrder = k === i ? 10 : 9), x.chip?.element.classList.toggle("picked", k === i)));
     hooks.endWalk();
     hooks.startWalk(w.path, w.o.meters);
-    const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o;
+    const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, locked = w.o.locked.length;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
-    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs }]));
-    ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, alts,
+    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length }]));
+    ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, locked, alts,
       via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);

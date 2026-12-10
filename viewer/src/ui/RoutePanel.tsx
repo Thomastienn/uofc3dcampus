@@ -15,7 +15,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, Lock, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
@@ -39,8 +39,8 @@ const PRESET_HINT: Record<string, string> = {
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
-const facts = (outside: number, stairs: number) =>
-  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
+const facts = (outside: number, stairs: number, locked = 0) =>
+  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed"].filter(Boolean).join(" · ");
 
 export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boolean; onAddStop: () => void }) {
   const r = s.route!;
@@ -63,6 +63,12 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
             <VStack gap={0.5}>
               <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace, r.seconds)} min walk · ${Math.round(r.meters)} m`}</Text>
               {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
+              {!!r.locked && (
+                <HStack gap={1} vAlign="center">
+                  <Lock size={16} color="var(--color-icon-warning)" aria-hidden />
+                  <Text>{`Card access needed at ${plural(r.locked, "door")}`}</Text>
+                </HStack>
+              )}
             </VStack>
           </StackItem>
           {!narrow && (
@@ -98,7 +104,7 @@ function Alternatives({ s }: { s: UIState }) {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Your options"
             : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : Route;
-          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs)].filter(Boolean).join(" · ")}
+          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked)].filter(Boolean).join(" · ")}
             startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>

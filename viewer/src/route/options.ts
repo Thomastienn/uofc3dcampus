@@ -5,7 +5,7 @@ import type { Prefs } from "./nav.ts";
 import { ALTERNATIVES, harder } from "./prefs.ts";
 
 /** A found route as navigator() returns it. */
-export interface Found { meters: number; outside: number; stairs: number; seconds: number; cost: number; nodes: NavNode[] }
+export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; cost: number; nodes: NavNode[] }
 /** One way offered: "best" is on the user's Prefs. */
 export interface RouteOption extends Found { kind: "best" | "warm" | "easy" | "other" }
 /** A route on prefs; detour: node ids whose edges cost more (nav.ts DETOUR). */

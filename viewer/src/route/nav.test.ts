@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { merge, navigator, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
+import { LOCKED, merge, navigator, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -193,4 +193,22 @@ test("avoided nodes price the edges between them up, so the route goes around; s
   assert.deepEqual(ids(["A", "B"]), ["A", "C", "D"]);
   assert.deepEqual(ids(["B"]), ["A", "B", "D"]); // one node is no edge: nothing avoided
   assert.deepEqual(ids(["B", "E"], "E"), ["A", "B", "E"]);
+});
+
+test("a locked door is walked round, and still taken when the destination is behind it", () => {
+  const c = (id: string, x: number) => node(id, "F1", x, "corridor");
+  const nav: NavGraph = {
+    nodes: [c("A", 0), c("B", 10), c("C", 20), { ...c("X", 5), kind: "exit" as const }, node("R")],
+    edges: [edge("A", "X", 1, { locked: true }), edge("X", "C", 1), edge("A", "B", 50), edge("B", "C", 50), edge("X", "R", 1)],
+  };
+  const go = navigator(nav);
+  const round = go(at("A"), at("C"), best)!;
+  assert.deepEqual(round.nodes.map((n) => n.id), ["A", "B", "C"]);
+  assert.deepEqual(round.locked, []);
+  const through = go(at("A"), at("R"), best)!; // 1 m through the door beats 101 m round it only in metres
+  assert.deepEqual(through.nodes.map((n) => n.id), ["A", "B", "C", "X", "R"]);
+  nav.edges[1].locked = true; // no way round: the locked door is taken and named
+  const behind = navigator(nav)(at("A"), at("R"), best)!;
+  assert.deepEqual(behind.locked.map((n) => n.id), ["X"]);
+  assert.ok(behind.cost >= LOCKED);
 });

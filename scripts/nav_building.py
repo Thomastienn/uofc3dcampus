@@ -223,11 +223,11 @@ def build_floor(g, floor, xf, ground=False, doors=()):
         area = free[nid].buffer(OPEN + 0.02)
         shapely.prepare(area)
         node = g.nodes[g.ids[nid]]
-        doors = [tuple(g.nodes[g.ids[e["to"]]]["point"]) for e in es]
-        spot = lookout(area, tuple(node["point"]), doors)
+        ways = [tuple(g.nodes[g.ids[e["to"]]]["point"]) for e in es]  # not `doors`: those are the OSM entrances, used below
+        spot = lookout(area, tuple(node["point"]), ways)
         node["point"] = [round(spot[0], 2), round(spot[1], 2)]
         kind = "space" if node["kind"] == "space" else "corridor"  # bends in a room are priced as the room
-        for e, q in zip(es, doors):
+        for e, q in zip(es, ways):
             way = bends(area, spot, q) or []
             if way:
                 g.edges.remove(e)

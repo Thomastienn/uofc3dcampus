@@ -11,6 +11,7 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 - This is a personal, non-commercial project: licensing restrictions do not block work. Credit authors and sources where it fits.
 - Unlicensed sources may be used as reference. Local copies are fine so later agents can reuse them, but keep them gitignored and never commit them.
+- Keep every bit of data a source gives (all tags and fields, not only the ones needed today). Where no source says, make the best guess from the sources combined, and keep the guess apart from the facts.
 - Code is the source of truth. Docs and comments may be stale; verify against the code.
 
 ## Models

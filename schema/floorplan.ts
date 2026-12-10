@@ -335,6 +335,7 @@ export interface NavEdge {
   rise?: number;
   /** Walks through a room (room-to-room door or opening), not along a corridor. */
   room?: true;
+  locked?: true; // through a door that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
   /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. */
   toBuildingId?: string;
 }

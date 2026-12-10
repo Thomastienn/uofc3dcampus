@@ -37,13 +37,16 @@ export const NEVER_ROOMS = 100;
 /** Metres added to each edge of a stretch the user said is blocked or unsafe, flat so short edges cost as much as long ones;
  *  not Infinity, so when it is the only way there is still a route. */
 export const AVOID = 10_000;
+/** Metres added to an edge through a door that needs a card or key (NavEdge.locked): such a way is taken only when there is
+ *  no other, as when the destination is behind the door. */
+export const LOCKED = AVOID;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
 export const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, p: Prefs): number {
   const x = (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
-  return x === Infinity ? Infinity : b * x; // a 0 m edge times Infinity would be NaN
+  return x === Infinity ? Infinity : b * x + (e.locked ? LOCKED : 0); // a 0 m edge times Infinity would be NaN
 }
 
 /** Route finder over one NavGraph. Landmarks are built once, on the first query, on the cheapest pricing: Prefs only raise
@@ -51,7 +54,7 @@ function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, p: Prefs):
  *  Prefs get their own set, built on first use with outdoor at OUTSIDE_MIN, so the usual set keeps its tighter bounds.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey),
- *  the `seconds` spent climbing and on elevators, and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs. */
+ *  the `seconds` spent climbing and on elevators, the `locked` doors passed (card or key needed; each at its door or exit node), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs. */
 export function navigator(nav: NavGraph) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
   const ends = nav.edges.map((e) => [idx.get(e.from)!, idx.get(e.to)!]);
@@ -89,7 +92,7 @@ export function navigator(nav: NavGraph) {
     return best;
   };
   /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact). */
-  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; cost: number; nodes: NavNode[] } | null => {
+  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
     const { g: pg, lm } = priced(prefs);
@@ -111,13 +114,15 @@ export function navigator(nav: NavGraph) {
     const r = route({ ...pg, w }, lm, s, t);
     if (!r) return null;
     let meters = 0, outside = 0, stairs = 0, seconds = 0;
+    const locked: NavNode[] = [];
     for (const [k, i] of r.edges.entries()) {
       meters += nav.edges[i].meters;
       seconds += climb(nav.edges[i], lift[i], r.path[k + 1] === ends[i][1]);
       if (outdoor[i]) outside += nav.edges[i].meters;
       if (nav.edges[i].kind === "stair") stairs++;
+      if (nav.edges[i].locked) locked.push(nav.nodes[[r.path[k], r.path[k + 1]].find((v) => nav.nodes[v].kind === "exit" || nav.nodes[v].kind === "door") ?? r.path[k + 1]]);
     }
-    return { meters, outside, stairs, seconds, cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]) };
+    return { meters, outside, stairs, seconds, locked, cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]) };
   };
 }
 

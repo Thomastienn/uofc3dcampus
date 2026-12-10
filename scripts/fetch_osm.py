@@ -83,19 +83,21 @@ def main():
 # walkable OSM ways; highway=corridor is indoor, the floorplans cover that
 WALKWAYS = '["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|corridor|raceway|bus_guideway)$"]["foot"!="no"]["access"!~"^(no|private)$"]'
 PATH_RADIUS = 700  # m around each building: wide enough to join main campus, Foothills and the west sites
-NOTE = "ring, entrances: [lat, lon]; deck: bridge surface m a.s.l. (osm_decks.py, NRCan HRDEM LiDAR, OGL-Canada)"
-WAY_TAGS = ("indoor", "tunnel", "bridge", "layer")  # kept for build_graph: indoor ways stay off the walkways, bridges get a deck
+NOTE = "ring, at: [lat, lon]; entrances: every entrance=* node with all its OSM tags (access, locked, level, wheelchair...); deck: bridge surface m a.s.l. (osm_decks.py, NRCan HRDEM LiDAR, OGL-Canada)"
+# kept for build_graph: indoor ways stay off the walkways, bridges get a deck; the rest says who may walk a way, on which floor
+WAY_TAGS = ("indoor", "tunnel", "bridge", "layer", "level", "access", "foot", "wheelchair", "covered", "incline", "name")
 
 
 def paths():
-    """OSM walkways within PATH_RADIUS of a footprint (node ids are shared at junctions), and the way-in entrances."""
+    """OSM walkways within PATH_RADIUS of a footprint (node ids are shared at junctions), and every entrance with its
+    tags: build_graph.py picks the ways in and which of them are locked (nav_access.py)."""
     rings = [d["ring"] for d in json.loads((ROOT / "data" / "osm.json").read_text())["buildings"].values()]
     at = [f"(around:{PATH_RADIUS},{sum(p[0] for p in r) / len(r):.6f},{sum(p[1] for p in r) / len(r):.6f});" for r in rings]
-    near = "".join(f"way{WALKWAYS}{a}" + f'node["entrance"]["entrance"!~"^(emergency|exit|service)$"]{a}' for a in at)
+    near = "".join(f"way{WALKWAYS}{a}" + f'node["entrance"]{a}' for a in at)
     elements = overpass(f"[out:json][timeout:120];({near});out geom;")
     ways = [{"id": e["id"], "highway": e["tags"]["highway"], **{k: e["tags"][k] for k in WAY_TAGS if k in e["tags"]},
              "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]]} for e in elements if e["type"] == "way"]
-    doors = [[e["lat"], e["lon"]] for e in elements if e["type"] == "node"]
+    doors = [{"at": [e["lat"], e["lon"]], "tags": e["tags"]} for e in elements if e["type"] == "node"]
     import osm_decks  # needs rasterio, so only here
     osm_decks.deck(ways)
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": NOTE, "ways": ways, "entrances": doors}
