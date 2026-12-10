@@ -55,7 +55,15 @@ LOWBLK = [(-4.7, 14.6), (-0.9, 14.6), (-0.9, 32.8), (-6.5, 32.7), (-6.5, 27.2), 
 # Podium edges by midpoint: what stands there [seen SV S/SE 2024-26, ref1].
 LOBBY = [(-5.2, -33.4), (-14.8, -35.3)]                  # lobby front: storefront under a grey fascia
 SW_GLASS = [(-20.0, -41.1), (-23.4, -48.8), (-26.0, -49.1)]   # SW wing E face + entrance corner: glazed
-E_DOOR = (16.9, -31.0)                                    # E wing S face: level-0 glazed entrance near x 20.5
+E_DOOR = (16.85, -31.0)                                   # E wing S face wall (7.3 m), midpoint
+# Entrances, OSM nodes on the podium footprint; positions along the walls [inferred] (nodes sit on wall vertices):
+#   (20.5, -31.0) door=double wheelchair=yes level 0 -> E wing S face; (-22.9, -47.6) door=double wheelchair=yes
+#   level 1 -> the SW wing entrance corner; (0.2, 11.5) hinged and (0.3, 35.5) -> the N tab W face; (27.0, -18.0)
+#   hinged wheelchair=limited -> E wing E end. The S lobby front has no node: its door bay is [inferred] from
+#   "main entrance" in REFS.md and the glazed front [seen ref1].
+LOBBY_DOOR = (5.5, 9.7)                                   # wall 31 (15.2 m), 4 leaves
+# (wall midpoint, u0, u1, leaf) single glazed doors on brick walls
+SINGLES = [((0.15, 13.05), 1.0, 2.8, 0.95), ((0.2, 37.35), 1.6, 3.4, 0.95), ((26.75, -17.25), 0.3, 1.4, 0.9)]
 
 
 def near(w, pts, tol=1.0):
@@ -105,11 +113,34 @@ def tower(K, ring, rng):
     ak.parapet(K, ring, ROOF, CAP, CREAM, CREAM, ROOFG)
 
 
+def holed(K, w, u0, u1, zf, zt):
+    """Brick podium wall PLINTH..POD_TOP with the entrance hole u0..u1 x zf..zt left empty."""
+    for a, b, z0, z1 in ((0, u0, PLINTH, POD_TOP), (u1, w.L, PLINTH, POD_TOP), (u0, u1, PLINTH, zf), (u0, u1, zt, POD_TOP)):
+        if b - a > 0.01 and z1 - z0 > 0.01:
+            w.quad(K, "lo", BRICK, a, b, z0, z1)
+
+
+def glazed_front(K, w, u0, u1, doors, leaf=0.95):
+    """Lobby-style storefront 0..3.4 with the door hole u0..u1 left to ak.entrance; brick below, grey fascia above."""
+    w.quad(K, "lo", BRICK, 0, w.L, PLINTH, 0)
+    for a, b in ((0, u0), (u1, w.L)):
+        ak.curtain(K, w, 0, 3.4, GLASS, FRAME, a, b, mullion=1.6, transoms=[2.6])
+    w.quad(K, "lo", CONC, 0, w.L, 3.4, POD_TOP)
+    ak.entrance(K, w, u0, u1, doors=doors, leaf=leaf, head=2.6, top=3.4, recess=0.4, glass=GLASS, frame=FRAME,
+                wall=CONC, stone=CONC)
+
+
 def podium(K, pod, tw):
     skin = ak.offset_ring(tw, 0.6)
     for w in ak.walls(pod):
         mid = w.p(w.L / 2, 0, 0)
         if ak.inside(mid[:2], skin):                       # under/inside the tower's own walls
+            continue
+        if near(w, LOBBY[:1]):                             # S lobby front: the main entrance [door bay inferred]
+            glazed_front(K, w, *LOBBY_DOOR, doors=4)
+            continue
+        if near(w, [(-23.4, -48.8)], 0.5):                 # SW wing entrance corner, OSM node at its E end
+            glazed_front(K, w, 0.3, 2.2, doors=2, leaf=0.85)
             continue
         if near(w, LOBBY) or near(w, SW_GLASS):
             w.quad(K, "lo", BRICK, 0, w.L, PLINTH, 0)
@@ -117,10 +148,19 @@ def podium(K, pod, tw):
                        transoms=[2.6])
             w.quad(K, "lo", CONC, 0, w.L, 3.4, POD_TOP)    # grey fascia [seen]
             continue
-        if near(w, [E_DOOR], 2.0):                         # brick with the level-0 glazed entrance [seen SE]
-            u = 0.3                                        # wall starts at x 20.5 (OSM door node), runs W
-            ak.punched(K, w, PLINTH, POD_TOP, BRICK, [(u, u + 4.0, -0.7, 2.9)], GLASS)
-            ak.canopy(K, w, u - 0.5, u + 4.5, 3.3, 1.2, CONC, soffit=CONC)
+        if near(w, [E_DOOR], 0.5):                         # E wing S face: level-0 glazed pair at the OSM node (20.5, -31.0)
+            u0, u1 = 4.6, 7.0
+            holed(K, w, u0, u1, -0.7, 2.9)
+            ak.entrance(K, w, u0, u1, z=-0.7, doors=2, head=2.3, top=2.9, recess=0.3, glass=GLASS, frame=FRAME,
+                        wall=BRICK, stone=CONC, canopy=dict(out=1.2, z=3.3, thick=0.2, u=(u0 - 0.5, u1 + 0.5), mat=CONC),
+                        opener=(u1 - 2.5, 1.0))
+            continue
+        hit = next((d for d in SINGLES if near(w, [d[0]], 0.6)), None)
+        if hit:                                            # single glazed doors on brick walls [look inferred]
+            _, u0, u1, leaf = hit
+            holed(K, w, u0, u1, 0.0, 2.9)
+            ak.entrance(K, w, u0, u1, doors=1, leaf=leaf, head=2.3, top=2.9, recess=0.2, glass=GLASS, frame=FRAME,
+                        wall=BRICK, stone=CONC)
             continue
         if ak.inside(mid[:2], ak.offset_ring(tw, 1.5)):    # W foot of the tower: cream louvre boxes [seen SV W]
             w.quad(K, "lo", CREAM, 0, w.L, PLINTH, POD_TOP)
@@ -133,6 +173,21 @@ def podium(K, pod, tw):
     # stone pier at the SW wing's SE tip, between its glazed E face and the doors [seen ref1, SV S 2026]
     w = ak.Wall((-17.1, -34.6), (-22.9, -47.6))
     w.box(K, "hi", CONC, w.L - 1.2, w.L, -0.7, POD_TOP + 0.4, 0, 0.6, back=True)
+
+
+def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
+    """Eye-level camera `out` m in front of wall w, looking at u."""
+    return ((w.p(u + du, out, z), w.p(u, 0, tz), 24.0), (1024, 640))
+
+
+def ent_cams():
+    ws = ak.walls(mk.ring(O["osm_footprint"]))
+    g = lambda p, tol=0.5: next(w for w in ws if near(w, [p], tol))
+    lobby, sw, e = g(LOBBY[0]), g((-23.4, -48.8)), g(E_DOOR)
+    n1, n2, ee = g(SINGLES[0][0], 0.6), g(SINGLES[1][0], 0.6), g(SINGLES[2][0], 0.6)
+    return {"ent_lobby": eye(lobby, sum(LOBBY_DOOR) / 2, 12.0, 3.0), "ent_SW": eye(sw, 1.25, 9.0, 2.0),
+            "ent_E": eye(e, 5.8, 10.0, 3.0), "ent_N1": eye(n1, 1.9, 8.0, 2.0), "ent_N2": eye(n2, 2.5, 8.0, 2.0),
+            "ent_EE": eye(ee, 0.85, 7.0, 1.5)}
 
 
 def build():
@@ -156,7 +211,7 @@ def build():
 
 
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Science B",
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, {**CAMERAS, **ent_cams()}, render, views=VIEWS, name="Science B",
                   storeys=6, notes="z0 = S plaza lobby floor (HRDEM 1111.2 m asl); N grade +0.8, SE tip -6")
 
 
