@@ -66,7 +66,7 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
 ## Entrances (ak.entrance)
 
 Source: OSM entrance nodes (data/osm_paths.json) within ~30 m of the footprint; no eye-level photo is
-committed. Camera views: renders/ent_E, ent_E12, ent_W.
+committed. Camera views: renders/ent_E, ent_W; view-only renders/view_only/sv_e0. Before/after: renders/cmp_ent_E_before_after.jpg.
 
 | Where | OSM tags | Position | Look |
 |---|---|---|---|
