@@ -28,13 +28,13 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 - Use subagents to keep each agent's context under ~200k tokens. Closely related work can stay in the orchestrator; fan out independent tasks.
 - Keep RAM usage under 90% so the machine stays responsive.
 - If you must stop midway, save progress first so the work can resume.
+- Send long command output to a scratch file and search it, instead of printing it into the conversation.
+- Edit files with the edit tool, not with `sed -i` or scripted rewrites.
 
 ## Code size limits
 
 - **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`.
-- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap); `*.test.ts(x)` files do not count. `viewer/src/folders.test.ts` enforces it. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
-  - No catch-all or numbered folders (`utils`, `helpers`, `misc`, `common`, `shared`, `lib`, `core`, `other`, `parts`, `map2`, single letters).
-  - No folder with only 1-2 source files to shave the count; it must hold 3+ or fold back into its parent.
-  - No merging unrelated modules into one file, no barrel `index.ts` files, no nesting deeper than 3 levels under `src/`.
+- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum, nesting depth and no barrel files; read it for the details. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
+  - No merging unrelated modules into one file.
   - No moving files out of `src/` or renaming source files to `.test.ts` to dodge the count.
   - Never change the caps, the banned names or the test itself without asking me first. A split that needs an exception: stop and ask.

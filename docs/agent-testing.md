@@ -9,6 +9,14 @@ How an agent checks the app in a browser. Interactive checks: use Claude in Chro
 3. Interactive checks (Claude in Chrome): open `$URL/?dev&quality=verylow&...` in a new tab, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). Headless only, with `agent-browser`: `agent-browser --session $SESSION open "$URL/..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
 4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its `agent-browser` session. Close any tabs you opened with other tools yourself. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
 
+## Quality level
+
+Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=low`) so test runs use little GPU on the dev machine. The URL value is not saved, so the user's own setting stays as it was. Levels are in `viewer/src/quality.ts`.
+
+- `verylow` (default pick): the map alone. No textures, sky effects (time of day, night, seasons, clouds), surroundings, trees, parked or moving cars, buses, trains, birds, animals, street furniture, signals or indoor furniture, whatever their Settings switches say. Use for core features: search, routing, floors, location, UI.
+- `low`: every feature, at lower resolution, with fewer trees and parked cars. Use when the task touches something `verylow` hides.
+- Neither: the task is about how the map looks, or needs motion (wind, water, traffic): `low` and `verylow` hold still and redraw only on a change.
+
 ## Ready flag
 
 `<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read the page's console errors). Set in every mode.
@@ -24,7 +32,7 @@ How an agent checks the app in a browser. Interactive checks: use Claude in Chro
 | `#cam=x,z,dist,pitch,bearing` | Camera: ground target in world metres (x east, z south), distance m, pitch degrees above horizon (default 52), bearing compass degrees the camera faces (0 north). Applied after `b`/`place`, and live on `hashchange`. In `?dev` the hash follows the camera, so copy a view from the URL. |
 | `?off=shells,labels,trees` | Turns off any layer, label or model switch (`layers`, `labels`, `models` = the whole group) for this load, not saved. A wrong name logs the valid ones. |
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
-| `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: `viewer/CLAUDE.md`. |
+| `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: Quality level above. |
 | `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
 | `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also set the viewport to 390x844. |
 | `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
