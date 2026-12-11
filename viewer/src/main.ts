@@ -460,7 +460,15 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
-  avoidAhead: () => walker.current && route.avoidAhead(walker.current),
+  avoidAhead: async () => {
+    const w = walker.current, was = ui.get().walk;
+    if (!w || !was) return;
+    await route.avoidAhead(w);
+    const now = ui.get().walk;
+    if (!now) return;
+    if (was.live) ui.set({ walk: { ...now, live: true } }); // the new route starts where GPS had them: no wait for the next fix
+    if (was.view !== "map") cam.go(was.view); // a new route drops back to the map view
+  },
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),

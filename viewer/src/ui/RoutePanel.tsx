@@ -1,7 +1,9 @@
 // The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you) with the
 // add-stop icon beside it (App.tsx searches for the stop), other routes,
-// the stops of a route with several, then everything else folded into Route options.
-// Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
+// the stops of a route with several, then everything else folded into Route options. While walked (GPS or the player), "Avoid
+// the way ahead" shows under where you are.
+// Collapsible on desktop (header and summary only); on phones the sheet's peek does the same: down to the time and length, or to
+// the avoid button while GPS has you (the first [data-peek]).
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
@@ -52,7 +54,11 @@ const facts = (outside: number, stairs: number, locked = 0) =>
 export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boolean; onAddStop: () => void }) {
   const r = s.route!;
   const [folded, setFolded] = useState(false);
+  /** The player was opened. Kept here, as Preview goes away while the route is found again. */
+  const [opened, setOpened] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
+  /** GPS has the walker: where you are and the way round go up with the time, so a folded sheet shows them. */
+  const tracked = found && !!s.walk?.live && !s.walk.playing;
   const out = facts(r.outside ?? 0, 0);
   const full = r.stops.length >= MAX_STOPS, addSay = full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop";
   /** A pin with a plus beside the preview: enough for an action this plain, and no row of its own. */
@@ -70,7 +76,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
             ) : r.meters === undefined ? (
               <Text>{r.msg}</Text>
             ) : (
-              <HStack gap={2} vAlign="center" data-peek>
+              <HStack gap={2} vAlign="center" data-peek={tracked ? undefined : true}>
                 <Text size="xl" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
                 <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m`}</Text>
               </HStack>
@@ -82,6 +88,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
               icon={fold ? <ChevronDown size={18} /> : <ChevronUp size={18} />} onClick={() => setFolded(!fold)} />
           )}
         </HStack>
+        {tracked && <Underway s={s} w={s.walk!} live />}
         {found && <>
           {(out || !!r.stairs) && (
             <HStack gap={4} wrap="wrap">
@@ -95,7 +102,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         </>}
       </VStack>
       {!fold && <>
-        {found && s.walk ? <Preview s={s} w={s.walk} add={add} /> : add}
+        {found && s.walk ? <Preview s={s} w={s.walk} add={add} opened={opened} onOpen={() => setOpened(true)} /> : add}
         {found && <Alternatives s={s} />}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
         <Divider />
@@ -206,15 +213,33 @@ function Progress({ s, w, live }: { s: UIState; w: NonNullable<UIState["walk"]>;
   );
 }
 
+/** Where the walker is, and the way out when the route ahead is wrong, blocked or unsafe: a new route around the next stretch. */
+function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<UIState["walk"]>; live?: boolean; onAvoid?: () => void }) {
+  return (
+    <VStack gap={2} data-peek>
+      <Progress s={s} w={w} live={live} />
+      {s.route!.stuck && <Note icon={RouteOff} text="No way around: this still goes through what you avoided." />}
+      {w.walked < Math.round(w.meters) && (
+        <Button size={size} label="Avoid the way ahead" width="100%" icon={<RouteOff size={16} />} onClick={() => (onAvoid?.(), actions.avoidAhead())} />
+      )}
+    </VStack>
+  );
+}
+
 /** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
- *  the walker (`live`), where you are and the view show instead (so GPS navigation can use Follow and Walk), the preview below. */
-function Preview({ s, w, add }: { s: UIState; w: NonNullable<UIState["walk"]>; add: React.ReactNode }) {
-  const [opened, setOpened] = useState(false);
+ *  the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
+function Preview({ s, w, add, opened, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; add: React.ReactNode; opened: boolean; onOpen: () => void }) {
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   const player = w.playing || (!w.live && (opened || w.s !== 0));
-  const preview = <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />}
-    onClick={() => (setOpened(true), actions.setPlaying(true))} />;
-  if (!player && !w.live && w.view === "map") return <HStack gap={2} vAlign="center"><StackItem size="fill">{preview}</StackItem>{add}</HStack>;
+  const preview = (
+    <HStack gap={2} vAlign="center">
+      <StackItem size="fill">
+        <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />} onClick={() => (onOpen(), actions.setPlaying(true))} />
+      </StackItem>
+      {add}
+    </HStack>
+  );
+  if (!player && !w.live && w.view === "map") return preview;
   return (
     <VStack gap={2}>
       {player && (
@@ -229,10 +254,7 @@ function Preview({ s, w, add }: { s: UIState; w: NonNullable<UIState["walk"]>; a
           {add}
         </HStack>
       )}
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill"><Progress s={s} w={w} live={!player} /></StackItem>
-        {!player && add}
-      </HStack>
+      {(player || !w.live) && <Underway s={s} w={w} onAvoid={onOpen} />}
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
         <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />
@@ -244,8 +266,8 @@ function Preview({ s, w, add }: { s: UIState; w: NonNullable<UIState["walk"]>; a
   );
 }
 
-/** Everything a first route does not need, folded away: presets (with what the picked one does), pace, round trip, a way
- *  around what is just ahead, then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. */
+/** Everything a first route does not need, folded away: presets (with what the picked one does), pace, round trip,
+ *  then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. */
 function RouteOptions({ s }: { s: UIState }) {
   const r = s.route!;
   const [draft, setDraft] = useState(s.prefs);
@@ -286,13 +308,6 @@ function RouteOptions({ s }: { s: UIState }) {
         </VStack>
         {!r.busy && (
           <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
-        )}
-        {/* The route ahead is wrong, blocked or unsafe: a new route around the next stretch. */}
-        {!r.busy && r.meters !== undefined && s.walk && (
-          <VStack gap={1}>
-            <Button size={size} label="Avoid the way ahead" icon={<RouteOff size={16} />} onClick={actions.avoidAhead} />
-            <Text type="supporting" color="secondary">Blocked or closed? Finds a way around the next stretch.</Text>
-          </VStack>
         )}
         <Collapsible defaultIsOpen={preset === "custom"} trigger={<Text weight="semibold">Fine-tune</Text>}>
           <VStack gap={4} paddingBlock={2}>
