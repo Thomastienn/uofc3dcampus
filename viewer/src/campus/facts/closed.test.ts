@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closedOnWay, eta, stateAt, warnings } from "./closed.ts";
+import { closedOnWay, eta, hoursNotes, leaveSay, shutSay, stateAt, throughSay, warnings, warningSay, type HoursWarning } from "./closed.ts";
 import type { HoursRow } from "./hours.ts";
 
 const row = (regular: string, weekend: string, door: string | null = null): HoursRow => ({ place: "X", door, regular, weekend });
@@ -44,4 +44,27 @@ test("warnings: closed on arrival, only in time at a fast pace, closing soon; ea
   assert.deepEqual(warnings(ad, rows, at("14T18:51"), "normal"), [{ b: "AD", kind: "hurry", at: at("14T19:01"), change: at("14T19:00") }]);
   assert.deepEqual(warnings([...ad, ...ad], rows, at("14T18:55"), "normal"), [{ b: "AD", kind: "closed", at: at("14T19:05"), change: at("15T06:00") }]);
   assert.deepEqual(warnings([{ b: "ZZ", meters: 1, seconds: 0 }], rows, at("14T23:00"), "normal"), [], "unknown hours: nothing said");
+});
+
+test("warnings, gone-round buildings and the leave time in words, in campus time", () => {
+  assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T19:05"), change: at("15T06:00") }), "AD closed when you get there (19:05), opens Tue 06:00");
+  assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T05:30"), change: at("14T06:00") }), "AD closed when you get there (05:30), opens 06:00");
+  assert.equal(warningSay({ b: "CC", kind: "closed", at: at("14T12:00"), change: null }), "CC closed when you get there (12:00)");
+  assert.equal(warningSay({ b: "AD", kind: "hurry", at: at("14T19:01"), change: at("14T19:00") }), "AD closes 19:00: in time only at a fast pace");
+  assert.equal(warningSay({ b: "AD", kind: "closing", at: at("14T18:50"), change: at("14T19:00") }), "AD closes 19:00, you get there 18:50");
+  assert.equal(shutSay(["AD"]), "Goes round AD (closed)");
+  assert.equal(shutSay(["AD", "SS", "MS"]), "Goes round AD, SS and MS (closed)");
+  assert.equal(shutSay(["AD", "SS", "MS", "ST", "ES"]), "Goes round AD, SS, MS and 2 more (closed)");
+  const closed = (b: string): HoursWarning => ({ b, kind: "closed", at: at("14T22:30"), change: null });
+  assert.deepEqual(hoursNotes([closed("MSC"), closed("ENF"), { b: "ENG", kind: "closing", at: at("14T21:50"), change: at("14T22:00") }, closed("EEEL")], ["SA"], "EEEL"), [
+    { text: "Goes through MSC and ENF, closed then: card needed", closed: true },
+    { text: "ENG closes 22:00, you get there 21:50", closed: false },
+    { text: "EEEL closed when you get there (22:30)", closed: true },
+    { text: "Goes round SA (closed)", closed: true, quiet: true },
+  ]);
+  assert.deepEqual(hoursNotes([], [], "AD"), [], "nothing to say: no lines");
+  assert.equal(throughSay(["MH", "ES"]), "Through MH and ES (closed)");
+  assert.equal(leaveSay(null, at("14T12:00")), "Leave now");
+  assert.equal(leaveSay(at("14T18:30"), at("14T12:00")), "Leave 18:30");
+  assert.equal(leaveSay(at("18T08:00"), at("14T12:00")), "Leave Fri 08:00");
 });
