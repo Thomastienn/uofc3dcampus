@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pre-commit checks. Enable once per clone: git config core.hooksPath .githooks
+# Checks the working tree, not the staged snapshot: unstaged edits are tested too.
+set -e
+ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
+cd "$ROOT"
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if printf '%s\n' "$STAGED" | grep -q '^viewer/'; then
+  # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps
+  [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
+  (cd viewer && npm run --silent verify)
+fi
+
+# Full pytest suite takes ~20 s, so run only tests/test_<name>.py and tests that import a staged module.
+# shortcut: misses tests that reach a module only through another module, run `pytest tests` for big changes.
+PY=$(printf '%s\n' "$STAGED" | grep -E '^(scripts|tests|models)/.*\.py$' || true)
+if [ -n "$PY" ]; then
+  TESTS=""
+  for f in $PY; do
+    m=$(basename "$f" .py)
+    case "$f" in tests/test_*) [ -f "$f" ] && TESTS="$TESTS $f";; esac
+    [ -f "tests/test_$m.py" ] && TESTS="$TESTS tests/test_$m.py"
+    TESTS="$TESTS $(grep -lE "^(import|from) $m( |$)" tests/test_*.py || true)"
+  done
+  TESTS=$(printf '%s\n' $TESTS | sort -u)
+  if [ -n "$TESTS" ]; then python3 -m pytest -q $TESTS; fi
+fi
