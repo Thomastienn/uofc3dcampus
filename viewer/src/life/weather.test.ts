@@ -20,13 +20,24 @@ test("parse: feels, falling, last 24 h of snow and the latest depth; keeps the w
   assert.ok(w.feels < -7 && w.feels > -10);
   assert.equal(w.falling, null);
   assert.ok(Math.abs(w.snow24 - 1.47) < 1e-9);
-  assert.equal(w.depth, 0); // 1 cm the hours before, melted by now
+  assert.ok(w.depth! >= 0.0147 && w.depth! < 0.035); // the model says 0 by now, but nothing above 0 °C melted the night's snow
   assert.equal(w.cloud, 1);
   assert.equal(w.icy, true); // the 1.47 cm
   assert.equal(w.lasting, 1794981600e3); // Nov 18: 5 cm, then 4 for days; Oct 23's 2 cm melted the next day
   assert.equal(w.raw, fixture);
   assert.equal(parse({}), null);
   assert.equal(parse({ current: { temperature_2m: "x", wind_speed_10m: 3 } }), null);
+});
+
+test("parse: snow on the ground stays in frost, melts with the warmth, and is null when the model gives none", () => {
+  const h = fixture.hourly, now = fixture.current.time;
+  const at = (temp: number, last: number | null = 0) => parse({ ...fixture, hourly: { ...h, snowfall: h.time.map(() => 0),
+    temperature_2m: h.time.map(() => temp), snow_depth: h.time.map((t: number) => (last === null ? null : t <= now - 12 * 3600 ? 0.03 : last)) } })!.depth;
+  assert.equal(at(-5), 0.03); // the model dropped it to 0 twelve hours ago
+  assert.ok(Math.abs(at(1)! - 0.01) < 0.002); // 12 h at +1 °C: 2 cm gone
+  assert.equal(at(5), 0); // 12 h at +5 °C: all gone
+  assert.equal(at(5, 0.08), 0.08); // never under the model's own depth
+  assert.equal(at(-5, null), null);
 });
 
 test("parse: snow or rain coming down now", () => {

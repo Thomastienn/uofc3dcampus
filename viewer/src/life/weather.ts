@@ -13,7 +13,7 @@ export interface Weather {
   temp: number; feels: number; wind: number;
   /** What is coming down now, if anything. */
   falling: "snow" | "rain" | null;
-  /** Snow fallen in the last 24 h, cm; snow on the ground, m (null: the model gave none). */
+  /** Snow fallen in the last 24 h, cm; snow on the ground, m, as `parse` carries it (null: the model gave none). */
   snow24: number; depth: number | null;
   /** Sky covered by cloud, 0..1. */
   cloud: number;
@@ -44,13 +44,17 @@ export function parse(json: unknown): Weather | null {
       snow24 += n(h.snowfall?.[i]);
       thaw ||= n(h.temperature_2m?.[i]) > 0 && (n(d) > 0 || n(h.rain?.[i]) > 0);
     }
-    if (typeof d === "number") depth = d; // the latest hour up to now
+    // The model drops a thin cover to 0 within hours even in frost. So carry it: snowfall adds, only hours above 0 °C melt it
+    if (typeof d === "number") depth = Math.max(d, (depth ?? 0) + n(h.snowfall?.[i]) / 100 - MELT * Math.max(0, n(h.temperature_2m?.[i])));
   });
   const falling = n(c.snowfall) > 0 ? "snow" : n(c.rain) + n(c.showers) > 0 ? "rain" : null;
   const icy = snow24 >= 1 || FREEZING_RAIN.includes(c.weather_code) || (thaw && c.temperature_2m <= 0);
   return { raw, temp: c.temperature_2m, wind: c.wind_speed_10m, feels: windChill(c.temperature_2m, c.wind_speed_10m),
     falling, snow24, depth, cloud: Math.min(1, n(c.cloud_cover) / 100), icy, lasting: lasting(raw.daily, now) };
 }
+
+/** Snow depth lost per hour and °C above 0, m: 4 cm per degree-day. A round middle value; 3 to 10 score the same against the airport. */
+const MELT = 0.04 / 24;
 
 /** WMO weather codes for freezing drizzle and freezing rain. */
 const FREEZING_RAIN = [56, 57, 66, 67];
@@ -84,7 +88,7 @@ const API = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
   latitude: String(LAT), longitude: String(LON), past_hours: "24", forecast_hours: "6", past_days: "92", forecast_days: "1",
   timeformat: "unixtime", timezone: "America/Edmonton",
   // Canada's GEM, not the default (GFS here): against the airport's snow on the ground, Nov 2025 to Dec 2026, GEM saw snow
-  // on 125 of 134 snowy days, GFS on 71, with as few false days
+  // on 125 of 134 snowy days (8 false), GFS on 71 (4 false)
   models: "gem_seamless",
   current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day",
   hourly: "snowfall,snow_depth,precipitation_probability,temperature_2m,rain",
