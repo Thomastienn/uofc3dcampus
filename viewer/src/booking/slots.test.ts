@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, calgaryNow, dayLabel, freeLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
+import { addDays, calgaryNow, dayLabel, freeDays, freeLabel, lengthLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
 
 const slot = (eid: number, h: number, free = true, d = "2026-12-14"): Slot =>
   ({ eid, start: `${d} ${String(h).padStart(2, "0")}:00:00`, end: `${d} ${String(h + 1).padStart(2, "0")}:00:00`, free });
@@ -40,6 +40,12 @@ test("nextFree: 2 h only when the same item's next hour is free", () => {
   assert.equal(nextFree(slots, slots[0], now, [{ eid: 1, start: slots[1].start, end: slots[1].end }]), undefined);
 });
 
+test("lengthLabel: one or two slots, on hours or half hours", () => {
+  const half = { ...slot(1, 10), end: "2026-12-14 10:30:00" };
+  assert.deepEqual([lengthLabel(slot(1, 10), 1), lengthLabel(slot(1, 10), 2)], ["1 h", "2 h"]);
+  assert.deepEqual([lengthLabel(half, 1), lengthLabel(half, 2)], ["30 min", "1 h"]);
+});
+
 test("soonestFree and freeLabel: the item's first free hour not yet begun, today or later in the week", () => {
   const now = "2026-12-14 10:20:00";
   const slots = [slot(1, 15, true, "2026-12-16"), slot(1, 10), slot(1, 12, false), slot(2, 11), slot(1, 13)];
@@ -48,6 +54,13 @@ test("soonestFree and freeLabel: the item's first free hour not yet begun, today
   const mine = [{ eid: 1, start: "2026-12-14 13:00:00", end: "2026-12-14 14:00:00" }];
   assert.equal(freeLabel(soonestFree(slots, 1, now, mine), now), "Next free Wed, Dec 16 15:00");
   assert.equal(freeLabel(soonestFree(slots, 3, now), now), "No free hour this week");
+});
+
+test("freeDays: free hours in a row joined, split by a taken one and by day", () => {
+  const now = "2026-12-14 10:20:00";
+  const slots = [slot(1, 9, true, "2026-12-16"), slot(1, 10), slot(1, 12), slot(1, 11), slot(1, 13, false), slot(2, 13), slot(1, 14), slot(1, 11, false, "2026-12-15")];
+  assert.deepEqual(freeDays(slots, 1, now), [["2026-12-14", ["11:00–13:00", "14:00–15:00"]], ["2026-12-16", ["09:00–10:00"]]]);
+  assert.deepEqual(freeDays(slots, 3, now), []);
 });
 
 test("roomState for the rest of today: any later hour free, all taken, or none left", () => {

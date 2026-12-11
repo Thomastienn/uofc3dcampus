@@ -185,7 +185,7 @@ Depth comes from Astryx's layered shadows; surfaces have no borders against the 
 
 ### Shadow Vocabulary
 - **Medium** (`--shadow-med`): every persistent floating surface.
-- **Low** (`--shadow-low`): the floor-render and error status card.
+- **Low** (`--shadow-low`): the floor-render and error status card; a free start hour in the Book section, so it reads as a button.
 - **High** (`--shadow-high`): a hovered building tag and the picked room pin. Building and POI tags rest on medium; room tags are flat.
 
 ### Named Rules
