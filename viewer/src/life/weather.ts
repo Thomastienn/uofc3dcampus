@@ -13,8 +13,7 @@ export interface Weather {
   temp: number; feels: number; wind: number;
   /** What is coming down now, if anything. */
   falling: "snow" | "rain" | null;
-  /** Snow fallen in the last 24 h, cm; snow on the ground, m: the model's, or the snow fallen since the last hour above 0 °C
-   *  if more (null: neither given). */
+  /** Snow fallen in the last 24 h, cm; snow on the ground, m (null: the model gave none). */
   snow24: number; depth: number | null;
   /** Sky covered by cloud, 0..1. */
   cloud: number;
@@ -37,19 +36,16 @@ export function parse(json: unknown): Weather | null {
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   if (!c || !Number.isFinite(c.temperature_2m) || !Number.isFinite(c.wind_speed_10m)) return null;
   const now = n(c.time), times = h.time ?? [];
-  let snow24 = 0, depth: number | null = null, thaw = false, fresh = 0;
+  let snow24 = 0, depth: number | null = null, thaw = false;
   times.forEach((t, i) => {
     if (t === null || t > now) return;
     const d = h.snow_depth?.[i];
-    fresh = n(h.temperature_2m?.[i]) > 0 ? 0 : fresh + n(h.snowfall?.[i]);
     if (t > now - 24 * 3600) {
       snow24 += n(h.snowfall?.[i]);
       thaw ||= n(h.temperature_2m?.[i]) > 0 && (n(d) > 0 || n(h.rain?.[i]) > 0);
     }
     if (typeof d === "number") depth = d; // the latest hour up to now
   });
-  // the model's depth (whole cm) drops thin new snow within hours even below 0 °C; snow fallen since it last thawed still lies
-  if (fresh > 0) depth = Math.max(depth ?? 0, fresh / 100);
   const falling = n(c.snowfall) > 0 ? "snow" : n(c.rain) + n(c.showers) > 0 ? "rain" : null;
   const icy = snow24 >= 1 || FREEZING_RAIN.includes(c.weather_code) || (thaw && c.temperature_2m <= 0);
   return { raw, temp: c.temperature_2m, wind: c.wind_speed_10m, feels: windChill(c.temperature_2m, c.wind_speed_10m),

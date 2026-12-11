@@ -20,9 +20,7 @@ test("parse: feels, falling, last 24 h of snow and the latest depth; keeps the w
   assert.ok(w.feels < -7 && w.feels > -10);
   assert.equal(w.falling, null);
   assert.ok(Math.abs(w.snow24 - 1.47) < 1e-9);
-  assert.ok(Math.abs(w.depth! - 0.0147) < 1e-9); // the model says 0, but all 1.47 cm fell below 0 °C and it stayed so
-  const thawed = { ...fixture.hourly, temperature_2m: fixture.hourly.temperature_2m.map(() => 2) };
-  assert.equal(parse({ ...fixture, hourly: thawed })!.depth, 0); // above 0 since it fell: the model's depth
+  assert.equal(w.depth, 0); // 1 cm the hours before, melted by now
   assert.equal(w.cloud, 1);
   assert.equal(w.icy, true); // the 1.47 cm
   assert.equal(w.lasting, 1794981600e3); // Nov 18: 5 cm, then 4 for days; Oct 23's 2 cm melted the next day
