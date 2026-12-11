@@ -88,12 +88,17 @@ export function outletAt(ss: Schedule[], at: Date): OpenState & { label: string 
 
 const hhmm = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 const weekday = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", weekday: "short" }).format(d);
-/** A state in a few words for a list row, at `at`: "Open until 19:00", "Closed · opens Mon 07:00", "Closed during Block Week";
- *  `building`: the hours are the building's, not the place's own ("Building open until 22:00"); null when unknown (nothing is said). */
-export function openSay(s: OpenState & { label?: string | null; building?: boolean }, at: Date): string | null {
+/** A state at `at` in two parts, what it is and until when: "Open" + "until 19:00", "Closed" + "opens Mon 07:00" (`when` "" when not known);
+ *  `building`: the hours are the building's, not the place's own ("Building open"); null when unknown (nothing is said). */
+export function openParts(s: OpenState & { label?: string | null; building?: boolean }, at: Date): { open: boolean; state: string; when: string } | null {
   if (s.state === "unknown") return null;
-  const when = (d: Date) => (ymd(d) === ymd(at) ? hhmm(d) : `${weekday(d)} ${hhmm(d)}`), open = s.building ? "Building open" : "Open";
-  if (s.state === "open") return s.until ? `${open} until ${when(s.until)}` : open;
-  const why = s.label ? `Closed during ${s.label}` : s.building ? "Building closed" : "Closed";
-  return s.until ? `${why} · opens ${when(s.until)}` : why;
+  const open = s.state === "open", time = s.until && (ymd(s.until) === ymd(at) ? hhmm(s.until) : `${weekday(s.until)} ${hhmm(s.until)}`);
+  const state = open ? (s.building ? "Building open" : "Open") : s.label ? `Closed during ${s.label}` : s.building ? "Building closed" : "Closed";
+  return { open, state, when: time ? `${open ? "until" : "opens"} ${time}` : "" };
+}
+
+/** The same in a few words for a list row: "Open until 19:00", "Closed · opens Mon 07:00", "Closed during Block Week". */
+export function openSay(s: Parameters<typeof openParts>[0], at: Date): string | null {
+  const p = openParts(s, at);
+  return p && (p.when ? `${p.state}${p.open ? " " : " · "}${p.when}` : p.state);
 }

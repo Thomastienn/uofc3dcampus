@@ -13,7 +13,7 @@ import { screenRotation } from "../map/location/heading";
 import { setIndoors } from "../life/hooks";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
-import { heading, track, type Track } from "./walk";
+import { heading, nextStage, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
@@ -91,10 +91,12 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   };
   const nextSpeed = () => ((speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]), walkUI({ speed }));
 
+  const stageOf = (n: NavNode) => ({ b: campus.buildingOf(n.floorId)?.id ?? "", level: campus.floor(n.floorId)?.level ?? "" });
+
   function startWalk(nodes: NavNode[], meters: number) {
     const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
-    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", where: "", walked: 0, meters, live: false } });
+    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", here: stageOf(nodes[0]), next: null, walked: 0, meters, live: false } });
     mini.view("map");
     scene.add(marker);
     setPlaying(false);
@@ -199,12 +201,11 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
       if (cam.mode === "follow" && nearMoved) campus.showFloor(followFloor, nearBuilt());
       if (human || cam.mode === "follow") hooks.showExteriors(false); // the same exteriors (near opened them): no shadow rebuild
     }
-    const where = b ? `${bid} floor ${campus.floor(n.floorId)?.level ?? "?"}` : "Outside";
     // during playback the overlay re-renders at most every 100 ms, not every frame; play() stops before its last place(), so the end still shows
     if (!walk.playing || performance.now() - readoutAt >= 100) {
       readoutAt = performance.now();
       // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
-      walkUI({ s: walk.s, where, walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
+      walkUI({ s: walk.s, here: stageOf(n), next: nextStage(walk.nodes.map(stageOf), i), walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
     }
     mini.draw(walk.track, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
     redraw();
