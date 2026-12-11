@@ -192,6 +192,8 @@ export interface Actions {
   setView(v: View): void;
   /** Start GPS (from a tap) and centre on the position; again to recentre. */
   locate(): void;
+  /** "I'm here" on a room or an indoor place: the user's floor and position start there (map/location/floorWatch.ts). */
+  imHere(place: Spot): void;
   /** ?dev: start recording GPS, motion and floor tracking, or stop and download it. */
   record(): void;
   /** ?dev: fly to the next bus on the road. */

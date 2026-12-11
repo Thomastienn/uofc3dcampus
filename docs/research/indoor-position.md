@@ -127,6 +127,27 @@ Read from the code on `main` at `800b710`.
   compass heading, `speed`, `heading` or a ground-truth mark.
 - With no route, nothing constrains the dot indoors.
 
+### Built since (2026-12-10)
+
+Recommendations 1 to 5 below are now in the viewer (`viewer/src/map/location/reckon.ts`, wired in `floorWatch.ts`):
+
+- The dot is dead-reckoned on the nav graph from the door walked in by, or from an "I'm here" tap on a room's card
+  (the cold start). Each detected step moves it 0.7 m along walk edges; a turn (gyro yaw) snaps it to the nearest
+  matching edge within reach, which also resets the step-length error. The compass only picks the first edge.
+- A stair bout or an elevator ride moves the spot to that stair or elevator.
+- An indoor fix never moves the spot. Three fixes over 10 s, each farther from the spot than twice the fix radius
+  plus the spot's own, drop it: the dot goes back to the raw fix.
+- On a route, the walker snaps to the route from the reckoned spot, so steps advance it.
+- The accuracy disc is drawn at twice `coords.accuracy`.
+- The `?dev` recorder also keeps compass headings, steps, reckoned spots, the fix's `speed` and `heading`, and each
+  "I'm here" tap as a ground-truth mark with what the spot and the fix said at that moment.
+
+One hypothesis only, no particle filter. Every constant in `reckon.ts` is a guess. Simulated only, on the real graphs
+of seven buildings (352 walks from a door to a room; step length 0.60 to 0.85 m against the assumed 0.7 m, gyro drift
+and noise, a walker who cuts corners): median error 1.3 m, 95th percentile 17 m, 15% of walks given up as lost. The
+simulated walker never re-grips the phone and its steps are all detected, so a real walk will do worse. Nothing is
+measured on a phone yet.
+
 ## Dead reckoning: what the literature says
 
 Dead reckoning: start from a known point, add each step's length along the current heading.

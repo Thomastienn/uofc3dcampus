@@ -10,7 +10,7 @@ import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
 import { ALL_GENDER, away, microwaveRef, pointRef, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
-import { position } from "./map/location/gps.ts";
+import { located } from "./map/location/gps.ts";
 import { termScore, words } from "./map/places/match.ts";
 import { WORDS as PLACE_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
@@ -80,7 +80,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
 
   /** Where distances measure from: the GPS fix on campus, else the picked place, the selected building, the view's centre. */
   function origin(): [number, number] {
-    const { gps, place } = ui.get(), p = position();
+    const { gps, place } = ui.get(), p = located();
     if (gps.fixed && !gps.msg && p) return [p.x, p.z];
     if (place && "kind" in place) return [place.x, place.z];
     const r = place && campus.resolve(place);

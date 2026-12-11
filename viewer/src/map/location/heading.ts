@@ -7,6 +7,8 @@ import * as THREE from "three";
 const DECLINATION = 13.5;
 
 type Ev = Pick<DeviceOrientationEvent, "alpha" | "absolute"> & { webkitCompassHeading?: number };
+/** A compass event as the browser sent it, for the ?dev recorder; webkitCompassAccuracy: iOS, degrees. */
+export type CompassEvent = DeviceOrientationEvent & Ev & { webkitCompassAccuracy?: number };
 
 /** Heading of the top of the screen, true north, from a device orientation event; null when it has no compass heading.
  * screenAngle: screen.orientation.angle, 90 when the phone is turned counter-clockwise to landscape. */
@@ -27,16 +29,16 @@ export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: num
 }
 
 let started = false;
-const listeners = new Set<(deg: number) => void>();
+const listeners = new Set<(deg: number, e: CompassEvent) => void>();
 /** Start compass updates (call from a tap: iOS asks for permission) and send them to `on` too. Laptops send none. */
-export function watchHeading(on: (deg: number) => void) {
+export function watchHeading(on: (deg: number, e: CompassEvent) => void) {
   listeners.add(on);
   if (started || typeof DeviceOrientationEvent === "undefined") return;
   started = true;
   const listen = () => {
     const f = (e: Event) => {
-      const h = headingOf(e as DeviceOrientationEvent & Ev, screen.orientation?.angle ?? 0);
-      if (h !== null) for (const l of listeners) l(h);
+      const h = headingOf(e as CompassEvent, screen.orientation?.angle ?? 0);
+      if (h !== null) for (const l of listeners) l(h, e as CompassEvent);
     };
     addEventListener("deviceorientation", f);
     addEventListener("deviceorientationabsolute", f);

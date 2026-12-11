@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { motionDetector, watchMotion, type Sample, type Vec } from "./motion.ts";
+import { gravitySign, motionDetector, watchMotion, type Sample, type Vec } from "./motion.ts";
 
 const G = 9.80665, HZ = 60;
 /** The phone held tilted, so "up" is not a device axis: the detector must find it from gravity. */
@@ -93,7 +93,30 @@ test("watchMotion: granted listens, denied resolves false so tracking keeps the 
   assert.deepEqual(listeners, []);
   answer = "granted";
   assert.equal(await watchMotion(() => {}), true);
-  assert.deepEqual(listeners, ["devicemotion"]);
+  assert.deepEqual(listeners, ["deviceorientation", "devicemotion"]);
   assert.equal(await watchMotion(() => {}), true, "a second tap does not listen twice");
-  assert.deepEqual(listeners, ["devicemotion"]);
+  assert.deepEqual(listeners, ["deviceorientation", "devicemotion"]);
+});
+
+test("each walking step is reported with the turn so far: a left turn adds, standing still reports none", () => {
+  const steps: (number | null)[] = [];
+  const d = motionDetector({ ride: () => {}, stairs: () => {}, step: (_t, yaw) => steps.push(yaw) });
+  let t = 0;
+  const feed = (ss: Sample[]) => ss.forEach((s) => d.sample({ ...s, t: (t += 1000 / HZ) }));
+  feed(still(3));
+  assert.equal(steps.length, 0);
+  feed(trace(10, walk, (s) => (s >= 5 && s < 6 ? 90 : 0))); // 1.8 steps a second, a 90 degree left turn half way
+  assert.ok(steps.length >= 15 && steps.length <= 18, `${steps.length} steps`);
+  assert.ok(Math.abs(steps[2]!) < 3 && Math.abs(steps.at(-1)! - 90) < 3, `yaw ${steps[2]} to ${steps.at(-1)}`);
+  const none: (number | null)[] = [];
+  const g = motionDetector({ ride: () => {}, stairs: () => {}, step: (_t, yaw) => none.push(yaw) });
+  trace(5, walk).forEach((s, i) => g.sample({ ...s, rot: null, t: (i * 1000) / HZ }));
+  assert.ok(none.length > 5 && none.every((y) => y === null), "no gyro: steps without a turn");
+});
+
+test("gravitySign reads which way the browser sends gravity, only while the screen faces up enough to tell", () => {
+  assert.equal(gravitySign(9.6, 20, -10), 1); // as the spec has it
+  assert.equal(gravitySign(-9.6, 20, -10), -1); // iOS Safari
+  assert.equal(gravitySign(-1.2, 85, 0), 0); // held upright: z says nothing
+  assert.equal(gravitySign(-9.6, 170, 0), 0); // face down
 });

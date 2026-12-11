@@ -1,9 +1,10 @@
 // GPS on a route: each fix moves the walker to the nearest point of the route (indoor fixes are 15–40 m off, so a raw dot
 // jumps through walls), the you-are-here dot sits there too, and a fix clearly off the route for a while finds a new route
-// from where the user is. The play button still plays the walk-through; while it plays, fixes leave the walker alone.
+// from where the user is. Indoors the dead-reckoned spot (map/location/reckon.ts) stands in for the fix when there is one,
+// so steps move the walker too. The play button still plays the walk-through; while it plays, fixes leave the walker alone.
 import * as THREE from "three";
 import type { NavNode } from "../../../schema/floorplan";
-import { onPosition, type Position } from "../map/location/gps.ts";
+import { onLocated, type Position } from "../map/location/gps.ts";
 import { ui, type PoiRef, type View } from "../ui/store.ts";
 import type { Track } from "./walk.ts";
 
@@ -75,7 +76,7 @@ export function gpsFollow(h: FollowHooks) {
     }
   }
 
-  onPosition((p) => {
+  onLocated((p) => {
     const w = h.walk();
     if (w !== walk) (walk = w), (s = null), (offSince = 0);
     if (!w || w.playing || rerouting || ui.get().route?.busy) return;

@@ -9,7 +9,7 @@ import type { Stage } from "../../stage";
 import { ui, type RoomRef, type Spot } from "../../ui/store.ts";
 import type { TrackState } from "./floorTrack";
 import { nearest } from "../places/amenities.ts";
-import { position } from "./gps.ts";
+import { located } from "./gps.ts";
 
 const MAX_M = 60; // accuracy worse than this: the list would be close to random, so none
 const SLACK_M = 15; // a room's centre can sit this far inside its walls from the door the user stands at
@@ -49,7 +49,7 @@ export function roomsNearYou(st: Stage, campus: CampusScene, track: () => TrackS
     clear,
     list(): Spot[] {
       clear();
-      const p = position(), { gps } = ui.get();
+      const p = located(), { gps } = ui.get();
       if (!p || !gps.fixed || gps.msg) return []; // no fix yet, or off campus
       const hits = nearRooms(campus.buildings(), p, (b) => yourFloor(b, track()));
       if (!hits.length) return [];

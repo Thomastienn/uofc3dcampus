@@ -1,4 +1,4 @@
-// Elevator rides and stair-like walking from DeviceMotion samples, for floorTrack.ts. The detector is pure;
+// Elevator rides, stair-like walking and single steps from DeviceMotion samples, for floorTrack.ts and reckon.ts. The detector is pure;
 // watchMotion() is the browser side (permission and the devicemotion listener).
 // Evidence: docs/research/floor-detection.md (elevators ~97% / 94% from the accelerometer; stair direction 44–61%).
 
@@ -31,7 +31,8 @@ const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** First-order low-pass step with time constant tau seconds. */
 const lp = (y: number, x: number, dt: number, tau: number) => y + (x - y) * (1 - Math.exp(-dt / tau));
 
-export function motionDetector(on: { ride(meters: number): void; stairs(): void }) {
+/** step: one walking step, with the gyro turn so far (degrees, counter-clockwise seen from above; null without a gyro). */
+export function motionDetector(on: { ride(meters: number): void; stairs(): void; step?(t: number, yaw: number | null): void }) {
   let prev: number | null = null;
   /** Low-passed accelerationIncludingGravity: points up whichever way the phone is held. Its direction is all we use, so a
    *  vertical elevator push (which only changes its length) does not bend it. */
@@ -74,10 +75,12 @@ export function motionDetector(on: { ride(meters: number): void; stairs(): void 
 
       // stairs: steps and a landing turn (gyro about the up axis) in one walking bout
       if (s.t - lastWalk > BOUT_GAP_MS) (steps = []), (turns = []);
-      if (v - mean > STEP_PEAK && armed && s.t - lastStep >= STEP_GAP_MS) (armed = false), (lastStep = s.t), walking && steps.push(s.t);
+      const step = v - mean > STEP_PEAK && armed && s.t - lastStep >= STEP_GAP_MS;
+      if (step) (armed = false), (lastStep = s.t), walking && steps.push(s.t);
       else if (v < mean) armed = true;
+      if (s.rot) yaw += dot(s.rot, up) * dt;
+      if (step && walking) on.step?.(s.t, s.rot ? yaw : null);
       if (s.rot) {
-        yaw += dot(s.rot, up) * dt;
         turns.push([s.t, yaw]);
         while (turns[0][0] < s.t - TURN_MS) turns.shift();
         const ys = turns.map((x) => x[1]);
@@ -114,19 +117,33 @@ export function motionDetector(on: { ride(meters: number): void; stairs(): void 
 type Xyz = { x: number | null; y: number | null; z: number | null } | null;
 const vec = (p: Xyz): Vec | null => (p && p.x !== null && p.y !== null && p.z !== null ? [p.x, p.y, p.z] : null);
 
+/** Which way accelerationIncludingGravity points for the tilt angles beta and gamma (deviceorientation): 1 as the spec
+ *  has it (up: +9.8 on z with the screen facing up), -1 the other way round (iOS Safari, reported since 2014), 0 when the
+ *  phone is too upright to tell. */
+export const gravitySign = (agZ: number, beta: number, gamma: number) =>
+  Math.abs(beta) < 60 && Math.abs(gamma) < 60 && Math.abs(agZ) > 3 ? Math.sign(agZ) : 0;
+
 let watching = false;
 /** Start devicemotion samples (call from a tap: iOS asks for permission). Resolves false when denied or unsupported;
- *  the tracker then keeps the entry floor and never moves it. */
+ *  the tracker then keeps the entry floor and never moves it. Samples are sent with gravity pointing up as the spec
+ *  has it, so a turn's sign (the detector's yaw) is the same on every phone. */
 export function watchMotion(on: (s: Sample) => void): Promise<boolean> {
   if (watching) return Promise.resolve(true);
   if (typeof DeviceMotionEvent === "undefined") return Promise.resolve(false);
   const listen = () => {
     watching = true;
+    let sign = 1, agZ = 0;
+    const flip = (v: Vec | null): Vec | null => (v && sign < 0 ? [-v[0], -v[1], -v[2]] : v);
+    // not taken from the browser's name: measured against the tilt angles, which every browser sends the same way
+    addEventListener("deviceorientation", (e) => {
+      if (e.beta !== null && e.gamma !== null) sign = gravitySign(agZ, e.beta, e.gamma) || sign;
+    });
     addEventListener("devicemotion", (e) => {
       const r = e.rotationRate;
       // rotationRate alpha, beta, gamma turn about the device z, x, y axes
       const rot = r && r.alpha !== null && r.beta !== null && r.gamma !== null ? ([r.beta, r.gamma, r.alpha] as Vec) : null;
-      on({ t: e.timeStamp, a: vec(e.acceleration), ag: vec(e.accelerationIncludingGravity), rot });
+      agZ = e.accelerationIncludingGravity?.z ?? 0;
+      on({ t: e.timeStamp, a: flip(vec(e.acceleration)), ag: flip(vec(e.accelerationIncludingGravity)), rot });
     });
     return true;
   };
