@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BuildingFile } from "../../../schema/floorplan";
-import { itemName, matchBookable, type LibGroup } from "./match.ts";
+import { cleanTerms, itemName, matchBookable, type LibGroup } from "./match.ts";
 
 const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as [number, number][];
 const space = (label: string) => ({ id: `T/F02/${label}`, label, kind: "room", polygon: sq, centroid: [5, 5] });
@@ -44,6 +44,15 @@ test("one room per space, with every item in it and a world ring", () => {
   assert.deepEqual(r211.items, [2, 3]);
   assert.deepEqual(r211.ring[1], [105, 200]);
   assert.equal(out.rooms.length, 2);
+});
+
+test("cleanTerms drops the form tag's tail and the Continue button, decodes entities", () => {
+  const raw = 'id="s-lc-eq-terms" method="post" autocomplete="off"> Workrooms: Terms &amp; Conditions The&nbsp;TFDL&nbsp; rooms. User&#39;s ID, today&rsquo;s date, &#x41;&lt;b&gt; &bogus; Continue';
+  assert.equal(cleanTerms(raw), "Workrooms: Terms & Conditions The TFDL rooms. User's ID, today’s date, A<b> &bogus;");
+  assert.equal(cleanTerms("Plain text, kept as is"), "Plain text, kept as is");
+  assert.equal(cleanTerms(""), null);
+  assert.equal(cleanTerms(null), null);
+  assert.equal(cleanTerms('id="x"> Continue'), null);
 });
 
 test("oneTap only for groups asking just name and email", () => {

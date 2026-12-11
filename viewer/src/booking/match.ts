@@ -20,6 +20,20 @@ export const BUILDING = "TFDL";
 /** Plain name: "150A (Capacity 4)" -> "150A". */
 export const itemName = (title: string) => title.replace(/\s*\(Capacity \d+\)\s*$/, "").trim();
 
+const ENTITY: Record<string, string> = { nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…" };
+/** The library's terms as plain text, null for none. The scrape keeps the tail of the form tag before them
+ *  (id="s-lc-eq-terms" method="post" ...>), HTML entities, and the form's Continue button after them. */
+export function cleanTerms(t: string | null): string | null {
+  const s = (t ?? "")
+    .replace(/^\s*(?:[\w-]+="[^"]*"\s*)+>/, "")
+    .replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e: string) =>
+      e[0] !== "#" ? (ENTITY[e.toLowerCase()] ?? m) : String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)))
+    .replace(/\s+/g, " ")
+    .replace(/\s*Continue$/, "")
+    .trim();
+  return s || null;
+}
+
 export function matchBookable(
   src: { source: string; groups: LibGroup[]; items: LibItem[] },
   manual: Manual,
@@ -31,7 +45,7 @@ export function matchBookable(
     groups[g.gid] = {
       name: g.name, lid: g.lid, location: g.location, listed: g.listed,
       // extra questions (date of birth, project...) stay on the library's page
-      oneTap: g.form.required.every((f) => FORM.has(f)), emailDomains: g.form.emailDomains, terms: g.form.terms,
+      oneTap: g.form.required.every((f) => FORM.has(f)), emailDomains: g.form.emailDomains, terms: cleanTerms(g.form.terms),
     };
   }
   const rooms = new Map<string, BookableRoom>();

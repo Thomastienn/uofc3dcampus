@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findItems, inRing, type Bookable } from "./bookable.ts";
+import { findItems, inRing, inset, type Bookable } from "./bookable.ts";
 
 const item = (eid: number, name: string, gid: number, label?: string) => ({ eid, name, gid, lid: 1, ...(label && { b: "TFDL", f: "TFDL/F02", label }) });
 const d = {
@@ -38,4 +38,12 @@ test("inRing: inside, outside, and the notch of a concave room", () => {
   assert.ok(!inRing(8, 8, L), "the notch");
   assert.ok(!inRing(-1, 5, L));
   assert.ok(!inRing(5, 11, L));
+});
+
+test("inset moves every corner inwards, either winding, the concave corner too", () => {
+  const L: [number, number][] = [[0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]];
+  const near = (a: [number, number][], b: [number, number][]) => a.forEach(([x, z], i) => assert.ok(Math.hypot(x - b[i][0], z - b[i][1]) < 1e-9, `${a[i]} vs ${b[i]}`));
+  const want: [number, number][] = [[1, 1], [9, 1], [9, 4], [4, 4], [4, 9], [1, 9]];
+  near(inset(L, 1), want);
+  near(inset([...L].reverse(), 1), [...want].reverse());
 });

@@ -44,3 +44,18 @@ export function inRing(x: number, z: number, ring: [number, number][]) {
   }
   return inside;
 }
+
+/** ring moved d inwards: each corner along the bisector of its two edges' inward normals. */
+export function inset(ring: [number, number][], d: number): [number, number][] {
+  const n = ring.length, area = ring.reduce((a, [x, z], i) => a + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0);
+  const s = area > 0 ? 1 : -1; // inward is left of each edge when the shoelace area is positive
+  const normal = ([ax, az]: [number, number], [bx, bz]: [number, number]) => {
+    const l = Math.hypot(bx - ax, bz - az) || 1;
+    return [(-(bz - az) / l) * s, ((bx - ax) / l) * s];
+  };
+  return ring.map((p, i) => {
+    const [ax, az] = normal(ring[(i + n - 1) % n], p), [bx, bz] = normal(p, ring[(i + 1) % n]);
+    const k = d / Math.max(0.3, 1 + ax * bx + az * bz); // miter length, capped at sharp corners
+    return [p[0] + (ax + bx) * k, p[1] + (az + bz) * k];
+  });
+}
