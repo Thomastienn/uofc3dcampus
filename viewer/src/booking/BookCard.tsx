@@ -115,7 +115,11 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
                 ? "Booking for someone else? Enter their name and email. They are kept for next time, until you change them back."
                 : "Asked once: kept in this browser only, so your next booking is one tap. Change it any time."}</Text>
             </StackItem>
-            {contact && !refused && <Button size={size} variant="ghost" label="Cancel" onClick={() => (setEditing(false), setChecked(false))} />}
+            {contact && !refused && (
+              <StackItem>
+                <Button size={size} variant="ghost" label="Cancel" onClick={() => (setEditing(false), setChecked(false))} />
+              </StackItem>
+            )}
           </HStack>
           <HStack gap={2}>
             <StackItem size="fill">
