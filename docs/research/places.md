@@ -137,8 +137,10 @@ café each at Foothills and Downtown.
   2026-12-03: the equity office's page (ucalgary.ca/equity-diversity-inclusion) now names the Office of
   Institutional Commitments, at MT 116 (ucalgary.ca/commitments); the Welcome Centre list still gives its old
   name and AD 116, so it was moved. MSC 482 and MSC 488 match the offices' own pages.
-- Most of the Study Spaces layer: hallway seating, classrooms, computer labs, bookable and breakout rooms,
-  and rooms restricted to one faculty. Large or named areas open to all students are listed.
+- Study Spaces rows not open to every student (`AVAILABILITY` other than exactly "All Students": one
+  faculty, some days only, or a swipe card). The other 270 rows are listed as kind `study` (2026-12-10),
+  each with its whole row in `attrs` (seats: `CAPACITY`, type: `NOTES`). The layer's `STATUS` (O, U, C) is not
+  documented and is not used. The 25 areas picked by hand on 2026-12-02 keep their names and ids.
 - The Q Centre is included as a student support service; remove it from `places_list.py` if it should
   not be shown.
 - Student clubs, student media, the conference and concert venues, Dinos Athletics, parking ticket

@@ -36,7 +36,7 @@ SOURCES = {
               "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf"),
     "welcome": ("Student service rooms", "UCalgary Welcome Centre: resources",
                 f"{UC}/student-services/welcome-centre/resources"),
-    "study": ("Study and eating areas", "UCalgary Interactive Map: Study Spaces layer",
+    "study": ("Study spots: seats and type", "UCalgary Interactive Map: Study Spaces layer",
               "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer"),
     "hours": ("Library service desk floor", "UCalgary Libraries: Hours", "https://library.ucalgary.ca/hours/"),
     "glossary": ("Dining Centre floor", "UCalgary News: The ABCs of UCalgary", "https://news.ucalgary.ca/news/abcs-ucalgary"),
@@ -227,23 +227,6 @@ PLACES = [
     *[room("Bike repair stand", "service", None, None, None, "osm", ("osm", node))
       for node in ("n9712638480", "n9712638482", "n12525229600")],
     room("Amazon Locker (Gitta)", "service", None, None, None, "osm", ("osm", "n12236035748")),
-    # lounges, study and eating areas open to all students (hallway seating left out)
-    *[room(name, "service", b, level, number, "study") for name, b, level, number in (
-        ("Arts Student Lounge", "SS", "1", "103"), ("Engineering Students' Association Lounge", "ENE", "1", "134"),
-        ("Computer Science Reading Room", "MS", "6", "626"),  # CHD 210, CHD 301, ICT 352: status C (closed)
-        ("Study area (Administration atrium)", "AD", "1", "109"), ("Study area (ENG 122)", "ENG", "1", "122"),
-        ("Study area (SH 216)", "SH", "2", "216"), ("Study area (SH 361)", "SH", "3", "361"),
-        ("Study area (ST 138)", "ST", "1", "138"), ("Study area (TFDL 260)", "TFDL", "2", "260"),
-        ("Student work area (EDT 202)", "EDT", "2", "202"),
-        ("Food court seating (MH 215)", "MH", "2", "215"), ("Food court seating (MSC 249)", "MSC", "2", "249"),
-        ("Food court seating (MSC 294C)", "MSC", "2", "294C"), ("Food court seating (MSC 249C)", "MSC", "2", "249C"),
-        ("Food court seating (MSC 289)", "MSC", "2", "289"), ("Food court seating (MSC 258)", "MSC", "2", "258"),
-        ("Food court seating (MH 201A)", "MH", "2", "201A"), ("Food court seating (MH 201B)", "MH", "2", "201B"),
-        ("Food court seating (MH 201C)", "MH", "2", "201C"), ("Food court seating (MH 115B)", "MH", "1", "115B"),
-        ("Food court seating (MH 115D)", "MH", "1", "115D"),
-        ("Eating area (ICT 136C)", "ICT", "1", "136C"),
-        ("Eating area (EEEL 112)", "EEEL", "1", "112"), ("Eating area (MFH 154)", "MFH", "1", "154"),
-        ("Eating area (KNA 102D)", "KNA", "1", "102D"))],
     # Foothills campus
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "HRIC", "HRIC", "G1", "cafe"),
     ("Medical Bookstore", "shop", "HSC", "G1", None, ("map", "University_Services_Points", "Medical Bookstore", ""), "map"),
@@ -262,3 +245,54 @@ PLACES = [
     room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
     room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
 ]
+
+STUDY = "Study_Spaces"  # the map layer of SOURCES["study"]
+# Rows of the layer picked by hand (2026-12-02) before the whole layer was listed: they keep their names, and so their ids
+# (data/interiors hangs props on them). Every other row is named by its type, as the layer's NOTES give it.
+STUDY_NAMES = {
+    "SS 103": "Arts Student Lounge",
+    "ENE 134": "Engineering Students' Association Lounge",
+    "MS 626": "Computer Science Reading Room",
+    "AD 109": "Study area (Administration atrium)",
+    "ENG 122": "Study area (ENG 122)",
+    "SH 216": "Study area (SH 216)",
+    "SH 361": "Study area (SH 361)",
+    "ST 138": "Study area (ST 138)",
+    "TFDL 260": "Study area (TFDL 260)",
+    "EDT 202": "Student work area (EDT 202)",
+    "MH 215": "Food court seating (MH 215)",
+    "MSC 249": "Food court seating (MSC 249)",
+    "MSC 294C": "Food court seating (MSC 294C)",
+    "MSC 249C": "Food court seating (MSC 249C)",
+    "MSC 289": "Food court seating (MSC 289)",
+    "MSC 258": "Food court seating (MSC 258)",
+    "MH 201A": "Food court seating (MH 201A)",
+    "MH 201B": "Food court seating (MH 201B)",
+    "MH 201C": "Food court seating (MH 201C)",
+    "MH 115B": "Food court seating (MH 115B)",
+    "MH 115D": "Food court seating (MH 115D)",
+    "ICT 136C": "Eating area (ICT 136C)",
+    "EEEL 112": "Eating area (EEEL 112)",
+    "MFH 154": "Eating area (MFH 154)",
+    "KNA 102D": "Eating area (KNA 102D)",
+}
+LEVELS = {"Lower Level": "B1"}  # a guess, used only where the room number is not on the plans
+
+
+def study_places(features, known):
+    """Study Spaces features open to all students -> [(place entry, the row's attributes)], kind "study".
+    known: our building ids. AVAILABILITY must be exactly "All Students": the rest are limited to a faculty, some days
+    or a swipe card. STATUS (O, U, C) is not documented, so it is kept in the attributes and not used."""
+    out = []
+    for f in features:
+        a = f["attributes"]
+        if a["AVAILABILITY"] != "All Students":
+            continue
+        code, _, number = a["ROOM"].strip().partition(" ")
+        b = code if code in known else None
+        floor = (a["LOCATION"] or "").strip()
+        level = LEVELS.get(floor) or "".join(c for c in floor if c.isdigit()) or None
+        name = STUDY_NAMES.get(a["ROOM"].strip()) or (a["NOTES"] or "Study space").strip()
+        at = ("ll", f["geometry"]["y"], f["geometry"]["x"], "study")
+        out.append(((name, "study", b, level, (number or None) if b else None, at, "study"), a))
+    return out

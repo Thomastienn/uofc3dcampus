@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { LOCKED, merge, navigator, nearest, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
+import { LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -238,4 +238,31 @@ test("nearest ranks by the walk, not the straight line: the car park beside the 
   const steps: NavGraph = { nodes: [node("R"), out("a", 10), out("b", 80)], edges: [edge("a", "R", 10, { kind: "stair", accessible: false, rise: 4 }), edge("b", "R", 80)] };
   const f2 = navigator(steps), two = [{ x: 10 }, { x: 80 }], by = (p: Prefs) => nearest(two, (l) => f2(at("", "outdoor", l.x), at("R"), p)).map((r) => r.place.x);
   assert.deepEqual([by(best), by({ ...best, stairs: Infinity })], [[10, 80], [80]]);
+});
+
+test("nearest washroom from an upper floor: the one down the corridor, not the one straight below; step-free Prefs change the order", () => {
+  // The user is in room R on floor 2 (x 0). Washroom "below" is right under R on floor 1, but the only stairs are 60 m
+  // down the corridor and 60 m back. Washroom "along" is 40 m down the floor 2 corridor. Washroom "up" is one storey up
+  // the stairs beside R (floor 3); the elevator to it is 100 m away.
+  const hall = (id: string, floorId: string, x: number) => node(id, floorId, x, "corridor");
+  const nav: NavGraph = {
+    nodes: [node("R", "F2"), hall("h2", "F2", 0), hall("h2far", "F2", 60), hall("h2lift", "F2", 100), node("along", "F2", 40),
+      hall("h1far", "F1", 60), hall("h1", "F1", 0), node("below", "F1", 0),
+      hall("h3", "F3", 0), hall("h3lift", "F3", 100), node("up", "F3", 2), node("L2", "F2", 100, "elevator"), node("L3", "F3", 100, "elevator")],
+    edges: [edge("R", "h2", 2), edge("h2", "along", 40), edge("along", "h2far", 20), edge("h2far", "h2lift", 40),
+      edge("h2far", "h1far", 5, { kind: "stair", rise: -4, accessible: false }), edge("h1far", "h1", 60), edge("h1", "below", 2),
+      edge("h2", "h3", 5, { kind: "stair", rise: 4, accessible: false }), edge("h3", "up", 2),
+      edge("h2lift", "L2", 1), edge("L2", "L3", 0, { kind: "elevator", rise: 4 }), edge("L3", "h3lift", 1), edge("h3lift", "h3", 100)],
+  };
+  const find = navigator(nav), from = at("R", "F2");
+  const washrooms = [{ name: "below", floorId: "F1", x: 0 }, { name: "along", floorId: "F2", x: 40 }, { name: "up", floorId: "F3", x: 2 }];
+  let walked = 0;
+  const rank = (p: Prefs, n = 3) => nearestFew(washrooms, (w) => Math.abs(w.x - from.x), (w) => (walked++, find(from, at(w.name, w.floorId, w.x), p)), n).map((r) => r.place.name);
+  // straight line: below (0 m), up (2 m), along (40 m). By the walk: up the stairs (28 m), along (42 m), below (last)
+  assert.deepEqual(rank(best), ["up", "along", "below"]);
+  // step-free: the stairs are out, so "up" is 200 m round by the elevator and "below" has no way at all
+  assert.deepEqual(rank({ ...best, stairs: Infinity }), ["along", "up"]);
+  // only the nearest asked for: "along" is not walked to once "up" costs less than its straight line
+  walked = 0;
+  assert.deepEqual([rank(best, 1), walked], [["up"], 2]);
 });

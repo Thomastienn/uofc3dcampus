@@ -1,8 +1,10 @@
-"""Food, shops, ATMs, recreation, vending and student services -> data/places.json.
+"""Food, shops, ATMs, recreation, vending, student services and study spots -> data/places.json.
 
 Usage: python3 scripts/fetch_places.py
 
 The places are curated in places_list.py; positions come from the UCalgary interactive map (ArcGIS) and OSM.
+Study spots (kind "study") are every row of the map's Study Spaces layer open to all students; such a place keeps the
+whole row in "attrs" (CAPACITY: seats, NOTES: type).
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
@@ -25,7 +27,7 @@ from nav_geometry import to_world as page_to_world  # noqa: E402  page points ->
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
-from places_list import PLACES, SOURCES  # noqa: E402
+from places_list import PLACES, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -154,7 +156,7 @@ def get_json(url, **query):
 def fetch():
     """-> (ArcGIS layer name -> features, OSM ref -> (lat, lon), campus grounds polygon in lon/lat)."""
     refs = [p[5] for p in PLACES if p[5]]
-    layers = {r[1]: None for r in refs if r[0] == "map"}
+    layers = {STUDY: None, **{r[1]: None for r in refs if r[0] == "map"}}
     for layer in layers:
         layers[layer] = get_json(FEATURES.format(layer), where="1=1", outFields="*", outSR=4326, f="json")["features"]
     ids = {t: ",".join(r[1][1:] for r in refs if r[0] == "osm" and r[1][0] == t) for t in "nw"}
@@ -180,7 +182,7 @@ def main():
     campus = Campus()
     layers, osm, grounds = fetch()
     places, notes = [], []
-    for entry in PLACES:
+    for entry, attrs in [(e, None) for e in PLACES] + study_places(layers[STUDY], campus.buildings):
         name, _, b, _, number, ref, _ = entry
         latlons = positions(ref, layers, osm)
         if ref and not latlons:
@@ -190,10 +192,11 @@ def main():
             notes.append(f"room not on the plans: {name} {b} {number}")
         if not got:
             notes.append(f"dropped, nowhere to put it: {name}")
-        places += got
+        # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
+        places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else got
     credits = [{"what": w, "source": s, "url": u} for w, s, u in SOURCES.values()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in keys} for p in unique_ids(places)]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "picked", "attrs") if k in p} for p in unique_ids(places)]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

@@ -9,11 +9,14 @@
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
-import { away, pointRef, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
+import { ALL_GENDER, away, microwaveRef, pointRef, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { position } from "./map/location/gps.ts";
 import { termScore, words } from "./map/places/match.ts";
-import { WORDS as PLACE_WORDS } from "./map/places/places.ts";
-import { ui, type Hit, type PoiRef, type RoomRef } from "./ui/store.ts";
+import { WORDS as PLACE_WORDS, type PlaceKind } from "./map/places/places.ts";
+import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
+
+/** A kind Nearest can rank (ofKind): washrooms (allGender: only those a source says are), water, microwaves, or a kind of place. */
+export type NearKind = "washroom" | "allGender" | "water" | "microwave" | PlaceKind;
 
 /** Results shown at most. */
 const MAX = 50;
@@ -146,13 +149,26 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return (best ? once.filter((h) => h[1] === once[0][1]) : once.slice(0, MAX)).map(([e, , m]) => e.make(m));
   }
 
+  /** Every loaded room and place of these kinds, as search lists them but with no distance: what Nearest ranks by the walk. */
+  function ofKind(kinds: NearKind[]): Spot[] {
+    const bs = [...campus.buildings()], has = (k: NearKind) => kinds.includes(k);
+    const washrooms = has("washroom") || has("allGender") ? bs.flatMap((b) => b.floors.flatMap((f) => f.rooms.filter((r) => r[4]).map((r) => ref(b, f, r)))) : [];
+    return [
+      ...(has("washroom") ? washrooms : washrooms.filter((w) => w.note === ALL_GENDER)),
+      ...(has("water") ? (amenities?.water ?? []).map((w) => waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined)) : []),
+      ...(has("microwave") ? bs.flatMap((b) => (amenities?.microwave ?? []).filter((m) => m.b === b.id).map((m) => microwaveRef(b, b.entry.center, m.note))) : []),
+      ...places.filter((p) => has(p.kind as NearKind)),
+    ];
+  }
+
   return {
     ref,
     search,
-    /** OSM maps some places twice, and the models may add theirs again: one per kind, name and spot. */
+    ofKind,
+    /** OSM maps some places twice, and the models may add theirs again: one per kind, name, spot and floor. */
     add: (ps: PoiRef[]) => {
       for (const p of ps) {
-        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}`;
+        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}|${p.floorId ?? ""}`;
         if (!seen.has(k)) seen.add(k), places.push(p);
       }
     },

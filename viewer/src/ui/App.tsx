@@ -13,13 +13,12 @@ import { Token } from "@astryxdesign/core/Token";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Banknote, Bed, Bike, Building2, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Droplet, Dumbbell, GraduationCap, Info, MapPinned, Navigation, Palette, Plus, Settings, ShoppingBag, SquareParking, Toilet, TrainFront, Trophy, Utensils } from "lucide-react";
+import { Building2, Bus, Footprints, GraduationCap, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { unnamedSite } from "../campus/sites";
 import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
 import { MAX_STOPS } from "../route/tour";
@@ -29,6 +28,8 @@ import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { lotOf } from "../map/places/parking";
 import { LotFacts, WhereToPark } from "../map/places/ParkingPanel";
+import { NearestPanel } from "../map/places/NearestPanel";
+import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
 import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
@@ -44,11 +45,6 @@ const useNarrow = media("(max-width: 640px)");
 const SHEET_PAD = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const ICONS: Record<PoiRef["kind"], typeof Bus> = {
-  stop: Bus, station: TrainFront, lot: SquareParking, art: Palette, sport: Trophy, water: Droplet, here: Navigation, entrance: DoorOpen,
-  food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, residence: Bed,
-  door: DoorClosed, bench: Armchair, bike: Bike,
-};
 /** Searches offered under the empty, focused search field: they show what search finds, courses too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Courses", "courses", GraduationCap]];
 
@@ -63,7 +59,9 @@ export function App() {
   useEffect(() => { if (!s.route) setAdding(false); }, [!s.route]);
   /** Car parks being listed for a place (Parking on its card). */
   const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
-  useEffect(() => setParkTo(null), [s.place, s.building?.id]); // the list is for the card it was opened on
+  /** Nearest washroom, water, food and so on being listed (the Nearest chip under the search field). */
+  const [near, setNear] = useState(false);
+  useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
   /** A course picked in search: its card shows over whatever is open, until that changes. */
   const [course, setCourse] = useState<CourseRef | null>(null);
   useEffect(() => setCourse(null), [s.place, s.building?.id, !s.route, s.shown]);
@@ -84,6 +82,7 @@ export function App() {
       }} />
     : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => (actions.route(from, dirTo), setDirTo(null))} />
+    : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : s.place ? <PlacePanel place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
@@ -115,12 +114,12 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (course ? setCourse(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (course ? setCourse(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} rowRef={searchRef} />
+        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} onNearest={() => (setCourse(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
@@ -145,7 +144,7 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onSettings, onCourse, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
@@ -169,6 +168,8 @@ function SearchBar({ s, onSettings, onCourse, rowRef }: { s: UIState; onSettings
       {!n && (
         // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
         <HStack gap={1} padding={1} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
+          {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
+          {!s.route && <Token size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
           {CHIPS.map(([label, to, Icon]) => <Token key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
         </HStack>
       )}
@@ -193,14 +194,6 @@ function SearchBar({ s, onSettings, onCourse, rowRef }: { s: UIState; onSettings
     </Card>
   );
 }
-
-/** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
-const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
-const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}` : `${r.f}/${r.room}`);
-const SpotItem = ({ r, onPick }: { r: Spot; onPick: () => void }) => {
-  const Icon = "kind" in r ? ICONS[r.kind] : DoorOpen;
-  return <ListItem label={spotName(r)} description={spotSub(r)} startContent={<Icon size={18} />} onClick={onPick} />;
-};
 
 function Status({ s }: { s: UIState }) {
   return (

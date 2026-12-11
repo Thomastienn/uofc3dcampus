@@ -139,6 +139,19 @@ export function nearest<T, W extends { cost: number }>(places: T[], walk: (p: T)
   return places.flatMap((place) => { const w = walk(place); return w ? [{ place, walk: w }] : []; }).sort((a, b) => a.walk.cost - b.walk.cost);
 }
 
+/** The `n` nearest of `places` by the walk, without walking to every one: they are tried nearest first in a straight line
+ *  (`line`: a place's metres from the start), until the next is farther in a straight line than the n-th best walk found
+ *  costs. `least`: the least a metre can cost on these Prefs (under 1 only when outside is preferred).
+ *  shortcut: at most `max` places are walked to (a search each); raise it if a kind ever has more than that many closer in a straight line than its nearest by the walk. */
+export function nearestFew<T, W extends { cost: number }>(places: T[], line: (p: T) => number, walk: (p: T) => W | null, n: number, least = 1, max = 40): { place: T; walk: W }[] {
+  const walks = new Map<T, W | null>(), ranked = () => nearest([...walks.keys()], (p) => walks.get(p)!);
+  for (const [p, d] of places.map((p) => [p, line(p)] as const).sort((a, b) => a[1] - b[1])) {
+    if (walks.size >= max || d * least >= (ranked()[n - 1]?.walk.cost ?? Infinity)) break;
+    walks.set(p, walk(p));
+  }
+  return ranked().slice(0, n);
+}
+
 /** One graph from several (every building + campus.json); edges into graphs not given are dropped. */
 export function merge(graphs: NavGraph[]): NavGraph {
   const nodes = graphs.flatMap((g) => g.nodes), ids = new Set(nodes.map((n) => n.id));

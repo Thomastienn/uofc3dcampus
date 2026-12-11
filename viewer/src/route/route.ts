@@ -10,7 +10,7 @@ import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
-import { merge, navigator, nearest, type Place, type Prefs } from "./nav";
+import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
@@ -27,7 +27,7 @@ export const navGraph = (id: string) =>
 const empty: NavGraph = { nodes: [], edges: [] };
 const WAYS_IN = 3;
 /** A building's ways in: its ends of the campus graph's edges (doors onto walkways, links to the next building). */
-async function waysIn(b: Building): Promise<PoiRef[]> {
+async function waysIn(b: { id: string; name: string }): Promise<PoiRef[]> {
   const [g, c] = await Promise.all([navGraph(b.id), navGraph("campus")]), at = new Map(g.nodes.map((n) => [n.id, n]));
   return [...new Set(c.edges.flatMap((e) => [e.from, e.to]))].flatMap((id) => {
     const n = at.get(id);
@@ -132,6 +132,34 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if ("kind" in s) return { id: "", floorId: s.floorId && campus.floor(s.floorId) ? s.floorId : "outdoor", x: s.x, z: s.z }; // snaps to the nearest corridor or outdoor node
     const r = campus.resolve(s);
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
+  }
+
+  /** Where a walk to or from s may end, each with its place for the finder: a building's ways in (a Building, or a place
+   *  known only to be `within` one), else s itself. */
+  async function endsOf(s: Spot | Building): Promise<{ end: Spot; at: Place }[]> {
+    const b = "floors" in s ? s : "kind" in s && s.within ? { id: s.within, name: s.name } : null;
+    const ins = b ? await waysIn(b).catch(() => []) : []; // a building with no graph: the place's own spot
+    return (ins.length || "floors" in s ? ins : [s]).flatMap((end) => { const at = navPlace(end); return at ? [{ end, at }] : []; });
+  }
+  /** `spots` by the walk from each to `other` (`back`: from `other` to each) on the user's Prefs, nearest first (nav.ts
+   *  nearest); `n`: only the n nearest (nav.ts nearestFew). `own` and `end`: where the walk meets the spot and `other`. */
+  async function walks<T extends Spot>(spots: T[], other: Spot | Building, back: boolean, n?: number) {
+    const [ends, find, own] = await Promise.all([endsOf(other), campusFinder(), Promise.all(spots.map(endsOf))]), { prefs } = ui.get();
+    const mine = new Map(spots.map((s, i) => [s, own[i]])), far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.z - b.z);
+    // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each); walk them all if a building's best door is ever missed
+    const near = (es: typeof ends, p: Place) => (es.length > WAYS_IN ? [...es].sort((a, b) => far(a.at, p) - far(b.at, p)).slice(0, WAYS_IN) : es);
+    const walk = (s: T) => {
+      let best: (NonNullable<ReturnType<typeof find>> & { own: Spot; end: Spot }) | null = null;
+      const m = mine.get(s)!;
+      for (const a of ends.length ? near(m, ends[0].at) : []) for (const b of near(ends, a.at)) {
+        const w = back ? find(b.at, a.at, prefs) : find(a.at, b.at, prefs);
+        if (w && (!best || w.cost < best.cost)) best = { ...w, own: a.end, end: b.end };
+      }
+      return best;
+    };
+    if (n === undefined) return nearest(spots, walk);
+    const line = (s: T) => Math.min(Infinity, ...mine.get(s)!.flatMap((a) => ends.map((b) => far(a.at, b.at))));
+    return nearestFew(spots, line, walk, n, Math.min(1, 1 + Math.max(prefs.outdoor, OUTSIDE_MIN - 1)));
   }
 
   /** From fromRef through every stop. One stop: `offer` up to OPTIONS ways to pick from (a new destination), else just the
@@ -319,19 +347,10 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       else resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
     /** `from` by the walk from each to `to` on the user's Prefs, nearest first (nav.ts nearest); [] for a room not loaded. */
-    async walksTo<T extends Spot>(from: T[], to: Spot | Building) {
-      const ends = ("floors" in to ? await waysIn(to) : [to]).flatMap((end) => { const at = navPlace(end); return at ? [{ end, at }] : []; }), find = await campusFinder(), { prefs } = ui.get();
-      return nearest(from, (s) => {
-        const p = navPlace(s);
-        if (!p) return null;
-        // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each); walk them all if a building's best door is ever missed
-        const near = ends.length > WAYS_IN ? [...ends].sort((a, b) => Math.hypot(a.at.x - p.x, a.at.z - p.z) - Math.hypot(b.at.x - p.x, b.at.z - p.z)).slice(0, WAYS_IN) : ends;
-        return near.reduce<(NonNullable<ReturnType<typeof find>> & { end: Spot }) | null>((best, { end, at }) => {
-          const w = find(p, at, prefs);
-          return w && (!best || w.cost < best.cost) ? { ...w, end } : best;
-        }, null);
-      });
-    },
+    walksTo: <T extends Spot>(from: T[], to: Spot | Building) => walks(from, to, false),
+    /** The `n` of `to` nearest by the walk from `from` to each on the user's Prefs; `start` and `end`: where that walk starts and ends. */
+    walksFrom: async <T extends Spot>(from: Spot | Building, to: T[], n: number) =>
+      (await walks(to, from, true, n)).map(({ place, walk }) => ({ place, walk: { ...walk, start: walk.end, end: walk.own } })),
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     /** Route line again at the current floor spacing (a scale would also stretch the ground heights). */
