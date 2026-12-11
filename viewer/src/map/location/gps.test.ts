@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campusBox, fakeFix, gpsError, inBox, onPosition, position, toPosition, watchGps, watching } from "./gps.ts";
+import { campusBox, fakeFix, gpsError, inBox, located, onLocated, onPosition, position, reckoned, toPosition, watchGps, watching } from "./gps.ts";
 import { latLonToWorld } from "../../campus/model.ts";
 
 const coords = (latitude: number, longitude: number) => ({ latitude, longitude, accuracy: 8, altitude: null, altitudeAccuracy: null });
 
 test("toPosition keeps the raw values and adds world metres from latLonToWorld", () => {
-  const p = toPosition({ ...coords(51.0775, -114.1305), altitude: 1110, altitudeAccuracy: 4 }, 123);
+  const p = toPosition({ ...coords(51.0775, -114.1305), altitude: 1110, altitudeAccuracy: 4, speed: 1.3 }, 123);
   const [x, z] = latLonToWorld(51.0775, -114.1305);
-  assert.deepEqual(p, { lat: 51.0775, lon: -114.1305, x, z, accuracy: 8, altitude: 1110, altitudeAccuracy: 4, floorLevel: null, timestamp: 123 });
+  assert.deepEqual(p, { lat: 51.0775, lon: -114.1305, x, z, accuracy: 8, altitude: 1110, altitudeAccuracy: 4, floorLevel: null, speed: 1.3, heading: null, timestamp: 123 });
 });
 
 test("campusBox pads the building centres; inBox tells on campus from off", () => {
@@ -67,4 +67,19 @@ test("fakeFix sends a fix at world x, z, counts as watching, and drops real fixe
   assert.equal(seen.length, 1);
   assert.equal(position(), p);
   off();
+});
+
+test("a reckoned spot stands in for the fix until it is dropped; raw listeners still get every fix", () => {
+  const raw: number[] = [], best: [number, number, boolean][] = [];
+  const offs = [onPosition((p) => raw.push(p.x)), onLocated((p) => best.push([Math.round(p.x), p.accuracy, !!p.reckoned]))];
+  fakeFix(100, 50, null, 30);
+  reckoned({ x: 110, z: 55, accuracy: 3 });
+  assert.equal(located()!.reckoned, true);
+  assert.deepEqual(latLonToWorld(located()!.lat, located()!.lon).map((v) => Math.round(v)), [110, 55]);
+  fakeFix(140, 50, null, 30); // an indoor fix 30 m off: the spot stays
+  assert.equal(Math.round(position()!.x), 140);
+  reckoned(null);
+  assert.deepEqual(raw.map(Math.round), [100, 140]);
+  assert.deepEqual(best, [[100, 30, false], [110, 3, true], [110, 3, true], [140, 30, false]]);
+  offs.forEach((f) => f());
 });

@@ -25,7 +25,7 @@ export interface TrackBuilding {
   id: string;
   ring: Pt[];
   floors: TrackFloor[];
-  exits: { floorId: string; x: number; z: number }[];
+  exits: { id: string; floorId: string; x: number; z: number }[];
   lifts: { id: string; floorId: string; x: number; z: number }[];
   /** Stair and elevator edges both ways, by node id. */
   shafts: Map<string, Shaft[]>;
@@ -63,7 +63,7 @@ export function trackBuilding(id: string, ring: Pt[], floors: TrackFloor[], g?: 
   const at = (n: (typeof nodes)[number]) => ({ floorId: n.floorId, x: n.point[0], z: n.point[1] });
   return {
     id, ring, floors,
-    exits: nodes.filter((n) => n.kind === "exit").map(at),
+    exits: nodes.filter((n) => n.kind === "exit").map((n) => ({ id: n.id, ...at(n) })),
     lifts: nodes.filter((n) => shafts.has(n.id)).map((n) => ({ id: n.id, ...at(n) })),
     shafts,
   };
@@ -112,6 +112,8 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
   let last: Fix | null = null, lastGood: Fix | null = null;
   /** Since when good fixes have put an indoor user outside their building. */
   let outSince: number | null = null;
+  /** The door last walked in by and the good outdoor fix that named it: where and when dead reckoning starts (reckon.ts). */
+  let entry: { building: string; node: string; fix: Fix } | null = null;
   const find = (id: string) => [...buildings()].find((b) => b.id === id);
 
   function set(s: TrackState) {
@@ -141,6 +143,7 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
     const anchor = fromOutside && lastGood && p.timestamp - lastGood.timestamp <= ANCHOR_MS ? lastGood : null;
     let door: TrackBuilding["exits"][number] | null = null;
     for (const e of anchor ? b.exits : []) if (dist(e, anchor!) <= ENTRY_M && (!door || dist(e, anchor!) < dist(door, anchor!))) door = e;
+    if (door) entry = { building: b.id, node: door.id, fix: anchor! };
     return level(door ? indoor(b, [door.floorId], "sure", door.floorId) : indoor(b, [], "guess", null), p);
   }
 
@@ -152,6 +155,18 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
   return {
     get state() {
       return state;
+    },
+    /** A new object for each walk in by a known door. */
+    get entry() {
+      return entry;
+    },
+
+    /** The user said where they are: that floor, for sure, until fixes or rides say otherwise. */
+    place(building: string, floorId: string): TrackState {
+      const b = find(building);
+      if (!b || !b.floors.some((f) => f.id === floorId)) return state;
+      outSince = null;
+      return set(indoor(b, [floorId], "sure", floorId));
     },
 
     fix(p: Fix): TrackState {

@@ -181,3 +181,23 @@ test("a building with no graph yet: entry floor unknown", () => {
   t.fix(fix(-10, 30, 5));
   assert.equal(indoor(t.fix(fix(30, 30, 40))).floor, null);
 });
+
+test("walking in by a known door names that door and the outdoor fix before it, for dead reckoning; a link does not", () => {
+  const t = enteredWest();
+  assert.deepEqual([t.entry?.building, t.entry?.node, t.entry?.fix.x], ["T", "T/F02/w", -4]);
+  const before = t.entry;
+  t.fix(fix(30, 30, 40));
+  assert.equal(t.entry, before); // the same walk in: the same object
+  const none = floorTracker(() => [building]);
+  none.fix(fix(30, 30, 40)); // first fix already inside: no door
+  assert.equal(none.entry, null);
+});
+
+test("place() puts the user on a floor for sure, and only on a floor that building has", () => {
+  const t = floorTracker(() => [building]);
+  assert.deepEqual(t.place("T", id("F03")), { kind: "indoor", building: "T", floor: id("F03"), confidence: "sure", candidates: [id("F03")] });
+  assert.equal(t.place("T", "T/F99"), t.state);
+  assert.equal(t.place("NOPE", id("F01")).kind, "indoor");
+  t.ride(-4); // the elevator is 0 m from no fix at all: rides need a fix to be near a shaft
+  assert.equal(indoor(t.state).floor, id("F03"));
+});

@@ -1,5 +1,6 @@
 // GPS "you are here": watches the browser's position and keeps the latest fix in world metres.
-// No three.js: here.ts draws the marker; floor detection and routes from your location read position() / onPosition().
+// No three.js: here.ts draws the marker. Floor tracking reads the raw fix, position() / onPosition(); the marker, routes
+// and distances read located() / onLocated(), which indoors is the dead-reckoned spot (floorWatch.ts) instead.
 import { latLonToWorld, worldToLatLon } from "../../campus/model.ts";
 
 /** A position fix: raw browser values plus world [x east, z south] metres. altitude and altitudeAccuracy are often null. */
@@ -8,20 +9,27 @@ export interface Position {
   lon: number;
   x: number;
   z: number;
-  /** Horizontal radius, metres (95% confidence by the spec, often less in practice). */
+  /** Horizontal radius, metres, at 68% confidence (W3C Geolocation since November 2026; Android has always reported it
+   *  so): the user is outside it about one time in three, and about twice the radius holds 95%. */
   accuracy: number;
   altitude: number | null;
   altitudeAccuracy: number | null;
   /** iOS Safari only (non-standard): Apple's indoor floor, 0 = ground, in Apple-surveyed venues; else null. */
   floorLevel: number | null;
+  /** Ground speed m/s and course over ground (degrees clockwise from true north), from the fix itself; often null. */
+  speed: number | null;
+  heading: number | null;
   timestamp: number;
+  /** Not a fix: dead-reckoned from steps on the nav graph (reckon.ts); accuracy is then its own error estimate. */
+  reckoned?: true;
 }
 
-type Coords = Pick<GeolocationCoordinates, "latitude" | "longitude" | "accuracy" | "altitude" | "altitudeAccuracy"> & { floorLevel?: number | null };
+type Coords = Pick<GeolocationCoordinates, "latitude" | "longitude" | "accuracy" | "altitude" | "altitudeAccuracy"> &
+  { floorLevel?: number | null; speed?: number | null; heading?: number | null };
 
 export function toPosition(c: Coords, timestamp: number): Position {
   const [x, z] = latLonToWorld(c.latitude, c.longitude);
-  return { lat: c.latitude, lon: c.longitude, x, z, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, floorLevel: c.floorLevel ?? null, timestamp };
+  return { lat: c.latitude, lon: c.longitude, x, z, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, floorLevel: c.floorLevel ?? null, speed: c.speed ?? null, heading: c.heading ?? null, timestamp };
 }
 
 /** World box [x0, z0, x1, z1]. */
@@ -44,6 +52,27 @@ export const position = () => last;
 /** Called on every new fix; returns the unsubscribe. */
 export const onPosition = (f: (p: Position) => void) => (subs.add(f), () => void subs.delete(f));
 
+/** Indoors, the dead-reckoned spot that stands in for the fix (15-40 m off there); null: the fix is the best there is. */
+let spot: Position | null = null;
+const locSubs = new Set<(p: Position) => void>();
+/** Where the user is, as well as the app knows: the dead-reckoned spot indoors, else the latest fix; null before either. */
+export const located = () => spot ?? last;
+/** Called when located() may have changed (every fix, every reckoned step); returns the unsubscribe. */
+export const onLocated = (f: (p: Position) => void) => (locSubs.add(f), () => void locSubs.delete(f));
+/** A new fix: raw listeners first (they may start or drop the reckoned spot), then where that leaves the user. */
+function fixed(p: Position) {
+  last = p;
+  for (const f of subs) f(p);
+  for (const f of locSubs) f(located()!);
+}
+/** Set the dead-reckoned spot (world metres and its error radius), or drop it (null): back to the fix. */
+export function reckoned(at: { x: number; z: number; accuracy: number } | null) {
+  const [lat, lon] = at ? worldToLatLon(at.x, at.z) : [0, 0];
+  spot = at && { lat, lon, x: at.x, z: at.z, accuracy: at.accuracy, altitude: null, altitudeAccuracy: null, floorLevel: null, speed: null, heading: null, timestamp: Date.now(), reckoned: true };
+  const p = located();
+  if (p) for (const f of locSubs) f(p);
+}
+
 let watchId: number | null = null;
 /** ?dev: a fix was faked; real fixes are dropped from then on, so they cannot pull the dot back. */
 let faked = false;
@@ -54,9 +83,7 @@ export function watchGps(onError: (msg: string) => void) {
   if (!("geolocation" in navigator)) return onError("This browser cannot share your location.");
   watchId = navigator.geolocation.watchPosition(
     (p) => {
-      if (faked) return;
-      last = toPosition(p.coords, p.timestamp);
-      for (const f of subs) f(last);
+      if (!faked) fixed(toPosition(p.coords, p.timestamp));
     },
     (e) => {
       // denied ends the watch for good; a later tap asks again
@@ -72,6 +99,5 @@ export const watching = () => watchId !== null || faked;
 export function fakeFix(x: number, z: number, floorLevel: number | null = null, accuracy = 5) {
   faked = true;
   const [latitude, longitude] = worldToLatLon(x, z);
-  last = toPosition({ latitude, longitude, accuracy, altitude: null, altitudeAccuracy: null, floorLevel }, Date.now());
-  for (const f of subs) f(last);
+  fixed(toPosition({ latitude, longitude, accuracy, altitude: null, altitudeAccuracy: null, floorLevel }, Date.now()));
 }

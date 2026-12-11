@@ -13,7 +13,7 @@ import { loadMap } from "./map/ground/dressing";
 import { satelliteGround } from "./map/ground/satellite";
 import { readTraffic, type Traffic } from "./life/movers/cars/rush";
 import { surroundings } from "./map/ground/surroundings";
-import { campusBox, position } from "./map/location/gps";
+import { campusBox, located } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
@@ -449,7 +449,7 @@ bind({
   walksFrom: route.walksFrom,
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
   here: () => {
-    const p = position(), { gps } = ui.get();
+    const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
   },
   nearYou: near.list,
@@ -479,6 +479,7 @@ bind({
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
   locate: () => (gps.locate(), track.start()),
+  imHere: (place) => (gps.locate(), void track.here(place)), // locate() in the tap: the compass and location prompts
   record: track.record,
   nextBus,
   nextAnimal,

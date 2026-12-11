@@ -35,7 +35,7 @@ General map apps stop at the building door. This one knows every floor and room 
 - Routing between two rooms over a navigation graph; route playback with map, follow and walk (first-person) views and a minimap.
 - Layer toggles (ground, walls, shells, labels, exteriors, textures), floor spacing, map key, drone view, dev graph overlay.
 - Phones are GPU-limited: overlay and texture sizes are already reduced on coarse pointers.
-- GPS "you are here" after a tap on Locate me, with walk-in floor tracking: the floor of the entrance the user walks in by, then elevator rides and stair walking from the motion sensors (stairs leave the floor as a guess). No floor for a user who opens the page already inside. Route-from-my-location is planned, not built.
+- GPS "you are here" after a tap on Locate me, with walk-in floor tracking: the floor of the entrance the user walks in by, then elevator rides and stair walking from the motion sensors (stairs leave the floor as a guess). Indoors the dot is dead-reckoned from that entrance: steps move it along the corridors of the navigation graph, since indoor fixes are 15 to 40 m off. A user who opens the page already inside has no floor until they tap "I'm here" on the room they stand at. Route-from-my-location is planned, not built.
 
 ## Brand Commitments
 

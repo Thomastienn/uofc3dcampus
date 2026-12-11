@@ -1,6 +1,7 @@
-// "You are here": the blue position dot at the GPS fix, a disc for its accuracy, and the locate-me action.
+// "You are here": the blue position dot at the GPS fix (indoors at the dead-reckoned spot, when there is one), a disc
+// for its accuracy, and the locate-me action.
 import * as THREE from "three";
-import { fakeFix, inBox, onPosition, position, watchGps, watching, type Box, type Position } from "./gps";
+import { fakeFix, inBox, located, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, watchHeading } from "./heading";
 import { ui } from "../../ui/store";
 
@@ -83,7 +84,8 @@ export function locator(d: Scene) {
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
 
   function show(p: Position) {
-    gps({ fixed: true, raw: raw(p) });
+    const fix = position();
+    gps({ fixed: true, ...(fix && { raw: raw(fix) }) });
     if (!campus) return;
     const on = inBox(campus, p.x, p.z);
     gps({ msg: on ? "" : "You're not on campus." });
@@ -92,13 +94,13 @@ export function locator(d: Scene) {
     if (pinned) here.position.copy(pinned);
     else here.position.set(p.x, level ? level() : d.groundY(p.x, p.z), p.z);
     disc.visible = !pinned;
-    disc.scale.setScalar(Math.max(p.accuracy, 1));
+    disc.scale.setScalar(Math.max(p.accuracy * 2, 1)); // accuracy is a 68% radius: twice it holds the user about 95% of the time
     d.scene.add(here);
     if (centre) d.look(here.position.clone(), Math.max(p.accuracy * 4, 120));
     centre = false;
     d.redraw();
   }
-  onPosition(show);
+  onLocated(show);
 
   function turn(deg: number) {
     if (heading !== null && Math.abs(((deg - heading + 540) % 360) - 180) < 1) return; // under a degree: no new frame
@@ -114,25 +116,25 @@ export function locator(d: Scene) {
     },
     setCampus(b: Box) {
       campus = b;
-      const p = position();
+      const p = located();
       if (p) show(p);
     },
     /** Put the dot on a floor (its world y, read at each fix) or back on the ground (null). */
     setLevel(y: (() => number) | null) {
       level = y;
-      const p = position();
+      const p = located();
       if (p && campus) show(p);
     },
     /** Put the dot on the route (a world point) or back at the raw fix (null). */
     pin(at: THREE.Vector3 | null) {
       pinned = at;
-      const p = position();
+      const p = located();
       if (p && campus) show(p);
     },
     locate() {
       centre = true;
       watchHeading(turn); // in the tap itself: iOS asks for motion permission only from a gesture
-      const p = position();
+      const p = located();
       if (watching() && p) return show(p);
       gps({ on: true, msg: "" });
       watchGps((msg) => gps({ on: watching(), msg }));

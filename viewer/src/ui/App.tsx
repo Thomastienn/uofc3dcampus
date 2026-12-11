@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, Footprints, GraduationCap, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Building2, Bus, Footprints, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -209,12 +209,15 @@ function Status({ s }: { s: UIState }) {
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
 function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
+  /** A room, or a place on a known floor: somewhere the user can say they are standing. */
+  const indoors = !("kind" in place) || !!place.floorId;
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
       <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
         {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
+        {indoors && <Button size={size} label="I'm here" tooltip="Set your position and floor to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>

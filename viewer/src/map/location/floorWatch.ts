@@ -1,13 +1,15 @@
-// Walk-in floor tracking in the page: GPS fixes and motion samples into floorTrack.ts, the result onto the map and the
-// overlay, and the ?dev recorder. Starts with the Locate me tap.
+// Walk-in floor tracking in the page: GPS fixes and motion samples into floorTrack.ts and reckon.ts, the result onto the
+// map and the overlay, and the ?dev recorder. Starts with the Locate me tap.
 import type { Built, CampusScene } from "../../campus/scene";
 import { latLonToWorld } from "../../campus/model";
 import { download, recorder } from "../../dev/record";
 import { navGraph } from "../../route/route";
-import { ui } from "../../ui/store";
+import { ui, type Spot as Place } from "../../ui/store";
 import { floorText, floorTracker, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
-import { inBox, onPosition, position, type Box, type Position } from "./gps";
+import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps";
+import { watchHeading } from "./heading";
 import { motionDetector, watchMotion } from "./motion";
+import { nearestNode, reckoner, reckonGraph, STEP_M, type ReckonGraph, type Spot } from "./reckon";
 
 interface Hooks {
   select(id: string, frame: boolean): void;
@@ -20,6 +22,10 @@ interface Hooks {
 type Rings = Record<string, { ring: [number, number][] }>;
 
 const PRELOAD_M = 150; // fetch a building's graph once a fix is this close, well before the user reaches its door
+const STEPS_MS = 120_000; // steps kept: a walk in is noticed some fixes after the door, and replayed from the last outdoor fix
+const STAIR_M = 8; // a stair bout moves the reckoned spot to a stair this close to it (plus its own error)
+const HERE_M = 30; // "I'm here" starts at the graph node this close to the place
+const FAR_FIXES = 3, FAR_MS = 10_000; // this many fixes over this long, each too far from the reckoned spot: the spot is wrong
 
 /** Footprint in world metres: the OSM outline, else the layout box (the Craigie Hall wings have no OSM way of their own). */
 function footprint(b: Built, rings: Rings): [number, number][] {
@@ -31,44 +37,93 @@ function footprint(b: Built, rings: Rings): [number, number][] {
 
 export function floorWatch(campus: CampusScene, hooks: Hooks) {
   const tracked = new Map<string, TrackBuilding>();
-  const asked = new Set<string>();
+  const graphs = new Map<string, ReckonGraph>();
+  const asked = new Map<string, Promise<void>>();
   const tracker = floorTracker(() => tracked.values());
   const rec = recorder();
   let box: Box | null = null;
-  let osm: Promise<Rings> = Promise.resolve({});
+  let osm: Promise<Rings> | null = null;
   let motion = "off";
   let state = tracker.state;
   /** Building and floor last put on the map, so a fix that changes nothing leaves the user's own picks alone. */
   let shown = "";
   let started = false;
+  /** Dead reckoning in a building (reckon.ts), from the door walked in by or an "I'm here"; null: the dot is the raw fix. */
+  let reck: { building: string; r: ReturnType<typeof reckoner> } | null = null;
+  let entry = tracker.entry;
+  /** Recent steps, [performance.now() ms, gyro yaw], and the latest compass heading. */
+  let steps: [number, number | null][] = [];
+  let compass: number | null = null;
+  /** Fixes in a row too far from the reckoned spot, and when the first came. */
+  let far = 0, farSince = 0;
 
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
-  const devText = (s: TrackState) =>
-    `${s.kind}${s.kind === "indoor" ? ` ${s.floor ?? "?"} ${s.confidence} [${s.candidates.join(" ")}]` : ""} · motion ${motion}`;
+  const devText = () => {
+    const s = state, at = reck?.r.spot();
+    return `${s.kind}${s.kind === "indoor" ? ` ${s.floor ?? "?"} ${s.confidence} [${s.candidates.join(" ")}]` : ""} · motion ${motion} · ${
+      at ? `reckoned ${at.x.toFixed(1)}, ${at.z.toFixed(1)} ±${at.accuracy.toFixed(1)} m` : "not reckoned"}`;
+  };
 
-  /** Main-campus buildings near the fix: footprint, floors and graph into the tracker. */
+  /** A building's footprint, floors and graph into the tracker and the reckoner, once. */
+  function load(b: Built) {
+    const had = asked.get(b.id);
+    if (had) return had;
+    osm ??= fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => ({}));
+    const floors = b.floors.map((f) => ({ id: f.id, order: f.order, y: f.y }));
+    const p = Promise.all([osm, navGraph(b.id).catch(() => undefined)]).then(([rings, g]) => {
+      tracked.set(b.id, trackBuilding(b.id, footprint(b, rings), floors, g));
+      if (g) graphs.set(b.id, reckonGraph(g));
+    });
+    asked.set(b.id, p);
+    return p;
+  }
+
+  /** Main-campus buildings near the fix. */
   function preload(p: Position) {
     if (!box) return;
     for (const b of campus.buildings()) {
       const [x, z] = b.entry.center;
       if (asked.has(b.id) || !inBox(box, x, z) || Math.hypot(p.x - x, p.z - z) - Math.max(...b.entry.size) / 2 > PRELOAD_M) continue;
-      asked.add(b.id);
-      const floors = b.floors.map((f) => ({ id: f.id, order: f.order, y: f.y }));
-      Promise.all([osm, navGraph(b.id).catch(() => undefined)])
-        .then(([rings, g]) => {
-          tracked.set(b.id, trackBuilding(b.id, footprint(b, rings), floors, g));
-          // the fix that asked for it was placed before it loaded; a ?dev fake fix never comes again to correct that
-          const last = position();
-          if (last) apply(tracker.fix(last));
-        });
+      // the fix that asked for it was placed before it loaded; a ?dev fake fix never comes again to correct that
+      load(b).then(() => {
+        const last = position();
+        if (last) apply(tracker.fix(last));
+      });
     }
+  }
+
+  /** The reckoned spot onto the map, or (null) reckoning over: the dot goes back to the raw fix. */
+  function spot(s: Spot | null) {
+    if (!s) reck = null;
+    far = 0;
+    reckoned(s);
+    if (s) rec.add("reckon", performance.now(), s);
+    gps({ track: devText() });
+  }
+
+  /** Walked in by a known door: reckon from it, replaying the steps taken since the outdoor fix that named the door. */
+  function walkIn(e: NonNullable<typeof entry>) {
+    const g = graphs.get(e.building), door = g?.at.get(e.node);
+    if (!g || !door) return;
+    const r = reckoner(g);
+    // the fix was up to its accuracy from where the user stood, so the count of steps up to the door is that far out too
+    r.start(e.node, Math.max(2, e.fix.accuracy));
+    const outside = Math.round(Math.hypot(door.x - e.fix.x, door.z - e.fix.z) / STEP_M);
+    let s = r.spot();
+    for (const [, yaw] of steps.filter(([t]) => t >= e.fix.timestamp - performance.timeOrigin).slice(outside)) s = s && r.step(yaw, null);
+    reck = s && { building: e.building, r };
+    spot(s);
   }
 
   function apply(s: TrackState) {
     if (s === state) return;
     state = s;
     rec.add("state", performance.now(), { state: s });
-    gps({ floor: floorText(s, (id) => campus.floor(id)?.level ?? id), track: devText(s) });
+    if (tracker.entry !== entry) (entry = tracker.entry), entry && walkIn(entry);
+    else if (reck && (s.kind !== "indoor" || s.building !== reck.building)) spot(null);
+    // another floor with no ride to say by which shaft (iOS said so): where on it is not known
+    else if (reck && s.kind === "indoor" && s.floor && s.floor !== reck.r.spot()?.floorId) spot(null);
+    gps({ floor: floorText(s, (id) => campus.floor(id)?.level ?? id), track: devText() });
     const f = s.kind === "indoor" && s.floor ? campus.floor(s.floor) : undefined;
     hooks.setLevel(f ? () => campus.y(f) : null);
     const key = s.kind === "indoor" ? `${s.building} ${s.floor}` : "";
@@ -79,29 +134,84 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     shown = key;
   }
 
+  /** An indoor fix cannot place the user, but it bounds them: outside twice its radius (about 95%) plus the spot's own. */
+  function bound(p: Position) {
+    const s = reck?.r.spot();
+    if (!s || Math.hypot(p.x - s.x, p.z - s.z) <= 2 * p.accuracy + s.accuracy) return void (far = 0);
+    if (!far++) farSince = p.timestamp;
+    if (far >= FAR_FIXES && p.timestamp - farSince >= FAR_MS) spot(null);
+  }
+
+  /** From the Locate me tap: iOS asks for motion permission only inside a gesture. */
+  function start() {
+    if (started) return;
+    started = true;
+    const det = motionDetector({
+      ride(m) {
+        rec.add("ride", performance.now(), { m });
+        const s = tracker.ride(m), floor = s.kind === "indoor" ? s.floor : null;
+        // the spot rides with the user, to the elevator's stop on the new floor; none near it: lost
+        if (reck && floor && floor !== reck.r.spot()?.floorId) spot(reck.r.climb(floor, "elevator"));
+        apply(s);
+      },
+      stairs() {
+        rec.add("stairs", performance.now(), {});
+        const at = reck?.r.spot();
+        // on a stair the counted steps were not walked along a corridor: back to the stair. Away from one, the bout was
+        // more likely a turn in a corridor, and the spot stays; the tracker is told either way
+        const s = reck && at && reck.r.climb(at.floorId, "stair", STAIR_M + at.accuracy);
+        if (s) spot(s);
+        apply(tracker.stairs());
+      },
+      step(t, yaw) {
+        steps.push([t, yaw]);
+        while (steps[0][0] < t - STEPS_MS) steps.shift();
+        rec.add("step", t, { yaw });
+        if (reck) spot(reck.r.step(yaw, compass));
+      },
+    });
+    // denied: the entry floor still works, it just never changes
+    watchMotion((s) => (rec.add("motion", s.t, s), det.sample(s))).then((ok) => ((motion = ok ? "on" : "off"), gps({ track: devText() })));
+    watchHeading((deg, e) => {
+      compass = deg;
+      rec.add("compass", e.timeStamp, { deg, alpha: e.alpha, beta: e.beta, gamma: e.gamma, absolute: e.absolute, accuracy: e.webkitCompassAccuracy ?? null });
+    });
+    onPosition((p) => {
+      preload(p);
+      rec.add("fix", performance.now(), p);
+      apply(tracker.fix(p));
+      bound(p);
+      if (rec.count !== null) gps({ rec: rec.count });
+    });
+  }
+
   return {
     /** Latest tracker state: the building and floor when indoors. */
     state: () => state,
     setCampus(b: Box) {
       box = b;
     },
-    /** From the Locate me tap: iOS asks for motion permission only inside a gesture. */
-    start() {
-      if (started) return;
-      started = true;
-      osm = fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => ({}));
-      const det = motionDetector({
-        ride: (m) => (rec.add("ride", performance.now(), { m }), apply(tracker.ride(m))),
-        stairs: () => (rec.add("stairs", performance.now(), {}), apply(tracker.stairs())),
-      });
-      // denied: the entry floor still works, it just never changes
-      watchMotion((s) => (rec.add("motion", s.t, s), det.sample(s))).then((ok) => ((motion = ok ? "on" : "off"), gps({ track: devText(state) })));
-      onPosition((p) => {
-        preload(p);
-        rec.add("fix", performance.now(), p);
-        apply(tracker.fix(p));
-        if (rec.count !== null) gps({ rec: rec.count });
-      });
+    start,
+    /** "I'm here" on a room or indoor place (from the tap, for the motion permission): that floor for sure, and reckoning
+     *  from the graph node nearest it. In a recording it is the ground truth: what the spot and the fix said is kept with it. */
+    async here(place: Place) {
+      const room = "kind" in place ? null : campus.resolve(place);
+      const at = room ? { b: room[0], floorId: room[1].id, x: room[2][1], z: room[2][2] }
+        : "kind" in place && place.floorId ? { b: campus.buildingOf(place.floorId), floorId: place.floorId, x: place.x, z: place.z } : null;
+      if (!at?.b) return;
+      const { b, floorId, x, z } = at;
+      start();
+      rec.add("mark", performance.now(), { building: b.id, floorId, x, z, spot: reck?.r.spot() ?? null, fix: position() });
+      spot(null);
+      await load(b);
+      apply(tracker.place(b.id, floorId));
+      const g = graphs.get(b.id), n = g && nearestNode(g, floorId, x, z, HERE_M);
+      if (!g || !n) return;
+      const r = reckoner(g), ways = g.out.get(n)!;
+      // a room's own node hangs off its door: the user reading the room number stands at the door
+      const from = ways.length === 1 ? ways[0].to : n, p = g.at.get(from)!;
+      reck = { building: b.id, r };
+      spot(r.start(from, Math.max(2, Math.hypot(p.x - x, p.z - z))));
     },
     /** ?dev: start recording, or stop and download. */
     record() {

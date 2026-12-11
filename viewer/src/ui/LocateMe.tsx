@@ -19,10 +19,10 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
     <VStack gap={2} hAlign="end" className="ui-locate" style={bottom === null ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
       {g.floor && <Card elevation="low" padding={2}><Text>{g.floor}</Text></Card>}
-      {s.dev && g.raw && (
+      {s.dev && (g.raw || g.track) && (
         <Card elevation="low" padding={2}>
           <VStack gap={1}>
-            <Text type="supporting" color="secondary" hasTabularNumbers>{g.raw}</Text>
+            {g.raw && <Text type="supporting" color="secondary" hasTabularNumbers>{g.raw}</Text>}
             {g.track && <Text type="supporting" color="secondary">{g.track}</Text>}
           </VStack>
         </Card>

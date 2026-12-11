@@ -231,7 +231,8 @@ Hand-made, not Astryx: plain HTML and CSS inline in `viewer/index.html` so it pa
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.
 - **Walker (route preview):** a card-white puck with a soft, unoffset shadow, holding a solid walker-blue Lucide navigation-2 arrow that points along the route; fixed screen size, drawn over the route. The reverse of the GPS dot (blue disc in a white ring), so a preview never reads as "you".
-- **You are here (GPS):** the walker dot at the GPS fix on the ground, over a walker-blue disc at 15% opacity sized to the fix accuracy. Hidden off main campus.
+- **You are here (GPS):** the walker dot at the GPS fix on the ground, over a walker-blue disc at 15% opacity sized to twice the fix accuracy (the radius that holds the user about 95% of the time). Indoors, once the door walked in by or an "I'm here" tap gives a start, the dot is at the dead-reckoned spot on the corridor and the disc is that spot's own error. Hidden off main campus.
+- **I'm here:** a default button (Lucide map-pin-check) after Directions and Parking on the card of a room or an indoor place. It sets the user's floor and position to that place, for someone who opened the page already inside; the dot and the tracked floor are its feedback.
 - **Locate me:** a ghost icon button (Lucide Locate, LocateFixed while on) on a white medium-elevation card at the bottom right; on phones above the sheet. Its message ("You're not on campus.", blocked, unavailable) sits above it on a low card, and indoors so does the tracked floor ("ENG · Floor 2", "Floor 2?" or "Floor 2 or 3" when unsure, "Floor unknown"); the dot then sits on that floor, which the map shows.
 
 ## Do's and Don'ts
