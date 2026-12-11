@@ -27,7 +27,7 @@ from nav_geometry import to_world as page_to_world  # noqa: E402  page points ->
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
-from places_list import PLACES, SOURCES, STUDY, study_places  # noqa: E402
+from places_list import PLACES, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -192,10 +192,11 @@ def main():
             notes.append(f"room not on the plans: {name} {b} {number}")
         if not got:
             notes.append(f"dropped, nowhere to put it: {name}")
-        places += [{**p, "attrs": attrs} for p in got] if attrs else got
+        # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
+        places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else got
     credits = [{"what": w, "source": s, "url": u} for w, s, u in SOURCES.values()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "attrs") if k in p} for p in unique_ids(places)]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "picked", "attrs") if k in p} for p in unique_ids(places)]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

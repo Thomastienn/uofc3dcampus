@@ -1747,6 +1747,7 @@
    "z": -19.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 1,
     "ROOM": "AD 109",
@@ -1773,6 +1774,7 @@
    "z": 12.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 2,
     "ROOM": "AD 139Z",
@@ -1799,6 +1801,7 @@
    "z": -250.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 3,
     "ROOM": "BI 130Z",
@@ -1825,6 +1828,7 @@
    "z": -187.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 4,
     "ROOM": "BI 177Z",
@@ -1851,6 +1855,7 @@
    "z": 146.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 5,
     "ROOM": "CHC 07Z",
@@ -1877,6 +1882,7 @@
    "z": 146.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 6,
     "ROOM": "CHC 115Z",
@@ -1903,6 +1909,7 @@
    "z": 140.2,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 7,
     "ROOM": "CHC 200",
@@ -1929,6 +1936,7 @@
    "z": 176.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 8,
     "ROOM": "CHD 100",
@@ -1955,6 +1963,7 @@
    "z": 173.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 9,
     "ROOM": "CHD 210",
@@ -1981,6 +1990,7 @@
    "z": 178.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 10,
     "ROOM": "CHD 224Z",
@@ -2007,6 +2017,7 @@
    "z": 160.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 11,
     "ROOM": "CHD 101Z",
@@ -2033,6 +2044,7 @@
    "z": 166.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 12,
     "ROOM": "CHD 201",
@@ -2059,6 +2071,7 @@
    "z": 157.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 13,
     "ROOM": "CHD 301",
@@ -2085,6 +2098,7 @@
    "z": 166.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 14,
     "ROOM": "CHD 302",
@@ -2111,6 +2125,7 @@
    "z": 177.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 15,
     "ROOM": "CHD 329",
@@ -2137,6 +2152,7 @@
    "z": 162.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 16,
     "ROOM": "CHD 409",
@@ -2163,6 +2179,7 @@
    "z": 178.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 17,
     "ROOM": "CHD 531",
@@ -2189,6 +2206,7 @@
    "z": 173.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 18,
     "ROOM": "CHE 107Z",
@@ -2215,6 +2233,7 @@
    "z": 116.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 19,
     "ROOM": "CHG 101Z",
@@ -2241,6 +2260,7 @@
    "z": 130.8,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 20,
     "ROOM": "EDC 160Z",
@@ -2267,6 +2287,7 @@
    "z": 134.6,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 21,
     "ROOM": "EDC 202",
@@ -2293,6 +2314,7 @@
    "z": 121.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 22,
     "ROOM": "EDC 250Z",
@@ -2319,6 +2341,7 @@
    "z": 148.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 23,
     "ROOM": "EDC 260Z",
@@ -2345,6 +2368,7 @@
    "z": 158.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 24,
     "ROOM": "EDC 270Z",
@@ -2371,6 +2395,7 @@
    "z": 171.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 25,
     "ROOM": "EDC 274",
@@ -2397,6 +2422,7 @@
    "z": 134.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 26,
     "ROOM": "EDC 290",
@@ -2423,6 +2449,7 @@
    "z": 176.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 27,
     "ROOM": "EDC 370A",
@@ -2449,6 +2476,7 @@
    "z": 146.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 28,
     "ROOM": "EDC 372",
@@ -2475,6 +2503,7 @@
    "z": 126.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 33,
     "ROOM": "EDC 382Z",
@@ -2501,6 +2530,7 @@
    "z": 153.7,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 34,
     "ROOM": "EDC 150",
@@ -2527,6 +2557,7 @@
    "z": 125.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 35,
     "ROOM": "EDC 50Z",
@@ -2553,6 +2584,7 @@
    "z": 111.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 37,
     "ROOM": "EDT 151Z",
@@ -2579,6 +2611,7 @@
    "z": 97.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 38,
     "ROOM": "EDT 202",
@@ -2605,6 +2638,7 @@
    "z": 104.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 39,
     "ROOM": "EDT 32Z",
@@ -2631,6 +2665,7 @@
    "z": 108.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 40,
     "ROOM": "EDT 50Z",
@@ -2657,6 +2692,7 @@
    "z": -331.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 42,
     "ROOM": "EEEL 103Z",
@@ -2683,6 +2719,7 @@
    "z": -330.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 43,
     "ROOM": "EEEL 105Z",
@@ -2709,6 +2746,7 @@
    "z": -339.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 44,
     "ROOM": "EEEL 112",
@@ -2735,6 +2773,7 @@
    "z": -339.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 45,
     "ROOM": "EEEL 120",
@@ -2761,6 +2800,7 @@
    "z": -339.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 46,
     "ROOM": "EEEL 202Z",
@@ -2787,6 +2827,7 @@
    "z": -336.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 47,
     "ROOM": "EEEL 214",
@@ -2813,6 +2854,7 @@
    "z": -339.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 48,
     "ROOM": "EEEL 220Y",
@@ -2839,6 +2881,7 @@
    "z": -340.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 49,
     "ROOM": "EEEL 238Z",
@@ -2865,6 +2908,7 @@
    "z": -342.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 50,
     "ROOM": "EEEL 258",
@@ -2891,6 +2935,7 @@
    "z": -339.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 51,
     "ROOM": "EEEL 302",
@@ -2917,6 +2962,7 @@
    "z": -336.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 52,
     "ROOM": "EEEL 314A",
@@ -2943,6 +2989,7 @@
    "z": -336.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 53,
     "ROOM": "EEEL 314B",
@@ -2969,6 +3016,7 @@
    "z": -338.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 54,
     "ROOM": "EEEL 324Y",
@@ -2995,6 +3043,7 @@
    "z": -340.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 55,
     "ROOM": "EEEL 328",
@@ -3021,6 +3070,7 @@
    "z": -340.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 56,
     "ROOM": "EEEL 336Z",
@@ -3047,6 +3097,7 @@
    "z": -342.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 57,
     "ROOM": "EEEL 358A",
@@ -3073,6 +3124,7 @@
    "z": -342.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 58,
     "ROOM": "EEEL 358B",
@@ -3099,6 +3151,7 @@
    "z": -340.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 59,
     "ROOM": "EEEL 502",
@@ -3125,6 +3178,7 @@
    "z": -275.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 60,
     "ROOM": "ENA 01A",
@@ -3151,6 +3205,7 @@
    "z": -272.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 61,
     "ROOM": "ENA 04",
@@ -3177,6 +3232,7 @@
    "z": -271.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 62,
     "ROOM": "ENA 100Z",
@@ -3203,6 +3259,7 @@
    "z": -262.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 63,
     "ROOM": "ENA 102",
@@ -3229,6 +3286,7 @@
    "z": -250.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 64,
     "ROOM": "ENA 121",
@@ -3255,6 +3313,7 @@
    "z": -235.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 65,
     "ROOM": "ENA 129",
@@ -3281,6 +3340,7 @@
    "z": -223.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 66,
     "ROOM": "ENA 131",
@@ -3307,6 +3367,7 @@
    "z": -269.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 67,
     "ROOM": "ENA 200Z",
@@ -3333,6 +3394,7 @@
    "z": -262.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 68,
     "ROOM": "ENA 202",
@@ -3359,6 +3421,7 @@
    "z": -331.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 69,
     "ROOM": "ENC 164",
@@ -3385,6 +3448,7 @@
    "z": -326.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 70,
     "ROOM": "ENC 25A",
@@ -3411,6 +3475,7 @@
    "z": -330.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 71,
     "ROOM": "ENC 39",
@@ -3437,6 +3502,7 @@
    "z": -324.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 72,
     "ROOM": "ENC 64Z",
@@ -3463,6 +3529,7 @@
    "z": -288.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 73,
     "ROOM": "END 02",
@@ -3489,6 +3556,7 @@
    "z": -288.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 74,
     "ROOM": "END 04",
@@ -3515,6 +3583,7 @@
    "z": -258.7,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 75,
     "ROOM": "ENE 128B",
@@ -3541,6 +3610,7 @@
    "z": -207.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 76,
     "ROOM": "ENE 131",
@@ -3567,6 +3637,7 @@
    "z": -243.6,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 77,
     "ROOM": "ENE 131A",
@@ -3593,6 +3664,7 @@
    "z": -232.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 78,
     "ROOM": "ENE 131B",
@@ -3619,6 +3691,7 @@
    "z": -216.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 79,
     "ROOM": "ENE 131C",
@@ -3645,6 +3718,7 @@
    "z": -247.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 80,
     "ROOM": "ENE 134",
@@ -3671,6 +3745,7 @@
    "z": -261.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 81,
     "ROOM": "ENE 134B",
@@ -3697,6 +3772,7 @@
    "z": -180.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 82,
     "ROOM": "ENE 323A",
@@ -3723,6 +3799,7 @@
    "z": -180.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 83,
     "ROOM": "ENE 323B",
@@ -3749,6 +3826,7 @@
    "z": -180.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 84,
     "ROOM": "ENE 323C",
@@ -3775,6 +3853,7 @@
    "z": -179.1,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 85,
     "ROOM": "ENE 128A",
@@ -3801,6 +3880,7 @@
    "z": -153.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 86,
     "ROOM": "ENF 305",
@@ -3827,6 +3907,7 @@
    "z": -153.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 87,
     "ROOM": "ENF 307",
@@ -3853,6 +3934,7 @@
    "z": -153.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 88,
     "ROOM": "ENF 325",
@@ -3879,6 +3961,7 @@
    "z": -233.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 89,
     "ROOM": "ENG 310Z",
@@ -3905,6 +3988,7 @@
    "z": -238.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 90,
     "ROOM": "ENG 01",
@@ -3931,6 +4015,7 @@
    "z": -234.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 91,
     "ROOM": "ENG 01Z",
@@ -3957,6 +4042,7 @@
    "z": -238.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 92,
     "ROOM": "ENG 02",
@@ -3983,6 +4069,7 @@
    "z": -232.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 93,
     "ROOM": "ENG 106",
@@ -4009,6 +4096,7 @@
    "z": -238.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 94,
     "ROOM": "ENG 107",
@@ -4035,6 +4123,7 @@
    "z": -238.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 95,
     "ROOM": "ENG 108",
@@ -4061,6 +4150,7 @@
    "z": -238.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 96,
     "ROOM": "ENG 109",
@@ -4087,6 +4177,7 @@
    "z": -243.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 97,
     "ROOM": "ENG 112",
@@ -4113,6 +4204,7 @@
    "z": -276.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 98,
     "ROOM": "ENG 122",
@@ -4139,6 +4231,7 @@
    "z": -274.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 99,
     "ROOM": "ENG 135",
@@ -4165,6 +4258,7 @@
    "z": -217.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 100,
     "ROOM": "ENG 200",
@@ -4191,6 +4285,7 @@
    "z": -232.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 101,
     "ROOM": "ENG 204",
@@ -4217,6 +4312,7 @@
    "z": -244.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 102,
     "ROOM": "ENG 207",
@@ -4243,6 +4339,7 @@
    "z": -248.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 103,
     "ROOM": "ENG 215Z",
@@ -4269,6 +4366,7 @@
    "z": -269.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 104,
     "ROOM": "ENG 221Z",
@@ -4295,6 +4393,7 @@
    "z": -233.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 105,
     "ROOM": "ENG 301Z",
@@ -4321,6 +4420,7 @@
    "z": -220.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 106,
     "ROOM": "ENG 311",
@@ -4347,6 +4447,7 @@
    "z": -276.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 107,
     "ROOM": "ENG 333",
@@ -4373,6 +4474,7 @@
    "z": -258.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 108,
     "ROOM": "ENG 338Z",
@@ -4399,6 +4501,7 @@
    "z": -276.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 109,
     "ROOM": "ENG 35Y",
@@ -4425,6 +4528,7 @@
    "z": -232.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 110,
     "ROOM": "ENG 402",
@@ -4451,6 +4555,7 @@
    "z": -232.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 111,
     "ROOM": "ENG 410",
@@ -4477,6 +4582,7 @@
    "z": -231.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 112,
     "ROOM": "ES 103Z",
@@ -4503,6 +4609,7 @@
    "z": -216.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 113,
     "ROOM": "ES 160",
@@ -4529,6 +4636,7 @@
    "z": -233.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 114,
     "ROOM": "ES 161Y",
@@ -4555,6 +4663,7 @@
    "z": -218.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 115,
     "ROOM": "ES 170",
@@ -4581,6 +4690,7 @@
    "z": -233.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 116,
     "ROOM": "ES 203Z(E)",
@@ -4607,6 +4717,7 @@
    "z": -231.9,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 117,
     "ROOM": "ES 203Z(W)",
@@ -4633,6 +4744,7 @@
    "z": -276.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 118,
     "ROOM": "ES 326",
@@ -4659,6 +4771,7 @@
    "z": -251.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 119,
     "ROOM": "ES 455",
@@ -4685,6 +4798,7 @@
    "z": -264.5,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 120,
     "ROOM": "ES 455A",
@@ -4711,6 +4825,7 @@
    "z": -261.3,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 121,
     "ROOM": "ES 455B",
@@ -4737,6 +4852,7 @@
    "z": -242.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 122,
     "ROOM": "ES 457",
@@ -4763,6 +4879,7 @@
    "z": -246.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 123,
     "ROOM": "ES 602",
@@ -4789,6 +4906,7 @@
    "z": -219.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 124,
     "ROOM": "ES 70",
@@ -4815,6 +4933,7 @@
    "z": -249.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 125,
     "ROOM": "ES 710",
@@ -4841,6 +4960,7 @@
    "z": -279.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 126,
     "ROOM": "ES 726A",
@@ -4867,6 +4987,7 @@
    "z": -252.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 127,
     "ROOM": "ES 810",
@@ -4893,6 +5014,7 @@
    "z": -276.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 128,
     "ROOM": "ES 838",
@@ -4919,6 +5041,7 @@
    "z": -206.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 129,
     "ROOM": "ES 170J",
@@ -4945,6 +5068,7 @@
    "z": -248.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 130,
     "ROOM": "ICT 117A",
@@ -4971,6 +5095,7 @@
    "z": -249.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 131,
     "ROOM": "ICT 117B",
@@ -4997,6 +5122,7 @@
    "z": -243.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 132,
     "ROOM": "ICT 136A",
@@ -5023,6 +5149,7 @@
    "z": -225.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 133,
     "ROOM": "ICT 136C",
@@ -5049,6 +5176,7 @@
    "z": -248.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 134,
     "ROOM": "ICT 209",
@@ -5075,6 +5203,7 @@
    "z": -259.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 135,
     "ROOM": "ICT 212",
@@ -5101,6 +5230,7 @@
    "z": -240.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 136,
     "ROOM": "ICT 216A",
@@ -5127,6 +5257,7 @@
    "z": -240.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 137,
     "ROOM": "ICT 216B",
@@ -5153,6 +5284,7 @@
    "z": -257.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 138,
     "ROOM": "ICT 220Z",
@@ -5179,6 +5311,7 @@
    "z": -251.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 139,
     "ROOM": "ICT 352",
@@ -5205,6 +5338,7 @@
    "z": 75.3,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 140,
     "ROOM": "KNA",
@@ -5231,6 +5365,7 @@
    "z": 67.4,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 141,
     "ROOM": "KNA",
@@ -5257,6 +5392,7 @@
    "z": 86.7,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 142,
     "ROOM": "KNA",
@@ -5283,6 +5419,7 @@
    "z": 71.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 143,
     "ROOM": "KNA 102D",
@@ -5309,6 +5446,7 @@
    "z": 32.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 144,
     "ROOM": "KNA 124",
@@ -5335,6 +5473,7 @@
    "z": 29.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 145,
     "ROOM": "KNA 147B",
@@ -5361,6 +5500,7 @@
    "z": 41.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 146,
     "ROOM": "KNA 155",
@@ -5387,6 +5527,7 @@
    "z": 87.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 147,
     "ROOM": "KNA 180Z",
@@ -5413,6 +5554,7 @@
    "z": 88.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 148,
     "ROOM": "KNA 180A",
@@ -5439,6 +5581,7 @@
    "z": 7.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 149,
     "ROOM": "KNB 146C",
@@ -5465,6 +5608,7 @@
    "z": 95.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 150,
     "ROOM": "MFH 154",
@@ -5491,6 +5635,7 @@
    "z": -94.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 152,
     "ROOM": "MH 100Z(A)",
@@ -5517,6 +5662,7 @@
    "z": -72.3,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 153,
     "ROOM": "MH 100Z(B)",
@@ -5543,6 +5689,7 @@
    "z": -28.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 154,
     "ROOM": "MH 101E",
@@ -5569,6 +5716,7 @@
    "z": -54.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 155,
     "ROOM": "MH 115A",
@@ -5595,6 +5743,7 @@
    "z": -66.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 156,
     "ROOM": "MH 115B",
@@ -5621,6 +5770,7 @@
    "z": -60.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 157,
     "ROOM": "MH 115D",
@@ -5647,6 +5797,7 @@
    "z": -62.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 158,
     "ROOM": "MH 201A",
@@ -5673,6 +5824,7 @@
    "z": -64.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 159,
     "ROOM": "MH 201B",
@@ -5699,6 +5851,7 @@
    "z": -73.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 160,
     "ROOM": "MH 201C",
@@ -5725,6 +5878,7 @@
    "z": -82.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 161,
     "ROOM": "MH 201D",
@@ -5751,6 +5905,7 @@
    "z": -55.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 162,
     "ROOM": "MH 215",
@@ -5777,6 +5932,7 @@
    "z": -57.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 163,
     "ROOM": "MH 250",
@@ -5803,6 +5959,7 @@
    "z": -212.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 164,
     "ROOM": "MS 110Z",
@@ -5829,6 +5986,7 @@
    "z": -226.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 165,
     "ROOM": "MS 112",
@@ -5855,6 +6013,7 @@
    "z": -217.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 166,
     "ROOM": "MS 119",
@@ -5881,6 +6040,7 @@
    "z": -216.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 167,
     "ROOM": "MS 156",
@@ -5907,6 +6067,7 @@
    "z": -208.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 168,
     "ROOM": "MS 157",
@@ -5933,6 +6094,7 @@
    "z": -218.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 169,
     "ROOM": "MS 160",
@@ -5959,6 +6121,7 @@
    "z": -219.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 170,
     "ROOM": "MS 176",
@@ -5985,6 +6148,7 @@
    "z": -233.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 171,
     "ROOM": "MS 198Z",
@@ -6011,6 +6175,7 @@
    "z": -227.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 172,
     "ROOM": "MS 199Z",
@@ -6037,6 +6202,7 @@
    "z": -227.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 173,
     "ROOM": "MS 626",
@@ -6063,6 +6229,7 @@
    "z": -26.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 174,
     "ROOM": "MSC 171",
@@ -6089,6 +6256,7 @@
    "z": -28.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 175,
     "ROOM": "MSC 176A",
@@ -6115,6 +6283,7 @@
    "z": -26.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 176,
     "ROOM": "MSC 176Z",
@@ -6141,6 +6310,7 @@
    "z": -33.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 177,
     "ROOM": "MSC 180Z",
@@ -6167,6 +6337,7 @@
    "z": -36.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 178,
     "ROOM": "MSC 249",
@@ -6193,6 +6364,7 @@
    "z": -29.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 179,
     "ROOM": "MSC 249A",
@@ -6219,6 +6391,7 @@
    "z": -23.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 180,
     "ROOM": "MSC 249B",
@@ -6245,6 +6418,7 @@
    "z": -4.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 181,
     "ROOM": "MSC 249C",
@@ -6271,6 +6445,7 @@
    "z": -35.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 182,
     "ROOM": "MSC 249E",
@@ -6297,6 +6472,7 @@
    "z": 12.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 183,
     "ROOM": "MSC 258",
@@ -6323,6 +6499,7 @@
    "z": -52.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 184,
     "ROOM": "MSC 289",
@@ -6349,6 +6526,7 @@
    "z": -54.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 185,
     "ROOM": "MSC 294C",
@@ -6375,6 +6553,7 @@
    "z": -52.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 186,
     "ROOM": "MSC 3500Z",
@@ -6401,6 +6580,7 @@
    "z": -20.8,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 187,
     "ROOM": "MSC 350Z",
@@ -6427,6 +6607,7 @@
    "z": 11.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 188,
     "ROOM": "MSC 3600Z",
@@ -6453,6 +6634,7 @@
    "z": -34.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 189,
     "ROOM": "MSC 484",
@@ -6479,6 +6661,7 @@
    "z": 38.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 192,
     "ROOM": "PF 112",
@@ -6505,6 +6688,7 @@
    "z": 42.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 193,
     "ROOM": "PF 117",
@@ -6531,6 +6715,7 @@
    "z": 104.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 194,
     "ROOM": "PF 1243",
@@ -6557,6 +6742,7 @@
    "z": 93.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 195,
     "ROOM": "PF 1248",
@@ -6583,6 +6769,7 @@
    "z": 77.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 196,
     "ROOM": "PF 125",
@@ -6609,6 +6796,7 @@
    "z": 79.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 197,
     "ROOM": "PF 1250Z",
@@ -6635,6 +6823,7 @@
    "z": 82.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 198,
     "ROOM": "PF 129",
@@ -6661,6 +6850,7 @@
    "z": 79.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 201,
     "ROOM": "PF 2251Z",
@@ -6687,6 +6877,7 @@
    "z": 51.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 203,
     "ROOM": "PF 3151Z",
@@ -6713,6 +6904,7 @@
    "z": 38.3,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 204,
     "ROOM": "PF 3243",
@@ -6739,6 +6931,7 @@
    "z": 78.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 205,
     "ROOM": "PF 3251Z",
@@ -6765,6 +6958,7 @@
    "z": 170.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 206,
     "ROOM": "RT 102Z",
@@ -6791,6 +6985,7 @@
    "z": 164.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 207,
     "ROOM": "RT 105Z",
@@ -6817,6 +7012,7 @@
    "z": -133.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 208,
     "ROOM": "SB 101B",
@@ -6843,6 +7039,7 @@
    "z": -136.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 209,
     "ROOM": "SB 101D",
@@ -6869,6 +7066,7 @@
    "z": -144.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 210,
     "ROOM": "SB 103Z",
@@ -6895,6 +7093,7 @@
    "z": -157.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 211,
     "ROOM": "SB 140A",
@@ -6921,6 +7120,7 @@
    "z": -187.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 212,
     "ROOM": "SB 140C",
@@ -6947,6 +7147,7 @@
    "z": 81.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 214,
     "ROOM": "SH 114Z",
@@ -6973,6 +7174,7 @@
    "z": 50.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 215,
     "ROOM": "SH 158Z",
@@ -6999,6 +7201,7 @@
    "z": 58.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 217,
     "ROOM": "SH 200Z",
@@ -7025,6 +7228,7 @@
    "z": 69.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 218,
     "ROOM": "SH 216",
@@ -7051,6 +7255,7 @@
    "z": 51.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 219,
     "ROOM": "SH 261",
@@ -7077,6 +7282,7 @@
    "z": 53.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 220,
     "ROOM": "SH 263",
@@ -7103,6 +7309,7 @@
    "z": 54.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 221,
     "ROOM": "SH 264",
@@ -7129,6 +7336,7 @@
    "z": 57.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 222,
     "ROOM": "SH 265",
@@ -7155,6 +7363,7 @@
    "z": 55.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 223,
     "ROOM": "SH 266",
@@ -7181,6 +7390,7 @@
    "z": 54.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 224,
     "ROOM": "SH 267",
@@ -7207,6 +7417,7 @@
    "z": 93.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 226,
     "ROOM": "SH 310G",
@@ -7233,6 +7444,7 @@
    "z": 90.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 227,
     "ROOM": "SH 310H",
@@ -7259,6 +7471,7 @@
    "z": 87.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 228,
     "ROOM": "SH 310K",
@@ -7285,6 +7498,7 @@
    "z": 52.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 229,
     "ROOM": "SH 361",
@@ -7311,6 +7525,7 @@
    "z": 59.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 230,
     "ROOM": "SH 405Z",
@@ -7337,6 +7552,7 @@
    "z": 72.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 231,
     "ROOM": "SH 463",
@@ -7363,6 +7579,7 @@
    "z": 70.8,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 232,
     "ROOM": "SH 463A",
@@ -7389,6 +7606,7 @@
    "z": 73.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 233,
     "ROOM": "SH 463B",
@@ -7415,6 +7633,7 @@
    "z": 76.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 234,
     "ROOM": "SH 463C",
@@ -7441,6 +7660,7 @@
    "z": 78.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 235,
     "ROOM": "SH 463D",
@@ -7467,6 +7687,7 @@
    "z": 81.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 236,
     "ROOM": "SH 463E",
@@ -7493,6 +7714,7 @@
    "z": 75.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 237,
     "ROOM": "SH 463F",
@@ -7519,6 +7741,7 @@
    "z": 73.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 238,
     "ROOM": "SH 463G",
@@ -7545,6 +7768,7 @@
    "z": 69.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 239,
     "ROOM": "SH 463H",
@@ -7571,6 +7795,7 @@
    "z": 66.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 240,
     "ROOM": "SH 463J",
@@ -7597,6 +7822,7 @@
    "z": 68.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 241,
     "ROOM": "SH 463K",
@@ -7623,6 +7849,7 @@
    "z": -121.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 242,
     "ROOM": "SS 07Z",
@@ -7649,6 +7876,7 @@
    "z": -122.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 243,
     "ROOM": "SS 1017",
@@ -7675,6 +7903,7 @@
    "z": -133.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 244,
     "ROOM": "SS 103",
@@ -7701,6 +7930,7 @@
    "z": -139.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 245,
     "ROOM": "SS 103A",
@@ -7727,6 +7957,7 @@
    "z": -140.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 246,
     "ROOM": "SS 103B",
@@ -7753,6 +7984,7 @@
    "z": -123.3,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 247,
     "ROOM": "SS 106Z",
@@ -7779,6 +8011,7 @@
    "z": -131.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 248,
     "ROOM": "SS 1114",
@@ -7805,6 +8038,7 @@
    "z": -125.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 249,
     "ROOM": "SS 1117",
@@ -7831,6 +8065,7 @@
    "z": -109.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 250,
     "ROOM": "SS 1133",
@@ -7857,6 +8092,7 @@
    "z": -145.6,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 251,
     "ROOM": "SS 115Z",
@@ -7883,6 +8119,7 @@
    "z": -114.6,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 252,
     "ROOM": "SS 122Z",
@@ -7909,6 +8146,7 @@
    "z": -126.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 253,
     "ROOM": "SS 1248B",
@@ -7935,6 +8173,7 @@
    "z": -125.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 254,
     "ROOM": "SS 18",
@@ -7961,6 +8200,7 @@
    "z": -123.9,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 255,
     "ROOM": "SS 26Z",
@@ -7987,6 +8227,7 @@
    "z": -186.7,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 256,
     "ROOM": "ST 104Z(A)",
@@ -8013,6 +8254,7 @@
    "z": -188.0,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 257,
     "ROOM": "ST 104Z(B)",
@@ -8039,6 +8281,7 @@
    "z": -188.4,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 258,
     "ROOM": "ST 104Z(C)",
@@ -8065,6 +8308,7 @@
    "z": -189.8,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 259,
     "ROOM": "ST 104Z(D)",
@@ -8091,6 +8335,7 @@
    "z": -190.9,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 260,
     "ROOM": "ST 104Z(E)",
@@ -8117,6 +8362,7 @@
    "z": -188.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 261,
     "ROOM": "ST 109Z",
@@ -8143,6 +8389,7 @@
    "z": -217.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 262,
     "ROOM": "ST 138",
@@ -8169,6 +8416,7 @@
    "z": -174.8,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 263,
     "ROOM": "ST 142",
@@ -8195,6 +8443,7 @@
    "z": -204.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 264,
     "ROOM": "ST 142A",
@@ -8221,6 +8470,7 @@
    "z": -205.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 265,
     "ROOM": "ST 142B",
@@ -8247,6 +8497,7 @@
    "z": -178.3,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 266,
     "ROOM": "ST 64Z",
@@ -8273,6 +8524,7 @@
    "z": 86.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 267,
     "ROOM": "TFDL 100",
@@ -8299,6 +8551,7 @@
    "z": 31.5,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": true,
    "attrs": {
     "OBJECTID": 268,
     "ROOM": "TFDL 260",
@@ -8325,6 +8578,7 @@
    "z": 26.9,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 269,
     "ROOM": "TFDL 300",
@@ -8351,6 +8605,7 @@
    "z": -122.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 275,
     "ROOM": "TI 200",
@@ -8377,6 +8632,7 @@
    "z": -127.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 276,
     "ROOM": "TI 232A",
@@ -8403,6 +8659,7 @@
    "z": -122.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 277,
     "ROOM": "TI 232B",
@@ -8429,6 +8686,7 @@
    "z": -124.0,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 278,
     "ROOM": "TI 232C",
@@ -8455,6 +8713,7 @@
    "z": -128.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 279,
     "ROOM": "TI 232D",
@@ -8481,6 +8740,7 @@
    "z": -117.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 280,
     "ROOM": "TI 238",
@@ -8507,6 +8767,7 @@
    "z": -226.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 298,
     "ROOM": "ICT 102",
@@ -8533,6 +8794,7 @@
    "z": 112.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 299,
     "ROOM": "MFH 2340",
@@ -8559,6 +8821,7 @@
    "z": 1320.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 300,
     "ROOM": "HSC 1450",
@@ -8585,6 +8848,7 @@
    "z": -183.7,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 302,
     "ROOM": "ST 131",
@@ -8611,6 +8875,7 @@
    "z": -198.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 303,
     "ROOM": "ST 135",
@@ -8637,6 +8902,7 @@
    "z": -161.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 304,
     "ROOM": "SA 129",
@@ -8663,6 +8929,7 @@
    "z": -150.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 305,
     "ROOM": "SB 142",
@@ -8689,6 +8956,7 @@
    "z": 142.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 306,
     "ROOM": "CHC 119",
@@ -8715,6 +8983,7 @@
    "z": 39.4,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 307,
     "ROOM": "PF 110",
@@ -8741,6 +9010,7 @@
    "z": 114.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "picked": false,
    "attrs": {
     "OBJECTID": 308,
     "ROOM": "EDC 386",
