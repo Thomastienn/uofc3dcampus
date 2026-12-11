@@ -1,6 +1,6 @@
 ---
 name: Campus Finder
-description: A Google-Maps-style indoor map of the University of Calgary main campus, with Astryx controls floating over a 3D map.
+description: A picture of the University of Calgary main campus built from public sources, read on a 3D indoor map with Astryx controls floating over it.
 colors:
   route-orange: "#c2410c"
   route-orange-muted: "#ebcdc3"

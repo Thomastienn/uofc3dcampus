@@ -17,11 +17,16 @@ Vite + TypeScript viewer (`viewer/`). three.js renders the 3D campus; the on-scr
 
 ## Product Purpose
 
-A Google-Maps-style map specialised to one campus: indoor floor plans, room numbers, and walking routes that go through buildings, across floors, and over bridges and tunnels. Success is finding a room and a route to it in a few taps on a phone without the controls hiding the map.
+OSINT (open-source intelligence) for one campus: what public sources, put together and dated, can tell you about the campus right now and over time. The map is the surface; the product is the picture of campus built from those sources. It began as an indoor map, and finding a room and walking to it is still the job most people open it for.
+
+Success is:
+
+- Finding a room and a route to it in a few taps on a phone, without the controls hiding the map.
+- Learning something about a place that no single source says, and being able to see where it came from and how old it is.
 
 ## Positioning
 
-General map apps stop at the building door. This one knows every floor and room on the main campus and routes indoors between them, with a walk-through playback of the route.
+General map apps stop at the building door and show what a business tells them. This one knows every floor and room on the main campus, routes indoors between them, and shows what can be worked out from public records about each place: how full a car park tends to be from car counts on aerial photos, how many classes are scheduled now from the public class search. It is not a Google Maps 2.0: a feature that a general map app already does well does not belong here.
 
 ## Operating Context
 
@@ -39,8 +44,15 @@ General map apps stop at the building door. This one knows every floor and room 
 
 ## Brand Commitments
 
-- Behaves like Google Maps: map first, search on top, details and directions in a sheet, settings out of the way.
-- Personal, non-commercial project; data sources are credited where needed.
+- Familiar map layout: map first, search on top, details and directions in a sheet, settings out of the way. The layout is a convention people already know, not the identity.
+- Personal, non-commercial project.
+
+Sourcing rules, which every feature is held to (terms in `GLOSSARY.md`):
+
+- Public sources only. Nothing that needs a login.
+- Places, not people. No instructor names, no tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
+- Every fact has a source and a date, and a guess is marked as a guess. Not every card shows this yet; new work must.
+- Be polite to sources: cache, keep the request rate low, credit them.
 
 ## Evidence on Hand
 
@@ -48,10 +60,10 @@ Real data only: campus buildings, floor plans, rooms and graphs under `data/`. N
 
 ## Product Principles
 
-1. The map is the product; controls float over it and get out of its way.
+1. The map is the surface everything is read on; controls float over it and get out of its way.
 2. Search and directions are always one tap away; everything else waits in settings.
 3. Phone first, then desktop, then dev tools.
-4. Never invent places or routes; say plainly when data is missing.
+4. Never invent places, routes or facts; say plainly when data is missing.
 
 ## Accessibility & Inclusion
 
