@@ -31,16 +31,51 @@ const BOOK = { lid: 1035, gid: 2456, eid: 9580, start: SLOT.start, end: "2026-12
 const post = (body: unknown, origin = ORIGIN) =>
   new Request(ORIGIN + "/api/booking/book", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
+const NOW = "2026-12-11 15:00:00";
+/** The grid route; each test uses its own range, as the Worker's cache outlives a test. */
+const gridAt = (q: string, fetcher: typeof fetch) => handle(new Request(`${ORIGIN}/api/booking/grid?${q}`), fetcher, NOW);
+const libraryCalls = (calls: { path: string }[]) => calls.filter((c) => c.path === "/spaces/availability/grid").length;
+
 test("grid: free unless the library marks the slot", async () => {
   const { fetcher } = libcal();
-  const res = await handle(new Request(ORIGIN + "/api/booking/grid?lid=1035&gid=2456&start=2026-12-14&end=2026-12-15"), fetcher);
+  const res = await gridAt("lid=1035&gid=2456&start=2026-12-14&end=2026-12-15", fetcher);
   assert.deepEqual((await res.json()).slots.map((s: { free: boolean }) => s.free), [true, false]);
   assert.match(res.headers.get("Cache-Control")!, /max-age=60/);
 });
 
-test("grid: refuses odd queries and long ranges", async () => {
-  for (const q of ["lid=x&gid=1&start=2026-12-14&end=2026-12-15", "lid=1&gid=1&start=2026-12-14&end=2027-01-15"])
-    assert.equal((await handle(new Request(`${ORIGIN}/api/booking/grid?${q}`), libcal().fetcher)).status, 400);
+test("grid: refuses odd queries, long ranges, unknown groups and days outside the bookable week", async () => {
+  for (const q of ["lid=x&gid=2456&start=2026-12-14&end=2026-12-15", "lid=1035&gid=2456&start=2026-12-14&end=2027-01-15",
+    "lid=1035&gid=1&start=2026-12-14&end=2026-12-15", "lid=1394&gid=2456&start=2026-12-14&end=2026-12-15",
+    "lid=1035&gid=2456&start=2027-03-01&end=2027-03-02", "lid=1035&gid=2456&start=2026-12-01&end=2026-12-02"])
+    assert.equal((await gridAt(q, libcal().fetcher)).status, 400, q);
+});
+
+test("grid: one library call a minute per range, whatever else the query holds; requests at once share it", async () => {
+  const { calls, fetcher } = libcal();
+  const q = "lid=1394&gid=2454&start=2026-12-11&end=2026-12-18";
+  const [a, b] = await Promise.all([gridAt(q, fetcher), gridAt(q, fetcher)]);
+  await gridAt(q + "&junk=1", fetcher);
+  assert.equal(libraryCalls(calls), 1);
+  assert.deepEqual(await a.json(), await b.json());
+});
+
+test("grid: a failed read is not kept", async () => {
+  let fail = true;
+  const { calls, fetcher } = libcal({ "/spaces/availability/grid": () => (fail ? new Response("down", { status: 503 }) : Response.json({ slots: [SLOT] })) });
+  const q = "lid=1394&gid=2522&start=2026-12-11&end=2026-12-18";
+  assert.equal((await gridAt(q, fetcher)).status, 502);
+  fail = false;
+  assert.equal((await gridAt(q, fetcher)).status, 200);
+  assert.equal(libraryCalls(calls), 2);
+});
+
+test("grid: a booking made here drops its group's kept times", async () => {
+  const { calls, fetcher } = libcal();
+  const q = "lid=1035&gid=2456&start=2026-12-13&end=2026-12-20";
+  await gridAt(q, fetcher);
+  await handle(post(BOOK), fetcher, NOW);
+  await gridAt(q, fetcher);
+  assert.equal(libraryCalls(calls), 3); // read, the booking's own check, read again
 });
 
 test("book: cart, longer end, form, submit; cookies carried; the library's id returned", async () => {

@@ -13,7 +13,7 @@ import { size } from "../ui/Header";
 import type { RoomRef } from "../ui/store";
 import { BookCard } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
-import { calgaryNow, dayLabel, fetchGrid, hhmm, type Slot } from "./slots";
+import { calgaryNow, dayLabel, fetchGrid, hhmm, REFRESH, type Slot } from "./slots";
 import { cancelUrl, loadMine } from "./visitor";
 
 /** data/bookable_rooms.json once it is in; null until then or when it is missing. */
@@ -36,14 +36,25 @@ export function BookSection({ room }: { room: RoomRef }) {
 /** This week's slots of each group among items that books in-app (oneTap), by gid; "error" when one cannot be read. */
 function useGrids(d: Bookable, items: Item[]) {
   const [grids, setGrids] = useState<Map<number, Slot[]> | "error" | null>(null);
+  const [tick, setTick] = useState(0);
   const gids = [...new Set(items.filter((i) => d.groups[i.gid]?.oneTap).map((i) => i.gid))];
   useEffect(() => {
     let live = true;
     const today = calgaryNow().slice(0, 10);
     Promise.all(gids.map((gid) => fetchGrid(d.groups[gid].lid, gid, today, 7).then((s) => [gid, s] as const)))
-      .then((all) => live && setGrids(new Map(all)), () => live && setGrids("error"));
+      // a failed re-read keeps the times already shown
+      .then((all) => live && setGrids(new Map(all)), () => live && setGrids((g) => (g instanceof Map ? g : "error")));
     return () => void (live = false);
-  }, [d, gids.join()]); // the gids, not the array made anew each render
+  }, [d, gids.join(), tick]); // the gids, not the array made anew each render
+  // read again while the panel is open, as booking/tints.ts does: every REFRESH in view, at once on coming back after one was skipped
+  useEffect(() => {
+    let readAt = Date.now();
+    const read = () => ((readAt = Date.now()), setTick((t) => t + 1));
+    const timer = window.setInterval(() => document.hidden || read(), REFRESH);
+    const back = () => !document.hidden && Date.now() - readAt >= REFRESH && read();
+    document.addEventListener("visibilitychange", back);
+    return () => (clearInterval(timer), document.removeEventListener("visibilitychange", back));
+  }, []);
   return grids;
 }
 

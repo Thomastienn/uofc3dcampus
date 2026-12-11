@@ -45,6 +45,9 @@ export function roomState(slots: Slot[], eids: number[], now: string): RoomState
   return !left.length ? "closed" : left.some((s) => s.free) ? "free" : "booked";
 }
 
+/** ms between reads of times on screen (floor tints, a room's panel) while the tab is in view. */
+export const REFRESH = 5 * 60e3;
+
 /** Every slot of group gid on `days` days from day `start`; throws when the booking service fails. */
 export async function fetchGrid(lid: number, gid: number, start: string, days: number): Promise<Slot[]> {
   const r = await fetch(`/api/booking/grid?lid=${lid}&gid=${gid}&start=${start}&end=${addDays(start, days)}`);

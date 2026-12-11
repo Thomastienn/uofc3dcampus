@@ -1,5 +1,5 @@
 // One library item's booking card (BookSection.tsx): a day, a free hour, 1 or 2 h, the visitor's name and email
-// (asked once, kept in this browser), the group's terms before its first booking there, then Book through the proxy.
+// (asked at the first Book, then kept in this browser; Change books for someone else), the group's terms before its first booking there, then Book through the proxy.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -37,8 +37,9 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   const domains = g.emailDomains.join(" or ");
   // a saved email this group refuses opens the fields, saying why
   const refused = !!contact && !emailOk(contact.email, g.emailDomains);
-  const edit = editing || !contact || refused;
-  const who = edit ? draft : contact;
+  // no saved contact: the fields wait for the first Book
+  const edit = editing || refused;
+  const who = edit || !contact ? draft : contact;
   const problem = {
     fname: !who.fname.trim() && "Enter your first name.",
     lname: !who.lname.trim() && "Enter your last name.",
@@ -60,6 +61,7 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   }
 
   async function book() {
+    if (!contact && !editing) return setEditing(true);
     setChecked(true);
     if (busy || !slot || !end || Object.values(problem).some(Boolean)) return;
     const c = { fname: who.fname.trim(), lname: who.lname.trim(), email: who.email.trim() };
@@ -107,6 +109,18 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
       )}
       {edit ? (
         <VStack gap={2}>
+          <HStack gap={2} vAlign="center">
+            <StackItem size="fill">
+              <Text color="secondary">{contact && !refused
+                ? "Booking for someone else? Enter their name and email. They are kept for next time, until you change them back."
+                : "Asked once: kept in this browser only, so your next booking is one tap. Change it any time."}</Text>
+            </StackItem>
+            {contact && !refused && (
+              <StackItem>
+                <Button size={size} variant="ghost" label="Cancel" onClick={() => (setEditing(false), setChecked(false))} />
+              </StackItem>
+            )}
+          </HStack>
           <HStack gap={2}>
             <StackItem size="fill">
               <TextInput size={size} label="First name" autoComplete="given-name" value={draft.fname} onChange={(v) => setDraft({ ...draft, fname: v })} status={status("fname")} />
@@ -116,16 +130,15 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
             </StackItem>
           </HStack>
           <TextInput size={size} type="email" inputMode="email" autoComplete="email" label="Email" value={draft.email} onChange={(v) => setDraft({ ...draft, email: v })}
-            description={`${domains ? `Your ${domains} address. ` : ""}The library emails it a link to confirm.`} status={status("email")} />
-          <Text type="supporting" color="secondary">Kept in this browser only, for your next booking.</Text>
+            description={`${domains ? `A ${domains} address. ` : ""}The library emails it a link to confirm.`} status={status("email")} />
         </VStack>
-      ) : (
+      ) : contact && (
         <HStack gap={2} vAlign="center">
           <StackItem size="fill">
             <Text color="secondary">Booking as {contact.fname} {contact.lname} · {contact.email}</Text>
           </StackItem>
           <StackItem>
-            <Button size={size} variant="ghost" label="Edit" onClick={() => (setDraft(contact), setEditing(true))} />
+            <Button size={size} variant="ghost" label="Change" onClick={() => (setDraft(contact), setEditing(true))} />
           </StackItem>
         </HStack>
       )}
