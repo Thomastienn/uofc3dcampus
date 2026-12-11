@@ -23,7 +23,12 @@ export function BookHits({ hits, onPick }: { hits: Item[]; onPick: () => void })
       startContent={<ExternalLink size={18} />} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
     const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
     // level is not in the data: picking looks the room up by building, floor and label, and its panel has the level
-    const pick = () => (actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! }), onPick());
+    const pick = () => {
+      actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! });
+      const place = ui.get().place;
+      if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
+      onPick();
+    };
     return <ListItem key={i.eid} label={i.name} description={`${i.b} ${i.label} · ${sub}`} startContent={<CalendarCheck size={18} />} onClick={pick} />;
   });
 }

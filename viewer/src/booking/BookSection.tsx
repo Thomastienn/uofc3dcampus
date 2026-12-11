@@ -13,7 +13,7 @@ import { size } from "../ui/Header";
 import type { RoomRef } from "../ui/store";
 import { BookCard } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
-import { calgaryNow, dayLabel, fetchGrid, hhmm, REFRESH, type Slot } from "./slots";
+import { calgaryNow, dayLabel, fetchGrid, freeLabel, hhmm, REFRESH, soonestFree, type Slot } from "./slots";
 import { cancelUrl, loadMine } from "./visitor";
 
 /** data/bookable_rooms.json once it is in; null until then or when it is missing. */
@@ -30,18 +30,22 @@ export const itemSub = (d: Bookable, i: Item) =>
 /** Nothing when the room has no bookable items. */
 export function BookSection({ room }: { room: RoomRef }) {
   const d = useBookable(), r = d && roomAt(d, room.f, room.room);
-  return d && r ? <RoomBooking key={`${r.f} ${r.label}`} d={d} items={itemsIn(d, r)} /> : null;
+  return d && r ? <RoomBooking key={`${r.f} ${r.label} ${room.eid}`} d={d} items={itemsIn(d, r)} picked={room.eid} /> : null;
 }
 
-/** This week's slots of each group among items that books in-app (oneTap), by gid; "error" when one cannot be read. */
+/** This week's slots of each of the items' groups, by gid; "error" when a group that books in-app (oneTap) cannot be read,
+ *  null for another group that cannot (its times only label its spaces). */
 function useGrids(d: Bookable, items: Item[]) {
-  const [grids, setGrids] = useState<Map<number, Slot[]> | "error" | null>(null);
+  const [grids, setGrids] = useState<Map<number, Slot[] | null> | "error" | null>(null);
   const [tick, setTick] = useState(0);
-  const gids = [...new Set(items.filter((i) => d.groups[i.gid]?.oneTap).map((i) => i.gid))];
+  const gids = [...new Set(items.map((i) => i.gid))];
   useEffect(() => {
     let live = true;
     const today = calgaryNow().slice(0, 10);
-    Promise.all(gids.map((gid) => fetchGrid(d.groups[gid].lid, gid, today, 7).then((s) => [gid, s] as const)))
+    Promise.all(gids.map((gid) => fetchGrid(d.groups[gid].lid, gid, today, 7).then((s) => [gid, s] as const, (e) => {
+      if (d.groups[gid]?.oneTap) throw e;
+      return [gid, null] as const;
+    })))
       // a failed re-read keeps the times already shown
       .then((all) => live && setGrids(new Map(all)), () => live && setGrids((g) => (g instanceof Map ? g : "error")));
     return () => void (live = false);
@@ -67,25 +71,35 @@ const LibraryLinks = ({ d, items }: { d: Bookable; items: Item[] }) => (
 );
 
 /** Booking for a room's items: pick one when it holds several (211, 340). */
-function RoomBooking({ d, items }: { d: Bookable; items: Item[] }) {
+function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?: number }) {
   const grids = useGrids(d, items);
-  const [eid, setEid] = useState(items[0].eid);
+  const [eid, setEid] = useState(picked ?? null);
   const [mine, setMine] = useState(loadMine);
-  const item = items.find((i) => i.eid === eid) ?? items[0], g = d.groups[item.gid];
   const now = calgaryNow(), yours = mine.filter((b) => b.end > now && items.some((i) => i.eid === b.eid));
+  /** The item's state this week, as "Free today 18:00"; undefined until its group's times are in. */
+  const state = (i: Item) => {
+    const s = grids instanceof Map && grids.get(i.gid);
+    return s ? freeLabel(soonestFree(s, i.eid, now, mine), now) : undefined;
+  };
+  // until a space is picked, open on one free later today (one booked here first), as the room's tint says
+  useEffect(() => {
+    const today = (i: Item) => state(i)?.startsWith("Free today");
+    if (eid === null && grids instanceof Map) setEid((items.find((i) => d.groups[i.gid]?.oneTap && today(i)) ?? items.find(today) ?? items[0]).eid);
+  }, [grids]);
+  const item = items.find((i) => i.eid === eid) ?? items[0], g = d.groups[item.gid];
   if (grids === "error") return <VStack gap={1}><Text weight="semibold">Book</Text><LibraryLinks d={d} items={items} /></VStack>;
   return (
     <VStack gap={3}>
       <Text weight="semibold">Book</Text>
       {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)}
-        options={items.map((i) => ({ value: String(i.eid), label: i.name, description: itemSub(d, i) }))} />}
-      {!g?.oneTap ? (
+        options={items.map((i) => ({ value: String(i.eid), label: i.name, description: [state(i), itemSub(d, i)].filter(Boolean).join(" · ") }))} />}
+      {!grids ? (
+        <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
+      ) : !g?.oneTap ? (
         <VStack gap={1}>
-          <Text color="secondary">The library asks more than a name and email for {item.name}: book it on its page.</Text>
+          <Text color="secondary">{state(item) && `${state(item)}. `}The library asks more than a name and email for {item.name}: book it on its page.</Text>
           <LibraryLinks d={d} items={[item]} />
         </VStack>
-      ) : !grids ? (
-        <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
       ) : (
         <BookCard key={item.eid} d={d} item={item} slots={grids.get(item.gid)!.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
       )}

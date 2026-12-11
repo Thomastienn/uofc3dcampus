@@ -30,6 +30,8 @@ export interface RoomRef {
   room: string;
   /** Shown before building and floor, e.g. "All-gender washroom". */
   note?: string;
+  /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx). */
+  eid?: number;
 }
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
