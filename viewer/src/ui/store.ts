@@ -8,7 +8,7 @@ import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
-import { BEST, type Pace } from "../route/prefs.ts";
+import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
@@ -84,8 +84,8 @@ export interface UIState {
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown on the route panel; "" when nothing or set by hand. */
   weatherSay: string;
-  /** Inside or outside is not set by hand: it follows the weather (or calendar), and presets leave it so (prefs.ts presetPrefs). */
-  outdoorAuto: boolean;
+  /** Who sets inside or outside: the weather (or calendar), Fastest, or the user (prefs.ts OutdoorMode, presetPrefs). */
+  outdoorMode: OutdoorMode;
   /** Walking pace for the minutes shown. */
   pace: Pace;
   /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
@@ -166,7 +166,7 @@ export interface Actions {
   /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
   avoidAhead(): void;
   /** Save route preferences and pace; a route on screen is found again. */
-  setRoutePrefs(prefs: Prefs, pace: Pace): void;
+  setRoutePrefs(prefs: Prefs, pace: Pace, mode?: OutdoorMode): void;
   /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
   chooseRoute(i: number): void;
   clearPlace(): void;
@@ -222,7 +222,7 @@ let state: UIState = {
   route: null,
   prefs: BEST,
   weatherSay: "",
-  outdoorAuto: true,
+  outdoorMode: "weather",
   pace: "normal",
   walk: null,
   drone: false,

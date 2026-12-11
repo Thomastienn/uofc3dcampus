@@ -153,8 +153,13 @@ export const grit = (date: Date) => (date.getMonth() < 6 ? 1 - ramp(109, 150, da
 /** Pumpkins and straw bales by the doors (seasonal.ts): harvest decor from the fall equinox week to the end of October. */
 export const harvest = (date: Date) => (date.getMonth() === 8 && date.getDate() >= 20) || date.getMonth() === 9;
 
-/** Raked leaf piles (seasonal.ts): once a third of the leaves are down, until the snow (cover 0..1, as ducksOut) covers them. */
-export const leafPiles = (date: Date, snow = winter(date)) => date.getMonth() >= 6 && bare(date) > 0.5 && snow <= 0.5;
+/** Fallen leaves lie (litter.ts, leaves.ts): in fall until the first snow that stays, which clears them for good: `lasting`
+ *  (unix ms, the weather's) or at the latest the calendar's (winter() past half, about Nov 12), so never into December; and
+ *  not while snow (cover 0..1, as ducksOut) hides them. */
+export const leavesLie = (date: Date, snow = winter(date), lasting: number | null = null) =>
+  date.getMonth() >= 6 && winter(date) <= 0.5 && (lasting === null || date.getTime() < lasting) && snow <= 0.5;
+/** Raked leaf piles (seasonal.ts): once a third of the leaves are down, while leaves lie. */
+export const leafPiles = (date: Date, snow = winter(date), lasting: number | null = null) => bare(date) > 0.5 && leavesLie(date, snow, lasting);
 
 export type Season = "winter" | "spring" | "summer" | "fall";
 /** The season the scene shows: winter while snow lies, spring or fall while the broadleaf trees are bare or turning. */

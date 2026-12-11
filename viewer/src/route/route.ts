@@ -13,7 +13,7 @@ import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { liveWeather, onClock } from "../life/hooks";
-import { defaultPrefs, icy, minutes, outdoorSaved, readRoute, ROUTE_KEY, toK, weatherLean, weatherSay, type Pace } from "./prefs";
+import { defaultPrefs, fastestOutdoor, icy, minutes, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import { smooth } from "./smooth";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
@@ -67,7 +67,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
   const campusFinder = () =>
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => navigator(merge(gs), () => icy(liveWeather()?.snow24 ?? 0))));
+      .then((gs) => navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(liveWeather())))));
   // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
@@ -293,28 +293,30 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     labels.domElement.style.cursor = i >= 0 && i !== chosen ? "pointer" : "";
   });
 
-  /** Outdoor saved (set by hand) is kept; else it follows the weather, or the calendar without it, and is never saved. */
-  let handSet = false, iced = 1;
+  /** Outdoor saved (set by hand) is kept; else it follows the weather (the calendar without it) or Fastest, and is never saved. */
+  let mode: OutdoorMode = "weather", iced = 1;
   const auto = () => {
     const w = liveWeather(), d = defaultPrefs(season(sceneDate(location.search)) === "winter");
-    return w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
+    return mode === "fastest" ? { ...d, outdoor: fastestOutdoor(w) } : w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
   };
   try {
     const saved = localStorage.getItem(ROUTE_KEY);
-    handSet = outdoorSaved(saved);
+    mode = savedMode(saved);
     ui.set(readRoute(() => saved, auto()));
   } catch {} // storage blocked: the defaults
-  /** The weather or the clock changed: say so, and find the route again if its pricing moved. */
-  function weatherChanged() {
-    const w = liveWeather(), { prefs } = ui.get(), outdoor = handSet ? prefs.outdoor : auto().outdoor, ic = icy(w?.snow24 ?? 0);
-    ui.set({ weatherSay: w ? weatherSay(w, !handSet) : "", outdoorAuto: !handSet });
-    if (outdoor === prefs.outdoor && ic === iced) return;
+  /** The weather or the clock changed: say so, and find the route again if its pricing moved (true then). */
+  function weatherChanged(): boolean {
+    const w = liveWeather(), { prefs } = ui.get(), outdoor = mode === "hand" ? prefs.outdoor : auto().outdoor;
+    const ic = mode === "fastest" ? 1 : icy(w);
+    ui.set({ weatherSay: w ? weatherSay(w, mode) : "", outdoorMode: mode });
+    if (outdoor === prefs.outdoor && ic === iced) return false;
     iced = ic;
     ui.set({ prefs: { ...prefs, outdoor } });
     const r = ui.get().route;
     if (r) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
+    return !!r;
   }
-  onClock(weatherChanged);
+  onClock(() => void weatherChanged());
   weatherChanged(); // ?weather= came before the router did
 
   /** A new route from `from` (the walker, or the user off the route) on to the stops not yet reached at path node i, in
@@ -341,16 +343,18 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     },
     choose,
     /** New route preferences or pace: remembered, and the current route found again on new prefs. */
-    setPrefs(prefs: Prefs, pace: Pace) {
+    /** `to`: the outdoor mode a preset picked (prefs.ts presetPrefs); without it, moving the outdoor slider makes it the user's. */
+    setPrefs(prefs: Prefs, pace: Pace, to?: OutdoorMode) {
       const old = ui.get().prefs;
-      handSet ||= prefs.outdoor !== old.outdoor;
+      mode = to ?? (prefs.outdoor !== old.outdoor ? "hand" : mode);
       ui.set({ prefs, pace });
       try {
-        localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs: handSet ? prefs : { ...prefs, outdoor: undefined }, pace })); // undefined: not saved
+        localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs: mode === "hand" ? prefs : { ...prefs, outdoor: undefined }, pace,
+          fastest: mode === "fastest" || undefined })); // undefined: not saved
       } catch {} // storage blocked: they work, just not remembered
-      weatherChanged(); // the line drops the lean once outdoor is the user's
-      const r = ui.get().route;
-      if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
+      if (weatherChanged()) return; // outdoor and the line follow the mode; routed again if outdoor or ice moved
+      const now = ui.get().prefs, r = ui.get().route;
+      if (r && (old.outdoor !== now.outdoor || old.stairs !== now.stairs || old.rooms !== now.rooms)) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
     clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),

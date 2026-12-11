@@ -18,7 +18,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
-import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
+import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
 import { MAX_STOPS } from "../route/tour";
 import { Header, size, touch } from "./Header";
 import { routeQuery } from "../camera/link";
@@ -31,7 +31,8 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 
 /** What each preset does, in words, under the preset control. */
 const PRESET_HINT: Record<string, string> = {
-  best: "Shortest way, inside or out, along corridors.",
+  best: "Shortest way along corridors, staying inside more when it's cold, hot or wet out.",
+  fast: "Least time, inside or out: counts stairs, climbs and elevator waits, and slower walking on ice. Ignores the cold.",
   warm: "Stays inside where it can, even if longer.",
   easy: "Elevators and ramps, but stairs when the other way is much longer.",
   stepfree: "Elevators and ramps only, never stairs or steps. For wheelchairs, strollers, luggage.",
@@ -102,7 +103,7 @@ function Alternatives({ s }: { s: UIState }) {
       <Text color="secondary">Other routes</Text>
       <List density="compact">
         {r.alts.map((a) => {
-          const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorAuto))?.label ?? "Your options"
+          const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : Route;
           return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked)].filter(Boolean).join(" · ")}
@@ -187,8 +188,8 @@ function RouteOptions({ s }: { s: UIState }) {
   const r = s.route!;
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
-  const preset = presetOf(draft, s.outdoorAuto);
-  const set = (p: Prefs, pace: Pace = s.pace) => (setDraft(p), actions.setRoutePrefs(p, pace));
+  const preset = presetOf(draft, s.outdoorMode);
+  const set = (p: Prefs, pace: Pace = s.pace, mode?: OutdoorMode) => (setDraft(p), actions.setRoutePrefs(p, pace, mode));
   const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
     <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
       value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
@@ -204,7 +205,10 @@ function RouteOptions({ s }: { s: UIState }) {
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <SegmentedControl size={size} label="Route preference" layout="fill" className="seg-fit" value={preset}
-            onChange={(v) => set(presetPrefs(v, draft, s.outdoorAuto))}>
+            onChange={(v) => {
+              const x = presetPrefs(v, draft, s.outdoorMode);
+              set(x.prefs, s.pace, x.mode);
+            }}>
             {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
           </SegmentedControl>
           <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>

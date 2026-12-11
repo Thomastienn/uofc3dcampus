@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { OUTSIDE_MIN } from "./nav.ts";
-import { BEST, defaultPrefs, harder, ICY, icy, insideSay, minutes, outdoorSaved, PRESETS, presetOf, presetPrefs, readRoute, roomsSay, SLIDER_MAX, SLIDER_MIN, stairsSay, toK, toSlider, weatherLean, weatherSay } from "./prefs.ts";
+import { BEST, defaultPrefs, fastestOutdoor, harder, ICY, icy, insideSay, minutes, PRESETS, presetOf, presetPrefs, readRoute, roomsSay, savedMode, SLIDER_MAX, SLIP, SLIDER_MIN, stairsSay, toK, toSlider, weatherLean, weatherSay } from "./prefs.ts";
 
 test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step past, round-trips on every step", () => {
   assert.equal(toK(0), 0);
@@ -16,7 +16,10 @@ test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step 
 });
 
 test("presets are found again from slider values, anything else is custom", () => {
-  for (const p of PRESETS) assert.equal(presetOf({ outdoor: toK(toSlider(p.prefs.outdoor)), stairs: toK(toSlider(p.prefs.stairs)), rooms: toK(toSlider(p.prefs.rooms)) }), p.id);
+  for (const p of PRESETS) {
+    const mode = p.id === "fast" ? "fastest" : "hand"; // Fastest has Best's prefs: its mode tells them apart
+    assert.equal(presetOf({ outdoor: toK(toSlider(p.prefs.outdoor)), stairs: toK(toSlider(p.prefs.stairs)), rooms: toK(toSlider(p.prefs.rooms)) }, mode), p.id);
+  }
   assert.equal(presetOf({ ...BEST, outdoor: toK(0.3) }), "custom");
 });
 
@@ -60,25 +63,37 @@ test("weather lean: Best down to 0 °C and up to 27 °C, then ECCC's wind chill 
 });
 
 test("weatherSay and icy: says what the weather did, nothing on a mild dry day", () => {
-  assert.equal(weatherSay({ feels: 15, falling: null, snow24: 0 }), "");
-  assert.equal(weatherSay({ feels: -31.4, falling: null, snow24: 0 }), "Feels like -31°: stays inside up to 3.3× longer"); // 0.57 snapped to 0.55
-  assert.equal(weatherSay({ feels: 2, falling: "snow", snow24: 2 }), "Feels like 2°, snow falling: stays inside up to 1.4× longer · outdoor steps priced as icy");
-  assert.deepEqual([icy(0.9), icy(1)], [1, ICY]);
+  assert.equal(weatherSay({ feels: 15, falling: null, icy: false }), "");
+  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: false }), "Feels like -31°: stays inside up to 3.3× longer"); // 0.57 snapped to 0.55
+  assert.equal(weatherSay({ feels: 2, falling: "snow", icy: true }), "Feels like 2°, snow falling: stays inside up to 1.4× longer · outdoor steps priced as icy");
+  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: true }, "hand"), "outdoor steps priced as icy");
+  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: true }, "fastest"), "Icy paths: walking outside counted 1.2× slower");
+  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: false }, "fastest"), ""); // Fastest ignores the cold
+  assert.deepEqual([icy(null), icy({ icy: false }), icy({ icy: true })], [1, 1, ICY]);
+  assert.deepEqual([fastestOutdoor(null), fastestOutdoor({ icy: true })], [0, SLIP]);
   assert.equal(ICY, 3);
 });
 
-test("outdoorSaved: only a saved outdoor pick counts as set by hand", () => {
-  assert.equal(outdoorSaved(JSON.stringify({ prefs: { outdoor: 2, stairs: 0 }, pace: "fast" })), true);
-  assert.equal(outdoorSaved(JSON.stringify({ prefs: { stairs: 0 }, pace: "fast" })), false);
-  assert.equal(outdoorSaved(JSON.stringify({ prefs: { outdoor: Infinity } })), true); // Never saves as null
-  assert.deepEqual([outdoorSaved(null), outdoorSaved("{bad"), outdoorSaved("null")], [false, false, false]);
+test("savedMode: a saved outdoor pick is the user's, fastest: true is Fastest, else the weather", () => {
+  assert.equal(savedMode(JSON.stringify({ prefs: { outdoor: 2, stairs: 0 }, pace: "fast" })), "hand");
+  assert.equal(savedMode(JSON.stringify({ prefs: { stairs: 0 }, pace: "fast" })), "weather");
+  assert.equal(savedMode(JSON.stringify({ prefs: { outdoor: Infinity } })), "hand"); // Never saves as null
+  assert.equal(savedMode(JSON.stringify({ prefs: { stairs: 0 }, fastest: true })), "fastest"); // survives a reload, mild day or not
+  assert.deepEqual([savedMode(null), savedMode("{bad"), savedMode("null")], ["weather", "weather", "weather"]);
 });
 
-test("presets while outdoor is auto: compared and applied without outdoor, except Indoors", () => {
+test("presets and the outdoor mode: weather's outdoor not compared; Best gives it back to the weather, Fastest to time", () => {
   const cold = { ...BEST, outdoor: toK(0.25), stairs: Infinity }; // the weather's lean, Accessible picked
   assert.equal(presetOf(cold), "custom");
-  assert.equal(presetOf(cold, true), "stepfree");
-  assert.deepEqual(presetPrefs("easy", cold, true), { ...BEST, stairs: toK(0.75), outdoor: toK(0.25) });
-  assert.equal(presetPrefs("warm", cold, true).outdoor, toK(0.75));
-  assert.equal(presetPrefs("best", cold, false), BEST);
+  assert.equal(presetOf(cold, "weather"), "stepfree");
+  assert.deepEqual(presetPrefs("easy", cold, "weather"), { prefs: { ...BEST, stairs: toK(0.75), outdoor: toK(0.25) }, mode: "weather" });
+  assert.deepEqual(presetPrefs("warm", cold, "weather"), { prefs: PRESETS[2].prefs, mode: "hand" });
+  assert.equal(presetPrefs("easy", cold, "hand").mode, "hand");
+  assert.equal(presetPrefs("best", cold, "hand").mode, "weather"); // a way back from the slider without clearing storage
+  // Fastest on a mild day has Best's prefs; its mode keeps it Fastest, and Best after it brings the weather back
+  const fast = presetPrefs("fast", BEST, "weather");
+  assert.equal(fast.mode, "fastest");
+  assert.deepEqual([presetOf(fast.prefs, fast.mode), presetOf(fast.prefs, "weather")], ["fast", "best"]);
+  assert.equal(presetPrefs("best", fast.prefs, "fastest").mode, "weather");
+  assert.equal(presetPrefs("stepfree", fast.prefs, "fastest").mode, "weather");
 });

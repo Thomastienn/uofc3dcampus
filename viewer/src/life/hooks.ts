@@ -17,7 +17,7 @@ let weather: Weather | null = null, said = "";
 export function setWeather(w: Weather | null) {
   weather = w;
   // coarse, so a poll that moves nothing visible (a degree, a gust) does not rebuild what onClock rebuilds (leaf maps...)
-  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(w.feels / 2), w.falling, w.snow24 >= 1, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
+  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(w.feels / 2), w.falling, w.icy, w.lasting, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
   if (say !== said) (said = say, clockChanged());
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar
@@ -29,6 +29,8 @@ export const snowCover = (d: Date) => {
   const w = liveWeather();
   return (w && cover(w)) ?? winter(d);
 };
+/** When this fall's first lasting snow came (unix ms, weather.ts), or null: the calendar's then (clock.ts leavesLie). */
+export const lastingSnow = () => liveWeather()?.lasting ?? null;
 
 /** Calls once the map and the building exteriors are all in (main.ts). */
 const builts: (() => void)[] = [];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isoLocal, leafPiles, pinned, readClock, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
+import { bare, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isoLocal, leafPiles, leavesLie, pinned, readClock, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
 import { autumn, frozen } from "./nature/kinds.ts";
 import { golden } from "./light/palette.ts";
 
@@ -137,4 +137,13 @@ test("dev clock: picker value round-trips through ?date= and ?time=", () => {
   assert.equal(p.get("time"), "21:30");
   assert.equal(isoLocal(sceneDate(search, new Date(2026, 5, 1))), "2026-01-25T21:30");
   assert.equal(withClock(search), "?dev=");
+});
+
+test("fallen leaves: gone for good with the first lasting snow, never into December, even on bare ground", () => {
+  const oct = new Date(2026, 9, 28, 12), nov = new Date(2026, 10, 25, 12), dec = new Date(2026, 11, 11, 12);
+  assert.ok(leavesLie(oct, 0) && leafPiles(oct, 0));
+  assert.ok(!leavesLie(dec, 0) && !leavesLie(nov, 0)); // the calendar's lasting snow is past: bare ground keeps none
+  const firstSnow = new Date(2026, 9, 20).getTime();
+  assert.ok(!leavesLie(oct, 0, firstSnow)); // snowed to stay Oct 20, melted since: still gone
+  assert.ok(leavesLie(oct, 0, new Date(2026, 10, 18).getTime()) && !leavesLie(oct, 0.8)); // not yet; under snow now
 });

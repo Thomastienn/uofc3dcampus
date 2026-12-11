@@ -7,9 +7,9 @@
 import type * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import type { Stage } from "../../stage";
-import { bare } from "../clock";
+import { bare, leavesLie } from "../clock";
 import { fragDecl, world } from "../glsl";
-import { lookDate, onClock, onDressed, onSurface, patch, snowCover } from "../hooks";
+import { lastingSnow, lookDate, onClock, onDressed, onSurface, patch, snowCover } from "../hooks";
 import { autumn, GROUND_GLSL, toLinear } from "./kinds";
 import { driftBoxU, driftMapU, leafBoxU, leafMapU, sweptBoxU, sweptMapU } from "./leaves";
 
@@ -153,8 +153,8 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
 export function litter(st: Stage) {
   const set = () => {
     const d = lookDate();
-    // fall only (spring's lawns had the winter to rot them), gone under the first lasting snow
-    litterU.value = st.graphics().scenery && d.getMonth() >= 6 ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * snowCover(d)) : 0;
+    // fall only (spring's lawns had the winter to rot them), gone with the first lasting snow
+    litterU.value = st.graphics().scenery && leavesLie(d, 0, lastingSnow()) ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * snowCover(d)) : 0;
     st.redraw();
   };
   set();

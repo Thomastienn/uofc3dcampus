@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cover, FRESH, loadWeather, override, parse, WEATHER_KEY, windChill } from "./weather.ts";
 
-// a real Open-Meteo answer for campus, 2026-12-11 (-1.7 °C, 27 km/h, 1.47 cm fell the night before)
+// a real Open-Meteo answer for campus, 2026-12-11 (-1.8 °C, 23.8 km/h, 1.47 cm fell the night before; first lasting snow Nov 18)
 const fixture = JSON.parse(readFileSync(new URL("./weather.fixture.json", import.meta.url), "utf8"));
 
 test("wind chill: ECCC's -20 °C in 30 km/h is -33; none above 0 °C or under 5 km/h", () => {
@@ -15,13 +15,15 @@ test("wind chill: ECCC's -20 °C in 30 km/h is -33; none above 0 °C or under 5 
 
 test("parse: feels, falling, last 24 h of snow and the latest depth; keeps the whole answer", () => {
   const w = parse(fixture)!;
-  assert.equal(w.temp, -1.7);
-  assert.equal(w.wind, 27);
-  assert.ok(w.feels < -8 && w.feels > -10);
+  assert.equal(w.temp, -1.8);
+  assert.equal(w.wind, 23.8);
+  assert.ok(w.feels < -7 && w.feels > -10);
   assert.equal(w.falling, null);
   assert.ok(Math.abs(w.snow24 - 1.47) < 1e-9);
   assert.equal(w.depth, 0); // 1 cm the hours before, melted by now
-  assert.equal(w.cloud, 0.91);
+  assert.equal(w.cloud, 1);
+  assert.equal(w.icy, true); // the 1.47 cm
+  assert.equal(w.lasting, 1794981600e3); // Nov 18: 5 cm, then 4 for days; Oct 23's 2 cm melted the next day
   assert.equal(w.raw, fixture);
   assert.equal(parse({}), null);
   assert.equal(parse({ current: { temperature_2m: "x", wind_speed_10m: 3 } }), null);
@@ -31,6 +33,18 @@ test("parse: snow or rain coming down now", () => {
   const at = (c: object) => parse({ ...fixture, current: { ...fixture.current, ...c } })!.falling;
   assert.equal(at({ snowfall: 0.2 }), "snow");
   assert.equal(at({ showers: 0.4 }), "rain");
+});
+
+test("parse: icy after a thaw that froze again or freezing rain, not on dry cold; lasting needs history", () => {
+  const h = fixture.hourly, now = fixture.current.time;
+  const dry = { ...h, snowfall: h.snowfall.map(() => 0) }; // no new snow: only a thaw can ice it
+  const icy = (hourly: object, c: object = {}) => parse({ ...fixture, hourly, current: { ...fixture.current, ...c } })!.icy;
+  assert.equal(icy(dry), false); // above 0 yesterday, but on bare dry ground
+  const wet = { ...dry, rain: h.time.map((t: number) => (t === now - 12 * 3600 ? 0.5 : 0)), temperature_2m: h.time.map(() => 2) };
+  assert.equal(icy(wet, { temperature_2m: -1 }), true); // rain at +2, -1 now
+  assert.equal(icy(wet, { temperature_2m: 2 }), false); // still thawing: wet, not ice
+  assert.equal(icy(dry, { weather_code: 66 }), true);
+  assert.equal(parse({ ...fixture, daily: undefined })!.lasting, null); // a cache from before the history was asked for
 });
 
 test("?weather=: feels as given, snow brings snowfall and cover; absent is null", () => {
@@ -54,9 +68,9 @@ test("loadWeather: a fresh cache is used without a fetch; a failed fetch falls b
   let calls = 0;
   globalThis.fetch = async () => (calls++, new Response("nope", { status: 500 }));
   try {
-    assert.equal((await loadWeather(store(1e6), 1e6 + FRESH - 1))!.temp, -1.7);
+    assert.equal((await loadWeather(store(1e6), 1e6 + FRESH - 1))!.temp, -1.8);
     assert.equal(calls, 0);
-    assert.equal((await loadWeather(store(1e6), 1e6 + FRESH + 1))!.temp, -1.7);
+    assert.equal((await loadWeather(store(1e6), 1e6 + FRESH + 1))!.temp, -1.8);
     assert.equal(calls, 1);
     assert.equal(await loadWeather(store(0), 1e9), null);
     assert.equal(await loadWeather({ getItem: () => null, setItem: () => {} }), null);
