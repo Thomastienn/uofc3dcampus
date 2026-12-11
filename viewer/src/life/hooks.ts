@@ -16,7 +16,8 @@ let weather: Weather | null = null, said = "";
 /** The weather now (life.ts polls it); onClock hears of it when it changes what is shown or how routes are priced. */
 export function setWeather(w: Weather | null) {
   weather = w;
-  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(w.feels), w.falling, w.snow24 >= 1, Math.round(w.cloud * 20), Math.round(w.wind)]);
+  // coarse, so a poll that moves nothing visible (a degree, a gust) does not rebuild what onClock rebuilds (leaf maps...)
+  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(w.feels / 2), w.falling, w.snow24 >= 1, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
   if (say !== said) (said = say, clockChanged());
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar

@@ -84,6 +84,8 @@ export interface UIState {
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown on the route panel; "" when nothing or set by hand. */
   weatherSay: string;
+  /** Inside or outside is not set by hand: it follows the weather (or calendar), and presets leave it so (prefs.ts presetPrefs). */
+  outdoorAuto: boolean;
   /** Walking pace for the minutes shown. */
   pace: Pace;
   /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
@@ -220,6 +222,7 @@ let state: UIState = {
   route: null,
   prefs: BEST,
   weatherSay: "",
+  outdoorAuto: true,
   pace: "normal",
   walk: null,
   drone: false,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { OUTSIDE_MIN } from "./nav.ts";
-import { BEST, defaultPrefs, harder, ICY, icy, insideSay, minutes, outdoorSaved, PRESETS, presetOf, readRoute, roomsSay, SLIDER_MAX, SLIDER_MIN, stairsSay, toK, toSlider, weatherLean, weatherSay } from "./prefs.ts";
+import { BEST, defaultPrefs, harder, ICY, icy, insideSay, minutes, outdoorSaved, PRESETS, presetOf, presetPrefs, readRoute, roomsSay, SLIDER_MAX, SLIDER_MIN, stairsSay, toK, toSlider, weatherLean, weatherSay } from "./prefs.ts";
 
 test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step past, round-trips on every step", () => {
   assert.equal(toK(0), 0);
@@ -72,4 +72,13 @@ test("outdoorSaved: only a saved outdoor pick counts as set by hand", () => {
   assert.equal(outdoorSaved(JSON.stringify({ prefs: { stairs: 0 }, pace: "fast" })), false);
   assert.equal(outdoorSaved(JSON.stringify({ prefs: { outdoor: Infinity } })), true); // Never saves as null
   assert.deepEqual([outdoorSaved(null), outdoorSaved("{bad"), outdoorSaved("null")], [false, false, false]);
+});
+
+test("presets while outdoor is auto: compared and applied without outdoor, except Indoors", () => {
+  const cold = { ...BEST, outdoor: toK(0.25), stairs: Infinity }; // the weather's lean, Accessible picked
+  assert.equal(presetOf(cold), "custom");
+  assert.equal(presetOf(cold, true), "stepfree");
+  assert.deepEqual(presetPrefs("easy", cold, true), { ...BEST, stairs: toK(0.75), outdoor: toK(0.25) });
+  assert.equal(presetPrefs("warm", cold, true).outdoor, toK(0.75));
+  assert.equal(presetPrefs("best", cold, false), BEST);
 });

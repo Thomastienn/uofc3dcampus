@@ -307,7 +307,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   /** The weather or the clock changed: say so, and find the route again if its pricing moved. */
   function weatherChanged() {
     const w = liveWeather(), { prefs } = ui.get(), outdoor = handSet ? prefs.outdoor : auto().outdoor, ic = icy(w?.snow24 ?? 0);
-    ui.set({ weatherSay: w ? weatherSay(w, !handSet) : "" });
+    ui.set({ weatherSay: w ? weatherSay(w, !handSet) : "", outdoorAuto: !handSet });
     if (outdoor === prefs.outdoor && ic === iced) return;
     iced = ic;
     ui.set({ prefs: { ...prefs, outdoor } });

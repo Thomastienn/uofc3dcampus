@@ -22,9 +22,14 @@ export const PRESETS: { id: string; label: string; prefs: Prefs }[] = [
   { id: "easy", label: "Fewer stairs", prefs: { ...BEST, stairs: toK(0.75) } },
   { id: "stepfree", label: "Accessible", prefs: { ...BEST, stairs: Infinity } },
 ];
-/** The preset these Prefs are, or "custom". */
-export const presetOf = (p: Prefs) =>
-  PRESETS.find((x) => x.prefs.outdoor === p.outdoor && x.prefs.stairs === p.stairs && x.prefs.rooms === p.rooms)?.id ?? "custom";
+/** The preset these Prefs are, or "custom". `auto`: outdoor follows the weather, not the user, so it is not compared (nor Indoors, all outdoor). */
+export const presetOf = (p: Prefs, auto = false) =>
+  PRESETS.find((x) => (auto ? x.id !== "warm" : x.prefs.outdoor === p.outdoor) && x.prefs.stairs === p.stairs && x.prefs.rooms === p.rooms)?.id ?? "custom";
+/** Preset id's Prefs; while outdoor is `auto`, every preset but Indoors keeps the weather's outdoor, so picking one leaves it auto. */
+export const presetPrefs = (id: string, p: Prefs, auto: boolean) => {
+  const x = PRESETS.find((q) => q.id === id)!.prefs;
+  return auto && id !== "warm" ? { ...x, outdoor: p.outdoor } : x;
+};
 
 const times = (x: number) => `${+x.toFixed(1)}×`;
 /** Outdoor slider in words: which way it leans and how far it goes for it. */
