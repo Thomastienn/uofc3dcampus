@@ -18,6 +18,7 @@ data/floors
 data/props.json
 data/entrances.json
 data/room_facts.json
+data/bookable_rooms.json
 data/raster_fit_check
 # baked by viewer/bake/bakeRaster.ts
 data/floor_png

@@ -22,6 +22,7 @@ import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
+import { BUILDING, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -177,6 +178,13 @@ write("room_facts.json", JSON.stringify({
   rooms: roomFacts,
 }));
 console.log("room facts:", Object.keys(roomFacts).length, "rooms,", Object.values(roomFacts).filter((f) => f.classroom).length, "with classroom facts");
+// the library's bookable rooms (scripts/fetch_bookable.py + data/bookable_manual.json), outlined on our plans
+const manual: Manual = read("bookable_manual.json");
+const libBuildings = new Map([BUILDING, ...Object.values(manual.rooms).map((r) => r.building)].filter((id) => layout.buildings[id])
+  .map((id) => [id, { d: read(entries.find((b) => b.id === id)!.file) as BuildingFile, floors: layout.buildings[id].floors }]));
+const bookable = matchBookable(read("bookable.json"), manual, libBuildings);
+write("bookable_rooms.json", JSON.stringify(bookable));
+console.log("bookable:", bookable.items.length, "items,", bookable.items.filter((i) => i.label).length, "placed in", bookable.rooms.length, "rooms");
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");

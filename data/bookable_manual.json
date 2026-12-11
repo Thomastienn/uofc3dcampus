@@ -1,0 +1,32 @@
+{
+ "note": "Hand-made guesses for data/bookable.json, kept apart from the fetched facts. hide: groups the app leaves out. rooms: the room on our plans an item is in, by item eid, where its name gives no room number our plans hold, or gives a wrong one. bake/bookable.ts matches the rest by room number.",
+ "hide": {
+  "2883": "Alumni Space: alumni only, students are told to use the Alumni room",
+  "8823": "testdougspace: the library's own test item"
+ },
+ "rooms": {
+  "9581": {"building": "TFDL", "label": "211", "why": "workrooms 211A-211F are newer than our plan, which shows 211 as one open room; its own 211A is a 2.9 m2 closet"},
+  "9582": {"building": "TFDL", "label": "211", "why": "as 211A"},
+  "9583": {"building": "TFDL", "label": "211", "why": "as 211A"},
+  "9584": {"building": "TFDL", "label": "211", "why": "as 211A"},
+  "9585": {"building": "TFDL", "label": "211", "why": "as 211A"},
+  "9586": {"building": "TFDL", "label": "211", "why": "as 211A (named '211 F')"},
+  "9545": {"building": "TFDL", "label": "340", "why": "Lab NEXT location, no room number given; 340 is Lab NEXT's main room around suites 340A-340F"},
+  "27846": {"building": "TFDL", "label": "340", "why": "as the Video Creation Room"},
+  "9560": {"building": "TFDL", "label": "340", "why": "Lab NEXT Mac workstation, no room number given"},
+  "9561": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9562": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9563": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9564": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9565": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9566": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9567": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9568": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9569": {"building": "TFDL", "label": "340", "why": "as Mac30209"},
+  "9887": {"building": "TFDL", "label": "340", "why": "Lab NEXT PC, no room number given"},
+  "9888": {"building": "TFDL", "label": "340", "why": "as PC 2"},
+  "9889": {"building": "TFDL", "label": "340", "why": "as PC 2"},
+  "9890": {"building": "TFDL", "label": "340", "why": "as PC 2"},
+  "9891": {"building": "TFDL", "label": "340", "why": "as PC 2"}
+ }
+}

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""The library's bookable spaces (Springshare LibCal at workrooms.ucalgary.ca) -> data/bookable.json.
+
+Usage: python3 scripts/fetch_bookable.py
+
+Every item the booking pages list, with all the fields the page gives it, grouped as the library groups them. The
+library hides some groups from its menus (meeting rooms, the adaptive workroom...): those are found through the
+availability grid of a whole location (gid=0) and kept with "listed": false.
+
+Per group, the booking form is read by adding one free slot to a cart and asking for the form, as the page does.
+Nothing is submitted: the held slot lapses on its own after a few minutes. Which rooms on our plans the items are in
+is not here: bake/bookable.ts matches room numbers, data/bookable_manual.json holds the rest.
+"""
+import datetime
+import http.cookiejar
+import json
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE = "https://workrooms.ucalgary.ca"
+PAGES = ["/reserve/workrooms", "/spaces?lid=0"]  # the pages the library links to
+OUT = Path(__file__).resolve().parent.parent / "data" / "bookable.json"
+
+
+class Site:
+    def __init__(self):
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def get(self, path, data=None, referer=BASE + PAGES[0]):
+        body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
+        # LibCal answers 403 without a Referer
+        h = {"User-Agent": "Mozilla/5.0", "Referer": referer, "X-Requested-With": "XMLHttpRequest"}
+        return self.op.open(urllib.request.Request(BASE + path, data=body, headers=h)).read().decode()
+
+
+def flat(d, p=""):
+    """PHP-style form fields: {"a": {"b": 1}} -> [("a[b]", 1)]."""
+    if isinstance(d, dict):
+        return [x for k, v in d.items() for x in flat(v, f"{p}[{k}]" if p else k)]
+    if isinstance(d, list):
+        return [x for i, v in enumerate(d) for x in flat(v, f"{p}[{i}]")]
+    return [(p, "" if d is None else d)]
+
+
+def js_value(v):
+    v = v.strip().rstrip(",")
+    try:
+        return json.loads(v)
+    except ValueError:
+        return v
+
+
+def resources(html):
+    """The page's resource list: one {field: value} per item, every field as the page writes it."""
+    out = []
+    for block in re.findall(r'\{(\s*id: "eid_\d+",.*?)\}', html, re.S):  # resources.push({...}) or resources = [{...}]
+        item = {}
+        for k, v in re.findall(r"^\s*(\w+):\s*(.+?),?\s*$", block, re.M):
+            item[k] = js_value(v)
+        if "eid" in item:
+            out.append(item)
+    return out
+
+
+def options(html, sid):
+    m = re.search(rf'<select[^>]*id="{sid}"[^>]*>(.*?)</select>', html, re.S)
+    return {int(v): re.sub(r"\s+", " ", t).strip() for v, t in re.findall(r'value="(\d+)"[^>]*>([^<]+)', m.group(1))} if m else {}
+
+
+def form(site, lid, gid, slot, d0, d1):
+    """The form the library asks for when booking this group: field names, which are required, email domains."""
+    ref = f"{BASE}/spaces?lid={lid}&gid={gid}"
+    add = dict(eid=slot["itemId"], seat_id=0, gid=gid, lid=lid, start=slot["start"][:16], checksum=slot["checksum"])
+    a = json.loads(site.get("/spaces/availability/booking/add", flat(dict(add=add, lid=lid, gid=gid, start=d0, end=d1)), ref))
+    bk = [{k: b.get(k) for k in ["id", "eid", "seat_id", "gid", "lid", "start", "end", "checksum"]} for b in a["bookings"]]
+    t = json.loads(site.get("/ajax/space/times", flat(dict(patron="", patronHash="", returnUrl="/", bookings=bk, method=11)), ref))
+    html = t.get("html", "")
+    tags = re.findall(r"<(?:input|select|textarea)[^>]*>", html)
+    names = lambda req: list(dict.fromkeys(n for tag in tags if not req or "required" in tag for n in re.findall(r'name="([^"]+)"', tag)))
+    terms = re.search(r'id="s-lc-eq-terms".*?</form>', html, re.S)
+    return {
+        "fields": names(False),
+        "required": names(True),
+        "emailDomains": re.findall(r"email\.search\(/(@[^/]+)/i\)", html),
+        "redirect": t.get("redirect"),  # set when the library sends the patron to sign in first
+        "limitIssues": a.get("limitIssues"),
+        "endOptions": len(a["bookings"][0].get("options") or []) if a["bookings"] else 0,
+        "terms": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", terms.group(0))).strip() if terms else None,
+    }
+
+
+if __name__ == "__main__":
+    site = Site()
+    today = datetime.date.today()
+    d0, d1 = today.isoformat(), (today + datetime.timedelta(days=7)).isoformat()
+    items, groups, locations = {}, {}, {}
+    for page in PAGES:
+        html = site.get(page)
+        locations.update(options(html, "lid"))
+        for r in resources(html):
+            items[r["eid"]] = r
+            groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), "listed": True})
+    for lid in sorted({lid for lid, _ in groups}):  # hidden groups: in a location's full grid, not in its menus
+        grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=0, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
+        for eid in sorted({s["itemId"] for s in grid["slots"]} - set(items)):
+            found = resources(site.get(f"/space/{eid}"))
+            for r in found:
+                items[r["eid"]] = r
+                groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), "listed": False})
+    for (lid, gid), g in sorted(groups.items()):
+        grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=gid, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
+        free = [s for s in grid["slots"] if "className" not in s]
+        g.update(lid=lid, gid=gid, location=locations.get(lid), items=sum(1 for i in items.values() if i["gid"] == gid))
+        g["form"] = form(site, lid, gid, free[len(free) // 2], d0, d1) if free else None
+    out = {
+        "source": BASE + PAGES[0],
+        "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched " + today.isoformat()
+                + ". Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
+        "groups": list(groups.values()),
+        "items": sorted(items.values(), key=lambda i: (i["lid"], i["gid"], i["eid"])),
+    }
+    assert len(items) > 40 and any(g["name"] == "Workrooms" and g["items"] == 20 for g in groups.values()), "the booking pages changed"
+    OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(items)} items in {len(groups)} groups, {sum(not g['listed'] for g in groups.values())} groups hidden from menus")
