@@ -32,6 +32,12 @@ export const snowCover = (d: Date) => {
 /** When this fall's first lasting snow came (unix ms, weather.ts), or null: the calendar's then (clock.ts leavesLie). */
 export const lastingSnow = () => liveWeather()?.lasting ?? null;
 
+/** Whether the view looks into rooms (a building opened, walk view inside one), for what must not fall indoors; main.ts sets
+ *  it once the camera modes and the route walker exist. */
+let inside = () => false;
+export const indoors = () => inside();
+export const setIndoors = (f: () => boolean) => void (inside = f);
+
 /** Calls once the map and the building exteriors are all in (main.ts). */
 const builts: (() => void)[] = [];
 export const onBuilt = (f: () => void) => void builts.push(f);

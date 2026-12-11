@@ -4,7 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
-import { loadFacts } from "./campus/facts/facts";
+import { loadDining, loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
@@ -26,6 +26,7 @@ import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
+import { closedLook } from "./campus/closedLook";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
@@ -106,6 +107,8 @@ const tags = campusTags(st, campus);
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
+/** Closed and open tints and the shutters, at the route's clock (campus/closedLook.ts). */
+const closed = closedLook(st, exteriors.tint);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -405,7 +408,7 @@ async function main() {
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
   fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
-  loadFacts(search.setInside, addCredits);
+  loadFacts(search.setInside, addCredits), loadDining(addCredits);
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
@@ -434,6 +437,7 @@ async function main() {
   // after the floors (room search needs them); interior props load lazily when an interior opens
   await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
   modelsIn = true;
+  closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
 }
@@ -457,6 +461,7 @@ bind({
   clearRoute: route.clear,
   avoidAhead: () => walker.current && route.avoidAhead(walker.current),
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
+  setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),

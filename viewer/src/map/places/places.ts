@@ -35,7 +35,7 @@ export function placeRef(p: Place): PoiRef {
     : [p.b, rough ? "floor and exact spot not known" : "floor not known"];
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
-  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined,
+  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id,
     ...(rough && p.b && { within: p.b }) };
 }
 

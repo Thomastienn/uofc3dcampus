@@ -184,7 +184,9 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
   this.array = new (this.array.constructor as new (n: number) => THREE.TypedArray)(0);
 };
 
-interface Entry { url: string; visible: boolean; root?: THREE.Object3D; slots?: [THREE.BatchedMesh, number][] }
+/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. */
+interface Entry { url: string; visible: boolean; root?: THREE.Object3D; slots?: [THREE.BatchedMesh, number][]; tint?: THREE.Color }
+const WHITE = new THREE.Color(1, 1, 1);
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
@@ -216,13 +218,13 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
     }
   }
   /** Pack newly placed exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
-   *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. */
+   *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. A mesh alone in
+   *  its group gets a batch of one too, so every building takes a per-building tint (setColorAt) on shared materials. */
   function pack() {
     const todo = [...pending];
     pending.clear();
     if (!todo.length) return;
     const groups = new Map<THREE.Material, Map<string, { code: string; mesh: THREE.Mesh }[]>>();
-    const singleRoot = new Set<string>();
     for (const code of todo) {
       const e = all.get(code);
       if (!e?.root) continue;
@@ -240,10 +242,6 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
     }
     for (const [mat, bySig] of groups) {
       for (const list of bySig.values()) {
-        if (list.length < 2) {
-          singleRoot.add(list[0].code);
-          continue;
-        }
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {
           maxV += mesh.geometry.attributes.position.count;
@@ -260,6 +258,7 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
           b.setMatrixAt(id, mesh.matrixWorld);
           b.setVisibleAt(id, all.get(code)!.visible);
           const e = all.get(code)!;
+          b.setColorAt(id, e.tint ?? WHITE); // every batch has its colours from the start: a tint later needs no new shader
           (e.slots ??= []).push([b, id]);
           codes.add(code);
         }
@@ -274,24 +273,9 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
     for (const code of todo) {
       const e = all.get(code);
       if (!e?.root) continue;
-      if (singleRoot.has(code)) {
-        // building had a unique-material mesh kept outside batches; remove only its batched meshes if mixed
-        if (e.slots) {
-          const batched = new Set<THREE.Mesh>();
-          e.root.traverse((c) => {
-            const mesh = c as THREE.Mesh;
-            if (!mesh.isMesh || Array.isArray(mesh.material)) return;
-            const list = groups.get(mesh.material)?.get(attrSig(mesh.geometry));
-            if (list && list.length >= 2) batched.add(mesh);
-          });
-          for (const mesh of batched) mesh.removeFromParent(), mesh.geometry.dispose();
-        }
-        if (!e.root.parent) scene.add(e.root);
-      } else {
-        scene.remove(e.root);
-        e.root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
-        e.root = undefined;
-      }
+      scene.remove(e.root);
+      e.root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
+      e.root = undefined;
     }
   }
   /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown.
@@ -314,7 +298,7 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       const vis = old ? old.visible : true;
       if (old) clearEntry(old);
       o.visible = vis;
-      all.set(m.code, { url, visible: vis, root: o });
+      all.set(m.code, { url, visible: vis, root: o, tint: old?.tint });
       if (defer) pending.add(m.code);
       else scene.add(o), shown();
     } catch (err) {
@@ -335,6 +319,14 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
         if (e.slots) for (const [b, id] of e.slots) b.setVisibleAt(id, v);
       }
       return changed;
+    },
+    /** Multiply a building's colours by `c` (null: none); true when it changed. */
+    tint(code: string, c: THREE.Color | null) {
+      const e = all.get(code);
+      if (!e || (e.tint ?? null) === c || (c && e.tint?.equals(c))) return false;
+      e.tint = c ?? undefined;
+      for (const [b, id] of e.slots ?? []) b.setColorAt(id, c ?? WHITE);
+      return true;
     },
     textures(on: boolean) {
       for (const e of all.values()) if (e.root) setTextures(e.root, on);

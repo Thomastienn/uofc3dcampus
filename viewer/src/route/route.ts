@@ -9,12 +9,13 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
+import { buildingOf, hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
+import { closedOnWay, stateAt, warnings } from "../campus/facts/closed";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { liveWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, minutes, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
-import { OPTIONS, routeOptions, type RouteOption } from "./options";
+import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { smooth } from "./smooth";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
@@ -124,6 +125,13 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   }
   ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
   let routeToken = 0;
+  /** The route's leave time (routeClock) and the buildings it goes round as closed when it gets there (campus/facts/closed.ts). */
+  let leave = new Date(), shut = new Set<string>();
+  /** Of `shut`, those the way with nothing closed goes into: what the route really goes round (shut holds every building closed then). */
+  let round = new Set<string>();
+  const into = (r: { entries: { b: string }[] } | null) => new Set(r?.entries.map((e) => e.b).filter((b) => shut.has(b)));
+  /** Other ways are offered (till the walk starts): kept apart from `ways`, which is empty while a route is found again. */
+  let offered = false;
   /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Set<string>();
   let avoidTo = new Set<string>();
@@ -147,13 +155,17 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   async function walks<T extends Spot>(spots: T[], other: Spot | Building, back: boolean, n?: number) {
     const [ends, find, own] = await Promise.all([endsOf(other), campusFinder(), Promise.all(spots.map(endsOf))]), { prefs } = ui.get();
     const mine = new Map(spots.map((s, i) => [s, own[i]])), far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.z - b.z);
+    // shortcut: buildings closed at the start, not when each walk gets there; fine for walks of a few minutes
+    const at = routeClock(), closedNow = new Set(Object.keys(ui.get().facts?.buildings ?? {}).filter((b) => stateAt(hoursOf(b), at).state === "closed"));
     // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each); walk them all if a building's best door is ever missed
     const near = (es: typeof ends, p: Place) => (es.length > WAYS_IN ? [...es].sort((a, b) => far(a.at, p) - far(b.at, p)).slice(0, WAYS_IN) : es);
     const walk = (s: T) => {
       let best: (NonNullable<ReturnType<typeof find>> & { own: Spot; end: Spot }) | null = null;
-      const m = mine.get(s)!;
+      const m = mine.get(s)!, own = buildingOf(s);
+      // the spot's own building is the way in, not one to go round: else a spot in a closed building ranks last by CLOSED alone
+      const closed = own && closedNow.has(own) ? new Set([...closedNow].filter((b) => b !== own)) : closedNow;
       for (const a of ends.length ? near(m, ends[0].at) : []) for (const b of near(ends, a.at)) {
-        const w = back ? find(b.at, a.at, prefs) : find(a.at, b.at, prefs);
+        const w = back ? find(b.at, a.at, prefs, undefined, undefined, closed) : find(a.at, b.at, prefs, undefined, undefined, closed);
         if (w && (!best || w.cost < best.cost)) best = { ...w, own: a.end, end: b.end };
       }
       return best;
@@ -167,6 +179,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
    *  best. More stops, or `loop` (back to the start at the end): one trip (route/tour.ts), the stops as `listed` or in the shortest order. */
   async function routeTo(fromRef: Spot, stops: Spot[], offer = true, listed = false, loop = false) {
     const t = ++routeToken;
+    offered = offer;
     const names = stops.map(spotName);
     if (!names.every((n) => avoidTo.has(n))) avoid.clear(); // a stop passed keeps what is avoided; a new one starts over
     avoidTo = new Set(names);
@@ -177,13 +190,24 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     say("Finding a route…", true);
     let opts: RouteOption[], legs: NavNode[][] | undefined;
     try {
-      const find = await campusFinder(), prefs = ui.get().prefs;
+      const find = await campusFinder(), { prefs, pace } = ui.get();
       if (t !== routeToken) return; // a newer route was asked for while this one waited
-      if (stops.length === 1 && !loop) opts = routeOptions((p, detour) => find(pts[0], pts[1], p, avoid, detour), prefs, offer ? OPTIONS : 1);
-      else {
+      leave = routeClock();
+      const all = Object.keys(ui.get().facts?.buildings ?? {});
+      if (stops.length === 1 && !loop) {
+        shut = closedOnWay((c) => find(pts[0], pts[1], prefs, avoid, undefined, c), hoursOf, leave, pace, all);
+        opts = routeOptions((p, detour) => find(pts[0], pts[1], p, avoid, detour, shut), prefs, offer ? OPTIONS : 1);
+        // for card holders: the way through what is closed then, when it is another way than those offered
+        const free = shut.size ? find(pts[0], pts[1], prefs, avoid) : null, card = offer && opts.length ? free : null;
+        round = into(free);
+        if (card && opts.every((o) => shared(card, o) < SAME)) opts.push({ ...card, kind: "card" });
+      } else {
         await new Promise((r) => setTimeout(r)); // the order needs a route between every two stops: the spinner shows first
         if (t !== routeToken) return;
-        const tr = trip((i, j) => find(pts[i], pts[j], prefs, avoid), pts.length, listed, loop);
+        const tripOn = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c), pts.length, listed, loop);
+        shut = closedOnWay(tripOn, hoursOf, leave, pace, all);
+        const tr = tripOn(shut);
+        round = into(shut.size ? tripOn(new Set()) : null);
         opts = tr ? [{ ...tr, kind: "best" }] : [];
         if (tr) (legs = tr.legs), (stops = tr.order.map((i) => stops[i - 1])), say("Finding a route…", true); // the stops as visited
       }
@@ -238,9 +262,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, locked = w.o.locked.length;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
-    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length }]));
+    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length,
+      through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
     ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, locked, alts,
-      via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "" } });
+      via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "",
+      warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(legs.filter((b) => b !== "outside"))] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
     drawMarks();
@@ -252,6 +278,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     ways.forEach((w, k) => (k === chosen ? (w.chip?.removeFromParent(), (w.chip = null)) : dropWay(w)));
     ways = ways.slice(chosen, chosen + 1);
     chosen = 0;
+    offered = false;
     const r = ui.get().route;
     if (r) ui.set({ route: { ...r, alts: undefined } });
     redraw();
@@ -344,10 +371,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       return true;
     },
     choose,
-    /** New route preferences or pace: remembered, and the current route found again on new prefs. */
+    /** New route preferences or pace: remembered, and the current route found again on new prefs, or at a new pace (it changes
+     *  when the route gets to each building, so which are open). */
     /** `to`: the outdoor mode a preset picked (prefs.ts presetPrefs); without it, moving the outdoor slider makes it the user's. */
     setPrefs(prefs: Prefs, pace: Pace, to?: OutdoorMode) {
-      const old = ui.get().prefs;
+      const { prefs: old, pace: was } = ui.get();
       mode = to ?? (prefs.outdoor !== old.outdoor ? "hand" : mode);
       ui.set({ prefs, pace });
       try {
@@ -356,10 +384,16 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       } catch {} // storage blocked: they work, just not remembered
       if (weatherChanged()) return; // outdoor and the line follow the mode; routed again if outdoor or ice moved
       const now = ui.get().prefs, r = ui.get().route;
-      if (r && (old.outdoor !== now.outdoor || old.stairs !== now.stairs || old.rooms !== now.rooms)) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
+      if (r && (old.outdoor !== now.outdoor || old.stairs !== now.stairs || old.rooms !== now.rooms || was !== pace)) routeTo(r.from, r.stops, offered, r.listed, r.loop);
+    },
+    /** Plan to leave at `at` (ms), null for now: the current route found again for that time. */
+    setLeaveAt(at: number | null) {
+      ui.set({ leaveAt: at });
+      const r = ui.get().route;
+      if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
-    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),
+    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
     /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there. */
     avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
       const r = ui.get().route;

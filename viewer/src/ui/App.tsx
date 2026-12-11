@@ -18,7 +18,8 @@ import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, openAt, routeClock, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
+import { openSay } from "../campus/facts/dining";
 import { nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
@@ -211,9 +212,11 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   /** A room, or a place on a known floor: somewhere the user can say they are standing. */
   const indoors = !("kind" in place) || !!place.floorId;
+  const now = routeClock(), open = openSay(openAt(place, now), now);
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
+      {open && <Text>{open}</Text>}
       <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
         {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}

@@ -4,10 +4,12 @@
 // Collapsible on desktop (header and summary only); on phones the sheet's peek (down to the time and length, [data-peek]) does the same.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Popover } from "@astryxdesign/core/Popover";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
@@ -15,11 +17,14 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
 import { MAX_STOPS } from "../route/tour";
+import { hoursNotes, leaveSay, throughSay } from "../campus/facts/closed";
+import { campusIso, fromCampusIso } from "../campus/facts/hours";
+import { sceneDate } from "../life/clock";
 import { Header, size, touch } from "./Header";
 import { routeQuery } from "../camera/link";
 import { actions, spotName, type Spot, type UIState, type View } from "./store";
@@ -55,30 +60,30 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
     <VStack gap={4}>
       <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
         sub={`From ${spotName(r.from)}${r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""}`} />
-      {r.busy ? (
-        <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
-      ) : r.meters === undefined ? (
-        <Text>{r.msg}</Text>
-      ) : (
-        <HStack gap={2} vAlign="start">
+      <VStack gap={0.5}>
+        {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
+        <HStack gap={2} vAlign="center">
           <StackItem size="fill">
-            <VStack gap={0.5}>
+            {r.busy ? (
+              <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
+            ) : r.meters === undefined ? (
+              <Text>{r.msg}</Text>
+            ) : (
               <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace, r.seconds)} min walk · ${Math.round(r.meters)} m`}</Text>
-              {[r.via, facts(r.outside ?? 0, r.stairs ?? 0), s.weatherSay].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
-              {!!r.locked && (
-                <HStack gap={1} vAlign="center">
-                  <IdCard size={16} color="var(--color-icon-warning)" aria-hidden />
-                  <Text>{`Card access needed at ${plural(r.locked, "door")}`}</Text>
-                </HStack>
-              )}
-            </VStack>
+            )}
           </StackItem>
-          {!narrow && (
+          <LeaveAt s={s} />
+          {!narrow && found && (
             <IconButton size={size} label={fold ? "Show route details" : "Hide route details"} variant="ghost"
               icon={fold ? <ChevronDown size={18} /> : <ChevronUp size={18} />} onClick={() => setFolded(!fold)} />
           )}
         </HStack>
-      )}
+        {found && <>
+          {[r.via, facts(r.outside ?? 0, r.stairs ?? 0), s.weatherSay].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
+          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
+          {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
+        </>}
+      </VStack>
       {!fold && <>
         {found && s.walk ? <Preview w={s.walk} add={add} /> : add}
         {found && <Alternatives s={s} />}
@@ -87,6 +92,33 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         <RouteOptions s={s} />
       </>}
     </VStack>
+  );
+}
+
+/** One thing to know about the route, icon first: warnings in the warning colour, `quiet` ones (what it went round) grey. */
+function Note({ icon: Icon, text, quiet = false }: { icon: typeof Clock; text: string; quiet?: boolean }) {
+  return (
+    <HStack gap={1} vAlign="start">
+      <Icon size={16} color={quiet ? "var(--color-icon-gray)" : "var(--color-icon-warning)"} aria-hidden />
+      <Text color={quiet ? "secondary" : undefined}>{text}</Text>
+    </HStack>
+  );
+}
+
+/** When the route leaves: now, or a time picked (campus time). The hours on the way are read for when it gets there. */
+function LeaveAt({ s }: { s: UIState }) {
+  const now = sceneDate(location.search), at = s.leaveAt === null ? null : new Date(s.leaveAt);
+  return (
+    <Popover label="Leave time" alignment="end" content={
+      <VStack gap={2}>
+        <DateTimeInput label="Leave at" description="Campus time. The route goes round buildings closed when you get there."
+          value={campusIso(at ?? now) as ISODateTimeString} min={campusIso(now) as ISODateTimeString} hourFormat="24h" size="sm" width="100%"
+          onChange={(v) => v && actions.setLeaveAt(fromCampusIso(v.slice(0, 16)).getTime())} />
+        {at && <Button size={size} label="Leave now" variant="secondary" width="100%" icon={<Clock size={16} />} onClick={() => actions.setLeaveAt(null)} />}
+      </VStack>
+    }>
+      <Button size={size} label={leaveSay(at, now)} variant="ghost" icon={<Clock size={16} />} />
+    </Popover>
   );
 }
 
@@ -104,9 +136,9 @@ function Alternatives({ s }: { s: UIState }) {
       <List density="compact">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
-            : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
-          const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : Route;
-          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked)].filter(Boolean).join(" · ")}
+            : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
+          const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
+          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length)].filter(Boolean).join(" · ")}
             startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>

@@ -16,6 +16,7 @@ __pycache__/
 data/bin
 data/floors
 data/props.json
+data/entrances.json
 data/room_facts.json
 data/raster_fit_check
 # baked by viewer/bake/bakeRaster.ts
@@ -30,6 +31,8 @@ data/models
 data/models.json
 # built by scripts/build_graph.py
 data/graph
+# fetched by scripts/fetch_dining.py: the site's terms forbid republishing
+data/dining.json
 
 todo.txt
 .claude/

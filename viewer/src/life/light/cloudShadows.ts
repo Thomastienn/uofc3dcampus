@@ -8,7 +8,7 @@ import { liveWeather, onClock, onSurface, patch } from "../hooks";
 
 const DARK = 0.15, COVER = 0.25, SPEED = 4.3;
 /** Toward the east-north-east: from the west, as Calgary's winds mostly come (the drift's direction stays put, only its speed is the weather's). */
-const FROM_W = new THREE.Vector2(-4, -1.5).normalize();
+export const FROM_W = new THREE.Vector2(-4, -1.5).normalize();
 /** Share of the sun a cloud takes (0 on very low or a clear sky); how far the clouds have drifted, m; the noise band a cloud's edge spans. */
 const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() }, edgeU = { value: new THREE.Vector2() };
 

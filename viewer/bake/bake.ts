@@ -180,6 +180,13 @@ console.log("room facts:", Object.keys(roomFacts).length, "rooms,", Object.value
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
+// the entrances alone, by building, for the closed shutters (campus/closedLook.ts): the map needs them without props.json
+const entrances: Record<string, number[][]> = {};
+for (const [floorId, ps] of Object.entries(allProps)) {
+  const b = floorId.split("/")[0];
+  for (const p of ps) if (p.kind === "entrance") (entrances[b] ??= []).push([p.x, p.z, p.rot, p.w ?? 1.8, layout.buildings[b].floors[floorId].y]);
+}
+write("entrances.json", JSON.stringify(entrances));
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground; LiDAR trees: data/trees.json;
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py
