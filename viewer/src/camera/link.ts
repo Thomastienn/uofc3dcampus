@@ -2,6 +2,9 @@
 // and test runs switch things off and hide the overlay.
 //   ?b=MS&floor=2        select a building, then a floor by level or id
 //   ?place=MS 211        search and pick the first hit, as a user would
+//   ?from=MS 211&to=ST 140   a route, each end as search text (the first hit; from: rooms and places only); to repeated
+//                        for more stops, in visiting order; &loop for a round trip. Places only, never route preferences.
+//                        A place found by nothing fills the search box with its text (ui.linkMiss).
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
@@ -10,7 +13,7 @@
 import { Vector3, type PerspectiveCamera } from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
 import type { CameraEvent } from "./camera.ts";
-import { actions, isSpot, ui, type Layer } from "../ui/store.ts";
+import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/models.ts";
 
@@ -54,6 +57,45 @@ export function readOff<G extends string>(search: string, groups: Record<G, stri
 export function findFloor<F extends { id: string; level: string }>(floors: F[], v: string): F | undefined {
   const same = (a: string) => a.toLowerCase() === v.toLowerCase() || (v.trim() !== "" && Number(a) === Number(v));
   return floors.find((f) => same(f.id) || same(f.id.split("/").pop()!) || same(f.level));
+}
+
+/** A route link: start, stops in visiting order (the last is the end) and round trip, as search text. */
+export interface RouteLink { from: string; to: string[]; loop: boolean }
+
+/** ?from, ?to (repeated) and ?loop; null without a from and a to. */
+export function readRoute(search: string): RouteLink | null {
+  const q = new URLSearchParams(search), from = q.get("from")?.trim(), to = q.getAll("to").map((t) => t.trim()).filter(Boolean);
+  return from && to.length ? { from, to, loop: q.has("loop") } : null;
+}
+
+/** A link never carries the user's location (decision 4). */
+const isHere = (s: Spot) => "kind" in s && s.kind === "here";
+
+/** The query that opens place s; "" for the user's location. */
+export const placeQuery = (s: Spot) => (isHere(s) ? "" : `?${new URLSearchParams({ place: spotName(s) })}`);
+
+/** The query that opens route r: its places only, never preferences. A start at the user's location is left out: the
+ *  link is then the destination alone (?place). */
+export function routeQuery(r: { from: Spot; stops: Spot[]; to: Spot; loop: boolean }): string {
+  if (isHere(r.from)) return placeQuery(r.to);
+  const q = new URLSearchParams({ from: spotName(r.from) });
+  for (const s of r.stops) q.append("to", spotName(s));
+  return `?${q}${r.loop ? "&loop" : ""}`;
+}
+
+/** A route link's places as search finds them, the first hit as ?place does; miss: the first text found by nothing.
+ *  shortcut: equal names (every Tim Hortons) find the one nearest the view, not the one shared; add the place's context
+ *  to the text if that misleads. */
+export function findRoute(l: RouteLink, search: Actions["search"]): { from: Spot; to: Hit[] } | { miss: string } {
+  const from = search(l.from, true)[0];
+  if (!from || !isSpot(from)) return { miss: l.from };
+  const to: Hit[] = [];
+  for (const t of l.to) {
+    const h = search(t)[0];
+    if (!h) return { miss: t };
+    to.push(h);
+  }
+  return { from, to };
 }
 
 interface Deps {
@@ -104,20 +146,46 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
     if (off.models.length) actions.setModels({ ...s.models, ...no(off.models) } as Models);
   }
 
-  /** ?place: places come in after the buildings (places.json, the map), so look again for a while. */
-  async function place(text: string) {
+  /** Places come in after the buildings (places.json, the map), so look again for a while. */
+  async function retry<T>(find: () => T | null): Promise<T | null> {
     for (let i = 0; i < 20; i++) {
-      const hit = actions.search(text)[0];
-      if (hit) return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
+      const r = find();
+      if (r) return r;
       await new Promise((r) => setTimeout(r, 250));
     }
-    console.warn(`?place: nothing found for "${text}"`);
+    return null;
+  }
+  /** A link's place found by nothing: the search box opens with its text and says so. */
+  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), ui.set({ linkMiss: text }));
+
+  /** ?place: search and pick the first hit. */
+  async function place(text: string) {
+    const hit = await retry(() => actions.search(text)[0] ?? null);
+    if (!hit) return missed(text);
+    return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
+  }
+
+  /** ?from&to: the route, on the user's own preferences. A building found for a stop (the end of a walk to a building) is
+   *  walked to by its way in nearest the stop before. */
+  async function route(l: RouteLink) {
+    let miss = l.from;
+    const found = await retry(() => { const r = findRoute(l, actions.search); return "miss" in r ? ((miss = r.miss), null) : r; });
+    if (!found) return missed(miss);
+    const stops: Spot[] = [];
+    for (const [i, h] of found.to.entries()) {
+      if (isSpot(h)) { stops.push(h); continue; }
+      const [w] = await actions.walksTo([stops.at(-1) ?? found.from], { id: h.id, name: h.name, floors: [] });
+      if (!w) return missed(l.to[i]);
+      stops.push(w.walk.end);
+    }
+    if (stops.length === 1 && !l.loop) actions.route(found.from, stops[0]);
+    else actions.tour(found.from, stops, true, l.loop);
   }
 
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
-    /** b, floor, place, then #cam over them; resolves once all are applied. */
+    /** b, floor, place, a route, then #cam over them; resolves once all are applied. */
     async apply() {
       if (q.has("off")) switchOff();
       const code = q.get("b")?.toUpperCase();
@@ -133,6 +201,8 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
       }
       const p = q.get("place");
       if (p) await place(p);
+      const r = readRoute(location.search);
+      if (r) await route(r);
       setCam();
     },
   };

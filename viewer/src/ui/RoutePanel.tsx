@@ -21,6 +21,7 @@ import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
 import { MAX_STOPS } from "../route/tour";
 import { Header, size, touch } from "./Header";
+import { routeQuery } from "../camera/link";
 import { actions, spotName, type Spot, type UIState, type View } from "./store";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
@@ -51,7 +52,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
   const add = !r.busy && <IconButton size={size} label={addSay} tooltip={addSay} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={onAddStop} />;
   return (
     <VStack gap={4}>
-      <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute}
+      <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
         sub={`From ${spotName(r.from)}${r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""}`} />
       {r.busy ? (
         <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>

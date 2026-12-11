@@ -21,6 +21,7 @@ import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { nothingMatches } from "./results";
+import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { RoomFacts } from "../campus/facts/RoomFacts";
@@ -146,6 +147,7 @@ export function App() {
 
 function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
+  useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
   const dq = useDeferredValue(q);
@@ -176,7 +178,7 @@ function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState;
       {n && (
         <VStack isScrollable className="ui-results">
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">Nothing matches “{q}”. For a course, type its code, like CPSC 219.</Text></VStack>
+            <VStack padding={4}><Text color="secondary">{q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
           ) : (
             <List density="compact">
               {courses.first && courseHits}
@@ -210,7 +212,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
-      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} />
+      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
       <HStack gap={2} wrap="wrap">
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
         {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
