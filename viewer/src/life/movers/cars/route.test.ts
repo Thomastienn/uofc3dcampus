@@ -73,12 +73,14 @@ test("a driver signals right for a right turn, left for a left, none going strai
   }
 });
 
+// CPU ms of this process: the runner runs test files in parallel, so wall time swings with load
+const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
 const BIN = new URL("../../../../../data/bin/osm.bin", import.meta.url).pathname;
 test("the real map's trips are planned in good time", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
   const buf = gunzipSync(readFileSync(BIN)), head = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
-  const g = roadGraph(head.movers.roads), t0 = performance.now();
+  const g = roadGraph(head.movers.roads), t0 = cpu();
   plan(g, head.cars);
-  const ms = performance.now() - t0, lots = g.dests.filter((d) => d.lot).length;
+  const ms = cpu() - t0, lots = g.dests.filter((d) => d.lot).length;
   console.log(`plan: ${g.edges.length} edges, ${g.dests.length - lots} exits, ${lots} lots in ${ms.toFixed(0)} ms`);
   assert.ok(lots > 5 && ms < 1000);
   // most entries reach most places (a few roads in at the south edge only reach each other)
@@ -104,9 +106,9 @@ test("the real map's 1600 cars drive in a few ms a frame, never into each other 
   });
   let ms = 0;
   for (let k = 0; k < 600; k++) {
-    const t0 = performance.now();
+    const t0 = cpu();
     drive(g, cars, js, k / 30, 1 / 30, 1, rnd);
-    if (k >= 100) ms += performance.now() - t0;
+    if (k >= 100) ms += cpu() - t0;
     const by = new Map<number, number[]>();
     if (k % 50 === 0) for (const c of cars) if (c.e >= 0) by.get(c.e * 4 + (c.lane % E[c.e].lanes.length))?.push(c.s) ?? by.set(c.e * 4 + (c.lane % E[c.e].lanes.length), [c.s]);
     for (const l of by.values()) (l.sort((a, b) => a - b), l.forEach((s, i) => i && assert.ok(s - l[i - 1] > 2, `frame ${k}: ${l[i - 1]} ${s}`)));
