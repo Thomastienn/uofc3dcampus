@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, openTerms, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, openTerms, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], terms: [], load: {}, names: {},
@@ -55,6 +55,26 @@ test("terms not over are shown, else the last", () => {
   assert.deepEqual(openTerms(terms, "2026-12-10").map((t) => t.id), ["2267", "2271"]);
   assert.deepEqual(openTerms(terms, "2027-01-05").map((t) => t.id), ["2271"]);
   assert.deepEqual(openTerms(terms, "2027-09-01").map((t) => t.id), ["2271"]);
+});
+
+test("sections are due again a week before a term starts, after add/drop, and when one term is left", () => {
+  const term = (name: string, start: string, to: string, fetched: string) => ({ id: name, name, start, to, fetched });
+  const terms = [term("Fall", "2026-09-01", "2026-12-18", "2026-12-10"), term("Winter", "2027-01-11", "2027-05-21", "2026-12-10")];
+  assert.deepEqual(refetchDue(terms, "2026-12-10"), []);
+  assert.deepEqual(refetchDue(terms, "2026-12-18"), []);
+  assert.deepEqual(refetchDue(terms, "2026-12-24"), ["the next term may be out"]); // Fall over, 2 weeks since the fetch
+  const winter = (fetched: string) => [term("Winter", "2027-01-11", "2027-05-21", fetched), term("Spring", "2027-05-03", "2027-06-25", fetched)];
+  assert.deepEqual(refetchDue(winter("2026-12-10"), "2027-01-04"), ["Winter: its final timetable is out"]);
+  assert.deepEqual(refetchDue(winter("2027-01-04"), "2027-01-24"), []);
+  assert.deepEqual(refetchDue(winter("2027-01-04"), "2027-01-25"), ["Winter: add/drop is over"]);
+  assert.deepEqual(refetchDue(winter("2027-01-25"), "2027-04-01"), []);
+  // a term fetched after its start owes nothing
+  assert.deepEqual(refetchDue(winter("2027-02-01"), "2027-02-02"), []);
+});
+
+test("a term starts on the day most of its Regular sections first meet", () => {
+  const s = (session: string, from: string): Section => ({ subject: "A", number: "1", section: "01", component: "LEC", session, location: "", meetings: [{ from }] });
+  assert.equal(termStart([s("Regular", "2027-01-11"), s("Regular", "2027-01-11"), s("Regular", "2027-02-22"), s("Block Wk", "2027-01-04"), s("Block Wk", "2027-01-04"), s("Block Wk", "2027-01-04")]), "2027-01-11");
 });
 
 test("class load: main campus classes per half hour, on the dates and week days they meet", () => {

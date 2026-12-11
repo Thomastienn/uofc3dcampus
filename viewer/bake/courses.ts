@@ -3,12 +3,12 @@
 // (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts.
 // Run: node bake/courses.ts
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
+import { addLoad, refetchDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 
-const catalog: { credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
+const catalog: { fetchedAt: string; credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
 const index: CourseIndex = { credits: [...catalog.credits], terms: [], subjects: {}, load: {}, names: {} };
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
@@ -18,11 +18,13 @@ for (const c of catalog.courses) {
 }
 
 let unlisted = 0;
+const starts: string[] = [];
 for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")).sort()) {
   const t: { term: string; termName: string; fetchedAt: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
   index.credits.push(...t.credits);
   // a term is over after its last meeting
   index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10) });
+  starts.push(termStart(t.sections));
   addLoad(index.load, t.sections);
   for (const s of t.sections) {
     const file = files[s.subject];
@@ -37,4 +39,10 @@ mkdirSync(DATA + "subjects", { recursive: true });
 for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSync(`${DATA}subjects/${f}`); // a subject the catalog dropped leaves no stale file
 for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
+// Course data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
+const today = new Date().toISOString().slice(0, 10);
+const due = refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
+if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
+const days = Math.floor((Date.now() - Date.parse(catalog.fetchedAt)) / 864e5);
+if (days > 120) console.warn(`WARNING: data/courses.json was fetched ${days} days ago: run python3 scripts/fetch_courses.py`);
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);

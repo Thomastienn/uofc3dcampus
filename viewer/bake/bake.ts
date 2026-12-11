@@ -41,11 +41,6 @@ try {
   if (process.argv.includes("--strict")) throw e;
   console.warn("WARNING: baking with a nav graph built from older inputs (see above)");
 }
-// Course data is refetched by hand, at each term start and after add/drop. Nothing else reminds the owner, so warn once it is old
-for (const [f, script] of [["courses.json", "fetch_courses.py"], ["sections/" + readdirSync(DATA + "sections").sort().at(-1), "fetch_sections.py"]]) {
-  const days = Math.floor((Date.now() - Date.parse(read(f).fetchedAt)) / 864e5);
-  if (days > 60) console.warn(`WARNING: data/${f} was fetched ${days} days ago: run python3 scripts/${script}`);
-}
 const campus: Campus = {
   placedIds: new Set(placed.flatMap((b) => b.ids)),
   placedBoxes: placed.map((b) => {
