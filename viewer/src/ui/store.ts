@@ -8,6 +8,7 @@ import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
+import type { Stage } from "../route/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
 import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/closed.ts";
@@ -103,7 +104,8 @@ export interface UIState {
   /** When the user plans to leave (ms since 1970), null for now; see routeClock. */
   leaveAt: number | null;
   /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
-  walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number; live: boolean } | null;
+  /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
+  walk: { playing: boolean; s: number; max: number; speed: number; view: View; here: Stage; next: Stage | null; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
   /** Map seen from straight above (camera/topDown.ts, saved across reloads); false: tilted 3D. */
   topDown: boolean;

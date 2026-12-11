@@ -17,7 +17,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
+import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
@@ -95,7 +95,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         </>}
       </VStack>
       {!fold && <>
-        {found && s.walk ? <Preview w={s.walk} add={add} /> : add}
+        {found && s.walk ? <Preview s={s} w={s.walk} add={add} /> : add}
         {found && <Alternatives s={s} />}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
         <Divider />
@@ -184,9 +184,31 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   );
 }
 
+/** Where the walker is, what comes next (the place it goes to on the last floor), and the time left: "ES Floor 01 › MS, 2 min left". */
+function Progress({ s, w, live }: { s: UIState; w: NonNullable<UIState["walk"]>; live: boolean }) {
+  const r = s.route!, { here, next } = w, left = 1 - w.walked / (w.meters || 1), arrived = w.walked >= Math.round(w.meters);
+  const Icon = live ? LocateFixed : here.b ? Building2 : Trees;
+  const then = !next ? spotName(r.loop ? r.from : r.to) : !next.b ? "Outside" : next.b === here.b ? `Floor ${next.level}` : next.b;
+  return (
+    <HStack gap={2} vAlign="center">
+      <Icon size={16} color={live ? "var(--color-icon-accent)" : "var(--color-icon-secondary)"} aria-label={live ? "You are here" : undefined} />
+      <StackItem size="fill">
+        <HStack gap={1} vAlign="center" wrap="wrap">
+          <Text hasTabularNumbers><Text weight="semibold">{here.b || "Outside"}</Text>{here.b && ` Floor ${here.level}`}</Text>
+          {!arrived && <>
+            <ChevronRight size={16} color="var(--color-icon-secondary)" aria-label="then" />
+            <Text color="secondary" hasTabularNumbers>{then}</Text>
+          </>}
+        </HStack>
+      </StackItem>
+      <Text weight="semibold" hasTabularNumbers>{arrived ? "Arrived" : `${minutes(w.meters * left, s.pace, (r.seconds ?? 0) * left)} min left`}</Text>
+    </HStack>
+  );
+}
+
 /** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
  *  the walker (`live`), where you are and the view show instead (so GPS navigation can use Follow and Walk), the preview below. */
-function Preview({ w, add }: { w: NonNullable<UIState["walk"]>; add: React.ReactNode }) {
+function Preview({ s, w, add }: { s: UIState; w: NonNullable<UIState["walk"]>; add: React.ReactNode }) {
   const [opened, setOpened] = useState(false);
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   const player = w.playing || (!w.live && (opened || w.s !== 0));
@@ -208,9 +230,7 @@ function Preview({ w, add }: { w: NonNullable<UIState["walk"]>; add: React.React
         </HStack>
       )}
       <HStack gap={2} vAlign="center">
-        <StackItem size="fill">
-          <Text color="secondary" hasTabularNumbers>{`${player ? "" : "You are here · "}${w.where || "Start"} · ${w.walked} of ${Math.round(w.meters)} m`}</Text>
-        </StackItem>
+        <StackItem size="fill"><Progress s={s} w={w} live={!player} /></StackItem>
         {!player && add}
       </HStack>
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
