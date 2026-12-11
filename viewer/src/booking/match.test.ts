@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { BuildingFile } from "../../../schema/floorplan";
+import { itemName, matchBookable, type LibGroup } from "./match.ts";
+
+const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as [number, number][];
+const space = (label: string) => ({ id: `T/F02/${label}`, label, kind: "room", polygon: sq, centroid: [5, 5] });
+const T = { id: "TFDL", floors: [{ id: "T/F02", spaces: [space("211"), space("211A"), space("260B")] }] } as unknown as BuildingFile;
+const buildings = new Map([["TFDL", { d: T, floors: { "T/F02": { origin: [100, 200], mpp: 0.5 } as never } }]]);
+const form = (required: string[]) => ({ required, emailDomains: ["@ucalgary.ca"], terms: null });
+const groups: LibGroup[] = [
+  { lid: 1, gid: 10, name: "Workrooms", listed: true, form: form(["fname", "lname", "email"]) },
+  { lid: 1, gid: 11, name: "Suites", listed: true, form: form(["fname", "lname", "email", "DOB"]) },
+  { lid: 1, gid: 12, name: "Test", listed: false, form: form(["fname"]) },
+];
+const items = [
+  { eid: 1, title: "260B (Capacity 4)", gid: 10, lid: 1 },
+  { eid: 2, title: "211A (Capacity 4)", gid: 10, lid: 1 },
+  { eid: 3, title: "211 F (Capacity 4)", gid: 10, lid: 1 },
+  { eid: 4, title: "Mac30201 (Capacity 1)", gid: 11, lid: 1 },
+  { eid: 5, title: "test", gid: 12, lid: 1 },
+];
+const manual = {
+  hide: { 12: "test" },
+  rooms: { 2: { building: "TFDL", label: "211", why: "plan older" }, 3: { building: "TFDL", label: "211", why: "plan older" } },
+};
+const out = matchBookable({ source: "s", groups, items }, manual, buildings);
+
+test("itemName drops the capacity", () => assert.equal(itemName("350H(Screen Casting NOT Available) (Capacity 10)"), "350H(Screen Casting NOT Available)"));
+
+test("matches room numbers, honours manual rooms over a wrong match, keeps unplaced items", () => {
+  const by = new Map(out.items.map((i) => [i.eid, i]));
+  assert.equal(by.get(1)?.label, "260B");
+  assert.equal(by.get(1)?.guess, undefined);
+  assert.equal(by.get(2)?.label, "211"); // not the 211A closet
+  assert.equal(by.get(2)?.guess, "plan older");
+  assert.equal(by.get(4)?.label, undefined); // Mac30201 holds no room number
+  assert.ok(by.has(4));
+  assert.ok(!by.has(5)); // hidden group
+});
+
+test("one room per space, with every item in it and a world ring", () => {
+  const r211 = out.rooms.find((r) => r.label === "211")!;
+  assert.deepEqual(r211.items, [2, 3]);
+  assert.deepEqual(r211.ring[1], [105, 200]);
+  assert.equal(out.rooms.length, 2);
+});
+
+test("oneTap only for groups asking just name and email", () => {
+  assert.equal(out.groups[10].oneTap, true);
+  assert.equal(out.groups[11].oneTap, false);
+  assert.equal(out.groups[12], undefined);
+});
