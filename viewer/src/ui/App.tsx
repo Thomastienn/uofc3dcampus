@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, Footprints, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Building2, Bus, CalendarCheck, Footprints, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Header, size, touch } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -25,6 +25,8 @@ import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { RoomFacts } from "../campus/facts/RoomFacts";
+import { BookSection } from "../booking/BookSection";
+import { BookHits, useBookHits } from "../booking/BookHits";
 import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { lotOf } from "../map/places/parking";
@@ -47,7 +49,7 @@ const SHEET_PAD = 2;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 /** Searches offered under the empty, focused search field: they show what search finds, courses too. */
-const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Courses", "courses", GraduationCap]];
+const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -154,8 +156,8 @@ function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState;
   // deferred too, so a store update while the campus loads does not score the old query again at once
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq);
-  const hits = all.length + courses.hits.length, spots = all.filter(isSpot).length;
+  const courses = useCourses(dq), book = useBookHits(dq);
+  const hits = all.length + courses.hits.length + book.length, spots = all.filter(isSpot).length;
   const done = () => setQ("");
   const courseHits = <CourseHits hits={courses.hits} all={courses.all} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
   return (
@@ -188,6 +190,7 @@ function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState;
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(x.id), done())} />
               ))}
+              <BookHits hits={book} onPick={done} />
               {!courses.first && courseHits}
             </List>
           )}
@@ -225,6 +228,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
       {!("kind" in place) && <RoomFacts room={place} />}
+      {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}
     </VStack>
   );

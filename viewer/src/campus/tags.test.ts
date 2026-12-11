@@ -55,7 +55,7 @@ test("campusTags defers controls change zoom work until frame() instead of mutat
     } as unknown as Stage;
     const campus = { current: null, floors: [], y: () => 0, floor: () => undefined } as unknown as CampusScene;
 
-    const tags = campusTags(st, campus);
+    const tags = campusTags(st, campus, { hit: () => null }); // no tints: they fetch and poll
 
     tags.building({ id: "MS", ids: ["MS"], names: ["Math Sciences"], file: "MS.json", floors: [] },
       { center: [0, 0], size: [40, 40], status: "placed", component: 0, residualM: 0, nObs: 0, floors: {} }, 20);
