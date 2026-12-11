@@ -83,6 +83,9 @@ export const cover = (w: Weather) => (w.depth === null ? null : Math.min(1, Math
 const API = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
   latitude: String(LAT), longitude: String(LON), past_hours: "24", forecast_hours: "6", past_days: "92", forecast_days: "1",
   timeformat: "unixtime", timezone: "America/Edmonton",
+  // Canada's GEM, not the default (GFS here): against the airport's snow on the ground, Nov 2025 to Dec 2026, GEM saw snow
+  // on 125 of 134 snowy days, GFS on 71, with as few false days
+  models: "gem_seamless",
   current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day",
   hourly: "snowfall,snow_depth,precipitation_probability,temperature_2m,rain",
   daily: "snow_depth_mean,snowfall_sum,temperature_2m_max,temperature_2m_min",
