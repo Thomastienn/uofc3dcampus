@@ -65,6 +65,27 @@ export const openTerms = (terms: Term[], today: string) => {
   return open.length ? open : terms.slice(-1);
 };
 
+/** The day most Regular sections first meet ("2027-01-11"); a few start early or late. */
+export const termStart = (sections: Section[]) => {
+  const n: Record<string, number> = {};
+  for (const s of sections) if (s.session === "Regular") for (const m of s.meetings) if (m.from) n[m.from] = (n[m.from] ?? 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] ?? "";
+};
+const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00Z") + n * 864e5).toISOString().slice(0, 10);
+/** Why the sections need fetching again on `today`, empty when they do not. They change most around a term's start, so each
+ *  term not over is due after its checkpoints; between them it is not. A next term is due when one is left, every 2 weeks
+ *  until it is out. shortcut: -7 and +14 days are guesses, not UCalgary's dates; take them from the academic calendar if they miss. */
+export const refetchDue = (terms: (Term & { start: string })[], today: string) => {
+  const open = terms.filter((t) => t.to >= today);
+  const due = open.flatMap((t) => {
+    const after = ([[14, "add/drop is over"], [-7, "its final timetable is out"]] as const).find(([n]) => plusDays(t.start, n) <= today);
+    return after && t.fetched < plusDays(t.start, after[0]) ? [`${t.name}: ${after[1]}`] : [];
+  });
+  const last = terms.at(-1);
+  if (open.length < 2 && last && plusDays(last.fetched, 14) <= today) due.push("the next term may be out");
+  return due;
+};
+
 const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
 const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 /** Adds sections to load: the main campus classes in session in each half hour (48 a day) of every date one meets on.
