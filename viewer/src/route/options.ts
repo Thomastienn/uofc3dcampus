@@ -6,14 +6,14 @@ import { ALTERNATIVES, harder } from "./prefs.ts";
 
 /** A found route as navigator() returns it. */
 export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; entries: Entry[]; closed: string[]; cost: number; nodes: NavNode[] }
-/** One way offered: "best" is on the user's Prefs. */
-export interface RouteOption extends Found { kind: "best" | "warm" | "easy" | "other" }
+/** One way offered: "best" is on the user's Prefs; "card" goes through a building closed then (for card holders). */
+export interface RouteOption extends Found { kind: "best" | "warm" | "easy" | "other" | "card" }
 /** A route on prefs; detour: node ids whose edges cost more (nav.ts DETOUR). */
 export type Find = (prefs: Prefs, detour?: ReadonlySet<string>) => Found | null;
 
 export const OPTIONS = 3;
 /** Sharing more than this of its length with a way already offered: not another way. */
-const SAME = 0.7;
+export const SAME = 0.7;
 /** Another way takes at most this much longer than the best, and the extra is at least SLACK_S (short routes). */
 const SLOWER = 1.4, SLACK_S = 90;
 /** Tries for another way; each one rejected also costs more on the next. */

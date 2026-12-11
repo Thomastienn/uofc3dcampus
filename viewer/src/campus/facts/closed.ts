@@ -3,7 +3,7 @@
 // so only the time a route goes in matters. Pure (no DOM, no store).
 import type { Entry } from "../../route/nav.ts";
 import { PACES, type Pace } from "../../route/prefs.ts";
-import { campusClock, week, type HoursRow } from "./hours.ts";
+import { campusClock, campusIso, week, type HoursRow } from "./hours.ts";
 
 /** Open, closed (secured, or outside its hours), or unknown (no rows, or a row not read or silent about that day: never
  *  taken as closed). `until`: when that changes (closes at, opens at; within a week), null when not known. */
@@ -64,3 +64,40 @@ export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | und
     return s.state === "open" && s.until && s.until.getTime() - at.getTime() < SOON_MIN * 60_000 ? [{ b: e.b, kind: "closing", at, change: s.until }] : [];
   });
 }
+
+/** Campus time "18:52", with the week day ("Mon 07:00") when it is not on `day`'s campus date. */
+function when(t: Date, day: Date) {
+  const iso = campusIso(t), wd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", weekday: "short" }).format(t);
+  return iso.slice(0, 10) === campusIso(day).slice(0, 10) ? iso.slice(11) : `${wd} ${iso.slice(11)}`;
+}
+
+/** One warning in words, short enough for one line of the route panel. */
+export function warningSay(w: HoursWarning): string {
+  if (w.kind === "closed") return `${w.b} closed when you get there (${when(w.at, w.at)})${w.change ? `, opens ${when(w.change, w.at)}` : ""}`;
+  if (w.kind === "hurry") return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}: in time only at a fast pace`;
+  return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}, you get there ${when(w.at, w.at)}`;
+}
+
+/** Buildings in words, at most three named: "AD", "AD and SS", "AD, SS, MS and 4 more". */
+const list = (bs: string[]) =>
+  bs.length > 3 ? `${bs.slice(0, 3).join(", ")} and ${bs.length - 3} more` : bs.length > 1 ? `${bs.slice(0, -1).join(", ")} and ${bs[bs.length - 1]}` : bs[0];
+
+/** Buildings a route goes round as closed, in words: "Goes round AD and SS (closed)". */
+export const shutSay = (bs: string[]) => `Goes round ${list(bs)} (closed)`;
+/** A way offered to card holders, by the closed buildings it goes into: "Through AD and SS (closed)". */
+export const throughSay = (bs: string[]) => `Through ${list(bs)} (closed)`;
+
+/** The route panel's lines about the hours, so a night route is not a wall of warnings: the buildings on the way closed
+ *  when it gets there in one line (it goes in all the same: no other way), the destination's `dest` own warning, each
+ *  hurry or closing one, then what it goes round (`quiet`). `closed`: a closed line, else a time one. */
+export function hoursNotes(ws: HoursWarning[], shut: string[], dest: string | undefined): { text: string; closed: boolean; quiet?: true }[] {
+  const on = ws.filter((w) => w.kind === "closed" && w.b !== dest).map((w) => w.b);
+  return [
+    ...(on.length ? [{ text: `Goes through ${list(on)}, closed then: card needed`, closed: true }] : []),
+    ...ws.filter((w) => w.kind !== "closed" || w.b === dest).map((w) => ({ text: warningSay(w), closed: w.kind === "closed" })),
+    ...(shut.length ? [{ text: shutSay(shut), closed: true, quiet: true as const }] : []),
+  ];
+}
+
+/** The leave time control's label: "Leave now", "Leave 18:30", or "Leave Fri 18:30" when not on `now`'s campus date. */
+export const leaveSay = (at: Date | null, now: Date) => (at ? `Leave ${when(at, now)}` : "Leave now");

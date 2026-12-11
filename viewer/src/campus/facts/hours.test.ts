@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campusClock, today, todayLines, week, type HoursRow } from "./hours.ts";
+import { campusClock, campusIso, fromCampusIso, today, todayLines, week, type HoursRow } from "./hours.ts";
 
 const row = (regular: string, weekend: string, door: string | null = null): HoursRow => ({ place: "X", door, regular, weekend });
 const MON = 1, THU = 4, FRI = 5, SAT = 6, SUN = 0, NOON = 12 * 60;
@@ -48,4 +48,11 @@ test("doors with different hours list one by one; the same hours make one line",
 test("the campus clock is Calgary's, wherever the device is", () => {
   assert.deepEqual(campusClock(new Date("2026-12-10T19:30:00Z")), { day: 4, min: 12 * 60 + 30 }); // Thursday 12:30 MST
   assert.deepEqual(campusClock(new Date("2026-07-05T05:59:00Z")), { day: 6, min: 23 * 60 + 59 }); // Saturday 23:59 MDT
+});
+
+test("campus wall time to and from a moment, both sides of daylight saving", () => {
+  assert.equal(campusIso(new Date("2026-12-10T19:30:00Z")), "2026-12-10T12:30");
+  assert.equal(fromCampusIso("2026-12-10T12:30").toISOString(), "2026-12-10T19:30:00.000Z"); // MST, UTC-7
+  assert.equal(fromCampusIso("2026-07-04T23:59").toISOString(), "2026-07-05T05:59:00.000Z"); // MDT, UTC-6
+  assert.equal(fromCampusIso("2026-03-08T03:30").toISOString(), "2026-03-08T09:30:00.000Z", "just after the spring switch (02:00 MST to 03:00 MDT)");
 });

@@ -60,7 +60,8 @@ export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`)
 
 /** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
 /** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute). */
-export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number }
+/** `through`: the buildings it goes into that are closed when it gets there (a "card" way). */
+export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; through: string[] }
 
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
