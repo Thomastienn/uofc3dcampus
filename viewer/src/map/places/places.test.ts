@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isPlace, placeRef, type Place, type Places } from "./places.ts";
+import { isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
 
 const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
 
@@ -26,4 +26,18 @@ test("every place in data/places.json is a place on a floor campus.json has, or 
     assert.ok(isPlace(r), p.name);
     if (p.floorId) assert.ok(r.sub.includes(`floor ${floors.get(p.floorId)}`), `${p.name}: ${r.sub}`);
   }
+});
+
+test("a study spot says its type and seats as the source gives them; only those named by hand are tagged", () => {
+  const row = { ROOM: "BI 130Z", NOTES: "Open Area ", CAPACITY: 8, STATUS: "O" };
+  const spot = place({ kind: "study", name: "Open Area", b: "BI", floorId: "BI/F01", room: "130Z", precision: "room", picked: false, attrs: row });
+  assert.equal(placeRef(spot).sub, "Study spot · 8 seats · BI floor 01, room 130Z");
+  assert.equal(placeRef({ ...spot, name: "Arts Student Lounge", attrs: { ...row, CAPACITY: null } }).sub, "Study spot · Open Area · BI floor 01, room 130Z");
+  assert.equal(placeRef({ ...spot, attrs: { ...row, CAPACITY: 1 } }).sub, "Study spot · 1 seat · BI floor 01, room 130Z");
+  assert.deepEqual([spot, { ...spot, picked: true }, place({})].map(tagged), [false, true, true]);
+});
+
+test("a place known only by its building says so: a walk there ends at a way in", () => {
+  assert.equal(placeRef(place({ b: "EDC", floorId: null, precision: "building" })).within, "EDC");
+  assert.equal(placeRef(place({})).within, undefined);
 });

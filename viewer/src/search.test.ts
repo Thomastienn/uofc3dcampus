@@ -120,3 +120,19 @@ test("a unit inside finds its building, which says why; never over a building, r
   assert.deepEqual(hits("sb"), ["SB (SB · 200 m)", "SB 148"]);
   assert.deepEqual(u.search("physics", true), [], "a route's start lists no buildings, by unit either");
 });
+
+test("ofKind lists every room and place of the kinds asked for, with no distance: what Nearest ranks", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.add([place("cafe", "Good Earth", "Café · ES floor 01", 80), place("food", "A&W", "Food · MSC floor 02", 250), place("study", "Open Area", "Study spot · 8 seats", 10)]);
+  const kinds = (...k: Parameters<typeof u.ofKind>[0]) => u.ofKind(k).map((x) => [spotName(x), "kind" in x ? x.sub : x.note]);
+  assert.deepEqual(kinds("washroom"), [["ES 170", "Washroom · gender not listed"]]);
+  assert.deepEqual(kinds("allGender", "water", "microwave"), [], "no amenities.json: no source says");
+  u.setAmenities({ formatVersion: 1, credits: [], allGender: [{ b: "ES", room: "170" }], gendered: [],
+    water: [{ name: "Bottle refill", floorId: null, x: 5, z: 0, floorConfirmed: true, source: "" }], microwave: [{ b: "MH", note: "2nd floor food court" }, { b: "XX", note: "not loaded" }] });
+  assert.deepEqual(kinds("allGender"), [["ES 170", "All-gender washroom"]]);
+  assert.deepEqual(kinds("water"), [["Bottle refill", "Drinking water · outdoors"]]);
+  const [mw] = u.ofKind(["microwave"]) as PoiRef[];
+  assert.deepEqual([u.ofKind(["microwave"]).length, mw.name, mw.sub, mw.within, mw.x], [1, "Microwaves (MH)", "Microwaves · MacEwan Hall · 2nd floor food court", "MH", 200]);
+  assert.deepEqual(kinds("food", "cafe").map((x) => x[0]), ["Good Earth", "A&W"]);
+  assert.deepEqual(kinds("study"), [["Open Area", "Study spot · 8 seats"]]);
+});

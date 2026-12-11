@@ -39,10 +39,11 @@ export function nearest<T>(items: T[], at: [number, number], xz: (t: T) => [numb
   }).sort((a, b) => a[1] - b[1]).slice(0, n);
 }
 
+export const ALL_GENDER = "All-gender washroom";
 /** "<building> <room>" -> its washroom note, for the washrooms a source names; all-gender wins a clash. */
 export const washroomNotes = (a: Amenities | null) => new Map([
   ...(a?.gendered ?? []).map((r) => [`${r.b} ${r.room}`, r.gender === "men" ? "Men's washroom" : "Women's washroom"] as const),
-  ...(a?.allGender ?? []).map((r) => [`${r.b} ${r.room}`, "All-gender washroom"] as const),
+  ...(a?.allGender ?? []).map((r) => [`${r.b} ${r.room}`, ALL_GENDER] as const),
 ]);
 /** The note a source gives; never guessed (most washrooms have no data). */
 export const washroomNote = (notes: Map<string, string>, b: string, room: string) =>
@@ -56,6 +57,10 @@ export function waterRef(w: Amenities["water"][number], level?: string): PoiRef 
     : `${buildingId(w.floorId)} floor ${level ?? w.floorId.split("/")[1]}${w.floorConfirmed ? "" : " (floor not confirmed)"}`;
   return { kind: "water", name: w.name, sub: `Drinking water · ${where}`, x: w.x, z: w.z, floorId: w.floorId ?? undefined };
 }
+
+/** A building's microwaves as a map place at its centre: the source gives the building only, so a walk there ends at a way in. */
+export const microwaveRef = (b: { id: string; name: string }, [x, z]: readonly number[], note: string): PoiRef =>
+  ({ kind: "microwave", name: `Microwaves (${b.id})`, sub: `Microwaves · ${b.name} · ${note}`, x, z, within: b.id });
 
 /** A door, bench or bike rack as a map place. A door's name says its building: every one is an "Automatic door". */
 export function pointRef(p: NonNullable<Amenities["points"]>[number]): PoiRef {

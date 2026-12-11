@@ -6,6 +6,7 @@ import type { Facts } from "../campus/facts/facts";
 import type { Parking } from "../map/places/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
+import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
 import { BEST, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
@@ -31,7 +32,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "here" | "entrance" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
+  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "microwave" | "here" | "entrance" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -39,6 +40,8 @@ export interface PoiRef {
   z: number;
   /** Indoors: its floor, else outdoors. */
   floorId?: string;
+  /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
+  within?: string;
 }
 
 /** What search finds and what the pin, Directions and routes take. */
@@ -140,6 +143,12 @@ export interface Actions {
   /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
    *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
   walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
+  /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
+  ofKind(kinds: NearKind[]): Spot[];
+  /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
+   *  and stairs count, the straight line does not. `from` a building: from its way in nearest each. `start` and `end` are where
+   *  the walk starts and ends (a way in, for a building or a place known only by its building), to route between them. */
+  walksFrom<T extends Spot>(from: Spot | Building, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
