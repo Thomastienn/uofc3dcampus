@@ -4,15 +4,35 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, Check, Share2, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { readPhone } from "../quality";
 
 export const touch = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 /** Finger-sized controls (44 px targets) on phones and touch screens. */
 export const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "md";
 
-/** Panel title, optional subtitle, back and close buttons. */
-export const Header = ({ title, sub, onClose, back }: { title: string; sub?: string; onClose?: () => void; back?: () => void }) => (
+const COPIED = "Link copied";
+
+/** Shares this page with `query` (camera/link.ts) for a URL: the device's share sheet where the browser has one, else
+ *  the link is copied, which the button says for a moment. */
+function ShareButton({ title, query }: { title: string; query: string }) {
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(""), 2000);
+    return () => clearTimeout(t);
+  }, [said]);
+  const url = location.origin + location.pathname + query;
+  const copy = () => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => setSaid(COPIED), () => setSaid("Could not copy the link"));
+  // a cancelled share sheet says nothing; a refused one copies instead
+  const share = () => (navigator.share ? navigator.share({ title, url }).catch((e) => (e?.name === "AbortError" ? undefined : copy())) : copy());
+  const label = said || "Share link";
+  return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
+}
+
+/** Panel title, optional subtitle, back, share (a link's query) and close buttons. */
+export const Header = ({ title, sub, onClose, back, share }: { title: string; sub?: string; onClose?: () => void; back?: () => void; share?: string }) => (
   <HStack gap={2} vAlign="start">
     {back && <IconButton size={size} label="Back" icon={<ArrowLeft size={18} />} variant="ghost" onClick={back} />}
     <StackItem size="fill">
@@ -21,6 +41,7 @@ export const Header = ({ title, sub, onClose, back }: { title: string; sub?: str
         {sub && <Text color="secondary">{sub}</Text>}
       </VStack>
     </StackItem>
+    {share && <ShareButton title={title} query={share} />}
     {onClose && <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={onClose} />}
   </HStack>
 );
