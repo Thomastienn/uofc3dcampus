@@ -9,7 +9,7 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
+import { buildingOf, hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
 import { closedOnWay, stateAt, warnings } from "../campus/facts/closed";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
@@ -160,9 +160,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const near = (es: typeof ends, p: Place) => (es.length > WAYS_IN ? [...es].sort((a, b) => far(a.at, p) - far(b.at, p)).slice(0, WAYS_IN) : es);
     const walk = (s: T) => {
       let best: (NonNullable<ReturnType<typeof find>> & { own: Spot; end: Spot }) | null = null;
-      const m = mine.get(s)!;
+      const m = mine.get(s)!, own = buildingOf(s);
+      // the spot's own building is the way in, not one to go round: else a spot in a closed building ranks last by CLOSED alone
+      const closed = own && closedNow.has(own) ? new Set([...closedNow].filter((b) => b !== own)) : closedNow;
       for (const a of ends.length ? near(m, ends[0].at) : []) for (const b of near(ends, a.at)) {
-        const w = back ? find(b.at, a.at, prefs, undefined, undefined, closedNow) : find(a.at, b.at, prefs, undefined, undefined, closedNow);
+        const w = back ? find(b.at, a.at, prefs, undefined, undefined, closed) : find(a.at, b.at, prefs, undefined, undefined, closed);
         if (w && (!best || w.cost < best.cost)) best = { ...w, own: a.end, end: b.end };
       }
       return best;
