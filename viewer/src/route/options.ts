@@ -1,11 +1,11 @@
 // The routes offered for a new destination: the best on the user's Prefs, the same avoiding outside or stairs hard, then other
 // ways found by making the routes so far cost more (DETOUR), so each one offered is a different way, not a near copy.
 import type { NavNode } from "../../../schema/floorplan";
-import type { Prefs } from "./nav.ts";
+import type { Entry, Prefs } from "./nav.ts";
 import { ALTERNATIVES, harder } from "./prefs.ts";
 
 /** A found route as navigator() returns it. */
-export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; cost: number; nodes: NavNode[] }
+export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; entries: Entry[]; closed: string[]; cost: number; nodes: NavNode[] }
 /** One way offered: "best" is on the user's Prefs. */
 export interface RouteOption extends Found { kind: "best" | "warm" | "easy" | "other" }
 /** A route on prefs; detour: node ids whose edges cost more (nav.ts DETOUR). */

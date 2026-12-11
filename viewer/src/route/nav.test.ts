@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
+import { CLOSED, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -221,6 +221,44 @@ test("a locked door is walked round, and still taken when the destination is beh
   const behind = navigator(nav)(at("A"), at("R"), best)!;
   assert.deepEqual(behind.locked.map((n) => n.id), ["X"]);
   assert.ok(behind.cost >= LOCKED);
+});
+
+/** Building AD between two walkway nodes: exits e1 (onto osm/1) and e2 (onto osm/2), corridor c between them; 200 m round outside. */
+const building = (locked: boolean): NavGraph => ({
+  nodes: [node("osm/1", "outdoor", 0, "outdoor"), node("osm/2", "outdoor", 10, "outdoor"), node("AD/F1/c", "AD/F1", 5, "corridor"),
+    { ...node("AD/F1/e1", "AD/F1", 1), kind: "exit" }, { ...node("AD/F1/e2", "AD/F1", 9), kind: "exit" }, node("AD/F1/r", "AD/F1", 5),
+    node("SS/F1/a", "SS/F1", 20, "corridor")],
+  edges: [edge("osm/1", "AD/F1/e1", 0), edge("AD/F1/e1", "AD/F1/c", 4, { locked: locked || undefined }), edge("AD/F1/c", "AD/F1/e2", 4, { locked: locked || undefined }),
+    edge("AD/F1/e2", "osm/2", 0), edge("osm/1", "osm/2", 200), edge("AD/F1/c", "AD/F1/r", 1),
+    edge("SS/F1/a", "AD/F1/c", 3, { kind: "building_link", toBuildingId: "AD", locked: locked || undefined }), edge("SS/F1/a", "osm/2", 10)],
+});
+
+test("a card door at an exit or into a sealed building is one way: going in needs the card, going out is free", () => {
+  const go = navigator(building(true));
+  const inside = go(at("osm/1", "outdoor"), at("AD/F1/r", "AD/F1"), best)!;
+  assert.ok(inside.cost >= LOCKED);
+  assert.deepEqual(inside.locked.map((n) => n.id), ["AD/F1/e1"]);
+  const out = go(at("AD/F1/r", "AD/F1"), at("osm/1", "outdoor"), best)!;
+  assert.ok(out.cost < LOCKED);
+  assert.deepEqual(out.locked, []);
+  // the link into sealed AD needs the card one way only
+  assert.ok(go(at("SS/F1/a", "SS/F1"), at("AD/F1/r", "AD/F1"), best)!.cost >= LOCKED);
+  assert.deepEqual(go(at("AD/F1/r", "AD/F1"), at("SS/F1/a", "SS/F1"), best)!.nodes.map((n) => n.id), ["AD/F1/r", "AD/F1/c", "SS/F1/a"]);
+});
+
+test("a closed building is walked round, left for free, and still gone into when the destination is inside", () => {
+  const go = navigator(building(false)), shut = new Set(["AD"]);
+  const open = go(at("osm/1", "outdoor"), at("osm/2", "outdoor"), best)!;
+  assert.deepEqual(open.nodes.map((n) => n.id), ["osm/1", "AD/F1/e1", "AD/F1/c", "AD/F1/e2", "osm/2"]);
+  assert.deepEqual(open.entries, [{ b: "AD", meters: 4, seconds: 0 }]);
+  assert.deepEqual(open.closed, []);
+  assert.deepEqual(go(at("osm/1", "outdoor"), at("osm/2", "outdoor"), best, undefined, undefined, shut)!.nodes.map((n) => n.id), ["osm/1", "osm/2"]);
+  const out = go(at("AD/F1/r", "AD/F1"), at("osm/2", "outdoor"), best, undefined, undefined, shut)!;
+  assert.ok(out.cost < CLOSED);
+  assert.deepEqual(out.entries, []);
+  const into = go(at("osm/1", "outdoor"), at("AD/F1/r", "AD/F1"), best, undefined, undefined, shut)!;
+  assert.ok(into.cost >= CLOSED);
+  assert.deepEqual(into.closed, ["AD"]);
 });
 
 test("nearest ranks by the walk, not the straight line: the car park beside the room across a wall is the farther one", () => {

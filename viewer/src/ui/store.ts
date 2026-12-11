@@ -9,7 +9,8 @@ import type { Prefs } from "../route/nav";
 import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
 import { BEST, type Pace } from "../route/prefs.ts";
-import type { Clock, Season } from "../life/clock.ts";
+import { sceneDate, type Clock, type Season } from "../life/clock.ts";
+import type { HoursWarning } from "../campus/facts/closed.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import { allLabels, type Labels } from "./labels.ts";
@@ -79,11 +80,16 @@ export interface UIState {
   shown: { q: string; spots: Spot[] } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[] } | null;
+  /** By the hours (campus/facts/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
+   *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last. */
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[];
+    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
-  /** Walking pace for the minutes shown. */
+  /** Walking pace for the minutes shown and for when a route gets to each building. */
   pace: Pace;
+  /** When the user plans to leave (ms since 1970), null for now; see routeClock. */
+  leaveAt: number | null;
   /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; where: string; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
@@ -163,6 +169,8 @@ export interface Actions {
   avoidAhead(): void;
   /** Save route preferences and pace; a route on screen is found again. */
   setRoutePrefs(prefs: Prefs, pace: Pace): void;
+  /** Plan to leave at a time (ms), or null for now; a route on screen is found again for it. */
+  setLeaveAt(at: number | null): void;
   /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
   chooseRoute(i: number): void;
   clearPlace(): void;
@@ -218,6 +226,7 @@ let state: UIState = {
   route: null,
   prefs: BEST,
   pace: "normal",
+  leaveAt: null,
   walk: null,
   drone: false,
   topDown: false,
@@ -256,6 +265,10 @@ export const ui = {
     return () => void subs.delete(f);
   },
 };
+/** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
+export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
+/** A building's hours rows (campus/facts/closed.ts stateAt takes them); undefined until facts load or when it has none. */
+export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 

@@ -457,6 +457,7 @@ bind({
   clearRoute: route.clear,
   avoidAhead: () => walker.current && route.avoidAhead(walker.current),
   setRoutePrefs: (p, pace) => route.setPrefs(p, pace),
+  setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
   clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
   selectBuilding: (id) => select(id),
