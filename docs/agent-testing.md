@@ -1,12 +1,12 @@
 # Testing the viewer in a browser
 
-How an agent checks the app with any browser tool it has (e.g. the Claude in Chrome MCP tools, or the `agent-browser` CLI that `shot.sh` uses): start a server, open a link straight to the view it needs, wait for the ready flag, screenshot. Every step below replaces a manual loop (mouse framing, search box typing, fixed sleeps, TEMP hooks in `main.ts`).
+How an agent checks the app in a browser. Interactive checks: use Claude in Chrome (`mcp__claude-in-chrome__*`, real GPU). Headless or scripted runs only: the `agent-browser` CLI, which `shot.sh` uses. Steps: start a server, open a link straight to the view it needs, wait for the ready flag, screenshot. Every step below replaces a manual loop (mouse framing, search box typing, fixed sleeps, TEMP hooks in `main.ts`).
 
 ## Steps
 
 1. `viewer/scripts/dev-up.sh` prints `URL=...` and `SESSION=...`. It reuses this worktree's vite, links `node_modules` and the baked `data/` from the main checkout, and skips the bake. Changed `models/` or a data source? Run `npm run models` or `npm run bake` in `viewer/` first; in a linked worktree that writes the main checkout's `data/`.
 2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]` (needs the `agent-browser` CLI on `PATH`). Each shot waits for the ready flag and saves a 1000 px JPEG; two or more also write `out-montage.jpg`. Read the montage once instead of each image.
-3. Interactive checks: open `$URL/?dev&quality=verylow&...` in your browser tool, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). With `agent-browser`: `agent-browser --session $SESSION open "$URL/..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
+3. Interactive checks (Claude in Chrome): open `$URL/?dev&quality=verylow&...` in a new tab, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). Headless only, with `agent-browser`: `agent-browser --session $SESSION open "$URL/..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
 4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its `agent-browser` session. Close any tabs you opened with other tools yourself. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
 
 ## Ready flag
