@@ -1,16 +1,17 @@
 #!/bin/sh
 # Pre-commit checks. Enable once per clone: git config core.hooksPath .githooks
+# Warning: that overrides a global core.hooksPath (e.g. a secret-scan hook); chain it from here before enabling.
 # Checks the working tree, not the staged snapshot: unstaged edits are tested too.
 set -e
 ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
 cd "$ROOT"
 STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 
-if printf '%s\n' "$STAGED" | grep -q '^viewer/'; then
+if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^viewer/'; then
   # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps
   [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
   # viewer tests read gitignored baked data, also absent in a fresh worktree
-  [ -d data/bin ] && [ -d data/graph ] || { echo "pre-commit: data/bin or data/graph missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
+  [ -d data/bin ] && [ -d data/graph ] && [ -f data/models.json ] || { echo "pre-commit: data/bin, data/graph or data/models.json missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
   (cd viewer && npm run --silent verify)
 fi
 
