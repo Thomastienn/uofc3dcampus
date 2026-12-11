@@ -134,7 +134,7 @@
   --when: var(--color-icon-secondary);
 }
 
-/* Nearest: its kinds wrap on a desktop card; on phones they stay on one row, scrolled sideways (as the search chips),
+/* Nearest: its kinds wrap on a desktop card; on phones they stay on one row, scrolled sideways
    so the results stay in the sheet's first screen */
 @media (max-width: 640px) {
   .ui-kinds {
