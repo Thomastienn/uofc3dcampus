@@ -5,15 +5,15 @@ A picture of the University of Calgary built from public sources and read on a 3
 ## Knowledge
 
 **Source**:
-A public record the app reads without a login: a web page, PDF, dataset, map or aerial photo. Credited by name, with the date it was read.
+A public record read without a login: a web page, PDF, dataset, map or aerial photo. Credited by name.
 _Avoid_: Feed, provider
 
 **Fact**:
-Something a source states about a place, shown with that source and its date.
+Something a source states, as of the date it was read.
 _Avoid_: Claim, info
 
 **Guess**:
-Something worked out from sources that none of them states, always marked as one. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
+Something worked out, not stated by any source, and marked as such. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
 _Avoid_: Prediction, inference
 
 **Signal**:
