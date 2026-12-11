@@ -1,6 +1,24 @@
 # Campusfinder
 
-A 3D wayfinding map of the University of Calgary, focused on the main campus and covering its other campuses where cheap: buildings, their floors and rooms, and walking routes between places.
+A picture of the University of Calgary built from public sources and read on a 3D map, focused on the main campus and covering its other campuses where cheap: buildings, their floors and rooms, walking routes between places, and what is known about each place.
+
+## Knowledge
+
+**Source**:
+A public record the app reads without a login: a web page, PDF, dataset, map or aerial photo. Credited by name, with the date it was read.
+_Avoid_: Feed, provider
+
+**Fact**:
+Something a source states about a place, shown with that source and its date.
+_Avoid_: Claim, info
+
+**Guess**:
+Something worked out from sources that none of them states, always marked as one. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
+_Avoid_: Prediction, inference
+
+**Signal**:
+A reading from a source that hints at something it does not state, such as classes scheduled now for how busy campus is. Shown as what it counts ("classes, not people"); a conclusion drawn from it is a guess.
+_Avoid_: Metric, indicator
 
 ## Places
 
