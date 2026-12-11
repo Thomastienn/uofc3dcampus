@@ -17,7 +17,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
@@ -53,6 +53,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
   const r = s.route!;
   const [folded, setFolded] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
+  const out = facts(r.outside ?? 0, 0);
   const full = r.stops.length >= MAX_STOPS, addSay = full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop";
   /** A pin with a plus beside the preview: enough for an action this plain, and no row of its own. */
   const add = !r.busy && <IconButton size={size} label={addSay} tooltip={addSay} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={onAddStop} />;
@@ -60,7 +61,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
     <VStack gap={4}>
       <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
         sub={`From ${spotName(r.from)}${r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""}`} />
-      <VStack gap={0.5}>
+      <VStack gap={2}>
         {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
         <HStack gap={2} vAlign="center">
           <StackItem size="fill">
@@ -69,7 +70,10 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
             ) : r.meters === undefined ? (
               <Text>{r.msg}</Text>
             ) : (
-              <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace, r.seconds)} min walk · ${Math.round(r.meters)} m`}</Text>
+              <HStack gap={2} vAlign="center" data-peek>
+                <Text size="xl" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
+                <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m`}</Text>
+              </HStack>
             )}
           </StackItem>
           <LeaveAt s={s} />
@@ -79,7 +83,13 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
           )}
         </HStack>
         {found && <>
-          {[r.via, facts(r.outside ?? 0, r.stairs ?? 0), s.weatherSay].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
+          {(out || !!r.stairs) && (
+            <HStack gap={4} wrap="wrap">
+              {out && <Note icon={s.icy ? Snowflake : Trees} text={`${out}${s.icy ? ", icy" : ""}`} quiet />}
+              {!!r.stairs && <Note icon={StairsArrowUpRight} text={facts(0, r.stairs)} quiet />}
+            </HStack>
+          )}
+          {r.via && <Note icon={Building2} text={r.via} quiet />}
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
         </>}
@@ -244,6 +254,7 @@ function RouteOptions({ s }: { s: UIState }) {
             {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
           </SegmentedControl>
           <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>
+          {s.weatherSay && <Text type="supporting" color="secondary">{s.weatherSay}</Text>}
         </VStack>
         <VStack gap={1}>
           <Text weight="semibold">Walking pace</Text>

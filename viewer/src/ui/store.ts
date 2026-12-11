@@ -92,8 +92,10 @@ export interface UIState {
     warnings?: HoursWarning[]; shut?: string[]; buildings?: string[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
-  /** What the weather did to the route (route/prefs.ts weatherSay), shown on the route panel; "" when nothing or set by hand. */
+  /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */
   weatherSay: string;
+  /** Paths outside are icy now (life/weather.ts). */
+  icy: boolean;
   /** Who sets inside or outside: the weather (or calendar), Fastest, or the user (prefs.ts OutdoorMode, presetPrefs). */
   outdoorMode: OutdoorMode;
   /** Walking pace for the minutes shown and for when a route gets to each building. */
@@ -240,6 +242,7 @@ let state: UIState = {
   route: null,
   prefs: BEST,
   weatherSay: "",
+  icy: false,
   outdoorMode: "weather",
   pace: "normal",
   leaveAt: null,
