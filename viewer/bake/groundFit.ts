@@ -5,7 +5,7 @@
 // shortcut: measured against the drawn 16 m terrain, not the 1 m LiDAR ground (not in the repo), so a float can be a
 // terrain fault (terrain too low there) rather than a model fault; check lidar_heights.py before changing the model.
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { latLonToWorld } from "../src/campus/model.ts";
 import { bottomEdges, bottomGap, columnMin } from "../src/dev/groundAudit.ts";
@@ -62,6 +62,7 @@ if (import.meta.main) {
   let bad = 0;
   for (const code of codes) {
     if (code.startsWith("BR_")) { console.log(`skip ${code}: bridge, its deck floats by design (auditGround.ts table b. checks the deck)`); continue; }
+    if (!existsSync(`${ROOT}models/${code}/${code}.glb`)) { console.log(`FAIL ${code}: no built glb`); bad++; continue; }
     const r = modelGround(code).row, hit = r.float > FLAG || r.sink > FLAG;
     bad += +hit;
     console.log(`${hit ? "FAIL" : "ok  "} ${code}: float ${r.float} m at ${r.floatAt}, sink ${r.sink} m at ${r.sinkAt} (world x,z; y ${r.y} on ${r.on})`);
