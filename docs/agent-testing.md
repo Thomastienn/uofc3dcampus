@@ -34,6 +34,7 @@ Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=l
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
 | `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: Quality level above. |
 | `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
+| `?weather=-30,snow` | Sets the weather instead of the Open-Meteo feed (`life/weather.ts`): a feels-like °C, plus `snow` (falling, fresh, 20 cm down) or `rain`; ground bare without `snow`. Holds on a pinned clock too. Routes lean inside by it unless the user set Inside or outside by hand (clear `campusfinder.route` in localStorage to test). |
 | `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also set the viewport to 390x844. |
 | `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
 

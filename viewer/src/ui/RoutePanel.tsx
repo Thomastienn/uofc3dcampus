@@ -20,7 +20,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
-import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
+import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type Pace } from "../route/prefs";
 import { MAX_STOPS } from "../route/tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/closed";
 import { campusIso, fromCampusIso } from "../campus/facts/hours";
@@ -78,7 +78,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
           )}
         </HStack>
         {found && <>
-          {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
+          {[r.via, facts(r.outside ?? 0, r.stairs ?? 0), s.weatherSay].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
         </>}
@@ -134,7 +134,7 @@ function Alternatives({ s }: { s: UIState }) {
       <Text color="secondary">Other routes</Text>
       <List density="compact">
         {r.alts.map((a) => {
-          const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Your options"
+          const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorAuto))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
           return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length)].filter(Boolean).join(" · ")}
@@ -219,7 +219,7 @@ function RouteOptions({ s }: { s: UIState }) {
   const r = s.route!;
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
-  const preset = presetOf(draft);
+  const preset = presetOf(draft, s.outdoorAuto);
   const set = (p: Prefs, pace: Pace = s.pace) => (setDraft(p), actions.setRoutePrefs(p, pace));
   const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
     <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
@@ -236,7 +236,7 @@ function RouteOptions({ s }: { s: UIState }) {
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <SegmentedControl size={size} label="Route preference" layout="fill" className="seg-fit" value={preset}
-            onChange={(v) => set(PRESETS.find((p) => p.id === v)!.prefs)}>
+            onChange={(v) => set(presetPrefs(v, draft, s.outdoorAuto))}>
             {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
           </SegmentedControl>
           <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>

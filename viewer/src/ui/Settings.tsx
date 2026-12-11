@@ -49,6 +49,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
+  { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
 ];
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
@@ -128,7 +129,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
             {Object.entries(names).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
           </SegmentedControl>
         </Fragment>)}
-        <Text type="supporting" color="secondary">Needs Scenery on. Auto follows Calgary's clock and calendar. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
+        <Text type="supporting" color="secondary">Needs Scenery on. Auto follows Calgary's clock and calendar, with today's real snow and clouds when online. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
         <Text>Traffic</Text>
         <SegmentedControl label="Traffic" layout="fill" className="seg-fit" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}>
           {Object.entries(TRAFFIC).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}

@@ -51,8 +51,9 @@ export const UNPROVEN = 2;
 export const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
-function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, back: boolean, locked: boolean, p: Prefs): number {
-  const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1);
+function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, back: boolean, locked: boolean, p: Prefs, icy: number): number {
+  const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1)
+    * (outdoor && !e.accessible ? icy : 1);
   return x === Infinity ? Infinity : b * x + (locked ? LOCKED : 0); // a 0 m edge times Infinity would be NaN
 }
 
@@ -64,8 +65,9 @@ export interface Entry { b: string; meters: number; seconds: number }
  *  Prefs get their own set, built on first use with outdoor at OUTSIDE_MIN, so the usual set keeps its tighter bounds.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey),
- *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs. */
-export function navigator(nav: NavGraph) {
+ *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
+ *  icy(): how many times more outdoor steps and climbs cost now (the weather, prefs.ts ICY), 1 or more so the landmarks hold. */
+export function navigator(nav: NavGraph, icy = () => 1) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
   const ends = nav.edges.map((e) => [idx.get(e.from)!, idx.get(e.to)!]);
   const outdoor = ends.map(([a, b]) => nav.nodes[a].floorId === "outdoor" || nav.nodes[b].floorId === "outdoor");
@@ -102,15 +104,15 @@ export function navigator(nav: NavGraph) {
   const priced = (p: Prefs) => {
     const gb = (g ??= graph(nav.nodes.length, nav.edges.map((_, i) => [ends[i][0], ends[i][1], Math.min(b[0][i], b[1][i])]))), out = p.outdoor < 0 ? 1 : 0;
     const lm = (lms[out] ??= landmarks(out ? { ...gb, w: gb.w.map((x, s) => (outdoor[gb.id[s]] ? x * OUTSIDE_MIN : x)) } : gb));
-    const key = `${p.outdoor},${p.stairs},${p.rooms}`;
+    const ic = icy(), key = `${p.outdoor},${p.stairs},${p.rooms},${ic}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], outdoor[i], room[i], back[i], lock[d][i], p))), w = new Float32Array(g.w.length);
+      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], outdoor[i], room[i], back[i], lock[d][i], p, ic))), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[along(s, g)][g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
     }
-    return { g: pg, lm };
+    return { g: pg, lm, ic };
   };
   const resolve = (p: Place) => {
     let best = idx.get(p.id), d = Infinity;
@@ -127,13 +129,13 @@ export function navigator(nav: NavGraph) {
   return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; entries: Entry[]; closed: string[]; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
-    const { g: pg, lm } = priced(prefs);
+    const { g: pg, lm, ic } = priced(prefs);
     // the route's own rooms are left, not walked through: their doors cost plain walking for this query
     const w = pg.w.slice();
     for (const v of [s, t])
       if (space[v])
         for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = (s: number) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], lock[along(s, pg)][i], prefs);
+          const i = pg.id[k], u = pg.to[k], c = (s: number) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], lock[along(s, pg)][i], prefs, ic);
           w[k] = c(k);
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
         }
