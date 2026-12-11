@@ -9,6 +9,7 @@ import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { PoiRef } from "../ui/store";
+import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
 const NAME_NEAR = 400;
@@ -20,7 +21,8 @@ const BENCH_NEAR = 70;
 
 export type Tags = ReturnType<typeof campusTags>;
 
-export function campusTags(st: Stage, campus: CampusScene) {
+/** `tints`: bookable rooms tinted on the shown floor (booking/tints.ts); a click on one counts as on its tag. */
+export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints(st, campus)) {
   const { camera } = st;
   /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
   const pois = new THREE.Group();
@@ -161,10 +163,10 @@ export function campusTags(st: Stage, campus: CampusScene) {
         f.tags = undefined;
       }
     },
-    /** The tag under a click: its room, its place, or its building id (null: the empty map). */
+    /** The tag under a click: its room, its place, or its building id (null: the empty map). No tag: a bookable room's tint counts as its tag. */
     hit(e: MouseEvent) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
-      return { room: hit && roomOf.get(hit), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
+      return { room: hit ? roomOf.get(hit) : tints.hit(e), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
     },
     /** Mark the tag of `of` as picked; a room or place with no tag of its own gets `text` pinned at x, y, z in `parent`. */
     pin(of: Room | PoiRef, text: string, parent: THREE.Object3D, x: number, y: number, z: number) {

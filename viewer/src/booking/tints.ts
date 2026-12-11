@@ -2,13 +2,13 @@
 // Made for the shown floor only (ui.floor), in its group, so it follows the floor spacing and goes when the floor does.
 // Each tint says the room's state for the rest of today (slots.ts roomState) from the library's times, refetched every 5 min while the floor is shown.
 import * as THREE from "three";
-import { pixelRay } from "../camera/flat";
+import { pixelRay } from "../camera/flat.ts";
 import type { Room } from "../campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { ui } from "../ui/store";
-import { inRing, inset, loadBookable, type Bookable, type BookableRoom } from "./bookable";
-import { calgaryNow, fetchGrid, roomState, type RoomState, type Slot } from "./slots";
+import { ui } from "../ui/store.ts";
+import { inRing, inset, loadBookable, type Bookable, type BookableRoom } from "./bookable.ts";
+import { calgaryNow, fetchGrid, roomState, type RoomState, type Slot } from "./slots.ts";
 
 /** m over the floor: above the plan overlay (0.12) and under the nav graph (0.3) and the room tags (0.6). */
 const LIFT = 0.2;
@@ -95,7 +95,7 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
 
   const ray = new THREE.Ray(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0)), at = new THREE.Vector3();
   return {
-    /** The bookable room under a click on the shown floor, as tags.hit gives a room; null for none. */
+    /** The bookable room under a click on the shown floor, as a room tag gives it (campus/tags.ts hit); null for none. */
     hit(e: MouseEvent): [Built, BuiltFloor, Room] | null {
       if (!shown?.group.parent) return null;
       const { f, rooms } = shown, el = renderer.domElement.getBoundingClientRect();
