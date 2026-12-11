@@ -32,6 +32,7 @@ const LAYERS: [Layer, string, string][] = [
   ["textures", "Building textures", "Brick, glass and roofs on the 3D buildings."],
   ["shells", "Outer walls", "The outside walls of an open floor."],
   ["walls", "Room walls", "The walls between rooms on an open floor."],
+  ["hours", "Open now", "Every building tinted open (green) or closed (dark red) at the route's time. Untinted: hours not known."],
 ];
 type TabName = "map" | "models" | "graphics" | "about" | "dev";
 const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["graphics", "Graphics"], ["about", "About"], ["dev", "Dev"]];

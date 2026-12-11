@@ -26,6 +26,7 @@ import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
+import { closedLook } from "./campus/closedLook";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
@@ -106,6 +107,8 @@ const tags = campusTags(st, campus);
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
+/** Closed and open tints and the shutters, at the route's clock (campus/closedLook.ts). */
+const closed = closedLook(st, exteriors.tint);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -434,6 +437,7 @@ async function main() {
   // after the floors (room search needs them); interior props load lazily when an interior opens
   await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
   modelsIn = true;
+  closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
 }
