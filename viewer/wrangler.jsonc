@@ -1,7 +1,9 @@
 {
   "name": "campusfinder",
   "compatibility_date": "2026-11-29",
-  "assets": { "directory": "./dist" },
+  // /api/booking/*: the library booking proxy (src/booking/worker.ts); every other path is a static file
+  "main": "./src/booking/worker.ts",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   // preview URLs are public and bypass workers.dev Access
   "preview_urls": false
 }
