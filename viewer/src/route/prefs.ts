@@ -60,7 +60,42 @@ export const minutes = (m: number, pace: Pace, s = 0) => Math.max(1, Math.round(
 /** Prefs before any are saved: Indoors in winter, else Best. */
 export const defaultPrefs = (winter: boolean) => (winter ? PRESETS.find((p) => p.id === "warm")!.prefs : BEST);
 
+/** How far the weather leans a route inside, as an outdoor slider position 0..1 (never below Best). Cold follows ECCC's wind chill
+ *  risk bands (canada.ca wind chill index): low to -9, moderate to -27, high to -39 (skin freezes in 10-30 min), very high to -47,
+ *  severe from -48. Heat: a guess, no source read; Calgary is dry, so the air stands for how it feels. Falling rain or snow adds 0.15. */
+const COLD: [number, number][] = [[0, 0], [-10, 0.25], [-28, 0.5], [-40, 0.75], [-48, 1]];
+const HOT: [number, number][] = [[27, 0], [30, 0.25], [35, 0.5]];
+/** pts' y at x, straight between points, flat past the ends. */
+function lerp(pts: [number, number][], x: number) {
+  if ((x - pts[0][0]) * (pts[1][0] - pts[0][0]) <= 0) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [a, u] = pts[i - 1], [b, v] = pts[i];
+    if ((x - b) * (b - a) <= 0) return u + ((v - u) * (x - a)) / (b - a);
+  }
+  return pts.at(-1)![1];
+}
+export const weatherLean = (w: { feels: number; falling: unknown }) => Math.min(1, lerp(COLD, w.feels) + lerp(HOT, w.feels) + (w.falling ? 0.15 : 0));
+/** Outdoor steps and climbs (outdoor, not step-free) cost this many times more after 1 cm or more of snow in 24 h: like Fewer stairs. */
+export const ICY = 1 + toK(0.5);
+export const icy = (snow24: number) => (snow24 >= 1 ? ICY : 1);
+/** The route panel's line on what the weather did: "Feels like -31°: stays inside up to 3×" (unless `lean` is off: outdoor set
+ *  by hand) and icy steps; "" when nothing. */
+export function weatherSay(w: { feels: number; falling: unknown; snow24: number }, lean = true) {
+  const k = lean ? toK(weatherLean(w)) : 0;
+  return [k > 0 && `Feels like ${Math.round(w.feels)}°${w.falling ? `, ${w.falling} falling` : ""}: stays inside up to ${times(1 + k)} longer`,
+    icy(w.snow24) > 1 && "outdoor steps priced as icy"].filter(Boolean).join(" · ");
+}
+
 export const ROUTE_KEY = "campusfinder.route";
+/** Whether saved JSON holds an outdoor pick: set by hand, so the weather leaves it be. */
+export function outdoorSaved(json: string | null) {
+  try {
+    const p = JSON.parse(json ?? "{}")?.prefs;
+    return !!p && typeof p === "object" && "outdoor" in p;
+  } catch {
+    return false;
+  }
+}
 /** Saved Prefs and pace from read() (JSON, so Never is saved as null); anything missing or bad is def's, and negative too
  *  (outdoor alone may go down to SLIDER_MIN). */
 export function readRoute(read: () => string | null, def: Prefs = BEST): { prefs: Prefs; pace: Pace } {

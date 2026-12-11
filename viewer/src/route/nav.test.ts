@@ -104,6 +104,20 @@ test("avoiding outdoors takes a longer way inside over a shorter one outdoors", 
   assert.deepEqual([r.nodes.map((n) => n.id), r.meters, r.cost], [["A", "C", "B"], 20, 20]); // outdoors would cost 30
 });
 
+test("icy outdoor steps cost icy() times more, read on each query, so after snowfall the way goes round them", () => {
+  const nav: NavGraph = {
+    nodes: [node("A"), node("B"), node("O1", "outdoor", 0, "outdoor"), node("O2", "outdoor", 0, "outdoor"), node("C", "F1", 0, "corridor")],
+    edges: [edge("A", "O1", 1), edge("O1", "O2", 8, { accessible: false }), edge("O2", "B", 1), edge("A", "C", 10), edge("C", "B", 10)],
+  };
+  let ice = 1;
+  const go = navigator(nav, () => ice), ids = () => go(at("A"), at("B"), best)!.nodes.map((n) => n.id);
+  assert.deepEqual(ids(), ["A", "O1", "O2", "B"]);
+  ice = 3; // the steps now 24, the way round 20
+  assert.deepEqual(ids(), ["A", "C", "B"]);
+  ice = 1;
+  assert.deepEqual(ids(), ["A", "O1", "O2", "B"]);
+});
+
 test("preferring outside takes a longer way outdoors over a shorter one inside, never cheaper than OUTSIDE_MIN", () => {
   const nav: NavGraph = {
     nodes: [node("A"), node("B"), node("O", "outdoor", 0, "outdoor"), node("C", "F1", 0, "corridor")],

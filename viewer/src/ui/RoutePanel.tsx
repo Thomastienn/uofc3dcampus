@@ -63,7 +63,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
           <StackItem size="fill">
             <VStack gap={0.5}>
               <Text type="large" weight="semibold" hasTabularNumbers data-peek>{`${minutes(r.meters, s.pace, r.seconds)} min walk · ${Math.round(r.meters)} m`}</Text>
-              {[r.via, facts(r.outside ?? 0, r.stairs ?? 0)].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
+              {[r.via, facts(r.outside ?? 0, r.stairs ?? 0), s.weatherSay].filter(Boolean).map((t) => <Text key={t} color="secondary" hasTabularNumbers>{t}</Text>)}
               {!!r.locked && (
                 <HStack gap={1} vAlign="center">
                   <IdCard size={16} color="var(--color-icon-warning)" aria-hidden />

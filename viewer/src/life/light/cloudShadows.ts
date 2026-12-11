@@ -1,29 +1,41 @@
-// Cloud shadows: light soft patches, a couple hundred metres across over about a quarter of the ground, that take ~15% of the sun's light.
-// They drift with the wind where the scene moves, hold still where it does not, and very low has none.
+// Cloud shadows: light soft patches, a couple hundred metres across over the share of the ground the weather's cloud covers (a
+// quarter without it), that take ~15% of the sun's light. They drift with the wind where the scene moves, hold still where it
+// does not, and very low has none.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { fragDecl, noiseAt, world } from "../glsl";
-import { onSurface, patch } from "../hooks";
+import { liveWeather, onClock, onSurface, patch } from "../hooks";
 
-const DARK = 0.15;
-/** Share of the sun a cloud takes (0 on very low); how far the clouds have drifted, m. */
-const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() };
+const DARK = 0.15, COVER = 0.25, SPEED = 4.3;
+/** Toward the east-north-east: from the west, as Calgary's winds mostly come (the drift's direction stays put, only its speed is the weather's). */
+const FROM_W = new THREE.Vector2(-4, -1.5).normalize();
+/** Share of the sun a cloud takes (0 on very low or a clear sky); how far the clouds have drifted, m; the noise band a cloud's edge spans. */
+const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() }, edgeU = { value: new THREE.Vector2() };
 
 export function cloudShadows(st: Stage) {
-  const set = () => void (darkU.value = st.graphics().scenery ? DARK : 0);
+  let speed = SPEED, went = 0;
+  const set = () => {
+    const w = liveWeather(), c = w ? Math.min(0.9, Math.round(w.cloud * 20) / 20) : COVER; // steps of 5%: noiseAt caches each
+    darkU.value = st.graphics().scenery && c > 0 ? DARK : 0;
+    edgeU.value.set(+noiseAt(1 - c - 0.03), +noiseAt(Math.min(1, 1 - c + 0.03)));
+    speed = w ? Math.max(1, (w.wind / 3.6) * 1.5) : SPEED; // clouds ride faster than the wind at 10 m
+    st.redraw();
+  };
   set();
   st.onLevel(set);
-  st.animate((t) => void driftU.value.set(t * -4, t * -1.5)); // ~4 m/s, from the west
+  onClock(set);
+  st.animate((_, dt) => void driftU.value.copy(FROM_W).multiplyScalar((went += speed * Math.min(dt, 0.25)))); // dt spans a still spell too
   onSurface((m) => patch(m, "clouds", (s) => {
     world(s);
-    Object.assign(s.uniforms, { lifeCloud: darkU, lifeCloudOff: driftU });
+    Object.assign(s.uniforms, { lifeCloud: darkU, lifeCloudOff: driftU, lifeCloudEdge: edgeU });
     fragDecl(s, `uniform float lifeCloud;
-      uniform vec2 lifeCloudOff;
+      uniform vec2 lifeCloudOff, lifeCloudEdge;
       #if NUM_DIR_LIGHTS > 0
-        // share of the sun a cloud takes at world point p, sun toward s (world): the noise cast down along the sun, ~800 m tile, 25% cover
+        // share of the sun a cloud takes at world point p, sun toward s (world): the noise cast down along the sun, ~800 m tile,
+        // the weather's cover (25% without it)
         float lifeCloudAt(vec3 p, vec3 s) {
           vec2 q = p.xz - s.xz * p.y / max(s.y, 0.2) + lifeCloudOff;
-          return lifeCloud * smoothstep(${noiseAt(0.72)}, ${noiseAt(0.78)}, lifeN(q / 800.0).r);
+          return lifeCloud * smoothstep(lifeCloudEdge.x, lifeCloudEdge.y, lifeN(q / 800.0).r);
         }
         // every directional light passes through the clouds: wraps three's getter, so it chains with any other material edit
         void lifeDirInfo(const in DirectionalLight l, out IncidentLight d) {

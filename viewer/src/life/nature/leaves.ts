@@ -5,8 +5,8 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
 import { MAP_KINDS } from "../../map/ground/osmGround";
-import { bare, leafPiles, winter } from "../clock";
-import { lookDate, onBuilt, onClock, onDressed, patch } from "../hooks";
+import { bare, leafPiles } from "../clock";
+import { lookDate, onBuilt, onClock, onDressed, patch, snowCover } from "../hooks";
 import { mapLines } from "../movers/lines";
 import { fleet, glbMesh, movers } from "../movers/movers";
 import { type Crown, type LeafMap, leafMap, pileSpots, type Shelter } from "./leafmap";
@@ -65,10 +65,10 @@ export function leaves(st: Stage) {
   // pile glbs in winter, spring and summer so those seasons pay zero CPU/RAM/VRAM for them
   const fallOn = () => {
     const d = lookDate();
-    return st.graphics().scenery && d.getMonth() >= 6 && bare(d) > 0 && winter(d) <= 0.5;
+    return st.graphics().scenery && d.getMonth() >= 6 && bare(d) > 0 && snowCover(d) <= 0.5;
   };
   const show = () => {
-    const on = leafPiles(lookDate());
+    const d = lookDate(), on = leafPiles(d, snowCover(d));
     ims.forEach((im) => (im.count = 0));
     for (const [x, z, yaw, sx, sy, sz, k] of piles) {
       const im = ims[k];
