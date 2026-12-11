@@ -10,6 +10,7 @@ import type { walkClip } from "../interior/walkClip";
 import type { Stage } from "../stage";
 import { ui, type View } from "../ui/store";
 import { screenRotation } from "../map/location/heading";
+import { setIndoors } from "../life/hooks";
 import type { minimap } from "./minimap";
 import type { router } from "./route";
 import { heading, track, type Track } from "./walk";
@@ -208,6 +209,9 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     mini.draw(walk.track, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
     redraw();
   }
+
+  // snow and rain stay out of rooms (life/nature/precip.ts): an opened building shows its floors roofless, and walk view inside one
+  setIndoors(() => !!ui.get().building || (cam.mode === "walk" && !!walkIn));
 
   return {
     /** Route being walked, or null. */

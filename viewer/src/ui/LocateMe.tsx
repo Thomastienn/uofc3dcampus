@@ -28,6 +28,9 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
+      <HStack gap={2} vAlign="center">
+      {/* the live weather, quietly beside the map controls so the column keeps its height */}
+      {s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
       <Card elevation="med" padding={0.5}>
         <HStack gap={0.5}>
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
@@ -40,6 +43,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
             icon={g.on ? <LocateFixed size={18} /> : <Locate size={18} />} onClick={actions.locate} />
         </HStack>
       </Card>
+      </HStack>
     </VStack>
   );
 }
