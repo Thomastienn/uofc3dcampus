@@ -1,7 +1,9 @@
 // Cloudflare Worker for /api/booking/* (wrangler.jsonc main); the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
+import library from "../../../data/bookable.json" with { type: "json" };
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
+import { addDays, calgaryNow } from "./slots.ts";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:00$/, ID = /^\d{1,7}$/;
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -18,26 +20,38 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
   return r;
 }
 
-async function cached(req: Request, make: () => Promise<Response>) {
-  // the Cache API exists in Workers, not in node (vite): there every request goes to the library
-  const cache = globalThis.caches && (await caches.open("booking"));
-  const hit = await cache?.match(req);
-  if (hit) return hit;
-  const res = await make();
-  if (res.ok) await cache?.put(req, res.clone());
-  return res;
+/** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
+const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
+const FRESH = 60e3; // ms: free/booked changes as people book
+/** Grid answers by lid/gid/start/end, a minute old at most, kept in this Worker instance (the Cache API does nothing
+ *  on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
+const memo = new Map<string, { at: number; body: Promise<string> }>();
+
+function cachedGrid(key: string, make: () => Promise<string>, at = Date.now()) {
+  for (const [k, v] of memo) if (at - v.at > FRESH) memo.delete(k);
+  let hit = memo.get(key);
+  if (!hit) {
+    const entry = (hit = { at, body: make() });
+    memo.set(key, entry);
+    entry.body.catch(() => memo.get(key) === entry && memo.delete(key)); // a failure is not kept
+  }
+  return hit.body;
 }
 
-export async function handle(req: Request, fetcher?: typeof fetch): Promise<Response> {
+/** now: Calgary time (slots.ts calgaryNow), for tests. */
+export async function handle(req: Request, fetcher?: typeof fetch, now = calgaryNow()): Promise<Response> {
   const url = new URL(req.url);
   try {
     if (url.pathname === "/api/booking/grid" && req.method === "GET") {
       const q = (k: string) => url.searchParams.get(k) ?? "";
       const [lid, gid, start, end] = ["lid", "gid", "start", "end"].map(q);
-      const days = (Date.parse(end) - Date.parse(start)) / 864e5;
-      if (!ID.test(lid) || !ID.test(gid) || !DATE.test(start) || !DATE.test(end) || !(days > 0 && days <= 8)) return json({ error: "bad query" }, 400);
-      // a minute old at most: free/booked changes as people book
-      return cached(req, async () => json({ slots: await grid(+lid, +gid, start, end, fetcher) }, 200, { "Cache-Control": "public, max-age=60" }));
+      const days = (Date.parse(end) - Date.parse(start)) / 864e5, today = now.slice(0, 10);
+      // known groups and the library's bookable week only (a day of slack each side), so the cache keys stay few
+      if (!KNOWN.has(`${lid}/${gid}`) || !DATE.test(start) || !DATE.test(end) || !(days > 0 && days <= 8)
+        || start < addDays(today, -1) || start > addDays(today, 7)) return json({ error: "bad query" }, 400);
+      const body = await cachedGrid(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher) }));
+      // the browser keeps it a minute too, so a repeat look costs no Worker request
+      return new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
@@ -45,6 +59,8 @@ export async function handle(req: Request, fetcher?: typeof fetch): Promise<Resp
       const r = checkBook(await req.json().catch(() => ({})));
       if (typeof r === "string") return json({ error: r }, 400);
       const out = await book(r, fetcher);
+      // the next grid read shows the new booking taken, not the cached free hour
+      if (!("error" in out)) for (const k of memo.keys()) if (k.startsWith(`${r.lid}/${r.gid}/`)) memo.delete(k);
       return json(out, "error" in out ? 409 : 200, { "Cache-Control": "no-store" });
     }
     return json({ error: "not found" }, 404);
