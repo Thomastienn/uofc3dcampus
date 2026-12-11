@@ -4,6 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
+import { bookableTints } from "./booking/tints";
 import { loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
@@ -102,6 +103,7 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
+const bookable = bookableTints(st, campus); // bookable rooms tinted on the shown floor, a click on one picks it (booking/tints.ts)
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -368,6 +370,8 @@ function pick(e: MouseEvent) {
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
+  const booked = !id && bookable.hit(e);
+  if (booked) return goToRoom(...booked); // anywhere on a bookable room's tint, as on its tag
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 

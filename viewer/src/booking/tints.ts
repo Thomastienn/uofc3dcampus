@@ -1,0 +1,64 @@
+// Bookable rooms on the shown floor: a tint over each one's floor that a click or tap picks, as its number tag does.
+// Made for the shown floor only (ui.floor), in its group, so it follows the floor spacing and goes when the floor does.
+import * as THREE from "three";
+import { pixelRay } from "../camera/flat";
+import type { Room } from "../campus/floors";
+import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
+import type { Stage } from "../stage";
+import { ui } from "../ui/store";
+import { inRing, loadBookable, type Bookable, type BookableRoom } from "./bookable";
+
+/** m over the floor: above the plan overlay (0.12) and under the nav graph (0.3) and the room tags (0.6). */
+const LIFT = 0.2;
+// one neutral look for now; a room's mesh takes another material to say free, booked or closed
+const FILL = new THREE.MeshBasicMaterial({ color: 0x2f7de1, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+const EDGE = new THREE.LineBasicMaterial({ color: 0x2f7de1, transparent: true, opacity: 0.8 });
+
+/** Room r's floor as a flat mesh with its outline, in floor-group (= world x, z) coordinates. */
+function tint(r: BookableRoom) {
+  const [x0, z0] = r.ring[0], [xn, zn] = r.ring[r.ring.length - 1];
+  const ring = x0 === xn && z0 === zn ? r.ring.slice(0, -1) : r.ring; // the bake repeats the first point at the end
+  const pts = ring.map(([x, z]) => new THREE.Vector3(x, LIFT, z));
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  geo.setIndex(THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []).flat());
+  const m = new THREE.Mesh(geo, FILL);
+  m.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), EDGE)); // its own: a line would follow the mesh's index
+  m.userData.room = r;
+  return m;
+}
+
+export function bookableTints({ camera, renderer, redraw }: Stage, campus: CampusScene) {
+  let data: Bookable | null = null, shown: { f: BuiltFloor; rooms: BookableRoom[]; group: THREE.Group } | null = null;
+
+  function show() {
+    const id = ui.get().floor;
+    if (shown?.f.id === id && shown.group.parent) return;
+    if (shown) shown.group.removeFromParent(), shown.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    shown = null;
+    const f = id ? campus.floor(id) : undefined, rooms = data?.rooms.filter((r) => r.f === id) ?? [];
+    if (f && rooms.length) {
+      const group = new THREE.Group();
+      group.name = "bookable"; // not "fill" or "line": showFloor hides those of the shown floor
+      for (const r of rooms) group.add(tint(r));
+      f.group.add(group);
+      shown = { f, rooms, group };
+    }
+    redraw();
+  }
+  ui.subscribe(show);
+  loadBookable().then((d) => ((data = d), show()));
+
+  const ray = new THREE.Ray(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0)), at = new THREE.Vector3();
+  return {
+    /** The bookable room under a click on the shown floor, as tags.hit gives a room; null for none. */
+    hit(e: MouseEvent): [Built, BuiltFloor, Room] | null {
+      if (!shown?.group.parent) return null;
+      const { f, rooms } = shown, el = renderer.domElement.getBoundingClientRect();
+      pixelRay(camera, ((e.clientX - el.left) / el.width) * 2 - 1, -((e.clientY - el.top) / el.height) * 2 + 1, ray);
+      plane.constant = -(campus.y(f) + LIFT);
+      if (!ray.intersectPlane(plane, at)) return null;
+      const r = rooms.find((r) => inRing(at.x, at.z, r.ring)), room = r && f.rooms.find((x) => x[0] === r.label);
+      return room ? [campus.buildingOf(f.id)!, f, room] : null;
+    },
+  };
+}

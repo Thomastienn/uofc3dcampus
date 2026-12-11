@@ -1,0 +1,46 @@
+// The library's bookable rooms and items in the viewer (data/bookable_rooms.json, made by match.ts at bake time): loaded
+// once, found by name in search, and hit-tested on the shown floor. No three.js or React, so it tests under node.
+import { termScore, words } from "../map/places/match.ts";
+import type { Bookable, BookableRoom, Item } from "./match.ts";
+
+export type { Bookable, BookableRoom, Item };
+
+/** The item's page on the library's booking site. */
+export const itemUrl = (eid: number) => `https://workrooms.ucalgary.ca/space/${eid}`;
+
+let loading: Promise<Bookable | null> | undefined;
+/** data/bookable_rooms.json; null when it is missing (nothing is bookable then). */
+export const loadBookable = () =>
+  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).catch(() => null));
+
+/** The bookable room on floor f labelled label, if any. */
+export const roomAt = (d: Bookable, f: string, label: string) => d.rooms.find((r) => r.f === f && r.label === label);
+/** The items in a room, in the room's order. */
+export const itemsIn = (d: Bookable, r: BookableRoom) => r.items.map((eid) => d.items.find((i) => i.eid === eid)!).filter(Boolean);
+
+/** Words that list every item: the Book a room chip searches the first. */
+export const LIST = ["bookable", "workroom", "reserve"].map((w) => [w]);
+
+/** The items q names: every query word starts a word of the item's name or its group's ("211C", "Mac30201", "VR Studio",
+ *  "virtual reality"), or names them all ("bookable", "workroom"). Best match first: "211C" before "211B (Screen Casting…)". */
+export function findItems(d: Bookable, q: string): Item[] {
+  const terms = words(q);
+  if (!terms.length) return [];
+  const hits: [Item, number][] = [];
+  for (const i of d.items) {
+    const ws = [words(i.name), words(d.groups[i.gid]?.name ?? ""), ...LIST];
+    const s = terms.map((t) => Math.max(...ws.map((w) => termScore(t, w))));
+    if (s.every((x) => x > 0)) hits.push([i, s.reduce((a, b) => a + b)]);
+  }
+  return hits.sort((a, b) => b[1] - a[1]).map((h) => h[0]); // stable: equal matches keep the library's order
+}
+
+/** Point x, z inside a ring of [x, z] (even-odd rule; the ring is not closed by a repeat of its first point). */
+export function inRing(x: number, z: number, ring: [number, number][]) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
