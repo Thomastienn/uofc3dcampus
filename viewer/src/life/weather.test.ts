@@ -34,8 +34,8 @@ test("parse: snow on the ground stays in frost, melts with the warmth, and is nu
   const at = (temp: number, last: number | null = 0) => parse({ ...fixture, hourly: { ...h, snowfall: h.time.map(() => 0),
     temperature_2m: h.time.map(() => temp), snow_depth: h.time.map((t: number) => (last === null ? null : t <= now - 12 * 3600 ? 0.03 : last)) } })!.depth;
   assert.equal(at(-5), 0.03); // the model dropped it to 0 twelve hours ago
-  assert.ok(Math.abs(at(1)! - 0.01) < 0.002); // 12 h at +1 °C: 2 cm gone
-  assert.equal(at(5), 0); // 12 h at +5 °C: all gone
+  assert.ok(Math.abs(at(4)! - 0.012) < 0.002); // 12 h at +4 °C: 1.8 cm gone
+  assert.equal(at(9), 0); // 12 h at +9 °C: 4 cm would go, so all 3
   assert.equal(at(5, 0.08), 0.08); // never under the model's own depth
   assert.equal(at(-5, null), null);
 });

@@ -53,8 +53,9 @@ export function parse(json: unknown): Weather | null {
     falling, snow24, depth, cloud: Math.min(1, n(c.cloud_cover) / 100), icy, lasting: lasting(raw.daily, now) };
 }
 
-/** Snow depth lost per hour and °C above 0, m: 4 cm per degree-day. A round middle value; 3 to 10 score the same against the airport. */
-const MELT = 0.04 / 24;
+/** Snow depth lost per hour and °C above 0, m: 0.9 cm per degree-day, as measured at the airport's two stations (43 readings
+ *  of a thaw day with little new snow and some left after, Oct 2025 to Dec 2026). */
+const MELT = 0.009 / 24;
 
 /** WMO weather codes for freezing drizzle and freezing rain. */
 const FREEZING_RAIN = [56, 57, 66, 67];
