@@ -30,6 +30,8 @@ data/models
 data/models.json
 # built by scripts/build_graph.py
 data/graph
+# fetched by scripts/fetch_dining.py: the site's terms forbid republishing
+data/dining.json
 
 todo.txt
 .claude/
