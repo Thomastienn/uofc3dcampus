@@ -9,10 +9,12 @@ STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 if printf '%s\n' "$STAGED" | grep -q '^viewer/'; then
   # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps
   [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
+  # viewer tests read gitignored baked data, also absent in a fresh worktree
+  [ -d data/bin ] && [ -d data/graph ] || { echo "pre-commit: data/bin or data/graph missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
   (cd viewer && npm run --silent verify)
 fi
 
-# Full pytest suite takes ~20 s, so run only tests/test_<name>.py and tests that import a staged module.
+# Full pytest suite takes ~20-23 s, over budget, so run only tests/test_<name>.py and tests that import a staged module.
 # shortcut: misses tests that reach a module only through another module, run `pytest tests` for big changes.
 PY=$(printf '%s\n' "$STAGED" | grep -E '^(scripts|tests|models)/.*\.py$' || true)
 if [ -n "$PY" ]; then
