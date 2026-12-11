@@ -13,7 +13,7 @@ import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { liveWeather, onClock } from "../life/hooks";
-import { defaultPrefs, fastestOutdoor, icy, minutes, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
+import { defaultPrefs, fastestOutdoor, icy, minutes, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import { smooth } from "./smooth";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
@@ -198,6 +198,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const [stairs] = await Promise.all([hooks.stairs().catch(() => () => []), // without props a stair keeps the straight hop
       ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
+    // Fastest picked by icy walking time, so it shows it too; shortcut: slip timed at normal pace, a slow or fast pace is off by seconds
+    if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(liveWeather()) * o.outside / PACES.normal) * 60;
     ways = opts.map((o, i) => {
       // each leg smoothed on its own, so the line still goes to every stop
       const path: RouteNode[] = [];

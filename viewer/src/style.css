@@ -394,6 +394,11 @@ html[data-season="fall"] [data-astryx-theme] {
 
 /* Graphics quality in Settings: segments start at their label's width and share the rest, so "Very low" is not cut while "Low" has room; slim sides fit five on a phone */
 .seg-fit > button { flex: 1 1 auto; padding-inline: 4px; }
+/* five route presets on a 360 px phone; shortcut: still cut at 320 px, rare; upgrade to a wrapping or scrolling row if one shows up */
+@media (max-width: 380px) {
+  .seg-fit > button { padding-inline: 2px; }
+  .seg-fit [data-astryx-segment-title] { font-size: 13px; }
+}
 
 /* Astryx's "← → to navigate" hint on arrow-key widgets (useKeyboardHint): not wanted; scoped to anchored hints so non-modal <dialog popover="manual"> sheets stay visible */
 [popover][data-layer-anchored]:has(> span[aria-hidden="true"] kbd) { display: none !important; }
