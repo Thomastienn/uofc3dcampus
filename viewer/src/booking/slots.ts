@@ -38,7 +38,8 @@ export const nextFree = (slots: Slot[], s: Slot, now: string, mine: Held[] = [])
 
 export type RoomState = "free" | "booked" | "closed";
 /** A room for the rest of today: free when any item has a later hour free, booked when all later hours are taken,
- *  closed when none is left. Not "this hour": the library's grid never offers the hour under way, nor often the next. */
+ *  closed when none is left. Not "this hour": on 2026-12-11 at 14:06 and 15:27 Calgary time the grid's first slot
+ *  today was 17:00, so the hour under way had no slot to judge by. */
 export function roomState(slots: Slot[], eids: number[], now: string): RoomState {
   const left = slots.filter((s) => eids.includes(s.eid) && s.start > now && s.start.slice(0, 10) === now.slice(0, 10));
   return !left.length ? "closed" : left.some((s) => s.free) ? "free" : "booked";
