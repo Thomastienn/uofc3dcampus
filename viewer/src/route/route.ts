@@ -262,11 +262,12 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, locked = w.o.locked.length;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
+    const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
     ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, locked, alts,
-      via: legs.length > 1 ? `via ${legs.join(" › ")}` : floorIds.length > 1 ? `${floorIds.length} floors` : "",
-      warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(legs.filter((b) => b !== "outside"))] } });
+      via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
+      warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
     if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
     drawMarks();
@@ -337,7 +338,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   function weatherChanged(): boolean {
     const w = liveWeather(), { prefs } = ui.get(), outdoor = mode === "hand" ? prefs.outdoor : auto().outdoor;
     const ic = mode === "fastest" ? 1 : icy(w);
-    ui.set({ weatherSay: w ? weatherSay(w, mode) : "", outdoorMode: mode });
+    ui.set({ weatherSay: w ? weatherSay(w, mode) : "", icy: !!w?.icy, outdoorMode: mode });
     if (outdoor === prefs.outdoor && ic === iced) return false;
     iced = ic;
     ui.set({ prefs: { ...prefs, outdoor } });
