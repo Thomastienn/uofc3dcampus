@@ -36,6 +36,17 @@ export function slotState(s: Slot, now: string, mine: Held[] = []): SlotState {
 export const nextFree = (slots: Slot[], s: Slot, now: string, mine: Held[] = []) =>
   slots.find((x) => x.eid === s.eid && x.start === s.end && slotState(x, now, mine) === "free");
 
+/** Item eid's soonest free hour in slots (a free hour not yet begun, nor inside a booking made here); undefined when none. */
+export const soonestFree = (slots: Slot[], eid: number, now: string, mine: Held[] = []) =>
+  slots.filter((s) => s.eid === eid && slotState(s, now, mine) === "free").sort((a, b) => a.start.localeCompare(b.start))[0];
+
+/** "Free today 18:00", "Next free Mon, Dec 14 10:00", or "No free hour this week" of a week's soonest free hour. */
+export const freeLabel = (s: Slot | undefined, now: string) => {
+  if (!s) return "No free hour this week";
+  const day = s.start.slice(0, 10), today = now.slice(0, 10);
+  return day === today ? `Free today ${hhmm(s.start)}` : `Next free ${dayLabel(day, today)} ${hhmm(s.start)}`;
+};
+
 export type RoomState = "free" | "booked" | "closed";
 /** A room for the rest of today: free when any item has a later hour free, booked when all later hours are taken,
  *  closed when none is left. Not "this hour": on 2026-12-11 at 14:06 and 15:27 Calgary time the grid's first slot
