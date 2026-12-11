@@ -208,3 +208,112 @@ without infrastructure or user input.** Options, best first:
 8. Battery and thermal cost of motion events + watchPosition + Wake Lock over 15 min.
 9. Does iOS Safari keep delivering DeviceMotion after the permission prompt across page reloads,
    and for how long is the permission kept?
+
+## Follow-up, 2026-12-10
+
+Second pass on the open points above. Nothing found replaces the door anchor plus elevator and stair
+counting. Sources checked 2026-12-10.
+
+### Is browser `altitude` barometer-assisted?
+
+- **iOS: unverified.** Apple's docs do not name the sources of `CLLocation.altitude`. Apple staff say
+  altitude may come from "a CarPlay head unit or a Wi-Fi database" and that `verticalAccuracy > 0` is
+  the only validity signal ([forum 847584](https://developer.apple.com/forums/thread/847584)), and that
+  location-based altitude is "difficult indoors"
+  ([forum 779192](https://developer.apple.com/forums/thread/779192)). One developer anecdote (2020)
+  calls it "pure GPS", more than 5 m off ([forum 659367](https://developer.apple.com/forums/thread/659367)).
+- WebKit asks for `kCLLocationAccuracyBest` under `enableHighAccuracy` and sets no distance filter
+  ([CoreLocationGeolocationProvider.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/cocoa/CoreLocationGeolocationProvider.mm)).
+  Safari's indoor update rate on stairs: **unverified**.
+- **Android:** Chrome uses the Google Play services fused location provider (FLP), `PRIORITY_HIGH_ACCURACY`
+  at 500 ms under `enableHighAccuracy`
+  ([LocationProviderGmsCore.java](https://chromium.googlesource.com/chromium/src/+/main/services/device/geolocation/android/java/src/org/chromium/device/geolocation/LocationProviderGmsCore.java)).
+  Google says Location Accuracy uses the barometer for "elevation or floor level"
+  ([Android Help](https://support.google.com/android/answer/15157297)); whether FLP `getAltitude()` is
+  that output is **unverified**. Chrome's adapter passes no vertical accuracy and no extras, so no FLP
+  floor label can reach the page. `AltitudeConverter` only converts WGS84 to mean sea level.
+- **Measured (NIST, WCNC 2019,
+  [paper](https://www.nist.gov/document/indoor-localization-accuracy-major-smartphone-location-apps)),
+  indoors in multi-storey buildings, native APIs, 2018-era phones:**
+
+  | | Availability | Median vertical error (two buildings) | 95th percentile |
+  | --- | --- | --- | --- |
+  | iOS Core Location (iPhone 8, iOS 11.4.1) | 100% | 4.69 m, 1.68 m | 9.63 m, 4.97 m |
+  | Android FLP (Pixel XL, Android 9) | 92.6%, 61.2% | 0.45 m, 1.49 m | 20.66 m, 27.30 m |
+
+  iOS is steadier ("lower error variance than FLP") but about a storey off in absolute terms. Android
+  has a good median, a heavy tail and gaps. The paper did not analyse relative changes.
+- One 2024 report of a PWA getting no altitude at all in Android Chrome on a Pixel 6 and a Galaxy A33
+  ([public-geolocation](https://lists.w3.org/Archives/Public/public-geolocation/2024Jan/0016.html)).
+- No report found of anyone using browser altitude changes for floors or stairs.
+
+Conclusion: absolute `altitude` stays ruled out. Altitude *changes* are untested, not ruled out;
+this needs the on-device test below.
+
+### Platform changes 2025–2026
+
+- The W3C Devices and Sensors WG charter for 2026-10-01 to 2028-09-30 has no barometer, pressure or
+  altimeter deliverable ([charter](https://www.w3.org/groups/wg/das/charters/active/)). Chromium
+  `SensorType` still has no pressure type. No Chromium intent found by search (chromestatus not queried
+  directly: **unverified**).
+- No no-install native route reaches the barometer:
+  - iOS App Clips: Core Motion gives "no functionality at runtime"
+    ([Apple](https://developer.apple.com/documentation/appclip/choosing-the-right-functionality-for-your-app-clip)).
+  - Android Instant Apps: "Starting December 2025, Instant Apps cannot be published through Google
+    Play" ([Android](https://developer.android.com/instant-apps)).
+  - Capacitor has barometer plugins, but it is a native build that needs store distribution
+    ([capawesome](https://capawesome.io/plugins/barometer/)).
+
+### Stair direction without a barometer
+
+- Hand-held is the hard case, and it is ours. Accelerometer + gyroscope, 2 s windows, stand / walk /
+  up / down: phone in pocket 96–98% average class accuracy, phone in hand 81.8–84.1% (8 subjects, split
+  not cross-subject; upstairs loses most)
+  ([Ebner et al., Sensors 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7698351/)).
+- Cross-subject, body-worn, no hand position: F-measure 0.62–0.69 for stairs up and for stairs down
+  ([RealWorld HAR, PerCom 2017](https://www.uni-mannheim.de/media/Einrichtungen/dws/Files_Research/Projects/sensor/publications/presentation/percom2017.pdf)).
+- Our estimate from these (not a measured figure): about 0.6–0.8 F1 for hand-held, cross-subject up vs
+  down. Usable as a prior, not as a decision.
+- Model size is not the limit for in-browser inference
+  ([TF.js WASM benchmarks](https://github.com/tensorflow/tfjs/blob/master/tfjs-backend-wasm/README.md)).
+- Height on stairs: published accelerometer-only work counts step peaks, in effect steps × riser
+  height, with 2.5–13% error of staircase height
+  ([IEEE Sensors J. 2022](https://cris.haifa.ac.il/en/publications/height-difference-determination-using-smartphones-based-accelerom/),
+  abstract only; hand-held breakdown **unverified**). Integrating acceleration while walking is not
+  workable hand-held: gravity leaks into the integral
+  ([Solin et al. 2017](https://arxiv.org/abs/1703.00154), which uses a barometer for the vertical axis).
+
+### UCalgary
+
+- Apple's indoor maps list for Canada names airports and unnamed malls, no Calgary entry and no
+  universities ([Apple feature availability](https://www.apple.com/ios/feature-availability/)). Expect
+  `floorLevel` to be null on campus (**unverified** on a device).
+- UCalgary's own interactive map is a 2D ArcGIS web app with a plain locate button and no indoor
+  positioning. No evidence of MazeMap, Mappedin or ArcGIS Indoors on campus.
+
+### URL anchors (QR or NFC)
+
+- Printed QR codes that open the map at a known spot are documented vendor practice: ArcGIS Indoors
+  puts them at "building entrances, kiosks, websites, signs"
+  ([Esri](https://doc.esri.com/en/arcgis-indoors/latest/mobile/launch-indoors-app-clip.html)); Mappedin
+  has a "Start From Here" QR
+  ([Mappedin, March 2026](https://www.mappedin.com/resources/blog/march-2026-product-updates/)).
+- The phone's own camera app scans them, so the page needs no camera access and it works on both
+  platforms. Web NFC is Android Chrome only
+  ([Chrome docs](https://developer.chrome.com/docs/capabilities/nfc)); a plain NFC URL tag opening the
+  site on both platforms is expected but **unverified**.
+- Putting stickers on campus needs the university's permission.
+
+### What changes in the recommendations
+
+1. Keep (a) as built. Count stair height as steps × riser height from the model, never by integration.
+2. Stair direction from a classifier is a weak prior at best. Let the graph decide where it can (top or
+   bottom floor, which landing the user leaves by).
+3. Altitude changes are the one cheap untested cue. Test before building anything:
+   - Walk 3+ floors by stairs with 30 s on each landing, then by elevator, on iOS Safari and Android
+     Chrome, with the `?dev` recorder on and a note of the true floor at each landing.
+   - Use the cue only if at least 90% of floor changes show within 1.5 m of the true storey height and
+     the standing-still spread stays under 1 m (our suggested bar).
+4. A link that carries building, floor and spot would let a QR code fix a lost user's floor outright.
+   It is the only cold-start option found that needs neither the building owner's network nor a sensor
+   the web lacks. The app-side link costs little; the stickers need permission.
