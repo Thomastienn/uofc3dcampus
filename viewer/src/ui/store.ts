@@ -280,13 +280,13 @@ export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
 /** A spot's hours at `at`: its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is
  *  in it already: leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"). */
-export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null } {
+export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null; building?: boolean } {
   const id = "kind" in s ? s.placeId : undefined;
   const o = id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
   const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
   if (own && own.state !== "unknown") return own;
   const b = buildingOf(s);
-  return b && b !== inside ? stateAt(hoursOf(b), at) : { state: "unknown", until: null };
+  return b && b !== inside ? { ...stateAt(hoursOf(b), at), building: true } : { state: "unknown", until: null };
 }
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });

@@ -364,7 +364,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
-    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null })),
+    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
     /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there. */
     avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
       const r = ui.get().route;
