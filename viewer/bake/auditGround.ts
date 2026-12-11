@@ -6,74 +6,26 @@
 // tags in data/osm_paths.json) the hits are "unclassified".
 // Prints ranked tables, worst first, and writes every row to out.json (default <tmpdir>/ground_audit.json).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname } from "node:path";
 import type { NavGraph, NavNode } from "../../schema/floorplan";
 import { latLonToWorld } from "../src/campus/model.ts";
-import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "../src/dev/groundAudit.ts";
+import { grade, joinFloor, unmarkedClimb } from "../src/dev/groundAudit.ts";
 import { CLASSES, edgeClass, pathHits, type Edge } from "../src/dev/pathBlock.ts";
-import { terrain, type TerrainFile } from "../src/map/ground/terrain.ts";
+import { baseY, modelGround, read, ROOT, T } from "./groundFit.ts";
 
-const ROOT = new URL("../../", import.meta.url).pathname;
-const read = (f: string) => JSON.parse(readFileSync(ROOT + f, "utf8"));
 const OUT = process.argv[2] ?? `${tmpdir()}/ground_audit.json`, TOP = Number(process.argv[3] ?? 15), TAGS = process.argv[4];
 const FLAG = 0.5; // m off the ground, or between floors a link joins
 const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
-const BAND = 0.1; // m above max(lowest vertex, local 0): a model's footprint edges
 const DOOR = 4; // m from an exit or OSM entrance: a path hitting a model there walks in through the door
 // confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
 const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
 
-const T = terrain(read("data/terrain.json") as TerrainFile);
-const baseY = (code: string, x: number, z: number) => T.base(code) ?? T.y(x, z); // stage.ts baseY
 const layout: Record<string, { status: string; center: [number, number]; floors: Record<string, { y: number }> }> = read("data/layout.json").buildings;
 /** World y of a floor (campus/floors.ts floorY at explode 1); undefined if the floor is not in layout.json. */
 function floorY(fid: string) {
   const code = fid.split("/")[0], e = layout[code], f = e?.floors[fid];
   return f && baseY(code, ...e.center) + f.y;
-}
-
-// ---- .glb bottoms (Draco, decoded with three's decoder) ----
-// three is "type": "module", so require() reads this CommonJS file as ESM and exports nothing: run its source instead
-const DRACO = createRequire(import.meta.url).resolve("three/examples/jsm/libs/draco/gltf/draco_decoder.js");
-const draco = await new Function("require", "__filename", "__dirname", readFileSync(DRACO, "utf8") + "\nreturn DracoDecoderModule;")(
-  createRequire(DRACO), DRACO, dirname(DRACO))();
-
-/** Local positions and triangle indices of every primitive of a .glb.
- *  shortcut: node transforms are ignored, the models (modelkit export) have none; upgrade if one ever does. */
-function glbMeshes(file: string) {
-  const b = readFileSync(file), n = b.readUInt32LE(12);
-  const j = JSON.parse(b.toString("utf8", 20, 20 + n)), bin = b.subarray(28 + n);
-  const out: { pos: number[]; tris: number[] }[] = [];
-  for (const m of j.meshes)
-    for (const p of m.primitives) {
-      const ext = p.extensions?.KHR_draco_mesh_compression;
-      if (!ext) throw new Error(`${file}: primitive without Draco (bake/models.ts expects Draco)`);
-      const v = j.bufferViews[ext.bufferView], data = bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength);
-      const dec = new draco.Decoder(), mesh = new draco.Mesh(), arr = new draco.DracoFloat32Array(), face = new draco.DracoInt32Array();
-      if (!dec.DecodeArrayToMesh(data, data.byteLength, mesh).ok()) throw new Error(`${file}: Draco decode failed`);
-      dec.GetAttributeFloatForAllPoints(mesh, dec.GetAttributeByUniqueId(mesh, ext.attributes.POSITION), arr);
-      const pos = Array.from({ length: mesh.num_points() * 3 }, (_, i) => arr.GetValue(i)), tris: number[] = [];
-      for (let f = 0; f < mesh.num_faces(); f++) dec.GetFaceFromMesh(mesh, f, face), tris.push(face.GetValue(0), face.GetValue(1), face.GetValue(2));
-      for (const o of [dec, mesh, arr, face]) draco.destroy(o);
-      out.push({ pos, tris });
-    }
-  return out;
-}
-
-/** Triangle edges with both ends at the model's bottom (skirt or local 0), in world space at `at`.
- *  `min`: lowest y of the whole model, not of this primitive (a roof primitive's own bottom is the roof). */
-function bottomEdges({ pos, tris }: { pos: number[]; tris: number[] }, at: P3, min: number) {
-  const top = Math.max(min, 0) + BAND, seen = new Set<number>(), out: [P3, P3][] = [];
-  const w = (i: number): P3 => [at[0] + pos[3 * i], at[1] + pos[3 * i + 1], at[2] + pos[3 * i + 2]];
-  for (let t = 0; t < tris.length; t += 3)
-    for (const [a, b] of [[tris[t], tris[t + 1]], [tris[t + 1], tris[t + 2]], [tris[t + 2], tris[t]]]) {
-      const k = Math.min(a, b) * 1e7 + Math.max(a, b);
-      if (pos[3 * a + 1] > top || pos[3 * b + 1] > top || seen.has(k)) continue;
-      seen.add(k), out.push([w(a), w(b)]);
-    }
-  return out;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -84,8 +36,7 @@ const models = [], bridges = [], tris: number[] = [], owner: string[] = []; // w
 for (const code of readdirSync(ROOT + "models").sort()) {
   const glb = `${ROOT}models/${code}/${code}.glb`;
   if (code.startsWith("_") || !existsSync(glb)) continue;
-  const meta = read(`models/${code}/meta.json`);
-  const [x, z] = latLonToWorld(...(meta.centroid_latlon as [number, number])), y = baseY(code, x, z), ms = glbMeshes(glb);
+  const { meta, meshes: ms, at: [x, y, z], row } = modelGround(code);
   for (const { pos, tris: ts } of ms) for (const i of ts) tris.push(x + pos[3 * i], y + pos[3 * i + 1], z + pos[3 * i + 2]);
   for (let t = owner.length; t < tris.length / 9; t++) owner.push(code);
   if (code.startsWith("BR_")) {
@@ -97,9 +48,7 @@ for (const code of readdirSync(ROOT + "models").sort()) {
     }
     continue;
   }
-  const min = Math.min(...ms.map((m) => Math.min(...m.pos.filter((_, i) => i % 3 === 1))));
-  const g = bottomGap(ms.flatMap((m) => bottomEdges(m, [x, y, z], min)), y, T.y, columnMin(ms, [x, y, z]));
-  models.push({ code, on: T.base(code) === undefined ? "origin" : "base", y: r2(y), float: r2(g.float), sink: r2(g.sink), floatAt: g.floatAt.map(Math.round), sinkAt: g.sinkAt.map(Math.round) });
+  models.push(row);
 }
 
 // ---- c. nav graph ----

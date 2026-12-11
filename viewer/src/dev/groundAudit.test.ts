@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { terrain, type TerrainFile } from "../map/ground/terrain.ts";
-import { bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "./groundAudit.ts";
+import { bottomEdges, bottomGap, columnMin, grade, joinFloor, unmarkedClimb, type P3 } from "./groundAudit.ts";
 
 // 3 x 3 lattice points at x, z = 5, 15, 25; a 2 m bump in the middle, flat 0 elsewhere: the 4 triangles around it
 const file: TerrainFile = {
@@ -39,6 +39,17 @@ test("bottomGap with columnMin drops a mid-wall seam: the bottom is the skirt un
   const seam: [P3, P3][] = [[[0, 0, 0.5], [4, 0, 0.5]]], flat = () => -0.5;
   assert.equal(bottomGap(seam, 0, flat).float, 0.5); // the seam alone reads as floating
   assert.equal(bottomGap(seam, 0, flat, columnMin([wall], [0, 0, 0])).float, -0.5);
+});
+
+test("bottomEdges keeps only edges at the model bottom, once each, placed in the world", () => {
+  // wall without the skirt: bottom at local 0, top at 3; the diagonal and top edges are not bottom edges
+  const quad = { pos: wall.pos.slice(6), tris: [0, 1, 2, 1, 3, 2] };
+  assert.deepEqual(bottomEdges(quad, [10, 2, 20], 0), [[[10, 2, 20.5], [14, 2, 20.5]]]);
+  // the same wall lifted 5 m (lowest vertex above local 0): its own bottom is the footprint
+  const lifted = { ...quad, pos: quad.pos.map((v, i) => (i % 3 === 1 ? v + 5 : v)) };
+  assert.deepEqual(bottomEdges(lifted, [0, 0, 0], 5), [[[0, 5, 0.5], [4, 5, 0.5]]]);
+  // with the skirt, everything up to local 0 + 0.1 m counts (skirt and seam), each edge once
+  assert.equal(bottomEdges(wall, [0, 0, 0], -1).length, 5);
 });
 
 test("grade is rise over run, a vertical step is Infinity", () => {

@@ -43,6 +43,21 @@ export function columnMin(meshes: { pos: number[]; tris: number[] }[], at: P3, c
   };
 }
 
+/** Triangle edges with both ends at the model's bottom (skirt or local 0), in world space at `at`.
+ *  `min`: lowest y of the whole model, not of this primitive (a roof primitive's own bottom is the roof).
+ *  `band`: m above max(lowest vertex, local 0) that still counts as the footprint. */
+export function bottomEdges({ pos, tris }: { pos: number[]; tris: number[] }, at: P3, min: number, band = 0.1) {
+  const top = Math.max(min, 0) + band, seen = new Set<number>(), out: [P3, P3][] = [];
+  const w = (i: number): P3 => [at[0] + pos[3 * i], at[1] + pos[3 * i + 1], at[2] + pos[3 * i + 2]];
+  for (let t = 0; t < tris.length; t += 3)
+    for (const [a, b] of [[tris[t], tris[t + 1]], [tris[t + 1], tris[t + 2]], [tris[t + 2], tris[t]]]) {
+      const k = Math.min(a, b) * 1e7 + Math.max(a, b);
+      if (pos[3 * a + 1] > top || pos[3 * b + 1] > top || seen.has(k)) continue;
+      seen.add(k), out.push([w(a), w(b)]);
+    }
+  return out;
+}
+
 /** Slope of a walk: |rise| over horizontal run; a rise with no run is a vertical step (Infinity). */
 export const grade = (rise: number, run: number) => (run > 0 ? Math.abs(rise) / run : rise ? Infinity : 0);
 

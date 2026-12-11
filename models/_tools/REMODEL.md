@@ -77,6 +77,9 @@ lowest above-ground storey (main entrance). lat/lon to model frame:
    (MSC `vo_top`) against the satellite tile.
 6. **Compare**: `$M/_tools/cmp.sh renders/<name>.png refs/<photo>.jpg renders/cmp_<name>.jpg`
    (render | photo, 640 px high; `renders/view_only/` for view-only photos).
+7. **Ground fit**: `cd $ROOT/viewer && npm run check:ground -- <CODE>` (~1 s, reads the built glb).
+   FAIL = the bottom floats or sinks over 0.5 m against the drawn terrain, at the printed world x,z.
+   Model the real lower storey, plinth or wall there (LiDAR `--at`), or say why the terrain is wrong.
 
 ## Gotchas
 
