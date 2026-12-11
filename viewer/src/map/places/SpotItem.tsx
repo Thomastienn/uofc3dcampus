@@ -12,7 +12,7 @@ export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
 };
 /** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
 export const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
-export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}` : `${r.f}/${r.room}`);
+export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}/${r.floorId ?? ""}` : `${r.f}/${r.room}`);
 /** end: shown at the row's end, e.g. the walk there in minutes. */
 export const SpotItem = ({ r, onPick, end }: { r: Spot; onPick: () => void; end?: ReactNode }) => {
   const Icon = "kind" in r ? ICONS[r.kind] : DoorOpen;

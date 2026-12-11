@@ -61,7 +61,7 @@ export function App() {
   const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
   /** Nearest washroom, water, food and so on being listed (the Nearest chip under the search field). */
   const [near, setNear] = useState(false);
-  useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id]); // the lists are for the card they were opened on
+  useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
   /** A course picked in search: its card shows over whatever is open, until that changes. */
   const [course, setCourse] = useState<CourseRef | null>(null);
   useEffect(() => setCourse(null), [s.place, s.building?.id, !s.route, s.shown]);
@@ -119,7 +119,7 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} onNearest={() => setNear(true)} rowRef={searchRef} />
+        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} onNearest={() => (setCourse(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
@@ -168,8 +168,8 @@ function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState;
       {!n && (
         // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
         <HStack gap={1} padding={1} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
-          {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away */}
-          <Token size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />
+          {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
+          {!s.route && <Token size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
           {CHIPS.map(([label, to, Icon]) => <Token key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
         </HStack>
       )}

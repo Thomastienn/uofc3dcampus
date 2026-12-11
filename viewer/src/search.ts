@@ -165,10 +165,10 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     ref,
     search,
     ofKind,
-    /** OSM maps some places twice, and the models may add theirs again: one per kind, name and spot. */
+    /** OSM maps some places twice, and the models may add theirs again: one per kind, name, spot and floor. */
     add: (ps: PoiRef[]) => {
       for (const p of ps) {
-        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}`;
+        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}|${p.floorId ?? ""}`;
         if (!seen.has(k)) seen.add(k), places.push(p);
       }
     },

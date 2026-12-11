@@ -136,3 +136,10 @@ test("ofKind lists every room and place of the kinds asked for, with no distance
   assert.deepEqual(kinds("food", "cafe").map((x) => x[0]), ["Good Earth", "A&W"]);
   assert.deepEqual(kinds("study"), [["Open Area", "Study spot · 8 seats"]]);
 });
+
+test("same-name places stacked on two floors both stay; a repeat on one floor still folds", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  const on = (floorId: string) => ({ ...place("study", "Breakout Room", "Study spot", 25), floorId });
+  u.add([on("EEEL/F02"), on("EEEL/F03"), on("EEEL/F03")]);
+  assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
+});
