@@ -1,17 +1,17 @@
 # Testing the viewer in a browser
 
-How an agent checks the app with `agent-browser`: start a server, open a link straight to the view it needs, wait for the ready flag, screenshot. Every step below replaces a manual loop (mouse framing, search box typing, fixed sleeps, TEMP hooks in `main.ts`).
+How an agent checks the app with any browser tool it has (e.g. the Claude in Chrome MCP tools, or the `agent-browser` CLI that `shot.sh` uses): start a server, open a link straight to the view it needs, wait for the ready flag, screenshot. Every step below replaces a manual loop (mouse framing, search box typing, fixed sleeps, TEMP hooks in `main.ts`).
 
 ## Steps
 
 1. `viewer/scripts/dev-up.sh` prints `URL=...` and `SESSION=...`. It reuses this worktree's vite, links `node_modules` and the baked `data/` from the main checkout, and skips the bake. Changed `models/` or a data source? Run `npm run models` or `npm run bake` in `viewer/` first; in a linked worktree that writes the main checkout's `data/`.
-2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]`. Each shot waits for the ready flag and saves a 1000 px JPEG; two or more also write `out-montage.jpg`. Read the montage once instead of each image.
-3. Interactive checks: `agent-browser --session $SESSION open "$URL/?dev&quality=verylow&..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
-4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its session. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
+2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]` (needs the `agent-browser` CLI on `PATH`). Each shot waits for the ready flag and saves a 1000 px JPEG; two or more also write `out-montage.jpg`. Read the montage once instead of each image.
+3. Interactive checks: open `$URL/?dev&quality=verylow&...` in your browser tool, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). With `agent-browser`: `agent-browser --session $SESSION open "$URL/..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
+4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its `agent-browser` session. Close any tabs you opened with other tools yourself. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
 
 ## Ready flag
 
-`<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read `agent-browser --session $SESSION errors`). Set in every mode.
+`<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read the page's console errors). Set in every mode.
 
 ## URL links (every mode)
 
@@ -24,12 +24,12 @@ How an agent checks the app with `agent-browser`: start a server, open a link st
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
 | `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: `viewer/CLAUDE.md`. |
 | `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
-| `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also `set viewport 390 844`. |
+| `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also set the viewport to 390x844. |
 | `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
 
 ## `window.cf` (`?dev` only)
 
-Every call returns plain JSON. Print results with `.then(JSON.stringify)`, e.g. `agent-browser --session $SESSION eval "cf.stats().then(JSON.stringify)"`; a bare object prints as `}`. Wrap your own code in `(()=>{...})()`: a top-level `const` fails on the second run.
+Every call returns plain JSON. Run them with your tool's JavaScript eval. Print results with `.then(JSON.stringify)`, e.g. `cf.stats().then(JSON.stringify)`; with `agent-browser eval` a bare object prints as `}`. Wrap your own code in `(()=>{...})()`: a top-level `const` fails on the second run.
 
 - `ready`: promise, settles with the ready flag.
 - `idle()`: resolves after the next rendered frame once nothing loads and no camera flight runs. Await it after any move, before a screenshot.
@@ -45,7 +45,7 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 
 ## Gotchas
 
-- `stats().gpu` containing `SwiftShader` means software rendering: frame times there say nothing about real devices. For perf, launch with `HEADED=1 shot.sh ...` or `--headed --args "--ignore-gpu-blocklist,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding"`. The first `open` after a launch with `--args` can stay on `about:blank`: open again.
+- `stats().gpu` containing `SwiftShader` means software rendering: frame times there say nothing about real devices. For perf, use a real GPU browser (e.g. Claude in Chrome), or launch `agent-browser` with `HEADED=1 shot.sh ...` or `--headed --args "--ignore-gpu-blocklist,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding"`. The first `open` after a launch with `--args` can stay on `about:blank`: open again.
 - Changing only the `#cam` hash does not reload the page, so the ready flag is already set: `await cf.idle()` before the screenshot.
-- `snapshot -i` lists every map tag first. Scope it to the UI: `snapshot -i -s ".overlay"`.
-- `os error 11` (`Resource temporarily unavailable`) means a busy headless page: retry the call once.
+- Accessibility snapshots (`agent-browser snapshot -i`, Claude in Chrome `read_page`) list every map tag first. Scope them to the UI: `snapshot -i -s ".overlay"`, or read the `.overlay` element.
+- `agent-browser` `os error 11` (`Resource temporarily unavailable`) means a busy headless page: retry the call once.

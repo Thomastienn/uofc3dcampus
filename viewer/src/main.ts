@@ -486,7 +486,7 @@ startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 import("./ui/mount").then((m) => m.mountUI(app));
 const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
-// for test runs (agent-browser wait --fn "document.documentElement.dataset.ready"): "1" loaded, "error" failed, once a frame shows it
+// for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
 loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));
 if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor, route, walker });

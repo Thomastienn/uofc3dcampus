@@ -1,4 +1,4 @@
-// ?dev: window.cf, a console handle on the scene for devs and agents (agent-browser eval "cf.stats()").
+// ?dev: window.cf, a console handle on the scene for devs and agents (eval "cf.stats()" from any browser tool).
 // Every call returns plain JSON: eval cannot serialise three.js objects. `raw` is the escape hatch to the scene itself.
 import * as THREE from "three";
 import { findFloor } from "../camera/link";
