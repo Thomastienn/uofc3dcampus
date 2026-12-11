@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks run once per feature, at the merge into main, not on every commit.
+[ "$(git symbolic-ref --short -q HEAD)" = main ] || exit 0
+exec "$(dirname "$0")/verify-staged"
