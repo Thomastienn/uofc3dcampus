@@ -1,31 +1,9 @@
 #!/bin/sh
-# Pre-commit checks. Enable once per clone: git config core.hooksPath .githooks
-# Warning: that overrides a global core.hooksPath (e.g. a secret-scan hook); chain it from here before enabling.
-# Checks the working tree, not the staged snapshot: unstaged edits are tested too.
-set -e
-ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
-cd "$ROOT"
-STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
-
-if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^viewer/'; then
-  # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps
-  [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
-  # viewer tests read gitignored baked data, also absent in a fresh worktree
-  [ -d data/bin ] && [ -d data/graph ] && [ -f data/models.json ] || { echo "pre-commit: data/bin, data/graph or data/models.json missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
-  (cd viewer && npm run --silent verify)
-fi
-
-# Full pytest suite takes ~20-23 s, over budget, so run only tests/test_<name>.py and tests that import a staged module.
-# shortcut: misses tests that reach a module only through another module, run `pytest tests` for big changes.
-PY=$(printf '%s\n' "$STAGED" | grep -E '^(scripts|tests|models)/.*\.py$' || true)
-if [ -n "$PY" ]; then
-  TESTS=""
-  for f in $PY; do
-    m=$(basename "$f" .py)
-    case "$f" in tests/test_*) [ -f "$f" ] && TESTS="$TESTS $f";; esac
-    [ -f "tests/test_$m.py" ] && TESTS="$TESTS tests/test_$m.py"
-    TESTS="$TESTS $(grep -lE "^(import|from) $m( |$)" tests/test_*.py || true)"
-  done
-  TESTS=$(printf '%s\n' $TESTS | sort -u)
-  if [ -n "$TESTS" ]; then python3 -m pytest -q $TESTS; fi
+# Also installed as pre-push (symlink). A local core.hooksPath hides the global one, so run the global hook of the same name first.
+G=$(git config --global --type=path core.hooksPath || true)
+H=$(basename "$0")
+if [ -n "$G" ] && [ -x "$G/$H" ]; then "$G/$H" "$@" || exit $?; fi
+# A merge into main that stopped on conflicts is finished by `git commit`, which skips pre-merge-commit: check it here.
+if [ "$H" = pre-commit ] && [ "$(git symbolic-ref --short -q HEAD)" = main ] && git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  exec "$(dirname "$0")/verify-staged"
 fi
