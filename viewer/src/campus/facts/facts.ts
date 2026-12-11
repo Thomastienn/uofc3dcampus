@@ -3,6 +3,7 @@
 import type { Credit } from "../../map/places/amenities.ts";
 import { ui } from "../../ui/store.ts";
 import type { HoursRow } from "./hours.ts";
+import type { Dining } from "./dining.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {
@@ -21,3 +22,10 @@ export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) 
     // the hours list's date belongs with its credit in Settings, not in every building's panel
     addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
   }).catch((e) => console.warn("no building_info.json", e));
+
+/** Optional, and kept out of git (the operator's terms forbid republishing): without it food outlets go by their building's hours. */
+export const loadDining = (addCredits: (c: Credit[]) => void) =>
+  fetch("/dining.json").then((r) => r.json()).then((dining: Dining) => {
+    ui.set({ dining });
+    addCredits([{ what: `Food outlet hours (fetched ${dining.fetched})`, source: "University of Calgary Dining", url: dining.source }]);
+  }).catch((e) => console.warn("no dining.json", e));

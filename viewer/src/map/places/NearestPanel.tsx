@@ -1,7 +1,8 @@
 // Nearest: the few washrooms, water points, food outlets and so on with the least walk from where the user is, floors,
 // stairs and their route options counted (route/nav.ts nearestFew), not the straight line. The start is the located
 // position, else the picked room or place, else the selected building (its way in nearest each), else the user is
-// asked; never the camera. A tap routes there. Opening hours are not in the data, so nothing here says "open".
+// asked; never the camera. A tap routes there. Places open at the route clock (store.ts routeClock) list first; each row
+// says whether it is open when the walk gets there, where hours are known (a food outlet's own, else its building's).
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
@@ -15,7 +16,9 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { minutes, presetOf, PRESETS } from "../../route/prefs";
 import type { NearKind } from "../../search";
 import { Header, size, touch } from "../../ui/Header";
-import { actions, isSpot, spotName, type Building, type Spot, type UIState } from "../../ui/store";
+import { actions, buildingOf, isSpot, openAt, routeClock, spotName, type Building, type Spot, type UIState } from "../../ui/store";
+import { eta } from "../../campus/facts/closed";
+import { openSay } from "../../campus/facts/dining";
 import { SpotItem, spotKey } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */
@@ -44,17 +47,23 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   const [picked, setPicked] = useState<Spot | null>(null);
   const [asking, setAsking] = useState(false);
   const from: Spot | Building | null = picked ?? here ?? s.place ?? s.building;
+  const inside = from ? ("floors" in from ? from.id : buildingOf(from)) : undefined; // its own building's hours do not keep anyone in
   const [walks, setWalks] = useState<Walks | null>(null);
   const [any, setAny] = useState(true);
   useEffect(() => {
     if (!from) return;
     let live = true;
     setWalks(null);
-    const all = actions.ofKind(kind.kinds);
+    const all = actions.ofKind(kind.kinds), at = routeClock(), shut = (p: Spot) => openAt(p, at, inside).state === "closed";
     setAny(all.length > 0);
-    actions.walksFrom(from, all, SHOWN).then((w) => live && setWalks(w), () => live && setWalks([]));
+    // the open ones first; closed ones only fill the list when too few are open
+    const open = all.filter((p) => !shut(p)), closed = all.filter(shut);
+    actions.walksFrom(from, open, SHOWN)
+      .then(async (w) => (w.length < SHOWN && closed.length ? [...w, ...(await actions.walksFrom(from, closed, SHOWN - w.length))] : w))
+      .then((w) => live && setWalks(w), () => live && setWalks([]));
     return () => void (live = false);
-  }, [kind, from, s.prefs, s.buildings.length]);
+  }, [kind, from, s.prefs, s.buildings.length, s.leaveAt, s.dining, s.facts]);
+  const clock = routeClock();
   const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
   const start = !from ? "" : "floors" in from ? `From ${from.name}, by its nearest way in` : "kind" in from && from.kind === "here" ? "From your location" : `From ${spotName(from)}`;
   return (
@@ -71,13 +80,14 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
             : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
             : (
               <List density="compact">
-                {walks.map(({ place, walk }) => (
-                  <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)}
-                    end={<Text hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min walk`}</Text>} />
-                ))}
+                {walks.map(({ place, walk }) => {
+                  const there = eta(clock, walk, s.pace);
+                  return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={openSay(openAt(place, there, inside), there)}
+                    end={<Text hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min walk`}</Text>} />;
+                })}
               </List>
             )}
-          <Text type="supporting" color="secondary">{`Nearest first on your route options (${preset}). Opening hours are not known.`}</Text>
+          <Text type="supporting" color="secondary">{`Nearest first on your route options (${preset}); open ones first${s.leaveAt === null ? "" : " at your leave time"}.`}</Text>
           <HStack><Button size={size} label="Change start" onClick={() => setAsking(true)} /></HStack>
         </>
       )}

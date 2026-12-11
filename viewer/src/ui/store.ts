@@ -10,7 +10,8 @@ import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
 import { BEST, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
-import type { HoursWarning } from "../campus/facts/closed.ts";
+import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/closed.ts";
+import { outletAt, PLACES, type Dining } from "../campus/facts/dining.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import { allLabels, type Labels } from "./labels.ts";
@@ -43,6 +44,8 @@ export interface PoiRef {
   floorId?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
+  /** data/places.json id, for a place from it (its food outlet hours, campus/facts/dining.ts PLACES). */
+  placeId?: string;
 }
 
 /** What search finds and what the pin, Directions and routes take. */
@@ -128,6 +131,8 @@ export interface UIState {
   credits: Credit[];
   /** Building facts and hours (campus/facts/facts.ts); null until loaded, or when the file is missing. */
   facts: Facts | null;
+  /** Food outlet hours from the dining operator (campus/facts/dining.ts); null until loaded, or when the file is missing. */
+  dining: Dining | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -248,6 +253,7 @@ let state: UIState = {
   gps: { on: false, fixed: false, msg: "", raw: "", floor: "", track: "", rec: null },
   credits: [],
   facts: null,
+  dining: null,
   parking: null,
   mood: { night: false, season: null },
   offline: { online: true, update: false, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
@@ -269,6 +275,18 @@ export const ui = {
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
 /** A building's hours rows (campus/facts/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
+/** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
+export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
+/** A spot's hours at `at`: its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is
+ *  in it already: leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"). */
+export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null } {
+  const id = "kind" in s ? s.placeId : undefined;
+  const o = id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+  const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
+  if (own && own.state !== "unknown") return own;
+  const b = buildingOf(s);
+  return b && b !== inside ? stateAt(hoursOf(b), at) : { state: "unknown", until: null };
+}
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 

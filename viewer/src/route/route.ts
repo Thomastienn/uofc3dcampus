@@ -10,7 +10,7 @@ import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
-import { closedOnWay, warnings } from "../campus/facts/closed";
+import { closedOnWay, stateAt, warnings } from "../campus/facts/closed";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
@@ -149,13 +149,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   async function walks<T extends Spot>(spots: T[], other: Spot | Building, back: boolean, n?: number) {
     const [ends, find, own] = await Promise.all([endsOf(other), campusFinder(), Promise.all(spots.map(endsOf))]), { prefs } = ui.get();
     const mine = new Map(spots.map((s, i) => [s, own[i]])), far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.z - b.z);
+    // shortcut: buildings closed at the start, not when each walk gets there; fine for walks of a few minutes
+    const at = routeClock(), closedNow = new Set(Object.keys(ui.get().facts?.buildings ?? {}).filter((b) => stateAt(hoursOf(b), at).state === "closed"));
     // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each); walk them all if a building's best door is ever missed
     const near = (es: typeof ends, p: Place) => (es.length > WAYS_IN ? [...es].sort((a, b) => far(a.at, p) - far(b.at, p)).slice(0, WAYS_IN) : es);
     const walk = (s: T) => {
       let best: (NonNullable<ReturnType<typeof find>> & { own: Spot; end: Spot }) | null = null;
       const m = mine.get(s)!;
       for (const a of ends.length ? near(m, ends[0].at) : []) for (const b of near(ends, a.at)) {
-        const w = back ? find(b.at, a.at, prefs) : find(a.at, b.at, prefs);
+        const w = back ? find(b.at, a.at, prefs, undefined, undefined, closedNow) : find(a.at, b.at, prefs, undefined, undefined, closedNow);
         if (w && (!best || w.cost < best.cost)) best = { ...w, own: a.end, end: b.end };
       }
       return best;
