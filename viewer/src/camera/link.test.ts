@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { camHash, camOffset, findFloor, readCam, readOff, viewOf } from "./link.ts";
+import type { CampusScene } from "../campus/scene";
+import { campusSearch } from "../search.ts";
+import { spotName, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
+import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewOf } from "./link.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
   assert.deepEqual(readCam("#cam=10,-20,300,60,90"), { x: 10, z: -20, dist: 300, pitch: 60, bearing: 90 });
@@ -38,4 +41,58 @@ test("?floor finds a floor by id, its end or level, numbers loosely", () => {
   assert.equal(findFloor(fs, "b1")?.id, "ST/B1");
   assert.equal(findFloor(fs, "7"), undefined);
   assert.equal(findFloor(fs, "x"), undefined);
+});
+
+// a campus of two buildings with a room 162 each, and map places, for search to find a link's places in
+const building = (id: string, name: string, x: number) => ({ id, name, entry: { center: [x, 0] }, floors: [{ id: `${id}/F01`, level: "01", rooms: [["162", x, 0, "n"]] }] });
+const campus = { buildings: () => [building("ES", "Earth Sciences", 100), building("MH", "MacEwan Hall", 200)],
+  current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
+const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
+const art: PoiRef = { kind: "art", name: "L-Straddle", sub: "Public art", x: 30, z: 0 };
+s.add([art, { kind: "stop", name: "Bus Terminal", sub: "Bus stop 5408", x: 700, z: 0 }]);
+const room = (b: string, bName: string): RoomRef => ({ b, bName, f: `${b}/F01`, level: "01", room: "162" });
+const es = room("ES", "Earth Sciences"), mh = room("MH", "MacEwan Hall");
+const trip = (from: Spot, stops: Spot[], loop = false) => ({ from, stops, to: stops[stops.length - 1], loop });
+/** What opening the link finds: start and stops by name and place. */
+const reopen = (query: string) => {
+  const r = findRoute(readRoute(query)!, s.search);
+  if ("miss" in r) return r;
+  const at = (h: (typeof r.to)[number]) => ("id" in h ? h.id : "kind" in h ? `${h.name} @${h.x},${h.z}` : spotName(h));
+  return { from: at(r.from), to: r.to.map(at) };
+};
+
+test("a room-to-room route link names both rooms as search text and opens the same rooms", () => {
+  const q = routeQuery(trip(es, [mh]));
+  assert.equal(q, "?from=ES+162&to=MH+162");
+  assert.deepEqual(readRoute(q), { from: "ES 162", to: ["MH 162"], loop: false });
+  assert.deepEqual(findRoute(readRoute(q)!, s.search), { from: es, to: [mh] });
+});
+
+test("a room-to-map-place route link opens the same place", () => {
+  const q = routeQuery(trip(es, [art]));
+  assert.equal(q, "?from=ES+162&to=L-Straddle");
+  assert.deepEqual(reopen(q), { from: "ES 162", to: ["L-Straddle @30,0"] });
+  assert.deepEqual(reopen(routeQuery(trip(art, [es]))), { from: "L-Straddle @30,0", to: ["ES 162"] });
+});
+
+test("stops in visiting order and a round trip come back; a hand-typed link reads too", () => {
+  const q = routeQuery(trip(es, [art, mh], true));
+  assert.equal(q, "?from=ES+162&to=L-Straddle&to=MH+162&loop");
+  assert.deepEqual(readRoute(q), { from: "ES 162", to: ["L-Straddle", "MH 162"], loop: true });
+  assert.deepEqual(readRoute("?dev&from=ES%20162&to= MH 162 "), { from: "ES 162", to: ["MH 162"], loop: false });
+  assert.equal(readRoute("?from=ES 162"), null, "no end, no route");
+  assert.equal(readRoute("?to=ES 162&to="), null, "no start, no route");
+});
+
+test("a link never carries the user's location: a route from it shares its destination alone", () => {
+  const here: PoiRef = { kind: "here", name: "Your location", sub: "GPS", x: 1, z: 2 };
+  assert.equal(routeQuery(trip(here, [art, mh])), "?place=MH+162");
+  assert.equal(placeQuery(here), "");
+  assert.equal(placeQuery(art), "?place=L-Straddle");
+});
+
+test("a place no longer found is named; a start must be a room or place, not a building", () => {
+  assert.deepEqual(reopen("?from=ES 162&to=ZZ 999"), { miss: "ZZ 999" });
+  assert.deepEqual(reopen("?from=Earth Sciences&to=MH 162"), { from: "ES 162", to: ["MH 162"] }, "a building's name finds its rooms for a start");
+  assert.deepEqual(reopen("?from=ES 162&to=MacEwan Hall"), { from: "ES 162", to: ["MH"] }, "an end may be a building: walked to by its way in");
 });

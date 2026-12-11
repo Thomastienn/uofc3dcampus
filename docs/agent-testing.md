@@ -19,6 +19,8 @@ How an agent checks the app with `agent-browser`: start a server, open a link st
 |---|---|
 | `?b=MS&floor=2` | Opens a building, and a floor by id (`MS/F02`), its end (`F02`) or level (`2`, `02`, `B1`). |
 | `?place=MS%20211` | Runs the search and picks the first hit: a room, place or building. |
+| `?from=MS%20211&to=ST%20140` | Opens the route, on the opener's own route preferences (a link never carries them). Each end is search text, the first hit as `place` (`from`: rooms and places only; a building as `to` is walked to by its nearest way in). Repeat `to` for more stops, in visiting order; add `&loop` for a round trip. The Share button (place card and route header) builds these links; a route from "Your location" shares `?place=` of its destination only. |
+| Unmatched `place`, `from` or `to` | The search box opens filled with that text and says the link's place was not found. |
 | `#cam=x,z,dist,pitch,bearing` | Camera: ground target in world metres (x east, z south), distance m, pitch degrees above horizon (default 52), bearing compass degrees the camera faces (0 north). Applied after `b`/`place`, and live on `hashchange`. In `?dev` the hash follows the camera, so copy a view from the URL. |
 | `?off=shells,labels,trees` | Turns off any layer, label or model switch (`layers`, `labels`, `models` = the whole group) for this load, not saved. A wrong name logs the valid ones. |
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |

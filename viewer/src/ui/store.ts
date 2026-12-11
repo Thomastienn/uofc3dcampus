@@ -70,6 +70,8 @@ export interface UIState {
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
+  /** A link's place (camera/link.ts) that search found nothing for: the search box opens with it; "" for none. */
+  linkMiss: string;
   /** A search's spots pinned on the map all at once (Show all on map): its query and the spots pinned, nearest first. */
   shown: { q: string; spots: Spot[] } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
@@ -200,6 +202,7 @@ let state: UIState = {
   building: null,
   floor: null,
   place: null,
+  linkMiss: "",
   shown: null,
   route: null,
   prefs: BEST,
