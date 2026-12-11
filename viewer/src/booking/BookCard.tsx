@@ -1,4 +1,4 @@
-// One library item's booking card (BookSection.tsx): a day, a free hour, 1 or 2 h, the visitor's name and email
+// One library item's booking card (BookSection.tsx): a day, a free hour, one or two of the room's slots (1 or 2 h for most), the visitor's name and email
 // (asked at the first Book, then kept in this browser; Change books for someone else), the group's terms before its first booking there, then Book through the proxy.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -13,9 +13,9 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
-import { size } from "../ui/Header";
+import { size, touch } from "../ui/Header";
 import { itemUrl, type Bookable, type Item } from "./bookable";
-import { calgaryNow, dayLabel, hhmm, nextFree, slotState, week, type Slot } from "./slots";
+import { calgaryNow, dayLabel, hhmm, lengthLabel, nextFree, slotState, week, type Slot } from "./slots";
 import { addMine, emailOk, loadContact, loadMine, postBooking, saveContact, type BookOutcome, type Contact, type Mine } from "./visitor";
 
 const NONE: Contact = { fname: "", lname: "", email: "" };
@@ -47,7 +47,7 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   };
   const status =(k: keyof typeof problem) => ((checked || (k === "email" && refused)) && problem[k] ? { type: "error" as const, message: problem[k] } : undefined);
 
-  const daySlots = slots.filter((s) => s.start.startsWith(day));
+  const daySlots = slots.filter((s) => s.start.startsWith(day) && slotState(s, now, mine) !== "past");
   const slot = daySlots.find((s) => s.start === start && slotState(s, now, mine) === "free");
   const next = slot && nextFree(slots, slot, now, mine);
   const end = hours === "2" && next ? next.end : slot?.end;
@@ -81,30 +81,30 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   }
 
   return (
-    <VStack gap={3}>
+    <VStack gap={4}>
       <HStack gap={2} vAlign="end" wrap="wrap">
         <StackItem size="fill">
           <Selector size={size} label="Day" value={day} onChange={(v) => v && (setDay(v), pick(null))}
             options={days.map((x) => ({ value: x, label: dayLabel(x, today), description: freeOn(x) ? `${freeOn(x)} free` : "Nothing free" }))} />
         </StackItem>
         <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
-          <SegmentedControlItem value="1" label="1 h" />
-          <SegmentedControlItem value="2" label="2 h" isDisabled={!!slot && !next} />
+          <SegmentedControlItem value="1" label={slots[0] ? lengthLabel(slots[0], 1) : "1 h"} />
+          <SegmentedControlItem value="2" label={slots[0] ? lengthLabel(slots[0], 2) : "2 h"} isDisabled={!!slot && !next} />
         </SegmentedControl>
       </HStack>
-      {!daySlots.length ? <Text color="secondary">The library offers no times for this room on that day.</Text> : (
+      {!daySlots.length ? <Text color="secondary">{day === today ? "No hours left today." : "The library offers no hours on this day."}</Text> : (
         <VStack gap={1}>
           <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
             {daySlots.map((s) => {
-              const st = slotState(s, now, mine);
+              const booked = slotState(s, now, mine) === "booked";
               return (
-                <ToggleButton key={s.start} value={s.start} label={st === "free" ? hhmm(s.start) : `${hhmm(s.start)}, ${st === "past" ? "begun" : "booked"}`} isDisabled={st !== "free"}>
-                  <Text color="inherit" hasTabularNumbers hasStrikethrough={st === "booked"}>{hhmm(s.start)}</Text>
+                <ToggleButton key={s.start} value={s.start} elevation={booked ? "none" : "low"} label={booked ? `${hhmm(s.start)}, booked` : hhmm(s.start)} isDisabled={booked}>
+                  <Text color="inherit" hasTabularNumbers hasStrikethrough={booked}>{hhmm(s.start)}</Text>
                 </ToggleButton>
               );
             })}
           </ToggleButtonGroup>
-          <Text type="supporting" color="secondary">Booked hours are struck through; hours that have begun are greyed out.{hours === "2" || !slot || next ? "" : " 2 h needs the next hour free."}</Text>
+          {slot && !next && <Text type="supporting" color="secondary">{lengthLabel(slot, 1)} only: the time after is not free.</Text>}
         </VStack>
       )}
       {edit ? (
@@ -112,8 +112,8 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
           <HStack gap={2} vAlign="center">
             <StackItem size="fill">
               <Text color="secondary">{contact && !refused
-                ? "Booking for someone else? Enter their name and email. They are kept for next time, until you change them back."
-                : "Asked once: kept in this browser only, so your next booking is one tap. Change it any time."}</Text>
+                ? "Kept for next time, until you change it back."
+                : "Asked once, then kept in this browser only."}</Text>
             </StackItem>
             {contact && !refused && (
               <StackItem>
@@ -123,7 +123,7 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
           </HStack>
           <HStack gap={2}>
             <StackItem size="fill">
-              <TextInput size={size} label="First name" autoComplete="given-name" value={draft.fname} onChange={(v) => setDraft({ ...draft, fname: v })} status={status("fname")} />
+              <TextInput size={size} label="First name" hasAutoFocus={editing && !touch} autoComplete="given-name" value={draft.fname} onChange={(v) => setDraft({ ...draft, fname: v })} status={status("fname")} />
             </StackItem>
             <StackItem size="fill">
               <TextInput size={size} label="Last name" autoComplete="family-name" value={draft.lname} onChange={(v) => setDraft({ ...draft, lname: v })} status={status("lname")} />
@@ -135,7 +135,10 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
       ) : contact && (
         <HStack gap={2} vAlign="center">
           <StackItem size="fill">
-            <Text color="secondary">Booking as {contact.fname} {contact.lname} · {contact.email}</Text>
+            <VStack>
+              <Text>{contact.fname} {contact.lname}</Text>
+              <Text color="secondary">{contact.email}</Text>
+            </VStack>
           </StackItem>
           <StackItem>
             <Button size={size} variant="ghost" label="Change" onClick={() => (setDraft(contact), setEditing(true))} />
@@ -143,16 +146,14 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
         </HStack>
       )}
       {g.terms && first && (
-        <VStack gap={1}>
-          <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">{g.name}: library terms</Text>}>
-            <Text as="p" color="secondary">{g.terms}</Text>
-          </Collapsible>
-          <Text type="supporting" color="secondary">Booking agrees to these terms.</Text>
-        </VStack>
+        <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">Booking agrees to the library's terms</Text>}>
+          <Text as="p" color="secondary">{g.terms}</Text>
+        </Collapsible>
       )}
       <Button size={size} label={slot && end ? `Book ${hhmm(slot.start)}–${hhmm(end)}` : "Pick a start time"} isDisabled={!slot} isLoading={busy} onClick={book} />
       {said && (said.ok
-        ? <Banner status="success" collapsible={false} title={`Booked, pending: click the confirm link sent to ${said.email} within 1 hour, or the library releases it.`} />
+        ? <Banner status="success" collapsible={false} title="Confirm within 1 hour"
+            description={`Click the link the library sent to ${said.email}, or it releases the booking.`} />
         : <Banner status="error" collapsible={false} title={said.error}
             description={said.library ? <Link href={itemUrl(item.eid)} isExternalLink>Book on the library's page</Link> : undefined} />)}
     </VStack>

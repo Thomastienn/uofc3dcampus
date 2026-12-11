@@ -32,6 +32,12 @@ export function slotState(s: Slot, now: string, mine: Held[] = []): SlotState {
   return !s.free || mine.some((b) => b.eid === s.eid && b.start <= s.start && s.start < b.end) ? "booked" : "free";
 }
 
+/** n slots like s in words: "1 h", "2 h"; "30 min", "1 h" for a room on half hours (535). */
+export function lengthLabel(s: Slot, n: number) {
+  const min = (n * (Date.parse(s.end.replace(" ", "T") + "Z") - Date.parse(s.start.replace(" ", "T") + "Z"))) / 60e3;
+  return min < 60 ? `${min} min` : `${min / 60} h`;
+}
+
 /** The same item's next hour when it is free too, so a 2 h booking can end at its end; undefined otherwise. */
 export const nextFree = (slots: Slot[], s: Slot, now: string, mine: Held[] = []) =>
   slots.find((x) => x.eid === s.eid && x.start === s.end && slotState(x, now, mine) === "free");
@@ -46,6 +52,19 @@ export const freeLabel = (s: Slot | undefined, now: string) => {
   const day = s.start.slice(0, 10), today = now.slice(0, 10);
   return day === today ? `Free today ${hhmm(s.start)}` : `Next free ${dayLabel(day, today)} ${hhmm(s.start)}`;
 };
+
+/** Item eid's free hours by day, hours in a row joined: [["2026-12-14", ["10:00–13:00", "15:00–16:00"]]]; days with none left out. */
+export function freeDays(slots: Slot[], eid: number, now: string, mine: Held[] = []): [string, string[]][] {
+  const runs: { start: string; end: string }[] = [];
+  for (const s of slots.filter((s) => s.eid === eid && slotState(s, now, mine) === "free").sort((a, b) => a.start.localeCompare(b.start))) {
+    const last = runs[runs.length - 1];
+    if (last?.end === s.start) last.end = s.end;
+    else runs.push({ start: s.start, end: s.end });
+  }
+  const days = new Map<string, string[]>();
+  for (const r of runs) days.set(r.start.slice(0, 10), [...(days.get(r.start.slice(0, 10)) ?? []), `${hhmm(r.start)}–${hhmm(r.end)}`]);
+  return [...days];
+}
 
 export type RoomState = "free" | "booked" | "closed";
 /** A room for the rest of today: free when any item has a later hour free, booked when all later hours are taken,
