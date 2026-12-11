@@ -31,11 +31,18 @@ export function stateAt(rows: HoursRow[] | undefined, at: Date): OpenState {
 export const eta = (leave: Date, e: Pick<Entry, "meters" | "seconds">, pace: Pace) =>
   new Date(leave.getTime() + (e.meters / PACES[pace]) * 60_000 + e.seconds * 1000);
 
-/** Buildings to route round: found by routing, then adding every building the route goes into that is closed when it gets
- *  there, and again, at most `passes` times (a new way may go into another). `find`: the route on a closed set. */
+/** A campus walk is shorter than this: a building closed at the leave time and for this long after is closed whenever the route gets there. */
+const WALK_MAX_MS = 60 * 60_000;
+
+/** Buildings to route round: those of `all` closed from the leave time on for longer than any walk, then by routing, adding every
+ *  building the route goes into that is closed when it gets there, and again, at most `passes` times (a new way may go into
+ *  another). Without the first step a night route found 3 closed buildings a pass and still went through 7. `find`: the route on a closed set. */
 export function closedOnWay<R extends { entries: Entry[] }>(find: (closed: ReadonlySet<string>) => R | null, rows: (b: string) => HoursRow[] | undefined,
-  leave: Date, pace: Pace, passes = 3): Set<string> {
-  const closed = new Set<string>();
+  leave: Date, pace: Pace, all: Iterable<string> = [], passes = 3): Set<string> {
+  const closed = new Set([...all].filter((b) => {
+    const s = stateAt(rows(b), leave);
+    return s.state === "closed" && (!s.until || s.until.getTime() - leave.getTime() > WALK_MAX_MS);
+  }));
   for (let k = 0; k < passes; k++) {
     const r = find(closed), more = r?.entries.filter((e) => !closed.has(e.b) && stateAt(rows(e.b), eta(leave, e, pace)).state === "closed") ?? [];
     if (!more.length) break;

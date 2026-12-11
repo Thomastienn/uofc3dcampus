@@ -33,7 +33,9 @@ test("route round the buildings closed when the route gets there, at most a few 
   const find = (closed: ReadonlySet<string>) => ({ entries: !closed.has("AD") ? [{ b: "AD", meters: 400, seconds: 0 }] : !closed.has("SS") ? [{ b: "SS", meters: 800, seconds: 0 }] : [] });
   assert.deepEqual([...closedOnWay(find, rows, at("14T18:50"), "normal")], [], "AD closes 19:00, got to at 18:55: open");
   assert.deepEqual([...closedOnWay(find, rows, at("14T18:56"), "normal")], ["AD", "SS"]);
-  assert.deepEqual([...closedOnWay(find, rows, at("14T18:56"), "normal", 1)], ["AD"]);
+  assert.deepEqual([...closedOnWay(find, rows, at("14T18:56"), "normal", [], 1)], ["AD"]);
+  assert.deepEqual([...closedOnWay(() => null, rows, at("14T22:00"), "normal", ["AD", "SS", "ZZ"])], ["AD", "SS"], "closed till morning: routed round up front");
+  assert.deepEqual([...closedOnWay(() => null, rows, at("15T05:30"), "normal", ["AD"])], [], "opens at 06:00, within a walk: left to the route's own time");
   assert.deepEqual([...closedOnWay(find, rows, at("14T12:00"), "normal")], []);
 });
 
