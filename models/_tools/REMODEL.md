@@ -54,8 +54,8 @@ lowest above-ground storey (main entrance). lat/lon to model frame:
    (10th percentile of the ground outside the walls); shift to your z = 0. Trees read as roofs.
    On MSC it gives levels within 0.2 m of the hand-measured ones.
 3. **References**: write `refpack/REFS.md` like MSC's: sources and dates, massing table, facades,
-   known gaps; mark every item [seen], [lidar], [sat], [plan] or [inferred]. Street View via the
-   `agent-browser` skill (Maps URL with `map_action=pano`); roofs from Esri World Imagery tiles
+   known gaps; mark every item [seen], [lidar], [sat], [plan] or [inferred]. Street View via any
+   browser tool (Maps URL with `map_action=pano`); roofs from Esri World Imagery tiles
    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`
    (zoom 19-20, view-only). Search Wikimedia Commons for free photos.
 4. **Build**: `cp $M/_tools/archkit_template.py $M/<CODE>/build.py`, edit BUILD, then
