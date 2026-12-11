@@ -4,15 +4,15 @@
 import * as THREE from "three";
 import { NO_AO } from "../../post";
 import type { Stage } from "../../stage";
-import { bare, bloom, fresh, winter } from "../clock";
+import { bare, bloom, fresh } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
-import { lookDate, onClock, onDressed, patch } from "../hooks";
+import { lookDate, onClock, onDressed, patch, snowCover } from "../hooks";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
-/** The season shown (lookDate): broadleaf gold and fallen shares (kinds.ts autumn), conifer snow (clock.ts winter). */
+/** The season shown (lookDate): broadleaf gold and fallen shares (kinds.ts autumn), conifer snow (hooks.ts snowCover). */
 const goldU = { value: 0 }, dropU = { value: 0 }, snowyU = { value: 0 };
 /** Spring (clock.ts): how new the broadleaf leaves are, and the crabapple and chokecherry blossom. */
 const freshU = { value: 0 }, blossomU = { value: 0 };
@@ -28,10 +28,10 @@ export function trees(st: Stage) {
     const spring = d.getMonth() < 6;
     goldU.value = spring ? 0 : fallen.gold;
     dropU.value = spring ? bare(d) : fallen.drop;
-    snowyU.value = winter(d);
+    snowyU.value = snowCover(d);
     freshU.value = fresh(d);
     blossomU.value = bloom(d);
-    onU.value = st.graphics().scenery && (bare(d) > 0 || winter(d) > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
+    onU.value = st.graphics().scenery && (bare(d) > 0 || snowyU.value > 0 || fresh(d) > 0 || bloom(d) > 0) ? 1 : 0;
     // only compile discard when leaves are actually dropping, so hardware Early-Z stays on for the rest of the year
     const dropping = onU.value > 0 && dropU.value > 0;
     for (const m of treeMats) {

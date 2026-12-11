@@ -4,7 +4,10 @@ import * as THREE from "three";
 import type { Stage } from "../stage";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { bsd, ducksOut, harvest } from "./clock";
-import { lookDate, onClock, onDressed } from "./hooks";
+import { lookDate, onClock, onDressed, snowCover } from "./hooks";
+
+/** Snow ducks need snow: they follow the snow shown, real weather included. */
+const ducks = (d: Date) => ducksOut(d, snowCover(d));
 import { fleet, glbMesh, movers } from "./movers/movers";
 
 // What a duck stands on, m over the terrain height: each is the surface drawn there (checked against the baked map and plans)
@@ -54,7 +57,7 @@ export function seasonal(st: Stage) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
   // shortcut: the bench ducks float if Street furniture is off while Animals is on; split them out if anyone notices
   const sets = [
-    { part: "animals" as const, url: "/models/_animals/snow_duck.glb", size: SIZE, out: ducksOut,
+    { part: "animals" as const, url: "/models/_animals/snow_duck.glb", size: SIZE, out: ducks,
       at: DUCKS.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
     { part: "furniture" as const, url: "/models/_props/beach_umbrella.glb", size: 1, out: bsd,
       at: UMBRELLAS.map(([x, z]) => [x, st.y(x, z) + MAP_KINDS.grass.y, z, 0]), tint: CANOPY },
@@ -81,7 +84,7 @@ export function seasonal(st: Stage) {
     });
     const roof = fleet(ms[0].geo, ms[0].mat, CARS.length * ROW.length);
     movers(st, "animals", () => onRoofs(roof)).add(roof);
-    ims.push([roof, ducksOut, CARS.length * ROW.length]);
+    ims.push([roof, ducks, CARS.length * ROW.length]);
     update();
     setInterval(update, 60e3);
     onClock(update);

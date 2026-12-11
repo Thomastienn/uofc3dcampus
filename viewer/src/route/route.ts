@@ -12,7 +12,8 @@ import type { Stage } from "../stage";
 import { spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
-import { defaultPrefs, minutes, readRoute, ROUTE_KEY, type Pace } from "./prefs";
+import { liveWeather, onClock } from "../life/hooks";
+import { defaultPrefs, icy, minutes, outdoorSaved, readRoute, ROUTE_KEY, toK, weatherLean, weatherSay, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, type RouteOption } from "./options";
 import { smooth } from "./smooth";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
@@ -66,7 +67,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
   const campusFinder = () =>
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => navigator(merge(gs))));
+      .then((gs) => navigator(merge(gs), () => icy(liveWeather()?.snow24 ?? 0))));
   // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
@@ -292,9 +293,29 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     labels.domElement.style.cursor = i >= 0 && i !== chosen ? "pointer" : "";
   });
 
+  /** Outdoor saved (set by hand) is kept; else it follows the weather, or the calendar without it, and is never saved. */
+  let handSet = false, iced = 1;
+  const auto = () => {
+    const w = liveWeather(), d = defaultPrefs(season(sceneDate(location.search)) === "winter");
+    return w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
+  };
   try {
-    ui.set(readRoute(() => localStorage.getItem(ROUTE_KEY), defaultPrefs(season(sceneDate(location.search)) === "winter")));
+    const saved = localStorage.getItem(ROUTE_KEY);
+    handSet = outdoorSaved(saved);
+    ui.set(readRoute(() => saved, auto()));
   } catch {} // storage blocked: the defaults
+  /** The weather or the clock changed: say so, and find the route again if its pricing moved. */
+  function weatherChanged() {
+    const w = liveWeather(), { prefs } = ui.get(), outdoor = handSet ? prefs.outdoor : auto().outdoor, ic = icy(w?.snow24 ?? 0);
+    ui.set({ weatherSay: w ? weatherSay(w, !handSet) : "", outdoorAuto: !handSet });
+    if (outdoor === prefs.outdoor && ic === iced) return;
+    iced = ic;
+    ui.set({ prefs: { ...prefs, outdoor } });
+    const r = ui.get().route;
+    if (r) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
+  }
+  onClock(weatherChanged);
+  weatherChanged(); // ?weather= came before the router did
 
   /** A new route from `from` (the walker, or the user off the route) on to the stops not yet reached at path node i, in
    *  the order they were to be visited; a round trip still ends at its start. */
@@ -322,10 +343,12 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     /** New route preferences or pace: remembered, and the current route found again on new prefs. */
     setPrefs(prefs: Prefs, pace: Pace) {
       const old = ui.get().prefs;
+      handSet ||= prefs.outdoor !== old.outdoor;
       ui.set({ prefs, pace });
       try {
-        localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs, pace }));
+        localStorage.setItem(ROUTE_KEY, JSON.stringify({ prefs: handSet ? prefs : { ...prefs, outdoor: undefined }, pace })); // undefined: not saved
       } catch {} // storage blocked: they work, just not remembered
+      weatherChanged(); // the line drops the lean once outdoor is the user's
       const r = ui.get().route;
       if (r && (old.outdoor !== prefs.outdoor || old.stairs !== prefs.stairs || old.rooms !== prefs.rooms)) routeTo(r.from, r.stops, ways.length > 1, r.listed, r.loop);
     },

@@ -82,6 +82,10 @@ export interface UIState {
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
+  /** What the weather did to the route (route/prefs.ts weatherSay), shown on the route panel; "" when nothing or set by hand. */
+  weatherSay: string;
+  /** Inside or outside is not set by hand: it follows the weather (or calendar), and presets leave it so (prefs.ts presetPrefs). */
+  outdoorAuto: boolean;
   /** Walking pace for the minutes shown. */
   pace: Pace;
   /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
@@ -217,6 +221,8 @@ let state: UIState = {
   shown: null,
   route: null,
   prefs: BEST,
+  weatherSay: "",
+  outdoorAuto: true,
   pace: "normal",
   walk: null,
   drone: false,

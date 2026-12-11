@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { sunAt, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
-import { lookDate, onClock, onSurface, patch } from "../hooks";
+import { lookDate, onClock, onSurface, patch, snowCover } from "../hooks";
 import { frozen, GROUND_GLSL } from "../nature/kinds";
 import { SNOW_DEPTH_GLSL } from "./snowDepth";
 
@@ -18,9 +18,8 @@ export const SNOW = "vec3(0.86, 0.9, 0.97)";
 export function snow(st: Stage) {
   const set = () => {
     const d = lookDate();
-    const w = winter(d);
-    snowU.value = st.graphics().scenery ? w : 0;
-    frozenU.value = frozen(w);
+    snowU.value = st.graphics().scenery ? snowCover(d) : 0;
+    frozenU.value = frozen(winter(d)); // ice builds over the season: by the calendar, whatever today's weather
     const s = sunAt(d);
     if (s.y > 0.05) snowSunU.value.set(s.x, s.z).normalize();
     else snowSunU.value.set(-0.83, 0.55);

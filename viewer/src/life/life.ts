@@ -19,6 +19,8 @@ import { traffic } from "./movers/cars/traffic";
 import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
 import { animals } from "./animals";
+import { setWeather } from "./hooks";
+import { FRESH, loadWeather, override } from "./weather";
 
 /** Start every effect; call once, right after the stage is made. Returns the buses, animals and the sidewalk plow, for ?dev to find them. */
 export function life(st: Stage) {
@@ -41,5 +43,9 @@ export function life(st: Stage) {
   birds(st);
   const animal = animals(st);
   const plow = plows(st);
+  // the weather last, so every effect above hears of it; ?weather= instead of the feed
+  const forced = override(location.search), poll = () => void loadWeather(localStorage).then(setWeather);
+  if (forced) setWeather(forced);
+  else (poll(), setInterval(poll, FRESH));
   return { bus, animal, plow };
 }

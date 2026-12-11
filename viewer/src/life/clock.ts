@@ -1,7 +1,7 @@
 // Calgary's sun and season from a date: where the sun is (NOAA's low-precision solar position, good to ~0.5 degrees),
 // how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD in the URL pin the clock, to look at night or winter by day.
 
-const LAT = 51.078, LON = -114.13;
+export const LAT = 51.078, LON = -114.13;
 const RAD = Math.PI / 180;
 
 /** The date to show: now, with ?time= and ?date= (the browser's local time) replacing their parts. */
@@ -110,16 +110,16 @@ function fromMidwinter(date: Date) {
  *  November and 41% of March, 15% of April, 10% of October: the year's snowiest point is about Jan 13. Fall: none in October (its
  *  early snows rarely last, and the trees still hold leaves), full by Nov 22. Spring: full to Feb 12, half by Mar 21, then the late
  *  March sun melts it fast: thin leftover patches (drifts, shade) through early April, none by Apr 19. Over half from about Nov 11
- *  to Mar 20. shortcut: by calendar, not real weather (chinooks melt it mid-winter, April storms bring it back); a weather feed
- *  would fix that. */
+ *  to Mar 20. By calendar, not real weather (chinooks melt it mid-winter, April storms bring it back): the snow shown follows the
+ *  weather feed when live (hooks.ts snowCover), this when not, and the season, ice and green-up follow this always. */
 export function winter(date: Date) {
   const d = ((dayOf(date) - 12 + 365 + 182) % 365) - 182; // days from Jan 13, negative before
   const w = d < 0 ? (73 + d) / 21 : d < 67 ? 1 - (d - 30) / 74 : 0.5 * Math.max(0, (96 - d) / 29) ** 2;
   return Math.min(1, Math.max(0, w));
 }
 
-/** Snow ducks (seasonal.ts) are out while snow is on the ground. */
-export const ducksOut = (date: Date) => winter(date) > 0.5;
+/** Snow ducks (seasonal.ts) are out while snow is on the ground: snow, the cover shown (hooks.ts snowCover), the calendar's by default. */
+export const ducksOut = (date: Date, snow = winter(date)) => snow > 0.5;
 
 /** Bermuda Shorts Day (seasonal.ts): the second Friday of April. shortcut: the university sets the real date each year; a fixed
  *  rule until that date is fed in. */
@@ -153,8 +153,8 @@ export const grit = (date: Date) => (date.getMonth() < 6 ? 1 - ramp(109, 150, da
 /** Pumpkins and straw bales by the doors (seasonal.ts): harvest decor from the fall equinox week to the end of October. */
 export const harvest = (date: Date) => (date.getMonth() === 8 && date.getDate() >= 20) || date.getMonth() === 9;
 
-/** Raked leaf piles (seasonal.ts): once a third of the leaves are down, until the snow covers them. */
-export const leafPiles = (date: Date) => date.getMonth() >= 6 && bare(date) > 0.5 && winter(date) <= 0.5;
+/** Raked leaf piles (seasonal.ts): once a third of the leaves are down, until the snow (cover 0..1, as ducksOut) covers them. */
+export const leafPiles = (date: Date, snow = winter(date)) => date.getMonth() >= 6 && bare(date) > 0.5 && snow <= 0.5;
 
 export type Season = "winter" | "spring" | "summer" | "fall";
 /** The season the scene shows: winter while snow lies, spring or fall while the broadleaf trees are bare or turning. */
