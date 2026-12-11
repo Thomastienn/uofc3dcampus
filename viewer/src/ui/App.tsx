@@ -9,7 +9,6 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -169,10 +168,10 @@ function SearchBar({ s, onSettings, onCourse, onNearest, rowRef }: { s: UIState;
       </HStack>
       {!n && (
         // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
-        <HStack gap={1} padding={1} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
+        <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
           {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
-          {!s.route && <Token size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
-          {CHIPS.map(([label, to, Icon]) => <Token key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
+          {!s.route && <Button size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
+          {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
         </HStack>
       )}
       {n && (
