@@ -7,6 +7,7 @@ One row per building, or per door where the list gives a door its own hours (the
 e.g. "PF-2101Y-B only"). Nothing is read into the text here: routes do not use the clock yet, and data/access.json
 holds the one thing they do use (buildings secured all day). The PDF drops the "Th" letter pair: "M- 0530" is Mon-Thu.
 """
+import datetime
 import json
 import urllib.request
 from pathlib import Path
@@ -36,6 +37,6 @@ if __name__ == "__main__":
     doc = pymupdf.open(stream=data, filetype="pdf")
     out = list(rows(doc))
     assert len(out) > 40 and all(r["site"] and r["regular"] for r in out), "the list's layout changed"
-    OUT.write_text(json.dumps({"source": URL, "note": "University of Calgary Campus Security, UofC Building Hours. " + doc[0].get_text().split("\n")[0].strip()
+    OUT.write_text(json.dumps({"source": URL, "fetched": datetime.date.today().isoformat(), "note": "University of Calgary Campus Security, UofC Building Hours. " + doc[0].get_text().split("\n")[0].strip()
                                + ". Rows as printed (typos and dropped letters included).", "rows": out}, indent=1) + "\n")
     print(f"{len(out)} rows, {sum(bool(r['door']) for r in out)} with a door of their own")

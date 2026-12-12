@@ -2,7 +2,7 @@
 // data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
 // (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts.
 // Run: node bake/courses.ts
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { addLoad, refetchDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -39,10 +39,20 @@ mkdirSync(DATA + "subjects", { recursive: true });
 for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSync(`${DATA}subjects/${f}`); // a subject the catalog dropped leaves no stale file
 for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
-// Course data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
+// Data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
 const today = new Date().toISOString().slice(0, 10);
 const due = refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
-const days = Math.floor((Date.now() - Date.parse(catalog.fetchedAt)) / 864e5);
-if (days > 120) console.warn(`WARNING: data/courses.json was fetched ${days} days ago: run python3 scripts/fetch_courses.py`);
+const BUILD_INFO = " && python3 scripts/build_building_info.py"; // joins hours and facilities for the browser
+// shortcut: the limits are guesses; change them once it is known how often each source changes
+for (const [file, limit, run] of [
+  ["courses.json", 120, "fetch_courses.py"],
+  ["dining.json", 30, "fetch_dining.py"],
+  ["hours.json", 90, "fetch_hours.py" + BUILD_INFO],
+  ["facilities.json", 365, "fetch_facilities.py" + BUILD_INFO],
+] as const) {
+  if (!existsSync(DATA + file)) continue; // dining.json is not in git
+  const d: { fetched?: string; fetchedAt?: string } = read(file), days = Math.floor((Date.now() - Date.parse((d.fetched ?? d.fetchedAt)!)) / 864e5);
+  if (days > limit) console.warn(`WARNING: data/${file} was fetched ${days} days ago: run python3 scripts/${run}`);
+}
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);
