@@ -207,7 +207,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
       // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
       walkUI({ s: walk.s, here: stageOf(n), next: nextStage(walk.nodes.map(stageOf), i), walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
     }
-    mini.draw(walk.track, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
+    mini.draw(walk.track, walk.nodes, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
     redraw();
   }
 
