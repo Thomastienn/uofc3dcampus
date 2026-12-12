@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""PROTOTYPE, throwaway (issue #6): real enrolment per section, from the detail pages of the public guest class search.
+"""Students enrolled in each section, from the detail pages of the public guest class search (docs/research/class-schedule.md).
 
-Usage: python3 prototypes/class-pulse/fetch.py TERM [--before 2027-01-25] [SUBJECT ...]   (default: every subject with a main campus section)
+Usage: python3 scripts/fetch_enrolment.py TERM [--before 2027-01-25] [SUBJECT ...]   (default: every subject with a main campus section)
   -> local/peoplesoft/enrolment/<TERM>/<SUBJECT>.json (every field, kept out of git), one per finished subject: run again to resume
-  -> prototypes/class-pulse/enrolment-<TERM>.json (what the panel reads), rewritten after each subject
+  -> data/enrolment/<TERM>.json (what the How busy? panel reads), rewritten after each subject
+Run scripts/fetch_sections.py for the term first: it lists the sections. After: node viewer/bake/courses.ts and python3 scripts/build_sources.py.
 --before reads again the subjects last read before that UTC day, for fresh numbers.
 Main campus sections only, two requests a section, 5 subjects at a time (fewer when the site errors or slows): about an hour for a term.
 Exits 1 when a subject failed or came back with fewer sections than data/sections lists.
@@ -12,11 +13,10 @@ import argparse, collections, datetime, errno, html, http.client, json, os, re, 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import fetch_sections as F
 
-D = "SSR_CLS_DTL_WRK_"
+OUT = F.OUT.parent / "enrolment"
+D ="SSR_CLS_DTL_WRK_"
 MAIN = "Main UofC Campus"
 RAW = F.RAW / "enrolment"
 # what the panel needs of a section
@@ -213,9 +213,12 @@ def merge(term, want, listed):
     read, subjects = {x["classNbr"] for d in done for x in d["sections"]}, {d["subject"] for d in done}
     gone = [" ".join(s[k] for k in ("subject", "number", "component", "section")) for s in listed
             if s["location"] == MAIN and s["subject"] in subjects and s["classNbr"] not in read]
-    (HERE / f"enrolment-{term}.json").write_text(json.dumps({
-        "term": term, "from": min(d["fetchedAt"] for d in done), "to": max(d["fetchedAt"] for d in done),
-        "source": "University of Calgary Class Schedule (public class search)", "url": F.PUBLIC,
+    name = json.loads((F.OUT / f"{term}.json").read_text())["termName"]
+    OUT.mkdir(exist_ok=True)
+    (OUT / f"{term}.json").write_text(json.dumps({
+        "formatVersion": 1, "term": term, "from": min(d["fetchedAt"] for d in done), "to": max(d["fetchedAt"] for d in done),
+        "credits": [{"what": f"Students enrolled in each main campus section, {name}",
+                     "source": "University of Calgary Class Schedule (public class search)", "url": F.PUBLIC}],
         "subjects": len(done), "subjectsOf": len(want), "gone": gone, "sections": [slim(x) for d in done for x in d["sections"]]},
         ensure_ascii=False) + "\n")
 

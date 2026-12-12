@@ -28,8 +28,8 @@ def test_place_codes_map_to_our_ids_and_unknown_ones_to_nothing():
 
 
 def test_a_page_gives_each_of_its_ids_the_same_facts_as_printed():
-    out, unmapped = bi.build({"pages": [PAGE], "credits": []}, {"source": "u", "note": "x. Updated April 2026. y", "rows": []}, IDS)
-    assert not unmapped and out["hoursUpdated"] == "Updated April 2026"
+    out, unmapped = bi.build({"fetched": "2026-12-10", "pages": [PAGE], "credits": []}, {"source": "u", "fetched": "2026-12-11", "note": "x. Updated April 2026. y", "rows": []}, IDS)
+    assert not unmapped and out["hoursUpdated"] == "Updated April 2026" and out["fetched"] == "2026-12-10" and out["hoursFetched"] == "2026-12-11"
     assert out["buildings"]["CHC"] == out["buildings"]["CHD"] == {
         "address": "2500 University Drive NW", "number": "9", "inside": ["School of Languages"], "url": "https://example.org/craigie",
         "completion": {"label": "Completion Date", "dates": ["Blocks C, D, E: September 1965"]},
@@ -38,16 +38,16 @@ def test_a_page_gives_each_of_its_ids_the_same_facts_as_printed():
 
 
 def test_a_page_matched_by_name_is_flagged_as_a_guess():
-    out, _ = bi.build({"pages": [{"b": ["DTC"], "matchedBy": "name", "url": "u", "name": "Downtown Campus"}], "credits": []},
-                      {"source": "u", "note": "", "rows": []}, IDS)
+    out, _ = bi.build({"fetched": "2026-12-10", "pages": [{"b": ["DTC"], "matchedBy": "name", "url": "u", "name": "Downtown Campus"}], "credits": []},
+                      {"source": "u", "fetched": "2026-12-11", "note": "", "rows": []}, IDS)
     assert out["buildings"]["DTC"] == {"url": "u", "guessed": True} and out["hoursUpdated"] is None
 
 
 def test_hours_rows_join_their_buildings_and_unmapped_rows_are_returned():
     rows = [{**ROW, "place": "CH - Craigie Hall Blocks C-G"}, {**ROW, "place": "IH - International House", "door": "North"}]
-    out, unmapped = bi.build({"pages": [PAGE], "credits": [{"what": "w", "source": "University of Calgary Facilities, building pages", "url": "f"},
+    out, unmapped = bi.build({"fetched": "2026-12-10", "pages": [PAGE], "credits": [{"what": "w", "source": "University of Calgary Facilities, building pages", "url": "f"},
                                                            {"what": "o", "source": "ArcGIS", "url": "a"}]},
-                             {"source": "pdf", "note": "", "rows": rows}, IDS)
+                             {"source": "pdf", "fetched": "2026-12-11", "note": "", "rows": rows}, IDS)
     assert [r["place"] for r in unmapped] == ["IH - International House"]
     assert out["buildings"]["CHG"] == {"hours": [{"place": "CH - Craigie Hall Blocks C-G", "door": None, "regular": "M-F 0600-2200",
                                                   "weekend": "Sat/Sun Secured", "Easter Weekend Hours": "Regualr Hours"}]}

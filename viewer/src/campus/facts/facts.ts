@@ -2,8 +2,8 @@
 // what is inside, construction facts and the Facilities page, and Campus Security's hours rows. All as printed.
 import type { Credit } from "../../map/places/amenities.ts";
 import { ui } from "../../ui/store.ts";
-import type { HoursRow } from "./hours.ts";
-import type { Dining } from "./dining.ts";
+import type { HoursRow } from "./hours/hours.ts";
+import type { Dining } from "./hours/dining.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {
@@ -11,15 +11,14 @@ export interface BuildingFacts {
   completion?: { label: string; dates: string[] }; architect?: string[]; contractor?: string[];
   hours?: HoursRow[];
 }
-/** hoursUpdated: the hours list's own date line, "Updated April 2026". */
-export interface Facts { formatVersion: 1; credits: Credit[]; hoursUpdated: string | null; buildings: Record<string, BuildingFacts | undefined> }
+/** fetched: the day the Facilities pages were read; hoursUpdated: the hours list's own date line, "Updated April 2026"; hoursFetched: the day that list was read. */
+export interface Facts { formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; hoursFetched: string; buildings: Record<string, BuildingFacts | undefined> }
 
 /** Optional: without it a building's panel has its name and floors only, and search finds no building by a unit inside. */
 export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) => void, addCredits: (c: Credit[]) => void) =>
   fetch("/building_info.json").then((r) => r.json()).then((facts: Facts) => {
     ui.set({ facts });
     setInside(Object.fromEntries(Object.entries(facts.buildings).map(([b, f]) => [b, f?.inside])));
-    // the hours list's date belongs with its credit in Settings, not in every building's panel
     addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
   }).catch((e) => console.warn("no building_info.json", e));
 

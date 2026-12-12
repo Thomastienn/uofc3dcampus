@@ -38,6 +38,7 @@ General map apps stop at the building door and show what a business tells them. 
 - Scope: the University of Calgary main campus is the focus. Other UCalgary campuses (Foothills, Spy Hill, Downtown, Rothney Observatory) are covered where it is cheap: their floor plans load, and places and scenery are added only where a source has them.
 - Room search across all loaded buildings; building pick by tapping its tag; floor pick per building.
 - Routing between two rooms over a navigation graph; route playback with map, follow and walk (first-person) views and a minimap.
+- Map modes, picked on the map: every building and the ground around it coloured by whether it is open, its study spots, food, classroom seats, faculty, year or height; the parking lots by who can park there; or the ground by its elevation.
 - Layer toggles (ground, walls, shells, labels, exteriors, textures), floor spacing, map key, drone view, dev graph overlay.
 - Phones are GPU-limited: overlay and texture sizes are already reduced on coarse pointers.
 - GPS "you are here" after a tap on Locate me, with walk-in floor tracking: the floor of the entrance the user walks in by, then elevator rides and stair walking from the motion sensors (stairs leave the floor as a guess). Indoors the dot is dead-reckoned from that entrance: steps move it along the corridors of the navigation graph, since indoor fixes are 15 to 40 m off. A user who opens the page already inside has no floor until they tap "I'm here" on the room they stand at. Route-from-my-location is planned, not built.
@@ -50,8 +51,8 @@ General map apps stop at the building door and show what a business tells them. 
 Sourcing rules, which every feature is held to (terms in `GLOSSARY.md`):
 
 - Public sources only. Nothing that needs a login.
-- Places, not people. No instructor names, no tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
-- Every fact has a source and a date, and a guess is marked as a guess. Not every card shows this yet; new work must.
+- Places, not people. The one exception: a course card names who teaches each section, as the public class search does, with a link to search Rate My Professors; no ratings are copied in. No tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
+- Every fact has a source and a date, and a guess is marked as a guess, and what a source does not say is marked unknown. Each card lists them under Sources.
 - Be polite to sources: cache, keep the request rate low, credit them.
 
 ## Evidence on Hand
@@ -61,7 +62,7 @@ Real data only: campus buildings, floor plans, rooms and graphs under `data/`. N
 ## Product Principles
 
 1. The map is the surface everything is read on; controls float over it and get out of its way.
-2. Search and directions are always one tap away; everything else waits in settings.
+2. Search, directions and map modes are always one tap away; everything else waits in settings.
 3. Phone first, then desktop, then dev tools.
 4. Never invent places, routes or facts; say plainly when data is missing.
 

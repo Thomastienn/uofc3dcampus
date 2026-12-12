@@ -10,8 +10,8 @@ import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { buildingOf, hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
-import { closedOnWay, stateAt, warnings } from "../campus/facts/closed";
-import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, type Place, type Prefs } from "./nav";
+import { closedOnWay, stateAt, warnings } from "../campus/facts/hours/closed";
+import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, stillThrough, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { liveWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, minutes, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
@@ -125,7 +125,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   }
   ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
   let routeToken = 0;
-  /** The route's leave time (routeClock) and the buildings it goes round as closed when it gets there (campus/facts/closed.ts). */
+  /** The route's leave time (routeClock) and the buildings it goes round as closed when it gets there (campus/facts/hours/closed.ts). */
   let leave = new Date(), shut = new Set<string>();
   /** Of `shut`, those the way with nothing closed goes into: what the route really goes round (shut holds every building closed then). */
   let round = new Set<string>();
@@ -182,7 +182,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     offered = offer;
     const names = stops.map(spotName);
     if (!names.every((n) => avoidTo.has(n))) avoid.clear(); // a stop passed keeps what is avoided; a new one starts over
-    avoidTo = new Set(names);
+    avoidTo = new Set([...names, ...(loop ? [spotName(fromRef)] : [])]); // a round trip's start is a stop once the walk goes on from its middle (resume)
     dropRoute();
     const pts = [fromRef, ...stops].map(navPlace);
     const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: stops[stops.length - 1], stops, listed, loop } });
@@ -265,7 +265,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
-    ui.set({ route: { ...r, busy: false, msg: "", meters, seconds, outside, stairs, locked, alts,
+    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
@@ -407,8 +407,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const raw = ways[chosen]?.o.nodes ?? [], at = raw.flatMap((n, k) => (ids.has(n.id) ? [k] : []));
       for (let k = at[0] ?? 0; k <= (at[at.length - 1] ?? -1); k++) avoid.add(raw[k].id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
-      if (w.s < 1) routeTo(r.from, r.stops, false, r.listed, r.loop);
-      else resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
+      if (w.s < 1) return routeTo(r.from, r.stops, false, r.listed, r.loop);
+      return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
     /** `from` by the walk from each to `to` on the user's Prefs, nearest first (nav.ts nearest); [] for a room not loaded. */
     walksTo: <T extends Spot>(from: T[], to: Spot | Building) => walks(from, to, false),

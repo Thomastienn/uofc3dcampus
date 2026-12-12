@@ -4,21 +4,33 @@ import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { Sources } from "../campus/facts/Sources";
+import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
-import { day, loadCourses, loadSubject, openTerms, times, type CourseIndex, type CourseRef, type Section, type SubjectFile } from "./courses";
+import { day, instructors, loadCourses, loadSubject, openTerms, rateUrl, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
 const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
+
+/** The calendar, and the class search for the term shown. */
+function sourcesOf(ix: CourseIndex, term: Term | undefined): FactSource[] {
+  const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
+  return [
+    ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
+    ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+  ];
+}
 
 export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
@@ -70,11 +82,12 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   )}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
                   <Sections sections={file!.sections[number]![term.id]!} />
-                  <Text type="supporting">{`Times and seats as of ${day(term.fetched)}; they change through the term. The university does not publish class rooms.`}</Text>
+                  <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish class rooms.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
                 </>
               )}
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
+            {ix && <Sources list={sourcesOf(ix, term)} />}
           </>
         )}
     </VStack>
@@ -86,9 +99,10 @@ function Sections({ sections }: { sections: Section[] }) {
   return [...new Set(sections.map((s) => s.component))].map((k) => (
     <List key={k} density="compact" edge="flush" header={<Text type="label" color="secondary">{KINDS[k] ?? k}</Text>}>
       {sections.filter((s) => s.component === k).map((s) => {
-        const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const];
+        const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const], who = instructors(s);
         return (
           <ListItem key={s.section} label={<Text hasTabularNumbers>{times(s)}</Text>}
+            description={who.length ? who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>) : undefined}
             startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
             endContent={word && <HStack gap={1} vAlign="center"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>} />
         );

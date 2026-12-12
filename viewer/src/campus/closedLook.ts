@@ -1,28 +1,19 @@
-// How open and closed buildings look on the map, at routeClock() (ui/store.ts): a closed tint on the buildings a route goes
-// round or can't get into, the "Open now" layer's open or closed tint on every building with known hours, and a steel
-// shutter down over each entrance of a closed building (none when its hours are not known).
+// How closed buildings look on the map, at routeClock() (ui/store.ts): a closed tint on the buildings a route goes round or
+// can't get into, and a steel shutter down over each entrance of a closed building (none when its hours are not known).
+// The "Open now" map mode colours every building (campus/modes/).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../stage";
-import { stateAt, type OpenState } from "./facts/closed.ts";
+import { stateAt, type OpenState } from "./facts/hours/closed.ts";
 import { hoursOf, routeClock, ui, type UIState } from "../ui/store.ts";
 
-export type Look = "open" | "closed";
-/** Tints multiplied into a building's colours. Closed is darker as well as red, so it reads without telling red from green. */
-export const TINT: Record<Look, THREE.Color> = { open: new THREE.Color(0.62, 1, 0.74), closed: new THREE.Color(0.85, 0.3, 0.28) };
+/** Multiplied into a closed building's colours: darker as well as red, so it reads without telling red from green. */
+const TINT = new THREE.Color(0.85, 0.3, 0.28);
 
-/** Each building's look: with the layer on, every building open or closed by `state` (unknown: none); always, the ones the
- *  route goes round (`shut`) or gets to when closed (its "closed" warnings, the destination's too). */
-export function looks(codes: Iterable<string>, state: (b: string) => OpenState["state"], route: UIState["route"], layer: boolean) {
-  const out = new Map<string, Look>();
-  if (layer)
-    for (const b of codes) {
-      const s = state(b);
-      if (s !== "unknown") out.set(b, s);
-    }
-  for (const b of [...(route?.shut ?? []), ...(route?.warnings ?? []).filter((w) => w.kind === "closed").map((w) => w.b)]) out.set(b, "closed");
-  return out;
-}
+/** The buildings tinted closed: the ones the route goes round (`shut`) or gets to when closed (its "closed" warnings, the
+ *  destination's too). */
+export const closedOn = (route: UIState["route"]) =>
+  new Set([...(route?.shut ?? []), ...(route?.warnings ?? []).filter((w) => w.kind === "closed").map((w) => w.b)]);
 
 /** An entrance from entrances.json (viewer/bake/bake.ts): world x, z, rot (+z out of the building), width, its floor's y. */
 export type Entrance = [x: number, z: number, rot: number, w: number, y: number];
@@ -67,15 +58,14 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
   function update() {
     const s = ui.get(), at = routeClock(), states = new Map<string, OpenState["state"]>();
     const state = (b: string) => states.get(b) ?? (states.set(b, stateAt(hoursOf(b), at).state), states.get(b)!);
-    const k = [Math.floor(at.getTime() / 60_000), s.layers.hours, !!s.facts, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
+    const k = [Math.floor(at.getTime() / 60_000), !!s.facts, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
     if (k === key) return;
     key = k;
     let changed = false;
-    const want = looks(Object.keys(s.facts?.buildings ?? {}), state, s.route, s.layers.hours);
-    for (const b of new Set([...tinted, ...want.keys()])) {
-      const l = want.get(b);
-      changed = tint(b, l ? TINT[l] : null) || changed;
-      if (l) tinted.add(b);
+    const want = closedOn(s.route);
+    for (const b of new Set([...tinted, ...want])) {
+      changed = tint(b, want.has(b) ? TINT : null) || changed;
+      if (want.has(b)) tinted.add(b);
       else tinted.delete(b);
     }
     if (mesh) {

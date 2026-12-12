@@ -9,14 +9,15 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { campusClock } from "../../campus/facts/hours";
+import { campusClock } from "../../campus/facts/hours/hours";
 import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
-interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
+export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
 
 let loading: Promise<Seen | null> | undefined;
-const loadSeen = () => (loading ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
+/** The file, fetched once; null without it. */
+export const loadSeen = () => (loading ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
 /** Metres of ground shown around the outline. */
 const PAD = 3;
 
@@ -96,7 +97,7 @@ export function LotSeen({ lot, terms }: { lot: Lot; terms: Term[] }) {
           <Text weight="semibold">{`${f.say} at midday`}</Text>
           <Full label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, 2026"} share={f.share} />
           {seen && <Drawing lot={lot} seen={seen} />}
-          <Text type="supporting">{likely != null ? `A guess from ${Object.keys(lot.photos ?? {}).length} years of aerial photos. Not live. Drawing: September 2026.` : "Aerial photo, September 2026. Not live."}</Text>
+          <Text type="supporting">{likely != null ? "A guess, not live. Drawing: September 2026." : "Aerial photo, September 2026. Not live."}</Text>
         </VStack>
       </StackItem>
     </HStack>

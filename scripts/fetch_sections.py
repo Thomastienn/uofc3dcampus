@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """UCalgary class sections per term, from the public guest class search ("Class Schedule" on
 ucalgary.ca, PeopleSoft) -> local/peoplesoft/sections-<term>.json (every field, kept out of git)
-and data/sections/<term>.json (no instructor names, decision 4; credited).
+and data/sections/<term>.json (the same sections, credited).
 
 The guest view has a Room column but leaves it empty, so these files say when each section meets,
 not where. See docs/research/class-schedule.md.
@@ -179,13 +179,12 @@ def main():
         meta = {"fetchedAt": fetched, "term": term, "termName": terms[term]}
         (RAW / f"sections-{term}.json").write_text(json.dumps(
             {**meta, "source": PUBLIC, "splitSubjects": split, "sections": rows}, indent=1))
-        slim = [{k: v for k, v in r.items() if k != "instructors"} for r in rows]
         (OUT / f"{term}.json").write_text(json.dumps({
             "formatVersion": 1, **meta,
-            "credits": [{"what": f"Class sections, {terms[term]} (days, times, dates; no rooms)",
+            "credits": [{"what": f"Class sections, {terms[term]} (days, times, dates, instructors; no rooms)",
                          "source": "University of Calgary Class Schedule (public class search)", "url": PUBLIC}],
-            "note": "The public class search hides rooms, so meetings carry no room. Instructor names are left out.",
-            "sections": slim}, indent=1, ensure_ascii=False) + "\n")
+            "note": "The public class search hides rooms, so meetings carry no room.",
+            "sections": rows}, indent=1, ensure_ascii=False) + "\n")
         print(f"{term} {terms[term]}: {len(rows)} sections, split {split}")
 
 

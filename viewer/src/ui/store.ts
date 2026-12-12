@@ -3,6 +3,7 @@
 
 import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
+import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
@@ -11,15 +12,15 @@ import type { RouteOption } from "../route/options.ts";
 import type { Stage } from "../route/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
-import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/closed.ts";
-import { outletAt, PLACES, type Dining } from "../campus/facts/dining.ts";
+import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
+import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "hours";
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -31,6 +32,8 @@ export interface RoomRef {
   room: string;
   /** Shown before building and floor, e.g. "All-gender washroom". */
   note?: string;
+  /** A washroom's credit, the `what` of one of UIState.credits; none when no source names the washroom. */
+  credit?: string;
   /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx). */
   eid?: number;
 }
@@ -47,8 +50,10 @@ export interface PoiRef {
   floorId?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
-  /** data/places.json id, for a place from it (its food outlet hours, campus/facts/dining.ts PLACES). */
+  /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */
   placeId?: string;
+  /** Where it was read from: the `what` of one of UIState.credits. */
+  credit?: string;
 }
 
 /** What search finds and what the pin, Directions and routes take. */
@@ -87,10 +92,11 @@ export interface UIState {
   shown: { q: string; spots: Spot[] } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
-  /** By the hours (campus/facts/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
-   *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last. */
+  /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
+   *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
+   *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[];
-    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[] } | null;
+    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */
@@ -111,6 +117,8 @@ export interface UIState {
   topDown: boolean;
   /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
   headingUp: boolean;
+  /** What the map is coloured by (campus/modes/); "none": the normal map. */
+  mapMode: MapMode;
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
@@ -142,7 +150,7 @@ export interface UIState {
   credits: Credit[];
   /** Building facts and hours (campus/facts/facts.ts); null until loaded, or when the file is missing. */
   facts: Facts | null;
-  /** Food outlet hours from the dining operator (campus/facts/dining.ts); null until loaded, or when the file is missing. */
+  /** Food outlet hours from the dining operator (campus/facts/hours/dining.ts); null until loaded, or when the file is missing. */
   dining: Dining | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
@@ -204,6 +212,7 @@ export interface Actions {
   setDrone(on: boolean): void;
   /** 2D (straight down) or 3D (tilted) map. */
   setTopDown(on: boolean): void;
+  setMapMode(m: MapMode): void;
   /** Compass: back to north up, or from north up turn the map with the phone. */
   compass(): void;
   /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
@@ -252,7 +261,8 @@ let state: UIState = {
   drone: false,
   topDown: false,
   headingUp: false,
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, hours: false },
+  mapMode: "none",
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
@@ -290,15 +300,19 @@ export const ui = {
 };
 /** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
-/** A building's hours rows (campus/facts/closed.ts stateAt takes them); undefined until facts load or when it has none. */
+/** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
+/** A spot's food outlet (data/dining.json), if it is one. */
+export function outletOf(s: Spot) {
+  const id = "kind" in s ? s.placeId : undefined;
+  return id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+}
 /** A spot's hours at `at`: its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is
  *  in it already: leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"). */
 export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null; building?: boolean } {
-  const id = "kind" in s ? s.placeId : undefined;
-  const o = id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+  const o = outletOf(s);
   const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
   if (own && own.state !== "unknown") return own;
   const b = buildingOf(s);

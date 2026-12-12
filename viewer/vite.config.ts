@@ -3,13 +3,26 @@ import react from "@vitejs/plugin-react";
 import { Readable } from "node:stream";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
+import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
+
+// /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
+const kept = new Map<string, string>();
+let filled = { at: -Infinity, done: Promise.resolve() };
+const events = async () => {
+  if (Date.now() - filled.at > 3600e3) filled = { at: Date.now(), done: (async () => {
+    // one after another: each read writes the whole store
+    for (const f of FEEDS) await refresh({ get: async (k) => kept.get(k) ?? null, put: async (k, v) => void kept.set(k, v) }, f).catch((e) => console.warn(`events: ${e}`));
+  })() };
+  await filled.done;
+  return serveEvents({ get: async (k) => kept.get(k) ?? null, put: async () => {} });
+};
 
 // /api/* runs the deployed Worker's own handler (src/booking/worker.ts), under dev and preview alike
 const api: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
   const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream);
-  const out = await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
+  const out = req.url.split("?")[0] === "/api/events" ? await events() : await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

@@ -4,7 +4,7 @@ import { ListItem } from "@astryxdesign/core/List";
 import { BookOpen, Gauge, GraduationCap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "@astryxdesign/core/Text";
-import { campusClock } from "../campus/facts/hours";
+import { campusClock } from "../campus/facts/hours/hours";
 import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };

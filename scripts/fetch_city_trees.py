@@ -14,6 +14,7 @@ City of Calgary Open Data Terms of Use". City-owned trees only (street edges, pa
 import json
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -125,7 +126,7 @@ def main():
     fields = list(city[0])
     doc = {"formatVersion": 1,
            "source": f"City of Calgary, Public Trees ({LAYER}; open data {PAGE})",
-           "licence": licence,
+           "licence": licence, "fetched": date.today().isoformat(),
            "credits": [{"what": "Tree species", "source": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
                         "url": PAGE}],
            "note": "trees: one row per record in box (west, south, east, north), values in the order of fields; every "

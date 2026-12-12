@@ -11,6 +11,7 @@ Read-only: layer metadata and /query only, never an edit. x, z and path are worl
   (RESTRICTED) goes to data/ref/map_layers_restricted.json instead: gitignored, reference only, never committed.
 - codes: the layer's coded-value domains, field -> code -> name; attrs keep the raw codes.
 - A multi-part line or polygon gives one feature per part, all with the same attrs.
+- fetched is the day the layers were read.
 """
 
 import html
@@ -19,6 +20,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from shapely.geometry import Polygon
@@ -141,7 +143,7 @@ def main():
     shapes = footprints(json.loads((DATA / "campus.json").read_text())["buildings"])
     way, = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;")
     grounds = Polygon([(p["lon"], p["lat"]) for p in way["geometry"]])
-    docs = {False: {"formatVersion": 1, "credits": [], "layers": {}}, True: {"formatVersion": 1, "credits": [], "layers": {}}}
+    docs = {restricted: {"formatVersion": 1, "fetched": date.today().isoformat(), "credits": [], "layers": {}} for restricted in (False, True)}
     for key, (root, service, layer, what) in LAYERS.items():
         url = root.format(service, layer)
         try:

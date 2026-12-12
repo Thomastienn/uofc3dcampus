@@ -17,6 +17,7 @@ import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
 import { materialKey, modelPosition } from "./model";
+import { zoned } from "./modes/zoneShader";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
@@ -241,6 +242,7 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       });
     }
     for (const [mat, bySig] of groups) {
+      zoned(mat);
       for (const list of bySig.values()) {
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {
@@ -327,6 +329,19 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       e.tint = c ?? undefined;
       for (const [b, id] of e.slots ?? []) b.setColorAt(id, c ?? WHITE);
       return true;
+    },
+    /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners. */
+    triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) {
+      const m = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3());
+      for (const [code, e] of all)
+        for (const [b, id] of e.slots ?? []) {
+          const { start, count } = b.getGeometryRangeAt(b.getGeometryIdAt(id))!, { index, attributes } = b.geometry;
+          b.getMatrixAt(id, m);
+          for (let i = start; i < start + count; i += 3) {
+            v.forEach((p, k) => p.fromBufferAttribute(attributes.position, index!.getX(i + k)).applyMatrix4(m));
+            f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z);
+          }
+        }
     },
     textures(on: boolean) {
       for (const e of all.values()) if (e.root) setTextures(e.root, on);

@@ -1,4 +1,4 @@
-/* PROTOTYPE, throwaway (issue #6): styles for PulsePrototype.tsx */
+/* the day chart of PulsePanel.tsx; its own file, as style.css is near its size limit */
 .pulse-chart {
   container-type: inline-size;
   position: relative;

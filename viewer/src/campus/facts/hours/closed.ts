@@ -1,8 +1,8 @@
 // Whether a building is open at a time, from its Campus Security hours rows (hours.ts), and what that means for a route:
 // which buildings it must go round (closed when it gets there) and what to warn about. Leaving a closed building is free,
 // so only the time a route goes in matters. Pure (no DOM, no store).
-import type { Entry } from "../../route/nav.ts";
-import { PACES, type Pace } from "../../route/prefs.ts";
+import type { Entry } from "../../../route/nav.ts";
+import { PACES, type Pace } from "../../../route/prefs.ts";
 import { campusClock, campusIso, week, type HoursRow } from "./hours.ts";
 
 /** Open, closed (secured, or outside its hours), or unknown (no rows, or a row not read or silent about that day: never
@@ -78,8 +78,12 @@ function when(t: Date, day: Date) {
   return iso.slice(0, 10) === campusIso(day).slice(0, 10) ? iso.slice(11) : `${wd} ${iso.slice(11)}`;
 }
 
+/** Closed buildings a Unicard still opens at night, as their own pages say: TFDL (libanswers.ucalgary.ca/faq/211795). */
+const UNICARD = new Set(["TFDL"]);
+
 /** One warning in words, short enough for one line of the route panel. */
 export function warningSay(w: HoursWarning): string {
+  if (w.kind === "closed" && UNICARD.has(w.b)) return `${w.b} closed when you get there (${when(w.at, w.at)}), Unicard needed${w.change ? ` until ${when(w.change, w.at)}` : ""}`;
   if (w.kind === "closed") return `${w.b} closed when you get there (${when(w.at, w.at)})${w.change ? `, opens ${when(w.change, w.at)}` : ""}`;
   if (w.kind === "hurry") return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}: in time only at a fast pace`;
   return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}, you get there ${when(w.at, w.at)}`;

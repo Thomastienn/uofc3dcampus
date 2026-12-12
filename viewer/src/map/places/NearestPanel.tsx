@@ -17,8 +17,8 @@ import { minutes, presetOf, PRESETS } from "../../route/prefs";
 import type { NearKind } from "../../search";
 import { Header, size, touch } from "../../ui/Header";
 import { actions, buildingOf, isSpot, openAt, routeClock, spotName, type Building, type Spot, type UIState } from "../../ui/store";
-import { eta } from "../../campus/facts/closed";
-import { openSay } from "../../campus/facts/dining";
+import { eta } from "../../campus/facts/hours/closed";
+import { openSay } from "../../campus/facts/hours/dining";
 import { SpotItem, spotKey } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */

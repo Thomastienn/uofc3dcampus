@@ -1,0 +1,1224 @@
+{
+ "formatVersion": 1,
+ "sources": [
+  {
+   "name": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Parking_Points/FeatureServer/0",
+   "gives": [
+    "Parking lot and parkade points"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Transit_Points/FeatureServer/0",
+   "gives": [
+    "Transit points"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Indigenous_POI/FeatureServer/0",
+   "gives": [
+    "Indigenous points of interest"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Routes/FeatureServer/0",
+   "gives": [
+    "Walking and running routes"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Construction_Area/FeatureServer/0",
+   "gives": [
+    "Construction areas"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS). This data was created by Hawjin Falahatkar.",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/entrance/FeatureServer/1",
+   "gives": [
+    "Automatic doors"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS). The original dataset was acquired from the University of Calgary SANDS library, initially created by The City of Calgary. However, for the purposes of this study, the dataset underwent manipulation to align with the specific objectives of the research.",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/bench/FeatureServer/0",
+   "gives": [
+    "Benches"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS). The original LRT and Bus Sations dataset was acquired from the University of Calgary SANDS library, initially created by The City of Calgary. However, for the purposes of this study, the dataset underwent manipulation to align with the specific objectives of the research. Bicycle and scooter stations were added manually.",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6",
+   "gives": [
+    "LRT, bus, bicycle and scooter stations",
+    "Bike racks"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS). The original dataset was acquired from the City of Calgary, DAS dataset. However, for the purposes of this study, the dataset underwent manipulation and revsion to align with the specific objectives of the research. For instance, the pathways' width was added manually.",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Sidewalk_Width/FeatureServer/73",
+   "gives": [
+    "Sidewalk and pathway widths"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS)",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Infant_Feeding_Space/FeatureServer/0",
+   "gives": [
+    "Infant-feeding space"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All (ArcGIS)",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Child_Care_Centre/FeatureServer/0",
+   "gives": [
+    "Child care centre"
+   ],
+   "script": "scripts/fetch_map_layers.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",
+   "url": "https://su.ucalgary.ca/wp-content/uploads/2025/11/2025-2026-Gender-Inclusive-Washroom-Guide.pdf",
+   "gives": [
+    "All-gender washrooms"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": null,
+   "fetched": null
+  },
+  {
+   "name": "University of Calgary: Engineering floor maps (ArcGIS)",
+   "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder",
+   "gives": [
+    "Men's and women's washrooms, Engineering"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Map For All: Washrooms layer",
+   "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e",
+   "gives": [
+    "Men's and women's washrooms, Map For All"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Men's and women's washrooms, OpenStreetMap"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "University of Calgary Sustainability: Interactive Campus Map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI",
+   "gives": [
+    "Bottle refill stations"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Drinking water"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary News: Food Insecurity and Campus Resources",
+   "url": "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources",
+   "gives": [
+    "Microwaves"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": null,
+   "fetched": null
+  },
+  {
+   "name": "University of Calgary Interactive Map (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
+   "gives": [
+    "Campus map points"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "OpenStreetMap points"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Food Services",
+   "url": "https://www.ucalgary.ca/ancillary/food-services",
+   "gives": [
+    "Food outlets"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "Students' Union, UCalgary",
+   "url": "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/",
+   "gives": [
+    "MacEwan Student Centre tenants"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "PizzaForno location page",
+   "url": "https://pizzaforno.com/locations/pizzaforno-calgary-ab-university-of-calgary",
+   "gives": [
+    "Pizza Forno position"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Active Living: UCalgary students",
+   "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students",
+   "gives": [
+    "Recreation facility rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Active Living: Client Services",
+   "url": "https://active-living.ucalgary.ca/facilities/client-services",
+   "gives": [
+    "Active Living Client Services"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Outdoor Centre",
+   "url": "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall",
+   "gives": [
+    "Climbing wall"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Active Living and Kinesiology floor maps (main and lower floor)",
+   "url": "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf",
+   "gives": [
+    "Recreation floor maps"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Welcome Centre: resources",
+   "url": "https://www.ucalgary.ca/student-services/welcome-centre/resources",
+   "gives": [
+    "Student service rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Interactive Map: Study Spaces layer",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
+   "gives": [
+    "Study spots: seats and type"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "UCalgary Libraries: Hours",
+   "url": "https://library.ucalgary.ca/hours/",
+   "gives": [
+    "Library service desk floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary News: The ABCs of UCalgary",
+   "url": "https://news.ucalgary.ca/news/abcs-ucalgary",
+   "gives": [
+    "Dining Centre floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "Good Earth Coffeehouse location page",
+   "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/",
+   "gives": [
+    "Good Earth in Kinesiology"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "Google Maps",
+   "url": "https://www.google.com/maps",
+   "gives": [
+    "Google Maps place pins"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-03"
+  },
+  {
+   "name": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/law",
+   "gives": [
+    "Bennett Jones Law Library"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/business",
+   "gives": [
+    "Business Library"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/doucette",
+   "gives": [
+    "Doucette Library"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/gallagher",
+   "gives": [
+    "Gallagher Library"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Student Success Centre",
+   "url": "https://www.ucalgary.ca/student-services/student-success/contact-us",
+   "gives": [
+    "Student Success Centre"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Office of the Registrar",
+   "url": "https://www.ucalgary.ca/registrar/contact-us",
+   "gives": [
+    "Enrolment Services"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Student Wellness Services",
+   "url": "https://www.ucalgary.ca/wellness-services",
+   "gives": [
+    "Health and Wellness Clinic"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Student Accessibility Services",
+   "url": "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations",
+   "gives": [
+    "Student Accessibility Services"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary International Student Services",
+   "url": "https://www.ucalgary.ca/student-services/iss/contact-us",
+   "gives": [
+    "International Student Services"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Centre for Career and Personal Development",
+   "url": "https://www.ucalgary.ca/career-personal-development/contact-us",
+   "gives": [
+    "Career and personal development"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Unicard",
+   "url": "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card",
+   "gives": [
+    "Campus Security and Unicard"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Campus Food Hub",
+   "url": "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub",
+   "gives": [
+    "Campus Food Hub"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Libraries",
+   "url": "https://library.ucalgary.ca/hsl/",
+   "gives": [
+    "Health Sciences Library"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Active Living: Foothills Campus Fitness Centres",
+   "url": "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres",
+   "gives": [
+    "Foothills fitness centres"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Cumming School of Medicine",
+   "url": "https://cumming.ucalgary.ca/student-advocacy-wellness-hub",
+   "gives": [
+    "Student Affairs and Wellness Hub"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Cumming School of Medicine",
+   "url": "https://cumming.ucalgary.ca/community-pantry",
+   "gives": [
+    "Foothills community pantry"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Cumming School of Medicine: Foothills washroom map, 2024",
+   "url": "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf",
+   "gives": [
+    "Health Sciences Centre ground floor map"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Downtown Campus: About",
+   "url": "https://www.ucalgary.ca/downtown-campus/about",
+   "gives": [
+    "Downtown Campus cafe"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Downtown Campus: Student resources",
+   "url": "https://www.ucalgary.ca/downtown-campus/student-resources",
+   "gives": [
+    "Downtown Campus student spaces and desks"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-02"
+  },
+  {
+   "name": "UCalgary Campus Print Shop: \"EDT 003\", basement",
+   "url": "https://www.ucalgary.ca/printshop",
+   "gives": [
+    "Campus Print Shop room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-03"
+  },
+  {
+   "name": "UCalgary Olympic Oval: Skate Shop",
+   "url": "https://oval.ucalgary.ca/skate-shop",
+   "gives": [
+    "Olympic Oval Skate Shop"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-03"
+  },
+  {
+   "name": "UCalgary Office of Institutional Commitments: \"MT 116\"",
+   "url": "https://www.ucalgary.ca/commitments",
+   "gives": [
+    "Office of Institutional Commitments room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-03"
+  },
+  {
+   "name": "University of Calgary Facilities, building pages",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings",
+   "gives": [
+    "Building addresses, numbers, occupants and construction facts"
+   ],
+   "script": "scripts/fetch_facilities.py",
+   "licence": "Site terms: descriptions and photos for personal use only",
+   "fetched": "2026-12-10"
+  },
+  {
+   "name": "University of Calgary Interactive Map (ArcGIS), UC_Buildings",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/UC_Buildings/FeatureServer/0",
+   "gives": [
+    "Building outlines and attributes"
+   ],
+   "script": "scripts/fetch_facilities.py",
+   "licence": null,
+   "fetched": "2026-12-10"
+  },
+  {
+   "name": "University of Calgary Calendar (Coursedog)",
+   "url": "https://calendar.ucalgary.ca/courses",
+   "gives": [
+    "Course catalog (active courses)"
+   ],
+   "script": "scripts/fetch_courses.py",
+   "licence": null,
+   "fetched": "2026-12-10"
+  },
+  {
+   "name": "University of Calgary Class Schedule (public class search)",
+   "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
+   "gives": [
+    "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
+    "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)"
+   ],
+   "script": "scripts/fetch_sections.py",
+   "licence": null,
+   "fetched": "2026-12-10"
+  },
+  {
+   "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
+   "url": "https://data.calgary.ca/d/tfs4-3wwa",
+   "gives": [
+    "Tree species"
+   ],
+   "script": "scripts/fetch_city_trees.py",
+   "licence": "City of Calgary Open Data Terms of Use",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary, EagleView (Pictometry)",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
+   "gives": [
+    "Aerial photo of September 2026 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "Ultralytics (AGPL-3.0)",
+   "url": "https://docs.ultralytics.com/tasks/obb/",
+   "gives": [
+    "Car detector that counted them (YOLO11x-OBB, DOTA v1)"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "AGPL-3.0",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_1995/MapServer",
+   "gives": [
+    "Aerial photo 1995 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2006/MapServer",
+   "gives": [
+    "Aerial photo 2006 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2007/MapServer",
+   "gives": [
+    "Aerial photo 2007 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2008/MapServer",
+   "gives": [
+    "Aerial photo 2008 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2010/MapServer",
+   "gives": [
+    "Aerial photo 2010 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2011/MapServer",
+   "gives": [
+    "Aerial photo 2011 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2012/MapServer",
+   "gives": [
+    "Aerial photo 2012 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2013/MapServer",
+   "gives": [
+    "Aerial photo 2013 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2014/MapServer",
+   "gives": [
+    "Aerial photo 2014 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2015/MapServer",
+   "gives": [
+    "Aerial photo 2015 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://data.calgary.ca/",
+   "gives": [
+    "Day the 2015 photo was flown over campus",
+    "Day the 2016 photo was flown over campus",
+    "Day the 2017 photo was flown over campus",
+    "Day the 2018 photo was flown over campus",
+    "Day the 2019 photo was flown over campus",
+    "Day the 2020 photo was flown over campus",
+    "Day the 2021 photo was flown over campus",
+    "Aerial photos of 1995-2025 the parked cars were also counted on",
+    "Days the photos were flown over campus"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": null,
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2016/MapServer",
+   "gives": [
+    "Aerial photo 2016 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2017/MapServer",
+   "gives": [
+    "Aerial photo 2017 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2018/MapServer",
+   "gives": [
+    "Aerial photo 2018 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2019/MapServer",
+   "gives": [
+    "Aerial photo 2019 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2020/MapServer",
+   "gives": [
+    "Aerial photo 2020 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2021/MapServer",
+   "gives": [
+    "Aerial photo 2021 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2022/MapServer",
+   "gives": [
+    "Aerial photo 2022 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2023/MapServer",
+   "gives": [
+    "Aerial photo 2023 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2024/MapServer",
+   "gives": [
+    "Aerial photo 2024 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "Esri World Imagery Wayback",
+   "url": "https://livingatlas.arcgis.com/wayback/",
+   "gives": [
+    "Day the 2024 photo was flown over campus",
+    "Days the photos were flown over campus"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": null,
+   "fetched": null
+  },
+  {
+   "name": "The City of Calgary",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Calgary_Orthophoto_Web_2025/MapServer",
+   "gives": [
+    "Aerial photo 2025 the parked cars were counted on"
+   ],
+   "script": "scripts/count_parked.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": null
+  },
+  {
+   "name": "University of Calgary Parking Services",
+   "url": "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking",
+   "gives": [
+    "Car park kinds, payment and 2026/2027 rates, read 2026-12-10"
+   ],
+   "script": "scripts/fetch_parking.py",
+   "licence": null,
+   "fetched": "2026-12-10"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Car park outlines, stall counts and tags"
+   ],
+   "script": "scripts/fetch_parking.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary academic calendar (Coursedog)",
+   "url": "https://calendar.ucalgary.ca/",
+   "gives": [
+    "Term and class dates"
+   ],
+   "script": "scripts/fetch_parking.py",
+   "licence": null,
+   "fetched": null
+  },
+  {
+   "name": "University of Calgary Class Schedule (public class search)",
+   "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
+   "gives": [
+    "Students enrolled in each main campus section, Winter 2027"
+   ],
+   "script": "scripts/fetch_enrolment.py",
+   "licence": null,
+   "fetched": "2026-12-12"
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "Floor plans: rooms, walls, doors, stairs"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": null,
+   "fetched": null,
+   "note": "One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."
+  },
+  {
+   "name": "University of Calgary Campus Security, UofC Building Hours",
+   "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
+   "gives": [
+    "Building hours",
+    "Buildings secured 24 hours"
+   ],
+   "script": "scripts/fetch_hours.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Libraries booking system (Springshare LibCal)",
+   "url": "https://workrooms.ucalgary.ca/reserve/workrooms",
+   "gives": [
+    "Bookable rooms and equipment"
+   ],
+   "script": "scripts/fetch_bookable.py",
+   "licence": null,
+   "fetched": "2026-12-11"
+  },
+  {
+   "name": "University of Calgary Libraries booking system (Springshare LibCal)",
+   "url": "https://workrooms.ucalgary.ca",
+   "gives": [
+    "Free times of bookable rooms"
+   ],
+   "script": "viewer/src/booking/libcal.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "University of Calgary Libraries occupancy page",
+   "url": "https://library.ucalgary.ca/occupancy/tfdl",
+   "gives": [
+    "How full TFDL's floors and study areas are"
+   ],
+   "script": "viewer/src/occupancy/read.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "University of Calgary Dining (Aramark MyDiningHub)",
+   "url": "https://ucalgary.mydininghub.ca/en/locations",
+   "gives": [
+    "Food outlet hours"
+   ],
+   "script": "scripts/fetch_dining.py",
+   "licence": "Site terms: individual use only, not to be republished",
+   "fetched": null,
+   "note": "The day is in data/dining.json, which is not committed."
+  },
+  {
+   "name": "University of Calgary Astra room list",
+   "url": "https://ca.aaiscloud.com/UCalgary/",
+   "gives": [
+    "Room types and capacities"
+   ],
+   "script": "scripts/astra_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-05",
+   "note": "Exported by hand while signed in; not committed."
+  },
+  {
+   "name": "University of Calgary Classroom Search Tool",
+   "url": "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool",
+   "gives": [
+    "Classroom facts: desks, boards, screens"
+   ],
+   "script": "scripts/astra_rooms.py",
+   "licence": null,
+   "fetched": null,
+   "note": "Read from local copies; not committed."
+  },
+  {
+   "name": "University of Calgary Geospatial Services, Indoor Building Routes map",
+   "url": "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf",
+   "gives": [
+    "Indoor routes between buildings"
+   ],
+   "script": "scripts/fetch_indoor_routes.py",
+   "licence": "May not be reproduced",
+   "fetched": null,
+   "note": "Kept local; not committed."
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Building outlines"
+   ],
+   "script": "scripts/fetch_osm.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Walkways and entrances"
+   ],
+   "script": "scripts/fetch_osm.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Roads, ground areas, stops and street furniture"
+   ],
+   "script": "scripts/fetch_osm.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Bus routes"
+   ],
+   "script": "scripts/fetch_osm.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Outlines of the buildings around campus"
+   ],
+   "script": "scripts/fetch_surroundings.py",
+   "licence": "ODbL 1.0",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Ground heights"
+   ],
+   "script": "scripts/fetch_terrain.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Trees and their heights"
+   ],
+   "script": "scripts/fetch_trees.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Bridge deck heights"
+   ],
+   "script": "scripts/osm_decks.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Heights of the buildings around campus"
+   ],
+   "script": "scripts/fetch_surroundings.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Roof heights of campus buildings"
+   ],
+   "script": "models/_tools/lidar_heights.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "City of Calgary Open Data, 3D Buildings - Citywide",
+   "url": "https://data.calgary.ca/d/cchr-krqg",
+   "gives": [
+    "Building heights"
+   ],
+   "script": null,
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": null,
+   "note": "Looked up by hand for single models (their refs/SOURCES.md)."
+  },
+  {
+   "name": "City of Calgary Open Data, Streetlight Poles",
+   "url": "https://data.calgary.ca/d/vt3t-jpfj",
+   "gives": [
+    "Street lights on public roads"
+   ],
+   "script": "scripts/fetch_lamps.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": null
+  },
+  {
+   "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
+   "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+   "gives": [
+    "Satellite picture of the ground"
+   ],
+   "script": "scripts/fetch_satellite.py",
+   "licence": "Non-commercial personal use",
+   "fetched": null
+  },
+  {
+   "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
+   "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+   "gives": [
+    "Street lights inside campus, marked by eye"
+   ],
+   "script": "scripts/lamp_crops.py",
+   "licence": "Non-commercial personal use",
+   "fetched": null
+  },
+  {
+   "name": "Google Maps satellite and Street View",
+   "url": "https://www.google.com/maps",
+   "gives": [
+    "Tree kinds, checked by eye"
+   ],
+   "script": "scripts/fetch_trees.py",
+   "licence": null,
+   "fetched": null,
+   "note": "Viewed only, in December 2026; no imagery stored."
+  },
+  {
+   "name": "Copernicus DEM GLO-90 (DLR e.V., Airbus Defence and Space, European Union, ESA)",
+   "url": "https://registry.opendata.aws/copernicus-dem/",
+   "gives": [
+    "The Rockies on the horizon"
+   ],
+   "script": "scripts/fetch_horizon.py",
+   "licence": "Copernicus licence, credit required",
+   "fetched": null
+  },
+  {
+   "name": "Open-Meteo",
+   "url": "https://open-meteo.com/",
+   "gives": [
+    "Weather"
+   ],
+   "script": "viewer/src/life/weather.ts",
+   "licence": "CC BY 4.0",
+   "fetched": "live"
+  },
+  {
+   "name": "UCalgary student club",
+   "url": "https://suuofc.campuslabs.ca/engage/events",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Students’ Union",
+   "url": "https://su.ucalgary.ca/calendar/",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Computer Science Undergraduate Society",
+   "url": "https://csus.club/events",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Haskayne student clubs",
+   "url": "https://www.haskaynecus.ca/events/",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Society of Undergraduates in Economics",
+   "url": "https://luma.com/user/ucalgarysue",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Schulich Makerspace",
+   "url": "https://schulich.libcal.com/calendar",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  }
+ ]
+}

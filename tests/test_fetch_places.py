@@ -97,7 +97,7 @@ def test_every_list_entry_is_well_formed():
         assert source in SOURCES, name
         assert b or ref, f"{name} has nowhere to go"
         used |= {source} | ({{"map": "map", "osm": "osm", "ll": ref[-1]}[ref[0]]} if ref else set())
-    assert used == set(SOURCES)  # no credit without a use
+    assert used | {"study"} == set(SOURCES)  # no credit without a use; study spots come from the map layer, not PLACES
 
 
 def test_written_rooms_are_space_labels():

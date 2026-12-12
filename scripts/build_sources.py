@@ -1,0 +1,162 @@
+"""Every outside source the app is made from -> data/sources.json, one row per source.
+
+Usage: python3 scripts/build_sources.py   (run it after any fetch; tests/test_build_sources.py fails when it is out of date)
+
+- name, url: who publishes it, and where
+- gives: what we take from it
+- script: the file of ours that reads it (a list copied out by hand: the one that holds or reads that list)
+- licence: as the source or our notes on it state it, null where none is stated
+- fetched: the day it was last read, "live" when the app reads it as it runs, null where the day was not recorded
+- note: only where there is more to say
+Rows come from the credits the data files already carry, and from OTHER for files that only name their source in a line
+of text. Only committed files are read, so the result is the same on every checkout.
+"""
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OSM = "https://www.openstreetmap.org/copyright"
+ODBL, OGL_CANADA, OGL_CALGARY = "ODbL 1.0", "Open Government Licence - Canada", "Open Government Licence - City of Calgary"
+VIEW_ONLY = "Free to view, not to redistribute"
+HRDEM = ("Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+         "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b")
+ESRI = ("Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer")
+LOCAL = "The day is in {}, which is not committed."
+
+# data files with credits -> the script that reads their sources. A url two of them credit belongs to the first, except OSM's.
+CREDITED = {
+    "map_layers.json": "fetch_map_layers.py",
+    "amenities.json": "fetch_amenities.py",
+    "places.json": "fetch_places.py",
+    "facilities.json": "fetch_facilities.py",
+    "courses.json": "fetch_courses.py",
+    "sections/*.json": "fetch_sections.py",
+    "city_trees.json": "fetch_city_trees.py",
+    "parking_seen.json": "count_parked.py",
+    "parking_seen_years/*.json": "count_parked.py",
+    "parking.json": "fetch_parking.py",
+}
+# start of a url -> its licence, for the rows that come from credits
+LICENCES = {
+    OSM: ODBL,
+    "https://docs.ultralytics.com/": "AGPL-3.0",
+    "https://data.calgary.ca/d/tfs4-3wwa": "City of Calgary Open Data Terms of Use",
+    "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/": VIEW_ONLY,
+    "https://www.ucalgary.ca/facilities/buildings-grounds/buildings": "Site terms: descriptions and photos for personal use only",
+}
+
+
+def load(name):
+    return json.loads((DATA / name).read_text())
+
+
+def day(name, key="fetched"):
+    """The day a data file says it was read; None when it does not say."""
+    return (load(name).get(key) or "")[:10] or None
+
+
+def row(name, url, gives, script, licence=None, fetched=None, note=None):
+    return {"name": name, "url": url, "gives": gives, "script": script, "licence": licence, "fetched": fetched,
+            **({"note": note} if note else {})}
+
+
+def credited():
+    """The rows of CREDITED. A url credited more than once is one row with everything it gives, as old as its oldest read."""
+    rows = {}
+    for pattern, script in CREDITED.items():
+        for path in sorted(DATA.glob(pattern)):
+            doc = json.loads(path.read_text())
+            for c in doc["credits"]:
+                url = c["url"].split(" ")[0]
+                osm = url == OSM
+                if path.name == "parking.json":  # the only file with a day per kind of source
+                    read = doc["osmRead"] if osm else doc["checked"] if "Parking Services" in c["source"] else None
+                else:
+                    read = c.get("read") or doc.get("fetched") or (doc.get("fetchedAt") or "")[:10] or None
+                # OSM is read by many scripts on different days: a row for each
+                r = rows.setdefault((url, script, read) if osm else url, row(
+                    "OpenStreetMap contributors" if osm else c["source"], url, [], f"scripts/{script}",
+                    next((v for k, v in LICENCES.items() if url.startswith(k)), None), read))
+                if c["what"] not in r["gives"]:
+                    r["gives"].append(c["what"])
+                if read and r["fetched"]:
+                    r["fetched"] = min(r["fetched"], read)
+    return list(rows.values())
+
+
+def feeds():
+    """The event calendars, read off the app's own list of them."""
+    text = (ROOT / "viewer/src/events/feeds.ts").read_text()
+    return [row(host, page, ["Public events"], "viewer/src/events/feeds.ts", fetched="live")
+            for host, page in re.findall(r'\{ id: .*? host: "(.*?)",.*? page: "(.*?)"', text)]
+
+
+def other():
+    """Sources of the files that carry no credits list."""
+    hours = load("hours.json")
+    booked = re.search(r"fetched (\d{4}-\d\d-\d\d)", load("bookable.json")["note"])
+    enrolment = [json.loads(p.read_text()) for p in sorted(DATA.glob("enrolment/*.json"))]
+    return [
+        # credited like the sections, but the same url there belongs to fetch_sections.py
+        row(enrolment[0]["credits"][0]["source"], enrolment[0]["credits"][0]["url"], [d["credits"][0]["what"] for d in enrolment],
+            "scripts/fetch_enrolment.py", fetched=min(d["from"] for d in enrolment)[:10]),
+        row("University of Calgary, floor plans (ArcGIS)", "https://ucalgary-gs.maps.arcgis.com",
+            ["Floor plans: rooms, walls, doors, stairs"], "scripts/parse_floorplans.py",
+            note="One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."),
+        row("University of Calgary Campus Security, UofC Building Hours", hours["source"],
+            ["Building hours", "Buildings secured 24 hours"], "scripts/fetch_hours.py", fetched=hours["fetched"]),
+        row("University of Calgary Libraries booking system (Springshare LibCal)", load("bookable.json")["source"],
+            ["Bookable rooms and equipment"], "scripts/fetch_bookable.py", fetched=booked and booked[1]),
+        row("University of Calgary Libraries booking system (Springshare LibCal)", "https://workrooms.ucalgary.ca",
+            ["Free times of bookable rooms"], "viewer/src/booking/libcal.ts", fetched="live"),
+        row("University of Calgary Libraries occupancy page", "https://library.ucalgary.ca/occupancy/tfdl",
+            ["How full TFDL's floors and study areas are"], "viewer/src/occupancy/read.ts", fetched="live"),
+        row("University of Calgary Dining (Aramark MyDiningHub)", "https://ucalgary.mydininghub.ca/en/locations",
+            ["Food outlet hours"], "scripts/fetch_dining.py", "Site terms: individual use only, not to be republished",
+            note=LOCAL.format("data/dining.json")),
+        row("University of Calgary Astra room list", "https://ca.aaiscloud.com/UCalgary/", ["Room types and capacities"],
+            "scripts/astra_rooms.py", fetched="2026-12-05", note="Exported by hand while signed in; not committed."),
+        row("University of Calgary Classroom Search Tool",
+            "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool",
+            ["Classroom facts: desks, boards, screens"], "scripts/astra_rooms.py", note="Read from local copies; not committed."),
+        row("University of Calgary Geospatial Services, Indoor Building Routes map",
+            "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf",
+            ["Indoor routes between buildings"], "scripts/fetch_indoor_routes.py", "May not be reproduced",
+            note="Kept local; not committed."),
+        *(row("OpenStreetMap contributors", OSM, [gives], "scripts/fetch_osm.py", ODBL, day(file)) for file, gives in (
+            ("osm.json", "Building outlines"), ("osm_paths.json", "Walkways and entrances"),
+            ("osm_ground.json", "Roads, ground areas, stops and street furniture"), ("osm_bus.json", "Bus routes"))),
+        row("OpenStreetMap contributors", OSM, ["Outlines of the buildings around campus"], "scripts/fetch_surroundings.py", ODBL),
+        row(*HRDEM, ["Ground heights"], "scripts/fetch_terrain.py", OGL_CANADA, day("terrain.json")),
+        row(*HRDEM, ["Trees and their heights"], "scripts/fetch_trees.py", OGL_CANADA, day("trees.json")),
+        row(*HRDEM, ["Bridge deck heights"], "scripts/osm_decks.py", OGL_CANADA, day("osm_paths.json")),
+        row(*HRDEM, ["Heights of the buildings around campus"], "scripts/fetch_surroundings.py", OGL_CANADA),
+        row(*HRDEM, ["Roof heights of campus buildings"], "models/_tools/lidar_heights.py", OGL_CANADA),
+        row("City of Calgary Open Data, 3D Buildings - Citywide", "https://data.calgary.ca/d/cchr-krqg",
+            ["Building heights"], None, OGL_CALGARY, note="Looked up by hand for single models (their refs/SOURCES.md)."),
+        row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["Street lights on public roads"],
+            "scripts/fetch_lamps.py", OGL_CALGARY, day("lamps.json")),
+        row(*ESRI, ["Satellite picture of the ground"], "scripts/fetch_satellite.py", "Non-commercial personal use"),
+        row(*ESRI, ["Street lights inside campus, marked by eye"], "scripts/lamp_crops.py", "Non-commercial personal use"),
+        row("Google Maps satellite and Street View", "https://www.google.com/maps", ["Tree kinds, checked by eye"],
+            "scripts/fetch_trees.py", note="Viewed only, in December 2026; no imagery stored."),
+        row("Copernicus DEM GLO-90 (DLR e.V., Airbus Defence and Space, European Union, ESA)",
+            "https://registry.opendata.aws/copernicus-dem/", ["The Rockies on the horizon"], "scripts/fetch_horizon.py",
+            "Copernicus licence, credit required"),
+        row("Open-Meteo", "https://open-meteo.com/", ["Weather"], "viewer/src/life/weather.ts", "CC BY 4.0", "live"),
+    ]
+
+
+def build():
+    return {"formatVersion": 1, "sources": credited() + other() + feeds()}
+
+
+if __name__ == "__main__":
+    doc = build()
+    (DATA / "sources.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    undated = sum(r["fetched"] is None for r in doc["sources"])
+    print(f"wrote {len(doc['sources'])} sources to data/sources.json, {undated} with no read date")

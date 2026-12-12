@@ -26,7 +26,7 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 - Work in a separate git worktree. When done: merge to `main`, remove the worktree, and stop any orphaned processes or subagents you started.
 - Only when the task is a GitHub issue: before starting, check it has no `in progress` label (if it does, someone has it; stop and ask). Claim it with `gh issue edit <n> --add-label "in progress" --add-assignee @me` and comment the branch name. Cleanup includes the issue: after merging to `main`, close it with `gh issue close <n> --comment "Merged in <sha>"` and remove the label (`Fixes #<n>` alone only closes it after a push). If only part is done, leave it open, remove the label and comment what is left. If you drop the issue for good, remove the label. Tasks with no issue: skip this.
-- Use subagents or workflows to keep each agent's context under ~200k tokens. Closely related work can stay in the orchestrator; fan out independent tasks. Decide each agent to fit the task difficulty to reduce cost but still keep up with the quality (quality first).
+- Use subagents or workflows to keep each agent's context under ~200k tokens. Closely related work can stay in the orchestrator; fan out independent tasks. Decide each agent to fit the task difficulty to reduce cost but still keep up with the quality (quality first). Use it if you cannot finish the task in one go or there's too many independent tasks to keep in a single session.
 - Keep RAM usage under 90% so the machine stays responsive.
 - If you must stop midway, save progress first so the work can resume.
 - Send long command output to a scratch file and search it, instead of printing it into the conversation.

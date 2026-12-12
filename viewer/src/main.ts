@@ -19,6 +19,7 @@ import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { shownPins } from "./map/places/shown.ts";
+import { occupancyLabels } from "./occupancy/labels.ts";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -27,6 +28,7 @@ import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
+import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
@@ -42,7 +44,7 @@ import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import type { Amenities } from "./map/places/amenities";
-import { isPlace, placeRef, tagged, type Places } from "./map/places/places";
+import { isPlace, loadPlaces, placeRef, tagged } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -103,12 +105,14 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
+occupancyLabels(st, campus);
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
-/** Closed and open tints and the shutters, at the route's clock (campus/closedLook.ts). */
+/** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
+mapZones(st, exteriors.triangles);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -339,7 +343,7 @@ const route = router(st, campus, {
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
-const walker = playback(st, campus, { cam, route, mini: minimap(app), select, showFloor, showExteriors, prepareFloor: plans.prepare,
+const walker = playback(st, campus, { cam, route, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors, prepareFloor: plans.prepare,
   clip: walkClip(renderer, campus, props.onKit, () => layer("shells")) });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
@@ -407,7 +411,7 @@ async function main() {
   // optional: without it washrooms list with no gender, and water and microwaves are not found
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
-  fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
+  loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
   loadFacts(search.setInside, addCredits), loadDining(addCredits);
 
   let done = 0;
@@ -459,7 +463,15 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
-  avoidAhead: () => walker.current && route.avoidAhead(walker.current),
+  avoidAhead: async () => {
+    const w = walker.current, was = ui.get().walk;
+    if (!w || !was) return;
+    await route.avoidAhead(w);
+    const now = ui.get().walk;
+    if (!now) return;
+    if (was.live) ui.set({ walk: { ...now, live: true } }); // the new route starts where GPS had them: no wait for the next fix
+    if (was.view !== "map") cam.go(was.view); // a new route drops back to the map view
+  },
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
@@ -474,6 +486,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setTopDown: top.setTopDown,
+  setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,
   compassNeedle: top.setNeedle,
   setQuality: st.setQuality,
