@@ -329,6 +329,8 @@ html.shot .devlog {
   height: 180px;
   border-radius: var(--radius-container);
   background: var(--color-background-card);
+  color: var(--color-text-primary); /* with the background and font, what minimap.ts draws in */
+  font-family: var(--font-family-body);
   box-shadow: var(--shadow-med);
   pointer-events: none;
 }
