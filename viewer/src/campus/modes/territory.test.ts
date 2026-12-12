@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { edge, fill, grid, spread } from "./territory.ts";
+import { edge, fill, fillRing, grid, spread } from "./territory.ts";
 
 const rows = ({ w, cells }: ReturnType<typeof grid>) => Array.from({ length: cells.length / w }, (_, y) => [...cells.slice(y * w, (y + 1) * w)].join(""));
 
@@ -13,6 +13,14 @@ test("a triangle marks the cells under it, whichever way it winds, and stays on 
   fill(a, 2, 2, 0, 2, 4, 2, 2); // a wall from above: nothing
   fill(a, 3, -50, -50, -40, -50, -50, -40); // off the grid: nothing
   assert.deepEqual(rows(a), rows(b));
+});
+
+test("an outline marks the cells inside it, its notch left out, and stays on the grid", () => {
+  const g = grid(4, 4);
+  fillRing(g, 1, [[0, 0], [9, 0], [9, 4], [3, 4], [3, 2], [1, 2], [1, 4], [0, 4]]);
+  assert.deepEqual(rows(g), ["1111", "1111", "1001", "1001"]);
+  fillRing(g, 2, [[-9, -9], [-5, -9], [-5, -5]]); // off the grid: nothing
+  assert.deepEqual(rows(g), ["1111", "1111", "1001", "1001"]);
 });
 
 test("zones reach out to the limit, meet halfway, and do not wrap round the grid's sides", () => {

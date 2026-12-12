@@ -5,7 +5,7 @@ import { onSurface, patch } from "../../life/hooks";
 import { RECT } from "./territory";
 
 const STOPS = 6;
-/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height. */
+/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only. From 2 up the buildings are gray. */
 export const zoneUniforms = {
   cfZone: { value: 0 },
   cfZoneMap: { value: null as THREE.Texture | null },
@@ -29,7 +29,7 @@ if (cfZone > 0.5) {
     + texture2D(cfZoneMap, zoneUv + vec2(o.x, -o.y)) + texture2D(cfZoneMap, zoneUv - vec2(o.x, -o.y))) : vec4(0.0);
   vec3 zoneC = pow(zone.rgb / max(zone.a, 0.01), vec3(2.2));
   #ifdef GROUND
-    if (cfZone > 1.5) {
+    if (cfZone > 1.5 && cfZone < 2.5) {
       float k = clamp((vLifeW.y - cfStep.x) / cfStep.y, 0.0, ${STOPS - 1}.0);
       int i = int(min(k, ${STOPS - 2}.0));
       vec2 line = abs(fract(vLifeW.y / vec2(1.0, 5.0) - 0.5) - 0.5) / max(fwidth(vLifeW.y) / vec2(1.0, 5.0), 1e-5); // contours each 1 m, bolder each 5
