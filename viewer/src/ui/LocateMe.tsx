@@ -30,7 +30,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
-      {s.canExplore && s.campus === MAIN && !s.drone && !s.route && !s.shown && (
+      {s.canExplore && s.campus === MAIN && !bottom && !s.drone && !s.route && !s.shown && (
         <Button size={size} label="Explore 3D" icon={<Gamepad2 size={18} />} elevation="med" variant="primary"
           tooltip="Walk around campus or visit a photo-inspired interior" onClick={() => actions.setExplore(true)} />
       )}

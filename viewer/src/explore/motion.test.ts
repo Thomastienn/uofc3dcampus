@@ -49,6 +49,13 @@ test("the uppermost paving wins over grass regardless of tile order", () => {
   assert.equal(footing(new Uint8Array(), 0, 0), -0.78);
 });
 
+test("the indoor boom keeps the eye below ceilings and remains clear of the avatar", () => {
+  const p = { ...player(origin), zoom: 8, arm: 8, pitch: -0.52 };
+  const eye = follow(p, open, false, 0.1, true);
+  assert.ok(eye.height < 3 && eye.visible);
+  assert.ok(follow(p, open, false, 0.1).height > eye.height);
+});
+
 test("art hunt counts once, skips missing models and can restart", () => {
   const artworks = new Map([["ART_BEAR", { x: 12, z: 0, name: "Bear" }], ["ART_KNA_DINO", { ...origin, name: "Dino" }]]);
   const trail = artTrail({ artworks, visible: (id) => id !== "ART_KNA_DINO" });

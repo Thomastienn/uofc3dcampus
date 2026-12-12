@@ -150,7 +150,10 @@ function explore(st: Stage, { campus, exteriors, refresh }: Deps): ModeHandler {
   function frame(dt: number) {
     const space = room?.world ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift);
-    if (moving || dirty) settling = 0.8;
+    if (moving || dirty) {
+      if (!room) st.cameraMoved();
+      settling = 0.8;
+    }
     else if (settling <= 0 && !progress.found && (reduced.matches || !st.graphics().motion || first)) return;
     settling -= dt;
     dirty = false;
@@ -164,7 +167,7 @@ function explore(st: Stage, { campus, exteriors, refresh }: Deps): ModeHandler {
     camera.fov = eye.visible ? 58 : 70;
     avatar.root.position.set(p.x, floor + p.lift, p.z);
     avatar.root.rotation.y = p.facing;
-    shade.mesh.position.set(p.x, floor + 0.035, p.z);
+    shade.place(p.x, floor, p.z, room ? null : st.y);
     shade.mesh.material.opacity = 1 - p.lift * 0.75;
     avatar.root.visible = shade.mesh.visible = eye.visible;
     if (eye.visible) avatar.update(dt, p.speed, p.lift > 0);

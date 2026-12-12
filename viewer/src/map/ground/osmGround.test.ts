@@ -33,6 +33,16 @@ test("mergeTrees keeps LiDAR tops, OSM trees off them, and wood scatter only out
   assert.deepEqual(rows.map(([x, z, h, k]) => [Math.round(x) + 0, Math.round(z) + 0, h, k]), [[0, 0, 12, 1], [100, 100, 8, 2], [50, 50, 0, 0], [500, 500, 0, 0]]);
 });
 
+test("a canopy above a path does not plant a trunk in it, while a nearby tree remains", () => {
+  const { trees } = bakeOsmGround({
+    areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [],
+    lines: [{ kind: "path", highway: "footway", line: [[51.078, -114.131], [51.078, -114.129]] }],
+    lidar: [[51.078, -114.13, 10, "b"], [51.0781, -114.13, 13, "b"]],
+  });
+  assert.equal(trees.length, 4);
+  assert.equal(trees[2], 13);
+});
+
 test("bakeOsmGround splits far features into separate tiles", () => {
   const sq = (lat: number, lon: number) => [[lat, lon], [lat, lon + 1e-4], [lat + 1e-4, lon + 1e-4], [lat, lon]];
   const { tiles, trees } = bakeOsmGround({

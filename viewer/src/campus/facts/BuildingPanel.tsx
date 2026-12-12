@@ -13,7 +13,8 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, Clock, DoorOpen, MapPin, SquareParking } from "lucide-react";
+import { ChevronDown, Clock, DoorOpen, Gamepad2, MapPin, SquareParking } from "lucide-react";
+import { MAIN } from "../sites";
 import { useState } from "react";
 import { Header, size } from "../../ui/Header";
 import { OccupancySection } from "../../occupancy/OccupancySection";
@@ -41,6 +42,8 @@ const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}<
 export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean; onPark?: () => void; onFind: (to: RoomRef) => void }) {
   const f = facts?.buildings[b.id];
   const visit = b.id === "TFDL" || b.id === "MSC" || b.id === "ENG" ? b.id : null;
+  const { canExplore, drone, campus } = ui.get();
+  const explore = canExplore && campus === MAIN && !drone;
   const [more, setMore] = useState(false);
   const all = !narrow || more;
   const { day, min } = campusClock();
@@ -55,10 +58,11 @@ export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNull
   return (
     <VStack gap={3}>
       <Header title={b.name} sub={`${b.id} · ${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`} onClose={() => actions.selectBuilding(null)} />
-      {(onPark || visit) && <HStack gap={2} wrap="wrap">
+      {(onPark || (explore && (visit || narrow))) && <HStack gap={2} wrap="wrap">
         {onPark && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
-        {visit && ui.get().canExplore && !ui.get().drone && <Button size={size} label="Visit inside" icon={<DoorOpen size={16} />}
+        {visit && explore && <Button size={size} label="Visit inside" icon={<DoorOpen size={16} />}
           tooltip="Walk through a photo-based 3D scene" onClick={() => { actions.setExplore(true); ui.get().explore?.enter(visit); }} />}
+        {narrow && explore && !visit && <Button size={size} label="Explore 3D" icon={<Gamepad2 size={16} />} onClick={() => actions.setExplore(true)} />}
       </HStack>}
       {hours.length > 0 && (
         <HStack gap={2} vAlign="start">

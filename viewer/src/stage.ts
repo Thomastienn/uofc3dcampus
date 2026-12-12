@@ -280,6 +280,8 @@ export function stage(app: HTMLElement) {
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
     redraw,
+    /** Free roaming bypasses MapControls. Include these camera moves in Auto's frame samples. */
+    cameraMoved() { moved = true; redraw(); },
     /** Mark cached AO stale after scene visibility changes without moving the camera. */
     invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
@@ -327,13 +329,16 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (room) {
+          lastMotion = now;
+          rendered = false;
+          const drew = dirty;
           if (dirty) {
             dirty = false;
             prerender();
             renderer.render(room, camera);
             for (const done of waiting.splice(0)) done();
           }
-          probe?.end(false);
+          probe?.end(drew);
           return;
         }
         if (shadows.frame(now, g.lighting)) redraw();
