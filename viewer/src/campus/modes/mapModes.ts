@@ -1,5 +1,5 @@
 // The map modes: ways to colour the whole map by one thing about each building (or by the ground's height), picked on the map
-// (MapModes.tsx). Pure (no DOM): which colour each building gets, and the legend that says what the colours mean.
+// (MapModePicker.tsx). Pure (no DOM): which colour each building gets, and the legend that says what the colours mean.
 import type { OpenState } from "../facts/closed.ts";
 
 export const MAP_MODES = {

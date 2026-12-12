@@ -129,7 +129,8 @@ const status = (loading: string) => ui.set({ loading });
 
 function setVisible(name: string, on: boolean) {
   for (const b of campus.buildings()) b.group.traverse((o) => o.name === name && (o.visible = on));
-  st.invalidateAO(), redraw();
+  st.invalidateAO();
+  redraw();
 }
 
 function setLayer(l: Layer, on: boolean) {
@@ -496,7 +497,9 @@ bind({
   locate: () => (gps.locate(), track.start()),
   imHere: (place) => (gps.locate(), void track.here(place)), // locate() in the tap: the compass and location prompts
   record: track.record,
-  nextBus, nextAnimal, goToPlow,
+  nextBus,
+  nextAnimal,
+  goToPlow,
 });
 startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it

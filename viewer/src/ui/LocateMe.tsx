@@ -5,7 +5,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Locate, LocateFixed, Navigation2 } from "lucide-react";
-import { MapLegend, MapModePicker } from "../campus/modes/MapModes";
+import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size } from "./Header";
 import { actions, type UIState } from "./store";
 
