@@ -1,0 +1,69 @@
+// Where an event is, from the words its club typed: "ICT 122", "Mathison Hall 2nd Floor", "The Den, 2500 University
+// Dr NW, Calgary". Reads only what the words say: a building with no room number stays a building, and a place not
+// understood shows as typed. Pure: whether a room is on our plans is looked up when the card opens (EventPanel.tsx).
+
+/** b: building id; rooms: numbers typed after it, best guess first. other: names that may be a place search knows. */
+export type Where =
+  | { kind: "building"; b: string; rooms: string[] }
+  | { kind: "other"; names: string[]; off: boolean }
+  | { kind: "online" }
+  | { kind: "none" };
+
+/** Other names clubs use, beside campus.json's. A room after the code: the name is that one room (data/places.json). */
+const ALIASES: Record<string, string> = {
+  "Hunter Student Common": "HNSC", "Hunters Students Commons": "HNSC",
+  "Mac Hall": "MH", MacHall: "MH", "Math Sciences": "MS", "Math Science": "MS",
+  "Kinesiology Atrium": "KNB 146C", "Kines Atrium": "KNB 146C",
+};
+const ONLINE = /\b(online|zoom|webinar|microsoft teams|ms teams|google meet|discord)\b|^virtual(ly)?( event| space)?$/i;
+const NOWHERE = /^(tb[ad]|to be (announced|determined)|(the )?(university of calgary|ucalgary|u of c)( main)?( campus)?|(main |on )?campus)?$/i;
+/** A part of a mailing address: street, city, province with postal code, country. */
+const STREET = /^\d+\w?\s.*\b(NW|NE|SW|SE|Street|St|Avenue|Ave|Drive|Dr|Road|Rd|Way|Place|Pl|Lane|Ln|Blvd|Trail|Tr)\b/i;
+const CITY = /^(calgary|alberta|ab|canada)?[\s,]*(ab|alberta)?[\s,]*([a-z]\d[a-z] ?\d[a-z]\d)?$/i;
+/** The university's own streets, so an address there is not off campus. */
+const OURS = /\b(University (Dr|Drive|Ct|Court|Gate|Way)|Campus|Collegiate|Haskayne)\b/i;
+
+/** Letters and digits only, spaced, upper case: "Cal Wenzel" in "CAL-WENZEL". */
+const flat = (s: string) => ` ${s.normalize("NFKD").replace(/[\p{M}'’]/gu, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim()} `;
+/** Room numbers in order: 2 to 4 digits and perhaps a letter, not a time ("5:30"), a floor ("2nd", "level 10") or a year. */
+const roomsIn = (s: string) => [...s.matchAll(/(?<![\dA-Za-z:#.]|\b(?:floor|level|lvl) ?)(\d{2,4}[A-Za-z]?)(?![\dA-Za-z:]| ?(?:am|pm|people|floor)\b)/gi)].map((m) => m[1].toUpperCase());
+
+/** text: the feed's words. tags: its categories (read.ts). buildings: id and name, from campus.json. */
+export function whereIs(text: string, tags: string[], buildings: { id: string; name: string }[]): Where {
+  // "Red Paperclip (near Olympic Oval)": not at the Oval
+  const said = text.replace(/\(?\b(near|next to|across from|close to|behind)\b.*$/i, "").trim();
+  const all = said.split(/,|\s[-–|]\s|[()]/).map((s) => s.trim()).filter(Boolean);
+  const parts = all.length > 1 ? all.filter((s) => !STREET.test(s) && !CITY.test(s)) : all, street = all.find((s) => STREET.test(s));
+  const rest = parts.join(", ");
+
+  // "MS 461", "ENA03": a code and a number. Two letters only as capitals: "4 St 220" is a street
+  for (const m of rest.matchAll(/(?<![A-Za-z])([A-Za-z]{2,5})[ -]?(\d{1,4}[A-Za-z]?)(?![\dA-Za-z:])/g)) {
+    const b = buildings.find((x) => x.id === (m[1].length > 2 ? m[1].toUpperCase() : m[1]));
+    if (b) return { kind: "building", b: b.id, rooms: [m[2].toUpperCase(), ...roomsIn(rest.slice(m.index + m[0].length))] };
+  }
+  // a name, longest first: "Craigie Hall Block C" before any shorter one in it
+  const names: [name: string, to: string][] = [...buildings.map((b): [string, string] => [b.name, b.id]), ...Object.entries(ALIASES)];
+  names.sort((a, b) => b[0].length - a[0].length);
+  const line = flat(rest);
+  for (const [name, to] of names) {
+    const n = flat(name), [b, room] = to.split(" ");
+    // one plain word ("Administration") is a building only as a whole part
+    if (!buildings.some((x) => x.id === b) || !(n.trim().includes(" ") || name === "MacHall" ? line.includes(n) : parts.some((p) => flat(p).replace(" BUILDING ", " ") === n))) continue;
+    const after = line.slice(line.indexOf(n) + n.length - 1);
+    return { kind: "building", b, rooms: room ? [room] : roomsIn(after) };
+  }
+  // a code alone: "North Courtyard: MSC"; two letters only as the whole part ("AB" is also Alberta)
+  const bare = buildings.find((b) => (b.id.length > 2 ? new RegExp(`(?<![A-Za-z])${b.id}(?![A-Za-z])`).test(rest) : parts.length === 1 && parts[0] === b.id));
+  if (bare) return { kind: "building", b: bare.id, rooms: [] };
+
+  if (ONLINE.test(text) || parts.some((p) => ONLINE.test(p))) return { kind: "online" };
+  if (parts.every((p) => NOWHERE.test(p)) && !(street && !OURS.test(street))) return { kind: "none" };
+  const off = tags.includes("Off-Campus") || /University District/i.test(text) || (!!street && !OURS.test(street));
+  return { kind: "other", names: parts, off };
+}
+
+/** How exactly a place is known, to keep the better of two copies of an event. */
+export const exactness = (w: Where) => (w.kind === "building" ? (w.rooms.length ? 4 : 3) : w.kind === "other" ? 2 : w.kind === "online" ? 1 : 0);
+
+/** Whether a room label on our plans is the number typed: "03" is "3" on some plans. */
+export const sameRoom = (a: string, b: string) => a.toUpperCase().replace(/^0+/, "") === b.toUpperCase().replace(/^0+/, "");

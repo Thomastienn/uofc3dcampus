@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { sameRoom, whereIs } from "./place.ts";
+
+const campus = JSON.parse(readFileSync(new URL("../../../data/campus.json", import.meta.url), "utf8")) as { buildings: { id: string; names: string[] }[] };
+const buildings = campus.buildings.map((b) => ({ id: b.id, name: b.names[0] ?? b.id })); // as campus/load.ts names them
+/** A place in short: "ICT 122", "MTH", "online", "none", "other: The Den", "off: Indigo Room". */
+const read = (text: string, tags: string[] = []) => {
+  const w = whereIs(text, tags, buildings);
+  return w.kind === "building" ? [w.b, ...w.rooms].join(" ") : w.kind === "other" ? `${w.off ? "off" : "other"}: ${w.names[0]}` : w.kind;
+};
+
+// texts as clubs typed them in the feeds, 2026-12
+const CASES: [string, string][] = [
+  ["ICT 122", "ICT 122"],
+  ["HNSC 336", "HNSC 336"],
+  ["HNSC 124A", "HNSC 124A"],
+  ["MTH 145", "MTH 145"],
+  ["MTH 305 - ViewPoint", "MTH 305"],
+  ["Main Campus - MS 461 (Math Lounge)", "MS 461"],
+  ["HQ - ENA03", "ENA 03"],
+  ["Electronics Makerspace - ENG 29", "ENG 29"],
+  ["Esports - ENA04", "ENA 04"],
+  ["CNC Shop - ENC 06", "ENC 06"],
+  ["Meet in ENC 09", "ENC 09"],
+  ["Virtual Reality Lab - ICT 224", "ICT 224"],
+  ["Hunter Student Commons 128", "HNSC 128"],
+  ["Scurfield Hall 310", "SH 310"],
+  ["Biological Sciences Building, Room 249", "BI 249"],
+  ["Engineering Block G, Room 224", "ENG 224"],
+  ["Kinesiology Atrium", "KNB 146C"],
+  ["Mathison Hall", "MTH"],
+  ["Mathison Hall 2nd Floor", "MTH"],
+  ["Mathison Hall, 215 Haskayne Pl NW, Calgary, AB T2M 4G4, Canada", "MTH"],
+  ["Hunter Student Commons, 460 Campus Ln NW, Calgary, AB T2N 1N4, Canada", "HNSC"],
+  ["Science A, 731 Campus Pl NW, Calgary, AB T2N 1N4, Canada", "SA"],
+  ["North Courtyard: MSC", "MSC"],
+  ["MacEwan Student Centre", "MSC"],
+  ["Firmitas B in the Vitruvian Space in the Dining Centre", "DC"],
+  ["Online", "online"],
+  ["Virtual Space, Online", "online"],
+  ["", "none"],
+  ["University of Calgary", "none"],
+  ["That Empty Space", "other: That Empty Space"],
+  ["Kampus Brewing", "other: Kampus Brewing"],
+  ["Cassio AB", "other: Cassio AB"],
+  ["Red Paperclip (near Olympic Oval)", "other: Red Paperclip"],
+  ["The Den, 2500 University Dr NW, Calgary, AB T2N 1N4, Canada", "other: The Den"],
+  ["Indigo Room, Alt Hotel, University District", "off: Indigo Room"],
+  ["The Banquet (University District), 3953 Univ Ave NW #220, Calgary, AB T3B 6K3, Canada", "off: The Banquet"],
+];
+for (const [text, want] of CASES) test(`"${text}" is ${want}`, () => assert.equal(read(text), want));
+
+test("the feed's own Off-Campus mark counts, but not over a campus building", () => {
+  assert.equal(read("Camp Evergreen", ["Off-Campus"]), "off: Camp Evergreen");
+  assert.equal(read("ICT 122", ["Off-Campus"]), "ICT 122");
+});
+
+test("a time or a street number is not a room", () => {
+  assert.equal(read("Mathison Hall 5:30 pm"), "MTH");
+  assert.deepEqual(whereIs("1234 4 St 220, Calgary", [], buildings), { kind: "other", names: [], off: true });
+});
+
+test("basement numbers match however many zeros the plans write", () => {
+  assert.ok(sameRoom("03", "3") && sameRoom("124a", "124A") && !sameRoom("30", "3"));
+});
