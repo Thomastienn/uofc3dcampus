@@ -28,6 +28,19 @@ test("flat: a roof projects where its footprint does, and the ground keeps the p
   flat.t = 0;
 });
 
+test("pixelRay starts at the camera's height, above the ground it picks, flat or not, in either depth convention", () => {
+  for (const t of [0, 1]) for (const reversed of [false, true]) {
+    const c = cam();
+    (c as unknown as { _reversedDepth: boolean })._reversedDepth = reversed; // set by the renderer
+    c.updateProjectionMatrix();
+    Object.assign(flat, { t, d: 100 });
+    flatten(c);
+    const r = pixelRay(c, 0.3, 0.2, new THREE.Ray());
+    flat.t = 0;
+    assert.ok(Math.abs(r.origin.y - 100) < 1e-3 && r.direction.y < 0, `t ${t}, reversed ${reversed}: from y ${r.origin.y}`);
+  }
+});
+
 test("flat: MapControls mouse pan keeps the ground under the cursor only in screen space (topDown.ts limits)", async () => {
   const { MapControls } = await import("three/addons/controls/MapControls.js");
   const W = 1200, H = 800, on = () => {};
@@ -43,7 +56,7 @@ test("flat: MapControls mouse pan keeps the ground under the cursor only in scre
     Object.assign(flat, { t: 1, d: 60 });
     flatten(c);
     const px = (p: THREE.Vector3) => ((p.clone().project(c).x + 1) / 2) * W, r = pixelRay(c, (400 / W) * 2 - 1, 0, new THREE.Ray());
-    const under = r.at(-r.origin.y / r.direction.y, new THREE.Vector3()); // the ground under x = 400 px (the ray may start below it)
+    const under = r.at(-r.origin.y / r.direction.y, new THREE.Vector3()); // the ground under x = 400 px
     const at = { clientX: 400, clientY: H / 2 }, to = { clientX: 600, clientY: H / 2 };
     const mc = m as unknown as { _handleMouseDownPan(e: object): void; _handleMouseMovePan(e: object): void };
     mc._handleMouseDownPan(at);

@@ -19,12 +19,14 @@ export function flatten(cam: THREE.PerspectiveCamera) {
 }
 
 const b = new THREE.Vector3(), fwd = new THREE.Vector3();
-/** The ray through ndc x, y, forward from just in front of cam, for flat and perspective views alike
+/** The ray through ndc x, y, forward from the plane through cam that faces its way, for flat and perspective views alike
  *  (Raycaster.setFromCamera starts a perspective camera's rays at its position, which a flat view's do not pass through). */
 export function pixelRay(cam: THREE.Camera, x: number, y: number, ray: THREE.Ray) {
   // ndc depths 0.25 and 0.75 are both in front of the camera, for standard and reversed depth alike
   ray.origin.set(x, y, 0.25).unproject(cam);
   ray.direction.subVectors(b.set(x, y, 0.75).unproject(cam), ray.origin).normalize();
   if (ray.direction.dot(cam.getWorldDirection(fwd)) < 0) ray.direction.negate();
+  // back to the camera: in a flat view those depths are kilometres off, under the ground
+  ray.origin.addScaledVector(ray.direction, b.setFromMatrixPosition(cam.matrixWorld).sub(ray.origin).dot(fwd) / ray.direction.dot(fwd));
   return ray;
 }
