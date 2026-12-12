@@ -293,6 +293,21 @@ html.shot .devlog {
   margin-top: var(--spacing-0-5);
   color: var(--color-icon-secondary);
 }
+/* a Token that opens a Popover: only its label is the button, so stretch that over the chip, and to 44 px on touch */
+.ui-tap {
+  position: relative;
+  overflow: visible;
+}
+.ui-tap > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+@media (pointer: coarse) {
+  .ui-tap > button::after {
+    inset: -0.75rem -0.25rem;
+  }
+}
 .ui-status {
   align-self: start;
 }

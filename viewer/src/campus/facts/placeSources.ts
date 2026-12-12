@@ -4,7 +4,7 @@
 import { itemsIn, roomAt, type Bookable } from "../../booking/bookable.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import type { PoiRef, RoomRef, Spot } from "../../ui/store.ts";
-import type { Dining } from "./dining.ts";
+import type { Dining } from "./hours/dining.ts";
 import type { Facts } from "./facts.ts";
 import { capacity, typeLabel, type RoomFacts } from "./roomFacts.ts";
 import { readOn, type FactSource } from "./sources.ts";

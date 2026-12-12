@@ -13,7 +13,7 @@ import { sceneDate } from "../../life/clock";
 import { hourSay } from "../../map/places/parking";
 import { size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
-import { leaveSay } from "../facts/closed";
+import { leaveSay } from "../facts/hours/closed";
 import { GROUPS, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const ICONS: Record<MapMode, LucideIcon> = {

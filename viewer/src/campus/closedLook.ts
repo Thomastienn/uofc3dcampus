@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../stage";
-import { stateAt, type OpenState } from "./facts/closed.ts";
+import { stateAt, type OpenState } from "./facts/hours/closed.ts";
 import { hoursOf, routeClock, ui, type UIState } from "../ui/store.ts";
 
 /** Multiplied into a closed building's colours: darker as well as red, so it reads without telling red from green. */
