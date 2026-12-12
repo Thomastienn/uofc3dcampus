@@ -4,7 +4,8 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Locate, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
+import { Locate, LocateFixed, Minus, Navigation2, Plus, Maximize, Minimize } from "lucide-react";
+import { useState } from "react";
 import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
@@ -18,8 +19,11 @@ export const LOCATE_H = 56;
  *  its message, the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
   const g = s.gps, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
+  const [minimal, setMinimal] = useState(false);
+  const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
+  const hidden = minimal && overview;
   return (
-    <VStack gap={2} hAlign="end" className="ui-locate" style={bottom === null ? undefined : { bottom: bottom + 8 }}>
+    <VStack gap={2} hAlign="end" className={hidden ? "ui-locate ui-minimal" : "ui-locate"} style={bottom === null ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
       {g.floor && <Card elevation="low" padding={2}><Text>{g.floor}</Text></Card>}
       {s.dev && (g.raw || g.track) && (
@@ -31,10 +35,10 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
-      {s.canExplore && s.campus === MAIN && !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown && (
+      {s.canExplore && s.campus === MAIN && overview && (
         <DropPerson />
       )}
-      <HStack gap={2} vAlign={legend ? "end" : "center"}>
+      <HStack className="ui-dock" gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
       {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
       {bottom === null && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
@@ -43,8 +47,11 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
           <IconButton size={size} variant="ghost" label="Zoom in" tooltip="Zoom in" icon={<Plus size={18} />} onClick={() => actions.zoom(true)} />
         </HStack>
       </Card>}
-      <Card elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
+      <Card className="ui-tools" elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
         <HStack gap={0.5}>
+          {overview && !s.loading && <IconButton size={size} variant="ghost"
+            label={hidden ? "Show map controls" : "Hide map controls"} tooltip={hidden ? "Show controls" : "Hide controls"}
+            icon={hidden ? <Minimize size={18} /> : <Maximize size={18} />} onClick={() => setMinimal(!minimal)} />}
           <MapModePicker mode={s.mapMode} />
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}

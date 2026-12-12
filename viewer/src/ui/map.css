@@ -1,5 +1,28 @@
 .labels { cursor: grab; }
 .labels:active { cursor: grabbing; }
+.overlay:has(.ui-minimal) .ui-left,
+.ui-minimal > :not(.ui-dock),
+.ui-minimal .ui-dock > :not(.ui-tools),
+.ui-minimal .ui-tools button:not(:first-child),
+body:has(.ui-minimal) .labels > * {
+  visibility: hidden;
+}
+.ui-minimal .ui-tools button:not(:first-child) { display: none; }
+.overlay .ui-tools, .overlay .ui-zoom, .overlay .explore-tools {
+  border-radius: var(--radius-full);
+  padding: var(--spacing-1);
+}
+.overlay .ui-tools button, .overlay .ui-zoom button, .overlay .explore-tools button {
+  border-radius: var(--radius-full);
+}
+.overlay .ui-search {
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-med);
+}
+body:has(.drop-preview) .labels .tag[data-id] {
+  color: var(--color-text-accent);
+  outline: thin solid var(--color-accent);
+}
 .overlay .drop-start {
   display: flex;
   align-items: center;
