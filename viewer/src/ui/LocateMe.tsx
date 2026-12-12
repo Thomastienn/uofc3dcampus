@@ -21,9 +21,15 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
   const g = s.gps, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
   const [minimal, setMinimal] = useState(false);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
-  const hidden = minimal && overview;
+  if (minimal && overview) return (
+    <VStack className="ui-locate ui-minimal">
+      <Card className="ui-tools" padding={1} elevation="med">
+        <IconButton label="Show map controls" size={size} variant="ghost" icon={<Minimize size={18} />} onClick={() => setMinimal(false)} />
+      </Card>
+    </VStack>
+  );
   return (
-    <VStack gap={2} hAlign="end" className={hidden ? "ui-locate ui-minimal" : "ui-locate"} style={bottom === null ? undefined : { bottom: bottom + 8 }}>
+    <VStack gap={2} hAlign="end" className="ui-locate" style={bottom === null ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
       {g.floor && <Card elevation="low" padding={2}><Text>{g.floor}</Text></Card>}
       {s.dev && (g.raw || g.track) && (
@@ -38,7 +44,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       {s.canExplore && s.campus === MAIN && overview && (
         <DropPerson />
       )}
-      <HStack className="ui-dock" gap={2} vAlign={legend ? "end" : "center"}>
+      <HStack gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
       {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
       {bottom === null && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
@@ -49,9 +55,8 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       </Card>}
       <Card className="ui-tools" elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
         <HStack gap={0.5}>
-          {overview && !s.loading && <IconButton size={size} variant="ghost"
-            label={hidden ? "Show map controls" : "Hide map controls"} tooltip={hidden ? "Show controls" : "Hide controls"}
-            icon={hidden ? <Minimize size={18} /> : <Maximize size={18} />} onClick={() => setMinimal(!minimal)} />}
+          {overview && !s.loading && <IconButton size={size} variant="ghost" label="Hide map controls" tooltip="Hide controls"
+            icon={<Maximize size={18} />} onClick={() => setMinimal(true)} />}
           <MapModePicker mode={s.mapMode} />
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
