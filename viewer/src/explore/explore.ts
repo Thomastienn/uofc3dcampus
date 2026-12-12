@@ -8,7 +8,7 @@ import type { Interior } from "./rooms/visit";
 import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
 import { closeGround } from "../look";
-import { advance, clamp, follow, jump, player } from "./motion";
+import { advance, clamp, follow, jump, phase, player } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createAvatar } from "./avatar";
@@ -30,6 +30,8 @@ export type Explorer = {
   failed: boolean;
   dismissError(): void;
   first: boolean;
+  phasing: boolean;
+  togglePhase(): void;
   progress: Progress;
   minimap(el: HTMLCanvasElement | null, campus?: boolean): void;
   pick(u: number, v: number): void;
@@ -90,6 +92,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const keys = new Set<string>(), stick = { x: 0, z: 0 };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), first = true, ahead: string | null = null;
+  let phasing = true, footprint = buildingAt(world.grid, p);
   let map: ReturnType<typeof createMinimap> | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
@@ -102,7 +105,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       // Photo scenes dispose their whole subtree on exit.
       if (trip.photo) { avatar.root.removeFromParent(); shade.mesh.removeFromParent(); }
     },
-    arrive(sameFloor) {
+    arrive(sameFloor, crossing) {
+      if (crossing && phasing) return changePlace(true);
       first = true;
       home();
       if (sameFloor) sync();
@@ -119,8 +123,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     stick.x = stick.z = p.vx = p.vz = 0;
   }
 
-  function changePlace() {
-    clear();
+  function changePlace(crossing = false) {
+    if (!crossing) clear();
     dirty = true;
     y = NaN;
     ahead = null;
@@ -143,6 +147,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
+    footprint = buildingAt(world.grid, p);
     fov = trip.photo || trip.floor || camera.aspect < 0.8 ? 70 : 59;
     p.pitch = trip.photo || trip.floor ? -0.055 : 0.075;
     y = NaN;
@@ -168,7 +173,13 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      progress, first, room: trip.photo?.code ?? null, indoor: trip.floor?.location ?? null, ahead,
+      progress, first, phasing, room: trip.photo?.code ?? null, indoor: trip.floor?.location ?? null, ahead,
+      togglePhase() {
+        phasing = !phasing;
+        // A wall can contain the player when collisions resume. Return to a valid landing.
+        if (!phasing) home();
+        sync();
+      },
       opening: trip.opening, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, toggle, light,
       search: trip.search, teleport: trip.teleport, building: trip.building, enter: trip.enter,
       level(id) { trip.level(id, p); },
@@ -184,7 +195,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function frame(dt: number) {
     const { photo: room, floor: inside } = trip;
-    const space = room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
+    const space = phasing ? phase : room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
     if (moving || dirty) {
       if (!room) st.cameraMoved();
@@ -193,8 +204,21 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     else if (settling <= 0 && (first || indoor || !progress.found) && (reduced.matches || !st.graphics().motion || first)) return;
     settling -= dt;
     dirty = false;
+    const x = p.x, z = p.z;
     advance(p, space, keys, stick, dt, indoor);
     if (step && !step(p, space)) step = null;
+    if (phasing && !room) {
+      const code = buildingAt(world.grid, p);
+      if (code === undefined) { p.x = x; p.z = z; step = null; }
+      else if (footprint !== code && !trip.opening) {
+        footprint = code;
+        // Preserve direction, held keys and chase view while the active floor swaps.
+        if (code !== (inside?.b.id ?? "") && (inside || campus.get(code))) {
+          void trip.cross(code, p);
+          if (trip.floor !== inside) return;
+        }
+      }
+    }
     const eye = follow(p, space, first, dt, indoor);
     const floor = room ? 0 : inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
