@@ -5,7 +5,7 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { ui } from "../ui/store.ts";
-import { AREAS, isLive, leaves } from "./areas.ts";
+import { AREAS, isLive, leaves, tone } from "./areas.ts";
 import { occupancy } from "./live.ts";
 
 export function occupancyLabels({ redraw }: Stage, campus: CampusScene) {
@@ -17,7 +17,7 @@ export function occupancyLabels({ redraw }: Stage, campus: CampusScene) {
     const id = ui.get().floor, f = id?.startsWith("TFDL/") ? campus.floor(id) : undefined;
     const { data } = occupancy.get();
     const rows = f && isLive(data) ? leaves(data.rows).filter((r) => AREAS[r.name]?.f === id) : [];
-    const now = `${f?.id} ${rows.map((r) => r.percent)}`;
+    const now = `${f?.id} ${rows.map((r) => r.status + r.percent)}`;
     // ui updates often: redo them only when the floor (or its group, made again) or the counts changed
     if (now !== key || (f && group.parent !== f.group)) {
       key = now;
@@ -28,6 +28,7 @@ export function occupancyLabels({ redraw }: Stage, campus: CampusScene) {
         if (!room) continue;
         const el = document.createElement("div");
         el.className = "tag occupancy";
+        el.dataset.tone = tone(r.status);
         el.textContent = `${r.percent}% full`;
         const o = new CSS2DObject(el);
         o.position.set(room[1], 0.6, room[2]); // as its number tag (campus/tags.ts); style.css moves it clear of that

@@ -12,9 +12,12 @@ import { Navigation } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { size } from "../ui/Header";
 import type { Building, RoomRef } from "../ui/store";
-import { AREAS, areaName, isLive, mostSpace } from "./areas";
+import { AREAS, areaName, isLive, mostSpace, tone } from "./areas";
 import { occupancy } from "./live";
 import { PAGE } from "./read";
+
+/** Who may come in after hours, last updated July 2024; the library's hours page still lists overnight access (read December 2026). */
+const OVERNIGHT = "https://libanswers.ucalgary.ca/faq/211795";
 
 const age = (at: number) => {
   const m = Math.max(0, Math.floor((Date.now() - at) / 60e3));
@@ -34,17 +37,21 @@ export function OccupancySection({ b, closed, onFind }: { b: Building; closed: b
         <Text weight="semibold">How full it is</Text>
         <Text type="supporting" hasTabularNumbers>{live ? `Updated ${age(data.at)}` : tried ? "No live data from the library right now" : "Reading the library’s counts…"}</Text>
       </VStack>
-      {area && !closed && (
+      {area && (
         <HStack gap={2} vAlign="center">
           <Button size={size} label="Find space" icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
           <StackItem size="fill"><Text type="supporting" hasTabularNumbers>{`Least full: ${bestName}, ${best.percent}%`}</Text></StackItem>
         </HStack>
       )}
-      {live && closed && <Text type="supporting">The library is closed now.</Text>}
+      {live && closed && (
+        <Text type="supporting">
+          During term, students and staff can still get in with a Unicard, at the east and west doors. <Link type="inherit" href={OVERNIGHT} isExternalLink>Overnight access, 2024</Link>
+        </Text>
+      )}
       {rows.map((r, i) => {
         if (r.depth) return null;
         const next = rows.findIndex((x, j) => j > i && !x.depth), areas = rows.slice(i + 1, next < 0 ? undefined : next);
-        const bar = <ProgressBar label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant="neutral" />;
+        const bar = <ProgressBar className="occupancy-bar" label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant={tone(r.status)} />;
         // a floor with no areas leaves the arrow's width free, so every bar is as long as the next
         if (!areas.length) return <VStack key={r.name} paddingInlineEnd={6}>{bar}</VStack>;
         return (

@@ -27,6 +27,10 @@ export const AREAS: Record<string, Area> = {
 /** "TFDL 3rd FLR NE Corner" as "NE Corner" under its floor; the row named only after the floor is its main area. */
 export const areaName = (name: string) => name.replace(/^TFDL \w+ FLR\s*/, "") || "Main area";
 
+/** The colour of a row, by the library's own word for it, so colour and word never disagree; gray for a word we do not know. */
+const TONES = { "not busy": "success", busy: "warning", "very busy": "error" } as const;
+export const tone = (status: string) => TONES[status.toLowerCase() as keyof typeof TONES] ?? "neutral";
+
 /** Counts older than this are not shown as live. */
 export const STALE = 15 * 60e3;
 export const isLive = (o: Occupancy | null, now = Date.now()): o is Occupancy => !!o && now - o.at < STALE;

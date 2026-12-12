@@ -52,6 +52,7 @@ test("warnings, gone-round buildings and the leave time in words, in campus time
   assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T19:05"), change: at("15T06:00") }), "AD closed when you get there (19:05), opens Tue 06:00");
   assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T05:30"), change: at("14T06:00") }), "AD closed when you get there (05:30), opens 06:00");
   assert.equal(warningSay({ b: "CC", kind: "closed", at: at("14T12:00"), change: null }), "CC closed when you get there (12:00)");
+  assert.equal(warningSay({ b: "TFDL", kind: "closed", at: at("14T20:30"), change: at("15T07:00") }), "TFDL closed when you get there (20:30), Unicard needed until Tue 07:00");
   assert.equal(warningSay({ b: "AD", kind: "hurry", at: at("14T19:01"), change: at("14T19:00") }), "AD closes 19:00: in time only at a fast pace");
   assert.equal(warningSay({ b: "AD", kind: "closing", at: at("14T18:50"), change: at("14T19:00") }), "AD closes 19:00, you get there 18:50");
   assert.equal(shutSay(["AD"]), "Goes round AD (closed)");

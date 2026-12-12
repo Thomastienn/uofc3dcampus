@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { handle } from "../booking/worker.ts";
-import { AREAS, areaName, isLive, leaves, mostSpace } from "./areas.ts";
+import { AREAS, areaName, isLive, leaves, mostSpace, tone } from "./areas.ts";
 import { readPage } from "./read.ts";
 
 /** The page's markup with made-up numbers. */
@@ -50,7 +50,8 @@ test("mostSpace: least full leaf, never a restricted area, nor one our plans lac
   assert.equal(mostSpace([]), undefined);
 });
 
-test("names and age", () => {
+test("names, colours and age", () => {
+  assert.deepEqual(["Not Busy", "Busy", "Very Busy", "Closed"].map(tone), ["success", "warning", "error", "neutral"]);
   assert.deepEqual(["TFDL 5th FLR", "TFDL 3rd FLR NE Corner", "6th Floor"].map(areaName), ["Main area", "NE Corner", "6th Floor"]);
   const o = readPage(PAGE);
   assert.ok(isLive(o, o.at + 14 * 60e3) && !isLive(o, o.at + 15 * 60e3) && !isLive(null));
