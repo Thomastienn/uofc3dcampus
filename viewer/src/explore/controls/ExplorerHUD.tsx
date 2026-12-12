@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowBigUp, Award, Check, ChevronUp, DoorOpen, Eye, Footprints, Layers, Map, MapPin, Maximize2, RotateCcw, Search, Sun, Trees, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Ghost } from "lucide-react";
 import { TIMES, SEASONS, type Clock } from "../../life/clock";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
@@ -140,6 +141,9 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
     </HStack>
     <Card className="explore-tools" elevation="med" padding={0.5}>
       <HStack gap={0.5}>
+        <IconButton label={game.phasing ? "Turn off pass-through and reset" : "Walk through walls"}
+          tooltip={game.phasing ? "Pass-through on · turn off and reset" : "Walk through walls"} size={size}
+          variant={game.phasing ? "primary" : "ghost"} icon={<Ghost size={18} />} onClick={game.togglePhase} />
         {!room && scenery && <IconButton label="Time and season" tooltip="Time and season" size={size} variant="ghost"
           icon={<Sun size={18} />} onClick={() => open("lighting")} />}
         <IconButton label={view} tooltip={view} size={size} variant="ghost" icon={game.first ? <Footprints size={18} /> : <Eye size={18} />} onClick={game.toggle} />
