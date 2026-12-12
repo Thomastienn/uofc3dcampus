@@ -22,6 +22,17 @@ uniform vec4 cfZoneRect;
 uniform vec3 cfStops[${STOPS}];
 uniform vec2 cfStep;`;
 const BODY = `
+#if !defined(GROUND) && NUM_DIR_LIGHTS > 0
+// Quiet distant facades in the overview. Preserve their lighting at night and
+// reveal the original material as the camera approaches the building.
+if (cfZone < 0.5) {
+  float overview = smoothstep(120.0, 430.0, cameraPosition.y - vLifeW.y);
+  vec3 n = inverseTransformDirection(normal, viewMatrix);
+  float light = clamp(ambientLightColor.r + directionalLights[0].color.r * 0.32, 0.0, 1.0);
+  vec3 stone = mix(vec3(0.40, 0.48, 0.54), vec3(0.89, 0.88, 0.84), max(n.y, 0.0)) + 0.09 * n.x;
+  outgoingLight = mix(outgoingLight, stone, 0.76 * overview * light);
+}
+#endif
 if (cfZone > 0.5) {
   vec2 zoneUv = (vLifeW.xz - cfZoneRect.xy) / cfZoneRect.zw;
   vec2 o = 0.75 / vec2(textureSize(cfZoneMap, 0)); // four reads round off the grid's stairs close up
