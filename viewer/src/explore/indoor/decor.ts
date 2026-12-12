@@ -9,6 +9,7 @@ import { signBoards } from "../../interior/placeSigns.ts";
 import { pairOffset } from "../../interior/props.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
 import { shellStart } from "./partitions.ts";
+import type { Fixture } from "./lighting";
 
 const CEILING = 3.2;
 
@@ -42,7 +43,7 @@ export function slabPlan(walls: Float32Array, shell: number) {
   return { triangles: span > 0 ? triangulate(rings) : [], surround, x, z, span, angle: Math.atan2(south, east) / 4 };
 }
 
-function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof slabPlan>) {
+function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[]) {
   const { triangles, x, z, span, angle } = plan;
   const cos = Math.cos(angle), sin = Math.sin(angle);
   const pos: number[] = [], uv: number[] = [], shade: number[] = [];
@@ -56,7 +57,7 @@ function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof 
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("uv1", new THREE.Float32BufferAttribute(shade, 2));
-  const aoMap = occlusion(walls, x, z, span);
+  const aoMap = occlusion(walls, x, z, span, lights);
   function slab(y: number, map: THREE.Texture, aoMapIntensity: number) {
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, side: THREE.DoubleSide }));
     mesh.position.y = y;
@@ -125,7 +126,7 @@ export function doorSigns(f: BuiltFloor, graph: NavGraph) {
   return signs;
 }
 
-function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number) {
+function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[]) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) {
@@ -135,6 +136,10 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
     m.updateMatrix();
     pieces.push(m.matrix.clone());
     colors.push(new THREE.Color(color));
+  }
+  for (const { x, z, length, yaw } of lights) {
+    bar(x, CEILING - 0.04, z, length, 0.08, 0.22, yaw, 0x949998);
+    bar(x, CEILING - 0.085, z, length - 0.04, 0.025, 0.19, yaw, 0xfffef4);
   }
   if (f.y >= 0) for (let i = shell; i < walls.length; i += 4) {
     const x = walls[i], z = walls[i + 1], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
@@ -194,16 +199,16 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
 }
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone. */
-export function decorate(f: BuiltFloor, graph: NavGraph) {
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   const shell = shellStart(f), walls = f.walls;
   if (!walls?.length) return { dispose() {} };
   const plan = slabPlan(walls, shell);
   if (!plan.triangles.length) return { dispose() {} };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
-  slabs(group, walls, plan);
+  slabs(group, walls, plan, lights);
   paneling(group, walls, shell, f, graph, plan.surround, wall);
-  hardware(group, f, graph, walls, shell);
+  hardware(group, f, graph, walls, shell, lights);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;
     if (o.visible && (o === wall || raster)) {

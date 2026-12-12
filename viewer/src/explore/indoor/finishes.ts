@@ -1,6 +1,7 @@
 // Illustrative interior finishes, drawn once per floor. Small repeating textures
 // keep the texel density independent of the size of the building.
 import * as THREE from "three";
+import type { Fixture } from "./lighting";
 
 const SIZE = 512;
 export const BAY = 3.6; // six 60 cm tiles per light
@@ -103,47 +104,36 @@ function grid(c: CanvasRenderingContext2D, dark: string, width: number) {
 
 function terrazzo() {
   const c = paint();
-  glow(c, 256, "#ded9cd", "#b2b1ad");
-  grid(c, "rgba(63,52,48,.36)", 1);
-  // Small irregular aggregate chips.
-  for (let i = 0; i < 3400; i++) {
-    const x = 256 + Math.sin(i * 740.3) * 256, y = 256 + Math.cos(i * 321.46) * 256;
-    c.fillStyle = i % 2 ? "rgba(255,255,255,.44)" : "rgba(83,74,59,.22)";
-    c.fillRect(x, y, 1.8, i % 4 === 0 ? 2.5 : 1.3);
-  }
-  return finish(c, 10);
+  glow(c, 256, "#dedcd6", "#d2d1cd");
+  grid(c, "rgba(63,52,48,.18)", 1);
+  return finish(c, 3);
 }
 
 function acousticTiles() {
   const c = paint();
-  glow(c, 256, "#ffffee", "#adaeac");
-  grid(c, "#898784", 2);
-  // Air return and a flush light panel spanning two tiles.
-  c.fillStyle = "#777877";
-  c.fillRect(14, 14, 58, 58);
-  c.fillStyle = "#ccccc6";
-  for (let y = 16; y < 70; y += 5) c.fillRect(16, y, 54, 3);
-  c.fillStyle = "#94918a";
-  c.fillRect(171, 171, 170, 85);
-  c.fillStyle = "#d6d5cb";
-  c.fillRect(172, 172, 168, 83);
-  c.shadowColor = "#fff9d4";
-  c.shadowBlur = 22;
-  c.fillStyle = "#ffffff";
-  c.fillRect(177, 177, 158, 73);
-  return finish(c, 5);
+  glow(c, 256, "#f3f1eb", "#e9e8e4");
+  grid(c, "#b7b6af", 1.5);
+  return finish(c, 2);
 }
 
 /** Soft contact shading along all walls, shared by the floor and ceiling.
  * One channel at up to ~10 pixels per metre, even on large plans. */
-export function occlusion(walls: Float32Array, x: number, z: number, span: number) {
+export function occlusion(walls: Float32Array, x: number, z: number, span: number, lights: Fixture[]) {
   const size = Math.min(1024, Math.ceil(span * 10));
   const c = paint();
   c.canvas.width = c.canvas.height = size;
-  c.fillStyle = "#fff";
+  c.fillStyle = lights.length ? "#c8c8c8" : "#fff";
   c.fillRect(0, 0, size, size);
   c.scale(size / span, size / span);
   c.translate(-x, -z);
+  for (const { x, z, length } of lights) {
+    const r = 1.6 + length * 0.65;
+    const g = c.createRadialGradient(x, z, 0, x, z, r);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(x-r, z-r, 2*r, 2*r);
+  }
   c.lineCap = "round";
   c.beginPath();
   for (let i = 0; i < walls.length; i += 4) {
