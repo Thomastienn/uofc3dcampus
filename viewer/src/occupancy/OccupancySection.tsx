@@ -1,6 +1,7 @@
 // How full each TFDL floor is now, on its building card: the library's own counts with their age and a link to its page,
-// each floor's study areas under it, and the way to the least full one. all: false on the phone sheet until it is opened up: floors only.
+// each floor's study areas folded under it, and the way to the least full one.
 import { Button } from "@astryxdesign/core/Button";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
@@ -21,7 +22,7 @@ const age = (at: number) => {
 };
 
 /** closed: as the card's hours line says, so the two never disagree. */
-export function OccupancySection({ b, all, closed, onFind }: { b: Building; all: boolean; closed: boolean; onFind: (to: RoomRef) => void }) {
+export function OccupancySection({ b, closed, onFind }: { b: Building; closed: boolean; onFind: (to: RoomRef) => void }) {
   const { data, tried } = useSyncExternalStore(occupancy.subscribe, occupancy.get);
   const live = isLive(data), rows = live ? data.rows : [], best = mostSpace(rows);
   const area = best && AREAS[best.name], level = b.floors.find((f) => f.id === area?.f)?.level ?? "";
@@ -40,14 +41,25 @@ export function OccupancySection({ b, all, closed, onFind }: { b: Building; all:
         </HStack>
       )}
       {live && closed && <Text type="supporting">The library is closed now.</Text>}
-      {rows.map((r) => r.depth === 0
-        ? <ProgressBar key={r.name} label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant="neutral" />
-        : all && (
-          <HStack key={r.name} gap={2} paddingInline={3}>
-            <StackItem size="fill"><Text type="supporting">{areaName(r.name)}</Text></StackItem>
-            <Text type="supporting" hasTabularNumbers>{`${r.percent}%`}</Text>
-          </HStack>
-        ))}
+      {rows.map((r, i) => {
+        if (r.depth) return null;
+        const next = rows.findIndex((x, j) => j > i && !x.depth), areas = rows.slice(i + 1, next < 0 ? undefined : next);
+        const bar = <ProgressBar label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant="neutral" />;
+        // a floor with no areas leaves the arrow's width free, so every bar is as long as the next
+        if (!areas.length) return <VStack key={r.name} paddingInlineEnd={6}>{bar}</VStack>;
+        return (
+          <Collapsible key={r.name} defaultIsOpen={false} trigger={<VStack paddingInlineEnd={2}>{bar}</VStack>}>
+            <VStack gap={2} paddingInlineStart={3} paddingInlineEnd={6} paddingBlock={1}>
+              {areas.map((a) => (
+                <HStack key={a.name} gap={2}>
+                  <StackItem size="fill"><Text type="supporting">{areaName(a.name)}</Text></StackItem>
+                  <Text type="supporting" hasTabularNumbers>{`${a.percent}%`}</Text>
+                </HStack>
+              ))}
+            </VStack>
+          </Collapsible>
+        );
+      })}
       <Link href={PAGE} isExternalLink>University of Calgary Libraries</Link>
     </VStack>
   );

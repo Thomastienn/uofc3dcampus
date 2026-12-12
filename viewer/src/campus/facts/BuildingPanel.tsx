@@ -67,7 +67,7 @@ export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNull
           </StackItem>
         </HStack>
       )}
-      {b.id === "TFDL" && <OccupancySection b={b} all={all} closed={hours[0]?.open === false} onFind={onFind} />}
+      {b.id === "TFDL" && <OccupancySection b={b} closed={hours[0]?.open === false} onFind={onFind} />}
       {all && f?.address && (
         <HStack gap={2} vAlign="start">
           <MapPin size={16} aria-hidden className="ui-fact-icon" />
