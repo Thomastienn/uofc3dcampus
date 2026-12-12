@@ -37,7 +37,6 @@ General map apps stop at the building door and show what a business tells them. 
 
 - Scope: the University of Calgary main campus is the focus. Other UCalgary campuses (Foothills, Spy Hill, Downtown, Rothney Observatory) are covered where it is cheap: their floor plans load, and places and scenery are added only where a source has them.
 - Room search across all loaded buildings; building pick by tapping its tag; floor pick per building.
-- [Explore 3D](docs/explore.md) on the main campus at eye level. Drop the person on a building or path, walk through walls, switch floors or teleport. Indoor navigation follows the floor plans. Four separate photo-based interiors have illustrative proportions and furnishings. Third-person view adds an outdoor sculpture hunt.
 - Routing between two rooms over a navigation graph; route playback with map, follow and walk (first-person) views and a minimap.
 - Map modes, picked on the map: every building and the ground around it coloured by whether it is open, its study spots, food, classroom seats, faculty, year or height; the parking lots by who can park there; or the ground by its elevation.
 - Layer toggles (ground, walls, shells, labels, exteriors, textures), floor spacing, map key, drone view, dev graph overlay.

@@ -16,7 +16,7 @@ export interface CameraHooks {
 
 /** The camera's one mode, its transitions, and the frame and input dispatch to the active mode's handler. */
 export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement,
-  modes: Record<Exclude<Mode, "map" | "flight">, ModeHandler>, hooks: CameraHooks) {
+  modes: Record<"walk" | "follow" | "drone", ModeHandler>, hooks: CameraHooks) {
   let mode: Mode = "map";
   /** Map camera to return to when leaving walk, follow or drone view. */
   let saved: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
@@ -44,16 +44,14 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
     for (const to of steps(mode, e)) {
       const from = mode;
       handlers[from].leave?.();
-      if (from === "flight" && to === "explore") saved = { pos: flight.p1, target: flight.q1 };
-      else if (free(from) && !free(to)) saved = { pos: camera.position.clone(), target: controls.target.clone() };
+      if (free(from) && !free(to)) saved = { pos: camera.position.clone(), target: controls.target.clone() };
       else if (to === "map" && !free(from) && saved) {
         camera.position.copy(saved.pos);
         controls.target.copy(saved.target);
-        controls.update();
       }
       mode = to;
       controls.enabled = free(to);
-      camera.near = to === "walk" || to === "drone" || to === "explore" ? 0.1 : 1;
+      camera.near = to === "walk" || to === "drone" ? 0.1 : 1; // 1 m would clip the walls the walker or drone passes
       camera.updateProjectionMatrix();
       hooks.changed(from, to);
       handlers[to].enter?.();
@@ -76,7 +74,6 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   controls.addEventListener("start", () => go("input"));
   addEventListener("keydown", (e) => {
     if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
-    if (e.code === "Space" && (e.target as HTMLElement).closest?.("button, [role=button]")) return;
     if (e.code === "Escape") return free(mode) ? hooks.esc() : go("esc");
     active().key?.(e);
   });
@@ -84,23 +81,21 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   addEventListener("blur", () => active().blur?.());
   // turning modes: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
   // 2 pi per screen height like the map's right-drag
-  let down: { x: number; y: number; id: number } | null = null, drag: { x: number; y: number; id: number } | null = null;
+  let down: { x: number; y: number } | null = null, drag: { x: number; y: number } | null = null;
   el.addEventListener("pointerdown", (e) => {
-    down = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    if (!active().turn || (e.pointerType === "mouse" && e.button !== 2 && mode !== "explore")) return;
+    down = { x: e.clientX, y: e.clientY };
+    if (!active().turn || (e.pointerType === "mouse" && e.button !== 2)) return;
     drag = down;
     el.setPointerCapture(e.pointerId);
   });
   el.addEventListener("pointermove", (e) => {
     const turn = active().turn;
-    if (!drag || e.pointerId !== drag.id || !turn) return;
+    if (!drag || !turn) return;
     const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y].map((d) => (d * 2 * Math.PI) / el.clientHeight);
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY };
     turn(dx, dy);
   });
-  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => {
-    if ((e as PointerEvent).pointerId === drag?.id) drag = null;
-  });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
   // MapControls blocks the right-click menu only while enabled, and it is off outside the map
   el.addEventListener("contextmenu", (e) => !free(mode) && e.preventDefault());
   // MapControls captures the pointer, so the click lands on the labels layer, not the tag
@@ -118,15 +113,6 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
     get mode() { return mode; },
     go,
     look,
-    /** Zoom along the current sight line without changing the map tilt or compass bearing. */
-    zoom(inward: boolean) {
-      if (!free(mode)) return;
-      const target = controls.target.clone(), offset = camera.position.clone().sub(target);
-      const dist = THREE.MathUtils.clamp(offset.length() * (inward ? 0.6 : 1 / 0.6), 4, 4000);
-      const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
-      flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: target, p1: target.clone().add(offset.setLength(dist)), q1: target };
-      go("look");
-    },
     /** Move the camera for a frame; capped like play(): no jump after a background tab. */
     frame: (dt: number) => active().frame?.(Math.min(dt, 0.1)),
   };

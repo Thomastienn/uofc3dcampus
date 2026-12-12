@@ -22,9 +22,9 @@ export interface Graphics {
 }
 export type Sat = "off" | "standard" | "sharp";
 export const PRESETS: Record<Level, Graphics> = {
-  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "off", trees: 0.6, cars: 0.25, motion: true, scenery: true },
+  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, scenery: true },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
-  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "off", trees: 0.6, cars: 0.25, motion: true, scenery: true },
+  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, scenery: true },
   low: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0.35, cars: 0.25, motion: false, scenery: true },
   verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, scenery: false },
 };
@@ -49,10 +49,10 @@ export function readGraphics(saved: string | null): Graphics {
 export const QUALITY_KEY = "quality";
 const isQuality = (q: string | null): q is Quality => q === "auto" || q === "custom" || ORDER.includes(q as Level);
 
-/** Honour explicit preferences. Otherwise start at high on desktop and medium on phones, with automatic step-down. */
-export const readQuality = (search: string, saved: string | null): Quality => {
+/** ?quality= in the URL, else the saved setting, else auto on phones and high on the rest. */
+export const readQuality = (search: string, saved: string | null, phone: boolean): Quality => {
   const q = new URLSearchParams(search).get("quality");
-  return isQuality(q) ? q : isQuality(saved) ? saved : "auto";
+  return isQuality(q) ? q : isQuality(saved) ? saved : phone ? "auto" : "high";
 };
 
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */

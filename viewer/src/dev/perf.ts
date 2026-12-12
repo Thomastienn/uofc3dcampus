@@ -58,7 +58,7 @@ export function perfHud(renderer: THREE.WebGLRenderer, redraw: () => void, level
   const box = document.createElement("div");
   box.className = "devlog"; // ?shot hides it (style.css)
   box.style.cssText =
-    "position:fixed;right:8px;bottom:9rem;z-index:9999;background:rgba(0,0,0,.8);color:#ddd;padding:6px 8px;border-radius:6px;" +
+    "position:fixed;right:8px;bottom:40px;z-index:9999;background:rgba(0,0,0,.8);color:#ddd;padding:6px 8px;border-radius:6px;" +
     "font:11px/1.35 ui-monospace,monospace;user-select:none";
   const head = document.createElement("div");
   head.style.cssText = "display:flex;gap:8px;align-items:center;cursor:pointer";

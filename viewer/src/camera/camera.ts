@@ -1,10 +1,10 @@
 import type { Vector3 } from "three";
 
 /** Camera modes: the map (MapControls), a flight easing the map camera to a framed spot, the route's walk and follow views, and the drone. */
-export type Mode = "map" | "flight" | "walk" | "follow" | "drone" | "explore";
+export type Mode = "map" | "flight" | "walk" | "follow" | "drone";
 /** look: frame a spot; arrive: the flight ends (or a look jumps); input: the user takes the map camera;
  *  map/walk/follow: the route view picked; drone/land: the keyboard flight switched on or off; esc: the Esc key. */
-export type CameraEvent = "look" | "arrive" | "input" | "map" | "walk" | "follow" | "drone" | "land" | "esc" | "explore";
+export type CameraEvent = "look" | "arrive" | "input" | "map" | "walk" | "follow" | "drone" | "land" | "esc";
 
 /** What a mode does with the camera: it gets the frames and input only while active. */
 export interface ModeHandler {
@@ -34,8 +34,8 @@ function target(m: Mode, e: CameraEvent): Mode {
   switch (e) {
     case "look": return free(m) ? "flight" : m;
     case "arrive": case "input": return m === "flight" ? "map" : m;
-    case "map": return route(m) || m === "explore" ? "map" : m;
-    case "walk": case "follow": case "drone": case "explore": return e;
+    case "map": return route(m) ? "map" : m;
+    case "walk": case "follow": case "drone": return e;
     case "land": return m === "drone" ? "map" : m;
     case "esc": return free(m) ? m : "map";
   }

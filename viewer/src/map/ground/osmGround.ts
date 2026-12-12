@@ -6,7 +6,6 @@ import { DROPPED, fence, FENCE, FENCE_TYPES, FENCES, PAVING, PLACED, STEEL_BOLLA
 import { FURNITURE, RESTYLE } from "./furniture.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
-import { bakeFooting, footing } from "../../explore/footing.ts";
 
 /** Map kinds: legend label, colour (sRGB hex) and height. All sit below the plans' neighbour blocks. */
 export const MAP_KINDS = {
@@ -252,7 +251,7 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): num
 
 /** Batches per TILE (by feature start point) draped on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). */
-export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -284,17 +283,13 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })),
     walks: lines.filter((l) => l.kind === "path").sort((a, b) => +!!b.crossing - +!!a.crossing).map((l) => l.pts) }, lanes);
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
-  const heights = bakeFooting(tiles.values());
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call
   const fences = new Batch(identity);
   const mapped = (doc.barriers ?? []).map((f) => ({ line: f.line, ...(FENCE_TYPES[f.type ?? ""] ?? FENCE) }));
   for (const f of [...mapped, ...FENCES]) fence(fences, f.line.map(project), f.h, f.color, ground, segs);
-  // LiDAR locates the top of a canopy, not its trunk. Don't plant a guessed trunk on a path
-  // (one crown directly over the Olympic Arch approach blocked the entire view). Keep mapped trees.
-  const lidar = doc.lidar?.filter(([lat, lon]) => footing(heights, ...project([lat, lon])) !== MAP_KINDS.path.y);
-  const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, lidar);
-  return { tiles: [...tiles.values(), fences], heights, trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
+  const { trees, kinds: treeKinds } = mergeTrees(doc.trees.map(project), wood, doc.lidar);
+  return { tiles: [...tiles.values(), fences], trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
     props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props, plug_post: plugs } };
 }

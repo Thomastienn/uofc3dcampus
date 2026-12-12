@@ -60,7 +60,6 @@ export function floorPlans({ renderer, redraw }: Stage) {
     g.traverse((m) => m instanceof THREE.Mesh && ((m.material as THREE.MeshBasicMaterial).map?.dispose(), m.material.dispose(), m.geometry.dispose()));
 
   let overlay: THREE.Group | null = null;
-  let show = true;
   let token = 0;
   /** Plans drawn ahead (a route's next floor) by floor id: one at most, besides the shown one. */
   const ready = new Map<string, Promise<THREE.Group>>();
@@ -77,10 +76,6 @@ export function floorPlans({ renderer, redraw }: Stage) {
   }
 
   return {
-    showOverlay(visible: boolean) {
-      show = visible;
-      if (overlay) overlay.visible = visible;
-    },
     /** Load a raster-only floor's image into its group fg. */
     raster: (fg: THREE.Group, f: Pick<BinFloor, "id" | "x" | "region">) =>
       rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)),
@@ -99,7 +94,6 @@ export function floorPlans({ renderer, redraw }: Stage) {
       const g = await p;
       if (t !== token) return (dispose(g), false);
       overlay = g;
-      g.visible = show;
       f.group.add(g);
       redraw();
       return true;

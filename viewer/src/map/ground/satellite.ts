@@ -1,4 +1,4 @@
-// Optional satellite ground (Graphics > Satellite ground): world-aligned Esri aerials over the
+// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Medium, Sharp on High): world-aligned Esri aerials over the
 // terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills, water vector.
 import * as THREE from "three";
 import type { Sat } from "../../quality.ts";

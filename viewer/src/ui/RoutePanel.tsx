@@ -1,5 +1,5 @@
 // The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you) with the
-// add-stop button beside it (App.tsx searches for the stop), other routes,
+// add-stop icon beside it (App.tsx searches for the stop), other routes,
 // the stops of a route with several, then everything else folded into Route options. While walked (GPS or the player), "Avoid
 // the way ahead" shows under where you are.
 // Collapsible on desktop (header and summary only); on phones the sheet's peek does the same: down to the time and length, or to
@@ -13,14 +13,13 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Popover } from "@astryxdesign/core/Popover";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Selector } from "@astryxdesign/core/Selector";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
+import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, Route, RouteOff, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
@@ -39,12 +38,12 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 
 /** What each preset does, in words, under the preset control. */
 const PRESET_HINT: Record<string, string> = {
-  best: "Balances distance and shelter in cold, hot or wet weather.",
-  fast: "Prioritizes time, including climbs, elevator waits and icy paths.",
-  warm: "Stays indoors when possible, even on a longer route.",
-  easy: "Uses stairs only when they save a long detour.",
-  stepfree: "Avoids mapped stairs and steps using ramps and elevators.",
-  custom: "Uses the settings below under Fine-tune.",
+  best: "Shortest way along corridors, staying inside more when it's cold, hot or wet out.",
+  fast: "Least time, inside or out: counts stairs, climbs and elevator waits, and slower walking on ice. Ignores the cold.",
+  warm: "Stays inside where it can, even if longer.",
+  easy: "Elevators and ramps, but stairs when the other way is much longer.",
+  stepfree: "Elevators and ramps only, never stairs or steps. For wheelchairs, strollers, luggage.",
+  custom: "Your own settings, under Fine-tune.",
 };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -61,8 +60,9 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
   /** GPS has the walker: where you are and the way round go up with the time, so a folded sheet shows them. */
   const tracked = found && !!s.walk?.live && !s.walk.playing;
   const out = facts(r.outside ?? 0, 0);
-  const full = r.stops.length >= MAX_STOPS;
-  const add = !r.busy && <AddStop full={full} onClick={onAddStop} />;
+  const full = r.stops.length >= MAX_STOPS, addSay = full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop";
+  /** A pin with a plus beside the preview: enough for an action this plain, and no row of its own. */
+  const add = !r.busy && <IconButton size={size} label={addSay} tooltip={addSay} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={onAddStop} />;
   return (
     <VStack gap={4}>
       <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
@@ -76,11 +76,8 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
             ) : r.meters === undefined ? (
               <Text>{r.msg}</Text>
             ) : (
-              <HStack gap={2} vAlign="center" wrap="wrap" data-peek={tracked ? undefined : true}>
-                <HStack gap={1} vAlign="center">
-                  <Footprints size={18} color="var(--color-icon-accent)" aria-hidden />
-                  <Text size="xl" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
-                </HStack>
+              <HStack gap={2} vAlign="center" data-peek={tracked ? undefined : true}>
+                <Text size="xl" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
                 <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m`}</Text>
               </HStack>
             )}
@@ -105,21 +102,14 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         </>}
       </VStack>
       {!fold && <>
-        {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} opened={opened} onOpen={() => setOpened(true)} /> : add}
+        {found && s.walk ? <Preview s={s} w={s.walk} add={add} opened={opened} onOpen={() => setOpened(true)} /> : add}
+        {found && <Alternatives s={s} />}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
         <Divider />
-        {found && <Alternatives s={s} />}
         <RouteOptions s={s} />
       </>}
     </VStack>
   );
-}
-
-function AddStop({ full, compact, onClick }: { full: boolean; compact?: boolean; onClick: () => void }) {
-  const icon = <MapPinPlus size={18} />, limit = `A route takes at most ${MAX_STOPS} stops`;
-  return compact
-    ? <IconButton size={size} label="Add stop" tooltip={full ? limit : "Add stop"} isDisabled={full} icon={icon} onClick={onClick} />
-    : <Button size={size} label={full ? `${MAX_STOPS} max` : "Add stop"} variant="secondary" isDisabled={full} tooltip={full ? limit : undefined} icon={icon} onClick={onClick} />;
 }
 
 /** One thing to know about the route, icon first: warnings in the warning colour, `quiet` ones (what it went round) grey. */
@@ -138,7 +128,7 @@ function LeaveAt({ s }: { s: UIState }) {
   return (
     <Popover label="Leave time" alignment="end" content={
       <VStack gap={2}>
-        <DateTimeInput label="Leave at" description="Calgary time. Routes avoid buildings expected to be closed when you arrive."
+        <DateTimeInput label="Leave at" description="Campus time. The route goes round buildings closed when you get there."
           value={campusIso(at ?? now) as ISODateTimeString} min={campusIso(now) as ISODateTimeString} hourFormat="24h" size="sm" width="100%"
           onChange={(v) => v && actions.setLeaveAt(fromCampusIso(v.slice(0, 16)).getTime())} />
         {at && <Button size={size} label="Leave now" variant="secondary" width="100%" icon={<Clock size={16} />} onClick={() => actions.setLeaveAt(null)} />}
@@ -158,12 +148,8 @@ function Alternatives({ s }: { s: UIState }) {
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
-    <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <Route size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <Text weight="semibold">{`Other routes (${r.alts.length})`}</Text>
-      </HStack>
-    }>
+    <VStack gap={1}>
+      <Text color="secondary">Other routes</Text>
       <List density="compact">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
@@ -173,7 +159,7 @@ function Alternatives({ s }: { s: UIState }) {
             startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>
-    </Collapsible>
+    </VStack>
   );
 }
 
@@ -184,7 +170,7 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
     <VStack gap={2}>
-      <Text weight="semibold">Stops</Text>
+      <Text color="secondary">Stops</Text>
       <List density="compact">
         {r.stops.map((x, k) => (
           <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
@@ -199,7 +185,7 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
       </List>
       <SegmentedControl size={size} label="Order of the stops" layout="fill" value={r.listed ? "listed" : "shortest"} onChange={(v) => tour(r, r.stops, v === "listed")}>
         <SegmentedControlItem value="shortest" label="Shortest order" />
-        <SegmentedControlItem value="listed" label="My order" />
+        <SegmentedControlItem value="listed" label="This order" />
       </SegmentedControl>
     </VStack>
   );
@@ -232,7 +218,7 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
   return (
     <VStack gap={2} data-peek>
       <Progress s={s} w={w} live={live} />
-      {s.route!.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
+      {s.route!.stuck && <Note icon={RouteOff} text="No way around: this still goes through what you avoided." />}
       {w.walked < Math.round(w.meters) && (
         <Button size={size} label="Avoid the way ahead" width="100%" icon={<RouteOff size={16} />} onClick={() => (onAvoid?.(), actions.avoidAhead())} />
       )}
@@ -242,16 +228,15 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
 
 /** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
  *  the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
-function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; opened: boolean; onOpen: () => void }) {
+function Preview({ s, w, add, opened, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; add: React.ReactNode; opened: boolean; onOpen: () => void }) {
   // the walk can also move without the button (Walk view scroll, keys): then show the player too
   const player = w.playing || (!w.live && (opened || w.s !== 0));
-  const replay = !w.playing && w.s >= w.max;
   const preview = (
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">
         <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />} onClick={() => (onOpen(), actions.setPlaying(true))} />
       </StackItem>
-      <AddStop full={full} onClick={onAddStop} />
+      {add}
     </HStack>
   );
   if (!player && !w.live && w.view === "map") return preview;
@@ -259,14 +244,14 @@ function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: Non
     <VStack gap={2}>
       {player && (
         <HStack gap={2} vAlign="center">
-          <IconButton size={size} label={w.playing ? "Pause" : replay ? "Replay" : "Play"} variant="primary"
-            icon={w.playing ? <Pause size={18} /> : replay ? <RotateCcw size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
+          <IconButton size={size} label={w.playing ? "Pause" : "Play"} variant="primary"
+            icon={w.playing ? <Pause size={18} /> : <Play size={18} />} onClick={() => actions.setPlaying(!w.playing)} />
           <StackItem size="fill">
             <Slider label="Distance along the route" isLabelHidden valueDisplay="none" min={0} max={w.max} step={0.1}
               value={w.s} onChange={(v: number) => actions.scrub(v)} />
           </StackItem>
           <Button size={size} label={`Speed ${w.speed}×`} variant="ghost" onClick={actions.nextSpeed}>{`${w.speed}×`}</Button>
-          <AddStop compact full={full} onClick={onAddStop} />
+          {add}
         </HStack>
       )}
       {(player || !w.live) && <Underway s={s} w={w} onAvoid={onOpen} />}
@@ -296,23 +281,20 @@ function RouteOptions({ s }: { s: UIState }) {
   const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   return (
     <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <SlidersHorizontal size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <VStack gap={0.5}>
-          <Text weight="semibold">Route options</Text>
-          <Text type="supporting" color="secondary">{`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}</Text>
-        </VStack>
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill"><Text weight="semibold">Route options</Text></StackItem>
+        <Text color="secondary">{`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}</Text>
       </HStack>
     }>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
-          <Selector label="Route preference" width="100%" size={size} value={preset === "custom" ? undefined : preset} placeholder="Custom"
-            options={PRESETS.map(({ id, label }) => ({ value: id, label }))}
+          <SegmentedControl size={size} label="Route preference" layout="fill" className="seg-fit" value={preset}
             onChange={(v) => {
-              if (!v) return;
               const x = presetPrefs(v, draft, s.outdoorMode);
               set(x.prefs, s.pace, x.mode);
-            }} />
+            }}>
+            {PRESETS.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
+          </SegmentedControl>
           <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>
           {s.weatherSay && <Text type="supporting" color="secondary">{s.weatherSay}</Text>}
         </VStack>
@@ -325,8 +307,7 @@ function RouteOptions({ s }: { s: UIState }) {
           </SegmentedControl>
         </VStack>
         {!r.busy && (
-          <Switch label="Round trip" description="Return to the starting point." width="100%" labelPosition="start" labelSpacing="spread"
-            value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
+          <Switch label="Round trip" description="End back at the start." value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
         )}
         <Collapsible defaultIsOpen={preset === "custom"} trigger={<Text weight="semibold">Fine-tune</Text>}>
           <VStack gap={4} paddingBlock={2}>

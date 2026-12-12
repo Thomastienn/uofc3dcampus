@@ -17,7 +17,7 @@ const ROOM_NEAR = 150; // m from the camera: a building framed by select() is ab
 /** Campus places show from a little farther than rooms; residences, being whole buildings, from farther still. */
 const PLACE_NEAR = 250, RESIDENCE_NEAR = 700;
 /** Benches are many (352): only close up. Search's Show all on map pins them from any distance. */
-const BENCH_NEAR = 36;
+const BENCH_NEAR = 70;
 
 export type Tags = ReturnType<typeof campusTags>;
 
@@ -49,11 +49,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   let zoomDirty = false;
   const zoom = () => {
     zoomDirty = false;
-    for (const o of pois.children) {
-      const el = (o as CSS2DObject).element;
-      const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      o.visible = el === picked || (nearby && !(campus.current && el.classList.contains("bench")));
-    }
+    for (const o of pois.children) o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(o.position) < o.userData.near;
     for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
