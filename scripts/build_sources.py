@@ -24,7 +24,7 @@ VIEW_ONLY = "Free to view, not to redistribute"
 HRDEM = ("Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
          "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b")
 ESRI = ("Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
-        "https://www.esri.com/en-us/legal/terms/data-attributions")
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer")
 LOCAL = "The day is in {}, which is not committed."
 
 # data files with credits -> the script that reads their sources. A url two of them credit belongs to the first, except OSM's.
