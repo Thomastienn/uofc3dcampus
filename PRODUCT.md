@@ -51,7 +51,7 @@ General map apps stop at the building door and show what a business tells them. 
 Sourcing rules, which every feature is held to (terms in `GLOSSARY.md`):
 
 - Public sources only. Nothing that needs a login.
-- Places, not people. No instructor names, no tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
+- Places, not people. The one exception: a course card names who teaches each section, as the public class search does, with a link to search Rate My Professors; no ratings are copied in. No tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
 - Every fact has a source and a date, and a guess is marked as a guess. Not every card shows this yet; new work must.
 - Be polite to sources: cache, keep the request rate low, credit them.
 
