@@ -6,11 +6,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowBigUp, Award, Check, ChevronUp, DoorOpen, Eye, Footprints, Layers, Map, MapPin, Maximize2, RotateCcw, Search, Sun, Trees, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ghost } from "lucide-react";
+import { Camera, Ghost } from "lucide-react";
 import { TIMES, SEASONS, type Clock } from "../../life/clock";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
-import { rooms, type Explorer } from "../explore";
+import { hasScene, rooms, type Explorer } from "../explore";
 import { Teleport } from "./Teleport";
 
 function Joystick({ game }: { game: Explorer }) {
@@ -115,6 +115,7 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
   const [panel, setPanel] = useState<Panel>(null);
   const mobile = touch || narrow;
   const { indoor, room, ahead } = game;
+  const scene = indoor && hasScene(indoor.id) ? indoor.id : null;
   const view = game.first ? "Third-person view" : "First-person view";
   const close = () => setPanel(null);
   const open = (name: Panel) => setPanel(panel === name ? null : name);
@@ -158,6 +159,7 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
           {indoor?.label && <Text type="supporting" color="secondary">Arrival · {indoor.id} {indoor.label}</Text>}
           <HStack vAlign="center" gap={1} wrap="wrap">
             {indoor && <Button label={`Floor ${indoor.level}`} size={size} icon={<Layers size={16} />} onClick={() => open("levels")} />}
+            {scene && <Button label="Photo scene" size={size} icon={<Camera size={16} />} onClick={() => { close(); game.enter(scene); }} />}
             {room && <Button label="Floor plan" size={size} icon={<Layers size={16} />} onClick={() => { close(); game.building(room); }} />}
             <Button label="Outside" size={size} variant="ghost" icon={<Trees size={16} />} onClick={() => { close(); game.enter(null); }} />
           </HStack>
