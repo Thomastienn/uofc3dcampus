@@ -16,7 +16,7 @@ export interface CameraHooks {
 
 /** The camera's one mode, its transitions, and the frame and input dispatch to the active mode's handler. */
 export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement,
-  modes: Record<"walk" | "follow" | "drone", ModeHandler>, hooks: CameraHooks) {
+  modes: Record<Exclude<Mode, "map" | "flight">, ModeHandler>, hooks: CameraHooks) {
   let mode: Mode = "map";
   /** Map camera to return to when leaving walk, follow or drone view. */
   let saved: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
@@ -51,7 +51,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
       }
       mode = to;
       controls.enabled = free(to);
-      camera.near = to === "walk" || to === "drone" ? 0.1 : 1; // 1 m would clip the walls the walker or drone passes
+      camera.near = to === "walk" || to === "drone" || to === "explore" ? 0.1 : 1;
       camera.updateProjectionMatrix();
       hooks.changed(from, to);
       handlers[to].enter?.();
@@ -81,21 +81,23 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   addEventListener("blur", () => active().blur?.());
   // turning modes: right-drag (touch: any drag) turns the view the way the pointer moves (like a first-person game),
   // 2 pi per screen height like the map's right-drag
-  let down: { x: number; y: number } | null = null, drag: { x: number; y: number } | null = null;
+  let down: { x: number; y: number; id: number } | null = null, drag: { x: number; y: number; id: number } | null = null;
   el.addEventListener("pointerdown", (e) => {
-    down = { x: e.clientX, y: e.clientY };
-    if (!active().turn || (e.pointerType === "mouse" && e.button !== 2)) return;
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (!active().turn || (e.pointerType === "mouse" && e.button !== 2 && mode !== "explore")) return;
     drag = down;
     el.setPointerCapture(e.pointerId);
   });
   el.addEventListener("pointermove", (e) => {
     const turn = active().turn;
-    if (!drag || !turn) return;
+    if (!drag || e.pointerId !== drag.id || !turn) return;
     const [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y].map((d) => (d * 2 * Math.PI) / el.clientHeight);
-    drag = { x: e.clientX, y: e.clientY };
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
     turn(dx, dy);
   });
-  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => (drag = null));
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => {
+    if ((e as PointerEvent).pointerId === drag?.id) drag = null;
+  });
   // MapControls blocks the right-click menu only while enabled, and it is off outside the map
   el.addEventListener("contextmenu", (e) => !free(mode) && e.preventDefault());
   // MapControls captures the pointer, so the click lands on the labels layer, not the tag

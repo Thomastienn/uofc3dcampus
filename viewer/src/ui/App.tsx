@@ -42,6 +42,7 @@ import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
+import { ExplorerHUD } from "../explore/ExplorerHUD";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -137,7 +138,8 @@ export function App() {
     if (sheet) mo.observe(sheet, { attributes: true, attributeFilter: ["style"] });
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
-  }, [narrow, !!panel]);
+  }, [narrow, !!panel, !!s.explore]);
+  if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
   const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (

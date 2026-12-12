@@ -251,7 +251,7 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): num
 
 /** Batches per TILE (by feature start point) draped on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). */
-export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { tiles: Batch[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
+export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), beforeDrape?: (tiles: Iterable<Batch>) => void): { tiles: Batch[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]> } {
   const tiles = new Map<string, Batch>();
   const at = ([x, z]: Point) => {
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
@@ -283,6 +283,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()): { ti
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })),
     walks: lines.filter((l) => l.kind === "path").sort((a, b) => +!!b.crossing - +!!a.crossing).map((l) => l.pts) }, lanes);
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
+  beforeDrape?.(tiles.values());
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every fence in one batch of its own (upright, so not draped): one draw call

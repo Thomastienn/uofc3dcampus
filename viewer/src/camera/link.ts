@@ -204,6 +204,11 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
       const r = readRoute(location.search);
       if (r) await route(r);
       setCam();
+      if (q.has("explore") && !r && ui.get().canExplore) {
+        actions.setExplore(true);
+        const room = q.get("explore")?.toUpperCase();
+        if (room === "TFDL" || room === "ENG" || room === "MSC") ui.get().explore?.enter(room);
+      }
     },
   };
 }

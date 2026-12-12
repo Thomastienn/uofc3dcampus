@@ -59,6 +59,7 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   }
   function step() {
     if (!tween) return;
+    if (!controls.enabled) { tween = null; limits(); return; }
     const t = Math.min(1, (performance.now() - tween.t0) / MS), e = t * t * (3 - 2 * t); // smoothstep
     const { phi, th } = tween;
     place(phi[0] + (phi[1] - phi[0]) * e, th[0] + (th[1] - th[0]) * e);

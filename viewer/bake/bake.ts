@@ -12,6 +12,7 @@ import { binWriter, type BinFloor, type FloorParts, type Part } from "../src/bin
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
+import { bakeFooting } from "../src/explore/footing.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import type { Places } from "../src/map/places/places.ts";
@@ -202,7 +203,11 @@ if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
-  const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
+  const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land,
+    (tiles) => {
+      const header = binWriter().pack({ format: "footing" });
+      write("bin/footing.bin", gzipSync(Buffer.concat([header, bakeFooting(tiles)]), { level: 9 }));
+    });
   const { parts, pack } = batchWriter();
   const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);

@@ -176,6 +176,8 @@ export function stage(app: HTMLElement) {
   let sceneT = 0;
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
+  // A photo study has its own local origin and lights. Keep the map resident for the return trip.
+  let room: THREE.Scene | null = null;
   const redraw = () => (dirty = true);
   /** Calls waiting for the next rendered frame (rendered()). */
   const waiting: (() => void)[] = [];
@@ -266,6 +268,7 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
+    showRoom(next: THREE.Scene | null) { room = next; redraw(); },
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
@@ -323,6 +326,16 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
+        if (room) {
+          if (dirty) {
+            dirty = false;
+            prerender();
+            renderer.render(room, camera);
+            for (const done of waiting.splice(0)) done();
+          }
+          probe?.end(false);
+          return;
+        }
         if (shadows.frame(now, g.lighting)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
@@ -344,7 +357,7 @@ export function stage(app: HTMLElement) {
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
-        if (asked) {
+        if (asked && !ui.get().explore) {
           labelCamera.copy(camera, false).updateProjectionMatrix();
           flatten(labelCamera);
           labels.render(scene, labelCamera);

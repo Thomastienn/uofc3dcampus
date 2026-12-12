@@ -4,7 +4,8 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Locate, LocateFixed, Navigation2 } from "lucide-react";
+import { Gamepad2, Locate, LocateFixed, Navigation2 } from "lucide-react";
+import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size } from "./Header";
 import { actions, type UIState } from "./store";
@@ -29,6 +30,10 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
+      {s.canExplore && s.campus === MAIN && !s.drone && !s.route && !s.shown && (
+        <Button size={size} label="Explore 3D" icon={<Gamepad2 size={18} />} elevation="med" variant="primary"
+          tooltip="Walk around campus or visit a photo-inspired interior" onClick={() => actions.setExplore(true)} />
+      )}
       <HStack gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
       {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
