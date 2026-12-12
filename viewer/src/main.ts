@@ -470,7 +470,7 @@ bind({
   setClock,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
-  setExplore: (on) => cam.go(on ? "explore" : "map"),
+  setExplore: (on, e) => { if (!e || explore.drop(e)) cam.go(on ? "explore" : "map"); },
   zoom: cam.zoom,
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),

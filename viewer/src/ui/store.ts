@@ -213,7 +213,7 @@ export interface Actions {
   setClock(c: Clock): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
-  setExplore(on: boolean): void;
+  setExplore(on: boolean, drop?: PointerEvent): void;
   zoom(inward: boolean): void;
   /** 2D (straight down) or 3D (tilted) map. */
   setTopDown(on: boolean): void;
@@ -272,7 +272,7 @@ let state: UIState = {
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),
-  clock: { time: "noon", season: "auto" },
+  clock: { time: "noon", season: "summer" },
   explode: 1,
   quality: "auto",
   graphics: PRESETS.high,

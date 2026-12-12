@@ -1,4 +1,6 @@
+import { Ray } from "three";
 import type { Stage } from "../stage";
+import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
 import type { ModeHandler } from "../camera/camera";
 import type { Clock } from "../life/clock";
@@ -7,14 +9,14 @@ import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
 import { closeGround } from "../look";
 import { advance, clamp, follow, jump, player } from "./motion";
-import { collisions } from "./collision";
+import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createAvatar } from "./avatar";
 import { createMinimap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
 import { travel, type Access } from "./travel";
-import type { Location } from "./places";
+import { buildingAt, type Location } from "./places";
 import { contactShadow } from "./contact";
 import { footing, readFooting } from "./footing";
 import { artTrail, type Progress } from "./trail";
@@ -48,10 +50,21 @@ type Exterior = ReturnType<typeof campusExteriors>;
 type Deps = Access & { exteriors: Exterior; refresh(): void };
 
 /** One session per entry. Returning to the map drops the collision grid, meshes and minimap. */
-export function exploreView(st: Stage, deps: () => Deps): ModeHandler {
+type Drop = { x: number; z: number; bearing: number; code?: string };
+export function exploreView(st: Stage, deps: () => Deps): ModeHandler & { drop(e: PointerEvent): boolean } {
   let active: ModeHandler | null = null;
+  let drop: Drop | undefined;
   return {
-    enter() { active = explore(st, deps()); },
+    drop(e) {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      if (!el?.closest(".labels")) return false;
+      const ray = new Ray(), at = groundAt(e, st.renderer.domElement, st.camera, st.y, ray);
+      if (!at || !onCampus(at.x, at.z)) return false;
+      const code = el.closest<HTMLElement>(".tag[data-id]")?.dataset.id ?? deps().exteriors.pick(ray, at.distanceTo(ray.origin));
+      drop = { x: at.x, z: at.z, bearing: -st.controls.getAzimuthalAngle(), code };
+      return true;
+    },
+    enter() { active = explore(st, deps(), drop); drop = undefined; },
     frame(dt) { active?.frame?.(dt); },
     click(e) { active?.click?.(e); },
     turn(dx, dy) { active?.turn?.(dx, dy); },
@@ -62,7 +75,7 @@ export function exploreView(st: Stage, deps: () => Deps): ModeHandler {
   };
 }
 
-function explore(st: Stage, deps: Deps): ModeHandler {
+function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const { campus, exteriors, refresh, clip } = deps;
   const { camera, controls, labels, scene, fog, ground, redraw } = st;
   const saved = { fov: camera.fov, reach: camera.far, near: fog.near, far: fog.far,
@@ -72,7 +85,7 @@ function explore(st: Stage, deps: Deps): ModeHandler {
   const center = campus.current?.entry.center, spot = ui.get().place;
   const target = spot && "kind" in spot ? spot : center ? { x: center[0], z: center[1] } :
     camera.position.distanceTo(controls.target) < 320 ? controls.target : undefined;
-  const start = spawn(world, target);
+  const start = drop ?? spawn(world, target);
   const avatar = createAvatar(), shade = contactShadow();
   const keys = new Set<string>(), stick = { x: 0, z: 0 };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -130,8 +143,8 @@ function explore(st: Stage, deps: Deps): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
-    fov = 70;
-    p.pitch = trip.photo || trip.floor ? -0.055 : -0.08;
+    fov = trip.photo || trip.floor || camera.aspect < 0.8 ? 70 : 59;
+    p.pitch = trip.photo || trip.floor ? -0.055 : 0.075;
     y = NaN;
     dirty = true;
   }
@@ -218,7 +231,10 @@ function explore(st: Stage, deps: Deps): ModeHandler {
   home();
   changePlace();
   frame(0);
-  trip.selected();
+  if (drop) {
+    const code = drop.code ?? buildingAt(world.grid, drop);
+    if (code && campus.get(code)) trip.building(code);
+  } else trip.selected();
 
   return {
     frame,
