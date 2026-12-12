@@ -97,30 +97,6 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
     c.lineWidth = 1 / SCALE;
     if (walls) paint(0.55, ink, () => c.stroke(wallPath(walls)));
 
-    pixels();
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.font = `700 12px ${fontFamily}`;
-    const name = (s: string, px: number, py: number) => {
-      c.lineWidth = 3;
-      paint(1, card, () => c.strokeText(s, px, py));
-      paint(1, ink, () => c.fillText(s, px, py));
-    };
-    for (const o of seen) {
-      const half = c.measureText(o.code).width / 2 + 4;
-      const fits = (px: number, py: number) => Math.hypot(px, py) > 20 && Math.abs(px) < mid - half && Math.abs(py) < mid - 10; // clear of the arrow, not cut off
-      // in the middle of the part on the card; off the building there (a slanted or L-shaped one), in the middle of the whole
-      const part = (a: number, b: number, at: number) => ((Math.max(a - at, -r) + Math.min(b - at, r)) / 2) * SCALE;
-      const px = part(o.x0, o.x1, x), py = part(o.z0, o.z1, z), qx = ((o.x0 + o.x1) / 2 - x) * SCALE, qy = ((o.z0 + o.z1) / 2 - z) * SCALE;
-      metres();
-      const hit = c.isPointInPath(o.path, (px + mid) * d, (py + mid) * d);
-      pixels();
-      if (hit && fits(px, py)) name(o.code, px, py);
-      else if (fits(qx, qy)) name(o.code, qx, qy);
-    }
-    name("N", mid - 14, 14 - mid);
-
-    metres();
     const solid = aheadHere(nodes.map((n) => n.floorId), seg, (f) => campus.buildingOf(f)?.id);
     c.lineWidth = 4 / SCALE;
     for (const on of [false, true]) {
@@ -136,6 +112,34 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
     }
 
     pixels();
+    const end = t.pts[t.pts.length - 1], ex = (end[0] - x) * SCALE, ey = (end[2] - z) * SCALE;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = `700 12px ${fontFamily}`;
+    const name = (s: string, px: number, py: number) => {
+      c.lineWidth = 3;
+      paint(1, card, () => c.strokeText(s, px, py));
+      paint(1, ink, () => c.fillText(s, px, py));
+    };
+    for (const o of seen) {
+      const half = c.measureText(o.code).width / 2 + 4;
+      const fits = (px: number, py: number) => // clear of the arrow and the end dot, not cut off
+        Math.hypot(px, py) > 20 && Math.hypot(px - ex, py - ey) > 20 && Math.abs(px) < mid - half && Math.abs(py) < mid - 10;
+      const on = (px: number, py: number) => {
+        metres();
+        const hit = c.isPointInPath(o.path, (px + mid) * d, (py + mid) * d);
+        pixels();
+        return hit;
+      };
+      // in the middle of the part on the card, or just above or below; off the building there (a slanted or L-shaped one), in the middle of the whole
+      const part = (a: number, b: number, at: number) => ((Math.max(a - at, -r) + Math.min(b - at, r)) / 2) * SCALE;
+      const px = part(o.x0, o.x1, x), py = part(o.z0, o.z1, z), qx = ((o.x0 + o.x1) / 2 - x) * SCALE, qy = ((o.z0 + o.z1) / 2 - z) * SCALE;
+      const dy = [0, -22, 22].find((dy) => fits(px, py + dy) && on(px, py + dy));
+      if (dy !== undefined) name(o.code, px, py + dy);
+      else if (fits(qx, qy)) name(o.code, qx, qy);
+    }
+    name("N", mid - 14, 14 - mid);
+
     const dot = (px: number, py: number, fill: string) => {
       c.beginPath();
       c.arc(px, py, 5, 0, 7);
@@ -143,9 +147,8 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
       paint(1, fill, () => c.fill());
       paint(1, "#fff", () => c.stroke());
     };
-    const end = t.pts[t.pts.length - 1];
     dot((t.pts[0][0] - x) * SCALE, (t.pts[0][2] - z) * SCALE, "#16a34a");
-    const ex = (end[0] - x) * SCALE, ey = (end[2] - z) * SCALE, [gx, gy] = pullIn(ex, ey, mid - 12);
+    const [gx, gy] = pullIn(ex, ey, mid - 12);
     const shape = (fill: string, ps: [number, number][]) => {
       c.beginPath();
       for (const p of ps) c.lineTo(...p);
