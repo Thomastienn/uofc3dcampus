@@ -1,6 +1,6 @@
 // GPS "you are here": watches the browser's position and keeps the latest fix in world metres.
 // No three.js: here.ts draws the marker. Floor tracking reads the raw fix, position() / onPosition(); the marker, routes
-// and distances read located() / onLocated(), which indoors is the dead-reckoned spot (floorWatch.ts) instead.
+// and distances read located() / onLocated(), which after an "I'm here" or a walk in is the pinned or dead-reckoned spot (floorWatch.ts) instead.
 import { latLonToWorld, worldToLatLon } from "../../campus/model.ts";
 
 /** A position fix: raw browser values plus world [x east, z south] metres. altitude and altitudeAccuracy are often null. */
@@ -20,7 +20,7 @@ export interface Position {
   speed: number | null;
   heading: number | null;
   timestamp: number;
-  /** Not a fix: dead-reckoned from steps on the nav graph (reckon.ts); accuracy is then its own error estimate. */
+  /** Not a fix: dead-reckoned from steps on the nav graph (reckon.ts), or an "I'm here" pin (floorWatch.ts); accuracy is then its own error estimate. */
   reckoned?: true;
 }
 
@@ -52,7 +52,7 @@ export const position = () => last;
 /** Called on every new fix; returns the unsubscribe. */
 export const onPosition = (f: (p: Position) => void) => (subs.add(f), () => void subs.delete(f));
 
-/** Indoors, the dead-reckoned spot that stands in for the fix (15-40 m off there); null: the fix is the best there is. */
+/** The dead-reckoned or "I'm here" spot that stands in for the fix (15-40 m off indoors); null: the fix is the best there is. */
 let spot: Position | null = null;
 const locSubs = new Set<(p: Position) => void>();
 /** Where the user is, as well as the app knows: the dead-reckoned spot indoors, else the latest fix; null before either. */

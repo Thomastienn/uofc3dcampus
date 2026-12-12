@@ -3,7 +3,7 @@
 import type { BuildingModel } from "../../../../schema/model";
 import { modelPosition } from "../../campus/model.ts";
 import type { Marks } from "../ground/osmGround.ts";
-import type { PoiRef } from "../../ui/store.ts";
+import type { PoiRef, Spot } from "../../ui/store.ts";
 
 /** Metres from the campus centre (the world origin) a place may be to be searchable; the map reaches downtown. */
 const REACH = 1500;
@@ -11,6 +11,11 @@ const MODEL_KINDS: Record<string, PoiRef["kind"]> = { ART: "art", SPT: "sport" }
 /** Residence exterior models (models/<CODE>); any of them may be missing. */
 const RESIDENCES = ["CR", "YA", "KA", "RU", "CD", "AU", "IH", "GL", "OL"];
 const MODEL_SUBS: Partial<Record<PoiRef["kind"], string>> = { art: "Public art", sport: "Sports", residence: "Residence" };
+
+/** Kinds whose point is the middle of something large, so it does not say where in it someone stands. */
+const AREAS: PoiRef["kind"][] = ["lot", "sport", "residence", "station"];
+/** Whether a place is one spot the user can say they stand at ("I'm here"): not an area, nor known only by its building. */
+export const exactSpot = (p: Spot) => !("kind" in p) || (!p.within && !AREAS.includes(p.kind));
 
 /** A map tag's place: bus stop, station or car park (Marks). */
 export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,

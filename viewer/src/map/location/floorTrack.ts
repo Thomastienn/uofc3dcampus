@@ -105,6 +105,11 @@ export function levelOf(floors: TrackFloor[], id: string) {
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
+/** Whether a fix ends an "I'm here" pin: the steps since leave the pin less sure than the fix, or a good fix is well
+ *  away from it. Poor fixes away from it need several in a row (floorWatch.ts bound). */
+export const outgrown = (pin: { x: number; z: number; accuracy: number }, p: Fix) =>
+  pin.accuracy > p.accuracy || (p.accuracy <= GOOD_M && dist(pin, p) > 2 * p.accuracy + pin.accuracy);
+
 /** The tracker; `buildings` may grow as graphs load. Every method returns the state, the same object when nothing changed. */
 export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
   let state: TrackState = { kind: "unknown" };
@@ -167,6 +172,13 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
       if (!b || !b.floors.some((f) => f.id === floorId)) return state;
       outSince = null;
       return set(indoor(b, [floorId], "sure", floorId));
+    },
+
+    /** The user said they stand at p, floor not known: outdoors there, or in the building around it. Forgets what came before. */
+    stand(p: Fix): TrackState {
+      state = { kind: "unknown" };
+      lastGood = outSince = null;
+      return this.fix(p);
     },
 
     fix(p: Fix): TrackState {

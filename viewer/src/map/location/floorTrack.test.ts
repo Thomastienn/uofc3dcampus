@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
-import { floorText, floorTracker, inRing, levelOf, ringDist, trackBuilding, type Fix, type TrackState } from "./floorTrack.ts";
+import { floorText, floorTracker, inRing, levelOf, outgrown, ringDist, trackBuilding, type Fix, type TrackState } from "./floorTrack.ts";
 
 // A 60 m square building: entrances on F02 (west, at grade on a slope) and F01 (east), one elevator in the middle
 // serving every floor, one stair in the south-west corner.
@@ -67,6 +67,28 @@ test("a good fix only just inside the wall stays outdoor (it may be an outdoor f
   const t = floorTracker(() => [building]);
   t.fix(fix(-10, 30, 5));
   assert.equal(t.fix(fix(3, 30, 8)).kind, "outdoor");
+});
+
+test("I'm here with no floor: outdoors at once even when tracked inside, and the anchor for the next walk in", () => {
+  const t = enteredWest();
+  assert.equal(t.stand(fix(75, 30, 2)).kind, "outdoor");
+  assert.equal(indoor(t.fix(fix(40, 30, 35))).floor, id("F01")); // the east door, by the pin
+});
+
+test("I'm here with no floor inside a building: that building, floor unknown, no door guessed from older fixes", () => {
+  const t = floorTracker(() => [building]);
+  t.fix(fix(-4, 30, 5));
+  const s = indoor(t.stand(fix(20, 30, 2)));
+  assert.deepEqual([s.building, s.floor, t.entry], ["T", null, null]);
+});
+
+test("a pin outlasts poor fixes and good ones near it; a good fix well away or enough steps end it", () => {
+  const pin = { x: 0, z: 0, accuracy: 2 };
+  assert.ok(!outgrown(pin, fix(40, 0, 30)));
+  assert.ok(!outgrown(pin, fix(60, 0, 20))); // poor: not on its own
+  assert.ok(!outgrown(pin, fix(11, 0, 5)));
+  assert.ok(outgrown(pin, fix(13, 0, 5)));
+  assert.ok(outgrown({ ...pin, accuracy: 31 }, fix(0, 0, 30)));
 });
 
 test("starting inside with no outdoor fix: the building, floor unknown", () => {

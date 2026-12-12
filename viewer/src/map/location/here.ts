@@ -1,4 +1,4 @@
-// "You are here": the blue position dot at the GPS fix (indoors at the dead-reckoned spot, when there is one), a disc
+// "You are here": the blue position dot at the GPS fix (at the dead-reckoned or "I'm here" spot, when there is one), a disc
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
 import { fakeFix, inBox, located, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
@@ -137,7 +137,11 @@ export function locator(d: Scene) {
       const p = located();
       if (watching() && p) return show(p);
       gps({ on: true, msg: "" });
-      watchGps((msg) => gps({ on: watching(), msg }));
+      watchGps((msg) => {
+        gps({ on: watching(), msg });
+        const p = located();
+        if (p?.reckoned) show(p); // no GPS, but an "I'm here" says where the user is: that counts, and clears the message
+      });
     },
     /** ?dev: put the fix at world x, z (shift-click on the map) to try the app as if standing there. */
     fake(x: number, z: number, floorLevel: number | null) {
