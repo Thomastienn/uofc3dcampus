@@ -4,7 +4,8 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Footprints, Locate, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
+import { Locate, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
+import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size } from "./Header";
@@ -31,8 +32,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
       {s.canExplore && s.campus === MAIN && !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown && (
-        <Button size="lg" label="Explore 3D" icon={<Footprints size={20} />} elevation="med" variant="primary"
-          tooltip="Explore on foot or teleport to a room" onClick={() => actions.setExplore(true)} />
+        <DropPerson />
       )}
       <HStack gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
