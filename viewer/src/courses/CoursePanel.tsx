@@ -11,14 +11,25 @@ import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { Sources } from "../campus/facts/Sources";
+import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
-import { day, loadCourses, loadSubject, openTerms, times, type CourseIndex, type CourseRef, type Section, type SubjectFile } from "./courses";
+import { day, loadCourses, loadSubject, openTerms, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
 const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
+
+/** The calendar, and the class search for the term shown. */
+function sourcesOf(ix: CourseIndex, term: Term | undefined): FactSource[] {
+  const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
+  return [
+    ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
+    ...(term && search ? [{ what: `Times and seats, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+  ];
+}
 
 export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
@@ -70,11 +81,12 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   )}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
                   <Sections sections={file!.sections[number]![term.id]!} />
-                  <Text type="supporting">{`Times and seats as of ${day(term.fetched)}; they change through the term. The university does not publish class rooms.`}</Text>
+                  <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish class rooms.`}</Text>
                 </>
               )}
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
+            {ix && <Sources list={sourcesOf(ix, term)} />}
           </>
         )}
     </VStack>

@@ -74,6 +74,7 @@ def build(facilities, hours, ids):
     updated = re.search(r"Updated \w+ \d{4}", hours["note"])
     return {
         "formatVersion": 1,
+        "fetched": facilities["fetched"],
         "credits": [c for c in facilities["credits"] if "Facilities" in c["source"]] + [{**HOURS_CREDIT, "url": hours["source"]}],
         "hoursUpdated": updated and updated.group(0),
         "buildings": dict(sorted(buildings.items())),

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { addLoad, classesNow, findCourses, openTerms, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
-  credits: [], terms: [], load: {}, names: {},
+  credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
   subjects: { ART: [["231", "Drawing I"]], ARTS: [["501", "Topics"]], CPSC: [["217", "Intro I"], ["219", "Intro II"], ["502B", "Project"], ["599.01", "Topic"]] },
 };
 const labels = (q: string) => findCourses(ix, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
