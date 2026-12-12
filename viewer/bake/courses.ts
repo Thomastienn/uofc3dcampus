@@ -1,9 +1,10 @@
 // Offline: data/courses.json (scripts/fetch_courses.py) and data/sections/<term>.json (scripts/fetch_sections.py) ->
 // data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
-// (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts.
+// (the full records and each term's sections, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
+// says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, refetchDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
+import { addLoad, refetchDue, termDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -23,7 +24,7 @@ for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")
   const t: { term: string; termName: string; fetchedAt: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
   index.credits.push(...t.credits);
   // a term is over after its last meeting
-  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10) });
+  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10), enrolment: existsSync(`${DATA}enrolment/${t.term}.json`) });
   starts.push(termStart(t.sections));
   addLoad(index.load, t.sections);
   for (const s of t.sections) {
@@ -43,6 +44,15 @@ writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 const today = new Date().toISOString().slice(0, 10);
 const due = refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
+// How busy? (src/courses/pulse.ts) has nothing to show for a term whose enrolment was never read
+index.terms.forEach((t, i) => {
+  if (t.to < today) return;
+  const run = `run python3 scripts/fetch_enrolment.py ${t.id}`;
+  if (t.enrolment) {
+    const old = termDue(starts[i], read(`enrolment/${t.id}.json`).from.slice(0, 10), today);
+    if (old) console.warn(`WARNING: enrolment is due a refetch (${t.name}: ${old.why}): ${run} --before ${old.day}`);
+  } else if (i === index.terms.length - 1) console.warn(`WARNING: ${t.name} has no enrolment yet: ${run}`);
+});
 const BUILD_INFO = " && python3 scripts/build_building_info.py"; // joins hours and facilities for the browser
 const warn = (what: string, date: string, limit: number, todo: string) => {
   const days = Math.floor((Date.now() - Date.parse(date)) / 864e5);

@@ -883,6 +883,16 @@
    "fetched": null
   },
   {
+   "name": "University of Calgary Class Schedule (public class search)",
+   "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
+   "gives": [
+    "Students enrolled in each main campus section, Winter 2027"
+   ],
+   "script": "scripts/fetch_enrolment.py",
+   "licence": null,
+   "fetched": "2026-12-12"
+  },
+  {
    "name": "University of Calgary, floor plans (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com",
    "gives": [

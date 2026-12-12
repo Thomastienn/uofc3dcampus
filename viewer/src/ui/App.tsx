@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DirectionsPanel } from "./DirectionsPanel";
 import { Header, size } from "./Header";
@@ -37,6 +37,7 @@ import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
 import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
+import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
@@ -72,7 +73,9 @@ export function App() {
   const [course, setCourse] = useState<CourseRef | null>(null);
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
-  useEffect(() => (setCourse(null), setPicked(null)), [s.place, s.building?.id, !s.route, s.shown]);
+  /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
+  const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
+  useEffect(() => (setCourse(null), setPicked(null), setPulse(false)), [s.place, s.building?.id, !s.route, s.shown]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -92,6 +95,7 @@ export function App() {
     setDirTo(null);
   };
   const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
+    : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
@@ -133,13 +137,15 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel]);
-  const close = () => (course ? setCourse(null) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={setCourse} onEvent={(e) => (setCourse(null), setDirTo(null), setPicked(e))}
-          onNearest={() => (setCourse(null), setPicked(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
+        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
+          onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
+          onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
+          onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
@@ -164,7 +170,7 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onSettings, onCourse, onEvent, onNearest, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
   useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
   const n = norm(q);
@@ -192,6 +198,8 @@ function SearchBar({ s, onSettings, onCourse, onEvent, onNearest, rowRef }: { s:
         <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
           {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
           {!s.route && <Button size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
+          {/* the same: how busy campus is through the day (PulsePanel) */}
+          {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onPulse())} />}
           {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
         </HStack>
       )}

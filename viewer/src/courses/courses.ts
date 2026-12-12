@@ -14,8 +14,8 @@ export interface Course {
 export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
 /** status: "Open" (seats left), "Wait List" (full, with a queue for a seat) or "Closed" (full or not taking students), on the day fetched. */
 export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; instructors?: string[]; [field: string]: unknown }
-/** to: the day of its last meeting; fetched: the day its sections were read from the class search. */
-export interface Term { id: string; name: string; to: string; fetched: string }
+/** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts). */
+export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean }
 /** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it. */
 export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string> }
@@ -76,23 +76,29 @@ export const termStart = (sections: Section[]) => {
   for (const s of sections) if (s.session === "Regular") for (const m of s.meetings) if (m.from) n[m.from] = (n[m.from] ?? 0) + 1;
   return Object.keys(n).sort((a, b) => n[b] - n[a])[0] ?? "";
 };
-const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00Z") + n * 864e5).toISOString().slice(0, 10);
+export const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00Z") + n * 864e5).toISOString().slice(0, 10);
+/** The checkpoint (its day, and why) a term's data read on `fetched` is too old for on `today`; undefined when it is fresh enough.
+ *  shortcut: -7 and +14 days are guesses, not UCalgary's dates; take them from the academic calendar if they miss. */
+export const termDue = (start: string, fetched: string, today: string) => {
+  const last = ([[14, "add/drop is over"], [-7, "its final timetable is out"]] as const).map(([n, why]) => ({ day: plusDays(start, n), why })).find((c) => c.day <= today);
+  return last && fetched < last.day ? last : undefined;
+};
 /** Why the sections need fetching again on `today`, empty when they do not. They change most around a term's start, so each
  *  term not over is due after its checkpoints; between them it is not. A next term is due when one is left, every 2 weeks
- *  until it is out. shortcut: -7 and +14 days are guesses, not UCalgary's dates; take them from the academic calendar if they miss. */
+ *  until it is out. */
 export const refetchDue = (terms: (Term & { start: string })[], today: string) => {
   const open = terms.filter((t) => t.to >= today);
   const due = open.flatMap((t) => {
-    const after = ([[14, "add/drop is over"], [-7, "its final timetable is out"]] as const).find(([n]) => plusDays(t.start, n) <= today);
-    return after && t.fetched < plusDays(t.start, after[0]) ? [`${t.name}: ${after[1]}`] : [];
+    const after = termDue(t.start, t.fetched, today);
+    return after ? [`${t.name}: ${after.why}`] : [];
   });
   const last = terms.at(-1);
   if (open.length < 2 && last && plusDays(last.fetched, 14) <= today) due.push("the next term may be out");
   return due;
 };
 
-const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
-const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
+export const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
+export const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 /** Adds sections to load: the main campus classes in session in each half hour (48 a day) of every date one meets on.
  *  shortcut: a holiday or reading week counts as its week day, since the class search lists no days off; a holiday list would fix that */
 export function addLoad(load: CourseIndex["load"], sections: Section[]) {

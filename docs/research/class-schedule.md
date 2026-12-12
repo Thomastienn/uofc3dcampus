@@ -59,6 +59,15 @@ with one exception since 2026-12-11: course cards name each section's instructor
   `#ICSave`. Over 250 sections the search refuses; split by career, then by course number.
 - Fetched by `scripts/fetch_sections.py`: every column to `local/peoplesoft/sections-<term>.json`
   and to `data/sections/<term>.json`.
+- Enrolment is not in the results table, only on each section's own page (post
+  `ICAction=MTG_CLASS_NBR$<row>` from the results): class capacity, students enrolled, wait list and
+  reserved seats. Combined sections (taught together) each show the whole group's total; a section's
+  own number is on its line in the group's list. So it takes two requests a section, about an hour a term.
+- Fetched by `scripts/fetch_enrolment.py`: every field to `local/peoplesoft/enrolment/<term>/`, main
+  campus sections to `data/enrolment/<term>.json`. First read 2026-12-12 (UTC), Winter 2027. Seven lectures
+  listed on 2026-12-10 were gone from the search by then (`gone` in the file), so they are not counted.
+- Read it again after add/drop: Winter enrolment read in December still changes.
+  `node viewer/bake/courses.ts` warns when it is due.
 
 ## Third-party tools
 
