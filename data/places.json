@@ -4,187 +4,224 @@
   {
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
-   "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e"
+   "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
+   "read": "2026-12-11"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
-   "url": "https://www.openstreetmap.org/copyright"
+   "url": "https://www.openstreetmap.org/copyright",
+   "read": "2026-12-11"
   },
   {
    "what": "Food outlets",
    "source": "University of Calgary Food Services",
-   "url": "https://www.ucalgary.ca/ancillary/food-services"
+   "url": "https://www.ucalgary.ca/ancillary/food-services",
+   "read": "2026-12-02"
   },
   {
    "what": "MacEwan Student Centre tenants",
    "source": "Students' Union, UCalgary",
-   "url": "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/"
+   "url": "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/",
+   "read": "2026-12-02"
   },
   {
    "what": "Pizza Forno position",
    "source": "PizzaForno location page",
-   "url": "https://pizzaforno.com/locations/pizzaforno-calgary-ab-university-of-calgary"
+   "url": "https://pizzaforno.com/locations/pizzaforno-calgary-ab-university-of-calgary",
+   "read": "2026-12-02"
   },
   {
    "what": "Recreation facility rooms",
    "source": "UCalgary Active Living: UCalgary students",
-   "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students"
+   "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students",
+   "read": "2026-12-02"
   },
   {
    "what": "Active Living Client Services",
    "source": "UCalgary Active Living: Client Services",
-   "url": "https://active-living.ucalgary.ca/facilities/client-services"
+   "url": "https://active-living.ucalgary.ca/facilities/client-services",
+   "read": "2026-12-02"
   },
   {
    "what": "Climbing wall",
    "source": "UCalgary Outdoor Centre",
-   "url": "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall"
+   "url": "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall",
+   "read": "2026-12-02"
   },
   {
    "what": "Recreation floor maps",
    "source": "UCalgary Active Living and Kinesiology floor maps (main and lower floor)",
-   "url": "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf"
+   "url": "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf",
+   "read": "2026-12-02"
   },
   {
    "what": "Student service rooms",
    "source": "UCalgary Welcome Centre: resources",
-   "url": "https://www.ucalgary.ca/student-services/welcome-centre/resources"
+   "url": "https://www.ucalgary.ca/student-services/welcome-centre/resources",
+   "read": "2026-12-02"
   },
   {
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
-   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer"
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
+   "read": "2026-12-11"
   },
   {
    "what": "Library service desk floor",
    "source": "UCalgary Libraries: Hours",
-   "url": "https://library.ucalgary.ca/hours/"
+   "url": "https://library.ucalgary.ca/hours/",
+   "read": "2026-12-02"
   },
   {
    "what": "Dining Centre floor",
    "source": "UCalgary News: The ABCs of UCalgary",
-   "url": "https://news.ucalgary.ca/news/abcs-ucalgary"
+   "url": "https://news.ucalgary.ca/news/abcs-ucalgary",
+   "read": "2026-12-02"
   },
   {
    "what": "Good Earth in Kinesiology",
    "source": "Good Earth Coffeehouse location page",
-   "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/"
+   "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/",
+   "read": "2026-12-02"
   },
   {
    "what": "Google Maps place pins",
    "source": "Google Maps",
-   "url": "https://www.google.com/maps"
+   "url": "https://www.google.com/maps",
+   "read": "2026-12-03"
   },
   {
    "what": "Bennett Jones Law Library",
    "source": "UCalgary Libraries",
-   "url": "https://library.ucalgary.ca/law"
+   "url": "https://library.ucalgary.ca/law",
+   "read": "2026-12-02"
   },
   {
    "what": "Business Library",
    "source": "UCalgary Libraries",
-   "url": "https://library.ucalgary.ca/business"
+   "url": "https://library.ucalgary.ca/business",
+   "read": "2026-12-02"
   },
   {
    "what": "Doucette Library",
    "source": "UCalgary Libraries",
-   "url": "https://library.ucalgary.ca/doucette"
+   "url": "https://library.ucalgary.ca/doucette",
+   "read": "2026-12-02"
   },
   {
    "what": "Gallagher Library",
    "source": "UCalgary Libraries",
-   "url": "https://library.ucalgary.ca/gallagher"
+   "url": "https://library.ucalgary.ca/gallagher",
+   "read": "2026-12-02"
   },
   {
    "what": "Student Success Centre",
    "source": "UCalgary Student Success Centre",
-   "url": "https://www.ucalgary.ca/student-services/student-success/contact-us"
+   "url": "https://www.ucalgary.ca/student-services/student-success/contact-us",
+   "read": "2026-12-02"
   },
   {
    "what": "Enrolment Services",
    "source": "UCalgary Office of the Registrar",
-   "url": "https://www.ucalgary.ca/registrar/contact-us"
+   "url": "https://www.ucalgary.ca/registrar/contact-us",
+   "read": "2026-12-02"
   },
   {
    "what": "Health and Wellness Clinic",
    "source": "UCalgary Student Wellness Services",
-   "url": "https://www.ucalgary.ca/wellness-services"
+   "url": "https://www.ucalgary.ca/wellness-services",
+   "read": "2026-12-02"
   },
   {
    "what": "Student Accessibility Services",
    "source": "UCalgary Student Accessibility Services",
-   "url": "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations"
+   "url": "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations",
+   "read": "2026-12-02"
   },
   {
    "what": "International Student Services",
    "source": "UCalgary International Student Services",
-   "url": "https://www.ucalgary.ca/student-services/iss/contact-us"
+   "url": "https://www.ucalgary.ca/student-services/iss/contact-us",
+   "read": "2026-12-02"
   },
   {
    "what": "Career and personal development",
    "source": "UCalgary Centre for Career and Personal Development",
-   "url": "https://www.ucalgary.ca/career-personal-development/contact-us"
+   "url": "https://www.ucalgary.ca/career-personal-development/contact-us",
+   "read": "2026-12-02"
   },
   {
    "what": "Campus Security and Unicard",
    "source": "UCalgary Unicard",
-   "url": "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card"
+   "url": "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card",
+   "read": "2026-12-02"
   },
   {
    "what": "Campus Food Hub",
    "source": "UCalgary Campus Food Hub",
-   "url": "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub"
+   "url": "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub",
+   "read": "2026-12-02"
   },
   {
    "what": "Health Sciences Library",
    "source": "UCalgary Libraries",
-   "url": "https://library.ucalgary.ca/hsl/"
+   "url": "https://library.ucalgary.ca/hsl/",
+   "read": "2026-12-02"
   },
   {
    "what": "Foothills fitness centres",
    "source": "UCalgary Active Living: Foothills Campus Fitness Centres",
-   "url": "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres"
+   "url": "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres",
+   "read": "2026-12-02"
   },
   {
    "what": "Student Affairs and Wellness Hub",
    "source": "UCalgary Cumming School of Medicine",
-   "url": "https://cumming.ucalgary.ca/student-advocacy-wellness-hub"
+   "url": "https://cumming.ucalgary.ca/student-advocacy-wellness-hub",
+   "read": "2026-12-02"
   },
   {
    "what": "Foothills community pantry",
    "source": "UCalgary Cumming School of Medicine",
-   "url": "https://cumming.ucalgary.ca/community-pantry"
+   "url": "https://cumming.ucalgary.ca/community-pantry",
+   "read": "2026-12-02"
   },
   {
    "what": "Health Sciences Centre ground floor map",
    "source": "UCalgary Cumming School of Medicine: Foothills washroom map, 2024",
-   "url": "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf"
+   "url": "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf",
+   "read": "2026-12-02"
   },
   {
    "what": "Downtown Campus cafe",
    "source": "UCalgary Downtown Campus: About",
-   "url": "https://www.ucalgary.ca/downtown-campus/about"
+   "url": "https://www.ucalgary.ca/downtown-campus/about",
+   "read": "2026-12-02"
   },
   {
    "what": "Downtown Campus student spaces and desks",
    "source": "UCalgary Downtown Campus: Student resources",
-   "url": "https://www.ucalgary.ca/downtown-campus/student-resources"
+   "url": "https://www.ucalgary.ca/downtown-campus/student-resources",
+   "read": "2026-12-02"
   },
   {
    "what": "Campus Print Shop room",
    "source": "UCalgary Campus Print Shop: \"EDT 003\", basement",
-   "url": "https://www.ucalgary.ca/printshop"
+   "url": "https://www.ucalgary.ca/printshop",
+   "read": "2026-12-03"
   },
   {
    "what": "Olympic Oval Skate Shop",
    "source": "UCalgary Olympic Oval: Skate Shop",
-   "url": "https://oval.ucalgary.ca/skate-shop"
+   "url": "https://oval.ucalgary.ca/skate-shop",
+   "read": "2026-12-03"
   },
   {
    "what": "Office of Institutional Commitments room",
    "source": "UCalgary Office of Institutional Commitments: \"MT 116\"",
-   "url": "https://www.ucalgary.ca/commitments"
+   "url": "https://www.ucalgary.ca/commitments",
+   "read": "2026-12-03"
   }
  ],
  "places": [
