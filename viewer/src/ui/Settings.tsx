@@ -55,12 +55,13 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts at what suits this device and lowers it while the map moves slowly.",
   high: "Everything at full quality.",
+  ultra: "Photo ground, real trees and sunlight, always a summer day. Needs a strong graphics card and a 2 GB download.",
   medium: "Lighter models, fewer trees and cars, simpler lighting.",
   low: "Holds the scene still and draws fewer trees and cars, to save battery.",
   verylow: "The map alone: no textures, trees, cars or sky effects.",
   custom: "Your own mix of the settings below.",
 };
-const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["custom", "Custom"]];
+const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra"], ["custom", "Custom"]];
 const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
@@ -195,14 +196,15 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
 /** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
 function GraphicsSettings({ s }: { s: UIState }) {
   const g = s.graphics, busy = s.switching !== null;
-  const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
+  // only these two change anything in Ultra, the rest go back to the plain map
+  const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, ultra: g.ultra && (k === "resolution" || k === "smooth"), [k]: v });
   const bare = (k: keyof Graphics) => !g.scenery && (k === "trees" || k === "cars");
   return (
     <Section title="Graphics">
       <VStack gap={1}>
         <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
           isDisabled={busy} disabledMessage="Switching graphics…">
-          {PRESET_NAMES.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+          {PRESET_NAMES.filter(([v]) => v !== "ultra" || !touch).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
         </SegmentedControl>
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
       </VStack>

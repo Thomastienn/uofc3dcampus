@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPilot, frameSampler, lower, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
+import { autoPilot, frameSampler, graphicsOf, lower, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
 
 test("the URL wins over the saved setting; junk falls back to the device default", () => {
   assert.equal(readQuality("?dev&quality=low", "high", false), "low");
   assert.equal(readQuality("?dev", "high", false), "high");
   assert.equal(readQuality("", "medium", false), "medium");
-  assert.equal(readQuality("?quality=ultra", "nope", true), "auto");
+  assert.equal(readQuality("?quality=best", "nope", true), "auto");
   assert.equal(readQuality("", null, false), "high");
   assert.equal(readQuality("", null, true), "auto");
   assert.equal(readQuality("?quality=verylow", null, false), "verylow");
@@ -26,7 +26,7 @@ test("the saved auto level reads back, older saves too; junk gives none", () => 
   assert.equal(readAuto("low"), "low");
   assert.equal(readAuto("low,medium"), "low");
   assert.equal(readAuto(null), undefined);
-  assert.equal(readAuto("ultra,x"), undefined);
+  assert.equal(readAuto("best,x"), undefined);
 });
 
 test("auto steps down after slow medians in a row and never up", () => {
@@ -73,6 +73,19 @@ test("settings matching a preset are that preset, any change makes them custom; 
   assert.equal(presetOf({ ...PRESETS.high, smooth: false, satellite: "standard" }), null);
   assert.equal(startLevel("custom", false), null);
   assert.equal(readQuality("", "custom", false), "custom");
+});
+
+test("ultra is high plus the photo city; auto cannot start there", () => {
+  assert.equal(readQuality("?quality=ultra", "low", false), "ultra");
+  assert.equal(startLevel("ultra", false, "low"), "high");
+  const g = graphicsOf("ultra", "high", null);
+  assert.deepEqual(g, { ...PRESETS.high, ultra: true });
+  assert.equal(presetOf(g), "ultra");
+  assert.equal(presetOf({ ...g, ultra: false }), "high");
+  assert.equal(presetOf({ ...g, trees: 0 }), null);
+  assert.equal(readAuto("ultra"), undefined);
+  assert.equal(graphicsOf("low", "low", null), PRESETS.low);
+  assert.deepEqual(graphicsOf("custom", null, '{"trees":0}'), { ...PRESETS.high, trees: 0 });
 });
 
 test("saved custom settings read back over high's; junk and wrong types fall back to high's", () => {

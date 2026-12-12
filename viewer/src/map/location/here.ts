@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { fakeFix, inBox, located, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, watchHeading } from "./heading";
+import { OVER } from "../../ultra";
 import { ui } from "../../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
@@ -71,6 +72,7 @@ export function locator(d: Scene) {
   const arrow = beam();
   arrow.position.y = 1.2;
   const here = new THREE.Group().add(disc, arrow, dot);
+  for (const o of here.children) o.layers.enable(OVER);
   /** Compass heading, degrees clockwise from true north; null until one comes in. */
   let heading: number | null = null;
   /** Main campus, set once layout.json is in; until then no fix is drawn. */

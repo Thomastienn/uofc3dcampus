@@ -3,10 +3,11 @@
 // change). Very low is the map alone: no textures, trees, cars or sky effects. Auto starts at the device's level (or the one it
 // settled on last time) and steps down while frames run slow, timed only while the camera moves once loading is done. It never
 // steps up: each step loads models, in the background (only a picked setting shows the switching screen). Changing any one
-// setting makes it Custom, unless the result matches a preset.
+// setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra.ts); picked by
+// hand only, never by Auto.
 import type { ModelKind } from "./ui/models.ts";
 
-export type Quality = "auto" | "custom" | Level;
+export type Quality = "auto" | "custom" | "ultra" | Level;
 export type Level = "high" | "medium" | "low" | "verylow";
 /** Lowest first. */
 const ORDER: Level[] = ["verylow", "low", "medium", "high"];
@@ -15,22 +16,27 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
  *  a reload); detail: the model tier loaded (tierUrl); lighting: high's lit ground, ambient occlusion, idle supersampling, sky tint
  *  and sharper sun shadows; satellite: aerial ground (sharp adds the campus core); trees, cars: the share of map trees and parked
  *  cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them); motion: the scene moves (wind, water, traffic: else
- *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures and the BARE models. */
+ *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures and the BARE models;
+ *  ultra: the photo city in place of all of it (ultra.ts). */
 export interface Graphics {
   resolution: number; smooth: boolean; detail: Exclude<Level, "verylow">; lighting: boolean; satellite: Sat;
-  trees: number; cars: number; motion: boolean; scenery: boolean;
+  trees: number; cars: number; motion: boolean; scenery: boolean; ultra: boolean;
 }
 export type Sat = "off" | "standard" | "sharp";
 export const PRESETS: Record<Level, Graphics> = {
-  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, scenery: true },
+  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, scenery: true, ultra: false },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
-  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, scenery: true },
-  low: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0.35, cars: 0.25, motion: false, scenery: true },
-  verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, scenery: false },
+  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, scenery: true, ultra: false },
+  low: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0.35, cars: 0.25, motion: false, scenery: true, ultra: false },
+  verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, scenery: false, ultra: false },
 };
+/** Not a Level: it loads High's models, and Auto never goes there. */
+export const ULTRA: Graphics = { ...PRESETS.high, ultra: true };
 /** The preset g matches, else null (Custom). */
-export const presetOf = (g: Graphics): Level | null =>
-  ORDER.find((l) => (Object.keys(g) as (keyof Graphics)[]).every((k) => PRESETS[l][k] === g[k])) ?? null;
+export const presetOf = (g: Graphics): Level | "ultra" | null => {
+  const is = (p: Graphics) => (Object.keys(g) as (keyof Graphics)[]).every((k) => p[k] === g[k]);
+  return is(ULTRA) ? "ultra" : (ORDER.find((l) => is(PRESETS[l])) ?? null);
+};
 /** Model kinds Scenery off (Very low) hides whatever their Settings switch says (the switches come back as set on leaving it): the ones no one navigates by. */
 export const BARE: ModelKind[] = ["surroundings", "trees", "cars", "traffic", "trains", "birds", "animals", "furniture", "signals", "indoor"];
 
@@ -47,7 +53,7 @@ export function readGraphics(saved: string | null): Graphics {
 }
 
 export const QUALITY_KEY = "quality";
-const isQuality = (q: string | null): q is Quality => q === "auto" || q === "custom" || ORDER.includes(q as Level);
+const isQuality = (q: string | null): q is Quality => q === "auto" || q === "custom" || q === "ultra" || ORDER.includes(q as Level);
 
 /** ?quality= in the URL, else the saved setting, else auto on phones and high on the rest. */
 export const readQuality = (search: string, saved: string | null, phone: boolean): Quality => {
@@ -58,10 +64,13 @@ export const readQuality = (search: string, saved: string | null, phone: boolean
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */
 export const readPhone = (search: string): boolean | null => ({ "1": true, "0": false })[new URLSearchParams(search).get("phone") ?? ""] ?? null;
 
-/** The preset a setting starts at: auto where it settled last time (learned), else medium on phones and high on the rest; custom
- *  has none (null). */
+/** The preset a setting starts at: auto where it settled last time (learned), else medium on phones and high on the rest; ultra
+ *  builds on high; custom has none (null). */
 export const startLevel = (q: Quality, phone: boolean, learned?: Level): Level | null =>
-  q === "custom" ? null : q === "auto" ? (learned ?? (phone ? "medium" : "high")) : q;
+  q === "custom" ? null : q === "ultra" ? "high" : q === "auto" ? (learned ?? (phone ? "medium" : "high")) : q;
+/** The settings q stands for; l: its startLevel, saved: the custom ones. */
+export const graphicsOf = (q: Quality, l: Level | null, saved: string | null): Graphics =>
+  q === "ultra" ? ULTRA : l ? PRESETS[l] : readGraphics(saved);
 export const lower = (l: Level): Level => ORDER[Math.max(0, ORDER.indexOf(l) - 1)];
 
 /** Where auto settled on this device (older saves add ",<cap>" after it, ignored). */

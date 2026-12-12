@@ -8,13 +8,14 @@ import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { NO_AO, post } from "./post";
 import { patch } from "./life/hooks";
 import { lightGround, litGround } from "./look";
-import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, PRESETS, presetOf, QUALITY_KEY, readAuto, readGraphics, readPhone, readQuality, startLevel, type Graphics, type Level, type Quality } from "./quality";
+import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, graphicsOf, PRESETS, presetOf, QUALITY_KEY, readAuto, readPhone, readQuality, startLevel, type Graphics, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
-import { flatten } from "./camera/flat";
+import { flat, flatten } from "./camera/flat";
+import { ultra } from "./ultra";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
@@ -25,8 +26,9 @@ export function stage(app: HTMLElement) {
   let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
-  let at = startLevel(quality, phone, learned) ?? "high";
-  let g: Graphics = quality === "custom" ? readGraphics(localStorage.getItem(GRAPHICS_KEY)) : PRESETS[at];
+  const first = startLevel(quality, phone, learned);
+  let at = first ?? "high";
+  let g: Graphics = graphicsOf(quality, first, localStorage.getItem(GRAPHICS_KEY));
   const dprOf = (g: Graphics) => Math.min(devicePixelRatio, g.resolution);
   ui.set({ quality, graphics: g });
   // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
@@ -82,6 +84,7 @@ export function stage(app: HTMLElement) {
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
   const frame = post(renderer, scene, camera, phone);
+  const city = ultra(renderer, scene, camera);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
@@ -220,7 +223,7 @@ export function stage(app: HTMLElement) {
     switches++;
     bar?.stop();
     const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
-    Promise.allSettled(levelChanged.map((f) => f(g.detail, b.set))).then(() => {
+    Promise.allSettled([g.ultra && loadCity(b.set), ...levelChanged.map((f) => f(g.detail, g.ultra ? () => {} : b.set))]).then(() => {
       b.stop();
       if (--switches) return;
       sample = frameSampler(); // drop frames timed before the switch
@@ -233,6 +236,18 @@ export function stage(app: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
     frame.invalidate();
     redraw();
+  }
+  /** Ultra's city; when it cannot load here, the map stays as it is without it and says so for a while. */
+  const loadCity = (progress: (share: number) => void) => city.load(progress).catch((e) => {
+    console.error(e);
+    pick({ ...g, ultra: false });
+    ui.set({ error: `Ultra graphics did not load. ${e instanceof Error ? e.message : e}` });
+    setTimeout(() => ui.set({ error: "" }), 10_000);
+  });
+  /** One or more Graphics settings changed: the preset they match, else Custom, saved as setQuality. */
+  function pick(to: Graphics) {
+    save((quality = presetOf(to) ?? "custom"), to);
+    setGraphics(to, true);
   }
   /** Frame times are sampled only once the campus has loaded (measure()), while the camera moves, and not while a level switch
    *  or a floor plan loads, so load hitches do not step auto. Where auto settles is kept for next time. */
@@ -301,38 +316,38 @@ export function stage(app: HTMLElement) {
       const l = startLevel(q, phone);
       save((quality = q));
       if (l) at = l;
-      setGraphics(l ? PRESETS[l] : readGraphics(localStorage.getItem(GRAPHICS_KEY)), true);
+      setGraphics(graphicsOf(q, l, localStorage.getItem(GRAPHICS_KEY)), true);
     },
-    /** One or more Graphics settings changed: the preset they match, else Custom, saved as setQuality. */
-    setGraphics(to: Graphics) {
-      save((quality = presetOf(to) ?? "custom"), to);
-      setGraphics(to, true);
-    },
+    setGraphics: pick,
     /** The Graphics settings in use. */
     graphics: () => g,
     /** The model detail in use (Graphics detail), and a call on each graphics change. */
     level: (): Level => g.detail,
     onLevel: (f: OnLevel) => void levelChanged.push(f),
-    /** Loading is done: start sampling frame times for auto quality. */
-    measure: () => void (measuring = true),
-    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame (?dev dev/perf.ts). */
-    run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
-      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false;
+    /** Loading is done: start sampling frame times for auto quality, and fetch Ultra's city if it starts on. */
+    measure: () => ((measuring = true), g.ultra && setGraphics(g, true)),
+    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `closeUp`: in a view Ultra leaves
+     *  to High (an open building, a walk); `probe` wraps each frame (?dev dev/perf.ts). */
+    run(tick: (dt: number) => void, prerender: () => void, closeUp: () => boolean, probe?: { begin(): void; end(drew: boolean): void }) {
+      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
       renderer.setAnimationLoop((now) => {
         probe?.begin();
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        if (shadows.frame(now, g.lighting)) redraw();
+        // Ultra draws the frame itself: the app's shadows, AO and moving scenery rest, and are renewed when High takes over
+        const s = ui.get(), real = g.ultra && city.ready() && !s.topDown && !flat.t && s.mapMode === "none" && !closeUp();
+        if (real !== wasReal) (wasReal = real), real || ((renderer.shadowMap.needsUpdate = true), frame.invalidate()), redraw();
+        if (!real && shadows.frame(now, g.lighting)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = !real && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting), probe?.end(false));
-        if (!moves) for (const f of motion) f(sceneT, 0);
+        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(g.lighting), probe?.end(false));
+        if (!moves && !real) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
         rendered = true;
@@ -340,7 +355,8 @@ export function stage(app: HTMLElement) {
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
-        frame.render(g.lighting);
+        if (real) city.draw();
+        else frame.render(g.lighting);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame

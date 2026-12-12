@@ -1,0 +1,7 @@
+cache/
+out/
+.venv/
+__pycache__/
+web/data/
+web/node_modules/
+web/shots/

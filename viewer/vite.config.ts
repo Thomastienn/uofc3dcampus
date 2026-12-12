@@ -29,5 +29,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
 const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
 
 // Serve ../data (campus.json, <ID>.json, layout.json, images/) at the site root.
+// cacheDir: node_modules may be a link to another checkout's (scripts/dev-up.sh), whose servers use the default one.
+// dedupe: city/web (Ultra) has its own copy of three.
 // --mode phone (npm run phone): self-signed https, as phones only share GPS with a secure page.
-export default defineConfig(({ mode }) => ({ publicDir: "../data", plugins: [react(), worker, mode === "phone" && basicSsl()] }));
+export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [react(), worker, mode === "phone" && basicSsl()] }));
