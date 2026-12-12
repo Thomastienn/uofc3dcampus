@@ -84,6 +84,8 @@ export function stage(app: HTMLElement) {
   const frame = post(renderer, scene, camera, phone);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
+  controls.minDistance = 4;
+  controls.maxDistance = 4000;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
   const hemi = new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2);
   scene.add(hemi);
@@ -100,7 +102,7 @@ export function stage(app: HTMLElement) {
   bakeSky(renderer, sun.position);
   // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
-  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
   scene.add(shadowCatcher);
