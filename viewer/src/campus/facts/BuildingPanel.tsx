@@ -1,30 +1,26 @@
-// The picked building's panel, in the order a person at the door needs it: today's hours (status first), where it is,
-// what is inside, then the building's history folded under "About this building", and where it all comes from under Sources.
-// On phones the sheet opens at its full height (BottomSheet has no way to open folded), so the panel starts short
-// there, hours only, and the rest waits behind one button: the map and the floor switcher stay in view. Dragged down,
-// the sheet folds to the header and the first line ([data-peek], ui/App.tsx).
+// Building and floor details. A folded phone sheet keeps the title and actions in view.
 import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronDown, Clock, MapPin, SquareParking } from "lucide-react";
-import { useState } from "react";
+import { DoorOpen, MapPin, Navigation, SquareParking } from "lucide-react";
+import { MAIN } from "../sites";
 import { Header, size } from "../../ui/Header";
 import { OccupancySection } from "../../occupancy/OccupancySection";
-import { actions, type RoomRef, type UIState } from "../../ui/store";
+import { actions, routeClock, ui, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
-import { newHours, rowWeek } from "./hours/changed";
-import { campusClock, todayLines } from "./hours/hours";
-import { NewHours } from "./hours/NewHours";
+import { BuildingHours } from "./BuildingHours";
+import { stateAt } from "./hours/closed";
 import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
-import { isOld, LIMIT, readOn, type FactSource } from "./sources";
+import { readOn, type FactSource } from "./sources";
 
 const PEEK = { "data-peek": true };
 /** The sources behind f, each only when f has something from it. */
@@ -37,86 +33,87 @@ function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts): Fact
 }
 const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}</Text>);
 
-/** narrow: the phone sheet. Key it by building, so each one starts short again. onFind: directions to a library area with space. */
-export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean; onPark?: () => void; onFind: (to: RoomRef) => void }) {
+interface Props {
+  b: NonNullable<UIState["building"]>;
+  facts: UIState["facts"];
+  narrow: boolean;
+  onDirections?: () => void;
+  onPark?: () => void;
+  /** Directions to a library area with space. */
+  onFind: (to: RoomRef) => void;
+}
+
+/** Key by building so sections close on the next pick. */
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }: Props) {
   const f = facts?.buildings[b.id];
-  const [more, setMore] = useState(false);
-  const all = !narrow || more;
-  const { day, min } = campusClock();
-  const hours = f?.hours ? todayLines(f.hours, day, min) : [];
-  const changes = (f?.hours ?? []).flatMap((r) => {
-    const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
-    return c ? [{ ...c, door: r.door }] : [];
-  });
-  /** The month of the hours list, "April 2026". */
+  const { canExplore, drone, campus, floor } = ui.get();
+  const explore = canExplore && campus === MAIN && !drone;
+  const selected = b.floors.find(x => x.id === floor);
+  const share = new URLSearchParams({ b: b.id });
+  if (selected) share.set("floor", selected.id);
+  const count = `${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`;
+  const sub = selected ? `${b.id} · Floor ${selected.level} · ${count}` : `${b.id} · ${count}`;
+  const at = routeClock(), state = stateAt(f?.hours, at);
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
+  const sources = facts && f ? sourcesOf(facts, f) : [];
   return (
     <VStack gap={3}>
-      <Header title={b.name} sub={`${b.id} · ${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`} onClose={() => actions.selectBuilding(null)} />
-      {onPark && <HStack><Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} /></HStack>}
-      {hours.length > 0 && (
+      <VStack gap={3} {...PEEK}>
+        <Header title={b.name} sub={sub} share={`?${share}`} onClose={() => actions.selectBuilding(null)} />
+        {(onDirections || onPark || explore) && <HStack gap={narrow ? 1 : 2} wrap="wrap">
+          {onDirections && <Button size={size} label="Directions" variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />}
+          {explore && <Button size={size} label="Visit inside" variant={onDirections ? "secondary" : "primary"} icon={<DoorOpen size={16} />}
+            tooltip={selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D"} onClick={() => actions.setExplore(true)} />}
+          {onPark && (explore && onDirections
+            ? <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />
+            : <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />)}
+        </HStack>}
+      </VStack>
+      {!!f?.hours?.length && <BuildingHours rows={f.hours} state={state} at={at} listed={listed} />}
+      {f?.address && (
         <HStack gap={2} vAlign="start">
-          <Clock size={16} aria-hidden className="ui-fact-icon" />
-          <StackItem size="fill">
-            <VStack gap={0.5}>
-              {hours.map((h, i) => (
-                <HStack key={i} gap={2} vAlign="center" wrap="wrap">
-                  <Text hasTabularNumbers {...(i ? {} : PEEK)}>
-                    {h.door && <Text color="secondary">{`${h.door}: `}</Text>}
-                    {h.open !== null && h.text.startsWith("Open")
-                      ? <><Text weight="semibold">{h.open ? "Open now" : "Closed now"}</Text><Text color="secondary">{` · ${h.text.replace("Open today", "Today")}`}</Text></>
-                      : <Text weight="semibold">{h.text}</Text>}
-                  </Text>
-                  {i === 0 && <NewHours changes={changes} />}
-                </HStack>
-              ))}
-              {all && <Text type="supporting">{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed}. Holidays may differ` : "Holidays may differ"}</Text>}
-            </VStack>
-          </StackItem>
+          <MapPin size={18} aria-hidden className="ui-fact-icon" />
+          <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
         </HStack>
       )}
-      {b.id === "TFDL" && <OccupancySection b={b} closed={hours[0]?.open === false} onFind={onFind} />}
-      {all && f?.address && (
-        <HStack gap={2} vAlign="start">
-          <MapPin size={16} aria-hidden className="ui-fact-icon" />
-          {/* blocks print as "KNA 121 …, KNB 376 …": one line each */}
-          <StackItem size="fill"><VStack gap={0.5} {...(hours.length ? {} : PEEK)}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
-        </HStack>
-      )}
-      {!all && (f?.address || f?.url) && <Button size={size} label="Address, what’s inside and more" icon={<ChevronDown size={16} />} onClick={() => setMore(true)} />}
-      {all && !!f?.inside?.length && (
+      {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length) && (
         <>
           <Divider />
-          <VStack gap={1}>
-            <Text weight="semibold">What’s inside</Text>
-            <List density="compact" edge="flush">{f.inside.map((u) => <ListItem key={u} label={u} />)}</List>
-          </VStack>
-        </>
-      )}
-      {all && about && (
-        <>
-          <Divider />
-          <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">About this building</Text>}>
-            <VStack gap={3} paddingBlock={2}>
-              <MetadataList label={{ position: "top" }}>
-                {f?.number && <MetadataListItem label="Building number">{f.number}</MetadataListItem>}
-                {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
-                {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
-                {!!f?.contractor?.length && <MetadataListItem label="Contractor">{lines(f.contractor)}</MetadataListItem>}
-              </MetadataList>
-              {f?.url && (
-                <VStack gap={0.5}>
-                  <Link href={f.url} isExternalLink>Facilities page</Link>
-                  {f.guessed && <Text type="supporting">Matched to this building by name.</Text>}
+          <CollapsibleGroup hasDividers density={narrow ? "spacious" : "balanced"}>
+            {b.id === "TFDL" && (
+              <Collapsible value="space" trigger={<Text weight="semibold">Study space availability</Text>}>
+                <OccupancySection b={b} closed={state.state === "closed"} onFind={onFind} />
+              </Collapsible>
+            )}
+            {!!f?.inside?.length && (
+              <Collapsible value="inside" trigger={<Text weight="semibold">What’s inside</Text>}>
+                <List density="compact" edge="flush">{f.inside.map((u) => <ListItem key={u} label={u} />)}</List>
+              </Collapsible>
+            )}
+            {about && (
+              <Collapsible value="about" trigger={<Text weight="semibold">About this building</Text>}>
+                <VStack gap={3} paddingBlock={2}>
+                  <MetadataList label={{ position: "top" }}>
+                    {f?.number && <MetadataListItem label="Building number">{f.number}</MetadataListItem>}
+                    {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
+                    {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
+                    {!!f?.contractor?.length && <MetadataListItem label="Contractor">{lines(f.contractor)}</MetadataListItem>}
+                  </MetadataList>
+                  {f?.url && (
+                    <VStack gap={0.5}>
+                      <Link href={f.url} isExternalLink>Facilities page</Link>
+                      {f.guessed && <Text type="supporting">Matched to this building by name.</Text>}
+                    </VStack>
+                  )}
                 </VStack>
-              )}
-            </VStack>
-          </Collapsible>
+              </Collapsible>
+            )}
+            <Sources list={sources} />
+          </CollapsibleGroup>
         </>
       )}
-      {all && facts && f && <Sources list={sourcesOf(facts, f)} />}
-      <Text type="supporting">Pick a floor on the right, or tap a room number.</Text>
+      <Text type="supporting">{selected ? "Select a room number to see its details." : "Choose a floor on the right to see rooms."}</Text>
     </VStack>
   );
 }

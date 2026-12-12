@@ -2,15 +2,24 @@
 // effect lives in its own file and the loaders only call surface() and dressed().
 import * as THREE from "three";
 import { ui } from "../ui/store";
-import { pinned, sceneDate, winter } from "./clock";
+import { CLOCK_KEY, pinned, sceneDate, winter, type Clock } from "./clock";
 import { cover, type Weather } from "./weather";
 
 /** The date the light and the season show: the scene's clock as the Time of day and Season picks pin it. */
 export const lookDate = () => pinned(sceneDate(location.search), ui.get().clock);
-/** Calls on each change of those picks (main.ts setClock), so the light and the season follow at once; and of the weather. */
+/** Calls on each change of those picks or of the weather. */
 const clocks: (() => void)[] = [];
 export const onClock = (f: () => void) => void clocks.push(f);
 export const clockChanged = () => clocks.forEach((f) => f());
+
+/** Map settings persist. Explore can preview the light without overwriting the map's choices. */
+export function setClock(clock: Clock, remember = true) {
+  ui.set({ clock });
+  try {
+    if (remember) localStorage.setItem(CLOCK_KEY, JSON.stringify(clock));
+  } catch {} // A blocked store still allows previewing the light.
+  clockChanged();
+}
 
 let weather: Weather | null = null, said = "";
 /** The weather now (life.ts polls it); onClock hears of it when it changes what is shown or how routes are priced. */
@@ -22,8 +31,9 @@ export function setWeather(w: Weather | null) {
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar
  *  then, as before); ?weather= holds on those too. */
-export const liveWeather = () =>
-  weather && (weather.forced || (!new URLSearchParams(location.search).has("date") && ui.get().clock.season === "auto")) ? weather : null;
+export const liveWeather = () => weather?.forced || ui.get().clock.season === "auto" ? routeWeather() : null;
+/** A summer rendering must not turn off cold or icy route costs. */
+export const routeWeather = () => weather?.forced || !new URLSearchParams(location.search).has("date") ? weather : null;
 /** How much snow lies on the ground shown, 0..1: the weather's, else the calendar's (clock.ts winter). */
 export const snowCover = (d: Date) => {
   const w = liveWeather();

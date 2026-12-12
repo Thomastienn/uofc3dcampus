@@ -22,7 +22,7 @@ export type Stage = ReturnType<typeof stage>;
 
 export function stage(app: HTMLElement) {
   // graphics (quality.ts): the resolution caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
   let at = startLevel(quality, phone, learned) ?? "high";
@@ -84,6 +84,8 @@ export function stage(app: HTMLElement) {
   const frame = post(renderer, scene, camera, phone);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
+  controls.minDistance = 4;
+  controls.maxDistance = 4000;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
   const hemi = new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2);
   scene.add(hemi);
@@ -100,7 +102,7 @@ export function stage(app: HTMLElement) {
   bakeSky(renderer, sun.position);
   // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
-  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
   scene.add(shadowCatcher);
@@ -176,6 +178,8 @@ export function stage(app: HTMLElement) {
   let sceneT = 0;
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
+  // A photo study has its own local origin and lights. Keep the map resident for the return trip.
+  let room: THREE.Scene | null = null;
   const redraw = () => (dirty = true);
   /** Calls waiting for the next rendered frame (rendered()). */
   const waiting: (() => void)[] = [];
@@ -266,6 +270,7 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
+    showRoom(next: THREE.Scene | null) { room = next; redraw(); },
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
@@ -277,6 +282,8 @@ export function stage(app: HTMLElement) {
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
     redraw,
+    /** Free roaming bypasses MapControls. Include these camera moves in Auto's frame samples. */
+    cameraMoved() { moved = true; redraw(); },
     /** Mark cached AO stale after scene visibility changes without moving the camera. */
     invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
@@ -323,28 +330,47 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        if (shadows.frame(now, g.lighting)) redraw();
+        if (room) {
+          lastMotion = now;
+          rendered = false;
+          const drew = dirty;
+          if (dirty) {
+            dirty = false;
+            prerender();
+            renderer.render(room, camera);
+            for (const done of waiting.splice(0)) done();
+          }
+          probe?.end(drew);
+          return;
+        }
+        // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
+        // and the extra scene pass for ambient occlusion while walking a storey.
+        const indoor = !!ui.get().explore?.indoor;
+        shadowCatcher.visible = !g.lighting && !indoor;
+        if (!indoor && shadows.frame(now, g.lighting)) redraw();
+        if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting), probe?.end(false));
-        if (!moves) for (const f of motion) f(sceneT, 0);
+        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting && !indoor), probe?.end(false));
+        if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
+        const roaming = moved && !!ui.get().explore;
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
-        frame.render(g.lighting);
+        frame.render(g.lighting && !indoor && !roaming);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
-        if (asked) {
+        if (asked && !ui.get().explore) {
           labelCamera.copy(camera, false).updateProjectionMatrix();
           flatten(labelCamera);
           labels.render(scene, labelCamera);

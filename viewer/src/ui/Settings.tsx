@@ -1,4 +1,5 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -6,18 +7,20 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
 import { Slider } from "@astryxdesign/core/Slider";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Square } from "lucide-react";
-import { Fragment, useState, type ReactNode } from "react";
+import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../quality";
 import type { Traffic } from "../life/movers/cars/rush";
 import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
-import { Header, touch } from "./Header";
+import { Header, size, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
 import { OSM, PLANS } from "../campus/facts/placeSources";
 import { CAMPUSES } from "../campus/sites";
@@ -38,7 +41,7 @@ type TabName = "map" | "models" | "graphics" | "about" | "dev";
 const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["graphics", "Graphics"], ["about", "About"], ["dev", "Dev"]];
 /** Model switches: those Graphics owns are not here (models.ts GRAPHICS_KINDS). */
 const MODEL_SWITCHES = Object.fromEntries(Object.entries(MODEL_KINDS).filter(([k]) => !GRAPHICS_KINDS.includes(k as ModelKind))) as Record<ModelKind, string>;
-const NEEDS_SCENERY = "Needs Scenery on (Graphics tab).";
+const NEEDS_SCENERY = "Turn on Scenery in Graphics.";
 const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to slow down. Right-drag to look, scroll to jump forward or back. Esc to land.";
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 /** Sources whose content the map shows; amenity and place credits come with amenities.json and places.json. */
@@ -53,12 +56,12 @@ const MAP_CREDITS: Credit[] = [
 ];
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
-  auto: "Starts at what suits this device and lowers it while the map moves slowly.",
-  high: "Everything at full quality.",
-  medium: "Lighter models, fewer trees and cars, simpler lighting.",
-  low: "Holds the scene still and draws fewer trees and cars, to save battery.",
-  verylow: "The map alone: no textures, trees, cars or sky effects.",
-  custom: "Your own mix of the settings below.",
+  auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
+  high: "Full detail, lighting and motion.",
+  medium: "Lighter models and simpler lighting.",
+  low: "Saves battery with fewer trees and cars and no motion.",
+  verylow: "Simple map without textures, trees, cars or sky effects.",
+  custom: "Use Advanced graphics to adjust individual settings.",
 };
 const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["custom", "Custom"]];
 const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
@@ -72,87 +75,86 @@ const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
 ];
 const SWITCHES: [keyof Graphics, string, string][] = [
   ["lighting", "Rich lighting", "Lit ground, soft shading and crisper shadows."],
-  ["motion", "Moving scenery", "Wind, water and traffic. Off holds the scene still."],
-  ["scenery", "Scenery", "Sky, seasons, textures, trees, cars and animals. Off shows the map alone."],
+  ["motion", "Moving scenery", "Animate wind, water and traffic."],
   ["smooth", "Smooth edges", "Changes after a reload."],
 ];
 const TRAFFIC: Record<Traffic, string> = { auto: "Auto", off: "Off", light: "Light", normal: "Normal", heavy: "Heavy" };
-const credit = (c: Credit) => <Text key={`${c.what} ${c.url}`}>{`${c.what}: `}<Link href={c.url} isExternalLink>{c.source}</Link></Text>;
+const credit = (c: Credit) => <VStack key={`${c.what} ${c.url}`} gap={0.5}>
+  <Text weight="medium">{c.what}</Text>
+  <Link href={c.url} isExternalLink>{c.source}</Link>
+</VStack>;
+
+/** A short summary lets people check a setting without expanding its controls. */
+function Details({ title, icon: Icon, summary, open, children }: {
+  title: string; icon: typeof Box; summary?: string; open?: boolean; children: ReactNode;
+}) {
+  return (
+    <Collapsible defaultIsOpen={!!open} trigger={
+      <HStack gap={3} vAlign="center" paddingBlock={2}>
+        <Icon size={18} color="var(--color-icon-secondary)" aria-hidden />
+        <StackItem size="fill"><Text weight="semibold">{title}</Text></StackItem>
+        {summary && <Text color="secondary" hasTabularNumbers>{summary}</Text>}
+      </HStack>
+    }>
+      <VStack gap={3} paddingBlockStart={1} paddingBlockEnd={3}>{children}</VStack>
+    </Collapsible>
+  );
+}
+
+const enabled = (values: boolean[]) => `${values.filter(Boolean).length} of ${values.length}`;
 
 export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [tab, setTab] = useState<TabName>("map");
   const tabs: Record<TabName, ReactNode> = {
     map: <>
-      <Section title="Campus">
+      <Details title="Campus" icon={MapPinned} summary={s.campus}>
+        <Text type="supporting" color="secondary">Choose a campus to centre the map. Your last campus opens next time.</Text>
         {/* onClick, not onChange: picking the campus already checked flies back to it */}
         <RadioList label="Campus" isLabelHidden value={s.campus} onChange={() => {}}>
           {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} onClick={() => (actions.setCampus(c), onClose())} />)}
         </RadioList>
-        <Text type="supporting" color="secondary">The map starts on the campus you last picked or opened a building on.</Text>
-      </Section>
-      <Section title="Labels">
+      </Details>
+      <Divider />
+      <Details title="Labels" icon={Tags} summary={enabled(Object.values(s.labels))}>
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
-      </Section>
-      <Section title="Layers">
+      </Details>
+      <Divider />
+      <Details title="Layers" icon={Layers3} summary={enabled(LAYERS.map(([k]) => s.layers[k]))} open>
         {LAYERS.map(([l, label, say]) => {
           const off = l === "textures" && !s.graphics.scenery;
           return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
             onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />;
         })}
-        <Slider label="Floor spacing" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
+        <Slider label="Floor spacing" description="Spread floors apart in an open building." min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
-        <Text type="supporting" color="secondary">How far apart the floors of an open building stand.</Text>
-      </Section>
-      <Section title="Offline">
+      </Details>
+      <Divider />
+      <Details title="Offline maps" icon={Download} summary={s.offline.version ? `${s.offline.buildings} saved` : undefined}>
         <OfflineSettings o={s.offline} />
-      </Section>
-      <Section title="Map key">
+      </Details>
+      <Divider />
+      <Details title="Map key" icon={ListTree}>
         {Object.values(MAP_KINDS).map((k) => (
           <HStack key={k.label} gap={2} vAlign="center">
             <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
             <Text>{k.label}</Text>
           </HStack>
         ))}
-      </Section>
+      </Details>
     </>,
-    models: <Section title="Models">
-      <Text type="supporting" color="secondary">The 3D things on the map. Hide some to make it lighter on a slow device. Trees, parked cars and traffic are under Graphics.</Text>
+    models: <Section title="3D models" icon={Box}>
+      <Text color="secondary">Choose what appears on the map. Adjust trees, parked cars and traffic in Graphics.</Text>
       <Switches label="All models" names={MODEL_SWITCHES} value={s.models} set={actions.setModels} why={(k) =>
         !s.graphics.scenery && BARE.includes(k) ? NEEDS_SCENERY : k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined} />
     </Section>,
-    graphics: <>
-      <GraphicsSettings s={s} />
-      <Section title="Scene">
-        {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => <Fragment key={k}>
-          <Text>{label}</Text>
-          <SegmentedControl label={label} layout="fill" className="seg-fit" value={s.clock[k]} isDisabled={!s.graphics.scenery} disabledMessage={NEEDS_SCENERY} onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}>
-            {Object.entries(names).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
-          </SegmentedControl>
-        </Fragment>)}
-        <Text type="supporting" color="secondary">Needs Scenery on. Auto follows Calgary's clock and calendar, with today's real snow and clouds when online. Each season shows its best day: Bermuda Shorts Day, mid-July, early October's gold, January's deep snow.</Text>
-        <Text>Traffic</Text>
-        <SegmentedControl label="Traffic" layout="fill" className="seg-fit" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}>
-          {Object.entries(TRAFFIC).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
-        </SegmentedControl>
-        <Text type="supporting" color="secondary">Cars and buses on the roads. Auto follows the scene's clock: busy at rush hour, quiet at night. They hold still while Moving scenery is off.</Text>
-      </Section>
-      {!touch && (
-        <Section title="Drone view">
-          <Switch label="Fly with the keyboard" value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />
-          <Text type="supporting" color="secondary">{DRONE_HINT}</Text>
-        </Section>
-      )}
-    </>,
+    graphics: <GraphicsSettings s={s} onClose={onClose} />,
     about: <>
-      <Section title="About">
-        <Text type="supporting" color="secondary">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</Text>
+      <Section title="Campus Finder">
+        <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
       </Section>
-      <Section title="Data credits">
-        <Text type="supporting" color="secondary">Map data</Text>
-        {MAP_CREDITS.map(credit)}
-        {s.credits.length > 0 && <Text type="supporting" color="secondary">Buildings, amenities and places</Text>}
-        {s.credits.map(credit)}
-      </Section>
+      <Divider />
+      <Section title="Map data">{MAP_CREDITS.map(credit)}</Section>
+      {s.credits.length > 0 && <Section title="Buildings, amenities and places">{s.credits.map(credit)}</Section>}
     </>,
     dev: <Section title="Developer">
         <Text type="supporting" color="secondary">Tools (graph, clock, fly-to) are in the Dev tools card over the map.</Text>
@@ -170,21 +172,22 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
   };
   const body = (
     <>
-      <TabList value={tab} onChange={(v) => setTab(v as TabName)} layout="fill" hasDivider role="tablist">
+      <TabList value={tab} onChange={(v) => setTab(v as TabName)} layout="fill" size={size} hasDivider role="tablist">
         {TABS.filter(([t]) => t !== "dev" || s.dev).map(([t, label]) => <Tab key={t} value={t} label={label} panelId={`settings-${t}`} />)}
       </TabList>
-      <VStack gap={5} isScrollable minHeight={0} id={`settings-${tab}`} role="tabpanel" aria-label={TABS.find(([t]) => t === tab)![1]}>
+      <VStack key={tab} gap={tab === "map" ? 1 : 4} isScrollable minHeight={0} height={narrow ? "100%" : "min(61dvh, 34rem)"}
+        id={`settings-${tab}`} role="tabpanel" aria-label={TABS.find(([t]) => t === tab)![1]}>
         {tabs[tab]}
       </VStack>
     </>
   );
   return narrow ? (
     <BottomSheet isOpen={isOpen} onOpenChange={(o) => !o && onClose()} label="Settings" height="tall" padding={4}>
-      <VStack gap={4}><Header title="Settings" onClose={onClose} />{body}</VStack>
+      <VStack gap={4} height="100%"><Header title="Settings" onClose={onClose} />{body}</VStack>
     </BottomSheet>
   ) : (
-    <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} width={420} padding={5}>
-      <VStack gap={4} minHeight={0}>
+    <Dialog isOpen={isOpen} onOpenChange={(o) => !o && onClose()} width="30rem" maxHeight="90dvh" padding={0}>
+      <VStack padding={5} gap={4} minHeight={0}>
         <DialogHeader title="Settings" onOpenChange={(o) => !o && onClose()} hasDivider={false} />
         {body}
       </VStack>
@@ -193,33 +196,58 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
 }
 
 /** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
-function GraphicsSettings({ s }: { s: UIState }) {
+function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
   const g = s.graphics, busy = s.switching !== null;
   const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
   const bare = (k: keyof Graphics) => !g.scenery && (k === "trees" || k === "cars");
   return (
-    <Section title="Graphics">
+    <>
       <VStack gap={1}>
-        <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
-          isDisabled={busy} disabledMessage="Switching graphics…">
-          {PRESET_NAMES.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
-        </SegmentedControl>
+        <Selector label="Graphics quality" startIcon={<Gauge size={18} />} width="100%" size={size}
+          options={PRESET_NAMES.map(([value, label]) => ({ value, label }))} value={s.quality}
+          onChange={(v) => actions.setQuality(v as Quality)} isDisabled={busy} disabledMessage="Switching graphics…" />
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
       </VStack>
-      {CHOICES.map(([k, label, names]) => (
-        <VStack key={k} gap={1}>
-          <Text>{label}</Text>
-          <SegmentedControl label={label} layout="fill" value={String(g[k])} isDisabled={busy || bare(k)} disabledMessage={bare(k) ? "Needs Scenery on" : "Switching graphics…"}
-            onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
-            {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
-          </SegmentedControl>
+      <Divider />
+      <VStack gap={3}>
+        <Switch label="Scenery" labelIcon={<Sun size={18} />} labelPosition="start" labelSpacing="spread" width="100%"
+          description="Sky, seasons, textures, trees, cars and animals." value={g.scenery} onChange={(v) => set("scenery", v)} isDisabled={busy} />
+        <HStack gap={3}>
+          {([["time", "Time of day", TIMES], ["season", "Season", SEASONS]] as const).map(([k, label, names]) => (
+            <StackItem key={k} size="fill">
+              <Selector label={label} size={size} width="100%" value={s.clock[k]} isDisabled={!g.scenery} disabledMessage={NEEDS_SCENERY}
+                onChange={(v) => actions.setClock({ ...s.clock, [k]: v } as Clock)}
+                options={Object.entries(names).map(([value, label]) => ({ value, label }))} />
+            </StackItem>
+          ))}
+        </HStack>
+        <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to change time and season."
+          : "The map starts at summer noon. Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
+        <VStack gap={1}>
+          <Selector label="Traffic" size={size} width="100%" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}
+            options={Object.entries(TRAFFIC).map(([value, label]) => ({ value, label }))} />
+          <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to show traffic."
+            : g.motion ? "Auto matches car and bus traffic to the time of day." : "Turn on Moving scenery in Advanced graphics to animate traffic."}</Text>
         </VStack>
-      ))}
-      {SWITCHES.map(([k, label, say]) => (
-        <Switch key={k} label={label} description={say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy}
-          labelPosition="start" labelSpacing="spread" width="100%" />
-      ))}
-    </Section>
+      </VStack>
+      <Divider />
+      <Details title="Advanced graphics" icon={SlidersHorizontal} open={s.quality === "custom"}>
+        {CHOICES.map(([k, label, names]) => (
+          <VStack key={k} gap={1}>
+            <Text weight="medium">{label}</Text>
+            <SegmentedControl size={size} label={label} layout="fill" className="seg-fit" value={String(g[k])} isDisabled={busy || bare(k)} disabledMessage={bare(k) ? "Needs Scenery on" : "Switching graphics…"}
+              onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
+              {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
+            </SegmentedControl>
+          </VStack>
+        ))}
+        {SWITCHES.map(([k, label, say]) => (
+          <Switch key={k} label={label} description={say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy}
+            labelPosition="start" labelSpacing="spread" width="100%" />
+        ))}
+      </Details>
+      {!touch && <Switch label="Drone view" description={DRONE_HINT} value={s.drone} onChange={(on) => (actions.setDrone(on), on && onClose())} labelPosition="start" labelSpacing="spread" width="100%" />}
+    </>
   );
 }
 
@@ -231,9 +259,9 @@ function Switches<K extends string>({ label, names, value, set, why }: { label: 
     <>
       <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set({ ...value, ...Object.fromEntries(kinds.map((k) => [k, on])) })}
         labelPosition="start" labelSpacing="spread" width="100%" />
-      <VStack gap={2} paddingInlineStart={5}>
+      <VStack gap={3} paddingInlineStart={5}>
         {kinds.map((k) => (
-          <Switch key={k} label={names[k]!} description={why?.(k)} isDisabled={!!why?.(k)} size="sm" value={value[k]} onChange={(on) => set({ ...value, [k]: on })}
+          <Switch key={k} label={names[k]!} description={why?.(k)} isDisabled={!!why?.(k)} value={value[k]} onChange={(on) => set({ ...value, [k]: on })}
             labelPosition="start" labelSpacing="spread" width="100%" />
         ))}
       </VStack>
@@ -241,10 +269,12 @@ function Switches<K extends string>({ label, names, value, set, why }: { label: 
   );
 }
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <VStack gap={2}>
-    <Heading level={3}>{title}</Heading>
-    <Divider />
+const Section = ({ title, icon: Icon, children }: { title: string; icon?: typeof Box; children: ReactNode }) => (
+  <VStack gap={3}>
+    <HStack gap={2} vAlign="center">
+      {Icon && <Icon size={18} aria-hidden />}
+      <Heading level={3}>{title}</Heading>
+    </HStack>
     {children}
   </VStack>
 );

@@ -34,14 +34,19 @@ export const SEASONS = { auto: "Auto", spring: "Spring", summer: "Summer", fall:
 export type Clock = { time: keyof typeof TIMES; season: keyof typeof SEASONS };
 export const CLOCK_KEY = "campusfinder.clock";
 
-/** Saved picks from read() (JSON); a missing or unknown pick, bad JSON or a throwing read() is Auto. */
-export function readClock(read: () => string | null): Clock {
+/** Default to Calgary daylight year-round. An explicit time in a link takes priority for this visit only. */
+export function readClock(read: () => string | null, search = ""): Clock {
   let o: Partial<Record<keyof Clock, unknown>> = {};
   try {
     o = JSON.parse(read() ?? "{}") ?? {};
   } catch {}
-  const pick = <K extends string>(v: unknown, names: Record<K, string>) => (typeof v === "string" && v in names ? (v as K) : ("auto" as K));
-  return { time: pick(o.time, TIMES), season: pick(o.season, SEASONS) };
+  const pick = <K extends string>(v: unknown, names: Record<K, string>, fallback: K) =>
+    typeof v === "string" && Object.hasOwn(names, v) ? (v as K) : fallback;
+  const query = new URLSearchParams(search);
+  const pinnedTime = /^\d{1,2}:\d{2}$/.test(query.get("time") ?? "");
+  const pinnedDate = /^\d{1,2}-\d{1,2}$/.test(query.get("date") ?? "");
+  return { time: pinnedTime ? "auto" : pick(o.time, TIMES, "noon"),
+    season: pinnedDate ? "auto" : pick(o.season, SEASONS, "summer") };
 }
 
 /** Each season's signature day, [month, day] in year y: spring is Bermuda Shorts Day (the second Friday of April: beach
