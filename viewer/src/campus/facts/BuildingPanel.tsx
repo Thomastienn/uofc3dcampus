@@ -19,7 +19,9 @@ import { Header, size } from "../../ui/Header";
 import { OccupancySection } from "../../occupancy/OccupancySection";
 import { actions, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
-import { campusClock, todayLines } from "./hours";
+import { newHours, rowWeek } from "./hours/changed";
+import { campusClock, todayLines } from "./hours/hours";
+import { NewHours } from "./hours/NewHours";
 import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "./sources";
@@ -42,6 +44,10 @@ export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNull
   const all = !narrow || more;
   const { day, min } = campusClock();
   const hours = f?.hours ? todayLines(f.hours, day, min) : [];
+  const changes = (f?.hours ?? []).flatMap((r) => {
+    const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
+    return c ? [{ ...c, door: r.door }] : [];
+  });
   /** The month of the hours list, "April 2026". */
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
@@ -55,12 +61,15 @@ export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNull
           <StackItem size="fill">
             <VStack gap={0.5}>
               {hours.map((h, i) => (
-                <Text key={i} hasTabularNumbers {...(i ? {} : PEEK)}>
-                  {h.door && <Text color="secondary">{`${h.door}: `}</Text>}
-                  {h.open !== null && h.text.startsWith("Open")
-                    ? <><Text weight="semibold">{h.open ? "Open now" : "Closed now"}</Text><Text color="secondary">{` · ${h.text.replace("Open today", "Today")}`}</Text></>
-                    : <Text weight="semibold">{h.text}</Text>}
-                </Text>
+                <HStack key={i} gap={2} vAlign="center" wrap="wrap">
+                  <Text hasTabularNumbers {...(i ? {} : PEEK)}>
+                    {h.door && <Text color="secondary">{`${h.door}: `}</Text>}
+                    {h.open !== null && h.text.startsWith("Open")
+                      ? <><Text weight="semibold">{h.open ? "Open now" : "Closed now"}</Text><Text color="secondary">{` · ${h.text.replace("Open today", "Today")}`}</Text></>
+                      : <Text weight="semibold">{h.text}</Text>}
+                  </Text>
+                  {i === 0 && <NewHours changes={changes} />}
+                </HStack>
               ))}
               {all && <Text type="supporting">{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed}. Holidays may differ` : "Holidays may differ"}</Text>}
             </VStack>

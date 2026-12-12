@@ -11,7 +11,7 @@ Per building, every value as printed by its source, each key only where the sour
   contractor                     Main Contractor(s)
   guessed                        true where the page was matched to our id by name alone (matchedBy "name")
   hours                          the Campus Security list's rows for it: place, door, regular, weekend and any other
-                                 column (the holiday one), all as printed
+                                 column (the holiday one), all as printed; changed: scripts/changed.py's note
 Descriptions and photos are not copied: the site's terms keep those to personal use (data/ref, gitignored).
 
 An hours row's place code is our id, or one of PLACES below; a row matching neither is printed and left out.

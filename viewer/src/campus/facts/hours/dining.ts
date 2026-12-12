@@ -1,15 +1,16 @@
 // Food outlet hours from the dining operator's own pages (data/dining.json, scripts/fetch_dining.py): a standard week and
 // dated special periods (Block Week, holidays), each with OSM opening_hours per meal period. Which map places an outlet is,
 // and the label the operator shows ("Closed during Block Week"). Pure (no DOM, no store).
+import type { Changed } from "./changed.ts";
 import { campusClock } from "./hours.ts";
 import type { OpenState } from "./closed.ts";
 
 /** One schedule of an outlet as given: `standard`, or `special` from start_date to end_date (YYYY-MM-DD, campus days). */
 export interface Schedule { id: string; name: string; type: "standard" | "special"; start_date?: string; end_date?: string; meal_periods: { meal_period: string; opening_hours: string }[] }
-/** data/dining.json: each outlet's page record as given (only the parts read here are typed). */
+/** data/dining.json: each outlet's page record as given (only the parts read here are typed). changed: the standard week a refetch replaced. */
 export interface Dining {
   source: string; fetched: string; note: string;
-  outlets: { url: string; location: { aemAttributes: { name: string; hoursOfOperation: { schedule: Schedule[] } }; commerceAttributes: { url_key: string } } }[];
+  outlets: { changed?: Changed<Schedule>; url: string; location: { aemAttributes: { name: string; hoursOfOperation: { schedule: Schedule[] } }; commerceAttributes: { url_key: string } } }[];
 }
 
 /** Map places (data/places.json ids) each outlet is, matched by hand, a guess kept apart from the operator's record: the
@@ -59,7 +60,8 @@ function spansOn(x: Schedule, wd: number): Span[] | null {
   return all.flatMap((w) => w![wd] ?? []);
 }
 
-const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(d);
+/** A moment's campus day, YYYY-MM-DD. */
+export const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(d);
 
 /** An outlet at `at`: open (until it closes) or closed (until it opens, within a week), and `label`, the special period that
  *  closes it all that day ("Block Week"), as the operator names it. Unknown when that day's hours are not understood. */

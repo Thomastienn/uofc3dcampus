@@ -2,8 +2,8 @@
 // what is inside, construction facts and the Facilities page, and Campus Security's hours rows. All as printed.
 import type { Credit } from "../../map/places/amenities.ts";
 import { ui } from "../../ui/store.ts";
-import type { HoursRow } from "./hours.ts";
-import type { Dining } from "./dining.ts";
+import type { HoursRow } from "./hours/hours.ts";
+import type { Dining } from "./hours/dining.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {

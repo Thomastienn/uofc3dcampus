@@ -212,6 +212,7 @@ White elevated card holding a search TextInput (search icon, clear button) and a
 - **Shadow Strategy:** medium elevation (see Elevation).
 - **Internal Padding:** 1rem.
 - **Header:** headline title, secondary subtitle, ghost Close (or Back) at the right.
+- **New hours:** one small gray Token at the end of a building's or food outlet's open line, for 30 days after a refetch found its regular hours changed. A tap opens a popover: per run of days, Now (semibold) over Before (secondary). Nothing pops up by itself, and the card carries no other text about it.
 
 ### Floor Switcher (signature)
 A vertical ToggleButtonGroup in a white elevated card at the right edge, top floor first, labels are the floor levels. The selected floor is a neutral gray fill and scrolls into view. It drives the cutaway floor plans.
