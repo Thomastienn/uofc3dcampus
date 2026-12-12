@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from osm_roads import road_marks, road_tags
@@ -74,7 +75,7 @@ def main():
     if missing:
         raise SystemExit(f"not returned by Overpass: {missing}")
     names = {f"{e['type']}/{e['id']}": e["tags"].get("name") for e in elements}
-    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": "ring: [lat, lon]",
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "fetched": date.today().isoformat(), "note": "ring: [lat, lon]",
            "buildings": {b: {"osm": ref, "name": names[ref], "ring": rings[ref]} for b, ref in sorted(OSM.items())}}
     (ROOT / "data" / "osm.json").write_text(json.dumps(doc, indent=1))
     print("wrote", len(OSM), "footprints to data/osm.json")
@@ -100,7 +101,8 @@ def paths():
     doors = [{"at": [e["lat"], e["lon"]], "tags": e["tags"]} for e in elements if e["type"] == "node"]
     import osm_decks  # needs rasterio, so only here
     osm_decks.deck(ways)
-    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "note": NOTE, "ways": ways, "entrances": doors}
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "fetched": date.today().isoformat(), "note": NOTE,
+           "ways": ways, "entrances": doors}
     (ROOT / "data" / "osm_paths.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(ways), "ways and", len(doors), "entrances to data/osm_paths.json")
 
@@ -290,7 +292,7 @@ def ground():
              if (p := prop(e)) and in_core(*p["at"])]
     barriers = [f for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;way[barrier=fence](area.c);out geom;")
                 if (f := fence(e))]
-    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "fetched": date.today().isoformat(),
            "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
                    "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus "
                    "(dir: bearing it faces, or null); barriers: fence lines on the core main campus; crossings, signals, signs: "
@@ -312,7 +314,7 @@ def bus():
     q = (f"[out:json][timeout:120];(way(around:{BUS_RADIUS},51.078,-114.13)"
          f"[highway~\"^(trunk|primary|secondary|tertiary|unclassified|service)$\"];)->.w;rel(bw.w)[route=bus];out geom;")
     rs = routes(overpass(q))
-    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
+    doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "fetched": date.today().isoformat(),
            "note": "[lat, lon]; one route per direction: ways (OSM way ids) and line in travel order, stops: platforms in "
                    "order; gaps: members that did not join end to end (scripts/osm_bus.py)", "routes": rs}
     (ROOT / "data" / "osm_bus.json").write_text(json.dumps(doc, separators=(",", ":")))
