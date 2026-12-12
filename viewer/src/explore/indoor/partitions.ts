@@ -153,5 +153,19 @@ export function partitions(f: BuiltFloor, doors: Opening[]) {
       return 1;
     },
   };
-  return { world, clear };
+  // A door gap is walkable, but its frame or leaf can hide the avatar when the
+  // camera swings through from another room. Stop the camera short of the opening.
+  const chase: World = {
+    move: world.move,
+    boom(x, z, dx, dz) {
+      let t = world.boom(x, z, dx, dz);
+      for (const door of doors) {
+        if (Math.abs(door.x-x) > Math.abs(dx)+door.half+0.2 || Math.abs(door.z-z) > Math.abs(dz)+door.half+0.2) continue;
+        const hit = gap(door, x, z, dx, dz);
+        if (hit) t = Math.min(t, hit.start);
+      }
+      return t;
+    },
+  };
+  return { world, clear, chase };
 }

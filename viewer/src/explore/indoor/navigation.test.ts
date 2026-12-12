@@ -58,12 +58,13 @@ test("an offset room number belongs to its room even when a corridor node is clo
 });
 
 test("wall collisions slide and retract the camera, including the facade at a door", () => {
-  const { world } = floor();
+  const { world, chase } = floor();
   const p = world.move(3, -2, 2, 4);
   assert.ok(Math.abs(p.x - 5) < 1e-6 && p.z < -0.25);
   assert.ok(world.move(0, 1, 0, 12).z < 6);
   assert.ok(world.boom(4, -2, 0, 4) < 0.5);
   assert.equal(world.boom(0, -2, 0, 4), 1);
+  assert.ok(chase.boom(0, -2, 0, 4) < 0.5);
 });
 
 test("the clipping path and physical gap agree for an inferred door and a drawn double door", () => {

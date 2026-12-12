@@ -223,7 +223,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       }
     }
     // Only the player phases. Always retract the camera before it loses sight of the avatar.
-    const eye = follow(p, obstacles, first, dt, indoor);
+    const eye = follow(p, inside?.nav.chase ?? obstacles, first, dt, indoor);
     const floor = room ? 0 : inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
     const cy = Math.max(y + eye.height + p.lift * (eye.visible ? 0.4 : 1), indoor ? floor + 0.3 : st.y(eye.x, eye.z) - 0.42);

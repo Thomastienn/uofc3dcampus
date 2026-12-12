@@ -34,7 +34,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph) {
     const path = a && b ? [a, door, b] : a ? [a, door] : [door];
     return { x, z, rot: door.rot!, half: 0.46 + pairOffset(n.w), path };
   });
-  const { world, clear } = partitions(f, doors);
+  const { world, clear, chase } = partitions(f, doors);
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {
@@ -118,5 +118,5 @@ export function navigation(f: BuiltFloor, graph: NavGraph) {
     return view(...near[0].n.point, near[0].n).start;
   }
 
-  return { world, land, door };
+  return { world, land, door, chase };
 }
