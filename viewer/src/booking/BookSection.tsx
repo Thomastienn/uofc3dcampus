@@ -65,7 +65,7 @@ function useGrids(d: Bookable, items: Item[]) {
   return grids;
 }
 
-/** A space's state for the rest of today in the colours of the floor's tints (tints.ts; closed is gray here, blue there), and in words. */
+/** A space's state for the rest of today in the colours of the floor's tints (tints.ts; closed is gray here, purple there), and in words. */
 const STATE = { free: ["success", ""], booked: ["error", "Booked for the rest of today"], closed: ["neutral", "No hours left today"] } as const;
 
 /** Booking for a room's items: pick one when it holds several (211, 340). */

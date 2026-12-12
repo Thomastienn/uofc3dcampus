@@ -1,52 +1,62 @@
-// Bookable rooms on the shown floor: a tint over each one's floor that a click or tap picks, as its number tag does.
+// Bookable rooms on the shown floor: a see-through block over each one that a click or tap picks, as its number tag does.
 // Made for the shown floor only (ui.floor), in its group, so it follows the floor spacing and goes when the floor does.
 // Each tint says the room's state for the rest of today (slots.ts roomState) from the library's times, refetched every 5 min while the floor is shown and the tab is in view.
 import * as THREE from "three";
 import { pixelRay } from "../camera/flat.ts";
+import { WALL_H } from "../campus/building.ts";
 import type { Room } from "../campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { ui } from "../ui/store.ts";
-import { inRing, inset, loadBookable, type Bookable, type BookableRoom } from "./bookable.ts";
+import { inset,loadBookable, type Bookable, type BookableRoom } from "./bookable.ts";
 import { calgaryNow, fetchGrid, REFRESH, roomState, type RoomState, type Slot } from "./slots.ts";
 
-/** m over the floor: above the plan overlay (0.12) and under the nav graph (0.3) and the room tags (0.6). */
-const LIFT = 0.2;
+/** m, a block's height: over the room walls, so its lid and rim clear them. */
+const TOP = WALL_H + 0.4;
+/** The same in walk view: just over the plan overlay (0.12). */
+const LOW = 0.2;
 const paint = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-const BOOKABLE = { fill: paint(0x2f7de1, 0.35), rim: paint(0x1f5fb8, 0.9) };
+const look = (color: number, dark: number, fill: number, side: number) => ({ fill: paint(color, fill), rim: paint(dark, 0.9), side: paint(dark, side) });
 // As the map modes' zones (campus/modes/zones.ts): a filled area with a wide darker rim, as a GL line is 1 px at any zoom.
 // Not by colour alone: free is filled, booked is a rim with next to no fill. Mid tones of the theme's success and error.
-const LOOK: Record<RoomState | "unknown", { fill: THREE.Material; rim: THREE.Material }> = {
+const LOOK: Record<RoomState | "unknown", ReturnType<typeof look>> = {
   // until the library's times are in, or when they cannot be read
-  unknown: BOOKABLE,
-  free: { fill: paint(0x2e9a3c, 0.4), rim: paint(0x1f7a2c, 0.9) },
-  booked: { fill: paint(0xd8463b, 0.08), rim: paint(0xd8463b, 0.9) },
-  // no hour left today, but the days after can be booked: as plain to see as the rest
-  closed: BOOKABLE,
+  unknown: look(0x2f7de1, 0x1f5fb8, 0.35, 0.45),
+  free: look(0x2e9a3c, 0x1f7a2c, 0.4, 0.5),
+  booked: look(0xd8463b, 0xd8463b, 0.08, 0.2),
+  // no hour left today, but the days after can be booked: as plain to see as the rest (gray is lost among the plan's walls)
+  closed: look(0x8b5cf6, 0x6d3fd6, 0.4, 0.5),
 };
 
 /** m the rim reaches inside and outside the room's edge. */
 const RIM_IN = 0.35, RIM_OUT = 0.25;
 
-/** Room r's floor as a flat mesh with a rim along its edge, in floor-group (= world x, z) coordinates. */
+type Ring = BookableRoom["ring"];
+/** The quads between two rings of as many corners, a at height ya and b at yb. */
+function strip(a: Ring, ya: number, b: Ring, yb: number) {
+  const n = a.length, geo = new THREE.BufferGeometry().setFromPoints([...a.map(([x, z]) => new THREE.Vector3(x, ya, z)), ...b.map(([x, z]) => new THREE.Vector3(x, yb, z))]);
+  return geo.setIndex(a.flatMap((_, i) => [i, (i + 1) % n, n + i, (i + 1) % n, n + ((i + 1) % n), n + i]));
+}
+
+/** Room r as a see-through block: a lid with a rim along its edge, and sides; in floor-group (= world x, z) coordinates. */
 function tint(r: BookableRoom) {
   const [x0, z0] = r.ring[0], [xn, zn] = r.ring[r.ring.length - 1];
   const ring = x0 === xn && z0 === zn ? r.ring.slice(0, -1) : r.ring; // the bake repeats the first point at the end
-  const pts = ring.map(([x, z]) => new THREE.Vector3(x, LIFT, z));
-  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const geo = new THREE.BufferGeometry().setFromPoints(ring.map(([x, z]) => new THREE.Vector3(x, TOP, z)));
   geo.setIndex(THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []).flat());
-  const m = new THREE.Mesh(geo, LOOK.unknown.fill);
-  const n = ring.length, band = [...inset(ring, RIM_IN), ...inset(ring, -RIM_OUT)].map(([x, z]) => new THREE.Vector3(x, LIFT, z));
-  const rim = new THREE.BufferGeometry().setFromPoints(band);
-  rim.setIndex(ring.flatMap((_, i) => [i, (i + 1) % n, n + i, (i + 1) % n, n + ((i + 1) % n), n + i]));
-  m.add(new THREE.Mesh(rim, LOOK.unknown.rim));
+  const m = new THREE.Mesh(geo), out = inset(ring, -RIM_OUT);
+  // the sides stand at the rim's outer edge, off the walls, which are drawn on the ring itself
+  m.add(new THREE.Mesh(strip(inset(ring, RIM_IN), TOP, out, TOP)), new THREE.Mesh(strip(out, 0, out, TOP)));
   m.userData.room = r;
+  setLook(m, "unknown");
   return m;
 }
 
 function setLook(m: THREE.Mesh, s: RoomState | "unknown") {
+  const [rim, side] = m.children as THREE.Mesh[];
   m.material = LOOK[s].fill;
-  (m.children[0] as THREE.Mesh).material = LOOK[s].rim;
+  rim.material = LOOK[s].rim;
+  side.material = LOOK[s].side;
 }
 
 export function bookableTints({ camera, renderer, redraw }: Stage, campus: CampusScene) {
@@ -70,8 +80,14 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
     redraw();
   }
 
+  /** Blocks at their height on the map; low on the floor in walk view, where a lid would be at eye level. */
+  function stand() {
+    if (shown) shown.group.scale.y = ui.get().walk?.view === "walk" ? LOW / TOP : 1;
+  }
+
   function show() {
     const id = ui.get().floor;
+    stand();
     if (shown?.f.id === id && shown.group.parent) return;
     const f = id ? campus.floor(id) : undefined;
     // ui updates often: redraw only when the floor, its loading or the data changed (a floor still loading is retried)
@@ -88,6 +104,7 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
       for (const r of rooms) group.add(tint(r));
       f.group.add(group);
       const s = (shown = { f, rooms, group });
+      stand();
       void live(s);
       timer = window.setInterval(() => document.hidden || void live(s), REFRESH); // a hidden tab asks nothing
     }
@@ -98,16 +115,15 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
   document.addEventListener("visibilitychange", () => !document.hidden && shown && Date.now() - readAt >= REFRESH && void live(shown));
   loadBookable().then((d) => ((data = d), show()));
 
-  const ray = new THREE.Ray(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0)), at = new THREE.Vector3();
+  const caster = new THREE.Raycaster();
   return {
     /** The bookable room under a click on the shown floor, as a room tag gives it (campus/tags.ts hit); null for none. */
     hit(e: MouseEvent): [Built, BuiltFloor, Room] | null {
       if (!shown?.group.parent) return null;
-      const { f, rooms } = shown, el = renderer.domElement.getBoundingClientRect();
-      pixelRay(camera, ((e.clientX - el.left) / el.width) * 2 - 1, -((e.clientY - el.top) / el.height) * 2 + 1, ray);
-      plane.constant = -(campus.y(f) + LIFT);
-      if (!ray.intersectPlane(plane, at)) return null;
-      const r = rooms.find((r) => inRing(at.x, at.z, r.ring)), room = r && f.rooms.find((x) => x[0] === r.label);
+      const { f, group } = shown, el = renderer.domElement.getBoundingClientRect();
+      pixelRay(camera, ((e.clientX - el.left) / el.width) * 2 - 1, -((e.clientY - el.top) / el.height) * 2 + 1, caster.ray);
+      const o = caster.intersectObject(group)[0]?.object; // a block's lid, or its rim or side (the lid's children)
+      const r = (o?.userData.room ?? o?.parent?.userData.room) as BookableRoom | undefined, room = r && f.rooms.find((x) => x[0] === r.label);
       return room ? [campus.buildingOf(f.id)!, f, room] : null;
     },
   };

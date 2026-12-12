@@ -1,5 +1,5 @@
 // The library's bookable rooms and items in the viewer (data/bookable_rooms.json, made by match.ts at bake time): loaded
-// once, found by name in search, and hit-tested on the shown floor. No three.js or React, so it tests under node.
+// once, found by name in search, and their rings inset for the shown floor's blocks (tints.ts). No three.js or React, so it tests under node.
 import { termScore, words } from "../map/places/match.ts";
 import type { Bookable, BookableRoom, Item } from "./match.ts";
 
@@ -35,17 +35,7 @@ export function findItems(d: Bookable, q: string): Item[] {
   return hits.sort((a, b) => b[1] - a[1]).map((h) => h[0]); // stable: equal matches keep the library's order
 }
 
-/** Point x, z inside a ring of [x, z] (even-odd rule; the ring is not closed by a repeat of its first point). */
-export function inRing(x: number, z: number, ring: [number, number][]) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, zi] = ring[i], [xj, zj] = ring[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-/** ring moved d inwards: each corner along the bisector of its two edges' inward normals. */
+/** ring moved d inwards: each corner along the bisector of its two edges' inward normals (the ring is not closed by a repeat of its first point). */
 export function inset(ring: [number, number][], d: number): [number, number][] {
   const n = ring.length, area = ring.reduce((a, [x, z], i) => a + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0);
   const s = area > 0 ? 1 : -1; // inward is left of each edge when the shoelace area is positive
