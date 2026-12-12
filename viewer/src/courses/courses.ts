@@ -13,7 +13,7 @@ export interface Course {
 /** days: "MoWeFr"; a meeting with no set time has `time: "TBA"` instead. */
 export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
 /** status: "Open" (seats left), "Wait List" (full, with a queue for a seat) or "Closed" (full or not taking students), on the day fetched. */
-export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; [field: string]: unknown }
+export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; instructors?: string[]; [field: string]: unknown }
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search. */
 export interface Term { id: string; name: string; to: string; fetched: string }
 /** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
@@ -59,6 +59,11 @@ export function times(s: Section): string {
     s.location !== MAIN && s.location,
   ].filter(Boolean).join(" · ");
 }
+/** Who teaches a section, each once, as the class search writes them; none when it says "To be Announced". A section with
+ *  several meetings lists a name per line, split by commas. */
+export const instructors = (s: Section) => [...new Set((s.instructors ?? []).map((n) => n.replace(/,$/, "").trim()))].filter((n) => n && !/^to be announced$/i.test(n));
+/** A search for the name among the University of Calgary's (school 1416) on Rate My Professors: which profile is theirs is not ours to guess. */
+export const rateUrl = (name: string) => `https://www.ratemyprofessors.com/search/professors/1416?q=${encodeURIComponent(name)}`;
 /** The terms not over on `today` ("2026-12-10"); when all are, the last one. */
 export const openTerms = (terms: Term[], today: string) => {
   const open = terms.filter((t) => t.to >= today);

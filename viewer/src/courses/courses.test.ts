@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, openTerms, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -15,6 +15,14 @@ test("a code with a number lists the courses starting so, above places", () => {
   assert.deepEqual(labels("cpsc-502b"), ["CPSC502B"]);
   assert.deepEqual(labels("cpsc 599.0"), ["CPSC599.01"]);
   assert.equal(findCourses(ix, "cpsc 219").first, true);
+});
+
+test("a section's instructors are listed once each, without the search's commas and its 'To be Announced'", () => {
+  const of = (names?: string[]) => instructors({ instructors: names } as Section);
+  assert.deepEqual(of(["Ada B Example,", "Ada B Example", "To be Announced", "Bo Sample"]), ["Ada B Example", "Bo Sample"]);
+  assert.deepEqual(of(["To be Announced"]), []);
+  assert.deepEqual(of(), []);
+  assert.equal(rateUrl("Zoë O'Example & Co"), "https://www.ratemyprofessors.com/search/professors/1416?q=Zo%C3%AB%20O'Example%20%26%20Co");
 });
 
 test("a subject alone is one row; its start lists subjects under places", () => {
