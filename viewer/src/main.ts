@@ -341,7 +341,7 @@ const route = router(st, campus, {
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
-const walker = playback(st, campus, { cam, route, mini: minimap(app), select, showFloor, showExteriors, prepareFloor: plans.prepare,
+const walker = playback(st, campus, { cam, route, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors, prepareFloor: plans.prepare,
   clip: walkClip(renderer, campus, props.onKit, () => layer("shells")) });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */

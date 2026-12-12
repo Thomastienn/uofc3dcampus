@@ -1,7 +1,9 @@
-// Cloudflare Worker for /api/booking/* (wrangler.jsonc main); the static site is served as assets before it.
+// Cloudflare Worker for /api/booking/* and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static
+// site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
+import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -69,4 +71,9 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
   }
 }
 
-export default { fetch: (req: Request) => handle(req) };
+/** EVENTS: the KV namespace of the events feeds (wrangler.jsonc); without it /api/events answers 503. */
+interface Env { EVENTS?: Store }
+export default {
+  fetch: (req: Request, env: Env) => (new URL(req.url).pathname === "/api/events" ? serveEvents(env.EVENTS) : handle(req)),
+  scheduled: (c: { scheduledTime: number }, env: Env) => env.EVENTS && refresh(env.EVENTS, feedAt(c.scheduledTime)),
+};
