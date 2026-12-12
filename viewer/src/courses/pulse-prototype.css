@@ -1,40 +1,91 @@
 /* PROTOTYPE, throwaway (issue #6): styles for PulsePrototype.tsx */
-.pulse-bars {
-  display: flex;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.pulse-chart {
+  container-type: inline-size;
+  position: relative;
+  border-radius: var(--radius-inner);
+  --slot: calc(100cqw / var(--slots));
 }
-.pulse-bars > li {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+.pulse-chart:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+/* the number rides over the picked bar, held inside the card at both ends */
+.pulse-value {
+  display: block;
+  width: max-content;
+  padding-bottom: var(--spacing-1);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: calc(var(--slot) * (var(--at) + 0.5));
+  transform: translateX(-50%);
+}
+.pulse-value[data-side="start"] {
+  margin-inline-start: calc(var(--slot) * var(--at));
+  transform: none;
+}
+.pulse-value[data-side="end"] {
+  margin-inline-start: calc(var(--slot) * (var(--at) + 1));
+  transform: translateX(-100%);
+}
+.pulse-bars,
+.pulse-hours {
+  display: grid;
+  grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+}
+.pulse-bars {
+  height: 9rem;
+  border-bottom: 1px solid var(--color-border-emphasized);
+}
+.pulse-bars i {
+  margin-inline: 1px;
+  background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), transparent 0);
+}
+.pulse-bars i[data-picked] {
+  background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), var(--color-neutral) 0);
+  box-shadow: 0 3px 0 var(--color-text-primary);
+}
+/* one hue, stronger as it gets busier */
+[data-level="Quiet"] {
+  --level: color-mix(in oklab, var(--color-accent) 30%, var(--color-background-card));
+}
+[data-level="Steady"] {
+  --level: color-mix(in oklab, var(--color-accent) 60%, var(--color-background-card));
+}
+[data-level="Busy"] {
+  --level: var(--color-accent);
+}
+.pulse-key {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: var(--level);
 }
 /* an hour is wider than its bar: it starts at the bar and runs over the next ones */
-.pulse-bars span {
-  height: 1.5em;
+.pulse-hours {
+  padding-top: var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
-.pulse-bar {
+/* unseen, over everything; the thumb is one bar wide, so a tap lands on the bar under it */
+.pulse-chart input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 7rem;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-border-emphasized);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
-  --fill: var(--color-icon-secondary);
-  background: linear-gradient(to top, var(--fill) calc(var(--share) * 100%), transparent 0);
+  touch-action: pan-y;
+  appearance: none;
 }
-.pulse-bar:is([aria-pressed="true"], :hover) {
-  --fill: var(--color-accent);
+.pulse-chart input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--slot);
+  height: 9rem;
 }
-.pulse-bar:focus-visible {
-  outline: 2px solid var(--color-accent);
-}
-.pulse-classes {
-  max-height: 11rem;
+.pulse-chart input::-moz-range-thumb {
+  width: var(--slot);
+  height: 9rem;
+  border: 0;
 }
