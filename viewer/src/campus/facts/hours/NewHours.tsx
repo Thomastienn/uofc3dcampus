@@ -33,7 +33,7 @@ export function NewHours({ changes }: { changes: (Change & { door?: string | nul
         ))}
       </VStack>
     }>
-      <Token size="sm" label="New hours" />
+      <Token size="sm" label="New hours" className="ui-tap" />
     </Popover>
   );
 }
