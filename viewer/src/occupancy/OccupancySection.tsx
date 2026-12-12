@@ -11,7 +11,7 @@ import { Navigation } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { size } from "../ui/Header";
 import type { Building, RoomRef } from "../ui/store";
-import { AREAS, areaName, isLive, libraryOpen, mostSpace } from "./areas";
+import { AREAS, areaName, isLive, mostSpace } from "./areas";
 import { occupancy } from "./live";
 import { PAGE } from "./read";
 
@@ -20,9 +20,10 @@ const age = (at: number) => {
   return m ? `${m} min ago` : "just now";
 };
 
-export function OccupancySection({ b, all, onFind }: { b: Building; all: boolean; onFind: (to: RoomRef) => void }) {
+/** closed: as the card's hours line says, so the two never disagree. */
+export function OccupancySection({ b, all, closed, onFind }: { b: Building; all: boolean; closed: boolean; onFind: (to: RoomRef) => void }) {
   const { data, tried } = useSyncExternalStore(occupancy.subscribe, occupancy.get);
-  const live = isLive(data), rows = live ? data.rows : [], best = mostSpace(rows), open = libraryOpen();
+  const live = isLive(data), rows = live ? data.rows : [], best = mostSpace(rows);
   const area = best && AREAS[best.name], level = b.floors.find((f) => f.id === area?.f)?.level ?? "";
   /** "4th Floor, 440s"; a floor with no areas is its own name. */
   const bestName = best && (best.depth ? `${rows.slice(0, rows.indexOf(best)).reverse().find((r) => !r.depth)?.name}, ${areaName(best.name)}` : best.name);
@@ -32,13 +33,13 @@ export function OccupancySection({ b, all, onFind }: { b: Building; all: boolean
         <Text weight="semibold">How full it is</Text>
         <Text type="supporting" hasTabularNumbers>{live ? `Updated ${age(data.at)}` : tried ? "No live data from the library right now" : "Reading the library’s counts…"}</Text>
       </VStack>
-      {area && open && (
+      {area && !closed && (
         <HStack gap={2} vAlign="center">
           <Button size={size} label="Find space" icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
           <StackItem size="fill"><Text type="supporting" hasTabularNumbers>{`Least full: ${bestName}, ${best.percent}%`}</Text></StackItem>
         </HStack>
       )}
-      {live && !open && <Text type="supporting">The library is closed now.</Text>}
+      {live && closed && <Text type="supporting">The library is closed now.</Text>}
       {rows.map((r) => r.depth === 0
         ? <ProgressBar key={r.name} label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant="neutral" />
         : all && (

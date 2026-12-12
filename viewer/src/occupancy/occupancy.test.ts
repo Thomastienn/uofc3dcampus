@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { handle } from "../booking/worker.ts";
-import { AREAS, areaName, isLive, leaves, libraryOpen, mostSpace } from "./areas.ts";
+import { AREAS, areaName, isLive, leaves, mostSpace } from "./areas.ts";
 import { readPage } from "./read.ts";
 
 /** The page's markup with made-up numbers. */
@@ -50,12 +50,10 @@ test("mostSpace: least full leaf, never a restricted area, nor one our plans lac
   assert.equal(mostSpace([]), undefined);
 });
 
-test("names, age and hours", () => {
+test("names and age", () => {
   assert.deepEqual(["TFDL 5th FLR", "TFDL 3rd FLR NE Corner", "6th Floor"].map(areaName), ["Main area", "NE Corner", "6th Floor"]);
   const o = readPage(PAGE);
   assert.ok(isLive(o, o.at + 14 * 60e3) && !isLive(o, o.at + 15 * 60e3) && !isLive(null));
-  const at = (s: string) => libraryOpen(Date.parse(`${s}-06:00`));
-  assert.deepEqual(["2026-12-11T06:59", "2026-12-11T07:00", "2026-12-11T22:59", "2026-12-11T23:00", "2026-12-12T09:59", "2026-12-13T10:00"].map(at), [false, true, true, false, false, true]);
 });
 
 test("AREAS: every room is on its floor's plan, in one area only", () => {

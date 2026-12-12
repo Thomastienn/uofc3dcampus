@@ -1,6 +1,5 @@
 // Where the library's study areas (read.ts) are on our TFDL plans, how their rows are named here, and which has the most
 // space. Pure (no DOM, no store).
-import { UTC_OFFSET } from "../events/read.ts";
 import type { Occupancy, Row } from "./read.ts";
 
 /** The rooms an area covers, read by eye off the floor maps the library's page links to. The first carries the area's
@@ -34,13 +33,6 @@ export const isLive = (o: Occupancy | null, now = Date.now()): o is Occupancy =>
 
 /** The rows with no study areas under them: these do not count the same seats twice. */
 export const leaves = (rows: Row[]) => rows.filter((r, i) => !(rows[i + 1]?.depth > r.depth));
-
-/** The library's hours in the university's study spot list (data/places.json BLDG_HRS): Monday to Friday 07:00-23:00, weekends
- *  10:00-23:00. shortcut: holidays open at 10:00 and are not known here, add them if a feed of the library's hours turns up. */
-export function libraryOpen(now = Date.now()): boolean {
-  const d = new Date(now + UTC_OFFSET), h = d.getUTCHours();
-  return h >= (d.getUTCDay() % 6 ? 7 : 10) && h < 23;
-}
 
 /** The least full area anyone may use that our plans have; undefined when there is none. */
 export const mostSpace = (rows: Row[]): Row | undefined =>
