@@ -31,8 +31,9 @@ export function setWeather(w: Weather | null) {
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar
  *  then, as before); ?weather= holds on those too. */
-export const liveWeather = () =>
-  weather && (weather.forced || (!new URLSearchParams(location.search).has("date") && ui.get().clock.season === "auto")) ? weather : null;
+export const liveWeather = () => weather?.forced || ui.get().clock.season === "auto" ? routeWeather() : null;
+/** A summer rendering must not turn off cold or icy route costs. */
+export const routeWeather = () => weather?.forced || !new URLSearchParams(location.search).has("date") ? weather : null;
 /** How much snow lies on the ground shown, 0..1: the weather's, else the calendar's (clock.ts winter). */
 export const snowCover = (d: Date) => {
   const w = liveWeather();
