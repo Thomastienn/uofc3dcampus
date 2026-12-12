@@ -1,9 +1,12 @@
 {
   "name": "campusfinder",
   "compatibility_date": "2026-11-29",
-  // /api/booking/*: the library booking proxy (src/booking/worker.ts); every other path is a static file
+  // /api/booking/*: the library booking proxy, /api/events: club events (src/booking/worker.ts); every other path is a static file
   "main": "./src/booking/worker.ts",
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  // /api/events: the cron reads one club calendar per run into EVENTS (src/events/feeds.ts), so each is read hourly
+  "kv_namespaces": [{ "binding": "EVENTS", "id": "d5f338707bbb477286bf1e9457222530" }],
+  "triggers": { "crons": ["*/10 * * * *"] },
   // preview URLs are public and bypass workers.dev Access
   "preview_urls": false
 }
