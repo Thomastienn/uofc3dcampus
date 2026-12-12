@@ -15,6 +15,8 @@ allows all user agents except AI training crawlers; this is a one-off personal f
 Each outlet's building code is a guess kept apart from the record (see guess()): a building its name or description
 names, else from its lat/lon and the OSM outlines in data/osm.json.
 
+An outlet whose standard week differs from the last fetch's gets "changed" (scripts/changed.py) and is printed.
+
 Usage: python3 scripts/fetch_dining.py   (self-check, then fetch)
 """
 import datetime
@@ -24,6 +26,8 @@ import urllib.request
 from pathlib import Path
 
 from shapely.geometry import Point, Polygon
+
+import changed
 
 SITE = "https://ucalgary.mydininghub.ca"
 LIST = f"{SITE}/en/locations"
@@ -69,6 +73,15 @@ def guess(name, text, lat, lon, buildings):
     return {"building": b if m <= NEAR else None, "why": f"nearest OSM outline {b} is about {m:.0f} m from the operator's lat/lon"}
 
 
+def standard(outlet):
+    """The outlet's standard week (its schedule entry), None where it gives none."""
+    return next((s for s in outlet["location"]["aemAttributes"]["hoursOfOperation"]["schedule"] if s["type"] == "standard"), None)
+
+
+def note_changes(new, old, today):
+    return changed.note(new, old, lambda o: o["url"], standard, today, same=lambda s: s["meal_periods"])
+
+
 def check():
     html = ('x<script>self.__next_f.push([1,"a:{\\"location\\":{\\"__typename\\":\\"Location\\",\\"d\\":\\"$1f\\"}}\\n'
             '1f:T3,h\\u00e9"])</script>')
@@ -90,11 +103,16 @@ if __name__ == "__main__":
         text = (a.get("description") or {}).get("plaintext") or ""
         outlets.append({"url": url, "location": loc, "guess": guess(a["name"], text, float(c["latitude"]), float(c["longitude"]), buildings)})
     assert all(o["location"]["aemAttributes"]["hoursOfOperation"] for o in outlets), "an outlet has no hours: the page changed"
+    today = datetime.date.today().isoformat()
+    old = json.loads(OUT.read_text())["outlets"] if OUT.exists() else []  # gitignored: not there on a fresh clone
+    for o in note_changes(outlets, old, today):
+        print(f"changed: {o['url']}\n  was {o['changed']['was']['meal_periods']}\n  now {standard(o)['meal_periods']}")
     OUT.write_text(json.dumps({
-        "source": LIST, "fetched": datetime.date.today().isoformat(),
+        "source": LIST, "fetched": today,
         "note": "University of Calgary Dining (Aramark MyDiningHub): each outlet's page record as given (location), from the pages "
                 "the sitemap lists. hoursOfOperation.schedule: a standard week and dated special periods, OSM opening_hours per meal "
                 "period, America/Edmonton. guess: building code worked out here from lat/lon and OSM outlines, not from the source. "
+                "changed: ours, the day a fetch saw a new standard week and the one before. "
                 "Terms of use: individual use only, no republishing (local copy, gitignored).",
         "outlets": outlets}, indent=1) + "\n")
     print(f"{len(outlets)} outlets: " + ", ".join(f"{o['location']['aemAttributes']['name']} ({o['guess']['building']})" for o in outlets))

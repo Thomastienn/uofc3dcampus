@@ -10,9 +10,9 @@ import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, Layout
 import { useEffect, useState } from "react";
 import { addCredits, openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
-import { newHours, scheduleWeek } from "./changed";
-import { openParts, scheduleOn, ymd } from "./dining";
-import { NewHours } from "./NewHours";
+import { newHours, scheduleWeek } from "./hours/changed";
+import { openParts, scheduleOn, ymd } from "./hours/dining";
+import { NewHours } from "./hours/NewHours";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 import { isOld, LIMIT, readOn } from "./sources";
 

@@ -2,7 +2,7 @@
 // before. The date is the day we saw the change, not the day it began. Only the regular week counts. Pure.
 import { openingHours, type Schedule } from "./dining.ts";
 import { week, type HoursRow } from "./hours.ts";
-import { isOld } from "./sources.ts";
+import { isOld } from "../sources.ts";
 
 /** What a refetch replaced: the day it was seen (YYYY-MM-DD) and the old value. */
 export interface Changed<T> { date: string; was: T }

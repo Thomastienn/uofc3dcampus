@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { campusClock } from "../../campus/facts/hours";
+import { campusClock } from "../../campus/facts/hours/hours";
 import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */

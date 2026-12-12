@@ -13,7 +13,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Car, Clock, SquareParking } from "lucide-react";
 import { useEffect, useState } from "react";
-import { campusClock } from "../../campus/facts/hours";
+import { campusClock } from "../../campus/facts/hours/hours";
 import { Sources } from "../../campus/facts/Sources";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";

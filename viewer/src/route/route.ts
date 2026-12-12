@@ -10,7 +10,7 @@ import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { buildingOf, hoursOf, routeClock, spotName, ui, type Building, type PoiRef, type Spot } from "../ui/store";
-import { closedOnWay, stateAt, warnings } from "../campus/facts/closed";
+import { closedOnWay, stateAt, warnings } from "../campus/facts/hours/closed";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, stillThrough, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { liveWeather, onClock } from "../life/hooks";
@@ -125,7 +125,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   }
   ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
   let routeToken = 0;
-  /** The route's leave time (routeClock) and the buildings it goes round as closed when it gets there (campus/facts/closed.ts). */
+  /** The route's leave time (routeClock) and the buildings it goes round as closed when it gets there (campus/facts/hours/closed.ts). */
   let leave = new Date(), shut = new Set<string>();
   /** Of `shut`, those the way with nothing closed goes into: what the route really goes round (shut holds every building closed then). */
   let round = new Set<string>();

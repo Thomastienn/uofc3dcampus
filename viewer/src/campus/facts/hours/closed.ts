@@ -1,8 +1,8 @@
 // Whether a building is open at a time, from its Campus Security hours rows (hours.ts), and what that means for a route:
 // which buildings it must go round (closed when it gets there) and what to warn about. Leaving a closed building is free,
 // so only the time a route goes in matters. Pure (no DOM, no store).
-import type { Entry } from "../../route/nav.ts";
-import { PACES, type Pace } from "../../route/prefs.ts";
+import type { Entry } from "../../../route/nav.ts";
+import { PACES, type Pace } from "../../../route/prefs.ts";
 import { campusClock, campusIso, week, type HoursRow } from "./hours.ts";
 
 /** Open, closed (secured, or outside its hours), or unknown (no rows, or a row not read or silent about that day: never

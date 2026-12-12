@@ -12,8 +12,8 @@ import type { RouteOption } from "../route/options.ts";
 import type { Stage } from "../route/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
-import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/closed.ts";
-import { outletAt, PLACES, type Dining } from "../campus/facts/dining.ts";
+import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
+import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import { allLabels, type Labels } from "./labels.ts";
@@ -50,7 +50,7 @@ export interface PoiRef {
   floorId?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
-  /** data/places.json id, for a place from it (its food outlet hours, campus/facts/dining.ts PLACES). */
+  /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
   credit?: string;
@@ -92,7 +92,7 @@ export interface UIState {
   shown: { q: string; spots: Spot[] } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
-  /** By the hours (campus/facts/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
+  /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[];
@@ -150,7 +150,7 @@ export interface UIState {
   credits: Credit[];
   /** Building facts and hours (campus/facts/facts.ts); null until loaded, or when the file is missing. */
   facts: Facts | null;
-  /** Food outlet hours from the dining operator (campus/facts/dining.ts); null until loaded, or when the file is missing. */
+  /** Food outlet hours from the dining operator (campus/facts/hours/dining.ts); null until loaded, or when the file is missing. */
   dining: Dining | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
@@ -300,7 +300,7 @@ export const ui = {
 };
 /** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
-/** A building's hours rows (campus/facts/closed.ts stateAt takes them); undefined until facts load or when it has none. */
+/** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
