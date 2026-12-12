@@ -3,7 +3,7 @@ import type { CollisionWorld } from "./collision.ts";
 
 type Point = { x: number; z: number };
 // Facing east along the path through the Olympic Arch toward Taylor Family Digital Library.
-const ARCH = { x: -151, z: 69.8, bearing: 1.52 };
+const ARCH = { x: -144, z: 69.4, bearing: 1.52 };
 let walks: Road[] = [];
 mapLines.then(({ paths }) => { walks = paths ?? []; });
 
