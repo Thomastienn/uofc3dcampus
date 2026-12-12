@@ -11,7 +11,7 @@ import { buildingAt, destination, inside, locationOf, type Destination } from ".
 import { spawn } from "./spawn";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
-type Change = { begin(): void; arrive(sameFloor: boolean): void; sync(): void };
+type Change = { begin(): void; arrive(sameFloor: boolean, crossing: boolean): void; sync(): void };
 
 /** At most one interior owns the scene. Keep the current one until the next is ready.
  * A second teleport or Escape invalidates pending loads, including late failures. */
@@ -30,23 +30,23 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     photo?.dispose();
     photo = null;
   }
-  function arrive(sameFloor = false) {
+  function arrive(sameFloor = false, crossing = false) {
     opening = null;
-    change.arrive(sameFloor);
+    change.arrive(sameFloor, crossing);
   }
 
-  async function go(to: Destination | Interior | null | undefined) {
+  async function go(to: Destination | Interior | null | undefined, crossing = false) {
     if (to === undefined) return;
     const id = ++request;
     failed = false;
-    change.begin();
+    if (!crossing) change.begin();
     if (to === null || (typeof to === "object" && "outside" in to)) {
       drop();
       if (to) {
         const { x, z } = to.outside;
         outside = world.clear(x, z) ? { x, z, bearing: 0 } : spawn(world, to.outside);
       }
-      return arrive();
+      return arrive(false, crossing);
     }
     const code = typeof to === "string" ? to : to.building.id;
     if (typeof to !== "string" && floor && floor.f === to.floor) {
@@ -80,7 +80,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       console.error("Could not open interior", error);
       failed = true;
     }
-    arrive();
+    arrive(false, crossing);
   }
 
   return {
@@ -97,6 +97,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     },
     enter: (code: Interior | null) => go(code),
     building: (code: string) => go(byId(code)),
+    cross: (code: string, p: Point) => go(byId(code) ?? { outside: p }, true),
     level: (id: string, p: Point) => floor && go(inside(floor.b, id, p)),
     teleport: (h: Hit) => go(hit(h)),
     search(q: string) {
