@@ -95,6 +95,9 @@
   z-index: 3;
   max-width: calc(100vw - 2 * var(--edge));
 }
+.overlay:has(.explore-atlas) :is(.explore-title, .explore-keys, .explore-guide, .explore-stick, .explore-jump) {
+  visibility: hidden;
+}
 .explore-atlas canvas {
   width: min(40rem, 100vw - 2 * var(--edge) - 1.25rem, max(17rem, 100dvh - 10rem));
   aspect-ratio: 1;
