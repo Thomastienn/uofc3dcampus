@@ -48,6 +48,13 @@ function stair({ box, block, cylinder }: RoomKit, panel: Panel) {
     }
   }
   block(x,-2.6,2.36,5.2);
+  // Landing turns into the upper gallery.
+  box(steel, 3.34, 4.49, 6.12, 3.46, 0.22, 1.08);
+  box(oak[0], 3.34, 4.36, 6.12, 3.46, 0.09, 1.08);
+  panel(3.34,5.14,6.65,3.46,1.08,0.018);
+  box(steel,3.34,5.68,6.65,3.46,0.056,0.056);
+  panel(1.64,5.14,6.12,0.018,1.08,1.08);
+  box(steel,1.64,5.68,6.12,0.056,0.056,1.08);
   box(steel, 3.95, 1.12, -0.42, 0.16, 2.24, 0.16);
   // Low wooden bench alongside the stair.
   for (let j=0; j<5; j++) box(plank(j), 1.08, 0.05+j*0.092, -2, 0.82, 0.09, 6.4);
@@ -99,6 +106,11 @@ function teachingBays({ box, block, cylinder }: RoomKit, panel: Panel) {
 export function taylor(kit: RoomKit) {
   const { box, block, cylinder } = kit;
   const { panel, finish } = glazing(kit);
+  for (const [x,y,z,power] of [[-3,3.45,2,17],[0,3,-10,32],[6.8,2.85,4,19],[6.8,2.85,-3,19]]) {
+    const light = new THREE.PointLight(0xfff5e3,power,9);
+    light.position.set(x,y,z);
+    kit.add(light);
+  }
   box(0xd7d5ce,0,-0.11,0,19,0.22,36);
   box(white,0,11.1,0,19,0.2,36);
   box(0xece4d9,7,4.02,0,4,1.02,36);
@@ -137,11 +149,19 @@ export function taylor(kit: RoomKit) {
   }
   // Stepped oak seating beyond the bridge and a glazed entrance underneath.
   for (let j=0; j<10; j++) {
-    box(plank(j),-0.8,3.3+j*0.32,-11-j*0.65,7,0.32,0.65);
+    box(plank(j),-0.8,3.12+j*0.16,-11-j*0.65,7,0.68+j*0.32,0.65);
     box(ink,-0.8,3.45+j*0.32,-10.67-j*0.65,7,0.018,0.03);
   }
   for (let i=0; i<18; i++) box(plank(i),-5.35,0.09+i*0.18,-11-i*0.32,1.85,0.18,0.32);
   block(-5.35,-13.75,1.85,5.76);
+  for (const x of [-4.2,2.6]) box(steel,x,1.39,-10.8,0.16,2.78,0.16);
+  // Recessed glass doors beneath the seating.
+  for (let i=-2; i<=2; i++) {
+    const x = -0.8+i*1.22;
+    panel(x,1.42,-12.1,1.22,2.84,0.03);
+    box(steel,x-0.61,1.42,-12.1,0.08,2.84,0.09);
+    for (const y of [0.09,1.1,2.32]) box(trim,x,y,-12.04,1.22,0.085,0.06);
+  }
   box(steel,0,4.36,-7.7,10.5,0.4,2.7);
   panel(0,5.12,-6.36,10.5,1.12,0.028);
   box(trim,0,5.69,-6.36,10.5,0.048,0.05);
