@@ -5,7 +5,7 @@ export interface World {
   boom(x: number, z: number, dx: number, dz: number): number;
 }
 
-/** Walk through solids without changing speed or clipping the follow camera to walls. */
+/** Unrestricted displacement for keyboard, joystick and click-to-move. */
 export const phase: World = {
   move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }),
   boom: () => 1,

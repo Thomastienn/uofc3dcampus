@@ -197,7 +197,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function frame(dt: number) {
     const { photo: room, floor: inside } = trip;
-    const space = phasing ? phase : room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
+    const obstacles = room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
+    const space = phasing ? phase : obstacles;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
     if (moving || dirty) {
       if (!room) st.cameraMoved();
@@ -221,7 +222,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
         }
       }
     }
-    const eye = follow(p, space, first, dt, indoor);
+    // Only the player phases. Always retract the camera before it loses sight of the avatar.
+    const eye = follow(p, obstacles, first, dt, indoor);
     const floor = room ? 0 : inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
     const cy = Math.max(y + eye.height + p.lift * (eye.visible ? 0.4 : 1), indoor ? floor + 0.3 : st.y(eye.x, eye.z) - 0.42);

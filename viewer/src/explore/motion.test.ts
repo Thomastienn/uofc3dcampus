@@ -7,14 +7,13 @@ import { bakeFooting, footing } from "./footing.ts";
 
 const origin = { x: 0, z: 0, bearing: 0 };
 
-test("phase movement passes through fixtures in both views", () => {
+test("phase movement passes through fixtures while the camera stays on the player's side", () => {
   const room = furniture();
   room.block(0, -1, 10, 0.2);
   const p = player(origin);
   for (let i = 0; i < 60; i++) advance(p, open, new Set(["KeyW"]), origin, 1/60, true);
   assert.ok(p.z < -2);
-  assert.ok(follow(p, open, false, 0.1, true).z > 1);
-  assert.ok(room.boom(p.x, p.z, 0, 4) < 0.5);
+  assert.ok(follow(p, room, false, 0.1, true).z < -1);
 });
 
 test("movement is camera relative, normalized diagonally, with keyboard and analog sprint", () => {
