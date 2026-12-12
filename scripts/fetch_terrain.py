@@ -15,6 +15,7 @@ Footprints farther than NEAR from the origin (Spy Hill, downtown, the observator
 
 import json
 import os
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -168,7 +169,7 @@ def build(h, x0, z0, nx, nz, near, layout):
     lat = lattice(h, nx, nz) - datum
     lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
     n, v, t = tin(pads(lat, gx, gz, near, bases, measured), tolerance(lat.shape, gx, gz, near))
-    return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada",
+    return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada", "fetched": date.today().isoformat(),
             "note": "window: nx x nz cells of step m from (x0, z0), the ground spans their centres; tin: adaptive mesh "
                     "(scripts/rtin.py) on a lattice of step m from (x0, z0), an n x n tile cut to w x h cells, points "
                     "[i, j, decimetres above datumM, ...], triangles [a, b, c, ...] (hypotenuse a-b, right angle c); "

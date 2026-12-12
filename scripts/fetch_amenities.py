@@ -12,6 +12,7 @@ Usage: python3 scripts/fetch_amenities.py
 - points: automatic doors, benches and bike racks from data/map_layers.json (scripts/fetch_map_layers.py), which keeps
   every attribute; oid is the feature's OBJECTID there. b: the building the point stands on; near: else the building
   within NEAR_M (worked out here, not from the source). --points writes only these again, with no network.
+- credits: each source, with the day it was read (read) when that is known; a washroom's source is the what of its credit.
 """
 
 import json
@@ -21,6 +22,7 @@ import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 
 from shapely.geometry import Point, Polygon, box
@@ -60,15 +62,20 @@ GENDER = {"WC MEN": "men", "WC WOMEN": "women", "WC EVERYONE": "all", "Men": "me
 OSM_GENDERED = [("ES", "163W", "men"), ("ES", "161W", "women"), ("HNSC", "111W", "men"), ("HNSC", "117W", "women"),
                 ("DC", "11W", "men"), ("DC", "13W", "women"), ("MH", "208W", "women")]
 MICROWAVE = [{"b": "MSC", "note": "Exact spot not listed"}, {"b": "ICT", "note": "Exact spot not listed"}]
+# The "what" of each washroom credit, which a washroom row names as its "source".
+WC_GUIDE, WC_ENG = "All-gender washrooms", "Men's and women's washrooms, Engineering"
+WC_MAP, WC_OSM = "Men's and women's washrooms, Map For All", "Men's and women's washrooms, OpenStreetMap"
+# Credits read again on each run. The others are copied in above by hand, on a day nobody noted, so they get no "read".
+LIVE = {WC_ENG, WC_MAP, "Bottle refill stations", "Drinking water"}
 CREDITS = [
-    {"what": "All-gender washrooms", "source": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",
+    {"what": WC_GUIDE, "source": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",
      "url": GUIDE},
-    {"what": "Men's and women's washrooms, Engineering",
+    {"what": WC_ENG,
      "source": "University of Calgary: Engineering floor maps (ArcGIS)",
      "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder"},
-    {"what": "Men's and women's washrooms", "source": "UCalgary Map For All: Washrooms layer",
+    {"what": WC_MAP, "source": "UCalgary Map For All: Washrooms layer",
      "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e"},
-    {"what": "Men's and women's washrooms", "source": "© OpenStreetMap contributors, ODbL",
+    {"what": WC_OSM, "source": "© OpenStreetMap contributors, ODbL",
      "url": "https://www.openstreetmap.org/copyright"},
     {"what": "Bottle refill stations", "source": "University of Calgary Sustainability: Interactive Campus Map",
      "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"},
@@ -107,20 +114,20 @@ def arcgis(url, where, **params):
 
 
 def layer_washrooms(shapes):
-    """Building shapes (footprints) -> [(b, printed room, gender)] from the Engineering floor layers (floors 1 and 2
+    """Building shapes (footprints) -> [(b, printed room, gender, credit)] from the Engineering floor layers (floors 1 and 2
     only) and the Map For All points, whose building is the one the point stands in."""
     out = []
     for n in (1, 2):
         for f in arcgis(ENGINEERING.format(n), "Category='Washrooms'", returnGeometry="false"):
             a = f["attributes"]  # values end in a stray \r; the category also holds unnumbered shafts
             if (a["RoomFunctionality"] or "").startswith("WC"):
-                out.append((a["Block_Code"], a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()]))
+                out.append((a["Block_Code"], a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()], WC_ENG))
     for f in arcgis(MAP_FOR_ALL, "1=1", outSR=4326):
         (x, z), = to_world([[f["geometry"]["y"], f["geometry"]["x"]]])
         b, a = building_at(x, z, shapes), f["attributes"]
         if b is None:
             print(f"  Map For All {a['Description']}: in no building")
-        out += [(b, r.strip(), GENDER[a["Gender"]]) for r in a["Description"].split(",")] if b else []
+        out += [(b, r.strip(), GENDER[a["Gender"]], WC_MAP) for r in a["Description"].split(",")] if b else []
     return out
 
 
@@ -223,16 +230,26 @@ def water_point(name, lat, lon, source, level_ref, shapes):
             "floorConfirmed": confirmed, "source": source}
 
 
+def dated(read, layers_read):
+    """CREDITS, each with the day it was read: read(what), or layers_read for the points of map_layers.json; left out when not known."""
+    days = {c["what"]: layers_read if c["what"] in ("Automatic doors", "Benches", "Bike racks") else read(c["what"]) for c in CREDITS}
+    return [{**c, **({"read": days[c["what"]]} if days[c["what"]] else {})} for c in CREDITS]
+
+
 def main():
     campus = json.loads((DATA / "campus.json").read_text())["buildings"]
     shapes = footprints(campus)
-    points = map_points(json.loads((DATA / "map_layers.json").read_text())["layers"], shapes)
+    map_layers = json.loads((DATA / "map_layers.json").read_text())
+    points = map_points(map_layers["layers"], shapes)
     if "--points" in sys.argv:
-        doc = {**json.loads((DATA / "amenities.json").read_text()), "credits": CREDITS, "points": points}
+        old = json.loads((DATA / "amenities.json").read_text())
+        read = {c["what"]: c.get("read") for c in old["credits"]}
+        doc = {**old, "credits": dated(lambda what: read.get(what), map_layers["fetched"]), "points": points}
         (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
         return print(f"points: {len(points)}")
-    gender, missed = {}, []  # (b, label) -> "all" | "men" | "women"; the SU guide first, so it wins a disagreement
-    for b, room, g in [(b, r, "all") for b, r in ALL_GENDER] + OSM_GENDERED + layer_washrooms(shapes):
+    gender, missed = {}, []  # (b, label) -> ("all" | "men" | "women", credit); the SU guide first, so it wins a disagreement
+    listed = [(b, r, "all", WC_GUIDE) for b, r in ALL_GENDER] + [(*row, WC_OSM) for row in OSM_GENDERED]
+    for b, room, g, source in listed + layer_washrooms(shapes):
         spaces = [(f["id"], s) for f in json.loads((DATA / f"{b}.json").read_text())["floors"] for s in f["spaces"]]
         label = match_room(b, room, spaces)
         if label is None:
@@ -241,10 +258,10 @@ def main():
         kind = next(s["kind"] for _, s in spaces if s["label"] == label)
         if kind != "washroom":
             print(f"  {b} {label}: kind {kind}, not washroom")
-        if gender.setdefault((b, label), g) != g:
-            print(f"  {b} {label}: {g} disagrees with {gender[(b, label)]}, kept")
-    all_gender = [{"b": b, "room": r} for (b, r), g in gender.items() if g == "all"]
-    gendered = [{"b": b, "room": r, "gender": g} for (b, r), g in gender.items() if g != "all"]
+        if gender.setdefault((b, label), (g, source))[0] != g:
+            print(f"  {b} {label}: {g} disagrees with {gender[(b, label)][0]}, kept")
+    all_gender = [{"b": b, "room": r, "source": s} for (b, r), (g, s) in gender.items() if g == "all"]
+    gendered = [{"b": b, "room": r, "gender": g, "source": s} for (b, r), (g, s) in gender.items() if g != "all"]
 
     elements = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;map_to_area->.c;"
                         "(node[amenity=drinking_water](area.c);node[man_made=water_tap][drinking_water=yes](area.c););out;")
@@ -256,8 +273,9 @@ def main():
     inside = [r for r in raw if grounds.contains(Point(r[2], r[1]))]
     water = dedupe([water_point(n, la, lo, src, ref, shapes) for n, la, lo, src, ref in inside])
 
-    doc = {"formatVersion": 1, "credits": CREDITS, "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE,
-           "points": points}
+    today = date.today().isoformat()
+    doc = {"formatVersion": 1, "credits": dated(lambda what: today if what in LIVE else None, map_layers["fetched"]),
+           "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE, "points": points}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")
     print(f"water: {len(raw)} fetched, {len(raw) - len(inside)} off campus, {len(inside) - len(water)} duplicates, "

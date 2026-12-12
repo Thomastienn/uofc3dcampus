@@ -15,6 +15,8 @@ export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
 export interface Place {
   id: string; name: string; kind: Exclude<PlaceKind, "residence">; b: string | null; floorId: string | null; room: string | null;
   x: number; z: number; precision: "room" | "point" | "building";
+  /** Its credit's `what` in Places.credits; missing in a file cached before it came. */
+  source?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
   picked?: boolean;
   /** A study spot's whole row of the map's Study Spaces layer: CAPACITY (seats, may be null), NOTES (its type), and the rest as given. */
@@ -38,7 +40,7 @@ export function placeRef(p: Place): PoiRef {
     : [p.b, rough ? "floor and exact spot not known" : "floor not known"];
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
-  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id,
+  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
     ...(rough && p.b && { within: p.b }) };
 }
 

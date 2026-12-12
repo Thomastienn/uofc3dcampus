@@ -172,7 +172,7 @@ if (missing.size) console.warn("WARNING room-use props left out, no glb in model
 const factsOf = (k: "type" | "classroom") => Object.values(roomFacts).some((f) => f[k]);
 write("room_facts.json", JSON.stringify({
   credits: [
-    ...(factsOf("type") ? [{ what: "Room types and capacities", source: "University of Calgary Astra room list", url: "https://ca.aaiscloud.com/UCalgary/" }] : []),
+    ...(factsOf("type") ? [{ what: "Room types and capacities", source: "University of Calgary Astra room list", url: "https://ca.aaiscloud.com/UCalgary/", read: "2026-12-05" }] : []), // the day local/astra was exported
     ...(factsOf("classroom") ? [{ what: "Classroom facts", source: "University of Calgary Classroom Search Tool", url: "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool" }] : []),
   ],
   rooms: roomFacts,

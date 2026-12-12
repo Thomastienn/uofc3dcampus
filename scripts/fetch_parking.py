@@ -5,7 +5,7 @@ Usage: python3 scripts/fetch_parking.py
 Three sources, kept apart in each lot:
 - attrs: the university's public Parking_Points map layer (data/map_layers.json, scripts/fetch_map_layers.py). Gives the name and the point.
 - kinds: data/parking_manual.json, transcribed by hand from the university's Find Parking and Parking Rates pages (dated there).
-- osm: every OpenStreetMap amenity=parking element with the lot's name (Overpass), all its tags, and its outline's area in m2.
+- osm: every OpenStreetMap amenity=parking element with the lot's name (Overpass, read on osmRead), all its tags, and its outline's area in m2.
 
 A lot is every Parking_Points point on the main campus, plus every lot the pages list that OSM maps on the main campus (at: "osm").
 stalls is OSM's capacity where every outline of the lot has one (basis "osm"). Else, for a surface lot, the outlines' area less the grass and
@@ -21,6 +21,7 @@ the document's "terms" are the university's term and class dates, to tell the ki
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from shapely.geometry import LineString, Point, Polygon
@@ -219,7 +220,7 @@ def main():
         {"what": f"Car park kinds, payment and {manual['ratesYear']} rates, read {manual['checked']}", "source": "University of Calgary Parking Services", "url": manual["sources"]["find"]},
         OSM_CREDIT, *seen_doc["credits"], *years_credits(years),
         {"what": "Term and class dates", "source": "University of Calgary academic calendar (Coursedog)", "url": "https://calendar.ucalgary.ca/"}]
-    doc = {"formatVersion": 1, "checked": manual["checked"], "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
+    doc = {"formatVersion": 1, "checked": manual["checked"], "osmRead": date.today().isoformat(), "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
            "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms(), "lots": lots}
     (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     for l in lots:

@@ -9,27 +9,31 @@
   {
    "what": "Men's and women's washrooms, Engineering",
    "source": "University of Calgary: Engineering floor maps (ArcGIS)",
-   "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder"
+   "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder",
+   "read": "2026-12-11"
   },
   {
-   "what": "Men's and women's washrooms",
+   "what": "Men's and women's washrooms, Map For All",
    "source": "UCalgary Map For All: Washrooms layer",
-   "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e"
+   "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e",
+   "read": "2026-12-11"
   },
   {
-   "what": "Men's and women's washrooms",
+   "what": "Men's and women's washrooms, OpenStreetMap",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "what": "Bottle refill stations",
    "source": "University of Calgary Sustainability: Interactive Campus Map",
-   "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"
+   "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI",
+   "read": "2026-12-11"
   },
   {
    "what": "Drinking water",
    "source": "© OpenStreetMap contributors, ODbL",
-   "url": "https://www.openstreetmap.org/copyright"
+   "url": "https://www.openstreetmap.org/copyright",
+   "read": "2026-12-11"
   },
   {
    "what": "Microwaves",
@@ -39,413 +43,503 @@
   {
    "what": "Automatic doors",
    "source": "UCalgary Map For All (ArcGIS)",
-   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/entrance/FeatureServer/1"
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/entrance/FeatureServer/1",
+   "read": "2026-12-11"
   },
   {
    "what": "Benches",
    "source": "UCalgary Map For All (ArcGIS)",
-   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/bench/FeatureServer/0"
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/bench/FeatureServer/0",
+   "read": "2026-12-11"
   },
   {
    "what": "Bike racks",
    "source": "UCalgary Map For All (ArcGIS)",
-   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6"
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6",
+   "read": "2026-12-11"
   }
  ],
  "allGender": [
   {
    "b": "AD",
-   "room": "219W"
+   "room": "219W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "CHC",
-   "room": "122W"
+   "room": "122W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "CHC",
-   "room": "124W"
+   "room": "124W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "CHE",
-   "room": "202W"
+   "room": "202W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "EDC",
-   "room": "381W"
+   "room": "381W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "EDT",
-   "room": "03W"
+   "room": "03W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "EEEL",
-   "room": "118W"
+   "room": "118W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "113W"
+   "room": "113W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "211W"
+   "room": "211W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "217W"
+   "room": "217W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "311W"
+   "room": "311W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "313W"
+   "room": "313W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "317W"
+   "room": "317W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "411W"
+   "room": "411W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HNSC",
-   "room": "417W"
+   "room": "417W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "KNA",
-   "room": "163W"
+   "room": "163W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "KNA",
-   "room": "165W"
+   "room": "165W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MH",
-   "room": "206W"
+   "room": "206W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MSC",
-   "room": "188W"
+   "room": "188W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MSC",
-   "room": "460W"
+   "room": "460W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MSC",
-   "room": "461W"
+   "room": "461W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MTH",
-   "room": "112W"
+   "room": "112W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MTH",
-   "room": "212W"
+   "room": "212W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MTH",
-   "room": "412W"
+   "room": "412W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MFH",
-   "room": "3301W"
+   "room": "3301W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "MFH",
-   "room": "3302W"
+   "room": "3302W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "OO",
-   "room": "42W"
+   "room": "42W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "OO",
-   "room": "43W"
+   "room": "43W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "PF",
-   "room": "1244W"
+   "room": "1244W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "SA",
-   "room": "131W"
+   "room": "131W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "SA",
-   "room": "133W"
+   "room": "133W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "SB",
-   "room": "113W"
+   "room": "113W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "SH",
-   "room": "294W"
+   "room": "294W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "SH",
-   "room": "393W"
+   "room": "393W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "HSC",
-   "room": "1496W"
+   "room": "1496W",
+   "source": "All-gender washrooms"
   },
   {
    "b": "ENA",
-   "room": "114W"
+   "room": "114W",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "MSC",
-   "room": "487W"
+   "room": "487W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "MSC",
-   "room": "489W"
+   "room": "489W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "PF",
-   "room": "1223W"
+   "room": "1223W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "PF",
-   "room": "1245W"
+   "room": "1245W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "PF",
-   "room": "2247W"
+   "room": "2247W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "PF",
-   "room": "3229W"
+   "room": "3229W",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
-   "room": "1303W"
+   "room": "1303W",
+   "source": "Men's and women's washrooms, Map For All"
   }
  ],
  "gendered": [
   {
    "b": "ES",
    "room": "163W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "ES",
    "room": "161W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "HNSC",
    "room": "111W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "HNSC",
    "room": "117W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "DC",
    "room": "11W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "DC",
    "room": "13W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "MH",
    "room": "208W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, OpenStreetMap"
   },
   {
    "b": "ENA",
    "room": "112W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENB",
    "room": "109W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENB",
    "room": "123W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENC",
    "room": "121W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENE",
    "room": "101W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENG",
    "room": "132W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENG",
    "room": "121W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENA",
    "room": "212W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENA",
    "room": "200W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENA",
    "room": "214W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENB",
    "room": "211W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENB",
    "room": "209W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "END",
    "room": "207W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENE",
    "room": "200W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENE",
    "room": "201W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENG",
    "room": "232W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "ENG",
    "room": "221W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
   },
   {
    "b": "BI",
    "room": "49W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "BI",
    "room": "187W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "BI",
    "room": "283W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "BI",
    "room": "383W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "BI",
    "room": "493W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "BI",
    "room": "583W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "KNB",
    "room": "153W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "KNA",
    "room": "113W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "OO",
    "room": "220W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
    "room": "201W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
    "room": "303W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
    "room": "703W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
    "room": "1003W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "EDT",
    "room": "1103W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "CHE",
    "room": "102W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "CHE",
    "room": "101W",
-   "gender": "men"
+   "gender": "men",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "CHC",
    "room": "117W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "CHF",
    "room": "107W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "TFDL",
    "room": "151W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   },
   {
    "b": "TFDL",
    "room": "251W",
-   "gender": "women"
+   "gender": "women",
+   "source": "Men's and women's washrooms, Map For All"
   }
  ],
  "water": [

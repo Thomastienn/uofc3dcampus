@@ -1,6 +1,8 @@
 // The university's car parks (data/parking.json, scripts/fetch_parking.py): who may park in each, what it costs and how
 // many stalls it has, as the university's pages and OSM give them. On the map and in search they take the place of OSM's
 // own markers for the same lots. Pure but for loadParking, so it can be tested.
+import { row } from "../../campus/facts/placeSources.ts";
+import { readOn, type FactSource } from "../../campus/facts/sources.ts";
 import type { Marks } from "../ground/osmGround.ts";
 import { addCredits, ui, type PoiRef } from "../../ui/store.ts";
 import type { Credit } from "./amenities.ts";
@@ -26,9 +28,9 @@ export interface Photo { year: string; day: string | null; when: "term" | "summe
 export type DayKind = "term" | "exams" | "summer" | "off";
 /** A term and its undergraduate classes, first and last day ("2026-09-01"). */
 export interface Term { name: string; start: string; end: string; classes: [string, string] }
-/** checked: the day the pages were read; publicAfter: the hour "later" lots open to everyone on a weekday. */
+/** checked: the day the pages were read; osmRead: the day OSM was; publicAfter: the hour "later" lots open to everyone on a weekday. */
 export interface Parking {
-  formatVersion: 1; checked: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
+  formatVersion: 1; checked: string; osmRead: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
   publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[]; terms?: Term[];
 }
 
@@ -68,6 +70,29 @@ export function dayKind(terms: Term[], date: string, day: number): DayKind | nul
   if (day % 6 === 0 || !t) return "off";
   if (/^(Spring|Summer)/.test(t.name)) return "summer";
   return t.classes[0] <= date && date <= t.classes[1] ? "term" : "exams";
+}
+
+/** The page the rates in a lot's or Where to park's list come from. */
+export function ratesRow(p: Parking): FactSource | undefined {
+  const c = p.credits.find((c) => c.what.includes("rates"));
+  return c && { ...row(c, "Who may park, and rates"), url: p.sources.rates, date: readOn(p.checked) };
+}
+
+/** Each source behind a lot's card, with what it leaves out. */
+export function lotSources(l: Lot, p: Parking): FactSource[] {
+  const s = l.stalls, credit = (start: string) => p.credits.find((c) => c.what.startsWith(start));
+  const map = credit("Parking lot"), osm = credit("Car park outlines"), photo = credit("Aerial photo of"), rates = ratesRow(p);
+  const years = Object.keys(l.photos ?? {}).length, osmRow = (what: string, kind: FactSource["kind"] = "fact", note?: string) => osm && { ...row(osm, what, kind, note), date: readOn(p.osmRead) };
+  const guess = s?.basis === "estimate";
+  return [
+    rates && (l.kinds.length ? rates : { ...rates, kind: "unknown" as const, note: "These pages do not list this lot." }),
+    l.attrs ? map && row(map, l.attrs.DETAILS && !l.kinds.length ? "Name, position and use" : "Name and position") : osmRow("Name and position"),
+    s ? osmRow("Number of spaces", guess ? "guess" : "fact", guess ? "Estimated from the lot’s paved area, and never below the cars seen on the photo." : undefined)
+      : osmRow("Number of spaces", "unknown", "This source gives no count for this lot."),
+    s && l.seen && photo && {
+      ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.`), date: "latest photo September 2026",
+    },
+  ].filter((x): x is FactSource => !!x);
 }
 
 /** OSM names a lot "University of Calgary Lot 09"; the baked markers drop the university (map/ground/osmGround.ts). */

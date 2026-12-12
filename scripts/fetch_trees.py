@@ -15,6 +15,7 @@ The window is data/terrain.json's (main campus, Foothills and the Oval with thei
 
 import json
 import os
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -137,7 +138,7 @@ def main():
     doc = {"source": "NRCan HRDEM 1 m DSM - DTM (LiDAR Calgary West 2020), Open Government Licence - Canada; building mask "
                      "(c) OpenStreetMap contributors, ODbL; kinds checked in Google Street View (data/tree_survey.json)"
                      + fetch_city_trees.SOURCE_ADD,
-           "note": fetch_city_trees.NOTE,
+           "fetched": date.today().isoformat(), "note": fetch_city_trees.NOTE,
            "trees": trees}
     (DATA / "trees.json").write_text(json.dumps(doc, separators=(",", ":")))
     print(f"wrote data/trees.json: {len(trees)} trees, {sum(t[3] == 'c' for t in trees)} conifers, "

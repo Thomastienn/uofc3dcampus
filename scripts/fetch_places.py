@@ -10,6 +10,7 @@ x, z are world metres in the viewer's frame. precision, best first:
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
 - building: the building's centre from data/layout.json.
 A place with none of the three is dropped.
+credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
 
 import json
@@ -18,6 +19,7 @@ import sys
 import unicodedata
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from shapely.geometry import Point, Polygon
@@ -27,7 +29,7 @@ from nav_geometry import to_world as page_to_world  # noqa: E402  page points ->
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
-from places_list import PLACES, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
+from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -194,7 +196,9 @@ def main():
             notes.append(f"dropped, nowhere to put it: {name}")
         # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
         places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else got
-    credits = [{"what": w, "source": s, "url": u} for w, s, u in SOURCES.values()]  # position and fact sources
+    today = date.today().isoformat()
+    credits = [{"what": w, "source": s, "url": u, "read": today if k in LIVE else READ_LATER.get(k, PAGES_READ)}
+               for k, (w, s, u) in SOURCES.items()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
     doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "picked", "attrs") if k in p} for p in unique_ids(places)]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

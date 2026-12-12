@@ -11,8 +11,8 @@ export interface BuildingFacts {
   completion?: { label: string; dates: string[] }; architect?: string[]; contractor?: string[];
   hours?: HoursRow[];
 }
-/** fetched: the day the Facilities pages were read; hoursUpdated: the hours list's own date line, "Updated April 2026". */
-export interface Facts { formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; buildings: Record<string, BuildingFacts | undefined> }
+/** fetched: the day the Facilities pages were read; hoursUpdated: the hours list's own date line, "Updated April 2026"; hoursFetched: the day that list was read. */
+export interface Facts { formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; hoursFetched: string; buildings: Record<string, BuildingFacts | undefined> }
 
 /** Optional: without it a building's panel has its name and floors only, and search finds no building by a unit inside. */
 export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) => void, addCredits: (c: Credit[]) => void) =>
