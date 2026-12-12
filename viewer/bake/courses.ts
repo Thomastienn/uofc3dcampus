@@ -44,15 +44,33 @@ const today = new Date().toISOString().slice(0, 10);
 const due = refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
 const BUILD_INFO = " && python3 scripts/build_building_info.py"; // joins hours and facilities for the browser
+const warn = (what: string, date: string, limit: number, todo: string) => {
+  const days = Math.floor((Date.now() - Date.parse(date)) / 864e5);
+  if (days > limit) console.warn(`WARNING: ${what} was read ${days} days ago: ${todo}`);
+};
+const OSM_DAY = "2026-11-28"; // the OSM files did not record their day until their next fetch: the day the oldest one was committed
 // shortcut: the limits are guesses; change them once it is known how often each source changes
 for (const [file, limit, run] of [
   ["courses.json", 120, "fetch_courses.py"],
   ["dining.json", 30, "fetch_dining.py"],
   ["hours.json", 90, "fetch_hours.py" + BUILD_INFO],
   ["facilities.json", 365, "fetch_facilities.py" + BUILD_INFO],
+  ["bookable.json", 120, "fetch_bookable.py"],
+  ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py"],
+  ["parking.json", 180, "fetch_parking.py"],
+  ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
+  ["osm_paths.json", 180, "fetch_osm.py paths"],
+  ["osm_ground.json", 180, "fetch_osm.py ground"],
+  ["osm_bus.json", 120, "fetch_osm.py bus"],
 ] as const) {
   if (!existsSync(DATA + file)) continue; // dining.json is not in git
-  const d: { fetched?: string; fetchedAt?: string } = read(file), days = Math.floor((Date.now() - Date.parse((d.fetched ?? d.fetchedAt)!)) / 864e5);
-  if (days > limit) console.warn(`WARNING: data/${file} was fetched ${days} days ago: run python3 scripts/${run}`);
+  const d: { fetched?: string; fetchedAt?: string; osmRead?: string } = read(file);
+  warn(`data/${file}`, d.fetched ?? d.fetchedAt ?? d.osmRead ?? OSM_DAY, limit, `run python3 scripts/${run}`);
 }
+// Files with a day per source, oldest first. A run of fetch_places.py renews only the map points: the pages were read by hand
+const reads = (file: string) => (read(file).credits as { read?: string }[]).flatMap((c) => c.read ?? []).sort();
+warn("data/amenities.json", reads("amenities.json")[0], 180, "run python3 scripts/fetch_amenities.py");
+warn("data/places.json", reads("places.json").at(-1)!, 120, "run python3 scripts/fetch_places.py");
+warn("a page behind data/places.json", reads("places.json")[0], 180, "read the pages again, then set their day in scripts/places_list.py");
+warn("data/parking_manual.json", read("parking_manual.json").checked, 180, "read the university's parking pages again, then run python3 scripts/fetch_parking.py");
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);
