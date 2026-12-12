@@ -14,8 +14,9 @@ const MODEL_SUBS: Partial<Record<PoiRef["kind"], string>> = { art: "Public art",
 
 /** Kinds whose point is the middle of something large, so it does not say where in it someone stands. */
 const AREAS: PoiRef["kind"][] = ["lot", "sport", "residence", "station"];
-/** Whether a place is one spot the user can say they stand at ("I'm here"): not an area, nor known only by its building. */
-export const exactSpot = (p: Spot) => !("kind" in p) || (!p.within && !AREAS.includes(p.kind));
+/** Whether a place is one spot the user can say they stand at ("I'm here"): not an area, nor known only by its building,
+ *  nor their own location. */
+export const exactSpot = (p: Spot) => !("kind" in p) || (!p.within && p.kind !== "here" && !AREAS.includes(p.kind));
 
 /** A map tag's place: bus stop, station or car park (Marks). */
 export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,

@@ -37,6 +37,7 @@ test("I'm here: rooms and exact points, with or without a floor; not areas, nor 
   assert.ok(exactSpot(place("point", null)));
   assert.ok(!exactSpot(place("building", "MSC/F02")));
   assert.ok(!exactSpot(place("building", null)));
+  assert.ok(!exactSpot({ kind: "here", name: "Your location", sub: "GPS", x: 1, z: 2 }));
   assert.ok(!exactSpot(microwaveRef({ id: "MSC", name: "MacEwan" }, [0, 0], "")));
   assert.deepEqual([...new Set(all.filter(exactSpot).map((p) => p.kind))], ["stop", "art"]);
 });

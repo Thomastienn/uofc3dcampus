@@ -52,7 +52,8 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   /** Dead reckoning in a building (reckon.ts), from the door walked in by or an "I'm here"; null: the dot is the raw fix. */
   let reck: { building: string; r: ReturnType<typeof reckoner> } | null = null;
   /** "I'm here" at a place with no floor: the dot stays there, each step making it less sure, until fixes know better
-   *  (outgrown, bound). Fixes do not reach the tracker meanwhile: a poor one by a wall would put the user inside. */
+   *  (outgrown, bound). Fixes do not reach the tracker meanwhile: a poor one by a wall would put the user inside.
+   *  shortcut: with GPS blocked nothing ends it, end it at some radius if people walk on with a stale dot. */
   let pin: { x: number; z: number; accuracy: number } | null = null;
   let entry = tracker.entry;
   /** Recent steps, [performance.now() ms, gyro yaw], and the latest compass heading. */
