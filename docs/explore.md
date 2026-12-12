@@ -47,6 +47,8 @@ These are interpretations of public photographs viewed on December 11–12, 2026
 
 ### Taylor Institute for Teaching and Learning
 
+![Oak study pods above the Taylor Institute stair and teaching bays](explore/taylor.jpg)
+
 The university's [atrium photograph](https://taylorinstitute.ucalgary.ca/about) shows the slatted pods, glass screens and stair. The [reverse view](https://taylorinstitute.ucalgary.ca/technology-guidelines) shows the seating tiers, pendant lights, stools and teaching bays.
 
 ### Taylor Family Digital Library
