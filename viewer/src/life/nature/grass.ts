@@ -58,7 +58,10 @@ export function grass(st: Stage) {
         float mid = lifeN(p / 7.3 + w).g; // clumps, a few m
         // A consistent sage fill makes paths legible from above. Keep subtle variation at eye level.
         float detail = 1.0 - smoothstep(12.0, 85.0, distance(cameraPosition, vLifeW));
-        c = mix(vec3(0.43, 0.69, 0.44), vec3(0.25, 0.53, 0.23), detail * (0.85 - 0.3 * big));
+        c = mix(vec3(0.43, 0.69, 0.48), vec3(0.25, 0.53, 0.26), detail * (0.85 - 0.3 * big));
+        #ifdef LIT
+          c *= vec3(0.82, 0.79, 0.90);
+        #endif
         // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
         c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big));
         c *= 1.0 + detail * (0.06 * mid + 0.04 * fine - 0.05);
