@@ -21,7 +21,9 @@ import { contactShadow } from "./contact";
 import { footing, readFooting } from "./footing";
 import { artTrail, type Progress } from "./trail";
 
-export const rooms = { TFDL: "TFDL learning commons", ENG: "Engineering atrium", MSC: "Mac Hall food court" };
+export const rooms: Record<Interior, string> = { TFDL: "TFDL learning commons", ENG: "Engineering atrium",
+  MSC: "Mac Hall food court", TI: "Taylor Institute atrium" };
+export const hasScene = (code: string): code is Interior => Object.hasOwn(rooms, code);
 export type Explorer = {
   room: Interior | null;
   indoor: Location | null;
@@ -149,7 +151,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     p = player(trip.start);
     footprint = buildingAt(world.grid, p);
     fov = trip.photo || trip.floor || camera.aspect < 0.8 ? 70 : 59;
-    p.pitch = trip.photo || trip.floor ? -0.055 : 0.075;
+    p.pitch = trip.photo?.code === "TI" ? 0.16 : trip.photo || trip.floor ? -0.055 : 0.075;
     y = NaN;
     dirty = true;
   }
@@ -257,7 +259,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   frame(0);
   if (drop) {
     const code = drop.code ?? buildingAt(world.grid, drop);
-    if (code && campus.get(code)) trip.building(code);
+    if (code && hasScene(code)) trip.enter(code);
+    else if (code && campus.get(code)) trip.building(code);
   } else trip.selected();
 
   return {
