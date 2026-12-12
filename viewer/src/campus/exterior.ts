@@ -311,6 +311,14 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
   return {
     /** The building's exterior model is shown. */
     visible: (code: string) => !!all.get(code)?.visible,
+    /** Resolve the visible roof or facade, even when the ground behind it is a path. */
+    pick(ray: THREE.Ray, far: number) {
+      const cast = new THREE.Raycaster(ray.origin, ray.direction, 0, far);
+      const hit = cast.intersectObjects([...batchLive.keys()], false)[0];
+      if (!hit) return;
+      for (const [code, e] of all)
+        if (e.slots?.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
+    },
     artworks,
     /** Show the exteriors `on` picks; true when one changed. */
     show(on: (code: string) => boolean) {
