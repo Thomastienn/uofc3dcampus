@@ -9,11 +9,13 @@ export type CollisionWorld = ReturnType<typeof collisions>;
 
 // Main campus including the west and north research buildings. Half-metre cells take 12 MiB.
 const x0 = -1100, z0 = -900, step = 0.5;
+const width = 1800, depth = 1750;
+export const onCampus = (x: number, z: number) => x >= x0 && x < x0 + width && z >= z0 && z < z0 + depth;
 const BODY = 0.52, CAMERA = 0.22;
 
 /** Project roofs onto the ground. Keep the paths under skybridges and through the public art open. */
 export function collisions(triangles: Triangles, buildings: Iterable<Building> = []) {
-  const g = grid(1800 / step, 1750 / step), { w, h, cells } = g;
+  const g = grid(width / step, depth / step), { w, h, cells } = g;
   const codes = [""], ids = new Map<string, number>();
   const id = (code: string) => ids.get(code) ?? ids.set(code, codes.push(code) - 1).get(code)!;
   const ix = (x: number) => (x - x0) / step, iz = (z: number) => (z - z0) / step;
