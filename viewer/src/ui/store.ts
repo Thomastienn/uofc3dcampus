@@ -300,11 +300,15 @@ export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().l
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
+/** A spot's food outlet (data/dining.json), if it is one. */
+export function outletOf(s: Spot) {
+  const id = "kind" in s ? s.placeId : undefined;
+  return id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+}
 /** A spot's hours at `at`: its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is
  *  in it already: leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"). */
 export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null; building?: boolean } {
-  const id = "kind" in s ? s.placeId : undefined;
-  const o = id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+  const o = outletOf(s);
   const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
   if (own && own.state !== "unknown") return own;
   const b = buildingOf(s);

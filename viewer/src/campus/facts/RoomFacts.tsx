@@ -8,9 +8,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { addCredits, openAt, routeClock, type RoomRef, type Spot } from "../../ui/store";
+import { addCredits, openAt, outletOf, routeClock, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
-import { openParts } from "./dining";
+import { newHours, scheduleWeek } from "./changed";
+import { openParts, scheduleOn, ymd } from "./dining";
+import { NewHours } from "./NewHours";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 
 interface File { credits: Credit[]; rooms: Record<string, Facts> }
@@ -49,10 +51,18 @@ function Fact({ icon: Icon, color, bold, rest }: { icon: LucideIcon; color?: str
 export function PlaceFacts({ place }: { place: Spot }) {
   const now = routeClock(), open = openParts(openAt(place, now), now), f = useFacts("kind" in place ? null : place);
   const type = f && typeLabel(f), seats = f && capacity(f);
+  // not in a special period (Block Week): the open line beside it is then not the regular hours that changed
+  const outlet = outletOf(place), week = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(now));
+  const change = outlet?.changed && week?.type === "standard" && newHours(outlet.changed.date, scheduleWeek(week), scheduleWeek(outlet.changed.was));
   if (!open && !type && !seats) return null;
   return (
     <VStack gap={2}>
-      {open && <Fact icon={open.open ? DoorOpen : DoorClosed} color={`var(--color-icon-${open.open ? "success" : "error"})`} bold={open.state} rest={open.when && (open.open ? open.when : `· ${open.when}`)} />}
+      {open && (
+        <HStack gap={2} vAlign="center" wrap="wrap">
+          <Fact icon={open.open ? DoorOpen : DoorClosed} color={`var(--color-icon-${open.open ? "success" : "error"})`} bold={open.state} rest={open.when && (open.open ? open.when : `· ${open.when}`)} />
+          <NewHours changes={change ? [change] : []} />
+        </HStack>
+      )}
       {(type || seats) && (
         <HStack gap={4} wrap="wrap">
           {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}

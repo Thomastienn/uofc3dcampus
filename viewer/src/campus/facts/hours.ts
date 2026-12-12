@@ -1,9 +1,10 @@
 // Reads the Campus Security hours list's strings as printed ("M-F 0600-1900", "Sat/Sun Secured", "Sat 0600-1700, Sun
 // Secured") into today's line. A string that is not fully understood is never half-read: the row shows as printed.
 // The list is the regular week only: holidays have their own column, kept in the data and not read here. Pure.
+import type { Changed } from "./changed.ts";
 
 /** One row of the list for a building (data/building_info.json): the whole building, or one named door. */
-export interface HoursRow { place: string; door: string | null; regular: string; weekend: string }
+export interface HoursRow { place: string; door: string | null; regular: string; weekend: string; changed?: Changed<{ regular: string; weekend: string }> }
 
 /** A day's hours in minutes from midnight, or secured (card access only) all day. */
 type Day = { open: number; close: number } | "secured";
