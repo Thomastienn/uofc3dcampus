@@ -222,7 +222,7 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
           ))}
         </HStack>
         <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to change time and season."
-          : "The map starts at summer noon. Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
+          : "Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
         <VStack gap={1}>
           <Selector label="Traffic" size={size} width="100%" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}
             options={Object.entries(TRAFFIC).map(([value, label]) => ({ value, label }))} />

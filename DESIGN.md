@@ -215,8 +215,8 @@ Press `/` to focus search. Up and Down move through results, Enter opens the fir
 ### Settings & Defaults
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep Layers open on the Map tab.
 
-- **Graphics** defaults to Auto. Start at High on desktop or Medium on phones, reuse a learned level and step down if movement stays slow. Low holds scenery still. Very low switches Scenery off. Keep individual adjustments under Advanced graphics.
-- **Time of day** defaults to Noon for a daylight view of Calgary. Season defaults to Auto. Users can choose Auto for local time or pin a particular light or season. Disable these choices and explain why when Scenery is off.
+- **Graphics** defaults to High on desktop and Auto on phones. Auto starts at High on desktop or Medium on phones, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Scenery off. Keep individual adjustments under Advanced graphics.
+- **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season. Disable these choices and explain why when Scenery is off.
 
 ### Cards / Containers
 - **Corner Style:** container radius.

@@ -77,7 +77,7 @@ if (dev) devLog();
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
-ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY), location.search) });
+ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
 const { bus, animal, plow } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;

@@ -22,7 +22,7 @@ export type Stage = ReturnType<typeof stage>;
 
 export function stage(app: HTMLElement) {
   // graphics (quality.ts): the resolution caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
   let at = startLevel(quality, phone, learned) ?? "high";
@@ -102,7 +102,7 @@ export function stage(app: HTMLElement) {
   bakeSky(renderer, sun.position);
   // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
-  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
   scene.add(shadowCatcher);

@@ -27,7 +27,7 @@ The ghost button starts on. Walk through walls, doors and furniture with the key
 
 Switch to third person outside for a seven-sculpture hunt. The orange dot marks the next sculpture. Get within six metres to collect a find. Any order counts. Distances are straight-line, so check the map for a path around buildings. Leaving Explore ends the hunt.
 
-The map starts at summer noon unless you saved a preference or opened a dated or timed link. Choose **Auto** under Season for live conditions. Satellite ground is available in advanced graphics settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
+Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
 
 ## Building floors
 

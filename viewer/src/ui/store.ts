@@ -272,7 +272,7 @@ let state: UIState = {
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),
-  clock: { time: "noon", season: "summer" },
+  clock: { time: "auto", season: "auto" },
   explode: 1,
   quality: "auto",
   graphics: PRESETS.high,
