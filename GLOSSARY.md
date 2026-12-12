@@ -16,6 +16,10 @@ _Avoid_: Claim, info
 Something worked out, not stated by any source, and marked as such. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
 _Avoid_: Prediction, inference
 
+**Unknown**:
+Something a card would show but its source was read and does not say, such as the floor of a food outlet. Said plainly ("floor not known", "not listed"), never left out or filled in.
+_Avoid_: Missing, N/A
+
 **Signal**:
 A reading from a source that hints at something it does not state, such as classes scheduled now for how busy campus is. Shown as what it counts ("classes, not people"); a conclusion drawn from it is a guess.
 _Avoid_: Metric, indicator

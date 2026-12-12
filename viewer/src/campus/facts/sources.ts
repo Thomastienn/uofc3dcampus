@@ -1,8 +1,8 @@
-// Where a card's facts come from (GLOSSARY.md: source, fact, guess), listed by Sources.tsx. A card marks only what
+// Where a card's facts come from (GLOSSARY.md: source, fact, guess, unknown), listed by Sources.tsx. A card marks only what
 // changes a decision: a guess by its wording, and a source past its limit here. The rest waits under Sources. Pure.
 
-/** One source behind a card. date: in words, as "read Dec 10, 2026"; note: how a guess was worked out. */
-export interface FactSource { what: string; kind: "fact" | "guess"; source: string; url: string; date: string; note?: string }
+/** One source behind a card; unknown: the source was read and does not say. date: in words, as "read Dec 10, 2026"; note: how a guess was worked out. */
+export interface FactSource { what: string; kind: "fact" | "guess" | "unknown"; source: string; url: string; date: string; note?: string }
 
 /** Days until a source counts as old. shortcut: both are guesses; change them once it is known how often each list changes. */
 export const LIMIT = { hours: 180, sections: 14 };
