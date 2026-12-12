@@ -1,0 +1,40 @@
+/* PROTOTYPE, throwaway (issue #6): styles for PulsePrototype.tsx */
+.pulse-bars {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pulse-bars > li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+/* an hour is wider than its bar: it starts at the bar and runs over the next ones */
+.pulse-bars span {
+  height: 1.5em;
+  white-space: nowrap;
+}
+.pulse-bar {
+  width: 100%;
+  height: 7rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-emphasized);
+  cursor: pointer;
+  --fill: var(--color-icon-secondary);
+  background: linear-gradient(to top, var(--fill) calc(var(--share) * 100%), transparent 0);
+}
+.pulse-bar:is([aria-pressed="true"], :hover) {
+  --fill: var(--color-accent);
+}
+.pulse-bar:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+.pulse-classes {
+  max-height: 11rem;
+}
