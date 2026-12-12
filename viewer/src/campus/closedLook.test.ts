@@ -1,26 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { looks, onWall, shutterMatrix } from "./closedLook.ts";
+import { closedOn, onWall, shutterMatrix } from "./closedLook.ts";
 import type { UIState } from "../ui/store.ts";
 
-const state = (b: string) => (({ AD: "open", SS: "closed", MS: "unknown" }) as const)[b] ?? "unknown";
 const route = (r: Partial<NonNullable<UIState["route"]>>) => r as UIState["route"];
 const at = new Date(0);
 
-test("the layer tints every building with known hours, none with unknown", () => {
-  assert.deepEqual(Object.fromEntries(looks(["AD", "SS", "MS"], state, null, true)), { AD: "open", SS: "closed" });
-});
-
-test("with the layer off only the route's closed buildings are tinted: gone round, or closed when it gets there", () => {
+test("only the route's closed buildings are tinted: gone round, or closed when it gets there", () => {
   const r = route({ shut: ["SS"], warnings: [{ b: "ICT", kind: "closed", at, change: null }, { b: "AD", kind: "closing", at, change: null }] });
-  assert.deepEqual(Object.fromEntries(looks(["AD", "SS", "MS", "ICT"], state, r, false)), { SS: "closed", ICT: "closed" });
-  assert.equal(looks(["AD"], state, null, false).size, 0);
-});
-
-test("the route's closed wins over the layer's open (closed when the route gets there)", () => {
-  const r = route({ warnings: [{ b: "AD", kind: "closed", at, change: null }] });
-  assert.equal(looks(["AD"], state, r, true).get("AD"), "closed");
+  assert.deepEqual([...closedOn(r)], ["SS", "ICT"]);
+  assert.equal(closedOn(null).size, 0);
 });
 
 test("a shutter stands on the door's floor, just outside it, facing out, as wide as the door", () => {

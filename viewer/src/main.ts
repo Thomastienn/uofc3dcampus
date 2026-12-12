@@ -27,6 +27,7 @@ import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
+import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
 import { groundAt } from "./dev/groundAt";
@@ -107,8 +108,9 @@ const tags = campusTags(st, campus);
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
-/** Closed and open tints and the shutters, at the route's clock (campus/closedLook.ts). */
+/** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
+mapZones(st, exteriors.triangles);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -459,7 +461,15 @@ bind({
   nearYou: near.list,
   clearNear: near.clear,
   clearRoute: route.clear,
-  avoidAhead: () => walker.current && route.avoidAhead(walker.current),
+  avoidAhead: async () => {
+    const w = walker.current, was = ui.get().walk;
+    if (!w || !was) return;
+    await route.avoidAhead(w);
+    const now = ui.get().walk;
+    if (!now) return;
+    if (was.live) ui.set({ walk: { ...now, live: true } }); // the new route starts where GPS had them: no wait for the next fix
+    if (was.view !== "map") cam.go(was.view); // a new route drops back to the map view
+  },
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
@@ -474,6 +484,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setTopDown: top.setTopDown,
+  setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,
   compassNeedle: top.setNeedle,
   setQuality: st.setQuality,

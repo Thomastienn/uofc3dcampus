@@ -168,6 +168,15 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   };
 }
 
+/** The route still walks a stretch in `avoid` (ids in the order they were to be walked), as there is no other way. Backing out
+ *  of the stretch at the start does not count: the walker was on it. */
+export function stillThrough(nodes: { id: string }[], avoid: ReadonlySet<string>) {
+  const at = new Map([...avoid].map((id, i) => [id, i])), i = nodes.map((n) => at.get(n.id) ?? -1);
+  let k = 1;
+  while (i[k] >= 0 && i[k] < i[k - 1]) k++;
+  return i.some((x, j) => j >= k && x >= 0 && i[j - 1] >= 0);
+}
+
 /** `places` by the walk to (or from) each, nearest first: the least route cost on the user's Prefs, not the straight line, so
  *  the nearest may be the farther one on the map. `walk`: a place's route from the finder above; one with no way is left out. */
 export function nearest<T, W extends { cost: number }>(places: T[], walk: (p: T) => W | null): { place: T; walk: W }[] {

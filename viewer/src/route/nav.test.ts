@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { CLOSED, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, type Place, type Prefs } from "./nav.ts";
+import { CLOSED, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, stillThrough, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
@@ -207,6 +207,16 @@ test("avoided nodes price the edges between them up, so the route goes around; s
   assert.deepEqual(ids(["A", "B"]), ["A", "C", "D"]);
   assert.deepEqual(ids(["B"]), ["A", "B", "D"]); // one node is no edge: nothing avoided
   assert.deepEqual(ids(["B", "E"], "E"), ["A", "B", "E"]);
+});
+
+test("a route is still through the avoided stretch when it walks on into it, not when it backs out of it first", () => {
+  const through = (path: string) => stillThrough([...path].map((id) => ({ id })), new Set("BCD"));
+  assert.equal(through("ABCDE"), true);
+  assert.equal(through("CDE"), true); // started on it, and on ahead
+  assert.equal(through("CBAXE"), false); // started on it, backed out, went around
+  assert.equal(through("AXDE"), false); // only touches its end
+  assert.equal(through("CBAXDC"), true); // around, then into it from the far side
+  assert.equal(stillThrough([{ id: "A" }, { id: "B" }], new Set()), false);
 });
 
 test("a corridor not mapped as public costs double on a floor where others are", () => {
