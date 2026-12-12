@@ -12,21 +12,23 @@ import { calgaryNow, fetchGrid, REFRESH, roomState, type RoomState, type Slot } 
 
 /** m over the floor: above the plan overlay (0.12) and under the nav graph (0.3) and the room tags (0.6). */
 const LIFT = 0.2;
-const fill = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-// not by colour alone: free is filled with a solid outline, booked a dashed outline, closed a faint outline and no fill.
-// Mid tones of the theme's success and error, readable on the light plan (not yet checked at night on High).
-const LOOK: Record<RoomState | "unknown", { fill: THREE.Material; edge: THREE.LineBasicMaterial }> = {
+const paint = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+const BOOKABLE = { fill: paint(0x2f7de1, 0.35), rim: paint(0x1f5fb8, 0.9) };
+// As the map modes' zones (campus/modes/zones.ts): a filled area with a wide darker rim, as a GL line is 1 px at any zoom.
+// Not by colour alone: free is filled, booked is a rim with next to no fill. Mid tones of the theme's success and error.
+const LOOK: Record<RoomState | "unknown", { fill: THREE.Material; rim: THREE.Material }> = {
   // until the library's times are in, or when they cannot be read
-  unknown: { fill: fill(0x2f7de1, 0.22), edge: new THREE.LineBasicMaterial({ color: 0x2f7de1, transparent: true, opacity: 0.8 }) },
-  free: { fill: fill(0x2e9a3c, 0.3), edge: new THREE.LineBasicMaterial({ color: 0x2e9a3c }) },
-  booked: { fill: fill(0xd8463b, 0.16), edge: new THREE.LineDashedMaterial({ color: 0xd8463b, dashSize: 0.8, gapSize: 0.6 }) },
-  closed: { fill: new THREE.MeshBasicMaterial({ visible: false }), edge: new THREE.LineBasicMaterial({ color: 0x6b7280, transparent: true, opacity: 0.8 }) },
+  unknown: BOOKABLE,
+  free: { fill: paint(0x2e9a3c, 0.4), rim: paint(0x1f7a2c, 0.9) },
+  booked: { fill: paint(0xd8463b, 0.08), rim: paint(0xd8463b, 0.9) },
+  // no hour left today, but the days after can be booked: as plain to see as the rest
+  closed: BOOKABLE,
 };
 
-/** m the outline sits inside the room's edge, clear of the plan's own wall line drawn on it. */
-const INSET = 0.35;
+/** m the rim reaches inside and outside the room's edge. */
+const RIM_IN = 0.35, RIM_OUT = 0.25;
 
-/** Room r's floor as a flat mesh with its outline, in floor-group (= world x, z) coordinates. */
+/** Room r's floor as a flat mesh with a rim along its edge, in floor-group (= world x, z) coordinates. */
 function tint(r: BookableRoom) {
   const [x0, z0] = r.ring[0], [xn, zn] = r.ring[r.ring.length - 1];
   const ring = x0 === xn && z0 === zn ? r.ring.slice(0, -1) : r.ring; // the bake repeats the first point at the end
@@ -34,17 +36,17 @@ function tint(r: BookableRoom) {
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   geo.setIndex(THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []).flat());
   const m = new THREE.Mesh(geo, LOOK.unknown.fill);
-  // its own geometry, closed by a repeat (not a LineLoop) so a booked room's dashes run round its last edge too
-  const line = inset(ring, INSET).map(([x, z]) => new THREE.Vector3(x, LIFT, z));
-  const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...line, line[0]]), LOOK.unknown.edge);
-  m.add(edge.computeLineDistances());
+  const n = ring.length, band = [...inset(ring, RIM_IN), ...inset(ring, -RIM_OUT)].map(([x, z]) => new THREE.Vector3(x, LIFT, z));
+  const rim = new THREE.BufferGeometry().setFromPoints(band);
+  rim.setIndex(ring.flatMap((_, i) => [i, (i + 1) % n, n + i, (i + 1) % n, n + ((i + 1) % n), n + i]));
+  m.add(new THREE.Mesh(rim, LOOK.unknown.rim));
   m.userData.room = r;
   return m;
 }
 
-function paint(m: THREE.Mesh, s: RoomState | "unknown") {
+function setLook(m: THREE.Mesh, s: RoomState | "unknown") {
   m.material = LOOK[s].fill;
-  (m.children[0] as THREE.Line).material = LOOK[s].edge;
+  (m.children[0] as THREE.Mesh).material = LOOK[s].rim;
 }
 
 export function bookableTints({ camera, renderer, redraw }: Stage, campus: CampusScene) {
@@ -63,7 +65,7 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
     const all = [...grids.values()].flatMap((g) => g ?? []), now = calgaryNow();
     for (const m of s.group.children as THREE.Mesh[]) {
       const r = m.userData.room as BookableRoom;
-      paint(m, r.items.every((eid) => grids.get(items.get(eid)?.gid ?? -1) !== null) ? roomState(all, r.items, now) : "unknown");
+      setLook(m, r.items.every((eid) => grids.get(items.get(eid)?.gid ?? -1) !== null) ? roomState(all, r.items, now) : "unknown");
     }
     redraw();
   }
