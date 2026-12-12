@@ -1,7 +1,7 @@
 // Car parks in the overlay. WhereToPark: the lots by the walk from each to the place the user is going, with who may
 // park there and the rate, so price trades against distance; a tap routes from that lot. LotFacts: a picked lot's kinds,
 // rates, stalls, how full it gets on the aerial photos (LotSeen) and how to pay. Kinds and rates are as the university's pages printed them on Parking.checked.
-// Each source and its date are under Sources, the card's last line.
+// Each source and its date are under Sources, the card's last line (a lot's: campus/facts/PlaceSources.tsx).
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -15,12 +15,11 @@ import { Banknote, Car, Clock, SquareParking } from "lucide-react";
 import { useEffect, useState } from "react";
 import { campusClock } from "../../campus/facts/hours";
 import { Sources } from "../../campus/facts/Sources";
-import { readOn, type FactSource } from "../../campus/facts/sources";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
 import { LotSeen, Years } from "./LotSeen";
-import { hourSay, lotSpot, publicKinds, type Lot, type LotKind, type Parking } from "./parking";
+import { hourSay, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
 const WHO_KEY = "campusfinder.parking";
@@ -37,7 +36,7 @@ const Kinds = ({ kinds }: { kinds: LotKind[] }) => kinds.map((k) => (
 
 /** onPick: the lot and where its walk ends (the place, or a building's way in nearest the lot). */
 export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {
-  const p = s.parking!;
+  const p = s.parking!, rates = ratesRow(p);
   const [who, setWho] = useState<Who>(() => (localStorage.getItem(WHO_KEY) === "permit" ? "permit" : "visitor"));
   const [walks, setWalks] = useState<{ place: PoiRef & { lot: Lot; kinds: LotKind[] }; walk: { meters: number; seconds: number; end: Spot } }[] | null>(null);
   const { day, min } = campusClock();
@@ -71,25 +70,9 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
             ))}
           </List>
         )}
+      {!!walks?.length && rates && <Sources list={[rates]} />}
     </VStack>
   );
-}
-
-/** The sources behind a lot's card, each only when the lot has something from it. */
-function sourcesOf(lot: Lot, p: Parking): FactSource[] {
-  const s = lot.stalls, credit = (what: RegExp) => p.credits.find((c) => what.test(c.what));
-  const pages = credit(/rates/), osm = credit(/stall counts/), photo = credit(/^Aerial photo/), years = Object.keys(lot.photos ?? {}).length;
-  return [
-    ...(pages ? [{ what: "Who may park, and rates", kind: "fact" as const, source: pages.source, url: p.sources.rates, date: readOn(p.checked) }] : []),
-    ...(s && osm ? [{
-      what: "Number of spaces", kind: s.basis === "estimate" ? "guess" as const : "fact" as const, source: osm.source, url: osm.url, date: readOn(p.osmRead),
-      note: s.basis === "estimate" ? "Estimated from the lot’s paved area, and never below the cars seen on the photo." : undefined,
-    }] : []),
-    ...(s && lot.seen && photo ? [{
-      what: "How full at midday", kind: "guess" as const, source: photo.source, url: photo.url, date: "latest photo September 2026",
-      note: `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.`,
-    }] : []),
-  ];
 }
 
 /** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
@@ -140,7 +123,6 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
           <Years lot={lot} photos={p.photos ?? []} />
         </VStack>
       </Collapsible>
-      <Sources list={sourcesOf(lot, p)} />
     </VStack>
   );
 }

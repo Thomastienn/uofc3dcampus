@@ -19,16 +19,16 @@ import { Header, size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { campusClock, todayLines } from "./hours";
+import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "./sources";
 
 const PEEK = { "data-peek": true };
 /** The sources behind f, each only when f has something from it. */
-function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, listed: string | undefined): FactSource[] {
-  const credit = (hours: boolean) => facts.credits.find((c) => (c.what === "Building hours") === hours);
-  const hours = f.hours && credit(true), page = f.url && credit(false);
+function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts): FactSource[] {
+  const hours = f.hours && hoursRow(facts), page = f.url && facts.credits.find((c) => c.what !== "Building hours");
   return [
-    ...(hours ? [{ what: "Hours", kind: "fact" as const, source: hours.source, url: hours.url, date: `${listed ? `list updated ${listed}` : "list not dated"}, ${readOn(facts.hoursFetched)}` }] : []),
+    ...(hours ? [hours] : []),
     ...(page ? [{ what: "Address, what’s inside and history", kind: "fact" as const, source: page.source, url: f.url!, date: readOn(facts.fetched) }] : []),
   ];
 }
@@ -104,7 +104,7 @@ export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIS
           </Collapsible>
         </>
       )}
-      {all && facts && f && <Sources list={sourcesOf(facts, f, listed)} />}
+      {all && facts && f && <Sources list={sourcesOf(facts, f)} />}
       <Text type="supporting">Pick a floor on the right, or tap a room number.</Text>
     </VStack>
   );

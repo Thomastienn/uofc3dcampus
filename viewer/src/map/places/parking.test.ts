@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dayKind, fullness, kindsSay, lotName, lotOf, lotSpot, publicKinds, hourSay, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { dayKind, fullness, kindsSay, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "./poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
 const lot = (name: string, kinds: LotKind[], more: Partial<Lot> = {}): Lot => ({ name, label: null, x: 0, z: 0, kinds, stalls: null, attrs: null, osm: [], ...more });
-const doc = (lots: Lot[]): Parking => ({ formatVersion: 1, checked: "2026-12-10", ratesYear: "2026/2027", sources: { find: "", rates: "" }, credits: [], publicAfter: 15.5, payment: [], lots });
+const doc = (lots: Lot[]): Parking => ({ formatVersion: 1, checked: "2026-12-10", osmRead: "2026-12-11", ratesYear: "2026/2027", sources: { find: "", rates: "" }, credits: [], publicAfter: 15.5, payment: [], lots });
 
 test("a visitor may use hourly and flat lots always, a reserved lot only late on a weekday or on a weekend", () => {
   const l = lot("Lot 21", [kind("someHourly", "always"), kind("later", "later"), kind("annual", "no")]);
@@ -42,6 +43,19 @@ test("the university's lots replace OSM's markers for them, not a lot of the sam
   assert.equal(lotOf(p, refs[2]), p.lots[0]);
   assert.equal(lotOf(p, refs[0]), undefined); // the Foothills "Lot 5"
   assert.equal(lotOf(null, refs[2]), undefined);
+});
+
+test("a lot's sources: each thing on its card once, a count from area is a guess, and what the pages or the map leave out is unknown", () => {
+  const p: Parking = JSON.parse(readFileSync(new URL("../../../../data/parking.json", import.meta.url), "utf8"));
+  const of = (name: string) => lotSources(p.lots.find((l) => l.name === name)!, p);
+  for (const l of p.lots) {
+    const rows = lotSources(l, p), what = (w: string) => rows.find((r) => r.what === w)?.kind;
+    assert.equal(new Set(rows.map((r) => r.what)).size, rows.length, l.name);
+    assert.equal(what("Who may park, and rates"), l.kinds.length ? "fact" : "unknown", l.name);
+    assert.equal(what("Number of spaces"), !l.stalls ? "unknown" : l.stalls.basis === "estimate" ? "guess" : "fact", l.name);
+  }
+  assert.match(of("Lot 58").find((r) => r.what.startsWith("Name"))!.source, /Geospatial/);
+  assert.equal(ratesRow(p)!.url, p.sources.rates);
 });
 
 test("a lot's fullness is the cars seen over its spaces, in words a driver reads at a glance", () => {

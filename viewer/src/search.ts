@@ -9,7 +9,7 @@
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
 import { siteOf } from "./campus/sites.ts";
-import { ALL_GENDER, away, microwaveRef, pointRef, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
+import { ALL_GENDER, away, microwaveRef, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
 import { termScore, words } from "./map/places/match.ts";
 import { WORDS as PLACE_WORDS, type PlaceKind } from "./map/places/places.ts";
@@ -71,12 +71,12 @@ function score(e: Entry, terms: string[], typos: boolean): number {
 export function campusSearch(campus: CampusScene, target: () => { x: number; z: number }) {
   /** Map places search finds (poi.ts), filled as the map and the models load; one per kind, name and spot. */
   const places: PoiRef[] = [], seen = new Set<string>();
-  let amenities: Amenities | null = null, notes = new Map<string, string>();
+  let amenities: Amenities | null = null, notes = new Map<string, string>(), noteCredits: ReturnType<typeof washroomCredits> = new Map();
   /** Units inside each building, by building id (campus/facts/facts.ts). */
   let inside: Record<string, string[] | undefined> = {};
 
   const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef =>
-    ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0], ...(r[4] && { note: washroomNote(notes, b.id, r[0]) }) });
+    ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0], ...(r[4] && { note: washroomNote(notes, b.id, r[0]), credit: noteCredits.get(`${b.id} ${r[0]}`) }) });
 
   /** Where distances measure from: the GPS fix on campus, else the picked place, the selected building, the view's centre. */
   function origin(): [number, number] {
@@ -173,7 +173,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       }
     },
     /** data/amenities.json; without it washrooms still list, with no gender. */
-    setAmenities: (a: Amenities) => void ((amenities = a), (notes = washroomNotes(a))),
+    setAmenities: (a: Amenities) => void ((amenities = a), (notes = washroomNotes(a)), (noteCredits = washroomCredits(a))),
     /** data/building_info.json's units by building id; without it buildings are found by name only. */
     setInside: (by: Record<string, string[] | undefined>) => void (inside = by),
   };

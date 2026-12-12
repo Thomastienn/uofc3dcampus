@@ -4,8 +4,8 @@
 /** One source behind a card; unknown: the source was read and does not say. date: in words, as "read Dec 10, 2026"; note: how a guess was worked out. */
 export interface FactSource { what: string; kind: "fact" | "guess" | "unknown"; source: string; url: string; date: string; note?: string }
 
-/** Days until a source counts as old. shortcut: both are guesses; change them once it is known how often each list changes. */
-export const LIMIT = { hours: 180, sections: 14 };
+/** Days until a source counts as old. shortcut: all are guesses; change them once it is known how often each list changes. */
+export const LIMIT = { hours: 180, sections: 14, dining: 30 };
 
 /** Whether what was true on `date` ("2026-12-10", or a month, "April 2026") is more than `limit` days old; false for a date not understood. */
 export const isOld = (date: string, limit: number, now = new Date()) =>

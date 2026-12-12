@@ -8,10 +8,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { addCredits, openAt, routeClock, type RoomRef, type Spot } from "../../ui/store";
+import { addCredits, openAt, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
 import { openParts } from "./dining";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
+import { isOld, LIMIT, readOn } from "./sources";
 
 interface File { credits: Credit[]; rooms: Record<string, Facts> }
 
@@ -23,7 +24,7 @@ export const loadRoomFacts = () =>
 void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
 
 /** The room's facts, at once when the file is already here. */
-function useFacts(room: RoomRef | null): Facts | undefined {
+export function useFacts(room: RoomRef | null): Facts | undefined {
   const [file, setFile] = useState(loaded);
   useEffect(() => void loadRoomFacts().then(setFile), []);
   return room ? file?.rooms[`${room.b} ${room.room.toUpperCase()}`] : undefined;
@@ -47,12 +48,15 @@ function Fact({ icon: Icon, color, bold, rest }: { icon: LucideIcon; color?: str
 
 /** All there is to know before picking a button: open or closed, what the room is, how many it fits. */
 export function PlaceFacts({ place }: { place: Spot }) {
-  const now = routeClock(), open = openParts(openAt(place, now), now), f = useFacts("kind" in place ? null : place);
+  const now = routeClock(), at = openAt(place, now), open = openParts(at, now), f = useFacts("kind" in place ? null : place);
   const type = f && typeLabel(f), seats = f && capacity(f);
+  /** The day an outlet's own hours were read, once that is long ago. */
+  const read = ui.get().dining?.fetched, old = !at.building && read && isOld(read, LIMIT.dining) ? readOn(read) : null;
   if (!open && !type && !seats) return null;
   return (
     <VStack gap={2}>
       {open && <Fact icon={open.open ? DoorOpen : DoorClosed} color={`var(--color-icon-${open.open ? "success" : "error"})`} bold={open.state} rest={open.when && (open.open ? open.when : `· ${open.when}`)} />}
+      {open && old && <Text type="supporting">{`Hours ${old}. They may have changed`}</Text>}
       {(type || seats) && (
         <HStack gap={4} wrap="wrap">
           {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
