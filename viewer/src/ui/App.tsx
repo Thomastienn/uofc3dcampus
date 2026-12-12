@@ -105,7 +105,7 @@ export function App() {
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : s.place ? <PlacePanel place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
-    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} onPark={s.parking ? () => setParkTo(s.building) : undefined} />
+    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */

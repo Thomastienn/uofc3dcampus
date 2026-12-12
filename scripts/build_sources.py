@@ -109,6 +109,8 @@ def other():
             ["Bookable rooms and equipment"], "scripts/fetch_bookable.py", fetched=booked and booked[1]),
         row("University of Calgary Libraries booking system (Springshare LibCal)", "https://workrooms.ucalgary.ca",
             ["Free times of bookable rooms"], "viewer/src/booking/libcal.ts", fetched="live"),
+        row("University of Calgary Libraries occupancy page", "https://library.ucalgary.ca/occupancy/tfdl",
+            ["How full TFDL's floors and study areas are"], "viewer/src/occupancy/read.ts", fetched="live"),
         row("University of Calgary Dining (Aramark MyDiningHub)", "https://ucalgary.mydininghub.ca/en/locations",
             ["Food outlet hours"], "scripts/fetch_dining.py", "Site terms: individual use only, not to be republished",
             note=LOCAL.format("data/dining.json")),

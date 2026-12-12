@@ -925,6 +925,16 @@
    "fetched": "live"
   },
   {
+   "name": "University of Calgary Libraries occupancy page",
+   "url": "https://library.ucalgary.ca/occupancy/tfdl",
+   "gives": [
+    "How full TFDL's floors and study areas are"
+   ],
+   "script": "viewer/src/occupancy/read.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
    "name": "University of Calgary Dining (Aramark MyDiningHub)",
    "url": "https://ucalgary.mydininghub.ca/en/locations",
    "gives": [
