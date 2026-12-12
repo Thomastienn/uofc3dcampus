@@ -18,6 +18,9 @@ ARCGIS = "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e
 CSM = "https://cumming.ucalgary.ca"
 DTC = f"{UC}/downtown-campus"
 
+PAGES_READ = "2026-12-02"
+READ_LATER = {k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")}  # pages added after the first reading
+LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
     "map": ("Campus map points", "University of Calgary Interactive Map (ArcGIS)", ARCGIS),

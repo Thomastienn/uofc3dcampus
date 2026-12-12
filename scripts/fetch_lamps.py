@@ -16,6 +16,7 @@ import math
 import sys
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 from fetch_osm import on_main
@@ -105,6 +106,7 @@ def main():
             m["dir"] = toward_road(m["at"], roads)
     doc = {"source": "City of Calgary Streetlight Poles (vt3t-jpfj), Open Government Licence - City of Calgary; "
                      "data/lamp_survey.json (Esri World Imagery, viewed only)",
+           "fetched": date.today().isoformat(),
            "note": "[lat, lon]; kind = models/_props/<kind>.glb; dir = bearing the arm faces, null to face the nearest way",
            "lamps": poles + marked}
     (DATA / "lamps.json").write_text(json.dumps(doc, separators=(",", ":")))

@@ -25,6 +25,7 @@ import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
+import { PlaceSources } from "../campus/facts/PlaceSources";
 import { BookSection } from "../booking/BookSection";
 import { BookHits, useBookHits } from "../booking/BookHits";
 import { DevPanel } from "../dev/DevPanel";
@@ -248,6 +249,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}
+      <PlaceSources place={place} />
     </VStack>
   );
 }

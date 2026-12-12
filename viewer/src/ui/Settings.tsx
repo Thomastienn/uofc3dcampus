@@ -19,6 +19,7 @@ import type { Credit } from "../map/places/amenities";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { Header, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
+import { OSM, PLANS } from "../campus/facts/placeSources";
 import { CAMPUSES } from "../campus/sites";
 import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
 import { BARE } from "../quality";
@@ -42,8 +43,8 @@ const DRONE_HINT = "W A S D to fly, Space or E up, Q or C down, hold Shift to sl
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 /** Sources whose content the map shows; amenity and place credits come with amenities.json and places.json. */
 const MAP_CREDITS: Credit[] = [
-  { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" },
-  { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" },
+  PLANS,
+  OSM,
   { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },

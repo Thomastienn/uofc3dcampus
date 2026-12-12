@@ -32,6 +32,8 @@ export interface RoomRef {
   room: string;
   /** Shown before building and floor, e.g. "All-gender washroom". */
   note?: string;
+  /** A washroom's credit, the `what` of one of UIState.credits; none when no source names the washroom. */
+  credit?: string;
   /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx). */
   eid?: number;
 }
@@ -50,6 +52,8 @@ export interface PoiRef {
   within?: string;
   /** data/places.json id, for a place from it (its food outlet hours, campus/facts/dining.ts PLACES). */
   placeId?: string;
+  /** Where it was read from: the `what` of one of UIState.credits. */
+  credit?: string;
 }
 
 /** What search finds and what the pin, Directions and routes take. */

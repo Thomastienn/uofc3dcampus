@@ -1,0 +1,75 @@
+// The sources behind a place's or room's card, for Sources.tsx: what each was read for, when, and whether it states a fact,
+// we guessed from it, or it does not say. Only what the card shows gets a row. A listed car park has its own (map/places/parking.ts
+// lotSources). Pure.
+import { itemsIn, roomAt, type Bookable } from "../../booking/bookable.ts";
+import type { Credit } from "../../map/places/amenities.ts";
+import type { PoiRef, RoomRef, Spot } from "../../ui/store.ts";
+import type { Dining } from "./dining.ts";
+import type { Facts } from "./facts.ts";
+import { capacity, typeLabel, type RoomFacts } from "./roomFacts.ts";
+import { readOn, type FactSource } from "./sources.ts";
+
+/** Sources no data file credits. */
+export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
+export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" };
+
+/** What the rows are made from. open: the hours the card shows (store.ts openAt). */
+export interface Known {
+  credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;
+  open: { state: string; building?: boolean };
+}
+
+/** A credit as a row. */
+export const row = (c: Credit, what = c.what, kind: FactSource["kind"] = "fact", note?: string): FactSource =>
+  ({ what, kind, source: c.source, url: c.url, date: c.read ? readOn(c.read) : "read date not recorded", note });
+
+/** The building hours list, with the month it was made; undefined without it. */
+export function hoursRow(facts: Facts | null): FactSource | undefined {
+  const c = facts?.credits.find((x) => x.what === "Building hours"), listed = facts?.hoursUpdated?.replace("Updated ", "");
+  return c && { ...row(c, "Hours"), date: `${listed ? `list updated ${listed}` : "list not dated"}, ${readOn(facts!.hoursFetched)}` };
+}
+
+/** "room type", "capacity" as "Room type, capacity"; the false ones left out. */
+const list = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join(", ").replace(/^./, (c) => c.toUpperCase());
+
+/** A row, or nothing: the condition before it did not hold. */
+type Maybe = FactSource | false | "" | null | undefined;
+
+function poiRows(p: PoiRef, credit: Credit | undefined): Maybe[] {
+  if (p.kind === "stop" || p.kind === "station" || p.kind === "lot") return [row(OSM, p.kind === "stop" ? "Name, routes and position" : "Name and position")];
+  // a place or a building's microwaves: the parts of where it is that its source leaves out
+  const missing = (p.placeId || p.kind === "microwave") && list(!p.floorId && "floor", p.within && "exact spot");
+  return [
+    credit && row(credit),
+    credit && missing && row(credit, missing, "unknown", "This source does not say."),
+    credit && p.sub.includes("floor not confirmed") && row(credit, "Floor", "guess", "The source gives a point and no floor, so this is the building’s ground floor."),
+  ];
+}
+
+function roomRows(r: RoomRef, credit: Credit | undefined, k: Known): Maybe[] {
+  const of = (what: string) => k.credits.find((c) => c.what === what);
+  const f = k.room, c = f?.classroom, astra = of("Room types and capacities"), tool = of("Classroom facts"), guide = of("All-gender washrooms");
+  // as typeLabel and capacity (roomFacts.ts) pick: the tool's type before Astra's, Astra's capacity before the tool's
+  const fromAstra = f && list(!c?.roomType && typeLabel(f) && "room type", !!f.cap && "capacity");
+  const fromTool = c && list(c.roomType && "room type", !f!.cap && !!capacity(f!) && "capacity", "details");
+  const bookable = k.bookable && roomAt(k.bookable, r.f, r.room), library = { source: "University of Calgary Library bookings", url: k.bookable?.source ?? "" };
+  return [
+    row(PLANS, "Room number and position"),
+    // OSM has no room numbers (scripts/fetch_amenities.py OSM_GENDERED)
+    credit && (credit.what.endsWith("OpenStreetMap") ? row(credit, undefined, "guess", "This map has no room numbers, so this is the washroom nearest its point.") : row(credit)),
+    r.note?.includes("gender not listed") && guide && row(guide, "Who the washroom is for", "unknown", "Neither this guide nor the other washroom sources name this room."),
+    fromAstra && astra && row(astra, fromAstra),
+    fromTool && tool && { ...row(tool, fromTool), url: c.url ?? tool.url },
+    bookable && { what: "Free times", kind: "fact", date: "read live", ...library },
+    bookable && itemsIn(k.bookable!, bookable).some((i) => i.guess)
+      && { what: "Which bookable spaces are in this room", kind: "guess", date: "read live", ...library, note: "Our floor plan does not show these spaces, so they were placed by hand." },
+  ];
+}
+
+/** Each source behind a spot's card. */
+export function placeSources(s: Spot, k: Known): FactSource[] {
+  const credit = k.credits.find((c) => c.what === s.credit);
+  const hours = k.open.state !== "unknown" && (k.open.building ? hoursRow(k.facts) : k.dining
+    && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
+  return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k))].filter((x): x is FactSource => !!x);
+}

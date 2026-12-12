@@ -77,6 +77,7 @@ def build(facilities, hours, ids):
         "fetched": facilities["fetched"],
         "credits": [c for c in facilities["credits"] if "Facilities" in c["source"]] + [{**HOURS_CREDIT, "url": hours["source"]}],
         "hoursUpdated": updated and updated.group(0),
+        "hoursFetched": hours["fetched"],
         "buildings": dict(sorted(buildings.items())),
     }, unmapped
 
