@@ -1,12 +1,16 @@
 # Explore 3D
 
-On the main campus map, choose **Explore 3D** to start at eye level on the Olympic Arch approach. To start inside, search for a building or room, select a floor and choose **Visit inside** or **Explore here**. **Map** takes you back to the camera and selection you left.
+Drag the orange person from **Explore 3D** onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, ENG, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms.
+
+Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
 
 ![Daytime campus map with search and quick actions](explore/map.jpg)
 
 ## Get around
 
 Drag to look around. Click or tap the ground to move, use the forward arrow to take a step or pick a building to enter. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
+
+The ghost button starts on. Walk through walls, doors and furniture with the keyboard or joystick. Crossing a mapped building outline loads its entrance floor. Turn the ghost off to return to the last landing with solid walls. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
 
 ![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
 
@@ -23,7 +27,7 @@ Drag to look around. Click or tap the ground to move, use the forward arrow to t
 
 Switch to third person outside for a seven-sculpture hunt. The orange dot marks the next sculpture. Get within six metres to collect a find. Any order counts. Distances are straight-line, so check the map for a path around buildings. Leaving Explore ends the hunt.
 
-The map starts at noon unless you saved a time preference or opened a link with a time. With scenery enabled, the sun button in Explore changes the time and season for this visit. Leaving restores the map's clock. Opening hours and directions still use the actual time.
+The map starts at summer noon unless you saved a preference or opened a dated or timed link. Choose **Auto** under Season for live conditions. Satellite ground is available in advanced graphics settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
 
 ## Building floors
 
@@ -37,9 +41,13 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Photo-based spaces
 
-The **Library**, **Atrium** and **Mac Hall** shortcuts in **Teleport** open separate, detailed models. Choose **Floor plan** to visit the corresponding building on the map's plans.
+Use the four shortcuts in **Teleport** or choose **Photo scene** on the corresponding building floor.
 
-These are interpretations of public photographs viewed on December 11, 2026. The geometry, finishes, lighting and furnishings are drawn in code. Dimensions, sight lines, signs, furniture placement and views through the windows are illustrative. Walk the main level in each scene. The galleries and stairs are scenery. For room numbers, accessibility and directions, return to the campus map and its floor plans.
+These are interpretations of public photographs viewed on December 11–12, 2026. The geometry, finishes, lighting and furnishings are drawn in code. Dimensions, sight lines, signs, furniture placement and views through the windows are illustrative. Walk the main level in each scene. The galleries and stairs are scenery. For room numbers, accessibility and directions, return to the campus map and its floor plans.
+
+### Taylor Institute for Teaching and Learning
+
+The university's [atrium photograph](https://taylorinstitute.ucalgary.ca/about) shows the slatted pods, glass screens and stair. The [reverse view](https://taylorinstitute.ucalgary.ca/technology-guidelines) shows the seating tiers, pendant lights, stools and teaching bays.
 
 ### Taylor Family Digital Library
 
@@ -60,6 +68,8 @@ The [Schulich photo collection](https://schulich.ucalgary.ca/about/office-dean/s
 [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald photography](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm) show the stairs, planting, seating, balconies and service counters.
 
 ## Development
+
+The room lighting files in `data/interiors/lighting/` are illustrative layouts inferred from plan polygons. Each key is a space ID. Its first value is the yaw in radians, followed by one [x, z, length] triple per fixture in metres. Regenerate with `node bake/ceiling.ts` in `viewer/` after updating plans or placement. Each floor loads separately, with ambient light available if the file is missing.
 
 Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. Vehicles, smaller props, trees, water and public art do not block movement.
 
