@@ -58,7 +58,7 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
   high: "Full detail, lighting and motion.",
-  medium: "Lighter models, fewer trees and cars, simpler lighting.",
+  medium: "Lighter models and simpler lighting.",
   low: "Saves battery with fewer trees and cars and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
   custom: "Use Advanced graphics to adjust individual settings.",
