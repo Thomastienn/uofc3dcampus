@@ -1,6 +1,7 @@
 {
  "formatVersion": 1,
  "checked": "2026-12-10",
+ "osmRead": "2026-12-11",
  "ratesYear": "2026/2027",
  "sources": {
   "find": "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking",

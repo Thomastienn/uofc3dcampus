@@ -26,9 +26,9 @@ export interface Photo { year: string; day: string | null; when: "term" | "summe
 export type DayKind = "term" | "exams" | "summer" | "off";
 /** A term and its undergraduate classes, first and last day ("2026-09-01"). */
 export interface Term { name: string; start: string; end: string; classes: [string, string] }
-/** checked: the day the pages were read; publicAfter: the hour "later" lots open to everyone on a weekday. */
+/** checked: the day the pages were read; osmRead: the day OSM was; publicAfter: the hour "later" lots open to everyone on a weekday. */
 export interface Parking {
-  formatVersion: 1; checked: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
+  formatVersion: 1; checked: string; osmRead: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
   publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[]; terms?: Term[];
 }
 

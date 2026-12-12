@@ -82,7 +82,7 @@ function sourcesOf(lot: Lot, p: Parking): FactSource[] {
   return [
     ...(pages ? [{ what: "Who may park, and rates", kind: "fact" as const, source: pages.source, url: p.sources.rates, date: readOn(p.checked) }] : []),
     ...(s && osm ? [{
-      what: "Number of spaces", kind: s.basis === "estimate" ? "guess" as const : "fact" as const, source: osm.source, url: osm.url, date: "read date not recorded",
+      what: "Number of spaces", kind: s.basis === "estimate" ? "guess" as const : "fact" as const, source: osm.source, url: osm.url, date: readOn(p.osmRead),
       note: s.basis === "estimate" ? "Estimated from the lot’s paved area, and never below the cars seen on the photo." : undefined,
     }] : []),
     ...(s && lot.seen && photo ? [{

@@ -28,7 +28,7 @@ function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, liste
   const credit = (hours: boolean) => facts.credits.find((c) => (c.what === "Building hours") === hours);
   const hours = f.hours && credit(true), page = f.url && credit(false);
   return [
-    ...(hours ? [{ what: "Hours", kind: "fact" as const, source: hours.source, url: hours.url, date: listed ? `list updated ${listed}` : "list not dated" }] : []),
+    ...(hours ? [{ what: "Hours", kind: "fact" as const, source: hours.source, url: hours.url, date: `${listed ? `list updated ${listed}` : "list not dated"}, ${readOn(facts.hoursFetched)}` }] : []),
     ...(page ? [{ what: "Address, what’s inside and history", kind: "fact" as const, source: page.source, url: f.url!, date: readOn(facts.fetched) }] : []),
   ];
 }
