@@ -1,5 +1,5 @@
 // The picked building's panel, in the order a person at the door needs it: today's hours (status first), where it is,
-// what is inside, then the building's history folded under "About this building". Sources are credited in Settings.
+// what is inside, then the building's history folded under "About this building", and where it all comes from under Sources.
 // On phones the sheet opens at its full height (BottomSheet has no way to open folded), so the panel starts short
 // there, hours only, and the rest waits behind one button: the map and the floor switcher stay in view. Dragged down,
 // the sheet folds to the header and the first line ([data-peek], ui/App.tsx).
@@ -17,9 +17,21 @@ import { ChevronDown, Clock, MapPin, SquareParking } from "lucide-react";
 import { useState } from "react";
 import { Header, size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
+import type { BuildingFacts } from "./facts";
 import { campusClock, todayLines } from "./hours";
+import { Sources } from "./Sources";
+import { isOld, LIMIT, readOn, type FactSource } from "./sources";
 
 const PEEK = { "data-peek": true };
+/** The sources behind f, each only when f has something from it. */
+function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, listed: string | undefined): FactSource[] {
+  const credit = (hours: boolean) => facts.credits.find((c) => (c.what === "Building hours") === hours);
+  const hours = f.hours && credit(true), page = f.url && credit(false);
+  return [
+    ...(hours ? [{ what: "Hours", kind: "fact" as const, source: hours.source, url: hours.url, date: listed ? `list updated ${listed}` : "list not dated" }] : []),
+    ...(page ? [{ what: "Address, what’s inside and history", kind: "fact" as const, source: page.source, url: f.url!, date: readOn(facts.fetched) }] : []),
+  ];
+}
 const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}</Text>);
 
 /** narrow: the phone sheet. Key it by building, so each one starts short again. */
@@ -29,6 +41,8 @@ export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIS
   const all = !narrow || more;
   const { day, min } = campusClock();
   const hours = f?.hours ? todayLines(f.hours, day, min) : [];
+  /** The month of the hours list, "April 2026". */
+  const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
   return (
     <VStack gap={3}>
@@ -47,7 +61,7 @@ export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIS
                     : <Text weight="semibold">{h.text}</Text>}
                 </Text>
               ))}
-              {all && <Text type="supporting">Holidays may differ</Text>}
+              {all && <Text type="supporting">{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed}. Holidays may differ` : "Holidays may differ"}</Text>}
             </VStack>
           </StackItem>
         </HStack>
@@ -90,6 +104,7 @@ export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIS
           </Collapsible>
         </>
       )}
+      {all && facts && f && <Sources list={sourcesOf(facts, f, listed)} />}
       <Text type="supporting">Pick a floor on the right, or tap a room number.</Text>
     </VStack>
   );

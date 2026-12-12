@@ -96,7 +96,7 @@ export function LotSeen({ lot, terms }: { lot: Lot; terms: Term[] }) {
           <Text weight="semibold">{`${f.say} at midday`}</Text>
           <Full label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, 2026"} share={f.share} />
           {seen && <Drawing lot={lot} seen={seen} />}
-          <Text type="supporting">{likely != null ? `A guess from ${Object.keys(lot.photos ?? {}).length} years of aerial photos. Not live. Drawing: September 2026.` : "Aerial photo, September 2026. Not live."}</Text>
+          <Text type="supporting">{likely != null ? "A guess, not live. Drawing: September 2026." : "Aerial photo, September 2026. Not live."}</Text>
         </VStack>
       </StackItem>
     </HStack>

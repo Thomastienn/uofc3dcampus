@@ -17,8 +17,8 @@ export interface Section { subject: string; number: string; section: string; com
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search. */
 export interface Term { id: string; name: string; to: string; fetched: string }
 /** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
- *  names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it. */
-export interface CourseIndex { credits: Credit[]; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string> }
+ *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it. */
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string> }
 /** data/subjects/<SUBJECT>.json: courses by number, and their sections by number, then term id. */
 export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined> }
 

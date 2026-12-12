@@ -14,7 +14,7 @@ test("a description splits into its text and its labelled requirements", () => {
 });
 
 const ix: CourseIndex = {
-  credits: [], terms: [], load: {},
+  credits: [], fetched: "2026-12-10", terms: [], load: {},
   names: { CPSC: "Computer Science", PHIL: "Philosophy", NURS: "Nursing", NRSG: "Nursing", HTST: "History", ART: "Art" },
   subjects: { CPSC: [["319", ""], ["331", ""], ["449", ""]], PHIL: [["279", ""]], NURS: [["201", ""]], NRSG: [["501", ""]], HTST: [], ART: [] },
 };
