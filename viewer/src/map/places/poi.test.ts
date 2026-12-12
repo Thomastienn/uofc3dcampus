@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BuildingModel } from "../../../../schema/model";
-import { searchable } from "./poi.ts";
+import { microwaveRef } from "./amenities.ts";
+import { placeRef, type Place } from "./places.ts";
+import { exactSpot, searchable } from "./poi.ts";
 
 const stop = (name: string, ref: string | null, routes: string | null, x = 0) => ({ x, z: 0, turn: 0, name, ref, routes, shelter: false, bench: false });
 const model = (code: string, name?: string): BuildingModel =>
@@ -25,6 +27,19 @@ test("searchable: stops, stations, lots, art and sports near campus, each once",
   ]);
   assert.equal(all[0].sub, "Bus stop 5408 · Routes 9, 20");
   assert.equal(all[1].sub, "Bus stop · Routes 9");
+});
+
+test("I'm here: rooms and exact points, with or without a floor; not areas, nor places known only by their building", () => {
+  const place = (precision: Place["precision"], floorId: string | null) =>
+    placeRef({ id: "p", name: "P", kind: "food", b: "MSC", floorId, room: null, x: 1, z: 2, precision });
+  assert.ok(exactSpot({ b: "MS", bName: "Math Sciences", f: "MS/F02", level: "02", room: "211" }));
+  assert.ok(exactSpot(place("point", "MSC/F02")));
+  assert.ok(exactSpot(place("point", null)));
+  assert.ok(!exactSpot(place("building", "MSC/F02")));
+  assert.ok(!exactSpot(place("building", null)));
+  assert.ok(!exactSpot({ kind: "here", name: "Your location", sub: "GPS", x: 1, z: 2 }));
+  assert.ok(!exactSpot(microwaveRef({ id: "MSC", name: "MacEwan" }, [0, 0], "")));
+  assert.deepEqual([...new Set(all.filter(exactSpot).map((p) => p.kind))], ["stop", "art"]);
 });
 
 test("residence models are places; with none there are none", () => {

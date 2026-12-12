@@ -497,7 +497,7 @@ bind({
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
   locate: () => (gps.locate(), track.start()),
-  imHere: (place) => (gps.locate(), void track.here(place)), // locate() in the tap: the compass and location prompts
+  imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
   record: track.record,
   nextBus,
   nextAnimal,

@@ -5,7 +5,7 @@ import { latLonToWorld } from "../../campus/model";
 import { download, recorder } from "../../dev/record";
 import { navGraph } from "../../route/route";
 import { ui, type Spot as Place } from "../../ui/store";
-import { floorText, floorTracker, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
+import { floorText, floorTracker, outgrown, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
 import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps";
 import { watchHeading } from "./heading";
 import { motionDetector, watchMotion } from "./motion";
@@ -25,6 +25,7 @@ const PRELOAD_M = 150; // fetch a building's graph once a fix is this close, wel
 const STEPS_MS = 120_000; // steps kept: a walk in is noticed some fixes after the door, and replayed from the last outdoor fix
 const STAIR_M = 8; // a stair bout moves the reckoned spot to a stair this close to it (plus its own error)
 const HERE_M = 30; // "I'm here" starts at the graph node this close to the place
+const PIN_M = 2; // how far from the place an "I'm here" with no floor may be
 const FAR_FIXES = 3, FAR_MS = 10_000; // this many fixes over this long, each too far from the reckoned spot: the spot is wrong
 
 /** Footprint in world metres: the OSM outline, else the layout box (the Craigie Hall wings have no OSM way of their own). */
@@ -50,6 +51,10 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   let started = false;
   /** Dead reckoning in a building (reckon.ts), from the door walked in by or an "I'm here"; null: the dot is the raw fix. */
   let reck: { building: string; r: ReturnType<typeof reckoner> } | null = null;
+  /** "I'm here" at a place with no floor: the dot stays there, each step making it less sure, until fixes know better
+   *  (outgrown, bound). Fixes do not reach the tracker meanwhile: a poor one by a wall would put the user inside.
+   *  shortcut: with GPS blocked nothing ends it, end it at some radius if people walk on with a stale dot. */
+  let pin: { x: number; z: number; accuracy: number } | null = null;
   let entry = tracker.entry;
   /** Recent steps, [performance.now() ms, gyro yaw], and the latest compass heading. */
   let steps: [number, number | null][] = [];
@@ -59,9 +64,9 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
 
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
   const devText = () => {
-    const s = state, at = reck?.r.spot();
+    const s = state, at = pin ?? reck?.r.spot();
     return `${s.kind}${s.kind === "indoor" ? ` ${s.floor ?? "?"} ${s.confidence} [${s.candidates.join(" ")}]` : ""} · motion ${motion} · ${
-      at ? `reckoned ${at.x.toFixed(1)}, ${at.z.toFixed(1)} ±${at.accuracy.toFixed(1)} m` : "not reckoned"}`;
+      at ? `${pin ? "pinned" : "reckoned"} ${at.x.toFixed(1)}, ${at.z.toFixed(1)} ±${at.accuracy.toFixed(1)} m` : "not reckoned"}`;
   };
 
   /** A building's footprint, floors and graph into the tracker and the reckoner, once. */
@@ -78,23 +83,26 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     return p;
   }
 
-  /** Main-campus buildings near the fix. */
+  /** Main-campus buildings near a point. */
+  const around = (p: { x: number; z: number }) => [...campus.buildings()].filter((b) => {
+    const [x, z] = b.entry.center;
+    return box && inBox(box, x, z) && Math.hypot(p.x - x, p.z - z) - Math.max(...b.entry.size) / 2 <= PRELOAD_M;
+  });
+
   function preload(p: Position) {
-    if (!box) return;
-    for (const b of campus.buildings()) {
-      const [x, z] = b.entry.center;
-      if (asked.has(b.id) || !inBox(box, x, z) || Math.hypot(p.x - x, p.z - z) - Math.max(...b.entry.size) / 2 > PRELOAD_M) continue;
+    for (const b of around(p)) {
+      if (asked.has(b.id)) continue;
       // the fix that asked for it was placed before it loaded; a ?dev fake fix never comes again to correct that
       load(b).then(() => {
         const last = position();
-        if (last) apply(tracker.fix(last));
+        if (last && !pin) apply(tracker.fix(last));
       });
     }
   }
 
-  /** The reckoned spot onto the map, or (null) reckoning over: the dot goes back to the raw fix. */
-  function spot(s: Spot | null) {
-    if (!s) reck = null;
+  /** The reckoned or pinned spot onto the map, or (null) that is over: the dot goes back to the raw fix. */
+  function spot(s: Omit<Spot, "floorId"> | null) {
+    if (!s) reck = pin = null;
     far = 0;
     reckoned(s);
     if (s) rec.add("reckon", performance.now(), s);
@@ -136,7 +144,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
 
   /** An indoor fix cannot place the user, but it bounds them: outside twice its radius (about 95%) plus the spot's own. */
   function bound(p: Position) {
-    const s = reck?.r.spot();
+    const s = pin ?? reck?.r.spot();
     if (!s || Math.hypot(p.x - s.x, p.z - s.z) <= 2 * p.accuracy + s.accuracy) return void (far = 0);
     if (!far++) farSince = p.timestamp;
     if (far >= FAR_FIXES && p.timestamp - farSince >= FAR_MS) spot(null);
@@ -168,6 +176,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
         while (steps[0][0] < t - STEPS_MS) steps.shift();
         rec.add("step", t, { yaw });
         if (reck) spot(reck.r.step(yaw, compass));
+        else if (pin) (pin.accuracy += STEP_M), spot(pin);
       },
     });
     // denied: the entry floor still works, it just never changes
@@ -179,10 +188,22 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     onPosition((p) => {
       preload(p);
       rec.add("fix", performance.now(), p);
-      apply(tracker.fix(p));
+      if (pin && outgrown(pin, p)) spot(null);
+      if (!pin) apply(tracker.fix(p));
       bound(p);
       if (rec.count !== null) gps({ rec: rec.count });
     });
+  }
+
+  /** "I'm here" at a place with no floor known, outdoors or in. */
+  async function stand({ x, z }: { x: number; z: number }) {
+    start();
+    rec.add("mark", performance.now(), { building: null, floorId: null, x, z, spot: pin ?? reck?.r.spot() ?? null, fix: position() });
+    spot(null);
+    const mine = (pin = { x, z, accuracy: PIN_M });
+    spot(mine);
+    await Promise.all(around(mine).map(load)); // their footprints say whether it is inside one
+    if (pin === mine) apply(tracker.stand({ x, z, accuracy: PIN_M, timestamp: Date.now(), floorLevel: null }));
   }
 
   return {
@@ -192,16 +213,18 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       box = b;
     },
     start,
-    /** "I'm here" on a room or indoor place (from the tap, for the motion permission): that floor for sure, and reckoning
-     *  from the graph node nearest it. In a recording it is the ground truth: what the spot and the fix said is kept with it. */
+    /** "I'm here" on a room or a place (from the tap, for the motion permission): that floor for sure, and reckoning from
+     *  the graph node nearest it; with no floor known, only the position (stand). In a recording it is the ground truth:
+     *  what the spot and the fix said is kept with it. */
     async here(place: Place) {
+      if ("kind" in place && !place.floorId) return stand(place);
       const room = "kind" in place ? null : campus.resolve(place);
       const at = room ? { b: room[0], floorId: room[1].id, x: room[2][1], z: room[2][2] }
         : "kind" in place && place.floorId ? { b: campus.buildingOf(place.floorId), floorId: place.floorId, x: place.x, z: place.z } : null;
       if (!at?.b) return;
       const { b, floorId, x, z } = at;
       start();
-      rec.add("mark", performance.now(), { building: b.id, floorId, x, z, spot: reck?.r.spot() ?? null, fix: position() });
+      rec.add("mark", performance.now(), { building: b.id, floorId, x, z, spot: pin ?? reck?.r.spot() ?? null, fix: position() });
       spot(null);
       await load(b);
       apply(tracker.place(b.id, floorId));
