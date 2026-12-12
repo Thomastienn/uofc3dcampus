@@ -32,7 +32,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       <HStack gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
       {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
-      <Card elevation="med" padding={0.5}>
+      <Card elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
         <HStack gap={0.5}>
           <MapModePicker mode={s.mapMode} />
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}

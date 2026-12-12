@@ -13,10 +13,11 @@ import { campusClock } from "../../campus/facts/hours";
 import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
-interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
+export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
 
 let loading: Promise<Seen | null> | undefined;
-const loadSeen = () => (loading ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
+/** The file, fetched once; null without it. */
+export const loadSeen = () => (loading ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
 /** Metres of ground shown around the outline. */
 const PAD = 3;
 

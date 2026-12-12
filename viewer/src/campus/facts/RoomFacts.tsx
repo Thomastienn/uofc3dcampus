@@ -16,15 +16,16 @@ import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./r
 interface File { credits: Credit[]; rooms: Record<string, Facts> }
 
 let loading: Promise<File | null> | undefined, loaded: File | null = null;
-const load = () =>
+/** data/room_facts.json, fetched once; null without it. */
+export const loadRoomFacts = () =>
   (loading ??= fetch("/room_facts.json").then((r) => r.json() as Promise<File>)
     .then((f) => (addCredits(f.credits), (loaded = f))).catch(() => null));
-void load(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
+void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
 
 /** The room's facts, at once when the file is already here. */
 function useFacts(room: RoomRef | null): Facts | undefined {
   const [file, setFile] = useState(loaded);
-  useEffect(() => void load().then(setFile), []);
+  useEffect(() => void loadRoomFacts().then(setFile), []);
   return room ? file?.rooms[`${room.b} ${room.room.toUpperCase()}`] : undefined;
 }
 

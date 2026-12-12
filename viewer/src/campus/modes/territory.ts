@@ -1,5 +1,6 @@
 // The ground around each building as a grid: every cell belongs to the building it is nearest to, as far as REACH, like the
-// territories of a strategy game's map. Pure (no DOM, no three): zones.ts fills it from the models and colours it.
+// territories of a strategy game's map. Pure (no DOM): zones.ts fills it from the models, or from the car parks' outlines, and colours it.
+import { inside } from "../../geometry.ts";
 
 /** The grid: [xMin, zMin, width, height] in world metres (the main campus and the Foothills), CELL metres a cell. */
 export const RECT: [number, number, number, number] = [-1080, -900, 1800, 2400];
@@ -22,6 +23,14 @@ export function fill({ w, h, cells }: Grid, id: number, ax: number, ay: number, 
       if (s * ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) >= 0 && s * ((cx - bx) * (py - by) - (cy - by) * (px - bx)) >= 0 &&
         s * ((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) >= 0) cells[y * w + x] = id;
     }
+}
+
+/** Mark each cell whose centre lies inside the outline `ring` (grid units) as `id`'s. */
+export function fillRing({ w, h, cells }: Grid, id: number, ring: [number, number][]) {
+  const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+  const x1 = Math.min(w - 1, Math.max(...xs)), y1 = Math.min(h - 1, Math.max(...ys));
+  for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= y1; y++)
+    for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= x1; x++) if (inside([x + 0.5, y + 0.5], ring)) cells[y * w + x] = id;
 }
 
 /** Give every free cell within `reach` cells to its nearest building (two-pass chamfer distance, 3 a side and 4 a corner). */

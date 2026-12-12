@@ -304,6 +304,11 @@ html.shot .devlog {
   max-height: 50dvh;
   display: flex;
 }
+/* map mode tiles: icons line up down each column */
+.ui-modes button {
+  justify-content: flex-start;
+}
+
 /* locate me: bottom right; on phones App sets bottom above the sheet */
 .ui-locate {
   position: absolute;

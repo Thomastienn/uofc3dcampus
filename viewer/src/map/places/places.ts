@@ -24,6 +24,9 @@ export interface Place {
  *  those are found by search and Nearest. */
 export const tagged = (p: Place) => p.kind !== "study" || !!p.picked;
 export interface Places { formatVersion: 1; credits: Credit[]; places: Place[] }
+let loading: Promise<Places> | undefined;
+/** data/places.json, fetched once; rejects without it. */
+export const loadPlaces = () => (loading ??= fetch("/places.json").then((r) => r.json() as Promise<Places>));
 
 /** A place as a map place. The subtitle names a campus other than the main one, and says when the floor or the exact
  *  spot is not known; a study spot's has its type (unless that is its name) and seats, as the source gives them. */

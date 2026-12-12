@@ -43,7 +43,7 @@ import type { TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import type { Amenities } from "./map/places/amenities";
-import { isPlace, placeRef, tagged, type Places } from "./map/places/places";
+import { isPlace, loadPlaces, placeRef, tagged } from "./map/places/places";
 import { minimap } from "./route/minimap";
 import { playback } from "./route/playback";
 import { routeViews } from "./camera/walkView";
@@ -409,7 +409,7 @@ async function main() {
   // optional: without it washrooms list with no gender, and water and microwaves are not found
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
-  fetch("/places.json").then((r) => r.json()).then((p: Places) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
+  loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
   loadFacts(search.setInside, addCredits), loadDining(addCredits);
 
   let done = 0;
