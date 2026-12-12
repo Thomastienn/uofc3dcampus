@@ -56,10 +56,12 @@ export function grass(st: Stage) {
         vec2 w = lifeN(p / 79.0).rg - 0.5;
         float big = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0 + 0.6 * w).r; // lush vs dry, ~20-40 m
         float mid = lifeN(p / 7.3 + w).g; // clumps, a few m
-        // linear colours: lush #8fbb6a, dry #bfc283, winter straw #c2b98a
-        c = mix(vec3(0.27, 0.5, 0.14), vec3(0.52, 0.54, 0.23), smoothstep(0.38, 0.72, big));
+        // A consistent sage fill makes paths legible from above. Keep subtle variation at eye level.
+        float detail = 1.0 - smoothstep(12.0, 85.0, distance(cameraPosition, vLifeW));
+        c = mix(vec3(0.43, 0.69, 0.44), vec3(0.25, 0.53, 0.23), detail * (0.85 - 0.3 * big));
         // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
-        c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid) * (0.93 + 0.14 * fine);
+        c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big));
+        c *= 1.0 + detail * (0.06 * mid + 0.04 * fine - 0.05);
         if (lifeFlowers > 0.0) {
           // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
           vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
