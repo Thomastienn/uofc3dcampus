@@ -127,9 +127,11 @@ test("readClock: daylight by default, preserving saved picks and time links", ()
   assert.deepEqual(readClock(() => '{"time":"auto","season":"fall"}'), { time: "auto", season: "fall" });
   assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}', "?time=08:00"), { time: "auto", season: "fall" });
   for (const raw of [null, "null", "{", '{"time":true}', '{"time":"constructor"}']) {
-    assert.deepEqual(readClock(() => raw), { time: "noon", season: "auto" });
+    assert.deepEqual(readClock(() => raw), { time: "noon", season: "summer" });
   }
-  assert.deepEqual(readClock(() => { throw new Error(); }), { time: "noon", season: "auto" });
+  assert.deepEqual(readClock(() => { throw new Error(); }), { time: "noon", season: "summer" });
+  assert.equal(readClock(() => '{"season":"auto"}').season, "auto");
+  assert.equal(readClock(() => '{"season":"summer"}', "?date=01-13").season, "auto");
   const evening = new Date(Date.UTC(2026, 11, 3, 2));
   assert.equal(daylight(sunAt(pinned(evening, readClock(() => null))).elevation), 1);
 });

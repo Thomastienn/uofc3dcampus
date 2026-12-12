@@ -42,8 +42,11 @@ export function readClock(read: () => string | null, search = ""): Clock {
   } catch {}
   const pick = <K extends string>(v: unknown, names: Record<K, string>, fallback: K) =>
     typeof v === "string" && Object.hasOwn(names, v) ? (v as K) : fallback;
-  const pinnedTime = /^\d{1,2}:\d{2}$/.test(new URLSearchParams(search).get("time") ?? "");
-  return { time: pinnedTime ? "auto" : pick(o.time, TIMES, "noon"), season: pick(o.season, SEASONS, "auto") };
+  const query = new URLSearchParams(search);
+  const pinnedTime = /^\d{1,2}:\d{2}$/.test(query.get("time") ?? "");
+  const pinnedDate = /^\d{1,2}-\d{1,2}$/.test(query.get("date") ?? "");
+  return { time: pinnedTime ? "auto" : pick(o.time, TIMES, "noon"),
+    season: pinnedDate ? "auto" : pick(o.season, SEASONS, "summer") };
 }
 
 /** Each season's signature day, [month, day] in year y: spring is Bermuda Shorts Day (the second Friday of April: beach
