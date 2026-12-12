@@ -154,11 +154,11 @@ svg.explore-stick {
     bottom: 9rem;
   }
 }
-@media (max-width: 406px) {
+@media (max-width: 465px) {
   .explore-tools {
     top: 4rem;
   }
-  .explore-lighting { top: 7.5rem; max-height: calc(100dvh - 9rem); }
+  .explore-lighting, .explore-teleport { top: 7.5rem; max-height: calc(100dvh - 9rem); }
   .explore-title, .explore-guide {
     top: 7.5rem;
   }

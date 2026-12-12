@@ -6,7 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowBigUp, Award, Check, ChevronUp, DoorOpen, Eye, Footprints, Layers, Map, MapPin, Maximize2, RotateCcw, Search, Sun, Trees, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Ghost } from "lucide-react";
+import { Camera, Ghost, Maximize, Minimize } from "lucide-react";
 import { TIMES, SEASONS, type Clock } from "../../life/clock";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
@@ -113,6 +113,7 @@ function Navigator({ game, panel, set }: { game: Explorer; panel: Panel; set(p: 
 
 export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; clock: Clock; scenery: boolean; narrow: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const [minimal, setMinimal] = useState(false);
   const mobile = touch || narrow;
   const { indoor, room, ahead } = game;
   const scene = indoor && hasScene(indoor.id) ? indoor.id : null;
@@ -131,6 +132,9 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
     addEventListener("pointerdown", dismiss);
     return () => { removeEventListener("keydown", escape, true); removeEventListener("pointerdown", dismiss); };
   }, [panel]);
+  if (minimal) return <Card className="explore-tools" padding={1} elevation="med">
+    <IconButton label="Show Explore controls" size={size} variant="ghost" icon={<Minimize size={18} />} onClick={() => setMinimal(false)} />
+  </Card>;
   return <>
     <HStack className="explore-nav" gap={2} vAlign="center">
       <Card elevation="med" padding={0}>
@@ -149,6 +153,8 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
           icon={<Sun size={18} />} onClick={() => open("lighting")} />}
         <IconButton label={view} tooltip={view} size={size} variant="ghost" icon={game.first ? <Footprints size={18} /> : <Eye size={18} />} onClick={game.toggle} />
         <IconButton label="Back to start" tooltip="Back to start" size={size} variant="ghost" icon={<RotateCcw size={18} />} onClick={game.home} />
+        <IconButton label="Hide Explore controls" tooltip="Hide controls" size={size} variant="ghost" icon={<Maximize size={18} />}
+          onClick={() => { close(); setMinimal(true); }} />
       </HStack>
     </Card>
     {(room || indoor) && (
