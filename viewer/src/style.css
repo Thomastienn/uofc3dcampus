@@ -53,10 +53,19 @@ canvas {
 .tag:hover {
   box-shadow: var(--shadow-high);
 }
-/* where a route changes floor (route/route.ts): a readout, not a button */
+/* where a route changes floor (route/route.ts) and how full a library area is (occupancy/labels.ts): a readout, not a button */
 .tag.route-climb,
-.tag.route-locked {
+.tag.route-locked,
+.tag.occupancy {
   pointer-events: none;
+}
+/* under the room number tag at the same spot, over other tags (CSS2DRenderer sets z-index by distance) and inverted, so it does not read as one more room number */
+.tag.occupancy {
+  translate: 0 1.75rem;
+  z-index: 9999 !important;
+  background: var(--color-background-inverted);
+  color: var(--color-background-card);
+  font-variant-numeric: tabular-nums;
 }
 /* a door on the route that needs a card */
 .tag.route-locked {

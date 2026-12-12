@@ -16,7 +16,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ChevronDown, Clock, MapPin, SquareParking } from "lucide-react";
 import { useState } from "react";
 import { Header, size } from "../../ui/Header";
-import { actions, type UIState } from "../../ui/store";
+import { OccupancySection } from "../../occupancy/OccupancySection";
+import { actions, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { campusClock, todayLines } from "./hours";
 import { hoursRow } from "./placeSources";
@@ -34,8 +35,8 @@ function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts): Fact
 }
 const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}</Text>);
 
-/** narrow: the phone sheet. Key it by building, so each one starts short again. */
-export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean; onPark?: () => void }) {
+/** narrow: the phone sheet. Key it by building, so each one starts short again. onFind: directions to a library area with space. */
+export function BuildingPanel({ b, facts, narrow, onPark, onFind }: { b: NonNullable<UIState["building"]>; facts: UIState["facts"]; narrow: boolean; onPark?: () => void; onFind: (to: RoomRef) => void }) {
   const f = facts?.buildings[b.id];
   const [more, setMore] = useState(false);
   const all = !narrow || more;
@@ -66,6 +67,7 @@ export function BuildingPanel({ b, facts, narrow, onPark }: { b: NonNullable<UIS
           </StackItem>
         </HStack>
       )}
+      {b.id === "TFDL" && <OccupancySection b={b} all={all} onFind={onFind} />}
       {all && f?.address && (
         <HStack gap={2} vAlign="start">
           <MapPin size={16} aria-hidden className="ui-fact-icon" />

@@ -1,9 +1,10 @@
-// Cloudflare Worker for /api/booking/* and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static
-// site is served as assets before it.
+// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts) and /api/events with its timer
+// (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
+import { fetchOccupancy } from "../occupancy/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -25,11 +26,13 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
-/** Grid answers by lid/gid/start/end, a minute old at most, kept in this Worker instance (the Cache API does nothing
- *  on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
+/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most, kept in this Worker instance (the Cache API
+ *  does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
 const memo = new Map<string, { at: number; body: Promise<string> }>();
+/** The browser keeps an answer a minute too, so a repeat look costs no Worker request. */
+const minute = (body: string) => new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
 
-function cachedGrid(key: string, make: () => Promise<string>, at = Date.now()) {
+function cached(key: string, make: () => Promise<string>, at = Date.now()) {
   for (const [k, v] of memo) if (at - v.at > FRESH) memo.delete(k);
   let hit = memo.get(key);
   if (!hit) {
@@ -51,9 +54,11 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       // known groups and the library's bookable week only (a day of slack each side), so the cache keys stay few
       if (!KNOWN.has(`${lid}/${gid}`) || !DATE.test(start) || !DATE.test(end) || !(days > 0 && days <= 8)
         || start < addDays(today, -1) || start > addDays(today, 7)) return json({ error: "bad query" }, 400);
-      const body = await cachedGrid(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher) }));
-      // the browser keeps it a minute too, so a repeat look costs no Worker request
-      return new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+      return minute(await cached(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher) })));
+    }
+    if (url.pathname === "/api/occupancy" && req.method === "GET") {
+      const body = await cached("occupancy", async () => JSON.stringify(await fetchOccupancy(fetcher))).catch(() => null);
+      return body ? minute(body) : json({ error: "The library's occupancy page did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
