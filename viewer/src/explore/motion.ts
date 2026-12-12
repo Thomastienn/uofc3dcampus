@@ -5,6 +5,12 @@ export interface World {
   boom(x: number, z: number, dx: number, dz: number): number;
 }
 
+/** Walk through solids without changing speed or clipping the follow camera to walls. */
+export const phase: World = {
+  move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }),
+  boom: () => 1,
+};
+
 export const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 const ease = (a: number, b: number, rate: number, dt: number) => b + (a - b) * Math.exp(-rate * dt);
 
