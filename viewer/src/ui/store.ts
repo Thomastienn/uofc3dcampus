@@ -3,6 +3,7 @@
 
 import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
+import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
@@ -19,7 +20,7 @@ import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "hours";
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -112,6 +113,8 @@ export interface UIState {
   topDown: boolean;
   /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
   headingUp: boolean;
+  /** What the map is coloured by (campus/modes/); "none": the normal map. */
+  mapMode: MapMode;
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
@@ -205,6 +208,7 @@ export interface Actions {
   setDrone(on: boolean): void;
   /** 2D (straight down) or 3D (tilted) map. */
   setTopDown(on: boolean): void;
+  setMapMode(m: MapMode): void;
   /** Compass: back to north up, or from north up turn the map with the phone. */
   compass(): void;
   /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
@@ -253,7 +257,8 @@ let state: UIState = {
   drone: false,
   topDown: false,
   headingUp: false,
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, hours: false },
+  mapMode: "none",
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },

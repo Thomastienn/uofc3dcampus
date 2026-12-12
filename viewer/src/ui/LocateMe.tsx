@@ -5,16 +5,17 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Locate, LocateFixed, Navigation2 } from "lucide-react";
+import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size } from "./Header";
 import { actions, type UIState } from "./store";
 
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
 
-/** Locate me at the bottom right (on phones above the sheet, `bottom` px up) beside the compass and the 2D / 3D switch, its message,
- *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
+/** Locate me at the bottom right (on phones above the sheet, `bottom` px up) beside the map mode picker, the compass and the 2D / 3D switch,
+ *  its message, the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
-  const g = s.gps;
+  const g = s.gps, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
   return (
     <VStack gap={2} hAlign="end" className="ui-locate" style={bottom === null ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
@@ -28,11 +29,12 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
-      <HStack gap={2} vAlign="center">
-      {/* the live weather, quietly beside the map controls so the column keeps its height */}
-      {s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+      <HStack gap={2} vAlign={legend ? "end" : "center"}>
+      {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
+      {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
       <Card elevation="med" padding={0.5}>
         <HStack gap={0.5}>
+          <MapModePicker mode={s.mapMode} />
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
             label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
