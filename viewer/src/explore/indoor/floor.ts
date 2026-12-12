@@ -6,12 +6,13 @@ import { locationOf } from "../places";
 import { decorate } from "./decor";
 import { navigation } from "./navigation";
 import { landscape } from "./landscape";
+import type { Fixture } from "./lighting";
 
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines. */
-export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, target?: Point, label?: string) {
+export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], target?: Point, label?: string) {
   const nav = navigation(f, graph);
   const start = nav.land(target, label);
-  const finish = decorate(f, graph);
+  const finish = decorate(f, graph, lights);
   const view = f.y >= 0 ? landscape(b, f) : null;
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),

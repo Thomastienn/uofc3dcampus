@@ -9,6 +9,7 @@ import type { openFloor } from "./indoor/floor";
 import { disposeFinishes } from "./indoor/finishes";
 import { buildingAt, destination, inside, locationOf, type Destination } from "./places";
 import { spawn } from "./spawn";
+import { lighting } from "./indoor/lighting";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
 type Change = { begin(): void; arrive(sameFloor: boolean, crossing: boolean): void; sync(): void };
@@ -65,10 +66,10 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
         photo = scene;
       } else {
         const { building: b, floor: f, point, label } = to;
-        const [{ openFloor }, graph] = await Promise.all([import("./indoor/floor"), navGraph(b.id), fill(b)]);
+        const [{ openFloor }, graph, lights] = await Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), fill(b)]);
         if (id !== request) return;
         drop();
-        floor = openFloor(b, f, graph, clip, point, label);
+        floor = openFloor(b, f, graph, clip, lights, point, label);
       }
       const b = campus.get(code);
       if (b) {
