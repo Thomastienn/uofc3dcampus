@@ -35,14 +35,14 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
           float stone = step(0.82, lifeBase.r) * step(0.72, lifeBase.b);
           float lawn = step(0.025, lifeBase.g - max(lifeBase.r, lifeBase.b));
           diffuseColor.rgb *= 1.0 + strength * (
-            stone * (-0.07 - 0.28 * joint + 0.32 * grain + 0.16 * variation + 0.065 * (lifeTileHash(floor(uv)) - 0.5)) +
-            lawn * (0.55 * grain + 0.32 * variation));
+            stone * (-0.04 - 0.15 * joint + 0.05 * grain + 0.04 * variation + 0.03 * (lifeTileHash(floor(uv)) - 0.5)) +
+            lawn * (0.09 * grain + 0.05 * variation));
         }
         #ifdef LIT
           vec2 vXZ = vLifeW.xz;
           // soft ground (lawns, woods, pitches, hills) is completely replaced by grass.ts on high: skip 2 dead noise fetches
           if (diffuseColor.g - max(diffuseColor.r, diffuseColor.b) <= 0.015)
-            diffuseColor.rgb *= 1.0 + 0.4 * (0.6 * lifeN(vXZ / 40.0).r + 0.4 * lifeN(vXZ / 4.0).r - 0.51); // blobs ~1-10 m and ~0.1-1 m
+            diffuseColor.rgb *= 1.0 + 0.04 * (lifeN(vXZ / 40.0).r - 0.5);
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
     world(s); // after the edits above, so lifeBase still comes before the grain
