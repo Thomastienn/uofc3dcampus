@@ -4,7 +4,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Gamepad2, Locate, LocateFixed, Navigation2 } from "lucide-react";
+import { Footprints, Locate, LocateFixed, Minus, Navigation2, Plus } from "lucide-react";
 import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size } from "./Header";
@@ -30,13 +30,19 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
-      {s.canExplore && s.campus === MAIN && !bottom && !s.drone && !s.route && !s.shown && (
-        <Button size={size} label="Explore 3D" icon={<Gamepad2 size={18} />} elevation="med" variant="primary"
-          tooltip="Walk around campus or visit a photo-inspired interior" onClick={() => actions.setExplore(true)} />
+      {s.canExplore && s.campus === MAIN && !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown && (
+        <Button size="lg" label="Explore 3D" icon={<Footprints size={20} />} elevation="med" variant="primary"
+          tooltip="Explore on foot or teleport to a room" onClick={() => actions.setExplore(true)} />
       )}
       <HStack gap={2} vAlign={legend ? "end" : "center"}>
       {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
       {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+      {bottom === null && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
+        <HStack gap={0.5}>
+          <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />
+          <IconButton size={size} variant="ghost" label="Zoom in" tooltip="Zoom in" icon={<Plus size={18} />} onClick={() => actions.zoom(true)} />
+        </HStack>
+      </Card>}
       <Card elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
         <HStack gap={0.5}>
           <MapModePicker mode={s.mapMode} />

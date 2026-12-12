@@ -49,10 +49,10 @@ export function readGraphics(saved: string | null): Graphics {
 export const QUALITY_KEY = "quality";
 const isQuality = (q: string | null): q is Quality => q === "auto" || q === "custom" || ORDER.includes(q as Level);
 
-/** ?quality= in the URL, else the saved setting, else auto on phones and high on the rest. */
-export const readQuality = (search: string, saved: string | null, phone: boolean): Quality => {
+/** Honour explicit preferences. Otherwise start at high on desktop and medium on phones, with automatic step-down. */
+export const readQuality = (search: string, saved: string | null): Quality => {
   const q = new URLSearchParams(search).get("quality");
-  return isQuality(q) ? q : isQuality(saved) ? saved : phone ? "auto" : "high";
+  return isQuality(q) ? q : isQuality(saved) ? saved : "auto";
 };
 
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */

@@ -44,10 +44,12 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
     for (const to of steps(mode, e)) {
       const from = mode;
       handlers[from].leave?.();
-      if (free(from) && !free(to)) saved = { pos: camera.position.clone(), target: controls.target.clone() };
+      if (from === "flight" && to === "explore") saved = { pos: flight.p1, target: flight.q1 };
+      else if (free(from) && !free(to)) saved = { pos: camera.position.clone(), target: controls.target.clone() };
       else if (to === "map" && !free(from) && saved) {
         camera.position.copy(saved.pos);
         controls.target.copy(saved.target);
+        controls.update();
       }
       mode = to;
       controls.enabled = free(to);
@@ -74,6 +76,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   controls.addEventListener("start", () => go("input"));
   addEventListener("keydown", (e) => {
     if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
+    if (e.code === "Space" && (e.target as HTMLElement).closest?.("button, [role=button]")) return;
     if (e.code === "Escape") return free(mode) ? hooks.esc() : go("esc");
     active().key?.(e);
   });
@@ -115,6 +118,15 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
     get mode() { return mode; },
     go,
     look,
+    /** Zoom along the current sight line without changing the map tilt or compass bearing. */
+    zoom(inward: boolean) {
+      if (!free(mode)) return;
+      const target = controls.target.clone(), offset = camera.position.clone().sub(target);
+      const dist = THREE.MathUtils.clamp(offset.length() * (inward ? 0.6 : 1 / 0.6), 4, 4000);
+      const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
+      flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: target, p1: target.clone().add(offset.setLength(dist)), q1: target };
+      go("look");
+    },
     /** Move the camera for a frame; capped like play(): no jump after a background tab. */
     frame: (dt: number) => active().frame?.(Math.min(dt, 0.1)),
   };

@@ -22,7 +22,7 @@ export type Stage = ReturnType<typeof stage>;
 
 export function stage(app: HTMLElement) {
   // graphics (quality.ts): the resolution caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
   let at = startLevel(quality, phone, learned) ?? "high";
@@ -341,24 +341,30 @@ export function stage(app: HTMLElement) {
           probe?.end(drew);
           return;
         }
-        if (shadows.frame(now, g.lighting)) redraw();
+        // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
+        // and the extra scene pass for ambient occlusion while walking a storey.
+        const indoor = !!ui.get().explore?.indoor;
+        shadowCatcher.visible = !g.lighting && !indoor;
+        if (!indoor && shadows.frame(now, g.lighting)) redraw();
+        if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting), probe?.end(false));
-        if (!moves) for (const f of motion) f(sceneT, 0);
+        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting && !indoor), probe?.end(false));
+        if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
+        const roaming = moved && !!ui.get().explore;
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
-        frame.render(g.lighting);
+        frame.render(g.lighting && !indoor && !roaming);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame

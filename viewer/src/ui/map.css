@@ -1,0 +1,93 @@
+/* Keep the map visible between the controls. Search wins over the underlying details card. */
+.overlay .campus-mark {
+  flex: none;
+  box-sizing: border-box;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-element);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.overlay .ui-search {
+  flex: none;
+  max-height: calc(100dvh - 2 * var(--spacing-3));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ui-search .ui-results, .ui-card {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ui-search.ui-overview .ui-chips {
+  display: flex;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+.ui-search.ui-overview:not(:focus-within) .ui-chips button {
+  flex: 1;
+}
+.ui-search.ui-overview:not(:focus-within) .ui-chips button:nth-child(n+4) {
+  display: none;
+}
+.ui-search:focus-within .ui-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ui-search:focus-within .ui-chips button {
+  justify-content: start;
+}
+.ui-card, .ui-search, .ui-locate > button, .ui-floors {
+  box-shadow: var(--shadow-med);
+}
+.ui-floors button {
+  font-variant-numeric: tabular-nums;
+}
+.labels .tag[data-id] {
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-low);
+  outline: thin solid var(--color-border-subtle);
+}
+.labels .tag[data-id]:hover {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-med);
+}
+.labels .tag[data-id]:hover .name {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-card, .explore-title, .explore-panel, .explore-atlas {
+    animation: show-panel 150ms ease-out;
+  }
+  @keyframes show-panel {
+    from { opacity: 0; transform: translateY(var(--spacing-1)); }
+  }
+}
+@media (min-width: 641px) {
+  .overlay .ui-left {
+    top: var(--spacing-4);
+    left: var(--spacing-4);
+    max-height: calc(100dvh - 2 * var(--spacing-4));
+  }
+  .overlay .ui-locate {
+    bottom: var(--spacing-4);
+    right: var(--spacing-4);
+  }
+}
+@media (max-width: 840px) {
+  .ui-locate .ui-zoom { display: none; }
+}
+@media (max-width: 640px) {
+  .overlay .ui-left {
+    top: max(var(--spacing-2), env(safe-area-inset-top));
+  }
+  .overlay .ui-search {
+    padding: var(--spacing-1);
+  }
+  .overlay .ui-locate {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ui-search .ui-chips {
+    max-height: 28dvh;
+    overflow-y: auto;
+  }
+}

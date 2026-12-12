@@ -49,17 +49,18 @@ function tagRects(changed: () => void) {
   };
 }
 
-/** Room, water and campus place tags that would overlap a more important one are hidden: the picked tag first, then places
- *  and water, then rooms, nearer before farther (the labels renderer gives nearer tags a higher z-index). Places stay placeGap
+/** Codes and places compete for screen space too. Prioritize the pin, then building codes, places, then rooms,
+ *  nearer before farther (the labels renderer gives nearer tags a higher z-index). Places stay placeGap
  *  px farther apart (phones). Returns the pass to run after each labels render; `changed` asks for another frame. */
 export function tagDeclutter(layer: HTMLElement, placeGap: number, changed: () => void) {
   const rect = tagRects(changed);
-  const rank = (e: HTMLElement) => (e.classList.contains("picked") ? 2 : e.classList.contains("room") ? 0 : 1);
+  const rank = (e: HTMLElement) => e.classList.contains("picked") || e.classList.contains("pin") ? 3 :
+    e.dataset.id ? 2 : e.classList.contains("room") ? 0 : 1;
   return () => {
     // rank and depth read once per tag, not on every compare of the sort
-    const els = [...layer.querySelectorAll<HTMLElement>(".tag.room, .tag.place, .tag.water")].filter((e) => e.style.display !== "none")
+    const els = [...layer.querySelectorAll<HTMLElement>(".tag[data-id], .tag.poi, .tag.room, .tag.pin")].filter((e) => e.style.display !== "none")
       .map((e) => ({ e, rank: rank(e), z: +e.style.zIndex })).sort((a, b) => b.rank - a.rank || b.z - a.z).map((t) => t.e);
-    const keep = apart(els.map((e) => grow(rect(e), e.classList.contains("place") ? placeGap : 0)));
+    const keep = apart(els.map((e) => grow(rect(e), e.classList.contains("place") ? Math.max(4, placeGap) : 1)));
     els.forEach((e, i) => {
       const v = keep[i] ? "" : "hidden";
       if (e.style.visibility !== v) e.style.visibility = v;

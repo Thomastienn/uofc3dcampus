@@ -54,11 +54,11 @@ import { viewLink } from "./camera/link";
 import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
-import { CLOCK_KEY, readClock, type Clock } from "./life/clock";
+import { CLOCK_KEY, readClock } from "./life/clock";
 import { BARE } from "./quality";
-import { built, clockChanged } from "./life/hooks";
+import { built, setClock } from "./life/hooks";
 import "./style.css";
-import "./explore/explore.css";
+import "./explore/controls/explore.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
 import { startOffline } from "./offline/offline";
@@ -77,7 +77,7 @@ if (dev) devLog();
 const app = document.getElementById("app")!;
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
-ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
+ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY), location.search) });
 const st = stage(app);
 const { bus, animal, plow } = life(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
@@ -86,7 +86,10 @@ const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 /** 2D / 3D map and the compass (camera/topDown.ts). */
 const top = topDown(camera, controls, labels.domElement);
-const explore = exploreView(st, () => ({ campus, exteriors, refresh: () => { showExteriors(); tags.zoom(); } }));
+const explore = exploreView(st, () => ({
+  campus, exteriors, clip, fill: (b) => { if (!filled.has(b.id)) fillFloors(b); return b.fill(); },
+  refresh: () => { showExteriors(); tags.zoom(); st.invalidateAO(); },
+}));
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
@@ -187,15 +190,6 @@ function setTraffic(t: Traffic) {
 }
 setTraffic(readTraffic(localStorage.getItem(TRAFFIC_KEY)));
 
-/** The Time of day and Season picks (life/clock.ts pinned): the light and the season follow at once, and are remembered. */
-function setClock(c: Clock) {
-  ui.set({ clock: c });
-  try {
-    localStorage.setItem(CLOCK_KEY, JSON.stringify(c));
-  } catch {} // as setLabels
-  clockChanged();
-}
-
 function setExplode(v: number) {
   campus.setExplode(v);
   ui.set({ explode: v });
@@ -221,7 +215,7 @@ function fillFloors(b: Built) {
     filled.add(b.id);
     b.group.traverse((o) => (o.name === "wall" && (o.visible = layer("walls")), o.name === "shell" && (o.visible = layer("shells"))));
     walker.walls();
-    campus.showFloor(ui.get().floor);
+    if (!ui.get().explore) campus.showFloor(ui.get().floor);
     showExteriors();
   }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
     .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
@@ -236,7 +230,8 @@ function showExteriors(renew = true) {
   const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn) ||
     ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
-  if (exteriors.show((code) => models[exteriorKind(code)] && (explore !== null || !(open(code) && filled.has(code))))) renew = true;
+  const inside = (code: string) => explore ? explore.indoor?.id === code : open(code);
+  if (exteriors.show((code) => models[exteriorKind(code)] && !(inside(code) && filled.has(code)))) renew = true;
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
   for (const b of campus.buildings()) {
@@ -244,7 +239,7 @@ function showExteriors(renew = true) {
     // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
     if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
     // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
-    else if (filled.has(b.id) && !b.group.visible && !open(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
+    else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
   }
   props.restack();
   if (renew) renderer.shadowMap.needsUpdate = true;
@@ -333,8 +328,8 @@ const route = router(st, campus, {
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
-const walker = playback(st, campus, { cam, route, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors, prepareFloor: plans.prepare,
-  clip: walkClip(renderer, campus, props.onKit, () => layer("shells")) });
+const clip = walkClip(renderer, campus, props.onKit, () => layer("shells"));
+const walker = playback(st, campus, { cam, route, clip, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors, prepareFloor: plans.prepare });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
@@ -345,6 +340,11 @@ const follow = gpsFollow({
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
 function viewChanged(from: Mode, to: Mode) {
+  if (from === "explore" || to === "explore") {
+    plans.showOverlay(to !== "explore");
+    campus.showFloor(to === "explore" ? null : ui.get().floor);
+    props.restack();
+  }
   if (from === "drone" || to === "drone") {
     ui.set({ drone: to === "drone" });
     labels.domElement.classList.toggle("flying", to === "drone");
@@ -471,6 +471,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setExplore: (on) => cam.go(on ? "explore" : "map"),
+  zoom: cam.zoom,
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,

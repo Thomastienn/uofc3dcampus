@@ -2,14 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { autoPilot, frameSampler, lower, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
 
-test("the URL wins over the saved setting; junk falls back to the device default", () => {
-  assert.equal(readQuality("?dev&quality=low", "high", false), "low");
-  assert.equal(readQuality("?dev", "high", false), "high");
-  assert.equal(readQuality("", "medium", false), "medium");
-  assert.equal(readQuality("?quality=ultra", "nope", true), "auto");
-  assert.equal(readQuality("", null, false), "high");
-  assert.equal(readQuality("", null, true), "auto");
-  assert.equal(readQuality("?quality=verylow", null, false), "verylow");
+test("the URL wins over the saved setting and unknown settings default to Auto", () => {
+  assert.equal(readQuality("?dev&quality=low", "high"), "low");
+  assert.equal(readQuality("?dev", "high"), "high");
+  assert.equal(readQuality("", "medium"), "medium");
+  assert.equal(readQuality("?quality=ultra", "nope"), "auto");
+  assert.equal(readQuality("", null), "auto");
+  assert.equal(readQuality("?quality=verylow", null), "verylow");
 });
 
 test("auto starts where it settled, else phones at medium and the rest at high; steps stop at the ends", () => {
@@ -72,7 +71,7 @@ test("settings matching a preset are that preset, any change makes them custom; 
   assert.equal(presetOf({ ...PRESETS.medium, trees: 1 }), null);
   assert.equal(presetOf({ ...PRESETS.high, smooth: false, satellite: "standard" }), null);
   assert.equal(startLevel("custom", false), null);
-  assert.equal(readQuality("", "custom", false), "custom");
+  assert.equal(readQuality("", "custom"), "custom");
 });
 
 test("saved custom settings read back over high's; junk and wrong types fall back to high's", () => {

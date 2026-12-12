@@ -1,13 +1,14 @@
-// A place's facts on its panel, icon first: whether it is open, and for a room (data/room_facts.json, bake.ts) its type and how
-// many it fits. Under the buttons, a general-assignment classroom's Classroom Search Tool fields as Details. Nothing when there are none.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+// A place's opening status and room capacity, with the Classroom Search Tool details grouped by topic.
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { size } from "../../ui/Header";
 import { addCredits, openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
 import { newHours, scheduleWeek } from "./hours/changed";
@@ -42,7 +43,7 @@ const ICONS: [RegExp, LucideIcon][] = [
 function Fact({ icon: Icon, color, bold, rest }: { icon: LucideIcon; color?: string; bold: string; rest?: string }) {
   return (
     <HStack gap={2} vAlign="start">
-      <Icon size={16} color={color} aria-hidden className="ui-fact-icon" />
+      <Icon size={18} style={color ? { color } : undefined} aria-hidden className="ui-fact-icon" />
       <Text hasTabularNumbers><Text weight="semibold">{bold}</Text>{rest && <Text color="secondary">{` ${rest}`}</Text>}</Text>
     </HStack>
   );
@@ -70,30 +71,37 @@ export function PlaceFacts({ place }: { place: Spot }) {
       {(type || seats) && (
         <HStack gap={4} wrap="wrap">
           {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
-          {seats && <Fact icon={Users} bold={`Fits ${seats}`} />}
+          {seats && <Fact icon={Users} bold={`Capacity ${seats}`} />}
         </HStack>
       )}
     </VStack>
   );
 }
 
+const TOPICS: Record<string, string> = {
+  Teaching: "Teaching equipment", Room: "Room features", Access: "Accessibility and entrances", Other: "Other details",
+};
+
 export function RoomDetails({ room }: { room: RoomRef }) {
   const c = useFacts(room)?.classroom;
   if (!c) return null;
+  const groups = classroomRows(c);
+  if (!groups.length && !c.url) return null;
   return (
     <VStack gap={3}>
       <Divider />
-      <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
-        <VStack gap={3} paddingBlock={2}>
-          {classroomRows(c).map(([group, rows]) => (
-            <VStack key={group} gap={1}>
-              <Text weight="semibold">{group}</Text>
-              {rows.map(([label, value]) => <Text key={label}><Text color="secondary">{`${label}: `}</Text>{value}</Text>)}
-            </VStack>
+      {c.url && <Link href={c.url} isExternalLink>Classroom photos and details</Link>}
+      {!!groups.length && (
+        <CollapsibleGroup key={`${room.b} ${room.room}`} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+          {groups.map(([group, rows]) => (
+            <Collapsible key={group} value={group} trigger={<Text weight="semibold">{TOPICS[group] ?? group}</Text>}>
+              <MetadataList label={{ position: "start", width: "44%" }}>
+                {rows.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
+              </MetadataList>
+            </Collapsible>
           ))}
-          {c.url && <Link href={c.url} isExternalLink>Photos on the Classroom Search Tool</Link>}
-        </VStack>
-      </Collapsible>
+        </CollapsibleGroup>
+      )}
     </VStack>
   );
 }

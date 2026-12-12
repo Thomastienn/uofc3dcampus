@@ -25,7 +25,10 @@ import { trip } from "./tour";
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
 export const navGraph = (id: string) =>
-  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
+  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json()).catch((error) => {
+    navs.delete(id); // A later teleport or route can retry after a dropped connection.
+    throw error;
+  })).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
 const WAYS_IN = 3;
 /** A building's ways in: its ends of the campus graph's edges (doors onto walkways, links to the next building). */
