@@ -116,6 +116,7 @@ if __name__ == "__main__":
         g["form"] = form(site, lid, gid, free[len(free) // 2], d0, d1) if free else None
     out = {
         "source": BASE + PAGES[0],
+        "fetched": today.isoformat(),
         "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched " + today.isoformat()
                 + ". Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
         "groups": list(groups.values()),
