@@ -13,6 +13,7 @@ import { reflectSky } from "../sky";
 import { patch, surface } from "../life/hooks";
 import { fragDecl, world } from "../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
+import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
@@ -244,6 +245,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     }
     for (const [mat, bySig] of groups) {
       zoned(mat);
+      carved(mat);
       for (const list of bySig.values()) {
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {
@@ -311,6 +313,17 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   return {
     /** The building's exterior model is shown. */
     visible: (code: string) => !!all.get(code)?.visible,
+    /** Resolve the visible roof or facade, even when the ground behind it is a path. */
+    pick(ray: THREE.Ray, far: number) {
+      const cast = new THREE.Raycaster(ray.origin, ray.direction, 0, far);
+      const hit = cast.intersectObjects([...batchLive.keys()], false)[0];
+      if (!hit) return;
+      for (const [code, e] of all)
+        if (e.slots?.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
+    },
+    /** Metres along a ray to the first model shown, or `far`. */
+    reach: (ray: THREE.Ray, far: number) =>
+      new THREE.Raycaster(ray.origin, ray.direction, 0, far).intersectObjects([...batchLive.keys()], false)[0]?.distance ?? far,
     /** Show the exteriors `on` picks; true when one changed. */
     show(on: (code: string) => boolean) {
       let changed = false;

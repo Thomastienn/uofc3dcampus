@@ -1,0 +1,83 @@
+// The space of the floors walked in Explore, left out of every building's outside model. The models do not match the plans to
+// the metre: without this a neighbour's outer wall can stand in a hallway. One shader edit, off (one test of a uniform) on the map.
+import * as THREE from "three";
+import { fragDecl, world } from "../../life/glsl";
+import { patch } from "../../life/hooks";
+
+const uniforms = {
+  cfCarve: { value: null as THREE.Texture | null },
+  cfCarveRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+  /** Low and high world y of the first floor (red in the map), then of the second (green). */
+  cfCarveY: { value: new THREE.Vector4() },
+};
+
+const DECL = `
+uniform sampler2D cfCarve;
+uniform vec4 cfCarveRect;
+uniform vec4 cfCarveY;`;
+const BODY = `
+if (cfCarveY.y > cfCarveY.x) {
+  vec2 carveUv = (vLifeW.xz - cfCarveRect.xy) / cfCarveRect.zw;
+  if (carveUv == clamp(carveUv, 0.0, 1.0)) {
+    vec2 carve = texture2D(cfCarve, carveUv).rg;
+    if (carve.r > 0.5 && vLifeW.y > cfCarveY.x && vLifeW.y < cfCarveY.y || carve.g > 0.5 && vLifeW.y > cfCarveY.z && vLifeW.y < cfCarveY.w) discard;
+  }
+}
+#include <clipping_planes_fragment>`;
+
+const done = new WeakSet<THREE.Material>();
+/** Let a building exterior's material be carved, once (exterior.ts, as it packs the models). */
+export function carved(m: THREE.Material) {
+  if (done.has(m)) return;
+  done.add(m);
+  patch(m, "carve", (s) => {
+    world(s);
+    fragDecl(s, DECL);
+    Object.assign(s.uniforms, uniforms);
+    s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", BODY);
+  });
+}
+
+const EDGE = 0.15, STEP = 0.1, SIZE = 1024; // m carved past the outline (a wall's thickness), m and most pixels of the map
+/** A storey: its outline as [ax, az, bx, bz, ...] closed runs, and its low and high world y. */
+export interface Storey { id: string; outline: Float32Array; low: number; high: number }
+let shown = "";
+/** Carve these floors (two at most) out of the outside models; none on the map. */
+export function carve(floors: Storey[]) {
+  const key = floors.map((f) => f.id).sort().join(" ");
+  if (key === shown) return;
+  shown = key;
+  uniforms.cfCarve.value?.dispose();
+  uniforms.cfCarve.value = null;
+  uniforms.cfCarveY.value.set(0, 0, 0, 0);
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const { outline } of floors) for (let i = 0; i < outline.length; i += 2) {
+    x0 = Math.min(x0, outline[i]), x1 = Math.max(x1, outline[i]);
+    z0 = Math.min(z0, outline[i + 1]), z1 = Math.max(z1, outline[i + 1]);
+  }
+  if (!(x1 > x0)) return;
+  x0 -= 1, z0 -= 1, x1 += 1, z1 += 1;
+  const scale = Math.min(1 / STEP, SIZE / Math.max(x1 - x0, z1 - z0));
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.ceil((x1 - x0) * scale), height: Math.ceil((z1 - z0) * scale) });
+  const c = canvas.getContext("2d")!;
+  c.setTransform(scale, 0, 0, scale, -x0 * scale, -z0 * scale);
+  c.globalCompositeOperation = "lighter";
+  c.lineWidth = 2 * EDGE;
+  floors.forEach(({ outline: o, low, high }, k) => {
+    const path = new Path2D();
+    for (let i = 0; i < o.length; i += 4) {
+      if (!i || o[i] !== o[i - 2] || o[i + 1] !== o[i - 1]) path.moveTo(o[i], o[i + 1]);
+      path.lineTo(o[i + 2], o[i + 3]);
+    }
+    c.fillStyle = c.strokeStyle = k ? "#00ff00" : "#ff0000";
+    c.fill(path, "evenodd");
+    c.stroke(path);
+    uniforms.cfCarveY.value.setComponent(2 * k, low).setComponent(2 * k + 1, high);
+  });
+  const map = new THREE.CanvasTexture(canvas);
+  map.flipY = false;
+  map.generateMipmaps = false;
+  map.minFilter = THREE.LinearFilter;
+  uniforms.cfCarve.value = map;
+  uniforms.cfCarveRect.value.set(x0, z0, canvas.width / scale, canvas.height / scale);
+}

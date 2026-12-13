@@ -19,6 +19,8 @@ export interface BuiltFloor {
   tags?: THREE.Group;
   /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/smooth.ts keeps the route off them. */
   walls?: Float32Array;
+  /** Index in `walls` of the first shell wall, when `walls` was edited (explore/hall): else it follows from the shell mesh. */
+  shell?: number;
 }
 export interface Built {
   id: string;
@@ -88,7 +90,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
     select(id: string | null) {
       return (current = id ? built.get(id) ?? null : null);
     },
-    /** Show one floor of the selected building with the floors above cut away and only its room tags; null shows all.
+    /** Show one floor of the selected building with the floors above cut away and only its room tags. Null shows the stack without overlapping numbers.
      *  `also`: other open buildings (a route's next one), cut away above that floor's height too.
      *  Returns the floor, undefined when it is not in the selected building. */
     showFloor(floorId: string | null, also: Iterable<Built> = []) {
@@ -96,7 +98,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
       hidden = [];
       const f = current?.floors.find((x) => x.id === floorId);
       // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
-      for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && (!f || o === f);
+      for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && o === f;
       if (!current || !f) return undefined;
       const hide = (o: THREE.Object3D) => {
         if (o.visible) hidden.push(o);

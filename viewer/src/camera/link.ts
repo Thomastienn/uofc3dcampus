@@ -13,6 +13,7 @@
 import { Vector3, type PerspectiveCamera } from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
 import type { CameraEvent } from "./camera.ts";
+import { isHall } from "../explore/places.ts";
 import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/models.ts";
@@ -204,6 +205,11 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
       const r = readRoute(location.search);
       if (r) await route(r);
       setCam();
+      if (q.has("explore") && !r && ui.get().canExplore) {
+        actions.setExplore(true);
+        const code = q.get("explore")?.toUpperCase();
+        if (isHall(code)) ui.get().explore?.hall(code);
+      }
     },
   };
 }

@@ -11,6 +11,7 @@ import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/flo
 import { binWriter, type BinFloor, type FloorParts, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
+import { findDoors } from "../src/explore/doors.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -20,6 +21,7 @@ import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/props.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
+import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { BUILDING, matchBookable, type Manual } from "../src/booking/match.ts";
@@ -98,8 +100,14 @@ if (bad.length) throw new Error(`data/interiors:\n${bad.join("\n")}`);
 const authored = Object.values(interiors).flatMap((f) => f.places);
 // bottle refill stations: data/amenities.json from scripts/fetch_amenities.py
 const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.json").water : [];
-// room uses (Astra room types, capacities, Classroom Search Tool desk types): local-only, from scripts/astra_rooms.py; without
-// it no room is furnished by use
+// Match library workrooms before placing furniture. The public data can inform layouts
+// when no Astra record is available, without publishing estimated room facts.
+const manual: Manual = read("bookable_manual.json");
+const libBuildings = new Map([BUILDING, ...Object.values(manual.rooms).map((r) => r.building)].filter((id) => layout.buildings[id])
+  .map((id) => [id, { d: read(entries.find((b) => b.id === id)!.file) as BuildingFile, floors: layout.buildings[id].floors }]));
+const bookable = matchBookable(read("bookable.json"), manual, libBuildings);
+const study = studyFurniture(places, bookable);
+// room uses (Astra room types, capacities, Classroom Search Tool desk types): local-only, from scripts/astra_rooms.py
 const USES = new URL("../../local/astra/rooms.json", import.meta.url).pathname;
 const roomUses: Record<string, RoomUse> = existsSync(USES) ? JSON.parse(readFileSync(USES, "utf8")) : {};
 const furnished: Record<string, number> = {}, missing = new Map<string, number>();
@@ -149,7 +157,7 @@ for (const b of entries) {
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     if (x) {
       const u = roomUseProps(floor, x, graph, (label) => {
-        const r = roomUses[`${b.id} ${label.toUpperCase()}`];
+        const r = roomUses[`${b.id} ${label.toUpperCase()}`] ?? study(floor.id, label);
         return r && { ...r, building: b.id };
       }, p);
       for (const k of u.uses) furnished[k] = (furnished[k] ?? 0) + 1;
@@ -166,7 +174,7 @@ for (const b of entries) {
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
 }
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
-console.log("rooms furnished by use:", Object.keys(roomUses).length ? furnished : "none (no local/astra/rooms.json)", useProps, "props");
+console.log("rooms furnished by use:", furnished, useProps, "props");
 if (missing.size) console.warn("WARNING room-use props left out, no glb in models/_interior yet:", Object.fromEntries(missing));
 // written even when empty, so the viewer and its offline cache always find the file
 const factsOf = (k: "type" | "classroom") => Object.values(roomFacts).some((f) => f[k]);
@@ -179,10 +187,6 @@ write("room_facts.json", JSON.stringify({
 }));
 console.log("room facts:", Object.keys(roomFacts).length, "rooms,", Object.values(roomFacts).filter((f) => f.classroom).length, "with classroom facts");
 // the library's bookable rooms (scripts/fetch_bookable.py + data/bookable_manual.json), outlined on our plans
-const manual: Manual = read("bookable_manual.json");
-const libBuildings = new Map([BUILDING, ...Object.values(manual.rooms).map((r) => r.building)].filter((id) => layout.buildings[id])
-  .map((id) => [id, { d: read(entries.find((b) => b.id === id)!.file) as BuildingFile, floors: layout.buildings[id].floors }]));
-const bookable = matchBookable(read("bookable.json"), manual, libBuildings);
 write("bookable_rooms.json", JSON.stringify(bookable));
 console.log("bookable:", bookable.items.length, "items,", bookable.items.filter((i) => i.label).length, "placed in", bookable.rooms.length, "rooms");
 const propsJson = JSON.stringify(allProps);
@@ -195,6 +199,16 @@ for (const [floorId, ps] of Object.entries(allProps)) {
   for (const p of ps) if (p.kind === "entrance") (entrances[b] ??= []).push([p.x, p.z, p.rot, p.w ?? 1.8, layout.buildings[b].floors[floorId].y]);
 }
 write("entrances.json", JSON.stringify(entrances));
+// the doors and building links Explore walks through (explore/doors.ts): the graphs themselves are 8 MB and up
+if (existsSync(DATA + "graph/campus.json")) {
+  const graphs = entries.filter((b) => existsSync(DATA + `graph/${b.id}.json`)).map((b): NavGraph => read(`graph/${b.id}.json`));
+  const doors = findDoors(read("graph/campus.json"), graphs, (n) => {
+    const away = ([x, z]: number[]) => Math.hypot(x - n.point[0], z - n.point[1]);
+    return (allProps[n.floorId] ?? []).flatMap((p) => (p.kind === "entrance" ? [[p.x, p.z, p.rot]] : [])).sort((a, b) => away(a) - away(b))[0];
+  });
+  write("doors.json", JSON.stringify(doors));
+  console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
+} else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground; LiDAR trees: data/trees.json;
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py
@@ -202,7 +216,9 @@ if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
-  const { tiles, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
+  const { tiles, heights, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
+  const header = binWriter().pack({ format: "footing" });
+  write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));
   const { parts, pack } = batchWriter();
   const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);

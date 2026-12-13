@@ -13,7 +13,7 @@ import { buildingOf, hoursOf, routeClock, spotName, ui, type Building, type PoiR
 import { closedOnWay, stateAt, warnings } from "../campus/facts/hours/closed";
 import { merge, navigator, nearest, nearestFew, OUTSIDE_MIN, stillThrough, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
-import { liveWeather, onClock } from "../life/hooks";
+import { routeWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, minutes, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { smooth } from "./smooth";
@@ -25,7 +25,10 @@ import { trip } from "./tour";
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
 export const navGraph = (id: string) =>
-  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json())).get(id)!;
+  navs.get(id) ?? navs.set(id, fetch(`/graph/${id}.json`).then((r) => r.json()).catch((error) => {
+    navs.delete(id); // A later teleport or route can retry after a dropped connection.
+    throw error;
+  })).get(id)!;
 const empty: NavGraph = { nodes: [], edges: [] };
 const WAYS_IN = 3;
 /** A building's ways in: its ends of the campus graph's edges (doors onto walkways, links to the next building). */
@@ -68,7 +71,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
   const campusFinder = () =>
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(liveWeather())))));
+      .then((gs) => navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather())))));
   // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
@@ -223,7 +226,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
     // Fastest picked by icy walking time, so it shows it too; shortcut: slip timed at normal pace, a slow or fast pace is off by seconds
-    if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(liveWeather()) * o.outside / PACES.normal) * 60;
+    if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(routeWeather()) * o.outside / PACES.normal) * 60;
     ways = opts.map((o, i) => {
       // each leg smoothed on its own, so the line still goes to every stop
       const path: RouteNode[] = [];
@@ -326,7 +329,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   /** Outdoor saved (set by hand) is kept; else it follows the weather (the calendar without it) or Fastest, and is never saved. */
   let mode: OutdoorMode = "weather", iced = 1;
   const auto = () => {
-    const w = liveWeather(), d = defaultPrefs(season(sceneDate(location.search)) === "winter");
+    const w = routeWeather(), d = defaultPrefs(season(sceneDate(location.search)) === "winter");
     return mode === "fastest" ? { ...d, outdoor: fastestOutdoor(w) } : w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
   };
   try {
@@ -336,7 +339,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   } catch {} // storage blocked: the defaults
   /** The weather or the clock changed: say so, and find the route again if its pricing moved (true then). */
   function weatherChanged(): boolean {
-    const w = liveWeather(), { prefs } = ui.get(), outdoor = mode === "hand" ? prefs.outdoor : auto().outdoor;
+    const w = routeWeather(), { prefs } = ui.get(), outdoor = mode === "hand" ? prefs.outdoor : auto().outdoor;
     const ic = mode === "fastest" ? 1 : icy(w);
     ui.set({ weatherSay: w ? weatherSay(w, mode) : "", icy: !!w?.icy, outdoorMode: mode });
     if (outdoor === prefs.outdoor && ic === iced) return false;

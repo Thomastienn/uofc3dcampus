@@ -42,6 +42,10 @@ import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
+import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
+import { MAIN } from "../campus/sites";
+import { CampusMenu } from "./CampusMenu";
+import "./map.css";
 
 const media = (q: string) => {
   const m = matchMedia(q);
@@ -108,9 +112,10 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => void setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
-    : s.place ? <PlacePanel place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
+    : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
-    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} />
+    : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
+      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */
@@ -137,13 +142,14 @@ export function App() {
     if (sheet) mo.observe(sheet, { attributes: true, attributeFilter: ["style"] });
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
-  }, [narrow, !!panel]);
+  }, [narrow, !!panel, !!s.explore]);
+  if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
   const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
+        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
           onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
           onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
@@ -171,9 +177,26 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const [q, setQ] = useState("");
+  const row = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const pending = useRef("");
   useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
+  useEffect(() => {
+    function dismiss(e: PointerEvent) {
+      if (!(e.target as Element).closest(".ui-search")) setQ("");
+    }
+    function shortcut(e: KeyboardEvent) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
+      if ((e.target as HTMLElement).closest?.("input, textarea, select")) return;
+      e.preventDefault();
+      row.current?.querySelector("input")?.focus();
+    }
+    addEventListener("pointerdown", dismiss);
+    addEventListener("keydown", shortcut);
+    return () => { removeEventListener("pointerdown", dismiss); removeEventListener("keydown", shortcut); };
+  }, []);
   const n = norm(q);
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
   const dq = useDeferredValue(q);
@@ -182,38 +205,67 @@ function SearchBar({ s, onSettings, onCourse, onEvent, onPulse, onNearest, rowRe
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings);
   const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0), spots = all.filter(isSpot).length;
-  const done = () => setQ("");
+  const done = () => {
+    pending.current = "";
+    setQ("");
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+  // A quick Enter can arrive before the deferred search has committed. Never open the previous query's hit.
+  useEffect(() => {
+    if (pending.current !== q) pending.current = ""; // typed on since: that Enter is void
+    if (!pending.current || dq !== q) return;
+    pending.current = "";
+    results.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
+  }, [q, dq]);
+  function keys(e: React.KeyboardEvent) {
+    if (e.key === "Escape") { e.stopPropagation(); done(); return; }
+    const buttons = [...results.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []];
+    if (e.key === "Enter" && e.target instanceof HTMLInputElement && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      if (q === dq) buttons[0]?.click();
+      else pending.current = q;
+    }
+    if (!buttons.length || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+    e.preventDefault();
+    const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
+    (buttons[next] ?? row.current?.querySelector("input"))?.focus();
+  }
   const courseHits = <CourseHits hits={courses.hits} all={courses.all} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   return (
-    <Card elevation="med" padding={0} className="ui-search">
-      <HStack gap={1} padding={1} vAlign="center" ref={rowRef}>
-        <StackItem size="fill">
-          <TextInput size={size} label="Search rooms, buildings, places, courses and events" isLabelHidden type="search" startIcon="search" hasClear
-            placeholder="Search a room, course or event" value={q} onChange={setQ} />
-        </StackItem>
-        <IconButton size={size} label="Settings" icon={<Settings size={18} />} variant="ghost" onClick={onSettings} />
-      </HStack>
+    <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
+      <VStack ref={row} onKeyDown={keys} gap={1}>
+      <VStack ref={rowRef} gap={2}>
+        {!compact && <HStack gap={2} vAlign="center">
+          <StackItem size="fill"><CampusMenu current={s.campus} /></StackItem>
+          <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
+        </HStack>}
+        <HStack gap={1} vAlign="center">
+          <StackItem size="fill">
+            <TextInput size="lg" label="Search rooms, buildings, places, courses and events" isLabelHidden type="search" startIcon="search" hasClear
+              placeholder="Search campus, rooms, courses…" value={q} onChange={setQ} enterKeyHint="search" />
+          </StackItem>
+          {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
+        </HStack>
+      </VStack>
       {!n && (
         // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
         <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
           {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
-          {!s.route && <Button size={size} label="Nearest" icon={<Footprints size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onNearest())} />}
+          {!s.route && <Button size={size} label="Nearby" icon={<Footprints size={16} />} onClick={() => (done(), onNearest())} />}
           {/* the same: how busy campus is through the day (PulsePanel) */}
-          {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => ((document.activeElement as HTMLElement | null)?.blur(), onPulse())} />}
           {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
+          {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
         </HStack>
       )}
       {n && (
-        <VStack isScrollable className="ui-results">
+        <VStack isScrollable className="ui-results" ref={results}>
           {nothingMatches(q, dq, hits) ? (
             <VStack padding={4}><Text color="secondary">{q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
           ) : (
-            <List density="compact">
+            <List density="balanced" edge="flush">
               {events.asked && eventHits}
               {courses.first && courseHits}
-              {spots > 1 && <ListItem label="Show all on map" description="The best matches, pinned at once"
-                startContent={<MapPinned size={18} />} onClick={() => (actions.showAll(dq), done())} />}
               {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(x.id), done())} />
@@ -225,6 +277,9 @@ function SearchBar({ s, onSettings, onCourse, onEvent, onPulse, onNearest, rowRe
           )}
         </VStack>
       )}
+      {n && spots > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
+        onClick={() => (actions.showAll(dq), done())} />}
+      </VStack>
     </Card>
   );
 }
@@ -241,18 +296,21 @@ function Status({ s }: { s: UIState }) {
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
 function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
+  const { canExplore, campus, drone } = ui.get();
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
-      <PlaceFacts place={place} />
-      <HStack gap={2} wrap="wrap">
+      <HStack gap={1} wrap="wrap" data-peek>
         <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
-        {onPark && parking && !("kind" in place && place.kind === "lot") && <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />}
+        {!onBack && canExplore && !drone && campus === MAIN && <Button size={size} label="Explore here"
+          icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
+        {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
         {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
+      <PlaceFacts place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}

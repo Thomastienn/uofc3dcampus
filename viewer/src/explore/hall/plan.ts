@@ -1,0 +1,118 @@
+// The Engineering hall (ENG 122, 135, 135Y and the void east of them) in world metres, heights relative to ENG floor 01.
+// Numbers come from the architects' plan and sections and from the floor plan data, see docs/explore.md. Guesses are marked.
+import * as THREE from "three";
+
+export type Rect = [x0: number, z0: number, x1: number, z1: number];
+type P = [number, number];
+
+export const HALL_FLOOR = "ENG/F01";
+/** The floors that look into the hall, and their height above floor 01. */
+export const HALL_LEVELS: Record<string, number> = { "ENG/F01": 0, "ENG/F02": 4, "ENG/F03": 8, "ENG/F04": 12 };
+export const LEVELS = [0, 4, 8, 12]; // floors 01 to 04 (data/layout.json), the basement floor is -4
+export const BASEMENT = -4;
+export const ROOF = 15.2; // underside of the flat ceiling ring
+
+/** Edges of the hall on floor 01. */
+export const WEST = -157.65; // east wall of stair 120Y
+export const COURT_WEST = -155; // the terrazzo court, east of corridor 115Z
+export const TOP = -138.28; // the top step and the head of stair 135Y
+export const BASE = -126.53; // the foot of the steps, from here east the basement floor
+export const SOUTH = -271.1; // corridor 121Z
+export const NORTH = -282.4; // face of the stone wall
+export const STAIR_Z: P = [-279.93, -278.33]; // stair 135Y, beside the steps on the north
+/** Face of old block A, a slanted line from the north-east to the south-east corner. */
+export const FACE: P[] = [[-121.28, NORTH], [-121.21, -281.86], [-120.8, -279.91], [-120.73, -279.93], [-120.32, -278],
+  [-120.28, -277.74], [-119.87, -275.81], [-119.83, -275.55], [-119.42, -273.62], [-119.36, -273.37], [-118.97, -271.43], [-118.9, -271.06]];
+export const faceX = (z: number) => -121.28 + (z - NORTH) / (SOUTH - NORTH) * 2.38;
+
+/** Six white round columns along the south galleries, 6.42 m apart. */
+export const COLUMN_X = [-152.9, -146.4, -140, -133.6, -127.2, -120.8];
+export const COLUMN_Z = -271.4;
+export const COLUMN_R = 0.25;
+
+/** Seven risers of 4/7 m fall from the court to the basement over six treads. */
+export const RISERS = 7;
+export const TREAD = (BASE - TOP) / (RISERS - 1);
+export const stepTop = (k: number) => BASEMENT * Math.min(k, RISERS) / RISERS;
+/** Floor height of the hall at x, z: the court, a step, or the basement. */
+export function ground(x: number): number {
+  if (x < TOP) return 0;
+  if (x >= BASE) return BASEMENT;
+  return stepTop(Math.floor((x - TOP) / TREAD) + 1);
+}
+
+/** Checkerboard of orange ring booths and red crosses in two rows of four, east end first (photo, 2016). Spacing is a guess. */
+export const SEATS: { kind: "booth" | "cross"; x: number; z: number }[] = [-141.6, -145.1, -148.6, -152.1].flatMap((x, i) => [
+  { kind: i % 2 ? "cross" : "booth", x, z: -278.1 },
+  { kind: i % 2 ? "booth" : "cross", x, z: -274.5 },
+] as const);
+
+/** Orange armchairs along the rail of gallery 221Z on floor 02 (photo), two between each pair of columns. */
+export const CHAIRS: P[] = [-149.65, -143.2, -136.8, -130.4].flatMap((x) => [[x - 0.9, -271.7], [x + 0.9, -271.7]] as P[]);
+
+const inRect = ([x0, z0, x1, z1]: Rect, x: number, z: number) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+/** Everything the plan draws here is replaced: walls, doors, signs, light bars and facade bars whose centre falls inside. */
+export const OUT: Rect = [-155.3, -282.7, -118.2, -270.95];
+export const inside = (x: number, z: number) => inRect(OUT, x, z);
+/** The generic floor is replaced under the court, the ceiling over the whole open hall. */
+export const COURT: Rect = [COURT_WEST, NORTH - 0.1, TOP, SOUTH];
+export const OPEN_CEILING: Rect = [WEST, -283, -118.3, SOUTH];
+/** The facade glazing along the void and the stone wall; ground plane below the void. */
+export const FACADE: Rect = [WEST, -283, -118.2, -270.95];
+export const PIT: Rect = [TOP, NORTH - 0.1, -118, SOUTH];
+const ALL: Rect = [-159, -283.5, -115.5, SOUTH];
+
+/** Outward-facing planes that cut away what lies inside `r` (use with clipIntersection). */
+export function prism([x0, z0, x1, z1]: Rect) {
+  const plane = (nx: number, nz: number, d: number) => new THREE.Plane(new THREE.Vector3(nx, 0, nz), -d);
+  return [plane(1, 0, x1), plane(-1, 0, -x0), plane(0, 1, z1), plane(0, -1, -z0)];
+}
+
+/** Two white columns in the frame of stair 120Y (guess: the stair's door lies between them). */
+export const WEST_COLUMNS: P[] = [[WEST, -277.6], [WEST, -273]];
+
+/** What the hall takes out of the generic treatment of floor `id` (indoor/decor.ts). Only floor 01 has a floor and ceiling there. */
+export function hallCut(id: string) {
+  const ground = id === HALL_FLOOR;
+  return { inside, floor: ground ? prism(COURT) : undefined, ceiling: ground ? prism(OPEN_CEILING) : undefined,
+    ground: prism(ground ? PIT : ALL) };
+}
+export type Cut = ReturnType<typeof hallCut>;
+
+/** Rings (closed outlines) a walker cannot enter: columns and seats. */
+export function obstacles(level: number): P[][] {
+  const ring = (x: number, z: number, r: number): P[] =>
+    Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i + 0.5) * Math.PI / 4), z + r * Math.sin((i + 0.5) * Math.PI / 4)]);
+  return [
+    ...COLUMN_X.map((x) => ring(x, COLUMN_Z, COLUMN_R / Math.cos(Math.PI / 8))),
+    ...WEST_COLUMNS.map(([x, z]) => ring(x, z, 0.22 / Math.cos(Math.PI / 8))),
+    ...(level === 0 ? SEATS : []).map(({ kind, x, z }) => ring(x, z, (kind === "booth" ? 1.37 : 1.3) / Math.cos(Math.PI / 8))),
+    ...(level === 4 ? CHAIRS : []).map(([x, z]) => ring(x, z, 0.45 / Math.cos(Math.PI / 8))),
+    ...(level >= 8 ? COLUMN_X.map((x) => ring(x, -282.6, COLUMN_R / Math.cos(Math.PI / 8))) : []),
+  ];
+}
+
+/** The plan's walls with the hall opened. Walls round 122 and 135 go, and the void ring (which only began east of
+ * the steps) grows to the whole hall: the head of the steps and the stair become its edge. `shell` is the index of the first
+ * shell wall, `walls` follows the plan's float layout: ax, az, bx, bz. */
+export function reshape(walls: Float32Array, shell: number) {
+  const keep: number[] = [];
+  const out = (i: number) => inRect(OUT, walls[i], walls[i + 1]) && inRect(OUT, walls[i + 2], walls[i + 3]);
+  for (let i = 0; i < shell; i += 4) if (!out(i)) keep.push(...walls.subarray(i, i + 4));
+  const planEnd = keep.length;
+  // Shell rings are runs of connected segments: find the one through the foot of the stair's north wall.
+  let from = walls.length, to = walls.length, hit = false;
+  for (let i = shell, s = shell; i < walls.length; i += 4) {
+    hit ||= Math.hypot(walls[i] - -126.53, walls[i + 1] - STAIR_Z[0]) < 0.05;
+    const last = i + 4 >= walls.length || walls[i + 2] !== walls[i + 4] || walls[i + 3] !== walls[i + 5] ||
+      (walls[i + 2] === walls[s] && walls[i + 3] === walls[s + 1]);
+    if (!last) continue;
+    if (hit) from = s, to = i + 4;
+    s = i + 4;
+    hit = false;
+  }
+  const ring: P[] = [[TOP, NORTH], ...FACE, [TOP, SOUTH]];
+  keep.push(...walls.subarray(shell, from), ...walls.subarray(to));
+  for (let i = 0; i < ring.length; i++) keep.push(...ring[i], ...ring[(i + 1) % ring.length]);
+  return { walls: Float32Array.from(keep), shell: planEnd };
+}

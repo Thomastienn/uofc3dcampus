@@ -89,6 +89,8 @@ export function stage(app: HTMLElement) {
   const frame = post(renderer, scene, camera, phone);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
+  controls.minDistance = 4;
+  controls.maxDistance = 4000;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
   const hemi = new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2);
   scene.add(hemi);
@@ -300,6 +302,8 @@ export function stage(app: HTMLElement) {
     part,
     setExterior: (f: World["exterior"]) => void (exterior = f),
     redraw,
+    /** Free roaming bypasses MapControls. Include these camera moves in Auto's frame samples. */
+    cameraMoved() { moved = true; redraw(); },
     /** Mark cached AO stale after scene visibility changes without moving the camera. */
     invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
@@ -349,21 +353,26 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, and Scenery off is the map alone
-        const real = g.ultra && g.scenery && city.ready() && campusAt(controls.target.x, controls.target.z, campuses) === MAIN;
+        // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
+        // and the extra scene pass for ambient occlusion while walking a storey.
+        const { explore, switching } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
+        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, from outside, and Scenery off is the map alone
+        const real = g.ultra && g.scenery && !indoor && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
-        if (shadows.frame(now, g.lighting)) redraw();
+        shadowCatcher.visible = !g.lighting && !indoor;
+        if (!indoor && shadows.frame(now, g.lighting)) redraw();
+        if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         // behind the dialog that loads Ultra the scene moves at 10 fps: the load needs the time more
-        const heavy = g.ultra && !city.ready() && ui.get().switching !== null;
-        const live = moving(), moves = live && (asked || now - lastMotion >= (heavy ? 100 : AMBIENT_MS)), dt = now - lastMotion;
+        const heavy = g.ultra && !city.ready() && switching !== null;
+        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= (heavy ? 100 : AMBIENT_MS)), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(g.lighting), probe?.end(false));
-        if (!moves) for (const f of motion) f(sceneT, 0);
+        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(g.lighting && !indoor), probe?.end(false));
+        if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
         rendered = true;
@@ -372,11 +381,11 @@ export function stage(app: HTMLElement) {
         prerender();
         scene.updateMatrixWorld();
         if (real) city.draw();
-        else frame.render(g.lighting);
+        else frame.render(g.lighting && !indoor);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
-        if (asked) {
+        if (asked && !ui.get().explore) {
           labelCamera.copy(camera, false).updateProjectionMatrix();
           flatten(labelCamera);
           labels.render(scene, labelCamera);

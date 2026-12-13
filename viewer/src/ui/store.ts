@@ -16,6 +16,7 @@ import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hour
 import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
+import type { Explorer } from "../explore/explore";
 import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
@@ -113,6 +114,8 @@ export interface UIState {
   /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; here: Stage; next: Stage | null; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
+  canExplore: boolean;
+  explore: Explorer | null;
   /** Map seen from straight above (camera/topDown.ts, saved across reloads); false: tilted 3D. */
   topDown: boolean;
   /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
@@ -212,6 +215,8 @@ export interface Actions {
   setClock(c: Clock): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
+  setExplore(on: boolean, drop?: PointerEvent): void;
+  zoom(inward: boolean): void;
   /** 2D (straight down) or 3D (tilted) map. */
   setTopDown(on: boolean): void;
   setMapMode(m: MapMode): void;
@@ -261,6 +266,8 @@ let state: UIState = {
   leaveAt: null,
   walk: null,
   drone: false,
+  canExplore: false,
+  explore: null,
   topDown: false,
   headingUp: false,
   mapMode: "none",

@@ -1,0 +1,133 @@
+# Explore 3D
+
+Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
+
+Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
+
+![Daytime campus map with search and quick actions](explore/map.jpg)
+
+## Get around
+
+Drag to look around. Click or tap the ground to move, use the forward arrow to take a step or pick a building to enter. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
+
+The ghost button starts on. Walk through inside walls, doors and furniture with the keyboard or joystick. A building's outer walls always stop you, so the doors are the only ways in and out. Turn the ghost off to return to the last landing with solid walls. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
+
+![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
+
+| Action | Desktop | Phone |
+| --- | --- | --- |
+| Move continuously | W A S D or ↑ ↓ | Drag the left stick |
+| Turn | Drag the scene or press ← → | Drag the scene with a second finger |
+| Sprint | Hold Shift | Push the stick to the edge |
+| Jump | Space | — |
+| Zoom | Scroll wheel | — |
+| Return to the last landing | R or the reset button | Reset button |
+| Leave Explore | Esc or Map | Map |
+
+Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
+
+## Building floors
+
+Use **Floor** to change levels. Open the small map to see the whole floor with north at the top. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+
+![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
+
+![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
+
+The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+
+## Doors
+
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 227 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+
+A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
+
+- **Plan**: which floors a link joins, and the outer wall it goes through.
+- **Guessed**: the exact spot in that wall, the width of the opening (1 to 1.9 m, no wider than the corridor), the frame, sign and doors, and the short passage that closes the gap between the two plans. Plans overlap or stop short by up to a metre or so.
+
+The outside models do not follow the plans to the metre, so `indoor/carve.ts` leaves out the part of any model that stands in a floor you walk or see into.
+
+## Tall spaces
+
+Atriums, lecture theatres and gyms rise past a storey. Where the plans show one, the floor has no 3.2 m ceiling there and you see up to its top. From a floor beside it you see the floors above and below through the void, and the void edge is a glass rail or a wall instead of facade glass. The Engineering floors are skipped: the hall is hand-built.
+
+What comes from where (`scripts/build_tall_spaces.py`, `data/interiors/tall/<building>.json`):
+
+- **Plan**: the outline of a space is where a floor outline has a hole or stops short. The floors drawn beside it are the real plan floors (slabs, walls, ceilings) at their own heights.
+- **Model**: where no slab above it closes a space, the exterior model's roof says how high it runs. A roof says little about the plan under it. So a space must also be 40 m2 and 4 m wide, mostly inside a few plan spaces, and not a block of small rooms. This drops shafts, corridors and one-floor drawings of two-storey blocks (CSB, DC, KNB). It may still keep some single-floor drawings of a tall block.
+- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so an open gallery can come out as a wall. The halls below correct this by hand. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings.
+
+Left out: the lights and furniture on the other floors, doors and signs there, and anything above `top`.
+
+## Detailed halls
+
+Four halls are drawn by hand on their real floor plans: the library, the Mac Hall food court, the Taylor Institute atrium and the Engineering hall. The shortcuts in **Teleport** stand you in them, and so do `?explore=TFDL`, `MSC`, `TI` and `ENG`. They are part of the normal floors: walk in from the corridors, change floors and leave as anywhere else.
+
+The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. Floors are flat in Explore, so stairs and stepped seating are scenery: use **Floor** to go up. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
+
+### Taylor Family Digital Library
+
+![Study tables, honeycomb dividers and the glass wall of the library](explore/library.jpg)
+
+Floor 01 (TFDL 150, 151 and 151C) and the gallery above it (TFDL 260).
+
+- **Plan** (our floor data and the library's own [floor maps](https://library.ucalgary.ca/occupancy/tfdl)): the glass outline, the gallery edge, the columns, the main entrance, the café and which kind of table stands where.
+- **Photos**: the glass wall, the round tables with orange chairs, the honeycomb dividers, the green armchairs, the café counter and the carpet.
+- **Guessed**: the exact spot of each table (to about a metre), the glass bar spacing, the heights and all colours.
+- **Left out**: the grand stair 151Y stays walled in. Only the library's map hints that it is open.
+
+Credits: architects Kasian ([project page](https://kasian.com/project/taylor-family-digital-library/)), [Construction Canada](https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/), [UCalgary](https://teaching-learning.ucalgary.ca/strategic-initiatives/student-surveys), and on Flickr [learningspaceTK](https://www.flickr.com/photos/61463811@N05/7401834298) (CC BY-SA 2.0) and [sarah0s](https://www.flickr.com/photos/31624976@N00/15395882935) (CC BY-NC-ND 2.0).
+
+### MacEwan Student Centre
+
+![The Mac Hall food court, with its fixed tables and the high glass](explore/hall.jpg)
+
+The west seating hall of the food court on floor 02 (MSC 249), seen from floor 03 as well. That the photos show this room is about 75% sure, and the stair 249Y about 85%.
+
+- **Plan**: the room, the shop fronts, the stair 249Y, the columns, the high part of the hall and its edges on floor 03.
+- **Photos**: the half-round stair, the terracotta columns, the fixed tables with black stools, the cream tiles, the light panels, the high glass and the indoor tree.
+- **Guessed**: the number and rows of the tables, the bins, the place of the tree and the round opening above it, part of the glass on floor 03 and all colours.
+- **Left out**: the flight down to floor 01 is not drawn on floor 02, and floor 03 is drawn solid over the stair.
+
+Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html), [CANA](https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm).
+
+### Taylor Institute for Teaching and Learning
+
+![The Taylor Institute atrium: hanging pods, the west stair and the stepped seating](explore/taylor.jpg)
+
+The atrium and west lobby on floor 01 (TI 132Z and 138Z), and the bridges, pods and stepped seating on floor 02.
+
+- **Plan**: the atrium opening, the four pods, the two bridges, the stairs 132Y and 138Y and the outline of the stepped seating (TI 238).
+- **Entrances** (OpenStreetMap): the west and east main doors. The drawing and a photo show the west one too, about 1 m farther south.
+- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m).
+- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, and the stepped seating with its glass end wall.
+- **Guessed**: ten steps of 0.3 m, the chairs and benches, the floor pattern and all colours.
+
+Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom Arban and the Taylor Institute, via the [Diamond Schmitt project page](https://dsai.ca/projects/taylor-institute-for-teaching-and-learning), [Architect Magazine](https://www.architectmagazine.com/?p=269638) and the [Taylor Institute](https://taylorinstitute.ucalgary.ca/about/the-building).
+
+### Engineering hall
+
+![The Engineering hall from its west end, looking east](explore/atrium.jpg)
+
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+
+What comes from where:
+
+- **Plan** (our floor data): the walls and the outline of the void, the heights of the floors, stair 120Y and the positions of the columns.
+- **Drawings** (the architects' floor plan and sections): the open court without walls, the seating steps going down to the basement at the east, stair 135Y beside them with three flights and two landings, the stone north wall with its piers, the slanted east face, the roof ring and the skylight heights (high side south).
+- **Photos**: the checkerboard of orange ring booths and red crosses, the terrazzo court and the polished concrete, the white steps with floor chairs, the yellow south galleries with orange chairs on floor 02, the glass rails, the brick stair at the west end and the name band on the east face.
+- **Guessed**: seat spacing and rows, how many steps and cushions, the depth of the north galleries and east decks, the window layout of the back walls, the stair at the west end above floor 02, the dark openings in the stone wall, the depth and back wall of the open corner at the north-west, and all colours.
+
+Left out: people, posters, bins, furniture on the east face and the skyline. The heights follow the floors in `data/layout.json`, where a storey is 4 m. The real storeys are 4.4 to 4.6 m, so the hall is a little lower than the real one.
+
+Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White and Tom Arban, via [ArchDaily](https://www.archdaily.com/874908/), the [Diamond Schmitt project page](https://dsai.ca/projects/canadian-natural-resources-limited-engineering-complex/) and the [Schulich photo collection](https://schulich.ucalgary.ca/about/office-dean/schulich-zoom-backgrounds). They were used as reference only and are not part of the app.
+
+## Development
+
+The room lighting files in `data/interiors/lighting/` are illustrative layouts inferred from plan polygons. Each key is a space ID. Its first value is the yaw in radians, followed by one [x, z, length] triple per fixture in metres. Regenerate with `node bake/ceiling.ts` in `viewer/` after updating plans or placement. Each floor loads separately, with ambient light available if the file is missing.
+
+Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. Vehicles, smaller props, trees, water and public art do not block movement.
+
+The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
+
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
