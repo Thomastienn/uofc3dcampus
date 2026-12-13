@@ -89,8 +89,9 @@ export const taylor: Dressing = {
     ...all.filter((t) => t.floor !== F01 || t.rings[0].some(([, z]) => z > -110))
       .map((t) => ({ ...t, cut: t.cut.filter((r) => !inside([r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length], VOID)) }))],
   obstacles: (level) => level === 0 ? furnitureOutlines() : level === 4 ? [AMPHITHEATRE] : [],
-  // the plan's stairs 132Y, its flight on floor 02 and 138Y: their pieces are masked by their own centres
-  replaces: (x, z) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]),
+  // the plan's stairs 132Y, its flight on floor 02 and 138Y: their pieces are masked by their own centres; the pods have no doors (PHOTO)
+  replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]) ||
+    level === 4 && PODS.some(({ neck }) => inRect(un([x, z]), neck, 0.5)),
   lamps: (x, z) => inside([x, z], AMPHITHEATRE) || UNDERSIDES.some((q) => inside(un([x, z]), q)),
   draw(s, g) {
     floor(s);

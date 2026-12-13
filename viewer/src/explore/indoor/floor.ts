@@ -37,7 +37,8 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   const tall = tallScene(dressed ? { ...b, floors: dressed.floors } : b, plan, dressed?.spaces ?? spaces);
   const bareWall = (i: number) => !!(tall?.open(i) || dressed?.glazed(i)); // no facade there
   const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
-  const finish = decorate(shown, graph, lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps);
+  const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
+  const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps);
   const view = f.y >= 0 ? landscape(b, f, cut?.ground, tall?.pit) : null;
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),
