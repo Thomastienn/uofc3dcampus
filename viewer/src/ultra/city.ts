@@ -14,6 +14,7 @@ import { dropU, freshU, goldU } from "../life/nature/trees";
 import { frozenU, snowU } from "../life/winter/snow";
 import type { Graphics } from "../quality";
 import type { ModelKind } from "../ui/models";
+import { ui } from "../ui/store";
 import { cityLight } from "./light";
 import { renderWithout, replaced } from "./replaced";
 
@@ -42,11 +43,12 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
   function look(): Look {
     const g = graphics(), shown = (k: ModelKind) => parts.get(k)?.visible ?? true;
     from.subVectors(sun.position, sun.target.position).normalize();
-    const s = sunAt(lookDate()), light = g.scenery ? cityLight(s, s.elevation, from) : cityLight(from, THREE.MathUtils.radToDeg(Math.asin(from.y)), from);
+    const s = sunAt(lookDate());
     return {
-      ...light,
-      uCold: [snowU.value, frozenU.value, 1 - greenU.value, litterU.value].map((v) => (g.scenery ? v : 0)),
-      uLeaf: [goldU.value, dropU.value, freshU.value].map((v) => (g.scenery ? v : 0)),
+      ...cityLight(s, s.elevation, from),
+      uCold: [snowU.value, frozenU.value, 1 - greenU.value, litterU.value],
+      uLeaf: [goldU.value, dropU.value, freshU.value],
+      uPlain: [ui.get().layers.textures ? 0 : 1, 0],
       ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0,
       buildings: exterior, zones: zoneUniforms,
     };

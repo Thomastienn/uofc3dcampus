@@ -8,7 +8,7 @@ import { loadDining, loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
-import { around, CAMPUSES, MAIN, siteOf } from "./campus/sites";
+import { around, CAMPUSES, MAIN, siteOf, type Campuses } from "./campus/sites";
 import { loadMap } from "./map/ground/dressing";
 import { satelliteGround } from "./map/ground/satellite";
 import { readTraffic, type Traffic } from "./life/movers/cars/rush";
@@ -323,7 +323,7 @@ function addPlaces(places: PoiRef[]) {
 /** The campus last picked or opened a building on, saved across reloads: the map starts there. */
 const CAMPUS_KEY = "campus";
 /** Where each campus is framed (world metres), set once the layout is in. */
-let campusViews: Record<string, { x: number; z: number; r: number }> = {};
+let campusViews: Campuses = {};
 const saveCampus = (c: string) => (localStorage.setItem(CAMPUS_KEY, c), ui.set({ campus: c }));
 /** Frame campus c, easing there over ms (0 jumps); an unknown campus does nothing. */
 function goToCampus(c: string, ms = 1200) {
@@ -405,7 +405,7 @@ async function main() {
   }
   const saved = localStorage.getItem(CAMPUS_KEY) ?? "";
   goToCampus(campusViews[saved] ? saved : MAIN, 0);
-  st.fit(span);
+  st.fit(campusViews);
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found

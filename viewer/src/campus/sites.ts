@@ -25,3 +25,13 @@ export function around(ps: [number, number][]) {
   const x = ps.reduce((s, p) => s + p[0], 0) / ps.length, z = ps.reduce((s, p) => s + p[1], 0) / ps.length;
   return { x, z, r: Math.max(...ps.map((p) => Math.hypot(p[0] - x, p[1] - z))) };
 }
+
+/** Each campus by name: its middle (world metres) and reach, as around() gives. */
+export type Campuses = Record<string, ReturnType<typeof around>>;
+
+/** The campus x, z is on, or whose edge is nearest; the main one while none are known. */
+export const campusAt = (x: number, z: number, all: Campuses) =>
+  Object.entries(all).reduce((best, [name, c]) => {
+    const d = Math.hypot(x - c.x, z - c.z) - c.r;
+    return d < best.d ? { name, d } : best;
+  }, { name: MAIN, d: Infinity }).name;

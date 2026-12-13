@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { campusAt, MAIN, type Campuses } from "./campus/sites";
 import { tagDeclutter } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { NO_AO, post } from "./post";
@@ -162,6 +163,7 @@ export function stage(app: HTMLElement) {
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
   /** How a building's exterior shows now (campus/exterior.ts), for Ultra's copy of it. */
   let exterior: World["exterior"] = () => undefined;
+  let campuses: Campuses = {};
   const city = photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => g, exterior: (code) => exterior(code) });
   /** Rich lighting (high) lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky:
    *  sunlit ground about as bright as the flat colour, shade and shadows deeper. Without it the flat map look stays. */
@@ -308,8 +310,10 @@ export function stage(app: HTMLElement) {
       ground3d = terrain(heights);
       if (!ground3d.flat) catchOnTerrain();
     },
-    /** Sun shadows and fog for a campus of radius span. */
-    fit(span: number) {
+    /** Sun shadows and fog for the main campus; where each campus is. */
+    fit(all: Campuses) {
+      campuses = all;
+      const span = all[MAIN].r;
       shadows.fit(span * 1.2);
       if (ground3d.flat) shadowCatcher.scale.setScalar(span * 2.4);
       Object.assign(fog, { near: span * 2, far: span * 6 });
@@ -343,7 +347,8 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        const real = g.ultra && city.ready(); // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading
+        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, and Scenery off is the map alone
+        const real = g.ultra && g.scenery && city.ready() && campusAt(controls.target.x, controls.target.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         if (shadows.frame(now, g.lighting)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen

@@ -16,6 +16,11 @@ const STATES = {
   route: ["time=13:30&date=07-01", "150,-60,260,45,20", ROUTE], closed: ["time=02:00&date=07-01", "150,-60,260,45,20", ROUTE],
   walk: ["time=13:30&date=07-01", AIR, `${ROUTE}.then(() => new Promise((r) => setTimeout(r, 1500))).then(() => (actions.scrub(40), actions.setView("walk")))`],
   drone: ["time=13:30&date=07-01", AIR, "cf.raw.cam.go('drone')"],
+  ...Object.fromEntries(["Foothills campus", "Spy Hill campus", "Downtown campus", "Rothney Observatory"].map((c) => [c.split(" ")[0].toLowerCase(), ["time=13:30&date=07-01", AIR, `actions.setCampus('${c}')`]])),
+  bus: ["time=13:30&date=07-01", AIR, "actions.nextBus()"], animal: ["time=13:30&date=07-01", AIR, "actions.nextAnimal()"], plow: ["time=12:00&date=01-13", AIR, "actions.goToPlow()"],
+  follow: ["time=13:30&date=07-01", AIR, `${ROUTE}.then(() => new Promise((r) => setTimeout(r, 1500))).then(() => (actions.scrub(170), actions.setView("follow")))`],
+  snowing: ["time=12:00&date=01-13&weather=-30,snow", STREET], rain: ["time=12:00&date=07-01&weather=12,rain", AIR],
+  ...Object.fromEntries(["ground", "shells", "textures"].map((l) => [`no${l}`, ["time=13:30&date=07-01", AIR, `actions.setLayer('${l}', false), new Promise((r) => setTimeout(r, 4000))`, `actions.setLayer('${l}', true)`]])),
   // in this order: each changes the settings for the rest
   bareland: ["time=13:30&date=07-01", AIR, "actions.setModels({ ...store.get().models, surroundings: false, trees: false, cars: false })"],
   few: ["time=13:30&date=07-01", AIR, "actions.setModels({ ...store.get().models, surroundings: true, trees: true, cars: true }), actions.setGraphics({ ...store.get().graphics, trees: 0.35, cars: 0 })"],
@@ -51,7 +56,8 @@ for (const level of levels.split(",")) {
       const [clock, cam, js] = STATES[n];
       await p.evaluate(async (clock, cam, level, js) => {
         history.replaceState(null, "", `/?dev&shot&quality=${level}&${clock}#cam=${cam}`);
-        (await import("/src/life/hooks.ts")).clockChanged();
+        const hooks = await import("/src/life/hooks.ts"), { override } = await import("/src/life/weather.ts");
+        hooks.setWeather(override(location.search)), hooks.clockChanged();
         const { campus, exteriors } = cf.raw, [x, z, dist, pitch, bearing] = cam.split(",").map(Number);
         cf.raw.cam.go("esc"), cf.raw.cam.go("land"), actions.clearRoute(), actions.selectBuilding(null), actions.setTopDown(false), store.set({ mapMode: "none" }); // the state before
         cf.look(x, z, { dist, pitch, bearing });
@@ -63,6 +69,7 @@ for (const level of levels.split(",")) {
       await p.waitForFunction("store.get().switching === null", { timeout: 120000, polling: 200 });
       await sleep(2000);
       await p.screenshot({ path: `shots/state_${n}_${level}.jpg`, quality: 85 });
+      if (STATES[n][3]) await p.evaluate(STATES[n][3]);
     }
   } finally {
     if (log.size) console.log(level, [...log].join("\n---\n"));

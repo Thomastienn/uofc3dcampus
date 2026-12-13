@@ -12,6 +12,8 @@ export interface Light {
   uCold: number[];
   /** Broadleaf crowns: gold, fallen, newly out. */
   uLeaf: number[];
+  /** 1, 0: the app's buildings plain matte white (Building textures off). */
+  uPlain: number[];
 }
 export interface Look extends Light {
   /** Land, trees, cars and the measured buildings; around: those buildings alone; trees: the share drawn. */

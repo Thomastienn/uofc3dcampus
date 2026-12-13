@@ -107,8 +107,10 @@ pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and
 
 - `city/web/src/city.js` is the city on any renderer; `main.js` is its own page around it. `viewer/src/ultra/city.ts` draws it in the
   app's canvas with the app's camera, then the app's scene over it, less what the city replaces (`replaced.ts`). The city writes
-  depth, so traffic, open floors, animals and routes sit in it. Heights of the two grounds differ (median 0, 90% within 0.5 m), so
-  the city's ground is pushed 0.45 m back in depth.
+  depth, so traffic, open floors, animals and routes sit in it. The app's lawns and roads lie 0.7 to
+  0.95 m under the land's height, so the city's ground is pushed 1.25 m back in depth.
+- Two cases show the app's own scene, as in High: the other campuses (the city's photos and models are good on the main campus only;
+  `campusAt`) and Scenery off, which is the map alone.
 - Time of day: `viewer/src/ultra/light.ts` turns the app's palette into shares of the summer morning the light was baked for. The
   sky picture turns with the sun; the bounced light is only dimmed and tinted, not baked again.
 - Seasons: `city.dress()` takes the app's own snow, ice, grass, litter and leaf values. It also takes which buildings show and
@@ -117,7 +119,7 @@ pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and
 - `data/ultra` is a link to `web/data`, ignored by git and left out of the build (`viewer/vite.config.ts`), so the public site does not
   offer Ultra. `dev-up.sh` links it into worktrees.
 - Both worlds stay loaded, and the city's GPU memory is freed only by a reload.
-- `web/state_cmp.mjs` takes 30 states (night, winter, fall, open building, walk, 2D, map modes, switches) in High and Ultra.
+- `web/state_cmp.mjs` takes 43 states (night, winter, fall, weather, open building, walk, 2D, map modes, switches, campuses) in High and Ultra.
   Looked at side by side on 2026-12-12. From the air by day, mean brightness was within 6%. A low evening view was 18% brighter, a snowy night 26%
   brighter and the street at night 35% darker than High.
 

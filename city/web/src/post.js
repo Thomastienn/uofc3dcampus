@@ -76,11 +76,11 @@ const UP = H + /* glsl */ `uniform sampler2D tNew, tOld; void main() { vec3 c = 
 
 const FINAL = H + /* glsl */ `
 uniform sampler2D tNew, tGlow, tWide, tColor, tDepth; uniform sampler3D tLut; uniform float uSharp, uEye; uniform vec4 uP; uniform vec3 uCam; uniform mat4 uInv; vec3 E;
-/** Depth for what the app draws over the city. Its ground and this one differ by up to half a metre: the ground here counts as 0.45 m lower,
- *  so what stands on the app's is not buried. uP: the projection's z and w rows. */
+/** Depth for what the app draws over the city. Its lawns lie 0.95 m under the land's height and its roads 0.79 (MAP_KINDS), and the two
+ *  lands differ by 0.3 m: the ground here counts as 1.25 m lower, so what stands on the app's is not buried. uP: the projection's z and w rows. */
 float depth() {
   float d = textureLod(tDepth, vT, 0.).r, k = textureLod(tColor, vT, 0.).a; if (d <= 0. || k < 2. || k >= 4.) return d;
-  vec4 q = uInv * vec4(vT * 2. - 1., d, 1); float z = (d * uP.w - uP.y) / (uP.x - d * uP.z) * (1. + .45 / max(uCam.z - q.z / q.w, .5));
+  vec4 q = uInv * vec4(vT * 2. - 1., d, 1); float z = (d * uP.w - uP.y) / (uP.x - d * uP.z) * (1. + 1.25 / max(uCam.z - q.z / q.w, .5));
   return clamp((uP.x * z + uP.y) / (uP.z * z + uP.w), 0., 1.);
 }
 vec3 look(vec3 c) { c = log2(E * max(c, 1e-7) * 1.1487 / .18); return textureLod(tLut, (clamp((c + 12.5) / 19.5, 0., 1.) * 63. + .5) / 64., 0.).rgb; } // +0.2 EV

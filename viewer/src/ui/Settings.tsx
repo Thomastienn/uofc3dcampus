@@ -55,7 +55,7 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts at what suits this device and lowers it while the map moves slowly.",
   high: "Everything at full quality.",
-  ultra: "High with photo ground, every real tree and bounced light. Needs a strong graphics card and a 2 GB download.",
+  ultra: "High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 2 GB download.",
   medium: "Lighter models, fewer trees and cars, simpler lighting.",
   low: "Holds the scene still and draws fewer trees and cars, to save battery.",
   verylow: "The map alone: no textures, trees, cars or sky effects.",
