@@ -8,6 +8,7 @@ import { bare, bloom, fresh } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch, snowCover } from "../hooks";
 import { SPRAY_GLSL, sprayTexture } from "../../map/ground/foliage";
+import { satUniforms } from "../../map/ground/satellite";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 
@@ -65,7 +66,7 @@ export function trees(st: Stage) {
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
-      Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU, lifeSprays: { value: sprayTexture() } });
+      Object.assign(s.uniforms, { lifeLit: satUniforms.cfSatFilm, lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
         .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -85,7 +86,7 @@ export function trees(st: Stage) {
             vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
           }`);
-      fragDecl(s, "uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
       afterNormal(s, `float leafShade = 1.0;
       if (vSpray.z > 0.5) {
         // a card of leaves (map/ground/foliage.ts): cut out, lit by the crown's shape on both sides, darker inside the crown
@@ -138,6 +139,7 @@ export function trees(st: Stage) {
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));
       }
+      if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth`);
     });
   });
