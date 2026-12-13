@@ -1,8 +1,9 @@
 // Lawns on every level but very low: the soft map fills (grass, woods, pitches, the land) turn from flat legend pastel to grass,
 // lush and dry patches over tens of metres, clumps over a few, blades underfoot; straw while the season is snowy, drying through
 // the fall, greening through the spring with dandelions in late May. Snow (snow.ts) and fallen leaves (litter.ts) lie over it.
-// The aerial (satellite.ts) is the colour from the air; its 0.4 m texels smear underfoot, so near the eye the lawn and the paving are drawn
-// and the aerial only tints them. The roads and paths carry the winter's sanding gravel till the spring sweep.
+// The aerial (satellite.ts) is the colour at every distance; near the eye, where it runs out of pixels, grain goes over it. Nothing
+// natural may repeat: grain and flowers are hashed from their place, and patches go through lifeTex, never a bare tiling texture.
+// The roads and paths carry the winter's sanding gravel till the spring sweep.
 import type { Stage } from "../../stage";
 import { bare, dandelions, greenUp, grit, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
@@ -18,10 +19,34 @@ const flowersU = { value: 0 }, gritU = { value: 0 };
 /** How far the lawns dry out while the trees are bare: Calgary's go tan in fall and stay so till May; watered campus lawns hold some green. */
 const DRY = 0.7;
 
-/** lifeNear: 1 underfoot to 0 where an aerial texel is under a few pixels. lifeAsphalt: road and parking fills, the only bluish paving. */
+/** lifeNear: 1 underfoot to 0 where the aerial has pixels enough. lifeAsphalt: road and parking fills, the only bluish paving.
+ *  lifeGrain: clumps to blades at world xz p, mean 0.5, each size gone before it is under two pixels (px: metres a pixel).
+ *  lifeHeads: dandelion heads, a share `thick` of the places for one; from afar the tint they add up to. */
 const NEAR_GLSL = `
-float lifeNear(vec3 w) { return 1.0 - smoothstep(35.0, 130.0, distance(cameraPosition, w)); }
-float lifeAsphalt(vec3 c) { return step(0.02, c.b - c.r); }`;
+float lifeNear(vec3 w) { return 1.0 - smoothstep(30.0, 260.0, distance(cameraPosition, w)); }
+float lifeAsphalt(vec3 c) { return step(0.02, c.b - c.r); }
+float lifeV(vec2 p) {
+  vec2 c = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(lifeTileHash(c), lifeTileHash(c + vec2(1.0, 0.0)), f.x), mix(lifeTileHash(c + vec2(0.0, 1.0)), lifeTileHash(c + 1.0), f.x), f.y) - 0.5;
+}
+float lifeGrain(vec2 p, float px) {
+  float g = 0.0;
+  if (px < 0.22) g += 0.16 * lifeV(mat2(0.28, 0.96, -0.96, 0.28) * p * 2.3) * smoothstep(0.22, 0.1, px);
+  if (px < 0.08) g += 0.55 * lifeV(mat2(0.96, -0.28, 0.28, 0.96) * p * 9.0) * smoothstep(0.08, 0.035, px);
+  if (px < 0.027) g += 0.7 * lifeV(mat2(0.6, -0.8, 0.8, 0.6) * p * 27.0) * smoothstep(0.027, 0.012, px);
+  return 0.5 + g * (1.0 + 0.9 * lifeV(mat2(0.8, 0.6, -0.6, 0.8) * p * 0.7)); // coarser and finer stretches
+}
+float lifeHeads(vec2 p, float thick, float px) {
+  float close = smoothstep(0.05, 0.02, px), k = 0.0;
+  if (close > 0.0) for (int i = 0; i < 2; i++) {
+    vec2 q = (i == 0 ? mat2(0.28, 0.96, -0.96, 0.28) : mat2(0.8, 0.6, -0.6, 0.8)) * p / 0.23 + float(i) * 37.3, c = floor(q);
+    float h = lifeTileHash(c + 91.7), r = 0.1 + 0.06 * fract(h * 57.0), e = px / 0.23;
+    vec2 at = 0.2 + 0.6 * vec2(lifeTileHash(c + 13.1), lifeTileHash(c + 47.9));
+    k = max(k, step(h, thick) * smoothstep(r + e, r - e, distance(fract(q), at)));
+  }
+  return mix(0.08 * thick, k, close);
+}`;
 
 export function grass(st: Stage) {
   const set = () => {
@@ -42,7 +67,7 @@ export function grass(st: Stage) {
     fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, SAT_GLSL, NEAR_GLSL);
     afterNormal(s, `#ifdef GROUND
     vec3 cfSatRaw = vec3(0.0);
-    float cfSatK = 0.0, near = lifeNear(vLifeW);
+    float cfSatK = 0.0, near = lifeNear(vLifeW), lifePx = sqrt(length(dFdx(vLifeW.xz)) * length(dFdy(vLifeW.xz)));
     #ifdef LIFE_SNOW
     if (lifeSnowK < 0.999 || cfSatOn > 0.5) {
     #endif
@@ -51,48 +76,35 @@ export function grass(st: Stage) {
       vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
       float satK = cfSatOn > 0.5 ? cfSatCover(p, satUv) : 0.0;
       cfSatK = satK;
-      float photoK = satK * (1.0 - 0.8 * near);
       #ifdef LIFE_SNOW
       bool snowFull = lifeSnowK >= 0.99;
       #else
       bool snowFull = false;
       #endif
-      float fine = !snowFull && fwidth(p.x) < 0.25 ? lifeN(mat2(0.96, -0.28, 0.28, 0.96) * p / 0.9).r : 0.5;
       vec3 c = diffuseColor.rgb;
-      if (photoK < 0.999 && !snowFull) {
-        // a slow warp so the 256 px noise tile never shows its repeat
-        vec2 w = lifeN(p / 79.0).rg - 0.5;
-        float big = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0 + 0.6 * w).r; // lush vs dry, ~20-40 m
-        float mid = lifeN(p / 7.3 + w).g; // clumps, a few m
+      if (satK < 0.999 && !snowFull) {
+        float big = lifeTex(lifeNoise, mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0).r; // lush vs dry, ~20-40 m
+        float mid = lifeTex(lifeNoise, p / 7.3).g; // clumps, a few m
         // linear colours: lush #66793a, dry #918f59, winter straw #c2b98a
         c = mix(vec3(0.133, 0.191, 0.042), vec3(0.283, 0.274, 0.1), smoothstep(0.38, 0.72, big));
         // the dry patches go to straw first: all of it at lifeGreen 0, none at 1
-        c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid) * (0.93 + 0.14 * fine);
-        if (lifeFlowers > 0.0) {
-          // dandelions (Calgary sprays few parks): yellow heads (#f2c81e) a hand apart, thick in some stretches, few in others
-          vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
-          float h = 0.5 * (dh.x + dh.y);
-          c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
-        }
-        // blades underfoot: light tips over dark roots; gone before its 2 m tile shows as a pattern
-        float grain = 1.0 - smoothstep(12.0, 50.0, distance(cameraPosition, vLifeW));
-        if (grain > 0.0) c *= 1.0 + grain * 1.1 * (lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 1.7 + w).g + lifeN(p / 0.83 - w).r - 1.0);
+        c = mix(c, vec3(0.54, 0.48, 0.25), pow(1.0 - lifeGreen, 1.3 - 0.6 * big)) * (0.86 + 0.28 * mid);
         // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
         c *= lifeBase.g / 0.69;
       }
       if (satK > 0.0) {
         cfSatRaw = cfSatSample(p, satUv);
         vec3 satC = cfSatSeason(cfSatRaw, lifeGreen);
-        #ifdef USE_COLOR
-          if (!snowFull) {
-            satC *= 0.93 + 0.14 * fine;
-            if (lifeFlowers > 0.0) {
-              vec2 dh = lifeN(mat2(0.28, 0.96, -0.96, 0.28) * p / 2.6).rg;
-              satC = mix(satC, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.59, 0.615, 0.5 * (dh.x + dh.y)));
-            }
-          }
-        #endif
-        c = photoK >= 0.999 ? satC : mix(c, satC, photoK);
+        satC = mix(vec3(dot(satC, vec3(0.2126, 0.7152, 0.0722))), satC, 1.0 - 0.12 * near) * mix(vec3(1.0), vec3(1.08, 1.0, 0.74), near); // up close grass is olive, without the air's blue
+        c = mix(c, satC, satK);
+      }
+      if (!snowFull && near > 0.0) {
+        c *= 1.0 + near * 1.5 * (lifeGrain(p, lifePx) - 0.5);
+        if (lifeFlowers > 0.0) {
+          // dandelions (Calgary sprays few parks): yellow heads (#f2c81e), thick in some stretches, none in others
+          float thick = smoothstep(0.45, 0.7, lifeTex(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 31.0).g);
+          c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * near * lifeHeads(p, 0.6 * thick, lifePx));
+        }
       }
       diffuseColor.rgb = mix(diffuseColor.rgb, c, lifeGrass);
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
@@ -103,16 +115,16 @@ export function grass(st: Stage) {
       // the map's pale fills as asphalt and weathered concrete
       float asphalt = lifeAsphalt(lifeBase);
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
-      if (near > 0.0) paving *= 1.0 + near * asphalt * 0.7 * (lifeN(p / 0.31).r + lifeN(p / 5.3).g - 1.0);
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);
       if (cfSatOn > 0.5 && cfSatPaved > 0.0) {
         vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
-        float satK = cfSatCover(p, satUv) * cfSatPaved * mix(0.1, 1.0, smoothstep(120.0, 500.0, distance(cameraPosition, vLifeW))); // a path is a few texels wide: smeared for longer
+        float satK = cfSatCover(p, satUv) * cfSatPaved * (1.0 - 0.4 * near); // a path is a few pixels of it wide: the fill keeps its edge up close
         if (satK > 0.0) {
           vec3 satC = cfSatSeason(cfSatSample(p, satUv), lifeGreen);
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }
+      if (near > 0.0) diffuseColor.rgb *= 1.0 + lifeGrass * near * mix(0.35, 0.8, asphalt) * (lifeGrain(p, lifePx) - 0.5);
       if (lifeGrit > 0.0) {
         // the winter's sanding gravel, dusty grey-buff (#a59a86), in patches the tyres and the wind left
         // warped, rotated incommensurate scales so the patches never line up into a visible repeat
