@@ -35,6 +35,8 @@ before=$PWD/../campusfinder-before
 
 git fetch origin
 git worktree add --detach "$before" "$(git merge-base origin/main HEAD)"
+cp viewer/scripts/{shot,montage}.sh "$before/viewer/scripts/" # same camera script on both sides
+mkdir -p "$out"
 
 "$before/viewer/scripts/shot.sh" "$view" "$out/roof-before.jpg"
 viewer/scripts/shot.sh "$view" "$out/roof-after.jpg"
@@ -45,7 +47,7 @@ viewer/scripts/dev-down.sh
 git worktree remove --force "$before" # --force: it holds generated files
 ```
 
-Look at both pictures before you commit them. If the change is hard to spot, move the camera closer.
+Both runs must print the same `gpu:` line. Look at both pictures before you commit them. If the change is hard to spot, move the camera closer.
 
 **If the PR changes `models/` or baked data**, do this first. A new worktree borrows its baked data from your first checkout, so both pictures would show the same thing. Give the "before" worktree its own data (about a minute):
 

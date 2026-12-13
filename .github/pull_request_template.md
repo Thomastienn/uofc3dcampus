@@ -16,4 +16,6 @@ What was wrong or missing, and what this PR does about it:
 
 **Why, and the tradeoff:**
 
+**Risk, and how to undo it:**
+
 **Not checked:**
