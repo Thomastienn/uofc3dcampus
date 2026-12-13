@@ -3,7 +3,7 @@ import type { walkClip } from "../interior/walkClip";
 import { navGraph } from "../route/route";
 import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
-import { leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
+import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
 import type { Interior, visit } from "./rooms/visit";
 import type { join, Opened } from "./indoor/floor";
@@ -242,7 +242,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       else if (door.to) {
         const back = doors.find((d) => leadsBack(door, d));
         if (back) void enterAt({ ...t, door: back }, code(door.to), { x, z });
-      } else {
+      } else if (!floor.links.some((l) => next?.link?.through(l.t.door) && blocks(door, l.t.door))) {
         const out = outdoor(door);
         if (out) void leaveAt(out, { x, z });
       }

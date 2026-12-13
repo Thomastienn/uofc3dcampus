@@ -121,6 +121,12 @@ export function pushes(t: Threshold, p: Point, dx: number, dz: number) {
   return s > 0.02 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && toward(t, dx, dz);
 }
 
+/** Whether an outside door stands in the way of a link: just before it, facing the same way. */
+export function blocks({ at, out }: Door, link: Door) {
+  const x = link.at.x - at.x, z = link.at.z - at.z, ahead = x * out.x + z * out.z;
+  return ahead > 0 && ahead < 4 && Math.abs(x * out.z - z * out.x) < 1.5 && link.out.x * out.x + link.out.z * out.z > 0.9;
+}
+
 /** Whether `back` is the same link as `d`, from its other side. */
 export const leadsBack = (d: Door, back: Door) =>
   back.floor === d.to && back.to === d.floor && back.at.x === d.inner.x && back.at.z === d.inner.z;

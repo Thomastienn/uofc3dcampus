@@ -38,7 +38,14 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. At a link you walk across from one building to the next. Where the two plans don't meet (more than 4 m apart, or a height step over 1.2 m, such as ENA to ICT), you are placed at the far side instead. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+
+A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. An outside door right before an open link (CHC to CHD) does not take you out, so you do not land outdoors on the way. 85 of the 103 links work this way. The others have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
+
+- **Plan**: which floors a link joins, and the outer wall it goes through.
+- **Guessed**: the exact spot in that wall, the width of the opening (1 to 1.9 m, no wider than the corridor), the frame, sign and doors, and the short passage that closes the gap between the two plans. Plans overlap or stop short by up to a metre or so.
+
+The outside models do not follow the plans to the metre, so `indoor/carve.ts` leaves out the part of any model that stands in a floor you walk or see into.
 
 ## Tall spaces
 
@@ -48,7 +55,7 @@ What comes from where (`scripts/build_tall_spaces.py`, `data/interiors/tall/<bui
 
 - **Plan**: the outline of a space is where a floor outline has a hole or stops short. The floors drawn beside it are the real plan floors (slabs, walls, ceilings) at their own heights.
 - **Model**: where no slab above it closes a space, the exterior model's roof says how high it runs. A roof says little about the plan under it. So a space must also be 40 m2 and 4 m wide, mostly inside a few plan spaces, and not a block of small rooms. This drops shafts, corridors and one-floor drawings of two-storey blocks (CSB, DC, KNB). It may still keep some single-floor drawings of a tall block.
-- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so TFDL 260 over 151 comes out as a wall although it is open. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings. TFDL 260 over 151 is not fixed: the plan has no data that tells an open edge from a wall.
+- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so TFDL 260 over 151 comes out as a wall although it is open. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings.
 
 Left out: the lights and furniture on the other floors, doors and signs there, and anything above `top`.
 

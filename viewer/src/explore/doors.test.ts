@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import { collisions } from "./collision.ts";
-import { findDoors, indoorSide, outdoorSide, pushes, type Door } from "./doors.ts";
+import { blocks, findDoors, indoorSide, outdoorSide, pushes, type Door } from "./doors.ts";
 import { partitions } from "./indoor/partitions.ts";
 import * as THREE from "three";
 
@@ -48,6 +48,14 @@ test("a door opens when walked into from either side, not when passed or left", 
   const p = nav.world.move(t.x, t.z, 0, -3);
   assert.ok(!pushes(t, p, 1, 0) && !pushes(t, p, 0, 1) && !pushes(t, p, 0, 0));
   assert.ok(!pushes(t, { x: 2, z: p.z }, 0, -1), "a wall beside the door is a wall");
+});
+
+test("an outside door right before a link is in its way, one beside it or facing elsewhere is not", () => {
+  const link: Door = { ...out, at: { x: 0, z: -7.3 }, to: "B/F01" };
+  assert.ok(blocks(out, link));
+  assert.ok(!blocks({ ...out, at: { x: 2.9, z: -5 } }, link));
+  assert.ok(!blocks({ ...out, out: { x: 1, z: 0 } }, link));
+  assert.ok(!blocks({ ...out, at: { x: 0, z: -8 } }, link));
 });
 
 test("a door under a canopy gets its way opened on the outdoor map", () => {
