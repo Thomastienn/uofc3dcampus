@@ -17,27 +17,38 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onK
     new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
   ];
   /** Facade of the floor being walked: a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell. */
-  let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[] } | null = null;
-  function facadeOn(f: BuiltFloor | undefined) {
+  let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[]; own?: THREE.BufferGeometry } | null = null;
+  /** `skip(i)`: shell wall i has no facade (a void edge). */
+  function facadeOn(f: BuiltFloor | undefined, skip?: (i: number) => boolean) {
     if (facade?.floor === f) return;
     if (facade) {
-      for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's: not disposed
+      for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's unless it was cut
+      facade.own?.dispose();
       facade.shell.visible = shells();
       facade = null;
     }
     const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
     if (!f || !shell) return;
     if (!shell.geometry.attributes.normal) shell.geometry.computeVertexNormals(); // floorBatch.ts dropped them
+    // six vertices per shell wall, in the order of the floor's walls
+    let own: THREE.BufferGeometry | undefined;
+    if (skip) {
+      const src = shell.geometry.attributes.position.array as Int16Array, keep: Int16Array[] = [];
+      for (let i = 0; i < src.length; i += 18) if (!skip(i / 18)) keep.push(src.subarray(i, i + 18));
+      own = new THREE.BufferGeometry();
+      own.setAttribute("position", new THREE.BufferAttribute(Int16Array.from(keep.flatMap((q) => [...q])), 3, true));
+      own.computeVertexNormals();
+    }
     // shell geometry spans y -1..1 (quantized 0..SHELL_H): position and scale place each band
     const parts = [[0, SILL], [SILL, SHELL_H]].map(([y0, y1], k) => {
-      const m = new THREE.Mesh(shell.geometry, facadeMats[k]);
+      const m = new THREE.Mesh(own ?? shell.geometry, facadeMats[k]);
       m.position.set(shell.position.x, (y0 + y1) / 2, shell.position.z);
       m.scale.set(shell.scale.x, (y1 - y0) / 2, shell.scale.z);
       return m;
     });
     f.group.add(...parts);
     shell.visible = false;
-    facade = { floor: f, shell, parts };
+    facade = { floor: f, shell, parts, own };
   }
 
   /** Clipping box (outward normals) around the walked route's nearest door, cutting its leaf and the room wall in it so the door reads open. */

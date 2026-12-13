@@ -53,3 +53,12 @@ test("only the current floor's drawn room-to-corridor doors have signs", () => {
   assert.ok(signs[0].x > 4);
   assert.equal(signs[0].z, 2);
 });
+
+test("a tall space is cut from the ceiling but not the floor", () => {
+  const walls = new Float32Array([0, 0, 10, 0, 10, 0, 10, 6, 10, 6, 0, 6, 0, 6, 0, 0]);
+  const area = (tris: [number, number][][]) => tris.reduce((sum, [[x, y], [a, b], [c, d]]) =>
+    sum + Math.abs((a - x) * (d - y) - (b - y) * (c - x)) / 2, 0);
+  const plan = slabPlan(walls, 0, [[[0.02, 0.02], [4, 0.02], [4, 5.98], [0.02, 5.98]]]);
+  assert.equal(area(plan.triangles), 60);
+  assert.ok(Math.abs(area(plan.ceiling) - (60 - 3.98 * 5.96)) < 1e-9);
+});
