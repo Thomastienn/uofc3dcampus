@@ -156,6 +156,7 @@ def main() -> None:
     models = {m["code"]: m for m in json.loads((DATA / "models.json").read_text())["models"]}
     tris = json.loads((ROOT / "local" / "roof_tris.json").read_text())
     folder = DATA / "interiors" / "tall"
+    folder.mkdir(exist_ok=True)
     for old in folder.glob("*.json"):
         old.unlink()
     count = size = 0

@@ -14,7 +14,8 @@ import { hasScene, rooms, type Explorer } from "../explore";
 import { Teleport } from "./Teleport";
 
 function Joystick({ game }: { game: Explorer }) {
-  const id = useRef<number | null>(null);
+  const id = useRef<number | null>(null), { stick } = game;
+  useEffect(() => () => stick(0, 0), []); // hidden while held: nobody is left to let go
   function move(e: React.PointerEvent<SVGSVGElement>) {
     if (e.pointerId !== id.current) return;
     const r = e.currentTarget.getBoundingClientRect();

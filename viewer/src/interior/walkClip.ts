@@ -55,7 +55,7 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onK
   function facadeOn(f: BuiltFloor | undefined) {
     if (walked?.floor === f) return;
     walked?.off();
-    walked = f ? { floor: f, off: facadeOf(f) } : null;
+    walked = f?.group.getObjectByName("shell") ? { floor: f, off: facadeOf(f) } : null; // no shell yet: asked again next frame
   }
 
   /** Clipping box (outward normals) around the walked route's nearest door, cutting its leaf and the room wall in it so the door reads open. */

@@ -208,7 +208,7 @@ if (existsSync(DATA + "graph/campus.json")) {
   });
   write("doors.json", JSON.stringify(doors));
   console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
-}
+} else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground; LiDAR trees: data/trees.json;
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py

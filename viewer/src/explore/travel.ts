@@ -30,6 +30,8 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   let doors: Door[] = [], live = true;
   /** The floor behind the nearest door, loaded before it is reached. `open`: drawn beside the floor walked, `link` joining the two. */
   let next: { floor: string; code: string; parts: ReturnType<typeof load>; open?: Opened; link?: ReturnType<typeof join> } | null = null;
+  /** The floor that could not be loaded ahead: left alone until the walker heads elsewhere, or goes through its door. */
+  let lost: string | null = null;
   /** The door just come through, until a step no longer heads for it: a landing that faces it must not lead back. */
   let used: Threshold | null = null;
   const ready = fetch("/doors.json").then((r) => r.json()).then((list) => { if (live) doors = list; }, () => {}); // without it the buttons still work
@@ -87,7 +89,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     release();
     const mine = next = b && f ? { floor: f.id, code, parts: load(b, f) } : null;
     mine?.parts.then((parts) => { if (next === mine) beside(b!, f!, parts); })
-      .catch(() => { if (next === mine) release(); }); // the door tries again
+      .catch(() => { if (next === mine) release(), lost = f!.id; }); // the door tries again
     if (drawn) change.beside();
     else change.sync();
   }
@@ -112,7 +114,8 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     const to = (d: Door) => d.to ?? d.floor;
     const rank = (d: Door) => away(d) - (to(d) === next?.floor ? 4 : 0); // between two doors, not back and forth
     const first = list.filter((d) => away(d) < LOAD).sort((a, b) => rank(a) - rank(b))[0];
-    if (first) prepare(to(first));
+    if (!first || to(first) !== lost) lost = null;
+    if (first && !lost) prepare(to(first));
     else if (next && !list.some((d) => to(d) === next!.floor)) prepare(undefined);
   }
 

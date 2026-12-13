@@ -212,7 +212,8 @@ function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNeare
   };
   // A quick Enter can arrive before the deferred search has committed. Never open the previous query's hit.
   useEffect(() => {
-    if (!pending.current || pending.current !== q || dq !== q) return;
+    if (pending.current !== q) pending.current = ""; // typed on since: that Enter is void
+    if (!pending.current || dq !== q) return;
     pending.current = "";
     results.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq]);

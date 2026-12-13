@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { NavGraph } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
-import { propMask } from "../../interior/propMeshes";
+import { lampLit, propMask } from "../../interior/propMeshes";
 import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, leadsBack, wallSide, type Door } from "../doors";
 import { buildHall } from "../hall/build";
@@ -49,6 +49,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
     for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
       m.material = (m.material as THREE.Material).clone();
+      if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
       Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
       glazing.push(m);
     }
