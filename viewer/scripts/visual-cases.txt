@@ -1,9 +1,9 @@
 # Views of visual bugs the user reported. shot.sh --cases <out-dir> [<name>...] takes them; read the montage against the notes.
+# Check that a new view shows the bug before the fix.
 # One line each: <name> <url-suffix> <what went wrong; what must show>. Pin time, date and weather. Same query next to each other: one page load.
-ultra-trees ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=30,20,420,38,330 distant trees came out as black squares (ea4b1b9f3); trees look like trees, no black patches
+ultra-trees ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=30,20,420,38,330 distant trees came out as black squares for the user (ea4b1b9f3), not in this view of the broken version (headless, NVIDIA or Intel): a pass here does not clear Ultra, ask the user to look
 ultra-far ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=0,0,900,30,0 the same from further away
 float-ES ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=62,-215,120,28,0 buildings floated over the ground (4b9d34442); walls meet the ground all along
 float-SH ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=375,75,130,28,270 the same
 float-EEEL ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=43,-330,130,28,90 the same
 doors-MSC ?shot&quality=low&b=MSC&floor=2&time=13:00&date=07-15&weather=20#cam=-123,-24,50,60,0 lone door leaves stood in open floor (1b653ac87, 90ce0558d); doors only where a wall has an opening
-doors-TI ?shot&quality=low&b=TI&floor=1&time=13:00&date=07-15&weather=20#cam=-86,-122,60,60,0 door frames on open stairs and the pods (2f625a732); none there

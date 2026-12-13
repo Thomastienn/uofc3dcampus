@@ -61,5 +61,7 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 ## Gotchas
 
 - A GPU name containing `SwiftShader` (`stats().gpu`, or the `gpu:` line of `shot.sh`) means software rendering: high quality may never get ready, and frame times say nothing about real devices.
+- The first `open` after a browser launch with `--args` can stay on `about:blank`: open again.
+- `shot.sh '?explore=TI'` photographed the outdoor start, not the hall: for indoor Explore views, check what the picture shows.
 - Accessibility snapshots (`agent-browser snapshot -i`, Claude in Chrome `read_page`) list every map tag first. Scope them to the UI: `snapshot -i -s ".overlay"`, or read the `.overlay` element.
 - `agent-browser` `os error 11` (`Resource temporarily unavailable`) means a busy headless page: retry the call once.
