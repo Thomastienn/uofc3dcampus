@@ -22,12 +22,13 @@ test("packed files read back whole, zipped or not, and a missing part is an erro
   Object.assign(from, { base: "http://x/u/", files: { "a.bin": [3, false], "z.bin": [3, true], "gone.bin": [1, false], "gonez.bin": [1, true] } });
   for (const name of ["a.bin", "z.bin"]) {
     assert.deepEqual(new Uint8Array(await bytes(name)), all);
-    const c = await Cursor.open(name, 390); // across the seam of two parts
-    assert.deepEqual(await c.read(new Uint8Array(30)), all.slice(390, 420));
+    const c = await Cursor.open(name);
+    await c.read(390);
+    assert.deepEqual(await c.read(30), all.slice(390, 420)); // across the seam of two parts
     assert.equal(c.pos, 420);
   }
   for (const name of ["gone.bin", "gonez.bin"]) {
     await assert.rejects(bytes(name));
-    await assert.rejects((await Cursor.open(name)).read(new Uint8Array(1)), /404/);
+    await assert.rejects((await Cursor.open(name)).read(1), /404/);
   }
 });

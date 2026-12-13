@@ -14,26 +14,20 @@ void main() { gl_Position = texelFetch(tLook, ivec2(int(aB), 0), 0).a < .5 ? vec
 
 export const MODEL = HEAD + LIGHT + PHOTO + ROOM + /* glsl */ `
 in vec3 vP, vN, vC; in vec2 vUv; flat in vec3 vTint; out vec4 o;
-uniform sampler2D tMap, tNrm, tMr; uniform vec2 uPlain; uniform vec3 uCol, uMat; // uMat: roughness, metalness, kind (1 glass, 2 the trim sheet, 3 a roof)
-uniform sampler2D tLean; uniform vec4 uLean; // the app's scripts/fit_roof_lean.py: how far a roof lies from its place in the photo, per metre above the ground; uLean: scale, offset from city metres to its uv
-vec3 roofPhoto(vec3 px, vec3 py) {
-  vec2 k = (texture(tLean, vP.xy * uLean.xy + uLean.zw).rg - .5) * 1.28;
-  return photo(vP.xy + (vP.z - texture(tHI, mapUv(vP.xy, uVI.y)).r) * vec2(k.x, -k.y), px.xy, py.xy);
-}
+uniform sampler2D tMap, tNrm, tMr; uniform vec2 uPlain; uniform vec3 uCol, uMat; // uMat: roughness, metalness, kind (1 glass, 2 the trim sheet)
 void main() {
   vec3 px = dFdx(vP), py = dFdy(vP), V = uCam - vP, Ng = normalize(vN); float d = length(V); V /= d; if (dot(Ng, V) < 0.) Ng = -Ng;
   vec2 dx = dFdx(vUv), dy = dFdy(vUv); vec3 base = texture(tMap, vUv).rgb * uCol * vC, N = Ng, inside = vec3(0), lamp = vec3(0);
-  float rough = uMat.x, metal = uMat.y, glass = uMat.z == 1. ? 1. : 0.; bool roof = uMat.z == 3. && Ng.z > .5;
+  float rough = uMat.x, metal = uMat.y, glass = uMat.z == 1. ? 1. : 0.;
   if (uMat.z == 2.) {
     vec4 mr = texture(tMr, vUv); rough *= mr.g; metal *= mr.b; glass = smoothstep(.32, .14, rough);
     bool mem = vUv.y > .3828 && vUv.y < .4141, grv = vUv.y > .9844; // roof rows of the sheet are stretched over the whole roof: plain colour instead, as in the app
-    if (Ng.z > .9 && (mem || grv)) { base = (mem ? vec3(.631, .644, .644) : vec3(.287, .27, .238)) * (.8 + .4 * fbm(vP * .8)) * vC; rough = .9; metal = 0.; glass = 0.; roof = true; }
+    if (Ng.z > .9 && (mem || grv)) { base = (mem ? vec3(.631, .644, .644) : vec3(.287, .27, .238)) * (.8 + .4 * fbm(vP * .8)) * vC; rough = .9; metal = 0.; glass = 0.; }
   }
   if (uPlain.x > 0.) { base = vec3(.8); rough = 1.; metal = glass = 0.; }
   vec3 n = texture(tNrm, vUv).xyz * 2. - 1., T = cross(py, Ng) * dx.x + cross(Ng, px) * dy.x, B = cross(py, Ng) * dx.y + cross(Ng, px) * dy.y;
   float k = max(dot(T, T), dot(B, B)); if (k > 0.) N = normalize((T * n.x + B * n.y) / sqrt(k) * .8 + Ng * max(n.z, .2)); if (dot(N, V) < 0.) N = Ng;
   if (glass < .5) base *= .84 + .30 * fbm(vP * .12 * vec3(1, 1, .6)); // weathering
-  if (roof && uPlain.x == 0.) base = roofPhoto(px, py);
   float white = snowAt(vP, Ng.z, 1.); if (white > 0.) { base = mix(base, SNOW, white); rough = mix(rough, .9, white); metal *= 1. - white; glass *= 1. - white; }
   base *= vTint;
   float sv, op; vec3 amb = ambient(vP, Ng, sv, op); float f0 = .04;

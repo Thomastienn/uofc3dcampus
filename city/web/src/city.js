@@ -4,13 +4,13 @@ import * as THREE from "three";
 import * as load from "./load.js";
 import * as S from "./surface.glsl.js";
 import { makeShadows } from "./shadow.js";
-import { makeShapes, makeTrees, PROGRAMS } from "./trees.js";
+import { makeTrees } from "./trees.js";
 import { makeCars } from "./cars.js";
 import { makeGrass } from "./grass.js";
 import { makePost } from "./post.js";
 import { appMatrix, groundAt } from "./orbit.js";
-import { fetchModels, loadModels } from "./models.js";
-import { MODEL, MODEL_DEPTH_VERT, MODEL_VERT } from "./model.glsl.js";
+import { loadModels } from "./models.js";
+import { MODEL_DEPTH_VERT } from "./model.glsl.js";
 
 /** Why this GPU or browser cannot draw the city, or null. */
 export function lacks(renderer) {
@@ -27,10 +27,10 @@ const halton = (i, b) => {
 
 /** base: where the files are. progress(share, file): called while loading. models: metres round the campus middle in which the app's own buildings replace the measured ones, 0 for none. lite: ground
  *  photos at half sharpness, a quarter of the size; the packed files hold no others. draco: the app's decoder files. packed: base is data/ultra as build/pack.mjs makes it, on the app's site.
- *  Files load one at a time to keep RAM low, with the small models beside them. */
+ *  Files load one at a time to keep RAM low. */
 export async function makeCity(renderer, { base = "data/", packed = false, progress = () => {}, ...o } = {}) {
   Object.assign(load.from, { base, app: packed ? "/" : "data/app/" });
-  const pack = packed ? await load.json("parts.json") : null, total = pack?.bytes ?? load.total(o.lite);
+  const pack = packed ? await load.json("parts.json") : null, total = pack?.bytes ?? load.TOTAL;
   load.from.files = pack?.files;
   const told = setInterval(() => progress(Math.min(1, load.stats.bytes / total), load.stats.label), 200);
   try {
@@ -42,9 +42,6 @@ export async function makeCity(renderer, { base = "data/", packed = false, progr
 
 async function build(renderer, { models = 0, lite = false, draco }) {
   const photo = await load.json("photo.json"), L = await load.json("light.json");
-  const fetched = models ? fetchModels(models, draco) : null;
-  const quiet = (p) => p?.catch(() => {}); // what runs beside the files fails where it is awaited, or not at all when a file fails first
-  quiet(fetched);
   const sun = new THREE.Vector3(...L.sun).normalize();
   const val = (value) => ({ value });
   const vol = (v) => val(new THREE.Vector4(v.off, v.half, v.nl, v.gi));
@@ -52,38 +49,31 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   // time and season as dress() gets them; these are the summer morning the light was baked for
   const V3 = (v) => val(new THREE.Vector3(v, v, v));
   Object.assign(U, { uGiK: V3(1), uSkyH: V3(1), uSkyTop: V3(1), uGlow: V3(0), uDisc: val(sun.clone()), uDay: val(new THREE.Vector4(1, 0, 0, 0)), uCold: val(new THREE.Vector4(0, 0, 0, 0)), uLeaf: V3(0), uPlain: val(new THREE.Vector2()) });
-  const raw = (vertexShader, fragmentShader, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: U, side: THREE.DoubleSide, ...o });
-  const eye = Object.assign(new THREE.PerspectiveCamera(), { _reversedDepth: true }), tri = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-  // the GPU driver builds the shaders beside the files: three gives the real materials the same programs
-  const early = new THREE.Scene(), post = makePost(renderer, U);
-  for (const [v, f, defines = {}] of [[S.VERT, S.GROUND, { GROUND: 1 }], [S.VERT, S.BUILDING], [S.DEPTH_VERT, S.DEPTH_FRAG], [S.SKY_VERT, S.SKY_FRAG], ...(models ? [[MODEL_VERT, MODEL], [MODEL_DEPTH_VERT, S.DEPTH_FRAG]] : []), ...PROGRAMS]) early.add(new THREE.Mesh(tri, raw(v, f, { defines })));
-  for (const m of Object.values(post.mats)) early.add(new THREE.Mesh(tri, m));
-  quiet(renderer.compileAsync(early, eye));
-  const shapes = makeShapes(renderer, sun);
-  quiet(shapes);
   for (const [k, n] of [["tCore", "core"], ["tSharp", "sharp"], ["tMid", "mid"], ["tFar", "far"]]) U[k] = val(await load.bc7(renderer, n, photo[n], { skip: lite ? 1 : 0 }));
   const mats = ["concrete", "brick", "gravel", "stucco"];
   U.tDif = val(await load.bc7Array(renderer, mats.map((m) => `${m}_diff`), mats.map((m) => photo[`${m}_diff`]), true));
   U.tNor = val(await load.bc7Array(renderer, mats.map((m) => `${m}_nor`), mats.map((m) => photo[`${m}_nor`]), false));
-  for (const [k, n] of [["tFlatS", "flat_sharp"], ["tFlatM", "flat_mid"]]) U[k] = val(await load.bc7(renderer, n, photo[n], { srgb: false, anisotropy: 1 }));
+  U.tFlatS = val(await load.map2d("flat_sharp.rgba", 6800, true));
+  U.tFlatM = val(await load.map2d("flat_mid.rgba", 4466, true));
   for (const [z, v, k] of [["inner", L.inner, "I"], ["outer", L.outer, "O"]]) {
-    U[`tSky${k}`] = val(await load.map3d(renderer, `sky_${z}.rgba`, v.n, v.n, v.nl));
-    U[`tGi${k}`] = val(await load.map3d(renderer, `gi_${z}.rgba`, v.n, v.n, v.nl));
-    U[`tH${k}`] = val(await load.map2d(renderer, `height_${z}.rg16f`, v.hn));
+    U[`tSky${k}`] = val(await load.map3d(`sky_${z}.rgba`, v.n, v.n, v.nl));
+    U[`tGi${k}`] = val(await load.map3d(`gi_${z}.rgba`, v.n, v.n, v.nl));
+    U[`tH${k}`] = val(await load.map2d(`height_${z}.rg16f`, v.hn));
+    U[`tW${k}`] = val(await load.map2d(`wall_${z}.rgba`, v.wn));
   }
-  U.tWI = val(await load.map2d(renderer, "wall_inner.rgba", L.inner.wn)); // no shader reads wall_outer
-  U.tGroundZ = val(await load.map2d(renderer, "terr_inner.rg16f", 1000));
+  U.tGroundZ = val(await load.map2d("terr_inner.rg16f", 1000));
   U.tSky = val(await load.sky(renderer));
-  post.mats.final.uniforms.tLut.value = await load.map3d(renderer, "lut.rgba16f", 64, 64, 64);
+  const lut = await load.map3d("lut.rgba16f", 64, 64, 64);
 
   const scene = new THREE.Scene(), casters = new THREE.Scene();
+  const raw = (vertexShader, fragmentShader, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: U, side: THREE.DoubleSide, ...o });
   const ground = raw(S.VERT, S.GROUND, { defines: { GROUND: 1 } }), building = raw(S.VERT, S.BUILDING), depth = raw(S.DEPTH_VERT, S.DEPTH_FRAG);
   const casterScenes = [casters];
   const shadows = makeShadows(renderer, U, sun, casterScenes);
   const lo = new THREE.Vector3(0, 0, 1e9), hi = new THREE.Vector3(0, 0, -1e9);
   const heights = new Uint16Array(await load.bytes("terr_inner.rg16f"));
-  const app = models ? await loadModels(await fetched, groundAt(heights), U, raw) : null;
-  await load.tiles(renderer, (group, g) => {
+  const app = models ? await loadModels(models, groundAt(heights), U, raw, draco) : null;
+  await load.tiles((group, g) => {
     const o = new THREE.Mesh(g, group === "ground" || group === "far" ? ground : building);
     scene.add(o);
     if (group !== "far") {
@@ -94,7 +84,6 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     }
     return o;
   }, app?.inside);
-  if (app) app.inside = null; // its 16 MB mask has done its work
   for (const c of casters.children.filter((c) => c.userData.of)) {
     c.matrix.copy(c.userData.of.matrix);
     lo.z = Math.min(lo.z, c.matrix.elements[14]);
@@ -106,7 +95,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     casters.add(new THREE.Mesh(o.geometry, modelDepth));
   }
   const f32 = async (n) => new Float32Array(await load.bytes(n));
-  const trees = makeTrees(await shapes, await f32("trees.bin"), U, sun);
+  const trees = makeTrees(renderer, await f32("trees.bin"), U, sun);
   casterScenes.push(trees.shadow);
   const lowCasters = [casters, trees.leafShadow];
   if (!app) scene.add(lamps(await f32("lamps.bin"), building)); // the app draws its own
@@ -115,7 +104,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   casters.add(cars.shade);
   const grass = makeGrass(U);
   scene.add(grass);
-  const dome = new THREE.Mesh(tri, raw(S.SKY_VERT, S.SKY_FRAG, { depthWrite: false }));
+  const dome = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), raw(S.SKY_VERT, S.SKY_FRAG, { depthWrite: false }));
   dome.frustumCulled = false;
   dome.renderOrder = 9; // last: only where nothing else was drawn
 
@@ -135,8 +124,10 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     shadows.draw("B", new THREE.Vector3(-6700, -6700, lo.z), new THREE.Vector3(6700, 6700, hi.z));
   });
   shade();
+  const post = makePost(renderer, U, lut);
   if (app) post.mats.merge.uniforms.uToApp.value.fromArray(appMatrix(app.height)).invert();
   scene.add(dome);
+  const eye = Object.assign(new THREE.PerspectiveCamera(), { _reversedDepth: true });
   for (const s of [scene, trees.scene, trees.leafShadow]) await renderer.compileAsync(s, eye);
 
   const PV = new THREE.Matrix4(), prev = new THREE.Matrix4(), back = new THREE.Matrix4(), jit = new THREE.Vector2();
@@ -152,7 +143,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     let cast = false;
     const set = (u, to, k = null) => {
       const now = u.value.toArray(), next = k ? to.map((v, i) => v * k.getComponent(i)) : to, d = Math.max(...next.map((v, i) => Math.abs(v - now[i])));
-      if (d < Math.min(5e-4, Math.max(1e-4, 1e-3 * Math.max(...next.map(Math.abs))))) return; // under a thousandth, or half a pixel of the sky's turn: finer steps draw the resting city again all the time while the clock runs
+      if (d < 1e-4) return;
       u.value.fromArray(next);
       stale = Math.max(stale, d > 0.03 ? 2 : 1);
     };
