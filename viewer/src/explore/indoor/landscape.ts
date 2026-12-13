@@ -7,7 +7,7 @@ import { mapLines, type Road } from "../../life/movers/lines";
 let roads: Road[] = [], paths: Road[] = [];
 mapLines.then((r) => { roads = r.roads; paths = r.paths ?? []; });
 
-export function landscape(b: Built, f: BuiltFloor) {
+export function landscape(b: Built, f: BuiltFloor, away?: THREE.Plane[]) {
   const [x, z] = b.entry.center;
   const width = Math.max(...b.entry.size) + 440;
   const canvas = document.createElement("canvas");
@@ -33,7 +33,7 @@ export function landscape(b: Built, f: BuiltFloor) {
   lines(paths, "#dfddd0");
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, width), new THREE.MeshLambertMaterial({ map }));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, width), new THREE.MeshLambertMaterial({ map, clippingPlanes: away ?? null, clipIntersection: true }));
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, -f.group.position.y - 0.8, z);
   f.group.add(mesh);

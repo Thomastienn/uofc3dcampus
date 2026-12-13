@@ -34,12 +34,13 @@ export function Teleport({ game, close }: { game: Explorer; close(): void }) {
       {!q.trim() && <>
         <HStack vAlign="center" gap={2}>
           <Camera size={16} />
-          <Text weight="semibold">Photo-inspired scenes</Text>
+          <Text weight="semibold">Shortcuts</Text>
         </HStack>
         <HStack gap={1} wrap="wrap">
           {(Object.keys(rooms) as Interior[]).map((code) =>
-            <Button key={code} label={{ TFDL: "Library", MSC: "Mac Hall", ENG: "Engineering", TI: "Taylor Institute" }[code]}
+            <Button key={code} label={{ TFDL: "Library", MSC: "Mac Hall", TI: "Taylor Institute" }[code]}
               size={size} tooltip={rooms[code]} onClick={() => { close(); game.enter(code); }} />)}
+          <Button label="Engineering" size={size} tooltip="Engineering atrium, ENG 122" onClick={() => { close(); game.atrium(); }} />
         </HStack>
         <Text weight="semibold">Main campus buildings</Text>
       </>}

@@ -8,7 +8,7 @@ const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n
 
 /** Free walking on one loaded floor. Graph links supply the doorway cut directions and good viewpoints,
  *  while the actual wall lines constrain the player between graph nodes. */
-export function navigation(f: BuiltFloor, graph: NavGraph) {
+export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, number][][]) {
   const nodes = graph.nodes.filter(n => n.floorId === f.id);
   // A plan can load without its graph (partial offline cache).
   if (!nodes.length) for (const [, x, z, id] of f.rooms) nodes.push({ id, floorId: f.id, kind: "space", point: [x, z] });
@@ -34,7 +34,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph) {
     const path = a && b ? [a, door, b] : a ? [a, door] : [door];
     return { x, z, rot: door.rot!, half: 0.46 + pairOffset(n.w), path };
   });
-  const { world, clear } = partitions(f, doors);
+  const { world, clear } = partitions(f, doors, rings);
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {
@@ -92,7 +92,11 @@ export function navigation(f: BuiltFloor, graph: NavGraph) {
 
   /** Keep a tap when it is clear and reachable. Room numbers can be offset: check the room's
    *  own node first so a label on a wall doesn't place the player in the neighbouring room. */
-  function land(target?: Point, label?: string): Start {
+  function land(target?: Point, label?: string, bearing?: number): Start {
+    const start = pick(target, label);
+    return bearing == null ? start : { ...start, bearing };
+  }
+  function pick(target?: Point, label?: string): Start {
     const room = label && f.rooms.find(r => r[0] === label);
     if (room) target ??= { x: room[1], z: room[2] };
     if (!target || !safe.length) return lobby();

@@ -207,7 +207,8 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
       if (q.has("explore") && !r && ui.get().canExplore) {
         actions.setExplore(true);
         const room = q.get("explore")?.toUpperCase();
-        if (room === "TFDL" || room === "ENG" || room === "MSC" || room === "TI") ui.get().explore?.enter(room);
+        if (room === "ENG") ui.get().explore?.atrium();
+        else if (room === "TFDL" || room === "MSC" || room === "TI") ui.get().explore?.enter(room);
       }
     },
   };

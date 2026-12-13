@@ -245,7 +245,7 @@ The Explore 3D pill sits above the main campus controls when browsing without a 
 - **Movement** uses click or tap to move, drag to look and scroll to zoom. Offer a forward arrow and an Enter prompt for a building ahead. Desktop adds WASD and Shift to run, listed behind the question mark button. Touch adds a left thumbstick.
 - **Teleport** searches main campus buildings, rooms and places. Indoors, show the arrival, floor picker and Outside action. Use a single mapped floor at a time.
 - **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus.
-- **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Engineering atrium. Label each as an interpretation and offer Floor plan and Outside. Hide the minimap in these scenes because they have no mapped coordinates.
+- **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Taylor Institute. Label each as an interpretation and offer Floor plan and Outside. The Engineering shortcut is no scene: it lands in ENG 122 on floor 01. Hide the minimap in these scenes because they have no mapped coordinates.
 
 ### Loading Screen
 Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the campus loads in behind a 35% black scrim, with a white spinner, progress bar and one random tip in the middle. Keep the student-project disclaimer at the bottom. `viewer/src/boot.ts` eases the bar and fades the screen out over 500 ms.

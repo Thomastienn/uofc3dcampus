@@ -6,6 +6,7 @@ import type { CollisionWorld } from "./collision";
 import type { Point, Start } from "./motion";
 import type { Interior, visit } from "./rooms/visit";
 import type { openFloor } from "./indoor/floor";
+import { HALL_FLOOR } from "./hall/plan";
 import { disposeFinishes } from "./indoor/finishes";
 import { buildingAt, destination, inside, locationOf, type Destination } from "./places";
 import { spawn } from "./spawn";
@@ -24,6 +25,12 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     return b && inside(b);
   };
   const hit = (h: Hit) => destination(campus, world.grid, h);
+  /** Standing in ENG 122 on floor 01, looking east along the Engineering hall. */
+  function atrium(): Destination | undefined {
+    const b = campus.get("ENG"), f = b?.floors.find((o) => o.id === HALL_FLOOR);
+    // At the west end of the court, in the aisle between the two rows of seats.
+    if (b && f) return { building: b, floor: f, point: { x: -153.6, z: -276.3 }, label: "122", bearing: Math.PI / 2 };
+  }
 
   function drop() {
     floor?.dispose();
@@ -51,7 +58,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     }
     const code = typeof to === "string" ? to : to.building.id;
     if (typeof to !== "string" && floor && floor.f === to.floor) {
-      floor.start = floor.nav.land(to.point, to.label);
+      floor.start = floor.nav.land(to.point, to.label, to.bearing);
       floor.location = locationOf(floor.b, floor.f, to.label);
       return arrive(true);
     }
@@ -65,11 +72,11 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
         drop();
         photo = scene;
       } else {
-        const { building: b, floor: f, point, label } = to;
+        const { building: b, floor: f, point, label, bearing } = to;
         const [{ openFloor }, graph, lights] = await Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), fill(b)]);
         if (id !== request) return;
         drop();
-        floor = openFloor(b, f, graph, clip, lights, point, label);
+        floor = openFloor(b, f, graph, clip, lights, point, label, bearing);
       }
       const b = campus.get(code);
       if (b) {
@@ -97,6 +104,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       if (campus.current) return go(inside(campus.current, selected));
     },
     enter: (code: Interior | null) => go(code),
+    atrium: () => go(atrium()),
     building: (code: string) => go(byId(code)),
     cross: (code: string, p: Point) => go(byId(code) ?? { outside: p }, true),
     level: (id: string, p: Point) => floor && go(inside(floor.b, id, p)),

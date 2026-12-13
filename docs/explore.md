@@ -1,6 +1,6 @@
 # Explore 3D
 
-Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, ENG, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms.
+Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms. A drop on ENG opens its entrance floor, where the Engineering hall is drawn from the plans.
 
 Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
 
@@ -38,7 +38,7 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Photo-based spaces
 
-Use the four shortcuts in **Teleport** or choose **Photo scene** on the corresponding building floor.
+Use the shortcuts in **Teleport** or choose **Photo scene** on the corresponding building floor. The Engineering shortcut is not a scene: it stands you in ENG 122 on floor 01, looking east along the hall (see below).
 
 These are interpretations of public photographs viewed on December 11–12, 2026. The geometry, finishes, lighting and furnishings are drawn in code. Dimensions, sight lines, signs, furniture placement and views through the windows are illustrative. Walk the main level in each scene. The galleries and stairs are scenery. For room numbers, accessibility and directions, return to the campus map and its floor plans.
 
@@ -54,17 +54,28 @@ The university's [atrium photograph](https://taylorinstitute.ucalgary.ca/about) 
 
 [UCalgary campus photography](https://esl.ucalgary.ca/ucalgary) shows the orange study tables and shelving. The [student surveys page](https://teaching-learning.ucalgary.ca/strategic-initiatives/student-surveys) shows seating along the glazed wall.
 
-### Schulich School of Engineering
-
-![The engineering atrium under its skylight](explore/atrium.jpg)
-
-The [Schulich photo collection](https://schulich.ucalgary.ca/about/office-dean/schulich-zoom-backgrounds) and [RJC project gallery](https://www.rjc.ca/project-details/cnrl-engineering-complex.html) informed the coloured seating court, galleries, skylight and stair backdrop.
-
 ### MacEwan Student Centre
 
 ![Mac Hall food court with suspended lights and planting](explore/hall.jpg)
 
 [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald photography](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm) show the stairs, planting, seating, balconies and service counters.
+
+## Engineering hall
+
+![The Engineering hall from its west end, looking east](explore/atrium.jpg)
+
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans, not as a photo scene. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+
+What comes from where:
+
+- **Plan** (our floor data): the walls and the outline of the void, the heights of the floors, stair 120Y and the positions of the columns.
+- **Drawings** (the architects' floor plan and sections): the open court without walls, the seating steps going down to the basement at the east, stair 135Y beside them with three flights and two landings, the stone north wall with its piers, the slanted east face, the roof ring and the skylight heights (high side south).
+- **Photos**: the checkerboard of orange ring booths and red crosses, the terrazzo court and the polished concrete, the white steps with floor chairs, the yellow south galleries with orange chairs on floor 02, the glass rails, the brick stair at the west end and the name band on the east face.
+- **Guessed**: seat spacing and rows, how many steps and cushions, the depth of the north galleries and east decks, the window layout of the back walls, the stair at the west end above floor 02, the dark openings in the stone wall, the depth and back wall of the open corner at the north-west, and all colours.
+
+Left out: people, posters, bins, furniture on the east face and the skyline. The heights follow the floors in `data/layout.json`, where a storey is 4 m. The real storeys are 4.4 to 4.6 m, so the hall is a little lower than the real one.
+
+Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White and Tom Arban, via [ArchDaily](https://www.archdaily.com/874908/), the [Diamond Schmitt project page](https://dsai.ca/projects/canadian-natural-resources-limited-engineering-complex/) and the [Schulich photo collection](https://schulich.ucalgary.ca/about/office-dean/schulich-zoom-backgrounds). They were used as reference only and are not part of the app.
 
 ## Development
 

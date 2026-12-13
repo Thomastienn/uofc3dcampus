@@ -18,8 +18,7 @@ import { travel, type Access } from "./travel";
 import { buildingAt, type Location } from "./places";
 import { footing, readFooting } from "./footing";
 
-export const rooms: Record<Interior, string> = { TFDL: "TFDL learning commons", ENG: "Engineering atrium",
-  MSC: "Mac Hall food court", TI: "Taylor Institute atrium" };
+export const rooms: Record<Interior, string> = { TFDL: "TFDL learning commons", MSC: "Mac Hall food court", TI: "Taylor Institute atrium" };
 export const hasScene = (code: string): code is Interior => Object.hasOwn(rooms, code);
 export type Explorer = {
   room: Interior | null;
@@ -40,6 +39,7 @@ export type Explorer = {
   stick(x: number, z: number): void;
   home(): void;
   enter(code: Interior | null): void;
+  atrium(): void;
   light(clock: Clock): void;
 };
 type Exterior = ReturnType<typeof campusExteriors>;
@@ -145,7 +145,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     resize.disconnect();
     canvas = el;
     overview = campusMap;
-    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.f) : createMinimap(el, campus, world.grid, () => samples));
+    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.shown) : createMinimap(el, campus, world.grid, () => samples));
     if (el) resize.observe(el);
     dirty = true;
   }
@@ -162,7 +162,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
         sync();
       },
       opening: trip.opening, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
-      search: trip.search, teleport: trip.teleport, building: trip.building, enter: trip.enter,
+      search: trip.search, teleport: trip.teleport, building: trip.building, enter: trip.enter, atrium: trip.atrium,
       level(id) { trip.level(id, p); },
       forward() {
         const d = trip.floor || trip.photo ? 2.5 : 6;

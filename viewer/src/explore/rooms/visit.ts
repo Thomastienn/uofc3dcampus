@@ -1,10 +1,9 @@
 import { roomKit } from "./kit";
 import { library } from "./library";
-import { atrium } from "./atrium";
 import { hall } from "./hall";
 import { taylor } from "./taylor";
 
-const create = { TFDL: library, ENG: atrium, MSC: hall, TI: taylor };
+const create = { TFDL: library, MSC: hall, TI: taylor };
 export type Interior = keyof typeof create;
 
 /** Local, interpretive photo studies. They do not supply coordinates to campus routing. */

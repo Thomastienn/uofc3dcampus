@@ -19,6 +19,8 @@ export interface BuiltFloor {
   tags?: THREE.Group;
   /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/smooth.ts keeps the route off them. */
   walls?: Float32Array;
+  /** Index in `walls` of the first shell wall, when `walls` was edited (explore/hall): else it follows from the shell mesh. */
+  shell?: number;
 }
 export interface Built {
   id: string;

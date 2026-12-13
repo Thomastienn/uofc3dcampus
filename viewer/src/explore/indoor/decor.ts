@@ -8,6 +8,7 @@ import { triangulate } from "../../geometry.ts";
 import { signBoards } from "../../interior/placeSigns.ts";
 import { pairOffset } from "../../interior/props.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
+import type { Cut } from "../hall/plan.ts";
 import { shellStart } from "./partitions.ts";
 import type { Fixture } from "./lighting";
 
@@ -43,7 +44,7 @@ export function slabPlan(walls: Float32Array, shell: number) {
   return { triangles: span > 0 ? triangulate(rings) : [], surround, x, z, span, angle: Math.atan2(south, east) / 4 };
 }
 
-function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[]) {
+function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut) {
   const { triangles, x, z, span, angle } = plan;
   const cos = Math.cos(angle), sin = Math.sin(angle);
   const pos: number[] = [], uv: number[] = [], shade: number[] = [];
@@ -58,18 +59,20 @@ function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof 
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("uv1", new THREE.Float32BufferAttribute(shade, 2));
   const aoMap = occlusion(walls, x, z, span, lights);
-  function slab(y: number, map: THREE.Texture, aoMapIntensity: number) {
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, side: THREE.DoubleSide }));
+  // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
+  function slab(y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, side: THREE.DoubleSide,
+      clippingPlanes: away ?? null, clipIntersection: true }));
     mesh.position.y = y;
     group.add(mesh);
   }
-  slab(0.015, finishes().floor, 1);
-  slab(CEILING, finishes().ceiling, 0.58);
+  slab(0.015, finishes().floor, 1, cut?.floor);
+  slab(CEILING, finishes().ceiling, 0.58, cut?.ceiling);
 }
 
 /** Reuse walkClip's live door planes. Each original wall is a single textured
  * rectangle, so its baseboard and panelling disappear with the opened door. */
-function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], wall?: THREE.Mesh) {
+function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], wall?: THREE.Mesh, cut?: Cut) {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
   function panel(x: number, z: number, dx: number, dz: number, low: number) {
     const length = Math.hypot(dx, dz);
@@ -93,7 +96,7 @@ function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: Bui
   // A doorway in the drawing breaks the whole wall up to the ceiling.
   // Fill only the space above the lintel.
   for (const n of graph.nodes) {
-    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null) continue;
+    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
     const w = n.w ?? 1, dx = w * Math.cos(n.rot), dz = -w * Math.sin(n.rot);
     panel(n.point[0] - dx / 2, n.point[1] - dz / 2, dx, dz, 2.49);
   }
@@ -110,14 +113,14 @@ function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: Bui
 
 /** Only sign documented room-to-hall doors. Each board faces the hall, using
  * the same outward normal that places the corresponding door model. */
-export function doorSigns(f: BuiltFloor, graph: NavGraph) {
+export function doorSigns(f: BuiltFloor, graph: NavGraph, cut?: Cut) {
   const rooms = new Map(f.rooms.map(([label, , , id]) => [id, label]));
   const doors = new Map(graph.nodes.filter((n) => n.floorId === f.id && n.kind === "door").map((n) => [n.id, n]));
   const signs: SignProp[] = [];
   for (const edge of graph.edges) {
     if (edge.room) continue;
     const text = rooms.get(edge.from) ?? rooms.get(edge.to), door = doors.get(edge.to) ?? doors.get(edge.from);
-    if (!text || door?.rot == null) continue;
+    if (!text || door?.rot == null || cut?.inside(...door.point)) continue;
     const { point: [x, z], rot } = door;
     signs.push({ kind: "sign", text, place: "room", x: x + Math.sin(rot) * 0.122, z: z + Math.cos(rot) * 0.122,
       rot, y: 2.2, w: Math.min(0.94, 0.28 + text.length * 0.15), c: "#253b4a" });
@@ -126,7 +129,7 @@ export function doorSigns(f: BuiltFloor, graph: NavGraph) {
   return signs;
 }
 
-function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[]) {
+function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], cut?: Cut) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) {
@@ -144,14 +147,14 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
   if (f.y >= 0) for (let i = shell; i < walls.length; i += 4) {
     const x = walls[i], z = walls[i + 1], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     const length = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
-    if (length < 0.2) continue;
+    if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2)) continue; // the hall has no windows along its void
     bar(x + dx / 2, 1, z + dz / 2, length, 0.07, 0.17, rot, 0x727676);
     bar(x + dx / 2, 2.84, z + dz / 2, length, 0.05, 0.088, rot, 0x505b60);
     const count = Math.ceil(length / 1.8);
     for (let j = 0; j < count; j++)
       bar(x + dx * j / count, 2.1, z + dz * j / count, 0.052, 2.2, 0.095, rot, 0x546069);
   }
-  const signs = doorSigns(f, graph);
+  const signs = doorSigns(f, graph, cut);
   if (signs.length) {
     const boards = signBoards(signs);
     boards.place(() => 0);
@@ -178,7 +181,7 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
     for (const face of faces) group.add(new THREE.Mesh(face, boards.mesh.material));
   }
   for (const n of graph.nodes) {
-    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null) continue;
+    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
     const { point: [x, z], rot } = n, half = 0.46 + pairOffset(n.w);
     const width = Math.max(half * 2 + 0.13, (n.w ?? 0) + 0.018);
     const jamb = width / 2 - half;
@@ -199,16 +202,16 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
 }
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone. */
-export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []) {
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   const shell = shellStart(f), walls = f.walls;
   if (!walls?.length) return { dispose() {} };
   const plan = slabPlan(walls, shell);
   if (!plan.triangles.length) return { dispose() {} };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
-  slabs(group, walls, plan, lights);
-  paneling(group, walls, shell, f, graph, plan.surround, wall);
-  hardware(group, f, graph, walls, shell, lights);
+  slabs(group, walls, plan, lights, cut);
+  paneling(group, walls, shell, f, graph, plan.surround, wall, cut);
+  hardware(group, f, graph, walls, shell, lights, cut);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;
     if (o.visible && (o === wall || raster)) {

@@ -5,6 +5,7 @@ import type { World } from "../motion";
 /** bake.ts writes shell last. Each segment has four floats in f.walls and six vertices
  *  in the proxy geometry retained by floorBatch.ts for the walk facade. */
 export function shellStart(f: BuiltFloor) {
+  if (f.shell != null) return f.shell;
   const shell = f.group.getObjectByName("shell") as Mesh | undefined;
   return Math.max(0, (f.walls?.length ?? 0) - (shell?.geometry.attributes.position.count ?? 0) / 6 * 4);
 }
@@ -58,7 +59,7 @@ function gap(door: Opening, ax: number, az: number, dx: number, dz: number) {
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells
  *  a player's disc can touch from, so motion and camera checks only need the local cell. */
-export function partitions(f: BuiltFloor, doors: Opening[]) {
+export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = []) {
   const cells = new Map<number, Wall[]>();
   const walls = f.walls ?? [], shell = shellStart(f);
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -92,6 +93,12 @@ export function partitions(f: BuiltFloor, doors: Opening[]) {
     }
     if (t < 1) segment(x + t * dx, z + t * dz, (1 - t) * dx, (1 - t) * dz);
   }
+  // Obstacles (explore/hall): closed outlines, which also keep a landing from the middle of a seat.
+  for (const ring of rings) ring.forEach(([x, z], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; segment(x, z, bx - x, bz - z); });
+  const within = (x: number, z: number) => rings.some((r) => r.reduce((odd, [ax, az], i) => {
+    const [bx, bz] = r[(i + 1) % r.length];
+    return (az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az) ? !odd : odd;
+  }, false));
   // Some traced plans have walls but no shell. At least keep the player on their plan.
   if (shell === walls.length && right - left > 1 && bottom - top > 1) {
     for (const x of [left, right]) segment(x, top, 0, bottom - top);
@@ -115,7 +122,7 @@ export function partitions(f: BuiltFloor, doors: Opening[]) {
   // A few graph nodes are beyond the facade, e.g. on a link to another building. A landing
   // must also be on the slab. Count shell crossings toward +X to exclude voids and courtyards.
   function clear(x: number, z: number) {
-    if (contact(x, z, BODY)) return false;
+    if (contact(x, z, BODY) || within(x, z)) return false;
     if (shell === walls.length) return right - left <= 1 || bottom - top <= 1 ||
       (x >= left && x <= right && z >= top && z <= bottom);
     let inside = false;
