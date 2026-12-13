@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { Parts } from "../hall/parts.ts";
 import type { Tall } from "../indoor/tallData.ts";
-import type { P } from "./dressing.ts";
+import { dress, type P } from "./dressing.ts";
 import { taylor, VOID } from "./taylor.ts";
-import { w } from "./taylorPods.ts";
+import { PODS, w } from "./taylorPods.ts";
+import { AMPHITHEATRE } from "./taylorStairs.ts";
 
 // data/props.json TI/F01: stairs, the lift and the entrances, then doors of rooms on the atrium (world metres).
 const POINTS: P[] = [[-92.25, -132.18], [-100, -117.72], [-82.62, -140.08], [-80, -138], [-76.2, -131.69], [-76.56, -129.43], [-72.94, -134.81],
@@ -49,6 +51,26 @@ test("the atrium void replaces the script's middle part and keeps the forum's sp
   assert.ok(!out.includes(old));
   const kept = out.find((s) => s.rings.length && s.rings[0][0][1] === -110)!;
   assert.deepEqual(kept.cut, [ring(-110)]);
+});
+
+test("floor 02 opens for the stepped seating: its rim ends the outer walls, and the corridor wall beside it stays", () => {
+  const corridor = [...w(-18.1, 17.31), ...w(-11, 17.31)], shell = [...w(-40, 0), ...w(40, 0)];
+  const f = { id: "TI/F02", walls: Float32Array.from([...corridor, ...shell]), shell: 4 } as BuiltFloor;
+  const d = dress({ id: "TI", floors: [f] } as Built, f, [])!, walls = d.shown.walls!;
+  assert.equal(d.shown.shell, 4);
+  assert.deepEqual([...walls.subarray(0, 8)], [...Float32Array.from([...corridor, ...shell])]);
+  assert.equal(walls.length, 8 + 4 * AMPHITHEATRE.length);
+  AMPHITHEATRE.forEach((p, i) => assert.ok(Math.hypot(walls[8 + 4 * i] - p[0], walls[9 + 4 * i] - p[1]) < 1e-4));
+  for (const i of [8, 12, 16, 20]) assert.ok(d.glazed(i), "no facade on the rim");
+});
+
+test("the pods have no doors on floor 02 only", () => {
+  for (const { neck: [u0, u1, n0, n1] } of PODS) {
+    const p = w((u0 + u1) / 2, (n0 + n1) / 2);
+    assert.ok(taylor.replaces!(...p, 4));
+    if (n0 < 16) assert.ok(!taylor.replaces!(...p, 0)); // 232A's neck lies over stair 132Y
+  }
+  assert.ok(taylor.spaces!([]).some((s) => !s.rings.length && s.floor === "TI/F02" && s.cut.length === PODS.length), "no lids over the pods");
 });
 
 test("each floor's drawing stays under the triangle budget", () => {

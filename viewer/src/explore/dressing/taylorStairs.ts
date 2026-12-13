@@ -42,8 +42,9 @@ function westStair(s: Parts, g: Parts) {
 /** The deck outline (PLAN room 238 above the lobby, less the stair opening), u west of the atrium. */
 const DECK_AT = 2.9, UNDER = 2.58; // real 2.8 m scaled; brief: underside no lower than 2.6, deck about 2.9
 const DECK: P[] = [[-4.6, 10.25], [-4.6, 17.3], [-22.84, 17.3], [-22.84, 7.9], [-10.2, 7.9], [-10.2, 10.25]];
-/** The opening in floor 02 for the stepped seating and stair 138Y; the bridge ends here with a glass rail (PHOTO). */
-export const AMPHITHEATRE: P[] = [[-4.7, 8.05], [-4.7, 17.15], [-22.6, 17.15], [-22.6, 8.05]].map(([u, n]) => w(u, n));
+/** The opening in floor 02 for the stepped seating and stair 138Y; the bridge ends here with a glass rail (PHOTO).
+ * More than 0.3 m inside the plan's long walls (n 7.9..8.09 and 17.31), so those stay for the corridors beside it. */
+export const AMPHITHEATRE: P[] = [[-4.7, 8.4], [-4.7, 16.98], [-22.6, 16.98], [-22.6, 8.4]].map(([u, n]) => w(u, n));
 
 /** Stepped blond tiers rising west (PHOTO, 10 steps of 0.3 m is a guess), wood side walls, glass west wall, teal tub chairs and white tables. */
 function amphitheatre(s: Parts, g: Parts) {
@@ -51,11 +52,11 @@ function amphitheatre(s: Parts, g: Parts) {
   flat(s, MAPLE, [ring], DECK_AT, true);
   flat(s, WHITE, [ring], UNDER, false);
   ring.forEach(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; s.wall(WOOD, ax, az, bx, bz, UNDER, DECK_AT); });
-  for (let k = 0; k < 10; k++) ubox(s, MAPLE, -22.6, 8.3, -11.8 - k, 17.0, DECK_AT, DECK_AT + 0.3 * (k + 1));
-  ubox(s, WOOD, -22.6, 7.9, -10.2, 8.3, DECK_AT, 6.4);
-  ubox(s, WOOD, -22.6, 17.0, -4.7, 17.3, DECK_AT, 6.4);
-  s.wall(WHITE, ...w(-10.2, 8.3), ...w(-4.6, 8.3), 3.2, 6.4); // south side beyond the wood, over the open stair
-  for (const n of [8.3, 17]) { // white frame and high windows above the wood, as along the atrium
+  for (let k = 0; k < 10; k++) ubox(s, MAPLE, -22.6, 8.4, -11.8 - k, 16.98, DECK_AT, DECK_AT + 0.3 * (k + 1));
+  ubox(s, WOOD, -22.6, 8.15, -10.2, 8.4, DECK_AT, 6.4);
+  ubox(s, WOOD, -22.6, 16.98, -4.7, 17.2, DECK_AT, 6.4);
+  s.wall(WHITE, ...w(-10.2, 8.4), ...w(-4.6, 8.4), 3.2, 6.4); // south side beyond the wood, over the open stair
+  for (const n of [8.4, 16.98]) { // white frame and high windows above the wood, as along the atrium
     s.wall(WHITE, ...w(-22.6, n), ...w(-4.6, n), 6.4, 7.4);
     glazing(s, g, [w(-22.6, n), w(-4.6, n)], 7.4, TOP, [], 1.7, WHITE);
   }
