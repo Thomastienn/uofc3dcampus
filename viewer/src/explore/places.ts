@@ -13,7 +13,7 @@ export type Location = Building & { floor: string; level: string; label?: string
 export const halls = {
   TFDL: { name: "Library", hint: "Learning commons, TFDL 151", floor: "TFDL/F01", label: "151", point: { x: -28.5, z: 46.5 }, bearing: -0.61 },
   MSC: { name: "Mac Hall", hint: "Food court, MSC 249", floor: "MSC/F02", label: "249", point: { x: -111.5, z: -29.5 }, bearing: 1.4 },
-  TI: { name: "Taylor Institute", hint: "Atrium, TI 132Z", floor: "TI/F01", label: "132Z", point: { x: -94, z: -127 }, bearing: 1.05 },
+  TI: { name: "Taylor Institute", hint: "Atrium, TI 132Z", floor: "TI/F01", label: "132Z", point: { x: -88.85, z: -128.75 }, bearing: 4.17 },
   // the west end of the court, in the aisle between the two rows of seats
   ENG: { name: "Engineering", hint: "Atrium, ENG 122", floor: "ENG/F01", label: "122", point: { x: -153.6, z: -276.3 }, bearing: Math.PI / 2 },
 };

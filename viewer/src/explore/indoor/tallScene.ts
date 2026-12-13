@@ -76,9 +76,10 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
   ids.delete(w.id);
   for (const id of ids) {
     const g = floors.get(id);
-    if (g) scenery(parts, g, g.y - w.y, spaces.filter((s) => s.floor === id).flatMap((s) => s.cut), spaces.flatMap((s) => s.edges[id] ?? []));
+    const holes = all.filter((s) => s.floor === id && (spaces.includes(s) || !s.rings.length)).flatMap((s) => s.cut);
+    if (g) scenery(parts, g, g.y - w.y, holes, spaces.flatMap((s) => s.edges[id] ?? []));
   }
-  for (const s of spaces) outline(parts, glass, s, floors, w);
+  for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w);
   const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
   const meshes = [parts.mesh(solid), glass.mesh(pane)];

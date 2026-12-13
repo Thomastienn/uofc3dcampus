@@ -18,6 +18,9 @@ export interface Dressing {
   /** The floors that stand in or look into the hall, and their height above floor 01 (data/layout.json). */
   levels: Record<string, number>;
   edges: Edge[];
+  /** Outlines per floor where the plan draws a flat room and the sources show none (stepped seating): no slab, no way in.
+   * They lie inside the slab, clear of its edges. Add a `glass` edge and a space for each. */
+  openings?: Record<string, P[][]>;
   /** The building's tall spaces, where the sources know more than data/interiors/tall. */
   spaces?(all: Tall[]): Tall[];
   /** Closed outlines a walker on the floor at `level` cannot enter: furniture and columns. */
@@ -41,11 +44,12 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
   if (level == null) return null;
   const on = (id: string, ...kinds: Edge["kind"][]) => pieces(d.edges.filter((e) => e.floors.includes(id) && kinds.includes(e.kind)));
   const floors = b.floors.map((g) => {
-    const list = on(g.id, "glass", "rail", "open");
-    if (!g.walls || !list.length) return g;
+    const list = on(g.id, "glass", "rail", "open"), holes = d.openings?.[g.id] ?? [];
+    if (!g.walls || !list.length && !holes.length) return g;
     const shell = shellStart(g), gone = alongPieces(g.walls, list), keep: number[] = [];
     for (let i = 0; i < shell; i += 4) if (!gone(i)) keep.push(...g.walls.subarray(i, i + 4));
-    return { ...g, walls: Float32Array.from([...keep, ...g.walls.subarray(shell)]), shell: keep.length };
+    const rims = holes.flatMap((r) => r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
+    return { ...g, walls: Float32Array.from([...keep, ...g.walls.subarray(shell), ...rims]), shell: keep.length };
   });
   const shown = floors.find((g) => g.id === f.id)!;
   const spaces = (d.spaces?.(all) ?? all).map((s): Tall => ({ ...s, edges: Object.fromEntries(Object.entries(s.edges).map(([id, list]) => {

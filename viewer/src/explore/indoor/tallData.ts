@@ -7,7 +7,7 @@ export const RAIL = 1, NONE = 2, CLEAR = 3;
 /** [ax, az, bx, bz, kind, ring]: a piece of the space's outline on an upper floor: a wall (0), an open edge (1) or no slab beside it (2). */
 export type Piece = [number, number, number, number, number, number];
 /** `floor` is the slab it stands on, `top` the metres above the building's ground floor, `rings` its outline then holes,
- * `cut` the same inside the slab outline: the hole for the ceiling. */
+ * `cut` the same inside the slab outline: the hole for the ceiling. Without rings it is only that hole, and a dressing draws the rest. */
 export interface Tall { floor: string; top: number; rings: Point[][]; cut: Point[][]; edges: Record<string, Piece[]> }
 
 export async function tallSpaces(code: string): Promise<Tall[]> {
