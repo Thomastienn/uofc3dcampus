@@ -17,12 +17,18 @@ vec3 unspin(vec3 p) { return vec3(p.x * rot.x + p.y * rot.y, p.y * rot.x - p.x *
 `;
 
 const SHADE = /* glsl */ `
-flat in vec4 vR; flat in vec3 vScale; uniform vec4 uFade;
+flat in vec4 vR; flat in vec3 vScale; uniform vec4 uFade; uniform vec3 uLeaf; // turned to gold, fallen, newly out
 void fade(float d) { float n = ng(); if (n > smoothstep(uFade.x, uFade.y, d) || n <= smoothstep(uFade.z, uFade.w, d)) discard; }
 /** n = normal turned to the viewer, a = (leaf?, openness, random) */
 vec4 leafLight(vec3 P, vec3 n, vec3 a, float d) {
   bool needle = vR.z < 1.5; vec3 c = needle ? mix(vec3(.035, .085, .045), vec3(.07, .13, .075), vR.x) : mix(vec3(.085, .165, .035), vec3(.19, .26, .07), vR.x);
-  c = mix(vec3(.13, .105, .08) * (.35 + 1.3 * a.z), c * (.7 + .6 * a.z) * mix(.8, 1.2, vR.y), a.x);
+  c = c * (.7 + .6 * a.z) * mix(.8, 1.2, vR.y);
+  if (!needle && uLeaf.x + uLeaf.z > 0.) { // as the app's nature/trees.ts: each tree turns on its own days, one in ten goes red
+    float late = fract(vR.x * 13.7); vec3 fall = vR.x > .9 ? vec3(.40, .075, .02) : mix(vec3(.56, .385, .025), vec3(.52, .27, .025), vR.x * vR.x);
+    c = mix(c, fall * (.7 + .6 * a.z), clamp(uLeaf.x * 1.5 - .5 * late, 0., 1.)); c = mix(c, vec3(.30, .43, .06) * (.7 + .6 * a.z), uLeaf.z * .8);
+  }
+  c = mix(vec3(.13, .105, .08) * (.35 + 1.3 * a.z), c, a.x);
+  if (needle && uCold.x > 0.) c = mix(c, SNOW, a.x * uCold.x * smoothstep(.1, .6, n.z) * smoothstep(.30, .55, vnoise(P * 1.3)) * .85);
   float sv, op; vec3 up = normalize(n + vec3(0, 0, .6)); vec3 amb = ambient(P, up, sv, op); float sh = sunShadow(P, normalize(n + SUN), 1.6), nl = dot(n, SUN);
   float front = max(nl, 0.), back = max(-nl, 0.); vec3 V = normalize(uCam - P);
   vec3 thr = c * vec3(1.15, 1.1, .6); // light that passed through a leaf turns warmer
@@ -34,7 +40,8 @@ vec4 leafLight(vec3 P, vec3 n, vec3 a, float d) {
 
 const LEAF_VERT = FETCH + /* glsl */ `
 in vec3 position, normal; in vec4 aux; in vec2 at; uniform mat4 viewMatrix, projectionMatrix; out vec3 vP, vN; out vec3 vA; out vec2 vL;
-void main() { fetchTree(); vL = at; vP = base + spin(position * scl); vN = spin(normal / scl); vA = aux.xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1); }`;
+uniform vec3 uLeaf;
+void main() { fetchTree(); if (proto > 1 && aux.x > .5 && aux.z < clamp(uLeaf.y * 1.4 - .4 * fract(vR.x * 13.7), 0., 1.) * 1.01) { gl_Position = vec4(0, 0, -1, 1); return; } vL = at; vP = base + spin(position * scl); vN = spin(normal / scl); vA = aux.xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1); }`;
 const LEAF_FRAG = HEAD + LIGHT + PHOTO + SHADE + /* glsl */ `
 in vec3 vP, vN, vA; in vec2 vL; out vec4 o;
 #ifdef SPRIG
@@ -118,8 +125,9 @@ export function makeTrees(renderer, raw, U, sunDir) {
     leaf0.push(prototype(p, 6400, 0.72));
     leaf1.push(prototype(p, 1800, 1.35));
   }
+  let fallen = 0, share = 1;
   const atlas = bakeAtlas(renderer, leaf0, sunAz);
-  const uni = { ...U, tTree: { value: tTree }, tPicA: { value: atlas.textures[0] }, tPicB: { value: atlas.textures[1] }, uAz: { value: sunAz }, uOrtho: { value: new THREE.Vector4(0, 0, 0, 0) } };
+  const uni = { ...U, tTree: { value: tTree }, tPicA: { value: atlas.rt.textures[0] }, tPicB: { value: atlas.rt.textures[1] }, uAz: { value: sunAz }, uOrtho: { value: new THREE.Vector4(0, 0, 0, 0) } };
   const mat = (vs, fs, fade, extra = {}) =>
     new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide, uniforms: { ...uni, uFade: { value: new THREE.Vector4(...fade) }, ...extra } });
 
@@ -158,15 +166,22 @@ export function makeTrees(renderer, raw, U, sunDir) {
   };
   const pv = PIC_VERT.replace("flat out vec3 vTo;", "flat out vec3 vTo; flat out vec3 vBase;").replace("fetchTree(); vec3 c", "fetchTree(); vBase = base; vec3 c");
   const pics = add(quad(), mat(pv, PIC_FRAG, [D1 * (1 - BAND), D1, 1e7, 2e7]), n, scene);
-  const sh = add(quad(), mat(pv, PIC_DEPTH, [0, 0, 0, 0], { uOrtho: { value: new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, 1) }, uPx: { value: 2 } }), n, shadow);
-  for (let i = 0; i < n; i++) sh.a.array[i] = i;
-  sh.g.instanceCount = n;
+  const toSun = new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, 1);
+  const sh = add(quad(), mat(pv, PIC_DEPTH, [0, 0, 0, 0], { uOrtho: { value: toSun }, uPx: { value: 2 } }), n, shadow);
+  /** Tree i is drawn when only `share` of them are. */
+  const kept = (i) => share >= 1 || ((i * 2654435761) >>> 0) / 4294967296 < share;
+  function castAll() {
+    sh.n = 0;
+    for (let i = 0; i < n; i++) if (kept(i)) put(sh, i);
+    upload(sh);
+  }
 
   const fr = new THREE.Frustum(), M = new THREE.Matrix4(), last = new THREE.Matrix4();
   const put = (s, i) => {
     if (s.n < s.a.array.length) s.a.array[s.n++] = i;
   };
   const all = [...close, ...near, ...mid, pics];
+  castAll();
   /** Sorts trees into the three detail sets for this camera. */
   function update(cam) {
     M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -182,7 +197,7 @@ export function makeTrees(renderer, raw, U, sunDir) {
         const p = pl[k];
         ok = p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant > q;
       }
-      if (!ok) continue;
+      if (!ok || !kept(i)) continue;
       const d = Math.hypot(x - c.x, y - c.y, z - c.z), m = 12;
       if (d < DC + m) put(close[proto[i]], i);
       if (d > DC * (1 - BAND) - m && d < D0 + m) put(near[proto[i]], i);
@@ -201,8 +216,16 @@ export function makeTrees(renderer, raw, U, sunDir) {
   /** Picks the trees that cast leaf shadows into the sharp map around c. */
   function castNear(c) {
     for (const s of cast) s.n = 0;
-    for (let i = 0; i < n; i++) if (Math.abs(pos[i * 4] - c.x) < NEAR && Math.abs(pos[i * 4 + 1] - c.y) < NEAR) put(cast[proto[i]], i);
+    for (let i = 0; i < n; i++) if (kept(i) && Math.abs(pos[i * 4] - c.x) < NEAR && Math.abs(pos[i * 4 + 1] - c.y) < NEAR) put(cast[proto[i]], i);
     cast.forEach(upload);
   }
-  return { scene, shadow, leafShadow, castNear, update, atlas, count: () => ({ sprigs: close.reduce((a, s) => a + s.n, 0), leaves: near.reduce((a, s) => a + s.n, 0), large: mid.reduce((a, s) => a + s.n, 0), pictures: pics.n }) };
+  /** Follow the sun, the share of leaves fallen (0..1) and the share of trees drawn. True when their shadows change by more than the sun. */
+  function dress(sun, drop, keep) {
+    toSun.set(sun.x, sun.y, sun.z, 1);
+    const shed = Math.abs(drop - fallen) > 0.02 || (drop === 0 && fallen > 0), thinned = keep !== share;
+    if (shed) atlas.bake((fallen = drop));
+    if (thinned) (share = keep), castAll(), last.identity();
+    return shed || thinned;
+  }
+  return { dress, scene, shadow, leafShadow, castNear, update, atlas, count: () => ({ sprigs: close.reduce((a, s) => a + s.n, 0), leaves: near.reduce((a, s) => a + s.n, 0), large: mid.reduce((a, s) => a + s.n, 0), pictures: pics.n }) };
 }

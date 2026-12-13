@@ -13,9 +13,11 @@ import { SNOW } from "../winter/snow";
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
 /** The season shown (lookDate): broadleaf gold and fallen shares (kinds.ts autumn), conifer snow (hooks.ts snowCover). */
-const goldU = { value: 0 }, dropU = { value: 0 }, snowyU = { value: 0 };
+export const goldU = { value: 0 }, dropU = { value: 0 };
+const snowyU = { value: 0 };
 /** Spring (clock.ts): how new the broadleaf leaves are, and the crabapple and chokecherry blossom. */
-const freshU = { value: 0 }, blossomU = { value: 0 };
+export const freshU = { value: 0 };
+const blossomU = { value: 0 };
 const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
 const treeMats: THREE.Material[] = [];

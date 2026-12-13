@@ -100,16 +100,16 @@ export function prototype(i, cards, k, sprig = false) {
   return g;
 }
 
-/** Draws every prototype from 16 x 6 directions. Both pictures are zero outside the tree, so their mips stay weighted by cover. */
+/** Draws every prototype from 16 x 6 directions; bake(fallen) draws them again with that share of the broadleaf leaves gone. Both pictures are zero outside the tree, so their mips stay weighted by cover. */
 export function bakeAtlas(renderer, protos, sunAz) {
   const rt = new THREE.WebGLRenderTarget(COLS * FRAME, ROWS.length * FRAME * PROTOS, { count: 2, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
-  const scene = new THREE.Scene();
+  const scene = new THREE.Scene(), gone = { value: 0 };
   protos.forEach((g, p) => {
     const m = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, side: THREE.DoubleSide,
-      uniforms: { uP: { value: p }, uAz: { value: sunAz }, uEl: { value: ROWS.map((e) => (e * Math.PI) / 180) } },
-      vertexShader: /* glsl */ `precision highp float; in vec3 position, normal; in vec4 aux; uniform float uP, uAz, uEl[6]; out vec3 vN; out vec4 vA; out float vD; flat out vec3 vV;
-        void main() { float c = float(gl_InstanceID % 16), r = float(gl_InstanceID / 16), a = uAz + c * .39269908, e = uEl[int(r)];
+      uniforms: { uGone: gone, uP: { value: p }, uAz: { value: sunAz }, uEl: { value: ROWS.map((e) => (e * Math.PI) / 180) } },
+      vertexShader: /* glsl */ `precision highp float; in vec3 position, normal; in vec4 aux; uniform float uGone, uP, uAz, uEl[6]; out vec3 vN; out vec4 vA; out float vD; flat out vec3 vV;
+        void main() { if (uP > 1.5 && aux.x > .5 && aux.z < uGone * 1.01) { gl_Position = vec4(0, 0, -1, 1); return; } float c = float(gl_InstanceID % 16), r = float(gl_InstanceID / 16), a = uAz + c * .39269908, e = uEl[int(r)];
           vec3 d = vec3(cos(a) * cos(e), sin(a) * cos(e), sin(e)), s = normalize(cross(vec3(0, 0, 1), d)), u = cross(d, s), p = position - vec3(0, 0, .5);
           vec2 q = vec2(dot(p, s), dot(p, u)) / ${R}; vD = dot(p, d) / ${R}; vN = normal; vA = aux; vV = d;
           gl_Position = vec4(((vec2(c, r + uP * 6.) + q * .5 + .5) / vec2(16, ${ROWS.length * PROTOS}.)) * 2. - 1., .5 + .49 * vD, 1); }`,
@@ -121,11 +121,18 @@ export function bakeAtlas(renderer, protos, sunAz) {
     o.frustumCulled = false;
     scene.add(o);
   });
-  const old = renderer.getRenderTarget();
-  renderer.setRenderTarget(rt);
-  renderer.setClearColor(0, 0);
-  renderer.clear();
-  renderer.render(scene, new THREE.OrthographicCamera());
-  renderer.setRenderTarget(old);
-  return rt;
+  const cam = new THREE.OrthographicCamera(), clear = new THREE.Color();
+  function bake(fallen) {
+    gone.value = fallen;
+    const old = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
+    renderer.getClearColor(clear);
+    renderer.setRenderTarget(rt);
+    renderer.setClearColor(0, 0);
+    renderer.clear();
+    renderer.render(scene, cam);
+    renderer.setRenderTarget(old);
+    renderer.setClearColor(clear, alpha);
+  }
+  bake(0);
+  return { rt, bake };
 }

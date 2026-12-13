@@ -37,6 +37,7 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
       if (!o.isMesh) return;
       const g = o.geometry.applyMatrix4(o.matrixWorld).applyMatrix4(m4);
       for (const k of Object.keys(g.attributes)) g.setAttribute(k, plain(g.attributes[k], k));
+      g.setAttribute("aB", new THREE.BufferAttribute(new Uint16Array(g.attributes.position.count).fill(codes.length), 1)); // its texel in tLook
       if (replaces) stamp(mask, g);
       const own = byMat.get(o.material.name); // the app's materials are shared: same name, same material
       if (own) own.list.push(g);
@@ -47,7 +48,9 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
   decoder.dispose();
   const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), flat = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
   white.needsUpdate = flat.needsUpdate = true;
-  const meshes = [];
+  const meshes = [], look = new THREE.DataTexture(new Uint8Array(codes.length * 4).fill(255), codes.length, 1);
+  look.needsUpdate = true;
+  U.tLook = { value: look };
   for (const [name, { mat, list }] of byMat) {
     for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 16;
     const uniforms = { ...U, tMap: { value: mat.map ?? white }, tNrm: { value: mat.normalMap ?? flat }, tMr: { value: mat.roughnessMap ?? white }, uCol: { value: mat.color }, uMat: { value: new THREE.Vector3(mat.roughness, mat.metalness, KIND(name)) } };
@@ -56,7 +59,21 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
     meshes.push(o);
   }
   grow(mask);
-  return { meshes, codes, height, inside: (x, y) => mask[cell(y) * N + cell(x)] > 0 && Math.max(Math.abs(x), Math.abs(y)) < HALF };
+  /** of(code): { visible, tint (a colour or nothing) }, or nothing to show it as it is. True when a building came or went, false when only a
+   *  tint changed, null when nothing did. */
+  function dress(of) {
+    let did = null;
+    codes.forEach((code, i) => {
+      const l = of(code), t = l?.tint, now = [t?.r ?? 1, t?.g ?? 1, t?.b ?? 1, (l?.visible ?? true) ? 1 : 0].map((v) => Math.round(Math.min(1, v) * 255));
+      const was = look.image.data.subarray(i * 4, i * 4 + 4);
+      if (now.every((v, k) => v === was[k])) return;
+      did = did || now[3] !== was[3];
+      was.set(now);
+      look.needsUpdate = true;
+    });
+    return did;
+  }
+  return { dress, meshes, codes, height, inside: (x, y) => mask[cell(y) * N + cell(x)] > 0 && Math.max(Math.abs(x), Math.abs(y)) < HALF };
 }
 
 /** Same layout for every file, so they merge: floats, colours as rgb. */

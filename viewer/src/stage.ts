@@ -14,8 +14,8 @@ import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
-import { flat, flatten } from "./camera/flat";
-import { ultra } from "./ultra";
+import { flatten } from "./camera/flat";
+import { photoCity, type World } from "./ultra/city";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
@@ -84,7 +84,6 @@ export function stage(app: HTMLElement) {
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
   const frame = post(renderer, scene, camera, phone);
-  const city = ultra(renderer, scene, camera);
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
@@ -106,6 +105,7 @@ export function stage(app: HTMLElement) {
   const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
+  shadowCatcher.name = "shadow catcher";
   scene.add(shadowCatcher);
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
@@ -160,6 +160,9 @@ export function stage(app: HTMLElement) {
   /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
+  /** How a building's exterior shows now (campus/exterior.ts), for Ultra's copy of it. */
+  let exterior: World["exterior"] = () => undefined;
+  const city = photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => g, exterior: (code) => exterior(code) });
   /** Rich lighting (high) lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky:
    *  sunlit ground about as bright as the flat colour, shade and shadows deeper. Without it the flat map look stays. */
   function look(high: boolean) {
@@ -223,7 +226,7 @@ export function stage(app: HTMLElement) {
     switches++;
     bar?.stop();
     const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
-    Promise.allSettled([g.ultra && loadCity(b.set), ...levelChanged.map((f) => f(g.detail, g.ultra ? () => {} : b.set))]).then(() => {
+    Promise.allSettled([g.ultra && loadCity(b.set), ...levelChanged.map((f) => f(g.detail, g.ultra && !city.ready() ? () => {} : b.set))]).then(() => {
       b.stop();
       if (--switches) return;
       sample = frameSampler(); // drop frames timed before the switch
@@ -291,6 +294,7 @@ export function stage(app: HTMLElement) {
     ground,
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
+    setExterior: (f: World["exterior"]) => void (exterior = f),
     redraw,
     /** Mark cached AO stale after scene visibility changes without moving the camera. */
     invalidateAO: () => frame.invalidate(),
@@ -326,28 +330,27 @@ export function stage(app: HTMLElement) {
     onLevel: (f: OnLevel) => void levelChanged.push(f),
     /** Loading is done: start sampling frame times for auto quality, and fetch Ultra's city if it starts on. */
     measure: () => ((measuring = true), g.ultra && setGraphics(g, true)),
-    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `closeUp`: in a view Ultra leaves
-     *  to High (an open building, a walk); `probe` wraps each frame (?dev dev/perf.ts). */
-    run(tick: (dt: number) => void, prerender: () => void, closeUp: () => boolean, probe?: { begin(): void; end(drew: boolean): void }) {
+    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
+     *  (?dev dev/perf.ts). */
+    run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
       let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
       renderer.setAnimationLoop((now) => {
         probe?.begin();
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        // Ultra draws the frame itself: the app's shadows, AO and moving scenery rest, and are renewed when High takes over
-        const s = ui.get(), real = g.ultra && city.ready() && !s.topDown && !flat.t && s.mapMode === "none" && !closeUp();
-        if (real !== wasReal) (wasReal = real), real || ((renderer.shadowMap.needsUpdate = true), frame.invalidate()), redraw();
-        if (!real && shadows.frame(now, g.lighting)) redraw();
+        const real = g.ultra && city.ready(); // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading
+        if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
+        if (shadows.frame(now, g.lighting)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = !real && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
         if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(g.lighting), probe?.end(false));
-        if (!moves && !real) for (const f of motion) f(sceneT, 0);
+        if (!moves) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
         rendered = true;

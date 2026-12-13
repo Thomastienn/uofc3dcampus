@@ -10,6 +10,7 @@ import { makeGrass } from "./grass.js";
 import { makePost } from "./post.js";
 import { appMatrix, groundAt } from "./orbit.js";
 import { loadModels } from "./models.js";
+import { MODEL_DEPTH_VERT } from "./model.glsl.js";
 
 /** Why this GPU or browser cannot draw the city, or null. */
 export function lacks(renderer) {
@@ -42,6 +43,9 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   const val = (value) => ({ value });
   const vol = (v) => val(new THREE.Vector4(v.off, v.half, v.nl, v.gi));
   const U = { uCam: val(new THREE.Vector3()), uFrame: val(0), uInv: val(new THREE.Matrix4()), SUN: val(sun), SUNE: val(new THREE.Vector3(...L.sunE)), SKYE: val(new THREE.Vector3(...L.sky)), uVI: vol(L.inner), uVO: vol(L.outer) };
+  // time and season as dress() gets them; these are the summer morning the light was baked for
+  const V3 = (v) => val(new THREE.Vector3(v, v, v));
+  Object.assign(U, { uGiK: V3(1), uSkyH: V3(1), uSkyTop: V3(1), uGlow: V3(0), uDisc: val(sun.clone()), uDay: val(new THREE.Vector4(1, 0, 0, 0)), uCold: val(new THREE.Vector4(0, 0, 0, 0)), uLeaf: V3(0) });
   for (const [k, n] of [["tCore", "core"], ["tSharp", "sharp"], ["tMid", "mid"], ["tFar", "far"]]) U[k] = val(await load.bc7(renderer, n, photo[n], { skip: lite ? 1 : 0 }));
   const mats = ["concrete", "brick", "gravel", "stucco"];
   U.tDif = val(await load.bc7Array(renderer, mats.map((m) => `${m}_diff`), mats.map((m) => photo[`${m}_diff`]), true));
@@ -82,15 +86,16 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     lo.z = Math.min(lo.z, c.matrix.elements[14]);
     hi.z = Math.max(hi.z, c.matrix.elements[14] + c.matrix.elements[10]);
   }
+  const modelDepth = raw(MODEL_DEPTH_VERT, S.DEPTH_FRAG);
   for (const o of app?.meshes ?? []) {
     scene.add(o);
-    casters.add(new THREE.Mesh(o.geometry, depth));
+    casters.add(new THREE.Mesh(o.geometry, modelDepth));
   }
   const f32 = async (n) => new Float32Array(await load.bytes(n));
   const trees = makeTrees(renderer, await f32("trees.bin"), U, sun);
   casterScenes.push(trees.shadow);
   const lowCasters = [casters, trees.leafShadow];
-  scene.add(lamps(await f32("lamps.bin"), building));
+  if (!app) scene.add(lamps(await f32("lamps.bin"), building)); // the app draws its own
   const cars = makeCars(await f32("cars.bin"), raw);
   scene.add(cars.body);
   casters.add(cars.shade);
@@ -110,12 +115,14 @@ async function build(renderer, { models = 0, lite = false, draco }) {
       renderer.setRenderTarget(to);
     }
   };
-  // ---- shadows that never change
-  guest(() => {
+  /** The large shadow maps: only when the sun or what it lights changes. */
+  const shade = guest(() => {
     shadows.draw("A", new THREE.Vector3(-1710, -1710, lo.z), new THREE.Vector3(1710, 1710, hi.z), 1500);
     shadows.draw("B", new THREE.Vector3(-6700, -6700, lo.z), new THREE.Vector3(6700, 6700, hi.z));
-  })();
+  });
+  shade();
   const post = makePost(renderer, U, lut);
+  if (app) post.mats.merge.uniforms.uToApp.value.fromArray(appMatrix(app.height)).invert();
   scene.add(dome);
   const eye = Object.assign(new THREE.PerspectiveCamera(), { _reversedDepth: true });
   for (const s of [scene, trees.scene, trees.leafShadow]) await renderer.compileAsync(s, eye);
@@ -123,19 +130,63 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   const PV = new THREE.Matrix4(), prev = new THREE.Matrix4(), back = new THREE.Matrix4(), jit = new THREE.Vector2();
   const nearLo = new THREE.Vector3(), nearHi = new THREE.Vector3(), dir = new THREE.Vector3(), nearAt = new THREE.Vector3(1e9, 0, 0);
   let frame = 0;
-  /** Draws the city to the canvas. camera: up-to-date world, view and (unshifted, reversed depth) projection matrices and position,
-   *  in the city's metres. mark(stage) is told when each stage starts, mark(null) at the end. */
-  const draw = guest((camera, mark = () => {}) => {
+  /** What dress() changed since the last frame: 0 nothing, 1 a little (the frames before still count), 2 much. */
+  let stale = 0;
+  const light = { SUNE: U.SUNE.value.clone(), SKYE: U.SKYE.value.clone() }, aimed = sun.clone(), want = new THREE.Vector3(), shown = { ground: true, around: true, trees: 1, cars: true };
+  const AROUND = /^(inner|outer)/;
+  /** Time, season and what to show, as city.d.ts Look. True when the picture changes. */
+  function dress(s) {
+    const was = stale;
+    let cast = false;
+    const set = (u, to, k = null) => {
+      const now = u.value.toArray(), next = k ? to.map((v, i) => v * k.getComponent(i)) : to, d = Math.max(...next.map((v, i) => Math.abs(v - now[i])));
+      if (d < 1e-4) return;
+      u.value.fromArray(next);
+      stale = Math.max(stale, d > 0.03 ? 2 : 1);
+    };
+    set(U.SUNE, s.sunE, light.SUNE);
+    set(U.SKYE, s.skyE, light.SKYE);
+    for (const k of ["uGiK", "uSkyH", "uSkyTop", "uGlow", "uDisc", "uDay", "uCold", "uLeaf"]) set(U[k], s[k]);
+    if (aimed.angleTo(want.fromArray(s.sun)) > 0.013) { // 3 minutes of the sun's way: each step redraws the shadow maps
+      stale = Math.max(stale, aimed.angleTo(want) > 0.05 ? 2 : 1);
+      shadows.aim(sun.copy(aimed.copy(want)));
+      cast = true;
+    }
+    if (trees.dress(sun, s.uLeaf[1], s.trees)) cast = true;
+    const b = app?.dress(s.buildings) ?? null;
+    if (b !== null) (stale = 2), (cast ||= b);
+    if (s.ground !== shown.ground || s.around !== shown.around || (s.ground && s.cars) !== shown.cars) {
+      Object.assign(shown, { ground: s.ground, around: s.around, cars: s.ground && s.cars });
+      for (const o of scene.children) if (o.userData.group) o.visible = s.ground && (s.around || !AROUND.test(o.userData.group));
+      for (const c of casters.children) if (c.userData.of) c.visible = c.userData.of.visible;
+      cars.body.visible = cars.shade.visible = shown.cars;
+      cast = true;
+    }
+    const z = post.mats.merge.uniforms;
+    for (const k of ["cfZone", "cfZoneMap"]) if (z[k].value !== s.zones[k].value) (z[k].value = s.zones[k].value), (stale = 2);
+    z.cfZoneRect.value = s.zones.cfZoneRect.value;
+    z.cfStops.value = s.zones.cfStops.value;
+    z.cfStep.value = s.zones.cfStep.value;
+    if (cast) (stale = 2), shade(), nearAt.set(1e9, 0, 0);
+    return stale > was;
+  }
+  /** Draws the city and its depth to the canvas. camera: up-to-date world, view and (unshifted, reversed depth) projection matrices
+   *  and position, in the city's metres. mark(stage) is told when each stage starts, mark(null) at the end. enough: once this many
+   *  frames are averaged and nothing changes, the picture is only shown again. */
+  const draw = guest((camera, mark = () => {}, enough = Infinity) => {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2()), e = camera.matrixWorld.elements;
-    post.size(size.x, size.y);
+    if (post.size(size.x, size.y)) stale = 2;
     U.uCam.value.copy(camera.position);
     PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     const resting = PV.equals(prev);
+    if (resting && !stale && post.still.n >= enough) return post.show();
+    const fresh = resting && stale === 2, settled = resting && !stale;
+    stale = 0;
     U.uInv.value.copy(PV).invert();
     back.multiplyMatrices(prev, U.uInv.value);
     prev.copy(PV);
     trees.update(camera);
-    grass.visible = camera.position.z < 70;
+    grass.visible = shown.ground && camera.position.z < 70;
 
     mark("shadow");
     dir.set(-e[8], -e[9], 0).normalize().multiplyScalar(110).add(camera.position);
@@ -147,10 +198,12 @@ async function build(renderer, { models = 0, lite = false, draco }) {
       shadows.draw("C", nearLo.set(dir.x - 170, dir.y - 170, dir.z - 190), nearHi.set(dir.x + 170, dir.y + 170, dir.z + 90), 700, low ? lowCasters : casterScenes);
     }
 
-    const i = (frame % 1024) + 1, p = camera.projectionMatrix.elements, [x, y] = [p[8], p[9]];
+    const i = (frame % 1024) + 1, p = camera.projectionMatrix.elements, [x, y, x4, y4] = [p[8], p[9], p[12], p[13]];
     jit.set(((halton(i, 2) - 0.5) * 2) / size.x, ((halton(i, 3) - 0.5) * 2) / size.y);
-    p[8] -= jit.x;
-    p[9] -= jit.y;
+    p[8] += jit.x * p[11]; // by the w row, so the app's flat 2D view shifts by part of a pixel too
+    p[9] += jit.y * p[11];
+    p[12] += jit.x * p[15];
+    p[13] += jit.y * p[15];
     U.uFrame.value = frame++ % 4096;
 
     mark("city");
@@ -158,13 +211,13 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     renderer.clear();
     renderer.render(scene, camera);
     mark("trees");
-    renderer.render(trees.scene, camera);
-    post.run(camera, back, jit, resting, mark);
+    if (shown.ground) renderer.render(trees.scene, camera);
+    post.run(camera, back, jit, settled, fresh, mark);
     mark(null);
-    [p[8], p[9]] = [x, y];
+    [p[8], p[9], p[12], p[13]] = [x, y, x4, y4];
   });
   /** samples: frames averaged since the camera stopped. fromApp: matrix (by columns) from the app's metres to this city's. */
-  return { app, U, scene, trees, post, heights, draw, fromApp: app && appMatrix(app.height), get samples() { return post.still.n; } };
+  return { app, U, scene, trees, post, heights, dress, draw, fromApp: app && appMatrix(app.height), get samples() { return post.still.n; } };
 }
 
 /** Street lamps as plain metal boxes in the building vertex layout. */

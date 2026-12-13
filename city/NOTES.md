@@ -126,6 +126,20 @@ A graphics preset of the app in this worktree (not committed, not merged). Run `
 GPU memory 0.9 GB against 4.2 GB, ready in 8 s against 26 to 30 s from the local disk. Street at 60 Hz: 13 of 156 frames took over
 25 ms (High 4 of 175). One run each; without a limit the frame times are uneven, as the GPU queue fills.
 
+## Plan: Ultra as a preset like any other (in progress, 2026-12-12)
+
+Goal: the same link at `quality=high` and `quality=ultra` shows the same state, with no view drawn as High. Slices, in order:
+
+1. Shaders take time and season as uniforms (`uGiK`, `uSkyH`, `uSkyTop`, `uGlow`, `uDisc`, `uDay`, `uCold`, `uLeaf`), neutral on
+   the baked summer morning. Written, not yet compiled or looked at; nothing sets the uniforms yet.
+2. `season.js`: fills them from the app's own sun, sky and season values, and redraws the shadow maps when the sun moves.
+3. Buildings one by one: `aB` per vertex and the `tLook` texture (tint, shown), read from the app's exteriors.
+4. The last pass also writes depth, then the app's scene is drawn over it without what the city replaces. Layer `OVER` goes.
+   Ground heights of app and city differ: median 0, 90% within 0.5 m, so the ground's depth is pushed back a little.
+5. Walk, open buildings, 2D and the map modes in Ultra. The scene's alpha carries 2 for ground and 4 for a campus building.
+6. Settings: Ultra offered only where its files and the GPU allow it; other settings keep it on.
+7. Build and offline list leave out `data/ultra`; check High against Ultra by eye; merge, moving the data with the branch.
+
 ## Where this stands (2026-12-12) and what is open
 
 Works in the app on this branch only. Open, most visible first:

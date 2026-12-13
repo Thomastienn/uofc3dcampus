@@ -28,7 +28,9 @@ void main() {
   vec3 N = normalize(vNs), V = uCam - vP; float d = length(V); V /= d;
   vec2 dx = dFdx(vP.xy), dy = dFdy(vP.xy); vec3 c = photo(vP.xy, dx, dy);
   float m = max(abs(vP.x), abs(vP.y)); vec4 cls = m < 1690. ? texture(tFlatS, mapUv(vP.xy, 1700.)) : m < 6690. ? texture(tFlatM, mapUv(vP.xy, 6700.)) : vec4(0);
-  float rough = .92, w = smoothstep(.3, .7, cls.a);
+  float rough = .92, w = smoothstep(.3, .7, cls.a), green = max(max(cls.r, cls.g), smoothstep(.0, .02, c.g - max(c.r, c.b)) * (1. - cls.b));
+  if (uCold.z > 0.) c = mix(c, max(lum(c), .06) * vec3(1.35, 1.12, .66), uCold.z * green); // dry lawns
+  if (uCold.y > 0.) { c = mix(c, vec3(.52, .59, .65), w * uCold.y); w *= 1. - .9 * uCold.y; }
   // close up the photo runs out of pixels: add grain that fits the land class
   float nearK = smoothstep(260., 30., d);
   if (nearK > 0. && w < .5) {
@@ -42,6 +44,12 @@ void main() {
     }
     N = normalize(N + nearK * g * .35 * (vec3(vnoise(vec3(vP.xy * 14., 5.)), vnoise(vec3(vP.xy * 14., 7.)), .5) - .5));
   }
+  if (uCold.w > 0.) { // fallen leaves: single ones near by, a tint further out
+    float lie = uCold.w * max(cls.r * .5, cls.g) * smoothstep(.35, .7, fbm(vec3(vP.xy / 9., 6.))), r = hash13(vec3(floor(vP.xy * 9.), 3.));
+    c = mix(c, mix(vec3(.50, .33, .05), vec3(.36, .15, .03), fract(r * 17.)) * (.6 + .6 * fract(r * 71.)), mix(lie * .55, step(1. - lie * .7, r), smoothstep(60., 15., d)));
+  }
+  float white = m < 6690. ? snowAt(vP, 1., mix(.9, .12, cls.b) * (1. - w)) : snowAt(vP, 1., .85);
+  if (white > 0.) { c = mix(c, SNOW * (.9 + .1 * vnoise(vec3(vP.xy * .7, 8.))), white); N = normalize(mix(N, normalize(vNs), white * .7)); }
   float sv, op; vec3 amb = ambient(vP, N, sv, op);
   float sh = m < 6690. ? sunShadow(vP, N, 1.) : 1.; float nl = max(dot(N, SUN), 0.);
   vec3 A = c * amb + amb * .25 * fresnel(.04, max(dot(N, V), 0.)), D = c * SUNE / PI * nl * sh + SUNE * sh * .04 * ggx(N, V, SUN, .92);
@@ -52,7 +60,7 @@ void main() {
     vec3 wc = mix(c, vec3(.03, .09, .12), .55) * .55; vec3 r = mirror(vP, R, 1.5, op);
     A = mix(A, wc * amb * (1. - f) + r * f, w); D = mix(D, wc * SUNE / PI * nl * sh + SUNE * sh * f * ggx(n, V, SUN, .16) / max(nl, .05) * nl, w);
   }
-  vec3 t = A + D; o = vec4(haze(t, d), clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - w));
+  vec3 t = A + D; o = vec4(haze(t, d), 2. + clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - w)); // 2: the ground, for the app's map modes (post.js)
 }`;
 
 export const ROOM = /* glsl */ `
@@ -78,7 +86,7 @@ float pulse(float a, float b, float x, float w) { // box-filtered window stripe,
 void main() {
   vec3 N = normalize(vN), V = uCam - vP; float d = length(V); V /= d; if (dot(N, V) < 0.) N = -N;
   vec2 dx = dFdx(vUv), dy = dFdy(vUv), fw = abs(dx) + abs(dy); vec3 col = vC.rgb * vC.rgb; int id = vId;
-  float rough = .85, metal = 0., f0 = .04, glass = 0.; vec3 base = col, inside = vec3(0), Ng = N; float seed = vC.a;
+  float rough = .85, metal = 0., f0 = .04, glass = 0.; vec3 base = col, inside = vec3(0), Ng = N, lamp = vec3(0); float seed = vC.a;
   if (id == 6 || id == 7 || id == 9) { base = photo(vUv, dx, dy); rough = .9; }
   else if (id == 0) {
     vec2 cell = floor(vUv); vec3 r = hash33(vec3(cell, floor(seed * 251.) + 7.)); float far = smoothstep(.5, 1.6, max(fw.x, fw.y));
@@ -86,7 +94,7 @@ void main() {
     N = normalize(N + (r - .5) * .035 * (1. - far)); glass = 1.; rough = .06; f0 = .096;
     vec3 T = normalize(cross(vec3(0, 0, 1), Ng) + 1e-5); vec3 px = dFdx(vP), py = dFdy(vP);
     vec2 m = vec2(length(vec2(dot(px, T), dot(py, T))) / max(length(vec2(dx.x, dy.x)), 1e-6), length(vec2(px.z, py.z)) / max(length(vec2(dx.y, dy.y)), 1e-6)); // metres per cell
-    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5);
+    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5); lamp = lamplit(vP, Ng) * mix(1., .6, near);
     if (near > 0. && blind == 0.) {
       vec2 q = vec2(dot(dFdx(vP), T) * dx.x + dot(dFdy(vP), T) * dy.x < 0. ? -vUv.x : vUv.x, vUv.y); float k = floor(q.x / 3.);
       vec3 vd = vec3(dot(-V, T), -V.z, max(dot(V, Ng), .05)); float s = hash13(vec3(k, floor(q.y), floor(seed * 251.)));
@@ -95,7 +103,7 @@ void main() {
   } else if (id == 8) {
     vec2 q = vUv / vec2(2.9, 3.1), w = fw / vec2(2.9, 3.1); float win = pulse(.28, .78, q.x, w.x) * pulse(.34, .80, q.y, w.y) * step(0., q.y);
     float r = mix(hash13(vec3(floor(q), floor(seed * 251.))), .5, smoothstep(.4, 1.2, max(w.x, w.y)));
-    base = mix(col, mix(vec3(.03, .045, .06), vec3(.14, .18, .21), r), win); glass = win; rough = mix(.8, .12, win);
+    base = mix(col, mix(vec3(.03, .045, .06), vec3(.14, .18, .21), r), win); glass = win; rough = mix(.8, .12, win); lamp = lamplit(vP, Ng) * win;
   } else if (id < 6 && id != 4) {
     float layer = id == 1 ? 0. : id == 2 ? 1. : id == 5 ? 2. : 3., sc = id == 1 ? 4. : id == 2 ? 2.2 : 3., st = id == 1 ? .6 : id == 2 ? .8 : id == 5 ? .7 : .4;
     vec3 u = vec3(vUv / sc, layer); float g = lum(texture(tDif, u).rgb), avg = lum(textureLod(tDif, u, 9.).rgb); base *= 1. - st + st * g / avg;
@@ -104,12 +112,13 @@ void main() {
   if (id != 0 && id != 8 && id < 6) { // weathering: broad tone changes, streaks under edges
     base *= .78 + .42 * fbm(vP * .12 * vec3(1, 1, .6)); if (abs(Ng.z) < .5) base *= .93 + .14 * vnoise(vec3(dot(vP.xy, vec2(-Ng.y, Ng.x)) * 1.6, vP.z * .09, seed * 90.));
   }
+  float white = snowAt(vP, Ng.z, 1.); if (white > 0.) { base = mix(base, SNOW, white); rough = mix(rough, .9, white); metal *= 1. - white; glass *= 1. - white; lamp *= 1. - white; inside *= 1. - white; }
   float sv, op; vec3 amb = ambient(vP, Ng, sv, op); float nl = max(dot(N, SUN), 0.), sh = dot(Ng, SUN) > 0. ? sunShadow(vP, Ng, 1.) : 0., nv = max(dot(N, V), 0.);
   float f = fresnel(f0, nv) * (1. - rough * .7); vec3 A = base * (1. - metal) * amb + inside * (amb * .9 + SUNE / PI * sh * .10), D = base * (1. - metal) * SUNE / PI * nl * sh;
   vec3 F = mix(vec3(f), base, metal);
   if (glass > .01 && d < 4000.) { vec3 R = reflect(-V, N); A = A * (1. - f * glass) + F * glass * mirror(vP, R, 0., op); }
   else { vec3 R = reflect(-V, N); A += F * mix(amb, sky(vec3(R.xy, abs(R.z)), 4.) * op, metal * .6 + .2) * .8; }
-  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.);
+  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.) + lamp * (1. + inside * 4.);
   vec3 t = A + D; o = vec4(haze(t, d), clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - glass));
 }`;
 

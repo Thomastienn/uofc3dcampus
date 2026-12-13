@@ -1,11 +1,14 @@
-// Sun shadow maps. The sun and the city never move, so the two large maps are drawn once; a small sharp one follows the camera near the ground.
+// Sun shadow maps. The two large ones are drawn only when the sun or what it lights changes; a small sharp one follows the camera near the ground.
 import * as THREE from "three";
 
 export function makeShadows(renderer, U, sun, casters) {
   const sides = { A: [8192, 8192], B: [8192, 8192], C: [4096, 4096] };
-  const look = new THREE.Matrix4().lookAt(sun, new THREE.Vector3(), new THREE.Vector3(0, 0, 1));
-  const toSun = look.clone().invert();
-  const maps = {};
+  const look = new THREE.Matrix4(), toSun = new THREE.Matrix4(), maps = {};
+  /** Turns the maps to the sun (a direction); draw() each one after it. */
+  function aim(sun) {
+    toSun.copy(look.lookAt(sun, new THREE.Vector3(), new THREE.Vector3(0, 0, 1))).invert();
+    for (const { cam } of Object.values(maps)) cam.matrix.copy(look), cam.matrixWorld.copy(look), cam.matrixWorldInverse.copy(toSun);
+  }
   for (const [k, [w, h]] of Object.entries(sides)) {
     const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
     depthTexture.compareFunction = THREE.GreaterEqualCompare; // reversed depth: nearer the sun is larger
@@ -14,13 +17,11 @@ export function makeShadows(renderer, U, sun, casters) {
     const cam = new THREE.OrthographicCamera();
     cam._reversedDepth = true;
     cam.matrixAutoUpdate = false;
-    cam.matrix.copy(look);
-    cam.matrixWorld.copy(look);
-    cam.matrixWorldInverse.copy(toSun);
     maps[k] = { rt, cam, w, h };
     U[`tSh${k}`] = { value: depthTexture };
     U[`uSh${k}`] = { value: new THREE.Matrix4().makeScale(0, 0, 0).setPosition(9, 9, 9) }; // outside: unused until drawn
   }
+  aim(sun);
   U.uShR = { value: new THREE.Vector3(1, 1, 1) };
   const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 1, 0, 0, 0, 0, 1); // clip z is 0..1 already
 
@@ -40,5 +41,5 @@ export function makeShadows(renderer, U, sun, casters) {
     U[`uSh${k}`].value.multiplyMatrices(bias, c.projectionMatrix).multiply(toSun);
     U.uShR.value[{ A: "x", B: "y", C: "z" }[k]] = Math.max(rx, ry);
   }
-  return { draw, maps };
+  return { aim, draw, maps };
 }

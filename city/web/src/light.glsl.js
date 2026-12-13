@@ -17,6 +17,11 @@ float fbm(vec3 p) { return vnoise(p) * .53 + vnoise(p * 2.1) * .27 + vnoise(p * 
 
 export const LIGHT = /* glsl */ `
 uniform vec3 SUN, SUNE, SKYE; // direction to the sun, its irradiance, mean sky radiance
+// time and season (city.js dress), neutral on the summer morning the light was baked for
+uniform vec3 uGiK, uSkyH, uSkyTop, uGlow, uDisc; // bounced light, sky low and high: shares of the baked ones; glow round a low sun; where the sun itself stands
+uniform vec4 uDay; // share of the picture's own sun glare, stars, lit windows, turn of the sky picture
+uniform vec4 uCold; // snow, ice, dry grass, fallen leaves on the ground
+const vec3 SNOW = vec3(.78, .82, .89);
 uniform sampler2DShadow tShA, tShB, tShC; uniform mat4 uShA, uShB, uShC; uniform vec3 uShR; // texel size in metres
 uniform sampler3D tSkyI, tSkyO, tGiI, tGiO; uniform sampler2D tHI, tHO, tWI, tWO, tSky;
 uniform vec4 uVI, uVO; // off, half, levels, gi scale
@@ -52,13 +57,34 @@ vec3 ambient(vec3 P, vec3 N, out float sunv, out float open_) {
   if (wo > 0. && wi < 1.) { vec3 u = volUv(p, uVO, tHO); vec4 a = texture(tSkyO, u), b = texture(tGiO, u); s = mix(s, vec4(a.x / 1.2, (a.yzw - .5) / 1.6), wo); g = mix(g, vec4(b.rgb * b.rgb * uVO.w, b.a), wo); }
   if (wi > 0.) { vec3 u = volUv(p, uVI, tHI); vec4 a = texture(tSkyI, u), b = texture(tGiI, u); s = mix(s, vec4(a.x / 1.2, (a.yzw - .5) / 1.6), wi); g = mix(g, vec4(b.rgb * b.rgb * uVI.w, b.a), wi); }
   sunv = g.a; open_ = clamp(s.x * 2., 0., 1.);
-  return SKYE * max(s.x + 2. * dot(s.yzw, N), .02) + g.rgb * (1.1 - .55 * N.z);
+  return SKYE * max(s.x + 2. * dot(s.yzw, N), .02) + g.rgb * uGiK * (1.1 - .55 * N.z);
 }
 
 vec3 sky(vec3 d, float lod) {
-  return textureLod(tSky, vec2(.5 + atan(d.x, d.y) / (2. * PI), min(acos(clamp(d.z, -1., 1.)) / PI * 4096. / 2112., .998)), lod).rgb;
+  vec3 c = textureLod(tSky, vec2(.5 + (atan(d.x, d.y) + uDay.w) / (2. * PI), min(acos(clamp(d.z, -1., 1.)) / PI * 4096. / 2112., .998)), lod).rgb;
+  float cloud = smoothstep(.45, .85, c.r / max(c.b, 1e-3));
+  c = mix(min(c, vec3(1.3)), c, uDay.x) * mix(uSkyH, uSkyTop, smoothstep(0., .31, d.z));
+  if (uDay.x < 1.) {
+    float to = max(dot(normalize(d.xy + 1e-6), normalize(uDisc.xy + 1e-6)), 0.), at = max(dot(d, uDisc), 0.);
+    c += uGlow * (pow(to, 4.) * exp(-max(d.z, 0.) * 9.) * .8 + cloud * (.2 + .8 * to * to) * .5 + pow(at, 900.) * 3. + (lod < 1. ? smoothstep(.99994, .99997, at) * 40. : 0.)) * (1. - uDay.x);
+  }
+  if (uDay.y > 0. && lod < 1.) { vec3 p = d * 300., q = floor(p); c += uDay.y * step(.9975, hash13(q)) * smoothstep(.3, .05, length(p - q - .5)) * (.35 + .65 * hash13(q + 17.)) * (1. - cloud) * smoothstep(.08, .3, d.z) * vec3(.85, .9, 1.) * .5; }
+  return c;
 }
-vec3 haze(vec3 c, float d) { return mix(c, vec3(.40, .56, .80) * .8, (1. - exp(-d / 75000.)) * .93); }
+vec3 haze(vec3 c, float d) { return mix(c, vec3(.40, .56, .80) * .8 * uSkyH, (1. - exp(-d / 75000.)) * .93); }
+
+/** Share of a surface at P under snow: up = how far it faces the sky, hold = how well snow stays (plowed roads: little). */
+float snowAt(vec3 P, float up, float hold) {
+  float a = uCold.x * hold; if (a <= 0. || up < .6) return 0.;
+  a = clamp(a + .5 * (vnoise(vec3(P.xy / 160., 1.)) - .5) * min(1., a * 4.), 0., 1.); if (a > .95) return smoothstep(.6, .85, up);
+  float q = mix(.82, .12, a); return smoothstep(.6, .85, up) * smoothstep(q - .05, q + .09, fbm(vec3(P.xy / 13., 2.)));
+}
+/** Light from the rooms behind a window at P after dark: some rooms lit, some not, as the app's night.ts. */
+vec3 lamplit(vec3 P, vec3 N) {
+  if (uDay.z <= 0.) return vec3(0);
+  vec2 h = abs(N.z) > .7 ? vec2(1, 0) : normalize(N.xy); vec3 c = floor(vec3(dot(P.xy, vec2(-h.y, h.x)) / 6., P.z / 3.8, dot(P.xy, h) / 3.));
+  float a = hash13(c + .5); return uDay.z * step(.35, a) * (.6 + .4 * hash13(c + 9.5)) * .5 * (a > .75 ? vec3(.75, .85, 1.) : vec3(1., .78, .5));
+}
 
 vec3 photo(vec2 p, vec2 dx, vec2 dy);
 
@@ -75,7 +101,7 @@ vec3 mirror(vec3 P, vec3 R, float lod, float open_) {
       if (p.z > h.r + .8) {
         vec4 w = textureLod(tWI, mapUv(p.xy, uVI.y), 0.); alb = w.a > .5 ? vec3(.05, .085, .03) : w.rgb * w.rgb; n = normalize(vec3(-R.xy, .25));
         vec2 f = fract(vec2(dot(p.xy, normalize(vec2(-R.y, R.x))) / 2.9, (p.z - h.r) / 3.4)); if (w.a < .5 && f.y > .35 && f.y < .85 && f.x > .2) alb *= .35; // windows on reflected walls
-      } else { alb = photo(p.xy, vec2(t * .004, 0), vec2(0, t * .004)); n = vec3(0, 0, 1); }
+      } else { alb = mix(photo(p.xy, vec2(t * .004, 0), vec2(0, t * .004)), SNOW, uCold.x * .7); n = vec3(0, 0, 1); }
       float sv, op; vec3 e = ambient(p, n, sv, op);
       return haze(alb * (e + SUNE / PI * sv * max(dot(n, SUN), 0.)), t);
     }

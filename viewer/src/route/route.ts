@@ -3,7 +3,6 @@ import * as THREE from "three";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { OVER } from "../ultra";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
@@ -96,7 +95,6 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if (seg.length) {
       marks.steps = new LineSegments2(new LineSegmentsGeometry().setPositions(seg), stepMat).computeLineDistances();
       marks.steps.renderOrder = 11;
-      marks.steps.layers.enable(OVER);
       scene.add(marks.steps);
     }
     const tag = (cls: string, text: string, n: NavNode) => {
@@ -232,7 +230,6 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       reached = (legs ?? [o.nodes]).map((l, k) =>
         path.push(...climb(smooth(l, (id) => campus.floor(id)?.walls), stairs, (n) => campus.nodeY(n, 1), STOREY).slice(k ? 1 : 0)) - 1);
       const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
-      line.layers.enable(OVER);
       scene.add(line);
       if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };
       // the chip sits midway along the part only this way walks

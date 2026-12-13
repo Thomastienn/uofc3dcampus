@@ -96,7 +96,7 @@ st.run((dt) => {
   warm.frame();
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(), tags.frame(), props.frame(), gps.frame()), () => !!campus.current || cam.mode === "walk" || cam.mode === "follow", dev ? perfHud(renderer, redraw, st.level) : undefined);
+}, () => (top.project(), tags.frame(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 

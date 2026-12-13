@@ -191,8 +191,9 @@ const WHITE = new THREE.Color(1, 1, 1);
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: Stage, textures: () => boolean, shown: () => void) {
   const all = new Map<string, Entry>();
+  setExterior((code) => all.get(code));
   const batchLive = new Map<THREE.BatchedMesh, number>();
   const pending = new Set<string>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
