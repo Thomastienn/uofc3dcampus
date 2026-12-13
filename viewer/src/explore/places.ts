@@ -8,6 +8,18 @@ import type { Point } from "./motion";
 export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number; door?: Door } | { outside: Point };
 export type Location = Building & { floor: string; level: string; label?: string };
 
+/** Halls drawn from drawings and photos on their real floors: a spot in each and the way to look, for the shortcuts in Teleport
+ * and `?explore=`. */
+export const halls = {
+  TFDL: { name: "Library", hint: "Learning commons, TFDL 151", floor: "TFDL/F01", label: "151", point: { x: -33, z: 44 }, bearing: -0.35 },
+  MSC: { name: "Mac Hall", hint: "Food court, MSC 249", floor: "MSC/F02", label: "249", point: { x: -110, z: -33 }, bearing: 1.05 },
+  TI: { name: "Taylor Institute", hint: "Atrium, TI 132Z", floor: "TI/F01", label: "132Z", point: { x: -94, z: -127 }, bearing: 1.05 },
+  // the west end of the court, in the aisle between the two rows of seats
+  ENG: { name: "Engineering", hint: "Atrium, ENG 122", floor: "ENG/F01", label: "122", point: { x: -153.6, z: -276.3 }, bearing: Math.PI / 2 },
+};
+export type Hall = keyof typeof halls;
+export const isHall = (code: string | undefined): code is Hall => !!code && Object.hasOwn(halls, code);
+
 /** The entry storey is the one at grade, which isn't always numbered 01. */
 export function entrance(b: Built) {
   return b.floors.find((f) => f.y === 0) ?? b.floors.find((f) => f.order === 1) ?? b.floors[0];

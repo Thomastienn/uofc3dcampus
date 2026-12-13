@@ -1,6 +1,6 @@
 # Explore 3D
 
-Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms. A drop on ENG opens its entrance floor, where the Engineering hall is drawn from the plans.
+Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
 
 Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
 
@@ -108,4 +108,4 @@ Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed gr
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Visit a photo-based space, switch to its floor plan and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

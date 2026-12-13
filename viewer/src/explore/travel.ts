@@ -5,11 +5,9 @@ import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
-import type { Interior, visit } from "./rooms/visit";
 import type { join, Opened } from "./indoor/floor";
-import { HALL_FLOOR } from "./hall/plan";
 import { disposeFinishes } from "./indoor/finishes";
-import { buildingAt, destination, inside, locationOf, type Destination } from "./places";
+import { buildingAt, destination, halls, inside, locationOf, type Destination, type Hall } from "./places";
 import { spawn } from "./spawn";
 import { lighting } from "./indoor/lighting";
 import { tallSpaces } from "./indoor/tallData";
@@ -25,7 +23,7 @@ const LOAD = 15, FREE = 25;
 /** The floor walked owns the scene, with the next building's drawn beside it while a link joins them.
  * Keep the current one until the next is ready. A second teleport or Escape invalidates pending loads, including late failures. */
 export function travel({ campus, clip, fill }: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change) {
-  let floor: Opened | null = null, photo: ReturnType<typeof visit> | null = null;
+  let floor: Opened | null = null;
   let outside = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
   let doors: Door[] = [], live = true;
   /** The floor behind the nearest door, loaded before it is reached. `open`: drawn beside the floor walked, `link` joining the two. */
@@ -52,11 +50,9 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     return b && inside(b);
   };
   const hit = (h: Hit) => destination(campus, world.grid, h);
-  /** Standing in ENG 122 on floor 01, looking east along the Engineering hall. */
-  function atrium(): Destination | undefined {
-    const b = campus.get("ENG"), f = b?.floors.find((o) => o.id === HALL_FLOOR);
-    // At the west end of the court, in the aisle between the two rows of seats.
-    if (b && f) return { building: b, floor: f, point: { x: -153.6, z: -276.3 }, label: "122", bearing: Math.PI / 2 };
+  function hall(code: Hall): Destination | undefined {
+    const { floor: id, point, label, bearing } = halls[code], b = campus.get(code), f = b?.floors.find((o) => o.id === id);
+    if (b && f) return { building: b, floor: f, point, label, bearing };
   }
 
   /** Let go of the floor loaded ahead. */
@@ -69,8 +65,6 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     if (next?.open) release();
     floor?.dispose();
     floor = null;
-    photo?.dispose();
-    photo = null;
   }
   function arrive(sameFloor = false) {
     const walked = crossing;
@@ -131,14 +125,14 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   }
 
   /** `from`: where the walker pushed a door. They keep their stride, and their spot if it is free on the other side. */
-  async function go(to: Destination | Interior | null | undefined, from?: Point) {
+  async function go(to: Destination | null | undefined, from?: Point) {
     if (to === undefined) return;
     const id = ++request;
     failed = false;
     crossing = from ? "door" : null;
     used = null;
     if (!from) change.begin();
-    if (to === null || (typeof to === "object" && "outside" in to)) {
+    if (to === null || "outside" in to) {
       drop();
       if (to) {
         const { x, z } = to.outside;
@@ -146,12 +140,11 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       }
       return arrive();
     }
-    const code = typeof to === "string" ? to : to.building.id;
-    if (typeof to !== "string" && floor && floor.f === to.floor) {
+    if (floor && floor.f === to.floor) {
       stand(floor, to);
       return arrive(true);
     }
-    if (typeof to !== "string" && from && floor && next?.open?.f === to.floor) {
+    if (from && floor && next?.open?.f === to.floor) {
       // both floors are drawn: the walker only moves from one to the other
       const left = floor;
       if (to.door && next.link?.through(to.door)) crossing = "link";
@@ -161,28 +154,18 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       stand(floor, to, from);
       return arrive();
     }
-    opening = code;
+    const { building: b, floor: f } = to;
+    opening = b.id;
     change.sync();
-    exits(code); // while its model still stands, for the doors' outer side
+    exits(b.id); // while its model still stands, for the doors' outer side
     try {
-      if (typeof to === "string") {
-        const { visit } = await import("./rooms/visit");
-        if (id !== request) return;
-        const scene = visit(to);
-        drop();
-        photo = scene;
-        const b = campus.get(code);
-        if (b) outside = spawn(world, { x: b.entry.center[0], z: b.entry.center[1] });
-      } else {
-        const { building: b, floor: f } = to;
-        const parts = await (next?.floor === f.id ? next.parts : load(b, f));
-        if (id !== request) return;
-        const back = from && floor?.f.id;
-        drop();
-        floor = open(b, f, parts);
-        stand(floor, to, from);
-        prepare(back); // the floor just left stays loaded for the way back
-      }
+      const parts = await (next?.floor === f.id ? next.parts : load(b, f));
+      if (id !== request) return;
+      const back = from && floor?.f.id;
+      drop();
+      floor = open(b, f, parts);
+      stand(floor, to, from);
+      prepare(back); // the floor just left stays loaded for the way back
     } catch (error) {
       if (id !== request) return;
       console.error("Could not open interior", error);
@@ -205,8 +188,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
 
   return {
     get floor() { return floor; },
-    get photo() { return photo; },
-    get start() { return floor?.start ?? photo?.start ?? outside; },
+    get start() { return floor?.start ?? outside; },
     get opening() { return opening; },
     get failed() { return failed; },
     dismissError() { failed = false; change.sync(); },
@@ -215,15 +197,16 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       if (place) return go(hit(place));
       if (campus.current) return go(inside(campus.current, selected));
     },
-    enter(code: Interior | null, p: Point) {
-      const t = code === null && floor && nearest(exits(floor.b.id, floor.f.id), p);
-      return t ? leaveAt(t) : go(code);
+    /** Out through the nearest outside door. */
+    leave(p: Point) {
+      const t = floor && nearest(exits(floor.b.id, floor.f.id), p);
+      return t ? leaveAt(t) : go(null);
     },
-    atrium: () => go(atrium()),
+    hall: (code: Hall) => go(hall(code)),
     /** From outside, the door nearest the walker. */
     async building(code: string, p?: Point) {
       await ready;
-      if (live) return floor || photo || !p ? go(byId(code)) : enterAt(nearest(exits(code), p), code);
+      if (live) return floor || !p ? go(byId(code)) : enterAt(nearest(exits(code), p), code);
     },
     get crossing() { return crossing; },
     /** The building loaded ahead of its door. */

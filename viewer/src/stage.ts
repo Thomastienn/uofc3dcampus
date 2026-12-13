@@ -178,8 +178,6 @@ export function stage(app: HTMLElement) {
   let sceneT = 0;
   /** Render on demand: anything that changes the picture sets this; camera moves also come from controls.update(). */
   let dirty = true;
-  // A photo study has its own local origin and lights. Keep the map resident for the return trip.
-  let room: THREE.Scene | null = null;
   const redraw = () => (dirty = true);
   /** Calls waiting for the next rendered frame (rendered()). */
   const waiting: (() => void)[] = [];
@@ -270,7 +268,6 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
-    showRoom(next: THREE.Scene | null) { room = next; redraw(); },
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
@@ -330,19 +327,6 @@ export function stage(app: HTMLElement) {
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
-        if (room) {
-          lastMotion = now;
-          rendered = false;
-          const drew = dirty;
-          if (dirty) {
-            dirty = false;
-            prerender();
-            renderer.render(room, camera);
-            for (const done of waiting.splice(0)) done();
-          }
-          probe?.end(drew);
-          return;
-        }
         // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
         // and the extra scene pass for ambient occlusion while walking a storey.
         const indoor = !!ui.get().explore?.indoor;

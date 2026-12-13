@@ -4,7 +4,6 @@ import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
 import type { ModeHandler } from "../camera/camera";
 import type { Clock } from "../life/clock";
-import type { Interior } from "./rooms/visit";
 import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
 import { closeGround } from "../look";
@@ -12,20 +11,17 @@ import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
 import { carve } from "./indoor/carve";
 import { outerWalls } from "./indoor/partitions";
-import { advance, clamp, jump, phase, player, stride, type Start } from "./motion";
+import { advance, clamp, jump, player, stride, type Start } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createMinimap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
 import { travel, type Access, type Crossing } from "./travel";
-import { buildingAt, type Location } from "./places";
+import { buildingAt, type Hall, type Location } from "./places";
 import { footing, readFooting } from "./footing";
 
-export const rooms: Record<Interior, string> = { TFDL: "TFDL learning commons", MSC: "Mac Hall food court", TI: "Taylor Institute atrium" };
-export const hasScene = (code: string): code is Interior => Object.hasOwn(rooms, code);
 export type Explorer = {
-  room: Interior | null;
   indoor: Location | null;
   opening: string | null;
   /** The building loaded ahead, behind the nearest door. */
@@ -46,8 +42,8 @@ export type Explorer = {
   forward(): void;
   stick(x: number, z: number): void;
   home(): void;
-  enter(code: Interior | null): void;
-  atrium(): void;
+  outside(): void;
+  hall(code: Hall): void;
   light(clock: Clock): void;
 };
 type Exterior = ReturnType<typeof campusExteriors>;
@@ -144,7 +140,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function changePlace() {
     dirty = true;
     ahead = null;
-    st.showRoom(trip.photo?.scene ?? null);
     ground.visible = !trip.floor;
     fog.near = trip.floor ? 55 : 65;
     fog.far = trip.floor ? 200 : 530;
@@ -169,8 +164,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
-    fov = trip.photo || trip.floor || camera.aspect < 0.8 ? 70 : 59;
-    p.pitch = trip.photo?.code === "TI" ? 0.16 : trip.photo || trip.floor ? -0.055 : 0.075;
+    fov = trip.floor || camera.aspect < 0.8 ? 70 : 59;
+    p.pitch = trip.floor ? -0.055 : 0.075;
     y = NaN;
     dirty = true;
   }
@@ -188,7 +183,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      phasing, room: trip.photo?.code ?? null, indoor: trip.floor?.location ?? null, ahead,
+      phasing, indoor: trip.floor?.location ?? null, ahead,
       togglePhase() {
         phasing = !phasing;
         // A wall can contain the player when collisions resume. Return to a valid landing.
@@ -196,10 +191,10 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
         sync();
       },
       opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
-      search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, enter(code) { void trip.enter(code, p); }, atrium: trip.atrium,
+      search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p); },
       forward() {
-        const d = trip.floor || trip.photo ? 2.5 : 6;
+        const d = trip.floor ? 2.5 : 6;
         walk(-Math.sin(p.yaw) * d, -Math.cos(p.yaw) * d);
       },
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
@@ -207,15 +202,15 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
 
   function frame(dt: number) {
-    const { photo: room, floor: inside } = trip;
+    const { floor: inside } = trip;
     // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
     roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
-    const obstacles = room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
+    const indoor = !!inside;
     // passing through walls still stops at a building's outer walls: the doors are the only ways in and out
-    const space = !phasing ? obstacles : room ? phase : inside?.nav.hull ?? world;
+    const space = (phasing ? inside?.nav.hull : inside?.nav.world) ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step || across);
     if (moving || dirty) {
-      if (!room) st.cameraMoved();
+      st.cameraMoved();
       settling = 0.16;
     }
     else if (settling <= 0) return;
@@ -229,12 +224,12 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       advance(p, space, keys, stick, dt, indoor);
       if (step && !step(p, space)) step = null;
     }
-    if (!room && !passing) {
+    if (!passing) {
       const pushing = p.vx || p.vz;
       trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
       if (trip.floor !== inside) return;
     }
-    const floor = room ? 0 : inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
+    const floor = inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
@@ -245,7 +240,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       const next = code && campus.get(code) ? code : null;
       if (next !== ahead) { ahead = next; sync(); }
     }
-    if (!room) map?.draw(p.x, p.z, p.yaw);
+    map?.draw(p.x, p.z, p.yaw);
     redraw();
   }
 
@@ -257,8 +252,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   frame(0);
   if (drop) {
     const code = drop.code ?? buildingAt(world.grid, drop);
-    if (code && hasScene(code)) trip.enter(code, drop);
-    else if (code && campus.get(code)) trip.building(code, drop);
+    if (code && campus.get(code)) trip.building(code, drop);
   } else trip.selected();
 
   return {
@@ -266,7 +260,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     click(e) {
       if (trip.opening) return;
       const r = labels.domElement.getBoundingClientRect();
-      const v = (e.clientY - r.top) / r.height, indoor = !!(trip.floor || trip.photo);
+      const v = (e.clientY - r.top) / r.height, indoor = !!trip.floor;
       const delta = aim(camera, y, p, (e.clientX - r.left) / r.width, v, indoor);
       const code = !indoor && along(world.grid, p, delta, delta.reach);
       if (code && campus.get(code)) return void trip.building(code, p);
@@ -298,7 +292,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       resize.disconnect();
       trip.dispose();
       carve([]);
-      st.showRoom(null);
       labels.domElement.classList.remove("exploring");
       closeGround.value = false;
       roomLight.value = 0;
