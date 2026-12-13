@@ -4,7 +4,7 @@ import type { NavNode } from "../../../schema/floorplan";
 import { SHELL_H } from "../campus/building";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { mats } from "../mesh";
-import type { propMeshes } from "./propMeshes";
+import { lampLit, type propMeshes } from "./propMeshes";
 import { pairOffset } from "./props.ts";
 
 const SILL = 1; // m, solid wall under the windows
@@ -16,6 +16,7 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onK
     new THREE.MeshLambertMaterial({ color: 0x8f8b84, side: THREE.DoubleSide }),
     new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
   ];
+  lampLit(facadeMats[0]);
   /** Facade of the floor being walked: a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell. */
   let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[]; own?: THREE.BufferGeometry } | null = null;
   /** `skip(i)`: shell wall i has no facade (a void edge). */

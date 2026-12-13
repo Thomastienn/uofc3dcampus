@@ -67,7 +67,7 @@ export const propMask: { hide: ((f: BuiltFloor, x: number, z: number) => boolean
 
 /** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
 export const roomLight = { value: 0 };
-const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
+export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
   s.uniforms.cfRoomLight = roomLight;
   s.fragmentShader = s.fragmentShader
     .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
