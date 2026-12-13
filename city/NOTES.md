@@ -118,7 +118,8 @@ pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and
   offer Ultra. `dev-up.sh` links it into worktrees.
 - Both worlds stay loaded, and the city's GPU memory is freed only by a reload.
 - `web/state_cmp.mjs` takes 30 states (night, winter, fall, open building, walk, 2D, map modes, switches) in High and Ultra.
-  Looked at side by side on 2026-12-12. Mean brightness was within 6% by day; after dark Ultra differs more, up to a third at street level.
+  Looked at side by side on 2026-12-12. From the air by day, mean brightness was within 6%. A low evening view was 18% brighter, a snowy night 26%
+  brighter and the street at night 35% darker than High.
 
 `node app_cmp.mjs <app url> high,ultra [60]`, headless Chrome, RTX 4060 Laptop, 1920x1080, camera turning and sliding for 4 s:
 
