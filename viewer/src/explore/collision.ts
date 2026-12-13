@@ -83,5 +83,15 @@ export function collisions(triangles: Triangles, buildings: Iterable<Building> =
     return 1;
   }
 
-  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom };
+  /** Open a way through the roofs, e.g. under a canopy to its door. */
+  function open(x: number, z: number, dx: number, dz: number) {
+    const n = Math.ceil(Math.hypot(dx, dz) / step), r = 2 * BODY;
+    for (let k = 0; k <= n; k++) {
+      const a = x + dx * k / n, b = z + dz * k / n;
+      for (let j = Math.floor(iz(b - r)); j <= iz(b + r); j++)
+        for (let i = Math.floor(ix(a - r)); i <= ix(a + r); i++) if (i >= 0 && i < w && j >= 0 && j < h) cells[j * w + i] = 0;
+    }
+  }
+
+  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom, open };
 }

@@ -1,4 +1,4 @@
-import { Ray } from "three";
+import { Ray, Vector3 } from "three";
 import type { Stage } from "../stage";
 import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
@@ -83,21 +83,21 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const center = campus.current?.entry.center, spot = ui.get().place;
   const target = spot && "kind" in spot ? spot : center ? { x: center[0], z: center[1] } :
     camera.position.distanceTo(controls.target) < 320 ? controls.target : undefined;
-  const start = drop ?? spawn(world, target);
+  const start = drop && world.clear(drop.x, drop.z) ? drop : spawn(world, drop ?? target);
   const keys = new Set<string>(), stick = { x: 0, z: 0 };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), ahead: string | null = null;
-  let phasing = true, footprint = buildingAt(world.grid, p);
+  let phasing = true;
   let map: ReturnType<typeof createMinimap> | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
   let samples: Uint8Array = new Uint8Array(), live = true;
   let dirty = true, settling = 0, y = NaN, fov = 70;
   let step: ReturnType<typeof glide> | null = null;
-  const trip = travel(deps, world, start, {
+  const trip = travel(deps, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
-      if (crossing && phasing) return changePlace(true);
+      if (crossing) return crossed();
       home();
       if (sameFloor) sync();
       else changePlace();
@@ -106,16 +106,26 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   });
   readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {}); // older or partial caches
 
+  function sight(x: number, z: number, dx: number, dz: number, far: number) {
+    return exteriors.reach(new Ray(new Vector3(x, st.y(x, z) + EYE, z), new Vector3(dx, 0, dz)), far);
+  }
+
   function clear() {
     step = null;
     keys.clear();
     stick.x = stick.z = p.vx = p.vz = 0;
   }
 
-  function changePlace(crossing = false) {
-    if (!crossing) clear();
-    dirty = true;
+  /** Through a door: same stride and direction, standing on the floor there at once. */
+  function crossed() {
+    if (!trip.failed) ({ x: p.x, z: p.z } = trip.start);
     y = NaN;
+    step = null;
+    changePlace();
+  }
+
+  function changePlace() {
+    dirty = true;
     ahead = null;
     st.showRoom(trip.photo?.scene ?? null);
     ground.visible = !trip.floor;
@@ -135,7 +145,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
-    footprint = buildingAt(world.grid, p);
     fov = trip.photo || trip.floor || camera.aspect < 0.8 ? 70 : 59;
     p.pitch = trip.photo?.code === "TI" ? 0.16 : trip.photo || trip.floor ? -0.055 : 0.075;
     y = NaN;
@@ -163,7 +172,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
         sync();
       },
       opening: trip.opening, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
-      search: trip.search, teleport: trip.teleport, building: trip.building, enter: trip.enter, atrium: trip.atrium,
+      search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, enter(code) { void trip.enter(code, p); }, atrium: trip.atrium,
       level(id) { trip.level(id, p); },
       forward() {
         const d = trip.floor || trip.photo ? 2.5 : 6;
@@ -178,7 +187,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
     roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
     const obstacles = room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
-    const space = phasing ? phase : obstacles;
+    // passing through walls still stops at a building's outer walls: the doors are the only ways in and out
+    const space = !phasing ? obstacles : room ? phase : inside?.nav.hull ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
     if (moving || dirty) {
       if (!room) st.cameraMoved();
@@ -188,19 +198,14 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     settling -= dt;
     dirty = false;
     const x = p.x, z = p.z;
-    advance(p, space, keys, stick, dt, indoor);
-    if (step && !step(p, space)) step = null;
-    if (phasing && !room) {
-      const code = buildingAt(world.grid, p);
-      if (code === undefined) { p.x = x; p.z = z; step = null; }
-      else if (footprint !== code && !trip.opening) {
-        footprint = code;
-        // Preserve direction and held keys while the active floor swaps.
-        if (code !== (inside?.b.id ?? "") && (inside || campus.get(code))) {
-          void trip.cross(code, p);
-          if (trip.floor !== inside) return;
-        }
-      }
+    if (!trip.crossing) {
+      advance(p, space, keys, stick, dt, indoor);
+      if (step && !step(p, space)) step = null;
+    }
+    if (!room) {
+      const pushing = p.vx || p.vz;
+      trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
+      if (trip.floor !== inside) return;
     }
     const floor = room ? 0 : inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
@@ -225,8 +230,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   frame(0);
   if (drop) {
     const code = drop.code ?? buildingAt(world.grid, drop);
-    if (code && hasScene(code)) trip.enter(code);
-    else if (code && campus.get(code)) trip.building(code);
+    if (code && hasScene(code)) trip.enter(code, drop);
+    else if (code && campus.get(code)) trip.building(code, drop);
   } else trip.selected();
 
   return {
@@ -237,7 +242,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       const v = (e.clientY - r.top) / r.height, indoor = !!(trip.floor || trip.photo);
       const delta = aim(camera, y, p, (e.clientX - r.left) / r.width, v, indoor);
       const code = !indoor && along(world.grid, p, delta, delta.reach);
-      if (code && campus.get(code)) return void trip.building(code);
+      if (code && campus.get(code)) return void trip.building(code, p);
       walk(delta.x, delta.z);
     },
     turn(dx, dy) {

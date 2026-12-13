@@ -2,9 +2,10 @@ import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import { siteOf } from "../campus/sites.ts";
 import type { Hit, Building } from "../ui/store";
 import type { CollisionWorld } from "./collision";
+import type { Door } from "./doors";
 import type { Point } from "./motion";
 
-export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number } | { outside: Point };
+export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number; door?: Door } | { outside: Point };
 export type Location = Building & { floor: string; level: string; label?: string };
 
 /** The entry storey is the one at grade, which isn't always numbered 01. */

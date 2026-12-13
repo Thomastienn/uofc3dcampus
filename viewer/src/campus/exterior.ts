@@ -318,6 +318,9 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       for (const [code, e] of all)
         if (e.slots?.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
     },
+    /** Metres along a ray to the first model shown, or `far`. */
+    reach: (ray: THREE.Ray, far: number) =>
+      new THREE.Raycaster(ray.origin, ray.direction, 0, far).intersectObjects([...batchLive.keys()], false)[0]?.distance ?? far,
     /** Show the exteriors `on` picks; true when one changed. */
     show(on: (code: string) => boolean) {
       let changed = false;

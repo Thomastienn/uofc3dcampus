@@ -10,6 +10,15 @@ export function shellStart(f: BuiltFloor) {
   return Math.max(0, (f.walls?.length ?? 0) - (shell?.geometry.attributes.position.count ?? 0) / 6 * 4);
 }
 
+/** The shell, or the bounds of a traced plan without one. */
+export function outerWalls(f: BuiltFloor) {
+  const walls = f.walls ?? new Float32Array(), shell = walls.slice(shellStart(f));
+  if (shell.length || !walls.length) return shell;
+  let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+  for (let i = 0; i < walls.length; i += 2) l = Math.min(l, walls[i]), r = Math.max(r, walls[i]), t = Math.min(t, walls[i + 1]), b = Math.max(b, walls[i + 1]);
+  return new Float32Array([l, t, r, t, r, t, r, b, r, b, l, b, l, b, l, t]);
+}
+
 export interface Opening { x: number; z: number; rot: number; half: number }
 interface Wall { x: number; z: number; dx: number; dz: number; len2: number }
 const BODY = 0.255, CAMERA = 0.14, CELL = 3;

@@ -11,6 +11,7 @@ import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/flo
 import { binWriter, type BinFloor, type FloorParts, type Part } from "../src/bin.ts";
 import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/campus/building.ts";
 import { quantize, type Batch } from "../src/geometry.ts";
+import { findDoors } from "../src/explore/doors.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -198,6 +199,16 @@ for (const [floorId, ps] of Object.entries(allProps)) {
   for (const p of ps) if (p.kind === "entrance") (entrances[b] ??= []).push([p.x, p.z, p.rot, p.w ?? 1.8, layout.buildings[b].floors[floorId].y]);
 }
 write("entrances.json", JSON.stringify(entrances));
+// the doors and building links Explore walks through (explore/doors.ts): the graphs themselves are 8 MB and up
+if (existsSync(DATA + "graph/campus.json")) {
+  const graphs = entries.filter((b) => existsSync(DATA + `graph/${b.id}.json`)).map((b): NavGraph => read(`graph/${b.id}.json`));
+  const doors = findDoors(read("graph/campus.json"), graphs, (n) => {
+    const away = ([x, z]: number[]) => Math.hypot(x - n.point[0], z - n.point[1]);
+    return (allProps[n.floorId] ?? []).flatMap((p) => (p.kind === "entrance" ? [[p.x, p.z, p.rot]] : [])).sort((a, b) => away(a) - away(b))[0];
+  });
+  write("doors.json", JSON.stringify(doors));
+  console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
+}
 
 // OpenStreetMap ground under the plans: data/osm_ground.json from scripts/fetch_osm.py ground; LiDAR trees: data/trees.json;
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py

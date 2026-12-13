@@ -10,7 +10,7 @@ Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start
 
 Drag to look around. Click or tap the ground to move, use the forward arrow to take a step or pick a building to enter. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
 
-The ghost button starts on. Walk through walls, doors and furniture with the keyboard or joystick. Crossing a mapped building outline loads its entrance floor. Turn the ghost off to return to the last landing with solid walls. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
+The ghost button starts on. Walk through inside walls, doors and furniture with the keyboard or joystick. A building's outer walls always stop you, so the doors are the only ways in and out. Turn the ghost off to return to the last landing with solid walls. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
 
 ![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
 
@@ -28,13 +28,17 @@ Explore starts with the map's time of day and season, which follow Calgary's clo
 
 ## Building floors
 
-Use **Floor** to change levels. Open the small map to see the whole floor with north at the top. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** finds a nearby outdoor starting point.
+Use **Floor** to change levels. Open the small map to see the whole floor with north at the top. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
 The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+
+## Doors
+
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 ## Tall spaces
 
