@@ -140,7 +140,7 @@ export interface UIState {
   traffic: Traffic;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
   gfx: string;
-  /** ?dev readout: the GPU renderer string (dev/api.ts), so a software (SwiftShader) run shows; "" outside ?dev. */
+  /** The GPU the browser draws with (ultra/gpu.ts): Ultra asks first on a weak one, and ?dev shows it, so a software (SwiftShader) run shows. */
   gpu: string;
   /** ?dev in the URL: graph layer, legend and counts. */
   dev: boolean;

@@ -17,6 +17,7 @@ import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 import { flatten } from "./camera/flat";
 import { photoCity, type World } from "./ultra/city";
+import { gpuName } from "./ultra/gpu";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
@@ -36,6 +37,7 @@ export function stage(app: HTMLElement) {
   // MSAA is kept below dpr 2, where the extra pixels already smooth edges; powerPreference hints dGPU on high, iGPU on low/verylow
   const powerPreference: WebGLPowerPreference = g.lighting ? "high-performance" : g.motion ? "default" : "low-power";
   const renderer = new THREE.WebGLRenderer({ antialias: g.smooth && dprOf(g) < 2, powerPreference, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+  ui.set({ gpu: gpuName(renderer.getContext()) });
   renderer.setPixelRatio(dprOf(g));
   renderer.setSize(innerWidth, innerHeight);
   // the scene is static, so the sun's shadow map renders only when exteriors load or toggle or the shadow fit moves, not every frame

@@ -88,6 +88,8 @@ It reads the app's files through the link `web/data/app` to the repository's `da
 copy of `cache/z0.json`.
 
 - `models.js` places and merges the models, and drops measured walls and roofs within 2.5 m of them. `model.glsl.js` lights them.
+- Their roofs show the photo, shifted by the app's per-building lean as in High; the one lean of `sunfit.json` was metres off on TFDL.
+  The photo's own shadows stay on them at every hour, as on the ground.
 - The baked light was made from the measured shapes but fits the models: no dark patches in the four views looked at.
 - `block_cmp.mjs` takes the same four views of the app, the city and the mix.
 - GPU time at 1600x900, camera still: 6 to 15 ms with or without the models. The spread comes from the GPU clock, so the cost of the
@@ -144,7 +146,7 @@ GPU memory 0.9 GB against 4.2 GB, ready in 10 s against 29 s from the local disk
 3. Trees do not sway, water ripples stand still, and crabapples do not blossom.
 
 The faster switch of 2026-12-13 (`cfe282d0d`) was taken back the same day: the owner saw Ultra broken with it, distant trees as black squares among
-other things. The cause was not found, and it did not show on the Intel GPU in Brave.
+other things. The cause was not found, and it did not show on the Intel GPU in Brave. Its notice before Ultra and its roof photo stayed.
 
 What the app needs is in git (`data/ultra`). What that was made from is not: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.2 GB) exist only
 in the `city/` folder they were made in. Without them a change to the city means making everything again, and `make data` is untested from nothing.
