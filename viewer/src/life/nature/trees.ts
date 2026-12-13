@@ -7,6 +7,7 @@ import type { Stage } from "../../stage";
 import { bare, bloom, fresh } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch, snowCover } from "../hooks";
+import { SPRAY_GLSL, sprayTexture } from "../../map/ground/foliage";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 
@@ -64,11 +65,12 @@ export function trees(st: Stage) {
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
-      Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU });
+      Object.assign(s.uniforms, { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;")
+        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
+          vSpray = lifeSpray;
           vTreeNeedle = lifeNeedle; // map/ground/dressing.ts: 1 on evergreen kinds
           vTreeBloom = lifeBloom; // and 1 on crabapples, 2 on chokecherries
           {${INSTANCE}
@@ -83,8 +85,19 @@ export function trees(st: Stage) {
             vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
           }`);
-      fragDecl(s, "uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL);
-      afterNormal(s, `float fruit = lifeIsFruit(lifeBase);
+      fragDecl(s, "uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
+      afterNormal(s, `float leafShade = 1.0;
+      if (vSpray.z > 0.5) {
+        // a card of leaves (map/ground/foliage.ts): cut out, lit by the crown's shape on both sides, darker inside the crown
+        vec2 cut = lifeCut(vSpray.xy);
+        if (cut.x < 0.5) discard;
+        normal = normalize(vNormal);
+        // real leaves are duller than the models' flat greens, and no two trees the same
+        float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.85, 0.92, 0.88), vec3(1.25, 1.1, 0.85), vTreeSeed);
+        leafShade = mix(0.5, 1.45, cut.y) * mix(0.4, 1.15, vSpray.w);
+      }
+      float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
         float needle = vTreeNeedle;
         // broadleaf through the fall: gold, then shedding leaf by leaf (fruit with the leaves) down to bare limbs
@@ -110,6 +123,7 @@ export function trees(st: Stage) {
         // the last leaves on a tree go russet (linear #9c6232), not dead grey; fruit keeps its colour
         fall = mix(fall, vec3(0.33, 0.12, 0.03) * clamp(lum * 3.5, 0.8, 1.2), 0.5 * drop);
         diffuseColor.rgb = mix(diffuseColor.rgb, fall, gold);
+        leafShade *= 1.0 - 0.3 * gold * vSpray.z; // sprays catch more light than the facets the golds were picked on
         // spring: new leaves pale yellow-green (sRGB ~#b0cf50), darkening to summer green by mid-June
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.43, 0.62, 0.08) * clamp(lum * 3.5, 0.85, 1.2), lifeFresh * 0.8 * (1.0 - needle) * (1.0 - fruit));
         // late May: crabapples rose pink (#eea0bc), chokecherries white racemes, in clusters over the crown; crabapple fruit sits where its flowers do
@@ -123,7 +137,8 @@ export function trees(st: Stage) {
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));
-      }`);
+      }
+      diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth`);
     });
   });
 }

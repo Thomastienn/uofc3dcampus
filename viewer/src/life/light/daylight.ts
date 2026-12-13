@@ -14,6 +14,9 @@ import { skyDome } from "./skyDome";
 const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many times an object's height that streak across campus; 15° is about winter noon
 const REBAKE = Math.cos(3 * Math.PI / 180);
 const GLOW = new THREE.Color(1, 0.45, 0.15);
+/** By day, over the palette: less sky fill and a little more sun, so shade has depth, and haze that blues with distance instead of
+ *  whitening. Not at night, which must stay readable, nor on Ultra: its city is lit from the palette as is (ultra/light.ts). */
+const SHADE = { sky: 0.78, sun: 1.15 }, HAZE = new THREE.Color(0.78, 0.86, 0.96);
 
 export function timeOfDay(st: Stage) {
   const { scene, renderer, sun, hemi, fog } = st;
@@ -46,19 +49,20 @@ export function timeOfDay(st: Stage) {
     changed = true;
     const date = lookDate();
     const s = sunAt(date);
-    const p = palette(s.elevation);
+    const p = palette(s.elevation), day = st.graphics().ultra ? 0 : p.day;
+    p.fog.multiply(new THREE.Color(1, 1, 1).lerp(HAZE, day));
     // the overlay goes dark once the sun is 3 degrees under, as the map does
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
     const up = Math.max(s.y, MIN_SUN);
     st.aimSun(p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON);
     sun.color.copy(p.sun);
-    // the palette is rich lighting's (high); without it stage.ts look() keeps the unlit ground's stronger sky (2.2, not 1.1) and weaker sun (1.6, not 3.3)
-    const high = st.graphics().lighting;
-    sun.intensity = p.sunI * (high ? 1 : 1.6 / 3.3);
+    // the palette is rich lighting's (high); without it the ground is unlit, so the rest takes a stronger sky and a weaker sun to match it
+    const high = st.graphics().lighting, { lerp } = THREE.MathUtils;
+    sun.intensity = p.sunI * (high ? 1 : lerp(1.6 / 3.3, 0.7, day)) * lerp(1, SHADE.sun, day);
     hemi.color.copy(p.sky);
     hemi.groundColor.copy(p.ground);
-    hemi.intensity = p.hemiI * (high ? 1 : 2);
+    hemi.intensity = p.hemiI * (high ? 1 : lerp(2, 1.7, day)) * lerp(1, SHADE.sky, day);
     // the unlit ground takes no light: tint it as the sky light changes, white at noon
     if (high) groundTint.value.setRGB(1, 1, 1);
     else ratio(groundTint.value, p.sky, DAY.sky).multiplyScalar(p.hemiI / 1.1);

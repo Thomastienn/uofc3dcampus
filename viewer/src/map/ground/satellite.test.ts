@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SAT_PAVED_OPACITY, satEdge, satelliteCoreUrl, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
+import { SAT_PAVED_OPACITY, satEdge, satelliteCoreUrl, satelliteFarUrl, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
 
-test("paved satellite overlay defaults to 60% opacity", () => {
-  assert.equal(SAT_PAVED_OPACITY, 0.6);
-  assert.equal(satUniforms.cfSatPaved.value, 0.6);
+test("paved satellite overlay defaults to 90% opacity", () => {
+  assert.equal(SAT_PAVED_OPACITY, 0.9);
+  assert.equal(satUniforms.cfSatPaved.value, 0.9);
 });
 
 test("satelliteUrl and the core follow the Satellite ground setting", () => {
   assert.equal(satelliteUrl("off"), null);
   assert.equal(satelliteUrl("standard"), "/images/satellite_md.webp");
   assert.equal(satelliteUrl("sharp"), "/images/satellite_hi.webp");
+  assert.equal(satelliteFarUrl("off"), null);
+  assert.equal(satelliteFarUrl("standard"), "/images/satellite_far.webp");
   assert.equal(satelliteCoreUrl("standard"), null);
   assert.equal(satelliteCoreUrl("sharp"), "/images/satellite_core.webp");
 });

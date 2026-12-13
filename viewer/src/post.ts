@@ -79,14 +79,14 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     return true;
   };
 
-  /** Depth-only pre-pass for AO: skips Points/Lines (they would poke holes in depth) and writes zero colour bytes. */
+  /** Depth-only pre-pass for AO: skips Points/Lines (they would poke holes in depth) and cut-out leaves (whole cards here), and writes zero colour bytes. */
   const stack: THREE.Object3D[] = [];
   function renderDepth() {
     stack.push(scene);
     while (stack.length) {
       const o = stack.pop()!;
       if (!o.visible) continue;
-      if (("isPoints" in o && o.isPoints) || ("isLine" in o && o.isLine)) (o.visible = false), hidden.push(o);
+      if (("isPoints" in o && o.isPoints) || ("isLine" in o && o.isLine) || o.userData.cutout) (o.visible = false), hidden.push(o);
       else for (let i = 0; i < o.children.length; i++) stack.push(o.children[i]);
     }
     const prevAuto = renderer.autoClear;

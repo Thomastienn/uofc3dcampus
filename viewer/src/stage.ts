@@ -107,7 +107,7 @@ export function stage(app: HTMLElement) {
   bakeSky(renderer, sun.position);
   // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
-  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
   shadowCatcher.name = "shadow catcher";
@@ -131,6 +131,7 @@ export function stage(app: HTMLElement) {
     // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
     const hills = new THREE.Mesh(g, litGround({ color: LAND }));
+    hills.name = "hills"; // life/blades.ts grows grass on it
     hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
     hills.position.y = -1;
     hills.renderOrder = 5;
@@ -322,7 +323,7 @@ export function stage(app: HTMLElement) {
       const span = all[MAIN].r;
       shadows.fit(span * 1.2);
       if (ground3d.flat) shadowCatcher.scale.setScalar(span * 2.4);
-      Object.assign(fog, { near: span * 2, far: span * 6 });
+      Object.assign(fog, { near: span * 0.8, far: span * 12 });
       frame.clip(span * 2);
     },
     /** The Graphics preset, or Custom (the last custom settings saved): saved, unless ?quality= is in the URL, and applied now. */
@@ -360,7 +361,7 @@ export function stage(app: HTMLElement) {
         const real = g.ultra && g.scenery && !indoor && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !g.lighting && !indoor;
-        if (!indoor && shadows.frame(now, g.lighting)) redraw();
+        if (!indoor && shadows.frame(now, g.lighting, !g.ultra)) redraw();
         if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;

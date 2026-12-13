@@ -16,6 +16,8 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { loadParking, withLots } from "../places/parking";
 import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
 import { ladder, tierBatch, type Copy } from "./tierBatch";
+import { foliage, leafShadow } from "./foliage";
+import { isLeaf } from "../../life/nature/kinds";
 import { gotBanks, type Banks } from "./snowbanks";
 import { hash, pickTree, type Variant } from "./variants";
 
@@ -214,7 +216,12 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps = ladder(level());
     const shown = treePts.filter((t) => thin(t) < graphics().trees);
-    const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_trees/${v.kind}.glb`, l, false)))));
+    const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
+      const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
+      const leafy = foliage(geo, l, v.group === "c", k + 1, isLeaf);
+      geo.dispose();
+      return { geo: leafy, mat };
+    }))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
@@ -224,7 +231,7 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
       new Uint8Array(geo.attributes.position.count).fill(BLOOM.indexOf(kinds[k].kind) + 1), 1))));
     // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
-    const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: src.side }));
+    const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, shown.map(({ x, z, h, want }) => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
@@ -234,6 +241,8 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     }), steps, TREE_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (forest) forest.removeFromParent(), forest.dispose();
+    b.customDepthMaterial = leafShadow();
+    b.userData.cutout = true; // post.ts: the ambient occlusion would see whole cards
     part("trees").add((forest = b));
     dressed("/models/_trees/batch.glb", [b]);
     renderer.shadowMap.needsUpdate = true;
