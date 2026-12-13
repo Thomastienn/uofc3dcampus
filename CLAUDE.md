@@ -26,6 +26,7 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 - Work in a separate git worktree. Done means the checks pass: then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold.
 - Only when the task is a GitHub issue: before starting, check it has no `in progress` label (if it does, someone has it; stop and ask). Claim it with `gh issue edit <n> --add-label "in progress" --add-assignee @me` and comment the branch name. Cleanup includes the issue: after merging to `main`, close it with `gh issue close <n> --comment "Merged in <sha>"` and remove the label (`Fixes #<n>` alone only closes it after a push). If only part is done, leave it open, remove the label and comment what is left. If you drop the issue for good, remove the label. Tasks with no issue: skip this.
+- Only when opening a GitHub PR: follow `CONTRIBUTING.md` (an HTML report with before and after, why and tradeoff per change). Local merges to `main` need no report.
 - Before the first edit, list the subtasks. Two or more independent ones: give each its own subagent or workflow step, with the model that fits its difficulty (quality first). Closely related work stays in the orchestrator. Each brief has:
   - the files to start from, and one check that says it is finished;
   - a size that fits well under 200k tokens; an agent that nears it commits, reports what is left and stops;
