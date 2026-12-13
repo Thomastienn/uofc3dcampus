@@ -87,11 +87,12 @@ export function join(a: Opened, b: Opened, step: number) {
   set(true);
   const mesh = passages(pairs.map(([i, j]) => [a.links[i], b.links[j]]), step);
   a.f.group.add(mesh);
-  /** Only `o` is walked. The other floor stands a hair away from it, so outer walls drawn on the same line do not flicker. */
+  const home = [a, b].map((o) => o.f.group.position.clone());
+  /** Only `o` is walked. The other floor stands a hair away from and below it, so walls and floors drawn in the same place do not flicker. */
   function walk(o: Opened) {
-    const other = o === a ? b : a, { ux, uz } = (o === a ? a : b).links[pairs[0][o === a ? 0 : 1]];
-    o.f.group.position.x = o.f.group.position.z = 0;
-    Object.assign(other.f.group.position, { x: 0.04 * ux, z: 0.04 * uz });
+    const other = o === a ? b : a, { ux, uz } = o.links[pairs[0][o === a ? 0 : 1]];
+    [a, b].forEach(({ f }, k) => f.group.position.copy(home[k]));
+    other.f.group.position.add({ x: 0.04 * ux, y: -0.02, z: 0.04 * uz });
     for (const [i, j] of pairs) {
       const [near, far] = o === a ? [i, j] : [j, i], d = ahead(o.links[near], other.links[far]);
       // one frame where the plans touch or overlap, at the opening that comes first: two would hide the sign
@@ -109,10 +110,10 @@ export function join(a: Opened, b: Opened, step: number) {
     dispose() {
       set(false);
       for (const [i, j] of pairs) a.portal.show(i, true), b.portal.show(j, true);
-      for (const { f, ground } of [a, b]) {
-        f.group.position.x = f.group.position.z = 0;
+      [a, b].forEach(({ f, ground }, k) => {
+        f.group.position.copy(home[k]);
         if (ground) ground.visible = true;
-      }
+      });
       mesh.removeFromParent();
       mesh.geometry.dispose();
       mesh.material.dispose();

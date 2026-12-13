@@ -242,7 +242,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       else if (door.to) {
         const back = doors.find((d) => leadsBack(door, d));
         if (back) void enterAt({ ...t, door: back }, code(door.to), { x, z });
-      } else if (!floor.links.some((l) => next?.link?.through(l.t.door) && blocks(door, l.t.door))) {
+      } else if (!floor.links.some((l) => blocks(door, l.t.door))) {
         const out = outdoor(door);
         if (out) void leaveAt(out, { x, z });
       }
