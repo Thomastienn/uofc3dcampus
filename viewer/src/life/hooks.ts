@@ -1,9 +1,9 @@
 // Seams for life/ (time of day, seasons, wind, traffic...) into the stage, its materials and the map dressing, so each
 // effect lives in its own file and the loaders only call surface() and dressed().
 import * as THREE from "three";
-import { ui } from "../ui/store";
-import { CLOCK_KEY, pinned, sceneDate, winter, type Clock } from "./clock";
-import { cover, type Weather } from "./weather";
+import { ui } from "../ui/store.ts";
+import { CLOCK_KEY, pinned, sceneDate, winter, type Clock } from "./clock.ts";
+import { cover, type Weather } from "./weather.ts";
 
 /** The date the light and the season show: the scene's clock as the Time of day and Season picks pin it. */
 export const lookDate = () => pinned(sceneDate(location.search), ui.get().clock);

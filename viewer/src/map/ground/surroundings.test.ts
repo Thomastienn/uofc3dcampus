@@ -29,6 +29,8 @@ test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers
   const mesh = new THREE.Mesh();
   const root = new THREE.Group();
   root.add(mesh);
+  const roof = new THREE.MeshStandardMaterial({ name: "surroundings_roof" });
+  root.add(new THREE.Mesh(undefined, roof), new THREE.Mesh(undefined, roof)); // one roof material, a mesh per square
 
   const ctl = surroundings(host, async (url) => {
     fetches.push(url);
@@ -54,6 +56,7 @@ test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers
   assert.equal(group.children.length, 1);
   assert.ok(mesh.layers.isEnabled(NO_AO));
   assert.ok(!mesh.layers.isEnabled(0));
+  assert.equal(roof.customProgramCacheKey().split("aerialRoof").length, 2); // the aerial goes on the roofs, once
 
   // Drop to medium and return to high: hides then re-shows without refetching
   cur = "medium";
