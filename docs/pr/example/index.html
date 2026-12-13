@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Example PR report. Copy this file to docs/pr/<branch>/index.html and replace every fact in it. Guide: CONTRIBUTING.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR report: Floating buildings now meet the ground</title>
+<style>
+  /* Colours and sizes from DESIGN.md */
+  :root { --accent: #c2410c; --accent-text: #a02f00; --ink: #000; --ink-2: #474747; --fill: #f1f1f1; --line: #00000024; }
+  * { box-sizing: border-box; }
+  ::selection { background: #ebcdc3; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.55 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.375rem; margin-top: 4rem; }
+  p, ul, dl, table { max-width: 70ch; }
+  p { margin: .75rem 0 0; }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-size: .875em; overflow-wrap: anywhere; }
+  .meta { color: var(--ink-2); }
+  .changes { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+  .changes li { display: grid; grid-template-columns: 7rem 1fr; padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  .changes b { font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.25rem 0 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: .75rem; background: var(--fill); }
+  .pair span { display: block; margin-bottom: .375rem; font-weight: 600; }
+  .pair figcaption { grid-column: 1 / -1; color: var(--ink-2); font-size: .875rem; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: 7rem 1fr; row-gap: .75rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .bars { margin: 1.25rem 0 0; max-width: 44rem; }
+  .bars div { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin-top: .5rem; }
+  .bars i { display: flex; align-items: center; height: 2rem; font-style: normal; font-weight: 600; }
+  .bars i::before { content: ""; width: calc(var(--n) / var(--max) * 90%); height: 100%; margin-right: .5rem; border-radius: .375rem; background: #8a8a8a; }
+  .bars .after i::before { background: var(--accent); }
+  .bars figcaption { font-weight: 600; }
+  table { border-collapse: collapse; margin-top: 2rem; width: 100%; }
+  th, td { text-align: right; padding: .5rem 0 .5rem 1rem; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; font-weight: 400; }
+  thead th, thead th:first-child { font-weight: 600; }
+  @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } .changes li, dl { grid-template-columns: 1fr; } dl { row-gap: .25rem; } dd { margin-bottom: .75rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Floating buildings now meet the ground</h1>
+<p class="meta">Example report, made from commit <code>4b9d34442</code> and compared with the commit before it.</p>
+<p>Some buildings hung in the air: their walls stopped more than 0.5 m above the ground in 24 places. This change brings the walls down in 18 of them. The other 6 stay: 4 are real gaps, and 2 are on the Foothills campus.</p>
+
+<ul class="changes">
+  <li><b>Added</b> <a href="#storeys">Lower storeys where the ground drops away</a></li>
+  <li><b>Changed</b> <a href="#footing">Walls and piers follow sloping ground</a></li>
+  <li><b>Removed</b> <a href="#pit">The last of a 2020 construction pit beside Scurfield Hall</a></li>
+</ul>
+
+<h2 id="storeys">Added: lower storeys where the ground drops away</h2>
+<figure class="pair">
+  <div><span>Before</span><img src="storeys-before.jpg" width="1000" height="625" alt="Earth Sciences: the south wall stops one storey above the ground, with open air under it"></div>
+  <div><span>After</span><img src="storeys-after.jpg" width="1000" height="625" alt="Earth Sciences: the south wall has a basement window row and reaches the ground"></div>
+  <figcaption>Earth Sciences, south wall. View: <code>?shot&amp;quality=high&amp;off=labels,trees&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=75,-212,45,12,315</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>LiDAR shows the ground along this wall falling from 1 m to 4.3 m below the main floor, so the basement storey is exposed. The model ended the wall at 1 m.</dd>
+  <dt>Tradeoff</dt><dd>Each building gets its own fix instead of one generic foundation under all of them. That looks right, but it is more code to keep. MacKimmie Tower's lowest glazing is a guess, because no photo shows it.</dd>
+  <dt>Where</dt><dd><code>models/ES/build.py</code>, and the same kind of fix in <code>CDC</code>, <code>HNSC</code>, <code>MT</code> and <code>MSC</code></dd>
+</dl>
+
+<h2 id="footing">Changed: walls and piers follow sloping ground</h2>
+<figure class="pair">
+  <div><span>Before</span><img src="footing-before.jpg" width="1000" height="625" alt="Yamnuska Hall: the shopfront and its piers end above the pavement"></div>
+  <div><span>After</span><img src="footing-after.jpg" width="1000" height="625" alt="Yamnuska Hall: a concrete base and longer piers reach the pavement"></div>
+  <figcaption>Yamnuska Hall, south front. View: <code>?shot&amp;quality=high&amp;off=labels,trees&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-530,352,25,6,20</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>These buildings stand on slopes, but their walls had a flat bottom edge. That left a gap on the downhill side.</dd>
+  <dt>Tradeoff</dt><dd>The wall reads the ground height every 3 m (4.5 m on Yamnuska Hall, to stay in its triangle budget). A dip narrower than that can still show a gap.</dd>
+  <dt>Where</dt><dd><code>models/_tools/footing.py</code> (new), used by <code>OL</code>, <code>YA</code>, <code>CR</code> and <code>STN_BRENTWOOD</code></dd>
+</dl>
+
+<h2 id="pit">Removed: the last of a 2020 construction pit beside Scurfield Hall</h2>
+<figure class="pair">
+  <div><span>Before</span><img src="pit-before.jpg" width="1000" height="625" alt="Scurfield Hall: a hole in the ground opens under the wall, right of the pier"></div>
+  <div><span>After</span><img src="pit-after.jpg" width="1000" height="625" alt="Scurfield Hall: the ground is level along the wall"></div>
+  <figcaption>Scurfield Hall, right of the pier. View: <code>?shot&amp;quality=high&amp;off=labels,trees&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=340,95,28,10,315</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The 2020 LiDAR caught the dig for Mathison Hall. The building is finished, so the pit is gone in real life.</dd>
+  <dt>Tradeoff</dt><dd>The filled area is a box drawn by hand. It has to be redone when newer LiDAR comes out.</dd>
+  <dt>Where</dt><dd><code>scripts/fetch_terrain.py</code>, <code>data/terrain.json</code></dd>
+</dl>
+
+<h2>Numbers</h2>
+<figure class="bars" style="--max: 24">
+  <figcaption>Places where a wall ends more than 0.5 m above the ground</figcaption>
+  <div>Before <i style="--n: 24">24</i></div>
+  <div class="after">After <i style="--n: 6">6</i></div>
+</figure>
+<table>
+  <thead><tr><th>Cost</th><th>Before</th><th>After</th><th>Difference</th></tr></thead>
+  <tbody>
+    <tr><td>Triangles, all models</td><td>646,783</td><td>647,711</td><td>+928 (0.14%)</td></tr>
+    <tr><td>Size of the model files</td><td>10.03 MB</td><td>10.05 MB</td><td>+0.02 MB</td></tr>
+  </tbody>
+</table>
+<p class="meta">Wall gaps: the commit's own audit. Triangles and size: printed by <code>npm run models</code> on each side.</p>
+
+<h2>Checks, risk and undo</h2>
+<dl>
+  <dt>Checked</dt><dd>The three views above, before and after, on an NVIDIA GPU.</dd>
+  <dt>Not checked</dt><dd>The Intel GPU, and the other changed buildings up close.</dd>
+  <dt>Risk</dt><dd>Low. Only models and ground heights change, no viewer code.</dd>
+  <dt>Undo</dt><dd>Revert the commit, then run <code>npm run models</code> in <code>viewer/</code>.</dd>
+</dl>
+
+</main>
+</body>
+</html>
