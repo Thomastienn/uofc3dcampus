@@ -131,6 +131,7 @@ export function stage(app: HTMLElement) {
     // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
     const hills = new THREE.Mesh(g, litGround({ color: LAND }));
+    hills.name = "hills"; // life/blades.ts grows grass on it
     hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
     hills.position.y = -1;
     hills.renderOrder = 5;

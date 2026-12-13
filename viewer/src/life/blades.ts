@@ -19,12 +19,13 @@ const LOW = 9, STEP = 6, HALF = 34, SIZE = 384;
 /** Only the map's fills are on this layer too, for the camera that looks down on them. */
 const FILLS = 6;
 
-/** The fills from above: r 1 on soft ground, g its world y. */
+/** The fills from above: r 1 on soft ground, g its world y. The hills have no vertex colours, so black there: soft too. */
 const mask = new THREE.ShaderMaterial({
   side: THREE.DoubleSide, vertexColors: true, toneMapped: false,
   vertexShader: "varying vec3 vC; varying float vY; void main() { vC = color; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }",
-  fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL} void main() { gl_FragColor = vec4(lifeIsSoft(vC), vY, 0.0, 1.0); }`,
+  fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL} void main() { gl_FragColor = vec4(max(lifeIsSoft(vC), step(dot(vC, vec3(1.0)), 0.001)), vY, 0.0, 1.0); }`,
 });
+mask.defaultAttributeValues.color = [0, 0, 0];
 
 function tufts([side, cell]: [number, number]) {
   const g = new THREE.InstancedBufferGeometry(), P: number[] = [], at = new Float32Array(side * side * 2);
@@ -87,10 +88,14 @@ export function blades(st: Stage) {
   const down = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, 400);
   down.layers.set(FILLS);
   down.up.set(0, 0, -1);
+  let loaded = 0; // the ground's parts when it was last drawn: buildings bring theirs as they load
   /** Draw the fills under x, z. */
   function survey(x: number, y: number, z: number) {
     const { renderer: r, scene } = st, was = { target: r.getRenderTarget(), bg: scene.background, over: scene.overrideMaterial, shadow: r.shadowMap.enabled };
-    for (const o of st.ground.children) if (o instanceof THREE.Mesh && o.material === mats.ground) o.layers.enable(FILLS);
+    st.ground.traverse((o) => {
+      if ((o instanceof THREE.Mesh && o.material === mats.ground) || o.name === "hills") o.layers.enable(FILLS);
+    });
+    loaded = st.ground.children.length;
     down.position.set(x, y + 200, z);
     down.lookAt(x, y, z);
     down.updateMatrixWorld();
@@ -117,7 +122,7 @@ export function blades(st: Stage) {
       u.grid.value.set(...GRID[level]);
       u.box.value.z = 0;
     }
-    if (!u.box.value.z || Math.hypot(x - u.box.value.x, z - u.box.value.y) > STEP) survey(x, gy, z);
+    if (!u.box.value.z || loaded !== st.ground.children.length || Math.hypot(x - u.box.value.x, z - u.box.value.y) > STEP) survey(x, gy, z);
     u.eye.value.set(x, y, z);
     u.t.value = t;
   });

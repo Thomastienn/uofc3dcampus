@@ -6,7 +6,7 @@ import type { Level } from "../../quality";
 type Rgb = [number, number, number];
 /** Cards a crown gets per tier: fewer triangles than the facets they replace up close, about as many far off. */
 const CARDS: Record<Level, number> = { high: 420, medium: 130, low: 44, verylow: 44 };
-/** A conifer's boughs are finer than a leafy twig, so it gets more up close. */
+/** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
 const NEEDLE = 2.2;
 /** Card area over the crown's faces' area: the sprays are part holes, and some faces lie inside the crown. Frame time follows this, not CARDS. */
 const COVER = { broadleaf: 1.7, needle: 1.6 };
@@ -43,7 +43,7 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
     (y0 = Math.min(y0, a.y, b.y, c.y)), (y1 = Math.max(y1, a.y, b.y, c.y));
     faces.push(f), areas.push(area);
   }
-  const N = faces.length ? Math.round(CARDS[tier] * (needle && tier !== "low" ? NEEDLE : 1)) : 0, r = rng(seed), span = Math.max(y1 - y0, 0.1);
+  const N = faces.length ? Math.round(CARDS[tier] * (needle ? NEEDLE : 1)) : 0, r = rng(seed), span = Math.max(y1 - y0, 0.1);
   const band = (y: number) => Math.min(BANDS - 1, Math.max(0, Math.floor(((y - y0) / span) * BANDS))), reach = new Float32Array(BANDS).fill(0.2);
   for (const f of faces) for (const p of tri(f)) reach[band(p.y)] = Math.max(reach[band(p.y)], Math.hypot(p.x, p.z));
   const size = Math.sqrt((COVER[needle ? "needle" : "broadleaf"] * area) / Math.max(N, 1)) / 2;
