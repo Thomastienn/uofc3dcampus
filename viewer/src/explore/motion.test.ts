@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advance, jump, player, phase as open, stride } from "./motion.ts";
-import { furniture } from "./rooms/furniture.ts";
+import type { BuiltFloor } from "../campus/scene";
+import { advance, jump, player, stride, type World } from "./motion.ts";
+import { partitions } from "./indoor/partitions.ts";
 import { bakeFooting, footing } from "./footing.ts";
 
 const origin = { x: 0, z: 0, bearing: 0 };
+const open: World = { move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }), boom: () => 1 };
 
 test("a stride ends exactly on its spot, at walking pace or faster", () => {
   const p = player(origin), to = { x: 0, z: -1 };
@@ -14,12 +16,6 @@ test("a stride ends exactly on its spot, at walking pace or faster", () => {
   assert.equal(frames, Math.ceil(60 / 2.3));
   p.vz = -4.6;
   assert.ok(!stride(p, { x: 0, z: -2 }, 0.1) && Math.abs(p.z + 1.46) < 1e-9);
-});
-
-test("phase movement passes through fixtures", () => {
-  const p = player(origin);
-  for (let i = 0; i < 60; i++) advance(p, open, new Set(["KeyW"]), origin, 1/60, true);
-  assert.ok(p.z < -2);
 });
 
 test("movement is camera relative, normalized diagonally, with keyboard and analog sprint", () => {
@@ -38,8 +34,7 @@ test("movement is camera relative, normalized diagonally, with keyboard and anal
 });
 
 test("no second jump before landing and no step through a wall", () => {
-  const p = player(origin), floor = furniture();
-  floor.block(0, 2, 4, 0.03);
+  const p = player(origin), floor = partitions({ shell: 0 } as BuiltFloor, [], [[[-2, 2], [2, 2], [2, 2.1], [-2, 2.1]]]).world;
   jump(p);
   advance(p, floor, new Set(), origin, 0.1, true);
   assert.ok(p.lift > 0);

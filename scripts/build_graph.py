@@ -49,6 +49,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 STAMP = DATA / "graph" / "inputs.json"  # {input file: sha256} the graph was last built from
 DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that building
+# m, the same where the footprint is an upper floor's: the doors stand under TI's overhangs, 4.6 and 4.8 m inside it. Per
+# building, as others have doors farther inside on upper floors (MSC), which would land on the ground floor
+DOOR_UNDER = {"TI": 5.0}
 
 
 def input_hashes():
@@ -112,7 +115,7 @@ def main(ids):
             if path.exists():
                 graphs[b["id"]] = json.loads(path.read_text())
             continue
-        doors = [(p.x, p.y) for p in entrances if b["id"] in rims and rims[b["id"]].distance(p) < DOOR_OSM]
+        doors = [(p.x, p.y) for p in entrances if b["id"] in rims and rims[b["id"]].distance(p) < DOOR_UNDER.get(b["id"], DOOR_OSM)]
         plans = json.loads((DATA / b["file"]).read_text())
         graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None)
         locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)

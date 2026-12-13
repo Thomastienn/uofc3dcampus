@@ -4,11 +4,11 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Camera, DoorOpen, MapPin, Search } from "lucide-react";
+import { Building2, DoorOpen, MapPin, Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { size } from "../../ui/Header";
-import { rooms, type Explorer } from "../explore";
-import type { Interior } from "../rooms/visit";
+import type { Explorer } from "../explore";
+import { halls, type Hall } from "../places";
 import type { Hit } from "../../ui/store";
 
 /** Use the map's fuzzy search, but omit its distances (measured from the map selection or GPS, not the camera). */
@@ -32,15 +32,10 @@ export function Teleport({ game, close }: { game: Explorer; close(): void }) {
       }} />
     <VStack key={q} className="teleport-list" isScrollable gap={2}>
       {!q.trim() && <>
-        <HStack vAlign="center" gap={2}>
-          <Camera size={16} />
-          <Text weight="semibold">Shortcuts</Text>
-        </HStack>
+        <Text weight="semibold">Shortcuts</Text>
         <HStack gap={1} wrap="wrap">
-          {(Object.keys(rooms) as Interior[]).map((code) =>
-            <Button key={code} label={{ TFDL: "Library", MSC: "Mac Hall", TI: "Taylor Institute" }[code]}
-              size={size} tooltip={rooms[code]} onClick={() => { close(); game.enter(code); }} />)}
-          <Button label="Engineering" size={size} tooltip="Engineering atrium, ENG 122" onClick={() => { close(); game.atrium(); }} />
+          {(Object.keys(halls) as Hall[]).map((code) =>
+            <Button key={code} label={halls[code].name} size={size} tooltip={halls[code].hint} onClick={() => { close(); game.hall(code); }} />)}
         </HStack>
         <Text weight="semibold">Main campus buildings</Text>
       </>}

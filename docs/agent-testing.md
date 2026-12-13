@@ -26,8 +26,7 @@ Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=l
 | Param | Does |
 |---|---|
 | `?explore`, `?explore&b=MSC&floor=2`, `?explore&place=MS%20211` | Start at eye level outdoors, on a building floor or in a room. A close `#cam` sets an outdoor starting point. A route link takes precedence. See [Explore 3D](explore.md) for controls and checks. |
-| `?explore=TFDL`, `?explore=MSC`, `?explore=TI` | Open a separate photo-based scene. Use Floor plan to switch to the building's mapped interior. |
-| `?explore=ENG` | Stand in ENG 122 on floor 01, looking east along the Engineering hall (a real floor, not a scene). |
+| `?explore=TFDL`, `?explore=MSC`, `?explore=TI`, `?explore=ENG` | Stand in the building's main hall on its real floor: library 151, Mac Hall 249, Taylor Institute 132Z, Engineering 122. The spots are in `viewer/src/explore/places.ts`. |
 | `?b=MS&floor=2` | Opens a building, and a floor by id (`MS/F02`), its end (`F02`) or level (`2`, `02`, `B1`). |
 | `?place=MS%20211` | Runs the search and picks the first hit: a room, place or building. |
 | `?from=MS%20211&to=ST%20140` | Opens the route, on the opener's own route preferences (a link never carries them). Each end is search text, the first hit as `place` (`from`: rooms and places only; a building as `to` is walked to by its nearest way in). Repeat `to` for more stops, in visiting order; add `&loop` for a round trip. The Share button (place card and route header) builds these links; a route from "Your location" shares `?place=` of its destination only. |

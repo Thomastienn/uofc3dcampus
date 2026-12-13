@@ -9,10 +9,10 @@ import { HALL_LEVELS } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
 import { CEILING, slabPlan } from "./decor.ts";
 import { shellStart } from "./partitions.ts";
-import { alongPieces, around, type Piece, type Tall } from "./tallData.ts";
+import { alongPieces, around, CLEAR, NONE, RAIL, type Piece, type Tall } from "./tallData.ts";
 
 const SLAB = 4 - CEILING; // m between a ceiling and the floor above it
-const RAIL_H = 1.1, RAIL = 1, NONE = 2; // heights, then the piece kinds of tallData.ts
+const RAIL_H = 1.1;
 const FLOOR = 0xb9b4aa, CEIL = 0xe9e8e3, WALL = 0xe4dfd3, OUTER = 0xa9b9c1, EDGE = 0xcfcac0, GLASS = 0xbfdbe8, HANDRAIL = 0x4c5459;
 
 /** Flat triangles at height y, wound to face up or down so the shade matches. */
@@ -47,6 +47,7 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
   beside.forEach((id, k) => {
     const hi = k + 1 < beside.length ? y(beside[k + 1]) - SLAB : top, floor = y(id);
     for (const [ax, az, bx, bz, kind, ring] of s.edges[id]) {
+      if (kind === CLEAR) continue;
       if (kind === NONE) { // no slab of this floor beside it: a wall, or nothing round an island
         if (!ring) parts.wall(WALL, ax, az, bx, bz, floor - SLAB, hi);
         continue;
@@ -75,9 +76,10 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
   ids.delete(w.id);
   for (const id of ids) {
     const g = floors.get(id);
-    if (g) scenery(parts, g, g.y - w.y, spaces.filter((s) => s.floor === id).flatMap((s) => s.cut), spaces.flatMap((s) => s.edges[id] ?? []));
+    const holes = all.filter((s) => s.floor === id && (spaces.includes(s) || !s.rings.length)).flatMap((s) => s.cut);
+    if (g) scenery(parts, g, g.y - w.y, holes, spaces.flatMap((s) => s.edges[id] ?? []));
   }
-  for (const s of spaces) outline(parts, glass, s, floors, w);
+  for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w);
   const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
   const meshes = [parts.mesh(solid), glass.mesh(pane)];

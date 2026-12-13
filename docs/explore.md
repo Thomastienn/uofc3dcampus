@@ -1,6 +1,6 @@
 # Explore 3D
 
-Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms. A drop on ENG opens its entrance floor, where the Engineering hall is drawn from the plans.
+Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
 
 Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
 
@@ -38,7 +38,7 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 227 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
 
@@ -55,39 +55,61 @@ What comes from where (`scripts/build_tall_spaces.py`, `data/interiors/tall/<bui
 
 - **Plan**: the outline of a space is where a floor outline has a hole or stops short. The floors drawn beside it are the real plan floors (slabs, walls, ceilings) at their own heights.
 - **Model**: where no slab above it closes a space, the exterior model's roof says how high it runs. A roof says little about the plan under it. So a space must also be 40 m2 and 4 m wide, mostly inside a few plan spaces, and not a block of small rooms. This drops shafts, corridors and one-floor drawings of two-storey blocks (CSB, DC, KNB). It may still keep some single-floor drawings of a tall block.
-- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so TFDL 260 over 151 comes out as a wall although it is open. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings.
+- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so an open gallery can come out as a wall. The halls below correct this by hand. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings.
 
 Left out: the lights and furniture on the other floors, doors and signs there, and anything above `top`.
 
-## Photo-based spaces
+## Detailed halls
 
-Use the shortcuts in **Teleport** or choose **Photo scene** on the corresponding building floor. The Engineering shortcut is not a scene: it stands you in ENG 122 on floor 01, looking east along the hall (see below).
+Four halls are drawn by hand on their real floor plans: the library, the Mac Hall food court, the Taylor Institute atrium and the Engineering hall. The shortcuts in **Teleport** stand you in them, and so do `?explore=TFDL`, `MSC`, `TI` and `ENG`. They are part of the normal floors: walk in from the corridors, change floors and leave as anywhere else.
 
-These are interpretations of public photographs viewed on December 11–12, 2026. The geometry, finishes, lighting and furnishings are drawn in code. Dimensions, sight lines, signs, furniture placement and views through the windows are illustrative. Walk the main level in each scene. The galleries and stairs are scenery. For room numbers, accessibility and directions, return to the campus map and its floor plans.
-
-### Taylor Institute for Teaching and Learning
-
-![Oak study pods above the Taylor Institute stair and teaching bays](explore/taylor.jpg)
-
-The university's [atrium photograph](https://taylorinstitute.ucalgary.ca/about) shows the slatted pods, glass screens and stair. The [reverse view](https://taylorinstitute.ucalgary.ca/technology-guidelines) shows the seating tiers, pendant lights, stools and teaching bays.
+The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. Floors are flat in Explore, so stairs and stepped seating are scenery: use **Floor** to go up. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
 
 ### Taylor Family Digital Library
 
-![Study tables, window seating and honeycomb shelves](explore/library.jpg)
+![Study tables, honeycomb dividers and the glass wall of the library](explore/library.jpg)
 
-[UCalgary campus photography](https://esl.ucalgary.ca/ucalgary) shows the orange study tables and shelving. The [student surveys page](https://teaching-learning.ucalgary.ca/strategic-initiatives/student-surveys) shows seating along the glazed wall.
+Floor 01 (TFDL 150, 151 and 151C) and the gallery above it (TFDL 260).
+
+- **Plan** (our floor data and the library's own [floor maps](https://library.ucalgary.ca/occupancy/tfdl)): the glass outline, the gallery edge, the columns, the main entrance, the café and which kind of table stands where.
+- **Photos**: the glass wall, the round tables with orange chairs, the honeycomb dividers, the green armchairs, the café counter and the carpet.
+- **Guessed**: the exact spot of each table (to about a metre), the glass bar spacing, the heights and all colours.
+- **Left out**: the grand stair 151Y stays walled in. Only the library's map hints that it is open.
+
+Credits: architects Kasian ([project page](https://kasian.com/project/taylor-family-digital-library/)), [Construction Canada](https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/), [UCalgary](https://teaching-learning.ucalgary.ca/strategic-initiatives/student-surveys), and on Flickr [learningspaceTK](https://www.flickr.com/photos/61463811@N05/7401834298) (CC BY-SA 2.0) and [sarah0s](https://www.flickr.com/photos/31624976@N00/15395882935) (CC BY-NC-ND 2.0).
 
 ### MacEwan Student Centre
 
-![Mac Hall food court with suspended lights and planting](explore/hall.jpg)
+![The Mac Hall food court, with its fixed tables and the high glass](explore/hall.jpg)
 
-[UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald photography](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm) show the stairs, planting, seating, balconies and service counters.
+The west seating hall of the food court on floor 02 (MSC 249), seen from floor 03 as well. That the photos show this room is about 75% sure, and the stair 249Y about 85%.
 
-## Engineering hall
+- **Plan**: the room, the shop fronts, the stair 249Y, the columns, the high part of the hall and its edges on floor 03.
+- **Photos**: the half-round stair, the terracotta columns, the fixed tables with black stools, the cream tiles, the light panels, the high glass and the indoor tree.
+- **Guessed**: the number and rows of the tables, the bins, the place of the tree and the round opening above it, part of the glass on floor 03 and all colours.
+- **Left out**: the flight down to floor 01 is not drawn on floor 02, and floor 03 is drawn solid over the stair.
+
+Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html), [CANA](https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm).
+
+### Taylor Institute for Teaching and Learning
+
+![The Taylor Institute atrium: hanging pods, the west stair and the stepped seating](explore/taylor.jpg)
+
+The atrium and west lobby on floor 01 (TI 132Z and 138Z), and the bridges, pods and stepped seating on floor 02.
+
+- **Plan**: the atrium opening, the four pods, the two bridges, the stairs 132Y and 138Y and the outline of the stepped seating (TI 238).
+- **Entrances** (OpenStreetMap): the west and east main doors. The drawing and a photo show the west one too, about 1 m farther south.
+- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m).
+- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, and the stepped seating with its glass end wall.
+- **Guessed**: ten steps of 0.3 m, the chairs and benches, the floor pattern and all colours.
+
+Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom Arban and the Taylor Institute, via the [Diamond Schmitt project page](https://dsai.ca/projects/taylor-institute-for-teaching-and-learning), [Architect Magazine](https://www.architectmagazine.com/?p=269638) and the [Taylor Institute](https://taylorinstitute.ucalgary.ca/about/the-building).
+
+### Engineering hall
 
 ![The Engineering hall from its west end, looking east](explore/atrium.jpg)
 
-ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans, not as a photo scene. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
 
 What comes from where:
 
@@ -108,4 +130,4 @@ Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed gr
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Visit a photo-based space, switch to its floor plan and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
