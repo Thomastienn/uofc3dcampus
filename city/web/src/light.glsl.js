@@ -23,7 +23,7 @@ uniform vec4 uDay; // share of the picture's own sun glare, stars, lit windows, 
 uniform vec4 uCold; // snow, ice, dry grass, fallen leaves on the ground
 const vec3 SNOW = vec3(.78, .82, .89);
 uniform sampler2DShadow tShA, tShB, tShC; uniform mat4 uShA, uShB, uShC; uniform vec3 uShR; // texel size in metres
-uniform sampler3D tSkyI, tSkyO, tGiI, tGiO; uniform sampler2D tHI, tHO, tWI, tWO, tSky;
+uniform sampler3D tSkyI, tSkyO, tGiI, tGiO; uniform sampler2D tHI, tHO, tWI, tSky;
 uniform vec4 uVI, uVO; // off, half, levels, gi scale
 
 float ng() { return fract(ign(gl_FragCoord.xy) + uFrame * .61803399); }

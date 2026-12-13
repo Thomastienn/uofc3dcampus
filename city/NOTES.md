@@ -42,7 +42,8 @@ laptop uses the Intel GPU, which was not tried.
   the app with `?dev` shows the same view here, and the other way round. `orbit_cmp.mjs <app url>` runs the same links and mouse
   moves in both: the end views agreed within 0.2 m and 0.1 degrees. `node --test` covers the link maths.
 
-It needs a desktop GPU with BC7 textures, `EXT_clip_control` and 20 texture units, about 4.1 GB of GPU memory and 2.1 GB of data.
+It needs a desktop GPU with BC7 textures, `EXT_clip_control` and 20 texture units, 2.2 GB of data and up to 4.1 GB of GPU memory (measured
+before the work of 2026-12-13, which lowered it).
 
 Moving through it in a real Chrome window (1880x855, 144 Hz display, RTX 4060 Laptop), four seconds per move:
 
@@ -84,10 +85,13 @@ Known limits of the browser version:
 
 `?models` swaps the measured buildings of the middle block for the app's own models (21 models), `?models=3000` does it for the whole
 campus (122). `?lite` leaves out the sharpest level of the ground photos. All of it: `cd web && ./chrome.sh '?models=3000&lite'`.
-It reads the app's files through three links in `web/data` (ignored by git): `app_models`, `app_models.json` and `app_terrain.json`,
-pointing at `data/models`, `data/models.json` and `data/terrain.json` of the main checkout, plus a copy of `cache/z0.json`.
+It reads the app's files through four links in `web/data` (ignored by git): `app_models`, `app_models.json`, `app_terrain.json` and
+`app_roof_lean.png`, pointing at `data/models`, `data/models.json`, `data/terrain.json` and `data/images/roof_lean.png` of the main
+checkout, plus a copy of `cache/z0.json`.
 
 - `models.js` places and merges the models, and drops measured walls and roofs within 2.5 m of them. `model.glsl.js` lights them.
+- Their roofs show the photo, shifted by the app's per-building lean as in High; the one lean of `sunfit.json` was metres off on TFDL.
+  The photo's own shadows stay on them at every hour, as on the ground.
 - The baked light was made from the measured shapes but fits the models: no dark patches in the four views looked at.
 - `block_cmp.mjs` takes the same four views of the app, the city and the mix.
 - GPU time at 1600x900, camera still: 6 to 15 ms with or without the models. The spread comes from the GPU clock, so the cost of the
@@ -132,15 +136,45 @@ pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and
 | tower | 50, 6.0, 18 of 150 | 40, 10.2, 40 of 121 |
 | street | 56, 4.5, 5 of 168 | 43, 8.8, 42 of 128 |
 
-GPU memory 0.9 GB against 4.2 GB, ready in 10 s against 29 s from the local disk. One run each.
+GPU memory 0.9 GB against 4.2 GB, ready in 10 s against 29 s from the local disk. One run each, before the work below.
+
+### Weight of the switch (2026-12-13)
+
+Switching from High to Ultra, headless Chrome, RTX 4060 Laptop, 1500x900, development server, files in the disk cache, old and new in turn:
+
+| | Before | After |
+|---|---|---|
+| Switch | 12 to 21 s | 5.0 to 5.4 s |
+| Processor time for it | 31 to 42 s | 13 to 14 s |
+| Read from the server | 2.2 GB | 1.2 GB |
+| Browser RAM at most (RSS) | 3.1 to 3.3 GB | 2.3 GB |
+| Browser RAM settled (PSS) | 3.3 to 3.5 GB | 2.1 to 2.4 GB |
+| The same after a forced collection | 2.1 GB | 1.9 GB |
+| Script memory after a forced collection | 503 MB | 265 MB |
+| GPU memory | 3.9 GB | 3.3 GB |
+
+GPU time per frame did not change (6.3 ms from the air, 8.2 ms at street level), nor did the cost at rest (about 64% of one core, 26% of the
+GPU), which is mostly the app's own moving scenery. Files not in the disk cache add about 0.3 s. One switch of 13 took 12.9 s; the
+wait was on `trees.bin`, cause not found. Averaged pictures of ten views (`air` to `fall`, six starts each) differ from the
+old build by less than two runs of the old build differ from each other.
+
+- Files are read in pieces and sent to the GPU as they arrive (`load.js`); nothing big stays in script memory. Photo levels that
+  `lite` does not show are skipped with HTTP Range, or read past where the server has no Range.
+- The land masks are BC7 now (`flat_sharp.bc7`, `flat_mid.bc7`, `masks()` in `w2_photo.py`). `wall_outer.rgba` is no longer read.
+- Shadow maps are 16 bit and have no colour picture. The driver keeps memory that was freed, so short-lived targets must not be made.
+- Shaders are built beside the files: `city.js` draws nothing with the `early` scene, three only hands its programs to the real materials.
+  A material whose source or defines differ from its line there is built late again.
+- Trees are sorted by 200 m squares first (`grid`, `sees`; `trees.test.mjs` checks the result equals testing each tree).
+- Behind the dialog that loads Ultra the app's own scene moves at 10 frames a second and the bar steps every 250 ms (`stage.ts`). This
+  took the switch from about 9 s to 6 s. The other presets switch as before.
 
 ## Open (2026-12-12)
 
-1. Stutter, worst at street level. Cause not proven. Suspects: sorting 232k trees on the CPU (`trees.update`, about 2.4 ms a frame
-   while moving) and redrawing the near shadow map every 40 m.
-2. Weight: 4.2 GB of GPU memory, about 30 s to load, 2.2 GB of data.
+1. Stutter, worst at street level. Cause not proven. Suspect: redrawing the near shadow map every 40 m.
+2. Weight: 3.3 GB of GPU memory, of which the tree pictures take 0.4 and the shadow maps 0.3, and 1.2 GB to read.
 3. Trees do not sway, water ripples stand still, and crabapples do not blossom.
-4. Before publishing: cut the data into pieces for Cloudflare and check the rights to the photos.
+4. Before publishing: cut the data into pieces for Cloudflare and check the rights to the photos. The loader asks for byte ranges of the
+   unpacked photo files, so a host must not serve those with a `Content-Encoding`.
 
 The data is not in git: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.1 GB) exist only in the main checkout's `city/`, with the
 `data/ultra` link beside it. Without it everything has to be made again, and `make data` is untested from nothing.

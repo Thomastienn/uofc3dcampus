@@ -40,10 +40,7 @@ export async function settled(st: Pick<Stage, "rendered">, cam: { readonly mode:
 /** The window.cf handle; `loaded` settles once main() has loaded the campus. */
 export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exteriors, select, showFloor, route, walker }: Deps) {
   const { renderer, scene, camera, controls } = st;
-  const gl = renderer.getContext();
-  const ext = gl.getExtension("WEBGL_debug_renderer_info");
-  const gpu = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  ui.set({ gpu });
+  const { gpu } = ui.get();
   const building = (code: string) => [...campus.buildings()].find((b) => b.id === code);
 
   function view(): View {

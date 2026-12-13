@@ -10,10 +10,11 @@ export function makeShadows(renderer, U, sun, casters) {
     for (const { cam } of Object.values(maps)) cam.matrix.copy(look), cam.matrixWorld.copy(look), cam.matrixWorldInverse.copy(toSun);
   }
   for (const [k, [w, h]] of Object.entries(sides)) {
-    const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
+    const depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedShortType); // steps of 2 to 25 cm, a sixth of what sunShadow lifts a point by, or less
     depthTexture.compareFunction = THREE.GreaterEqualCompare; // reversed depth: nearer the sun is larger
     depthTexture.magFilter = depthTexture.minFilter = THREE.LinearFilter;
     const rt = new THREE.WebGLRenderTarget(w, h, { depthTexture, format: THREE.RedFormat, type: THREE.UnsignedByteType });
+    renderer.properties.get(rt).__webglFramebuffer = renderer.getContext().createFramebuffer(); // three adds the depth to it, but not the colour picture (64 MB at 8192²) it would make with one of its own
     const cam = new THREE.OrthographicCamera();
     cam._reversedDepth = true;
     cam.matrixAutoUpdate = false;

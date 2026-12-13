@@ -26,6 +26,8 @@ import { BARE } from "../quality";
 import { SEASONS, TIMES, type Clock } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
+import { dedicated } from "../ultra/gpu";
+import { UltraNotice } from "../ultra/UltraNotice";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -196,17 +198,19 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
 /** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
 function GraphicsSettings({ s }: { s: UIState }) {
   const g = s.graphics, busy = s.switching !== null;
+  const [asking, setAsking] = useState(false);
   const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
   /** Why k does nothing now, if so. */
   const idle = (k: keyof Graphics) => (g.ultra && (k === "satellite" || k === "lighting") ? "Part of Ultra" : !g.scenery && (k === "trees" || k === "cars") ? "Needs Scenery on" : undefined);
   return (
     <Section title="Graphics">
       <VStack gap={1}>
-        <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
+        <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => (v === "ultra" && !g.ultra && !dedicated(s.gpu) ? setAsking(true) : actions.setQuality(v as Quality))}
           isDisabled={busy} disabledMessage="Switching graphics…">
           {PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
         </SegmentedControl>
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
+        <UltraNotice isOpen={asking} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       </VStack>
       {CHOICES.map(([k, label, names]) => (
         <VStack key={k} gap={1}>

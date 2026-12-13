@@ -27,7 +27,7 @@ uniform sampler2D tFlatS, tFlatM; uniform sampler2DArray tDif, tNor;
 void main() {
   vec3 N = normalize(vNs), V = uCam - vP; float d = length(V); V /= d;
   vec2 dx = dFdx(vP.xy), dy = dFdy(vP.xy); vec3 c = photo(vP.xy, dx, dy);
-  float m = max(abs(vP.x), abs(vP.y)); vec4 cls = m < 1690. ? texture(tFlatS, mapUv(vP.xy, 1700.)) : m < 6690. ? texture(tFlatM, mapUv(vP.xy, 6700.)) : vec4(0);
+  float m = max(abs(vP.x), abs(vP.y)); vec4 cls = m < 1690. ? texture(tFlatS, mapUv(vP.xy, 1700.)) : m < 6690. ? texture(tFlatM, mapUv(vP.xy, 6703.)) : vec4(0);
   float rough = .92, w = smoothstep(.3, .7, cls.a), green = max(max(cls.r, cls.g), smoothstep(.0, .02, c.g - max(c.r, c.b)) * (1. - cls.b));
   if (uCold.z > 0.) c = mix(c, max(lum(c), .06) * vec3(1.35, 1.12, .66), uCold.z * green); // dry lawns
   if (uCold.y > 0.) { c = mix(c, vec3(.52, .59, .65), w * uCold.y); w *= 1. - .9 * uCold.y; }
