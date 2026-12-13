@@ -70,6 +70,11 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
   }
 
   return {
+    /** The site has the city's files (the public one does not: unlicensed photos) and the GPU can draw it. */
+    offered: async () => {
+      const r = await fetch("/ultra/light.json").catch(() => null); // a missing file may answer with the app's page
+      return !!r?.ok && !!r.headers.get("content-type")?.includes("json") && !(await import("../../../city/web/src/city.js")).lacks(renderer);
+    },
     /** Fetch the city once; after a failure the next call tries again. */
     load: (progress: (share: number) => void) => (loading ??= fetchCity(progress).catch((e) => {
       loading = undefined;

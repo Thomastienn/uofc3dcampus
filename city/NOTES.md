@@ -97,63 +97,50 @@ pointing at `data/models`, `data/models.json` and `data/terrain.json` of the mai
   sizes, not a measured download.
 - Cloudflare (docs read 2026-12-12): a static file may be 25 MiB and a version may have 20,000 files on the free plan, with free and
   unlimited requests, so the data has to be cut into about 30 pieces. The service worker must leave it out of the offline copy.
-- Missing next to the app: floors, labels, routes, night, seasons, weather and moving things. Windows show made-up rooms.
+- This page alone has no floors, labels, routes, night, seasons, weather or moving things. Windows show made-up rooms.
 
 ## Ultra in the app
 
-A graphics preset of the app in this worktree (not committed, not merged). Run `viewer/scripts/dev-up.sh`, then
-`city/web/chrome.sh 'http://localhost:<port>/?quality=ultra'` (plain Chrome picks the Intel GPU), or pick Settings, Graphics, Ultra.
+A graphics preset of the app like the others: the same link at `quality=high` and `quality=ultra` shows the same state. Run
+`viewer/scripts/dev-up.sh`, then `city/web/chrome.sh 'http://localhost:<port>/?quality=ultra'` (plain Chrome picks the Intel GPU), or
+pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and the site has its files.
 
-- `city/web/src/city.js` is the city on any renderer; `main.js` is its own page around it. `viewer/src/ultra.ts` draws it in the
-  app's canvas with the app's camera, then the route line and location dot (layer `OVER`). Labels are HTML on top.
-- `data/ultra` is a link to `web/data`, ignored by git and left out of the Cloudflare upload. Do not run the app's build here: it
-  would copy the 2 GB behind the link, and the offline file list would need to leave it out.
-- Open buildings, walk and follow views, the 2D map and the map modes (zones, parking, height) are drawn as High, at the real time
-  and season: on a winter evening, opening a building goes from a summer day to a snowy night. Missing files or an unfit GPU fall back to High with a message.
-- Not in Ultra: time of day, seasons, weather, moving traffic, animals, the closed-building tint on a route, and the Models and
-  Layers switches. Changing a graphics setting other than Resolution or Smooth edges leaves Ultra.
+- `city/web/src/city.js` is the city on any renderer; `main.js` is its own page around it. `viewer/src/ultra/city.ts` draws it in the
+  app's canvas with the app's camera, then the app's scene over it, less what the city replaces (`replaced.ts`). The city writes
+  depth, so traffic, open floors, animals and routes sit in it. Heights of the two grounds differ (median 0, 90% within 0.5 m), so
+  the city's ground is pushed 0.45 m back in depth.
+- Time of day: `viewer/src/ultra/light.ts` turns the app's palette into shares of the summer morning the light was baked for. The
+  sky picture turns with the sun; the bounced light is only dimmed and tinted, not baked again.
+- Seasons: `city.dress()` takes the app's own snow, ice, grass, litter and leaf values. It also takes which buildings show and
+  their tint, the share of trees, the Models and Layers switches and the map modes. Shadow maps are drawn again when the sun moves.
+- The scene's alpha carries 2 for ground and 4 for a campus building until `MERGE` (`post.js`), which paints the map modes.
+- `data/ultra` is a link to `web/data`, ignored by git and left out of the build (`viewer/vite.config.ts`), so the public site does not
+  offer Ultra. `dev-up.sh` links it into worktrees.
 - Both worlds stay loaded, and the city's GPU memory is freed only by a reload.
+- `web/state_cmp.mjs` takes 30 states (night, winter, fall, open building, walk, 2D, map modes, switches) in High and Ultra.
+  Looked at side by side on 2026-12-12. Mean brightness was within 6% by day; after dark Ultra differs more, up to a third at street level.
 
 `node app_cmp.mjs <app url> high,ultra [60]`, headless Chrome, RTX 4060 Laptop, 1920x1080, camera turning and sliding for 4 s:
 
-| view | High: fps at 60 Hz, GPU ms | Ultra: fps at 60 Hz, GPU ms | High, no limit | Ultra, no limit |
-|---|---|---|---|---|
-| air | 59, 5.2 | 59, 4.9 | 85 fps | 86 fps |
-| quad | 59, 4.9 | 58, 7.3 | 100 fps | 66 fps |
-| tower | 57, 5.0 | 56, 9.3 | 77 fps | 53 fps |
-| street | 58, 4.4 | 52, 7.6 | 90 fps | 53 fps |
+| view | High at 60 Hz: fps, GPU ms, frames over 25 ms | Ultra at 60 Hz |
+|---|---|---|
+| air | 51, 6.4, 16 of 152 | 49, 6.2, 19 of 150 |
+| quad | 56, 6.0, 6 of 169 | 48, 8.2, 21 of 141 |
+| tower | 50, 6.0, 18 of 150 | 40, 10.2, 40 of 121 |
+| street | 56, 4.5, 5 of 168 | 43, 8.8, 42 of 128 |
 
-GPU memory 0.9 GB against 4.2 GB, ready in 8 s against 26 to 30 s from the local disk. Street at 60 Hz: 13 of 156 frames took over
-25 ms (High 4 of 175). One run each; without a limit the frame times are uneven, as the GPU queue fills.
+GPU memory 0.9 GB against 4.2 GB, ready in 10 s against 29 s from the local disk. One run each.
 
-## Plan: Ultra as a preset like any other (in progress, 2026-12-12)
+## Open (2026-12-12)
 
-Goal: the same link at `quality=high` and `quality=ultra` shows the same state, with no view drawn as High. Slices, in order:
-
-1. Shaders take time and season as uniforms (`uGiK`, `uSkyH`, `uSkyTop`, `uGlow`, `uDisc`, `uDay`, `uCold`, `uLeaf`), neutral on
-   the baked summer morning. Written, not yet compiled or looked at; nothing sets the uniforms yet.
-2. `season.js`: fills them from the app's own sun, sky and season values, and redraws the shadow maps when the sun moves.
-3. Buildings one by one: `aB` per vertex and the `tLook` texture (tint, shown), read from the app's exteriors.
-4. The last pass also writes depth, then the app's scene is drawn over it without what the city replaces. Layer `OVER` goes.
-   Ground heights of app and city differ: median 0, 90% within 0.5 m, so the ground's depth is pushed back a little.
-5. Walk, open buildings, 2D and the map modes in Ultra. The scene's alpha carries 2 for ground and 4 for a campus building.
-6. Settings: Ultra offered only where its files and the GPU allow it; other settings keep it on.
-7. Build and offline list leave out `data/ultra`; check High against Ultra by eye; merge, moving the data with the branch.
-
-## Where this stands (2026-12-12) and what is open
-
-Works in the app on this branch only. Open, most visible first:
-
-1. Season jump: Ultra is always a summer day, while the views drawn as High use the real time and season. Undecided: make High use a
-   summer day while Ultra is on (small), or make Ultra follow the time and season (large).
-2. Missing in Ultra: night, weather, snow, traffic, animals, the closed-building tint.
-3. Stutter, worst at street level. Cause not proven. Suspects: sorting 232k trees on the CPU (`trees.update`, about 2.4 ms a frame
+1. Stutter, worst at street level. Cause not proven. Suspects: sorting 232k trees on the CPU (`trees.update`, about 2.4 ms a frame
    while moving) and redrawing the near shadow map every 40 m.
-4. Weight: 4.2 GB of GPU memory, about 30 s to load, 2.2 GB of data.
-5. Before publishing: cut the data into pieces for Cloudflare, try a production build, check the rights to the photos.
+2. Weight: 4.2 GB of GPU memory, about 30 s to load, 2.2 GB of data.
+3. Trees do not sway, water ripples stand still, and crabapples do not blossom.
+4. Before publishing: cut the data into pieces for Cloudflare and check the rights to the photos.
 
-The data is not in git: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.1 GB) exist only in this worktree's folder, with the
-`data/ultra` link. Keep the folder. Without it everything has to be made again, and `make data` is untested from nothing.
+The data is not in git: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.1 GB) exist only in the main checkout's `city/`, with the
+`data/ultra` link beside it. Without it everything has to be made again, and `make data` is untested from nothing.
 
 ## Known limits
 

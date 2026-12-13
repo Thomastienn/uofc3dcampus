@@ -3,8 +3,8 @@
 // change). Very low is the map alone: no textures, trees, cars or sky effects. Auto starts at the device's level (or the one it
 // settled on last time) and steps down while frames run slow, timed only while the camera moves once loading is done. It never
 // steps up: each step loads models, in the background (only a picked setting shows the switching screen). Changing any one
-// setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra.ts); picked by
-// hand only, never by Auto.
+// setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
+// picked by hand only, never by Auto.
 import type { ModelKind } from "./ui/models.ts";
 
 export type Quality = "auto" | "custom" | "ultra" | Level;
@@ -17,7 +17,7 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
  *  and sharper sun shadows; satellite: aerial ground (sharp adds the campus core); trees, cars: the share of map trees and parked
  *  cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them); motion: the scene moves (wind, water, traffic: else
  *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures and the BARE models;
- *  ultra: the photo city in place of all of it (ultra.ts). */
+ *  ultra: the map, buildings, trees and parked cars as the photo city (ultra/city.ts), which has its own satellite and lighting. */
 export interface Graphics {
   resolution: number; smooth: boolean; detail: Exclude<Level, "verylow">; lighting: boolean; satellite: Sat;
   trees: number; cars: number; motion: boolean; scenery: boolean; ultra: boolean;

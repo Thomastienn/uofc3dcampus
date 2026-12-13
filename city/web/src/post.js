@@ -37,7 +37,8 @@ vec3 zones(vec3 c, bool ground) {
   vec4 q = uInv * vec4(vT * 2. - 1., textureLod(tDepth, vT, 0.).r, 1); vec3 P = (uToApp * vec4(q.xyz / q.w, 1)).xyz;
   vec2 uv = (P.xz - cfZoneRect.xy) / cfZoneRect.zw, e = .75 / vec2(textureSize(cfZoneMap, 0));
   vec4 z = uv == clamp(uv, 0., 1.) ? .25 * (textureLod(cfZoneMap, uv + e, 0.) + textureLod(cfZoneMap, uv - e, 0.) + textureLod(cfZoneMap, uv + vec2(e.x, -e.y), 0.) + textureLod(cfZoneMap, uv - vec2(e.x, -e.y), 0.)) : vec4(0);
-  vec3 paint = pow(z.rgb / max(z.a, .01), vec3(2.2)), N = normalize(cross(dFdx(P), dFdy(P)));
+  vec3 paint = pow(z.rgb / max(z.a, .01), vec3(2.2)); paint = max(mix(vec3(lum(paint)), paint, 1.35), 0.) * .85; // the film look pales strong colours, the legend's are not
+  vec3 N = normalize(cross(dFdx(P), dFdy(P)));
   if (!ground) { if (cfZone > 1.5) paint = vec3(.62), z.a = 1.; return z.a > 0. ? mix(c, paint * (.62 + .38 * max(N.y, 0.) + .12 * N.x), .85) : c; }
   if (cfZone < 1.5 || cfZone > 2.5) return mix(c, paint, z.a);
   float k = clamp((P.y - cfStep.x) / cfStep.y, 0., 5.); int i = int(min(k, 4.));
@@ -47,7 +48,7 @@ vec3 zones(vec3 c, bool ground) {
 void main() {
   vec4 c = textureLod(tColor, vT, 0.); if (!(c.r + c.g + c.b < 1e9)) c = vec4(0); float a = 0.; for (int i = 0; i < 4; i++) a += textureLod(tAo, vT + (vec2(i & 1, i >> 1) * 2. - 1.) * uPx * .5, 0.).r * .25;
   float kind = c.a >= 4. ? 4. : c.a >= 2. ? 2. : 0.; o = vec4(min(c.rgb, 60.) * mix(1., pow(a, 1.25), c.a - kind), 1); // 2 the ground, 4 a campus building
-  if (cfZone > .5 && kind > 0.) o.rgb = zones(o.rgb, kind == 2.);
+  if (cfZone > .5 && kind > 0.) { vec3 z = zones(o.rgb, kind == 2.); if (z.r + z.g + z.b < 1e9) o.rgb = z; } // not a number where the slope is taken across the sky's edge: one such pixel would blacken the picture through the glow
 }`;
 
 const TAA = H + /* glsl */ `

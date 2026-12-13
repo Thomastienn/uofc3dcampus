@@ -32,7 +32,7 @@ void main() {
   float sv, op; vec3 amb = ambient(vP, Ng, sv, op); float f0 = .04;
   if (glass > 0.) {
     vec3 S = normalize(cross(vec3(0, 0, 1), Ng) + 1e-5); f0 = mix(.04, .09, glass); metal *= 1. - glass; rough = mix(rough, .06, glass); base *= mix(1., .6, glass);
-    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5) * glass; lamp = lamplit(vP, Ng) * glass * mix(1., .6, near) * vTint;
+    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5) * glass; lamp = lamplit(vP, Ng) * glass * mix(1., .6, near);
     if (near > 0.) { // rooms behind the pane, on a world grid: the models do not say where their rooms are
       vec2 q = vec2(dot(vP, S) / 6., vP.z / 4.); float s = hash13(vec3(floor(q), floor(dot(vP, Ng) * .2)));
       inside = room(q, vec2(6., 4.), vec3(dot(-V, S), -V.z, max(dot(V, Ng), .05)), s, .55) * mix(vec3(.5), uCol / max(lum(uCol), .02) * .5, .3) * near * .6;

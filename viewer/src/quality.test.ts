@@ -86,6 +86,7 @@ test("ultra is high plus the photo city; auto cannot start there", () => {
   assert.equal(readAuto("ultra"), undefined);
   assert.equal(graphicsOf("low", "low", null), PRESETS.low);
   assert.deepEqual(graphicsOf("custom", null, '{"trees":0}'), { ...PRESETS.high, trees: 0 });
+  assert.deepEqual(graphicsOf("custom", null, JSON.stringify({ ...g, trees: 0 })), { ...g, trees: 0 }, "Ultra with a setting changed stays Ultra after a reload");
 });
 
 test("saved custom settings read back over high's; junk and wrong types fall back to high's", () => {

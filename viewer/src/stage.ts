@@ -328,8 +328,12 @@ export function stage(app: HTMLElement) {
     /** The model detail in use (Graphics detail), and a call on each graphics change. */
     level: (): Level => g.detail,
     onLevel: (f: OnLevel) => void levelChanged.push(f),
-    /** Loading is done: start sampling frame times for auto quality, and fetch Ultra's city if it starts on. */
-    measure: () => ((measuring = true), g.ultra && setGraphics(g, true)),
+    /** Loading is done: start sampling frame times for auto quality, fetch Ultra's city if it starts on, and see if Ultra can be offered. */
+    measure: () => {
+      measuring = true;
+      if (g.ultra) setGraphics(g, true);
+      if (!phone) void city.offered().then((ultra) => ui.set({ ultra }));
+    },
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
      *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {

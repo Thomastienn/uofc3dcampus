@@ -131,6 +131,8 @@ export interface UIState {
   quality: Quality;
   /** The Graphics settings in use (stage.ts, saved across reloads when custom). */
   graphics: Graphics;
+  /** This GPU and this site can show Ultra graphics. */
+  ultra: boolean;
   /** How many cars drive (life/movers/cars/rush.ts, saved across reloads): auto follows the scene's clock. */
   traffic: Traffic;
   /** ?dev readout: the level in use and the last median frame time; "" until measured. */
@@ -269,6 +271,7 @@ let state: UIState = {
   explode: 1,
   quality: "auto",
   graphics: PRESETS.high,
+  ultra: false,
   traffic: "auto",
   gfx: "",
   gpu: "",

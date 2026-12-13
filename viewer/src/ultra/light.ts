@@ -10,6 +10,8 @@ const PICTURE = THREE.MathUtils.degToRad(96);
 const GLOW = [1, 0.45, 0.15];
 /** Share of the bounced light that comes from the sun; the rest is the sky's. */
 const SUNLIT = 0.8;
+/** Extra light from the sky under a low sun, so a sunset is as bright as High's: the city's shade is deeper. By eye (city/web/state_cmp.mjs). */
+const DUSK = 0.8;
 
 type V3 = { x: number; y: number; z: number };
 const share = (a: THREE.Color, b: THREE.Color, k = 1) => [(a.r / b.r) * k, (a.g / b.g) * k, (a.b / b.b) * k];
@@ -18,7 +20,7 @@ const toCity = ({ x, y, z }: V3) => [x, -z, y];
 
 /** Light for the sun at `real` (unit vector, elevation e degrees) while shadows fall from `from`: the sun kept above a least height, or the moon. */
 export function cityLight(real: V3, e: number, from: V3): Omit<Light, "uCold" | "uLeaf"> {
-  const p = palette(e), sunE = share(p.sun, DAY.sun, p.sunI / 3.3), skyE = share(p.sky, DAY.sky, p.hemiI / 1.1);
+  const p = palette(e), sunE = share(p.sun, DAY.sun, p.sunI / 3.3), skyE = share(p.sky, DAY.sky, (p.hemiI / 1.1) * (1 + DUSK * p.gold));
   return {
     sun: toCity(from), sunE, skyE,
     uGiK: sunE.map((v, i) => v * SUNLIT + skyE[i] * (1 - SUNLIT)),

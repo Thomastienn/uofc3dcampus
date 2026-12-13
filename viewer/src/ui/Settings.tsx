@@ -55,7 +55,7 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts at what suits this device and lowers it while the map moves slowly.",
   high: "Everything at full quality.",
-  ultra: "Photo ground, real trees and sunlight, always a summer day. Needs a strong graphics card and a 2 GB download.",
+  ultra: "High with photo ground, every real tree and bounced light. Needs a strong graphics card and a 2 GB download.",
   medium: "Lighter models, fewer trees and cars, simpler lighting.",
   low: "Holds the scene still and draws fewer trees and cars, to save battery.",
   verylow: "The map alone: no textures, trees, cars or sky effects.",
@@ -196,29 +196,29 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
 /** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
 function GraphicsSettings({ s }: { s: UIState }) {
   const g = s.graphics, busy = s.switching !== null;
-  // only these two change anything in Ultra, the rest go back to the plain map
-  const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, ultra: g.ultra && (k === "resolution" || k === "smooth"), [k]: v });
-  const bare = (k: keyof Graphics) => !g.scenery && (k === "trees" || k === "cars");
+  const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
+  /** Why k does nothing now, if so. */
+  const idle = (k: keyof Graphics) => (g.ultra && (k === "satellite" || k === "lighting") ? "Part of Ultra" : !g.scenery && (k === "trees" || k === "cars") ? "Needs Scenery on" : undefined);
   return (
     <Section title="Graphics">
       <VStack gap={1}>
         <SegmentedControl label="Graphics preset" layout="fill" className="seg-fit" value={s.quality} onChange={(v) => actions.setQuality(v as Quality)}
           isDisabled={busy} disabledMessage="Switching graphics…">
-          {PRESET_NAMES.filter(([v]) => v !== "ultra" || !touch).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+          {PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
         </SegmentedControl>
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
       </VStack>
       {CHOICES.map(([k, label, names]) => (
         <VStack key={k} gap={1}>
           <Text>{label}</Text>
-          <SegmentedControl label={label} layout="fill" value={String(g[k])} isDisabled={busy || bare(k)} disabledMessage={bare(k) ? "Needs Scenery on" : "Switching graphics…"}
+          <SegmentedControl label={label} layout="fill" value={String(g[k])} isDisabled={busy || !!idle(k)} disabledMessage={idle(k) ?? "Switching graphics…"}
             onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
             {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
           </SegmentedControl>
         </VStack>
       ))}
       {SWITCHES.map(([k, label, say]) => (
-        <Switch key={k} label={label} description={say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy}
+        <Switch key={k} label={label} description={idle(k) ?? say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy || !!idle(k)}
           labelPosition="start" labelSpacing="spread" width="100%" />
       ))}
     </Section>
