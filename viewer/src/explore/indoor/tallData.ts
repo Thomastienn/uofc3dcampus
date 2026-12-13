@@ -2,6 +2,8 @@
 import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
 
+/** Piece kinds. CLEAR is never in the data: a dressing draws that piece itself (explore/dressing). */
+export const RAIL = 1, NONE = 2, CLEAR = 3;
 /** [ax, az, bx, bz, kind, ring]: a piece of the space's outline on an upper floor: a wall (0), an open edge (1) or no slab beside it (2). */
 export type Piece = [number, number, number, number, number, number];
 /** `floor` is the slab it stands on, `top` the metres above the building's ground floor, `rings` its outline then holes,
@@ -17,6 +19,13 @@ export async function tallSpaces(code: string): Promise<Tall[]> {
     }
   } catch {} // Offline or without a file the floor keeps its flat ceiling.
   return [];
+}
+
+/** A space given by its outline, where a source shows more than the script finds. Its edge on the `upper` floors is a wall
+ * unless a dressing says otherwise. The ring must not touch the outline of the floor it stands on. */
+export function hollow(floor: string, top: number, ring: Point[], upper: string[]): Tall {
+  const edge = ring.map(([x, z], i): Piece => [x, z, ...ring[(i + 1) % ring.length], 0, 0]);
+  return { floor, top, rings: [ring], cut: [ring], edges: Object.fromEntries(upper.map((id) => [id, edge])) };
 }
 
 /** The spaces floor `w` stands in, and those it looks into from above. */
