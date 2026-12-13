@@ -11,7 +11,7 @@ export type Location = Building & { floor: string; level: string; label?: string
 /** Halls drawn from drawings and photos on their real floors: a spot in each and the way to look, for the shortcuts in Teleport
  * and `?explore=`. */
 export const halls = {
-  TFDL: { name: "Library", hint: "Learning commons, TFDL 151", floor: "TFDL/F01", label: "151", point: { x: -33, z: 44 }, bearing: -0.35 },
+  TFDL: { name: "Library", hint: "Learning commons, TFDL 151", floor: "TFDL/F01", label: "151", point: { x: -28.5, z: 46.5 }, bearing: -0.61 },
   MSC: { name: "Mac Hall", hint: "Food court, MSC 249", floor: "MSC/F02", label: "249", point: { x: -110, z: -33 }, bearing: 1.05 },
   TI: { name: "Taylor Institute", hint: "Atrium, TI 132Z", floor: "TI/F01", label: "132Z", point: { x: -94, z: -127 }, bearing: 1.05 },
   // the west end of the court, in the aisle between the two rows of seats

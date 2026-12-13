@@ -78,7 +78,7 @@ function divider(s: Parts, x: number, z: number, y: number, rot: number) {
   o.box(CREAM, -L / 2, y, -T / 2, L / 2, y + 2.2, T / 2);
   for (let c = 0; c < 10; c++) for (let r = 0; r < 5; r++) {
     if ((c * 7 + r * 13 + 5) % 10 < 2) continue;
-    const cx = -L / 2 + 0.25 + c * 0.35, cy = y + 0.25 + r * 0.42 + (c % 2) * 0.21;
+    const cx = -L / 2 + 0.25 + c * 0.35, cy = y + 0.25 + r * 0.39 + (c % 2) * 0.195;
     for (const side of [-1, 1]) o.face(CELL, ...Array.from({ length: 6 }, (_, i): [number, number, number] =>
       [cx + 0.135 * Math.cos(i * Math.PI / 3) * side, cy + 0.15 * Math.sin(i * Math.PI / 3), side * (T / 2 + 0.004)]));
   }
