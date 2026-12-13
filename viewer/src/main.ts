@@ -239,7 +239,7 @@ function showExteriors(renew = true) {
     // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
     if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
     // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
-    else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
+    else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && explore?.next !== b.id && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
   }
   props.restack();
   if (renew) renderer.shadowMap.needsUpdate = true;

@@ -1,4 +1,4 @@
-import type { Built, CampusScene } from "../campus/scene";
+import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { walkClip } from "../interior/walkClip";
 import { navGraph } from "../route/route";
 import { actions, ui, type Hit } from "../ui/store";
@@ -15,14 +15,22 @@ import { lighting } from "./indoor/lighting";
 import { tallSpaces } from "./indoor/tallData";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
-type Change = { begin(): void; arrive(sameFloor: boolean, crossing: boolean): void; sync(): void };
+/** Walking through a door: an outside one, or a link to the next building. */
+export type Crossing = "door" | "link" | null;
+type Change = { begin(): void; arrive(sameFloor: boolean, crossing: Crossing): void; sync(): void };
+/** Metres to a door at which the floor behind it loads, and is let go again. */
+const LOAD = 15, FREE = 25;
 
 /** At most one interior owns the scene. Keep the current one until the next is ready.
  * A second teleport or Escape invalidates pending loads, including late failures. */
 export function travel({ campus, clip, fill }: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change) {
   let floor: ReturnType<typeof openFloor> | null = null, photo: ReturnType<typeof visit> | null = null;
-  let outside = initial, request = 0, opening: string | null = null, failed = false, crossing = false;
+  let outside = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
   let doors: Door[] = [], indoors: Threshold[] = [], live = true;
+  /** The floor behind the nearest door, loaded before it is reached. */
+  let next: { floor: string; code: string; parts: ReturnType<typeof load> } | null = null;
+  /** The door just come through, until a step no longer pushes against it: a landing that faces it must not lead back. */
+  let used: Threshold | null = null;
   const ready = fetch("/doors.json").then((r) => r.json()).then((list) => { if (live) doors = list; }, () => {}); // without it the buttons still work
   const outdoors = new Map<Door, Threshold | null>();
   function outdoor(d: Door) {
@@ -57,8 +65,27 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   function arrive(sameFloor = false) {
     const walked = crossing;
     opening = null;
-    crossing = false;
+    crossing = null;
     change.arrive(sameFloor, walked);
+  }
+  const load = (b: Built, f: BuiltFloor) =>
+    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b)]);
+  function prepare(id: string | undefined) {
+    const code = id?.split("/")[0] ?? "", b = campus.get(code), f = b?.floors.find((o) => o.id === id);
+    if (next?.floor === f?.id) return;
+    const mine = next = b && f ? { floor: f.id, code, parts: load(b, f) } : null;
+    mine?.parts.catch(() => { if (next === mine) next = null; }); // the door tries again
+    change.sync();
+  }
+  /** Load the floor behind the door the walker is near. */
+  function approach(p: Point) {
+    const away = (d: Door) => Math.hypot(d.at.x - p.x, d.at.z - p.z);
+    const list = doors.filter((d) => near(d, p, FREE) && (floor ? d.to && d.floor === floor.f.id : !d.to));
+    const to = (d: Door) => d.to ?? d.floor;
+    const rank = (d: Door) => away(d) - (to(d) === next?.floor ? 4 : 0); // between two doors, not back and forth
+    const first = list.filter((d) => away(d) < LOAD).sort((a, b) => rank(a) - rank(b))[0];
+    if (first) prepare(to(first));
+    else if (next && !list.some((d) => to(d) === next!.floor)) prepare(undefined);
   }
 
   /** `from`: where the walker pushed a door. They keep their stride, and their spot if it is free on the other side. */
@@ -66,7 +93,8 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     if (to === undefined) return;
     const id = ++request;
     failed = false;
-    crossing = !!from;
+    crossing = from ? (floor && to ? "link" : "door") : null;
+    used = null;
     if (!from) change.begin();
     if (to === null || (typeof to === "object" && "outside" in to)) {
       drop();
@@ -94,14 +122,17 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
         photo = scene;
       } else {
         const { building: b, floor: f, point, label, bearing, door } = to;
-        const [{ openFloor }, graph, lights, spaces] = await Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b)]);
+        const [{ openFloor }, graph, lights, spaces] = await (next?.floor === f.id ? next.parts : load(b, f));
         if (id !== request) return;
+        const back = crossing === "link" ? floor?.f.id : undefined;
         drop();
         floor = openFloor(b, f, graph, clip, lights, point, label, bearing, spaces);
         const { nav } = floor;
         indoors = doors.filter((d) => d.floor === f.id).map((d) => indoorSide(nav, d));
         const t = indoors.find((t) => t.door === door);
         if (t) floor.start = from && nav.clear(from.x, from.z) && nav.world.boom(t.x, t.z, from.x - t.x, from.z - t.z) === 1 ? { ...t, ...from } : t;
+        if (t && from) used = t;
+        prepare(back); // the floor just left stays loaded for the way back
       }
       const b = campus.get(code);
       if (b) {
@@ -122,7 +153,10 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   }
   function leaveAt(t: Threshold, from?: Point) {
     outside = t;
-    return go(null, from);
+    prepare(t.door.floor); // stays loaded for the way back
+    const left = go(null, from);
+    if (from) used = t;
+    return left;
   }
 
   return {
@@ -148,12 +182,18 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
       if (live) return floor || photo || !p ? go(byId(code)) : enterAt(nearest(exits(code), p), code);
     },
     get crossing() { return crossing; },
+    /** The building loaded ahead of its door. */
+    get next() { return next?.code ?? null; },
+    /** The door just walked through, from the side arrived at. */
+    get used() { return used; },
     /** Go through the door a step from `p` pushes against, if any. */
     door(p: Point, dx: number, dz: number) {
       if (failed || opening) return;
+      approach(p);
+      if (used && !pushes(used, p, dx, dz)) used = null;
       const list = floor ? indoors : doors.filter((d) => !d.to && near(d, p, 20)).map(outdoor);
       const t = list.find((t) => t && pushes(t, p, dx, dz));
-      if (!t) return;
+      if (!t || t === used) return;
       const { door } = t, { x, z } = p, code = (d: string) => d.split("/")[0];
       if (!floor) void enterAt(t, code(door.floor), { x, z });
       else if (door.to) {

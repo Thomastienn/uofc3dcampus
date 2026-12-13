@@ -1,10 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advance, jump, player, phase as open } from "./motion.ts";
+import { advance, jump, player, phase as open, stride } from "./motion.ts";
 import { furniture } from "./rooms/furniture.ts";
 import { bakeFooting, footing } from "./footing.ts";
 
 const origin = { x: 0, z: 0, bearing: 0 };
+
+test("a stride ends exactly on its spot, at walking pace or faster", () => {
+  const p = player(origin), to = { x: 0, z: -1 };
+  let frames = 1;
+  while (!stride(p, to, 1 / 60)) frames++;
+  assert.deepEqual([p.x, p.z], [0, -1]);
+  assert.equal(frames, Math.ceil(60 / 2.3));
+  p.vz = -4.6;
+  assert.ok(!stride(p, { x: 0, z: -2 }, 0.1) && Math.abs(p.z + 1.46) < 1e-9);
+});
 
 test("phase movement passes through fixtures", () => {
   const p = player(origin);

@@ -87,5 +87,11 @@ export function pushes(t: Threshold, p: Point, dx: number, dz: number) {
   return s > 0.02 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && dx * t.ux + dz * t.uz > 0.6 * Math.hypot(dx, dz);
 }
 
-export const nearest = (list: Threshold[], p: Point) => list.reduce<Threshold | undefined>((best, t) =>
+/** The spot in the outer wall a link comes in through, as a door for walkClip to open. */
+export function wayIn(floorId: string, t: Threshold): NavNode[] {
+  const reach = 0.69; // m from a landing to the wall it stops at: indoorSide's 0.55 and the camera's 0.14
+  return [{ id: "", kind: "door", floorId, point: [t.x + reach * t.ux, t.z + reach * t.uz], rot: Math.atan2(t.ux, t.uz), w: 1.8 }];
+}
+
+export const nearest =(list: Threshold[], p: Point) => list.reduce<Threshold | undefined>((best, t) =>
   !best || Math.hypot(t.x - p.x, t.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z) ? t : best, undefined);

@@ -38,7 +38,7 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. At a link you walk across from one building to the next. Where the two plans don't meet (more than 4 m apart, or a height step over 1.2 m, such as ENA to ICT), you are placed at the far side instead. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 ## Tall spaces
 

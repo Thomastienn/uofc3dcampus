@@ -19,6 +19,14 @@ export function player(at: Start) {
   return { x: at.x, z: at.z, yaw: -at.bearing, pitch: -0.14, vx: 0, vz: 0, lift: 0, vy: 0 };
 }
 export type Player = ReturnType<typeof player>;
+/** Walk straight to a spot, no walls checked, at no less than walking pace. True once there. */
+export function stride(p: Player, to: Point, dt: number) {
+  const dx = to.x - p.x, dz = to.z - p.z, l = Math.hypot(dx, dz), d = Math.max(2.3, Math.hypot(p.vx, p.vz)) * dt;
+  const k = l > d ? d / l : 1;
+  p.x += k * dx;
+  p.z += k * dz;
+  return k === 1;
+}
 export const jump = (p: Player) => { if (p.lift === 0 && p.vy === 0) p.vy = 4.8; };
 
 export function advance(p: Player, world: World, keys: Set<string>, stick: Point, dt: number, indoor: boolean) {
