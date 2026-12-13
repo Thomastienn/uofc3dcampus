@@ -32,4 +32,4 @@ export interface City {
   readonly fromApp: number[];
 }
 export function lacks(renderer: object): string | null;
-export function makeCity(renderer: object, o: { base?: string; models?: number; lite?: boolean; draco?: string | { js: string; wasm: string }; progress?: (share: number, file: string) => void }): Promise<City>;
+export function makeCity(renderer: object, o: { base?: string; packed?: boolean; models?: number; lite?: boolean; draco?: string | { js: string; wasm: string }; progress?: (share: number, file: string) => void }): Promise<City>;

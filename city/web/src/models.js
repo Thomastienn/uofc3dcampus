@@ -1,5 +1,5 @@
 // The CampusFinder app's hand-made building models in this city's light: placed, merged per material, and a mask that says
-// which measured buildings they replace. Files: data/app_models, data/app_models.json, data/app_terrain.json, data/app_roof_lean.png (links to the app's data).
+// which measured buildings they replace. The files are the app's own (`from.app`): models.json, models/, terrain.json, images/roof_lean.png.
 import * as THREE from "three";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -12,7 +12,7 @@ import { release } from "./treekit.js";
 const RAD = Math.PI / 180, EARTH = 6371008.8, LAT = 51.078, LON = -114.13; // the app's map projection
 const CENTRE = [30, 20]; // app metres: middle of the test block
 const HALF = 1000, CELL = 0.5, N = (2 * HALF) / CELL; // mask of the ground the models stand on
-const LEAN_RECT = [-850, -870, 1500, 1720]; // app x, z, width, height of app_roof_lean.png: CORE_RECT in scripts/fetch_satellite.py
+const LEAN_RECT = [-850, -870, 1500, 1720]; // app x, z, width, height of roof_lean.png: CORE_RECT in scripts/fetch_satellite.py
 const GROW = 2.5; // metres added round each model, as the measured walls stand up to this far outside the modelled ones
 
 const KIND = (name) => (name.startsWith("cf_glass") ? 1 : name === "facade_trim" ? 2 : name.startsWith("cf_roof_") ? 3 : 0);
@@ -28,13 +28,13 @@ export async function fetchModels(radius, draco = "./node_modules/three/examples
       return mats.get(name);
     },
   }));
-  const list = (await json("app_models.json")).models.map((m) => {
+  const list = (await json("models.json", from.app)).models.map((m) => {
     const [lat, lon] = m.centroidLatLon;
     return { ...m, x: (lon - LON) * RAD * EARTH * Math.cos(LAT * RAD), z: -(lat - LAT) * RAD * EARTH };
   }).filter((m) => Math.hypot(m.x - CENTRE[0], m.z - CENTRE[1]) <= radius);
   let next = 0;
   const some = async () => {
-    for (let m; (m = list[next++]); ) m.scene = (await loader.loadAsync(`${from.base}app_models${m.url.slice("/models".length)}`)).scene;
+    for (let m; (m = list[next++]); ) m.scene = (await loader.loadAsync(from.app + m.url.slice(1))).scene;
   };
   await Promise.all(Array.from({ length: 6 }, some));
   decoder.dispose();
@@ -43,7 +43,7 @@ export async function fetchModels(radius, draco = "./node_modules/three/examples
 
 /** list: of fetchModels. ground(x, y): height of the land. Returns the meshes, what to add to an app height, and `inside(x, y)`: true where a model replaces the measured city. */
 export async function loadModels(list, ground, U, raw) {
-  const { datumM, buildings } = await json("app_terrain.json");
+  const { datumM, buildings } = await json("terrain.json", from.app);
   const height = datumM - (await json("z0.json")).z0; // z0: metres above sea level of this city's z = 0
   const mask = new Uint8Array(N * N), byMat = new Map(), codes = [], m4 = new THREE.Matrix4();
   for (const m of list) {
@@ -71,7 +71,7 @@ export async function loadModels(list, ground, U, raw) {
   const meshes = [], look = new THREE.DataTexture(new Uint8Array(codes.length * 4).fill(255), codes.length, 1);
   look.needsUpdate = true;
   U.tLook = { value: look };
-  const lean = await new THREE.TextureLoader().loadAsync(`${from.base}app_roof_lean.png`);
+  const lean = await new THREE.TextureLoader().loadAsync(`${from.app}images/roof_lean.png`);
   Object.assign(lean, { flipY: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const [x0, z0, w, h] = LEAN_RECT, [left, top] = toCity(x0, z0), [right, bottom] = toCity(x0 + w, z0 + h);
   U.tLean = { value: lean };

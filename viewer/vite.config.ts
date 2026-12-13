@@ -1,7 +1,5 @@
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
-import { cpSync } from "node:fs";
-import { basename } from "node:path";
 import { Readable } from "node:stream";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
@@ -29,11 +27,9 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   res.end(Buffer.from(await out.arrayBuffer()));
 };
 const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
-// the build's copy of ../data, without Ultra's city: 2 GB of unlicensed photos that only the dev server shows
-const data: Plugin = { name: "data", apply: "build", writeBundle: ({ dir }) => cpSync("../data", dir!, { recursive: true, dereference: true, filter: (f) => basename(f) !== "ultra" }) };
 
 // Serve ../data (campus.json, <ID>.json, layout.json, images/) at the site root.
 // cacheDir: node_modules may be a link to another checkout's (scripts/dev-up.sh), whose servers use the default one.
 // dedupe: city/web (Ultra) has its own copy of three.
 // --mode phone (npm run phone): self-signed https, as phones only share GPS with a secure page.
-export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, build: { copyPublicDir: false }, plugins: [react(), worker, data, mode === "phone" && basicSsl()] }));
+export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [react(), worker, mode === "phone" && basicSsl()] }));

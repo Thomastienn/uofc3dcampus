@@ -5,21 +5,60 @@ import * as THREE from "three";
 export const stats = { bytes: 0, gpu: 0, label: "" };
 /** Bytes of all files together, for progress. */
 export const total = (lite) => (lite ? 1.2e9 : 1.97e9);
-/** Where the files are. */
-export const from = { base: "data/" };
+/** Where the files are, and the app's own (models.json, models/, terrain.json, images/). files: of parts.json (build/pack.mjs) when they are packed. */
+export const from = { base: "data/", app: "data/app/", files: null };
 
 const STRIP = 1 << 22; // bytes sent to the GPU at a time
 
-/** Reads a fetch stream in exact byte counts. at: the first byte wanted. */
+const get = async (name, o) => {
+  const r = await fetch(from.base + name, o);
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r;
+};
+/** A zipped part's bytes, unpacked in a worker of its own. */
+const unzip = (name) => new Promise((ok, no) => {
+  const w = new Worker(new URL("./unzip.js", import.meta.url), { type: "module" }), end = (f, v) => (w.terminate(), f(v));
+  w.onmessage = ({ data }) => (data.error ? end(no, new Error(data.error)) : end(ok, new Uint8Array(data.b)));
+  w.onerror = (e) => end(no, new Error(`${name}: ${e.message}`));
+  w.postMessage(new URL(from.base + name, location.href).href); // a worker's own address is another
+});
+/** A packed file's parts as one stream, two more parts under way while one is used. */
+function joined(name, [n, zipped]) {
+  let i = 0, reader;
+  const ask = () => {
+    const p = i < n ? (zipped ? unzip : get)(`${name}.${i++}.bin`) : null;
+    p?.catch(() => {}); // told when its turn comes
+    return p;
+  };
+  const next = [ask(), ask()];
+  return new ReadableStream({
+    async pull(out) {
+      for (;;) {
+        if (!reader) {
+          const part = next.shift();
+          if (!part) return out.close();
+          const got = await part;
+          next.push(ask());
+          if (zipped) return out.enqueue(got);
+          reader = got.body.getReader();
+        }
+        const { done, value } = await reader.read();
+        if (!done) return out.enqueue(value);
+        reader = null;
+      }
+    },
+  }, { highWaterMark: 0 });
+}
+
+/** Reads a file in exact byte counts. at: the first byte wanted. */
 export class Cursor {
   static async open(name, at = 0) {
-    const r = await fetch(from.base + name, at ? { headers: { Range: `bytes=${at}-` } } : undefined);
-    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    const pack = from.files?.[name], r = pack ? null : await get(name, at ? { headers: { Range: `bytes=${at}-` } } : undefined);
     stats.label = name;
     const c = new Cursor();
-    c.reader = r.body.getReader();
+    c.reader = (r ? r.body : joined(name, pack)).getReader();
     c.rest = new Uint8Array(0);
-    c.pos = r.status === 206 ? at : 0; // a server without ranges sends the whole file
+    c.pos = r?.status === 206 ? at : 0; // a server without ranges sends the whole file
     await c.skip(at - c.pos);
     return c;
   }
@@ -56,13 +95,13 @@ function reset(renderer) {
   renderer.state.buffers.depth.setClear(1);
 }
 
-export const json = async (name) => {
-  const r = await fetch(from.base + name);
-  if (!r.headers.get("content-type")?.includes("json")) throw new Error(`${from.base}${name} is missing.`); // the app's server answers with its page instead
+export const json = async (name, base = from.base) => {
+  const r = await fetch(base + name);
+  if (!r.headers.get("content-type")?.includes("json")) throw new Error(`${base}${name} is missing.`); // the app's server answers with its page instead
   return r.json();
 };
 export const bytes = async (name) => {
-  const b = await (await fetch(from.base + name)).arrayBuffer();
+  const pack = from.files?.[name], b = await (pack ? new Response(joined(name, pack)) : await get(name)).arrayBuffer();
   stats.label = name;
   stats.bytes += b.byteLength;
   return b;

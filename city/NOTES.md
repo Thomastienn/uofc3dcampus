@@ -85,9 +85,8 @@ Known limits of the browser version:
 
 `?models` swaps the measured buildings of the middle block for the app's own models (21 models), `?models=3000` does it for the whole
 campus (122). `?lite` leaves out the sharpest level of the ground photos. All of it: `cd web && ./chrome.sh '?models=3000&lite'`.
-It reads the app's files through four links in `web/data` (ignored by git): `app_models`, `app_models.json`, `app_terrain.json` and
-`app_roof_lean.png`, pointing at `data/models`, `data/models.json`, `data/terrain.json` and `data/images/roof_lean.png` of the main
-checkout, plus a copy of `cache/z0.json`.
+It reads the app's files through the link `web/data/app` to the repository's `data` (ignored by git: `ln -s ../../../data web/data/app`), plus a
+copy of `cache/z0.json`.
 
 - `models.js` places and merges the models, and drops measured walls and roofs within 2.5 m of them. `model.glsl.js` lights them.
 - Their roofs show the photo, shifted by the app's per-building lean as in High; the one lean of `sunfit.json` was metres off on TFDL.
@@ -96,11 +95,10 @@ checkout, plus a copy of `cache/z0.json`.
 - `block_cmp.mjs` takes the same four views of the app, the city and the mix.
 - GPU time at 1600x900, camera still: 6 to 15 ms with or without the models. The spread comes from the GPU clock, so the cost of the
   models is too small to tell from these runs. Frame rate while moving was not measured with the models.
-- Download, gzip: 1390 MB in full, about 660 MB with `?lite`. The largest parts of those 660 are photos (250), the city mesh (120),
-  baked light (142) and heights (95). The app's models add about 14 MB. The page does not unpack gzip yet; these are measured file
-  sizes, not a measured download.
+- Download, gzip: 1390 MB in full, 663 MB as packed for the app (`data/ultra`, below). The largest parts of those 663 are photos (260), the
+  city mesh (120), baked light (142) and heights (95). The app's models add about 14 MB.
 - Cloudflare (docs read 2026-12-12): a static file may be 25 MiB and a version may have 20,000 files on the free plan, with free and
-  unlimited requests, so the data has to be cut into about 30 pieces. The service worker must leave it out of the offline copy.
+  unlimited requests.
 - This page alone has no floors, labels, routes, night, seasons, weather or moving things. Windows show made-up rooms.
 
 ## Ultra in the app
@@ -120,8 +118,11 @@ pick Settings, Graphics, Ultra. It is offered only where the GPU can draw it and
 - Seasons: `city.dress()` takes the app's own snow, ice, grass, litter and leaf values. It also takes which buildings show and
   their tint, the share of trees, the Models and Layers switches and the map modes. Shadow maps are drawn again when the sun moves.
 - The scene's alpha carries 2 for ground and 4 for a campus building until `MERGE` (`post.js`), which paints the map modes.
-- `data/ultra` is a link to `web/data`, ignored by git and left out of the build (`viewer/vite.config.ts`), so the public site does not
-  offer Ultra. `dev-up.sh` links it into worktrees.
+- `data/ultra` (71 files, 663 MB) is in git and goes out with the build, so every copy of the app offers Ultra. `node web/build/pack.mjs` makes it from
+  `web/data`: parts of 24 MiB at most, zipped where that helps, photos without their sharpest level. Run it after `make web-data`, and commit
+  it rarely: git keeps every version. `unzip.js` unpacks the zipped parts in workers. The offline copy leaves it out (`offline/files.ts`).
+- The photos are unlicensed. They are in the repository and on the site by the owner's decision (2026-12-13): private repository, not
+  commercial, a small group of students.
 - Both worlds stay loaded, and the city's GPU memory is freed only by a reload.
 - `web/state_cmp.mjs` takes 43 states (night, winter, fall, weather, open building, walk, 2D, map modes, switches, campuses) in High and Ultra.
   Looked at side by side on 2026-12-12. From the air by day, mean brightness was within 6%. A low evening view was 18% brighter, a snowy night 26%
@@ -158,6 +159,9 @@ GPU), which is mostly the app's own moving scenery. Files not in the disk cache 
 wait was on `trees.bin`, cause not found. Averaged pictures of ten views (`air` to `fall`, six starts each) differ from the
 old build by less than two runs of the old build differ from each other.
 
+These runs read the unpacked files. With the packed ones of `data/ultra` the switch takes 6.2 to 6.4 s and 17 s of processor time, and the download
+is 663 MB; memory is the same. Over a network the download decides: about a minute at 100 Mbit/s.
+
 - Files are read in pieces and sent to the GPU as they arrive (`load.js`); nothing big stays in script memory. Photo levels that
   `lite` does not show are skipped with HTTP Range, or read past where the server has no Range.
 - The land masks are BC7 now (`flat_sharp.bc7`, `flat_mid.bc7`, `masks()` in `w2_photo.py`). `wall_outer.rgba` is no longer read.
@@ -171,13 +175,11 @@ old build by less than two runs of the old build differ from each other.
 ## Open (2026-12-12)
 
 1. Stutter, worst at street level. Cause not proven. Suspect: redrawing the near shadow map every 40 m.
-2. Weight: 3.3 GB of GPU memory, of which the tree pictures take 0.4 and the shadow maps 0.3, and 1.2 GB to read.
+2. Weight: 3.3 GB of GPU memory, of which the tree pictures take 0.4 and the shadow maps 0.3, and 663 MB to download.
 3. Trees do not sway, water ripples stand still, and crabapples do not blossom.
-4. Before publishing: cut the data into pieces for Cloudflare and check the rights to the photos. The loader asks for byte ranges of the
-   unpacked photo files, so a host must not serve those with a `Content-Encoding`.
 
-The data is not in git: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.1 GB) exist only in the main checkout's `city/`, with the
-`data/ultra` link beside it. Without it everything has to be made again, and `make data` is untested from nothing.
+What the app needs is in git (`data/ultra`). What that was made from is not: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.2 GB) exist only
+in the `city/` folder they were made in. Without them a change to the city means making everything again, and `make data` is untested from nothing.
 
 ## Known limits
 

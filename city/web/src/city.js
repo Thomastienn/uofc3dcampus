@@ -26,10 +26,13 @@ const halton = (i, b) => {
 };
 
 /** base: where the files are. progress(share, file): called while loading. models: metres round the campus middle in which the app's own buildings replace the measured ones, 0 for none. lite: ground
- *  photos at half sharpness, a quarter of the size. draco: the app's decoder files. Files load one at a time to keep RAM low, with the small models beside them. */
-export async function makeCity(renderer, { base = "data/", progress = () => {}, ...o } = {}) {
-  load.from.base = base;
-  const total = load.total(o.lite), told = setInterval(() => progress(Math.min(1, load.stats.bytes / total), load.stats.label), 200);
+ *  photos at half sharpness, a quarter of the size; the packed files hold no others. draco: the app's decoder files. packed: base is data/ultra as build/pack.mjs makes it, on the app's site.
+ *  Files load one at a time to keep RAM low, with the small models beside them. */
+export async function makeCity(renderer, { base = "data/", packed = false, progress = () => {}, ...o } = {}) {
+  Object.assign(load.from, { base, app: packed ? "/" : "data/app/" });
+  const pack = packed ? await load.json("parts.json") : null, total = pack?.bytes ?? load.total(o.lite);
+  load.from.files = pack?.files;
+  const told = setInterval(() => progress(Math.min(1, load.stats.bytes / total), load.stats.label), 200);
   try {
     return await build(renderer, o);
   } finally {

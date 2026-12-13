@@ -36,7 +36,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
     const { lacks, makeCity } = await import("../../../city/web/src/city.js");
     const no = lacks(renderer);
     if (no) throw new Error(no);
-    city = await makeCity(renderer, { base: "/ultra/", models: Infinity, lite: true, draco: { js: dracoJs, wasm: dracoWasm }, progress });
+    city = await makeCity(renderer, { base: "/ultra/", packed: true, models: Infinity, draco: { js: dracoJs, wasm: dracoWasm }, progress });
     toApp.copy(toCity.fromArray(city.fromApp)).invert();
   }
 
@@ -72,7 +72,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
   }
 
   return {
-    /** The site has the city's files (the public one does not: unlicensed photos) and the GPU can draw it. */
+    /** The site has the city's files and the GPU can draw it. */
     offered: async () => {
       const r = await fetch("/ultra/light.json").catch(() => null); // a missing file may answer with the app's page
       return !!r?.ok && !!r.headers.get("content-type")?.includes("json") && !(await import("../../../city/web/src/city.js")).lacks(renderer);
