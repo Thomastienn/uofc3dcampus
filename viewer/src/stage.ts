@@ -231,7 +231,7 @@ export function stage(app: HTMLElement) {
     scene.background = skyFor(g);
     switches++;
     bar?.stop();
-    const b = (bar = fakeProgress((switching) => shown && ui.set({ switching }), g.ultra ? 250 : 100)); // each step draws the whole interface again, which Ultra's load waits for
+    const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
     Promise.allSettled([g.ultra && loadCity(b.set), ...levelChanged.map((f) => f(g.detail, g.ultra && !city.ready() ? () => {} : b.set))]).then(() => {
       b.stop();
       if (--switches) return;
@@ -355,7 +355,7 @@ export function stage(app: HTMLElement) {
         lastFrame = now;
         // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
         // and the extra scene pass for ambient occlusion while walking a storey.
-        const { explore, switching } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
+        const { explore } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
         // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, from outside, and Scenery off is the map alone
         const real = g.ultra && g.scenery && !indoor && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
@@ -363,9 +363,7 @@ export function stage(app: HTMLElement) {
         if (!indoor && shadows.frame(now, g.lighting, !g.ultra)) redraw();
         if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        // behind the dialog that loads Ultra the scene moves at 10 fps: the load needs the time more
-        const heavy = g.ultra && !city.ready() && switching !== null;
-        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= (heavy ? 100 : AMBIENT_MS)), dt = now - lastMotion;
+        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);

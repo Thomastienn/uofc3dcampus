@@ -97,20 +97,12 @@ export function prototype(i, cards, k, sprig = false) {
   g.setAttribute("at", new THREE.Float32BufferAttribute(L, 2));
   g.setIndex(I);
   g.boundingSphere = new THREE.Sphere(); // unused, the trees do their own culling
-  release(g);
   return g;
 }
 
-/** Lets go of a geometry's arrays once the GPU has them. */
-export function release(g) {
-  for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(function () {
-    this.array = null;
-  });
-}
-
 /** Draws every prototype from 16 x 6 directions; bake(fallen) draws them again with that share of the broadleaf leaves gone. Both pictures are zero outside the tree, so their mips stay weighted by cover. */
-export async function bakeAtlas(renderer, protos, sunAz) {
-  const rt = new THREE.WebGLRenderTarget(COLS * FRAME, ROWS.length * FRAME * PROTOS, { count: 2, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+export function bakeAtlas(renderer, protos, sunAz) {
+  const rt = new THREE.WebGLRenderTarget(COLS * FRAME, ROWS.length * FRAME * PROTOS, { count: 2, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
   const scene = new THREE.Scene(), gone = { value: 0 };
   protos.forEach((g, p) => {
     const m = new THREE.RawShaderMaterial({
@@ -135,20 +127,12 @@ export async function bakeAtlas(renderer, protos, sunAz) {
     const old = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
     renderer.getClearColor(clear);
     renderer.setRenderTarget(rt);
-    const gl = renderer.getContext(), depth = gl.createRenderbuffer(); // 150 MB, only while it draws
-    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, rt.width, rt.height);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
     renderer.setClearColor(0, 0);
     renderer.clear();
     renderer.render(scene, cam);
-    renderer.setRenderTarget(rt); // still bound, unless its mips were made through another
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
-    gl.deleteRenderbuffer(depth);
     renderer.setRenderTarget(old);
     renderer.setClearColor(clear, alpha);
   }
-  await renderer.compileAsync(scene, cam);
   bake(0);
   return { rt, bake };
 }

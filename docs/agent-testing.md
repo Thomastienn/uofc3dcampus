@@ -5,8 +5,10 @@ How an agent checks the app in a browser. Interactive checks: use Claude in Chro
 ## Steps
 
 1. `viewer/scripts/dev-up.sh` prints `URL=...` and `SESSION=...`. It reuses this worktree's vite, links `node_modules` and the baked `data/` from the main checkout, and skips the bake. Changed `models/` or a data source? Run `npm run models` or `npm run bake` in `viewer/` first; in a linked worktree that writes the main checkout's `data/`.
-2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]` (needs the `agent-browser` CLI on `PATH`). Each shot waits for the ready flag and saves a 1000 px JPEG; two or more also write `out-montage.jpg`. Read the montage once instead of each image.
-3. Interactive checks (Claude in Chrome): open `$URL/?dev&quality=verylow&...` in a new tab, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). Headless only, with `agent-browser`: `agent-browser --session $SESSION open "$URL/..."`, then `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`. Headless runs on software GL: the full campus takes ~35-65 s to get ready.
+2. Screenshots: `viewer/scripts/shot.sh '<url-suffix>' out.jpg ['<suffix>' out2.jpg ...]` (needs the `agent-browser` CLI on `PATH`). It draws on the real GPU without a window, prints which GPU, and prints one path: the picture, or with several the montage. Read that one. Put suffixes that differ only in `#cam` next to each other: they share one page load, so each extra view takes under a second. Other pictures: `viewer/scripts/montage.sh <in>... <out>` (plain `magick montage` finds no font here).
+   - `shot.sh --cases <out-dir> [<name>...]` takes the views of `viewer/scripts/visual-cases.txt`, one per visual bug the user reported. Compare the montage with the notes there.
+   - `ANGLE=gl-egl shot.sh ...` draws on the Intel GPU, which desktop browsers use by default; the default is the NVIDIA one. Check Ultra and shader changes on both.
+3. Interactive checks (Claude in Chrome): open `$URL/?dev&quality=verylow&...` in a new tab, then poll `document.documentElement.dataset.ready` until it is set (allow up to 150 s). With `agent-browser` instead: first `export AGENT_BROWSER_ARGS=--ignore-gpu-blocklist,--use-angle=vulkan` (real GPU; keep it set for every call, a call without it restarts the browser on a blank page), then `agent-browser --session $SESSION open "$URL/..."` and `agent-browser --session $SESSION wait --fn "document.documentElement.dataset.ready" --timeout 150000`.
 4. Done: `viewer/scripts/dev-down.sh`. It kills its own vite by pid and closes its `agent-browser` session. Close any tabs you opened with other tools yourself. `pkill -f vite` or `pkill -f agent-browser` kills your own shell (exit 144) and other agents' servers and sessions.
 
 ## Quality level
@@ -19,7 +21,7 @@ Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=l
 
 ## Ready flag
 
-`<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read the page's console errors). Set in every mode.
+`<html data-ready>` is set once the campus has loaded, the URL links below are applied and a frame has rendered: `"1"` loaded, `"error"` failed (read the page's console errors). A new `#cam` hash clears it until that view is drawn. Set in every mode.
 
 ## URL links (every mode)
 
@@ -58,7 +60,8 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 
 ## Gotchas
 
-- `stats().gpu` containing `SwiftShader` means software rendering: frame times there say nothing about real devices. For perf, use a real GPU browser (e.g. Claude in Chrome), or launch `agent-browser` with `HEADED=1 shot.sh ...` or `--headed --args "--ignore-gpu-blocklist,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding"`. The first `open` after a launch with `--args` can stay on `about:blank`: open again.
-- Changing only the `#cam` hash does not reload the page, so the ready flag is already set: `await cf.idle()` before the screenshot.
+- A GPU name containing `SwiftShader` (`stats().gpu`, or the `gpu:` line of `shot.sh`) means software rendering: high quality may never get ready, and frame times say nothing about real devices.
+- The first `open` after a browser launch with `--args` can stay on `about:blank`: open again.
+- `shot.sh '?explore=TI'` photographed the outdoor start, not the hall: for indoor Explore views, check what the picture shows.
 - Accessibility snapshots (`agent-browser snapshot -i`, Claude in Chrome `read_page`) list every map tag first. Scope them to the UI: `snapshot -i -s ".overlay"`, or read the `.overlay` element.
 - `agent-browser` `os error 11` (`Resource temporarily unavailable`) means a busy headless page: retry the call once.

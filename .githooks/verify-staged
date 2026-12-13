@@ -1,18 +1,24 @@
 #!/bin/sh
 # Checks for what is staged against HEAD. Not a hook itself: pre-merge-commit and pre-commit call it for merges into main.
-# Enable once per clone: git config core.hooksPath .githooks
+# Enable once per clone: git config core.hooksPath .githooks && git config branch.main.mergeOptions --no-ff
+# (git runs no hook on a fast-forward, so merges into main always make a merge commit; an explicit --ff-only still skips the checks)
 # Checks the working tree, not the staged snapshot: unstaged edits are tested too.
 set -e
 ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
 cd "$ROOT"
 STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 
-if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^viewer/'; then
+if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -qE '^(viewer|city/web/src)/'; then  # the app imports city/web/src
   # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps
   [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
   # viewer tests read gitignored baked data, also absent in a fresh worktree
   [ -d data/bin ] && [ -d data/graph ] && [ -f data/models.json ] || { echo "pre-commit: data/bin, data/graph or data/models.json missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
   (cd viewer && npm run --silent verify)
+fi
+
+if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^city/web/'; then
+  [ -d city/web/node_modules ] || { echo "verify-staged: city/web/node_modules missing, run 'npm ci' in city/web/ first" >&2; exit 1; }
+  node --test city/web/*.test.mjs
 fi
 
 # Full pytest suite takes ~20-23 s, over budget, so run only tests/test_<name>.py and tests that import a staged module.

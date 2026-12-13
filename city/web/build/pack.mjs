@@ -7,8 +7,8 @@ import { gzipSync } from "node:zlib";
 const FROM = new URL("../data/", import.meta.url), TO = new URL("../../../data/ultra/", import.meta.url);
 const PART = 24 << 20, LITE = ["core", "sharp", "mid", "far"], MATS = ["concrete", "brick", "gravel", "stucco"];
 const FILES = [
-  ...[...LITE, "flat_sharp", "flat_mid", ...MATS.flatMap((m) => [`${m}_diff`, `${m}_nor`])].map((n) => `${n}.bc7`),
-  ...["sky_inner", "gi_inner", "sky_outer", "gi_outer", "wall_inner"].map((n) => `${n}.rgba`),
+  ...[...LITE, ...MATS.flatMap((m) => [`${m}_diff`, `${m}_nor`])].map((n) => `${n}.bc7`),
+  ...["sky_inner", "gi_inner", "sky_outer", "gi_outer", "wall_inner", "wall_outer", "flat_sharp", "flat_mid"].map((n) => `${n}.rgba`),
   "height_inner.rg16f", "height_outer.rg16f", "terr_inner.rg16f", "sky.r11", "lut.rgba16f", "mesh.bin", "trees.bin", "cars.bin",
 ];
 

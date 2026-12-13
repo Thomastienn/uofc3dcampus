@@ -92,8 +92,7 @@ void main() {
   vec2 v = vT - .5; c *= 1. - dot(v, v) * .05; o = vec4(c + (ign(gl_FragCoord.xy + uFrame) - .5) / 255., 1);
 }`;
 
-/** The look's table, mats.final's tLut, is for the caller to set. */
-export function makePost(renderer, U) {
+export function makePost(renderer, U, lut) {
   const tri = new THREE.BufferGeometry();
   tri.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const cam = new THREE.OrthographicCamera(), scene = new THREE.Scene(), mesh = new THREE.Mesh(tri);
@@ -108,7 +107,7 @@ export function makePost(renderer, U) {
     taa: mat(TAA, { tNew: T(), tOld: T(), tDepth: T(), uBack: { value: new THREE.Matrix4() }, uStill: { value: 0 }, uJit: V2() }),
     down: mat(DOWN, { tNew: T() }),
     up: mat(UP, { tNew: T(), tOld: T() }),
-    final: mat(FINAL, { tNew: T(), tGlow: T(), tWide: T(), tColor: T(), tDepth: T(), uP: { value: new THREE.Vector4() }, uCam: U.uCam, uInv: U.uInv, uEye: { value: 0 }, tLut: T(), uSharp: { value: 0.16 } }),
+    final: mat(FINAL, { tNew: T(), tGlow: T(), tWide: T(), tColor: T(), tDepth: T(), uP: { value: new THREE.Vector4() }, uCam: U.uCam, uInv: U.uInv, uEye: { value: 0 }, tLut: { value: lut }, uSharp: { value: 0.16 } }),
   };
   Object.assign(m.final, { depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true });
   const pass = (mt, to, w, h) => {

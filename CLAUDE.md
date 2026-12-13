@@ -24,9 +24,14 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 ## Workflow
 
-- Work in a separate git worktree. When done: merge to `main`, remove the worktree, and stop any orphaned processes or subagents you started.
+- Work in a separate git worktree. Done means the checks pass: then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold.
 - Only when the task is a GitHub issue: before starting, check it has no `in progress` label (if it does, someone has it; stop and ask). Claim it with `gh issue edit <n> --add-label "in progress" --add-assignee @me` and comment the branch name. Cleanup includes the issue: after merging to `main`, close it with `gh issue close <n> --comment "Merged in <sha>"` and remove the label (`Fixes #<n>` alone only closes it after a push). If only part is done, leave it open, remove the label and comment what is left. If you drop the issue for good, remove the label. Tasks with no issue: skip this.
-- Use subagents or workflows to keep each agent's context under ~200k tokens. Closely related work can stay in the orchestrator; fan out independent tasks. Decide each agent to fit the task difficulty to reduce cost but still keep up with the quality (quality first). Use it if you cannot finish the task in one go or there's too many independent tasks to keep in a single session.
+- Before the first edit, list the subtasks. Two or more independent ones: give each its own subagent or workflow step, with the model that fits its difficulty (quality first). Closely related work stays in the orchestrator. Each brief has:
+  - the files to start from, and one check that says it is finished;
+  - a size that fits well under 200k tokens; an agent that nears it commits, reports what is left and stops;
+  - "Run plain git from your own worktree root, one command per call" (no `git -C`, no `cd ..`: isolated agents are refused those);
+  - "Read one montage, not single pictures" (`viewer/scripts/montage.sh <in>... <out>`).
+- A visual bug I report: add its view to `viewer/scripts/visual-cases.txt` before fixing it. Before merging a change to how the map looks, run `viewer/scripts/shot.sh --cases <dir>` and read the montage. Speedups of drawing code: one commit per optimization, so one can be reverted alone.
 - Keep RAM usage under 90% so the machine stays responsive.
 - If you must stop midway, save progress first so the work can resume.
 - Send long command output to a scratch file and search it, instead of printing it into the conversation.

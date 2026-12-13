@@ -101,47 +101,7 @@ void main() {
 const PIC_DEPTH = /* glsl */ `precision highp float; precision highp int; precision highp sampler2D; flat in vec4 vR; flat in vec3 vScale; flat in vec3 vBase; uniform mat4 viewMatrix, projectionMatrix; out vec4 o;` + PIC_HIT + /* glsl */ `
 void main() { vec3 p; vec4 A, B; if (!hit(vec2(.5), p, A, B) || A.a < .4) discard; vec4 c = projectionMatrix * viewMatrix * vec4(vBase + spinW(p * vScale), 1); gl_FragDepth = c.z / c.w; o = vec4(1); }`;
 
-const PIC_V = PIC_VERT.replace("flat out vec3 vTo;", "flat out vec3 vTo; flat out vec3 vBase;").replace("fetchTree(); vec3 c", "fetchTree(); vBase = base; vec3 c");
-/** Vertex shader, fragment shader and defines of all that makeTrees draws. */
-export const PROGRAMS = [[LEAF_VERT, LEAF_FRAG, { SPRIG: 1 }], [LEAF_VERT, LEAF_FRAG], [LEAF_VERT, LEAF_DEPTH], [PIC_V, PIC_FRAG], [PIC_V, PIC_DEPTH]];
-
-const SIDE = 200; // metres
-/** Trees by square of land, so that most are left out or taken by the square. pos: x, y, z, radius. lo, hi: the box round their middles; r: the largest radius. */
-export function grid(pos) {
-  const by = new Map();
-  for (let i = 0; i < pos.length / 4; i++) {
-    const k = Math.floor(pos[i * 4] / SIDE) * 1e4 + Math.floor(pos[i * 4 + 1] / SIDE);
-    if (!by.has(k)) by.set(k, { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9], r: 0, trees: [] });
-    const b = by.get(k);
-    b.trees.push(i);
-    for (let a = 0; a < 3; a++) (b.lo[a] = Math.min(b.lo[a], pos[i * 4 + a])), (b.hi[a] = Math.max(b.hi[a], pos[i * 4 + a]));
-    b.r = Math.max(b.r, pos[i * 4 + 3]);
-  }
-  return [...by.values()].map((b) => ({ ...b, trees: new Uint32Array(b.trees) }));
-}
-/** What the six planes of a view let through of a square: 0 no tree, 1 each has to be tested, 2 all. */
-export function sees(planes, { lo, hi, r }) {
-  let all = 2;
-  for (const { normal: { x, y, z }, constant } of planes) {
-    const most = x * (x > 0 ? hi : lo)[0] + y * (y > 0 ? hi : lo)[1] + z * (z > 0 ? hi : lo)[2] + constant;
-    if (most < -r - 0.01) return 0; // the centimetre: rounding
-    if (x * (x > 0 ? lo : hi)[0] + y * (y > 0 ? lo : hi)[1] + z * (z > 0 ? lo : hi)[2] + constant < 0.01) all = 1;
-  }
-  return all;
-}
-
-/** The tree shapes and their pictures. Early: the GPU memory the bake lets go of then holds part of the large files. */
-export async function makeShapes(renderer, sunDir) {
-  const leafC = [], leaf0 = [], leaf1 = [];
-  for (let p = 0; p < PROTOS; p++) {
-    leafC.push(prototype(p, p < 2 ? 22000 : 34000, p < 2 ? 0.85 : 0.44, true));
-    leaf0.push(prototype(p, 6400, 0.72));
-    leaf1.push(prototype(p, 1800, 1.35));
-  }
-  return { leafC, leaf0, leaf1, atlas: await bakeAtlas(renderer, leaf0, Math.atan2(sunDir.y, sunDir.x)) };
-}
-
-export function makeTrees({ leafC, leaf0, leaf1, atlas }, raw, U, sunDir) {
+export function makeTrees(renderer, raw, U, sunDir) {
   const n = raw.length / 7, r = rng(7);
   const W = 1024, H = Math.ceil(n / 512), data = new Float32Array(W * H * 4);
   const pos = new Float32Array(n * 4);
@@ -157,11 +117,16 @@ export function makeTrees({ leafC, leaf0, leaf1, atlas }, raw, U, sunDir) {
   }
   const tTree = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.FloatType);
   tTree.needsUpdate = true;
-  tTree.onUpdate = () => (tTree.image.data = null); // the GPU has it now
-  const cells = grid(pos);
 
   const sunAz = Math.atan2(sunDir.y, sunDir.x);
+  const leafC = [], leaf0 = [], leaf1 = [];
+  for (let p = 0; p < PROTOS; p++) {
+    leafC.push(prototype(p, p < 2 ? 22000 : 34000, p < 2 ? 0.85 : 0.44, true));
+    leaf0.push(prototype(p, 6400, 0.72));
+    leaf1.push(prototype(p, 1800, 1.35));
+  }
   let fallen = 0, share = 1;
+  const atlas = bakeAtlas(renderer, leaf0, sunAz);
   const uni = { ...U, tTree: { value: tTree }, tPicA: { value: atlas.rt.textures[0] }, tPicB: { value: atlas.rt.textures[1] }, uAz: { value: sunAz }, uOrtho: { value: new THREE.Vector4(0, 0, 0, 0) } };
   const mat = (vs, fs, fade, extra = {}) =>
     new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide, uniforms: { ...uni, uFade: { value: new THREE.Vector4(...fade) }, ...extra } });
@@ -199,9 +164,10 @@ export function makeTrees({ leafC, leaf0, leaf1, atlas }, raw, U, sunDir) {
     g.boundingSphere = new THREE.Sphere();
     return g;
   };
-  const pics = add(quad(), mat(PIC_V, PIC_FRAG, [D1 * (1 - BAND), D1, 1e7, 2e7]), n, scene);
+  const pv = PIC_VERT.replace("flat out vec3 vTo;", "flat out vec3 vTo; flat out vec3 vBase;").replace("fetchTree(); vec3 c", "fetchTree(); vBase = base; vec3 c");
+  const pics = add(quad(), mat(pv, PIC_FRAG, [D1 * (1 - BAND), D1, 1e7, 2e7]), n, scene);
   const toSun = new THREE.Vector4(sunDir.x, sunDir.y, sunDir.z, 1);
-  const sh = add(quad(), mat(PIC_V, PIC_DEPTH, [0, 0, 0, 0], { uOrtho: { value: toSun }, uPx: { value: 2 } }), n, shadow);
+  const sh = add(quad(), mat(pv, PIC_DEPTH, [0, 0, 0, 0], { uOrtho: { value: toSun }, uPx: { value: 2 } }), n, shadow);
   /** Tree i is drawn when only `share` of them are. */
   const kept = (i) => share >= 1 || ((i * 2654435761) >>> 0) / 4294967296 < share;
   function castAll() {
@@ -224,29 +190,19 @@ export function makeTrees({ leafC, leaf0, leaf1, atlas }, raw, U, sunDir) {
     fr.setFromProjectionMatrix(M, THREE.WebGLCoordinateSystem, cam.reversedDepth);
     for (const s of all) s.n = 0;
     const c = cam.position, pl = fr.planes;
-    for (const b of cells) {
-      const seen = sees(pl, b);
-      if (seen === 0) continue;
-      const m = 12, far = Math.hypot(Math.max(b.lo[0] - c.x, 0, c.x - b.hi[0]), Math.max(b.lo[1] - c.y, 0, c.y - b.hi[1]), Math.max(b.lo[2] - c.z, 0, c.z - b.hi[2])) > D1 + m;
-      if (seen === 2 && far && share >= 1) { // pictures, all of them
-        pics.a.array.set(b.trees, pics.n);
-        pics.n += b.trees.length;
-        continue;
+    for (let i = 0; i < n; i++) {
+      const x = pos[i * 4], y = pos[i * 4 + 1], z = pos[i * 4 + 2], q = -pos[i * 4 + 3];
+      let ok = true;
+      for (let k = 0; k < 6 && ok; k++) {
+        const p = pl[k];
+        ok = p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant > q;
       }
-      for (const i of b.trees) {
-        const x = pos[i * 4], y = pos[i * 4 + 1], z = pos[i * 4 + 2], q = -pos[i * 4 + 3];
-        let ok = true;
-        for (let k = 0; k < 6 && ok && seen === 1; k++) {
-          const p = pl[k];
-          ok = p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant > q;
-        }
-        if (!ok || !kept(i)) continue;
-        const d = Math.hypot(x - c.x, y - c.y, z - c.z);
-        if (d < DC + m) put(close[proto[i]], i);
-        if (d > DC * (1 - BAND) - m && d < D0 + m) put(near[proto[i]], i);
-        if (d > D0 * (1 - BAND) - m && d < D1 + m) put(mid[proto[i]], i);
-        if (d > D1 * (1 - BAND) - m) put(pics, i);
-      }
+      if (!ok || !kept(i)) continue;
+      const d = Math.hypot(x - c.x, y - c.y, z - c.z), m = 12;
+      if (d < DC + m) put(close[proto[i]], i);
+      if (d > DC * (1 - BAND) - m && d < D0 + m) put(near[proto[i]], i);
+      if (d > D0 * (1 - BAND) - m && d < D1 + m) put(mid[proto[i]], i);
+      if (d > D1 * (1 - BAND) - m) put(pics, i);
     }
     all.forEach(upload);
   }
