@@ -92,10 +92,12 @@ export function grass(st: Stage) {
         // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
         c *= lifeBase.g / 0.69;
       }
+      float leafy = 1.0; // grass, not the bare ground, roads and roofs that the aerial shows too
       if (satK > 0.0) {
         cfSatRaw = cfSatSample(p, satUv);
         vec3 satC = cfSatSeason(cfSatRaw, lifeGreen);
-        satC = mix(vec3(dot(satC, vec3(0.2126, 0.7152, 0.0722))), satC, 1.0 - 0.12 * near) * mix(vec3(1.0), vec3(1.08, 1.0, 0.74), near); // up close grass is olive, without the air's blue
+        leafy = mix(1.0, smoothstep(0.0, 0.03, cfSatRaw.g - max(cfSatRaw.r, cfSatRaw.b)), satK);
+        satC = mix(vec3(dot(satC, vec3(0.2126, 0.7152, 0.0722))), satC, 1.0 - 0.12 * near * leafy) * mix(vec3(1.0), vec3(1.08, 1.0, 0.74), near * leafy); // up close grass is olive, without the air's blue
         c = mix(c, satC, satK);
       }
       if (!snowFull && near > 0.0) {
@@ -103,7 +105,7 @@ export function grass(st: Stage) {
         if (lifeFlowers > 0.0) {
           // dandelions (Calgary sprays few parks): yellow heads (#f2c81e), thick in some stretches, none in others
           float thick = smoothstep(0.45, 0.7, lifeTex(lifeNoise, mat2(0.6, -0.8, 0.8, 0.6) * p / 31.0).g);
-          c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * near * lifeHeads(p, 0.6 * thick, lifePx));
+          c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * near * lifeHeads(p, 0.6 * thick * leafy, lifePx));
         }
       }
       diffuseColor.rgb = mix(diffuseColor.rgb, c, lifeGrass);
