@@ -107,11 +107,13 @@ interface Deps {
   /** cameraModes go(): a link cancels a flight under way. */
   go: (e: CameraEvent) => void;
   redraw: () => void;
+  /** dev/api.ts settled(): the view is drawn and nothing loads. */
+  settled: () => Promise<void>;
   dev: boolean;
 }
 
 /** Sets ?shot and the #cam listeners now; apply() opens the rest once the buildings are in. */
-export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
+export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps) {
   const q = new URLSearchParams(location.search);
   if (q.has("shot")) document.documentElement.classList.add("shot");
 
@@ -125,7 +127,13 @@ export function viewLink({ camera, controls, y, go, redraw, dev }: Deps) {
     redraw();
     return true;
   }
-  addEventListener("hashchange", setCam);
+  // the ready flag (main.ts) drops until the new view is drawn: test runs go from view to view without a reload
+  addEventListener("hashchange", () => {
+    const { dataset } = document.documentElement;
+    if (!setCam() || dataset.ready !== "1") return;
+    delete dataset.ready;
+    void settled().then(() => (dataset.ready = "1"));
+  });
   // ?dev: the view is kept in the hash, to copy it
   let t: ReturnType<typeof setTimeout> | undefined;
   if (dev) controls.addEventListener("end", () => {

@@ -95,7 +95,7 @@ const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: 
 const { look } = cam;
 const { saveCampus, goToCampus, frameSites } = campusFraming(st.y, look);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
-const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, dev });
+const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, settled: () => settled(st, cam), dev });
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo({ bus, animal, plow }, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
