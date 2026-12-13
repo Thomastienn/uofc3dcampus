@@ -3,18 +3,21 @@
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
+import { campusAt, MAIN, type Campuses } from "./campus/sites";
 import { tagDeclutter } from "./map/places/declutter";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { NO_AO, post } from "./post";
 import { patch } from "./life/hooks";
 import { lightGround, litGround } from "./look";
-import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, PRESETS, presetOf, QUALITY_KEY, readAuto, readGraphics, readPhone, readQuality, startLevel, type Graphics, type Level, type Quality } from "./quality";
+import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, graphicsOf, PRESETS, presetOf, QUALITY_KEY, readAuto, readPhone, readQuality, startLevel, type Graphics, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
 import type { ModelKind } from "./ui/models";
 import { ui } from "./ui/store";
 import { flatten } from "./camera/flat";
+import { photoCity, type World } from "./ultra/city";
+import { gpuName } from "./ultra/gpu";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
@@ -25,14 +28,16 @@ export function stage(app: HTMLElement) {
   let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
-  let at = startLevel(quality, phone, learned) ?? "high";
-  let g: Graphics = quality === "custom" ? readGraphics(localStorage.getItem(GRAPHICS_KEY)) : PRESETS[at];
+  const first = startLevel(quality, phone, learned);
+  let at = first ?? "high";
+  let g: Graphics = graphicsOf(quality, first, localStorage.getItem(GRAPHICS_KEY));
   const dprOf = (g: Graphics) => Math.min(devicePixelRatio, g.resolution);
   ui.set({ quality, graphics: g });
   // reversed depth keeps early-Z (log depth writes gl_FragDepth); three uses it when EXT_clip_control exists and keeps log depth otherwise.
   // MSAA is kept below dpr 2, where the extra pixels already smooth edges; powerPreference hints dGPU on high, iGPU on low/verylow
   const powerPreference: WebGLPowerPreference = g.lighting ? "high-performance" : g.motion ? "default" : "low-power";
   const renderer = new THREE.WebGLRenderer({ antialias: g.smooth && dprOf(g) < 2, powerPreference, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
+  ui.set({ gpu: gpuName(renderer.getContext()) });
   renderer.setPixelRatio(dprOf(g));
   renderer.setSize(innerWidth, innerHeight);
   // the scene is static, so the sun's shadow map renders only when exteriors load or toggle or the shadow fit moves, not every frame
@@ -105,6 +110,7 @@ export function stage(app: HTMLElement) {
   const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.3, depthWrite: false }));
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
+  shadowCatcher.name = "shadow catcher";
   scene.add(shadowCatcher);
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
@@ -159,6 +165,10 @@ export function stage(app: HTMLElement) {
   /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
+  /** How a building's exterior shows now (campus/exterior.ts), for Ultra's copy of it. */
+  let exterior: World["exterior"] = () => undefined;
+  let campuses: Campuses = {};
+  const city = photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => g, exterior: (code) => exterior(code) });
   /** Rich lighting (high) lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky:
    *  sunlit ground about as bright as the flat colour, shade and shadows deeper. Without it the flat map look stays. */
   function look(high: boolean) {
@@ -221,8 +231,8 @@ export function stage(app: HTMLElement) {
     scene.background = skyFor(g);
     switches++;
     bar?.stop();
-    const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
-    Promise.allSettled(levelChanged.map((f) => f(g.detail, b.set))).then(() => {
+    const b = (bar = fakeProgress((switching) => shown && ui.set({ switching }), g.ultra ? 250 : 100)); // each step draws the whole interface again, which Ultra's load waits for
+    Promise.allSettled([g.ultra && loadCity(b.set), ...levelChanged.map((f) => f(g.detail, g.ultra && !city.ready() ? () => {} : b.set))]).then(() => {
       b.stop();
       if (--switches) return;
       sample = frameSampler(); // drop frames timed before the switch
@@ -235,6 +245,18 @@ export function stage(app: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
     frame.invalidate();
     redraw();
+  }
+  /** Ultra's city; when it cannot load here, the map stays as it is without it and says so for a while. */
+  const loadCity = (progress: (share: number) => void) => city.load(progress).catch((e) => {
+    console.error(e);
+    pick({ ...g, ultra: false });
+    ui.set({ error: `Ultra graphics did not load. ${e instanceof Error ? e.message : e}` });
+    setTimeout(() => ui.set({ error: "" }), 10_000);
+  });
+  /** One or more Graphics settings changed: the preset they match, else Custom, saved as setQuality. */
+  function pick(to: Graphics) {
+    save((quality = presetOf(to) ?? "custom"), to);
+    setGraphics(to, true);
   }
   /** Frame times are sampled only once the campus has loaded (measure()), while the camera moves, and not while a level switch
    *  or a floor plan loads, so load hitches do not step auto. Where auto settles is kept for next time. */
@@ -278,6 +300,7 @@ export function stage(app: HTMLElement) {
     ground,
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
     part,
+    setExterior: (f: World["exterior"]) => void (exterior = f),
     redraw,
     /** Free roaming bypasses MapControls. Include these camera moves in Auto's frame samples. */
     cameraMoved() { moved = true; redraw(); },
@@ -293,8 +316,10 @@ export function stage(app: HTMLElement) {
       ground3d = terrain(heights);
       if (!ground3d.flat) catchOnTerrain();
     },
-    /** Sun shadows and fog for a campus of radius span. */
-    fit(span: number) {
+    /** Sun shadows and fog for the main campus; where each campus is. */
+    fit(all: Campuses) {
+      campuses = all;
+      const span = all[MAIN].r;
       shadows.fit(span * 1.2);
       if (ground3d.flat) shadowCatcher.scale.setScalar(span * 2.4);
       Object.assign(fog, { near: span * 2, far: span * 6 });
@@ -305,23 +330,24 @@ export function stage(app: HTMLElement) {
       const l = startLevel(q, phone);
       save((quality = q));
       if (l) at = l;
-      setGraphics(l ? PRESETS[l] : readGraphics(localStorage.getItem(GRAPHICS_KEY)), true);
+      setGraphics(graphicsOf(q, l, localStorage.getItem(GRAPHICS_KEY)), true);
     },
-    /** One or more Graphics settings changed: the preset they match, else Custom, saved as setQuality. */
-    setGraphics(to: Graphics) {
-      save((quality = presetOf(to) ?? "custom"), to);
-      setGraphics(to, true);
-    },
+    setGraphics: pick,
     /** The Graphics settings in use. */
     graphics: () => g,
     /** The model detail in use (Graphics detail), and a call on each graphics change. */
     level: (): Level => g.detail,
     onLevel: (f: OnLevel) => void levelChanged.push(f),
-    /** Loading is done: start sampling frame times for auto quality. */
-    measure: () => void (measuring = true),
-    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame (?dev dev/perf.ts). */
+    /** Loading is done: start sampling frame times for auto quality, fetch Ultra's city if it starts on, and see if Ultra can be offered. */
+    measure: () => {
+      measuring = true;
+      if (g.ultra) setGraphics(g, true);
+      if (!phone) void city.offered().then((ultra) => ui.set({ ultra }));
+    },
+    /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
+     *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
-      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false;
+      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
       renderer.setAnimationLoop((now) => {
         probe?.begin();
         const ms = now - lastFrame;
@@ -329,18 +355,23 @@ export function stage(app: HTMLElement) {
         lastFrame = now;
         // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
         // and the extra scene pass for ambient occlusion while walking a storey.
-        const indoor = !!ui.get().explore?.indoor;
+        const { explore, switching } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
+        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, from outside, and Scenery off is the map alone
+        const real = g.ultra && g.scenery && !indoor && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
+        if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !g.lighting && !indoor;
         if (!indoor && shadows.frame(now, g.lighting)) redraw();
         if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        // behind the dialog that loads Ultra the scene moves at 10 fps: the load needs the time more
+        const heavy = g.ultra && !city.ready() && switching !== null;
+        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= (heavy ? 100 : AMBIENT_MS)), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), live || frame.refine(g.lighting && !indoor), probe?.end(false));
+        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(g.lighting && !indoor), probe?.end(false));
         if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
@@ -349,7 +380,8 @@ export function stage(app: HTMLElement) {
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
-        frame.render(g.lighting && !indoor);
+        if (real) city.draw();
+        else frame.render(g.lighting && !indoor);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame

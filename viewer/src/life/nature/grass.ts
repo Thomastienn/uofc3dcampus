@@ -10,7 +10,8 @@ import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { GROUND_GLSL } from "./kinds";
 
 /** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
-const grassU = { value: 0 }, greenU = { value: 1 };
+const grassU = { value: 0 };
+export const greenU = { value: 1 };
 /** Dandelions in flower 0..1; sanding gravel on the paving 0..1. */
 const flowersU = { value: 0 }, gritU = { value: 0 };
 /** How far the lawns dry out while the trees are bare: Calgary's go tan in fall and stay so till May; watered campus lawns hold some green. */

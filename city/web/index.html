@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<link rel="icon" href="data:," />
+<title>Campus city, real time</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #hud { position: fixed; left: 12px; top: 12px; padding: 8px 10px; border-radius: 6px; background: #0b0d10b0; color: #e8ebef; font: 12px/1.45 ui-monospace, monospace; white-space: pre; pointer-events: none; }
+</style>
+<div id="hud" role="status">loading</div>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+<script type="module" src="src/main.js"></script>
+</html>

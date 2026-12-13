@@ -29,6 +29,8 @@ import { BARE } from "../quality";
 import { SEASONS, TIMES, type Clock } from "../life/clock";
 import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
+import { dedicated } from "../ultra/gpu";
+import { UltraNotice } from "../ultra/UltraNotice";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -58,12 +60,13 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
   high: "Full detail, lighting and motion.",
+  ultra: "High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
   medium: "Lighter models and simpler lighting.",
   low: "Saves battery with fewer trees and cars and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
   custom: "Use Advanced graphics to adjust individual settings.",
 };
-const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["custom", "Custom"]];
+const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra"], ["custom", "Custom"]];
 const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
@@ -198,15 +201,18 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
 /** The Graphics preset, what it does, and the settings it sets: changing one makes it Custom. */
 function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
   const g = s.graphics, busy = s.switching !== null;
+  const [asking, setAsking] = useState(false);
   const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
-  const bare = (k: keyof Graphics) => !g.scenery && (k === "trees" || k === "cars");
+  /** Why k does nothing now, if so. */
+  const idle = (k: keyof Graphics) => (g.ultra && (k === "satellite" || k === "lighting") ? "Part of Ultra" : !g.scenery && (k === "trees" || k === "cars") ? "Needs Scenery on" : undefined);
   return (
     <>
       <VStack gap={1}>
         <Selector label="Graphics quality" startIcon={<Gauge size={18} />} width="100%" size={size}
-          options={PRESET_NAMES.map(([value, label]) => ({ value, label }))} value={s.quality}
-          onChange={(v) => actions.setQuality(v as Quality)} isDisabled={busy} disabledMessage="Switching graphics…" />
+          options={PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([value, label]) => ({ value, label }))} value={s.quality}
+          onChange={(v) => (v === "ultra" && !g.ultra && !dedicated(s.gpu) ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…" />
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
+        <UltraNotice isOpen={asking} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       </VStack>
       <Divider />
       <VStack gap={3}>
@@ -235,14 +241,14 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
         {CHOICES.map(([k, label, names]) => (
           <VStack key={k} gap={1}>
             <Text weight="medium">{label}</Text>
-            <SegmentedControl size={size} label={label} layout="fill" className="seg-fit" value={String(g[k])} isDisabled={busy || bare(k)} disabledMessage={bare(k) ? "Needs Scenery on" : "Switching graphics…"}
+            <SegmentedControl size={size} label={label} layout="fill" className="seg-fit" value={String(g[k])} isDisabled={busy || !!idle(k)} disabledMessage={idle(k) ?? "Switching graphics…"}
               onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
               {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
             </SegmentedControl>
           </VStack>
         ))}
         {SWITCHES.map(([k, label, say]) => (
-          <Switch key={k} label={label} description={say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy}
+          <Switch key={k} label={label} description={idle(k) ?? say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy || !!idle(k)}
             labelPosition="start" labelSpacing="spread" width="100%" />
         ))}
       </Details>

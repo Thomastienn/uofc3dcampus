@@ -388,8 +388,7 @@ async function main() {
   const box = campusBox(xs);
   gps.setCampus(box);
   track.setCampus(box);
-  frameSites(entries, (id) => layout.buildings[id].center, span);
-  st.fit(span);
+  st.fit(frameSites(entries, (id) => layout.buildings[id].center, span));
   redraw();
   const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found

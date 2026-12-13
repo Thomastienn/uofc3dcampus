@@ -45,3 +45,5 @@ viewer/.wrangler/
 
 # unlicensed reference copies (scripts/fetch_indoor_routes.py)
 data/ref
+# vite's cache
+viewer/.vite

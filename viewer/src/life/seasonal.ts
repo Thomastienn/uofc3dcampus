@@ -66,7 +66,7 @@ export function seasonal(st: Stage) {
     { part: "furniture" as const, url: "/models/_props/pumpkin.glb", size: 1, out: harvest,
       at: PUMPKINS.map(([x, z, yaw, dy]) => [x, st.y(x, z) + dy, z, yaw]) },
   ];
-  const onRoofs = carRoofs();
+  const onRoofs = carRoofs(st);
   const ims: [THREE.InstancedMesh, (d: Date) => boolean, number][] = [];
   const update = () => {
     for (const [im, out, n] of ims) im.count = out(lookDate()) ? n : 0;
@@ -93,7 +93,7 @@ export function seasonal(st: Stage) {
 
 /** Ducks on parked cars (map/dressing.ts parks them in one BatchedMesh, again on a level change): at the height the car's own
  *  model has under each. The returned call, each frame, hides a car's ducks while the car is not drawn. */
-function carRoofs() {
+function carRoofs(st: Stage) {
   const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), car = new THREE.Matrix4(), p = new THREE.Vector3();
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), none = new THREE.Matrix4().makeScale(0, 0, 0);
   let lot: THREE.BatchedMesh | undefined, cars: number[] = [], spots: THREE.Matrix4[] = [], shown = "-";
@@ -117,7 +117,7 @@ function carRoofs() {
     shown = "-";
   });
   return (im: THREE.InstancedMesh) => {
-    const on = cars.map((i) => !!lot?.parent?.visible && lot.getVisibleAt(i)), key = on.join();
+    const on = cars.map((i) => !!lot?.parent?.visible && !st.graphics().ultra && lot.getVisibleAt(i)), key = on.join(); // Ultra parks other cars
     if (key === shown) return;
     shown = key;
     for (let k = 0; k < im.instanceMatrix.count; k++) im.setMatrixAt(k, on[Math.floor(k / ROW.length)] ? spots[k] : none);

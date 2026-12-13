@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { bankMesh, mapBanks, type Banks } from "../../map/ground/snowbanks";
 import { NO_AO } from "../../post";
 import type { Stage } from "../../stage";
+import { SNOWBANKS } from "../../ultra/replaced";
 import { onClock, surface } from "../hooks";
 import { SNOW, snowU } from "./snow";
 
@@ -18,6 +19,7 @@ function build(st: Stage, b: Banks) {
   mesh.receiveShadow = true;
   mesh.layers.set(NO_AO); // low kerb snowbanks cast no shadow and need no half-res 5 m GTAO: skip 145k tris in AO depth pass
   mesh.matrixAutoUpdate = false;
+  mesh.name = SNOWBANKS;
   st.ground.add(mesh);
   /** Raise the banks to k (0..1) of their full height. */
   return (k: number) => {

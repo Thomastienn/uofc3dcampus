@@ -1,12 +1,12 @@
 import { Vector3 } from "three";
-import { around, CAMPUSES, MAIN, siteOf } from "../campus/sites";
+import { around, CAMPUSES, MAIN, siteOf, type Campuses } from "../campus/sites";
 import { ui } from "../ui/store";
 
 const CAMPUS_KEY = "campus";
 
 /** Frame each site on its buildings and remember which one the visitor opened. */
 export function campusFraming(y: (x: number, z: number) => number, look: (at: Vector3, size: number, ms: number) => void) {
-  const views: Record<string, { x: number; z: number; r: number }> = {};
+  const views: Campuses = {};
   const saveCampus = (c: string) => (localStorage.setItem(CAMPUS_KEY, c), ui.set({ campus: c }));
   function goToCampus(c: string, ms = 1200) {
     const v = views[c];
@@ -22,6 +22,7 @@ export function campusFraming(y: (x: number, z: number) => number, look: (at: Ve
     }
     const saved = localStorage.getItem(CAMPUS_KEY) ?? "";
     goToCampus(views[saved] ? saved : MAIN, 0);
+    return views;
   }
   return { saveCampus, goToCampus, frameSites };
 }

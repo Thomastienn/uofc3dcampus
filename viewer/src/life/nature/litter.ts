@@ -14,7 +14,7 @@ import { autumn, GROUND_GLSL, toLinear } from "./kinds";
 import { driftBoxU, driftMapU, leafBoxU, leafMapU, sweptBoxU, sweptMapU } from "./leaves";
 
 /** How much of the season's leaves lie 0..1. */
-const litterU = { value: 0 };
+export const litterU = { value: 0 };
 
 /** Scattered leaves, drawn per pixel. lifeLeaves(p, cover): at world p (m), leaves over a share cover of the ground, in five
  *  layers; rgb their colour, a how much of the pixel they cover. Past a few pixels a leaf each layer shows its average, so far

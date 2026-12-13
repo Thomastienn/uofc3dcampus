@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CampusIndex } from "../../../schema/floorplan";
-import { around, CAMPUSES, MAIN, siteOf, unnamedSite } from "./sites.ts";
+import { around, campusAt, CAMPUSES, MAIN, siteOf, unnamedSite } from "./sites.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 
@@ -34,4 +34,12 @@ test("the campuses list the main one first, each once", () => {
 test("around: the middle of the points and the farthest one's distance", () => {
   assert.deepEqual(around([[0, 0], [6, 8]]), { x: 3, z: 4, r: 5 });
   assert.deepEqual(around([[2, 3]]), { x: 2, z: 3, r: 0 });
+});
+
+test("campusAt: the campus whose edge is nearest", () => {
+  const all = { [MAIN]: { x: 0, z: 0, r: 800 }, far: { x: 0, z: 1400, r: 200 } };
+  assert.equal(campusAt(0, 0, all), MAIN);
+  assert.equal(campusAt(0, 900, all), MAIN); // nearer the far one's middle, but at the main one's edge
+  assert.equal(campusAt(0, 1100, all), "far");
+  assert.equal(campusAt(0, 9000, {}), MAIN);
 });
