@@ -1,4 +1,4 @@
-"""Find indoor spaces open over more than one storey (atriums, theatres) -> data/interiors/tall.json.
+"""Find indoor spaces open over more than one storey (atriums, theatres) -> data/interiors/tall/spaces.json.
 
 Usage: (cd viewer && node bake/models.ts && node bake/roofTris.ts) && python3 scripts/build_tall_spaces.py
 
@@ -110,7 +110,7 @@ def main() -> None:
         for fid, spaces in tall_spaces(slabs, roofs).items():
             out[fid] = [{"top": top, "rings": [[[round(u, 2), round(v, 2)] for u, v in r.coords[:-1]] for r in (q.exterior, *q.interiors)]}
                         for top, p in spaces for q in [orient(p.simplify(0.05))]]
-    path = DATA / "interiors" / "tall.json"
+    path = DATA / "interiors" / "tall" / "spaces.json"
     path.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in sorted(out.items())) + "\n}\n")
     print(f"{sum(map(len, out.values()))} tall spaces on {len(out)} floors -> {path.relative_to(ROOT)}, {path.stat().st_size / 1024:.0f} KB")
 
