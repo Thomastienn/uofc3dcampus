@@ -305,7 +305,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {!onBack && canExplore && !drone && campus === MAIN && <Button size={size} label="Explore here"
           icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
         {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
-        {exactSpot(place) && <IconButton size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={18} />} onClick={() => actions.imHere(place)} />}
+        {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>

@@ -120,7 +120,7 @@ components:
 
 Start on a tilted 3D map of campus. Search sits at the top, the selected place opens in a card or phone sheet, and the floor switcher sits on the right. Map mode, compass, 2D / 3D and location share a card at bottom right. Explore 3D swaps these controls for a first-person view with its own search and map.
 
-The Astryx neutral theme uses route orange for the Campus Finder pin, primary actions and the paths they start. With Scenery on, the overlay follows the scene's clock. Cards turn dark at night and gray fills take a hint of the season. With Scenery off the overlay stays light and neutral.
+The Astryx neutral theme uses route orange for primary actions and the paths they start. With Scenery on, the overlay follows the scene's clock. Cards turn dark at night and gray fills take a hint of the season. With Scenery off the overlay stays light and neutral.
 
 **Key Characteristics:**
 - Elevated cards over a full-bleed map.
@@ -204,7 +204,7 @@ Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb f
 - **Size:** "lg" on touch or narrow screens, "md" otherwise.
 
 ### Search Bar
-The desktop overview groups the Campus Finder mark, campus picker and Settings above the search field. Nearby, Food and Washrooms stay visible. On phones or with details open, only the field and Settings remain. Focus an empty field to see a two-column grid of shortcuts including Parking, Events, Courses and Book a room.
+The desktop overview groups the campus picker and Settings above the search field. Nearby, Food and Washrooms stay visible. On phones or with details open, only the field and Settings remain. Focus an empty field to see a two-column grid of shortcuts including Parking, Events, Courses and Book a room.
 
 Press `/` to focus search. Up and Down move through results, Enter opens the first match from the field, and Escape dismisses search. Keep the field responsive while results update. Results scroll within the card, up to 22rem or 30dvh on phones. Offer “Show all on map” for multiple places.
 
@@ -240,17 +240,15 @@ Start Directions with a pinned destination, then a Starting point field and “U
 
 ### Explore 3D
 
-The Footprints button sits above the main campus controls when browsing without a selection, route or drone. Start at eye level and keep the centre clear. Map and Teleport sit at top left, with view, reset and available lighting controls at top right. Map returns to the previous camera, selection and lighting.
+The Explore 3D pill sits above the main campus controls when browsing without a selection, route or drone. Start at eye level and keep the centre clear. Map and Teleport sit at top left, with reset, help and available lighting controls at top right. Map returns to the previous camera, selection and lighting.
 
-- **Movement** uses click or tap to move, drag to look and scroll to zoom. Offer a forward arrow and an Enter prompt for a building ahead. Desktop adds WASD, Shift to run and V to change view. Touch adds a left thumbstick. Third person adds a Jump button on touch and an outdoor art hunt.
+- **Movement** uses click or tap to move, drag to look and scroll to zoom. Offer a forward arrow and an Enter prompt for a building ahead. Desktop adds WASD and Shift to run, listed behind the question mark button. Touch adds a left thumbstick.
 - **Teleport** searches main campus buildings, rooms and places. Indoors, show the arrival, floor picker and Outside action. Use a single mapped floor at a time.
 - **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus.
 - **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Engineering atrium. Label each as an interpretation and offer Floor plan and Outside. Hide the minimap in these scenes because they have no mapped coordinates.
 
-### Loading Card
-Inline HTML and CSS in `viewer/index.html` paint before the overlay loads. A light wash leaves the campus faintly visible without blur. Centre the pin, Campus Finder and University of Calgary on a warm white card up to 376 px wide. Keep the student-project disclaimer visible at the bottom.
-
-`viewer/src/boot.ts` shows a single navigation tip and actual building counts in tabular figures. Use indeterminate progress during preparation and model loading. Fade out over 220 ms once ready or 20 s after building loading ends. Reduced motion removes the progress animation and fade.
+### Loading Screen
+Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the campus loads in behind a 35% black scrim, with a white spinner, progress bar and one random tip in the middle. Keep the student-project disclaimer at the bottom. `viewer/src/boot.ts` eases the bar and fades the screen out over 500 ms.
 
 ### Map Layer
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { actions } from "../../ui/store";
 
 function Person() {
-  return <svg className="drop-person" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+  return <svg className="drop-person" width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
     <circle cx="18" cy="18" r="18" fill="var(--color-accent)" />
     <circle cx="18" cy="9" r="3.3" fill="currentColor" />
     <path d="M10 15.5 18 16 26 15.5 M18 16V21 L14 28 M18 21 22 28" fill="none"
@@ -33,7 +33,7 @@ export function DropPerson() {
     return () => { removeEventListener("keydown", escape, true); removeEventListener("blur", cancel); };
   }, []);
   return <>
-    <button className="drop-start" aria-label="Explore 3D" type="button"
+    <button className="drop-start" title="Click to walk around, or drag onto the map to pick a spot" type="button"
       onPointerDown={(e) => {
         if (e.button !== 0 || start.current) return;
         start.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -59,10 +59,7 @@ export function DropPerson() {
       onContextMenu={(e) => e.preventDefault()}
       onClick={(e) => { if (!moved.current || !e.detail) actions.setExplore(true); }}>
       <Person />
-      <VStack gap={0} hAlign="start">
-        <Text weight="bold">Explore 3D</Text>
-        <Text type="supporting" color="secondary">Drag to place</Text>
-      </VStack>
+      <Text weight="semibold">Explore 3D</Text>
     </button>
     {point && <VStack gap={1} hAlign="center" className="drop-preview" style={{ left: point.x, top: point.y }}>
       <Text weight="bold">{point.label}</Text>

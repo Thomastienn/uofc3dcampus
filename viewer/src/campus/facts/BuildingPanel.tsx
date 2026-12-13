@@ -22,6 +22,8 @@ import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
 
+/** Whether study space was last left open or closed; open until someone closes it. */
+const SPACE_KEY = "study-space";
 const PEEK = { "data-peek": true };
 /** The sources behind f, each only when f has something from it. */
 function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts): FactSource[] {
@@ -43,7 +45,7 @@ interface Props {
   onFind: (to: RoomRef) => void;
 }
 
-/** Key by building so sections close on the next pick. */
+/** Key by building so the other sections close on the next pick. */
 export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
@@ -82,7 +84,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
           <Divider />
           <CollapsibleGroup hasDividers density={narrow ? "spacious" : "balanced"}>
             {b.id === "TFDL" && (
-              <Collapsible value="space" trigger={<Text weight="semibold">Study space availability</Text>}>
+              <Collapsible defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"}
+                onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")} trigger={<Text weight="semibold">Study space availability</Text>}>
                 <OccupancySection b={b} closed={state.state === "closed"} onFind={onFind} />
               </Collapsible>
             )}

@@ -193,7 +193,6 @@ const WHITE = new THREE.Color(1, 1, 1);
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
 export function campusExteriors({ scene, baseY, level, onLevel }: Stage, textures: () => boolean, shown: () => void) {
   const all = new Map<string, Entry>();
-  const artworks = new Map<string, { x: number; z: number; name: string }>();
   const batchLive = new Map<THREE.BatchedMesh, number>();
   const pending = new Set<string>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
@@ -319,7 +318,6 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
       for (const [code, e] of all)
         if (e.slots?.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
     },
-    artworks,
     /** Show the exteriors `on` picks; true when one changed. */
     show(on: (code: string) => boolean) {
       let changed = false;
@@ -361,11 +359,6 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
      * `map`: loadMap, which also decodes Draco. `add` gets the models as search places. */
     async load(map: Promise<unknown>, add: (places: PoiRef[]) => void) {
       const manifest: ModelManifest = await (await fetch("/models.json")).json();
-      for (const model of manifest.models) {
-        if (!model.code.startsWith("ART_") || !model.name) continue;
-        const [x, , z] = modelPosition(model);
-        artworks.set(model.code, { x, z, name: model.name.split(" (")[0] });
-      }
       tiers = new Set(manifest.tiers);
       add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));

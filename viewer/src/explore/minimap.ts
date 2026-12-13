@@ -24,13 +24,6 @@ export function projection(width: number, height: number, x: number, z: number, 
   };
 }
 
-/** Keep an off-screen goal along its bearing from the player. Leave space for the north badge. */
-export function goalPosition(dx: number, dz: number, halfWidth: number, halfHeight: number) {
-  const k = Math.min(1, (halfWidth - 10) / (Math.abs(dx) || 1), (halfHeight - 10) / (Math.abs(dz) || 1));
-  const t = dz < 0 && Math.abs(k * dx) < 18 ? Math.min(k, (halfHeight - 29) / -dz) : k;
-  return { x: dx * t, z: dz * t, outside: t < 1 };
-}
-
 function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
   c.rotate(-yaw); // three.js looks along (-sin yaw, -cos yaw)
   const cone = c.createRadialGradient(0, 0, 0, 0, 0, length);
@@ -62,35 +55,29 @@ type Tiles = { local?: Tile; overview?: Tile };
 const owner = new WeakMap<HTMLCanvasElement, symbol>();
 
 /** Cache a padded patch under the moving map and a separate overview with all its labels.
- * The local labels still dodge the edges, pointer and goal as the map scrolls. */
+ * The local labels still dodge the edges and pointer as the map scrolls. */
 export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number,
   paint: (c: CanvasRenderingContext2D, view: View) => void,
   names: (pixel: View["pixel"], label: Label) => void, tiles: Tiles = {}) {
   const c = canvas.getContext("2d")!, font = getComputedStyle(canvas).fontFamily;
   const key = Symbol();
-  let last: { x: number; z: number; yaw: number; goal: Point | null; source?: object } | undefined;
-  function draw(x: number, z: number, yaw: number, goal: Point | null = null, source?: object) {
+  let last: { x: number; z: number; yaw: number; source?: object } | undefined;
+  function draw(x: number, z: number, yaw: number, source?: object) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     const d = DPR;
     if (canvas.width !== width * d || canvas.height !== height * d) {
       canvas.width = width * d;
       canvas.height = height * d;
-    } else if (last && last.x === x && last.z === z && last.yaw === yaw && last.goal === goal &&
+    } else if (last && last.x === x && last.z === z && last.yaw === yaw &&
       last.source === source && owner.get(canvas) === key) return;
-    last = { x, z, yaw, goal, source };
+    last = { x, z, yaw, source };
     owner.set(canvas, key);
     const view = projection(width, height, x, z, span, bounds);
     const { pixel, expanded } = view;
     const at = pixel(x, z);
-    const pin = goal && pixel(goal.x, goal.z);
-    const marker = pin && goalPosition(pin.x - at.x, pin.z - at.z, width / 2, height / 2);
-    if (pin && marker && !expanded) pin.x = at.x + marker.x, pin.z = at.z + marker.z;
     const occupied = [{ x: width / 2, z: 13, half: 10 }];
-    if (!expanded) {
-      occupied.push({ ...at, half: 12 });
-      if (pin) occupied.push({ ...pin, half: 9 });
-    }
+    if (!expanded) occupied.push({ ...at, half: 12 });
     c.setTransform(d, 0, 0, d, 0, 0);
     c.lineJoin = c.lineCap = "round";
     c.textAlign = "center";
@@ -152,20 +139,6 @@ export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number
     disc(width / 2, 13, INK, 8.5);
     c.fillStyle = "#fff";
     c.fillText("N", width / 2, 13);
-    if (pin && marker) {
-      disc(pin.x, pin.z, ORANGE, 6);
-      if (!expanded && marker.outside) {
-        c.save();
-        c.translate(pin.x, pin.z);
-        c.rotate(Math.atan2(marker.x, -marker.z));
-        c.beginPath();
-        c.moveTo(-3, 1.5);
-        c.lineTo(0, -2);
-        c.lineTo(3, 1.5);
-        c.stroke();
-        c.restore();
-      }
-    }
   }
   // A tap can arrive after expanding the map but before the next animation frame.
   function pick(u: number, v: number, at: Point) {
@@ -254,9 +227,9 @@ export function createMinimap(canvas: HTMLCanvasElement, campus: CampusScene, gr
       for (const { id, anchors } of buildings)
         for (const p of anchors) if (label(id, pixel(p.x, p.z))) break;
     }, tiles);
-  function draw(x: number, z: number, yaw: number, goal: Point | null) {
+  function draw(x: number, z: number, yaw: number) {
     const data = samples?.();
-    map.draw(x, z, yaw, goal, data?.length ? data : streets);
+    map.draw(x, z, yaw, data?.length ? data : streets);
   }
   return { draw, pick: map.pick };
 }

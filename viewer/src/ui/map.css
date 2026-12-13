@@ -20,7 +20,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
   align-items: center;
   gap: var(--spacing-2);
   background: var(--color-background-card);
-  padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-4) var(--spacing-1) var(--spacing-1);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-med);
   cursor: grab;
@@ -55,14 +55,6 @@ body:has(.drop-preview) .labels .tag[data-id] {
   translate: 0 50%;
 }
 /* Keep the map visible between the controls. Search wins over the underlying details card. */
-.overlay .campus-mark {
-  flex: none;
-  box-sizing: border-box;
-  padding: var(--spacing-1);
-  border-radius: var(--radius-element);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
 .overlay .ui-search {
   flex: none;
   max-height: calc(100dvh - 2 * var(--spacing-3));

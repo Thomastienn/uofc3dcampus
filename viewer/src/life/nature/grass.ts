@@ -16,6 +16,17 @@ const flowersU = { value: 0 }, gritU = { value: 0 };
 /** How far the lawns dry out while the trees are bare: Calgary's go tan in fall and stay so till May; watered campus lawns hold some green. */
 const DRY = 0.7;
 
+/** At eye height (Explore) one aerial pixel covers a stride and smears: nearby, only its colour over ~13 m tints the drawn ground. */
+const NEAR_SAT = `#ifdef GROUND
+float cfSatFar(vec3 p) { return cfCloseGround ? smoothstep(25.0, 90.0, distance(cameraPosition, p)) : 1.0; }
+vec3 cfSatAt(vec2 p, vec2 satUv, float far) {
+  if (far >= 1.0) return cfSatSample(p, satUv);
+  vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  vec3 tone = mix(textureLod(cfSatMap, satUv, 3.0).rgb, textureLod(cfSatCore, coreUv, 5.0).rgb, cfSatCoreOn * cfSatEdge(coreUv));
+  return far > 0.0 ? mix(tone, cfSatSample(p, satUv), far) : tone;
+}
+#endif`;
+
 export function grass(st: Stage) {
   const set = () => {
     grassU.value = st.graphics().scenery ? 1 : 0;
@@ -32,7 +43,7 @@ export function grass(st: Stage) {
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
     Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms });
-    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, SAT_GLSL);
+    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, NEAR_SAT, SAT_GLSL);
     afterNormal(s, `#ifdef GROUND
     vec3 cfSatRaw = vec3(0.0);
     float cfSatK = 0.0;
@@ -42,7 +53,8 @@ export function grass(st: Stage) {
     if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
       vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
-      float satK = cfSatOn > 0.5 ? cfSatEdge(satUv) : 0.0;
+      float satFar = cfSatFar(vLifeW);
+      float satK = cfSatOn > 0.5 ? cfSatEdge(satUv) * mix(0.6, 1.0, satFar) : 0.0;
       cfSatK = satK;
       #ifdef LIFE_SNOW
       bool snowFull = lifeSnowK >= 0.99;
@@ -70,7 +82,7 @@ export function grass(st: Stage) {
         c *= lifeBase.g / 0.69;
       }
       if (satK > 0.0) {
-        cfSatRaw = cfSatSample(p, satUv);
+        cfSatRaw = cfSatAt(p, satUv, satFar);
         vec3 satC = cfSatSeason(cfSatRaw, lifeGreen);
         #ifdef USE_COLOR
           if (!snowFull) {
@@ -93,7 +105,7 @@ export function grass(st: Stage) {
         vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
         float satK = cfSatEdge(satUv) * cfSatPaved;
         if (satK > 0.0) {
-          vec3 satC = cfSatSeason(cfSatSample(p, satUv), lifeGreen);
+          vec3 satC = cfSatSeason(cfSatAt(p, satUv, cfSatFar(vLifeW)), lifeGreen);
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }

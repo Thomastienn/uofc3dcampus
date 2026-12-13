@@ -9,8 +9,8 @@
   visibility: hidden;
   pointer-events: none !important;
 }
-.explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-guide, .explore-title, .explore-keys,
-.explore-panel, .explore-stick, .explore-jump, .explore-error, .explore-forward {
+.explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-title,
+.explore-panel, .explore-stick, .explore-error, .explore-forward {
   position: absolute;
   user-select: none;
   --edge: var(--spacing-4);
@@ -21,10 +21,10 @@
 .explore-nav, .explore-teleport, .explore-levels, .explore-title, .explore-map, .explore-atlas {
   left: var(--edge);
 }
-.explore-tools, .explore-lighting, .explore-guide {
+.explore-tools, .explore-lighting, .explore-help {
   right: var(--edge);
 }
-.explore-map, .explore-keys, .explore-guide, .explore-atlas {
+.explore-map, .explore-atlas {
   bottom: max(var(--edge), env(safe-area-inset-bottom));
 }
 .explore-title, .explore-panel {
@@ -45,12 +45,12 @@
   max-height: min(53dvh, 28rem);
   overscroll-behavior: contain;
 }
-.explore-keys, .explore-forward, .explore-error {
+.explore-forward, .explore-error {
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
 }
-.overlay :is(.explore-keys, .explore-forward, .explore-expand) {
+.overlay :is(.explore-forward, .explore-expand) {
   pointer-events: none;
 }
 .overlay .explore-forward button {
@@ -62,8 +62,13 @@
 .explore-forward .explore-step, .explore-forward button[aria-label="Move forward"] {
   border-radius: var(--radius-full);
 }
-.explore-keys kbd {
+.explore-help {
+  width: auto;
+}
+.explore-help kbd {
   display: inline-block;
+  min-width: 3rem;
+  text-align: center;
   margin-right: var(--spacing-1);
   padding: var(--spacing-half) var(--spacing-1);
   border-radius: var(--radius-inner);
@@ -95,7 +100,7 @@
   z-index: 3;
   max-width: calc(100vw - 2 * var(--edge));
 }
-.overlay:has(.explore-atlas) :is(.explore-title, .explore-keys, .explore-guide, .explore-stick, .explore-jump) {
+.overlay:has(.explore-atlas) :is(.explore-title, .explore-stick) {
   visibility: hidden;
 }
 .explore-atlas canvas {
@@ -118,13 +123,6 @@
 svg.explore-stick {
   touch-action: none;
 }
-.explore-jump {
-  right: var(--spacing-5);
-  bottom: max(3.25rem, env(safe-area-inset-bottom));
-}
-@media (max-width: 980px) {
-  .explore-keys { display: none; }
-}
 @media (max-width: 640px), (pointer: coarse) {
   .overlay [class*="explore-"] {
     --edge: var(--spacing-2);
@@ -137,11 +135,6 @@ svg.explore-stick {
     width: 7.75rem;
     height: 6.5rem;
   }
-  .explore-guide {
-    top: 4.5rem;
-    bottom: auto;
-    max-width: calc(100vw - 2 * var(--edge));
-  }
   .explore-title {
     max-width: calc(100vw - 2 * var(--edge));
   }
@@ -153,16 +146,13 @@ svg.explore-stick {
     height: 6rem;
     left: var(--spacing-3);
   }
-  .explore-jump {
-    bottom: 9rem;
-  }
 }
 @media (max-width: 465px) {
   .explore-tools {
     top: 4rem;
   }
   .explore-lighting, .explore-teleport { top: 7.5rem; max-height: calc(100dvh - 9rem); }
-  .explore-title, .explore-guide {
+  .explore-title {
     top: 7.5rem;
   }
   .explore-levels {
@@ -173,6 +163,5 @@ svg.explore-stick {
 @media (max-height: 460px) {
   .explore-atlas canvas { aspect-ratio: auto; height: calc(100dvh - 7rem); }
   .explore-stick { bottom: var(--edge); }
-  .explore-guide { display: none; }
   .explore-levels { top: 4rem; max-height: calc(100dvh - 5rem); }
 }

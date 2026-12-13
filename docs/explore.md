@@ -1,6 +1,6 @@
 # Explore 3D
 
-Drag the orange person from **Explore 3D** onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, ENG, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms.
+Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on TFDL, ENG, MSC or TI opens a photo-based scene. Pick **Floor plan** to switch to its mapped rooms.
 
 Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
 
@@ -19,13 +19,10 @@ The ghost button starts on. Walk through walls, doors and furniture with the key
 | Move continuously | W A S D or ↑ ↓ | Drag the left stick |
 | Turn | Drag the scene or press ← → | Drag the scene with a second finger |
 | Sprint | Hold Shift | Push the stick to the edge |
-| Jump | Space | Jump in third person |
-| Switch between first and third person | V or the view button | View button |
-| Zoom or adjust follow distance | Scroll wheel | — |
+| Jump | Space | — |
+| Zoom | Scroll wheel | — |
 | Return to the last landing | R or the reset button | Reset button |
 | Leave Explore | Esc or Map | Map |
-
-Switch to third person outside for a seven-sculpture hunt. The orange dot marks the next sculpture. Get within six metres to collect a find. Any order counts. Distances are straight-line, so check the map for a path around buildings. Leaving Explore ends the hunt.
 
 Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
 
@@ -77,4 +74,4 @@ Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed gr
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch, switch to third person and check the first find. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Visit a photo-based space, switch to its floor plan and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Visit a photo-based space, switch to its floor plan and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

@@ -20,10 +20,10 @@ export function spawn(world: CollisionWorld, target?: Point, paths = walks) {
   function consider(x: number, z: number) {
     const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
     if (d >= score || !world.clear(x, z, 1)) return;
-    // Prefer a few clear strides ahead and enough room behind for the chase camera.
+    // Prefer a few clear strides ahead.
     const bearing = d < 1 ? 0 : Math.atan2(dx, -dz), ux = Math.sin(bearing), uz = -Math.cos(bearing);
-    const ahead = world.boom(x, z, ux * 8, uz * 8), behind = world.boom(x, z, -ux * 6, -uz * 6);
-    const cost = d + 20 * (1 - ahead) + 12 * (1 - behind);
+    const ahead = world.boom(x, z, ux * 8, uz * 8);
+    const cost = d + 20 * (1 - ahead);
     if (cost < score) best = { x, z, bearing }, score = cost;
   }
 
