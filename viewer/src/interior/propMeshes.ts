@@ -8,6 +8,7 @@ import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
+import { patch } from "../life/hooks";
 import type { Stage } from "../stage";
 import { leonPanels, leonWall } from "./leon";
 import { signBoards } from "./placeSigns";
@@ -60,6 +61,20 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
  * `tint` their colours, for tinted kinds. */
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; tint?: Float32Array }
+
+/** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
+export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
+
+/** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
+export const roomLight = { value: 0 };
+export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
+  s.uniforms.cfRoomLight = roomLight;
+  s.fragmentShader = s.fragmentShader
+    .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
+    // a little stronger from above, so tops and sides still read apart
+    .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse += cfRoomLight * (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb;`);
+});
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
 export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
@@ -187,6 +202,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
     }
     const panels = leonPanels(stairs);
     if (panels.length) part("indoor").add((leon = leonWall(panels)).mesh);
+    for (const m of new Set([...propSets.flatMap((s) => s.ims), ...(leon ? [leon.mesh] : [])].map((im) => im.material as THREE.Material))) lampLit(m);
     restack = true;
     redraw();
   }
@@ -216,7 +232,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f)) return;
+        if (!shown(f) || [...propMask].some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);

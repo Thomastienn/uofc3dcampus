@@ -1,0 +1,167 @@
+.labels.exploring {
+  cursor: grab;
+  user-select: none;
+}
+.labels.exploring:active {
+  cursor: grabbing;
+}
+.labels.exploring > * {
+  visibility: hidden;
+  pointer-events: none !important;
+}
+.explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-title,
+.explore-panel, .explore-stick, .explore-error, .explore-forward {
+  position: absolute;
+  user-select: none;
+  --edge: var(--spacing-4);
+}
+.explore-nav, .explore-tools {
+  top: max(var(--edge), env(safe-area-inset-top));
+}
+.explore-nav, .explore-teleport, .explore-levels, .explore-title, .explore-map, .explore-atlas {
+  left: var(--edge);
+}
+.explore-tools, .explore-lighting, .explore-help {
+  right: var(--edge);
+}
+.explore-map, .explore-atlas {
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+.explore-title, .explore-panel {
+  top: calc(max(var(--edge), env(safe-area-inset-top)) + 3.25rem);
+  max-width: min(21rem, 100vw - 2 * var(--edge));
+}
+.explore-panel {
+  z-index: 4;
+  width: 22rem;
+  max-height: calc(100dvh - 5.5rem);
+  overflow: auto;
+}
+.explore-levels {
+  top: calc(max(var(--edge), env(safe-area-inset-top)) + 10.5rem);
+  max-height: calc(100dvh - 13rem);
+}
+.teleport-list {
+  max-height: min(53dvh, 28rem);
+  overscroll-behavior: contain;
+}
+.explore-forward, .explore-error {
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.overlay :is(.explore-forward, .explore-expand) {
+  pointer-events: none;
+}
+.overlay .explore-forward button {
+  pointer-events: auto;
+}
+.explore-forward {
+  bottom: max(12%, 5rem);
+}
+.explore-forward .explore-step, .explore-forward button[aria-label="Move forward"] {
+  border-radius: var(--radius-full);
+}
+.explore-help {
+  width: auto;
+}
+.explore-help kbd {
+  display: inline-block;
+  min-width: 3rem;
+  text-align: center;
+  margin-right: var(--spacing-1);
+  padding: var(--spacing-half) var(--spacing-1);
+  border-radius: var(--radius-inner);
+  background: var(--color-background-body);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-xs);
+}
+.explore-map canvas, .explore-atlas canvas {
+  display: block;
+  border-radius: var(--radius-inner);
+  font-family: var(--font-family-body);
+}
+.explore-map canvas {
+  width: 12rem;
+  height: 9.5rem;
+  cursor: zoom-in;
+}
+.explore-expand {
+  position: absolute;
+  bottom: var(--spacing-2);
+  right: var(--spacing-2);
+  background: var(--color-background-card);
+  border-radius: var(--radius-inner);
+  padding: var(--spacing-1);
+}
+.explore-atlas {
+  z-index: 3;
+  max-width: calc(100vw - 2 * var(--edge));
+}
+.overlay:has(.explore-atlas) :is(.explore-title, .explore-stick) {
+  visibility: hidden;
+}
+.explore-atlas canvas {
+  width: min(40rem, 100vw - 2 * var(--edge) - 1.25rem, max(17rem, 100dvh - 10rem));
+  aspect-ratio: 1;
+  cursor: crosshair;
+}
+.explore-error {
+  top: 40%;
+  max-width: 90vw;
+  white-space: normal;
+}
+.explore-stick {
+  width: 7rem;
+  height: 7rem;
+  bottom: max(var(--spacing-5), env(safe-area-inset-bottom));
+  left: var(--spacing-5);
+  filter: drop-shadow(0 0.2rem 0.6rem color-mix(in srgb, var(--color-text-primary) 18%, transparent));
+}
+svg.explore-stick {
+  touch-action: none;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .overlay [class*="explore-"] {
+    --edge: var(--spacing-2);
+  }
+  .explore-map {
+    right: var(--edge);
+    left: auto;
+  }
+  .explore-map canvas {
+    width: 7.75rem;
+    height: 6.5rem;
+  }
+  .explore-title {
+    max-width: calc(100vw - 2 * var(--edge));
+  }
+  .explore-forward {
+    bottom: 18dvh;
+  }
+  .explore-stick {
+    width: 6rem;
+    height: 6rem;
+    left: var(--spacing-3);
+  }
+}
+@media (max-width: 465px) {
+  .explore-tools {
+    top: 4rem;
+  }
+  .explore-lighting, .explore-teleport { top: 7.5rem; max-height: calc(100dvh - 9rem); }
+  .explore-title {
+    top: 7.5rem;
+  }
+  .explore-levels {
+    top: 14.5rem;
+    max-height: calc(100dvh - 16rem);
+  }
+}
+@media (max-height: 460px) {
+  .explore-atlas canvas { aspect-ratio: auto; height: calc(100dvh - 7rem); }
+  .explore-stick { bottom: var(--edge); }
+  .explore-levels { top: 4rem; max-height: calc(100dvh - 5rem); }
+}

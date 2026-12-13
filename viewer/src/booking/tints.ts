@@ -86,7 +86,7 @@ export function bookableTints({ camera, renderer, redraw }: Stage, campus: Campu
   }
 
   function show() {
-    const id = ui.get().floor;
+    const id = ui.get().explore ? null : ui.get().floor; // Explore shows the rooms as they are
     stand();
     if (shown?.f.id === id && shown.group.parent) return;
     const f = id ? campus.floor(id) : undefined;

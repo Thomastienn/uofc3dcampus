@@ -4,7 +4,7 @@ import type { NavNode } from "../../../schema/floorplan";
 import { SHELL_H } from "../campus/building";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { mats } from "../mesh";
-import type { propMeshes } from "./propMeshes";
+import { lampLit, type propMeshes } from "./propMeshes";
 import { pairOffset } from "./props.ts";
 
 const SILL = 1; // m, solid wall under the windows
@@ -16,28 +16,46 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onK
     new THREE.MeshLambertMaterial({ color: 0x8f8b84, side: THREE.DoubleSide }),
     new THREE.MeshLambertMaterial({ color: 0x6f93a8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
   ];
-  /** Facade of the floor being walked: a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell. */
-  let facade: { floor: BuiltFloor; shell: THREE.Object3D; parts: THREE.Mesh[] } | null = null;
-  function facadeOn(f: BuiltFloor | undefined) {
-    if (facade?.floor === f) return;
-    if (facade) {
-      for (const m of facade.parts) m.removeFromParent(); // geometry is the shell's: not disposed
-      facade.shell.visible = shells();
-      facade = null;
-    }
-    const shell = f?.group.getObjectByName("shell") as THREE.Mesh | undefined;
-    if (!f || !shell) return;
+  lampLit(facadeMats[0]);
+  /** Put a floor's facade, a sill and a glass band on the floor outline (its shell's geometry), in place of the faint shell.
+   * `outer`: the stretches of outer wall that have one, as in BuiltFloor.walls, when not all do. Returns what puts the shell back. */
+  function facadeOf(f: BuiltFloor, outer?: Float32Array) {
+    const shell = f.group.getObjectByName("shell") as THREE.Mesh | undefined;
+    if (!shell) return () => {};
     if (!shell.geometry.attributes.normal) shell.geometry.computeVertexNormals(); // floorBatch.ts dropped them
-    // shell geometry spans y -1..1 (quantized 0..SHELL_H): position and scale place each band
+    let own: THREE.BufferGeometry | undefined;
+    if (outer) {
+      const pos: number[] = [];
+      for (let i = 0; i < outer.length; i += 4) {
+        const [ax, az, bx, bz] = outer.subarray(i, i + 4);
+        pos.push(ax, -1, az, bx, -1, bz, bx, 1, bz, ax, -1, az, bx, 1, bz, ax, 1, az);
+      }
+      own = new THREE.BufferGeometry();
+      own.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      own.computeVertexNormals();
+    }
+    // the geometry spans y -1..1 (the shell's quantized 0..SHELL_H): position and scale place each band
     const parts = [[0, SILL], [SILL, SHELL_H]].map(([y0, y1], k) => {
-      const m = new THREE.Mesh(shell.geometry, facadeMats[k]);
-      m.position.set(shell.position.x, (y0 + y1) / 2, shell.position.z);
-      m.scale.set(shell.scale.x, (y1 - y0) / 2, shell.scale.z);
+      const m = new THREE.Mesh(own ?? shell.geometry, facadeMats[k]);
+      if (!own) m.position.copy(shell.position), m.scale.copy(shell.scale);
+      m.name = "facade";
+      m.position.y = (y0 + y1) / 2;
+      m.scale.y = (y1 - y0) / 2;
       return m;
     });
     f.group.add(...parts);
     shell.visible = false;
-    facade = { floor: f, shell, parts };
+    return () => {
+      for (const m of parts) m.removeFromParent(); // geometry is the shell's unless it was cut
+      own?.dispose();
+      shell.visible = shells();
+    };
+  }
+  let walked: { floor: BuiltFloor; off(): void } | null = null;
+  function facadeOn(f: BuiltFloor | undefined) {
+    if (walked?.floor === f) return;
+    walked?.off();
+    walked = f?.group.getObjectByName("shell") ? { floor: f, off: facadeOf(f) } : null; // no shell yet: asked again next frame
   }
 
   /** Clipping box (outward normals) around the walked route's nearest door, cutting its leaf and the room wall in it so the door reads open. */
@@ -64,6 +82,8 @@ export function walkClip(renderer: THREE.WebGLRenderer, campus: CampusScene, onK
   return {
     /** Facade on the floor walked in walk view; undefined puts its shell back. */
     facade: facadeOn,
+    /** Facade on any floor, for Explore, which may draw two at once. */
+    facadeOf,
     /** Open the route's door nearest `at` (the walker's eye); null opens none. */
     door: openDoor,
   };

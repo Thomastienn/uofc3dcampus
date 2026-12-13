@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as THREE from "three";
+import type { BuiltFloor } from "../../campus/scene";
+import { partitions } from "../indoor/partitions.ts";
+import { obstacles, reshape } from "./plan.ts";
+
+type P = [number, number];
+const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
+// ENG floor 01 as the plan has it: the building outline, the old void east of the steps (data/ENG.json) and the walls of 122, 135 and 135Y.
+const outline: P[] = [[-170, -284], [-110, -284], [-110, -262], [-170, -262]];
+const oldVoid: P[] = [[-121.21, -281.86], [-138.24, -281.89], [-138.24, -279.94], [-126.53, -279.93], [-126.55, -271.08], [-118.9, -271.06],
+  [-118.97, -271.43], [-119.36, -273.37], [-119.83, -275.55], [-120.28, -277.74], [-120.73, -279.93]];
+const rooms = [-154.95, -281.96, -140.18, -281.93, -138.29, -271.11, -138.28, -278.29, -138.28, -278.29, -126.55, -278.29, -126.55, -271.08, -138.29, -271.11,
+  -138.35, -279.93, -126.53, -279.92];
+const plan = Float32Array.from([...rooms, ...segments(outline, oldVoid)]);
+const shell = rooms.length;
+
+function walk() {
+  const { walls, shell: from } = reshape(plan, shell);
+  const f = { walls, shell: from, group: new THREE.Group() } as unknown as BuiltFloor;
+  return partitions(f, [], obstacles(0));
+}
+
+test("the rooms round 122 and 135 are gone and the void takes in the steps and the stair", () => {
+  const { walls, shell: from } = reshape(plan, shell);
+  assert.equal(from, 0);
+  assert.ok(walls.length / 4 < plan.length / 4 + 4);
+  const { clear } = walk();
+  assert.ok(!clear(-132, -274), "on the steps");
+  assert.ok(!clear(-132, -279.1), "on stair 135Y");
+  assert.ok(clear(-147, -276), "in the court");
+  assert.ok(clear(-139.2, -269), "in corridor 121Z");
+});
+
+test("the walker stops at the top step, cannot walk through a seat or column, and passes from 121Z into 122", () => {
+  const { world, clear } = walk();
+  assert.ok(Math.abs(world.move(-153.6, -276.3, 20, 0).x - (-138.28 - 0.255)) < 0.05, "stops at the top step");
+  assert.ok(Math.abs(world.move(-153.6, -279.1, 20, 0).x - (-138.28 - 0.255)) < 0.05, "stops at the head of the stair");
+  assert.ok(world.move(-146.4, -268, 0, 6).z > -271.4, "stops at a column");
+  assert.ok(world.move(-141.6, -281, 0, 5).z < -276, "stops at a seat"); // booth at -141.6, -278.1
+  assert.ok(!clear(-141.6, -278.1), "not inside a seat");
+  const into = world.move(-139.2, -269, 0, -8);
+  assert.ok(into.z < -276 && into.x === -139.2, "121Z into the court");
+});

@@ -1,0 +1,123 @@
+import * as THREE from "three";
+import type { NavGraph } from "../../../../schema/floorplan";
+import type { Built, BuiltFloor } from "../../campus/scene";
+import { lampLit, propMask } from "../../interior/propMeshes";
+import type { walkClip } from "../../interior/walkClip";
+import { indoorSide, leadsBack, wallSide, type Door } from "../doors";
+import { buildHall } from "../hall/build";
+import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
+import { locationOf } from "../places";
+import { decorate } from "./decor";
+import { tallScene } from "./tallScene";
+import type { Tall } from "./tallData";
+import { navigation } from "./navigation";
+import { landscape } from "./landscape";
+import type { Fixture } from "./lighting";
+import { ahead, linkAt, meets, opened, passages, portals } from "./links";
+import { shellStart } from "./partitions";
+
+export type Opened = ReturnType<typeof openFloor>;
+
+/** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
+ *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
+ *  `doors`: the floor's own, `name(code)`: what a link's sign says. */
+export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string) {
+  const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
+  // The walked copy of floor 01: the plan's walls with the hall opened. The floor itself is not touched.
+  const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, ...reshape(f.walls!, shellStart(f)) } : f;
+  const nav = navigation(shown, graph, cut ? obstacles(level) : undefined);
+  const walls = f.walls ?? new Float32Array(), shell = shellStart(f);
+  const thresholds = doors.map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
+  const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
+  const gaps = links.map((l) => l.gap), portal = portals(links);
+  f.group.add(portal.group);
+  const tall = tallScene(b, f, spaces);
+  const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true);
+  const finish = decorate(shown, graph, lights.filter(lit), cut ?? undefined, tall ?? undefined, gaps);
+  const view = f.y >= 0 ? landscape(b, f, cut?.ground, tall?.pit) : null;
+  const hide = [
+    ...b.floors.filter((o) => o !== f).map((o) => o.group),
+    ...f.group.children.filter((o) => o.name === "line" || o.name === "fill"),
+  ].filter((o) => o.visible);
+  for (const o of hide) o.visible = false;
+  const left = opened(walls, shell, gaps);
+  const bare = clip.facadeOf(f, left.walls.filter((_, i) => i >= left.shell && !tall?.open(left.from[i >> 2])));
+  const hall = cut && buildHall(f.y);
+  const glazing: THREE.Mesh[] = [];
+  if (hall) {
+    f.group.add(hall.group);
+    // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
+    for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
+      m.material = (m.material as THREE.Material).clone();
+      if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
+      Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
+      glazing.push(m);
+    }
+  }
+  // the hall has its own stair and columns, and a link its own doors
+  const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) ||
+    !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
+  propMask.add(replaced);
+  return {
+    b, f, shown, nav, thresholds, links, portal, start: nav.land(), location: locationOf(b, f),
+    ground: view?.mesh,
+    dispose() {
+      clip.door([], null);
+      bare();
+      portal.dispose();
+      finish.dispose();
+      tall?.dispose();
+      view?.dispose();
+      hall?.dispose();
+      for (const m of glazing) (m.material as THREE.Material).dispose();
+      propMask.delete(replaced);
+      for (const o of hide) o.visible = true;
+    },
+  };
+}
+
+/** Open the links between two floors drawn together. `step`: how much higher the second one is, metres. */
+export function join(a: Opened, b: Opened, step: number) {
+  const pairs = a.links.flatMap((l, i) => {
+    const j = b.links.findIndex((o) => leadsBack(l.t.door, o.t.door));
+    return j >= 0 && meets(l, b.links[j], step) ? [[i, j]] : [];
+  });
+  function set(open: boolean) {
+    for (const [i, j] of pairs) a.portal.open(i, open), b.portal.open(j, open);
+  }
+  set(true);
+  const mesh = passages(pairs.map(([i, j]) => [a.links[i], b.links[j]]), step);
+  a.f.group.add(mesh);
+  const home = [a, b].map((o) => o.f.group.position.clone());
+  /** Only `o` is walked. The other floor stands a hair away from and below it, so walls and floors drawn in the same place do not flicker. */
+  function walk(o: Opened) {
+    const other = o === a ? b : a, { ux, uz } = o.links[pairs[0][o === a ? 0 : 1]];
+    [a, b].forEach(({ f }, k) => f.group.position.copy(home[k]));
+    other.f.group.position.add({ x: 0.04 * ux, y: -0.02, z: 0.04 * uz });
+    for (const [i, j] of pairs) {
+      const [near, far] = o === a ? [i, j] : [j, i], d = ahead(o.links[near], other.links[far]);
+      // one frame where the plans touch or overlap, at the opening that comes first: two would hide the sign
+      o.portal.show(near, true, d < 0 ? other.links[far] : undefined);
+      other.portal.show(far, d > 0.25);
+    }
+    if (o.ground) o.ground.visible = true;
+    if (other.ground) other.ground.visible = false;
+  }
+  return {
+    walk,
+    count: pairs.length,
+    /** Whether the door of one of the two floors is an open way to the other. */
+    through: (d: Door) => pairs.some(([i, j]) => a.links[i].t.door === d || b.links[j].t.door === d),
+    dispose() {
+      set(false);
+      for (const [i, j] of pairs) a.portal.show(i, true), b.portal.show(j, true);
+      [a, b].forEach(({ f, ground }, k) => {
+        f.group.position.copy(home[k]);
+        if (ground) ground.visible = true;
+      });
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    },
+  };
+}
