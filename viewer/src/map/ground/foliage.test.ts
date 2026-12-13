@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as THREE from "three";
+import { foliage } from "./foliage.ts";
+
+/** A trunk (red channel over green) under a crown ball (green). */
+function tree() {
+  const trunk = new THREE.CylinderGeometry(0.2, 0.2, 2, 5).translate(0, 1, 0), crown = new THREE.SphereGeometry(2, 8, 6).translate(0, 4, 0);
+  const n = trunk.attributes.position.count, m = crown.attributes.position.count, g = new THREE.BufferGeometry();
+  for (const k of ["position", "normal", "uv"]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array([...trunk.attributes[k].array, ...crown.attributes[k].array]), trunk.attributes[k].itemSize));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(Array.from({ length: n + m }, (_, i) => (i < n ? [0.5, 0.3, 0.2] : [0.2, 0.5, 0.1])).flat()), 3));
+  g.setIndex([...trunk.index!.array, ...[...crown.index!.array].map((i) => i + n)]);
+  return { g, trunk: trunk.index!.count };
+}
+const green = ([r, g]: [number, number, number]) => g > r;
+
+test("the trunk stays, cards replace the crown and keep its place and colour", () => {
+  const { g, trunk } = tree(), out = foliage(g, "low", false, 1, green), at = out.attributes, cards = [];
+  for (let i = 0; i < at.position.count; i++) if (at.lifeSpray.getZ(i) === 1) cards.push(i);
+  assert.ok(cards.length > 0 && cards.length % 4 === 0);
+  assert.equal(out.index!.count, trunk + (cards.length / 4) * 6);
+  for (const i of cards) {
+    assert.ok(green([at.color.getX(i), at.color.getY(i), at.color.getZ(i)]));
+    const d = Math.hypot(at.position.getX(i), at.position.getY(i) - 4, at.position.getZ(i));
+    assert.ok(d < 4, `a card corner ${d} m from the crown's middle`);
+    assert.ok(Math.abs(Math.hypot(at.normal.getX(i), at.normal.getY(i), at.normal.getZ(i)) - 1) < 0.02);
+  }
+});
+
+test("a tree with no leaves is left as it is; the same seed gives the same crown", () => {
+  const { g } = tree(), bare = foliage(g, "low", false, 1, () => false);
+  assert.equal(bare.index!.count, g.index!.count);
+  const [a, b] = [0, 1].map(() => foliage(g, "medium", true, 3, green).attributes.position.array);
+  assert.deepEqual(a, b);
+});

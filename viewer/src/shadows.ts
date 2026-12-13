@@ -8,6 +8,10 @@ const REST = 250;
 /** m added round the seen ground: roofs at the view's edges stand off it, and the view's own shadows come from just outside it. */
 const MARGIN = 40;
 
+/** An eye this near the ground (m) looks to the horizon, which no square covers sharply: one of half-size r, ahead of it, does what is near;
+ *  kept until the eye is `keep` m off it. Its bias is a share of the one that suits the whole campus's texels. */
+const WALK = { height: 15, r: 110, ahead: 60, keep: 25, bias: 0.3 };
+
 /** A shadow square: half-size r around x, y, z. */
 export interface Fit { x: number; y: number; z: number; r: number }
 
@@ -45,11 +49,13 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let moved = 0;
+  const bias = sun.shadow.bias, look = new THREE.Vector3();
 
   /** Put the shadow camera on f; the depth range stays the campus fit's, so casters and the bias in metres do not change. */
   function apply(f: Fit) {
     if (f.x === cur.x && f.y === cur.y && f.z === cur.z && f.r === cur.r) return false;
     cur = f;
+    sun.shadow.bias = bias * (f.r <= WALK.r * 2 ? WALK.bias : 1);
     sun.target.position.set(f.x, f.y, f.z);
     sun.position.copy(dir).multiplyScalar(whole.r * 2).add(sun.target.position);
     Object.assign(sun.shadow.camera, { left: -f.r, right: f.r, top: f.r, bottom: -f.r, near: 1, far: whole.r * 4 });
@@ -62,6 +68,14 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     const f = viewFit(camera, groundY(camera.position.x, camera.position.z));
     const s = f && snapFit(f, u, v, sun.shadow.mapSize.x);
     return s && s.r < whole.r ? s : null;
+  }
+  /** The square for an eye near the ground, or null. */
+  function walk(): Fit | null {
+    const { x, z, y } = camera.position, gy = groundY(x, z);
+    if (y - gy > WALK.height) return null;
+    camera.getWorldDirection(look).setY(0).normalize().multiplyScalar(WALK.ahead).add(camera.position);
+    const f = snapFit({ x: look.x, y: gy, z: look.z, r: WALK.r }, u, v, sun.shadow.mapSize.x);
+    return f.r === cur.r && Math.hypot(f.x - cur.x, f.z - cur.z) < WALK.keep ? cur : f;
   }
   return {
     /** Fit a square of half-size r round the origin: the campus. */
@@ -76,11 +90,14 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       axes();
       cur = { ...cur, r: 0 };
     },
-    /** Call every frame; sharp: fit to the view once the camera rests. True when the shadow map must re-render. */
-    frame(now: number, sharp: boolean) {
+    /** Call every frame; sharp: fit to the view once the camera rests; close: fit to what is near an eye near the ground. True when the
+     *  shadow map must re-render. */
+    frame(now: number, sharp: boolean, close: boolean) {
       camera.updateMatrixWorld();
       vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       if (!vp.equals(seen)) (seen.copy(vp), (moved = now));
+      const near = close && walk();
+      if (near) return apply(near);
       const want = (sharp && view()) || whole;
       if (now - moved >= REST) return apply(want);
       // moving: keep the fit while it still covers the view, else the whole campus until the camera rests

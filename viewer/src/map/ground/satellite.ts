@@ -1,12 +1,12 @@
-// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Medium, Sharp on High): world-aligned Esri aerials over the
-// terrain.json window, full on outer hills and campus soft ground, 60% overlay on paved fills, water vector.
+// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Low and Medium, Sharp on High): world-aligned Esri aerials over the
+// terrain.json window, full on outer hills and campus soft ground, nearly full on paved fills, water vector; grass.ts fades it underfoot.
 import * as THREE from "three";
 import type { Sat } from "../../quality.ts";
 import type { Stage } from "../../stage.ts";
 import type { TerrainFile } from "./terrain.ts";
 
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
-export const SAT_PAVED_OPACITY = 0.6;
+export const SAT_PAVED_OPACITY = 0.9;
 /** Aerial opacity over roofs: the photo alone, so a roof reads like the ground aerial around it. */
 const SAT_ROOF_OPACITY = 1;
 
@@ -22,6 +22,11 @@ export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500
 export function satelliteCoreUrl(s: Sat): string | null {
   return s === "sharp" ? "/images/satellite_core.webp" : null;
 }
+
+/** The land out to the horizon, ~6.5 m/px (1.2 MB, ~22 MB GPU): the Ultra city's 1 m aerial (city/pipeline/config.py "mid", 6700 m each
+ *  way) made smaller. The rect is that box in world metres, by city/web/src/orbit.js's fit. */
+export const SAT_FAR_RECT: [number, number, number, number] = [-6679, -6730, 13358, 13393];
+export const satelliteFarUrl = (s: Sat): string | null => (s === "off" ? null : "/images/satellite_far.webp");
 
 /** Exact world-space [xMin, zMin, width, height] spanned by terrain.ts mesh(), or a safe unit rect when flat. */
 export function terrainRect(t?: TerrainFile | null): [number, number, number, number] {
@@ -60,13 +65,23 @@ uniform vec4 cfSatBounds;
 uniform sampler2D cfSatCore;
 uniform float cfSatCoreOn;
 uniform vec4 cfSatCoreBounds;
+uniform sampler2D cfSatFar;
+uniform float cfSatFarOn;
+uniform vec4 cfSatFarBounds;
 float cfSatEdge(vec2 uv) {
   return smoothstep(0.0, 0.04, uv.x) * smoothstep(0.0, 0.04, 1.0 - uv.x)
        * smoothstep(0.0, 0.04, uv.y) * smoothstep(0.0, 0.04, 1.0 - uv.y);
 }
-// the base aerial at satUv, with the sharper campus-core aerial faded in over it at world xz p
+// how much of an aerial there is at world xz p (satUv: its place on the base one)
+float cfSatCover(vec2 p, vec2 satUv) {
+  float k = cfSatEdge(satUv);
+  return k < 1.0 && cfSatFarOn > 0.5 ? max(k, cfSatEdge((p - cfSatFarBounds.xy) / cfSatFarBounds.zw)) : k;
+}
+// the base aerial at satUv, with the sharper campus-core aerial faded in over it at world xz p, and the far one past its edge
 vec3 cfSatSample(vec2 p, vec2 satUv) {
   vec3 c = texture2D(cfSatMap, satUv).rgb;
+  float e = cfSatEdge(satUv);
+  if (e < 1.0 && cfSatFarOn > 0.5) return mix(texture2D(cfSatFar, (p - cfSatFarBounds.xy) / cfSatFarBounds.zw).rgb, c, e);
   vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
   float k = cfSatCoreOn * cfSatEdge(coreUv);
   return k > 0.0 ? mix(c, texture2D(cfSatCore, coreUv).rgb, k) : c;
@@ -109,6 +124,9 @@ export const satUniforms = {
   cfSatCore: { value: fallback as THREE.Texture },
   cfSatCoreOn: { value: 0 },
   cfSatCoreBounds: { value: new THREE.Vector4(...SAT_CORE_RECT) },
+  cfSatFar: { value: fallback as THREE.Texture },
+  cfSatFarOn: { value: 0 },
+  cfSatFarBounds: { value: new THREE.Vector4(...SAT_FAR_RECT) },
   cfSatRoof: { value: 0 }, // aerial opacity over roofs (core aerial, High): SAT_ROOF_OPACITY once the lean map is in
   cfSatLean: { value: fallback as THREE.Texture },
 };
@@ -176,6 +194,7 @@ export function satelliteGround(st: Stage) {
   const u = satUniforms;
   const base = slot(u.cfSatMap, u.cfSatOn, satelliteUrl);
   const core = slot(u.cfSatCore, u.cfSatCoreOn, satelliteCoreUrl);
+  const far = slot(u.cfSatFar, u.cfSatFarOn, satelliteFarUrl);
   let lean = false;
   /** Fetch the roof lean map the first time the core aerial is wanted (~80 kB); roofs stay plain until it is in. */
   function roofLean() {
@@ -192,7 +211,7 @@ export function satelliteGround(st: Stage) {
       st.redraw();
     }, undefined, () => (lean = false));
   }
-  const sync = () => (base(), core(), roofLean());
+  const sync = () => (base(), far(), core(), roofLean());
 
   st.onLevel(sync);
   return {
