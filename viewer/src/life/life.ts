@@ -1,6 +1,7 @@
 // Life on the campus: Calgary's time of day and season, wind, water, traffic, animals. Each effect is its own file; see hooks.ts for the seams.
 import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
+import { grade } from "./light/grade";
 import { night } from "./light/night";
 import { signals } from "./light/signals";
 import { grass } from "./nature/grass";
@@ -49,6 +50,7 @@ export function life(st: Stage) {
   const animal = animals(st);
   const plow = plows(st);
   const fall = precip(st);
+  grade(); // after every other edit of the lit surfaces
   // the chip and the fall's amount hear every poll (onClock only what changes the scene), and the Season pick
   const say = () => (ui.set({ weather: sayWeather(liveWeather()) }), fall());
   onClock(say);
