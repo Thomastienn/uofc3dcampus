@@ -54,6 +54,7 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
       parts.wall(EDGE, ax, az, bx, bz, floor - SLAB, floor);
       if (kind !== RAIL) parts.wall(WALL, ax, az, bx, bz, floor, hi);
       else {
+        if (hi > floor + CEILING) parts.wall(WALL, ax, az, bx, bz, floor + CEILING, hi); // the gallery's ceiling meets the void: solid above it
         glass.wall(GLASS, ax, az, bx, bz, floor, floor + RAIL_H);
         parts.wall(HANDRAIL, ax, az, bx, bz, floor + RAIL_H - 0.06, floor + RAIL_H);
       }

@@ -6,7 +6,7 @@ from pathlib import Path
 from shapely.geometry import box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from build_tall_spaces import edge_pieces, tall_spaces  # noqa: E402
+from build_tall_spaces import apart, edge_pieces, tall_spaces  # noqa: E402
 
 SLAB = box(0, 0, 40, 20)
 HOLE = box(10, 5, 20, 15)
@@ -77,3 +77,10 @@ def test_no_slab_beside_the_edge_is_a_wall_and_short_rails_are_walled():
     ring = [[-10, 0], [0, 0], [0, 10], [-10, 10]]
     assert {e[4] for e in edge_pieces([ring], slab, [("corridor", box(0.1, 0, 20, 10))]) if e[1] == e[3] == 10 and e[2] < -1} == {2}
     assert {e[4] for e in edge_pieces([ring], slab, [("corridor", box(0.1, 0, 20, 0.4))]) if e[:4] == [0, 0, 0, 10]} == {0}
+
+
+def test_overlapping_spaces_on_one_floor_are_made_disjoint():
+    parts = apart([(12, box(0, 0, 10, 10)), (16, box(8, 0, 20, 10))])
+    assert [top for top, _ in parts] == [16, 12]
+    assert parts[0][1].intersection(parts[1][1]).area == 0
+    assert round(sum(p.area for _, p in parts)) == 200

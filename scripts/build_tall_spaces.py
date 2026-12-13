@@ -107,6 +107,16 @@ def tall_spaces(slabs: list, roofs: list, rooms: dict | None = None) -> dict:
     return out
 
 
+def apart(found: list) -> list:
+    """found: [(top, polygon)] of one floor. The taller first, each minus those before it, so no two spaces overlap
+    (overlapping rings break the even-odd fill of a ceiling hole or a cap)."""
+    taken, out = Polygon(), []
+    for top, p in sorted(found, key=lambda t: -t[0]):
+        out += [(top, q) for q in polygons(p.difference(taken) if p.intersection(taken).area > 0 else p)]
+        taken = taken.union(p)
+    return out
+
+
 def is_rail(at: Point, slab, spaces: list) -> int:
     """1 where the edge of `slab` at `at` is open to the void, 0 where it is a wall, 2 where no slab lies beside it."""
     if slab.boundary.distance(at) > 0.3:
@@ -172,13 +182,16 @@ def main() -> None:
         out = {}
         for fid, found in tall_spaces(slabs, roofs, {k: [p for _, p in v] for k, v in spaces.items()}).items():
             y, stand = next((y, slab) for y, i, slab in slabs if i == fid)
+            found = apart(found)
             for top, p in found:
                 q = orient(p.simplify(0.05))
                 rings = [[[round(u, 2), round(v, 2)] for u, v in r.coords[:-1]] for r in (q.exterior, *q.interiors)]
                 edges = {i: edge_pieces(rings, slab, spaces[i]) for gy, i, slab in slabs if y < gy < top}
                 # the ceiling's hole: inside the slab outline, so a triangulation never sees a ring edge on it
-                cut = [[[round(u, 2), round(v, 2)] for u, v in r.coords[:-1]] for c in polygons(q.intersection(stand.buffer(-CUT_INSET)))
-                       for r in (c.exterior, *c.interiors)]
+                # touching spaces would give touching holes: the floor's whole cut is one union, kept on its first space
+                cut = [] if fid in out else [[[round(u, 2), round(v, 2)] for u, v in r.coords[:-1]] for c in polygons(
+                    (unary_union([g.simplify(0.05) for _, g in found]) if len(found) > 1 else q).intersection(stand.buffer(-CUT_INSET)))
+                    for r in (c.exterior, *c.interiors)]
                 out.setdefault(fid, []).append({"top": top, "rings": rings, "cut": cut, "edges": edges})
         if out:
             path = folder / f"{code}.json"
