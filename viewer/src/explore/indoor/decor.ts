@@ -9,7 +9,8 @@ import { signBoards } from "../../interior/placeSigns.ts";
 import { pairOffset } from "../../interior/props.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
 import type { Cut } from "../hall/plan.ts";
-import { shellStart } from "./partitions.ts";
+import { opened } from "./links.ts";
+import { runs, shellStart, type Opening } from "./partitions.ts";
 import type { Fixture } from "./lighting";
 import type { tallScene } from "./tallScene.ts";
 
@@ -82,7 +83,7 @@ function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof 
 
 /** Reuse walkClip's live door planes. Each original wall is a single textured
  * rectangle, so its baseboard and panelling disappear with the opened door. */
-function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], wall?: THREE.Mesh, cut?: Cut, tall?: Tall) {
+function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], gaps: Opening[], wall?: THREE.Mesh, cut?: Cut, tall?: Tall) {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
   function panel(x: number, z: number, dx: number, dz: number, low: number) {
     const length = Math.hypot(dx, dz);
@@ -100,8 +101,8 @@ function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: Bui
     if (i < shell || !tall?.open(i)) panel(walls[i], walls[i + 1], walls[i + 2] - walls[i], walls[i + 3] - walls[i + 1], i < shell ? 0 : 1);
   // Avoid looking into empty space past a traced plan's movement bounds.
   surround.forEach(([x, z], i) => {
-    const [bx, bz] = surround[(i + 1) % surround.length];
-    panel(x, z, bx - x, bz - z, 0);
+    const [bx, bz] = surround[(i + 1) % surround.length], dx = bx - x, dz = bz - z;
+    for (const [a, b] of runs(gaps, x, z, dx, dz)) panel(x + a * dx, z + a * dz, (b - a) * dx, (b - a) * dz, 0);
   });
   // A doorway in the drawing breaks the whole wall up to the ceiling.
   // Fill only the space above the lintel.
@@ -211,16 +212,18 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
   group.add(mesh);
 }
 
-/** Attach a temporary interior. With no traced geometry leave the scanned plan alone. */
-export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, tall?: Tall) {
+/** Attach a temporary interior. With no traced geometry leave the scanned plan alone.
+ * `gaps`: the openings of links to other buildings, left out of the walls. */
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = []) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
-  const shell = shellStart(f), walls = f.walls;
-  if (!walls?.length) return { dispose() {} };
-  const plan = slabPlan(walls, shell, tall?.holes);
+  if (!f.walls?.length) return { dispose() {} };
+  const plan = slabPlan(f.walls, shellStart(f), whole?.holes);
   if (!plan.triangles.length) return { dispose() {} };
+  const { walls, shell, from } = opened(f.walls, shellStart(f), gaps);
+  const tall = whole && { ...whole, open: (i: number) => whole.open(from[i / 4]) };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
   slabs(group, walls, plan, lights, cut);
-  paneling(group, walls, shell, f, graph, plan.surround, wall, cut, tall);
+  paneling(group, walls, shell, f, graph, plan.surround, gaps, wall, cut, tall);
   hardware(group, f, graph, walls, shell, lights, cut, tall);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;

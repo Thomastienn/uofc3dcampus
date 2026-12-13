@@ -9,6 +9,9 @@ import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
 import { closeGround } from "../look";
 import { roomLight } from "../interior/propMeshes";
+import { SHELL_H } from "../campus/building";
+import { carve } from "./indoor/carve";
+import { outerWalls } from "./indoor/partitions";
 import { advance, clamp, jump, phase, player, stride, type Start } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
@@ -16,7 +19,6 @@ import { createMinimap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
 import { travel, type Access, type Crossing } from "./travel";
-import { wayIn } from "./doors";
 import { buildingAt, type Location } from "./places";
 import { footing, readFooting } from "./footing";
 
@@ -28,6 +30,8 @@ export type Explorer = {
   opening: string | null;
   /** The building loaded ahead, behind the nearest door. */
   next: string | null;
+  /** The building drawn beside the one walked, seen through the link between them. */
+  beside: string | null;
   ahead: string | null;
   failed: boolean;
   dismissError(): void;
@@ -108,6 +112,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       else changePlace();
     },
     sync,
+    beside: redrawn,
   });
   readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {}); // older or partial caches
 
@@ -122,12 +127,12 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     stick.x = stick.z = p.vx = p.vz = 0;
   }
 
-  /** Through a door: same stride and direction, standing on the floor there at once. A link to the next building is walked
-   * across, unless its two sides are far apart. Small height steps between buildings are climbed on the way. */
+  /** Through a door: same stride and direction, standing on the floor there at once. An open link to the next building is
+   * walked across. Small height steps between buildings are climbed on the way. */
   function crossed(by: Crossing) {
-    const { start, floor } = trip;
+    const { start } = trip;
     if (trip.failed) return changePlace();
-    if (by === "link" && floor && Math.hypot(start.x - p.x, start.z - p.z) < 4 && Math.abs(campus.y(floor.f) - y) < 1.2) across = start;
+    if (by === "link") across = start;
     else {
       ({ x: p.x, z: p.z } = start);
       y = NaN;
@@ -145,6 +150,13 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     fog.far = trip.floor ? 200 : 530;
     camera.far = fog.far + 15;
     minimap(canvas);
+    redrawn();
+  }
+
+  /** Other floors are drawn than before. */
+  function redrawn() {
+    dirty = true;
+    carve(trip.drawn.map(({ f }) => ({ id: f.id, outline: outerWalls(f), low: campus.y(f) - 0.3, high: campus.y(f) + SHELL_H })));
     sync();
     refresh();
   }
@@ -183,7 +195,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
         if (!phasing) home();
         sync();
       },
-      opening: trip.opening, next: trip.next, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
+      opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, enter(code) { void trip.enter(code, p); }, atrium: trip.atrium,
       level(id) { trip.level(id, p); },
       forward() {
@@ -210,13 +222,14 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     settling -= dt;
     dirty = false;
     const x = p.x, z = p.z;
+    const passing = !!across;
     if (across) {
       if (stride(p, across, dt)) across = null;
     } else if (!trip.crossing) {
       advance(p, space, keys, stick, dt, indoor);
       if (step && !step(p, space)) step = null;
     }
-    if (!room && !across) {
+    if (!room && !passing) {
       const pushing = p.vx || p.vz;
       trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
       if (trip.floor !== inside) return;
@@ -226,7 +239,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
     camera.fov = fov;
-    if (inside) clip.door(across && trip.used ? wayIn(inside.f.id, trip.used) : inside.nav.door(p), camera.position);
+    if (inside) clip.door(inside.nav.door(p), camera.position);
     if (!indoor) {
       const code = along(world.grid, p, { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, 45);
       const next = code && campus.get(code) ? code : null;
@@ -284,6 +297,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       live = false;
       resize.disconnect();
       trip.dispose();
+      carve([]);
       st.showRoom(null);
       labels.domElement.classList.remove("exploring");
       closeGround.value = false;

@@ -19,7 +19,8 @@ export function outerWalls(f: BuiltFloor) {
   return new Float32Array([l, t, r, t, r, t, r, b, r, b, l, b, l, b, l, t]);
 }
 
-export interface Opening { x: number; z: number; rot: number; half: number }
+/** `deep`: half depth across the wall, walkClip's unless given. */
+export interface Opening { x: number; z: number; rot: number; half: number; deep?: number }
 interface Wall { x: number; z: number; dx: number; dz: number; len2: number }
 const BODY = 0.255, CAMERA = 0.14, CELL = 3;
 const bucket = (x: number, z: number) => Math.floor(x / CELL) + Math.floor(z / CELL) * 65536;
@@ -61,9 +62,28 @@ function gap(door: Opening, ax: number, az: number, dx: number, dz: number) {
   const u = x * c - z * s, v = x * s + z * c;
   const du = dx * c - dz * s || 1e-10, dv = dx * s + dz * c || 1e-10;
   const a = (-door.half - u) / du, b = (door.half - u) / du;
-  const p = (-0.2 - v) / dv, q = (0.2 - v) / dv;
+  const deep = door.deep ?? 0.2, p = (-deep - v) / dv, q = (deep - v) / dv;
   const start = Math.max(0, Math.min(a, b), Math.min(p, q)), to = Math.min(1, Math.max(a, b), Math.max(p, q));
   return start < to ? { start, to } : null;
+}
+
+/** What the openings leave of a wall from (x, z) along (dx, dz): stretches of its 0..1. */
+export function runs(doors: Opening[], x: number, z: number, dx: number, dz: number) {
+  const cuts = [], left: [number, number][] = [];
+  for (const door of doors) {
+    const pad = door.half + (door.deep ?? 0.2);
+    if (door.x < Math.min(x, x + dx) - pad || door.x > Math.max(x, x + dx) + pad ||
+      door.z < Math.min(z, z + dz) - pad || door.z > Math.max(z, z + dz) + pad) continue;
+    const cut = gap(door, x, z, dx, dz);
+    if (cut) cuts.push(cut);
+  }
+  let t = 0;
+  for (const { start, to } of cuts.sort((a, b) => a.start - b.start)) {
+    if (start > t) left.push([t, start]);
+    t = Math.max(t, to);
+  }
+  if (t < 1) left.push([t, 1]);
+  return left;
 }
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells
@@ -88,19 +108,8 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
     const x0 = Math.min(x, bx), x1 = Math.max(x, bx), z0 = Math.min(z, bz), z1 = Math.max(z, bz);
     left = Math.min(left, x0); right = Math.max(right, x1);
     top = Math.min(top, z0); bottom = Math.max(bottom, z1);
-    const dx = bx - x, dz = bz - z, cuts = [];
-    if (i < shell) for (const door of doors) {
-      const pad = door.half + 0.2;
-      if (door.x < x0 - pad || door.x > x1 + pad || door.z < z0 - pad || door.z > z1 + pad) continue;
-      const cut = gap(door, x, z, dx, dz);
-      if (cut) cuts.push(cut);
-    }
-    let t = 0;
-    for (const { start, to } of cuts.sort((a, b) => a.start - b.start)) {
-      if (start > t) segment(x + t * dx, z + t * dz, (start - t) * dx, (start - t) * dz);
-      t = Math.max(t, to);
-    }
-    if (t < 1) segment(x + t * dx, z + t * dz, (1 - t) * dx, (1 - t) * dz);
+    const dx = bx - x, dz = bz - z;
+    for (const [t, to] of i < shell ? runs(doors, x, z, dx, dz) : [[0, 1]]) segment(x + t * dx, z + t * dz, (to - t) * dx, (to - t) * dz);
   }
   // Obstacles (explore/hall): closed outlines, which also keep a landing from the middle of a seat.
   for (const ring of rings) ring.forEach(([x, z], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; segment(x, z, bx - x, bz - z); });

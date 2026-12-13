@@ -62,8 +62,8 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
  * `tint` their colours, for tinted kinds. */
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; tint?: Float32Array }
 
-/** Explore leaves out the props its own scenery replaces (explore/hall): those of floor f at x, z. Set before the next restack. */
-export const propMask: { hide: ((f: BuiltFloor, x: number, z: number) => boolean) | null } = { hide: null };
+/** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
+export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
 
 /** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
 export const roomLight = { value: 0 };
@@ -232,7 +232,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f) || propMask.hide?.(f, base[16 * i + 12], base[16 * i + 14])) return;
+        if (!shown(f) || [...propMask].some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);

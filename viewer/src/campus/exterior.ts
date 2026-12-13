@@ -13,6 +13,7 @@ import { reflectSky } from "../sky";
 import { patch, surface } from "../life/hooks";
 import { fragDecl, world } from "../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
+import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
 import { pool } from "./load";
@@ -243,6 +244,7 @@ export function campusExteriors({ scene, baseY, level, onLevel }: Stage, texture
     }
     for (const [mat, bySig] of groups) {
       zoned(mat);
+      carved(mat);
       for (const list of bySig.values()) {
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {

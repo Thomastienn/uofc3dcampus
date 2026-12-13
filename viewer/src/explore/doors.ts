@@ -51,11 +51,42 @@ function threshold(door: Door, x: number, z: number, dx: number, dz: number): Th
 /** Just inside a door. Where its drawn spot is off the walked floor, go from the corridor toward it until a wall stops you. */
 export function indoorSide(nav: Nav, door: Door): Threshold {
   const { at, out, inner } = door;
-  let x = at.x - 0.8 * out.x, z = at.z - 0.8 * out.z;
-  if (!nav.clear(x, z)) ({ x, z } = nav.land(inner));
+  // a link's spot lies in the next building: step back to the corridor before asking for the nearest free spot
+  const far = Math.max(2, Math.hypot(at.x - inner.x, at.z - inner.z));
+  let back = 0.8;
+  while (back <= far && !nav.clear(at.x - back * out.x, at.z - back * out.z)) back += 0.4;
+  const { x, z } = back <= far ? { x: at.x - back * out.x, z: at.z - back * out.z } : nav.land(inner);
   const dx = at.x - x, dz = at.z - z, l = Math.hypot(dx, dz) || 1;
   const t = Math.max(0, nav.world.boom(x, z, dx, dz) - 0.55 / l);
   return threshold(door, x + t * dx, z + t * dz, dx, dz);
+}
+
+const NEAR = 1.45; // m from such a link to the shared wall: the most that still leaves every other link of the campus alone
+/** A link between overlapping plans: its two ends lie along the wall they share, not across it. Then it goes through that wall
+ *  square, halfway between the ends, so both sides meet. `walls` from `shell` on are the floor's outer ones; a few plans have none. */
+export function wallSide(nav: Pick<Nav, "clear">, door: Door, walls: Float32Array, shell: number): Threshold | null {
+  const { at, out, inner } = door, mx = (at.x + inner.x) / 2, mz = (at.z + inner.z) / 2;
+  if (Math.hypot(at.x - inner.x, at.z - inner.z) > 3) return null; // far apart, the ends tell the way well enough
+  const bare = shell >= walls.length;
+  if (bare && nav.clear(at.x - 0.8 * out.x, at.z - 0.8 * out.z)) return null;
+  let best = NEAR, x = 0, z = 0, nx = 0, nz = 0;
+  for (let i = bare ? 0 : shell; i < walls.length; i += 4) {
+    const dx = walls[i + 2] - walls[i], dz = walls[i + 3] - walls[i + 1], l = Math.hypot(dx, dz);
+    if (!l) continue;
+    const k = Math.min(1, Math.max(0, ((mx - walls[i]) * dx + (mz - walls[i + 1]) * dz) / (l * l)));
+    const d = Math.hypot(walls[i] + k * dx - mx, walls[i + 1] + k * dz - mz);
+    if (d >= best || l < 1) continue;
+    best = d, nx = dz / l, nz = -dx / l;
+    const off = (walls[i] - mx) * nx + (walls[i + 1] - mz) * nz; // straight ahead on the wall's line, also where it stops short of the doorway
+    x = mx + off * nx, z = mz + off * nz;
+  }
+  const across = out.x * nx + out.z * nz;
+  if (best === NEAR || Math.abs(across) > 0.7) return null;
+  for (const s of across < 0 ? [-1, 1] : [1, -1]) {
+    const lx = x - 0.69 * s * nx, lz = z - 0.69 * s * nz;
+    if (nav.clear(lx, lz)) return threshold(door, lx, lz, s * nx, s * nz);
+  }
+  return null;
 }
 
 /** Free metres from (x, z) along (dx, dz) at eye height, up to `far`. */
@@ -81,17 +112,18 @@ export function outdoorSide(world: CollisionWorld, door: Door, sight: Sight): Th
   return null;
 }
 
+/** Whether a step by (dx, dz) heads the way the door is from its landing. */
+export const toward = (t: Threshold, dx: number, dz: number) => dx * t.ux + dz * t.uz > 0.6 * Math.hypot(dx, dz);
+
 /** Whether a step by (dx, dz) pushes against the door from its threshold. Walking past or away from it doesn't. */
 export function pushes(t: Threshold, p: Point, dx: number, dz: number) {
   const x = p.x - t.x, z = p.z - t.z, s = x * t.ux + z * t.uz;
-  return s > 0.02 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && dx * t.ux + dz * t.uz > 0.6 * Math.hypot(dx, dz);
+  return s > 0.02 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && toward(t, dx, dz);
 }
 
-/** The spot in the outer wall a link comes in through, as a door for walkClip to open. */
-export function wayIn(floorId: string, t: Threshold): NavNode[] {
-  const reach = 0.69; // m from a landing to the wall it stops at: indoorSide's 0.55 and the camera's 0.14
-  return [{ id: "", kind: "door", floorId, point: [t.x + reach * t.ux, t.z + reach * t.uz], rot: Math.atan2(t.ux, t.uz), w: 1.8 }];
-}
+/** Whether `back` is the same link as `d`, from its other side. */
+export const leadsBack = (d: Door, back: Door) =>
+  back.floor === d.to && back.to === d.floor && back.at.x === d.inner.x && back.at.z === d.inner.z;
 
-export const nearest =(list: Threshold[], p: Point) => list.reduce<Threshold | undefined>((best, t) =>
+export const nearest = (list: Threshold[], p: Point) => list.reduce<Threshold | undefined>((best, t) =>
   !best || Math.hypot(t.x - p.x, t.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z) ? t : best, undefined);

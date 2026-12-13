@@ -39,7 +39,7 @@ export function landscape(b: Built, f: BuiltFloor, away?: THREE.Plane[], pit: Po
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, -f.group.position.y - 0.8, z);
   f.group.add(mesh);
-  return { dispose() {
+  return { mesh, dispose() {
     mesh.removeFromParent();
     mesh.geometry.dispose();
     mesh.material.dispose();

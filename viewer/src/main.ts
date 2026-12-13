@@ -230,7 +230,7 @@ function showExteriors(renew = true) {
   const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker.walkIn) ||
     ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
-  const inside = (code: string) => explore ? explore.indoor?.id === code : open(code);
+  const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
   if (exteriors.show((code) => models[exteriorKind(code)] && !(inside(code) && filled.has(code)))) renew = true;
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
