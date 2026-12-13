@@ -1072,9 +1072,9 @@
    "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
    "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
    "gives": [
-    "Heights of the buildings around campus"
+    "Heights and roof shapes of the buildings around campus"
    ],
-   "script": "scripts/fetch_surroundings.py",
+   "script": "city/pipeline/s3_dem.py",
    "licence": "Open Government Licence - Canada",
    "fetched": null
   },

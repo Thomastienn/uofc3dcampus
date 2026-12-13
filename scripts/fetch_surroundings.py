@@ -1,11 +1,10 @@
-"""Fetch OSM footprints + NRCan 1 m LiDAR heights for surrounding non-campus buildings.
+"""Mark where the non-campus buildings around campus stand -> models/_surroundings/footprints.png.
 
 Usage: python3 scripts/fetch_surroundings.py
 
-Reads the terrain.json window, fetches OSM buildings via Overpass (cached in local/surroundings_osm.json),
-samples NRCan HRDEM 1 m DSM - DTM for real building heights (cached in local/surroundings_dem.npz),
-strictly excludes all campus buildings (data/osm.json, models/*/meta.json, data/layout.json), and writes
-local/surroundings_buildings.json for models/_surroundings/build.py.
+Reads the terrain.json window, fetches OSM buildings via Overpass (cached in local/surroundings_osm.json), strictly
+excludes all campus buildings (data/osm.json, models/*/meta.json, data/layout.json), and draws the rest white, WIDEN_M
+wider, one pixel a metre. models/_surroundings/build.py takes Ultra's buildings there.
 """
 
 import glob
@@ -17,36 +16,29 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import numpy as np
-import rasterio
-from rasterio.crs import CRS
-from rasterio.enums import Resampling
-from rasterio.transform import from_bounds
-from rasterio.vrt import WarpedVRT
+from PIL import Image, ImageDraw
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
-
-from terrain import ground
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MODELS = ROOT / "models"
 LOCAL = ROOT / "local"
+OUT = MODELS / "_surroundings" / "footprints.png"
 
 LAT0, LON0, EARTH_R = 51.078, -114.13, 6371008.8
 RAD = math.pi / 180.0
 MX = RAD * EARTH_R * math.cos(LAT0 * RAD)
 MY = RAD * EARTH_R
 
-DTM_URL = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dtm.tif"
-DSM_URL = "/vsicurl/https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/3_3-mosaic-1m-dsm.tif"
 OVERPASS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 ]
 CAMPUS_BUFFER_M = 2.5
 MIN_AREA_M2 = 18.0
-RESIDENTIAL = {"house", "detached", "semidetached_house", "terrace", "bungalow", "residential", "duplex", "townhouse", "cabin", "garage", "shed"}
+WIDEN_M = 3.0  # roofs overhang their outline, and Ultra's fit is a little off
+FOOT = (-1530, -1270, 2570, 3150)  # world x, z of the picture's north-west corner, its width and height in metres (build.py FOOT_X0, FOOT_Z0)
 
 
 def project(lat: float, lon: float) -> tuple[float, float]:
@@ -55,13 +47,6 @@ def project(lat: float, lon: float) -> tuple[float, float]:
 
 def unproject(x: float, z: float) -> tuple[float, float]:
     return LAT0 - z / MY, LON0 + x / MX
-
-
-def terrain_sampler(t: dict):
-    """viewer/src/map/ground/terrain.ts y(x, z), and the bounds of the ground mesh."""
-    m = t["tin"]
-    return ground(t), (m["x0"], m["z0"], m["x0"] + m["w"] * m["step"], m["z0"] + m["h"] * m["step"])
-
 
 
 def fetch_osm(lat_s: float, lon_w: float, lat_n: float, lon_e: float) -> dict:
@@ -87,37 +72,6 @@ def fetch_osm(lat_s: float, lon_w: float, lat_n: float, lon_e: float) -> dict:
                 print(f"  attempt {attempt + 1} failed: {err}", flush=True)
                 time.sleep(3 * (attempt + 1))
     raise RuntimeError("Failed to fetch OSM buildings from Overpass")
-
-
-def fetch_chm(bounds: tuple[float, float, float, float]) -> tuple[np.ndarray, float, float, float]:
-    """Return 2 m Canopy/Building Height Model (DSM - DTM) aligned to terrain bounds."""
-    cache = LOCAL / "surroundings_dem.npz"
-    if cache.exists():
-        z = np.load(cache)
-        return z["chm"], float(z["x0"]), float(z["z0"]), float(z["res"])
-
-    x_min, z_min, x_max, z_max = bounds
-    res = 2.0
-    lat_n, lon_w = unproject(x_min, z_min)
-    lat_s, lon_e = unproject(x_max, z_max)
-    w_px = int(math.ceil((x_max - x_min) / res))
-    h_px = int(math.ceil((z_max - z_min) / res))
-    dst_crs = CRS.from_epsg(4326)
-    dst_tf = from_bounds(lon_w, lat_s, lon_e, lat_n, w_px, h_px)
-
-    print(f"Reading NRCan 1 m DTM/DSM COGs ({w_px}x{h_px} @ {res} m)...", flush=True)
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
-        with rasterio.open(DTM_URL) as src:
-            with WarpedVRT(src, crs=dst_crs, transform=dst_tf, width=w_px, height=h_px, resampling=Resampling.bilinear) as vrt:
-                dtm = vrt.read(1).astype(np.float32)
-        with rasterio.open(DSM_URL) as src:
-            with WarpedVRT(src, crs=dst_crs, transform=dst_tf, width=w_px, height=h_px, resampling=Resampling.bilinear) as vrt:
-                dsm = vrt.read(1).astype(np.float32)
-
-    valid = np.isfinite(dtm) & np.isfinite(dsm) & (dtm > 500) & (dsm > 500)
-    chm = np.where(valid, np.maximum(0.0, dsm - dtm), np.nan).astype(np.float32)
-    np.savez_compressed(cache, chm=chm, x0=x_min, z0=z_min, res=res)
-    return chm, x_min, z_min, res
 
 
 def campus_exclusions():
@@ -154,37 +108,6 @@ def campus_exclusions():
     return osm_ids, excl_union, centroid_union
 
 
-def parse_height(tags: dict) -> float | None:
-    h = tags.get("height") or tags.get("building:height")
-    if h:
-        m = re.search(r"([0-9]+(?:\.[0-9]+)?)", str(h))
-        if m:
-            val = float(m.group(1))
-            if 2.2 <= val <= 160.0:
-                return val
-    lv = tags.get("building:levels")
-    if lv:
-        m = re.search(r"([0-9]+(?:\.[0-9]+)?)", str(lv))
-        if m:
-            val = float(m.group(1)) * 3.3
-            if 2.5 <= val <= 160.0:
-                return val
-    return None
-
-
-def sample_chm_height(chm: np.ndarray, x0: float, z0: float, res: float, poly: Polygon) -> float | None:
-    minx, minz, maxx, maxz = poly.bounds
-    c0, c1 = max(0, int((minx - x0) / res)), min(chm.shape[1] - 1, int((maxx - x0) / res))
-    r0, r1 = max(0, int((minz - z0) / res)), min(chm.shape[0] - 1, int((maxz - z0) / res))
-    if c1 < c0 or r1 < r0:
-        return None
-    sub = chm[r0 : r1 + 1, c0 : c1 + 1]
-    vals = sub[np.isfinite(sub) & (sub > 2.0)]
-    if vals.size < 2:
-        return None
-    return float(np.percentile(vals, 78))
-
-
 def stitch_rings(way_ids: list[int], ways_map: dict[int, list[int]]) -> list[list[int]]:
     segs = [list(ways_map[w]) for w in way_ids if w in ways_map and len(ways_map[w]) >= 2]
     rings: list[list[int]] = []
@@ -212,17 +135,25 @@ def stitch_rings(way_ids: list[int], ways_map: dict[int, list[int]]) -> list[lis
     return rings
 
 
+def draw(polys: list[Polygon]):
+    x0, z0, w, h = FOOT
+    im = Image.new("1", (w, h))
+    pen = ImageDraw.Draw(im)
+    for p in polys:
+        pen.polygon([(x - x0, z - z0) for x, z in p.buffer(WIDEN_M).exterior.coords], fill=1)
+    im.save(OUT, optimize=True)
+
+
 def main():
     t = json.loads((DATA / "terrain.json").read_text())
-    sample_y, bounds = terrain_sampler(t)
-    x_min, z_min, x_max, z_max = bounds
+    m = t["tin"]  # the bounds of the ground mesh
+    x_min, z_min, x_max, z_max = m["x0"], m["z0"], m["x0"] + m["w"] * m["step"], m["z0"] + m["h"] * m["step"]
     # Keep small inset so buildings stay comfortably inside terrain edge fade
     clip_box = box(x_min + 25.0, z_min + 25.0, x_max - 25.0, z_max - 25.0)
     lat_n, lon_w = unproject(x_min, z_min)
     lat_s, lon_e = unproject(x_max, z_max)
 
     raw = fetch_osm(lat_s, lon_w, lat_n, lon_e)
-    chm, cx0, cz0, cres = fetch_chm(bounds)
     excl_ids, excl_union, centroid_union = campus_exclusions()
 
     nodes = {e["id"]: (e["lat"], e["lon"]) for e in raw["elements"] if e["type"] == "node"}
@@ -262,46 +193,10 @@ def main():
         if poly.intersects(excl_union) or poly.intersects(centroid_union):
             excluded += 1
             continue
+        buildings.append(poly)
 
-        # Simplify slightly to keep triangle count crisp and compact
-        simp = poly.simplify(0.25, preserve_topology=True)
-        if simp.geom_type != "Polygon" or len(simp.exterior.coords) < 4:
-            continue
-        ring = [[round(x, 2), round(z, 2)] for x, z in list(simp.exterior.coords)[:-1]]
-
-        btype = tags.get("building", "yes").lower()
-        h = sample_chm_height(chm, cx0, cz0, cres, simp)
-        osm_h = parse_height(tags)
-        if h is None:
-            h = osm_h if osm_h is not None else (5.5 if btype in RESIDENTIAL or simp.area < 240 else 10.5)
-        elif osm_h is not None and abs(h - osm_h) > 12.0:
-            h = osm_h
-        h = max(3.0, min(90.0, h))
-
-        is_house = (btype in RESIDENTIAL) or (btype == "yes" and simp.area < 280 and h < 9.5)
-        roof = "pitched" if (is_house and h < 11.0 and simp.area < 360 and tags.get("roof:shape") != "flat") else "flat"
-        kind = "house" if is_house else ("apartment" if btype in ("apartments", "dormitory") or h >= 12.0 else "commercial")
-
-        # Base y at the lowest footprint corner so downhill corners never float
-        ys = [sample_y(x, z) for x, z in ring]
-        y_base = round(min(ys), 2)
-        buildings.append({
-            "id": oid,
-            "ring": ring,
-            "y": y_base,
-            "h": round(h, 2),
-            "roof": roof,
-            "kind": kind,
-        })
-
-    # Post-filter overlap verification against buffered campus footprints
-    for b in buildings:
-        p = Polygon(b["ring"])
-        assert not p.intersects(excl_union), f"Campus overlap escaped filter: {b['id']}"
-
-    out = LOCAL / "surroundings_buildings.json"
-    out.write_text(json.dumps({"count": len(buildings), "buildings": buildings}))
-    print(f"Wrote {out.name}: {len(buildings)} surrounding buildings ({excluded} campus excluded), {out.stat().st_size / 1e6:.2f} MB")
+    draw(buildings)
+    print(f"Wrote {OUT.name}: {len(buildings)} surrounding buildings ({excluded} campus excluded)")
 
 
 if __name__ == "__main__":

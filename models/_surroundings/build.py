@@ -1,135 +1,82 @@
-"""Build surrounding non-campus procedural buildings -> surroundings.blend + surroundings.glb.
+"""Build the buildings around campus for High: the Ultra city's own (data/ultra/mesh.bin), made light -> surroundings.blend + surroundings.glb.
 
 Usage:
-  flatpak run org.blender.Blender --background --python-exit-code 1 --python models/_surroundings/build.py
+  flatpak run --filesystem=home org.blender.Blender --background --python-exit-code 1 --python "$PWD/models/_surroundings/build.py"
 
-Reads local/surroundings_buildings.json (from scripts/fetch_surroundings.py) and generates 3
-vertex-colored meshes (walls, roofs, windows) with clean pitched/flat massing and subtle window bands.
-Coordinates match campusfinder world space (+x east, +y up above terrain datumM, +z south).
+footprints.png (scripts/fetch_surroundings.py) says which of them stand around campus, so no campus building is drawn twice.
+Ultra builds a facade from boxes, 12 triangles each, in front of a glass wall; here only the faces that show are kept.
+One mesh per material and TILE_M square, so the viewer skips the squares out of view.
+Coordinates match campusfinder world space (+x east, +y up above terrain datumM, +z south); Blender's y is north.
 """
 
+import gzip
 import json
-import math
-import random
+import zlib
 from pathlib import Path
 
 import bpy
-import mathutils
-from mathutils.geometry import tessellate_polygon
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_JSON = ROOT / "local" / "surroundings_buildings.json"
+ULTRA = ROOT / "data" / "ultra"
 OUT_DIR = Path(__file__).resolve().parent
-SKIRT_M = 1.6  # sink foundation below min corner so slopes never expose gaps
-
-# Muted Calgary neighborhood palettes (sRGB 0..1) so campus models remain the visual hero
-HOUSE_WALLS = [
-    (0.76, 0.72, 0.65), (0.72, 0.69, 0.64), (0.68, 0.65, 0.59),
-    (0.78, 0.75, 0.69), (0.64, 0.66, 0.64), (0.71, 0.64, 0.57),
-    (0.62, 0.64, 0.67), (0.75, 0.70, 0.62),
-]
-APT_WALLS = [
-    (0.73, 0.71, 0.67), (0.67, 0.66, 0.63), (0.63, 0.64, 0.65),
-    (0.70, 0.64, 0.58), (0.77, 0.75, 0.71),
-]
-COMM_WALLS = [
-    (0.71, 0.71, 0.70), (0.65, 0.66, 0.67), (0.74, 0.72, 0.68), (0.62, 0.63, 0.64),
-]
-SHINGLE_ROOFS = [
-    (0.32, 0.31, 0.31), (0.38, 0.35, 0.33), (0.29, 0.30, 0.32),
-    (0.41, 0.37, 0.34), (0.35, 0.32, 0.30),
-]
-FLAT_ROOFS = [
-    (0.55, 0.54, 0.52), (0.49, 0.49, 0.48), (0.58, 0.56, 0.53), (0.44, 0.45, 0.45),
-]
-WINDOW_COL = (0.22, 0.27, 0.33)
+FOOT_X0, FOOT_Z0 = -1530, -1270  # world metres of footprints.png's north-west corner, 1 m a pixel (scripts/fetch_surroundings.py)
+KX, KY, SHIFT_Y = 1.0031533, 1.0004918, -33.289  # Ultra's metres to world metres: city/web/src/orbit.js's fit
+TILE_M = 650.0
+SINK_M = 1.0  # walls go this much deeper: High's ground is up to 0.6 m lower than Ultra's under a few of them
+THIN_M = 1.6  # a facade box is thinner than this, a rooftop unit thicker
+# city/web/build/w1_mesh.py MAT
+GLASS, WALLS, GRAVEL, ROOFS, BLOCK = 0, (1, 2, 3, 4), 5, (6, 7, 9), 8
 
 
-def _lin(c: float) -> float:
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+def read_ultra():
+    n = json.loads((ULTRA / "parts.json").read_text())["files"]["mesh.bin"][0]
+    parts = [(ULTRA / f"mesh.bin.{i}.bin").read_bytes() for i in range(n)]
+    return b"".join(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else zlib.decompress(b) for b in parts)
 
 
-def rgba(rgb: tuple[float, float, float], rng: random.Random, jitter: float = 0.03) -> tuple[float, float, float, float]:
-    d = rng.uniform(-jitter, jitter)
-    return (
-        _lin(max(0.0, min(1.0, rgb[0] + d))),
-        _lin(max(0.0, min(1.0, rgb[1] + d))),
-        _lin(max(0.0, min(1.0, rgb[2] + d))),
-        1.0,
-    )
+def footprints():
+    im = bpy.data.images.load(str(OUT_DIR / "footprints.png"))
+    w, h = im.size
+    px = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(px)
+    bpy.data.images.remove(im)
+    return px.reshape(h, w, 4)[::-1, :, 0] > 0.5  # Blender's first row is the bottom one
 
 
-def signed_area(pts: list[tuple[float, float]]) -> float:
-    return 0.5 * sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+def shown_faces(tri, pos, nrm):
+    """Which triangles of one wall material to keep: all but the sides of facade boxes that never or hardly show.
+
+    tri: (n, 3) vertex indices in the pipeline's order: plain triangles, then quads as two triangles each, where a box
+    (city/pipeline/meshkit.py boxes()) is six quads: front, back, two ends, top, bottom."""
+    keep = np.ones(len(tri), bool)
+    pair = (tri[:-1, 0] == tri[1:, 0]) & (tri[:-1, 2] == tri[1:, 1])
+    back = pair[::-1][::2]  # quads counted from the end
+    nq = len(back) if back.all() else int(np.argmin(back))
+    if nq < 6:
+        return keep
+    first = len(tri) - 2 * nq
+    q = tri[first::2]
+    n, p = nrm[q[:, 0]], pos[q[:, 0]]
+    c = (pos[q[:, 0]] + pos[q[:, 2]]) / 2
+    i = np.arange(nq - 5)
+    same = lambda a, b: (n[i + a] * n[i + b]).sum(1) < -0.98
+    box = same(0, 1) & same(2, 3) & (n[i + 4, 2] > 0.98) & (n[i + 5, 2] < -0.98) & (abs(n[i, 2]) < 0.02)
+    thick = ((p[i] - p[i + 1]) * n[i]).sum(1)
+    wide = np.linalg.norm((c[i + 2] - c[i + 3])[:, :2], axis=1)
+    high = c[i + 4, 2] - c[i + 5, 2]
+    drop = np.zeros(nq, bool)
+    for k in (1, 2, 3, 5):
+        drop[i[box & (thick < THIN_M)] + k] = True
+    drop[i[box & (thick < THIN_M) & ((wide < high) | (thick < 0.1))] + 4] = True  # tops of piers and of window frames
+    drop[i[box & (thick >= THIN_M)] + 5] = True
+    keep[first:] = ~np.repeat(drop, 2)
+    return keep
 
 
-def ensure_ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    return list(reversed(pts)) if signed_area(pts) < 0 else list(pts)
-
-
-class MeshBucket:
-    def __init__(self, name: str):
-        self.name = name
-        self.verts: list[tuple[float, float, float]] = []
-        self.tris: list[tuple[int, int, int]] = []
-        self.cols: list[tuple[float, float, float, float]] = []
-
-    def add_tri(self, p0, p1, p2, col):
-        i = len(self.verts)
-        self.verts.extend((p0, p1, p2))
-        self.tris.append((i, i + 1, i + 2))
-        self.cols.extend((col, col, col))
-
-    def add_quad(self, p0, p1, p2, p3, col):
-        i = len(self.verts)
-        self.verts.extend((p0, p1, p2, p3))
-        self.tris.append((i, i + 1, i + 2))
-        self.tris.append((i, i + 2, i + 3))
-        self.cols.extend((col, col, col, col))
-
-    def add_flat_cap(self, ring: list[tuple[float, float]], z: float, col):
-        try:
-            tris = tessellate_polygon([[mathutils.Vector((x, y, 0.0)) for x, y in ring]])
-        except Exception:
-            return
-        if not tris:
-            return
-        base = len(self.verts)
-        for x, y in ring:
-            self.verts.append((x, y, z))
-            self.cols.append(col)
-        for i0, i1, i2 in tris:
-            p0, p1, p2 = ring[i0], ring[i1], ring[i2]
-            cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0])
-            if abs(cross) < 1e-5:
-                continue
-            self.tris.append((base + i0, base + i1, base + i2) if cross > 0 else (base + i0, base + i2, base + i1))
-
-    def to_object(self, mat: bpy.types.Material, col: bpy.types.Collection):
-        mesh = bpy.data.meshes.new(self.name)
-        n_v, n_t = len(self.verts), len(self.tris)
-        mesh.vertices.add(n_v)
-        mesh.vertices.foreach_set("co", np.array(self.verts, dtype=np.float32).ravel())
-        loops = np.array(self.tris, dtype=np.int32).ravel()
-        mesh.loops.add(n_t * 3)
-        mesh.loops.foreach_set("vertex_index", loops)
-        mesh.polygons.add(n_t)
-        mesh.polygons.foreach_set("loop_start", np.arange(0, n_t * 3, 3, dtype=np.int32))
-        mesh.polygons.foreach_set("loop_total", np.full(n_t, 3, dtype=np.int32))
-        mesh.update(calc_edges=True)
-
-        vcol = mesh.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
-        cols_arr = np.array(self.cols, dtype=np.float32)[loops].ravel()
-        vcol.data.foreach_set("color", cols_arr)
-        mesh.materials.append(mat)
-        obj = bpy.data.objects.new(self.name, mesh)
-        col.objects.link(obj)
-        return obj
-
-
-def make_mat(name: str, roughness: float, metallic: float = 0.0) -> bpy.types.Material:
+def make_mat(name, roughness, metallic=0.0):
     mat = bpy.data.materials.new(name=name)
+    mat.use_backface_culling = name != "surroundings_roof"  # eaves are seen from below
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     vc = nt.nodes.new("ShaderNodeVertexColor")
@@ -140,145 +87,101 @@ def make_mat(name: str, roughness: float, metallic: float = 0.0) -> bpy.types.Ma
     return mat
 
 
-def add_pitched_roof(roofs: MeshBucket, ring: list[tuple[float, float]], z_eave: float, ridge_h: float, col):
-    """Simple hip/pyramid roof closing any footprint cleanly without gaps or overhangs."""
-    cx = sum(p[0] for p in ring) / len(ring)
-    cy = sum(p[1] for p in ring) / len(ring)
-
-    # For 4-sided rectangles, use a proper gable/hip ridge along the longer axis
-    if len(ring) == 4:
-        d0 = math.hypot(ring[1][0] - ring[0][0], ring[1][1] - ring[0][1])
-        d1 = math.hypot(ring[2][0] - ring[1][0], ring[2][1] - ring[1][1])
-        if d0 >= d1:
-            e0, e1, e2, e3 = ring[0], ring[1], ring[2], ring[3]
-            span = d1
-        else:
-            e0, e1, e2, e3 = ring[1], ring[2], ring[3], ring[0]
-            span = d0
-        # Inset hip ends along long axis by 25% of width
-        t = min(0.35, (0.35 * span) / max(1.0, max(d0, d1)))
-        m_a = (0.5 * (e0[0] + e3[0]), 0.5 * (e0[1] + e3[1]))
-        m_b = (0.5 * (e1[0] + e2[0]), 0.5 * (e1[1] + e2[1]))
-        r0 = (m_a[0] + t * (m_b[0] - m_a[0]), m_a[1] + t * (m_b[1] - m_a[1]), z_eave + ridge_h)
-        r1 = (m_b[0] + t * (m_a[0] - m_b[0]), m_b[1] + t * (m_a[1] - m_b[1]), z_eave + ridge_h)
-        p0, p1, p2, p3 = (e0[0], e0[1], z_eave), (e1[0], e1[1], z_eave), (e2[0], e2[1], z_eave), (e3[0], e3[1], z_eave)
-        roofs.add_quad(p0, p1, r1, r0, col)
-        roofs.add_quad(p2, p3, r0, r1, col)
-        roofs.add_tri(p1, p2, r1, col)
-        roofs.add_tri(p3, p0, r0, col)
-        return
-
-    # Arbitrary L/U polygon: gentle inset ridge to centroid (works cleanly on convex/mostly-convex houses)
-    apex = (cx, cy, z_eave + ridge_h)
-    n = len(ring)
-    for i in range(n):
-        p0 = (ring[i][0], ring[i][1], z_eave)
-        p1 = (ring[(i + 1) % n][0], ring[(i + 1) % n][1], z_eave)
-        roofs.add_tri(p0, p1, apex, col)
-
-
-def add_building(b: dict, walls: MeshBucket, roofs: MeshBucket, windows: MeshBucket, rng: random.Random):
-    # Convert Three.js (x east, z south) -> Blender (x east, y north = -z)
-    ring = ensure_ccw([(p[0], -p[1]) for p in b["ring"]])
-    z0 = b["y"] - SKIRT_M
-    h = b["h"]
-    kind = b["kind"]
-    is_pitched = b["roof"] == "pitched"
-
-    ridge_h = min(2.6, max(1.4, h * 0.28)) if is_pitched else 0.0
-    z_eave = b["y"] + (h - ridge_h * 0.55 if is_pitched else h)
-
-    pal = HOUSE_WALLS if kind == "house" else (APT_WALLS if kind == "apartment" else COMM_WALLS)
-    w_col = rgba(rng.choice(pal), rng, 0.025)
-    r_col = rgba(rng.choice(SHINGLE_ROOFS if is_pitched else FLAT_ROOFS), rng, 0.025)
-    win_col = rgba(WINDOW_COL, rng, 0.02)
-
-    n = len(ring)
-    storey_h = 3.1 if kind == "house" else 3.4
-    floors = max(1, int((z_eave - b["y"]) / storey_h))
-    win_offset = 0.04  # tiny outward offset avoids coplanar z-fighting without extra side quads
-
-    for i in range(n):
-        x0, y0 = ring[i]
-        x1, y1 = ring[(i + 1) % n]
-        seg = math.hypot(x1 - x0, y1 - y0)
-        if seg < 0.2:
-            continue
-        walls.add_quad((x0, y0, z0), (x1, y1, z0), (x1, y1, z_eave), (x0, y0, z_eave), w_col)
-
-        # Subtle horizontal window bands on wider faces (> 4 m) for crisp architectural rhythm
-        if seg >= 4.0 and z_eave - b["y"] >= 3.2:
-            nx, ny = (y1 - y0) / seg, -(x1 - x0) / seg  # outward normal for CCW ring
-            margin = min(0.9, seg * 0.14)
-            ux, uy = (x1 - x0) / seg, (y1 - y0) / seg
-            ax, ay = x0 + ux * margin + nx * win_offset, y0 + uy * margin + ny * win_offset
-            bx, by = x1 - ux * margin + nx * win_offset, y1 - uy * margin + ny * win_offset
-            for fl in range(floors):
-                wz0 = b["y"] + fl * storey_h + 1.05
-                wz1 = min(z_eave - 0.55, wz0 + 1.25)
-                if wz1 - wz0 >= 0.6:
-                    windows.add_quad((ax, ay, wz0), (bx, by, wz0), (bx, by, wz1), (ax, ay, wz1), win_col)
-
-    if is_pitched:
-        add_pitched_roof(roofs, ring, z_eave, ridge_h, r_col)
-    else:
-        roofs.add_flat_cap(ring, z_eave, r_col)
+def to_object(name, pos, col, uv, tri, mat, coll):
+    use, tri = np.unique(tri, return_inverse=True)
+    loops = tri.ravel().astype(np.int32)
+    n_t = len(loops) // 3
+    mesh = bpy.data.meshes.new(name)
+    mesh.vertices.add(len(use))
+    mesh.vertices.foreach_set("co", pos[use].astype(np.float32).ravel())
+    mesh.loops.add(n_t * 3)
+    mesh.loops.foreach_set("vertex_index", loops)
+    mesh.polygons.add(n_t)
+    mesh.polygons.foreach_set("loop_start", np.arange(0, n_t * 3, 3, dtype=np.int32))
+    mesh.update(calc_edges=True)
+    mesh.shade_flat()
+    layer = mesh.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
+    layer.data.foreach_set("color", np.c_[col[use], np.ones(len(use))][loops].astype(np.float32).ravel())
+    if uv is not None:
+        mesh.uv_layers.new(name="aerial").data.foreach_set("uv", uv[use][loops].astype(np.float32).ravel())
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    coll.objects.link(obj)
+    return n_t
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    data = json.loads(DATA_JSON.read_text())
-    rng = random.Random(42)
+    buf, foot = read_ultra(), footprints()
+    rise = json.loads((ULTRA / "z0.json").read_text())["z0"] - json.loads((ROOT / "data" / "terrain.json").read_text())["datumM"]
+    # kind -> (positions, colours, aerial places, triangles), Ultra tile by Ultra tile
+    out = {"wall": [], "glass": [], "roof": []}
+    for m in json.loads((ULTRA / "mesh.json").read_text()):
+        if m["g"] in ("ground", "far"):
+            continue
 
-    walls = MeshBucket("surroundings_walls")
-    roofs = MeshBucket("surroundings_roofs")
-    windows = MeshBucket("surroundings_windows")
+        def arr(k, typ, w):
+            return np.frombuffer(buf, typ, m["nv"] * w, m["v"][k]).reshape(-1, w)
+        p = arr(0, "<u2", 4)[:, :3] / 65535 * m["sz"] + m["lo"]
+        t = arr(1, "<u2", 2) / 65535 * m["tsz"] + m["tlo"]
+        n = arr(2, "i1", 4)
+        col = (arr(3, "u1", 4)[:, :3] / 255) ** 2
+        tri = np.frombuffer(buf, "<u4", m["ni"], m["i"]).reshape(-1, 3)
+        pos = np.stack([p[:, 0] / KX, (p[:, 1] - SHIFT_Y) / KY, p[:, 2] + rise], 1)
+        # where a roof lies on the aerial, in world km east and south (the photo leans, so not right below it); glTF turns v over
+        uv = np.stack([t[:, 0] / KX / 1000, 1 - (SHIFT_Y - t[:, 1]) / KY / 1000], 1)
+        c = pos[tri].mean(1)
+        u, v = np.floor(c[:, 0] - FOOT_X0).astype(int), np.floor(-c[:, 1] - FOOT_Z0).astype(int)
+        near = (u >= 0) & (v >= 0) & (u < foot.shape[1]) & (v < foot.shape[0])
+        near[near] = foot[v[near], u[near]]
+        mat, nrm = n[tri[:, 0], 3], n[:, :3] / 127
+        for i in WALLS:
+            s = np.flatnonzero(mat == i)
+            if len(s):
+                near[s] &= shown_faces(tri[s], pos, nrm)
+        z = pos[tri][:, :, 2]
+        tall = (abs(nrm[tri[:, 0], 2]) < 0.2) & (np.ptp(z, axis=1) > 1.5)
+        pos[np.unique(tri[tall][z[tall] < z[tall].min(1, keepdims=True) + 0.01]), 2] -= SINK_M
+        for kind, ids in (("wall", (*WALLS, BLOCK)), ("glass", (GLASS,)), ("roof", (GRAVEL, *ROOFS))):
+            s = near & np.isin(mat, ids)
+            if s.any():
+                out[kind].append((pos, col, uv, tri[s]))
 
-    for b in data["buildings"]:
-        add_building(b, walls, roofs, windows, rng)
+    coll = bpy.data.collections.new("Surroundings")
+    bpy.context.scene.collection.children.link(coll)
+    mats = {"wall": make_mat("surroundings_wall", 0.9), "roof": make_mat("surroundings_roof", 0.9),
+            "glass": make_mat("cf_glass_surroundings", 0.35, 0.15)}  # cf_glass_: lit at night (viewer/src/life/light/night.ts)
+    total = 0
+    for kind, parts in out.items():
+        at = np.cumsum([0] + [len(p[0]) for p in parts])
+        pos, col, uv = (np.concatenate([p[k] for p in parts]) for k in range(3))
+        tri = np.concatenate([p[3] + o for p, o in zip(parts, at)])
+        tile = np.floor(pos[tri].mean(1)[:, :2] / TILE_M).astype(int)
+        for x, y in np.unique(tile, axis=0):
+            s = (tile == (x, y)).all(1)
+            total += to_object(f"surroundings_{kind}_{x}_{y}", pos, col, uv if kind == "roof" else None, tri[s], mats[kind], coll)
+        print(kind, f"{len(tri):,} tris")
 
-    col = bpy.data.collections.new("Surroundings")
-    bpy.context.scene.collection.children.link(col)
-
-    objs = [
-        walls.to_object(make_mat("Surroundings_Walls", roughness=0.9), col),
-        roofs.to_object(make_mat("Surroundings_Roofs", roughness=0.88), col),
-        windows.to_object(make_mat("Surroundings_Windows", roughness=0.35, metallic=0.15), col),
-    ]
-
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    blend_path = OUT_DIR / "surroundings.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
-
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]
-
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT_DIR / "surroundings.blend"), compress=True)
     glb_path = OUT_DIR / "surroundings.glb"
-    kw = dict(
+    bpy.ops.export_scene.gltf(
         filepath=str(glb_path),
         export_format="GLB",
-        use_selection=True,
-        export_apply=True,
         export_yup=True,
         export_normals=True,
         export_materials="EXPORT",
-        export_attributes=True,
+        export_vertex_color="MATERIAL",
         export_lights=False,
         export_cameras=False,
         export_animations=False,
         export_draco_mesh_compression_enable=True,
         export_draco_mesh_compression_level=6,
-        export_draco_position_quantization=14,
-        export_draco_normal_quantization=10,
+        export_draco_position_quantization=16,
+        export_draco_normal_quantization=8,
         export_draco_color_quantization=8,
+        export_draco_texcoord_quantization=14,
     )
-    valid = set(bpy.ops.export_scene.gltf.get_rna_type().properties.keys())
-    bpy.ops.export_scene.gltf(**{k: v for k, v in kw.items() if k in valid})
-
-    tris = sum(len(b.tris) for b in (walls, roofs, windows))
-    print(f"Built {len(data['buildings'])} buildings -> {tris:,} tris, {glb_path.stat().st_size / 1e6:.2f} MB ({glb_path.name})")
+    print(f"{len(coll.objects)} meshes, {total:,} tris, {glb_path.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

@@ -134,7 +134,7 @@ def other():
         row(*HRDEM, ["Ground heights"], "scripts/fetch_terrain.py", OGL_CANADA, day("terrain.json")),
         row(*HRDEM, ["Trees and their heights"], "scripts/fetch_trees.py", OGL_CANADA, day("trees.json")),
         row(*HRDEM, ["Bridge deck heights"], "scripts/osm_decks.py", OGL_CANADA, day("osm_paths.json")),
-        row(*HRDEM, ["Heights of the buildings around campus"], "scripts/fetch_surroundings.py", OGL_CANADA),
+        row(*HRDEM, ["Heights and roof shapes of the buildings around campus"], "city/pipeline/s3_dem.py", OGL_CANADA),
         row(*HRDEM, ["Roof heights of campus buildings"], "models/_tools/lidar_heights.py", OGL_CANADA),
         row("City of Calgary Open Data, 3D Buildings - Citywide", "https://data.calgary.ca/d/cchr-krqg",
             ["Building heights"], None, OGL_CALGARY, note="Looked up by hand for single models (their refs/SOURCES.md)."),
