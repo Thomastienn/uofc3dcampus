@@ -306,7 +306,7 @@ html.shot .devlog {
 .ui-chips {
   display: none;
 }
-.ui-search:focus-within .ui-chips {
+.ui-search:has(input:focus, .ui-chips :focus) .ui-chips {
   display: flex;
 }
 .ui-card {

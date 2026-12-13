@@ -70,17 +70,17 @@ body:has(.drop-preview) .labels .tag[data-id] {
   padding-inline: 0;
   padding-bottom: 0;
 }
-.ui-search.ui-overview:not(:focus-within) .ui-chips button {
+.ui-search.ui-overview:not(:has(input:focus, .ui-chips :focus)) .ui-chips button {
   flex: 1;
 }
-.ui-search.ui-overview:not(:focus-within) .ui-chips button:nth-child(n+4) {
+.ui-search.ui-overview:not(:has(input:focus, .ui-chips :focus)) .ui-chips button:nth-child(n+4) {
   display: none;
 }
-.ui-search:focus-within .ui-chips {
+.ui-search:has(input:focus, .ui-chips :focus) .ui-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.ui-search:focus-within .ui-chips button {
+.ui-search:has(input:focus, .ui-chips :focus) .ui-chips button {
   justify-content: start;
 }
 .ui-card, .ui-search, .ui-locate > button, .ui-floors {

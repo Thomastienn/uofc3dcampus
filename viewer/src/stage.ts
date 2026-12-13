@@ -360,13 +360,12 @@ export function stage(app: HTMLElement) {
         if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         if (measuring && moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading && !switches) measure(ms);
-        const roaming = moved && !!ui.get().explore;
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
-        frame.render(g.lighting && !indoor && !roaming);
+        frame.render(g.lighting && !indoor);
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
