@@ -61,9 +61,9 @@ export function blades(st: Stage) {
         vec2 g = (c + h1.xy) * bl_grid.y, uv = (g - bl_box.xy) / (2.0 * bl_box.z) + 0.5;
         vec2 fill = textureLod(bl_fills, vec2(uv.x, 1.0 - uv.y), 0.0).rg;
         float d = distance(g, bl_eye.xz), reach = 0.5 * bl_grid.x * bl_grid.y;
-        // mown short, in longer and shorter patches, thinning out toward the edge
+        // mown short, in longer and shorter clumps with ragged edges, thinning out toward the edge
         float tall = step(0.5, fill.r) * step(h1.z, 1.3 * (1.0 - smoothstep(0.35, 0.98, d / reach)));
-        tall *= (0.07 + 0.1 * h2.x * h2.x) * (0.75 + 0.5 * sin(g.x * 0.31 + 2.0 * sin(g.y * 0.23)) * sin(g.y * 0.37));
+        tall *= (0.07 + 0.1 * h2.x * h2.x) * (0.45 + 0.6 * blHash(floor((g + 1.6 * h2.yz) / 1.9)).x);
         float turn = 6.2832 * h2.y, cs = cos(turn), sn = sin(turn), y = position.y;
         mat2 R = mat2(cs, sn, -sn, cs);
         vec2 lean = R * vec2(cos(aside.z), sin(aside.z)) * 0.55 + (h2.zx - 0.5) * 0.6 + vec2(0.92, 0.39) * 0.12 * sin(bl_t * 1.7 + g.x * 0.8 + g.y * 0.5);
