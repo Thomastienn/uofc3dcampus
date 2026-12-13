@@ -108,7 +108,7 @@ export function grass(st: Stage) {
           c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * near * lifeHeads(p, 0.6 * thick * leafy, lifePx));
         }
       }
-      diffuseColor.rgb = mix(diffuseColor.rgb, c, lifeGrass);
+      diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
       #ifdef LIFE_SNOW
       if (lifeSnowK < 0.999) {
@@ -136,6 +136,7 @@ export function grass(st: Stage) {
         float g = 0.6 * g1 + 0.4 * g2;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.5 * smoothstep(0.44, 0.64, g));
       }
+      diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIFE_SNOW
       }
       #endif

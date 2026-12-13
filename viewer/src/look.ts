@@ -7,7 +7,7 @@ import { satUniforms } from "./map/ground/satellite";
 
 const lit: THREE.Material[] = [];
 let on = false;
-/** Unlit ground's light colour: white by day; life/light/daylight.ts dims and tints it with the time of day, as lights do the lit ground. */
+/** Unlit ground's light colour: white on the plain map; life/light/grade.ts sets it to the sun and sky of the moment (over 1 at noon), as lights do the lit ground. */
 export const groundTint = { value: new THREE.Color(1, 1, 1) };
 /** At walking distance add fine aggregate, stone joints and lawn grain in world metres. */
 export const closeGround = { value: false };

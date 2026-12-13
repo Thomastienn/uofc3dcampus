@@ -68,6 +68,7 @@ uniform vec4 cfSatCoreBounds;
 uniform sampler2D cfSatFar;
 uniform float cfSatFarOn;
 uniform vec4 cfSatFarBounds;
+uniform float cfSatFilm;
 float cfSatEdge(vec2 uv) {
   return smoothstep(0.0, 0.04, uv.x) * smoothstep(0.0, 0.04, 1.0 - uv.x)
        * smoothstep(0.0, 0.04, uv.y) * smoothstep(0.0, 0.04, 1.0 - uv.y);
@@ -91,6 +92,12 @@ vec3 cfSatSeason(vec3 sat, float green) {
   float luma = dot(sat, vec3(0.2126, 0.7152, 0.0722));
   vec3 straw = vec3(luma * 1.08, luma * 0.96, luma * 0.58);
   return mix(sat, straw, gMask * (1.0 - green) * 0.85);
+}
+// a ground colour as it takes real light (life/light/grade.ts): near the photo city's photo() (city/web/src/light.glsl.js)
+vec3 cfSatLit(vec3 c) {
+  if (cfSatFilm < 0.5) return c;
+  c = pow(max(c, 0.0), vec3(0.86));
+  return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.02), 0.0) * 0.68;
 }`;
 
 /** cfRoofSat(c): notes the core aerial at world xz vLifeW.xz for an up-facing face in cfRoofAerial (rgb, a = opacity) and
@@ -106,7 +113,7 @@ vec3 cfRoofSat(vec3 c) {
   float h = vLifeW.y - (l.b * 255.0 * 0.25 - 32.0);
   vec2 uv = (vLifeW.xz + h * (l.rg - 0.5) * 1.28 - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
   float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
-  if (k > 0.0) cfRoofAerial = vec4(texture2D(cfSatCore, uv).rgb, k);
+  if (k > 0.0) cfRoofAerial = vec4(cfSatLit(texture2D(cfSatCore, uv).rgb), k);
   return c;
 }`;
 /** Goes after <color_fragment>: the base colour is whole there (texture, material tint, vertex colour). */
@@ -127,6 +134,7 @@ export const satUniforms = {
   cfSatFar: { value: fallback as THREE.Texture },
   cfSatFarOn: { value: 0 },
   cfSatFarBounds: { value: new THREE.Vector4(...SAT_FAR_RECT) },
+  cfSatFilm: { value: 0 }, // 1 while life/light/grade.ts lights the ground
   cfSatRoof: { value: 0 }, // aerial opacity over roofs (core aerial, High): SAT_ROOF_OPACITY once the lean map is in
   cfSatLean: { value: fallback as THREE.Texture },
 };

@@ -3,6 +3,10 @@
 # One line each: <name> <url-suffix> <what went wrong; what must show>. Pin time, date and weather. Same query next to each other: one page load.
 ultra-trees ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=30,20,420,38,330 distant trees came out as black squares for the user (ea4b1b9f3), not in this view of the broken version (headless, NVIDIA or Intel): a pass here does not clear Ultra, ask the user to look
 ultra-far ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=0,0,900,30,0 the same from further away
+vibe-ultra ?shot&quality=ultra&time=13:00&date=07-15&weather=20#cam=0,50,750,28,345 the colours the next three must share: neutral pale roads and roofs, fresh greens, dark but not black shade
+vibe-high ?shot&quality=high&time=13:00&date=07-15&weather=20#cam=0,50,750,28,345 looked depressing beside Ultra: yellow-olive and dim (life/light/grade.ts); same brightness and white balance as vibe-ultra
+vibe-medium ?shot&quality=medium&time=13:00&date=07-15&weather=20#cam=0,50,750,28,345 looked depressing beside Ultra: yellow-olive and dim (life/light/grade.ts); same brightness and white balance as vibe-ultra
+vibe-low ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=0,50,750,28,345 looked depressing beside Ultra: yellow-olive and dim (life/light/grade.ts); same brightness and white balance as vibe-ultra
 float-ES ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=62,-215,120,28,0 buildings floated over the ground (4b9d34442); walls meet the ground all along
 float-SH ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=375,75,130,28,270 the same
 float-EEEL ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=43,-330,130,28,90 the same

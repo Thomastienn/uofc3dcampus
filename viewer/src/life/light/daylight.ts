@@ -7,6 +7,7 @@ import { bakeSky } from "../../sky";
 import { ui } from "../../ui/store";
 import { bare, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";
+import { noGrade, setGrade } from "./grade";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
@@ -15,7 +16,8 @@ const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many ti
 const REBAKE = Math.cos(3 * Math.PI / 180);
 const GLOW = new THREE.Color(1, 0.45, 0.15);
 /** By day, over the palette: less sky fill and a little more sun, so shade has depth, and haze that blues with distance instead of
- *  whitening. Not at night, which must stay readable, nor on Ultra: its city is lit from the palette as is (ultra/light.ts). */
+ *  whitening. Not at night, which must stay readable, nor on Ultra: its city is lit from the palette as is (ultra/light.ts).
+ *  Outdoor surfaces take grade.ts's light instead; this is for the rest (floor plans, rooms, signs). */
 const SHADE = { sky: 0.78, sun: 1.15 }, HAZE = new THREE.Color(0.78, 0.86, 0.96);
 
 export function timeOfDay(st: Stage) {
@@ -55,7 +57,8 @@ export function timeOfDay(st: Stage) {
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
     const up = Math.max(s.y, MIN_SUN);
-    st.aimSun(p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON);
+    const from = p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON;
+    st.aimSun(from);
     sun.color.copy(p.sun);
     // the palette is rich lighting's (high); without it the ground is unlit, so the rest takes a stronger sky and a weaker sun to match it
     const high = st.graphics().lighting, { lerp } = THREE.MathUtils;
@@ -63,9 +66,8 @@ export function timeOfDay(st: Stage) {
     hemi.color.copy(p.sky);
     hemi.groundColor.copy(p.ground);
     hemi.intensity = p.hemiI * (high ? 1 : lerp(2, 1.7, day)) * lerp(1, SHADE.sky, day);
-    // the unlit ground takes no light: tint it as the sky light changes, white at noon
-    if (high) groundTint.value.setRGB(1, 1, 1);
-    else ratio(groundTint.value, p.sky, DAY.sky).multiplyScalar(p.hemiI / 1.1);
+    if (st.graphics().ultra) noGrade(), groundTint.value.setRGB(1, 1, 1);
+    else setGrade(real, s.elevation, from, sun);
     fog.color.copy(p.fog);
     scene.environmentIntensity = p.env;
     scene.background = null; // the dome draws the sky
@@ -84,6 +86,7 @@ export function timeOfDay(st: Stage) {
   function restore() {
     dome.mesh.visible = false;
     groundTint.value.setRGB(1, 1, 1);
+    noGrade();
     if (ui.get().mood.season) ui.set({ mood: { night: false, season: null } });
     if (!changed) return;
     changed = false;
