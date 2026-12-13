@@ -23,3 +23,14 @@ test("wallRuns opens only the shared part of an edge", () => {
   assert.equal(total(a), 37);
   assert.equal(a.filter(([p, q]) => p[0] === 10 && q[0] === 10).length, 2);
 });
+
+test("wallRuns opens the part of a slightly skewed neighbour edge that lies on the line", () => {
+  // the neighbour's 27 m edge drifts 4.5 cm off: its far end is out of tolerance, the shared first 10 m are not
+  const [a] = wallRuns([sq(0, 0, 10, 10), [[10, 0], [20, 0], [20, 27], [10.045, 27]]], 1);
+  assert.equal(total(a), 30);
+});
+
+test("wallRuns keeps a wall that another edge only crosses", () => {
+  const [a] = wallRuns([sq(0, 0, 10, 10), [[10.2, 0], [20, 0], [20, 10], [10.2, 10]], [[9, 4], [12, 4], [12, 6], [9, 6]]], 1);
+  assert.equal(total(a), 40);
+});
