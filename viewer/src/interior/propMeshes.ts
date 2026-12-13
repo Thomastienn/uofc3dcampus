@@ -8,6 +8,7 @@ import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { cell } from "../geometry";
+import { patch } from "../life/hooks";
 import type { Stage } from "../stage";
 import { leonPanels, leonWall } from "./leon";
 import { signBoards } from "./placeSigns";
@@ -63,6 +64,17 @@ interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: Buil
 
 /** Explore leaves out the props its own scenery replaces (explore/hall): those of floor f at x, z. Set before the next restack. */
 export const propMask: { hide: ((f: BuiltFloor, x: number, z: number) => boolean) | null } = { hide: null };
+
+/** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
+export const roomLight = { value: 0 };
+const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
+  s.uniforms.cfRoomLight = roomLight;
+  s.fragmentShader = s.fragmentShader
+    .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
+    // a little stronger from above, so tops and sides still read apart
+    .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse += cfRoomLight * (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb;`);
+});
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
 export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
@@ -190,6 +202,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
     }
     const panels = leonPanels(stairs);
     if (panels.length) part("indoor").add((leon = leonWall(panels)).mesh);
+    for (const m of new Set([...propSets.flatMap((s) => s.ims), ...(leon ? [leon.mesh] : [])].map((im) => im.material as THREE.Material))) lampLit(m);
     restack = true;
     redraw();
   }

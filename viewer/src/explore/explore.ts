@@ -8,6 +8,7 @@ import type { Interior } from "./rooms/visit";
 import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
 import { closeGround } from "../look";
+import { roomLight } from "../interior/propMeshes";
 import { advance, clamp, jump, phase, player } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
@@ -174,6 +175,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function frame(dt: number) {
     const { photo: room, floor: inside } = trip;
+    // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
+    roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
     const obstacles = room?.world ?? inside?.nav.world ?? world, indoor = !!(room || inside);
     const space = phasing ? phase : obstacles;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
@@ -265,6 +268,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       st.showRoom(null);
       labels.domElement.classList.remove("exploring");
       closeGround.value = false;
+      roomLight.value = 0;
       fog.near = saved.near;
       fog.far = saved.far;
       camera.far = saved.reach;
