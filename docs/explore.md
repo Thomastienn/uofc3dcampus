@@ -38,7 +38,7 @@ The walls and room labels follow the campus plans. The viewer estimates some doo
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 231 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 227 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
 
@@ -98,10 +98,10 @@ Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Ca
 The atrium and west lobby on floor 01 (TI 132Z and 138Z), and the bridges, pods and stepped seating on floor 02.
 
 - **Plan**: the atrium opening, the four pods, the two bridges, the stairs 132Y and 138Y and the outline of the stepped seating (TI 238).
-- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m) and the doors in the west glass.
-- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, the stepped seating with its glass end wall, and the west double door.
+- **Entrances** (OpenStreetMap): the west and east main doors. The drawing and a photo show the west one too, about 1 m farther south.
+- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m).
+- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, and the stepped seating with its glass end wall.
 - **Guessed**: ten steps of 0.3 m, the chairs and benches, the floor pattern and all colours.
-- **Left out**: the west double door is drawn but does not open. Our plan data has no entrance there, so routes do not use it either.
 
 Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom Arban and the Taylor Institute, via the [Diamond Schmitt project page](https://dsai.ca/projects/taylor-institute-for-teaching-and-learning), [Architect Magazine](https://www.architectmagazine.com/?p=269638) and the [Taylor Institute](https://taylorinstitute.ucalgary.ca/about/the-building).
 

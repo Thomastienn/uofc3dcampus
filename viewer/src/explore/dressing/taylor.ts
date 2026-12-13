@@ -71,13 +71,12 @@ function north(s: Parts, g: Parts) {
   }
 }
 
-/** West storefront: clear glass in grey frames with a double door pair at its middle (PHOTO, and the drawing has doors there).
- * Our plan data has no west entrance yet, so the pair is drawn but not walkable. */
+/** West storefront: clear glass in grey frames (PHOTO) around the main entrance (props.json, from OSM; the photo has it about 1 m farther south). */
 function storefront(s: Parts, g: Parts) {
-  glazing(s, g, [w(-18.83, 8.6), w(-18.83, 16.6)], 0, 2.58, [2.15], 1.6, 0x7c858a);
-  for (const n of [11.7, 12.6, 13.5]) ubox(s, 0x5d6469, -18.9, n - 0.045, -18.76, n + 0.045, 0, 2.15);
-  ubox(s, 0x5d6469, -18.9, 11.7, -18.76, 13.5, 2.15, 2.22);
-  ubox(s, 0x5d6469, -18.9, 11.7, -18.76, 13.5, 0, 0.2);
+  const west = (n0: number, n1: number, y = 0) => glazing(s, g, [w(-18.83, n0), w(-18.83, n1)], y, 2.58, y ? [] : [2.15], 1.6, 0x7c858a);
+  west(8.6, 12.9);
+  west(12.9, 14.9, 2.3);
+  west(14.9, 16.6);
 }
 
 export const taylor: Dressing = {

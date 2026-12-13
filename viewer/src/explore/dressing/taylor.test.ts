@@ -10,7 +10,7 @@ import { PODS, w } from "./taylorPods.ts";
 import { AMPHITHEATRE } from "./taylorStairs.ts";
 
 // data/props.json TI/F01: stairs, the lift and the entrances, then doors of rooms on the atrium (world metres).
-const POINTS: P[] = [[-92.25, -132.18], [-100, -117.72], [-82.62, -140.08], [-80, -138], [-76.2, -131.69], [-76.56, -129.43], [-72.94, -134.81],
+const POINTS: P[] = [[-92.25, -132.18], [-100, -117.72], [-82.62, -140.08], [-72.2, -138.69], [-112.31, -115.7],
   [-105.3, -124.77], [-104.4, -125.31], [-105.02, -119.15], [-104.52, -118.31], [-98.76, -114.67], [-97.05, -115.69], [-100.71, -113.48],
   [-91.69, -117.42], [-90.59, -114.99], [-78.41, -122.32], [-80.06, -124.48], [-79.41, -134.55], [-78.91, -133.71]];
 // props.json TI/F02 doors beside the amphitheatre and the bridge, as (u, n) of the spine frame (taylorPods.ts)
