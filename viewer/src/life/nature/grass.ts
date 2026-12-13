@@ -74,8 +74,9 @@ export function grass(st: Stage) {
           float h = 0.5 * (dh.x + dh.y);
           c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * smoothstep(0.585, 0.61, h + 0.2 * (big - 0.5) + 0.15 * (mid - 0.5)));
         }
-        // blades underfoot: light tips over dark roots
-        if (near > 0.0) c *= 1.0 + near * 1.1 * (lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 1.7 + w).g + lifeN(p / 0.83 - w).r - 1.0);
+        // blades underfoot: light tips over dark roots; gone before its 2 m tile shows as a pattern
+        float grain = 1.0 - smoothstep(12.0, 50.0, distance(cameraPosition, vLifeW));
+        if (grain > 0.0) c *= 1.0 + grain * 1.1 * (lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 1.7 + w).g + lifeN(p / 0.83 - w).r - 1.0);
         // keep the fill's own lightness ratio, so woods and pitches stay told apart from plain lawn
         c *= lifeBase.g / 0.69;
       }
