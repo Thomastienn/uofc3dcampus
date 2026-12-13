@@ -140,7 +140,7 @@ export function doorSigns(f: BuiltFloor, graph: NavGraph, cut?: Cut) {
   return signs;
 }
 
-function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], cut?: Cut, tall?: Tall) {
+function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], gaps: Opening[], cut?: Cut, tall?: Tall) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) {
@@ -194,6 +194,7 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
   for (const n of graph.nodes) {
     if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
     const { point: [x, z], rot } = n, half = 0.46 + pairOffset(n.w);
+    if (gaps.some((g) => Math.hypot(g.x - x, g.z - z) < 1.2)) continue; // a link has its own frame
     const width = Math.max(half * 2 + 0.13, (n.w ?? 0) + 0.018);
     const jamb = width / 2 - half;
     // Trim outside the opening stays visible when the nearest door opens.
@@ -224,7 +225,7 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
   slabs(group, walls, plan, lights, cut);
   paneling(group, walls, shell, f, graph, plan.surround, gaps, wall, cut, tall);
-  hardware(group, f, graph, walls, shell, lights, cut, tall);
+  hardware(group, f, graph, walls, shell, lights, gaps, cut, tall);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;
     if (o.visible && (o === wall || raster)) {

@@ -45,6 +45,7 @@ test("a door opens when walked into from either side, not when passed or left", 
   assert.ok(Math.abs(t.x) < 1e-6 && t.z < -3.5 && nav.clear(t.x, t.z), "lands at the door");
   assert.ok(Math.abs(Math.abs(t.bearing) - Math.PI) < 1e-6, "facing in");
   assert.ok(walk(nav.world, t));
+  assert.ok(pushes(t, t, 0, -1), "also from a landing that already touches the wall");
   const p = nav.world.move(t.x, t.z, 0, -3);
   assert.ok(!pushes(t, p, 1, 0) && !pushes(t, p, 0, 1) && !pushes(t, p, 0, 0));
   assert.ok(!pushes(t, { x: 2, z: p.z }, 0, -1), "a wall beside the door is a wall");

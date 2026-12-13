@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { leadsBack, pushes, toward, wallSide, type Door, type Threshold } from "../doors.ts";
-import { linkAt, meets, opened } from "./links.ts";
+import { ahead, linkAt, meets, opened } from "./links.ts";
 import { partitions } from "./partitions.ts";
 
 /** A floor 10 m square round (x, 0): one inner wall, then the outer ones from index 4 on. */
@@ -23,6 +23,7 @@ test("a link opens the outer wall ahead of its landing, and the two openings mee
   near(l.x, 5), near(l.z, 0), near(l.ux, 1), near(r.x, 5.4), near(r.ux, -1);
   assert.ok(leadsBack(east, west) && !leadsBack(east, east));
   assert.ok(meets(l, r, 0) && meets(l, r, 0.6) && !meets(l, r, 0.7) && !meets(l, { ...r, x: 9.1 }, 0));
+  near(ahead(l, r), 0.4), near(ahead(r, l), 0.4), near(ahead(l, { ...r, x: 4.6 }), -0.4);
 });
 
 test("an opening is cut out of the wall it stands in, and the other walls stay", () => {

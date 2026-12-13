@@ -118,7 +118,8 @@ export const toward = (t: Threshold, dx: number, dz: number) => dx * t.ux + dz *
 /** Whether a step by (dx, dz) pushes against the door from its threshold. Walking past or away from it doesn't. */
 export function pushes(t: Threshold, p: Point, dx: number, dz: number) {
   const x = p.x - t.x, z = p.z - t.z, s = x * t.ux + z * t.uz;
-  return s > 0.02 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && toward(t, dx, dz);
+  // from -0.1: some landings already touch the wall, with no room to step past them
+  return s > -0.1 && s < 1.5 && Math.abs(x * t.uz - z * t.ux) < 0.9 && toward(t, dx, dz);
 }
 
 /** Whether an outside door stands in the way of a link: just before it, facing the same way. */

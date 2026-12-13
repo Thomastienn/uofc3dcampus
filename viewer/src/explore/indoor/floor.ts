@@ -13,7 +13,7 @@ import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
 import { landscape } from "./landscape";
 import type { Fixture } from "./lighting";
-import { linkAt, meets, opened, passages, portals } from "./links";
+import { ahead, linkAt, meets, opened, passages, portals } from "./links";
 import { shellStart } from "./partitions";
 
 export type Opened = ReturnType<typeof openFloor>;
@@ -92,6 +92,12 @@ export function join(a: Opened, b: Opened, step: number) {
     const other = o === a ? b : a, { ux, uz } = (o === a ? a : b).links[pairs[0][o === a ? 0 : 1]];
     o.f.group.position.x = o.f.group.position.z = 0;
     Object.assign(other.f.group.position, { x: 0.04 * ux, z: 0.04 * uz });
+    for (const [i, j] of pairs) {
+      const [near, far] = o === a ? [i, j] : [j, i], d = ahead(o.links[near], other.links[far]);
+      // one frame where the plans touch or overlap, at the opening that comes first: two would hide the sign
+      o.portal.show(near, true, d < 0 ? other.links[far] : undefined);
+      other.portal.show(far, d > 0.25);
+    }
     if (o.ground) o.ground.visible = true;
     if (other.ground) other.ground.visible = false;
   }
@@ -102,6 +108,7 @@ export function join(a: Opened, b: Opened, step: number) {
     through: (d: Door) => pairs.some(([i, j]) => a.links[i].t.door === d || b.links[j].t.door === d),
     dispose() {
       set(false);
+      for (const [i, j] of pairs) a.portal.show(i, true), b.portal.show(j, true);
       for (const { f, ground } of [a, b]) {
         f.group.position.x = f.group.position.z = 0;
         if (ground) ground.visible = true;

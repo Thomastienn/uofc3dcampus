@@ -41,6 +41,9 @@ export function linkAt(t: Threshold, name: string, walls: Float32Array, shell: n
 /** Whether a walker goes straight from one opening to the other. `step`: height between the floors, metres. */
 export const meets = (a: Link, b: Link, step: number) => Math.hypot(a.x - b.x, a.z - b.z) < FAR && Math.abs(step) < STEP;
 
+/** Metres from one opening on to the far one. Below 0 the plans overlap and the far one comes first. */
+export const ahead = (near: Link, far: Link) => (far.x - near.x) * near.ux + (far.z - near.z) * near.uz;
+
 /** The walls with the links' openings taken out, outer ones from `shell` on. `from[i / 4]`: the index of the wall that wall i was. */
 export function opened(walls: Float32Array, shell: number, gaps: Opening[]) {
   const out: number[] = [], from: number[] = [];
@@ -66,37 +69,41 @@ function block(parts: Parts, l: Link, color: number, [a0, a1]: number[], [y0, y1
   for (const y of [y0, y1]) parts.face(color, p(a0, y, d0), p(a1, y, d0), p(a1, y, d1), p(a0, y, d1));
 }
 
-/** Frames, name signs and shut doors of a floor's links. */
+/** The frame, name sign and shut doors of each of a floor's links. */
 export function portals(links: Link[]) {
-  const group = new THREE.Group(), frames = new Parts();
-  const leaves = links.map((l) => {
-    const { half } = l, doors = new Parts();
+  const group = new THREE.Group();
+  const each = links.map((l) => {
+    const { name, x, z, ux, uz, half } = l, all = new THREE.Group(), frame = new Parts(), doors = new Parts();
     for (const s of [-1, 1]) {
-      block(frames, l, FRAME, [s * half, s * (half + 0.07)], [0, HEAD], [-0.12, 0.12]);
+      block(frame, l, FRAME, [s * half, s * (half + 0.07)], [0, HEAD], [-0.12, 0.12]);
       block(doors, l, LEAF, [s * 0.01, s * half], [0.02, HEAD], [-0.03, 0.03]);
       block(doors, l, PUSH, [s * 0.12, s * (half - 0.12)], [1, 1.06], [-0.1, -0.05]);
     }
-    block(frames, l, FRAME, [-half - 0.07, half + 0.07], [HEAD, HEAD + 0.07], [-0.12, 0.12]);
-    block(frames, l, WALL, [-half - 0.07, half + 0.07], [HEAD + 0.07, CEILING], [-0.06, 0.06]);
-    const mesh = doors.mesh(solid());
-    group.add(mesh);
-    return mesh;
+    block(frame, l, FRAME, [-half - 0.07, half + 0.07], [HEAD, HEAD + 0.07], [-0.12, 0.12]);
+    block(frame, l, WALL, [-half - 0.07, half + 0.07], [HEAD + 0.07, CEILING], [-0.06, 0.06]);
+    const leaves = doors.mesh(solid()), sign: SignProp = { kind: "sign", place: "room", text: name, c: "#253b4a",
+      x: x - 0.14 * ux, z: z - 0.14 * uz, rot: Math.atan2(-ux, -uz), y: HEAD + 0.14, w: Math.min(2 * half, 0.4 + 0.13 * name.length) };
+    const board = signBoards([sign]);
+    board.place(() => 0);
+    all.add(frame.mesh(solid()), leaves, board.mesh);
+    group.add(all);
+    return { all, leaves, board };
   });
-  group.add(frames.mesh(solid()));
-  const boards = links.length ? signBoards(links.map(({ name, x, z, ux, uz, half }): SignProp => ({ kind: "sign", place: "room", text: name, c: "#253b4a",
-    x: x - 0.14 * ux, z: z - 0.14 * uz, rot: Math.atan2(-ux, -uz), y: HEAD + 0.14, w: Math.min(2 * half, 0.4 + 0.13 * name.length) }))) : null;
-  if (boards) {
-    boards.place(() => 0);
-    group.add(boards.mesh);
-  }
   return {
     group,
     /** Open or shut the doors of link i. */
-    open(i: number, on: boolean) { leaves[i].visible = !on; },
+    open(i: number, on: boolean) { each[i].leaves.visible = !on; },
+    /** Show or hide the frame, sign and doors of link i, standing at the opening `at` instead of its own. */
+    show(i: number, on: boolean, at = links[i]) {
+      each[i].all.visible = on;
+      each[i].all.position.set(at.x - links[i].x, 0, at.z - links[i].z);
+    },
     dispose() {
       group.removeFromParent();
-      boards?.mesh.material.map?.dispose();
-      for (const m of group.children as THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]) { m.geometry.dispose(); m.material.dispose(); }
+      for (const { all, board } of each) {
+        board.mesh.material.map?.dispose();
+        for (const m of all.children as THREE.Mesh<THREE.BufferGeometry, THREE.Material>[]) { m.geometry.dispose(); m.material.dispose(); }
+      }
     },
   };
 }
