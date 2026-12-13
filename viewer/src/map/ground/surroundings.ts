@@ -21,7 +21,7 @@ const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
     .replace("#include <project_vertex>", "#include <project_vertex>\nvAerial = uv * 1000.0;");
   const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green roof is not read as lawn
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
-    .replace(base, `${base}\nif (cfSatOn > 0.5) diffuseColor.rgb = texture2D(cfSatMap, (vAerial - cfSatBounds.xy) / cfSatBounds.zw).rgb;`);
+    .replace(base, `${base}\nif (cfSatOn > 0.5) diffuseColor.rgb = cfSatLit(texture2D(cfSatMap, (vAerial - cfSatBounds.xy) / cfSatBounds.zw).rgb);`);
 });
 
 interface Host {
