@@ -20,7 +20,7 @@ export const VOID: P[] = [...GALLERY, [-15.57, 51.19], [-3.18, 53.9], [-2.62, 51
 /** Beside the stair and the entrance hall, floor 02 is open too (corridor 266Z and stair 251Y in the plan). */
 const LANDING: P[] = [[-15.62, 51.09], [-15.57, 51.19], [-3.18, 53.9], [-2.62, 51.36], [-1.07, 51.69], [2.71, 60.78]];
 
-const WHITE = 0xf2f2ee, CHARCOAL = 0x4a4d52, GREEN_GREY = 0x8b968c, RED = 0xc4472f, WOOD = 0xc4783a, WOOD_TOP = 0xe4c9a2;
+const WHITE = 0xf2f2ee, CHARCOAL = 0x4a4d52, GREEN_GREY = 0x8b968c, RED = 0xbf6552, WOOD = 0xc4783a, WOOD_TOP = 0xe4c9a2;
 /** The main entrance in the glass (props.json entrances of TFDL/F01) and its opening. */
 export const ENTRANCE: P = [-6.1, 59.17], DOOR_GAP = 2.4;
 /** Café 151C: the plan's south wall, from its west to its east end. The counter stands 1.25 m south of it, parallel. */
