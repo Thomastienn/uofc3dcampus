@@ -56,14 +56,23 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (len < 1e-9) continue;
     const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
-    const off = (p: Point) => Math.abs((p[0] - a[0]) * uy - (p[1] - a[1]) * ux);
+    const off = (p: Point) => (p[0] - a[0]) * uy - (p[1] - a[1]) * ux;
     const along = (p: Point) => (p[0] - a[0]) * ux + (p[1] - a[1]) * uy;
     const at = (t: number): Point => [a[0] + ux * t, a[1] + uy * t];
     const cover: number[][] = [];
     for (const o of all) {
       if (o.k === k || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
-      if (off(o.c) > tol || off(o.d) > tol) continue;
-      const lo = Math.max(0, Math.min(along(o.c), along(o.d))), hi = Math.min(len, Math.max(along(o.c), along(o.d)));
+      // a long edge can drift out of tolerance at its far end: keep the stretch within it, unless the edge crosses this one
+      const c = along(o.c), run = along(o.d) - c, from = off(o.c), drift = off(o.d) - from;
+      let s = 0, e = 1;
+      if (Math.abs(from) > tol || Math.abs(from + drift) > tol) {
+        if (Math.abs(drift) > 0.05 * Math.abs(run)) continue;
+        const ends = [(-tol - from) / drift, (tol - from) / drift];
+        s = Math.max(0, Math.min(...ends));
+        e = Math.min(1, Math.max(...ends));
+        if (!(s < e)) continue;
+      }
+      const lo = Math.max(0, Math.min(c + s * run, c + e * run)), hi = Math.min(len, Math.max(c + s * run, c + e * run));
       if (hi > lo) cover.push([lo, hi]);
     }
     cover.sort((p, q) => p[0] - q[0]).push([len, len]);
