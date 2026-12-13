@@ -1,0 +1,96 @@
+// Spaces open over several storeys, seen from a floor that stands in or beside one: the real floors above and below
+// are drawn as scenery, the void edge is a wall or a glass rail, and a cap closes the space at its top.
+// Unlit vertex colours like hall/parts.ts, so it looks the same by day and night. Metres are relative to the walked floor.
+import * as THREE from "three";
+import type { Point } from "../../../../schema/floorplan";
+import type { Built, BuiltFloor } from "../../campus/scene";
+import { inside, triangulate } from "../../geometry.ts";
+import { HALL_LEVELS } from "../hall/plan.ts";
+import { Parts } from "../hall/parts.ts";
+import { CEILING, slabPlan } from "./decor.ts";
+import { shellStart } from "./partitions.ts";
+import { alongPieces, around, type Piece, type Tall } from "./tallData.ts";
+
+const SLAB = 4 - CEILING; // m between a ceiling and the floor above it
+const RAIL_H = 1.1, RAIL = 1, NONE = 2; // heights, then the piece kinds of tallData.ts
+const FLOOR = 0xb9b4aa, CEIL = 0xe9e8e3, WALL = 0xe4dfd3, OUTER = 0xa9b9c1, EDGE = 0xcfcac0, GLASS = 0xbfdbe8, HANDRAIL = 0x4c5459;
+
+/** Flat triangles at height y, wound to face up or down so the shade matches. */
+function lay(parts: Parts, color: number, y: number, tris: Point[][], up: boolean) {
+  for (const [a, b, c] of tris) {
+    const flip = ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0) !== up;
+    const [p, q, r] = [a, b, c].map(([x, z]): [number, number, number] => [x, y, z]);
+    parts.face(color, ...(flip ? [p, r, q] : [p, q, r]) as [typeof p, typeof q, typeof r]);
+  }
+}
+
+/** Another floor of the building: its slab, ceiling (cut where a space stands on it) and walls. */
+function scenery(parts: Parts, g: BuiltFloor, y: number, holes: Point[][], pieces: Piece[]) {
+  const walls = g.walls;
+  if (!walls?.length) return;
+  const shell = shellStart(g), plan = slabPlan(walls, shell, holes), open = alongPieces(walls, pieces);
+  lay(parts, FLOOR, y + 0.015, plan.triangles, true);
+  lay(parts, CEIL, y + CEILING, plan.ceiling, false);
+  for (let i = 0; i < walls.length; i += 4)
+    if (i < shell || !open(i)) parts.wall(i < shell ? WALL : OUTER, walls[i], walls[i + 1], walls[i + 2], walls[i + 3], y, y + CEILING);
+}
+
+/** The outline of one space: a wall up from the ceiling to the first floor beside it, then on each floor beside it a slab
+ * edge with a glass rail or a wall up to the next one, and the cap. Islands (hole rings) are lower rooms: no wall above them. */
+function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltFloor>, w: BuiltFloor) {
+  const y = (id: string) => floors.get(id)!.y - w.y, top = s.top - w.y;
+  const beside = Object.keys(s.edges).filter((id) => floors.has(id)).sort((a, b) => y(a) - y(b));
+  const first = beside.length ? y(beside[0]) - SLAB : top;
+  const outer = s.rings[0];
+  if (first > y(s.floor) + CEILING)
+    outer.forEach(([ax, az], i) => parts.wall(WALL, ax, az, ...outer[(i + 1) % outer.length], y(s.floor) + CEILING, first));
+  beside.forEach((id, k) => {
+    const hi = k + 1 < beside.length ? y(beside[k + 1]) - SLAB : top, floor = y(id);
+    for (const [ax, az, bx, bz, kind, ring] of s.edges[id]) {
+      if (kind === NONE) { // no slab of this floor beside it: a wall, or nothing round an island
+        if (!ring) parts.wall(WALL, ax, az, bx, bz, floor - SLAB, hi);
+        continue;
+      }
+      parts.wall(EDGE, ax, az, bx, bz, floor - SLAB, floor);
+      if (kind !== RAIL) parts.wall(WALL, ax, az, bx, bz, floor, hi);
+      else {
+        glass.wall(GLASS, ax, az, bx, bz, floor, floor + RAIL_H);
+        parts.wall(HANDRAIL, ax, az, bx, bz, floor + RAIL_H - 0.06, floor + RAIL_H);
+      }
+    }
+  });
+  lay(parts, CEIL, top, triangulate(s.rings), false);
+}
+
+/** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall).
+ * `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
+ * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, for the landscape. */
+export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
+  const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
+  if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;
+  const floors = new Map(b.floors.map((f) => [f.id, f]));
+  const parts = new Parts(), glass = new Parts();
+  const ids = new Set(spaces.flatMap((s) => [s.floor, ...Object.keys(s.edges)]));
+  ids.delete(w.id);
+  for (const id of ids) {
+    const g = floors.get(id);
+    if (g) scenery(parts, g, g.y - w.y, spaces.filter((s) => s.floor === id).flatMap((s) => s.cut), spaces.flatMap((s) => s.edges[id] ?? []));
+  }
+  for (const s of spaces) outline(parts, glass, s, floors, w);
+  const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
+  const meshes = [parts.mesh(solid), glass.mesh(pane)];
+  w.group.add(...meshes);
+  const rings = stand.flatMap((s) => s.rings);
+  return {
+    holes: stand.flatMap((s) => s.cut),
+    lit: (x: number, z: number) => rings.filter((r) => inside([x, z], r)).length % 2 === 0,
+    open: alongPieces(w.walls ?? new Float32Array(), spaces.flatMap((s) => s.edges[w.id] ?? [])),
+    pit: beside.filter((s) => floors.get(s.floor)!.y < 0).map((s) => s.rings[0]),
+    dispose() {
+      for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
+      solid.dispose();
+      pane.dispose();
+    },
+  };
+}

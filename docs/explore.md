@@ -36,6 +36,18 @@ Use **Floor** to change levels. Open the small map to see the whole floor with n
 
 The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
 
+## Tall spaces
+
+Atriums, lecture theatres and gyms rise past a storey. Where the plans show one, the floor has no 3.2 m ceiling there and you see up to its top. From a floor beside it you see the floors above and below through the void, and the void edge is a glass rail or a wall instead of facade glass. The Engineering floors are skipped: the hall is hand-built.
+
+What comes from where (`scripts/build_tall_spaces.py`, `data/interiors/tall/<building>.json`):
+
+- **Plan**: the outline of a space is where a floor outline has a hole or stops short. The floors drawn beside it are the real plan floors (slabs, walls, ceilings) at their own heights.
+- **Model**: where no slab above it closes a space, the exterior model's roof says how high it runs. A roof says little about the plan under it. So a space must also be 40 m2 and 4 m wide, mostly inside a few plan spaces, and not a block of small rooms. This drops shafts, corridors and one-floor drawings of two-storey blocks (CSB, DC, KNB). It may still keep some single-floor drawings of a tall block.
+- **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so TFDL 260 over 151 comes out as a wall although it is open. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins.
+
+Left out: the lights and furniture on the other floors, doors and signs there, and anything above `top`.
+
 ## Photo-based spaces
 
 Use the shortcuts in **Teleport** or choose **Photo scene** on the corresponding building floor. The Engineering shortcut is not a scene: it stands you in ENG 122 on floor 01, looking east along the hall (see below).

@@ -11,12 +11,16 @@ import { BAY, finishes, occlusion } from "./finishes.ts";
 import type { Cut } from "../hall/plan.ts";
 import { shellStart } from "./partitions.ts";
 import type { Fixture } from "./lighting";
+import type { tallScene } from "./tallScene.ts";
 
-const CEILING = 3.2;
+type Tall = Pick<NonNullable<ReturnType<typeof tallScene>>, "holes" | "open">;
+
+export const CEILING = 3.2;
 
 /** Shell edges are the closed rings from bakeBuilding, in drawing order.
- * Scanned plans with traced walls have no shell. Use their movement bounds. */
-export function slabPlan(walls: Float32Array, shell: number) {
+ * Scanned plans with traced walls have no shell. Use their movement bounds.
+ * `holes` (outlines of tall spaces) are cut from `ceiling`, not from the floor. */
+export function slabPlan(walls: Float32Array, shell: number, holes: Point[][] = []) {
   const rings: Point[][] = [];
   let x = Infinity, z = Infinity, right = -Infinity, bottom = -Infinity;
   let east = 0, south = 0;
@@ -41,38 +45,44 @@ export function slabPlan(walls: Float32Array, shell: number) {
     rings.push(surround);
   }
   const span = Math.max(right - x, bottom - z);
-  return { triangles: span > 0 ? triangulate(rings) : [], surround, x, z, span, angle: Math.atan2(south, east) / 4 };
+  const triangles = span > 0 ? triangulate(rings) : [];
+  const ceiling = span > 0 && holes.length ? triangulate([...rings, ...holes]) : triangles;
+  return { triangles, ceiling, surround, x, z, span, angle: Math.atan2(south, east) / 4 };
 }
 
 function slabs(group: THREE.Group, walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut) {
-  const { triangles, x, z, span, angle } = plan;
+  const { x, z, span, angle } = plan;
   const cos = Math.cos(angle), sin = Math.sin(angle);
-  const pos: number[] = [], uv: number[] = [], shade: number[] = [];
-  for (const tri of triangles) for (const [px, pz] of tri) {
-    const dx = px - x, dz = pz - z;
-    pos.push(px, 0, pz);
-    uv.push((dx * cos + dz * sin) / BAY, (dz * cos - dx * sin) / BAY);
-    shade.push(dx / span, 1 - dz / span);
+  function geometry(triangles: Point[][]) {
+    const pos: number[] = [], uv: number[] = [], shade: number[] = [];
+    for (const tri of triangles) for (const [px, pz] of tri) {
+      const dx = px - x, dz = pz - z;
+      pos.push(px, 0, pz);
+      uv.push((dx * cos + dz * sin) / BAY, (dz * cos - dx * sin) / BAY);
+      shade.push(dx / span, 1 - dz / span);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("uv1", new THREE.Float32BufferAttribute(shade, 2));
+    return g;
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute("uv1", new THREE.Float32BufferAttribute(shade, 2));
+  const floor = geometry(plan.triangles), roof = plan.ceiling === plan.triangles ? floor : geometry(plan.ceiling);
   const aoMap = occlusion(walls, x, z, span, lights);
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
-  function slab(y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
+  function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, side: THREE.DoubleSide,
       clippingPlanes: away ?? null, clipIntersection: true }));
     mesh.position.y = y;
     group.add(mesh);
   }
-  slab(0.015, finishes().floor, 1, cut?.floor);
-  slab(CEILING, finishes().ceiling, 0.58, cut?.ceiling);
+  slab(floor, 0.015, finishes().floor, 1, cut?.floor);
+  slab(roof, CEILING, finishes().ceiling, 0.58, cut?.ceiling);
 }
 
 /** Reuse walkClip's live door planes. Each original wall is a single textured
  * rectangle, so its baseboard and panelling disappear with the opened door. */
-function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], wall?: THREE.Mesh, cut?: Cut) {
+function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], wall?: THREE.Mesh, cut?: Cut, tall?: Tall) {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
   function panel(x: number, z: number, dx: number, dz: number, low: number) {
     const length = Math.hypot(dx, dz);
@@ -87,7 +97,7 @@ function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: Bui
   }
   // In basements the glazed band over walkClip's sill gets a solid lining.
   for (let i = 0; i < (f.y < 0 ? walls.length : shell); i += 4)
-    panel(walls[i], walls[i + 1], walls[i + 2] - walls[i], walls[i + 3] - walls[i + 1], i < shell ? 0 : 1);
+    if (i < shell || !tall?.open(i)) panel(walls[i], walls[i + 1], walls[i + 2] - walls[i], walls[i + 3] - walls[i + 1], i < shell ? 0 : 1);
   // Avoid looking into empty space past a traced plan's movement bounds.
   surround.forEach(([x, z], i) => {
     const [bx, bz] = surround[(i + 1) % surround.length];
@@ -129,7 +139,7 @@ export function doorSigns(f: BuiltFloor, graph: NavGraph, cut?: Cut) {
   return signs;
 }
 
-function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], cut?: Cut) {
+function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], cut?: Cut, tall?: Tall) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   function bar(x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) {
@@ -147,7 +157,7 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
   if (f.y >= 0) for (let i = shell; i < walls.length; i += 4) {
     const x = walls[i], z = walls[i + 1], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     const length = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
-    if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2)) continue; // the hall has no windows along its void
+    if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2) || tall?.open(i)) continue; // no windows along a void
     bar(x + dx / 2, 1, z + dz / 2, length, 0.07, 0.17, rot, 0x727676);
     bar(x + dx / 2, 2.84, z + dz / 2, length, 0.05, 0.088, rot, 0x505b60);
     const count = Math.ceil(length / 1.8);
@@ -202,16 +212,16 @@ function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Flo
 }
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone. */
-export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut) {
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, tall?: Tall) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   const shell = shellStart(f), walls = f.walls;
   if (!walls?.length) return { dispose() {} };
-  const plan = slabPlan(walls, shell);
+  const plan = slabPlan(walls, shell, tall?.holes);
   if (!plan.triangles.length) return { dispose() {} };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
   slabs(group, walls, plan, lights, cut);
-  paneling(group, walls, shell, f, graph, plan.surround, wall, cut);
-  hardware(group, f, graph, walls, shell, lights, cut);
+  paneling(group, walls, shell, f, graph, plan.surround, wall, cut, tall);
+  hardware(group, f, graph, walls, shell, lights, cut, tall);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;
     if (o.visible && (o === wall || raster)) {
