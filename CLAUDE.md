@@ -43,7 +43,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 
 ## Code size limits
 
-- **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`.- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum, nesting depth and no barrel files; read it for the details. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
+- **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`. The merge hook (`.githooks/verify-staged`) refuses a file that passes 500 lines, or one already over that grows.- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum, nesting depth and no barrel files; read it for the details. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
   - No merging unrelated modules into one file.
   - No moving files out of `src/` or renaming source files to `.test.ts` to dodge the count.
   - Never change the caps, the banned names or the test itself without asking me first. A split that needs an exception: stop and ask.
