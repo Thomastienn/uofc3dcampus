@@ -12,12 +12,13 @@ test("the URL wins over the saved setting; junk falls back to the device default
   assert.equal(readQuality("?quality=verylow", null, false), "verylow");
 });
 
-test("auto starts where it settled, else phones at medium and the rest at high; steps stop at the ends", () => {
-  assert.equal(startLevel("auto", true), "medium");
+test("auto starts phones at very low, the rest where it settled, else at high; steps stop at the ends", () => {
+  assert.equal(startLevel("auto", true), "verylow");
   assert.equal(startLevel("auto", false), "high");
   assert.equal(startLevel("low", false), "low");
   assert.equal(startLevel("medium", false), "medium");
-  assert.equal(startLevel("auto", true, "low"), "low");
+  assert.equal(startLevel("auto", true, "low"), "verylow"); // settled there when phones started at medium
+  assert.equal(startLevel("auto", false, "low"), "low");
   assert.equal(startLevel("high", true, "low"), "high");
   assert.equal(lower(lower(lower(lower("high")))), "verylow");
 });
