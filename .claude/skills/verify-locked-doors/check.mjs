@@ -22,6 +22,9 @@ function dijkstra(g, w, s, own) {
   return d;
 }
 
+/** Real breaks first, then by how much cheaper the card door is. */
+const worse = (a, b) => b[4] - a[4] || b[3] - b[2] - (a[3] - a[2]);
+
 /** Cost at t of a tree d; `own`: t's own slots priced at that. */
 function arrive(g, d, t, own) {
   let m = d[t];
@@ -43,10 +46,10 @@ function breaks(g, pr, points, j, step, ends = false) {
     if (!ways.some(([, , f]) => f > pr.least)) continue;
     const any = dijkstra(g, pr.w, s, own ? pr.own : pr.w);
     for (const [t, o, f] of ways) { const c = arrive(g, any, t, o && pr.own); if (c < f) {
-      if (own === !!g.space[s] && o === !!g.space[t]) real++, worst.push([s, t, c, f]);
-      else suspects++;
+      const whole = own === !!g.space[s] && o === !!g.space[t];
+      whole ? real++ : suspects++, worst.push([s, t, c, f, +whole]);
     } }
-    worst.sort((a, b) => b[3] - b[2] - (a[3] - a[2])).splice(3);
+    worst.sort(worse).splice(3);
   }
   return { worst, far, real, suspects };
 }
@@ -188,9 +191,9 @@ async function main() {
     const bad = real || suspects || odd || raw.uncharged;
     if (bad) failed++;
     console.log(bad ? "FAIL" : "ok  ", `outdoor=${say(p.outdoor)} stairs=${say(p.stairs)} rooms=${say(p.rooms)} ice=${say(ice)}: ${real} breaks, ${suspects} suspects, ${raw.uncharged} card doors not charged, longest way round ${Math.round(far)}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
-    for (const [s, t, cost, free] of worst.sort((a, b) => b[3] - b[2] - (a[3] - a[2])).slice(0, 3)) {
+    for (const [s, t, cost, free, whole] of worst.sort(worse).slice(0, 3)) {
       const r = find(s, t);
-      console.log(`  ${nodes[s].id} to ${nodes[t].id}: takes ${r?.locked.map((n) => n.id).join(", ")} at ${Math.round(cost)}, a way without a card costs ${Math.round(free)}`);
+      console.log(`  ${whole ? "" : "suspect, "}${nodes[s].id} to ${nodes[t].id}: takes ${r?.locked.map((n) => n.id).join(", ") || "no card door as a whole route"} at ${Math.round(cost)}, a way without a card costs ${Math.round(free)}`);
     }
   }
   console.log(failed ? `FAILED on ${failed} of ${list.length} settings` : `PASSED: no route goes through a card door when a way without one exists, on ${list.length} settings`);

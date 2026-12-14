@@ -1,6 +1,6 @@
 ---
 name: verify-locked-doors
-description: Prove that campusfinder never routes anyone through a card-locked door when a way without one exists, for every start and destination on the campus graph. Use after a change to route prices or search (viewer/src/route/nav.ts, alt.ts, prefs.ts), to locked doors, exits or building links in the graph (scripts/build_graph.py, a rebuilt data/graph), or when a route is reported to go through a locked door.
+description: Check exhaustively that campusfinder routes nobody through a card-locked door when a way without one exists, for every start and destination on the campus graph, on the preference settings it lists. Use after a change to route prices or search (viewer/src/route/nav.ts, alt.ts, prefs.ts), to locked doors, exits or building links in the graph (scripts/build_graph.py, a rebuilt data/graph), or when a route is reported to go through a locked door.
 ---
 
 # Verify locked doors
@@ -42,7 +42,7 @@ Any output from the first, or another hash from the second: run it.
 
 ## What a pass means
 
-No verifier runs on TypeScript, so this is an exhaustive check, not a proof by a prover: the real finder prices the real graph, and every case is compared. For each setting: every room, corridor and outdoor point as start and as destination, one leg.
+No verifier runs on TypeScript, so this is an exhaustive check, not a proof by a prover: the real finder prices the real graph, and every case is compared. For each setting: every room, corridor and outdoor point as start and as destination, one leg. The graph is every file in `data/graph`, merged, which is what the app routes on (`campusFinder` in `route.ts`: every building on the map plus `campus`; 68 and `campus` on 2026-12-14).
 
 **Not covered:**
 
