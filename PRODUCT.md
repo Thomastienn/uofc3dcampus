@@ -54,6 +54,7 @@ Sourcing rules, which every feature is held to (terms in `GLOSSARY.md`):
 - Public sources only. Nothing that needs a login.
 - Places, not people. The one exception: a course card names who teaches each section, as the public class search does, with a link to search Rate My Professors; no ratings are copied in. No tracking of anyone, and no guessing which room a class is in: the university hides that on purpose. What a visitor types, such as a name and email to book a library room, goes only to the service they asked for.
 - Every fact has a source and a date, and a guess is marked as a guess, and what a source does not say is marked unknown. Each card lists them under Sources.
+- Guess only what does not change where someone goes: furniture such as tables and chairs. Shops, stairs, doors and the layout of rooms come from a source, or stay unknown.
 - Be polite to sources: cache, keep the request rate low, credit them.
 
 ## Evidence on Hand
@@ -66,6 +67,7 @@ Real data only: campus buildings, floor plans, rooms and graphs under `data/`. N
 2. Search, directions and map modes are always one tap away; everything else waits in settings.
 3. Phone first, then desktop, then dev tools.
 4. Never invent places, routes or facts; say plainly when data is missing.
+5. Natural things (lawns, trees, water, snow, rock) never sit in a repeating or predictable pattern, at any zoom.
 
 ## Accessibility & Inclusion
 

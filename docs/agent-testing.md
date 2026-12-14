@@ -58,6 +58,10 @@ Every call returns plain JSON. Run them with your tool's JavaScript eval. Print 
 
 Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hooks.test.ts` fails on `(window as any).__` and `// TEMP` in source.
 
+## Frame times
+
+`node city/web/app_cmp.mjs <app url> [high,ultra] [60]` runs the same views and camera moves per quality level and prints timings. Comparing two builds: run it once per URL. Extend it; do not write a new puppeteer script.
+
 ## Gotchas
 
 - A GPU name containing `SwiftShader` (`stats().gpu`, or the `gpu:` line of `shot.sh`) means software rendering: high quality may never get ready, and frame times say nothing about real devices.

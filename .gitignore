@@ -37,7 +37,8 @@ data/graph
 data/dining.json
 
 todo.txt
-.claude/
+.claude/*
+!.claude/agents/
 skills-lock.json
 
 # wrangler local state (local D1)
