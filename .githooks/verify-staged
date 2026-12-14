@@ -3,6 +3,11 @@
 # Enable once per clone: git config core.hooksPath .githooks && git config branch.main.mergeOptions --no-ff
 # (git runs no hook on a fast-forward, so merges into main always make a merge commit; an explicit --ff-only still skips the checks)
 # Checks the working tree, not the staged snapshot: unstaged edits are tested too.
+# An experiment (exp/<name>) merges only on the user's word: ALLOW_EXP=1 git merge --no-ff exp/<name>
+# A clean merge names the branch in GIT_REFLOG_ACTION (MERGE_HEAD is not written yet); one finished by `git commit` has MERGE_HEAD.
+case "${GIT_REFLOG_ACTION:-}" in "merge exp/"*) EXP=${GIT_REFLOG_ACTION#merge } ;; *) EXP="" ;; esac
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then EXP="$EXP$(git for-each-ref --points-at MERGE_HEAD --format='%(refname:short)' 'refs/heads/exp/*')"; fi
+if [ -n "$EXP" ] && [ "${ALLOW_EXP:-}" != 1 ]; then echo "verify-staged: $EXP is an experiment, merge it only when the user said so: ALLOW_EXP=1 git merge --no-ff <branch>" >&2; exit 1; fi
 set -e
 ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
 cd "$ROOT"
