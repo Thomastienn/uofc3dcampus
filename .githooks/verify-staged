@@ -33,7 +33,7 @@ if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^city/web/'; then
 fi
 
 # Full pytest suite takes ~20-23 s, over budget, so run only tests/test_<name>.py and tests that import a staged module.
-# shortcut: misses tests that reach a module only through another module, run `pytest tests` for big changes.
+# shortcut: follows one import step inside scripts/ (helper -> script -> its test), no deeper, run `pytest tests` for big changes.
 PY=$(printf '%s\n' "$STAGED" | grep -E '^(scripts|tests|models)/.*\.py$' || true)
 if [ -n "$PY" ]; then
   TESTS=""
@@ -42,6 +42,7 @@ if [ -n "$PY" ]; then
     case "$f" in tests/test_*) [ -f "$f" ] && TESTS="$TESTS $f";; esac
     [ -f "tests/test_$m.py" ] && TESTS="$TESTS tests/test_$m.py"
     TESTS="$TESTS $(grep -lE "^(import|from) $m( |$)" tests/test_*.py || true)"
+    for i in $(grep -lE "^(import|from) $m( |$)" scripts/*.py || true); do t="tests/test_$(basename "$i" .py).py"; [ -f "$t" ] && TESTS="$TESTS $t"; done
   done
   TESTS=$(printf '%s\n' $TESTS | sort -u)
   if [ -n "$TESTS" ]; then python3 -m pytest -q $TESTS; fi
