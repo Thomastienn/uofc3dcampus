@@ -19,6 +19,11 @@ from collections import Counter
 from pathlib import Path
 
 import pymupdf
+from floorplan_geom import (  # noqa: F401
+    area_centroid, bbox_contains, bbox_overlap, center, col, flatten, inside,
+    items_to_commands, rnd, same, to_rgb,
+)
+from floorplan_text import build_glyph_table, decode, split_runs  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF_DIR = ROOT / "floorplans"
@@ -49,172 +54,6 @@ ARCGIS_LAYERS = {e["layer"] for e in LEGEND} | {"Lines_Stairs_3TM"}
 SUFFIX_KIND = {"Z": "corridor", "Y": "stair", "W": "washroom", "X": "elevator"}
 ROOM_LABEL = re.compile(r"^(?=.*\d)[A-Z0-9][A-Z0-9.\-]*$")  # "100A", "1W-110", "8E06V"
 TITLE = re.compile(r"^(?P<name>.*?)\s*-\s*Floor\s+(?P<level>\S+)\s*$")
-
-
-def rnd(v, n=3):
-    return round(v, n) + 0.0  # + 0.0 turns -0.0 into 0.0
-
-
-def col(c):
-    return None if c is None else [rnd(v, 5) for v in c]
-
-
-def same(c, ref, tol=0.002):
-    return c is not None and all(abs(a - b) <= tol for a, b in zip(c, ref))
-
-
-def to_rgb(c):
-    if len(c) == 1:
-        return [c[0]] * 3
-    if len(c) == 4:  # CMYK, naive conversion
-        return [(1 - v) * (1 - c[3]) for v in c[:3]]
-    return list(c)
-
-
-# ---------- geometry ----------
-
-def items_to_commands(items, close):
-    """PyMuPDF drawing items -> absolute SVG-like commands."""
-    cmds, cur = [], None
-
-    def move(p):
-        nonlocal cur
-        if cur is None or abs(cur[0] - p[0]) > 1e-6 or abs(cur[1] - p[1]) > 1e-6:
-            cmds.append(["M", rnd(p[0]), rnd(p[1])])
-        cur = (p[0], p[1])
-
-    for it in items:
-        op = it[0]
-        if op == "l":
-            move(it[1])
-            cmds.append(["L", rnd(it[2][0]), rnd(it[2][1])])
-            cur = (it[2][0], it[2][1])
-        elif op == "c":
-            move(it[1])
-            cmds.append(["C", *(rnd(v) for p in it[2:5] for v in (p[0], p[1]))])
-            cur = (it[4][0], it[4][1])
-        elif op in ("re", "qu"):
-            if op == "re":
-                r = it[1]
-                pts = [r.tl, r.tr, r.br, r.bl]
-                if it[2] == 1:  # anticlockwise in PDF space; keep winding for nonzero fills
-                    pts = [r.tl, r.bl, r.br, r.tr]
-            else:
-                q = it[1]
-                pts = [q.ul, q.ur, q.lr, q.ll]
-            cmds.append(["M", rnd(pts[0].x), rnd(pts[0].y)])
-            cmds += [["L", rnd(p.x), rnd(p.y)] for p in pts[1:]]
-            cmds.append(["Z"])
-            cur = None
-    if close and cmds and cmds[-1] != ["Z"]:
-        cmds.append(["Z"])
-    return cmds
-
-
-def flatten(cmds, steps=8):
-    """Commands -> list of point rings (curves sampled)."""
-    rings, ring = [], []
-    for c in cmds:
-        if c[0] == "M":
-            if len(ring) > 2:
-                rings.append(ring)
-            ring = [(c[1], c[2])]
-        elif c[0] == "L":
-            ring.append((c[1], c[2]))
-        elif c[0] == "C" and ring:
-            (x0, y0), (x1, y1, x2, y2, x3, y3) = ring[-1], c[1:]
-            for i in range(1, steps + 1):
-                t = i / steps
-                u = 1 - t
-                ring.append((u**3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t**3 * x3,
-                             u**3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t**3 * y3))
-    if len(ring) > 2:
-        rings.append(ring)
-    return rings
-
-
-def area_centroid(poly):
-    a = cx = cy = 0.0
-    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
-        k = x0 * y1 - x1 * y0
-        a += k
-        cx += (x0 + x1) * k
-        cy += (y0 + y1) * k
-    if abs(a) < 1e-9:
-        xs, ys = zip(*poly)
-        return 0.0, (sum(xs) / len(xs), sum(ys) / len(ys))
-    return abs(a) / 2, (cx / (3 * a), cy / (3 * a))
-
-
-def inside(pt, poly):
-    x, y = pt
-    hit = False
-    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
-        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
-            hit = not hit
-    return hit
-
-
-def bbox_contains(outer, inner, tol=1.0):
-    return (inner[0] >= outer[0] - tol and inner[1] >= outer[1] - tol
-            and inner[2] <= outer[2] + tol and inner[3] <= outer[3] + tol)
-
-
-def bbox_overlap(a, b, pad=0.0):
-    return a[0] - pad < b[2] and b[0] - pad < a[2] and a[1] - pad < b[3] and b[1] - pad < a[3]
-
-
-def center(b):
-    return ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
-
-
-# ---------- text ----------
-
-def split_runs(chars, direction, size):
-    """Split one PDF text span into visual runs (lines / separated words)."""
-    dx, dy = direction
-    runs, run = [], []
-    for c in chars:
-        if run:
-            px, py = run[-1][2]
-            vx, vy = c[2][0] - px, c[2][1] - py
-            along, across = vx * dx + vy * dy, -vx * dy + vy * dx
-            pb = run[-1][3]
-            advance = abs((pb[2] - pb[0]) * dx + (pb[3] - pb[1]) * dy)
-            if abs(across) > 0.5 * size or along < -0.5 * size or along - advance > 1.0 * size:
-                runs.append(run)
-                run = []
-        run.append(c)
-    if run:
-        runs.append(run)
-    return runs
-
-
-def build_glyph_table(pdfs):
-    """(font, gid) -> char, learnt from PDFs whose fonts carry unicode.
-
-    Illustrator exports embed Gotham as Identity-H CID fonts with no ToUnicode; their CIDs are
-    the same Gotham glyph ids the ArcGIS exports use, so this table decodes them exactly.
-    """
-    table = {}
-    for f in pdfs:
-        doc = pymupdf.open(f)
-        if "ArcGIS" not in (doc.metadata.get("creator") or ""):
-            continue  # Word/Illustrator subsets renumber glyphs; only ArcGIS keeps Gotham GIDs
-        for page in doc:
-            for t in page.get_texttrace():
-                for c in t["chars"]:
-                    if c[0] != 0xFFFD and c[1] >= 0:
-                        table.setdefault((t["font"], c[1]), chr(c[0]))
-                        if t["font"].startswith("Gotham"):
-                            table.setdefault(("Gotham", c[1]), chr(c[0]))
-    return table
-
-
-def decode(c, font, table):
-    if c[0] != 0xFFFD:
-        return chr(c[0])
-    return table.get((font, c[1])) or table.get(("Gotham", c[1]) if font.startswith("Gotham") else None, "�")
 
 
 # ---------- page -> primitives ----------
