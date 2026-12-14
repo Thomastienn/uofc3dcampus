@@ -60,7 +60,7 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 
 ## Frame times
 
-`node city/web/app_cmp.mjs <app url> [high,ultra] [60]` runs the same views and camera moves per quality level and prints timings. Comparing two builds: run it once per URL. Extend it; do not write a new puppeteer script.
+`node city/web/app_cmp.mjs <app url> [high,ultra] [60]` runs the same views and camera moves per quality level and prints timings (`dev-up.sh` links its `puppeteer-core` into a worktree). Comparing two builds: run it once per URL. Extend it; do not write a new puppeteer script.
 
 ## Gotchas
 
