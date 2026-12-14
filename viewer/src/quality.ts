@@ -1,9 +1,9 @@
 // Graphics: a preset (Very low, Low, Medium, High, Auto) or Custom, and the settings it stands for (Graphics); ?quality= in the URL
 // wins and is not saved. High, Medium and Low have the same features at falling quality; Low holds still (no frames but on a
-// change). Very low is the map alone: no textures, trees, cars or sky effects. Auto starts at the device's level (or the one it
-// settled on last time) and steps down while frames run slow, timed only while the camera moves once loading is done. It never
-// steps up: each step loads models, in the background (only a picked setting shows the switching screen). Changing any one
-// setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
+// change). Very low is the map alone: no textures, trees, cars or sky effects. Auto stays at Very low on phones; on the rest it
+// starts at High (or the level it settled on last time) and steps down while frames run slow, timed only while the
+// camera moves once loading is done. It never steps up: each step loads models, in the background (only a picked setting shows
+// the switching screen). Changing any one setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
 // picked by hand only, never by Auto.
 import type { ModelKind } from "./ui/models.ts";
 
@@ -64,10 +64,10 @@ export const readQuality = (search: string, saved: string | null, phone: boolean
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */
 export const readPhone = (search: string): boolean | null => ({ "1": true, "0": false })[new URLSearchParams(search).get("phone") ?? ""] ?? null;
 
-/** The preset a setting starts at: auto where it settled last time (learned), else medium on phones and high on the rest; ultra
+/** The preset a setting starts at: auto at very low on phones, on the rest where it settled last time (learned), else high; ultra
  *  builds on high; custom has none (null). */
 export const startLevel = (q: Quality, phone: boolean, learned?: Level): Level | null =>
-  q === "custom" ? null : q === "ultra" ? "high" : q === "auto" ? (learned ?? (phone ? "medium" : "high")) : q;
+  q === "custom" ? null : q === "ultra" ? "high" : q === "auto" ? (phone ? "verylow" : (learned ?? "high")) : q;
 /** The settings q stands for; l: its startLevel, saved: the custom ones. */
 export const graphicsOf = (q: Quality, l: Level | null, saved: string | null): Graphics =>
   q === "ultra" ? ULTRA : l ? PRESETS[l] : readGraphics(saved);
