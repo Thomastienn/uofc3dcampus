@@ -1,6 +1,7 @@
 # Project rules
 
 Working in `viewer/`: read `viewer/CLAUDE.md` first.
+Changing what users see or what the data says: read `PRODUCT.md` first (sourcing rules, product principles); for the look, `DESIGN.md`.
 
 ## Scope and content
 
@@ -11,7 +12,7 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 - This is a personal, non-commercial project: licensing restrictions do not block work. Credit authors and sources where it fits.
 - Unlicensed sources may be used as reference. Local copies are fine so later agents can reuse them, but keep them gitignored and never commit them.
-- Keep every bit of data a source gives (all tags and fields, not only the ones needed today). Where no source says, make the best guess from the sources combined, and keep the guess apart from the facts.
+- Keep every bit of data a source gives (all tags and fields, not only the ones needed today). Where no source says, guess only what `PRODUCT.md` (sourcing rules) allows, from the sources combined, and keep the guess apart from the facts.
 - Code is the source of truth. Docs and comments may be stale; verify against the code.
 
 ## Models
@@ -24,15 +25,17 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 ## Workflow
 
-- Work in a separate git worktree. Done means the checks pass: then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold.
+- Work in a separate git worktree. Done means the checks pass: then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold: put that work on an `exp/<name>` branch, which the merge hook refuses without `ALLOW_EXP=1`.
 - Only when the task is a GitHub issue: before starting, check it has no `in progress` label (if it does, someone has it; stop and ask). Claim it with `gh issue edit <n> --add-label "in progress" --add-assignee @me` and comment the branch name. Cleanup includes the issue: after merging to `main`, close it with `gh issue close <n> --comment "Merged in <sha>"` and remove the label (`Fixes #<n>` alone only closes it after a push). If only part is done, leave it open, remove the label and comment what is left. If you drop the issue for good, remove the label. Tasks with no issue: skip this.
 - Only when opening a GitHub PR: follow `CONTRIBUTING.md` (an HTML report with before and after, why and tradeoff per change). Local merges to `main` need no report.
-- Before the first edit, list the subtasks. Two or more independent ones: give each its own subagent or workflow step, with the model that fits its difficulty (quality first). Closely related work stays in the orchestrator. Each brief has:
+- Before the first edit, list the subtasks. Two or more independent ones: give each its own subagent or workflow step, and name its `model` in the call: `sonnet` when the brief has a clear check, the session's model when the work is hard to specify (quality first). Closely related work stays in the orchestrator. Each brief has:
   - the files to start from, and one check that says it is finished;
   - a size that fits well under 200k tokens; an agent that nears it commits, reports what is left and stops;
   - "Run plain git from your own worktree root, one command per call" (no `git -C`, no `cd ..`: isolated agents are refused those);
   - "Read one montage, not single pictures" (`viewer/scripts/montage.sh <in>... <out>`).
 - A visual bug I report: add its view to `viewer/scripts/visual-cases.txt` before fixing it. Before merging a change to how the map looks, run `viewer/scripts/shot.sh --cases <dir>` and read the montage. Speedups of drawing code: one commit per optimization, so one can be reverted alone.
+- Before merging a change to what users see or what the data says: run the `reviewer` subagent on the branch (worktree path plus the task in one sentence), then fix what it finds or tell me why not.
+- One task per session. When I start an unrelated task in a session that has already compacted, say once that a fresh session is cheaper and drifts less.
 - Keep RAM usage under 90% so the machine stays responsive.
 - If you must stop midway, save progress first so the work can resume.
 - Send long command output to a scratch file and search it, instead of printing it into the conversation.
@@ -40,8 +43,7 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
 
 ## Code size limits
 
-- **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`.
-- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum, nesting depth and no barrel files; read it for the details. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
+- **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`. The merge hook (`.githooks/verify-staged`) refuses a file that passes 500 lines, or one already over that grows.- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum, nesting depth and no barrel files; read it for the details. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
   - No merging unrelated modules into one file.
   - No moving files out of `src/` or renaming source files to `.test.ts` to dodge the count.
   - Never change the caps, the banned names or the test itself without asking me first. A split that needs an exception: stop and ask.

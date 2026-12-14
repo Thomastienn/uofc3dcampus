@@ -3,10 +3,21 @@
 # Enable once per clone: git config core.hooksPath .githooks && git config branch.main.mergeOptions --no-ff
 # (git runs no hook on a fast-forward, so merges into main always make a merge commit; an explicit --ff-only still skips the checks)
 # Checks the working tree, not the staged snapshot: unstaged edits are tested too.
+# An experiment (exp/<name>) merges only on the user's word: ALLOW_EXP=1 git merge --no-ff exp/<name>
+# A clean merge names the branch in GIT_REFLOG_ACTION (MERGE_HEAD is not written yet); one finished by `git commit` has MERGE_HEAD.
+case "${GIT_REFLOG_ACTION:-}" in "merge exp/"*) EXP=${GIT_REFLOG_ACTION#merge } ;; *) EXP="" ;; esac
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then EXP="$EXP$(git for-each-ref --points-at MERGE_HEAD --format='%(refname:short)' 'refs/heads/exp/*')"; fi
+if [ -n "$EXP" ] && [ "${ALLOW_EXP:-}" != 1 ]; then echo "verify-staged: $EXP is an experiment, merge it only when the user said so: ALLOW_EXP=1 git merge --no-ff <branch>" >&2; exit 1; fi
 set -e
 ROOT=$(git rev-parse --show-toplevel)  # the worktree's own root, also from a linked worktree
 cd "$ROOT"
 STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# Hard cap of CLAUDE.md "Code size limits": a source file may not pass 500 lines, and one already over may not grow.
+for f in $(printf '%s\n' "$STAGED" | grep -E '\.(ts|tsx|js|mjs|py|sh|css)$' | grep -vE '(^|/)(data|themes|tests)/|\.test\.|(^|/)test_[^/]*\.py$|schema/floorplan\.ts$|^models/([^/_][^/]*|_variants/[^/]+)/build\.py$' || true); do
+  n=$(wc -l <"$f"); o=$(git show "HEAD:$f" 2>/dev/null | wc -l)
+  [ "$n" -le 500 ] || [ "$n" -le "$o" ] || { echo "verify-staged: $f has $n lines (was $o), hard cap 500: split it by concept (CLAUDE.md, Code size limits)" >&2; exit 1; }
+done
 
 if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -qE '^(viewer|city/web/src)/'; then  # the app imports city/web/src
   # fresh worktree without node_modules: block, since npx would fetch a random tsc and tests cannot import deps

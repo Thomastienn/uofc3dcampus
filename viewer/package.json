@@ -8,7 +8,7 @@
     "bake": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/courses.ts",
     "models": "node bake/models.ts",
     "phone": "npm run build && vite preview --host --mode phone",
-    "deploy": "npm run build && npx wrangler deploy",
+    "deploy": "npm test && npm run build && npx wrangler deploy",
     "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
     "check:ground": "node bake/groundFit.ts",
