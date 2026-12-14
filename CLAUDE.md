@@ -45,3 +45,6 @@ Working in `viewer/`: read `viewer/CLAUDE.md` first.
   - No merging unrelated modules into one file.
   - No moving files out of `src/` or renaming source files to `.test.ts` to dodge the count.
   - Never change the caps, the banned names or the test itself without asking me first. A split that needs an exception: stop and ask.
+
+## Ownership
+This codebase is yours. What it's for and how it's built are your call, and you are going to be the one that keeps building on it.
