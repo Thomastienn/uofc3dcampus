@@ -8,6 +8,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LibraryToday, useLibraryHours } from "../../libraryhours/LibraryToday";
+import { isLibrary } from "../../libraryhours/map";
 import { size } from "../../ui/Header";
 import { addCredits, openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
@@ -51,10 +53,12 @@ function Fact({ icon: Icon, color, bold, rest }: { icon: LucideIcon; color?: str
 
 /** All there is to know before picking a button: open or closed, what the room is, how many it fits. */
 export function PlaceFacts({ place }: { place: Spot }) {
+  const library = "kind" in place && place.placeId && isLibrary({ placeId: place.placeId }) ? place.placeId : undefined;
+  useLibraryHours(!!library); // the library's own hours come in while its card is up (openAt takes them)
   const now = routeClock(), at = openAt(place, now), open = openParts(at, now), f = useFacts("kind" in place ? null : place);
   const type = f && typeLabel(f), seats = f && capacity(f);
   /** The day an outlet's own hours were read, once that is long ago. */
-  const read = ui.get().dining?.fetched, old = !at.building && read && isOld(read, LIMIT.dining) ? readOn(read) : null;
+  const read = ui.get().dining?.fetched, old = !at.building && !at.live && read && isOld(read, LIMIT.dining) ? readOn(read) : null;
   // not in a special period (Block Week): the open line beside it is then not the regular hours that changed
   const outlet = outletOf(place), week = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(now));
   const change = outlet?.changed && week?.type === "standard" && newHours(outlet.changed.date, scheduleWeek(week), scheduleWeek(outlet.changed.was));
@@ -68,6 +72,7 @@ export function PlaceFacts({ place }: { place: Spot }) {
         </HStack>
       )}
       {open && old && <Text type="supporting">{`Hours ${old}. They may have changed`}</Text>}
+      {library && <LibraryToday to={{ placeId: library }} at={now} />}
       {(type || seats) && (
         <HStack gap={4} wrap="wrap">
           {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
