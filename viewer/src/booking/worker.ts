@@ -1,10 +1,11 @@
-// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts) and /api/events with its timer
+// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/scooters (scooters/read.ts) and /api/events with its timer
 // (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
+import { fetchScooters } from "../scooters/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -26,7 +27,7 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
-/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most, kept in this Worker instance (the Cache API
+/** Grid answers by lid/gid/start/end, the occupancy and the scooters near campus (gone after the minute), a minute old at most, kept in this Worker instance (the Cache API
  *  does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
 const memo = new Map<string, { at: number; body: Promise<string> }>();
 /** The browser keeps an answer a minute too, so a repeat look costs no Worker request. */
@@ -59,6 +60,11 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
     if (url.pathname === "/api/occupancy" && req.method === "GET") {
       const body = await cached("occupancy", async () => JSON.stringify(await fetchOccupancy(fetcher))).catch(() => null);
       return body ? minute(body) : json({ error: "The library's occupancy page did not answer." }, 502);
+    }
+    if (url.pathname === "/api/scooters" && req.method === "GET") {
+      // the feeds' own ttl is 60 s. `now` is added per request, never cached: the client works out each age from it, not from its own clock
+      const body = await cached("scooters", async () => JSON.stringify(await fetchScooters(fetcher))).catch(() => null);
+      return body ? json({ ...JSON.parse(body), now: Date.now() }, 200, { "Cache-Control": "no-store" }) : json({ error: "The scooter feeds did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it

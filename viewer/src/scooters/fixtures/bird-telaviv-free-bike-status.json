@@ -1,0 +1,53 @@
+{
+ "version": "2.3",
+ "data": {
+  "bikes": [
+   {
+    "bike_id": "218c7325-866d-433b-b147-a9a9a3750885",
+    "lat": 32.060514166666664,
+    "lon": 34.7808595,
+    "is_disabled": false,
+    "is_reserved": true,
+    "vehicle_type_id": "bae2102b-56ba-42ba-9097-720e5990b4b2",
+    "last_reported": 1797319183,
+    "current_range_meters": 7720.0,
+    "current_fuel_percent": 0.22727273
+   },
+   {
+    "bike_id": "93eec8f1-619b-453e-a7fe-fec15b441d3e",
+    "lat": 32.04379683333333,
+    "lon": 34.799349666666664,
+    "is_disabled": false,
+    "is_reserved": false,
+    "vehicle_type_id": "bae2102b-56ba-42ba-9097-720e5990b4b2",
+    "last_reported": 1797319105,
+    "current_range_meters": 18914.0,
+    "current_fuel_percent": 0.5568182
+   },
+   {
+    "bike_id": "6adb07c6-7c04-45be-884a-803b0aa6ed81",
+    "lat": 32.056804650000004,
+    "lon": 34.78226471666667,
+    "is_disabled": false,
+    "is_reserved": false,
+    "vehicle_type_id": "bae2102b-56ba-42ba-9097-720e5990b4b2",
+    "last_reported": 1797319245,
+    "current_range_meters": 16598.0,
+    "current_fuel_percent": 0.48863637
+   },
+   {
+    "bike_id": "e2a1f9dd-6daf-420a-b3c9-7244e46b8bda",
+    "lat": 32.071739666666666,
+    "lon": 34.77171966666666,
+    "is_disabled": false,
+    "is_reserved": false,
+    "vehicle_type_id": "bae2102b-56ba-42ba-9097-720e5990b4b2",
+    "last_reported": 1797319068,
+    "current_range_meters": 13510.0,
+    "current_fuel_percent": 0.39772728
+   }
+  ]
+ },
+ "last_updated": 1797319332,
+ "ttl": 60
+}
