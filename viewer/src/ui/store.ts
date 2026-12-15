@@ -21,7 +21,7 @@ import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "traffic";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -271,7 +271,7 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, traffic: false },
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
