@@ -41,6 +41,33 @@ export function readMine(raw: string | null): Mine[] {
 export const emailOk = (email: string, domains: string[]) =>
   !domains.length || domains.some((d) => email.trim().toLowerCase().endsWith(d.toLowerCase()));
 
+export type Phone = "android" | "ios" | null;
+/** iPadOS says Macintosh; only its touch points tell it apart. */
+export const phoneOf = (ua: string, touchPoints: number): Phone =>
+  /Android/.test(ua) ? "android" : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1) ? "ios" : null;
+
+// web: the webmail. ios: the app's own link. android: the app's package, opened through an intent link that falls back
+// to web in the browser itself (Gmail has none: mail.google.com is an Android App Link to it).
+const OUTLOOK = { name: "Outlook", ios: "ms-outlook://emails/inbox", android: "com.microsoft.office.outlook" };
+const INBOXES: [string[], { name: string; web: string; ios: string; android?: string }][] = [
+  [["ucalgary.ca"], { ...OUTLOOK, web: "https://outlook.office.com/mail/" }],
+  [["outlook.com", "hotmail.com", "live.com"], { ...OUTLOOK, web: "https://outlook.live.com/mail/" }],
+  [["gmail.com"], { name: "Gmail", web: "https://mail.google.com/", ios: "googlegmail://" }],
+];
+/** Where the library's confirm link waits: the mail app on a phone, else webmail; null for a domain we do not know.
+ *  app: try this first and go to href only when nothing opens (iOS links cannot fall back by themselves). */
+export function inboxFor(email: string, phone: Phone): { name: string; href: string; app?: string } | null {
+  const domain = email.trim().toLowerCase().split("@").pop() ?? "";
+  const box = INBOXES.find(([ds]) => ds.includes(domain))?.[1];
+  if (!box) return null;
+  if (phone === "ios") return { name: box.name, href: box.web, app: box.ios };
+  if (phone === "android" && box.android) {
+    const [scheme, path] = box.ios.split("://");
+    return { name: box.name, href: `intent://${path}#Intent;scheme=${scheme};package=${box.android};S.browser_fallback_url=${encodeURIComponent(box.web)};end` };
+  }
+  return { name: box.name, href: box.web };
+}
+
 export const loadContact = () => readContact(localStorage.getItem(CONTACT_KEY));
 export const saveContact = (c: Contact) => localStorage.setItem(CONTACT_KEY, JSON.stringify(c));
 export const loadMine = () => readMine(localStorage.getItem(MINE_KEY));
