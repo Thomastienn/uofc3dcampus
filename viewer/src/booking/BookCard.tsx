@@ -20,12 +20,22 @@ import { addMine, emailOk, inboxFor, loadContact, loadMine, phoneOf, postBooking
 
 const NONE: Contact = { fname: "", lname: "", email: "" };
 
-/** Opens the mail app; if the page is still in front after a moment, no app took the link: open webmail instead. */
+/** Opens the mail app; if the page is still in front after a moment, no app took the link: open webmail instead, in
+ *  this tab (a timer may not open one). The banner goes with it; the booking stays under "Booked in this browser". */
+let pendingApp: (() => void) | null = null;
 function openApp(app: string, web: string) {
-  const t = setTimeout(() => !document.hidden && (location.href = web), 1500);
-  const stop = () => clearTimeout(t);
-  for (const ev of ["pagehide", "blur"]) addEventListener(ev, stop, { once: true });
-  document.addEventListener("visibilitychange", stop, { once: true });
+  pendingApp?.();
+  const t = setTimeout(() => (stop(), !document.hidden && (location.href = web)), 1500);
+  // not blur: Safari's "Open in Outlook?" prompt and its "address is invalid" alert may blur the page
+  const stop = () => {
+    clearTimeout(t);
+    removeEventListener("pagehide", stop);
+    document.removeEventListener("visibilitychange", stop);
+    pendingApp = null;
+  };
+  addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", stop);
+  pendingApp = stop;
   location.href = app;
 }
 

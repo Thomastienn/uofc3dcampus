@@ -36,6 +36,7 @@ test("inboxFor: webmail on desktop, the app first on iOS, an intent with web fal
     href: "intent://emails/inbox#Intent;scheme=ms-outlook;package=com.microsoft.office.outlook;S.browser_fallback_url=https%3A%2F%2Foutlook.live.com%2Fmail%2F;end" });
   assert.deepEqual(inboxFor("ada@gmail.com", "android"), { name: "Gmail", href: "https://mail.google.com/" });
   assert.deepEqual(inboxFor("ada@gmail.com", "ios"), { name: "Gmail", href: "https://mail.google.com/", app: "googlegmail://" });
+  assert.equal(inboxFor("ada@hotmail.ca", null)?.href, "https://outlook.live.com/mail/");
   assert.equal(inboxFor("ada@notucalgary.ca", null), null);
 });
 

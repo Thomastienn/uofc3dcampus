@@ -51,8 +51,8 @@ export const phoneOf = (ua: string, touchPoints: number): Phone =>
 const OUTLOOK = { name: "Outlook", ios: "ms-outlook://emails/inbox", android: "com.microsoft.office.outlook" };
 const INBOXES: [string[], { name: string; web: string; ios: string; android?: string }][] = [
   [["ucalgary.ca"], { ...OUTLOOK, web: "https://outlook.office.com/mail/" }],
-  [["outlook.com", "hotmail.com", "live.com"], { ...OUTLOOK, web: "https://outlook.live.com/mail/" }],
-  [["gmail.com"], { name: "Gmail", web: "https://mail.google.com/", ios: "googlegmail://" }],
+  [["outlook.com", "outlook.ca", "hotmail.com", "hotmail.ca", "live.com", "live.ca", "msn.com"], { ...OUTLOOK, web: "https://outlook.live.com/mail/" }],
+  [["gmail.com", "googlemail.com"], { name: "Gmail", web: "https://mail.google.com/", ios: "googlegmail://" }],
 ];
 /** Where the library's confirm link waits: the mail app on a phone, else webmail; null for a domain we do not know.
  *  app: try this first and go to href only when nothing opens (iOS links cannot fall back by themselves). */
