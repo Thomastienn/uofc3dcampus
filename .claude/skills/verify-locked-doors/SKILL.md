@@ -17,7 +17,7 @@ From the worktree root, with `data/graph` there (`viewer/scripts/dev-up.sh` link
 C='node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs'
 $C --selftest   # 10 s: the checker still finds planted breaks
 $C              # 2 to 6 min on 10 of 20 cores: run it in the background
-$C --all        # every preset in every weather step, 129 settings, about an hour
+$C --all        # every preset in every weather step, 129 settings, about 30 min with --workers=8
 ```
 
 `--workers=N` sets the cores (half of them by default). Exit code 0 and `PASSED`, or 1 and `FAILED`. Needs Node 26 (it ran on 26.0.0) and nothing to install.
