@@ -16,9 +16,28 @@ import { useState } from "react";
 import { size, touch } from "../ui/Header";
 import { itemUrl, type Bookable, type Item } from "./bookable";
 import { calgaryNow, dayLabel, hhmm, lengthLabel, nextFree, slotState, week, type Slot } from "./slots";
-import { addMine, emailOk, loadContact, loadMine, postBooking, saveContact, type BookOutcome, type Contact, type Mine } from "./visitor";
+import { addMine, emailOk, inboxFor, loadContact, loadMine, phoneOf, postBooking, saveContact, type BookOutcome, type Contact, type Mine } from "./visitor";
 
 const NONE: Contact = { fname: "", lname: "", email: "" };
+
+/** Opens the mail app; if the page is still in front after a moment, no app took the link: open webmail instead, in
+ *  this tab (a timer may not open one). The banner goes with it; the booking stays under "Booked in this browser". */
+let pendingApp: (() => void) | null = null;
+function openApp(app: string, web: string) {
+  pendingApp?.();
+  const t = setTimeout(() => (stop(), !document.hidden && (location.href = web)), 1500);
+  // not blur: Safari's "Open in Outlook?" prompt and its "address is invalid" alert may blur the page
+  const stop = () => {
+    clearTimeout(t);
+    removeEventListener("pagehide", stop);
+    document.removeEventListener("visibilitychange", stop);
+    pendingApp = null;
+  };
+  addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", stop);
+  pendingApp = stop;
+  location.href = app;
+}
 
 /** slots: the item's own, this week. mine: every booking made here, so its slots show taken before the grid knows. */
 export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item: Item; slots: Slot[]; mine: Mine[]; onBooked: (m: Mine[]) => void }) {
@@ -51,6 +70,7 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   const slot = daySlots.find((s) => s.start === start && slotState(s, now, mine) === "free");
   const next = slot && nextFree(slots, slot, now, mine);
   const end = hours === "2" && next ? next.end : slot?.end;
+  const inbox = said?.ok ? inboxFor(said.email, phoneOf(navigator.userAgent, navigator.maxTouchPoints)) : null;
   const first = !mine.some((b) => d.items.find((i) => i.eid === b.eid)?.gid === item.gid);
 
   function pick(s: string | null) {
@@ -153,7 +173,9 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
       <Button size={size} label={slot && end ? `Book ${hhmm(slot.start)}–${hhmm(end)}` : "Pick a start time"} isDisabled={!slot} isLoading={busy} onClick={book} />
       {said && (said.ok
         ? <Banner status="success" collapsible={false} title="Confirm within 1 hour"
-            description={`Click the link the library sent to ${said.email}, or it releases the booking.`} />
+            description={`Click the link the library sent to ${said.email}, or it releases the booking.`}
+            endContent={inbox && <Button size={size} variant="secondary" label={`Open ${inbox.name}`} href={inbox.href} target={inbox.href.startsWith("intent:") ? undefined : "_blank"} rel="noopener noreferrer"
+              onClick={inbox.app ? (e) => (e.preventDefault(), openApp(inbox.app!, inbox.href)) : undefined} />} />
         : <Banner status="error" collapsible={false} title={said.error}
             description={said.library ? <Link href={itemUrl(item.eid)} isExternalLink>Book on the library's page</Link> : undefined} />)}
     </VStack>
