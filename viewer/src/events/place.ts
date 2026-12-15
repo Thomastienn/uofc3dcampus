@@ -15,7 +15,7 @@ const ALIASES: Record<string, string> = {
   "Mac Hall": "MH", MacHall: "MH", "Math Sciences": "MS", "Math Science": "MS",
   "Kinesiology Atrium": "KNB 146C", "Kines Atrium": "KNB 146C",
   // the Dinos' venues
-  "Jack Simpson Gym": "KNB 60", "Red Gym": "KNA 110", "Gold Gym": "KNA 109", "Aquatic Centre": "KNA",
+  "Jack Simpson Gym": "KNB 60", "Red Gym": "KNA 110", "Gold Gym": "KNA 109", "UCalgary Aquatic Centre": "KNA",
 };
 const ONLINE = /\b(online|zoom|webinar|microsoft teams|ms teams|google meet|discord)\b|^virtual(ly)?( event| space)?$/i;
 const NOWHERE = /^(tb[ad]|to be (announced|determined)|(the )?(university of calgary|ucalgary|u of c)( main)?( campus)?|(main |on )?campus)?$/i;
