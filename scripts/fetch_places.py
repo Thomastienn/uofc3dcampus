@@ -7,6 +7,7 @@ After them comes every other campus feature OSM has that people look for (osm_pl
 that first), with "type" (what it is, when the kind is too broad), "osm" (its id) and all its tags in "attrs".
 Study spots (kind "study") are every row of the map's Study Spaces layer open to all students; such a place keeps the
 whole row in "attrs" (CAPACITY: seats, NOTES: type).
+A curated place with an entry in places_list.py ABOUT has its "type" and "note" (its hours or whereabouts, as its source states them).
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
@@ -32,7 +33,7 @@ from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
-from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
+from places_list import ABOUT, LIVE,PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -209,7 +210,7 @@ def main():
         if not got:
             notes.append(f"dropped, nowhere to put it: {name}")
         # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
-        places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else got
+        places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else [{**p, **ABOUT.get(name, {})} for p in got]
     used = {p[5][1] for p in PLACES if p[5] and p[5][0] == "osm"}
     pois = json.loads((DATA / "osm_pois.json").read_text())["pois"]
     found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)
@@ -219,7 +220,7 @@ def main():
     credits = [{"what": w, "source": s, "url": u, "read": today if k in LIVE else READ_LATER.get(k, PAGES_READ)}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "osm", "picked", "attrs") if k in p} for p in unique_ids(places)]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "osm", "picked", "attrs") if k in p} for p in unique_ids(places)]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}
