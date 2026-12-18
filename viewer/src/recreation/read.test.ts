@@ -51,6 +51,8 @@ test("a calendar with no row it can read is not understood; an empty one is", ()
   assert.throws(() => readCalendar("gyms", "<html>maintenance</html>"));
   assert.throws(() => readCalendar("gyms", page("['x',new Date('2026-12-18')]")));
   assert.deepEqual(readCalendar("skating", page()).sessions, []);
+  assert.throws(() => readCalendar("skating", SKATING.replace("Public Skating", "Leisure Skate").replace("Stick, Puck & Rings", "Shinny")), "every row renamed");
+  assert.deepEqual(readCalendar("gyms", page(row("2026,11,20,12,0,0,0", "2026,11,20,14,0,0,0", "Dinos WVB", "Gold Gym"))).sessions, [], "gyms booked solid");
 });
 
 test("the pool's lists: times, lanes, closed days, over New Year", () => {

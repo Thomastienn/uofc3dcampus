@@ -47,13 +47,15 @@ const plain = (what: string) => what.toLowerCase().replace(/^drop\s*-?\s*in\b[\s
 export function readCalendar(source: SourceId, html: string): Listed {
   const all = [...html.matchAll(BOOKING)].map(([, start, end, what, , where]) => ({ start: time(start), end: time(end), what, where })).sort((a, b) => a.start - b.start);
   if (!all.length && !html.includes("CreateAppointments([])")) throw new Error(`the ${source} schedule was not understood`);
+  const sessions = all.flatMap(({ what, where, start, end }) => {
+    const activity = ACTIVITIES[source]?.[plain(what)], [place, note] = ROOMS[source]?.[where] ?? [];
+    return activity && place ? [{ place, what: activity, start, end, ...(note && { note }) }] : [];
+  });
+  // these pages are drop-in times only, so rows with none of ours means they were renamed; the gyms' may all be other groups'
+  if (all.length && !sessions.length && (source === "skating" || source === "track")) throw new Error(`the ${source} schedule names nothing we know`);
   return {
     bookings: all.filter((r) => /^(final )?exams?\b/i.test(r.what) && EXAM_ROOMS[r.where]).map(({ where, start, end }) => ({ room: EXAM_ROOMS[where], start, end })),
-    sessions: all.flatMap(({ what, where, start, end }) => {
-      const activity = ACTIVITIES[source]?.[plain(what)], [place, note] = ROOMS[source]?.[where] ?? [];
-      return activity && place ? [{ place, what: activity, start, end, ...(note && { note }) }] : [];
-    }),
-    closed: [],
+    sessions, closed: [],
   };
 }
 

@@ -28,8 +28,8 @@ export const readAt = (ms: number) => `${readOn(wall(ms).slice(0, 10))} ${hhmm(w
 
 /** One day of the list: its label ("Today") and times; none on a day the page says is closed. */
 export interface Day { date: string; label: string; times: Session[] }
-/** A place's drop-in times at a moment. bold, rest: the one line for now; days: what is left of them, the first DAYS days with any. */
-export interface DropIns { bold: string; rest: string; days: Day[]; access: string; page: Page; source: SourceId }
+/** A place's drop-in times at a moment. bold, rest: the one line for now; times: what the card calls them; days: what is left of them, the first DAYS days with any. */
+export interface DropIns { bold: string; rest: string; times: string; days: Day[]; access: string; page: Page; source: SourceId }
 
 /** The map place of a card that has drop-in times. */
 export const dropInPlace = (s: Spot) => ("kind" in s && s.placeId && sourceOf(s.placeId) ? s.placeId : undefined);
@@ -56,6 +56,7 @@ export function dropIns(rec: Recreation | null, place: string, at: Date): DropIn
   if (!l) return undefined;
   const { source, page, sessions } = l, today = wall(at.getTime()).slice(0, 10), dateOf = (s: Session) => wall(s.start).slice(0, 10);
   const dates = [...new Set([...sessions.map(dateOf), ...page.closed.filter((d) => d >= today)])].sort().slice(0, DAYS);
+  const times = source === "track" ? "track times" : "drop-in times"; // the page is about the track, not all of the Fitness Centre
   const label = (d: string) => dayLabel(d, today), on = once(sessions.filter((s) => s.start <= at.getTime()));
   // what the line names, and when: what is on, else what starts next
   const named = on.length ? on.map((s) => [s.what, until(s)])
@@ -64,8 +65,8 @@ export function dropIns(rec: Recreation | null, place: string, at: Date): DropIn
   const [what, when] = named[0] ?? [], line = [when, ...named.slice(1).map((n) => n.join(" "))].join(" · ");
   const [bold, rest] = on.length ? [what, line]
     : page.closed.includes(today) ? ["Closed today", what ? `· Next: ${what} ${line}` : ""]
-    : what ? [`Next: ${what}`, line] : ["No more drop-in times listed", ""];
-  return { bold, rest, days: dates.map((date) => ({ date, label: label(date), times: sessions.filter((s) => dateOf(s) === date) })), access: ACCESS[source]!, page, source };
+    : what ? [`Next: ${what}`, line] : [`No more ${times} listed`, ""];
+  return { bold, rest, times, days: dates.map((date) => ({ date, label: label(date), times: sessions.filter((s) => dateOf(s) === date) })), access: ACCESS[source]!, page, source };
 }
 
 /** The Sources rows of a card that shows drop-in times. */

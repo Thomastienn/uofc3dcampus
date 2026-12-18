@@ -37,6 +37,7 @@ test("no answer says nothing; an answer with nothing more says so, and never sho
   assert.equal(line(GOLD, "2026-12-21T19:00"), "No more drop-in times listed");
   assert.deepEqual(dropIns(rec, GOLD, at("2026-12-21T19:00"))!.days, []);
   assert.equal(line("jack-simpson-gym-knb", "2026-12-18T09:00"), "No more drop-in times listed");
+  assert.equal(line(TRACK, "2026-12-18T21:30"), "No more track times listed");
 });
 
 test("the days to come: what is left of today, then days with times or closed", () => {

@@ -14,7 +14,7 @@ export function DropInTimes({ drop }: { drop: DropIns }) {
     <VStack gap={1}>
       <Text type="supporting">{drop.access}</Text>
       {!!drop.days.length && (
-        <Collapsible defaultIsOpen={false} trigger={<Text type="supporting">Drop-in times</Text>}>
+        <Collapsible defaultIsOpen={false} trigger={<Text type="supporting">{drop.times.replace(/^./, (c) => c.toUpperCase())}</Text>}>
           <VStack gap={3} paddingBlock={1}>
             {drop.days.map((d) => (
               <VStack key={d.date} gap={1}>
