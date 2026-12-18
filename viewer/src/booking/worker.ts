@@ -1,9 +1,10 @@
-// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/traffic (traffic/read.ts) and /api/events with its timer
-// (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
+// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts), /api/traffic
+// (traffic/read.ts) and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
+import { fetchHours } from "../libraryhours/read.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchRoads } from "../traffic/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
@@ -27,14 +28,17 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
-const TRAFFIC_FRESH = 120e3; // the City's incident list moves by the minute, its detours by the day: two minutes is current enough
-/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most, kept in this Worker instance (the Cache API
- *  does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
+const HOURS = 15 * 60e3; // ms: the library's hours change by the day
+const ROADS = 120e3; // ms: the City's incident list moves by the minute, its detours by the day
+/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most (the roads, 2; the hours, 15), kept in this Worker
+ *  instance (the Cache API does nothing on workers.dev). The promise is kept, so requests that come while a source answers
+ *  share its one call. */
 const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
-/** The browser keeps an answer a minute too, so a repeat look costs no Worker request. */
-const minute = (body: string) => new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+/** The browser keeps an answer a minute too (`seconds`), so a repeat look costs no Worker request. */
+const keep = (body: string, seconds = 60) => new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${seconds}` } });
+const minute = (body: string) => keep(body);
 
-function cached(key: string, make: () => Promise<string>, ttl = FRESH, at = Date.now()) {
+function cached(key: string, make: () => Promise<string>, at = Date.now(), ttl = FRESH) {
   for (const [k, v] of memo) if (at - v.at > v.ttl) memo.delete(k);
   let hit = memo.get(key);
   if (!hit) {
@@ -63,8 +67,12 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       return body ? minute(body) : json({ error: "The library's occupancy page did not answer." }, 502);
     }
     if (url.pathname === "/api/traffic" && req.method === "GET") {
-      const body = await cached("traffic", async () => JSON.stringify(await fetchRoads(fetcher)), TRAFFIC_FRESH).catch(() => null);
-      return body ? new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=120" } }) : json({ error: "The City of Calgary's traffic data did not answer." }, 502);
+      const body = await cached("traffic", async () => JSON.stringify(await fetchRoads(fetcher)), Date.now(), ROADS).catch(() => null);
+      return body ? keep(body, 120) : json({ error: "The City of Calgary's traffic data did not answer." }, 502);
+    }
+    if (url.pathname === "/api/hours" && req.method === "GET") {
+      const body = await cached("hours", async () => JSON.stringify(await fetchHours(fetcher)), Date.now(), HOURS).catch(() => null);
+      return body ? keep(body, 5 * 60) : json({ error: "The library's hours did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it

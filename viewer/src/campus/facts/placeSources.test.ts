@@ -52,6 +52,10 @@ test("the hours row follows whose hours the card shows", () => {
   assert.deepEqual(at({ state: "open", building: true }), ["Building hours list"]);
   assert.deepEqual(at({ state: "open" }), ["University of Calgary Dining"]);
   assert.deepEqual(at({ state: "unknown" }), []);
+  const [live] = placeSources(poi({}), known({ facts, dining, open: { state: "open", live: { name: "Business Library", at: Date.UTC(2026, 11, 15, 7, 30) } } }));
+  assert.deepEqual([live.what, live.kind, live.source], ["Library hours", "fact", "UCalgary Libraries: hours"]);
+  assert.match(live.date, /^read (today|2026-12-15) 01:30$/);
+  assert.match(live.note!, /Business Library.*matched/);
 });
 
 test("a bookable room: live times, and a guess when its spaces were placed by hand", () => {
