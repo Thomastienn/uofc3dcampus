@@ -9,6 +9,7 @@
     <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
     <link rel="preload" href="/campus.json" as="fetch" crossorigin />
     <link rel="preload" href="/layout.json" as="fetch" crossorigin />
+    <link rel="preload" href="/terrain.json" as="fetch" crossorigin />
     <style>
       /* loading screen, plain HTML so it paints with the page: dims and blocks the app until src/boot.ts lifts it; no blur so the campus shows loading in */
       #boot {

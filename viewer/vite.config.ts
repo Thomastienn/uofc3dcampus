@@ -28,8 +28,18 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
 };
 const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
 
+// The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run: name it in the page, so it
+// downloads beside the entry. The loading screen waits for it.
+const preloadOverlay: Plugin = { name: "preload-overlay", transformIndexHtml(_html, { bundle }) {
+  const mount = Object.values(bundle ?? {}).find((c) => c.type === "chunk" && c.name === "mount");
+  if (mount?.type !== "chunk") return; // the dev server: no bundle
+  const link = (attrs: Record<string, string | boolean>) => ({ tag: "link", attrs: { ...attrs, crossorigin: true }, injectTo: "head" as const });
+  return [...[mount.fileName, ...mount.imports].map((f) => link({ rel: "modulepreload", href: "/" + f })),
+    ...[...(mount.viteMetadata?.importedCss ?? [])].map((f) => link({ rel: "preload", as: "style", href: "/" + f }))];
+} };
+
 // Serve ../data (campus.json, <ID>.json, layout.json, images/) at the site root.
 // cacheDir: node_modules may be a link to another checkout's (scripts/dev-up.sh), whose servers use the default one.
 // dedupe: city/web (Ultra) has its own copy of three.
 // --mode phone (npm run phone): self-signed https, as phones only share GPS with a secure page.
-export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [react(), worker, mode === "phone" && basicSsl()] }));
+export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [react(), worker, preloadOverlay, mode === "phone" && basicSsl()] }));
