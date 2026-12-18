@@ -78,7 +78,7 @@ Who may book these is not known. A search result said the office pods are for Sc
 
 ### 2. Key academic dates
 
-Six threads are about drop and withdrawal deadlines and six about exam dates. One person dropped a day late and owed $724. `public-sources.md` row 1 has the source and the places in the code that need a holiday list.
+Six threads are about drop and withdrawal deadlines and six about exam dates. One person dropped a day late and owed $724. `public-sources.md` row 1 has the source; `data/academic_dates.json` holds the dates.
 
 The [Registrar's exams page](https://www.ucalgary.ca/registrar/grades-and-exams/exams) adds that the timetable comes out about one month after the term starts, and exam rooms close to the exam period. The timetable itself needs a login.
 

@@ -37,13 +37,16 @@ export function traffic(st: Stage) {
   /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
   const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
   const tick = () => {
-    const d = sceneDate(location.search);
-    (level = carShare(ui.get().traffic, d)), g && (g.trips = lotTrips(d)), out();
+    const d = sceneDate(location.search), { traffic, academic } = ui.get();
+    (level = carShare(traffic, d, academic)), g && (g.trips = lotTrips(d, academic)), out();
   };
   tick();
   setInterval(tick, 60e3);
-  let picked = ui.get().traffic;
-  ui.subscribe(() => picked !== ui.get().traffic && ((picked = ui.get().traffic), tick()));
+  let { traffic: picked, academic: dates } = ui.get();
+  ui.subscribe(() => {
+    const s = ui.get();
+    if (picked !== s.traffic || dates !== s.academic) (picked = s.traffic), (dates = s.academic), tick();
+  });
   const group = movers(st, "traffic", (t, dt) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no traffic", e));
     // held still (dt 0): place the cars once, not on every frame that renders, and again when night falls or lifts (their lamps)
@@ -71,7 +74,7 @@ export function traffic(st: Stage) {
     const [{ roads, parked = [], signs: s }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<(Variant & { lamps: Lamps })[]>)]);
     const gr = roadGraph(roads), E = gr.edges;
     plan(gr, parked);
-    gr.trips = lotTrips(sceneDate(location.search));
+    gr.trips = lotTrips(sceneDate(location.search), ui.get().academic);
     const counts = share(E.map((e, i) => (gr.cut.has(i) ? 0 : e.p.len * BUSY[base(e.hw)])), E.map((e) => Math.floor(e.p.len / GAP)), CARS);
     const by = new Map<(typeof kinds)[number], (Car & { color?: THREE.Color })[]>();
     E.forEach((e, i) => {
