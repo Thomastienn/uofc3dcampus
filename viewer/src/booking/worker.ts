@@ -1,12 +1,13 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/gym-exams (gymexams/read.ts) and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
+// /api/recreation (recreation/read.ts) and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
-import { fetchGymExams } from "../gymexams/read.ts";
 import { fetchHours } from "../libraryhours/read.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
+import { fetchPage } from "../recreation/read.ts";
+import { SOURCES } from "../recreation/rooms.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -28,8 +29,8 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
-const HOURS = 15 * 60e3; // ms: the library's hours and the gyms' bookings change by the day
-/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most (the hours and gym exams, 15), kept in this Worker instance (the
+const HOURS = 15 * 60e3; // ms: the library's hours and the recreation schedules change by the day
+/** Grid answers by lid/gid/start/end and the occupancy, a minute old at most (the hours and recreation pages, 15), kept in this Worker instance (the
  *  Cache API does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
 const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
 /** The browser keeps an answer a minute too (`seconds`), so a repeat look costs no Worker request. */
@@ -68,9 +69,10 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       const body = await cached("hours", async () => JSON.stringify(await fetchHours(fetcher)), Date.now(), HOURS).catch(() => null);
       return body ? keep(body, 5 * 60) : json({ error: "The library's hours did not answer." }, 502);
     }
-    if (url.pathname === "/api/gym-exams" && req.method === "GET") {
-      const body = await cached("gym-exams", async () => JSON.stringify(await fetchGymExams(fetcher)), Date.now(), HOURS).catch(() => null);
-      return body ? keep(body, 5 * 60) : json({ error: "The gym schedules did not answer." }, 502);
+    if (url.pathname === "/api/recreation" && req.method === "GET") {
+      // each page is kept on its own, so one that fails is null here and asked again next time, and the others stay
+      const pages = await Promise.all(SOURCES.map((s) => cached(`recreation/${s}`, async () => JSON.stringify(await fetchPage(s, fetcher)), Date.now(), HOURS).catch(() => "null")));
+      return pages.some((p) => p !== "null") ? keep(`{${SOURCES.map((s, i) => `"${s}":${pages[i]}`).join()}}`, 5 * 60) : json({ error: "The recreation schedules did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it

@@ -6,12 +6,14 @@ import { Link } from "@astryxdesign/core/Link";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { BookOpen, Briefcase, ClipboardList, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Briefcase, CalendarClock, ClipboardList, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { bookedAt, examRoom, SEATING } from "../../gymexams/exams";
-import { useGymExams } from "../../gymexams/live";
 import { LibraryToday, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
+import { DropInTimes } from "../../recreation/DropIns";
+import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
+import { useRecreation } from "../../recreation/live";
+import { dropInPlace, dropIns } from "../../recreation/sessions";
 import { size } from "../../ui/Header";
 import { addCredits, openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
 import type { Credit } from "../../map/places/amenities";
@@ -64,8 +66,9 @@ export function PlaceFacts({ place }: { place: Spot }) {
   // not in a special period (Block Week): the open line beside it is then not the regular hours that changed
   const outlet = outletOf(place), week = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(now));
   const change = outlet?.changed && week?.type === "standard" && newHours(outlet.changed.date, scheduleWeek(week), scheduleWeek(outlet.changed.was));
-  const gym = examRoom(place), exams = useGymExams(!!gym), booked = gym && bookedAt(exams, gym, now);
-  if (!open && !type && !seats && !gym) return null;
+  const gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active);
+  const booked = gym && bookedAt(rec, gym, now), drop = active && dropIns(rec, active, now);
+  if (!open && !type && !seats && !gym && !drop) return null;
   return (
     <VStack gap={2}>
       {open && (
@@ -82,6 +85,8 @@ export function PlaceFacts({ place }: { place: Spot }) {
           {seats && <Fact icon={Users} bold={`Capacity ${seats}`} />}
         </HStack>
       )}
+      {drop && <Fact icon={CalendarClock} bold={drop.bold} rest={drop.rest} />}
+      {drop && <DropInTimes drop={drop} />}
       {booked && <Fact icon={ClipboardList} bold="Booked for exams" rest={booked} />}
       {gym && <Text type="supporting">{SEATING}</Text>}
     </VStack>
