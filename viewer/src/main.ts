@@ -113,7 +113,7 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
-const live = liveTags(st, campus);
+const live = liveTags(st, campus, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */

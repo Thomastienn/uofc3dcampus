@@ -1,0 +1,152 @@
+[
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc16.jpg",
+   "description": "Camera 17"
+  },
+  "quadrant": "NW",
+  "camera_location": "24 Avenue / Crowchild Trail NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.1182195,
+    51.0741894
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc220.jpg",
+   "description": "Camera 221"
+  },
+  "quadrant": "NW",
+  "camera_location": "16 Ave & 19 St NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.106365,
+    51.066909
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc154.jpg",
+   "description": "Camera 155"
+  },
+  "quadrant": "NW",
+  "camera_location": "Charleswood Dr / John Laurie Bv NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.1165044,
+    51.0967191
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc180.jpg",
+   "description": "Camera 181"
+  },
+  "quadrant": "NW",
+  "camera_location": "24 Ave / 14 St NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.0946055,
+    51.0744022
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc37.jpg",
+   "description": "Camera 38"
+  },
+  "quadrant": "NW",
+  "camera_location": "Crowchild Trail / Shaganappi Trail NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.149379,
+    51.0988494
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc39.jpg",
+   "description": "Camera 40"
+  },
+  "quadrant": "NW",
+  "camera_location": "16 Avenue / 14 Street NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.0939902,
+    51.0669765
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc97.jpg",
+   "description": "Camera 98"
+  },
+  "quadrant": "NW",
+  "camera_location": "John Laurie Blvd / 14 Street NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.0947697,
+    51.0897177
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc4.jpg",
+   "description": "Camera 5"
+  },
+  "quadrant": "NW",
+  "camera_location": "Kensington Road / Crowchild Trail NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.1180882,
+    51.0524874
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc219.jpg",
+   "description": "Camera 220"
+  },
+  "quadrant": "NW",
+  "camera_location": "John Laurie Blvd & 53 St/Edgemont Dr NW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.1541494,
+    51.1153285
+   ]
+  }
+ },
+ {
+  "camera_url": {
+   "url": "https://trafficcam.calgary.ca/loc13.jpg",
+   "description": "Camera 14"
+  },
+  "quadrant": "SW",
+  "camera_location": "8 Avenue / 11 Street SW",
+  "point": {
+   "type": "Point",
+   "coordinates": [
+    -114.0886408,
+    51.046258
+   ]
+  }
+ }
+]
