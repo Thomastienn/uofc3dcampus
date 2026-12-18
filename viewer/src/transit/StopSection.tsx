@@ -23,7 +23,7 @@ export function StopSection({ stop }: { stop: BusStop }) {
     <VStack gap={2}>
       <VStack gap={0}>
         <Text weight="semibold">Next departures</Text>
-        {!next.length && <Text type="supporting">{d ? "No buses in the next hour" : d === null ? "No live times right now" : "Reading Calgary Transit’s times…"}</Text>}
+        {!next.length && <Text type="supporting">{d ? "No buses listed for the next hour" : d === null ? "No live times right now" : "Reading Calgary Transit’s times…"}</Text>}
       </VStack>
       {next.map((x) => (
         <HStack key={x.trip} gap={2} vAlign="start">
