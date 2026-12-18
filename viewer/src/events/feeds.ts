@@ -8,7 +8,7 @@ import { readShows } from "./shows.ts";
 const READ = { ics: readIcs, tribe: readTribe, shows: readShows };
 /** host: shown for events that do not name theirs. page: for people. also: words search finds its events by.
  *  fit: keeps and tidies each event the feed gives; null drops it. offer: said on the card of a priced event on campus. */
-export interface Feed { id: string; host: string; kind: keyof typeof READ; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null; offer?: { text: string; link: string; url: string } }
+export interface Feed { id: string; host: string; kind: keyof typeof READ; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null; offer?: { text: string; name: string; url: string; read: string } }
 
 /** Home venues of the Dinos that are not on campus (godinos.com facilities). */
 const AWAY_FROM_CAMPUS = /^(Father David Bauer Arena|Flames Community Arenas|MNP Community & Sport Centre|McMahon Stadium)$/i;
@@ -32,8 +32,7 @@ export const FEEDS: Feed[] = [
   { id: "dinos", host: "UCalgary Dinos athletics", kind: "ics", url: "https://godinos.com/calendar.ashx/calendar.ics", page: "https://godinos.com/calendar", also: "Dinos sports game athletics varsity", fit: dinos },
   // shortcut: one season's page. When the next one is out, put its address here (the 2025-26 address leads to this one).
   { id: "arts", host: "School of Creative and Performing Arts", kind: "shows", url: "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season", page: "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season", also: "SCPA show performance",
-    // read 2026-12-18
-    offer: { text: "All UCalgary students can attend most of the school’s shows on campus for free, while seats last.", link: "Claim Your Seat", url: "https://arts.ucalgary.ca/cys" } },
+    offer: { text: "All UCalgary students can attend most of the school’s shows on campus for free, while seats last.", name: "Claim Your Seat", url: "https://arts.ucalgary.ca/cys", read: "2026-12-18" } },
 ];
 
 /** What /api/events answers: each feed's events not over yet when it was last read (at, ms), by feed id. */

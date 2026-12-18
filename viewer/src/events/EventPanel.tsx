@@ -59,7 +59,7 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
           <Clock size={16} aria-hidden className="ui-fact-icon" />
           <VStack gap={0}>
             <Text hasTabularNumbers>{timeText(e, now)}</Text>
-            {e.missing === "time" && <Text color="secondary">Only the dates are given, and there may be no show on some days of a run. Check the event page first.</Text>}
+            {e.missing === "time" && <Text color="secondary">Only the dates are given. A run of several days may have days with no show, so check before you go.</Text>}
           </VStack>
         </HStack>
         <HStack gap={2} vAlign="start">
@@ -76,7 +76,7 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
             <Ticket size={16} aria-hidden className="ui-fact-icon" />
             <VStack gap={0}>
               <Text hasTabularNumbers>{e.price || "Price not given"}</Text>
-              {offer && <Text color="secondary">{offer.text} <Link href={offer.url} isExternalLink>{offer.link}</Link></Text>}
+              {offer && <Text color="secondary">{offer.text} <Link href={offer.url} isExternalLink>{offer.name}</Link></Text>}
             </VStack>
           </HStack>
         )}
@@ -102,7 +102,7 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
       <Sources list={[{
         what: e.price === undefined ? "Title, time and place" : "Title, time, place and price", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
         note: at ? "Where it is on the map is worked out from the place as typed." : undefined,
-      }]} />
+      }, ...(offer ? [{ what: "Free seats for students", kind: "fact" as const, source: offer.name, url: offer.url, date: readOn(offer.read) }] : [])]} />
     </VStack>
   );
 }

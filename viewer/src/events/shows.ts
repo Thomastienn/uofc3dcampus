@@ -36,7 +36,8 @@ function daysOf(line: string, season: number): number[] {
   return days;
 }
 
-/** The shows of the season page, one event for each day; throws when the page names no season or no show reads. */
+/** The shows of the season page, one event for each day; a show whose date does not read is left out. Throws when the page
+ *  names no season or no show reads. */
 export function readShows(html: string, host: string): CampusEvent[] {
   const season = /<h1\b[^>]*>[^<]*\b(20\d\d)-\d\d Season/i.exec(html)?.[1];
   if (!season) throw new Error("no season in the heading");
@@ -48,7 +49,7 @@ export function readShows(html: string, host: string): CampusEvent[] {
     // h1 and h2 name a section, not a show
     if (/^h/i.test(block)) { heading = /^h[3-6]/i.test(block) ? `<${block}` : ""; continue; }
     const lines = `<${block}`.split(/<br\b[^>]*>/i);
-    const head = text(heading) ? heading : lines[0], title = titleCase(text(head));
+    const head = text(heading) ? heading : /^<p\b[^>]*>\s*<(a|strong)\b/i.test(lines[0]) ? lines[0] : "", title = titleCase(text(head));
     heading = "";
     for (const line of lines) {
       if (!line.includes("•")) continue;

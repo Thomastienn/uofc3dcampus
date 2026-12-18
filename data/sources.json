@@ -1280,6 +1280,16 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "live"
+  },
+  {
+   "name": "School of Creative and Performing Arts",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
   }
  ]
 }

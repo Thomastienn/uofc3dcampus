@@ -55,9 +55,10 @@ test("no end is made up, and a day with no time is the whole day", () => {
   assert.deepEqual([film.missing, film.end - film.start, play.end - play.start, play.allDay], ["end", 0, 864e5, undefined]);
 });
 
-test("a page with no season, no shows, or dates that make no sense throws, so the last good shows stay", () => {
+test("a page with no season or not one show that reads throws, so the last good shows stay", () => {
   const page = (line: string) => `<h1>Arts 2026-27 Season</h1><h4>SHOW</h4><p><strong>${line}</strong></p>`;
   assert.equal(readShows(page("MARCH 1 • FREE"), "x").length, 1);
+  assert.throws(() => readShows("<h1>Arts 2026-27 Season</h1><p>A description is no title<br><strong>MARCH 1 • FREE</strong></p>", "x"));
   for (const bad of [PAGE.replace("2026-27 Season", "Season"), page("Coming soon"), page("FEBRUARY 30 • FREE"), page("MARCH 9 - 2 • FREE"), "<html></html>"]) assert.throws(() => readShows(bad, "x"));
 });
 

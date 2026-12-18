@@ -94,8 +94,9 @@ const FILL = new Set(["what", "whats", "s", "is", "on", "at", "in", "the", "near
 /** Rows listed at most, and under a search that did not ask for events. */
 const MOST = 50, FEW = 3;
 
-/** Priced free, or with the word in its own title ("Film night – Free"); most feeds give no price, so others are unknown. */
-const isFree = (e: CampusEvent) => e.price === "Free" || words(e.title).includes("free");
+/** Priced free, or with the word in its own title or categories ("Film night – Free"); most feeds give no price, so
+ *  whether others are free is unknown. */
+const isFree = (e: CampusEvent) => e.price === "Free" || words([e.title, ...e.tags].join(" ")).includes("free");
 
 /** Events for q, on now first (the soonest over on top), then the soonest. asked: q is about events, so they list first.
  *  more: how many matched but are not in hits. */
