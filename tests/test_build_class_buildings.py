@@ -19,29 +19,38 @@ def test_parse_reads_buildings_and_skips_what_has_no_place():
     assert list(b.parse(page)) == [("ECON", "201", "LEC", "1", ST), ("ECON", "203", "LEC", "1", frozenset({"SS", "ST"}))]
 
 
-def test_guess_needs_two_terms_one_building_and_the_latest_term():
-    assert b.guess({"w23": [ST]}) is None
-    assert b.guess({"w22": [ST], "w23": [ST]}) == "ST"
-    assert b.guess({"w22": [ST], "w23": [SA]}) is None
-    # always there, until the latest term
-    assert b.guess({"f15": [ST] * 50, "f16": [ST] * 50, "w17": [SA]}) is None
+def test_newer_terms_count_more_and_a_class_in_two_buildings_counts_half_in_each():
+    s = b.shares({"w17": [ST], "w23": [SA]})
+    assert s["SA"] == 4 * s["ST"] and abs(sum(s.values()) - 1) < 1e-9
+    assert {k: round(x, 6) for k, x in b.shares({"w23": [ST, ST | SA]}).items()} == {"ST": 0.75, "SA": 0.25}
 
 
-def test_a_building_is_trusted_on_enough_right_guesses():
-    assert b.trust({("LAB", "ST"): [8, 10], ("LAB", "SA"): [7, 10], ("LAB", "BI"): [7, 7]}) == {("LAB", "ST")}
-
-
-def test_a_kind_is_scored_on_the_far_replay_and_dropped_when_not_right_enough():
-    near = {("LAB", "ST"): [9, 10], ("LAB", "SA"): [1, 10], ("LEC", "ST"): [9, 10], ("LEC", "SA"): [9, 10]}
-    far = {("LAB", "ST"): [9, 11], ("LAB", "SA"): [10, 10], ("LEC", "ST"): [9, 10], ("LEC", "SA"): [2, 10]}
-    assert b.score(near, far) == {"LAB": [9, 11]}
+def test_a_course_with_no_past_goes_by_its_subject():
+    h = b.history({("w23", "BIOL", "241", "LAB", "1"): ST, ("w23", "BIOL", "241", "LEC", "1"): SA})
+    assert b.past_of(h, "BIOL", "241", "LAB") == ("course", {"w23": [ST]})
+    assert b.past_of(h, "BIOL", "999", "LAB") == ("kind", {"w23": [ST]})
+    assert b.past_of(h, "BIOL", "241", "TUT") == ("subject", {"w23": [ST, SA]})
+    assert b.past_of(h, "PHYS", "211", "LAB") == (None, {})
 
 
 def test_replay_sees_nothing_after_the_known_term():
-    rows = {(t, "BIOL", "241", "LAB", "1"): p for t, p in {"w17": ST, "f17": ST, "f18": ST, "f22": SA}.items()}
-    assert dict(b.replay(rows, {"f22": "f18"})) == {("LAB", "ST"): [0, 1]}
+    rows = {(t, "BIOL", "241", "LAB", "1"): p for t, p in {"w17": ST, "f17": ST, "f18": ST, "w20": SA, "f22": SA}.items()}
+    assert b.replay(rows, {"f22": "f18"}) == [("f22", "LAB", "course", "ST", 1.0, False)]
+
+
+def test_raw_odds_follow_the_building_s_own_record():
+    raw = b.fit([("f18", "LAB", "course", "ST", 1.0, True)] * 50 + [("f18", "LAB", "course", "SA", 1.0, False)] * 50)
+    assert raw("LAB", "course", "ST", 1.0) > 0.85 and raw("LAB", "course", "SA", 1.0) < 0.15
+    assert 0.4 < raw("LAB", "course", "NEW", 1.0) < 0.5
+
+
+def test_bands_only_rise_and_are_big_enough():
+    table = b.bands([(0.1, False)] * 150 + [(0.2, True)] * 30 + [(0.3, True)] * 60 + [(0.3, False)] * 60 + [(0.9, True)] * 100)
+    assert [r for _, r in table] == sorted(r for _, r in table)
+    assert b.odds(table, 0.05) == b.odds(table, 0.1) == 0
+    assert b.odds(table, 0.95) == 1 and b.tens(1) == 90 and b.tens(0.04) == 0
 
 
 def test_business_before_mathison_hall_does_not_count():
     rows = {("f22", "ACCT", "217", "LAB", "1"): ST, ("w23", "ACCT", "217", "LAB", "1"): SA}
-    assert b.history(rows) == {("ACCT", "217", "LAB"): {"w23": [SA]}}
+    assert b.history(rows)["ACCT", "217", "LAB"] == {"w23": [SA]}

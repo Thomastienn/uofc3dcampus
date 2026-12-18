@@ -57,7 +57,7 @@ Somewhere people walk to that is not found by room number: food, a café, shop, 
 _Avoid_: POI, business
 
 **Course**:
-A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, for the few that stay put.
+A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, shown with its odds.
 _Avoid_: Class (for the catalog entry)
 
 **Section**:
