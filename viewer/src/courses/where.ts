@@ -1,6 +1,6 @@
-// Which building a class is probably in: a guess from where its course met in past terms (data/class_buildings.json,
-// scripts/build_class_buildings.py), since the university does not publish it. Known by course and kind (its lectures, its
-// labs), never by section, so it is never shown as where one instructor will be. Pure, but for the fetch.
+// Which building a class is probably in: a guess from where its course, or for business lectures its school, met in past
+// terms (data/class_buildings.json, scripts/build_class_buildings.py), since the university does not publish it. Known by
+// course and kind (its lectures, its labs), never by section. Pure, but for the fetch.
 import type { FactSource } from "../campus/facts/sources.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";

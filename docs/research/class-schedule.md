@@ -176,7 +176,7 @@ departments (art, computer science, electrical engineering, Haskayne, mathematic
 
 **Rule.** `scripts/build_class_buildings.py` states it. In short: the course met in one building at least 80% of the time,
 its latest term included, and guesses of that building for that kind of class proved right at least 80% of the time both
-2 and 4 years on.
+2 and 4 years on. The kind as a whole must pass 80% too, which lectures do not. Business lectures go by the whole school.
 
 **Test.** Predict a past term from what was known 4 years before it, since the newest rooms are from 2023 and the term
 shown is Winter 2027. Buildings were picked on the 2-year test (fall 2018 to winter 2020) and counted on the 4-year one
@@ -205,9 +205,9 @@ second cut uses the test's own answers, so its higher score is not quoted.
   university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
   guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.
 
-**Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, and the card
-never puts it beside an instructor's name. One tap still leads from a building's list of classes to a course card that
-names instructors.
+**Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
+section. The course card does show it above the sections, which name their instructors and times, and a building's list of
+classes opens that card.
 
 ## Dead ends checked 2026-12-17
 

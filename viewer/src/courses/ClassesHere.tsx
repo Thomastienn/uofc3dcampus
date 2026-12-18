@@ -33,7 +33,7 @@ export function useClasses(id: string, at: Date): Classes | null {
   }, [id, today]);
   const here = data && classesIn(id, data.where, data.sections, today, mins(time));
   return here && { ...here, today: here.date === today, ix: data.ix,
-    source: whereSource(data.where, "Which classes are here", "Guessed from where each course met in past terms. The university does not publish where classes meet.") };
+    source: whereSource(data.where, "Which classes are here", "Guessed from where each course, or for business lectures the whole school, met in past terms. The university does not publish where classes meet.") };
 }
 
 export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { classes: Classes; onCourse: (c: CourseRef) => void }) {
