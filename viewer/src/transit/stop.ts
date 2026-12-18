@@ -28,7 +28,7 @@ export function stopAlerts(d: Transit, { ids, routes }: BusStop): (LiveAlert & {
 }
 
 /** "NORTHMOUNT DR N" as "Northmount Dr N"; MAX is the line's name. */
-export const titled = (s: string) => s.toLowerCase().replace(/(^|[\s/'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/^Max /, "MAX ");
+export const titled = (s: string) => s.toLowerCase().replace(/(^|[\s/'])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/^Max /, "MAX ").replace(/ (Of|Via) /g, (w) => w.toLowerCase());
 
 /** "2 min late", "1 min early", "on time". */
 export function lateness(late: number) {

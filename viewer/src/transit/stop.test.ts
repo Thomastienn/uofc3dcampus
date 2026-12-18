@@ -36,7 +36,7 @@ test("busStop: a stop with an id, inside the circle the schedule covers", () => 
 
 test("words", () => {
   assert.deepEqual([130, -70, 20, -20].map(lateness), ["2 min late", "1 min early", "on time", "on time"]);
-  assert.deepEqual(["NORTHMOUNT DR N", "MADELEINE D'HOUET DALHOUSIE", "MAX ORANGE BRENTWOOD"].map(titled), ["Northmount Dr N", "Madeleine D'Houet Dalhousie", "MAX Orange Brentwood"]);
+  assert.deepEqual(["NORTHMOUNT DR N", "MADELEINE D'HOUET DALHOUSIE", "MAX ORANGE BRENTWOOD", "UNIVERSITY OF CALGARY"].map(titled), ["Northmount Dr N", "Madeleine D'Houet Dalhousie", "MAX Orange Brentwood", "University of Calgary"]);
   assert.equal(clock(NOW), "22:50");
   assert.equal(departuresRow(d).date, "read today 22:49, timetable of 2026-12-15");
 });
