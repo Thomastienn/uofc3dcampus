@@ -37,14 +37,15 @@ export function lane(p: Path, s: number, off: number, out: number[]) {
   return out;
 }
 
-/** Arc distance along p of the point nearest (x, z), and how far that is. */
-export function nearestArc(p: Path, x: number, z: number) {
-  let best = { s: 0, d: Infinity };
+/** Arc distance along p of the point nearest (x, z), and how far that is. toll: m added to a point's distance by its s, to
+ *  choose between two passes of one street. */
+export function nearestArc(p: Path, x: number, z: number, toll = (_s: number) => 0) {
+  let best = { s: 0, d: Infinity }, least = Infinity;
   for (let i = 1; i < p.cum.length; i++) {
     const ax = p.pts[2 * i - 2], az = p.pts[2 * i - 1], dx = p.pts[2 * i] - ax, dz = p.pts[2 * i + 1] - az, l2 = dx * dx + dz * dz;
     const f = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
-    const d = Math.hypot(ax + f * dx - x, az + f * dz - z);
-    if (d < best.d) best = { s: p.cum[i - 1] + f * Math.sqrt(l2), d };
+    const d = Math.hypot(ax + f * dx - x, az + f * dz - z), s = p.cum[i - 1] + f * Math.sqrt(l2), cost = d + toll(s);
+    if (cost < least) (best = { s, d }), (least = cost);
   }
   return best;
 }

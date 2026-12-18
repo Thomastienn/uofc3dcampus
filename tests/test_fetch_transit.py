@@ -30,6 +30,12 @@ def test_arc_is_metres_along_the_run():
     assert ft.arc(run, 2) == 150
 
 
+def test_place_is_the_nearest_point_on_the_right_pass():
+    loop = [(0, 0, 0), (1000, 0, 1), (1000, 10, 1.01), (0, 10, 2.01)]  # out, and back 10 m to the side
+    assert ft.place(loop, 300, 4, 280) == 300
+    assert ft.place(loop, 300, 4, 1690) == 1710
+
+
 def test_at_dist_interpolates_between_departure_and_next_arrival():
     stops = [(0.0, 100, 160), (1.0, 260, 260), (2.0, 400, 420)]
     assert ft.at_dist(stops, 0.5) == 210  # halfway from leaving stop 1 (160) to reaching stop 2 (260)

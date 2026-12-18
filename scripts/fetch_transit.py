@@ -60,7 +60,7 @@ def download():
     zp = RAW / "CT_GTFS.zip"
     if "--cached" in sys.argv or (zp.exists() and time.time() - zp.stat().st_mtime < 86400):
         return zp
-    req = urllib.request.Request(URL, headers={"User-Agent": "campusfinder (personal, non-commercial)"})
+    req = urllib.request.Request(URL, headers={"User-Agent": "gtfs-fetch"})
     zp.write_bytes(urllib.request.urlopen(req, timeout=300).read())
     return zp
 
@@ -102,6 +102,20 @@ def arc(run, d):
     return s
 
 
+def place(run, x, z, near):
+    """Metres along a run of the point nearest a stop at x, z: the feed's own distances put some stops 28 to 157 m off. Each
+    metre from near (the feed's place) costs 0.05 m, to keep to one pass where the line comes by twice."""
+    best, s = (math.inf, near), 0
+    for (ax, az, _), (bx, bz, _) in zip(run, run[1:]):
+        dx, dz = bx - ax, bz - az
+        step = math.hypot(dx, dz)
+        f = min(1, max(0, ((x - ax) * dx + (z - az) * dz) / step**2)) if step else 0
+        at = s + f * step
+        best = min(best, (math.hypot(ax + f * dx - x, az + f * dz - z) + 0.05 * abs(at - near), at))
+        s += step
+    return best[1]
+
+
 def main():
     zp = download()
     z = zipfile.ZipFile(zp)
@@ -138,8 +152,11 @@ def main():
         here = [s for s, d in zip(sts, dist) if sh["d0"] <= d[0] <= sh["d1"]]
         used.update(s["stop_id"] for s in here)
         for s, d in zip(sts, dist):
-            at = round(arc(kept[t["shape_id"]], d[0]), 1)
-            if s in here and at not in sh["stops"].setdefault(s["stop_id"], []):
+            if s not in here:
+                continue
+            run, stop = kept[t["shape_id"]], stops[s["stop_id"]]
+            at = round(place(run, *project(float(stop["stop_lat"]), float(stop["stop_lon"])), arc(run, d[0])), 1)
+            if at not in sh["stops"].setdefault(s["stop_id"], []):
                 sh["stops"][s["stop_id"]] = sorted([*sh["stops"][s["stop_id"]], at])
         # trips share their stop patterns; times count from when the trip comes onto the map
         ends = int(bool(here) and here[-1] is sts[-1])
