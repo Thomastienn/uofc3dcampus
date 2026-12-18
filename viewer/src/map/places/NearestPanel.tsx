@@ -66,7 +66,9 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
       let w: Walks = [];
       // before both, places with a drop-in time on when the walk gets there: only the walk to each says when that is
       const timed = rec ? all.filter(dropInPlace) : [];
-      if (timed.length) w = (await actions.walksFrom(from, timed, timed.length)).filter((x) => onNow(rec, dropInPlace(x.place), eta(at, x.walk, s.pace))).slice(0, SHOWN);
+      // soonest there first, not least route cost: that charges for rooms walked through, and the only mapped way to Gold Gym is the Red Gym
+      if (timed.length) w = (await actions.walksFrom(from, timed, timed.length)).map((x) => ({ ...x, there: eta(at, x.walk, s.pace) }))
+        .filter((x) => onNow(rec, dropInPlace(x.place), x.there)).sort((a, b) => a.there.getTime() - b.there.getTime()).slice(0, SHOWN);
       for (const list of [open, closed]) {
         const more = list.filter((p) => !w.some((x) => x.place === p));
         if (w.length < SHOWN && more.length) w = [...w, ...(await actions.walksFrom(from, more, SHOWN - w.length))];
