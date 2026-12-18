@@ -1,10 +1,11 @@
-// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts) and /api/events with its timer
+// Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/transit (transit/live.ts) and /api/events with its timer
 // (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
+import { readTransit } from "../transit/live.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -26,17 +27,18 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
+const TRANSIT_FRESH = 25e3; // ms: Calgary Transit's realtime feeds
 /** Grid answers by lid/gid/start/end and the occupancy, a minute old at most, kept in this Worker instance (the Cache API
  *  does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
-const memo = new Map<string, { at: number; body: Promise<string> }>();
+const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
 /** The browser keeps an answer a minute too, so a repeat look costs no Worker request. */
 const minute = (body: string) => new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
 
-function cached(key: string, make: () => Promise<string>, at = Date.now()) {
-  for (const [k, v] of memo) if (at - v.at > FRESH) memo.delete(k);
+function cached(key: string, make: () => Promise<string>, at = Date.now(), ttl = FRESH) {
+  for (const [k, v] of memo) if (at - v.at > v.ttl) memo.delete(k);
   let hit = memo.get(key);
   if (!hit) {
-    const entry = (hit = { at, body: make() });
+    const entry = (hit = { at, ttl, body: make() });
     memo.set(key, entry);
     entry.body.catch(() => memo.get(key) === entry && memo.delete(key)); // a failure is not kept
   }
@@ -59,6 +61,12 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
     if (url.pathname === "/api/occupancy" && req.method === "GET") {
       const body = await cached("occupancy", async () => JSON.stringify(await fetchOccupancy(fetcher))).catch(() => null);
       return body ? minute(body) : json({ error: "The library's occupancy page did not answer." }, 502);
+    }
+    if (url.pathname === "/api/transit" && req.method === "GET") {
+      // the feeds move about every 30 s: one read of each per TRANSIT_FRESH for every visitor
+      const body = await cached("transit", async () => JSON.stringify(await readTransit(fetcher)), Date.now(), TRANSIT_FRESH).catch(() => null);
+      return body ? new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=10" } })
+        : json({ error: "Calgary Transit's realtime feeds did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
