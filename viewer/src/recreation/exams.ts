@@ -2,9 +2,10 @@
 // where the seating lists go up. The lists say where a named student will be, so they are never read or shown (PRODUCT.md: no tracking). Pure.
 import { dayLabel, hhmm } from "../booking/slots.ts";
 import { readOn, type FactSource } from "../campus/facts/sources.ts";
-import { UTC_OFFSET } from "../events/read.ts";
 import type { Spot } from "../ui/store.ts";
-import { PAGES, type GymExams } from "./read.ts";
+import type { Recreation } from "./read.ts";
+import { URLS } from "./rooms.ts";
+import { readAt, wall } from "./sessions.ts";
 
 const REGISTRAR = "https://www.ucalgary.ca/registrar/grades-and-exams/exams", READ = "2026-12-17";
 export const SEATING = "Finals here have assigned seats. Seating lists go up about an hour before, in the Kinesiology A atrium, its hallway and inside the east entrance, not at this room.";
@@ -20,23 +21,24 @@ export function examRoom(s: Spot): string | undefined {
   return s.b === "KNA" && Object.values(PLACES).includes(s.room) ? s.room : undefined;
 }
 
-/** A moment as Calgary's "2026-12-17T06:00". */
-const wall = (ms: number) => new Date(ms + UTC_OFFSET).toISOString().slice(0, 16);
+/** The page a room's exam bookings are on. */
+const pageOf = (room: string) => (room === "110" || room === "109" ? "gyms" : "studios");
 
 /** When a room is booked for exams: "until 22:30" while it is, else its next booking, "· Tomorrow 06:00–21:30"; undefined with none listed. */
-export function bookedAt(g: GymExams | null, room: string, at: Date): string | undefined {
-  const b = g?.bookings.find((x) => x.room === room && x.end > at.getTime());
+export function bookedAt(rec: Recreation | null, room: string, at: Date): string | undefined {
+  const b = rec?.[pageOf(room)]?.bookings.find((x) => x.room === room && x.end > at.getTime());
   if (!b) return undefined;
   const start = wall(b.start), end = hhmm(wall(b.end));
   return b.start <= at.getTime() ? `until ${end}` : `· ${dayLabel(start.slice(0, 10), wall(at.getTime()).slice(0, 10))} ${hhmm(start)}–${end}`;
 }
 
 /** The Sources rows of such a card; the schedule's only while the card shows a booking from it. */
-export function examSources(g: GymExams | null, room: string, at: Date): FactSource[] {
+export function examSources(rec: Recreation | null, room: string, at: Date): FactSource[] {
   const rows: FactSource[] = [{ what: "Exam seating", kind: "fact", source: "University of Calgary Registrar: exams", url: REGISTRAR, date: readOn(READ) }];
-  if (g && bookedAt(g, room, at)) rows.push({
-    what: "Exam bookings", kind: "fact", source: "UCalgary Active Living: facility schedules", url: PAGES[room === "110" || room === "109" ? 0 : 1],
-    date: `${readOn(wall(g.at).slice(0, 10))} ${hhmm(wall(g.at))}`, note: "This is when the room is set aside, not when an exam starts. It does not say which courses write here.",
+  const page = rec?.[pageOf(room)];
+  if (page && bookedAt(rec, room, at)) rows.push({
+    what: "Exam bookings", kind: "fact", source: "UCalgary Active Living: facility schedules", url: URLS[pageOf(room)],
+    date: readAt(page.at), note: "This is when the room is set aside, not when an exam starts. It does not say which courses write here.",
   });
   return rows;
 }

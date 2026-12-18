@@ -3,6 +3,7 @@
 // position, else the picked room or place, else the selected building (its way in nearest each), else the user is
 // asked; never the camera. A tap routes there. Places open at the route clock (store.ts routeClock) list first; each row
 // says whether it is open when the walk gets there, where hours are known (a food outlet's own, else its building's).
+// Under Fitness, places with a drop-in time on then (recreation/sessions.ts) say it and list before those.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
@@ -19,6 +20,8 @@ import { Header, size, touch } from "../../ui/Header";
 import { actions, buildingOf, isSpot, openAt, routeClock, spotName, type Building, type Spot, type UIState } from "../../ui/store";
 import { eta } from "../../campus/facts/hours/closed";
 import { openSay } from "../../campus/facts/hours/dining";
+import { useRecreation } from "../../recreation/live";
+import { dropInPlace, onNow } from "../../recreation/sessions";
 import { SpotItem, spotKey } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */
@@ -50,6 +53,7 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   const inside = from ? ("floors" in from ? from.id : buildingOf(from)) : undefined; // its own building's hours do not keep anyone in
   const [walks, setWalks] = useState<Walks | null>(null);
   const [any, setAny] = useState(true);
+  const fitness = kind.id === "gym", pages = useRecreation(fitness), rec = fitness ? pages : null;
   useEffect(() => {
     if (!from) return;
     let live = true;
@@ -58,11 +62,22 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
     setAny(all.length > 0);
     // the open ones first; closed ones only fill the list when too few are open
     const open = all.filter((p) => !shut(p)), closed = all.filter(shut);
-    actions.walksFrom(from, open, SHOWN)
-      .then(async (w) => (w.length < SHOWN && closed.length ? [...w, ...(await actions.walksFrom(from, closed, SHOWN - w.length))] : w))
-      .then((w) => live && setWalks(w), () => live && setWalks([]));
+    const walks = async () => {
+      let w: Walks = [];
+      // before both, places with a drop-in time on when the walk gets there: only the walk to each says when that is
+      const timed = rec ? all.filter(dropInPlace) : [];
+      // soonest there first, not least route cost: that charges for rooms walked through, and the only mapped way to Gold Gym is the Red Gym
+      if (timed.length) w = (await actions.walksFrom(from, timed, timed.length)).map((x) => ({ ...x, there: eta(at, x.walk, s.pace) }))
+        .filter((x) => onNow(rec, dropInPlace(x.place), x.there)).sort((a, b) => a.there.getTime() - b.there.getTime()).slice(0, SHOWN);
+      for (const list of [open, closed]) {
+        const more = list.filter((p) => !w.some((x) => x.place === p));
+        if (w.length < SHOWN && more.length) w = [...w, ...(await actions.walksFrom(from, more, SHOWN - w.length))];
+      }
+      return w;
+    };
+    walks().then((w) => live && setWalks(w), () => live && setWalks([]));
     return () => void (live = false);
-  }, [kind, from, s.prefs, s.buildings.length, s.leaveAt, s.dining, s.facts]);
+  }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
   const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
   const start = !from ? "" : "floors" in from ? `From ${from.name}, by its nearest way in` : "kind" in from && from.kind === "here" ? "From your location" : `From ${spotName(from)}`;
@@ -81,13 +96,14 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
             : (
               <List density="compact">
                 {walks.map(({ place, walk }) => {
-                  const there = eta(clock, walk, s.pace);
-                  return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={openSay(openAt(place, there, inside), there)}
+                  const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
+                  const status = on && open.state !== "closed" ? on : [on, openSay(open, there)].filter(Boolean).join(" · ");
+                  return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={status}
                     end={<Text hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min walk`}</Text>} />;
                 })}
               </List>
             )}
-          <Text type="supporting" color="secondary">{`Nearest first on your route options (${preset}); open ones first${s.leaveAt === null ? "" : " at your leave time"}.`}</Text>
+          <Text type="supporting" color="secondary">{`Nearest first on your route options (${preset}); ${rec ? "ones with a drop-in time on first, then open ones" : "open ones first"}${s.leaveAt === null ? "" : " at your leave time"}.`}</Text>
           <HStack><Button size={size} label="Change start" onClick={() => setAsking(true)} /></HStack>
         </>
       )}

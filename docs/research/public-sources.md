@@ -5,15 +5,21 @@ Question: which public sources, not used yet, hold data that most people on camp
 
 ## Verdict
 
-Build these first. Each answered without a login on 2026-12-17.
+Numbers 1, 2 and 4 were built on 2026-12-18, because a general map app has none of them and they need no new
+server or paid service. Numbers 3, 5 and 6 were left out on purpose: phones already give the weather and air
+quality, and permits and wildlife do not help people find or use a place. Live buses stay out for the same reason.
+
+The ranking, as first written; each source answered without a login on 2026-12-17.
 
 1. **Key academic dates**: every student has these deadlines, and missing one can cost money. The app
    reads the holidays, breaks and terms from it since 2026-12-18 (row 1); it does not show the deadlines.
-2. **What is open now for swim, gym, track and skating** (issue #16): the times are published as text.
+2. **What is open now for swim, gym, track and skating** (issue #16): the times are published as text. The app
+   reads them live since 2026-12-18 (`viewer/src/recreation/`).
 3. **Air quality and weather warnings on campus**: the City's dataset has an air station at the edge of campus.
 4. **Free things on campus most people walk past**: a whole season of dance, drama and music shows with dates,
    halls and prices, most of them free for every student; art exhibitions; a science collections room; calm
-   low-stimulation rooms; and treadmill desks to study at. The last three are in the app since 2026-12-18 ([places.md](places.md)).
+   low-stimulation rooms; and treadmill desks to study at. The shows (`viewer/src/events/shows.ts`) and the last
+   three ([places.md](places.md)) are in the app since 2026-12-18; the exhibitions are not.
 5. **What is being built on campus**: permits and project pages explain the fences people walk around.
 6. **Wildlife seen on campus**: 403 species with dates and places, openly licensed, and recent.
 

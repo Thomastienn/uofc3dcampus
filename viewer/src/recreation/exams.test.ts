@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { handle } from "../booking/worker.ts";
 import type { PoiRef, RoomRef } from "../ui/store.ts";
 import { bookedAt, examRoom, examSources, PLACES } from "./exams.ts";
-import { PAGES, readPage } from "./read.ts";
+import { readCalendar, type Recreation } from "./read.ts";
+import { URLS } from "./rooms.ts";
 
 // rows as the schedule pages write them (read Dec 17, 2026)
 const row = (start: string, end: string, what: string, where: string) =>
@@ -14,11 +14,11 @@ const GYMS = `dxo.CreateAppointments([${[
   row("2026,11,19,8,0,0,0", "2026,11,19,20,30,0,0", "CLOSED - Exam Take-Down", "Red Gym"),
   row("2026,11,17,10,0,0,0", "2026,11,17,12,0,0,0", "Women\\'s Camp", "Jack Simpson Gym")].join()}]);`;
 const STUDIOS = `dxo.CreateAppointments([${row("2026,11,18,6,0,0,0", "2026,11,18,9,30,0,0", "Exams", "Aux Gym - KNA 117")}]);`;
-const at = (iso: string) => new Date(`${iso}-06:00`), data = { at: at("2026-12-17T12:00").getTime(), bookings: [...readPage(GYMS), ...readPage(STUDIOS)] };
+const at = (iso: string) => new Date(`${iso}-06:00`), read = at("2026-12-17T12:00").getTime();
+const data: Recreation = { gyms: { at: read, ...readCalendar("gyms", GYMS) }, studios: { at: read, ...readCalendar("studios", STUDIOS) }, skating: null, track: null, pool: null };
 
-test("only exam bookings are read, in Calgary time; a page with no booking is not understood", () => {
-  assert.deepEqual(readPage(GYMS).map((b) => [b.room, new Date(b.start).toISOString()]), [["110", "2026-12-17T12:00:00.000Z"], ["110", "2026-12-18T12:00:00.000Z"]]);
-  assert.throws(() => readPage("<html>maintenance</html>"));
+test("only exam bookings are read, in Calgary time", () => {
+  assert.deepEqual(data.gyms!.bookings.map((b) => [b.room, new Date(b.start).toISOString()]), [["110", "2026-12-17T12:00:00.000Z"], ["110", "2026-12-18T12:00:00.000Z"]]);
 });
 
 test("a card says until when, else the next booking, else nothing", () => {
@@ -27,6 +27,7 @@ test("a card says until when, else the next booking, else nothing", () => {
   assert.equal(bookedAt(data, "117", at("2026-12-18T05:00")), "· Today 06:00–09:30");
   assert.equal(bookedAt(data, "110", at("2026-12-19T09:00")), undefined);
   assert.equal(bookedAt(null, "110", at("2026-12-17T12:00")), undefined);
+  assert.equal(bookedAt({ ...data, gyms: null }, "110", at("2026-12-17T12:00")), undefined);
 });
 
 test("the four rooms, as a map place or a room, and no other", () => {
@@ -41,18 +42,7 @@ test("the four rooms, as a map place or a room, and no other", () => {
 
 test("the schedule is a source only when the card shows a booking", () => {
   const now = at("2026-12-17T12:00");
-  assert.deepEqual(examSources(data, "117", now).map((s) => s.url), ["https://www.ucalgary.ca/registrar/grades-and-exams/exams", PAGES[1]]);
+  assert.deepEqual(examSources(data, "117", now).map((s) => s.url), ["https://www.ucalgary.ca/registrar/grades-and-exams/exams", URLS.studios]);
   assert.equal(examSources(data, "163", now).length, 1);
   assert.equal(examSources(null, "110", now).length, 1);
-});
-
-test("/api/gym-exams: a failure is a 502 and not kept, an answer serves everyone", async () => {
-  let calls = 0;
-  const get = (ok: boolean) => handle(new Request("https://campus.example/api/gym-exams"),
-    (async (u: string) => (calls++, ok ? new Response(u === PAGES[0] ? GYMS : STUDIOS) : new Response("", { status: 500 }))) as unknown as typeof fetch);
-  assert.equal((await get(false)).status, 502);
-  calls = 0;
-  const [a] = await Promise.all([get(true), get(true)]);
-  assert.equal(((await a.json()) as { bookings: unknown[] }).bookings.length, 3);
-  assert.equal(calls, 2);
 });
