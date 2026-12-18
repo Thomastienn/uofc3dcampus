@@ -112,7 +112,7 @@ export function stage(app: HTMLElement) {
   shadowCatcher.receiveShadow = true;
   shadowCatcher.name = "shadow catcher";
   scene.add(shadowCatcher);
-  /** Ground heights (data/terrain.json from scripts/fetch_terrain.py), set by setTerrain; flat until then or without the file. */
+  /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
   /** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
   function catchOnTerrain() {

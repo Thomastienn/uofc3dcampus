@@ -15,7 +15,7 @@ import { bankMesh, type Banks } from "./map/ground/snowbanks.ts";
 // draw calls are the main CPU cost per frame: mid-range phones stay smooth up to ~1000-2000
 // download 15 -> 16 MB: the map's tree, car and train kinds (hi tiers) add ~0.7 MB
 // download 16 -> 18 MB: campus grew to 125 models (~17.3 MB); 18 leaves room for the life/ movers
-// download 18 -> 50 MB: allowed for phones; the adaptive ground (terrain.json ~0.8 MB, its drape in osm.bin +0.7 MB)
+// download 18 -> 50 MB: allowed for phones; the adaptive ground (bin/terrain.bin ~0.1 MB, its drape in osm.bin +0.7 MB)
 const BUDGET = { gpuMB: 250, downloadMB: 50, drawCalls: 2000 };
 // shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
@@ -98,7 +98,6 @@ function campus() {
   // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
-  download += gzipSync(readFileSync(DATA + "terrain.json")).length; // main.ts loads the ground with the campus
   const glbMats = (n: string) => {
     const glb = readFileSync(`${DATA}models/_interior/${n}.glb`);
     return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;

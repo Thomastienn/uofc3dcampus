@@ -248,7 +248,7 @@ The Explore 3D pill sits above the main campus controls when browsing without a 
 - **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Taylor Institute. Label each as an interpretation and offer Floor plan and Outside. The Engineering shortcut is no scene: it lands in ENG 122 on floor 01. Hide the minimap in these scenes because they have no mapped coordinates.
 
 ### Loading Screen
-Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the campus loads in behind a 35% black scrim, with a white spinner, progress bar and one random tip in the middle. Keep the student-project disclaimer at the bottom. `viewer/src/boot.ts` eases the bar and fades the screen out over 500 ms.
+Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the campus loads in behind a 35% black scrim, with a white spinner, progress bar and one random tip in the middle. Keep the student-project disclaimer at the bottom. `viewer/src/boot.ts` eases the bar and fades the screen out over 500 ms. It lifts once the buildings are in and the overlay is up, so search and floors work at once; the map and the 3D buildings follow behind the status card ("Loading 3D buildings…"). A link to a view keeps the screen until that view is ready.
 
 ### Map Layer
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.

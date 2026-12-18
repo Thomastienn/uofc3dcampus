@@ -145,11 +145,13 @@ console.log(JSON.stringify({
 }, null, 2));
 // shortcut: SwiftShader renders on the CPU, so frame times are slower than a phone GPU; budgets are for
 // catching regressions between runs, not absolute phone fps. Recheck them on a real phone now and then.
-// Set Dec 2026 at ~1.5-2x the measured value: first view 14.8 s (the loading screen lifts once every model is in: 10.7 MB
-// at 9 Mbps is 9.5 s of it), mem peak 1026 MB (empty Chrome ~400), frame median 200 ms, longest task 1155 ms.
-const over = Object.entries({
-  firstViewMs: [first, 25_000], memPeakMB: [peakMem, 1500], frameMedianMs: [frames[frames.length >> 1], 300],
-  longestTaskMs: [Math.max(0, ...long), 2000], wireMB: [bytes / 2 ** 20, 13],
+// Set Dec 2026 at ~1.5-2x the measured value on 4G: first view 4.7-7.3 s on a first visit and 3.8-4.3 s on a repeat one (the
+// loading screen lifts once the buildings are in; the map and the models follow), ready 12-14 s (8 MB at 9 Mbps is 7 s of
+// it), blocked after the view 1.1-1.5 s, mem peak 1226 MB (empty Chrome ~400), frame median 17 ms, longest task 1.0-1.1 s (3.4 s once, on a busy machine).
+// --weak is for reading, not for budgets: its first view was 13 s, its ready 54 s.
+const over = weak ? [] : Object.entries({
+  firstViewMs: [first, 10_000], readyMs: [readyMs, 25_000], blockedAfterViewMs: [blockedAfterViewMs, 3000], memPeakMB: [peakMem, 1500],
+  frameMedianMs: [frames[frames.length >> 1], 300], longestTaskMs: [Math.max(0, ...long), 2000], wireMB: [bytes / 2 ** 20, 13],
 }).filter(([, [v, max]]) => !(v <= max)).map(([k, [v, max]]) => `${k} ${r(v)} > ${max}`);
 if (over.length) console.error("OVER BUDGET:", over.join(", "));
 ws.close();

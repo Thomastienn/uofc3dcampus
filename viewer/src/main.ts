@@ -42,7 +42,8 @@ import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
 import { seasonal } from "./life/seasonal";
-import type { TerrainFile } from "./map/ground/terrain";
+import { readBin } from "./bin";
+import { decodeTerrain, type TerrainBin, type TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import type { Amenities } from "./map/places/amenities";
@@ -377,7 +378,7 @@ async function main() {
     fetch("/campus.json").then((r) => r.json()),
     fetch("/layout.json").then((r) => r.json()),
     // optional: without it the campus is flat
-    fetch("/terrain.json").then((r) => r.json()).catch(() => (console.warn("no terrain.json: run scripts/fetch_terrain.py"), null)),
+    readBin<TerrainBin["head"]>("/bin/terrain.bin").then(decodeTerrain).catch(() => (console.warn("no terrain.bin: run scripts/fetch_terrain.py, then npm run bake"), null)),
   ]);
   st.setTerrain(heights);
   sat.setBounds(heights);

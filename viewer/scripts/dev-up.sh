@@ -34,6 +34,7 @@ if ((missing)); then
   { node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
 fi
 
+[[ -e ../data/bin/terrain.bin ]] || node bake/terrain.ts >>"$log" 2>&1 # a main checkout baked before this file existed
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 # first free port from 5173
 port=5173
