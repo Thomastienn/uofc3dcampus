@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, seasons, seatsLeft, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -36,6 +36,26 @@ test("'courses' lists every subject, with a subject its courses", () => {
   assert.deepEqual(labels("courses"), ["ART:1", "ARTS:1", "CPSC:4"]);
   assert.deepEqual(labels("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
   assert.deepEqual(labels("courses ar"), ["ART:1", "ARTS:1"]);
+});
+
+test("'no prerequisites' lists only the free courses, alone or with a subject", () => {
+  const free = { ...ix, free: { term: "Winter 2027", subjects: { ART: ix.subjects.ART, CPSC: ix.subjects.CPSC.slice(0, 1) } } };
+  const of = (q: string) => findCourses(free, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
+  for (const q of ["no prerequisites", "courses no prereqs", "Without prerequisite"]) assert.deepEqual(of(q), ["ART:1", "CPSC:1"], q);
+  assert.deepEqual(of("cpsc courses no prerequisites"), ["CPSC217"]);
+  assert.deepEqual(of("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
+  assert.deepEqual(labels("no prereqs"), []); // an index without the list
+});
+
+test("a course has seats left only when every kind of section has an open one", () => {
+  const s = (component: string, status: string) => ({ component, status }) as Section;
+  assert.equal(seatsLeft([s("LEC", "Closed"), s("LEC", "Open"), s("LAB", "Open")]), true);
+  assert.equal(seatsLeft([s("LEC", "Open"), s("LAB", "Wait List")]), false);
+  assert.equal(seatsLeft([]), false);
+});
+
+test("past terms group by season", () => {
+  assert.equal(seasons(["Fall 2024", "Winter 2025", "Fall 2025"]), "Fall 2024, 2025 · Winter 2025");
 });
 
 test("place searches list no course", () => {

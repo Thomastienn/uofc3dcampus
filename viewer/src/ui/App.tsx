@@ -24,6 +24,7 @@ import { norm, nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
+import { OsmDetails } from "../campus/facts/OsmDetails";
 import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
 import { PlaceSources } from "../campus/facts/PlaceSources";
 import { BookSection } from "../booking/BookSection";
@@ -42,6 +43,9 @@ import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
+import { osm } from "../osm/live";
+import { OsmPanel } from "../osm/OsmPanel";
+import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { MAIN } from "../campus/sites";
 import { CampusMenu } from "./CampusMenu";
@@ -81,6 +85,9 @@ export function App() {
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPulse(false)), [s.place, s.building?.id, !s.route, s.shown]);
+  /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
+  const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
+  useEffect(osm.close, [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -99,7 +106,8 @@ export function App() {
     }
     setDirTo(null);
   };
-  const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
+  const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
@@ -144,7 +152,7 @@ export function App() {
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore]);
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
-  const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
@@ -155,6 +163,7 @@ export function App() {
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
+        {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
@@ -168,7 +177,7 @@ export function App() {
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
-          purpose={s.route && !over && !course && !event ? "form" : "info"}>
+          purpose={s.route && !over && !course && !event && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -230,7 +239,7 @@ function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNeare
     const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
     (buttons[next] ?? row.current?.querySelector("input"))?.focus();
   }
-  const courseHits = <CourseHits hits={courses.hits} all={courses.all} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
+  const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   return (
     <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
@@ -311,6 +320,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
       <PlaceFacts place={place} />
+      <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}

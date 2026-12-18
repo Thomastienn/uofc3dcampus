@@ -1,0 +1,3243 @@
+{
+ "formatVersion": 1,
+ "source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL",
+ "fetched": "2026-12-17",
+ "places": {
+  "a-w-msc": {
+   "osm": "n301299596",
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "A&W",
+    "brand:wikidata": "Q2818848",
+    "brand:wikipedia": "en:A&W (Canada)",
+    "cuisine": "burger",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "A&W",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa 09:00-17:00; Su 10:00-15:00; PH off",
+    "outdoor_seating": "no",
+    "phone": "+1 403 289 1569",
+    "takeaway": "yes",
+    "website": "https://web.aw.ca/en/locations/1569/calgary/university-of-calgary"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "amazon-locker-gitta-dc": {
+   "osm": "n12236035748",
+   "tags": {
+    "amenity": "parcel_locker",
+    "authentication:barcode_scanner": "yes",
+    "brand": "Amazon Locker",
+    "brand:wikidata": "Q16974764",
+    "display_operated": "yes",
+    "name": "Gitta",
+    "parcel_mail_in": "no",
+    "parcel_pickup": "yes"
+   },
+   "edited": "2024-10-08"
+  },
+  "aquatic-centre-kna": {
+   "osm": "n3836767673",
+   "tags": {
+    "leisure": "sports_centre",
+    "name": "Aquatic Centre",
+    "sport": "swimming",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-24"
+  },
+  "bake-chef-co-msc": {
+   "osm": "n301299594",
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "vietnamese",
+    "delivery": "no",
+    "drive_through": "no",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Bake Chef Vietanamese Sub",
+    "outdoor_seating": "no",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "bike-repair-stand": {
+   "osm": "n9712638480",
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "fee": "no",
+    "opening_hours": "24/7",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:tools": "yes"
+   },
+   "edited": "2022-05-03"
+  },
+  "bike-repair-stand-2": {
+   "osm": "n9712638482",
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "fee": "no",
+    "opening_hours": "24/7",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:tools": "yes"
+   },
+   "edited": "2024-10-02"
+  },
+  "bike-repair-stand-3": {
+   "osm": "n12525229600",
+   "tags": {
+    "amenity": "bicycle_repair_station"
+   },
+   "edited": "2025-01-23"
+  },
+  "bound-copied-msc": {
+   "osm": "n12251409171",
+   "tags": {
+    "check_date": "2024-10-14",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Bound and Copied",
+    "opening_hours": "Mo-Fr 09:00-17:00",
+    "operator": "Univesity of Calgary Students' Union",
+    "second_hand": "yes",
+    "shop": "books"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "brew-blendz-mfh": {
+   "osm": "n12303103725",
+   "tags": {
+    "amenity": "cafe",
+    "cuisine": "coffee_shop;sandwich",
+    "level": "0",
+    "name": "Brew & Blendz",
+    "outdoor_seating": "no"
+   },
+   "edited": "2024-10-31",
+   "by": "name"
+  },
+  "campus-security-msc": {
+   "osm": "n12251423812",
+   "tags": {
+    "level": "1",
+    "level:ref": "2",
+    "office": "security",
+    "operator": "University of Calgary"
+   },
+   "edited": "2024-11-08"
+  },
+  "campus-service-centre-unicard-parking-international-house": {
+   "osm": "n12259750116",
+   "tags": {
+    "information": "office",
+    "name": "Campus Service Centre",
+    "tourism": "information"
+   },
+   "edited": "2024-10-17",
+   "by": "name"
+  },
+  "canadian-pizza-unlimited-msc": {
+   "osm": "n12219630256",
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "indoor_seating": "yes",
+    "level:ref": "2",
+    "name": "Canadian Pizza Express",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "carl-s-jr-mh": {
+   "osm": "n7007565492",
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Carl's Jr.",
+    "brand:wikidata": "Q1043486",
+    "brand:wikipedia": "en:Carl's Jr.",
+    "cuisine": "burger",
+    "drive_through": "no",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Carl's Jr.",
+    "opening_hours": "Mo-Fr 11:00-17:00; Sa-Su,PH off",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+   },
+   "edited": "2026-09-29",
+   "by": "name"
+  },
+  "cibc-atm-mh": {
+   "osm": "n12251409195",
+   "tags": {
+    "amenity": "atm",
+    "brand": "CIBC",
+    "brand:wikidata": "Q666694",
+    "cash_in": "no",
+    "drive_through": "no",
+    "level": "1",
+    "level:ref": "2",
+    "operator": "CIBC",
+    "operator:wikidata": "Q666694"
+   },
+   "edited": "2024-11-08"
+  },
+  "cinnzeo-ss": {
+   "osm": "n301299528",
+   "tags": {
+    "addr:housenumber": "527",
+    "addr:street": "Campus Place NW",
+    "amenity": "fast_food",
+    "drive_through": "no",
+    "name": "Cinnzeo",
+    "phone": "+1 403 427 1205"
+   },
+   "edited": "2025-04-23",
+   "by": "name"
+  },
+  "coffee-company-msc": {
+   "osm": "n301299595",
+   "tags": {
+    "amenity": "cafe",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Coffee Company",
+    "note": "Closes 20:00 on Wed (extrapolate to weekdays?)",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "connectfirst-credit-union-atm-mh": {
+   "osm": "n12251409182",
+   "tags": {
+    "amenity": "atm",
+    "brand": "connectFirst Credit Union",
+    "indoor": "yes",
+    "level": "1",
+    "level:ref": "2"
+   },
+   "edited": "2024-11-08"
+  },
+  "dairy-queen-orange-julius-msc": {
+   "osm": "n301299593",
+   "tags": {
+    "amenity": "fast_food",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Dairy Queen / Orange Julius",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "dental-choice-msc": {
+   "osm": "n12251409199",
+   "tags": {
+    "addr:unit": "360",
+    "amenity": "dentist",
+    "check_date": "2024-10-14",
+    "email": "calgaryinfo@universitydentalchoice.ca",
+    "healthcare": "dentist",
+    "level": "2",
+    "level:ref": "3",
+    "name": "Dental Choice",
+    "opening_hours": "Mo,We 08:00-17:00; Tu,Th 08:00-19:00; Fr 08:00-15:00; Sa-Su,PH off",
+    "phone": "+1 403 261 4777",
+    "website": "https://www.dentalchoice.ca/locations/calgary/university-calgary-dental-choice/",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "domino-s-yamnuska-hall": {
+   "osm": "n5217017043",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "3500",
+    "addr:postcode": "T2N 4V5",
+    "addr:street": "24 Avenue NW",
+    "amenity": "fast_food",
+    "brand": "Domino's",
+    "brand:wikidata": "Q839466",
+    "cuisine": "pizza",
+    "delivery": "yes",
+    "name": "Domino's",
+    "opening_hours": "Mo-We,Su 10:00-02:30; Th-Sa 10:00-03:30",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+   },
+   "edited": "2024-09-01",
+   "by": "name"
+  },
+  "dopamine-dreams-mh": {
+   "osm": "n12251423808",
+   "tags": {
+    "check_date": "2024-10-14",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Dopamine Dreams",
+    "opening_hours": "Mo-Fr 11:00-18:00; PH off",
+    "shop": "variety_store"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "fitness-centre-knb": {
+   "osm": "n3835030368",
+   "tags": {
+    "leisure": "sports_centre",
+    "name": "Fitness Centre"
+   },
+   "edited": "2020-06-15"
+  },
+  "freshco-poke-msc": {
+   "osm": "n12219630249",
+   "tags": {
+    "amenity": "fast_food",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Freshco Poke",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "fyidoctors-optometrist-mh": {
+   "osm": "n12251409155",
+   "tags": {
+    "email": "reception@campusvision.com",
+    "fax": "+1 403 800 3090",
+    "healthcare": "optometrist",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Campus Vision",
+    "opening_hours": "Mo-Fr 08:30-17:00; Sa-Su,PH off",
+    "phone": "+1 403 451 2779",
+    "shop": "optician",
+    "website": "https://campusvision.com/locations/university-of-calgary/"
+   },
+   "edited": "2024-11-08"
+  },
+  "gallagher-library-es": {
+   "osm": "n5294684358",
+   "tags": {
+    "addr:housenumber": "2500",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "University Dr NW",
+    "amenity": "library",
+    "check_date": "2026-08-06",
+    "email": "gallagher@ucalgary.libanswers.com",
+    "name": "Gallagher Library",
+    "opening_hours": "Mo-Fr 07:00-19:00; Sa-Su 12:00-16:00; PH off",
+    "operator": "University of Calgary Department of Geoscience",
+    "phone": "+1-403-220-6042",
+    "ref:isil": "CA-ACU",
+    "website": "https://library.ucalgary.ca/branches/gallagher-library"
+   },
+   "edited": "2026-08-06",
+   "by": "name"
+  },
+  "gold-gym-kna": {
+   "osm": "w749349007",
+   "tags": {
+    "building:part": "yes",
+    "leisure": "sports_centre",
+    "name": "Gold Gym"
+   },
+   "edited": "2024-10-15"
+  },
+  "good-earth-coffeehouse-ict": {
+   "osm": "n301299604",
+   "tags": {
+    "addr:housenumber": "856",
+    "addr:street": "Campus Drive NW",
+    "addr:unit": "131",
+    "amenity": "cafe",
+    "branch": "ICT",
+    "brand": "Good Earth",
+    "check_date": "2025-02-04",
+    "contact:facebook": "https://www.facebook.com/gecuofc",
+    "cuisine": "coffee_shop",
+    "drive_through": "no",
+    "level": "0",
+    "name": "Good Earth Cafe",
+    "opening_hours": "Mo-Fr 07:30-17:00; Sa-Su,PH closed",
+    "outdoor_seating": "no",
+    "phone": "+1 403 289 8487",
+    "website": "https://goodearthcoffeehouse.com/location/university-of-calgary-ict-bldg/",
+    "wheelchair": "yes"
+   },
+   "edited": "2025-02-04",
+   "by": "name"
+  },
+  "good-earth-coffeehouse-tfdl": {
+   "osm": "n2150902141",
+   "tags": {
+    "addr:housenumber": "410",
+    "addr:street": "University Court NW",
+    "amenity": "cafe",
+    "branch": "TFDL",
+    "brand": "Good Earth",
+    "contact:facebook": "https://www.facebook.com/gecuofc",
+    "cuisine": "coffee_shop",
+    "drive_through": "no",
+    "level": "0",
+    "name": "Good Earth Cafe",
+    "opening_hours": "Mo-Th 08:00-20:00; Fr 08:00-18:00; Sa,Su 10:30-17:00; PH off",
+    "outdoor_seating": "no",
+    "phone": "+1 403 289 8700",
+    "website": "https://goodearthcoffeehouse.com/location/university-of-calgary-tfdl/",
+    "wheelchair": "yes"
+   },
+   "edited": "2025-02-04",
+   "by": "name"
+  },
+  "health-and-wellness-clinic-msc": {
+   "osm": "n12251409181",
+   "tags": {
+    "amenity": "clinic",
+    "check_date": "2024-10-14",
+    "healthcare": "clinic",
+    "level": "2",
+    "level:ref": "3",
+    "name": "Student Wellness Services",
+    "opening_hours": "Mo-Fr 09:00-16:30; PH off",
+    "operator": "University of Calgary",
+    "operator:type": "university"
+   },
+   "edited": "2026-09-23"
+  },
+  "health-sciences-library-hsc": {
+   "osm": "n14077527301",
+   "tags": {
+    "addr:housenumber": "3330",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "Hospital Drive NW",
+    "amenity": "library",
+    "check_date": "2026-08-06",
+    "name": "Health Sciences Library",
+    "phone": "+1-403-220-6855",
+    "website": "https://library.ucalgary.ca/hours/"
+   },
+   "edited": "2026-08-08",
+   "by": "name"
+  },
+  "i-d-a-varsity-pharmacy-msc": {
+   "osm": "n301299597",
+   "tags": {
+    "addr:housenumber": "402",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "Collegiate Boulevard NW",
+    "addr:unit": "291",
+    "amenity": "pharmacy",
+    "brand": "I.D.A.",
+    "brand:wikidata": "Q65553883",
+    "dispensing": "yes",
+    "drive_through": "no",
+    "email": "varsityrx@gmail.com",
+    "fax": "+1 833 888 1607",
+    "healthcare": "pharmacy",
+    "level": "1",
+    "level:ref": "2",
+    "name": "I.D.A.",
+    "opening_hours": "Mo-Fr 08:30-18:00; Sa 11:00-15:00; Su,PH closed",
+    "phone": "+1 403 282 0100",
+    "website": "https://varsitypharmacy.ca/"
+   },
+   "edited": "2026-07-24",
+   "by": "name"
+  },
+  "info-centre-lost-found-msc": {
+   "osm": "n12251409180",
+   "tags": {
+    "check_date": "2024-10-14",
+    "information": "office",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Information Center",
+    "opening_hours": "Mo-Fr 09:00-16:00; PH closed",
+    "operator": "Univesity of Calgary Students' Union",
+    "tourism": "information",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-11-08"
+  },
+  "jack-simpson-gym-knb": {
+   "osm": "w749349008",
+   "tags": {
+    "building:part": "yes",
+    "leisure": "sports_centre",
+    "name": "Jack Simpson Gym"
+   },
+   "edited": "2024-10-19",
+   "by": "name"
+  },
+  "jugo-juice-mh": {
+   "osm": "n301299587",
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Jugo Juice",
+    "brand:wikidata": "Q119705456",
+    "cuisine": "juice",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Jugo Juice",
+    "opening_hours": "Mo-Fr 08:00-19:00; Sa-Su 11:00-16:00; PH off",
+    "takeaway": "yes",
+    "website": "https://jugojuice.com/locations/jugo-juice-u-of-c/"
+   },
+   "edited": "2025-11-07",
+   "by": "name"
+  },
+  "just-chicken-mh": {
+   "osm": "n12219630293",
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "chicken",
+    "drive_through": "no",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Just Chicken",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "kobe-beef-msc": {
+   "osm": "n301299590",
+   "tags": {
+    "amenity": "fast_food",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Kobe Beef",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "korean-bbq-house-mh": {
+   "osm": "n7007565490",
+   "tags": {
+    "amenity": "fast_food",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Korean BBQ",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "last-defence-lounge-msc": {
+   "osm": "n3835030366",
+   "tags": {
+    "amenity": "pub",
+    "check_date": "2024-10-14",
+    "level": "2",
+    "level:ref": "3",
+    "name": "The Last Defence Lounge",
+    "opening_hours": "Mo-We 11:30-20:00, Th-Fr 11:30-22:00",
+    "outdoor_seating": "yes",
+    "phone": "+1 403 220 7973",
+    "website": "https://lastdefencelounge.ca"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "mr-pretzels-mh": {
+   "osm": "n3835030367",
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Mr. Pretzels",
+    "brand:wikidata": "Q115728208",
+    "cuisine": "pretzel",
+    "delivery": "no",
+    "drive_through": "no",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Mr. Pretzels",
+    "phone": "+1 403 618 6059",
+    "takeaway": "yes",
+    "website": "https://mrpretzels.ca/"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "noodle-grill-express-msc": {
+   "osm": "n301299591",
+   "tags": {
+    "amenity": "fast_food",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Noodle & Grill",
+    "outdoor_seating": "no"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "olympic-oval-oo": {
+   "osm": "w4976471",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "288",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "Collegiate Boulevard NW",
+    "building": "yes",
+    "height": "19.5",
+    "leisure": "sports_centre",
+    "name": "Olympic Oval",
+    "opening_hours": "Mo-Su 07:30-22:00",
+    "seasonal": "no",
+    "sport": "skating;running",
+    "wikidata": "Q1341643",
+    "wikipedia": "en:Olympic Oval"
+   },
+   "edited": "2025-04-15",
+   "by": "name"
+  },
+  "opa-of-greece-mh": {
+   "osm": "n12251423828",
+   "tags": {
+    "amenity": "fast_food",
+    "check_date": "2024-10-14",
+    "cuisine": "greek",
+    "drive_through": "no",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Opa!",
+    "opening_hours": "Mo-Fr 09:00-20:00; Sa-Su 11:00-18:00; PH off"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "outdoor-centre-knb": {
+   "osm": "n3835030369",
+   "tags": {
+    "access": "customers",
+    "comment": "Equipment rental and classes",
+    "leisure": "sports_centre",
+    "name": "Outdoor Centre"
+   },
+   "edited": "2015-11-13",
+   "by": "name"
+  },
+  "q-centre-mh": {
+   "osm": "n12251409146",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "424",
+    "addr:province": "Alberta",
+    "addr:street": "Collegiate Boulevard NW",
+    "addr:unit": "210",
+    "amenity": "social_centre",
+    "check_date": "2026-03-20",
+    "email": "qcentre@ucalgary.ca",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Q Centre",
+    "opening_hours": "Mo-Fr 09:00-17:00; PH closed",
+    "operator": "Univesity of Calgary Students' Union",
+    "wheelchair": "yes"
+   },
+   "edited": "2026-03-20",
+   "by": "name"
+  },
+  "quick-eats-mth": {
+   "osm": "n12525223297",
+   "tags": {
+    "amenity": "fast_food",
+    "level": "1",
+    "name": "Quick Eats"
+   },
+   "edited": "2025-01-23",
+   "by": "name"
+  },
+  "racquet-centre-knb": {
+   "osm": "n3836767672",
+   "tags": {
+    "leisure": "sports_centre",
+    "name": "Racquet Centre",
+    "sport": "squash"
+   },
+   "edited": "2020-06-15",
+   "by": "name"
+  },
+  "rbc-atm-mh": {
+   "osm": "n12251409187",
+   "tags": {
+    "amenity": "atm",
+    "brand": "RBC",
+    "brand:en": "RBC Royal Bank",
+    "brand:fr": "RBC Banque Royale",
+    "brand:wikidata": "Q735261",
+    "cash_in": "no",
+    "drive_through": "no",
+    "level": "1",
+    "level:ref": "2",
+    "official_name": "Royal Bank of Canada",
+    "operator": "RBC",
+    "operator:wikidata": "Q735261"
+   },
+   "edited": "2026-07-24"
+  },
+  "rbc-on-campus-msc": {
+   "osm": "n12251409164",
+   "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "RBC",
+    "brand:en": "RBC Royal Bank",
+    "brand:fr": "RBC Banque Royale",
+    "brand:wikidata": "Q735261",
+    "check_date": "2024-10-14",
+    "drive_through": "no",
+    "level": "0",
+    "level:ref": "1",
+    "name": "RBC Royal Bank",
+    "name:en": "RBC Royal Bank",
+    "name:fr": "RBC Banque Royale",
+    "official_name": "Royal Bank of Canada",
+    "opening_hours": "Mo-Fr 09:00-16:30; PH off",
+    "phone": "+1 403 284 9263",
+    "website": "https://maps.rbcroyalbank.com/AB-CALGARY-branch-784"
+   },
+   "edited": "2026-07-24",
+   "by": "name"
+  },
+  "red-gym-kna": {
+   "osm": "w749349006",
+   "tags": {
+    "building:part": "yes",
+    "leisure": "sports_centre",
+    "name": "Red Gym"
+   },
+   "edited": "2024-10-15"
+  },
+  "scotiabank-atm-mh": {
+   "osm": "n12251423805",
+   "tags": {
+    "amenity": "atm",
+    "brand": "Scotiabank",
+    "brand:wikidata": "Q451476",
+    "cash_in": "no",
+    "drive_through": "no",
+    "level": "1",
+    "level:ref": "2",
+    "operator": "Scotiabank",
+    "operator:wikidata": "Q451476"
+   },
+   "edited": "2024-11-08"
+  },
+  "starbucks-msc": {
+   "osm": "n7007565493",
+   "tags": {
+    "addr:housenumber": "402",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "Collegiate Boulevard NW",
+    "amenity": "cafe",
+    "branch": "University of Calgary - Bookstore",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "en:Starbucks",
+    "check_date": "2025-02-04",
+    "cuisine": "coffee_shop",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "opening_hours": "Mo-Th 07:00-19:00; Fr 07:00-17:00; Sa 07:00-15:00; Su,PH closed",
+    "outdoor_seating": "no",
+    "phone": "+1 403 220 4784",
+    "takeaway": "yes"
+   },
+   "edited": "2025-02-04",
+   "by": "name"
+  },
+  "starbucks-yamnuska-hall": {
+   "osm": "n5231665547",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "3500",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "24 Avenue NW",
+    "amenity": "cafe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "internet_access": "wlan",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "opening_hours": "Mo-Fr 07:00-20:00, Sa-Su 08:00-20:00",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+   },
+   "edited": "2024-09-29",
+   "by": "name"
+  },
+  "stor-msc": {
+   "osm": "n3835030359",
+   "tags": {
+    "level": "1",
+    "level:ref": "2",
+    "name": "Stör",
+    "opening_hours": "Mo-Fr 08:00-22:00; Sa 10:00-21:00; Su 11:00-17:00; PH closed",
+    "operator": "Univesity of Calgary Students' Union",
+    "shop": "convenience",
+    "website": "https://www.su.ucalgary.ca/programs-services/student-services/stor/",
+    "wheelchair": "yes"
+   },
+   "edited": "2025-03-07",
+   "by": "name"
+  },
+  "subway-mh": {
+   "osm": "n301299588",
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "brand:wikipedia": "en:Subway (restaurant)",
+    "check_date": "2024-10-14",
+    "cuisine": "sandwich",
+    "drive_through": "no",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Subway",
+    "opening_hours": "Mo-Fr 08:00-21:00; Sa-Su 10:00-17:00; PH off",
+    "phone": "+1 403 220 1042",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/canada/ab/calgary/2500-university-dr-nw"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "subway-yamnuska-hall": {
+   "osm": "n3967551302",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "3500",
+    "addr:postcode": "T2N 4V5",
+    "addr:street": "24 Avenue NW",
+    "amenity": "fast_food",
+    "branch": "Yamnuska Hall",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "delivery": "no",
+    "drive_through": "no",
+    "level": "0",
+    "name": "Subway",
+    "opening_hours": "Mo-Sa 08:00-21:00, Su 09:00-21:00",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+   },
+   "edited": "2024-09-29",
+   "by": "name"
+  },
+  "taylor-family-digital-library-tfdl": {
+   "osm": "w539331376",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "410",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "library",
+    "building": "yes",
+    "building:levels": "7",
+    "internet_access": "yes",
+    "name": "Taylor Family Digital Library",
+    "ref:isil": "CA-ACU"
+   },
+   "edited": "2025-04-03",
+   "by": "name"
+  },
+  "td-atm-mh": {
+   "osm": "n12251423825",
+   "tags": {
+    "alt_name": "TD Canada Trust",
+    "amenity": "atm",
+    "brand": "TD",
+    "brand:wikidata": "Q1080670",
+    "cash_in": "no",
+    "drive_through": "no",
+    "level": "1",
+    "level:ref": "2",
+    "operator": "TD",
+    "operator:wikidata": "Q1080670"
+   },
+   "edited": "2024-11-08"
+  },
+  "the-bike-root-bike-co-op-ab": {
+   "osm": "n3835080337",
+   "tags": {
+    "access": "private",
+    "amenity": "bicycle_repair_station",
+    "comment": "Annual membership",
+    "fee": "yes",
+    "name": "The Bike Root",
+    "service:bicycle:chain_tool": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://www.bikeroot.ca/"
+   },
+   "edited": "2023-10-24"
+  },
+  "the-black-lounge-mh": {
+   "osm": "n196626183",
+   "tags": {
+    "amenity": "pub",
+    "level": "1",
+    "level:ref": "2",
+    "name": "The Black Lounge",
+    "opening_hours": "Mo-Fr 11:00-20:00; PH off"
+   },
+   "edited": "2024-11-08"
+  },
+  "the-den-mh": {
+   "osm": "n196626175",
+   "tags": {
+    "amenity": "pub",
+    "check_date": "2024-10-14",
+    "level": "0",
+    "level:ref": "1",
+    "name": "The Den",
+    "opening_hours": "Mo-Fr 11:00-20:00; PH off"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "the-landing-dc": {
+   "osm": "n12209956940",
+   "tags": {
+    "access": "permissive",
+    "amenity": "fast_food",
+    "delivery": "no",
+    "diet:halal": "yes",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "drive_through": "no",
+    "fast_food": "cafeteria",
+    "level": "1",
+    "name": "The Landing",
+    "opening_hours": "Mo-Fr 07:00-23:00; Sa-Su,PH 08:00-21:00; May-Jun,Aug 01:00-23:00 off \"closed for summer semester\"; Aug 25-31 08:00-21:00; Dec 21-26 off \"closed for winter break\"",
+    "self_service": "yes",
+    "source:opening_hours": "Knowledge; website",
+    "takeaway": "no",
+    "website": "https://ucalgary.campusdish.com/en/locationsandmenus/thelanding/",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-24",
+   "by": "name"
+  },
+  "tim-hortons-mh": {
+   "osm": "n301299600",
+   "tags": {
+    "amenity": "cafe",
+    "brand": "Tim Hortons",
+    "brand:wikidata": "Q175106",
+    "brand:wikipedia": "en:Tim Hortons",
+    "cuisine": "coffee_shop",
+    "drive_through": "no",
+    "indoor_seating": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "name": "Tim Hortons",
+    "opening_hours": "Mo-Th 07:00-19:00; Fr 07:00-15:00; Sa 08:00-14:00; Su off; PH off",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "tri-hub-swimwear-multisport-msc": {
+   "osm": "n12251423806",
+   "tags": {
+    "check_date": "2024-10-14",
+    "email": "info@trihub.ca",
+    "level": "0",
+    "level:ref": "1",
+    "name": "Tri Hub",
+    "opening_hours": "Tu-Fr 10:00-13:00,14:00-18:00; Sa 11:00-16:00; Mo,Su closed",
+    "phone": "+1 403 874 6939",
+    "shop": "water_sports",
+    "website": "https://trihub.ca",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "true-eats-mh": {
+   "osm": "n301299589",
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "sandwich",
+    "level": "1",
+    "level:ref": "2",
+    "name": "True Eats",
+    "opening_hours": "Mo-Th 10:30-17:30; Fr 10:30-16:00; Sa-Su,PH off"
+   },
+   "edited": "2024-11-08",
+   "by": "name"
+  },
+  "ucalgary-bookstore-msc": {
+   "osm": "n6083716320",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "2500",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "University Drive NW",
+    "addr:unit": "155",
+    "check_date": "2025-01-30",
+    "email": "bookstoreinfo@ucalgary.ca",
+    "level": "0",
+    "level:ref": "1",
+    "name": "University of Calgary Bookstore",
+    "opening_hours": "Mo-Fr 09:00-17:00; Sa-Su,PH closed",
+    "phone": "+1 877 220 5937",
+    "shop": "books",
+    "website": "https://shop.ucalgary.ca",
+    "wheelchair": "yes"
+   },
+   "edited": "2025-04-15",
+   "by": "name"
+  },
+  "umi-sushi-express-mh": {
+   "osm": "n12219630292",
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "sushi",
+    "indoor_seating": "yes",
+    "level:ref": "2",
+    "name": "Umi Sushi Express",
+    "opening_hours": "Mo-Th,Sa 10:00-19:00; PH,Fr off; Su 11:00-18:00",
+    "outdoor_seating": "no",
+    "phone": "+1 403 202 9233",
+    "website": "https://umisushiexpress.com/"
+   },
+   "edited": "2026-09-18",
+   "by": "name"
+  },
+  "university-child-care-centre-cc": {
+   "osm": "w119065140",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "450",
+    "addr:street": "Campus Place NW",
+    "amenity": "kindergarten",
+    "name": "Childcare Centre",
+    "source": "Bing"
+   },
+   "edited": "2025-09-11"
+  },
+  "women-s-resource-centre-msc": {
+   "osm": "n14190462801",
+   "tags": {
+    "addr:housenumber": "402",
+    "addr:street": "Collegiate Boulevard NW",
+    "addr:unit": "MSC 482",
+    "amenity": "community_centre",
+    "contact:instagram": "ucalgarywrc",
+    "level": "4",
+    "name": "Women’s Resource Centre",
+    "opening_hours": "Mo-Fr 08:30-16:30",
+    "website": "http://www.ucalgary.ca/student-services/womens-centre"
+   },
+   "edited": "2026-09-23",
+   "by": "name"
+  },
+  "picnic-table": {
+   "osm": "n11692824616",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-03-05"
+  },
+  "picnic-table-2": {
+   "osm": "n11692824617",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-03-05"
+  },
+  "picnic-table-3": {
+   "osm": "n11692824618",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-03-05"
+  },
+  "picnic-table-4": {
+   "osm": "n11692824619",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-03-05"
+  },
+  "motorcycle-parking": {
+   "osm": "n12209956975",
+   "tags": {
+    "amenity": "motorcycle_parking",
+    "covered": "no",
+    "fee": "yes",
+    "lit": "yes",
+    "parking": "surface",
+    "surface": "asphalt"
+   },
+   "edited": "2024-09-29"
+  },
+  "picnic-table-5": {
+   "osm": "n12232405919",
+   "tags": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   },
+   "edited": "2024-10-07"
+  },
+  "picnic-table-6": {
+   "osm": "n12232405963",
+   "tags": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   },
+   "edited": "2024-10-07"
+  },
+  "parking-pay-station": {
+   "osm": "n12232405973",
+   "tags": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   },
+   "edited": "2024-10-07"
+  },
+  "campus-map-board": {
+   "osm": "n12232405981",
+   "tags": {
+    "information": "map",
+    "tourism": "information"
+   },
+   "edited": "2024-10-07"
+  },
+  "picnic-table-7": {
+   "osm": "n12232405986",
+   "tags": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   },
+   "edited": "2024-10-07"
+  },
+  "picnic-table-8": {
+   "osm": "n12232409404",
+   "tags": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   },
+   "edited": "2024-10-07"
+  },
+  "parking-pay-station-2": {
+   "osm": "n12232409417",
+   "tags": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   },
+   "edited": "2024-10-07"
+  },
+  "parking-pay-station-3": {
+   "osm": "n12232680428",
+   "tags": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   },
+   "edited": "2024-10-07"
+  },
+  "library-book-return": {
+   "osm": "n12233724455",
+   "tags": {
+    "amenity": "library_dropoff",
+    "colour": "silver",
+    "lit": "yes",
+    "operator": "University of Calgary",
+    "operator:type": "university",
+    "ref:isil": "CA-ACU"
+   },
+   "edited": "2024-10-08"
+  },
+  "scooter-parking": {
+   "osm": "n12250898930",
+   "tags": {
+    "amenity": "scooter_parking"
+   },
+   "edited": "2024-10-14"
+  },
+  "emergency-phone-mh": {
+   "osm": "n12251409139",
+   "tags": {
+    "check_date": "2024-10-14",
+    "emergency": "phone",
+    "indoor": "yes",
+    "level": "1"
+   },
+   "edited": "2024-10-14"
+  },
+  "parking-pay-station-msc": {
+   "osm": "n12251423819",
+   "tags": {
+    "amenity": "vending_machine",
+    "check_date": "2024-10-14",
+    "indoor": "yes",
+    "level": "-1",
+    "level:ref": "P",
+    "vending": "parking_tickets"
+   },
+   "edited": "2024-11-08"
+  },
+  "parking-pay-station-4": {
+   "osm": "n12253988032",
+   "tags": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   },
+   "edited": "2024-10-15"
+  },
+  "first-aid-kit-st": {
+   "osm": "n12253988074",
+   "tags": {
+    "check_date": "2024-10-15",
+    "emergency": "first_aid_kit",
+    "indoor": "yes"
+   },
+   "edited": "2024-10-15"
+  },
+  "defibrillator-aed-st": {
+   "osm": "n12253988080",
+   "tags": {
+    "check_date": "2024-10-15",
+    "emergency": "defibrillator",
+    "indoor": "yes"
+   },
+   "edited": "2024-10-15"
+  },
+  "outdoor-seating": {
+   "osm": "n12259750117",
+   "tags": {
+    "leisure": "outdoor_seating"
+   },
+   "edited": "2024-10-17"
+  },
+  "picnic-table-9": {
+   "osm": "n12265002733",
+   "tags": {
+    "bench": "yes",
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-10-19"
+  },
+  "picnic-table-10": {
+   "osm": "n12265612349",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-10-19"
+  },
+  "picnic-table-11": {
+   "osm": "n12265612350",
+   "tags": {
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-10-19"
+  },
+  "picnic-table-msc": {
+   "osm": "n12269841337",
+   "tags": {
+    "covered": "no",
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-10-19"
+  },
+  "picnic-table-msc-2": {
+   "osm": "n12269866759",
+   "tags": {
+    "covered": "no",
+    "leisure": "picnic_table"
+   },
+   "edited": "2024-10-19"
+  },
+  "recycling-msc": {
+   "osm": "n12269890225",
+   "tags": {
+    "amenity": "recycling",
+    "recycling:paper": "yes",
+    "recycling:plastic": "yes",
+    "recycling_type": "container"
+   },
+   "edited": "2024-10-19"
+  },
+  "outdoor-seating-2": {
+   "osm": "n12282857785",
+   "tags": {
+    "leisure": "outdoor_seating"
+   },
+   "edited": "2024-10-23"
+  },
+  "parking-pay-station-5": {
+   "osm": "n12283543902",
+   "tags": {
+    "amenity": "vending_machine",
+    "blind": "no",
+    "payment:cards": "yes",
+    "payment:cash": "no",
+    "payment:coins": "yes",
+    "payment:contactless": "yes",
+    "vending": "parking_tickets"
+   },
+   "edited": "2026-03-20"
+  },
+  "post-box": {
+   "osm": "n12289144913",
+   "tags": {
+    "access": "yes",
+    "amenity": "post_box",
+    "brand": "Canada Post",
+    "brand:wikidata": "Q1032001",
+    "collection_times": "Mo-Fr 09:00",
+    "operator": "Canada Post",
+    "operator:wikidata": "Q1032001",
+    "wheelchair": "yes"
+   },
+   "edited": "2026-07-24"
+  },
+  "defibrillator-aed-knb": {
+   "osm": "n12300440835",
+   "tags": {
+    "emergency": "defibrillator",
+    "indoor": "yes"
+   },
+   "edited": "2024-10-30"
+  },
+  "post-box-2": {
+   "osm": "n12303063860",
+   "tags": {
+    "access": "permissive",
+    "amenity": "post_box",
+    "brand": "Canada Post",
+    "brand:wikidata": "Q1032001",
+    "collection_times": "Mo-Fr 09:00",
+    "operator": "Canada Post",
+    "operator:wikidata": "Q1032001"
+   },
+   "edited": "2026-07-24"
+  },
+  "emergency-phone": {
+   "osm": "n12303063894",
+   "tags": {
+    "covered": "no",
+    "emergency": "phone",
+    "indoor": "no"
+   },
+   "edited": "2024-10-31"
+  },
+  "motorcycle-parking-2": {
+   "osm": "n12525229365",
+   "tags": {
+    "access": "permit",
+    "amenity": "motorcycle_parking",
+    "capacity": "8",
+    "covered": "yes"
+   },
+   "edited": "2025-01-23"
+  },
+  "eckhardt-gramatte-hall-rc": {
+   "osm": "n5195063589",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "206",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "theatre",
+    "is_in": "Rozsa Centre",
+    "name": "Eckhardt-Gramatté Hall",
+    "operator": "University of Calgary",
+    "theatre:genre": "philharmonic",
+    "website": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/rental-facilities/eckhardt-gramatte-hall",
+    "wikidata": "Q137723830"
+   },
+   "edited": "2026-01-07"
+  },
+  "campus-map-board-2": {
+   "osm": "n9591239434",
+   "tags": {
+    "description": "Campus directory",
+    "information": "map",
+    "map_size": "campus",
+    "map_type": "information",
+    "operator": "University of Calgary",
+    "tourism": "information"
+   },
+   "edited": "2022-03-20"
+  },
+  "smoking-area": {
+   "osm": "n9712638477",
+   "tags": {
+    "amenity": "smoking_area"
+   },
+   "edited": "2022-05-03"
+  },
+  "smoking-area-2": {
+   "osm": "n9712638478",
+   "tags": {
+    "amenity": "smoking_area"
+   },
+   "edited": "2022-05-03"
+  },
+  "motorcycle-parking-3": {
+   "osm": "n9712638479",
+   "tags": {
+    "amenity": "motorcycle_parking"
+   },
+   "edited": "2022-05-03"
+  },
+  "university-athletic-park": {
+   "osm": "r8454744",
+   "tags": {
+    "landuse": "grass",
+    "leisure": "park",
+    "name": "University Athletic Park",
+    "type": "multipolygon"
+   },
+   "edited": "2020-06-04"
+  },
+  "outdoor-seating-msc": {
+   "osm": "w1321861539",
+   "tags": {
+    "leisure": "outdoor_seating",
+    "outdoor_seating": "roof",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-14"
+  },
+  "outdoor-seating-3": {
+   "osm": "w1321861540",
+   "tags": {
+    "leisure": "outdoor_seating",
+    "outdoor_seating": "patio"
+   },
+   "edited": "2024-10-14"
+  },
+  "outdoor-seating-4": {
+   "osm": "w1327647048",
+   "tags": {
+    "access": "permissive",
+    "capacity": "25",
+    "fixme": "Need to refine outline with GPS traces as this doesn’t show up on sat imagery",
+    "heating": "no",
+    "leisure": "outdoor_seating",
+    "lit": "yes",
+    "opening_hours": "24/7",
+    "outdoor_seating": "garden",
+    "outdoor_seating:comfort": "bench",
+    "seasonal": "no",
+    "weather_protection": "no",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-23"
+  },
+  "motorcycle-parking-chf": {
+   "osm": "w1328190502",
+   "tags": {
+    "access": "permit",
+    "amenity": "motorcycle_parking",
+    "covered": "no",
+    "operator": "University of Calgary Parking Services"
+   },
+   "edited": "2024-10-25"
+  },
+  "outdoor-seating-5": {
+   "osm": "w1354271927",
+   "tags": {
+    "heating": "no",
+    "leisure": "outdoor_seating"
+   },
+   "edited": "2025-01-25"
+  },
+  "playground": {
+   "osm": "w1552357218",
+   "tags": {
+    "leisure": "playground"
+   },
+   "edited": "2026-08-25"
+  },
+  "playground-2": {
+   "osm": "w1552357219",
+   "tags": {
+    "leisure": "playground"
+   },
+   "edited": "2026-08-25"
+  },
+  "field-1": {
+   "osm": "w189431061",
+   "tags": {
+    "leisure": "pitch",
+    "name": "Field 1"
+   },
+   "edited": "2012-11-06"
+  },
+  "field-3": {
+   "osm": "w189431068",
+   "tags": {
+    "leisure": "pitch",
+    "name": "Field 3"
+   },
+   "edited": "2012-11-06"
+  },
+  "university-theatre-chg": {
+   "osm": "w4976659",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "230",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "theatre",
+    "building": "yes",
+    "building:levels": "2",
+    "height": "11.5",
+    "name": "University Theatre",
+    "operator": "University of Calgary",
+    "website": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/rental-facilities/university-theatre",
+    "wheelchair": "yes",
+    "wikidata": "Q137723481"
+   },
+   "edited": "2026-01-07"
+  },
+  "university-of-calgary-community-garden": {
+   "osm": "w608719671",
+   "tags": {
+    "access": "private",
+    "leisure": "garden",
+    "name": "University of Calgary Community Garden"
+   },
+   "edited": "2018-07-17"
+  }
+ },
+ "washrooms": {
+  "DC 11W": {
+   "osm": "n12216399354",
+   "tags": {
+    "access": "permissive",
+    "amenity": "toilets",
+    "female": "no",
+    "male": "yes",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "unisex": "no"
+   },
+   "edited": "2024-10-02"
+  },
+  "DC 13W": {
+   "osm": "n12216399355",
+   "tags": {
+    "access": "permissive",
+    "amenity": "toilets",
+    "female": "yes",
+    "male": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "unisex": "no"
+   },
+   "edited": "2024-10-02"
+  },
+  "HNSC 117W": {
+   "osm": "n12216643609",
+   "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "fee": "no",
+    "female": "yes",
+    "gender_segregated": "yes",
+    "indoor": "room",
+    "level": "1",
+    "male": "no",
+    "toilets:disposal": "flush",
+    "unisex": "no",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-02"
+  },
+  "KNA 163W": {
+   "osm": "n12216458048",
+   "tags": {
+    "amenity": "toilets",
+    "female": "no",
+    "male": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "unisex": "yes"
+   },
+   "edited": "2024-10-02"
+  },
+  "MH 206W": {
+   "osm": "n12187101909",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "no",
+    "gender_segregated": "no",
+    "level": "1",
+    "level:ref": "2",
+    "toilets:disposal": "flush",
+    "toilets:menstrual_products": "yes",
+    "toilets:position": "seated;urinal",
+    "unisex": "yes",
+    "wheelchair": "no"
+   },
+   "edited": "2024-11-08"
+  },
+  "MH 208W": {
+   "osm": "n12251409193",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "no",
+    "female": "yes",
+    "gender_segregated": "yes",
+    "level": "1",
+    "level:ref": "2",
+    "toilets:disposal": "flush",
+    "unisex": "no",
+    "wheelchair": "limited"
+   },
+   "edited": "2024-11-08"
+  },
+  "MSC 487W": {
+   "osm": "n12197427159",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "yes",
+    "check_date": "2024-09-23",
+    "fee": "no",
+    "gender_segregated": "no",
+    "level": "3",
+    "level:ref": "4",
+    "portable": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "toilets:menstrual_products": "no",
+    "toilets:position": "seated",
+    "unisex": "yes",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-11-08"
+  },
+  "MSC 489W": {
+   "osm": "n12197427163",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "yes",
+    "check_date": "2024-09-23",
+    "fee": "no",
+    "gender_segregated": "no",
+    "level": "3",
+    "level:ref": "4",
+    "portable": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "toilets:menstrual_products": "no",
+    "toilets:position": "seated",
+    "unisex": "yes",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-11-08"
+  },
+  "SA 131W": {
+   "osm": "n12289143045",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "yes",
+    "gender_segregated": "no",
+    "level": "0",
+    "portable": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "toilets:position": "seated",
+    "unisex": "yes",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-31"
+  },
+  "SA 133W": {
+   "osm": "n12289143096",
+   "tags": {
+    "amenity": "toilets",
+    "changing_table": "yes",
+    "gender_segregated": "no",
+    "level": "0",
+    "portable": "no",
+    "toilets:disposal": "flush",
+    "toilets:handwashing": "yes",
+    "toilets:position": "seated",
+    "unisex": "yes",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-31"
+  }
+ },
+ "lots": {
+  "Arts Parkade": [
+   {
+    "osm": "n12156941993",
+    "tags": {
+     "barrier": "height_restrictor",
+     "maxheight": "6'6\""
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n12294896688",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n12294919002",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n420354177",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n5374362346",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n5374362351",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n5739923462",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   },
+   {
+    "osm": "n5739923464",
+    "tags": {
+     "amenity": "parking_entrance",
+     "level": "0",
+     "maxheight": "6'6\"",
+     "parking": "multi-storey"
+    },
+    "edited": "2024-10-28"
+   }
+  ],
+  "CDC Parkade": [
+   {
+    "osm": "n5766385813",
+    "tags": {
+     "access": "permit",
+     "amenity": "parking_entrance",
+     "maxheight": "2.25",
+     "name": "Child Development Center Parkade",
+     "parking": "underground"
+    },
+    "edited": "2024-10-30"
+   }
+  ],
+  "MSC Parkade": [
+   {
+    "osm": "w95030940",
+    "tags": {
+     "highway": "service",
+     "layer": "-1",
+     "maxheight": "6'8\"",
+     "tunnel": "yes"
+    },
+    "edited": "2024-09-10"
+   },
+   {
+    "osm": "n12283533863",
+    "tags": {
+     "barrier": "height_restrictor",
+     "direction": "both",
+     "maxheight": "2"
+    },
+    "edited": "2024-10-24"
+   }
+  ]
+ },
+ "buildings": {
+  "AB": {
+   "osm": "w4970205",
+   "tags": {
+    "access": "permissive",
+    "alt_name": "Arts Parkade",
+    "amenity": "parking",
+    "building": "parking",
+    "building:levels": "6",
+    "building:levels:underground": "1",
+    "fee": "yes",
+    "name": "Art Parkade",
+    "official_name": "Art Building & Parkade",
+    "parking": "multi-storey"
+   },
+   "edited": "2025-01-18"
+  },
+  "AD": {
+   "osm": "w4973043",
+   "tags": {
+    "building": "university",
+    "height": "12",
+    "name": "Administration"
+   },
+   "edited": "2025-09-11",
+   "washrooms": [
+    {
+     "osm": "n12303063866",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "level": "0",
+      "male": "yes",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "BI": {
+   "osm": "w4973054",
+   "tags": {
+    "building": "university",
+    "height": "27",
+    "name": "Biological Sciences"
+   },
+   "edited": "2025-01-25"
+  },
+  "CC": {
+   "osm": "w4976775",
+   "tags": {
+    "building": "yes",
+    "height": "9"
+   },
+   "edited": "2025-01-29"
+  },
+  "CCIT": {
+   "osm": "w270493215",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "50",
+    "addr:street": "Collegiate Place NW",
+    "building": "university",
+    "building:levels": "4",
+    "elevator": "yes",
+    "name": "Calgary Centre for Innovative Technology",
+    "smoking": "outside",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-20"
+  },
+  "CDC": {
+   "osm": "w26809277",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "24",
+    "addr:postcode": "T3B 2X9",
+    "addr:province": "Alberta",
+    "addr:street": "Avenue NW",
+    "addr:unit": "3820",
+    "building": "university",
+    "building:levels": "4",
+    "height": "12",
+    "name": "University of Calgary Child Development Centre"
+   },
+   "edited": "2026-02-07"
+  },
+  "CHD": {
+   "elevators": [
+    {
+     "osm": "n12255708716",
+     "tags": {
+      "highway": "elevator"
+     },
+     "edited": "2024-10-16"
+    },
+    {
+     "osm": "n12303063885",
+     "tags": {
+      "highway": "elevator",
+      "level": "0-6",
+      "maxweight": "2500 lbs",
+      "ref": "E854052"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "CHG": {
+   "washrooms": [
+    {
+     "osm": "n12264663569",
+     "tags": {
+      "amenity": "toilets",
+      "check_date": "2024-10-18",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-18"
+    }
+   ]
+  },
+  "CSSH": {
+   "osm": "w270496858",
+   "tags": {
+    "building": "yes",
+    "building:levels": "1",
+    "height": "5",
+    "name": "Cenovus Spo’pi Solar House",
+    "smoking": "no"
+   },
+   "edited": "2025-01-29"
+  },
+  "CWPH": {
+   "osm": "w487856209",
+   "tags": {
+    "addr:housenumber": "3280",
+    "addr:postcode": "T2N 4Z6",
+    "addr:street": "Hospital Drive NW",
+    "building": "university",
+    "name": "Cal Wenzel Precision Health Building",
+    "old_name:--2022-05-24": "Teaching Research & Wellness Building",
+    "old_ref": "TRW",
+    "ref": "CWPH"
+   },
+   "edited": "2026-02-03"
+  },
+  "DC": {
+   "osm": "w25603078",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "124",
+    "addr:postcode": "T2N 4V8",
+    "addr:street": "24 Avenue NW",
+    "building": "yes",
+    "name": "Dining Centre"
+   },
+   "edited": "2024-10-18",
+   "elevators": [
+    {
+     "osm": "n12216209334",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "2",
+      "maxweight": "1.2",
+      "ref": "3",
+      "repeat_on": "0;1",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-30"
+    }
+   ]
+  },
+  "EDC": {
+   "osm": "w4973050",
+   "tags": {
+    "building": "university",
+    "building:levels": "3",
+    "height": "15",
+    "name": "Education Block"
+   },
+   "edited": "2025-01-23"
+  },
+  "EDT": {
+   "osm": "w4973049",
+   "tags": {
+    "building": "university",
+    "building:levels": "16",
+    "building:levels:underground": "1",
+    "height": "73",
+    "name": "Education Tower"
+   },
+   "edited": "2025-01-31",
+   "elevators": [
+    {
+     "osm": "n12505747748",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "15",
+      "maxweight": "3600 lbs",
+      "wheelchair": "yes"
+     },
+     "edited": "2025-01-23"
+    },
+    {
+     "osm": "n12505747750",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "15",
+      "maxweight": "3600 lbs",
+      "wheelchair": "yes"
+     },
+     "edited": "2025-01-23"
+    },
+    {
+     "osm": "n12505747756",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "15",
+      "maxweight": "3600 lbs",
+      "wheelchair": "yes"
+     },
+     "edited": "2025-01-23"
+    }
+   ]
+  },
+  "EEEL": {
+   "osm": "w4970219",
+   "tags": {
+    "addr:housenumber": "750",
+    "addr:street": "Campus Drive NW",
+    "building": "university",
+    "building:levels": "5",
+    "height": "32",
+    "name": "Energy Environment Experiential Learning Building (EEEL)"
+   },
+   "edited": "2025-01-31"
+  },
+  "ENA": {
+   "osm": "w270493217",
+   "tags": {
+    "building": "university",
+    "building:levels": "3",
+    "elevator": "yes",
+    "name": "Engineering Block A",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-20"
+  },
+  "ENB": {
+   "osm": "w270493216",
+   "tags": {
+    "building": "university",
+    "building:levels": "3",
+    "elevator": "yes",
+    "name": "Engineering Block B",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-20"
+  },
+  "ENC": {
+   "osm": "w1174097740",
+   "tags": {
+    "building": "university",
+    "building:levels": "4",
+    "name": "Engineering Block C"
+   },
+   "edited": "2024-10-20"
+  },
+  "END": {
+   "osm": "w270493218",
+   "tags": {
+    "building": "university",
+    "building:levels": "3",
+    "elevator": "yes",
+    "name": "Engineering Block D",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-13"
+  },
+  "ENE": {
+   "osm": "w270493221",
+   "tags": {
+    "building": "university",
+    "building:levels": "3",
+    "elevator": "yes",
+    "name": "Engineering Block E",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-13"
+  },
+  "ENF": {
+   "osm": "w270493220",
+   "tags": {
+    "building": "university",
+    "building:levels": "4",
+    "elevator": "yes",
+    "name": "Engineering Block F",
+    "wheelchair": "yes"
+   },
+   "edited": "2026-03-20"
+  },
+  "ENG": {
+   "osm": "w452550147",
+   "tags": {
+    "building": "university",
+    "name": "Engineering Block G"
+   },
+   "edited": "2025-02-02"
+  },
+  "ERR": {
+   "osm": "w23647426",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "3512",
+    "addr:province": "AB",
+    "addr:street": "33 Street NW",
+    "building": "yes",
+    "name": "Energy Resources Research",
+    "source": "City of Calgary Digital Aerial Survey building roof outlines"
+   },
+   "edited": "2026-08-25"
+  },
+  "ES": {
+   "osm": "w539325873",
+   "tags": {
+    "building": "university",
+    "building:levels": "11",
+    "height": "46.5",
+    "name": "Earth Sciences",
+    "start_date": "1972-11-10"
+   },
+   "edited": "2025-01-31",
+   "elevators": [
+    {
+     "osm": "n12289143062",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "11"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289143064",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "11"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289144904",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "11",
+      "maxweight": "3000 lbs"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289144926",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "11"
+     },
+     "edited": "2024-10-26"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12557539435",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "female": "no",
+      "gender_segregated": "yes",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "unisex": "no"
+     },
+     "edited": "2025-02-04"
+    },
+    {
+     "osm": "n12557539438",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "male": "no",
+      "toilets:disposal": "flush",
+      "unisex": "no"
+     },
+     "edited": "2025-02-04"
+    }
+   ]
+  },
+  "GR": {
+   "osm": "w271935828",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "134",
+    "addr:street": "Collegiate Court NW",
+    "building": "commercial",
+    "name": "Grounds Building",
+    "source": "City of Calgary Digital Aerial Survey building roof outlines"
+   },
+   "edited": "2025-03-22"
+  },
+  "GS": {
+   "osm": "w271935037",
+   "tags": {
+    "building": "yes"
+   },
+   "edited": "2014-04-04"
+  },
+  "HMRB": {
+   "osm": "w487856207",
+   "tags": {
+    "building": "university",
+    "name": "Heritage Medical Research Building",
+    "ref": "HMRB"
+   },
+   "edited": "2026-02-03"
+  },
+  "HNSC": {
+   "osm": "w990521865",
+   "tags": {
+    "building": "university",
+    "building:levels": "4",
+    "height": "25",
+    "name": "Hunter Student Commons"
+   },
+   "edited": "2024-10-25",
+   "elevators": [
+    {
+     "osm": "n12216643614",
+     "tags": {
+      "highway": "elevator"
+     },
+     "edited": "2024-10-02"
+    },
+    {
+     "osm": "n12216643615",
+     "tags": {
+      "highway": "elevator"
+     },
+     "edited": "2024-10-02"
+    },
+    {
+     "osm": "n12216643628",
+     "tags": {
+      "highway": "elevator",
+      "level": "1;2;3;4",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-02"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12216643606",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "changing_table": "no",
+      "female": "no",
+      "gender_segregated": "no",
+      "indoor": "room",
+      "male": "no",
+      "toilets:disposal": "flush",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2026-05-30"
+    },
+    {
+     "osm": "n12216643608",
+     "tags": {
+      "access": "yes",
+      "amenity": "toilets",
+      "fee": "no",
+      "female": "no",
+      "gender_segregated": "yes",
+      "indoor": "room",
+      "level": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "unisex": "no",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-02"
+    }
+   ]
+  },
+  "HP": {
+   "osm": "w271935039",
+   "tags": {
+    "building": "yes",
+    "height": "13",
+    "name": "University of Calgary Heating Plant"
+   },
+   "edited": "2025-01-29"
+  },
+  "HRIC": {
+   "osm": "w487856208",
+   "tags": {
+    "building": "university",
+    "name": "Health Research Innovation Centre",
+    "ref": "HRIC"
+   },
+   "edited": "2026-02-03"
+  },
+  "HSC": {
+   "osm": "w487856206",
+   "tags": {
+    "addr:housenumber": "29",
+    "addr:street": "Hospital Drive NW",
+    "building": "university",
+    "name": "Health Sciences Centre",
+    "ref": "HSC"
+   },
+   "edited": "2026-11-12"
+  },
+  "ICT": {
+   "osm": "w1174102420",
+   "tags": {
+    "building": "university",
+    "building:levels": "7",
+    "height": "40",
+    "name": "Information and Communications Technology (ICT) Building",
+    "start_date": "2001-09-25"
+   },
+   "edited": "2025-01-30",
+   "elevators": [
+    {
+     "osm": "n12289143054",
+     "tags": {
+      "highway": "elevator",
+      "level": "8",
+      "maxweight": "2040 kg"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289143079",
+     "tags": {
+      "highway": "elevator",
+      "level": "8",
+      "maxweight": "2040 kg"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289144940",
+     "tags": {
+      "highway": "elevator",
+      "level": "8",
+      "maxweight": "2040 kg"
+     },
+     "edited": "2024-10-26"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12283533864",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-10-24"
+    },
+    {
+     "osm": "n12283533875",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-10-24"
+    },
+    {
+     "osm": "n12557539440",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "unisex": "no"
+     },
+     "edited": "2025-02-04"
+    }
+   ]
+  },
+  "KNA": {
+   "osm": "r18112238",
+   "tags": {
+    "building": "university",
+    "height": "27.5",
+    "name": "Kinesiology Block A",
+    "type": "multipolygon"
+   },
+   "edited": "2025-01-29",
+   "elevators": [
+    {
+     "osm": "n12195796263",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "-1;0",
+      "maxweight": "1500 lbs",
+      "ref": "E874398",
+      "wheelchair": "yes"
+     },
+     "edited": "2025-02-15"
+    }
+   ]
+  },
+  "KNB": {
+   "osm": "w816331036",
+   "tags": {
+    "building": "university",
+    "height": "19.5",
+    "name": "Kinesiology Block B"
+   },
+   "edited": "2025-01-29",
+   "washrooms": [
+    {
+     "osm": "n12195796205",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "fee": "no",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-09-23"
+    }
+   ]
+  },
+  "LSIH": {
+   "osm": "w33531167",
+   "tags": {
+    "addr:housenumber": "3655",
+    "addr:postcode": "T2L 1Y8",
+    "addr:street": "36 Street NW",
+    "building": "university",
+    "building:levels": "3",
+    "name": "Life Sciences Innovation Hub",
+    "old_name": "Shell Technology Centre Calgary"
+   },
+   "edited": "2022-12-17"
+  },
+  "MEB": {
+   "osm": "w23647433",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "40",
+    "addr:province": "AB",
+    "addr:street": "Research Place NW",
+    "building": "university",
+    "name": "Mechanical Engineering Building",
+    "source": "City of Calgary Digital Aerial Survey building roof outlines"
+   },
+   "edited": "2026-08-25"
+  },
+  "MF": {
+   "osm": "w652311075",
+   "tags": {
+    "building": "yes"
+   },
+   "edited": "2018-12-04"
+  },
+  "MFH": {
+   "osm": "w4976657",
+   "tags": {
+    "building": "university",
+    "building:levels": "4",
+    "height": "17",
+    "name": "Murray Fraser Hall"
+   },
+   "edited": "2025-02-13",
+   "elevators": [
+    {
+     "osm": "n12303063862",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "maxweight": "4500 lbs",
+      "ref": "E925457",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "MH": {
+   "osm": "w521659157",
+   "tags": {
+    "addr:housenumber": "424",
+    "addr:street": "Collegiate Boulevard NW",
+    "building": "university",
+    "height": "12.5",
+    "name": "MacEwan Hall",
+    "opening_hours": "Mo-Su 06:00-23:00"
+   },
+   "edited": "2025-01-29",
+   "elevators": [
+    {
+     "osm": "n12242117600",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "0-2",
+      "maxweight": "1.134",
+      "ref": "E-002049",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12219630297",
+     "tags": {
+      "access": "permissive",
+      "amenity": "toilets",
+      "fee": "no",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "level:ref": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-11-08"
+    },
+    {
+     "osm": "n12251409189",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "level:ref": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-11-08"
+    }
+   ]
+  },
+  "MS": {
+   "osm": "w1316801140",
+   "tags": {
+    "building": "university",
+    "building:levels": "7",
+    "height": "35",
+    "name": "Mathematical Sciences"
+   },
+   "edited": "2025-01-29",
+   "elevators": [
+    {
+     "osm": "n12289144944",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "-1;0-7",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    }
+   ]
+  },
+  "MSC": {
+   "osm": "w4973040",
+   "tags": {
+    "addr:housenumber": "402",
+    "addr:street": "Collegiate Boulevard NW",
+    "building": "university",
+    "building:levels": "4",
+    "height": "18",
+    "name": "MacEwan Student Centre",
+    "opening_hours": "Mo-Su 06:00-23:00"
+   },
+   "edited": "2025-02-21",
+   "elevators": [
+    {
+     "osm": "n12215520661",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "5",
+      "maxweight": "3000 lbs",
+      "ref": "E874353",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-11-07"
+    },
+    {
+     "osm": "n12215520662",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "5",
+      "maxweight": "3000 lbs",
+      "ref": "E874352",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-11-01"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12164501721",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "level": "3",
+      "male": "yes",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:menstrual_products": "yes",
+      "unisex": "no",
+      "wheelchair": "no"
+     },
+     "edited": "2024-10-02"
+    },
+    {
+     "osm": "n12184547786",
+     "tags": {
+      "amenity": "toilets",
+      "changing_table": "yes",
+      "gender_segregated": "no",
+      "level": "1",
+      "level:ref": "2",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:menstrual_products": "yes",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-11-08"
+    },
+    {
+     "osm": "n12184547787",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "1",
+      "level:ref": "2",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-11-08"
+    },
+    {
+     "osm": "n12251409169",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "level:ref": "1",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-11-08"
+    },
+    {
+     "osm": "n12251409170",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "2",
+      "level:ref": "3",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "unisex": "no"
+     },
+     "edited": "2024-11-08"
+    }
+   ]
+  },
+  "MT": {
+   "osm": "w4973052",
+   "tags": {
+    "building": "university",
+    "building:levels": "15",
+    "height": "85",
+    "name": "MacKimmie Tower",
+    "operator": "University of Calgary"
+   },
+   "edited": "2024-10-16",
+   "elevators": [
+    {
+     "osm": "n12584408572",
+     "tags": {
+      "access": "private",
+      "goods": "yes",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0"
+     },
+     "edited": "2025-02-13"
+    },
+    {
+     "osm": "n12584408574",
+     "tags": {
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "1;2;3;4;5;6;7;8;9;10;11;12;13"
+     },
+     "edited": "2025-02-13"
+    },
+    {
+     "osm": "n12584408575",
+     "tags": {
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "1;2;3;4;5;6;7;8;9;10;11;12;13"
+     },
+     "edited": "2025-02-13"
+    },
+    {
+     "osm": "n12584408576",
+     "tags": {
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0;1;2;3;4;5;6;7;8;9;10;11;12;13"
+     },
+     "edited": "2025-02-13"
+    },
+    {
+     "osm": "n12584408577",
+     "tags": {
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0;1;2;3;4;5;6;7;8;9;10;11;12;13"
+     },
+     "edited": "2025-02-13"
+    },
+    {
+     "osm": "n12584408578",
+     "tags": {
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0;1;2;3;4;5;6;7;8;9;10;11;12;13"
+     },
+     "edited": "2025-02-13"
+    }
+   ]
+  },
+  "MTH": {
+   "osm": "w990520245",
+   "tags": {
+    "building": "university",
+    "building:levels": "4",
+    "name": "Mathison Hall"
+   },
+   "edited": "2025-01-31",
+   "washrooms": [
+    {
+     "osm": "n12525229618",
+     "tags": {
+      "amenity": "toilets",
+      "gender_segregated": "no",
+      "level": "1",
+      "toilets:disposal": "flush",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2025-01-23"
+    }
+   ]
+  },
+  "OO": {
+   "osm": "w4976471",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "288",
+    "addr:postcode": "T2N 1N4",
+    "addr:street": "Collegiate Boulevard NW",
+    "building": "yes",
+    "height": "19.5",
+    "leisure": "sports_centre",
+    "name": "Olympic Oval",
+    "opening_hours": "Mo-Su 07:30-22:00",
+    "seasonal": "no",
+    "sport": "skating;running",
+    "wikidata": "Q1341643",
+    "wikipedia": "en:Olympic Oval"
+   },
+   "edited": "2025-04-15"
+  },
+  "OVC": {
+   "osm": "w4987383",
+   "tags": {
+    "building": "yes",
+    "height": "5",
+    "name": "Olympic Volunteer Centre"
+   },
+   "edited": "2025-01-29"
+  },
+  "PF": {
+   "osm": "w4976658",
+   "tags": {
+    "addr:housenumber": "8",
+    "addr:street": "Swann Mall",
+    "building": "university",
+    "building:levels": "4",
+    "height": "21",
+    "layer": "1",
+    "name": "Professional Faculties"
+   },
+   "edited": "2025-02-13",
+   "elevators": [
+    {
+     "osm": "n12303063870",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "indoor": "yes",
+      "maxweight": "2.041",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "PP": {
+   "osm": "w25619408",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "24",
+    "addr:postcode": "T3B 2X9",
+    "addr:province": "Alberta",
+    "addr:street": "Ave NW",
+    "addr:unit": "3838",
+    "building": "university",
+    "building:levels": "2",
+    "height": "6",
+    "name": "University of Calgary Physical Plant"
+   },
+   "edited": "2026-02-07"
+  },
+  "RC": {
+   "osm": "w4976661",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "206",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "building": "university",
+    "height": "16",
+    "name": "Rozsa Centre",
+    "wikidata": "Q137723849"
+   },
+   "edited": "2026-01-07"
+  },
+  "RT": {
+   "osm": "w25619429",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "210",
+    "addr:postcode": "T2N 4V8",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "building": "university",
+    "height": "14.5",
+    "name": "Reeve Theatre",
+    "wikidata": "Q137723109"
+   },
+   "edited": "2026-01-07"
+  },
+  "SA": {
+   "osm": "w4973045",
+   "tags": {
+    "air_conditioning": "yes",
+    "building": "university",
+    "building:levels": "2",
+    "height": "13",
+    "name": "Science A"
+   },
+   "edited": "2026-07-18",
+   "elevators": [
+    {
+     "osm": "n12289143091",
+     "tags": {
+      "highway": "elevator"
+     },
+     "edited": "2024-10-26"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12289144910",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "male": "yes",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "SB": {
+   "osm": "w539325875",
+   "tags": {
+    "building": "university",
+    "building:levels": "7",
+    "height": "27",
+    "name": "Science B"
+   },
+   "edited": "2025-01-31",
+   "washrooms": [
+    {
+     "osm": "n12187090786",
+     "tags": {
+      "amenity": "toilets",
+      "changing_table": "yes",
+      "level": "0",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:position": "seated",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-09-21"
+    },
+    {
+     "osm": "n12187101905",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "level": "0",
+      "male": "yes",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-09-21"
+    }
+   ]
+  },
+  "SH": {
+   "osm": "w4973048",
+   "tags": {
+    "building": "university",
+    "height": "18",
+    "name": "Scurfield Hall"
+   },
+   "edited": "2025-01-29",
+   "washrooms": [
+    {
+     "osm": "n12525229467",
+     "tags": {
+      "amenity": "toilets",
+      "gender_segregated": "no",
+      "level": "1",
+      "toilets:disposal": "flush",
+      "unisex": "yes"
+     },
+     "edited": "2025-01-23"
+    }
+   ]
+  },
+  "SS": {
+   "osm": "w4973042",
+   "tags": {
+    "building": "university",
+    "building:levels": "15",
+    "height": "68",
+    "name": "Social Sciences",
+    "wikimedia_commons": "File:University of Calgary Outdoor Seating.jpg"
+   },
+   "edited": "2026-11-17",
+   "elevators": [
+    {
+     "osm": "n12289143050",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0-13",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289143065",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0-13",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289143066",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0-13",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12289144919",
+     "tags": {
+      "access": "permissive",
+      "goods": "yes",
+      "highway": "elevator",
+      "indoor": "yes",
+      "level": "0-13",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12289144941",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "level": "0",
+      "male": "yes",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-26"
+    },
+    {
+     "osm": "n12303063848",
+     "tags": {
+      "amenity": "toilets",
+      "changing_table": "yes",
+      "gender_segregated": "no",
+      "level": "0",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:position": "seated",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    },
+    {
+     "osm": "n12303063857",
+     "tags": {
+      "amenity": "toilets",
+      "changing_table": "yes",
+      "gender_segregated": "no",
+      "level": "0",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:position": "seated",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    },
+    {
+     "osm": "n12303103756",
+     "tags": {
+      "amenity": "toilets",
+      "changing_table": "yes",
+      "gender_segregated": "no",
+      "level": "0",
+      "portable": "no",
+      "toilets:disposal": "flush",
+      "toilets:handwashing": "yes",
+      "toilets:position": "seated",
+      "unisex": "yes",
+      "wheelchair": "yes"
+     },
+     "edited": "2024-10-31"
+    }
+   ]
+  },
+  "ST": {
+   "osm": "w4976776",
+   "tags": {
+    "air_conditioning": "yes",
+    "building": "university",
+    "height": "10",
+    "name": "Science Theatres",
+    "wikimedia_commons": "File:UofC Science Theatre.jpg"
+   },
+   "edited": "2026-11-16",
+   "elevators": [
+    {
+     "osm": "n12303103724",
+     "tags": {
+      "access": "permissive",
+      "highway": "elevator",
+      "level": "0.5;1",
+      "wheelchair": "designated"
+     },
+     "edited": "2024-10-31"
+    }
+   ],
+   "washrooms": [
+    {
+     "osm": "n12521022745",
+     "tags": {
+      "amenity": "toilets",
+      "female": "yes",
+      "gender_segregated": "yes",
+      "level": "0",
+      "male": "yes",
+      "toilets:disposal": "flush",
+      "unisex": "no",
+      "wheelchair": "no"
+     },
+     "edited": "2025-01-21"
+    }
+   ]
+  },
+  "TFDL": {
+   "osm": "w539331376",
+   "tags": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "410",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "library",
+    "building": "yes",
+    "building:levels": "7",
+    "internet_access": "yes",
+    "name": "Taylor Family Digital Library",
+    "ref:isil": "CA-ACU"
+   },
+   "edited": "2025-04-03"
+  },
+  "TI": {
+   "osm": "w539325876",
+   "tags": {
+    "building": "university",
+    "building:levels": "2",
+    "fixme": "Add height to each part here",
+    "height": "14.5",
+    "name": "Taylor Institute for Teaching and Learning",
+    "opening_hours": "Mo-Fr 07:30-22:00; Sa-Su off"
+   },
+   "edited": "2026-09-17"
+  },
+  "TRB": {
+   "osm": "w119876217",
+   "tags": {
+    "building": "university",
+    "height": "3.5",
+    "name": "Trailer B",
+    "source": "Bing"
+   },
+   "edited": "2025-01-29"
+  },
+  "URC": {
+   "osm": "w23647430",
+   "tags": {
+    "building": "university",
+    "name": "University Research Centre"
+   },
+   "edited": "2022-12-16"
+  }
+ }
+}

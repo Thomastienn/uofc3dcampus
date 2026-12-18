@@ -45,7 +45,7 @@ function campus() {
     // a building is two files: <ID>.bin (ground, no parts on its floors) and <ID>.floors.bin (the floors' parts, fetched when it
     // opens). Both count: this is the worst case, every building opened in one visit
     const head: { ground?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
-    if (head.trees) drawCalls++; // map/ground/tierBatch.ts: every tree in one BatchedMesh
+    if (head.trees) drawCalls++; // map/ground/instancing/tierBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls++; // and every parked car in another
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
     if (head.props) drawCalls += Object.keys(head.props).length; // street furniture: one instanced mesh per kind
@@ -91,7 +91,7 @@ function campus() {
   const lighter = new Set(tiers); // a _md/_lo tier is fetched instead of its high model, never with it
   for (const f of readdirSync(DATA + "models", { recursive: true, encoding: "utf8" })) {
     const st = statSync(DATA + "models/" + f);
-    // trees and cars fetch every tier at or under the level's (map/ground/tierBatch.ts picks one per copy by distance);
+    // trees and cars fetch every tier at or under the level's (map/ground/instancing/tierBatch.ts picks one per copy by distance);
     // _surroundings/ is high-only (phones default to medium, never downloaded on phones)
     if (st.isFile() && !/^_surroundings\//.test(f) && (!lighter.has("/models/" + f) || /^_(trees|vehicles)/.test(f))) download += st.size;
   }

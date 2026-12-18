@@ -56,7 +56,7 @@ const campus: Campus = {
 /** A .bin writer (src/bin.ts) for one file; `parts` adds a batch's meshes, `pack` returns the file gzipped. */
 function batchWriter() {
   const w = binWriter();
-  const parts = (batch: Batch | null, wallMat: Part["mat"], wallName = "wall") => {
+  const parts = (batch: Batch | null, wallMat: Part["mat"], wallName = "wall", fillMat: Part["mat"] = "fill") => {
     if (!batch) return [];
     const out: Part[] = [];
     const add = (name: string, mat: Part["mat"], pos: number[], axis: number[], col?: number[]) => {
@@ -64,7 +64,7 @@ function batchWriter() {
       const { q, o, s } = quantize(pos, axis);
       out.push(w.add(name, mat, q, o, s, col));
     };
-    add("fill", "fill", batch.fillPos, [0, 1, 2], batch.fillCol);
+    add("fill", fillMat, batch.fillPos, [0, 1, 2], batch.fillCol);
     add("line", "line", batch.linePos, [0, 1, 2], batch.lineCol);
     add(wallName, wallMat, batch.wallSeg, [0, 2, 0, 2, 1, 1]); // ax, az, bx, bz, y0, y1
     return out;
@@ -216,11 +216,11 @@ if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
-  const { tiles, heights, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
+  const { tiles, upright, heights, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
   const header = binWriter().pack({ format: "footing" });
   write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));
   const { parts, pack } = batchWriter();
-  const gz = pack({ ground: tiles.flatMap((t) => parts(t, "wall")), trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
+  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);
   console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,",
     Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");

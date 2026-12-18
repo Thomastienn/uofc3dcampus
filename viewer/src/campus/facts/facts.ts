@@ -4,6 +4,7 @@ import type { Credit } from "../../map/places/amenities.ts";
 import { ui } from "../../ui/store.ts";
 import type { HoursRow } from "./hours/hours.ts";
 import type { Dining } from "./hours/dining.ts";
+import type { OsmFacts } from "./osmFacts.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {
@@ -21,6 +22,10 @@ export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) 
     setInside(Object.fromEntries(Object.entries(facts.buildings).map(([b, f]) => [b, f?.inside])));
     addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
   }).catch((e) => console.warn("no building_info.json", e));
+
+/** data/osm_facts.json into the store; without it the cards have what the other sources say. */
+export const loadOsm = (then: (o: OsmFacts) => void) =>
+  fetch("/osm_facts.json").then((r) => r.json()).then((osm: OsmFacts) => (ui.set({ osm }), then(osm))).catch((e) => console.warn("no osm_facts.json", e));
 
 /** Optional, and kept out of git (the operator's terms forbid republishing): without it food outlets go by their building's hours. */
 export const loadDining = (addCredits: (c: Credit[]) => void) =>

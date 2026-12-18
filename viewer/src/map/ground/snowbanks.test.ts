@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../schema/floorplan";
 import { bankMesh, offset, runs, snowBanks, wander } from "./snowbanks.ts";
-import { hash } from "./variants.ts";
+import { hash } from "./instancing/variants.ts";
 
 // world metres back to [lat, lon] (osmGround.ts project's inverse), to write fixtures in metres
 const RAD = Math.PI / 180, R = 6371008.8;

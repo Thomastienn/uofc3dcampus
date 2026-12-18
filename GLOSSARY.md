@@ -57,11 +57,15 @@ Somewhere people walk to that is not found by room number: food, a café, shop, 
 _Avoid_: POI, business
 
 **Course**:
-A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, for the few that stay put.
+A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, shown with its odds.
 _Avoid_: Class (for the catalog entry)
 
 **Section**:
 One offering of a course in a term (e.g. `LEC 01`), with the days and times it meets.
+
+**Named in**:
+How a course relates to those whose prerequisites or corequisites mention it. It may be one of several options there.
+_Avoid_: Required for, unlocks
 
 **Event**:
 Something a club, faculty or the Students' Union has put in a public calendar, on campus, off campus or online. Found in search by its name, club or place, and read on a card; a repeating one is listed once, with its other dates on the card.
