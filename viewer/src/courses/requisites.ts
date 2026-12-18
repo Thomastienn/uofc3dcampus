@@ -61,7 +61,8 @@ export function namedBy(courses: Course[], ix: CourseIndex) {
       for (const b of mentions(text.replace(/\bexcluding [^).;]*/gi, ""), ix)) {
         if (typeof b === "string" || (b.subject === subject && b.number === number)) continue;
         const code = `${b.subject} ${b.number}`;
-        found.set(code, label !== "Prerequisites" && found.get(code) !== false);
+        // "Corequisite(s): Prerequisite or Corequisite: Law 511." takes it either way
+        found.set(code, label === "Corequisites" && !/^pre-?requisite/i.test(text) && found.get(code) !== false);
       }
     }
     for (const [code, co] of found) (by[code] ??= []).push({ subject, number, title, ...(co && { co }) });

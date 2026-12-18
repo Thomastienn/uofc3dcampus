@@ -47,7 +47,7 @@ for (const [code, leads] of Object.entries(namedBy(catalog.courses, index))) {
 const offered: { credits: CourseIndex["credits"]; terms: Record<string, { name: string; courses: Record<string, string[]> }> } = read("offered.json");
 index.credits.push(...offered.credits);
 const past = new Map(Object.entries(offered.terms).map(([id, t]) => [id, { name: t.name, had: Object.entries(t.courses).flatMap(([s, ns]) => ns.map((n) => [s, n])) }]));
-for (const t of index.terms) if (t.to < today)
+for (const t of index.terms) if (t.to && t.to < today)
   past.set(t.id, { name: t.name, had: Object.entries(files).flatMap(([s, f]) => Object.keys(f.sections).filter((n) => f.sections[n]![t.id]).map((n) => [s, n])) });
 const ended = [...past].sort(([a], [b]) => a.localeCompare(b)).map(([, t]) => t);
 index.since = ended[0]?.name;

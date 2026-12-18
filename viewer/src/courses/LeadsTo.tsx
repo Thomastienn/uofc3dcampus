@@ -14,10 +14,11 @@ const FEW = 3;
 export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | undefined; onOpen: (c: CourseRef) => void }) {
   const [all, setAll] = useState(false);
   const runs = (l: Lead) => !!term && l.terms.includes(term.id);
+  const what = leads.every((l) => l.co) ? "corequisites" : leads.some((l) => l.co) ? "prerequisites or corequisites" : "prerequisites";
   const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))];
   return (
     <VStack gap={1} hAlign="stretch">
-      <List density="compact" edge="flush" header={<Text type="label" color="secondary">{`Named in the prerequisites of ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`}</Text>}>
+      <List density="compact" edge="flush" header={<Text type="label" color="secondary">{`Named in the ${what} of ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`}</Text>}>
         {(all ? sorted : sorted.slice(0, FEW)).map((l) => (
           <ListItem key={`${l.subject} ${l.number}`} label={`${l.subject} ${l.number}`} description={l.co ? `${l.title} · as a corequisite` : l.title}
             endContent={runs(l) && <Text type="supporting">{term!.name}</Text>} onClick={() => onOpen({ subject: l.subject, number: l.number, title: l.title })} />

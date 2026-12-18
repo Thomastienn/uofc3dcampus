@@ -45,6 +45,8 @@ test("a course lists those whose prerequisites or corequisites name it", () => {
     c("449", "About Computer Science 319.\n\nPrerequisite(s): 3 units from Computer Science 319, 331 or 449.\n\nCorequisite(s): Computer Science 331 and Philosophy 279."),
     c("501", "Prerequisite(s): 3 units in Art, excluding Art 332 and Art 333; and Philosophy 279."),
   ], ix);
+  for (const d of ["Prerequisite(s) or Corequisite(s): Art 332.", "Corequisite(s): Prerequisite or Corequisite: Art 332."])
+    assert.deepEqual(namedBy([c("502", d)], ix), { "ART 332": [{ subject: "CPSC", number: "502", title: "T502" }] }, d);
   assert.deepEqual(by, {
     "CPSC 319": [{ subject: "CPSC", number: "331", title: "T331" }, { subject: "CPSC", number: "449", title: "T449" }],
     "CPSC 331": [{ subject: "CPSC", number: "449", title: "T449" }],

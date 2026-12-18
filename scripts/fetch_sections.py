@@ -202,7 +202,8 @@ def main():
         meta = {"fetchedAt": fetched, "term": term, "termName": terms[term]}
         (RAW / f"sections-{term}.json").write_text(json.dumps(
             {**meta, "source": PUBLIC, "splitSubjects": split, "sections": rows}, indent=1))
-        if max(m.get("to", "") for r in rows for m in r["meetings"]) < fetched[:10]:
+        last = max((m.get("to", "") for r in rows for m in r["meetings"]), default="")
+        if last and last < fetched[:10]:
             add_offered(meta, rows)
             print(f"{term} {terms[term]}: over, {len(rows)} sections' courses added to {OFFERED.name}")
             continue
