@@ -45,6 +45,24 @@ lacks. The table above counts the curated places only.
 - Each run prints how many features have a tag no rule lists. Not used yet: 37 washrooms (wheelchair access, changing
   tables), 9 parkade entrances, 5 vacant shop units, opening hours.
 
+## Quiet, unusual and free places (2026-12-18)
+
+Nine curated places added from rows 4a, 4e and 4f of [public-sources.md](public-sources.md); the counts above leave them out.
+Their hours or whereabouts are text in `note` (`ABOUT` in `scripts/places_list.py`), shown on the card and not used to say
+open or closed: two of the rooms give no days.
+
+| Place | Position | What its page leaves out |
+| --- | --- | --- |
+| Science Collections Room | room BI 540, floor 05 | on the plans BI 540 is a 12 m² room beside 540A to 540F; which of them hold the displays |
+| Sensory-friendly rooms | rooms MSC 450, MSC 171, TFDL 160G, TFDL 355D | the days MSC 450 and TFDL 160G are open |
+| Treadmill desks, Kinesiology Atrium | KNB floor 02 | the block: inferred from the Study Spaces row "Atrium", KNB 146C |
+| Treadmill desks, Kinesiology east entrance | KNA | floor |
+| Treadmill desks, Hunter Student Commons and TFDL | building | floor and spot; for TFDL the page says "main and upper floors" |
+
+- The library's hours feed has a "Sensory Space" unit, but with no room and no hours (read 2026-12-18), so it is not matched.
+- Left out: the spiritual centre the sensory page also names, and the desks at Foothills, Spy Hill and downtown, for which the
+  news page gives no building or spot.
+
 ## How a place is positioned
 
 - `room`: the printed room number is the `Space.label` of exactly one room in `data/<b>.json`. `x, z` is
