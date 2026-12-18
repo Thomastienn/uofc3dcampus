@@ -14,7 +14,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
+import { Box, Circle, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../quality";
 import type { Traffic } from "../life/movers/cars/rush";
@@ -31,6 +31,8 @@ import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
+import { FEEDS } from "../scooters/feeds";
+import { RoadsSwitch } from "../traffic/RoadsSwitch";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -54,19 +56,21 @@ const MAP_CREDITS: Credit[] = [
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
+  { what: "Road conditions: incidents, detours and traffic cameras", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/4jah-h97u" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
+  ...FEEDS.map((f) => f.credit),
 ];
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
   high: "Full detail, lighting and motion.",
-  ultra: "High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
+  ultra: "Experimental and not recommended: trees may turn black. High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
   medium: "Lighter models and simpler lighting.",
   low: "Saves battery with fewer trees and cars and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
   custom: "Use Advanced graphics to adjust individual settings.",
 };
-const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra"], ["custom", "Custom"]];
+const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra (experimental)"], ["custom", "Custom"]];
 const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
@@ -122,7 +126,8 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
       </Details>
       <Divider />
-      <Details title="Layers" icon={Layers3} summary={enabled(LAYERS.map(([k]) => s.layers[k]))} open>
+      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.roads, ...LAYERS.map(([k]) => s.layers[k])])} open>
+        <RoadsSwitch on={s.layers.roads} />
         {LAYERS.map(([l, label, say]) => {
           const off = l === "textures" && !s.graphics.scenery;
           return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
@@ -141,6 +146,12 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <HStack key={k.label} gap={2} vAlign="center">
             <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
             <Text>{k.label}</Text>
+          </HStack>
+        ))}
+        {FEEDS.map((f) => (
+          <HStack key={f.op} gap={2} vAlign="center">
+            <Circle size={14} fill={f.color} color={f.color} aria-hidden />
+            <Text>{`${f.name} scooter or e-bike`}</Text>
           </HStack>
         ))}
       </Details>
@@ -210,9 +221,9 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
       <VStack gap={1}>
         <Selector label="Graphics quality" startIcon={<Gauge size={18} />} width="100%" size={size}
           options={PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([value, label]) => ({ value, label }))} value={s.quality}
-          onChange={(v) => (v === "ultra" && !g.ultra && !dedicated(s.gpu) ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…" />
+          onChange={(v) => (v === "ultra" && !g.ultra ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…" />
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
-        <UltraNotice isOpen={asking} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
+        <UltraNotice isOpen={asking} strongGpu={dedicated(s.gpu)} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       </VStack>
       <Divider />
       <VStack gap={3}>

@@ -63,8 +63,10 @@ function score(e: Entry, terms: string[], typos: boolean): number {
     else if (!FILLER.has(t)) return 0;
   }
   if (!own) return sum * CONTEXT_ONLY;
+  // a name may hold a category word ("gold gym" is Gold Gym before Gold Fitness Alcove), but not be only that: "parking"
+  const whole = e.keys.some((k) => k.every((w) => terms.includes(w)) && k.some((w) => named.includes(w)));
   // half a step for a building: "sci b" is Science B before room B001 of Health Sciences
-  return sum + (e.keys.some((k) => k.every((w) => named.includes(w))) ? 1 : 0) + (e.unit ? -UNIT_PENALTY : e.building ? 0.5 : 0);
+  return sum + (whole ? 1 : 0) + (e.unit ? -UNIT_PENALTY : e.building ? 0.5 : 0);
 }
 
 /** target: the view's centre on the ground, where distances measure from when nothing else says. */
