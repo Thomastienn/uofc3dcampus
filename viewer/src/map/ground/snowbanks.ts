@@ -3,7 +3,7 @@
 import type { Point } from "../../../../schema/floorplan";
 import { inside } from "../../geometry.ts";
 import { lineWidth, MAP_KINDS, project, segDist, type OsmGround, type Seg } from "./osmGround.ts";
-import { hash } from "./variants.ts";
+import { hash } from "./instancing/variants.ts";
 
 /** ridges: windrows as [height m, x, z, x, z...] along their centre line, the road or lot they were plowed off on their right; piles: flat x, z, radius (m), plowed heaps at lot corners. */
 export interface Banks { ridges: number[][]; piles: number[] }

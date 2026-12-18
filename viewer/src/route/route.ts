@@ -20,7 +20,7 @@ import { smooth } from "./smooth";
 import { groundSay, stepsSay } from "./ground";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
-import type { Track } from "./walk";
+import type { Track } from "./walkthrough/walk";
 import { trip } from "./tour";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */

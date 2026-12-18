@@ -8,6 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { HStack } from "@astryxdesign/core/HStack";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ExternalLink } from "lucide-react";
+import { day } from "../campus/facts/osmFacts";
 import { Sources } from "../campus/facts/Sources";
 import { readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
@@ -24,8 +25,6 @@ const Elements = ({ header, list }: { header?: string; list: [e: OsmElement, rol
     ))}
   </List>
 );
-
-const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 
 function Element({ e, data }: { e: OsmElement; data: OsmIndex }) {
   const partOf = data.partOf.get(e.osm) ?? [];

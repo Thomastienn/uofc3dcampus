@@ -13,11 +13,7 @@ import { isLibrary } from "../../libraryhours/map";
 import { buildingOf, hoursOf, outletOf, routeClock, ui, type Spot } from "../../ui/store";
 import { WeekRows } from "./BuildingHours";
 import { campusClock } from "./hours/hours";
-import { changingTable, contacts, day, details, factOf, offer, osmWeek, shownHours, wheelchair, type OsmFacts } from "./osmFacts";
-
-/** data/osm_facts.json into the store; without it the cards have what the other sources say. */
-export const loadOsm = (then: (o: OsmFacts) => void) =>
-  fetch("/osm_facts.json").then((r) => r.json()).then((osm: OsmFacts) => (ui.set({ osm }), then(osm))).catch((e) => console.warn("no osm_facts.json", e));
+import { changingTable, contacts, day, details, factOf, offer, osmWeek, shownHours, wheelchair } from "./osmFacts";
 
 /** The better sources of a spot's hours there are, for shownHours. */
 export function betterHours(s: Spot) {
