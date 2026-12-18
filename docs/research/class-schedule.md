@@ -168,10 +168,12 @@ later too. Whatever source is used must be fetched by a script on a schedule, no
 - Four Fall 2026 outlines (CPSC 231, CPSC 355, PHYS 211, PHYS 303): lecture times, no room or building.
 - `https://iqst.ucalgary.ca/education/` lists quantum courses with a location column, says a search result; the
   page answers 403 to scripts, so what the column holds is unknown.
-- Web searches found no current Law, Haskayne, Nursing or Kinesiology timetable with rooms.
+- The "current students" pages of Law, Haskayne, Nursing, Kinesiology, Werklund, SAPL and Schulich link no
+  timetable with rooms: each sends students to the same guest class search. Law's own timetables are on its
+  SharePoint, says a search result.
 
 ## Not checked
 
 - Whether logged-in users see rooms in the class search (out of scope: decision 8).
-- Haskayne, Law, Nursing and Kinesiology timetables page by page (searched for only).
+- Pages deeper in the faculty sites than "current students", such as Werklund's graduate course schedules.
 - The full Access to Information Act text (routine disclosure, public interest override).
