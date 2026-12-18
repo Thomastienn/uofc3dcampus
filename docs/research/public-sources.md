@@ -12,8 +12,8 @@ Build these first. Each answered without a login on 2026-12-17.
 2. **What is open now for swim, gym, track and skating** (issue #16): the times are published as text.
 3. **Air quality and weather warnings on campus**: the City's dataset has an air station at the edge of campus.
 4. **Free things on campus most people walk past**: a whole season of dance, drama and music shows with dates,
-   halls and prices, most of them free for every student; art exhibitions; and a science collections room.
-   None of the three is in the app as something to do.
+   halls and prices, most of them free for every student; art exhibitions; a science collections room; calm
+   low-stimulation rooms; and treadmill desks to study at. None of them is in the app as something to do.
 5. **What is being built on campus**: permits and project pages explain the fences people walk around.
 
 The best source of all, the university's events calendar, is not on that list because it refuses automated
@@ -30,7 +30,11 @@ readers. Multi-faith rooms and the club list are also held back. See "Needs the 
   full sitemaps of Science, Arts, Haskayne, Schulich, Law, Werklund, Architecture, Kinesiology, Research and
   the Taylor Institute (about 6,400 pages, searched by address, not opened one by one); the City catalogue
   again, with the likely sets filtered to the campus area; and the Alberta and federal open data catalogues.
-- "Works" means the page or endpoint was fetched on 2026-12-17 and the data was seen in the answer.
+- Third pass: the full sitemaps of Medicine, Nursing, Veterinary Medicine, Social Work, Graduate Studies, five
+  health institutes, the Arctic Institute, Alumni, the Graduate Students' Association, Nickle Galleries, the
+  Outdoor Centre and the Oval (about 13,000 pages, again searched by address), and the links on 16 main-site
+  sections. About 40 pages were opened. It added rows 4e and 4f and the $2 skate in row 2d.
+- "Works" means the page or endpoint was fetched on 2026-12-17 or 18 and the data was seen in the answer.
 - Ranked by how many people it helps, how often they would come back, and whether the map adds something a
   general app does not. Product rules are in `PRODUCT.md`.
 
@@ -44,7 +48,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 2a | Pool: `https://active-living.ucalgary.ca/facilities/aquatic-centre/pool-schedule-hours` | Day-by-day times, about three weeks ahead | all students: the membership is part of every student's general fees, says the Active Living site. Also paying members | HTML text, also PDFs | S |
 | 2b | Open gym: `https://schedules.active-living.ucalgary.ca/alcalendargymtimes.aspx` | Sport, time and gym, e.g. "Volleyball, 8 AM - 9:45 AM, GOLD GYM" | same | POST JSON `{start, end, gyms: [], activities: []}` to `ALCalendarGymTimes.aspx/GetEvents`; the week of Dec 14, in exam season, gave 5 entries, on Dec 17 and 20 only. A normal week was not seen | S |
 | 2c | Running track: `https://schedules.active-living.ucalgary.ca/KnesOpenTrackTimes.aspx` | Drop-in times (56 entries). `KnesClosedTrackTimes.aspx` lists when lanes are booked, and `PublicRunning.aspx` on the Oval host lists the Oval track | same | times are in the page source | S |
-| 2d | Oval skating: `https://schedules.oval.ucalgary.ca/RecreationalSkating.aspx` | Public skating times. The page says most Active Living members and full-time students have access included | same, and visitors | times are in the page source | S |
+| 2d | Oval skating: `https://schedules.oval.ucalgary.ca/RecreationalSkating.aspx` | Public skating times. The page says most Active Living members and full-time students have access included. Mondays 6 to 8 p.m. anyone skates for $2 (`https://oval.ucalgary.ca/recreational-skating-running/jayman-built-monday-night-toonie-skate`; the name carries a sponsor, so call it "$2 skate") | same, and visitors | times are in the page source | S |
 | 2e | Fitness centre: `https://active-living.ucalgary.ca/facilities/fitness-centres/hours` | Hours, holiday hours and the stated busy times (12 to 1 p.m., 3 to 7 p.m.) | same | HTML text | S |
 | 3a | City air quality, dataset `g9s5-qhu5` on `data.calgary.ca`, station "Calgary Varsity" (51.08272, -114.138994) | Hourly air quality index, fine particles, temperature. At 21:00: index 3.0, PM2.5 8.7 μg/m3 | everyone, most of all in smoke season | JSON. The newest hour can be empty: take the latest one with a value | S |
 | 3b | Environment Canada: `https://api.weather.gc.ca/collections/weather-alerts/items` | Official warnings as areas, so they can be tested against campus. None covered campus when checked | everyone | GeoJSON with a `bbox` | S |
@@ -52,6 +56,8 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 4b | Nickle Galleries (TFDL): `https://nickle.ucalgary.ca/` | Free exhibitions with dates; the next two open February 5, 2027. Talks on Thursdays at noon in the fall. The app has the gallery's name and hours, not what is on | everyone | page text; WordPress also answers at `/wp-json/wp/v2/pages` | S |
 | 4c | Claim Your Seat: `https://arts.ucalgary.ca/cys` | Free seats for all students at most on-campus dance, drama and music shows, while they last; half price for staff and alumni | all students | copy the offer by hand. Seats are booked on `events.ucalgary.ca`, so link there | S |
 | 4d | Performing arts season 2026-27: `https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season` | About 45 dated shows from September to April with time, hall and price, e.g. "JANUARY 13, 12:00 PM, ECKHARDT-GRAMATTÉ HALL, FREE". Many are free to anyone. A few are off campus | everyone | page text, one line per show; not on the calendar that refuses robots, and not in `viewer/src/events/feeds.ts` | S |
+| 4e | Sensory-friendly rooms: `https://www.ucalgary.ca/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus` | Calm rooms "for anyone who may need a break": MSC 450 (8 to 5), MSC 171 (Fridays 9 to 11), TFDL 160G (10 to 7), TFDL 355D (Tuesdays 9 to 12, Thursdays 1 to 4). The app lists none of them as a quiet room; it has MSC 171 under another use | everyone | copy by hand: four rooms with hours. The page also names a spiritual centre; leave that out, see "Needs the owner" | S |
+| 4f | Treadmill desks: `https://active-living.ucalgary.ca/about-us/study-spaces` and `https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces` (Oct 1, 2026) | Free desks you walk at, "open to everyone": Kinesiology (second-floor atrium and east entrance), Hunter Student Commons, and the main and upper floors of TFDL. The first page also lists four quiet study spots in Kinesiology | everyone | copy by hand. Exact spots in Hunter and TFDL are not stated: mark them unknown | S |
 | 5a | City permits, datasets `6933-unw5` (development) and `c2es-76ed` (building), address "2500 UNIVERSITY DR NW" | DP2026-05079, Multi-Disciplinary Science Hub: applied 2026-09-01, on hold. DP2024-08645, Taylor Kinesiology Research Building: released. 89 building permits since 1999 | everyone who walks past | JSON. Filter by address, not by area: an area search returns neighbouring houses | S |
 | 5b | Capital projects: `https://ucalgary.ca/facilities/projects-planning/capital-projects` | What is planned, where and when. A UCalgary News story on the 2024 provincial budget expected the Science Hub to start that year and open in 2029; its development permit was still on hold in December 2026, so treat 2029 as old | same | copy by hand | S |
 | 6 | PASS study sessions, Fall 2026 (issue #14): `https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/23/F26-PASS-Schedule-for-Web.pdf`, linked from the PASS page | Course, day, time and room for 83 listed times, e.g. CHEM 201, Monday 12:00, SA 243 | students in the listed courses, 200 to 300 level | PDF text reads cleanly. Two CHEM 203 rows say "10:00 PM", probably a typo: show them as the source has them. The PASS page linked only the Fall file; look again in January | S |
@@ -79,7 +85,8 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
   `viewer/src/events/feeds.ts` already says, so it is not a ready source. During this research it was fetched
   with a browser-like user agent before that comment was noticed; that should not be repeated. It held 200
   events, 137 with a location, often down to the room. That makes it the most valuable source found. The way
-  in is to ask the university for permission.
+  in is to ask the university for permission. On 2026-12-18 `https://www.ucalgary.ca/events` was opened and
+  redirected there; it answered 403.
 - **Multi-faith rooms.** `https://www.ucalgary.ca/student-services/faith-spirituality/resources/book-multi-faith-space`
   MH 317 (15 people, drop-in only), MH 317A (60), DC 12A (34), DC 14 (159) and DC 12B (45), for reflection,
   meditation, prayer and wellness; free, and open for drop-in when not booked. A good fit for indoor
@@ -128,14 +135,18 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | City bike counters, traffic counters, public events and snow routes | no record inside the campus area |
 | City bikeways, pathways and sidewalk snow clearing | a few lines touch campus; OpenStreetMap and the app's own paths cover them |
 | City crime and disorder figures | not opened for campus: counts by area say little about a place and can frighten people |
+| Building work notices (Facilities) | sign-up by email for each building; nothing to read without subscribing |
+| Outdoor Centre deals, bike and ski repair | prices and offers: a link is enough, and copying them is close to advertising |
+| Public talks by the medical school and its institutes | open to all, but few, and the next one found is off campus |
+| Snow clearing, campus wildlife and grounds pages | general text, no places or times |
 | r/UCalgary, The Gauntlet, CJSW, SU used books | the feeds tried gave an error or no answer |
 
 ## Not checked
 
 - No search can prove it found every public source. This one stopped when every group in "Method" had been
-  gone through once. A page with a dull address can still have been missed: the second pass found the
-  performing arts season only after its link lists were read in full.
-- Nursing, Medicine, Veterinary Medicine, Social Work and the institutes: home page links only. The careers
-  site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`, `urphotos` and `galaxy` under
-  `ucalgary.ca` exist but never answered.
-- Whether the formats stay the same next term. Each was read on one day only.
+  gone through once, and the third pass, the largest, found two small sets of rooms and desks and no new live
+  data. Pages were picked by their address, so one with a dull address can still have been missed.
+- Closed to us: the careers site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`,
+  `urphotos` and `galaxy` under `ucalgary.ca` exist but never answered. The parking site has no sitemap; only
+  its home page links were read.
+- Whether the formats stay the same next term. Each was read on one or two days only.
