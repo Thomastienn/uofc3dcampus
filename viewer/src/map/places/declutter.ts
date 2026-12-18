@@ -13,6 +13,13 @@ export function apart(rects: Rect[], gap = 2): boolean[] {
   });
 }
 
+/** Tags that give way to any other place: a café is not hidden behind the door next to it. */
+const MINOR = ["door", "bench", "bike", "outdoor"];
+
+/** A tag's turn for screen space, the highest first. */
+export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") ? 3 :
+  e.dataset.id ? 2 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
+
 const ZERO: Rect = { left: 0, top: 0, right: 0, bottom: 0 };
 /** The px the labels renderer moved a tag by: the last translate() of its inline transform. */
 const MOVED = /translate\((-?[\d.e+-]+)px, ?(-?[\d.e+-]+)px\)/;
@@ -49,13 +56,11 @@ function tagRects(changed: () => void) {
   };
 }
 
-/** Codes and places compete for screen space too. Prioritize the pin, then building codes, places, then rooms,
+/** Codes and places compete for screen space too. Prioritize the pin, then building codes, places, doors and the like, then rooms,
  *  nearer before farther (the labels renderer gives nearer tags a higher z-index). Places stay placeGap
  *  px farther apart (phones). Returns the pass to run after each labels render; `changed` asks for another frame. */
 export function tagDeclutter(layer: HTMLElement, placeGap: number, changed: () => void) {
   const rect = tagRects(changed);
-  const rank = (e: HTMLElement) => e.classList.contains("picked") || e.classList.contains("pin") ? 3 :
-    e.dataset.id ? 2 : e.classList.contains("room") ? 0 : 1;
   return () => {
     // rank and depth read once per tag, not on every compare of the sort
     const els = [...layer.querySelectorAll<HTMLElement>(".tag[data-id], .tag.poi, .tag.room, .tag.pin")].filter((e) => e.style.display !== "none")

@@ -1,0 +1,87 @@
+{
+ "last_updated": 1797319253,
+ "ttl": 60,
+ "version": "2.2",
+ "data": {
+  "bikes": [
+   {
+    "bike_id": "b1c4c321-f17c-4886-8311-bbf4871e9250",
+    "lat": 51.074465,
+    "lon": -114.137698,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 2414,
+    "vehicle_type_id": "2",
+    "last_reported": 1797319201,
+    "station_id": "6df913f1-b6e7-4a98-b6c8-d7b724a30dd9",
+    "vehicle_type": "scooter"
+   },
+   {
+    "bike_id": "05995a34-bda2-4599-94d8-adbc287dcb1f",
+    "lat": 51.085142,
+    "lon": -114.125695,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 5102,
+    "vehicle_type_id": "2",
+    "last_reported": 1797319201,
+    "vehicle_type": "scooter"
+   },
+   {
+    "bike_id": "c6c6b50f-95b1-496d-98dd-771ca5240708",
+    "lat": 51.081097,
+    "lon": -114.134369,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 56729,
+    "vehicle_type_id": "3",
+    "last_reported": 1797319201,
+    "vehicle_type": "e-bike"
+   },
+   {
+    "bike_id": "df5705ad-8582-47d7-b225-56b12774b159",
+    "lat": 51.078764,
+    "lon": -114.137493,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 33909,
+    "vehicle_type_id": "3",
+    "last_reported": 1797319201,
+    "vehicle_type": "e-bike"
+   },
+   {
+    "bike_id": "75a2f1bf-f915-4c89-8463-f5349ff9f7cd",
+    "lat": 51.066579,
+    "lon": -114.131927,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 24301,
+    "vehicle_type_id": "2",
+    "last_reported": 1797319201,
+    "vehicle_type": "scooter"
+   },
+   {
+    "bike_id": "9cfae390-4446-4e63-a109-5cbd73ab0aba",
+    "lat": 51.132383,
+    "lon": -113.940737,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 36564,
+    "vehicle_type_id": "3",
+    "last_reported": 1797319201,
+    "vehicle_type": "e-bike"
+   },
+   {
+    "bike_id": "a3a69338-0700-409e-921b-fda9955b3df3",
+    "lat": 51.138112,
+    "lon": -113.937081,
+    "is_reserved": false,
+    "is_disabled": false,
+    "current_range_meters": 35663,
+    "vehicle_type_id": "3",
+    "last_reported": 1797319201,
+    "vehicle_type": "e-bike"
+   }
+  ]
+ }
+}

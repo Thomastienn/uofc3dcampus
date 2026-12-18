@@ -63,7 +63,7 @@ export function trackBuilding(id: string, ring: Pt[], floors: TrackFloor[], g?: 
   const at = (n: (typeof nodes)[number]) => ({ floorId: n.floorId, x: n.point[0], z: n.point[1] });
   return {
     id, ring, floors,
-    exits: nodes.filter((n) => n.kind === "exit").map((n) => ({ id: n.id, ...at(n) })),
+    exits: nodes.filter((n) => n.kind === "exit" && !n.out).map((n) => ({ id: n.id, ...at(n) })),
     lifts: nodes.filter((n) => shafts.has(n.id)).map((n) => ({ id: n.id, ...at(n) })),
     shafts,
   };

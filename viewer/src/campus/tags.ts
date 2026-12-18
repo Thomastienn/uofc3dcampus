@@ -16,6 +16,10 @@ const NAME_NEAR = 400;
 const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
 /** Campus places show from a little farther than rooms; residences, being whole buildings, from farther still. */
 const PLACE_NEAR = 250, RESIDENCE_NEAR = 700;
+/** Small things many of which are alike (picnic tables, pay stations only OpenStreetMap has): as rooms. */
+const SMALL: PoiRef["kind"][] = ["emergency", "outdoor"];
+/** Tag height (m) over the ground where a model would cover it. */
+const HIGH: Partial<Record<PoiRef["kind"], number>> = { residence: 12, art: 9, sport: 9 };
 /** Benches are many (352): only close up. Search's Show all on map pins them from any distance. */
 const BENCH_NEAR = 36;
 
@@ -49,10 +53,12 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   let zoomDirty = false;
   const zoom = () => {
     zoomDirty = false;
+    const open = campus.current?.floors.some((f) => f.tags?.visible) ? campus.current.id : null;
     for (const o of pois.children) {
-      const el = (o as CSS2DObject).element;
+      const el = (o as CSS2DObject).element, { floorId } = o.userData, f = floorId && campus.floor(floorId);
+      if (f) o.position.y = campus.y(f) + 0.6;
       const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      o.visible = el === picked || (nearby && !(campus.current && el.classList.contains("bench")));
+      o.visible = el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open));
     }
     for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
@@ -63,14 +69,14 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   st.controls.addEventListener("change", () => void (zoomDirty = true));
 
   /** A place's tag, registered for clicks and for the pick mark. */
-  function make(p: PoiRef, cls: string, text: string, routes?: string | null) {
+  function make(p: PoiRef, cls: string, text: string, routes?: string | null, own = true) {
     const el = document.createElement("div");
     el.className = `tag poi ${cls}`;
     el.title = routes ? `Routes ${routes}` : text; // long names are cut off in the tag
     el.append(Object.assign(document.createElement("span"), { textContent: text }));
     if (routes) el.append(Object.assign(document.createElement("small"), { textContent: routes }));
     poiOf.set(el, p);
-    placeTag.set(placeKey(p), el);
+    if (own) placeTag.set(placeKey(p), el);
     return new CSS2DObject(el);
   }
 
@@ -79,6 +85,15 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
     const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
     o.userData.near = near;
+    pois.add(o);
+  }
+
+  /** An indoor place's tag while its floor is not the open one, so a closed building still says what is in it. Not in
+   *  placeTag: a pick opens the floor and marks floorTag's. */
+  function closedTag(p: PoiRef, cls: string, near: number) {
+    const o = make(p, cls, p.name, null, false);
+    o.position.set(p.x, st.y(p.x, p.z), p.z); // zoom() lifts it to its floor once the building is loaded
+    Object.assign(o.userData, { near, floorId: p.floorId });
     pois.add(o);
   }
 
@@ -130,11 +145,14 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
       for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();
     },
-    /** Campus place and residence tags: on their floor when it is known, else over the ground at their spot. */
+    /** Campus place, residence, art and sports tags: on their floor when it is known, else over the ground at their spot. */
     places(places: PoiRef[]) {
       for (const p of places) {
-        if (p.floorId) addIndoor({ p, cls: `place indoor ${p.kind}`, near: PLACE_NEAR });
-        else poi(p, `place ${p.kind}`, p.name, p.x, p.kind === "residence" ? 12 : 3, p.z, p.kind === "residence" ? RESIDENCE_NEAR : PLACE_NEAR);
+        const near = p.kind === "residence" ? RESIDENCE_NEAR : SMALL.includes(p.kind) ? ROOM_NEAR : PLACE_NEAR;
+        if (p.floorId) {
+          addIndoor({ p, cls: `place indoor ${p.kind}`, near });
+          if (p.kind !== "study") closedTag(p, `place indoor ${p.kind}`, near); // seating is for someone already inside
+        } else poi(p, `place ${p.kind}`, p.name, p.x, HIGH[p.kind] ?? 3, p.z, near);
       }
       zoom();
       st.redraw();

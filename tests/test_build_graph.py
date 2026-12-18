@@ -10,7 +10,7 @@ import nav_campus  # noqa: E402
 import nav_geometry  # noqa: E402
 import shapely  # noqa: E402
 import terrain  # noqa: E402
-from shapely.geometry import LineString  # noqa: E402
+from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 
 
 def box(x0, y0, x1, y1):
@@ -166,6 +166,25 @@ def test_exits_on_the_floor_at_ground_height():
                     "B/F01": {"mpp": 1.0, "origin": [0.0, 0.0], "y": 4.0}}}
     g, _ = bg.build("B", d, e)
     assert {n["floorId"] for n in g["nodes"] if n["kind"] == "exit"} == {"B/FG1"}
+
+
+def test_a_door_that_only_lets_people_out_leads_from_its_own_space_and_is_no_way_in():
+    """A way out on the gym's far wall leads from the gym, one at the corridor's end from the corridor, and one nowhere near is
+    left out. They replace no way in: the guessed exits stay, but for one at a way out."""
+    d = {"floors": [floor("B/F01", 1, [space("B/F01/gym", "room", box(-20, 0, 0, 10))])]}
+    g, _ = bg.build("B", d, entry(d), outs=[(-20.0, 5.0, "emergency"), (29.0, 20.0, "exit"), (7.0, -20.0, "exit")])
+    at = {n["id"]: n for n in g["nodes"]}
+    way = {at[e[a]]["out"]: at[e[b]] for e in g["edges"] for a, b in (("from", "to"), ("to", "from")) if "out" in at[e[a]]}
+    assert way["emergency"].get("spaceId") == "B/F01/gym" and way["exit"]["kind"] == "corridor" and len(way) == 2
+    ins = [n["point"] for n in g["nodes"] if n["kind"] == "exit" and "out" not in n]
+    assert ins and all(math.dist(p, (29, 20)) > nav_building.SAME_DOOR for p in ins)
+
+
+def test_an_entrance_off_the_footprint_belongs_to_the_building_whose_corridor_reaches_it():
+    rims = {"A": Polygon(box(0, 0, 10, 10)).exterior, "B": Polygon(box(22, 0, 32, 10)).exterior}
+    points = [Point(11, 5), Point(16, 5), Point(16, 9), Point(19.5, 5)]  # at A; off A on its corridor; off A, no corridor; on A's corridor but at B
+    assert bg.doors_of("A", points, rims, Polygon(box(8, 4, 20, 6))) == [0, 1]
+    assert bg.doors_of("C", points, rims, Polygon()) == []
 
 
 def test_measured_building_doors_open_on_the_floor_nearest_the_ground():

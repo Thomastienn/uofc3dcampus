@@ -3,6 +3,8 @@
 Usage: python3 scripts/fetch_places.py
 
 The places are curated in places_list.py; positions come from the UCalgary interactive map (ArcGIS) and OSM.
+After them comes every other campus feature OSM has that people look for (osm_places.py, from data/osm_pois.json: refresh
+that first), with "type" (what it is, when the kind is too broad), "osm" (its id) and all its tags in "attrs".
 Study spots (kind "study") are every row of the map's Study Spaces layer open to all students; such a place keeps the
 whole row in "attrs" (CAPACITY: seats, NOTES: type).
 x, z are world metres in the viewer's frame. precision, best first:
@@ -29,6 +31,7 @@ from nav_geometry import to_world as page_to_world  # noqa: E402  page points ->
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
+from osm_places import osm_entries  # noqa: E402
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,6 +147,17 @@ def locate(entry, campus, latlons, on_campus):
     return []
 
 
+def osm_place(name, kind, what, poi, campus):
+    """An osm_places.py entry -> a place: in the building whose footprint it is in, its floor only from level:ref (the
+    floor's own name; OSM's level counts from 0)."""
+    (x, z), = to_world([poi["at"]])
+    level = poi["tags"].get("level:ref")
+    b = building_of(x, z, None, level, campus.shapes, campus.plan_has)
+    return {"name": name, "kind": kind, "b": b, "floorId": campus.floor(b, level), "room": None, "x": round(float(x), 1),
+            "z": round(float(z), 1), "precision": "point", "source": SOURCES["osm"][0], **({"type": what} if what else {}),
+            "osm": poi["osm"], "attrs": poi["tags"]}
+
+
 def on_campus(lat, lon, grounds, shapes):
     """Inside the main campus grounds (lon/lat), or, on the other campuses, inside one of our building footprints."""
     (x, z), = to_world([[lat, lon]])
@@ -196,11 +210,16 @@ def main():
             notes.append(f"dropped, nowhere to put it: {name}")
         # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
         places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else got
+    used = {p[5][1] for p in PLACES if p[5] and p[5][0] == "osm"}
+    pois = json.loads((DATA / "osm_pois.json").read_text())["pois"]
+    found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)
+    places += [osm_place(*e, campus) for e in found]  # last, so the ids of the others stay (data/interiors names them)
+    notes += skipped
     today = date.today().isoformat()
     credits = [{"what": w, "source": s, "url": u, "read": today if k in LIVE else READ_LATER.get(k, PAGES_READ)}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "picked", "attrs") if k in p} for p in unique_ids(places)]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "osm", "picked", "attrs") if k in p} for p in unique_ids(places)]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

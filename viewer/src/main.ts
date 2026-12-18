@@ -21,7 +21,7 @@ import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { shownPins } from "./map/places/shown.ts";
-import { occupancyLabels } from "./occupancy/labels.ts";
+import { liveTags } from "./map/places/liveTags.ts";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -113,7 +113,7 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
-occupancyLabels(st, campus);
+const live = liveTags(st, campus, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -308,7 +308,7 @@ function goToPoi(p: PoiRef) {
   ui.set({ place: p });
   const y = f ? campus.y(f) : st.y(p.x, p.z);
   if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
-  else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // places with no tag (art, sport): high, clear of the models
+  else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
   look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
 }
 
@@ -361,7 +361,7 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  if (shown.click(e)) return; // a Show all pin: like picking it in search
+  if (live.click(e) || shown.click(e)) return; // a live tag: its card; a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
