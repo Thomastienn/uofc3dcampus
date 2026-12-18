@@ -27,9 +27,12 @@ export function feedLine(f: FeedState, a: Answer, at = Date.now()): string {
   }
 }
 
+/** Whether the layer is drawn: its switch on, and not over floor plans, which a marker out in the street would cover. */
+export const showing = (s: { labels: { scooter: boolean }; floor: unknown; explore: unknown }) => s.labels.scooter && !s.floor && !s.explore;
+
 /** The note over the map: only when no vehicle shows, or a feed's are left out, so a quiet map is never read as an empty street. */
 export function note(a: Answer | null, tried: boolean, at = Date.now()): string | null {
-  if (!a) return tried ? "Shared scooters and e-bikes: the feeds did not answer." : null;
+  if (!a) return tried ? "The scooter feeds did not answer, so we do not know what is near campus." : "Reading the scooter feeds…";
   const line = (f: FeedState) => `${f.name}: ${feedLine(f, a, at)}.`, left = a.feeds.filter((f) => stateOf(f, a, at) !== "ok");
   if (usable(a, at).length) return left.length ? left.map(line).join(" ") : null;
   const head = left.length ? "No shared scooters or e-bikes shown near campus." : "No shared scooters or e-bikes listed near campus right now.";
@@ -44,3 +47,10 @@ export const kindName = (k: Kind) => (k === "e-bike" ? "e-bike" : "scooter");
 
 /** Vehicles that stand within a few metres of each other, as one spot of the map: stacked at a rack, they would hide each other. */
 export const spots = (vs: Vehicle[], within = 3): Vehicle[][] => stacks(vs.map((v) => { const [x, z] = latLonToWorld(v.lat, v.lon); return { x, z }; }), within).map((g) => g.map((i) => vs[i]));
+
+/** What the latest answer lists at the spot tapped earlier; gone: its feeds are fresh and list none of it there; unknown: a feed is down or too old to say. */
+export function spotNow(picked: Vehicle[], a: Answer | null, at = Date.now()): Vehicle[] | "gone" | "unknown" {
+  if (!a) return "unknown";
+  const spot = spots(usable(a, at)).find((vs) => vs.some((v) => picked.some((p) => same(p, v))));
+  return spot ?? (picked.every((p) => a.feeds.some((f) => f.op === p.op && stateOf(f, a, at) === "ok")) ? "gone" : "unknown");
+}

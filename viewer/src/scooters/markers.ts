@@ -8,7 +8,7 @@ import { ui } from "../ui/store.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { FEEDS } from "./feeds.ts";
 import { scooters } from "./live.ts";
-import { kindName, same, spots, usable } from "./view.ts";
+import { kindName, same, showing, spots, usable } from "./view.ts";
 import type { Vehicle } from "./read.ts";
 import "./scooters.css";
 
@@ -25,7 +25,7 @@ export function scooterMarkers(st: Stage) {
   let drawn = "";
 
   function show() {
-    const s = ui.get(), { data, picked } = scooters.get(), on = s.labels.scooter && !s.floor && !s.explore;
+    const s = ui.get(), { data, picked } = scooters.get(), on = showing(s);
     scooters.watch(on);
     if (!on && picked) return scooters.pick(null); // emits: show() runs again
     const list = on && data ? usable(data) : [], key = `${on && data?.got} ${list.length}`;
@@ -36,8 +36,10 @@ export function scooterMarkers(st: Stage) {
       group.clear(); // takes each marker's element out of the page too
       for (const vs of spots(list)) {
         const [{ op, kind, lat, lon }] = vs, el = document.createElement("div");
-        el.className = `scooter ${op} ${kind === "e-bike" ? "ebike" : "kick"}`;
-        el.title = vs.length > 1 ? `${vs.length} shared scooters and e-bikes` : `${FEEDS.find((f) => f.op === op)!.name} ${kindName(kind)}`;
+        const feed = FEEDS.find((f) => f.op === op)!;
+        el.className = `scooter ${kind === "e-bike" ? "ebike" : "kick"}`;
+        el.style.setProperty("--poi", feed.color);
+        el.title = vs.length > 1 ? `${vs.length} shared scooters and e-bikes` : `${feed.name} ${kindName(kind)}`;
         if (vs.length > 1) el.dataset.n = String(vs.length);
         at.set(el, vs);
         const o = new CSS2DObject(el), [x, z] = latLonToWorld(lat, lon);
@@ -49,7 +51,7 @@ export function scooterMarkers(st: Stage) {
       const el = (o as CSS2DObject).element, y = st.y(o.position.x, o.position.z) + LIFT; // the ground may load after the first answer
       changed ||= y !== o.position.y;
       o.position.y = y;
-      const mine = !!picked && same(at.get(el)![0], picked[0]);
+      const mine = !!picked && at.get(el)!.some((v) => picked.some((p) => same(p, v)));
       changed ||= el.classList.contains("picked") !== mine;
       el.classList.toggle("picked", mine);
     }
@@ -60,10 +62,10 @@ export function scooterMarkers(st: Stage) {
   show();
 
   return {
-    /** A click on a marker picks the vehicles at its spot. Whether it was on one. */
+    /** A click on a marker picks the vehicles at its spot, one elsewhere on the map drops them. Whether it was on a marker. */
     click(e: MouseEvent): boolean {
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".scooter"), vs = el && at.get(el);
-      if (vs) scooters.pick(vs);
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".scooter"), vs = (el && at.get(el)) || null;
+      scooters.pick(vs);
       return !!vs;
     },
   };

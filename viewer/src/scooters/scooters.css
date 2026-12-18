@@ -1,7 +1,6 @@
 /* Shared scooters and e-bikes (markers.ts): a disc per spot, coloured by operator, with the kind's icon (lucide scooter and bike).
    The element is the tap target: bigger on touch screens than the disc drawn in it. A number on the corner counts vehicles stacked at one spot. */
 .scooter {
-  --poi: var(--color-icon-green);
   position: relative;
   display: grid;
   place-items: center;
@@ -15,8 +14,9 @@
     height: 2.75rem;
   }
 }
-.scooter.bird {
-  --poi: var(--color-icon-blue);
+/* walk view: not depth-tested, so they would show through every wall (as .tag in style.css) */
+.labels.looking .scooter {
+  display: none;
 }
 .scooter.kick {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-3.5l2 11.05'/%3E%3Cpath d='M6.95 17h5.142c.523 0 .95-.406 1.063-.916a6.5 6.5 0 0 1 5.345-5.009'/%3E%3Ccircle cx='19.5' cy='17.5' r='2.5'/%3E%3Ccircle cx='4.5' cy='17.5' r='2.5'/%3E%3C/svg%3E");

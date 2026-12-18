@@ -1,5 +1,6 @@
 // The scooters near campus as the app holds them: read from /api/scooters each minute while the layer shows and the tab is
 // in view. Only the latest answer is kept, in memory: no ids, no earlier positions, nothing stored on this device.
+import { STALE_S } from "./feeds.ts";
 import type { Vehicle } from "./read.ts";
 import type { Answer } from "./view.ts";
 
@@ -29,6 +30,7 @@ export const scooters = {
     if (show === on) return;
     on = show;
     if (show) {
+      if (Date.now() - readAt > STALE_S * 1e3) state = { ...state, data: null, tried: false }; // turned on again later: reading, not "out of date"
       timer = window.setInterval(due, REFRESH);
       document.addEventListener("visibilitychange", due);
       due();
@@ -38,6 +40,7 @@ export const scooters = {
     }
   },
   pick(picked: Vehicle[] | null) {
+    if (picked === state.picked) return;
     state = { ...state, picked };
     emit();
   },

@@ -11,6 +11,8 @@ export interface Feed {
   types: string;
   /** The operator's site, where the card sends the visitor to unlock. */
   site: string;
+  /** Its markers' colour, also in the Map key. */
+  color: string;
   credit: Credit;
 }
 
@@ -20,6 +22,7 @@ export const FEEDS: Feed[] = [
     bikes: "https://data.lime.bike/api/partners/v2/gbfs/calgary/free_bike_status",
     types: "https://data.lime.bike/api/partners/v2/gbfs/calgary/vehicle_types",
     site: "https://www.li.me/",
+    color: "var(--color-icon-green)",
     credit: { what: "Shared scooters and e-bikes: Lime", source: "Lime Calgary GBFS feed (Lime public GBFS terms)", url: "https://li.me/legal/public-gbfs-terms" },
   },
   {
@@ -27,6 +30,7 @@ export const FEEDS: Feed[] = [
     bikes: "https://mds.bird.co/gbfs/v2/public/calgary/free_bike_status.json",
     types: "https://mds.bird.co/gbfs/v2/public/calgary/vehicle_types.json",
     site: "https://www.bird.co/",
+    color: "var(--color-icon-blue)",
     credit: { what: "Shared scooters and e-bikes: Bird", source: "Bird Calgary GBFS feed (Bird GBFS data licence agreement)", url: "https://web.archive.org/web/20260516143232/https://www.bird.co/gbfs-data-license-agreement/" },
   },
 ];
