@@ -23,6 +23,13 @@ def test_runs_split_where_a_line_leaves_the_circle():
     assert ft.length([(0, 0), (3, 4), (3, 10)]) == 11
 
 
+def test_arc_is_metres_along_the_run():
+    run = [(0, 0, 1.0), (30, 40, 1.05), (30, 140, 1.15)]
+    assert round(ft.arc(run, 1.10), 6) == 100
+    assert ft.arc(run, 0.9) == 0
+    assert ft.arc(run, 2) == 150
+
+
 def test_at_dist_interpolates_between_departure_and_next_arrival():
     stops = [(0.0, 100, 160), (1.0, 260, 260), (2.0, 400, 420)]
     assert ft.at_dist(stops, 0.5) == 210  # halfway from leaving stop 1 (160) to reaching stop 2 (260)

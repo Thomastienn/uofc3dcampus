@@ -1,5 +1,5 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts), /api/transit
-// (transit/live.ts) and /api/events with its timer
+// (transit/read.ts) and /api/events with its timer
 // (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
@@ -7,7 +7,7 @@ import library from "../../../data/bookable.json" with { type: "json" };
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
-import { readTransit } from "../transit/live.ts";
+import { readTransit } from "../transit/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 

@@ -8,12 +8,14 @@ Source: City of Calgary open data "Calgary Transit Scheduling Data file" (npk7-z
 Calgary (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa). The whole zip is kept in local/transit/ (gitignored), every
 file and field; the two files written here are a subset:
 - campus.json (the viewer reads it): routes, the stops on the map, each shape's run across the map as flat x, z (m, the
-  world frame of build_layout.py), and its GTFS distance (km) where the run starts and ends.
-- trips.json (the Worker reads it, viewer/src/transit/live.ts): each trip on those shapes as [route_id, headsign,
+  world frame of build_layout.py), its GTFS distance (km) where the run starts and ends (d0 0: the line starts on the
+  map) and its stops as stop_id: [m along the run, twice where it comes by twice]; signs: each [route number, headsign] its trips show.
+- trips.json (the Worker reads it, viewer/src/transit/read.ts): each trip on those shapes as [route_id, headsign,
   direction_id, shape_id, service_id, block_id, pattern, t_in, t_out - t_in, then per stop arrival - t_in, departure -
   arrival]: t_in, t_out when it comes onto the map and leaves it (s after the service day's noon less 12 h, as GTFS
   counts; interpolated between stops by shape_dist_traveled); pattern indexes patterns, the stops it makes on the map as
-  flat [stop_sequence, stop_id, ...]. Also the calendar and calendar_dates of those trips' services.
+  flat [stop_sequence, stop_id, ...], and ends, 1 where the last of them is the trip's last stop of all. Also the
+  calendar and calendar_dates of those trips' services.
 Realtime positions and predictions come from the Worker (/api/transit), not from here.
 """
 
@@ -89,6 +91,17 @@ def at_dist(st, d):
     return st[0][1] if d < st[0][0] else st[-1][2]
 
 
+def arc(run, d):
+    """Metres along a run of (x, z, dist) points at GTFS distance d."""
+    s = 0
+    for a, b in zip(run, run[1:]):
+        step = math.hypot(b[0] - a[0], b[1] - a[1])
+        if d <= b[2]:
+            return s + step * (max(0, d - a[2]) / (b[2] - a[2]) if b[2] > a[2] else 0)
+        s += step
+    return s
+
+
 def main():
     zp = download()
     z = zipfile.ZipFile(zp)
@@ -100,13 +113,14 @@ def main():
     for p in table(z, "shapes.txt"):
         x, y = project(float(p["shape_pt_lat"]), float(p["shape_pt_lon"]))
         pts.setdefault(p["shape_id"], []).append((int(p["shape_pt_sequence"]), x, y, float(p["shape_dist_traveled"] or 0)))
-    shapes = {}
+    shapes, kept, ends_at = {}, {}, {}
     for sid, ps in pts.items():
         ps.sort()
         # shortcut: a shape that crosses the map more than once keeps its longest run only
         best = max(runs([p[1:] for p in ps], RAIL_R if sid in shape_rail else BUS_R), key=length, default=None)
         if best and length(best) >= MIN_RUN:
-            shapes[sid] = {"pts": [round(v, 1) for p in best for v in p[:2]], "d0": best[0][2], "d1": best[-1][2]}
+            shapes[sid] = {"pts": [round(v, 1) for p in best for v in p[:2]], "d0": best[0][2], "d1": best[-1][2], "stops": {}}
+            kept[sid], ends_at[sid] = best, ps[-1][3]
     on = {tid: t for tid, t in trips.items() if t["shape_id"] in shapes}
     stops = {s["stop_id"]: s for s in table(z, "stops.txt")}
     times = {}
@@ -119,11 +133,17 @@ def main():
         if len(sts) < 2:
             continue
         sh = shapes[t["shape_id"]]
-        dist = [(float(s["shape_dist_traveled"] or 0), secs(s["arrival_time"]), secs(s["departure_time"])) for s in sts]
+        # a last stop's distance rounds to a few metres past the shape's end
+        dist = [(min(float(s["shape_dist_traveled"] or 0), ends_at[t["shape_id"]]), secs(s["arrival_time"]), secs(s["departure_time"])) for s in sts]
         here = [s for s, d in zip(sts, dist) if sh["d0"] <= d[0] <= sh["d1"]]
         used.update(s["stop_id"] for s in here)
+        for s, d in zip(sts, dist):
+            at = round(arc(kept[t["shape_id"]], d[0]), 1)
+            if s in here and at not in sh["stops"].setdefault(s["stop_id"], []):
+                sh["stops"][s["stop_id"]] = sorted([*sh["stops"][s["stop_id"]], at])
         # trips share their stop patterns; times count from when the trip comes onto the map
-        pat = patterns.setdefault(tuple((int(s["stop_sequence"]), s["stop_id"]) for s in here), len(patterns))
+        ends = int(bool(here) and here[-1] is sts[-1])
+        pat = patterns.setdefault((ends, tuple((int(s["stop_sequence"]), s["stop_id"]) for s in here)), len(patterns))
         t_in, t_out = at_dist(dist, sh["d0"]), at_dist(dist, sh["d1"])
         rel = [v for s in here for v in (secs(s["arrival_time"]) - t_in, secs(s["departure_time"]) - secs(s["arrival_time"]))]
         out[tid] = [t["route_id"], t["trip_headsign"], int(t["direction_id"] or 0), t["shape_id"], t["service_id"], t["block_id"],
@@ -135,7 +155,7 @@ def main():
     dates = [c for c in table(z, "calendar_dates.txt") if c["service_id"] in services]
     source = {"name": "Calgary Transit Scheduling Data file (GTFS), City of Calgary open data", "id": "npk7-z3bj",
               "url": "https://data.calgary.ca/d/npk7-z3bj", "licence": "https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa",
-              "fetched": date.today().isoformat(), "zip_modified": time.strftime("%Y-%m-%d", time.localtime(zp.stat().st_mtime))}
+              "fetched": date.fromtimestamp(zp.stat().st_mtime).isoformat()}
     OUT.mkdir(parents=True, exist_ok=True)
     campus = {
         "source": source,
@@ -144,11 +164,12 @@ def main():
                         *(round(v, 1) for v in project(float(stops[sid]["stop_lat"]), float(stops[sid]["stop_lon"])))]
                   for sid in sorted(used)},
         "shapes": {sid: shapes[sid] for sid in sorted(used_shapes)},
+        "signs": sorted({(t[0].split("-")[0], t[1]) for t in out.values()}),
     }
     (OUT / "campus.json").write_text(json.dumps(campus, separators=(",", ":")))
     worker = {"source": source, "calendar": calendar, "calendar_dates": dates,
               "routes": {rid: routes[rid]["route_short_name"] for rid in sorted(used_routes)},
-              "patterns": [[v for st in p for v in st] for p in patterns], "trips": out}
+              "patterns": [[v for st in p for v in st] for _, p in patterns], "ends": [e for e, _ in patterns], "trips": out}
     (OUT / "trips.json").write_text(json.dumps(worker, separators=(",", ":")))
     print(f"{len(out)} trips, {len(used_shapes)} shapes, {len(used)} stops, {len(used_routes)} routes")
 

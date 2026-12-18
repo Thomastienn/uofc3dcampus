@@ -1,5 +1,5 @@
 // GTFS-Realtime FeedMessage decoding (gtfs-realtime.proto, version 2.0) on pb.ts: vehicle positions, trip updates and service
-// alerts, every field the spec has. Pure; the Worker (live.ts) reads Calgary Transit's three feeds with it.
+// alerts, every field the spec has. Pure; the Worker (read.ts) reads Calgary Transit's three feeds with it.
 import { f32, f64, fields, int, str, type Field } from "./pb.ts";
 
 export interface TripDescriptor { trip_id?: string; route_id?: string; direction_id?: number; start_time?: string; start_date?: string; schedule_relationship?: number }
@@ -20,9 +20,10 @@ export interface FeedMessage { header: { gtfs_realtime_version?: string; increme
 type Read<T> = (b: Uint8Array) => T;
 /** A message reader from a table of field number -> [name, how to read it, repeated?]; unknown fields are skipped. */
 function message<T>(spec: Record<number, [string, (f: Field) => unknown, boolean?]>): Read<T> {
+  const lists = Object.values(spec).filter(([, , many]) => many).map(([k]) => k);
   return (b) => {
     const o: Record<string, unknown> = {};
-    for (const [, [k, , many]] of Object.entries(spec)) if (many) o[k] = [];
+    for (const k of lists) o[k] = [];
     for (const f of fields(b)) {
       const s = spec[f.n];
       if (!s) continue;
@@ -54,5 +55,20 @@ const alert = message<Alert>({ 1: ["active_period", sub(range), true], 5: ["info
 const entity = message<FeedEntity>({ 1: ["id", s], 2: ["is_deleted", bool], 3: ["trip_update", sub(tripUpdate)], 4: ["vehicle", sub(vehicle)], 5: ["alert", sub(alert)] });
 const header = message<FeedMessage["header"]>({ 1: ["gtfs_realtime_version", s], 2: ["incrementality", num], 3: ["timestamp", num] });
 
-/** A GTFS-Realtime feed's bytes as plain objects. Throws on bytes that are not protobuf. */
-export const feed: Read<FeedMessage> = message<FeedMessage>({ 1: ["header", sub(header)], 2: ["entity", sub(entity), true] });
+/** The trip an entity's bytes are about (its trip_update or vehicle), read without decoding the rest. */
+function tripOf(b: Uint8Array) {
+  const first = (b?: Uint8Array) => b && fields(b, 1).find((f) => f.n === 1);
+  const about = fields(b).find((f) => f.n === 3 || f.n === 4), id = first(first(about?.bytes)?.bytes);
+  return id && str(id);
+}
+
+/** A GTFS-Realtime feed's bytes as plain objects. Throws on bytes that are not protobuf. want: entities about other trips are
+ *  left out, undecoded (most of the city's are not on the map, and the Worker pays for each ms). */
+export function feed(b: Uint8Array, want?: (trip: string) => boolean): FeedMessage {
+  const keep = (f: Field) => {
+    const id = want && f.n === 2 ? tripOf(f.bytes!) : undefined;
+    return id === undefined || want!(id);
+  };
+  const all = fields(b).filter(keep);
+  return { header: header(all.find((f) => f.n === 1)?.bytes ?? new Uint8Array()), entity: all.filter((f) => f.n === 2).map((f) => entity(f.bytes!)) };
+}

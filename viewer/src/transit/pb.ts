@@ -5,8 +5,8 @@
  *  GTFS-RT time and id fits); fixed32 and fixed64 keep their raw bytes' views (read with f32 / f64), length-delimited the bytes. */
 export interface Field { n: number; wire: number; v: number; lo?: number; bytes?: Uint8Array; at: number }
 
-/** The fields of one message, in wire order. Throws on a truncated or malformed buffer. */
-export function fields(buf: Uint8Array): Field[] {
+/** The fields of one message, in wire order, up to the first numbered `last` when given. Throws on a truncated or malformed buffer. */
+export function fields(buf: Uint8Array, last?: number): Field[] {
   const out: Field[] = [];
   let i = 0;
   let lo = 0;
@@ -38,6 +38,7 @@ export function fields(buf: Uint8Array): Field[] {
       out.push({ n, wire, v: len, bytes: buf.subarray(i, i + len), at });
       i += len;
     } else throw new Error(`protobuf: wire type ${wire}`);
+    if (n === last) break;
   }
   return out;
 }
