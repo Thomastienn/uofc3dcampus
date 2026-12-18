@@ -17,7 +17,8 @@ import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
 import { ui } from "../ui/store";
-import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { guessOf, loadWhere, named, whereSource, why, type Where } from "./where";
@@ -26,11 +27,15 @@ import { guessOf, loadWhere, named, whereSource, why, type Where } from "./where
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
 const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 
-/** The calendar, the class search for the term shown, and the past lists behind a guessed building. */
-function sourcesOf(ix: CourseIndex, term: Term | undefined, where: Where | null, sections: Section[]): FactSource[] {
+/** The calendar, the class search for the term shown, and the past lists behind a guessed building.
+ *  leads: the card lists courses that name this one. */
+function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, where: Where | null, sections: Section[]): FactSource[] {
   const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
+  const past = ix.credits.find((c) => c.what.startsWith("Which courses past terms had"));
   return [
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
+    ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
+    ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${why(where!, k, g)}.`)),
   ];
@@ -57,6 +62,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
+  const leads = file?.leads[number], past = file?.past[number];
   const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
@@ -82,6 +88,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
             {reqs.map((r, i) => (
               <Requirement key={i} {...r} self={`${subject} ${number}`} ix={ix} onOpen={onOpen} />
             ))}
+            {leads && <LeadsTo key={`${subject} ${number}`} leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
             <Divider />
             <VStack gap={3}>
               <Heading level={3}>Schedule</Heading>
@@ -97,9 +104,10 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
                 </>
               )}
+              {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
-            {ix && <Sources list={sourcesOf(ix, term, where, (term && file!.sections[number]![term.id]) ?? [])} />}
+            {ix && <Sources list={sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? [])} />}
           </>
         )}
     </VStack>

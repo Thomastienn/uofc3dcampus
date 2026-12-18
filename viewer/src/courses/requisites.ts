@@ -1,6 +1,6 @@
 // The calendar's requirement paragraphs (prerequisites, antirequisites, notes) read into rows of course mentions, so
 // the card shows "CPSC 319 or CPSC 331" as courses to open instead of "Computer Science 319 or 331".
-import type { CourseIndex } from "./courses.ts";
+import type { Course, CourseIndex, Lead } from "./courses.ts";
 
 /** The calendar's labelled paragraphs ("Prerequisite(s): ...") under one name each, in the order shown. */
 const REQS: [RegExp, string][] = [
@@ -49,6 +49,28 @@ export function mentions(text: string, ix: CourseIndex): Bit[] {
   if (at < text.length) bits.push(text.slice(at));
   return bits;
 }
+
+/** Per course ("CPSC 331"), the courses whose prerequisites or corequisites name it, in catalog order. Named is not needed:
+ *  it can be one of several options. co: named as a corequisite only. Courses named after "excluding" do not count. */
+export function namedBy(courses: Course[], ix: CourseIndex) {
+  const by: Record<string, Omit<Lead, "terms">[]> = {};
+  for (const { subject, number, title, description } of courses) {
+    const found = new Map<string, boolean>();
+    for (const { label, text } of splitDescription(description).reqs) {
+      if (!/^(Pre|Coreq)/.test(label)) continue;
+      for (const b of mentions(text.replace(/\bexcluding [^).;]*/gi, ""), ix)) {
+        if (typeof b === "string" || (b.subject === subject && b.number === number)) continue;
+        const code = `${b.subject} ${b.number}`;
+        found.set(code, label !== "Prerequisites" && found.get(code) !== false);
+      }
+    }
+    for (const [code, co] of found) (by[code] ??= []).push({ subject, number, title, ...(co && { co }) });
+  }
+  return by;
+}
+
+/** Whether a description names no prerequisite or corequisite, however the calendar spells or labels it. */
+export const listsNone = (d: string) => !/requis|rquis/i.test(d.replace(/anti-?requisite/gi, ""));
 
 /** A requirement's clauses, one row each: the text splits at ";", and a clause's leading "and" or "or" says how it joins.
  *  "Credit for X and Y will not be allowed." lists the other courses only. */

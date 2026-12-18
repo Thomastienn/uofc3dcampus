@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { CourseIndex } from "./courses.ts";
-import { clauses, mentions, need, splitDescription } from "./requisites.ts";
+import type { Course, CourseIndex } from "./courses.ts";
+import { clauses, listsNone, mentions, namedBy, need, splitDescription } from "./requisites.ts";
 
 test("a description splits into its text and its labelled requirements", () => {
   const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
@@ -36,6 +36,25 @@ test("a requirement splits into clauses, and an antirequisite lists only the oth
   assert.deepEqual(anti.map((r) => show(r.bits)), ["[CPSC 349]"]);
   const more = clauses("Credit for Computer Science 449 and 349 will not be allowed. Majors may not register.", "CPSC 449", ix);
   assert.deepEqual(more.map((r) => show(r.bits)), ["[CPSC 349]", "Majors may not register."]);
+});
+
+test("a course lists those whose prerequisites or corequisites name it", () => {
+  const c = (number: string, description: string) => ({ subject: "CPSC", number, title: `T${number}`, description }) as Course;
+  const by = namedBy([
+    c("331", "Prerequisite(s): Computer Science 319.\n\nAntirequisite(s): Credit for Computer Science 331 and 449 will not be allowed."),
+    c("449", "About Computer Science 319.\n\nPrerequisite(s): 3 units from Computer Science 319, 331 or 449.\n\nCorequisite(s): Computer Science 331 and Philosophy 279."),
+    c("501", "Prerequisite(s): 3 units in Art, excluding Art 332 and Art 333; and Philosophy 279."),
+  ], ix);
+  assert.deepEqual(by, {
+    "CPSC 319": [{ subject: "CPSC", number: "331", title: "T331" }, { subject: "CPSC", number: "449", title: "T449" }],
+    "CPSC 331": [{ subject: "CPSC", number: "449", title: "T449" }],
+    "PHIL 279": [{ subject: "CPSC", number: "449", title: "T449", co: true }, { subject: "CPSC", number: "501", title: "T501" }],
+  });
+});
+
+test("a description lists no prerequisites only when no spelling of one is in it", () => {
+  assert.equal(listsNone("Drawing.\n\nAntirequisite(s): Credit for Art 231 and 232 will not be allowed."), true);
+  for (const d of ["Prererquisite(s): X.", "Pre-requisite: X.", "Prérequis: French 369.", "Corequisite(s): X."]) assert.equal(listsNone(d), false, d);
 });
 
 test("clauses combine as all, one, or as written", () => {
