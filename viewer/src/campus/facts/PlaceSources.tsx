@@ -3,6 +3,8 @@ import { useBookable } from "../../booking/BookSection";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
 import { lotOf, lotSources } from "../../map/places/parking";
+import { useTransit } from "../../transit/StopSection";
+import { busStop } from "../../transit/stop";
 import { openAt, routeClock, ui, type Spot } from "../../ui/store";
 import { placeSources } from "./placeSources";
 import { useFacts } from "./RoomFacts";
@@ -12,5 +14,6 @@ export function PlaceSources({ place }: { place: Spot }) {
   const { credits, facts, dining, parking } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
   useLibraryHours("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })); // its live hours are a source once in
   const lot = "kind" in place && place.kind === "lot" && lotOf(parking, place);
-  return <Sources list={lot ? lotSources(lot, parking!) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) })} />;
+  const stop = "kind" in place && !!busStop(place), live = useTransit(stop), transit = stop ? live : null;
+  return <Sources list={lot ? lotSources(lot, parking!) : placeSources(place, { credits, facts, dining, bookable, room, transit, open: openAt(place, routeClock()) })} />;
 }

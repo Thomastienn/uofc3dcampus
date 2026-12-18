@@ -35,6 +35,8 @@ import { exactSpot } from "../map/places/poi";
 import { LotFacts, WhereToPark } from "../map/places/ParkingPanel";
 import { NearestPanel } from "../map/places/NearestPanel";
 import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
+import { StopSection } from "../transit/StopSection";
+import { busStop } from "../transit/stop";
 import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
@@ -298,6 +300,7 @@ function Status({ s }: { s: UIState }) {
 function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
   const { canExplore, campus, drone } = ui.get();
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
+  const stop = "kind" in place && busStop(place);
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
@@ -314,6 +317,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}
+      {stop && <StopSection stop={stop} />}
       <PlaceSources place={place} />
     </VStack>
   );

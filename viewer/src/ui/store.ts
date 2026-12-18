@@ -57,6 +57,8 @@ export interface PoiRef {
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
   credit?: string;
+  /** A bus stop's Calgary Transit stop ids and route numbers, for its departures (transit/stop.ts). */
+  stop?: { ids: string[]; routes: string[] };
 }
 
 /** What search finds and what the pin, Directions and routes take. */

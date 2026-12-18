@@ -47,7 +47,7 @@ export function liveBuses(campus: Campus, lines: BusLine[]) {
   return (moving: boolean): Placed[] | null => {
     const d = transit.get();
     if (!d) return on.clear(), (seen = undefined), d === null ? null : [];
-    const now = Date.now() / 1000, dt = now - t, fresh = d !== seen;
+    const now = Date.now() / 1000, dt = Math.max(0, now - t), fresh = d !== seen;
     if (moving) movedAt = now;
     const still = now - movedAt > 1; // a moving scene draws frames between its moves too
     if (fresh) take(d), (seen = d);

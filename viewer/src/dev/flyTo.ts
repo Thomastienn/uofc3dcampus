@@ -11,7 +11,7 @@ export function flyTo({ bus, animal, plow }: ReturnType<typeof life>, look: Look
   function nextBus() {
     const p = bus.spot(busK++);
     if (p) look(p, 45, 1200);
-    else console.info("No bus on the road: none run 1:00-5:00 (try ?time=12:00), or moving cars and buses are off or hidden at this quality.");
+    else console.info("No bus on the road: none is on the map right now (?time=12:00 shows simulated ones), or moving cars and buses are off or hidden at this quality.");
   }
   /** ?dev: fly to the next animal out on the lawns (N, or Settings > Dev). */
   let animalK = 0;
