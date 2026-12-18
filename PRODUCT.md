@@ -26,7 +26,7 @@ Success is:
 
 ## Positioning
 
-General map apps stop at the building door and show what a business tells them. This one knows every floor and room on the main campus, routes indoors between them, and shows what can be worked out from public records about each place: how full a car park tends to be from car counts on aerial photos, how many classes are scheduled now from the public class search. It is not a Google Maps 2.0: a feature that a general map app already does well does not belong here.
+General map apps stop at the building door and show what a business tells them. This one knows every floor and room on the main campus, routes indoors between them, and shows what can be worked out from public records about each place: how full a car park tends to be from car counts on aerial photos, how many classes are scheduled now from the public class search. It is not a Google Maps 2.0: a feature that a general map app already does well does not belong here. Live buses and departures, shared scooters and road conditions were built and removed for that reason (December 2026).
 
 ## Operating Context
 
