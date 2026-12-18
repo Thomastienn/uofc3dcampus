@@ -11,10 +11,10 @@ import { useFacts } from "./RoomFacts";
 import { Sources } from "./Sources";
 
 export function PlaceSources({ place }: { place: Spot }) {
-  const { credits, facts, dining, parking } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
+  const { credits, facts, dining, parking, academic } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
   useLibraryHours("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })); // its live hours are a source once in
   const gym = examRoom(place), exams = useGymExams(!!gym);
   const lot = "kind" in place && place.kind === "lot" && lotOf(parking, place);
-  const list = lot ? lotSources(lot, parking!) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) });
+  const list = lot ? lotSources(lot, parking!, academic) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) });
   return <Sources list={gym ? [...list, ...examSources(exams, gym, routeClock())] : list} />;
 }
