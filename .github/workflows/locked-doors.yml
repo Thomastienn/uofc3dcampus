@@ -17,6 +17,7 @@ on:
       - data/osm.json
       - data/osm_paths.json
       - data/ramps.json
+      - data/ref/indoor_routes.json
       - data/terrain.json
       - .claude/skills/verify-locked-doors/check.mjs
       - .github/workflows/locked-doors.yml
