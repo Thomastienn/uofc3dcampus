@@ -23,8 +23,8 @@ import { readLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-/** roads: the City's road conditions (traffic/); the moving cars are the model kind `traffic`. */
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "roads";
+/** osm: all of OpenStreetMap on campus (osm/). roads: the City's road conditions (traffic/); the moving cars are the model kind `traffic`. */
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "roads" | "osm";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -274,7 +274,7 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, roads: false },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, roads: false, osm: false },
   labels: readLabels(() => null),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },

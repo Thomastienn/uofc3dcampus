@@ -22,6 +22,7 @@ import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { shownPins } from "./map/places/shown.ts";
 import { liveTags } from "./map/places/liveTags.ts";
+import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
@@ -114,6 +115,7 @@ const campus = campusScene(st.y);
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
 const live = liveTags(st, campus, (at, size) => look(at, size, 1200));
+const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -363,6 +365,7 @@ function pick(e: MouseEvent) {
   if (route.pick(e)) return; // another way offered: walk it
   if (live.click(e) || shown.click(e)) return; // a live tag: its card; a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
+  if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin

@@ -27,6 +27,8 @@ data/floor_png
 # baked by viewer/bake/courses.ts
 data/course_index.json
 data/subjects
+# baked by viewer/bake/osm.ts
+data/osm
 
 # copied from models/ by viewer/bake/models.ts
 data/models

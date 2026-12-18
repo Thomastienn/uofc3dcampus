@@ -33,6 +33,7 @@ import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
 import { FEEDS } from "../scooters/feeds";
 import { RoadsSwitch } from "../traffic/RoadsSwitch";
+import { OsmSwitch } from "../osm/OsmSwitch";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -126,8 +127,9 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
       </Details>
       <Divider />
-      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.roads, ...LAYERS.map(([k]) => s.layers[k])])} open>
+      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.roads, s.layers.osm, ...LAYERS.map(([k]) => s.layers[k])])} open>
         <RoadsSwitch on={s.layers.roads} />
+        <OsmSwitch on={s.layers.osm} />
         {LAYERS.map(([l, label, say]) => {
           const off = l === "textures" && !s.graphics.scenery;
           return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
