@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Ultra's 660 MB of scenery: nothing here draws it. Its .json stays, tests/test_build_sources.py reads every one
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            /data/ultra/**/*.json
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: viewer
+      - run: npm ci
+        working-directory: city/web
+      - name: Type check, bake and build
+        run: npm run build
+        working-directory: viewer
+      - name: Viewer tests
+        run: npm test
+        working-directory: viewer
+      - name: City tests
+        if: ${{ !cancelled() }}
+        run: node --test city/web/*.test.mjs
+      - name: Python tests
+        if: ${{ !cancelled() }}
+        run: python3 -m pytest -q tests
+      - name: Browser smoke test
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          timeout 60 sh -c 'until curl -sfo /dev/null http://localhost:4173/; do sleep 1; done'
+          node ../city/web/smoke.mjs http://localhost:4173 "$RUNNER_TEMP/smoke.png"
+        working-directory: viewer
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke
+          path: ${{ runner.temp }}/smoke.png
+          if-no-files-found: ignore

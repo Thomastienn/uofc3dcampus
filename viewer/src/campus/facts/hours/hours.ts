@@ -58,23 +58,23 @@ export function todayLines(rows: HoursRow[], day: number, min: number): { door: 
   return all.every((l) => l.text === all[0].text) ? all.slice(0, 1).map((l) => ({ ...l, door: null })) : all;
 }
 
+/** Calgary's time zone for Intl: UTC-6 all year since 2026 (the sign is POSIX's). Not "America/Edmonton": browsers with older
+ *  time zone data still put it an hour early in winter (as events/read.ts UTC_OFFSET). */
+export const CAMPUS_TZ = "Etc/GMT+6";
+
 /** Campus (Calgary) wall time of a moment, "YYYY-MM-DDTHH:MM", as date-time fields take it. */
 export function campusIso(at: Date): string {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(at).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
-/** The moment a campus wall time "YYYY-MM-DDTHH:MM" names: campusIso's inverse. The offset is read twice, the second time
- *  at the moment found, so a time just past a daylight saving switch gets its own offset. */
-export function fromCampusIso(iso: string): Date {
-  const wall = Date.parse(`${iso}:00Z`), off = (t: number) => Date.parse(`${campusIso(new Date(t))}:00Z`) - t;
-  return new Date(wall - off(wall - off(wall)));
-}
+/** The moment a campus wall time "YYYY-MM-DDTHH:MM" names: campusIso's inverse. */
+export const fromCampusIso = (iso: string) => new Date(`${iso}:00-06:00`);
 
 /** Week day and minutes past midnight on campus (Calgary), wherever the device is. */
 export function campusClock(now = new Date()): { day: number; min: number } {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Edmonton", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: CAMPUS_TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(now).map((x) => [x.type, x.value]));
   return { day: DAYS[p.weekday.toLowerCase()], min: +p.hour * 60 + +p.minute };
 }

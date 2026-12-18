@@ -5,8 +5,8 @@ Usage: python3 scripts/fetch_indoor_routes.py
 
 The map is a vector PDF ("Stay warm. Stay inside.", Geospatial Services, IT): one line per floor along
 the corridors the public walks between buildings, plus stairs, elevators and entrances with their floor.
-It says it may not be reproduced, so the PDF and what is read from it stay local in data/ref/ (gitignored);
-build_graph.py uses the file when it is there and goes without when not.
+It says it may not be reproduced: the PDF stays local in data/ref/ (gitignored), and only what is read from it is in
+git, so CI builds the same graph; build_graph.py uses the file when it is there and goes without when not.
 
 The page is fitted to the world by its own building shapes: first the building codes printed on them
 onto the OSM footprints (data/osm.json), then every outline point onto the nearest footprint edge.

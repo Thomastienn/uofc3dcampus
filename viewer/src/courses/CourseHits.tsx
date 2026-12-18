@@ -4,7 +4,7 @@ import { ListItem } from "@astryxdesign/core/List";
 import { BookOpen, Gauge, GraduationCap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "@astryxdesign/core/Text";
-import { campusClock } from "../campus/facts/hours/hours";
+import { CAMPUS_TZ, campusClock } from "../campus/facts/hours/hours";
 import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
@@ -20,7 +20,7 @@ function ClassesNow() {
   const [ix, setIx] = useState<CourseIndex | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
   if (!ix?.terms.length) return null;
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date());
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ }).format(new Date());
   const c = classesNow(ix.load, date, campusClock().min), n = (k: number) => `${k.toLocaleString("en-CA")} ${k === 1 ? "class" : "classes"}`;
   return (
     <ListItem align="first-line" startContent={<Gauge size={18} />}
