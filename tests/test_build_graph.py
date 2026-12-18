@@ -181,9 +181,9 @@ def test_a_door_that_only_lets_people_out_leads_from_its_own_space_and_is_no_way
 
 
 def test_an_entrance_off_the_footprint_belongs_to_the_building_whose_corridor_reaches_it():
-    rims = {"A": Polygon(box(0, 0, 10, 10)).exterior, "B": Polygon(box(30, 0, 40, 10)).exterior}
-    points = [Point(11, 5), Point(16, 5), Point(16, 9), Point(28, 5)]  # at A; off A on its corridor; off A, no corridor; at B
-    assert bg.doors_of("A", points, rims, Polygon(box(8, 4, 27, 6))) == [0, 1]
+    rims = {"A": Polygon(box(0, 0, 10, 10)).exterior, "B": Polygon(box(22, 0, 32, 10)).exterior}
+    points = [Point(11, 5), Point(16, 5), Point(16, 9), Point(19.5, 5)]  # at A; off A on its corridor; off A, no corridor; on A's corridor but at B
+    assert bg.doors_of("A", points, rims, Polygon(box(8, 4, 20, 6))) == [0, 1]
     assert bg.doors_of("C", points, rims, Polygon()) == []
 
 
