@@ -24,6 +24,7 @@ import { norm, nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
+import { OsmDetails } from "../campus/facts/OsmDetails";
 import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
 import { PlaceSources } from "../campus/facts/PlaceSources";
 import { BookSection } from "../booking/BookSection";
@@ -328,6 +329,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
       <PlaceFacts place={place} />
+      <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}
