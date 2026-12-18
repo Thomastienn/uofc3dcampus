@@ -1,5 +1,6 @@
 // Reads a public events feed (feeds.ts): an iCalendar file, or The Events Calendar's (a WordPress plugin) JSON. Only
 // events and places are kept, never people: organizers, attendees, emails and descriptions are dropped. Pure.
+// The performing arts season is a web page: shows.ts.
 
 /** One event on one date. start, end: ms since 1970. allDay: no clock times; end is then the midnight after its last day. */
 export interface CampusEvent {
@@ -9,6 +10,10 @@ export interface CampusEvent {
   start: number;
   end: number;
   allDay?: true;
+  /** What its source leaves out. "time": only the day is given, and start to end is that whole day. "end": end = start. */
+  missing?: "time" | "end";
+  /** As printed ("$22/$17"), "Free", or "" when the page leaves it out; absent from feeds that never give one. */
+  price?: string;
   /** Where, as the feed words it; "Online" for a web address, "" when not given. */
   place: string;
   /** Its own page; "" when the feed has none. */
@@ -17,6 +22,9 @@ export interface CampusEvent {
   tags: string[];
 }
 
+/** When to stop listing an event. With no end given it stays 2 hours, about as long as a show; that guess is never shown. */
+export const goneAt = (e: CampusEvent) => (e.missing === "end" ? e.start + 2 * 3600e3 : e.end);
+
 /** Calgary is at UTC-6 all year since 2026. Not read from Intl: browsers with older time zone data still put
  *  America/Edmonton an hour early in winter. */
 export const UTC_OFFSET = -6 * 3600e3;
@@ -24,11 +32,11 @@ export const UTC_OFFSET = -6 * 3600e3;
 const ENTITY: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const EMAIL = /(?:mailto:)?[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+/gi;
 /** One line of plain text at most `max` long: entities read, emails and extra space out. */
-const plain = (s: string, max: number) => s
+export const plain = (s: string, max: number) => s
   .replace(/&(?:#x([\da-f]{1,5})|#(\d{1,6})|(\w+));/gi, (m, hex, dec, name) => (name ? ENTITY[name.toLowerCase()] ?? m : String.fromCodePoint(hex ? parseInt(hex, 16) : +dec)))
   .replace(EMAIL, "").replace(/\s+/g, " ").trim().slice(0, max);
 /** A web address, or "": links go on the page, so nothing like javascript: may pass. */
-const web = (s: string) => (/^https?:\/\/\S{1,400}$/i.test(s) ? s : "");
+export const web = (s: string) => (/^https?:\/\/\S{1,400}$/i.test(s) ? s : "");
 /** A web address as the place is a meeting link: the event's own page gives it to those who sign up. */
 const placeOf = (s: string) => (/^https?:\/\//i.test(s.trim()) ? "Online" : plain(s, 200));
 
