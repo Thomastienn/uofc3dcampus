@@ -244,7 +244,12 @@ export interface NavNode {
   out?: "exit" | "emergency";
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
   y?: number;
+  /** What OSM says of this spot, raw (scripts/nav_osm.py): a walkway node's kerb or crossing, an exit's door; absent = unknown. */
+  osm?: OsmTags;
 }
+
+/** OpenStreetMap tags as given; a tag that is not there is unknown. */
+export type OsmTags = Record<string, string>;
 
 // ---------- interior props (derived by viewer/src/interior/props.ts, baked into data/floors/<floorId>.json) ----------
 
@@ -331,7 +336,7 @@ export interface NavEdge {
   /** Walking length in metres, horizontal only (a stair/elevator shaft straight up is ~0). Facts only: the viewer
    *  prices edges per route profile (viewer/src/route/nav.ts). Outdoor = either end on floor "outdoor". */
   meters: number;
-  accessible: boolean; // false for stairs, OSM steps, and exit / building_link edges climbing over 0.5 m with no confirmed ramp
+  accessible: boolean; // false for stairs, OSM steps (but those with a wheelchair ramp on them), and exit / building_link edges climbing over 0.5 m with no confirmed ramp
   /** Metres up from `from` to `to`. "stair" / "elevator": layout.json floor heights; "building_link" and exit -> walkway
    *  edges: world heights (terrain.json building bases and ground, scripts/build_graph.py). */
   rise?: number;
@@ -341,11 +346,16 @@ export interface NavEdge {
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
   /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. */
   toBuildingId?: string;
+  /** Walkway edges: the OSM way it is a piece of, its tags in NavGraph.ways. */
+  way?: number;
 }
 
 export interface NavGraph {
   nodes: NavNode[];
   edges: NavEdge[];
+  /** campus.json only: OSM way id -> its tags about walking (scripts/nav_osm.py), and the day they were fetched. */
+  ways?: Record<string, OsmTags>;
+  osmDay?: string;
 }
 
 // ---------- campus index ----------

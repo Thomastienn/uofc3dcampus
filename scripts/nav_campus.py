@@ -12,6 +12,7 @@ from shapely.geometry import LineString, Point
 
 import build_layout  # lat/lon -> world metres
 from nav_building import DOOR_MIN, Graph
+from nav_osm import ramped
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -128,7 +129,7 @@ def reach(nodes, walk, c):
     return None
 
 
-def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
+def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
@@ -136,7 +137,8 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
-    ground(x, z)) at the walkway."""
+    ground(x, z)) at the walkway. osm: nav_osm.facts(); each walkway edge names its `way`, whose tags are in the graph's `ways`,
+    and walkway nodes with tags keep them. Steps are not step-free unless OSM gives them a wheelchair ramp."""
     g = Graph()
     partner = {(f, o.split("/")[0]) for p in UNEVEN for f, o in (tuple(p), tuple(p)[::-1])}
 
@@ -147,6 +149,7 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
         return abs(ys[a] - ys[b]) <= SAME_Y and (a, b.split("/")[0]) not in partner and (b, a.split("/")[0]) not in partner
 
     deck, dsm, under = set(), {}, set()
+    way_tags, node_tags = osm
     for w in ways:
         if w.get("indoor") == "yes":
             continue
@@ -159,7 +162,7 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
                 nid = f"osm/{w['nodes'][i]}" if j == k else f"osm/{w['id']}/{i}.{j}"
                 cur = g.node("outdoor", pts[i - 1] + (pts[i] - pts[i - 1]) * j / k, "outdoor", nid=nid)
                 if cur != prev:
-                    g.edge(prev, cur, accessible=w["highway"] != "steps")
+                    g.edge(prev, cur, accessible=w["highway"] != "steps" or ramped(way_tags.get(w["id"], {})), way=w["id"])
                 prev = cur
                 on.append(cur)
         if underground(w):
@@ -191,6 +194,10 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
     g.nodes = [n for n in g.nodes if n["id"] in keep]
     g.edges = [e for e in g.edges if e["from"] in keep]
     g.ids = {n["id"]: i for i, n in enumerate(g.nodes)}
+    for n in g.nodes:
+        if n["id"] in node_tags:
+            n["osm"] = node_tags[n["id"]]
+    used = {e["way"] for e in g.edges}
     decks(g, deck, ground, dsm)
     bury(g, under, ground)
 
@@ -227,4 +234,4 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None):
                 linked.add(frozenset((na["id"], nb["id"])))
                 g.edge(na["id"], nb["id"], "building_link", c.distance(Point(na["point"])) + c.distance(Point(nb["point"])),
                        toBuildingId=fb.split("/")[0], **climb(na["id"], nb["id"], world[fb] - world[fa]))
-    return {"nodes": g.nodes, "edges": g.edges}, snapped, len(exits)
+    return {"nodes": g.nodes, "edges": g.edges, "ways": {i: t for i, t in way_tags.items() if i in used}}, snapped, len(exits)
