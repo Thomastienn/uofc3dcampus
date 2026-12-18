@@ -27,7 +27,7 @@ const tested = (w: Where, kind: string) => {
 
 /** Why a course's guess says what it does. Business lectures have two buildings, and a test of their own (docs/research/class-schedule.md). */
 export const why = (w: Where, kind: string, g: Guess) =>
-  g.in.length > 1 ? "Business lectures met in one of these two buildings in 2023, the latest rooms known"
+  g.in.length > 1 ? "Nearly all business lectures met in one of these two buildings in 2023, the latest year known"
     : `It met there in ${g.terms} past terms, the latest ${g.last}. ${tested(w, kind)}`;
 
 export const whereSource = (w: Where, what: string, note: string): FactSource =>

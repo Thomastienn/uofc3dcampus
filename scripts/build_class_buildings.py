@@ -9,9 +9,10 @@ section, and a building, never a room. A course gets one only when all of this h
 - it has 2 or more past terms, with 80% of its meetings in one building (a term counts half as much every 3 years) and at
   least half of those in its latest term;
 - the same rule, replayed on past terms, was right for that building and kind at least 80% of the time, over 8 or more classes,
-  both 2 years on and 4 years on. This drops the shared lecture theatres, where a course moves from term to term.
+  both 2 years on and 4 years on, and so was the rule for that kind as a whole. This drops lectures: they share theatres,
+  and move from term to term.
 Business is apart: Mathison Hall opened in January 2023 beside Scurfield Hall and took over half its classes, so only terms
-from then on count, and a lecture's guess is the two buildings together.
+from then on count, and a lecture's guess is the two buildings together, which held for every one the term after.
 Why these numbers, and the test: docs/research/class-schedule.md.
 """
 import collections, datetime, html, json, re
@@ -97,18 +98,24 @@ def trust(replayed):
     return {k for k, (right, n) in replayed.items() if n >= MIN_REPLAYED and right >= RIGHT * n}
 
 
+def score(near, far):
+    """{kind: [right, guessed]}, for the kinds right often enough: buildings picked on the near replay, counted on the far one,
+    so no guess is marked on its own answers."""
+    n = collections.defaultdict(lambda: [0, 0])
+    for k in trust(near) & far.keys():
+        n[k[0]][0] += far[k][0]
+        n[k[0]][1] += far[k][1]
+    return {kind: n[kind] for kind in trust(n)}
+
+
 def main():
     rows = {}
     for f in sorted(PAGES.glob("*.html")):
         for *section, places in parse(f.read_text(errors="replace")):
             rows[(f.stem.split("_")[1], *section)] = places
     near, far = replay(rows, NEAR), replay(rows, FAR)
-    trusted = trust(near) & trust(far)
-    # how good the guesses are: picked by the near test alone, counted on the far one, so no guess is marked on its own answers
-    tested = collections.defaultdict(lambda: [0, 0])
-    for k in trust(near) & far.keys():
-        tested[k[0]][0] += far[k][0]
-        tested[k[0]][1] += far[k][1]
+    tested = score(near, far)
+    trusted = {k for k in trust(near) & trust(far) if k[0] in tested}
 
     past = history(rows)
     courses, count = {}, collections.Counter()

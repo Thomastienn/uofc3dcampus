@@ -22,7 +22,7 @@ each section's instructors.
   Fallback: an access request for a past term. Do not infer rooms from times, capacities or
   anything else: a guessed room shown as fact breaks decision 5.
 - **Past terms are public, up to 2023.** Archived department course lists show a room for most classes.
-  They are good enough to guess the building of many labs and tutorials and few lectures. See "Guessing the building".
+  They are good enough to guess the building of many labs and tutorials, and of business lectures. See "Guessing the building".
 
 ## Sources
 
@@ -186,16 +186,21 @@ shown is Winter 2027. Buildings were picked on the 2-year test (fall 2018 to win
 |---|---|---|
 | Labs | 940 of 1019 (92%) | 354 of 1306 |
 | Tutorials and seminars | 367 of 369 (99%) | 115 of 810 |
-| Lectures, not business | 14 of 19 (74%) | the 15 courses in Earth Sciences, whose own count was 14 of 17 |
-| Lectures, business | see below | the rest of 279 of 1554 |
+| Lectures, not business | 14 of 19 (74%) | none: below 80%, so not shown |
+| Lectures, business | see below | 267 of 1554 |
+
+The table counts buildings picked on the 2-year test alone. The app shows fewer: each must also pass the 4-year test. That
+second cut uses the test's own answers, so its higher score is not quoted.
 
 - **Most lectures stay unknown.** They go to shared theatres that change each term: guessing one for every lecture with
   a history was right 27% to 37% of the time. A trained model with more inputs did no better at the same coverage.
 - **Looser rules look better than they are.** Pooling both tests also let in Social Sciences and ICT lectures and scored
   91% on the terms that had picked them, but 72% on terms that had not. They were left out.
 - **Business is apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke every
-  older guess for them. Since then 153 of 158 lectures (winter 2023) and 156 of 156 (fall 2023) met in Scurfield or
-  Mathison, so the guess is "Scurfield Hall or Mathison Hall". It has no 4-year test. Nothing newer than 2023 confirms it.
+  older guess for them. In winter 2023, 153 of 158 lectures met in Scurfield or Mathison, so the guess is "Scurfield Hall
+  or Mathison Hall" for every business lecture. One term later it was right for 156 of 156, 40 of them in courses not
+  taught in winter 2023. So 105 business courses with no past term are guessed too. It has no 2- or 4-year test, and
+  nothing newer than 2023 confirms it.
 - **What the test cannot see:** a move after 2023. Mathison Hall shows one move can undo a whole faculty's guesses. The
   university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
   guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.

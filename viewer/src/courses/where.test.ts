@@ -48,6 +48,10 @@ test("every guessed building is one the map has, and no row names a room or a pe
     assert.ok(g.in.every((id) => ids.has(id)), String(g.in));
     assert.ok(Object.keys(g).every((k) => ["in", "terms", "last"].includes(k)));
   }
-  // a kind below 7 in 10 is not worth showing
-  for (const [k, t] of Object.entries(file.tested)) assert.ok(t.right / t.of > 0.7, k);
+  // PRODUCT.md: at least 8 right in 10 for the kind; business lectures, in one of two buildings, have their own test
+  for (const c of Object.values(file.courses)) for (const [k, g] of Object.entries(c)) {
+    if (g.in.length > 1) continue;
+    const t = file.tested[k === "SEM" ? "TUT" : k];
+    assert.ok(t && t.right / t.of >= 0.8 && g.last, k);
+  }
 });

@@ -60,7 +60,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
           <List density="compact" edge="flush">{list.slice(FIRST).map(row)}</List>
         </Collapsible>
       )}
-      <Text type="supporting">Not the full list: most lectures move between buildings, so we do not guess them.</Text>
+      <Text type="supporting">Not the full list: we leave out classes that move between buildings, as most lectures do.</Text>
     </VStack>
   );
 }

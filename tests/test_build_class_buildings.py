@@ -31,6 +31,12 @@ def test_a_building_is_trusted_on_enough_right_guesses():
     assert b.trust({("LAB", "ST"): [8, 10], ("LAB", "SA"): [7, 10], ("LAB", "BI"): [7, 7]}) == {("LAB", "ST")}
 
 
+def test_a_kind_is_scored_on_the_far_replay_and_dropped_when_not_right_enough():
+    near = {("LAB", "ST"): [9, 10], ("LAB", "SA"): [1, 10], ("LEC", "ST"): [9, 10], ("LEC", "SA"): [9, 10]}
+    far = {("LAB", "ST"): [9, 11], ("LAB", "SA"): [10, 10], ("LEC", "ST"): [9, 10], ("LEC", "SA"): [2, 10]}
+    assert b.score(near, far) == {"LAB": [9, 11]}
+
+
 def test_replay_sees_nothing_after_the_known_term():
     rows = {(t, "BIOL", "241", "LAB", "1"): p for t, p in {"w17": ST, "f17": ST, "f18": ST, "f22": SA}.items()}
     assert dict(b.replay(rows, {"f22": "f18"})) == {("LAB", "ST"): [0, 1]}
