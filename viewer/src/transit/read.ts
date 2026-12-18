@@ -30,7 +30,7 @@ export interface Transit { at: number; feeds: Record<keyof typeof FEED_URLS, num
 
 type Row = (string | number)[];
 const DAY = 86400, SOON = 3600; // s: trips coming onto the map this soon are sent too (a stop's next departures)
-const STOOD = 300; // s: a feed whose time is older than this is taken as down
+const STOOD = 120; // s: a feed whose time is older than this is taken as down (under live.ts STALE, to fall back on the other feed first)
 const SANE = 3600; // s: a prediction further than this from the schedule is the feed's junk
 /** The CTrain's route number: its trains stay simulated (life/movers/train.ts). */
 const RAIL = "201";

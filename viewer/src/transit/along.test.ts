@@ -3,11 +3,11 @@ import { test } from "node:test";
 import campus from "../../../data/transit/campus.json" with { type: "json" };
 import schedule from "../../../data/transit/trips.json" with { type: "json" };
 import { path, sample } from "../life/movers/path.ts";
-import { at, drift, hold, motion, when, type Shape } from "./along.ts";
+import { at, drift, eased, hold, motion, when, type Shape } from "./along.ts";
 import { scheduled } from "./read.ts";
 
 /** 2 km due east with stops a, b, c at 500, 800 and 1500 m. */
-const LINE: Shape = { p: path([0, 0, 1000, 0, 2000, 0]), stops: { a: [500], b: [800], c: [1500] }, fromStart: false };
+const LINE: Shape = { p: path([0, 0, 1000, 0, 2000, 0]), stops: { a: [500], b: [800], c: [1500] } };
 const trip = { on: 1000, off: 1300, stops: [["a", 1060, 1060, 0], ["b", 1120, 1150, 0], ["c", 1240, 1240, 0]] as [string, number, number, number][] };
 
 test("a bus is at each stop at its time, halts there, and is off the map outside its run", () => {
@@ -29,8 +29,8 @@ test("stops in the same whole minute are passed in order, none jumped to", () =>
 });
 
 test("every bus trip of the schedule moves forward only, never over 25 m/s by more than its braking", () => {
-  const shapes = Object.fromEntries(Object.entries(campus.shapes as unknown as Record<string, { pts: number[]; d0: number; stops: Record<string, number[]> }>)
-    .map(([id, s]) => [id, { p: path(s.pts), stops: s.stops, fromStart: s.d0 === 0 }]));
+  const shapes = Object.fromEntries(Object.entries(campus.shapes as unknown as Record<string, { pts: number[]; stops: Record<string, number[]> }>)
+    .map(([id, s]) => [id, { p: path(s.pts), stops: s.stops }]));
   const seen = new Set<string>(), o = [0, 0, 0, 0];
   for (const [id, row] of Object.entries(schedule.trips as unknown as Record<string, (string | number)[]>)) {
     const key = row.slice(8).join() + row[3] + row[6];
@@ -74,9 +74,22 @@ test("drift: a bus waiting at the start of its line is not sent off early", () =
 });
 
 test("drift: where the line comes by twice, the pass the bus should be on", () => {
-  const loop: Shape = { p: path([0, 0, 1000, 0, 1000, 10, 0, 10]), stops: {}, fromStart: false };
+  const loop: Shape = { p: path([0, 0, 1000, 0, 1000, 10, 0, 10]), stops: {} };
   const m = motion(loop, { on: 0, off: 201, stops: [] });
   assert.ok(Math.abs(at(m, 150 + drift(m, 480, 3, 150)) - 1530) <= 16); // nearer the first pass, but it is on the way back
+});
+
+test("eased: a bus catches up or falls back without reversing; one far off is put there", () => {
+  const m = motion(LINE, trip), target = drift(m, 600, 0, 1130);
+  let shift = 0, last = at(m, 1010);
+  for (let t = 1011; t < 1300; t++) {
+    shift = eased(shift, target, 1);
+    const s = at(m, t + shift);
+    assert.ok(s >= last);
+    last = s;
+  }
+  assert.equal(shift, target);
+  assert.equal(eased(0, 400, 1), 400);
 });
 
 test("hold: a new prediction does not move the bus", () => {

@@ -1,10 +1,10 @@
 // Where a live bus is along its route shape at a moment: its stop times (read.ts LiveTrip) as a motion that only goes forward,
-// and how far ahead or behind that motion its GPS fix puts it. Pure, for life/movers/liveBuses.ts.
+// and how far ahead or behind that motion its GPS fix puts it, eased in. Pure, for life/movers/liveBuses.ts.
 import { nearestArc, type Path } from "../life/movers/path.ts";
 import type { LiveTrip } from "./read.ts";
 
-/** A shape's run across the map (data/transit/campus.json): its line, stops as stop_id: [m along it]; fromStart: the line starts here. */
-export interface Shape { p: Path; stops: Record<string, number[]>; fromStart: boolean }
+/** A shape's run across the map (data/transit/campus.json): its line, stops as stop_id: [m along it]. */
+export interface Shape { p: Path; stops: Record<string, number[]> }
 /** A trip's motion: halts in order along the line, each from `arr` to `dep` (unix s) at s (m); the first and last are the map's
  *  edges or the line's ends. */
 export interface Motion { shape: Shape; halts: { s: number; arr: number; dep: number }[] }
@@ -66,6 +66,7 @@ export function when(m: Motion, s: number): [first: number, last: number] {
 
 const clamp = (t: number, lo: number, hi: number) => Math.min(Math.max(t, lo), hi);
 const OFF = 60; // m off the line: the bus is not on it (still outside the map, on a detour)
+const TOWN = 10; // m/s: about a bus's speed over the ground between stops
 const NEAR = 15; // m: a fix this close to the motion agrees with it
 const PASS = 0.05; // m of detour each m along the line from where the bus should be is worth, where the line comes by twice
 
@@ -73,11 +74,16 @@ const PASS = 0.05; // m of detour each m along the line from where the bus shoul
 export function drift(m: Motion, x: number, z: number, t: number) {
   const { p } = m.shape, should = at(m, t), n = nearestArc(p, x, z, (s) => PASS * Math.abs(s - should));
   if (n.d > OFF) {
-    if (n.s <= 0) return Math.min(t, m.halts[0].arr) - t; // not on the map yet
+    if (n.s <= 0) return Math.min(t, m.halts[0].arr - n.d / TOWN) - t; // still on its way to the map
     return n.s >= p.len ? Math.max(t, m.halts[m.halts.length - 1].dep) - t : 0;
   }
   return clamp(t, when(m, n.s - NEAR)[0], when(m, n.s + NEAR)[1]) - t;
 }
+
+const EASE = 0.5, JUMP = 90; // s of shift per s: a bus catches up or falls back, never reverses; further off than JUMP it is put there
+/** shift, dt s on its way to target. */
+export const eased = (shift: number, target: number, dt: number) =>
+  Math.abs(target - shift) > JUMP ? target : shift + clamp(target - shift, -EASE * dt, EASE * dt);
 
 /** The clock shift at unix s t that keeps a bus standing at s when its motion changes from one answer to the next. */
 export const hold = (m: Motion, s: number, t: number, shift: number) => clamp(t + shift, ...when(m, s)) - t;
