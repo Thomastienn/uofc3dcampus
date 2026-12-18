@@ -34,6 +34,27 @@ test("a feed that fails or answers with a web page leaves the last events as the
   assert.equal(s.map.get("events"), before);
 });
 
+test("the Dinos keep only games in Calgary, not away ones, with results and the city taken off", async () => {
+  const ev = (title: string, place: string) => `BEGIN:VEVENT\nSUMMARY:${title}\nLOCATION:${place}\nDTSTART:20261219T010000Z\nDTEND:20261219T030000Z\nURL:https://godinos.com/calendar.aspx?game_id=1&amp;sport_id=2\nEND:VEVENT`;
+  const body = `BEGIN:VCALENDAR\n${[
+    ev("[W] University of Calgary Women's Basketball vs UBC", "Calgary, Jack Simpson Gym"),
+    ev("University of Calgary Men's Volleyball at Saskatchewan", "Saskatoon\\, Sask."),
+    ev("University of Calgary Men's Hockey at Mount Royal", "Calgary"),
+    ev("University of Calgary Women's Hockey vs Mount Royal", "Calgary"),
+    ev("University of Calgary Women's Hockey vs MacEwan", "Calgary, Father David Bauer Arena"),
+    ev("University of Calgary Men's Basketball vs Canada West Play-in", "TBD"),
+  ].join("\n")}\nEND:VCALENDAR`;
+  const s = memory();
+  await refresh(s, FEEDS.find((f) => f.id === "dinos")!, answer(body), NOW);
+  const got = ((await (await serveEvents(s)).json()) as FeedStore).dinos!.events;
+  assert.deepEqual(got.map((e) => [e.title, e.place, e.tags]), [
+    ["Dinos Women's Basketball vs UBC", "Jack Simpson Gym", []],
+    ["Dinos Women's Hockey vs Mount Royal", "", []],
+    ["Dinos Women's Hockey vs MacEwan", "Father David Bauer Arena", ["Off-Campus"]],
+  ]);
+  assert.equal(got[0].url, "https://godinos.com/calendar.aspx?game_id=1&sport_id=2");
+});
+
 test("no store, or nothing in it yet: 503 and never kept by the browser", async () => {
   for (const s of [undefined, memory()]) {
     const r = await serveEvents(s);

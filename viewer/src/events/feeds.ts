@@ -3,8 +3,22 @@
 // Left out: the university's own calendar (events.ucalgary.ca), as it refuses automated readers.
 import { readIcs, readTribe, type CampusEvent } from "./read.ts";
 
-/** host: shown for events that do not name theirs. page: for people. also: words search finds its events by. */
-export interface Feed { id: string; host: string; kind: "ics" | "tribe"; url: string; page: string; also?: string }
+/** host: shown for events that do not name theirs. page: for people. also: words search finds its events by.
+ *  fit: keeps and tidies each event the feed gives; null drops it. */
+export interface Feed { id: string; host: string; kind: "ics" | "tribe"; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null }
+
+/** Home venues of the Dinos that are not on campus (godinos.com facilities). */
+const AWAY_FROM_CAMPUS = /^(Father David Bauer Arena|Flames Community Arenas|MNP Community & Sport Centre|McMahon Stadium)$/i;
+/** The Dinos' calendar lists every game across Canada: only those in Calgary stay, and not away ones there
+ *  ("... at Mount Royal"). "[W] " and "[L] " before a title are results; a venue of just "Calgary" is not a place. */
+export function dinos(e: CampusEvent): CampusEvent | null {
+  const title = e.title.replace(/^\[[A-Z]\]\s*/, "").replace(/^University of Calgary\s+/, "Dinos ").replace(/\s{2,}/g, " ");
+  const m = /^Calgary(?:,\s*(.+))?$/.exec(e.place);
+  if (!m || / at /.test(title)) return null;
+  const venue = m[1] ?? "";
+  return { ...e, title, place: venue, url: e.url.replace(/&amp;/g, "&"), tags: AWAY_FROM_CAMPUS.test(venue) ? [...e.tags, "Off-Campus"] : e.tags };
+}
+
 export const FEEDS: Feed[] = [
   { id: "portal", host: "UCalgary student club", kind: "ics", url: "https://suuofc.campuslabs.ca/engage/events.ics", page: "https://suuofc.campuslabs.ca/engage/events" },
   { id: "su", host: "Students’ Union", kind: "tribe", url: "https://su.ucalgary.ca/wp-json/tribe/events/v1/events?per_page=50", page: "https://su.ucalgary.ca/calendar/", also: "SU" },
@@ -12,6 +26,7 @@ export const FEEDS: Feed[] = [
   { id: "cus", host: "Haskayne student clubs", kind: "ics", url: "https://calendar.google.com/calendar/ical/2149d0b17a00c0bfcf932dafbff3eb69ca40e12ccc1bd9c22f277dcb5206bd0c@group.calendar.google.com/public/basic.ics", page: "https://www.haskaynecus.ca/events/", also: "CUS Commerce Undergraduate Society business" },
   { id: "sue", host: "Society of Undergraduates in Economics", kind: "ics", url: "https://api.lu.ma/ics/get?entity=calendar&id=cal-eQaH9dCv9wmES0F", page: "https://luma.com/user/ucalgarysue", also: "SUE" },
   { id: "maker", host: "Schulich Makerspace", kind: "ics", url: "https://schulich.libcal.com/ical_subscribe.php?src=p&cid=7920", page: "https://schulich.libcal.com/calendar", also: "engineering workshop" },
+  { id: "dinos", host: "UCalgary Dinos athletics", kind: "ics", url: "https://godinos.com/calendar.ashx/calendar.ics", page: "https://godinos.com/calendar", also: "Dinos sports game athletics varsity", fit: dinos },
 ];
 
 /** What /api/events answers: each feed's events not over yet when it was last read (at, ms), by feed id. */
@@ -30,6 +45,7 @@ export async function refresh(store: Store, feed: Feed, fetcher: typeof fetch = 
   const r = await fetcher(feed.url, { headers: { "User-Agent": "campus-events-feed-reader/1.0" }, signal: AbortSignal.timeout(10e3) });
   if (!r.ok) throw new Error(`${feed.id}: ${r.status}`);
   const events = (feed.kind === "ics" ? readIcs : readTribe)(await r.text(), feed.host)
+    .flatMap((e) => (feed.fit ? feed.fit(e) ?? [] : e))
     .filter((e) => e.end >= now).sort((a, b) => a.start - b.start).slice(0, MOST);
   const old = JSON.parse((await store.get(KEY)) ?? "{}") as FeedStore;
   // only feeds still listed, so one taken out of FEEDS goes away
