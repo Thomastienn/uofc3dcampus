@@ -17,8 +17,9 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: data/graph
-        # build_graph.py input_hashes(); [A-Z]*.json are the buildings. One missing here fails the build (bake.ts --strict)
-        key: graph-${{ hashFiles('data/[A-Z]*.json', 'data/layout.json', 'data/campus.json', 'data/osm.json', 'data/osm_paths.json', 'data/terrain.json', 'data/ramps.json', 'data/access.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
+        # what build_graph.py reads: its input_hashes() and floor_levels.json, which those leave out; [A-Z]*.json are the
+        # buildings. data/ref/indoor_routes.json is not in git, so this graph has no university-marked corridors
+        key: graph-${{ hashFiles('data/[A-Z]*.json', 'data/floor_levels.json','data/layout.json', 'data/campus.json', 'data/osm.json', 'data/osm_paths.json', 'data/terrain.json', 'data/ramps.json', 'data/access.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
     - if: steps.graph.outputs.cache-hit != 'true'
       run: python3 scripts/build_graph.py
       shell: bash

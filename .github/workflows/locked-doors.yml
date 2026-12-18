@@ -9,8 +9,15 @@ on:
       - schema/floorplan.ts
       - scripts/build_graph.py
       - scripts/nav_*.py
+      - data/[A-Z]*.json
       - data/access.json
+      - data/campus.json
+      - data/floor_levels.json
+      - data/layout.json
+      - data/osm.json
       - data/osm_paths.json
+      - data/ramps.json
+      - data/terrain.json
       - .claude/skills/verify-locked-doors/check.mjs
       - .github/workflows/locked-doors.yml
   workflow_dispatch:
