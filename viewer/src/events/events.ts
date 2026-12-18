@@ -4,7 +4,7 @@ import { addDays, dayLabel, hhmm } from "../booking/slots.ts";
 import { termScore, words } from "../map/places/match.ts";
 import { FEEDS, type FeedStore } from "./feeds.ts";
 import { exactness, whereIs, type Where } from "./place.ts";
-import { UTC_OFFSET, type CampusEvent } from "./read.ts";
+import { goneAt, UTC_OFFSET, type CampusEvent } from "./read.ts";
 
 /** An event as listed: feed: FEEDS id; at: when that feed was read; later: its next dates when it repeats, soonest first. */
 export interface Listed extends CampusEvent { feed: string; at: number; where: Where; later: Listed[] }
@@ -42,7 +42,7 @@ function ownEnds(events: CampusEvent[]): CampusEvent[] {
 export function joinFeeds(store: FeedStore, buildings: { id: string; name: string }[], now: number): Listed[] {
   const out: Listed[] = [], at = new Map<number, Listed[]>();
   for (const f of FEEDS) for (const e of ownEnds(store[f.id]?.events ?? [])) {
-    if (e.end <= now && e.start <= now) continue;
+    if (goneAt(e) <= now && e.start <= now) continue;
     const x: Listed = { ...e, feed: f.id, at: store[f.id]!.at, where: whereIs(e.place, e.tags, buildings), later: [] };
     const same = at.get(e.start) ?? at.set(e.start, []).get(e.start)!;
     // never within one calendar: it lists two events when there are two
@@ -68,15 +68,18 @@ export function groupDates(events: Listed[]): Listed[] {
 /** Calgary's clock at ms as "YYYY-MM-DD HH:MM:SS" (booking/slots.ts reads it). */
 const wall = (ms: number) => new Date(ms + UTC_OFFSET).toISOString().slice(0, 19).replace("T", " ");
 export const dayOf = (ms: number) => wall(ms).slice(0, 10);
-export const isOn = (e: CampusEvent, now: number) => e.start <= now && now < e.end;
+/** With no end given: likely on. With no time given: never said to be. */
+export const isOn = (e: CampusEvent, now: number) => e.missing !== "time" && e.start <= now && now < goneAt(e);
 /** Some of it is today, in Calgary. */
 const isToday = (e: CampusEvent, now: number) => dayOf(e.start) <= dayOf(now) && dayOf(Math.max(e.start, e.end - 1)) >= dayOf(now);
 
-/** "On now until 17:00", "Today 17:00–18:00", "Sat, Dec 12 09:00", "Mon, Feb 1, 2027, all day". */
+/** "On now until 17:00", "Today 17:00–18:00", "Sat, Dec 12 09:00", "Mon, Feb 1, 2027, all day", "Today, time not given". */
 export function timeText(e: CampusEvent, now: number): string {
   const today = dayOf(now), first = dayOf(e.start), last = dayOf(Math.max(e.start, e.end - 1));
   const day = (d: string) => dayLabel(d, today) + (d.slice(0, 4) === today.slice(0, 4) || d === addDays(today, 1) ? "" : `, ${d.slice(0, 4)}`);
   const from = hhmm(wall(e.start)), to = hhmm(wall(e.end));
+  if (e.missing === "time") return `${day(first)}, time not given`;
+  if (e.missing === "end" && isOn(e, now)) return `Started ${from}, end not given`;
   if (e.allDay) return last === first ? `${day(first)}, all day` : isOn(e, now) ? `On now, last day ${day(last)}` : `${day(first)} to ${day(last)}`;
   // past midnight but under 12 h is still that evening
   const short = last === first || e.end - e.start < 12 * 3600e3;
@@ -91,22 +94,27 @@ const FILL = new Set(["what", "whats", "s", "is", "on", "at", "in", "the", "near
 /** Rows listed at most, and under a search that did not ask for events. */
 const MOST = 50, FEW = 3;
 
+/** Priced free, or with the word in its own title ("Film night – Free"); most feeds give no price, so others are unknown. */
+const isFree = (e: CampusEvent) => e.price === "Free" || words(e.title).includes("free");
+
 /** Events for q, on now first (the soonest over on top), then the soonest. asked: q is about events, so they list first.
  *  more: how many matched but are not in hits. */
 export function findEvents(events: Listed[], q: string, now: number): { hits: Listed[]; more: number; asked: boolean } {
   const ws = words(q), ask = ws.some((w) => ASK.has(w)), when = ws.filter((w) => NOW.has(w) || TODAY.has(w));
-  const terms = ws.filter((w) => !ASK.has(w) && !NOW.has(w) && !TODAY.has(w) && !FILL.has(w));
-  const asked = ask || (when.length > 0 && !terms.length);
+  const free = ws.includes("free");
+  const terms = ws.filter((w) => w !== "free" && !ASK.has(w) && !NOW.has(w) && !TODAY.has(w) && !FILL.has(w));
+  const asked = ask || ((free || when.length > 0) && !terms.length);
   // a letter or two finds rooms and buildings, not every event with such a word
   if (!asked && (!terms.length || terms.join("").length < 3)) return { hits: [], more: 0, asked };
   const found = groupDates(events.filter((e) => {
     if (asked && when.length && !(when.some((w) => NOW.has(w)) ? isOn(e, now) : isToday(e, now))) return false;
+    if (free && !isFree(e)) return false;
     if (!terms.length) return true;
     const all = words([e.title, e.host, e.place, ...e.tags, FEEDS.find((f) => f.id === e.feed)?.also ?? ""].join(" "));
     // run-together and short names ("compsci", "machall", "akcse") only in a club's or place's: over a whole title "math" is in "Martial Arts | Training"
     const names = [words(e.host), words(e.place)];
     return terms.every((t) => all.some((w) => w === t || (t.length > 1 && w.startsWith(t))) || names.some((n) => termScore(t, n) > 0));
-  })).sort((a, b) => +isOn(b, now) - +isOn(a, now) || (isOn(a, now) ? a.end - b.end : a.start - b.start));
+  })).sort((a, b) => +isOn(b, now) - +isOn(a, now) || (isOn(a, now) ? goneAt(a) - goneAt(b) : a.start - b.start));
   const hits = found.slice(0, asked ? MOST : FEW);
   return { hits, more: found.length - hits.length, asked };
 }

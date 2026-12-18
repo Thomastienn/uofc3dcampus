@@ -3,10 +3,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Clock, ExternalLink, MapPin, Navigation } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Navigation, Ticket } from "lucide-react";
 import { useMemo } from "react";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
@@ -48,6 +49,7 @@ function locate(w: Where): { to: Spot | Building; noRoom?: string } | null {
 export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event: Listed; onClose: () => void; onOpen: (e: Listed) => void; onDirections?: (to: Spot | Building) => void }) {
   const at = useMemo(() => locate(e.where), [e]), feed = FEEDS.find((f) => f.id === e.feed)!, now = Date.now();
   const show = (to: Spot | Building) => ("floors" in to ? actions.selectBuilding(to.id) : actions.pickRoom(to), onClose());
+  const offer = e.price && e.price !== "Free" && !(e.where.kind === "other" && e.where.off) ? feed.offer : undefined;
   const onMap = at && ("floors" in at.to ? at.to.name : spotName(at.to));
   return (
     <VStack gap={4}>
@@ -55,7 +57,10 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
       <VStack gap={2}>
         <HStack gap={2} vAlign="start">
           <Clock size={16} aria-hidden className="ui-fact-icon" />
-          <Text hasTabularNumbers>{timeText(e, now)}</Text>
+          <VStack gap={0}>
+            <Text hasTabularNumbers>{timeText(e, now)}</Text>
+            {e.missing === "time" && <Text color="secondary">Only the dates are given, and there may be no show on some days of a run. Check the event page first.</Text>}
+          </VStack>
         </HStack>
         <HStack gap={2} vAlign="start">
           <MapPin size={16} aria-hidden className="ui-fact-icon" />
@@ -66,6 +71,15 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
             {at?.noRoom &&<Text color="secondary">{`Room ${at.noRoom} is not on our plans, so directions go to the building.`}</Text>}
           </VStack>
         </HStack>
+        {e.price !== undefined && (
+          <HStack gap={2} vAlign="start">
+            <Ticket size={16} aria-hidden className="ui-fact-icon" />
+            <VStack gap={0}>
+              <Text hasTabularNumbers>{e.price || "Price not given"}</Text>
+              {offer && <Text color="secondary">{offer.text} <Link href={offer.url} isExternalLink>{offer.link}</Link></Text>}
+            </VStack>
+          </HStack>
+        )}
       </VStack>
       {(at || e.url) && (
         <HStack gap={2} wrap="wrap">
@@ -86,7 +100,7 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
         </VStack>
       )}
       <Sources list={[{
-        what: "Title, time and place", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
+        what: e.price === undefined ? "Title, time and place" : "Title, time, place and price", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
         note: at ? "Where it is on the map is worked out from the place as typed." : undefined,
       }]} />
     </VStack>
