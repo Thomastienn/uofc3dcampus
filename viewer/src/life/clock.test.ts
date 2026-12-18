@@ -63,6 +63,8 @@ test("?time= and ?date= pin the clock", () => {
   const d = sceneDate("?time=21:05&date=01-15", new Date(2026, 6, 4, 10));
   assert.deepEqual([d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()], [0, 15, 21, 5]);
   assert.equal(sceneDate("", new Date(2026, 6, 4, 10)).getHours(), 10);
+  assert.equal(isoLocal(sceneDate("?date=01-15", new Date(2026, 6, 31, 10))), "2026-01-15T10:00"); // no year: this one
+  assert.equal(isoLocal(sceneDate("?date=2027-02-15", new Date(2026, 11, 31, 10))), "2027-02-15T10:00");
 });
 
 test("season follows the snow and the leaves", () => {
@@ -130,12 +132,12 @@ test("readClock: saved picks, anything else Auto", () => {
 });
 
 test("dev clock: picker value round-trips through ?date= and ?time=", () => {
-  const search = withClock("?dev&time=08:00", "2026-01-25T21:30");
+  const search = withClock("?dev&time=08:00", "2027-01-25T21:30");
   const p = new URLSearchParams(search);
   assert.ok(p.has("dev"));
-  assert.equal(p.get("date"), "01-25");
+  assert.equal(p.get("date"), "2027-01-25");
   assert.equal(p.get("time"), "21:30");
-  assert.equal(isoLocal(sceneDate(search, new Date(2026, 5, 1))), "2026-01-25T21:30");
+  assert.equal(isoLocal(sceneDate(search, new Date(2026, 5, 1))), "2027-01-25T21:30");
   assert.equal(withClock(search), "?dev=");
 });
 
