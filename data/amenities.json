@@ -57,6 +57,12 @@
    "source": "UCalgary Map For All (ArcGIS)",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6",
    "read": "2026-12-11"
+  },
+  {
+   "what": "Bike racks, OpenStreetMap",
+   "source": "© OpenStreetMap contributors, ODbL",
+   "url": "https://www.openstreetmap.org/copyright",
+   "read": "2026-12-17"
   }
  ],
  "allGender": [
@@ -4478,6 +4484,39 @@
    "x": 451.5,
    "z": -213.6,
    "oid": 146
+  },
+  {
+   "kind": "bike",
+   "x": -25.8,
+   "z": -27.3,
+   "osm": "n12242173901",
+   "near": "MH"
+  },
+  {
+   "kind": "bike",
+   "x": -215.7,
+   "z": -40.2,
+   "osm": "n12283543927",
+   "near": "KNB"
+  },
+  {
+   "kind": "bike",
+   "x": -83.9,
+   "z": -304.1,
+   "osm": "n2764786060",
+   "near": "ENB"
+  },
+  {
+   "kind": "bike",
+   "x": -530.2,
+   "z": 278.1,
+   "osm": "n6348191525"
+  },
+  {
+   "kind": "bike",
+   "x": -0.5,
+   "z": -206.3,
+   "osm": "n6927949119"
   }
  ]
 }

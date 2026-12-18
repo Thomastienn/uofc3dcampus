@@ -18,6 +18,13 @@ test("placeRef says what is known about where it is", () => {
   assert.equal(r.floorId, undefined);
 });
 
+test("a place only OpenStreetMap has says what it is and who may use it, and claims no floor", () => {
+  const osm = place({ kind: "service", name: "Post box", type: "Post box", osm: "n1", b: null, floorId: null });
+  assert.equal(placeRef(osm).sub, "Campus service");
+  assert.equal(placeRef({ ...osm, name: "Main Garden", kind: "outdoor", type: "Garden", attrs: { access: "private" } }).sub, "Garden · Private");
+  assert.equal(placeRef({ ...osm, kind: "emergency", name: "Defibrillator (AED)", type: "Defibrillator (AED)", b: "ST" }).sub, "Emergency equipment · ST · floor not known");
+});
+
 test("every place in data/places.json is a place on a floor campus.json has, or on none", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
   const floors = new Map<string, string>(read("campus.json").buildings.flatMap((b: { floors: { id: string; level: string }[] }) => b.floors.map((f) => [f.id, f.level])));

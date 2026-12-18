@@ -135,6 +135,8 @@ def other():
         *(row("OpenStreetMap contributors", OSM, [gives], "scripts/fetch_osm.py", ODBL, day(file)) for file, gives in (
             ("osm.json", "Building outlines"), ("osm_paths.json", "Walkways and entrances"),
             ("osm_ground.json", "Roads, ground areas, stops and street furniture"), ("osm_bus.json", "Bus routes"))),
+        row("OpenStreetMap contributors", OSM, ["Campus features: shops, emergency equipment, post boxes and the like"],
+            "scripts/osm_places.py", ODBL, day("osm_pois.json")),
         row("OpenStreetMap contributors", OSM, ["Outlines of the buildings around campus"], "scripts/fetch_surroundings.py", ODBL),
         row(*HRDEM, ["Ground heights"], "scripts/fetch_terrain.py", OGL_CANADA, day("terrain.json")),
         row(*HRDEM, ["Trees and their heights"], "scripts/fetch_trees.py", OGL_CANADA, day("trees.json")),

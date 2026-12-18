@@ -1,5 +1,5 @@
-// Campus places search lists by category: food, shops, ATMs, recreation, services, vending and study spots (data/places.json), and the
-// residences (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
+// Campus places search lists by category: food, shops, ATMs, recreation, services, vending, study spots, theatres, emergency
+// equipment and outdoor spots (data/places.json), and the residences, art and sports fields (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
 import { siteOf } from "../../campus/sites.ts";
 import type { PoiRef } from "../../ui/store.ts";
 import type { Credit } from "./amenities.ts";
@@ -7,6 +7,7 @@ import type { Credit } from "./amenities.ts";
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
   service: "Student service", vending: "Vending", study: "Study spot", residence: "Residence",
+  venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
 } as const;
 export type PlaceKind = keyof typeof PLACE_LABELS;
 export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
@@ -17,9 +18,12 @@ export interface Place {
   x: number; z: number; precision: "room" | "point" | "building";
   /** Its credit's `what` in Places.credits; missing in a file cached before it came. */
   source?: string;
+  /** What it is, when its kind says too little: "Post box". Set on places only OpenStreetMap has (osm: its id there). */
+  type?: string;
+  osm?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
   picked?: boolean;
-  /** A study spot's whole row of the map's Study Spaces layer: CAPACITY (seats, may be null), NOTES (its type), and the rest as given. */
+  /** A study spot's whole row of the map's Study Spaces layer: CAPACITY (seats, may be null), NOTES (its type), and the rest as given. An `osm` place's: all its OSM tags. */
   attrs?: Record<string, string | number | null>;
 }
 /** Tagged on the map: every place but the study spots not picked by hand (hallway seats and the like, 245 of them);
@@ -30,17 +34,23 @@ let loading: Promise<Places> | undefined;
 /** data/places.json, fetched once; rejects without it. */
 export const loadPlaces = () => (loading ??= fetch("/places.json").then((r) => r.json() as Promise<Places>));
 
+/** OSM access values worth a word on the card. */
+const ACCESS: Record<string, string> = { private: "Private", permit: "Permit only" };
+
 /** A place as a map place. The subtitle names a campus other than the main one, and says when the floor or the exact
  *  spot is not known; a study spot's has its type (unless that is its name) and seats, as the source gives them. */
 export function placeRef(p: Place): PoiRef {
+  // "Post box" is its own type: its kind's label says the rest, but it is no student service
+  const label = p.type && p.type !== p.name ? p.type : p.type && p.kind === "service" ? "Campus service" : PLACE_LABELS[p.kind];
+  const access = p.osm && ACCESS[String(p.attrs?.access)];
   const level = p.floorId?.split("/")[1].slice(1); // "MSC/F02" -> "02", as campus.json names it
   const rough = p.precision === "building";
   const where = p.floorId
     ? [`${p.floorId.split("/")[0]} floor ${level}${p.room ? `, room ${p.room}` : ""}`, rough && "exact spot not known"]
-    : [p.b, rough ? "floor and exact spot not known" : "floor not known"];
+    : [p.b, rough ? "floor and exact spot not known" : p.b || !p.osm ? "floor not known" : undefined]; // in no building: likely outdoors, but OSM does not say
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
-  return { kind: p.kind, name: p.name, sub: [PLACE_LABELS[p.kind], ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
     ...(rough && p.b && { within: p.b }) };
 }
 
@@ -51,5 +61,7 @@ export const WORDS: Record<string, PlaceKind[]> = {
   shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], fitness: ["gym"], recreation: ["gym"],
   service: ["service"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], housing: ["residence"],
+  theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
+  outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
   study: ["study"], "study spot": ["study"], "study space": ["study"], seating: ["study"],
 };
