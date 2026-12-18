@@ -25,7 +25,8 @@ const profile = mkdtempSync(join(tmpdir(), "bake-raster-"));
 const chrome = spawn("google-chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
 try {
   const portFile = join(profile, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 600 && !existsSync(portFile); i++) // the first start on a CI machine takes over 10 s
+ await new Promise((r) => setTimeout(r, 100));
   const port = readFileSync(portFile, "utf8").split("\n")[0];
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${origin}campus.json`, { method: "PUT" })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
