@@ -40,6 +40,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   const [open, setOpen] = useState(false);
   const named = (id: string) => ui.get().buildings.find((b) => b.id === id)?.name ?? id;
   const likely = list.filter((x) => x.pct >= LIKELY), maybe = list.filter((x) => x.pct < LIKELY), top = likely.length ? likely : maybe;
+  const now = maybe.filter((x) => x.on).length;
   const row = (x: Here) => (
     <ListItem key={`${x.s.classNbr} ${x.start}`} label={`${x.s.subject} ${x.s.number} ${(KIND[x.s.component] ?? x.s.component).toLowerCase()}`}
       description={[x.on && "On now", `${odds(x)} likely`, x.or && `here or in ${named(x.or)}`].filter(Boolean).join(" · ")}
@@ -62,7 +63,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
       )}
       {likely.length > 0 && maybe.length > 0 && (
         // a lecture building has a hundred of these a day, so they are drawn only once asked for
-        <Collapsible isOpen={open} onOpenChange={setOpen} trigger={<Text color="secondary">{`${maybe.length} maybe here, under ${LIKELY}% likely`}</Text>}>
+        <Collapsible isOpen={open} onOpenChange={setOpen} trigger={<Text color="secondary">{`${maybe.length} maybe here${now ? `, ${now} on now` : ""} (under ${LIKELY}% likely)`}</Text>}>
           {open && <List density="compact" edge="flush">{maybe.map(row)}</List>}
         </Collapsible>
       )}
