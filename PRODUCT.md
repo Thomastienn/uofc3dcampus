@@ -41,6 +41,7 @@ General map apps stop at the building door and show what a business tells them. 
 - Routing between two rooms over a navigation graph; route playback with map, follow and walk (first-person) views and a minimap.
 - Map modes, picked on the map: every building and the ground around it coloured by whether it is open, its study spots, food, classroom seats, faculty, year or height; the parking lots by who can park there; or the ground by its elevation.
 - Layer toggles (ground, walls, shells, labels, exteriors, textures), floor spacing, map key, drone view, dev graph overlay.
+- Road conditions, a layer off by default: the City of Calgary's current incidents, construction detours and traffic cameras within 3 km of campus, each with its age. Camera pictures load from the City's own address and are not kept.
 - Phones are GPU-limited: overlay and texture sizes are already reduced on coarse pointers.
 - GPS "you are here" after a tap on Locate me, with walk-in floor tracking: the floor of the entrance the user walks in by, then elevator rides and stair walking from the motion sensors (stairs leave the floor as a guess). Indoors the dot is dead-reckoned from that entrance: steps move it along the corridors of the navigation graph, since indoor fixes are 15 to 40 m off. A user who opens the page already inside has no floor until they tap "I'm here" on the room they stand at. Any place with an exact spot has that button, outdoors too, where it holds the position while GPS is poor or blocked. Route-from-my-location is planned, not built.
 

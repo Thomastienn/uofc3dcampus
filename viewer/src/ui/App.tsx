@@ -42,6 +42,9 @@ import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
+import { roadPick } from "../traffic/live";
+import { RoadPanel } from "../traffic/RoadPanel";
+import { RoadsNotice } from "../traffic/RoadsSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { MAIN } from "../campus/sites";
 import { CampusMenu } from "./CampusMenu";
@@ -81,6 +84,10 @@ export function App() {
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPulse(false)), [s.place, s.building?.id, !s.route, s.shown]);
+  /** A road pin tapped on the map (traffic/markers.ts): its card shows over whatever is open, the same way. */
+  const road = useSyncExternalStore(roadPick.subscribe, roadPick.get), closeRoad = () => roadPick.set(null);
+  useEffect(() => { if (road) setCourse(null), setPicked(null), setPulse(false); }, [road]);
+  useEffect(closeRoad, [s.place, s.building, !s.route, s.shown]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -102,6 +109,7 @@ export function App() {
   const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
+    : road ? <RoadPanel road={road} onClose={closeRoad} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
         const r = s.route!;
@@ -144,17 +152,18 @@ export function App() {
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore]);
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
-  const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : road ? closeRoad() : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
-          onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
-          onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
-          onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
+        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (closeRoad(), setPulse(false), setCourse(c))}
+          onEvent={(e) => (closeRoad(), setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
+          onPulse={() => (closeRoad(), setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
+          onNearest={() => (closeRoad(), setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
+        {s.layers.roads && <RoadsNotice />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
@@ -168,7 +177,7 @@ export function App() {
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
-          purpose={s.route && !over && !course && !event ? "form" : "info"}>
+          purpose={s.route && !over && !course && !event && !road ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
