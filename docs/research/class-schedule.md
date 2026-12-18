@@ -64,7 +64,9 @@ each section's instructors.
   subject plus course number "greater than or equal to 0"), and over 50 classes confirm with
   `#ICSave`. Over 250 sections the search refuses; split by career, then by course number.
 - Fetched by `scripts/fetch_sections.py`: every column to `local/peoplesoft/sections-<term>.json`
-  and to `data/sections/<term>.json`.
+  and to `data/sections/<term>.json`. A term that is over adds only which courses it had, to `data/offered.json`
+  (Fall 2024 on, the oldest the search offers; read 2026-12-18 UTC). `restrictions` is empty in every row of both
+  terms read, so registration limits are not known.
 - Enrolment is not in the results table, only on each section's own page (post
   `ICAction=MTG_CLASS_NBR$<row>` from the results): class capacity, students enrolled, wait list and
   reserved seats. Combined sections (taught together) each show the whole group's total; a section's
