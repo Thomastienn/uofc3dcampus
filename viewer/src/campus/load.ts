@@ -86,3 +86,13 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
   tags.building(b, entry, y + top); // outside the group: the group hides behind the building's exterior model, its tag must not
   return { id: b.id, name: b.names[0] ?? b.id, entry, base: y, group, floors, fill, unload };
 }
+
+/** Every placed building, nearest the campus centre first; `each` gets a building as it comes in, `step` runs after each try
+ *  (a failed one too: its ground patches may be in, and one bad file must not stop the campus from loading). */
+export function loadBuildings(st: Stage, plans: Plans, tags: Tags, entries: CampusIndex["buildings"], layout: Record<string, LayoutEntry>, each: (b: Built) => void, step: () => void) {
+  const dist = (id: string) => Math.hypot(...layout[id].center);
+  return pool([...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
+    await loadBuilding(st, plans, tags, b, layout[b.id]).then(each).catch((err) => console.error(b.id, err));
+    step();
+  }), 6); // browsers open 6 connections per host on HTTP/1.1
+}

@@ -195,6 +195,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
     /** b, floor, place, a route, then #cam over them; resolves once all are applied. */
+    /** The URL opens a view: apply() needs the whole campus for it, so the loading screen waits for that (main.ts). */
+    linked: ["off", "b", "place", "explore", "shot"].some((k) => q.has(k)) || !!readRoute(location.search) || !!readCam(location.hash),
     async apply() {
       if (q.has("off")) switchOff();
       const code = q.get("b")?.toUpperCase();

@@ -6,7 +6,7 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { loadDining, loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
-import { loadBuilding, pool } from "./campus/load";
+import { loadBuildings } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
@@ -221,6 +221,8 @@ function fillFloors(b: Built) {
     .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
 }
 const OPENING = "Loading building…";
+/** Shown from the loading screen's lift until the exterior models are in. */
+const MODELS = "Loading 3D buildings…";
 
 /** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show.
  *  renew: the shadow map even when no exterior changed (new floors in, other models toggled). */
@@ -399,25 +401,19 @@ async function main() {
 
   let done = 0;
   const names: { id: string; name: string }[] = [];
-  const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
-  const jobs = [...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
-    try {
-      const res = await loadBuilding(st, plans, tags, b, layout.buildings[b.id]);
-      campus.add(res);
-      if (graph) navGraph(b.id).then((g) => graph.draw(res, g), () => console.warn(b.id, "no graph"));
-      scene.add(res.group);
-      st.invalidateAO();
-      names.push({ id: b.id, name: res.name });
-    } catch (err) {
-      console.error(b.id, err); // one bad file must not stop the campus from loading
-    }
-    redraw(); // also on failure: its ground patches may be in
-    boot.progress(++done, entries.length);
-  });
   boot.progress(done, entries.length);
-  await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
+  await loadBuildings(st, plans, tags, entries, layout.buildings, (res) => {
+    campus.add(res);
+    if (graph) navGraph(res.id).then((g) => graph.draw(res, g), () => console.warn(res.id, "no graph"));
+    scene.add(res.group);
+    st.invalidateAO();
+    names.push({ id: res.id, name: res.name });
+  }, () => (redraw(), boot.progress(++done, entries.length)));
   ui.set({ buildings: names }); // once, not per building: every store change draws the whole overlay again
-  setTimeout(boot.done, 20_000); // the loader also waits for the models, but never blocks a slow network forever
+  // search, tags and floors work from here: lift the loading screen once the overlay is up, and bring the map and the 3D
+  // buildings in behind it. A link's view needs them all, so its screen waits, but never blocks a slow network forever
+  if (link.linked) setTimeout(boot.done, 20_000);
+  else void Promise.all([overlay, st.rendered()]).then(() => (boot.done(), modelsIn || status(MODELS)));
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
@@ -426,6 +422,7 @@ async function main() {
   // after the floors (room search needs them); interior props load lazily when an interior opens
   await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
   modelsIn = true;
+  if (ui.get().loading === MODELS) status("");
   closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
@@ -493,7 +490,7 @@ bind({
 });
 startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
-import("./ui/mount").then((m) => m.mountUI(app));
+const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
