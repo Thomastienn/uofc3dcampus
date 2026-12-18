@@ -84,6 +84,14 @@ test("map: every mapped unit is one the library lists, and TFDL's inside list is
   assert.equal(unitName(unit(h, 7793)!), "Overnight Study Access (UCID Required)");
 });
 
+test("map: every mapped place exists, and every place named as a mapped library is mapped to the same unit", () => {
+  const { places } = JSON.parse(readFileSync(new URL("../../../data/places.json", import.meta.url), "utf8")) as { places: { id: string; name: string; b: string | null }[] };
+  const mapped = places.filter((p) => p.id in PLACES), key = (p: { name: string; b: string | null }) => `${p.name}/${p.b}`;
+  assert.equal(mapped.length, Object.keys(PLACES).length);
+  const lidOf = new Map(mapped.map((p) => [key(p), PLACES[p.id]]));
+  for (const p of places) if (lidOf.has(key(p))) assert.equal(PLACES[p.id], lidOf.get(key(p)), p.id);
+});
+
 test("/api/hours: one pair of calls serves everyone, a failure is a 502 and not kept", async () => {
   const urls: string[] = [];
   const answer = (ok: boolean) => (async (u: string) => (urls.push(u), ok ? new Response(JSON.stringify(u === TODAY ? today : grid)) : new Response("", { status: 500 }))) as unknown as typeof fetch;

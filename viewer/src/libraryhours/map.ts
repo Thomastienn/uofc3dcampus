@@ -14,6 +14,14 @@ export const PLACES: Record<string, number> = {
   "doucette-library-edc": 3055,
   "gallagher-library-es": 3056,
   "health-sciences-library-hsc": 2991,
+  // the study spots the university's map names as these libraries
+  "bennett-jones-law-library-mfh-2": 3038,
+  "doucette-library-edc-2": 3055,
+  "doucette-library-edc-3": 3055,
+  "gallagher-library-es-2": 3056,
+  "gallagher-library-es-3": 3056,
+  "gallagher-library-es-4": 3056,
+  "health-sciences-library-hsc-2": 2991,
 };
 /** A building whose card the library's own hours stand for: TFDL, the unit of the whole building ("TFDL Building Hours"). */
 export const BUILDINGS: Record<string, number> = { TFDL: 2624 };
