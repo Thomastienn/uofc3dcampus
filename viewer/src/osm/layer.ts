@@ -13,7 +13,7 @@ import { osm, type OsmPick } from "./live.ts";
 /** Violet: no other layer, route (orange) or position (blue) has it, and it reads on grass, snow, roofs and at night. */
 const COLOR = 0x9333ea;
 /** A tap reaches this far (px), at most this far on the ground (m): far out, a finger covers half of campus. */
-const REACH_PX = 16, REACH_M = 15;
+const REACH_PX = 22, REACH_M = 15;
 /** Lines follow the hills at this step (m), this far over the ground. */
 const STEP = 15, LIFT = 0.3;
 
@@ -71,7 +71,7 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
       if (on) void osm.load();
       else osm.close();
     }
-    const visible = on && !s.explore;
+    const visible = on && !s.explore && s.walk?.view !== "walk"; // at eye level the lines would show through every wall
     if (on && data && !all.children.length) {
       draw(all, data.elements.flatMap((e) => (e.at ? [e.at] : [])), data.elements.flatMap((e) => e.lines ?? []), materials().thin, materials().dots, 9);
       // far out, full dots would cover the campus

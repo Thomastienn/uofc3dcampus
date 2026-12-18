@@ -163,7 +163,7 @@ export function App() {
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
-        {s.layers.osm && <OsmNote />}
+        {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>

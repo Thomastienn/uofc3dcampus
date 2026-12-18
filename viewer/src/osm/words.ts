@@ -68,7 +68,7 @@ export function brief({ tags: t }: OsmElement) {
 const LABELS: Tags = {
   name: "Name", old_name: "Old name", alt_name: "Other name", short_name: "Short name", official_name: "Official name", ref: "Number", "level:ref": "Floor name", level: "Level",
   layer: "Layer, over or under", description: "Description", note: "Mapper's note", fixme: "Mapper's open question", comment: "Comment", operator: "Run by", brand: "Brand", network: "Network",
-  amenity: "Amenity", shop: "Shop", office: "Office", leisure: "Leisure", tourism: "Tourism", highway: "Road or path", footway: "Kind of footpath", service: "Kind of service road", building: "Building",
+  amenity: "Amenity", shop: "Shop", office: "Office", leisure: "Leisure", tourism: "Tourism", highway: "Street feature", footway: "Kind of footpath", service: "Kind of service road", building: "Building",
   "building:part": "Building part", "building:levels": "Floors above ground", "building:levels:underground": "Floors below ground", "building:material": "Building material", "building:flats": "Homes",
   barrier: "Barrier", natural: "Nature", landuse: "Land use", entrance: "Entrance", door: "Door", automatic_door: "Automatic door", indoor: "Indoor", type: "Type", route: "Route", restriction: "Restriction",
   access: "Who may use it", foot: "On foot", bicycle: "Bikes", motor_vehicle: "Motor vehicles", motorcar: "Cars", bus: "Buses", wheelchair: "Wheelchair", "ramp:wheelchair": "Wheelchair ramp",
