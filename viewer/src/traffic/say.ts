@@ -1,7 +1,7 @@
-// The words of the road cards and of the Road conditions switch. Pure. Times are Calgary's wall clock (UTC-6, as events/read.ts).
+// The words of the road cards, of the Road conditions switch and of its notice. Pure. Times are Calgary's wall clock (UTC-6, as events/read.ts).
 import { UTC_OFFSET } from "../events/read.ts";
-import type { RoadState } from "./live.ts";
-import { RADIUS_M } from "./read.ts";
+import type { Picked, RoadState } from "./live.ts";
+import { RADIUS_M, type Detour, type Incident, type Kind } from "./read.ts";
 
 const wall = (ms: number) => new Date(ms + UTC_OFFSET);
 const key = (ms: number) => wall(ms).toISOString().slice(0, 10);
@@ -15,15 +15,32 @@ export function ago(ms: number, now = Date.now()) {
   const m = Math.max(0, Math.floor((now - ms) / 60e3));
   return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 2880 ? `${Math.floor(m / 60)} h ago` : `${Math.floor(m / 1440)} days ago`;
 }
-const n = (k: number, one: string, many = `${one}s`) => (k ? `${k} ${k === 1 ? one : many}` : `no ${many}`);
 
-/** The switch's line while the layer is on: what is on the map, or why nothing is. */
-export function summary({ data, tried, failed }: RoadState): string {
-  if (!data) return tried ? "The City of Calgary did not answer. Try again later." : "Loading…";
-  const list = [
-    data.failed.includes("incidents") ? "incident list not answered" : n(data.incidents.length, "incident"),
-    data.failed.includes("detours") ? "detour list not answered" : n(data.detours.length, "detour"),
-    data.failed.includes("cameras") ? "camera list not answered" : n(data.cameras.length, "camera"),
-  ].join(", ");
-  return `${list[0].toUpperCase()}${list.slice(1)} within ${RADIUS_M / 1000} km of campus. As of ${clock(data.at)}${failed ? "; the latest read failed" : ""}.`;
+export const KIND: Record<Picked["kind"], string> = { incident: "Traffic incident", detour: "Construction detour", camera: "Traffic camera" };
+export const nameOf = (p: Picked) => (p.kind === "camera" ? p.item.name : p.item.what);
+
+/** When an incident was reported, and changed since. */
+export const reported = (i: Incident, now = Date.now()) =>
+  `Reported ${when(i.start, now)} (${ago(i.start, now)})${i.updated - i.start >= 60e3 ? `, updated ${when(i.updated, now)} (${ago(i.updated, now)})` : ""}`;
+/** When a detour is on. */
+export const span = (d: Detour, now = Date.now()) =>
+  d.start > now ? `Starts ${when(d.start, now)}, until ${when(d.end, now)}` : `${d.end < now ? "Ended" : "On now, until"} ${when(d.end, now)}`;
+
+const n = (k: number, one: string) => `${k || "no"} ${one}${k === 1 ? "" : "s"}`;
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** What of the roads is not known now and why; "" when every list answered. A list with no answer never reads as an empty one. */
+export function trouble({ data, tried, failed }: RoadState): string {
+  if (!data) return tried ? "Road conditions are unknown: the City of Calgary did not answer. Trying again every 2 minutes." : "";
+  const lost = data.failed, old = failed ? `The City did not answer just now, so road conditions are as of ${when(data.at)}.` : "";
+  const lists = lost.length ? `${upper(lost.join(" and "))} are unknown: the City's ${lost.length === 1 ? "list" : "lists"} did not answer.` : "";
+  return [lists, old].filter(Boolean).join(" ");
+}
+
+/** The switch's line while the layer is on: what is on the map, and what is missing. */
+export function summary(s: RoadState): string {
+  const { data } = s;
+  if (!data) return trouble(s) || "Loading…";
+  const has = (Object.entries({ incidents: "incident", detours: "detour", cameras: "camera" }) as [Kind, string][]).filter(([k]) => !data.failed.includes(k));
+  return `${upper(has.map(([k, one]) => n(data[k].length, one)).join(", "))} within ${RADIUS_M / 1000} km of campus, as of ${when(data.at)}. ${trouble(s)}`.trim();
 }

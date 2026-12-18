@@ -12,10 +12,11 @@ export const RADIUS_M = 3000;
 /** A detour that starts within this long still shows, so a planned closure tomorrow is known before it is there. */
 export const AHEAD = 3 * 864e5;
 
+/** pace: how often the City renews the list, from the dataset's own page (read 2026-12-17). */
 export const SOURCES = {
-  incidents: { id: "4jah-h97u", what: "Current Traffic Incidents" },
-  detours: { id: "w8zq-79bq", what: "Construction Detours" },
-  cameras: { id: "k7p9-kppz", what: "Traffic Cameras" },
+  incidents: { id: "4jah-h97u", what: "Current Traffic Incidents", pace: "The City updates this list about every 10 minutes, and says it may have gaps." },
+  detours: { id: "w8zq-79bq", what: "Construction Detours", pace: "The City updates this list twice a day, at 3 a.m. and 3 p.m." },
+  cameras: { id: "k7p9-kppz", what: "Traffic Cameras", pace: "The City updates this list of cameras daily." },
 } as const;
 export type Kind = keyof typeof SOURCES;
 export const dataset = (k: Kind) => `https://data.calgary.ca/d/${SOURCES[k].id}`;

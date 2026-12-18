@@ -6,12 +6,12 @@ import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { latLonToWorld } from "../campus/model.ts";
 import type { Stage } from "../stage";
 import { ui } from "../ui/store.ts";
-import { roadPick, roads, type Picked } from "./live.ts";
+import { itemsOf, roadPick, roads, same, type Picked } from "./live.ts";
+import { KIND, nameOf } from "./say.ts";
+import "./traffic.css";
 
 /** Pin height over the ground (m), clear of the models like shown.ts pins. */
 const LIFT = 9;
-
-const title = (p: Picked) => (p.kind === "camera" ? `Traffic camera: ${p.item.name}` : `${p.kind === "incident" ? "Traffic incident" : "Construction detour"}: ${p.item.what}`);
 
 export function roadMarkers(st: Stage) {
   const group = new THREE.Group();
@@ -24,16 +24,11 @@ export function roadMarkers(st: Stage) {
   function draw() {
     group.clear(); // takes each pin's element out of the page too
     const data = on ? roads.get().data : null;
-    const all: Picked[] = data ? [
-      ...data.cameras.map((item): Picked => ({ kind: "camera", item })),
-      ...data.detours.map((item): Picked => ({ kind: "detour", item })),
-      ...data.incidents.map((item): Picked => ({ kind: "incident", item })), // last: over the rest
-    ] : [];
-    for (const p of all) {
+    for (const p of data ? itemsOf(data) : []) {
       const el = document.createElement("div");
       el.className = `road-pin ${p.kind}`;
-      el.title = title(p);
-      el.setAttribute("aria-label", title(p));
+      el.title = `${KIND[p.kind]}: ${nameOf(p)}`;
+      el.setAttribute("aria-label", el.title);
       itemOf.set(el, p);
       const o = new CSS2DObject(el), [x, z] = latLonToWorld(p.item.lat, p.item.lon);
       o.position.set(x, st.y(x, z) + LIFT, z);
@@ -42,16 +37,16 @@ export function roadMarkers(st: Stage) {
     mark();
     st.redraw();
   }
-  /** The picked pin looks picked. The pick is kept across a read when the City still lists it as it was. */
+  /** The picked pin looks picked. */
   function mark() {
     const now = roadPick.get();
     for (const o of group.children) {
-      const el = (o as CSS2DObject).element, p = itemOf.get(el);
-      el.classList.toggle("picked", !!now && !!p && p.kind === now.kind && JSON.stringify(p.item) === JSON.stringify(now.item));
+      const el = (o as CSS2DObject).element;
+      el.classList.toggle("picked", !!now && same(itemOf.get(el)!, now));
     }
   }
   function sync() {
-    const s = ui.get(), want = s.layers.traffic;
+    const s = ui.get(), want = s.layers.roads;
     group.visible = want && !s.explore;
     if (want === on) return;
     on = want;

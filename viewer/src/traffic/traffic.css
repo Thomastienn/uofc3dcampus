@@ -1,6 +1,6 @@
 /* Road conditions pins (markers.ts) and the camera picture (RoadPanel.tsx). Three shapes, so the kinds tell apart without
    colour: an incident is a red disc with a warning triangle, a detour a yellow rounded square with a cone, a camera a small
-   blue disc with a camera. Icons are lucide's triangle-alert, traffic-cone and cctv. */
+   ink disc with a camera (not blue: a blue disc in a white ring is the GPS dot). Icons are lucide's triangle-alert, traffic-cone and cctv. */
 .road-pin {
   --size: 1.75rem;
   box-sizing: border-box;
@@ -39,9 +39,13 @@
 }
 .road-pin.camera {
   --size: 1.5rem;
-  --pin: var(--color-info);
-  --on: var(--color-on-info);
+  --pin: var(--color-text-primary);
+  --on: var(--color-background-card);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97'/%3E%3Cpath d='M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z'/%3E%3Cpath d='M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15'/%3E%3Cpath d='M2 21v-4'/%3E%3Cpath d='M7 9h.01'/%3E%3C/svg%3E");
+}
+/* walk view: as the tags (style.css), it would show through every wall */
+.labels.looking .road-pin {
+  display: none;
 }
 /* phones: grow the hit area to 44 px without growing the pin */
 @media (pointer: coarse) {
