@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { handle } from "../booking/worker.ts";
+import { openParts } from "../campus/facts/hours/dining.ts";
 import { fromCampusIso } from "../campus/facts/hours/hours.ts";
 import { BUILDINGS, INSIDE, PLACES, under, unit, unitName } from "./map.ts";
-import { fetchHours, GRID, readHours, TODAY } from "./read.ts";
+import { libraryOf } from "./place.ts";
+import { fetchHours, GRID, readHours, TODAY, type Unit } from "./read.ts";
 import { minutes, unitAt } from "./state.ts";
 
 // the library's real answers of Tuesday 15 December 2026 (some units, the grid one week), saved as fetched
@@ -72,6 +74,25 @@ test("unitAt: the library's words for a day: closed for exams is closed, by appo
   assert.deepEqual(unitAt(unit(h, 3025)!, at("2026-12-15T12:00")), { state: "unknown", until: null, note: "By Appointment" });
   assert.deepEqual(unitAt(unit(h, 7964)!, at("2026-12-15T12:00")), { state: "unknown", until: null });
   assert.deepEqual(unitAt(unit(h, 3048)!, at("2026-12-15T12:00")), { state: "closed", until: null });
+});
+
+test("unitAt: last night's overnight span still runs on a day that is neither open nor closed", () => {
+  const day = (date: string, rest: object) => ({ date, status: "text", hours: [], rendered: "", ...rest });
+  const u = { ...unit(h, 7793)!, days: [day("2026-12-15", { status: "open", hours: [{ from: "8pm", to: "7am" }] }), day("2026-12-16", { text: "CARD ACCESS", rendered: "CARD ACCESS" })] } as Unit;
+  assert.deepEqual(unitAt(u, at("2026-12-16T01:00")), { state: "open", until: at("2026-12-16T07:00") });
+  assert.deepEqual(unitAt(u, at("2026-12-16T09:00")), { state: "unknown", until: null, note: "CARD ACCESS" });
+});
+
+test("libraryOf: a place or building finds its unit; others, or no answer yet, find none", () => {
+  assert.equal(libraryOf(h, { placeId: "doucette-library-edc" })?.unit.lid, 3055);
+  assert.ok(libraryOf(h, { building: "TFDL" })!.kids.some((k) => k.lid === 7793));
+  assert.equal(libraryOf(h, { building: "MSC" }), undefined);
+  assert.equal(libraryOf(null, { building: "TFDL" }), undefined);
+});
+
+test("openParts: a closed day in the library's words", () => {
+  const p = openParts({ state: "closed", until: at("2026-12-19T12:00"), say: "Closed for exams" }, at("2026-12-17T12:00"));
+  assert.equal(p?.state, "Closed for exams");
 });
 
 test("unitAt: a date the library did not give is unknown", () => assert.equal(unitAt(unit(h, 2624)!, at("2026-12-25T12:00")).state, "unknown"));

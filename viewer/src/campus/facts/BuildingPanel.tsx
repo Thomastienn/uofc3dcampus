@@ -84,7 +84,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
         </HStack>}
       </VStack>
       {!!f?.hours?.length && <BuildingHours rows={f.hours} state={door} at={at} listed={listed}
-        lib={lib && { state: lib.state, line: today ? `Library hours today ${said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} />}
+        lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} />}
       {f?.address && (
         <HStack gap={2} vAlign="start">
           <MapPin size={18} aria-hidden className="ui-fact-icon" />

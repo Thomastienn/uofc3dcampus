@@ -41,7 +41,7 @@ function Week({ row, today }: { row: HoursRow; today: number }) {
  *  which win over Campus Security's for today: its `line` says today's hours, its `body` goes first in the fold. */
 export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; line: string; body: ReactNode } }) {
   const open = openParts(lib?.state ?? state, at), { day } = campusClock(at);
-  const changes = lib ? [] : rows.flatMap((r) => {
+  const changes = rows.flatMap((r) => {
     const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
     return c ? [{ ...c, door: r.door }] : [];
   });

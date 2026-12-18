@@ -37,9 +37,9 @@ export function unitAt(u: Unit, at: Date): UnitState {
   if (!today) return { state: "unknown", until: null };
   const mine = spans(today), carried = before && spans(before);
   const closedWords = today.status === "closed" || (today.status === "text" && /^closed\b/i.test(today.text ?? ""));
-  if (!closedWords && today.status !== "open") return { state: "unknown", until: null, ...(today.rendered && { note: today.rendered }) };
   // an overnight span of yesterday that runs on into today; with no yesterday, the morning of a day with an overnight span is not known
   const spill = (carried || []).filter((s) => s[1] > 1440 && min < s[1] - 1440).map((s) => s[1] - 1440);
+  if (!closedWords && today.status !== "open" && !spill.length) return { state: "unknown", until: null, ...(today.rendered && { note: today.rendered }) };
   const open = [...(mine ?? []).filter((s) => min >= s[0] && min < s[1]).map((s) => s[1]), ...spill];
   if (!mine || (!before && !open.length && mine.some((s) => s[1] > 1440 && min < s[1] - 1440))) return { state: "unknown", until: null };
   if (open.length) return { state: "open", until: moment(date, Math.max(...open)) };
