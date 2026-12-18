@@ -11,8 +11,9 @@ Build these first. Each answered without a login on 2026-12-17.
    fixes a known gap: the app treats holidays and reading week as normal days.
 2. **What is open now for swim, gym, track and skating** (issue #16): the times are published as text.
 3. **Air quality and weather warnings on campus**: the City's dataset has an air station at the edge of campus.
-4. **Free things on campus most people walk past**: a science collections room, art exhibitions, and free seats
-   at most dance, drama and music shows for every student. None of the three is in the app as something to do.
+4. **Free things on campus most people walk past**: a whole season of dance, drama and music shows with dates,
+   halls and prices, most of them free for every student; art exhibitions; and a science collections room.
+   None of the three is in the app as something to do.
 5. **What is being built on campus**: permits and project pages explain the fences people walk around.
 
 The best source of all, the university's events calendar, is not on that list because it refuses automated
@@ -40,21 +41,23 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | # | Source | What it holds | Who benefits | How to read it | Effort |
 |---|---|---|---|---|---|
 | 1 | Registrar, key dates: `https://www.ucalgary.ca/registrar/dates` | Add, drop, fee, UPass, waitlist, break, exam and closure dates, Fall 2026 to Summer 2027. For Winter: classes start Jan 11, last drop without penalty Jan 21, last add Jan 22, fees due Jan 29, break Feb 14 to 20, exams Apr 16 to 27 | all students | HTML list; no calendar file found. Read it once a term. The app has no holiday list today: `viewer/src/courses/courses.ts`, `viewer/src/map/places/parking.ts` and `viewer/src/life/movers/cars/rush.ts` each carry a `shortcut:` comment, and `PulsePanel.tsx` tells users so | S |
-| 2a | Pool: `https://active-living.ucalgary.ca/facilities/aquatic-centre/pool-schedule-hours` | Day-by-day times, about three weeks ahead | anyone with gym access | HTML text, also PDFs | S |
+| 2a | Pool: `https://active-living.ucalgary.ca/facilities/aquatic-centre/pool-schedule-hours` | Day-by-day times, about three weeks ahead | all students: the membership is part of every student's general fees, says the Active Living site. Also paying members | HTML text, also PDFs | S |
 | 2b | Open gym: `https://schedules.active-living.ucalgary.ca/alcalendargymtimes.aspx` | Sport, time and gym, e.g. "Volleyball, 8 AM - 9:45 AM, GOLD GYM" | same | POST JSON `{start, end, gyms: [], activities: []}` to `ALCalendarGymTimes.aspx/GetEvents`; the week of Dec 14, in exam season, gave 5 entries, on Dec 17 and 20 only. A normal week was not seen | S |
-| 2c | Running track: `https://schedules.active-living.ucalgary.ca/KnesOpenTrackTimes.aspx` | Drop-in times (56 entries) | same | times are in the page source | S |
+| 2c | Running track: `https://schedules.active-living.ucalgary.ca/KnesOpenTrackTimes.aspx` | Drop-in times (56 entries). `KnesClosedTrackTimes.aspx` lists when lanes are booked, and `PublicRunning.aspx` on the Oval host lists the Oval track | same | times are in the page source | S |
 | 2d | Oval skating: `https://schedules.oval.ucalgary.ca/RecreationalSkating.aspx` | Public skating times. The page says most Active Living members and full-time students have access included | same, and visitors | times are in the page source | S |
 | 2e | Fitness centre: `https://active-living.ucalgary.ca/facilities/fitness-centres/hours` | Hours, holiday hours and the stated busy times (12 to 1 p.m., 3 to 7 p.m.) | same | HTML text | S |
 | 3a | City air quality, dataset `g9s5-qhu5` on `data.calgary.ca`, station "Calgary Varsity" (51.08272, -114.138994) | Hourly air quality index, fine particles, temperature. At 21:00: index 3.0, PM2.5 8.7 μg/m3 | everyone, most of all in smoke season | JSON. The newest hour can be empty: take the latest one with a value | S |
 | 3b | Environment Canada: `https://api.weather.gc.ca/collections/weather-alerts/items` | Official warnings as areas, so they can be tested against campus. None covered campus when checked | everyone | GeoJSON with a `bbox` | S |
 | 4a | Science Collections Room: `https://science.ucalgary.ca/about/faculty-office/collections-room` | Fossils, minerals, plants and animals on show in BI 540, Monday to Friday, 8:30 to 12:00 and 1:00 to 4:30. The page invites anyone curious to visit. Not in `data/places.json` | everyone | copy by hand: one place with hours | S |
 | 4b | Nickle Galleries (TFDL): `https://nickle.ucalgary.ca/` | Free exhibitions with dates; the next two open February 5, 2027. Talks on Thursdays at noon in the fall. The app has the gallery's name and hours, not what is on | everyone | page text; WordPress also answers at `/wp-json/wp/v2/pages` | S |
-| 4c | Claim Your Seat: `https://arts.ucalgary.ca/cys` | Free seats for all students at most on-campus dance, drama and music shows, while they last; half price for staff and alumni | all students | copy the offer by hand. The show dates are on `events.ucalgary.ca`, which is closed to us, so link to them | S |
+| 4c | Claim Your Seat: `https://arts.ucalgary.ca/cys` | Free seats for all students at most on-campus dance, drama and music shows, while they last; half price for staff and alumni | all students | copy the offer by hand. Seats are booked on `events.ucalgary.ca`, so link there | S |
+| 4d | Performing arts season 2026-27: `https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season` | About 45 dated shows from September to April with time, hall and price, e.g. "JANUARY 13, 12:00 PM, ECKHARDT-GRAMATTÉ HALL, FREE". Many are free to anyone. A few are off campus | everyone | page text, one line per show; not on the calendar that refuses robots, and not in `viewer/src/events/feeds.ts` | S |
 | 5a | City permits, datasets `6933-unw5` (development) and `c2es-76ed` (building), address "2500 UNIVERSITY DR NW" | DP2026-05079, Multi-Disciplinary Science Hub: applied 2026-09-01, on hold. DP2024-08645, Taylor Kinesiology Research Building: released. 89 building permits since 1999 | everyone who walks past | JSON. Filter by address, not by area: an area search returns neighbouring houses | S |
 | 5b | Capital projects: `https://ucalgary.ca/facilities/projects-planning/capital-projects` | What is planned, where and when. A UCalgary News story on the 2024 provincial budget expected the Science Hub to start that year and open in 2029; its development permit was still on hold in December 2026, so treat 2029 as old | same | copy by hand | S |
-| 6 | PASS study sessions, Fall 2026 (issue #14): `https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/23/F26-PASS-Schedule-for-Web.pdf`, linked from the PASS page | Course, day, time and room for 83 listed times, e.g. CHEM 201, Monday 12:00, SA 243 | students in the listed courses, 200 to 300 level | PDF text reads cleanly. Two CHEM 203 rows say "10:00 PM", probably a typo: show them as the source has them. The Winter file was not looked for | S |
+| 6 | PASS study sessions, Fall 2026 (issue #14): `https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/23/F26-PASS-Schedule-for-Web.pdf`, linked from the PASS page | Course, day, time and room for 83 listed times, e.g. CHEM 201, Monday 12:00, SA 243 | students in the listed courses, 200 to 300 level | PDF text reads cleanly. Two CHEM 203 rows say "10:00 PM", probably a typo: show them as the source has them. The PASS page linked only the Fall file; look again in January | S |
 | 7 | Awards: `https://www.ucalgary.ca/registrar/finances/awards/search` | 1779 undergraduate awards with faculty, year and residency filters | undergraduates | HTML, 50 a page. Link to it: copying it adds nothing and the terms are against it | S |
-| 8 | Campus photos over time: Digital Collections (`https://digitalcollections.ucalgary.ca`) and Wikimedia Commons | "Airphotos: Before and After", "Development of Campus from 1958-". Commons had 33 geotagged photos within 700 m, all under open licences | everyone, as a curiosity; suits issue #9 | Commons has an API. Digital Collections asks for 10 s between requests, and its reuse terms were not read | M |
+| 8a | Campus photos over time: Digital Collections (`https://digitalcollections.ucalgary.ca`) and Wikimedia Commons | "Airphotos: Before and After", "Development of Campus from 1958-". Commons had 33 geotagged photos within 700 m, all under open licences | everyone, as a curiosity; suits issue #9 | Commons has an API. Digital Collections asks for 10 s between requests, and its reuse terms were not read | M |
+| 8b | Campus growth timeline: `https://ucalgary.ca/about-ucalgary/our-history/changing-face-campus` | 34 dated entries from 1950 to 2014 with text and pictures: groundbreaking 1958, first buildings 1960, the Prairie Chicken 1975, Scurfield Hall 1986, TFDL 2011 | everyone, as a story; gives issue #9 its captions | page text; picture rights not stated | S |
 | 9a | City historic resources, dataset `99yf-6c5u` | The Olympic Oval's full heritage record: 1988 Winter Olympics, architect, builder, and the names and artists of its five artworks, such as "Brothers of the Wind" by Robert Tait McKenzie. The only campus entry | everyone, as a story on the building card. The app has 19 campus artworks and rocks as models, and only Prairie Chicken names its artist | JSON, open data | S |
 | 9b | City rain gauge "University", datasets `d9kv-swk3` (1988 to 2025) and `c7sr-67sr` (2026, May to September) | Rain at 3740 32 Ave NW, at the edge of campus, back to 1988 | everyone, as a curiosity; suits issue #9 | JSON. No readings from November to March in any year | S |
 | 10 | Wi-Fi upgrade by building: `https://it.ucalgary.ca/wifi` | Building, date and status. Nearly all done; MacKimmie Tower is set for May 30, 2027 | everyone, but only until it is done | HTML table | S |
@@ -91,7 +94,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
   Read its API terms, or use its export, before building on it.
 - **Anything copied from `ucalgary.ca`.** The site's terms allow personal, non-commercial use but not
   compiling its content into a database without consent (see `class-schedule.md`). This covers rows 1, 2, 4,
-  5b, 6, 7 and 10, and the multi-faith rooms. Facts with a date and a link are the careful form; a bulk copy is not.
+  5b, 6, 7, 8b and 10, and the multi-faith rooms. Facts with a date and a link are the careful form; a bulk copy is not.
 
 ## Looked at and left out
 
@@ -108,13 +111,16 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 311 requests | mostly questions about the Foothills pool and arena |
 | SU study space map | last updated Fall 2019 |
 | Course outlines | by request, not published as a set |
-| Lockers, Safewalk, tax clinic, tech lending | fixed facts with no live data; a link is enough |
+| Lockers, Safewalk, tax clinic, legal clinic, tech lending, the yearly $25 Active Living credit | fixed facts with no live data; a link is enough |
 | Elevator outages, building energy, water or air tests by building | searched for, no public source found |
 | Class rooms, Ad Astra, exam timetable | need a login (known before this note) |
 | Alberta open data (`open.alberta.ca`) | 108 hits for "University of Calgary": the ones read were reports, orders and health studies, nothing about campus life. Enrolment sets cover the whole province's system. Its `robots.txt` bars `/api/`; three searches went there before that was read, so use its web search instead |
-| Federal open data (`open.canada.ca`) | 7 hits for the university, all atmospheric or water research; none for "Calgary campus" |
+| Federal open data (`open.canada.ca`) | 7 hits for the university: climate and water research and one space program review; none for "Calgary campus" |
 | Statistics Canada enrolment by institution | the table page answered with a browser check, so it was not pursued |
-| University facts and figures | headline counts (38,000+ students, founded 1966); trivia, no live data |
+| University facts and figures, and the public Fact Book | headline counts (38,000+ students, founded 1966), and five years of enrolment and degrees by faculty. Trivia for most people. The Fact Book is a Power BI page, linked from `https://www.ucalgary.ca/provost/oia/dataandreports`, and was not opened |
+| Green building list | the old address now leads to a general page |
+| Wikidata, PRISM theses, Borealis datasets | the Wikidata query service bars robots; the other two hold research papers and data, and were not searched |
+| Dinos student tickets | the page tried is gone (404); games are already in the app |
 | Campus Public Art collection (Digital Collections) | the page is drawn in the browser and its archive page refused the request (403). It may hold the artist of every campus artwork: open it by hand |
 | Architecture galleries (PF building) | free and open to all, but the school says it is moving downtown in 2026, so the campus gallery may be closed |
 | Rothney Observatory sky and weather cameras (`cam01.sci.ucalgary.ca`) | public and fun, but near Priddis, about 20 km outside the city |
@@ -126,10 +132,10 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 
 ## Not checked
 
-- No search can prove it found every public source. This one stopped when the second pass, over faculty sites
-  and two government catalogues, turned up free things to visit and some history, but no new live data.
-- Nursing, Medicine, Veterinary Medicine, Social Work and the institutes: home page only. The careers site
-  refused its `robots.txt`, so it was skipped. Old department host names that gave no answer were not chased.
+- No search can prove it found every public source. This one stopped when every group in "Method" had been
+  gone through once. A page with a dull address can still have been missed: the second pass found the
+  performing arts season only after its link lists were read in full.
+- Nursing, Medicine, Veterinary Medicine, Social Work and the institutes: home page links only. The careers
+  site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`, `urphotos` and `galaxy` under
+  `ucalgary.ca` exist but never answered.
 - Whether the formats stay the same next term. Each was read on one day only.
-- The closed-track and public-running pages, and the Power BI report linked by the institutional analysis
-  office.
