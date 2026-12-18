@@ -103,6 +103,32 @@ test("readTransit: alerts that touch the map, each feed's time", async () => {
   for (const a of t.alerts) assert.doesNotMatch(a.text, /<\w/);
 });
 
+test("readTransit: leaving out the predictions combine does not use changes nothing, with every feed or without the vehicles", async () => {
+  const { fetcher } = fake(), noVehicles = (async (url: string) => (url === FEED_URLS.vehicles ? new Response("", { status: 503 }) : fetcher(url))) as typeof fetch;
+  assert.deepEqual((await readTransit(fetcher, NOW)).trips, combine(feed(read("vehicles")), feed(read("trips")), NOW));
+  const t = await readTransit(noVehicles, NOW);
+  assert.equal(t.feeds.vehicles, null);
+  assert.deepEqual(t.trips, combine(null, feed(read("trips")), NOW));
+});
+
+/** A FeedMessage with these entities and a header time of `at` (unix s). */
+const varint = (v: number): number[] => (v < 128 ? [v] : [(v % 128) + 128, ...varint(Math.floor(v / 128))]);
+const part = (n: number, b: number[]) => [n * 8 + 2, ...varint(b.length), ...b];
+const message = (at: number, ...entities: number[][]) => new Uint8Array([...part(1, [24, ...varint(at)]), ...entities.flatMap((e) => part(2, e))]);
+
+test("feed: a trip's cancellation is told before it is decoded, so it is never left out", () => {
+  const b = message(NOW / 1000, part(3, part(1, [...part(1, [...Buffer.from(ID)]), 32, 3]))), asked: [string, boolean][] = [];
+  const m = feed(b, (id, cancelled) => (asked.push([id, cancelled]), cancelled));
+  assert.deepEqual(asked, [[ID, true]]);
+  assert.equal(m.entity[0].trip_update?.trip?.schedule_relationship, 3);
+});
+
+test("readTransit: a timetable with no service left is out of date, not an hour with no buses; feeds that are not protobuf are down", async () => {
+  const late = Date.UTC(2028, 0, 5, 18), answer = (b: Uint8Array<ArrayBuffer>) => (async () => new Response(b)) as unknown as typeof fetch;
+  await assert.rejects(readTransit(answer(message(late / 1000)), late), /out of date/);
+  await assert.rejects(readTransit(answer(new Uint8Array([7, 7, 7])), NOW), /no transit feed/);
+});
+
 test("readTransit: feeds that stand still are as good as down", async () => {
   await assert.rejects(readTransit(fake().fetcher, NOW + 10 * 60e3));
 });

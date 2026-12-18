@@ -23,6 +23,11 @@ test("departures: soonest first, live or scheduled, without buses gone or ending
   assert.deepEqual(departures(d, stop, NOW).map((x) => [x.route, x.to, x.at - NOW, x.late]), [["20", "Dalhousie Station", 130, 130], ["9", "Dalhousie Station", 900, null]]);
 });
 
+test("departures: a stop without a prediction on a trip that has some is estimated, not the timetable's", () => {
+  const t = { ...d, trips: [trip("part", [["5407", NOW, NOW, 60], ["5408", NOW + 60, NOW + 60, null]]), trip("none", [["5408", NOW + 90, NOW + 90, null]])] };
+  assert.deepEqual(departures(t, stop, NOW).map((x) => [x.trip, x.late, x.moved]), [["part", null, true], ["none", null, false]]);
+});
+
 test("alerts: the stop's own first, then its routes'", () => {
   assert.deepEqual(stopAlerts(d, stop).map((a) => [a.id, a.here, a.on]), [["stop", true, []], ["route", false, ["9"]]]);
 });

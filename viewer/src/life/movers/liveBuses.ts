@@ -33,9 +33,10 @@ export function liveBuses(campus: Campus, lines: BusLine[]) {
       const c = campus.shapes[trip.shape];
       // a bus says where it is, or with that feed down its stops say when it comes; a trip neither tells of may not be running
       if (!c || !(fixed ? trip.fix : trip.stops.some((s) => s[3] !== null))) continue;
-      ids.add(trip.id);
       const m = motion((shapes[trip.shape] ??= { p: path(c.pts), stops: c.stops }), trip), [x, z] = trip.fix ? project(trip.fix) : [0, 0];
       const b = bus(trip, m, fixed && trip.fix ? drift(m, x, z, fixed) : 0), was = on.get(trip.id);
+      if (b.sign < 0) continue; // the Worker has a newer timetable than this page: no bus, not another route's sign
+      ids.add(trip.id);
       if (was) b.shift = hold(m, at(was.m, t + was.shift), t, was.shift);
       on.set(trip.id, b);
     }

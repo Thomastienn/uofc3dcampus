@@ -5,7 +5,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useSyncExternalStore } from "react";
+import { useEffect, useReducer, useSyncExternalStore } from "react";
 import { transit } from "./live";
 import { clock, departures, lateness, stopAlerts, type BusStop } from "./stop";
 
@@ -18,6 +18,11 @@ export const useTransit = (on: boolean) => useSyncExternalStore(on ? transit.sub
 const effect = (e: string | null) => (e ? e[0] + e.slice(1).toLowerCase().replaceAll("_", " ") : "Service alert");
 
 export function StopSection({ stop }: { stop: BusStop }) {
+  const [, tick] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const id = setInterval(tick, 15e3); // the minutes count down between answers, and while none comes
+    return () => clearInterval(id);
+  }, []);
   const d = useTransit(true), now = Date.now() / 1000, next = d ? departures(d, stop, now).slice(0, NEXT) : [];
   return (
     <VStack gap={2}>
@@ -30,7 +35,7 @@ export function StopSection({ stop }: { stop: BusStop }) {
           <StackItem size="fill">
             <VStack gap={0}>
               <Text hasTabularNumbers>{`${x.route} ${x.to}`}</Text>
-              <Text type="supporting">{x.late === null ? "Scheduled" : `Live · ${lateness(x.late)}`}</Text>
+              <Text type="supporting">{x.late !== null ? `Live · ${lateness(x.late)}` : x.moved ? "Estimated" : "Scheduled"}</Text>
             </VStack>
           </StackItem>
           <VStack gap={0} hAlign="end">
@@ -39,6 +44,7 @@ export function StopSection({ stop }: { stop: BusStop }) {
           </VStack>
         </HStack>
       ))}
+      {d && d.feeds.alerts === null && <Text type="supporting">Service alerts are not known right now</Text>}
       {d && stopAlerts(d, stop).map((a) => (
         <Collapsible key={a.id} defaultIsOpen={false} trigger={<Text type="supporting">{`${effect(a.effect)}: ${a.here ? "this stop" : `route ${a.on.join(", ")}`}`}</Text>}>
           <VStack gap={1} paddingBlock={1}>{a.text.split("\n").map((line, i) => <Text key={i} type="supporting">{line}</Text>)}</VStack>

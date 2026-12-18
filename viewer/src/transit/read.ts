@@ -128,13 +128,23 @@ export function combine(vehicles: FeedMessage | null, updates: FeedMessage | nul
 /** Reads the three feeds once each (a failed one is null) and answers Transit; throws when it can say nothing of the buses. */
 export async function readTransit(fetcher: typeof fetch = fetch, now = Date.now()): Promise<Transit> {
   let others = 0, ours = 0;
-  const want = (id: string) => (TRIPS.has(id) ? (ours++, true) : (others++, false));
-  const get = (url: string) => fetcher(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then((b) => feed(new Uint8Array(b), want)).then((m) => ((m.header.timestamp ?? 0) > now / 1000 - STOOD ? m : null)).catch(() => null);
-  const [v, t, a] = await Promise.all([get(FEED_URLS.vehicles), get(FEED_URLS.trips), get(FEED_URLS.alerts)]);
+  const known = (id: string) => (TRIPS.has(id) ? (ours++, true) : (others++, false));
+  const get = (url: string) => fetcher(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+  const read = (b: ArrayBuffer | null, want: Parameters<typeof feed>[1]) => {
+    try {
+      const m = b && feed(new Uint8Array(b), want);
+      return m && (m.header.timestamp ?? 0) > now / 1000 - STOOD ? m : null;
+    } catch {
+      return null; // not protobuf
+    }
+  };
+  const [vb, tb, ab] = await Promise.all([get(FEED_URLS.vehicles), get(FEED_URLS.trips), get(FEED_URLS.alerts)]);
+  const v = read(vb, known), buses = new Set(v?.entity.map((e) => e.vehicle?.trip?.trip_id));
+  // combine uses the predictions of trips with a bus only: the others, over half of the feed's work, stay undecoded
+  const t = read(tb, (id, cancelled) => known(id) && (!v || cancelled || buses.has(id))), a = read(ab, known);
   if (!v && !t) throw new Error("no transit feed answered");
-  // trip ids change with each new schedule: buses run all over the city and we know none of them
-  if (!ours && others > 200) throw new Error("data/transit is out of date, run scripts/fetch_transit.py");
+  // trip ids change with each new schedule: buses run all over the city and we know none of them, or no service is left to run
+  if ((!ours && others > 200) || !servicesOn(serviceDay(now)).size) throw new Error("data/transit is out of date, run scripts/fetch_transit.py");
   return { at: now, feeds: { vehicles: v?.header.timestamp ?? null, trips: t?.header.timestamp ?? null, alerts: a?.header.timestamp ?? null },
     source: SOURCE, trips: combine(v, t, now), alerts: alerts(a, now) };
 }

@@ -6,11 +6,13 @@ import type { Transit } from "./read.ts";
 const REFRESH = 30e3, TIMEOUT = 10e3;
 /** s: feeds older than this no longer say where buses are. */
 const STALE = 180;
+let asked = "", pinned = false;
 
 /** What an answer says at unix ms `now`: undefined while it is still asked for, null when there is none to show (no answer, too
  *  old, or ?time / ?date pin the map to another moment), so the simulated buses run. */
 export function current(data: Transit | null, asking: boolean, now: number, search: string) {
-  if (+sceneDate(search, new Date(now)) !== now) return null;
+  if (search !== asked) (asked = search), (pinned = +sceneDate(search, new Date(now)) !== now); // asked each frame: parse it once
+  if (pinned) return null;
   if (data && now / 1000 - (data.feeds.vehicles ?? data.feeds.trips ?? 0) < STALE) return data;
   return asking ? undefined : null;
 }
