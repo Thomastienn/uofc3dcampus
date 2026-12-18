@@ -5,8 +5,6 @@ import { itemsIn, roomAt, type Bookable } from "../../booking/bookable.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import type { PoiRef, RoomRef, Spot } from "../../ui/store.ts";
 import { liveRow, type Live } from "../../libraryhours/place.ts";
-import type { Transit } from "../../transit/read.ts";
-import { departuresRow } from "../../transit/stop.ts";
 import type { Dining } from "./hours/dining.ts";
 import type { Facts } from "./facts.ts";
 import { capacity, typeLabel, type RoomFacts } from "./roomFacts.ts";
@@ -16,9 +14,9 @@ import { readOn, type FactSource } from "./sources.ts";
 export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
 export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" };
 
-/** What the rows are made from. open: the hours the card shows (store.ts openAt); transit: the departures a bus stop's card shows. */
+/** What the rows are made from. open: the hours the card shows (store.ts openAt). */
 export interface Known {
-  credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts; transit?: Transit | null;
+  credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;
   open: { state: string; building?: boolean; live?: Live };
 }
 
@@ -75,5 +73,5 @@ export function placeSources(s: Spot, k: Known): FactSource[] {
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, `The library’s “${k.open.live.name}” was matched to this place by name.`)
     : k.open.building ? hoursRow(k.facts) : k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
-  return [hours, k.transit && departuresRow(k.transit), ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k))].filter((x): x is FactSource => !!x);
+  return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k))].filter((x): x is FactSource => !!x);
 }
