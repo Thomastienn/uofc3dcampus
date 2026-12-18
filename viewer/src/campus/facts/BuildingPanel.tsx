@@ -11,6 +11,8 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DoorOpen, MapPin, Navigation, SquareParking } from "lucide-react";
+import { ClassesHere, useClasses } from "../../courses/ClassesHere";
+import type { CourseRef } from "../../courses/courses";
 import { LibraryBody, said, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
@@ -50,10 +52,11 @@ interface Props {
   onPark?: () => void;
   /** Directions to a library area with space. */
   onFind: (to: RoomRef) => void;
+  onCourse: (c: CourseRef) => void;
 }
 
 /** Key by building so the other sections close on the next pick. */
-export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }: Props) {
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, onCourse }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
   const explore = canExplore && campus === MAIN && !drone;
@@ -68,7 +71,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
   const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
-  const sources = facts && f ? sourcesOf(facts, f, lib?.live) : [];
+  const classes = useClasses(b.id, at);
+  const sources = [...(facts && f ? sourcesOf(facts, f, lib?.live) : []), ...(classes ? [classes.source] : [])];
   const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
   return (
     <VStack gap={3}>
@@ -91,6 +95,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
           <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
         </HStack>
       )}
+      {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
       {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length) && (
         <>
           <Divider />

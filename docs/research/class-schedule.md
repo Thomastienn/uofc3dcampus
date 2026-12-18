@@ -11,7 +11,7 @@ each section's instructors.
 
 ## TL;DR
 
-- **No public source maps rooms to classes, and this looks deliberate.** In 2023, after the
+- **No public source maps this term's classes to rooms, and this looks deliberate.** In 2023, after the
   Waterloo stabbing, most Canadian universities pulled class locations from public view (see
   "Why rooms are hidden"). UCalgary's own public class search shows every section's times but
   leaves the Room column blank for guests.
@@ -21,6 +21,8 @@ each section's instructors.
 - **Route to rooms:** ask the Registrar's scheduling team (schedule@ucalgary.ca). See "The ask".
   Fallback: an access request for a past term. Do not infer rooms from times, capacities or
   anything else: a guessed room shown as fact breaks decision 5.
+- **Past terms are public, up to 2023.** Archived department course lists show a room for most classes.
+  They are good enough to guess the building of many labs and tutorials, and of business lectures. See "Guessing the building".
 
 ## Sources
 
@@ -161,11 +163,54 @@ later too. Whatever source is used must be fetched by a script on a schedule, no
 - Before committing, fail on a sharp drop in room count, many rooms not matching our room list,
   or the wrong term. On failure keep the old data; the interface shows its date (decision 5).
 
+## Guessing the building
+
+Since 2026-12-17 the app guesses the building, never the room, of some classes (owner's decision: a good guess from past
+terms is welcome, a random one is not).
+
+**Source.** `https://contacts.ucalgary.ca/info/<dept>/courses/<term>`, the old department course lists, in the Wayback
+Machine (the live site's certificate expired 2025-05-07). Captures up to August 2023 show a room per section; the ones
+read from September 2023 on have the column blanked. That gives winter 2015 to winter 2023, and fall 2023 for six
+departments (art, computer science, electrical engineering, Haskayne, mathematics, social work).
+`scripts/fetch_past_rooms.py` keeps the 480 pages in `local/contacts/`, out of git.
+
+**Rule.** `scripts/build_class_buildings.py` states it. In short: the course met in one building at least 80% of the time,
+its latest term included, and guesses of that building for that kind of class proved right at least 80% of the time both
+2 and 4 years on. The kind as a whole must pass 80% too, which lectures do not. Business lectures go by the whole school.
+
+**Test.** Predict a past term from what was known 4 years before it, since the newest rooms are from 2023 and the term
+shown is Winter 2027. Buildings were picked on the 2-year test (fall 2018 to winter 2020) and counted on the 4-year one
+(fall 2022 to fall 2023):
+
+| Kind | Right 4 years on | Winter 2027 main campus sections with a guess |
+|---|---|---|
+| Labs | 940 of 1019 (92%) | 354 of 1306 |
+| Tutorials and seminars | 367 of 369 (99%) | 115 of 810 |
+| Lectures, not business | 14 of 19 (74%) | none: below 80%, so not shown |
+| Lectures, business | see below | 267 of 1554 |
+
+The table counts buildings picked on the 2-year test alone. The app shows fewer: each must also pass the 4-year test. That
+second cut uses the test's own answers, so its higher score is not quoted.
+
+- **Most lectures stay unknown.** They go to shared theatres that change each term: guessing one for every lecture with
+  a history was right 27% to 37% of the time. A trained model with more inputs did no better at the same coverage.
+- **Looser rules look better than they are.** Pooling both tests also let in Social Sciences and ICT lectures and scored
+  91% on the terms that had picked them, but 72% on terms that had not. They were left out.
+- **Business is apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke every
+  older guess for them. In winter 2023, 153 of 158 lectures met in Scurfield or Mathison, so the guess is "Scurfield Hall
+  or Mathison Hall" for every business lecture. One term later it was right for 156 of 156, 40 of them in courses not
+  taught in winter 2023. So 105 business courses with no past term are guessed too. It has no 2- or 4-year test, and
+  nothing newer than 2023 confirms it.
+- **What the test cannot see:** a move after 2023. Mathison Hall shows one move can undo a whole faculty's guesses. The
+  university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
+  guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.
+
+**Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
+section. The course card does show it above the sections, which name their instructors and times, and a building's list of
+classes opens that card.
+
 ## Dead ends checked 2026-12-17
 
-- `https://contacts.ucalgary.ca/info/<dept>/courses/<term>`, old department course lists: the certificate expired
-  2025-05-07, and the newest term the Wayback Machine has is Winter 2025. Four archived course pages (Fall 2022
-  to Winter 2025) give times and instructors, no rooms.
 - Four Fall 2026 outlines (CPSC 231, CPSC 355, PHYS 211, PHYS 303): lecture times, no room or building.
 - `https://iqst.ucalgary.ca/education/` lists quantum courses with a location column, says a search result; the
   page answers 403 to scripts, so what the column holds is unknown.
