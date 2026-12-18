@@ -20,8 +20,7 @@ export const exactSpot = (p: Spot) => !("kind" in p) || (!p.within && p.kind !==
 
 /** A map tag's place: bus stop, station or car park (Marks). */
 export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", name: s.name, x: s.x, z: s.z,
-  sub: ["Bus stop", s.ref].filter(Boolean).join(" ") + (s.routes ? ` · Routes ${s.routes}` : ""),
-  stop: s.ref ? { ids: s.ref.split(/[;|]/), routes: s.routes?.split(", ") ?? [] } : undefined });
+  sub: ["Bus stop", s.ref].filter(Boolean).join(" ") + (s.routes ? ` · Routes ${s.routes}` : "") });
 export const stationRef = (s: Marks["stations"][number]): PoiRef => ({ kind: "station", name: s.name, sub: "Train station", x: s.x, z: s.z });
 export const lotRef = (l: Marks["lots"][number]): PoiRef => ({ kind: "lot", name: l.name, sub: l.sub ?? "Parking", x: l.x, z: l.z });
 

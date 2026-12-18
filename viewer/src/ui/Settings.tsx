@@ -14,7 +14,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Circle, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
+import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../quality";
 import type { Traffic } from "../life/movers/cars/rush";
@@ -31,8 +31,6 @@ import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
-import { FEEDS } from "../scooters/feeds";
-import { RoadsSwitch } from "../traffic/RoadsSwitch";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -55,11 +53,8 @@ const MAP_CREDITS: Credit[] = [
   { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
-  { what: "Buses where they are now, departures and alerts (with no live data, the map shows simulated buses; trains always are)", source: "Calgary Transit, City of Calgary Open Data (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/am7c-qe3u" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
-  { what: "Road conditions: incidents, detours and traffic cameras", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/4jah-h97u" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
-  ...FEEDS.map((f) => f.credit),
 ];
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
@@ -127,8 +122,7 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
       </Details>
       <Divider />
-      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.roads, ...LAYERS.map(([k]) => s.layers[k])])} open>
-        <RoadsSwitch on={s.layers.roads} />
+      <Details title="Layers" icon={Layers3} summary={enabled(LAYERS.map(([k]) => s.layers[k]))} open>
         {LAYERS.map(([l, label, say]) => {
           const off = l === "textures" && !s.graphics.scenery;
           return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
@@ -147,12 +141,6 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
           <HStack key={k.label} gap={2} vAlign="center">
             <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
             <Text>{k.label}</Text>
-          </HStack>
-        ))}
-        {FEEDS.map((f) => (
-          <HStack key={f.op} gap={2} vAlign="center">
-            <Circle size={14} fill={f.color} color={f.color} aria-hidden />
-            <Text>{`${f.name} scooter or e-bike`}</Text>
           </HStack>
         ))}
       </Details>
