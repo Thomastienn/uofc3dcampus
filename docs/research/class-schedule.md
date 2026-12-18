@@ -22,7 +22,7 @@ each section's instructors.
   Fallback: an access request for a past term. Do not infer rooms from times, capacities or
   anything else: a guessed room shown as fact breaks decision 5.
 - **Past terms are public, up to 2023.** Archived department course lists show a room for most classes.
-  They are good enough to guess the building of many labs and tutorials, and of business lectures. See "Guessing the building".
+  They give odds for the building of most classes: good for labs and tutorials, weak for most lectures. See "Guessing the building".
 
 ## Sources
 
@@ -176,36 +176,55 @@ read from September 2023 on have the column blanked. That gives winter 2015 to w
 departments (art, computer science, electrical engineering, Haskayne, mathematics, social work).
 `scripts/fetch_past_rooms.py` keeps the 480 pages in `local/contacts/`, out of git.
 
-**Rule.** `scripts/build_class_buildings.py` states it. In short: the course met in one building at least 80% of the time,
-its latest term included, and guesses of that building for that kind of class proved right at least 80% of the time both
-2 and 4 years on. The kind as a whole must pass 80% too, which lectures do not. Business lectures go by the whole school.
+**Rule.** `scripts/build_class_buildings.py` states it. In short: a course's share of past classes in a building, weighed
+with how well such shares held for that building and kind of class, then turned into odds by the test below. A course with
+no past of its own goes by its subject's. Each guess keeps its three likeliest buildings. Every guess is shown with its
+odds, strong or weak (owner's decision, 2026-12-18; the first version, a day older, hid all below 80%).
 
-**Test.** Predict a past term from what was known 4 years before it, since the newest rooms are from 2023 and the term
-shown is Winter 2027. Buildings were picked on the 2-year test (fall 2018 to winter 2020) and counted on the 4-year one
-(fall 2022 to fall 2023):
+**Test.** Past terms (fall 2022 to fall 2023) were guessed from what was known 4 years before each, since the newest rooms
+are from 2023 and the term shown is Winter 2027. Each term's odds were set from the other terms alone, so no guess is marked
+on its own answers. How often buildings given these odds were right, with the number of guesses:
 
-| Kind | Right 4 years on | Winter 2027 main campus sections with a guess |
-|---|---|---|
-| Labs | 940 of 1019 (92%) | 354 of 1306 |
-| Tutorials and seminars | 367 of 369 (99%) | 115 of 810 |
-| Lectures, not business | 14 of 19 (74%) | none: below 80%, so not shown |
-| Lectures, business | see below | 267 of 1554 |
+| Odds given | Lectures | Labs | Tutorials and seminars |
+|---|---|---|---|
+| 10% | 10% of 3693 | 7% of 878 | 10% of 1612 |
+| 20% | 16% of 1097 | 19% of 202 | 26% of 361 |
+| 30% | 28% of 334 | 40% of 812 | 26% of 466 |
+| 40% | 63% of 27 | 8% of 74 | 31% of 137 |
+| 50% | 47% of 210 | 41% of 164 | none |
+| 60% | 60% of 308 | 57% of 115 | 73% of 44 |
+| 80% | none | 89% of 240 | none |
+| 90% | none | 92% of 1021 | 94% of 501 |
 
-The table counts buildings picked on the 2-year test alone. The app shows fewer: each must also pass the 4-year test. That
-second cut uses the test's own answers, so its higher score is not quoted.
+The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the table with care:
 
-- **Most lectures stay unknown.** They go to shared theatres that change each term: guessing one for every lecture with
-  a history was right 27% to 37% of the time. A trained model with more inputs did no better at the same coverage.
-- **Looser rules look better than they are.** Pooling both tests also let in Social Sciences and ICT lectures and scored
-  91% on the terms that had picked them, but 72% on terms that had not. They were left out.
-- **Business is apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke every
-  older guess for them. In winter 2023, 153 of 158 lectures met in Scurfield or Mathison, so the guess is "Scurfield Hall
-  or Mathison Hall" for every business lecture. One term later it was right for 156 of 156, 40 of them in courses not
-  taught in winter 2023. So 105 business courses with no past term are guessed too. It has no 2- or 4-year test, and
-  nothing newer than 2023 confirms it.
+- The 40% row is an edge effect: leaving a term out moves the edges between odds, and few guesses land there. The odds in the
+  app are set from all three terms together, where the 40% labs were right 38% to 42% of the time.
+- Fall 2023 covers six departments only, and labs held worse there than in the other two terms. Three terms close together are
+  also a weak stand-in for Winter 2027.
+- Odds under 5% (right 3% to 6% of the time) and one 70% case of 2 guesses are left out here. All counts are under `tested` in
+  `data/class_buildings.json`.
+
+Best odds of the Winter 2027 main campus sections (business lectures are the 267 at 90%):
+
+| Best odds | Lectures | Labs | Tutorials and seminars |
+|---|---|---|---|
+| 90% | 267 | 493 | 117 |
+| 50% to 70% | 265 | 105 | 182 |
+| 30% to 40% | 174 | 489 | 114 |
+| 20% or less | 593 | 3 | 297 |
+| Unknown: no past | 255 | 216 | 100 |
+
+- **Most lectures are weak guesses.** They go to shared theatres that change each term.
+- **Business lectures are apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke
+  every older guess for them. In winter 2023, 153 of 158 lectures met in Scurfield or Mathison, so the guess is "Scurfield
+  Hall or Mathison Hall" for every business lecture. One term later it was right for 156 of 156, 40 of them in courses not
+  taught in winter 2023. It has no 4-year test, so its 90% may be too high, and nothing newer than 2023 confirms it.
+- **Business labs and tutorials** take their odds from other subjects' test, as their own past is two terms.
 - **What the test cannot see:** a move after 2023. Mathison Hall shows one move can undo a whole faculty's guesses. The
   university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
   guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.
+- **Codes not on the map** (KN, RDC, TRA, UCQ) are kept as the lists write them. KN is last seen in winter 2017.
 
 **Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of

@@ -21,7 +21,7 @@ import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, s
 import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
-import { guessOf, loadWhere, named, whereSource, why, type Where } from "./where";
+import { guessOf, LIKELY, loadWhere, named, odds, rest, whereSource, why, type Guess, type Where } from "./where";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
@@ -37,7 +37,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
-    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${why(where!, k, g)}.`)),
+    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];
 }
 
@@ -114,14 +114,28 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   );
 }
 
+/** The building a kind of class is likeliest in, its odds, and the next likeliest. */
+function Place({ g }: { g: Guess }) {
+  const all = ui.get().buildings, [best] = g.at, more = rest(g, all);
+  return (
+    <>
+      <HStack gap={2} vAlign="center" wrap="wrap">
+        <Text>{`${best.pct >= LIKELY ? "Probably" : "Maybe"} in ${named(best, all)}`}</Text>
+        <Token size="sm" label={`Guess, ${odds(best)} likely`} />
+      </HStack>
+      {more && <Text type="supporting">{more}</Text>}
+    </>
+  );
+}
+
 /** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
 function Sections({ sections, where }: { sections: Section[]; where: Where | null }) {
-  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, named(g, ui.get().buildings)]));
+  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g]));
   return [...new Set(sections.map((s) => s.component))].map((k) => (
     <List key={k} density="compact" edge="flush" header={
       <VStack gap={1}>
         <Text type="label" color="secondary">{KINDS[k] ?? k}</Text>
-        {at.has(k) && <HStack gap={2} vAlign="center" wrap="wrap"><Text>{`Probably in ${at.get(k)}`}</Text><Token size="sm" label="Guess" /></HStack>}
+        {at.has(k) && <Place g={at.get(k)!} />}
       </VStack>}>
       {sections.filter((s) => s.component === k).map((s) => {
         const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const], who = instructors(s);
