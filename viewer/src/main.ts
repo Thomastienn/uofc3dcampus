@@ -398,6 +398,7 @@ async function main() {
   loadFacts(search.setInside, addCredits), loadDining(addCredits);
 
   let done = 0;
+  const names: { id: string; name: string }[] = [];
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);
   const jobs = [...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
     try {
@@ -406,7 +407,7 @@ async function main() {
       if (graph) navGraph(b.id).then((g) => graph.draw(res, g), () => console.warn(b.id, "no graph"));
       scene.add(res.group);
       st.invalidateAO();
-      ui.set({ buildings: [...ui.get().buildings, { id: b.id, name: res.name }] });
+      names.push({ id: b.id, name: res.name });
     } catch (err) {
       console.error(b.id, err); // one bad file must not stop the campus from loading
     }
@@ -415,6 +416,7 @@ async function main() {
   });
   boot.progress(done, entries.length);
   await pool(jobs, 6); // browsers open 6 connections per host on HTTP/1.1
+  ui.set({ buildings: names }); // once, not per building: every store change draws the whole overlay again
   setTimeout(boot.done, 20_000); // the loader also waits for the models, but never blocks a slow network forever
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
