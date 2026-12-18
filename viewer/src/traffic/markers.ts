@@ -13,14 +13,25 @@ import "./traffic.css";
 /** Pin height over the ground (m), clear of the models like shown.ts pins. */
 const LIFT = 9;
 
-export function roadMarkers(st: Stage) {
+/** look: frame a spot, `size` m across. */
+export function roadMarkers(st: Stage, look: (at: THREE.Vector3, size: number) => void) {
   const group = new THREE.Group();
   group.name = "roads";
   st.scene.add(group);
   /** Pin element -> what it is, for the click handler (MapControls takes the pointer). */
   const itemOf = new WeakMap<Element, Picked>();
-  let on = false;
+  let on = false, fresh = false; // fresh: switched on, its first pins not drawn yet
 
+  /** The pins stand round campus, most out of a view of it: switching the layer on with none in view frames them all. */
+  function frame() {
+    if (!group.children.length) return;
+    fresh = false;
+    const s = ui.get(), v = new THREE.Vector3();
+    const seen = group.children.some((o) => (v.copy(o.position).project(st.camera), v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1));
+    if (seen || s.route || s.drone || s.explore) return;
+    const box = new THREE.Box3().setFromPoints([new THREE.Vector3(), ...group.children.map((o) => o.position)]), size = box.getSize(v);
+    look(box.getCenter(new THREE.Vector3()), Math.max(size.x, size.z) * 1.4); // as shown.ts frames its pins
+  }
   function draw() {
     group.clear(); // takes each pin's element out of the page too
     const data = on ? roads.get().data : null;
@@ -35,6 +46,7 @@ export function roadMarkers(st: Stage) {
       group.add(o);
     }
     mark();
+    if (fresh) frame();
     st.redraw();
   }
   /** The picked pin looks picked. */
@@ -49,7 +61,7 @@ export function roadMarkers(st: Stage) {
     const s = ui.get(), want = s.layers.roads;
     group.visible = want && !s.explore;
     if (want === on) return;
-    on = want;
+    on = fresh = want;
     roads.run(on);
     if (!on) roadPick.set(null);
     draw();

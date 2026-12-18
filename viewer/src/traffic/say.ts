@@ -31,8 +31,8 @@ const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** What of the roads is not known now and why; "" when every list answered. A list with no answer never reads as an empty one. */
 export function trouble({ data, tried, failed }: RoadState): string {
-  if (!data) return tried ? "Road conditions are unknown: the City of Calgary did not answer. Trying again every 2 minutes." : "";
-  const lost = data.failed, old = failed ? `The City did not answer just now, so road conditions are as of ${when(data.at)}.` : "";
+  if (!data) return tried ? "Road conditions are unknown: the City of Calgary's data could not be read. Trying again every 2 minutes." : "";
+  const lost = data.failed, old = failed ? `The City's data could not be read just now: road conditions are from ${when(data.at)} and may have changed.` : "";
   const lists = lost.length ? `${upper(lost.join(" and "))} are unknown: the City's ${lost.length === 1 ? "list" : "lists"} did not answer.` : "";
   return [lists, old].filter(Boolean).join(" ");
 }
@@ -42,5 +42,5 @@ export function summary(s: RoadState): string {
   const { data } = s;
   if (!data) return trouble(s) || "Loading…";
   const has = (Object.entries({ incidents: "incident", detours: "detour", cameras: "camera" }) as [Kind, string][]).filter(([k]) => !data.failed.includes(k));
-  return `${upper(has.map(([k, one]) => n(data[k].length, one)).join(", "))} within ${RADIUS_M / 1000} km of campus, as of ${when(data.at)}. ${trouble(s)}`.trim();
+  return `As of ${when(data.at)}: ${has.map(([k, one]) => n(data[k].length, one)).join(", ")} within ${RADIUS_M / 1000} km of campus. ${trouble(s)}`.trim();
 }

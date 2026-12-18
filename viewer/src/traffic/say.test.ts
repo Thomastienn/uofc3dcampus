@@ -29,10 +29,10 @@ test("an incident says when it was reported and changed; a detour whether it is 
 
 test("an empty list that answered reads as none; one that did not answer is unknown, never none", () => {
   const all = summary(state(data()));
-  assert.match(all, /^1 incident, no detours, 2 cameras within 3 km of campus, as of /);
+  assert.match(all, /^As of .*: 1 incident, no detours, 2 cameras within 3 km of campus\.$/);
   assert.equal(trouble(state(data())), "");
   const lost = summary(state(data({ failed: ["detours"] })));
-  assert.match(lost, /^1 incident, 2 cameras within/);
+  assert.match(lost, /: 1 incident, 2 cameras within/);
   assert.match(lost, /Detours are unknown: the City's list did not answer\.$/);
   assert.doesNotMatch(lost, /no detours/);
   assert.equal(trouble(state(data({ failed: ["incidents", "detours"] }))), "Incidents and detours are unknown: the City's lists did not answer.");
@@ -41,8 +41,8 @@ test("an empty list that answered reads as none; one that did not answer is unkn
 test("no answer at all is said, and not before a read has ended; a failed later read gives the age of what shows", () => {
   assert.equal(summary(state(null, { tried: false })), "Loading…");
   assert.equal(trouble(state(null, { tried: false })), "");
-  assert.match(summary(state(null, { failed: true })), /^Road conditions are unknown: the City of Calgary did not answer/);
-  assert.match(trouble(state(data(), { failed: true })), /did not answer just now, so road conditions are as of /);
+  assert.match(summary(state(null, { failed: true })), /^Road conditions are unknown: the City of Calgary's data could not be read/);
+  assert.match(trouble(state(data(), { failed: true })), /could not be read just now: road conditions are from .* and may have changed\.$/);
 });
 
 test("a picked item is found again in the next read though its words changed, and is missed once the City drops it", () => {
