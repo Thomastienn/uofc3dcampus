@@ -6,7 +6,7 @@ import { CENTRE, FEEDS, LOST_S, RADIUS_M, STALE_S, TYPES_MS, type Feed, type Ope
 export type Kind = "scooter" | "e-bike";
 /** reported: when the vehicle last reported (s since 1970), null when the feed does not say. range: m of charge left. */
 export interface Vehicle { op: Operator; kind: Kind; lat: number; lon: number; range: number | null; reported: number | null }
-/** ok: read, and fresh (an empty list is "none listed"); stale: its last_updated is too old, or missing on a list that has vehicles, so none are shown; down: no answer. */
+/** ok: read, and fresh (an empty list is "none listed"); stale: its last_updated is too old, or missing on a list that has vehicles, so none are shown; down: no answer, or none that tells what its vehicles are. */
 export type State = "ok" | "stale" | "down";
 /** updated: the feed's last_updated (s since 1970), null when it gives none; count: vehicles shown from it. */
 export interface FeedState { op: Operator; name: string; site: string; state: State; updated: number | null; count: number }
@@ -41,14 +41,18 @@ export function readBikes(feed: Feed, json: unknown, kinds: Map<string, Kind | n
   // an empty list says nothing about its age (Bird's empty feed gives last_updated 0); a list of vehicles without a fresh time is not trusted
   const old = updated ? s - updated > STALE_S || updated - s > 60 : list.length > 0;
   if (old) return { state: { ...base, state: "stale", count: 0 }, vehicles: [] };
+  let untold = 0; // free and near campus, but of a kind nothing names
   const vehicles = list.map(obj).flatMap((b): Vehicle[] => {
     const lat = num(b.lat), lon = num(b.lon), reported = num(b.last_reported) || null, range = num(b.current_range_meters);
-    const named = b.vehicle_type === "e-bike" || b.vehicle_type === "scooter" ? b.vehicle_type : null;
-    const kind = types?.get(String(b.vehicle_type_id)) ?? (types ? null : named);
-    if (lat === null || lon === null || !kind || b.is_reserved !== false || b.is_disabled !== false) return [];
+    const id = String(b.vehicle_type_id), named = b.vehicle_type === "e-bike" || b.vehicle_type === "scooter" ? b.vehicle_type : undefined;
+    const kind = types?.has(id) ? types.get(id) : named; // null: a kind not shown; undefined: not told
+    if (lat === null || lon === null || kind === null || b.is_reserved !== false || b.is_disabled !== false) return [];
     if (!onCampus(lat, lon, centre, radius) || (reported && s - reported > LOST_S)) return [];
+    if (!kind) return untold++, [];
     return [{ op: feed.op, kind, lat, lon, range: range !== null && range >= 0 ? range : null, reported }];
   });
+  // some are there but their kinds could not be read (vehicle_types did not answer): that is not "none listed"
+  if (untold && !vehicles.length) return { state: { ...base, state: "down", count: 0 }, vehicles };
   return { state: { ...base, state: "ok", count: vehicles.length }, vehicles };
 }
 

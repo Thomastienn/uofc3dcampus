@@ -74,10 +74,19 @@ test("Bird: types by id, a reserved scooter and one long unheard of are not show
   assert.equal(readBikes(bird, birdTelAviv, birdKinds, at).vehicles.length, 0); // none of them is in Calgary
 });
 
-test("without vehicle_types, Lime's own kind on each vehicle is used; Bird's vehicles are not shown", () => {
+test("without vehicle_types, Lime's own kind on each vehicle is used; Bird's nearby vehicles make it down, not none listed", () => {
   assert.equal(readBikes(lime, limeBikes, null, AT).vehicles.length, 4);
-  const tel: [number, number] = [32.06, 34.78];
-  assert.equal(readBikes(bird, birdTelAviv, null, (birdTelAviv.last_updated + 10) * 1000, tel, 5000).vehicles.length, 0);
+  const tel: [number, number] = [32.06, 34.78], at = (birdTelAviv.last_updated + 10) * 1000;
+  for (const kinds of [null, new Map([["another type", "scooter" as const]])]) {
+    const { state, vehicles } = readBikes(bird, birdTelAviv, kinds, at, tel, 5000);
+    assert.deepEqual([state.state, state.count, vehicles.length], ["down", 0, 0]);
+  }
+  assert.equal(readBikes(bird, birdTelAviv, null, at).state.state, "ok"); // none of them is in Calgary, whatever their kind
+});
+
+test("a type the map leaves out (a pedal bike) is none listed, not down", () => {
+  const { state } = readBikes(lime, limeBikes, new Map([...limeKinds.keys()].map((id) => [id, null])), AT);
+  assert.deepEqual([state.state, state.count], ["ok", 0]);
 });
 
 /** The feeds as a fetcher: path -> JSON, or a failure. */
