@@ -14,6 +14,8 @@ import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
 import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
 import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
+import { libraryAt, type Live } from "../libraryhours/place.ts";
+import type { UnitState } from "../libraryhours/state.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
@@ -319,9 +321,12 @@ export function outletOf(s: Spot) {
   const id = "kind" in s ? s.placeId : undefined;
   return id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
 }
-/** A spot's hours at `at`: its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is
- *  in it already: leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"). */
-export function openAt(s: Spot, at: Date, inside?: string): OpenState & { label?: string | null; building?: boolean } {
+/** A spot's hours at `at`: the library's own when it is one of the library's units (libraryhours/map.ts) and its live hours are
+ *  in, else its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is in it already:
+ *  leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
+export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; live?: Live } {
+  const lib = "kind" in s && s.placeId ? libraryAt({ placeId: s.placeId }, at) : undefined;
+  if (lib) return lib;
   const o = outletOf(s);
   const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
   if (own && own.state !== "unknown") return own;
