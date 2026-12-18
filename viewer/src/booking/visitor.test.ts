@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cancelUrl, emailOk, postBooking, readContact, readMine } from "./visitor.ts";
+import { cancelUrl, emailOk, inboxFor, phoneOf, postBooking, readContact, readMine } from "./visitor.ts";
 
 const good = { bookId: "cs_AbC123", eid: 7556, start: "2026-12-14 10:00:00", end: "2026-12-14 12:00:00", made: "2026-12-11 15:00:00" };
 
@@ -19,6 +19,25 @@ test("emailOk checks the group's domains, case-blind; none named lets any throug
   assert.ok(!emailOk("ada@gmail.com", ["@ucalgary.ca"]));
   assert.ok(!emailOk("ada@notucalgary.ca", ["@ucalgary.ca"]));
   assert.ok(emailOk("ada@gmail.com", []));
+});
+
+test("phoneOf: Android, iPhone, iPad posing as a Mac, desktop", () => {
+  assert.equal(phoneOf("Mozilla/5.0 (Linux; Android 14; Pixel 8)", 5), "android");
+  assert.equal(phoneOf("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", 5), "ios");
+  assert.equal(phoneOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), "ios");
+  assert.equal(phoneOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0), null);
+  assert.equal(phoneOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 0), null);
+});
+
+test("inboxFor: webmail on desktop, the app first on iOS, an intent with web fallback on Android", () => {
+  assert.deepEqual(inboxFor(" Ada@UCalgary.ca ", null), { name: "Outlook", href: "https://outlook.office.com/mail/" });
+  assert.deepEqual(inboxFor("ada@ucalgary.ca", "ios"), { name: "Outlook", href: "https://outlook.office.com/mail/", app: "ms-outlook://emails/inbox" });
+  assert.deepEqual(inboxFor("ada@hotmail.com", "android"), { name: "Outlook",
+    href: "intent://emails/inbox#Intent;scheme=ms-outlook;package=com.microsoft.office.outlook;S.browser_fallback_url=https%3A%2F%2Foutlook.live.com%2Fmail%2F;end" });
+  assert.deepEqual(inboxFor("ada@gmail.com", "android"), { name: "Gmail", href: "https://mail.google.com/" });
+  assert.deepEqual(inboxFor("ada@gmail.com", "ios"), { name: "Gmail", href: "https://mail.google.com/", app: "googlegmail://" });
+  assert.equal(inboxFor("ada@hotmail.ca", null)?.href, "https://outlook.live.com/mail/");
+  assert.equal(inboxFor("ada@notucalgary.ca", null), null);
 });
 
 test("cancelUrl encodes the id", () => assert.equal(cancelUrl("a b"), "https://workrooms.ucalgary.ca/equipment/cancel?id=a%20b"));
