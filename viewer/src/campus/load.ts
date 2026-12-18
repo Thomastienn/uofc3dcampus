@@ -99,5 +99,5 @@ export function loadBuildings(st: Stage, plans: Plans, tags: Tags, entries: Camp
   return pool([...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
     await loadBuilding(st, plans, tags, b, layout[b.id]).then(each).catch((err) => console.error(b.id, err));
     step();
-  }), 6).finally(allIn); // browsers open 6 connections per host on HTTP/1.1
+  }), 32).finally(allIn); // small files: the host's HTTP/2 or 3 carries them in a few round trips (HTTP/1.1 queues past its 6 itself)
 }
