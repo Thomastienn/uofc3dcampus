@@ -7,9 +7,9 @@ from shapely.geometry import box
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_places as fp  # noqa: E402
-from places_list import PLACES, SOURCES  # noqa: E402
+from places_list import ABOUT, PLACES, SOURCES  # noqa: E402
 
-KINDS = {"food", "cafe", "shop", "atm", "gym", "service", "vending"}
+KINDS = {"food", "cafe", "shop", "atm", "gym", "service", "vending", "study"}
 
 
 class FakeCampus:
@@ -98,6 +98,13 @@ def test_every_list_entry_is_well_formed():
         assert b or ref, f"{name} has nowhere to go"
         used |= {source} | ({{"map": "map", "osm": "osm", "ll": ref[-1]}[ref[0]]} if ref else set())
     assert used | {"study"} == set(SOURCES)  # no credit without a use; study spots come from the map layer, not PLACES
+
+
+def test_about_reaches_the_place_it_names():
+    places = json.loads((ROOT / "data" / "places.json").read_text())["places"]
+    for name, about in ABOUT.items():
+        (p,) = [p for p in places if p["name"] == name]
+        assert {k: p.get(k) for k in about} == about
 
 
 def test_written_rooms_are_space_labels():

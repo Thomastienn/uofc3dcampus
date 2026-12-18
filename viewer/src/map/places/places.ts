@@ -18,8 +18,11 @@ export interface Place {
   x: number; z: number; precision: "room" | "point" | "building";
   /** Its credit's `what` in Places.credits; missing in a file cached before it came. */
   source?: string;
-  /** What it is, when its kind says too little: "Post box". Set on places only OpenStreetMap has (osm: its id there). */
+  /** What it is, when its kind says too little: "Post box". Search finds a place by it. */
   type?: string;
+  /** Its hours or whereabouts as its source states them, for a few listed by hand (scripts/places_list.py ABOUT). */
+  note?: string;
+  /** Its id on OpenStreetMap, for a place only OpenStreetMap has. */
   osm?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
   picked?: boolean;
@@ -50,7 +53,7 @@ export function placeRef(p: Place): PoiRef {
     : [p.b, rough ? "floor and exact spot not known" : p.b || !p.osm ? "floor not known" : undefined]; // in no building: likely outdoors, but OSM does not say
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
-  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, p.note, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
     ...(rough && p.b && { within: p.b }) };
 }
 

@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-17"
+   "read": "2026-12-18"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-17"
+   "read": "2026-12-18"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-17"
+   "read": "2026-12-18"
   },
   {
    "what": "Library service desk floor",
@@ -222,6 +222,30 @@
    "source": "UCalgary Office of Institutional Commitments: \"MT 116\"",
    "url": "https://www.ucalgary.ca/commitments",
    "read": "2026-12-03"
+  },
+  {
+   "what": "Science Collections Room and its hours",
+   "source": "UCalgary Faculty of Science: Collections Room",
+   "url": "https://science.ucalgary.ca/about/faculty-office/collections-room",
+   "read": "2026-12-18"
+  },
+  {
+   "what": "Sensory-friendly rooms and their hours",
+   "source": "UCalgary Residence Services: Sensory-Friendly Spaces on Campus",
+   "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus",
+   "read": "2026-12-18"
+  },
+  {
+   "what": "Treadmill desks in Kinesiology",
+   "source": "UCalgary Active Living: Kinesiology Study Spaces",
+   "url": "https://active-living.ucalgary.ca/about-us/study-spaces",
+   "read": "2026-12-18"
+  },
+  {
+   "what": "Treadmill desks across campus",
+   "source": "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
+   "url": "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces",
+   "read": "2026-12-18"
   }
  ],
  "places": [
@@ -1544,6 +1568,127 @@
    "z": 57.3,
    "precision": "room",
    "source": "Office of Institutional Commitments room"
+  },
+  {
+   "id": "science-collections-room-bi",
+   "name": "Science Collections Room",
+   "kind": "service",
+   "b": "BI",
+   "floorId": "BI/F05",
+   "room": "540",
+   "x": 318.6,
+   "z": -214.6,
+   "precision": "room",
+   "source": "Science Collections Room and its hours",
+   "type": "Fossils, minerals, plants and animals",
+   "note": "Mon to Fri 8:30 to 12:00 and 13:00 to 16:30"
+  },
+  {
+   "id": "sensory-friendly-room-msc-450-msc",
+   "name": "Sensory-friendly room (MSC 450)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F04",
+   "room": "450",
+   "x": -116.4,
+   "z": -21.4,
+   "precision": "room",
+   "source": "Sensory-friendly rooms and their hours",
+   "type": "Calm, quiet space",
+   "note": "8:00 to 17:00, days not stated"
+  },
+  {
+   "id": "sensory-friendly-room-msc-171-msc",
+   "name": "Sensory-friendly room (MSC 171)",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F01",
+   "room": "171",
+   "x": -135.2,
+   "z": -26.1,
+   "precision": "room",
+   "source": "Sensory-friendly rooms and their hours",
+   "type": "Calm, quiet space",
+   "note": "Fri 9:00 to 11:00, in the Life Design Hub"
+  },
+  {
+   "id": "sensory-friendly-room-tfdl-160g-tfdl",
+   "name": "Sensory-friendly room (TFDL 160G)",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F01",
+   "room": "160G",
+   "x": -9.2,
+   "z": 6.9,
+   "precision": "room",
+   "source": "Sensory-friendly rooms and their hours",
+   "type": "Calm, quiet space",
+   "note": "10:00 to 19:00, days not stated"
+  },
+  {
+   "id": "sensory-friendly-room-tfdl-355d-tfdl",
+   "name": "Sensory-friendly room (TFDL 355D)",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F03",
+   "room": "355D",
+   "x": 15.5,
+   "z": 62.0,
+   "precision": "room",
+   "source": "Sensory-friendly rooms and their hours",
+   "type": "Calm, quiet space",
+   "note": "Tue 9:00 to 12:00, Thu 13:00 to 16:00"
+  },
+  {
+   "id": "treadmill-desks-kinesiology-atrium-knb",
+   "name": "Treadmill desks (Kinesiology Atrium)",
+   "kind": "study",
+   "b": "KNB",
+   "floorId": "KNB/F02",
+   "room": null,
+   "x": -259.5,
+   "z": 1.1,
+   "precision": "building",
+   "source": "Treadmill desks in Kinesiology",
+   "note": "Open to everyone, second floor of the atrium (block B by the campus map)"
+  },
+  {
+   "id": "treadmill-desks-kinesiology-east-entrance-kna",
+   "name": "Treadmill desks (Kinesiology east entrance)",
+   "kind": "study",
+   "b": "KNA",
+   "floorId": null,
+   "room": null,
+   "x": -206.6,
+   "z": 100.5,
+   "precision": "building",
+   "source": "Treadmill desks in Kinesiology",
+   "note": "Open to everyone, next to the Rex east entrance"
+  },
+  {
+   "id": "treadmill-desks-hunter-student-commons-hnsc",
+   "name": "Treadmill desks (Hunter Student Commons)",
+   "kind": "study",
+   "b": "HNSC",
+   "floorId": null,
+   "room": null,
+   "x": 69.2,
+   "z": 4.4,
+   "precision": "building",
+   "source": "Treadmill desks across campus"
+  },
+  {
+   "id": "treadmill-desks-taylor-family-digital-library-tfdl",
+   "name": "Treadmill desks (Taylor Family Digital Library)",
+   "kind": "study",
+   "b": "TFDL",
+   "floorId": null,
+   "room": null,
+   "x": 3.2,
+   "z": 63.8,
+   "precision": "building",
+   "source": "Treadmill desks across campus",
+   "note": "On the main and upper floors"
   },
   {
    "id": "the-bike-root-bike-co-op-ab",

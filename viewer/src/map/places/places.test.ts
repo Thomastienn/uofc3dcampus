@@ -46,6 +46,11 @@ test("a study spot says its type and seats as the source gives them; only those 
   assert.deepEqual([spot, { ...spot, picked: true }, place({})].map(tagged), [false, true, true]);
 });
 
+test("a place's note, its hours or whereabouts, comes before where it is", () => {
+  const calm = place({ kind: "service", name: "Sensory-friendly room (TFDL 160G)", type: "Calm, quiet space", note: "10:00 to 19:00, days not stated", b: "TFDL", floorId: "TFDL/F01", room: "160G", precision: "room" });
+  assert.equal(placeRef(calm).sub, "Calm, quiet space · 10:00 to 19:00, days not stated · TFDL floor 01, room 160G");
+});
+
 test("a place known only by its building says so: a walk there ends at a way in", () => {
   assert.equal(placeRef(place({ b: "EDC", floorId: null, precision: "building" })).within, "EDC");
   assert.equal(placeRef(place({})).within, undefined);

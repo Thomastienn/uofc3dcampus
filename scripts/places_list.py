@@ -19,7 +19,8 @@ CSM = "https://cumming.ucalgary.ca"
 DTC = f"{UC}/downtown-campus"
 
 PAGES_READ = "2026-12-02"
-READ_LATER = {k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")}  # pages added after the first reading
+READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
+              **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")}}
 LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
@@ -77,6 +78,14 @@ SOURCES = {
     "skate": ("Olympic Oval Skate Shop", "UCalgary Olympic Oval: Skate Shop", "https://oval.ucalgary.ca/skate-shop"),
     "commitments": ("Office of Institutional Commitments room", "UCalgary Office of Institutional Commitments: \"MT 116\"",
                     f"{UC}/commitments"),
+    "collections": ("Science Collections Room and its hours", "UCalgary Faculty of Science: Collections Room",
+                    "https://science.ucalgary.ca/about/faculty-office/collections-room"),
+    "sensory": ("Sensory-friendly rooms and their hours", "UCalgary Residence Services: Sensory-Friendly Spaces on Campus",
+                f"{UC}/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus"),
+    "kinstudy": ("Treadmill desks in Kinesiology", "UCalgary Active Living: Kinesiology Study Spaces",
+                 "https://active-living.ucalgary.ca/about-us/study-spaces"),
+    "treadmills": ("Treadmill desks across campus", "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
+                   "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces"),
 }
 
 
@@ -225,6 +234,15 @@ PLACES = [
     room("Sexual and Gender-Based Violence Support", "service", "MSC", "04", "488", "welcome"),
     # the equity office (ucalgary.ca/equity-diversity-inclusion) is now this office; Welcome Centre still says AD 116
     room("Office of Institutional Commitments", "service", "MT", "01", "116", "commitments"),
+    # quiet, unusual and free: ABOUT has their hours
+    room("Science Collections Room", "service", "BI", "05", "540", "collections"),
+    *[room(f"Sensory-friendly room ({b} {number})", "service", b, level, number, "sensory") for b, level, number in (
+        ("MSC", "04", "450"), ("MSC", "01", "171"), ("TFDL", "01", "160G"), ("TFDL", "03", "355D"))],
+    # the page says "Kinesiology Atrium - Second Floor"; the block is inferred from the Study Spaces row "Atrium", KNB 146C
+    room("Treadmill desks (Kinesiology Atrium)", "study", "KNB", "02", None, "kinstudy"),
+    room("Treadmill desks (Kinesiology east entrance)", "study", "KNA", None, None, "kinstudy"),
+    room("Treadmill desks (Hunter Student Commons)", "study", "HNSC", None, None, "treadmills"),
+    room("Treadmill desks (Taylor Family Digital Library)", "study", "TFDL", None, None, "treadmills"),
     # bikes and parcels
     room("The Bike Root (bike co-op)", "service", None, None, None, "osm", ("osm", "n3835080337")),
     *[room("Bike repair stand", "service", None, None, None, "osm", ("osm", node))
@@ -248,6 +266,19 @@ PLACES = [
     room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
     room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
 ]
+
+CALM = "Calm, quiet space"
+# PLACES name -> what its card adds. "type": what it is, in the words people search; "note": its hours or whereabouts, as its source states them.
+ABOUT = {
+    "Science Collections Room": {"type": "Fossils, minerals, plants and animals", "note": "Mon to Fri 8:30 to 12:00 and 13:00 to 16:30"},
+    "Sensory-friendly room (MSC 450)": {"type": CALM, "note": "8:00 to 17:00, days not stated"},
+    "Sensory-friendly room (MSC 171)": {"type": CALM, "note": "Fri 9:00 to 11:00, in the Life Design Hub"},
+    "Sensory-friendly room (TFDL 160G)": {"type": CALM, "note": "10:00 to 19:00, days not stated"},
+    "Sensory-friendly room (TFDL 355D)": {"type": CALM, "note": "Tue 9:00 to 12:00, Thu 13:00 to 16:00"},
+    "Treadmill desks (Kinesiology Atrium)": {"note": "Open to everyone, second floor of the atrium (block B by the campus map)"},
+    "Treadmill desks (Kinesiology east entrance)": {"note": "Open to everyone, next to the Rex east entrance"},
+    "Treadmill desks (Taylor Family Digital Library)": {"note": "On the main and upper floors"},
+}
 
 STUDY = "Study_Spaces"  # the map layer of SOURCES["study"]
 # Rows of the layer picked by hand (2026-12-02) before the whole layer was listed: they keep their names, and so their ids
