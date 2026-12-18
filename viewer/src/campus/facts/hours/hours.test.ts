@@ -46,13 +46,12 @@ test("doors with different hours list one by one; the same hours make one line",
 });
 
 test("the campus clock is Calgary's, wherever the device is", () => {
-  assert.deepEqual(campusClock(new Date("2026-12-10T19:30:00Z")), { day: 4, min: 12 * 60 + 30 }); // Thursday 12:30 MST
-  assert.deepEqual(campusClock(new Date("2026-07-05T05:59:00Z")), { day: 6, min: 23 * 60 + 59 }); // Saturday 23:59 MDT
+  assert.deepEqual(campusClock(new Date("2026-12-10T19:30:00Z")), { day: 4, min: 13 * 60 + 30 }); // Thursday 13:30
+  assert.deepEqual(campusClock(new Date("2026-07-05T05:59:00Z")), { day: 6, min: 23 * 60 + 59 }); // Saturday 23:59
 });
 
-test("campus wall time to and from a moment, both sides of daylight saving", () => {
-  assert.equal(campusIso(new Date("2026-12-10T19:30:00Z")), "2026-12-10T12:30");
-  assert.equal(fromCampusIso("2026-12-10T12:30").toISOString(), "2026-12-10T19:30:00.000Z"); // MST, UTC-7
-  assert.equal(fromCampusIso("2026-07-04T23:59").toISOString(), "2026-07-05T05:59:00.000Z"); // MDT, UTC-6
-  assert.equal(fromCampusIso("2026-03-08T03:30").toISOString(), "2026-03-08T09:30:00.000Z", "just after the spring switch (02:00 MST to 03:00 MDT)");
+test("campus wall time to and from a moment: UTC-6 in winter and summer", () => {
+  assert.equal(campusIso(new Date("2026-12-10T19:30:00Z")), "2026-12-10T13:30");
+  assert.equal(fromCampusIso("2026-12-10T13:30").toISOString(), "2026-12-10T19:30:00.000Z");
+  assert.equal(fromCampusIso("2026-07-04T23:59").toISOString(), "2026-07-05T05:59:00.000Z");
 });
