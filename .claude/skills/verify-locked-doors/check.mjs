@@ -81,14 +81,16 @@ async function main() {
     const first = new Map();
     for (let k = 0; k < g.to.length; k++) { const q = first.get(g.id[k]); q === undefined ? first.set(g.id[k], k) : ((g.rev[k] = q), (g.rev[q] = k)); }
     // Which way needs a card, said here on its own from the data, not read off the prices: else a lost penalty would go unseen.
-    // A door: both ways. A building's exit: only going in. A link: into a building whose every exit is locked, else both ways.
+    // A staff room's door: only going in (the room is the end with a spaceId; both ways when that does not tell). A building's exit:
+    // only going in, and never one that only lets people out (NavNode.out). A link: into a building whose every exit is locked, else both ways.
     const bld = (v) => nodes[v].id.split("/")[0], exit = (v) => nodes[v].kind === "exit", outside = (v) => nodes[v].floorId === "outdoor";
     const isExit = ends.map(([a, b]) => exit(a) !== exit(b) && bld(a) === bld(b) && !outside(a) && !outside(b)), shut = new Map();
-    ends.forEach(([a], i) => isExit[i] && shut.set(bld(a), (shut.get(bld(a)) ?? true) && !!edges[i].locked));
+    const out = ends.map(([a, b]) => nodes[a].out ?? nodes[b].out), room = (v) => !!nodes[v].spaceId;
+    ends.forEach(([a], i) => isExit[i] && !out[i] && shut.set(bld(a), (shut.get(bld(a)) ?? true) && !!edges[i].locked));
     const card = new Uint8Array(g.to.length);
     for (let u = 0; u < g.n; u++) for (let k = g.start[u]; k < g.start[u + 1]; k++) {
       const i = g.id[k], v = g.to[k];
-      if (edges[i].locked) card[k] = +(isExit[i] ? exit(u) : edges[i].kind !== "building_link" || !!shut.get(bld(v)) || !shut.get(bld(u)));
+      if (edges[i].locked) card[k] = +(isExit[i] ? exit(u) : edges[i].kind !== "building_link" ? room(v) || !room(u) : !!shut.get(bld(v)) || !shut.get(bld(u)));
     }
     const legal = nodes.map((n) => n.kind === "space" || n.kind === "corridor" || n.kind === "outdoor"); // nav.ts resolve(): where a route can start or end
     return { nav, g, card, legal, ends, points: gates({ g, card, legal, edges, ends }), locked: edges.filter((e) => e.locked).length, find: (p, ice) => (s, t) => finder(nav, ice)(place(nodes[s]), place(nodes[t]), p),

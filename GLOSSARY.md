@@ -92,8 +92,12 @@ _Avoid_: Connector, skywalk
 Where a building's ground-floor corridors meet the outdoor walkways.
 _Avoid_: Door (doors are between rooms and corridors)
 
+**Way out**:
+An exit that only lets people out, as OpenStreetMap maps it (`entrance=exit` or `emergency`). Routes leave by it and never go in by it. An **emergency exit** is taken only when it saves more than a minute's walk, and the route says so, as it may sound an alarm.
+_Avoid_: One-way door
+
 **Locked door**:
-A door or exit known to need a card or key. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
+A door or exit known to need a card or key. The card is for going in; coming out is free. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
 _Avoid_: Blocked, restricted, private
 
 **Public corridor**:

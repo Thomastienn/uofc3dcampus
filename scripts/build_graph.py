@@ -53,6 +53,9 @@ DOOR_OSM = 3.0  # m, an OSM entrance this close to a footprint belongs to that b
 # m, the same where the footprint is an upper floor's: the doors stand under TI's overhangs, 4.6 and 4.8 m inside it. Per
 # building, as others have doors farther inside on upper floors (MSC), which would land on the ground floor
 DOOR_UNDER = {"TI": 5.0}
+# m, an entrance near no footprint belongs to the building up to DOOR_FAR away whose plan draws a ground-floor corridor up to
+# DOOR_HALL from it: vestibules and wings the OSM footprint leaves out
+DOOR_FAR, DOOR_HALL = 10.0, 1.5
 
 
 def input_hashes():
@@ -75,6 +78,14 @@ def stale():
         [f"graph/{i}.json missing" for i in ids + ["campus"] if not (DATA / "graph" / f"{i}.json").exists()]
 
 
+def doors_of(b, points, rims, halls):
+    """Indices of the entrances (world Points) of building b. rims: {building: footprint outline}; halls: b's ground-floor corridors."""
+    if b not in rims:
+        return []
+    return [i for i, p in enumerate(points) if rims[b].distance(p) < DOOR_UNDER.get(b, DOOR_OSM) or (
+        rims[b].distance(p) < DOOR_FAR and halls.distance(p) < DOOR_HALL and all(r.distance(p) >= DOOR_OSM for r in rims.values()))]
+
+
 def main(ids):
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
@@ -93,7 +104,7 @@ def main(ids):
     ways_in = [e for e in osm["entrances"] if e["tags"]["entrance"] not in nav_access.NO_WAY_IN]
     entrances = [Point(p) for p in build_layout.to_world([e["at"] for e in ways_in])] if ways_in else []
     ways_out = [e for e in osm["entrances"] if e["tags"]["entrance"] in nav_access.OUT]
-    outs = [(p, e["tags"]["entrance"]) for p, e in zip(build_layout.to_world([e["at"] for e in ways_out]), ways_out)] if ways_out else []
+    outs = [(Point(p), e["tags"]["entrance"]) for p, e in zip(build_layout.to_world([e["at"] for e in ways_out]), ways_out)] if ways_out else []
     shut_at = {(round(p.x, 2), round(p.y, 2)) for p, e in zip(entrances, ways_in) if nav_access.shut(e["tags"])}
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
@@ -118,9 +129,12 @@ def main(ids):
             if path.exists():
                 graphs[b["id"]] = json.loads(path.read_text())
             continue
-        doors = [(p.x, p.y) for p in entrances if b["id"] in rims and rims[b["id"]].distance(p) < DOOR_UNDER.get(b["id"], DOOR_OSM)]
-        out = [(float(p[0]), float(p[1]), k) for p, k in outs if b["id"] in rims and rims[b["id"]].distance(Point(p)) < DOOR_UNDER.get(b["id"], DOOR_OSM)]
         plans = json.loads((DATA / b["file"]).read_text())
+        xf = layout[b["id"]]["floors"]
+        halls = shapely.union_all([nav_geometry.polygon(xf[f["id"]], s["polygon"]) for f in plans["floors"] if f["id"] in xf and xf[f["id"]]["y"] == 0
+                                   for s in f["spaces"] if s["kind"] in nav_building.WALK and len(s["polygon"]) > 2])
+        doors = [(entrances[i].x, entrances[i].y) for i in doors_of(b["id"], entrances, rims, halls)]
+        out = [(outs[i][0].x, outs[i][0].y, outs[i][1]) for i in doors_of(b["id"], [p for p, _ in outs], rims, halls)]
         graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None, out)
         locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)
         order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
