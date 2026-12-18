@@ -183,6 +183,16 @@
    "fetched": null
   },
   {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Bike racks, OpenStreetMap"
+   ],
+   "script": "scripts/fetch_amenities.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-17"
+  },
+  {
    "name": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
    "gives": [
@@ -190,7 +200,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-17"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -200,7 +210,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-17"
   },
   {
    "name": "University of Calgary Food Services",
@@ -290,7 +300,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-17"
   },
   {
    "name": "UCalgary Libraries: Hours",
@@ -1032,6 +1042,16 @@
    "name": "OpenStreetMap contributors",
    "url": "https://www.openstreetmap.org/copyright",
    "gives": [
+    "Campus features: shops, emergency equipment, post boxes and the like"
+   ],
+   "script": "scripts/osm_places.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-17"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
     "Outlines of the buildings around campus"
    ],
    "script": "scripts/fetch_surroundings.py",
@@ -1213,6 +1233,16 @@
   {
    "name": "Schulich Makerspace",
    "url": "https://schulich.libcal.com/calendar",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "UCalgary Dinos athletics",
+   "url": "https://godinos.com/calendar",
    "gives": [
     "Public events"
    ],

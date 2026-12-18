@@ -30,6 +30,21 @@ Built 2026-12-02. Scripts: `scripts/places_list.py` (curated facts) and `scripts
   bike repair stands.
 - Food and ATM sources print no room numbers, so those places are map points.
 
+## OpenStreetMap, read whole (2026-12-17)
+
+Until then OSM only gave positions of places picked by hand. Now `scripts/osm_places.py` keeps every feature in the campus
+grounds with all its tags (`data/osm_pois.json`, 1645 of them), and `fetch_places.py` adds the ones people look for after the
+curated places: 51 places (5 pieces of emergency equipment, 23 outdoor spots, 2 theatres, 2 sports fields, and 19 post boxes,
+pay stations, motorcycle and scooter parking, map boards and the like). `fetch_amenities.py` adds 5 bike racks the Map For All
+lacks. The table above counts the curated places only.
+
+- A curated place wins over an OSM one within 40 m that shares a word of its name.
+- `SKIP` in `osm_places.py` gives the reason for each one left out: the same place under another name, gone (On The Go,
+  Oriental Wok, The Nest, now the Campus Food Hub), or drawn as a model. Unnamed artworks and memorials are left out too.
+- The floor comes only from `level:ref`; OSM's `level` counts from 0, so a place with `level` alone says "floor not known".
+- Each run prints how many features have a tag no rule lists. Not used yet: 37 washrooms (wheelchair access, changing
+  tables), 9 parkade entrances, 5 vacant shop units, opening hours.
+
 ## How a place is positioned
 
 - `room`: the printed room number is the `Space.label` of exactly one room in `data/<b>.json`. `x, z` is
@@ -105,7 +120,7 @@ café each at Foothills and Downtown.
 | --- | --- | --- |
 | Just Chicken | On the campus map, OSM and the old SU page; not on the current food services page | left out |
 | Fresh Delights | Old SU page only | left out |
-| Oriental Wok, The Nest, On The Go | OSM only | left out |
+| Oriental Wok, The Nest, On The Go | OSM only | left out (reasons in `osm_places.py` `SKIP`) |
 | Bitcoin machine, one unnamed OSM ATM | Old SU page or OSM only, operator unclear | left out |
 | Good Earth, Education Block | On the food services and Good Earth pages, not on the campus map or OSM. A 2025 company release says "Education Tower" (EDT); no source gives a floor | kept at building level (EDC); verify |
 | Good Earth, Kinesiology | Company page says "within the Kinesiology Complex", near the Jack Simpson Gym; no room or floor | building level (KNB) |
@@ -143,8 +158,7 @@ café each at Foothills and Downtown.
   documented and is not used. The 25 areas picked by hand on 2026-12-02 keep their names and ids.
 - The Q Centre is included as a student support service; remove it from `places_list.py` if it should
   not be shown.
-- Student clubs, student media, the conference and concert venues, Dinos Athletics, parking ticket
-  machines, post boxes, outdoor courts and fields.
+- Student clubs, student media, the Graduate Labour Union, Dinos Athletics.
 
 ## Without a floor or a spot
 
