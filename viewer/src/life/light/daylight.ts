@@ -1,6 +1,7 @@
 // Calgary's time of day on every level but very low: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour,
 // a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Scenery off keeps the fixed noon look.
 import * as THREE from "three";
+import { buildingsIn } from "../../campus/load";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../look";
 import { bakeSky } from "../../sky";
@@ -31,12 +32,12 @@ export function timeOfDay(st: Stage) {
   dome.mesh.onBeforeRender = (_r, _s, cam) => void (dome.u.lift.value = Math.max(cam.position.y - st.y(0, 0), 0));
   scene.add(dome.mesh);
   // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
-  new THREE.TextureLoader().load("/horizon.png", (t) => {
+  void buildingsIn.then(() => new THREE.TextureLoader().load("/horizon.png", (t) => {
     t.generateMipmaps = false;
     t.minFilter = THREE.LinearFilter;
     dome.u.rockies.value = t;
     st.redraw();
-  });
+  }));
   const on = () => st.graphics().scenery;
   noAO(scene, dome.mesh, on);
   let changed = false;
