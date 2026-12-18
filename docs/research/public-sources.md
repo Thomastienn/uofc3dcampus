@@ -120,12 +120,12 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | Residence floor plans on the ArcGIS portal | listed as public, but the Yamnuska file is password-protected, so it was left alone; the others were not opened |
 | Restaurant inspections (Alberta Health Services) | the list loads behind a page token; no campus outlet was looked up |
 | IT outages | the page is drawn in the browser and gave no data to a plain request |
-| Library Lab Next and room bookings | workrooms are already in the app; the rest serves few people |
+| Library Lab Next and room bookings | the TFDL workrooms are already in the app; the EEEL ones are not, see `reddit-problems.md`, number 1 |
 | Campus printers | would suit everyone, but only a partial list was found: every TFDL floor, PF 2167, PF 2250 and the Scurfield Hall basement |
 | Transit ridership | City-wide monthly totals only, nothing for University station |
 | 311 requests | mostly questions about the Foothills pool and arena |
 | SU study space map | last updated Fall 2019 |
-| Course outlines | by request, not published as a set |
+| Course outlines | no single set, but science departments post theirs as PDFs each term: see `reddit-problems.md`, number 4 |
 | Lockers, Safewalk, tax clinic, legal clinic, tech lending, the yearly $25 Active Living credit | fixed facts with no live data; a link is enough |
 | Elevator outages, building energy, water or air tests by building | searched for, no public source found |
 | Class rooms, Ad Astra, exam timetable | need a login (known before this note) |
@@ -157,7 +157,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | Aurora Watch | northern lights alerts for Alberta; not about campus |
 | SU used books | the feed tried gave an error or no answer |
 | Street-level photos | Panoramax has none of campus; Mapillary's API is barred by its `robots.txt`; KartaView's API host did not answer |
-| Flickr, r/UCalgary | `robots.txt` bars the feeds |
+| Flickr, r/UCalgary | `robots.txt` bars the feeds. r/UCalgary was read through Codex's web search instead: `reddit-problems.md` |
 | Bluesky, Mastodon | readable, but posts by people, not facts about places |
 
 ## Not checked
