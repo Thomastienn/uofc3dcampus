@@ -94,18 +94,19 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   const wayOut = ends.map(([a, c], i) => (isExit[i] ? nav.nodes[exit(a) ? a : c].out : undefined));
   ends.forEach(([a, c], i) => isExit[i] && !wayOut[i] && shutExits.set(bld(a), (shutExits.get(bld(a)) ?? true) && !!nav.edges[i].locked));
   const sealed = (id: string) => !!shutExits.get(id);
-  const staff = (v: number) => !!nav.nodes[v].spaceId;
-  /** lock[d][i]: walking edge i that way needs a card. Exits, links and rooms only going in (doors open from inside); both ways
-   *  when the data does not say which side is in. */
+  /** lock[d][i]: walking edge i that way needs a card. Exits and links only going in (doors open from inside); other doors both
+   *  ways, but for the route's own first room (leaves), or a way through a staff room would cost one card door, not two. */
   const lock = [0, 1].map((d) => nav.edges.map((e, i) => {
     if (!e.locked) return false;
     if (isExit[i]) return !!into[d][i];
-    if (e.kind !== "building_link") return staff(ends[i][1 - d]) || !staff(ends[i][d]);
+    if (e.kind !== "building_link") return true;
     return sealed(into[d][i]) || (!sealed(bld(ends[i][0])) && !sealed(bld(ends[i][1])));
   }));
   /** toll[d][i]: metres added to walking edge i that way for its door. An exit that only lets people out is no way in. */
   const toll = lock.map((l, d) => l.map((x, i) =>
     wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : 0));
+  /** Edge i is room s's own locked door: a route that starts in s opens it from inside, with no card. */
+  const leaves = (s: number, i: number) => !!nav.edges[i].locked && space[s] && !!nav.nodes[s].spaceId && ends[i].includes(s) && !isExit[i] && nav.edges[i].kind !== "building_link";
   let g: Graph | undefined;
   const lms: (Landmarks | undefined)[] = []; // [usual, prefer outside]
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time
@@ -143,8 +144,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     for (const v of [s, t])
       if (space[v])
         for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = (s: number) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], toll[along(s, pg)][i], prefs, ic);
-          w[k] = c(k);
+          const i = pg.id[k], u = pg.to[k], c = (s: number, t = toll[along(s, pg)][i]) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], t, prefs, ic);
+          w[k] = v === s && leaves(s, i) ? c(k, 0) : c(k);
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
         }
     if (avoid?.size || detour?.size)
@@ -168,7 +169,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       seconds += climb(nav.edges[i], lift[i], d === 0);
       if (outdoor[i]) outside += nav.edges[i].meters;
       if (nav.edges[i].kind === "stair") stairs++;
-      if (lock[d][i]) locked.push(nav.nodes[[r.path[k], r.path[k + 1]].find((v) => nav.nodes[v].kind === "exit" || nav.nodes[v].kind === "door") ?? r.path[k + 1]]);
+      if (lock[d][i] && !(k === 0 && leaves(s, i))) locked.push(nav.nodes[[r.path[k], r.path[k + 1]].find((v) => nav.nodes[v].kind === "exit" || nav.nodes[v].kind === "door") ?? r.path[k + 1]]);
       else if (wayOut[i] === "emergency") emergency.push(nav.nodes[r.path[k + 1]]);
       else if (closed?.has(into[d][i])) shut.push(into[d][i]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });

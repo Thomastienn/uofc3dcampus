@@ -97,7 +97,7 @@ An exit that only lets people out, as OpenStreetMap maps it (`entrance=exit` or 
 _Avoid_: One-way door
 
 **Locked door**:
-A door or exit known to need a card or key. The card is for going in; coming out is free. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
+A door or exit known to need a card or key. The card is for going in: an exit, or the room a route starts in, opens from inside without one. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
 _Avoid_: Blocked, restricted, private
 
 **Public corridor**:

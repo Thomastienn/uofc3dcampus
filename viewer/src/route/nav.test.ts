@@ -288,10 +288,12 @@ test("an exit that only lets people out is left by, never gone in by; an emergen
 
 test("a staff room's door needs the card going in, not coming out", () => {
   const nav: NavGraph = { nodes: [node("c", "F1", 0, "corridor"), node("d", "F1", 1, "door"), { ...node("V", "F1", 2), spaceId: "V" }],
-    edges: [edge("c", "d", 1), edge("d", "V", 1, { locked: true })] };
+    edges: [edge("c", "d", 1), edge("d", "V", 1, { locked: true }), edge("V", "e", 1, { locked: true }), edge("e", "c2", 1)] };
+  nav.nodes.push(node("e", "F1", 3, "door"), node("c2", "F1", 4, "corridor"));
   const go = navigator(nav);
   assert.equal(go(at("c"), at("V"), best)!.locked.length, 1);
   assert.deepEqual([go(at("V"), at("c"), best)!.locked, go(at("V"), at("c"), best)!.cost], [[], 2]);
+  assert.ok(go(at("c"), at("c2"), best)!.cost >= 2 * LOCKED); // cutting through it is no bargain: both its doors count
 });
 
 test("a closed building is walked round, left for free, and still gone into when the destination is inside", () => {

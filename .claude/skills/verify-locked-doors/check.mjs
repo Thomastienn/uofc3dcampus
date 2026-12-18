@@ -39,12 +39,12 @@ function breaks(g, pr, points, j, step, ends = false) {
   const worst = []; let far = 0, real = 0, suspects = 0;
   const roles = (v) => (!g.space[v] ? [false] : ends ? [true] : [true, false]);
   for (let z = j, s = points[z]; z < points.length; s = points[(z += step)]) for (const own of roles(s)) {
-    const free = dijkstra(g, pr.free, s, own ? pr.freeOwn : pr.free);
+    const free = dijkstra(g, pr.free, s, own ? pr.freeGo : pr.free);
     const ways = [];
     for (const t of points) if (t !== s) for (const o of roles(t)) { const f = arrive(g, free, t, o && pr.freeOwn); if (f < Infinity) ways.push([t, o, f]), far = Math.max(far, f); }
     // a way through a card door costs at least pr.least: nothing to compare when every free way is cheaper
     if (!ways.some(([, , f]) => f > pr.least)) continue;
-    const any = dijkstra(g, pr.w, s, own ? pr.own : pr.w);
+    const any = dijkstra(g, pr.w, s, own ? pr.go : pr.w);
     for (const [t, o, f] of ways) { const c = arrive(g, any, t, o && pr.own); if (c < f) {
       const whole = own === !!g.space[s] && o === !!g.space[t];
       whole ? real++ : suspects++, worst.push([s, t, c, f, +whole]);
@@ -81,23 +81,25 @@ async function main() {
     const first = new Map();
     for (let k = 0; k < g.to.length; k++) { const q = first.get(g.id[k]); q === undefined ? first.set(g.id[k], k) : ((g.rev[k] = q), (g.rev[q] = k)); }
     // Which way needs a card, said here on its own from the data, not read off the prices: else a lost penalty would go unseen.
-    // A staff room's door: only going in (the room is the end with a spaceId; both ways when that does not tell). A building's exit:
-    // only going in, and never one that only lets people out (NavNode.out). A link: into a building whose every exit is locked, else both ways.
+    // A door: both ways, but for the one a route starts behind (leave: only the route's own room, so only in the prices of one).
+    // A building's exit: only going in, and never one that only lets people out (NavNode.out). A link: into a building whose every exit is locked, else both ways.
     const bld = (v) => nodes[v].id.split("/")[0], exit = (v) => nodes[v].kind === "exit", outside = (v) => nodes[v].floorId === "outdoor";
     const isExit = ends.map(([a, b]) => exit(a) !== exit(b) && bld(a) === bld(b) && !outside(a) && !outside(b)), shut = new Map();
-    const out = ends.map(([a, b]) => nodes[a].out ?? nodes[b].out), room = (v) => !!nodes[v].spaceId;
+    const out = ends.map(([a, b]) => nodes[a].out ?? nodes[b].out);
     ends.forEach(([a], i) => isExit[i] && !out[i] && shut.set(bld(a), (shut.get(bld(a)) ?? true) && !!edges[i].locked));
-    const card = new Uint8Array(g.to.length);
+    const card = new Uint8Array(g.to.length), leave = new Uint8Array(g.to.length);
     for (let u = 0; u < g.n; u++) for (let k = g.start[u]; k < g.start[u + 1]; k++) {
       const i = g.id[k], v = g.to[k];
-      if (edges[i].locked) card[k] = +(isExit[i] ? exit(u) : edges[i].kind !== "building_link" ? room(v) || !room(u) : !!shut.get(bld(v)) || !shut.get(bld(u)));
+      if (edges[i].locked) card[k] = +(isExit[i] ? exit(u) : edges[i].kind !== "building_link" || !!shut.get(bld(v)) || !shut.get(bld(u))), leave[k] = +(!!g.space[u] && !!nodes[u].spaceId && !isExit[i] && edges[i].kind !== "building_link");
     }
     const legal = nodes.map((n) => n.kind === "space" || n.kind === "corridor" || n.kind === "outdoor"); // nav.ts resolve(): where a route can start or end
-    return { nav, g, card, legal, ends, points: gates({ g, card, legal, edges, ends }), locked: edges.filter((e) => e.locked).length, find: (p, ice) => (s, t) => finder(nav, ice)(place(nodes[s]), place(nodes[t]), p),
+    return { nav, g, card, leave, legal, ends, points: gates({ g, card, legal, edges, ends }), locked: edges.filter((e) => e.locked).length, find: (p, ice) => (s, t) => finder(nav, ice)(place(nodes[s]), place(nodes[t]), p),
       on(p, ice) {
         const w = prices(nav, p, ice), own = prices(nav, { ...p, rooms: 0 }, ice), bare = prices(open, p, ice);
         const pr = { w, own, free: w.map((x, k) => (card[k] ? Infinity : x)), freeOwn: own.map((x, k) => (card[k] ? Infinity : x)), least: Infinity };
         for (let k = 0; k < w.length; k++) if (card[k]) pr.least = Math.min(pr.least, w[k], own[k]);
+        // out of the room a route starts in: its own locked door opens from inside
+        pr.go = own.map((x, k) => (leave[k] ? x - 10_000 : x)), pr.freeGo = pr.go.map((x, k) => (card[k] && !leave[k] ? Infinity : x));
         pr.uncharged = w.reduce((n, x, k) => n + +(!!card[k] && x < Infinity && !(x > bare[k])), 0);
         return pr;
       } };
@@ -151,7 +153,7 @@ async function main() {
       const c = setup(load([f])), all = Int32Array.from(c.legal.flatMap((l, i) => (l ? [i] : [])));
       for (const rooms of [0, Infinity]) for (const penalty of [0, 5, 60, 1000, null]) {
         const pr = c.on({ outdoor: 0, stairs: 0, rooms }, 1);
-        if (penalty !== null) { for (const w of [pr.w, pr.own]) for (let k = 0; k < w.length; k++) if (c.card[k]) w[k] += penalty - 10_000; pr.least = 0; }
+        if (penalty !== null) { for (const w of [pr.w, pr.own, pr.go]) for (let k = 0; k < w.length; k++) if (c.card[k] && !(w === pr.go && c.leave[k])) w[k] += penalty - 10_000; pr.least = 0; }
         const every = breaks(c.g, pr, all, 0, 1, true).real, small = trim(c.g, c.points), cutShort = breaks(small.g, cut(pr, small.slots), small.points, 0, 1), short = cutShort.real + cutShort.suspects;
         every ? broke++ : clean++;
         const ok = !(every && !short); // a break missed is an error; a suspect that is none only costs a look
@@ -187,7 +189,7 @@ async function main() {
       const s = pick(), t = pick();
       if (s === t) continue;
       const own = (v, o) => (g.space[v] ? o : undefined), r = find(s, t);
-      const cost = arrive(g, dijkstra(g, raw.w, s, own(s, raw.own) ?? raw.w), t, own(t, raw.own)), free = arrive(g, dijkstra(g, raw.free, s, own(s, raw.freeOwn) ?? raw.free), t, own(t, raw.freeOwn));
+      const cost = arrive(g, dijkstra(g, raw.w, s, own(s, raw.go) ?? raw.w), t, own(t, raw.own)), free = arrive(g, dijkstra(g, raw.free, s, own(s, raw.freeGo) ?? raw.free), t, own(t, raw.freeOwn));
       if (Math.abs((r?.cost ?? N) - cost) > 1e-3 || (cost === N) !== !r || (r?.locked.length && free < N && free <= cost)) odd++, console.log("  finder differs", nodes[s].id, nodes[t].id, r?.cost, cost, free);
     }
     const bad = real || suspects || odd || raw.uncharged;
