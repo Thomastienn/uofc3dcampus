@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Enrolled } from "./pulse.ts";
 import { classesIn, guessOf, named, why, type Where } from "./where.ts";
 
@@ -14,8 +15,11 @@ const w: Where = {
 };
 // Jan 11, 2027 is a Monday
 const all = [s("BIOL", "241", "LAB", "MoWe", "09:00", "11:50"), s("BIOL", "241", "LEC", "Mo", "09:00", "09:50"), s("ACCT", "217", "LEC", "Mo", "14:00", "15:15"), s("BIOL", "241", "LAB", "Mo", "08:00", "08:50", "Web Based Course")];
+const dates: AcademicDates = {
+  formatVersion: 1, source: "", fetched: "", credits: [], covers: ["2026-08-24", "2027-08-22"], closures: [{ from: "2027-02-15", name: "Family Day" }], breaks: [{ from: "2027-02-14", to: "2027-02-20", name: "Term Break" }], terms: [],
+};
 const at = (id: string, date: string, time: number) => {
-  const r = classesIn(id, w, all, date, time * 60);
+  const r = classesIn(id, w, all, dates, date, time * 60);
   return r && [r.date, ...r.list.map((x) => `${x.s.subject} ${x.s.component} ${x.start} ${x.on ? "on" : "later"}${x.or ? ` or ${x.or}` : ""}`)];
 };
 
@@ -24,6 +28,7 @@ test("a building lists the classes guessed to be in it: on now, later today, or 
   assert.deepEqual(at("BI", "2027-01-11", 10), ["2027-01-11", "BIOL LAB 09:00 on"]);
   assert.deepEqual(at("BI", "2027-01-11", 12), ["2027-01-13", "BIOL LAB 09:00 later"]);
   assert.deepEqual(at("BI", "2026-12-17", 12), ["2027-01-11", "BIOL LAB 09:00 later"]);
+  assert.deepEqual(at("BI", "2027-02-15", 10), ["2027-02-22", "BIOL LAB 09:00 later"]); // Family Day, then the term break
   assert.equal(at("BI", "2027-05-01", 12), null);
   assert.equal(at("ST", "2027-01-11", 9), null);
 });

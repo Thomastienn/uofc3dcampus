@@ -6,6 +6,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { loadAcademic } from "../campus/facts/facts";
+import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
 import type { FactSource } from "../campus/facts/sources";
 import { ui } from "../ui/store";
@@ -19,19 +21,19 @@ const FIRST = 4;
 interface Classes { today: boolean; date: string; list: Here[]; ix: CourseIndex; source: FactSource }
 /** The classes probably in building `id`; null while they load, and for a building no course is guessed to meet in. */
 export function useClasses(id: string, at: Date): Classes | null {
-  const [data, setData] = useState<{ where: Where; ix: CourseIndex; sections: Enrolled[] } | null>(null);
+  const [data, setData] = useState<{ where: Where; ix: CourseIndex; dates: AcademicDates | null; sections: Enrolled[] } | null>(null);
   const [today, time] = campusIso(at).split("T");
   useEffect(() => {
     let live = true;
-    void Promise.all([loadWhere(), loadCourses()]).then(async ([where, ix]) => {
+    void Promise.all([loadWhere(), loadCourses(), loadAcademic()]).then(async ([where, ix, dates]) => {
       // the class list is large, so only a building with a guess fetches it
       if (!where || !ix || !Object.values(where.courses).some((c) => Object.values(c).some((g) => g.in.includes(id)))) return;
       const files = await Promise.all(ix.terms.filter((t) => t.enrolment && t.to >= today).map((t) => loadEnrolment(t.id)));
-      if (live) setData({ where, ix, sections: files.flatMap((f) => f?.sections ?? []) });
+      if (live) setData({ where, ix, dates, sections: files.flatMap((f) => f?.sections ?? []) });
     });
     return () => void (live = false);
   }, [id, today]);
-  const here = data && classesIn(id, data.where, data.sections, today, mins(time));
+  const here = data && classesIn(id, data.where, data.sections, data.dates, today, mins(time));
   return here && { ...here, today: here.date === today, ix: data.ix,
     source: whereSource(data.where, "Which classes are here", "Guessed from where each course, or for business lectures the whole school, met in past terms. The university does not publish where classes meet.") };
 }

@@ -4,8 +4,17 @@ import { test } from "node:test";
 import { academicDay, offSay, type AcademicDates } from "./academic.ts";
 import { campusIso } from "./hours.ts";
 
-const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../../data/${f}`, import.meta.url), "utf8"));
-const a: AcademicDates = read("academic_dates.json");
+// as the page read on 2026-12-18, in part: the committed file is refetched each term and drops old ones
+const a: AcademicDates = {
+  formatVersion: 1, source: "", fetched: "2026-12-18", credits: [], covers: ["2026-08-24", "2027-08-22"],
+  closures: [{ from: "2026-10-12", name: "Thanksgiving Day" }, { from: "2026-12-25", to: "2026-12-31", name: "Holiday observance" }, { from: "2027-01-01", name: "New Year’s Day" }, { from: "2027-02-15", name: "Family Day" }],
+  breaks: [{ from: "2027-02-14", to: "2027-02-20", name: "Term Break" }],
+  terms: [
+    { name: "Fall 2026", classes: ["2026-09-01", "2026-12-04"], exams: ["2026-12-08", "2026-12-18"] },
+    { name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] },
+    { name: "Spring 2027", classes: ["2027-05-03", null], exams: ["2027-06-18", "2027-06-22"] },
+  ],
+};
 const kind = (date: string) => academicDay(a, date).kind;
 
 test("a holiday in term is a closure by its name, also inside a term break", () => {
@@ -24,7 +33,6 @@ test("a term's first and last day of classes and of exams count, the days around
 });
 
 test("spring, whose last day of classes is not printed, has classes until its exams", () => {
-  assert.equal(a.terms.find((t) => t.name === "Spring 2027")!.classes[1], null);
   assert.deepEqual(["2027-05-02", "2027-05-03", "2027-06-17", "2027-06-18", "2027-06-23"].map(kind), ["between", "classes", "classes", "exams", "between"]);
 });
 
@@ -44,8 +52,9 @@ test("a day says why it has no classes, and a class day says nothing", () => {
 });
 
 test("the parking file's terms, which go on past the registrar's list, agree with it where both speak", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../../data/${f}`, import.meta.url), "utf8"));
   const terms: { name: string; classes: [string, string] }[] = read("parking.json").terms;
-  for (const t of a.terms) {
+  for (const t of (read("academic_dates.json") as AcademicDates).terms) {
     const [first, last] = terms.find((x) => x.name === t.name)!.classes;
     assert.equal(first, t.classes[0], t.name);
     if (t.classes[1]) assert.equal(last, t.classes[1], t.name);

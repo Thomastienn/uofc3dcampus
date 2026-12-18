@@ -9,7 +9,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState, type CSSProperties } from "react";
+import { loadAcademic } from "../campus/facts/facts";
+import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../campus/facts/hours/hours";
+import { sceneDate } from "../life/clock";
 import { Header } from "../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "./courses";
 import { clock, daySlots, dayToShow, level, LEVELS, loadEnrolment, termPeak, type Enrolment } from "./pulse";
@@ -20,29 +23,29 @@ const dayName = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA"
 
 /** picked: the half hour chosen, counted from midnight; held by App, so it is still there when a course card closes. */
 export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: number | null; onPick: (slot: number) => void; onClose: () => void; onCourse: (c: CourseRef) => void }) {
-  const [shown, setShown] = useState<{ file: Enrolment; date: string; top: number } | "none" | "failed" | null>(null);
+  const [shown, setShown] = useState<{ file: Enrolment; dates: AcademicDates | null; date: string; top: number } | "none" | "failed" | null>(null);
   const [ix, setIx] = useState<CourseIndex | null>(null);
-  const today = campusIso(new Date()).slice(0, 10);
+  const at = sceneDate(location.search), today = campusIso(at).slice(0, 10);
   useEffect(() => {
     let live = true;
-    void loadCourses().then(async (ix) => {
+    void Promise.all([loadCourses(), loadAcademic()]).then(async ([ix, dates]) => {
       const terms = ix?.terms.filter((t) => t.enrolment && t.to >= today) ?? [];
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
       // the term is the one whose classes are on today or come next
-      const days = all.flatMap((file) => { const date = dayToShow(file.sections, today); return date ? [{ file, date }] : []; });
+      const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
       setIx(ix);
-      setShown(!ix || all.length < terms.length ? "failed" : next ? { ...next, top: termPeak(next.file.sections) } : "none");
+      setShown(!ix || all.length < terms.length ? "failed" : next ? { ...next, dates, top: termPeak(next.file.sections, dates) } : "none");
     });
     return () => void (live = false);
   }, [today]);
   if (!shown || typeof shown === "string")
     return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} onClose={onClose} />;
 
-  const { file, date, top } = shown, isToday = date === today;
-  const slots = daySlots(file.sections, date), peak = Math.max(0, ...slots.map((s) => s.students));
-  const now = isToday ? slots.find((x) => x.slot === Math.floor(campusClock().min / 30)) : undefined;
+  const { file, dates, date, top } = shown, isToday = date === today, why = isToday ? "" : offSay(academicDay(dates, today));
+  const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
+  const now = isToday ? slots.find((x) => x.slot === Math.floor(campusClock(at).min / 30)) : undefined;
   const s = slots.find((x) => x.slot === picked) ?? now ?? slots.find((x) => x.students === peak)!;
   const i = slots.indexOf(s), is = level(s.students, top);
   const unknown = new Set(slots.flatMap((x) => x.on).filter((x) => x.enrolled == null)).size;
@@ -50,7 +53,7 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
   return (
     <VStack gap={5}>
       <Header title={s === now ? `${is} now` : picked == null ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={`${isToday ? "Today" : "Next classes"}: ${dayName(date)}`} onClose={onClose} />
+        sub={`${why && `${why}. `}${isToday ? "Today" : "Next classes"}: ${dayName(date)}`} onClose={onClose} />
       <VStack gap={3}>
         <div className="pulse-chart" style={{ "--slots": slots.length, "--at": i } as CSSProperties}>
           <output className="pulse-value" data-side={i < 5 ? "start" : i > slots.length - 6 ? "end" : undefined}>{`${n(s.students)} students`}</output>
@@ -80,8 +83,7 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
           <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
           <Text type="supporting">Quiet, steady and busy are our estimate.</Text>
           <Text type="supporting">{`Left out: online classes, classes with no set time${file.gone.length ? `, ${file.gone.length} no longer in the class search` : ""}${unknown ? `, ${unknown} with no number given` : ""}${file.subjects < file.subjectsOf ? `, ${file.subjectsOf - file.subjects} subjects not read yet` : ""}.`}</Text>
-          {/* shortcut: the class search lists no days off; a holiday list would fix that */}
-          <Text type="supporting">Holidays and reading week show as normal days.</Text>
+          <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
         </VStack>
       </Collapsible>
     </VStack>

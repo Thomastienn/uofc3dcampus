@@ -1,6 +1,7 @@
 // Which building a class is probably in: a guess from where its course, or for business lectures its school, met in past
 // terms (data/class_buildings.json, scripts/build_class_buildings.py), since the university does not publish it. Known by
 // course and kind (its lectures, its labs), never by section. Pure, but for the fetch.
+import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
@@ -36,15 +37,15 @@ export const whereSource = (w: Where, what: string, note: string): FactSource =>
 /** One class in a building on the day shown. on: it is on now. or: the other building it may be in. */
 export interface Here { s: Enrolled; start: string; end: string; on: boolean; or?: string }
 /** The classes probably in building `id`, by start: today's not yet over at `min` minutes past midnight, else the next day's that has any. */
-export function classesIn(id: string, w: Where, sections: Enrolled[], today: string, min: number): { date: string; list: Here[] } | null {
+export function classesIn(id: string, w: Where, sections: Enrolled[], a: AcademicDates | null, today: string, min: number): { date: string; list: Here[] } | null {
   const mine = sections.filter((s) => s.location === MAIN && guessOf(w, s)?.in.includes(id));
-  const on = (date: string, from: number) => meeting(mine, date).flatMap(({ s, times }) => [...new Map(times.map((m) => [m.start, m])).values()]
+  const on = (date: string, from: number) => meeting(mine, a, date).flatMap(({ s, times }) => [...new Map(times.map((m) => [m.start, m])).values()]
     .filter((m) => mins(m.end!) > from)
     .map((m): Here => ({ s, start: m.start!, end: m.end!, on: from >= mins(m.start!), or: guessOf(w, s)!.in.find((b) => b !== id) })))
     .sort((a, b) => a.start.localeCompare(b.start) || (b.s.enrolled ?? 0) - (a.s.enrolled ?? 0));
   const left = on(today, min);
   if (left.length) return { date: today, list: left };
-  const date = dayToShow(mine, plusDays(today, 1));
+  const date = dayToShow(mine, a, plusDays(today, 1));
   return date ? { date, list: on(date, -1) } : null;
 }
 
