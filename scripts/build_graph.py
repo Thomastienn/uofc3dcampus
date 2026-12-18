@@ -14,7 +14,8 @@ Points are world metres [x east, z south] (the viewer's ground plane), so floors
 Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
 - exits: OSM entrances (the plans mark no doors) joined to the nearest ground-floor corridor point; buildings
   without any use corridor dead ends at the outer wall (or, failing that, the corridor point closest to it);
-  a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill)
+  a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill).
+  OSM entrance=exit and emergency doors are exits with `out`: they lead out of the space they stand on, never in
 - locked doors: edges through doors known to need a card or key get locked (nav_access.py)
 - public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
   floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
@@ -91,6 +92,8 @@ def main(ids):
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
     ways_in = [e for e in osm["entrances"] if e["tags"]["entrance"] not in nav_access.NO_WAY_IN]
     entrances = [Point(p) for p in build_layout.to_world([e["at"] for e in ways_in])] if ways_in else []
+    ways_out = [e for e in osm["entrances"] if e["tags"]["entrance"] in nav_access.OUT]
+    outs = [(p, e["tags"]["entrance"]) for p, e in zip(build_layout.to_world([e["at"] for e in ways_out]), ways_out)] if ways_out else []
     shut_at = {(round(p.x, 2), round(p.y, 2)) for p, e in zip(entrances, ways_in) if nav_access.shut(e["tags"])}
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
@@ -116,8 +119,9 @@ def main(ids):
                 graphs[b["id"]] = json.loads(path.read_text())
             continue
         doors = [(p.x, p.y) for p in entrances if b["id"] in rims and rims[b["id"]].distance(p) < DOOR_UNDER.get(b["id"], DOOR_OSM)]
+        out = [(float(p[0]), float(p[1]), k) for p, k in outs if b["id"] in rims and rims[b["id"]].distance(Point(p)) < DOOR_UNDER.get(b["id"], DOOR_OSM)]
         plans = json.loads((DATA / b["file"]).read_text())
-        graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None)
+        graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None, out)
         locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)
         order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
         home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
