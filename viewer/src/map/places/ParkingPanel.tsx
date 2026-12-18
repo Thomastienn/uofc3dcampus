@@ -13,14 +13,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Car, Clock, MoveVertical, SquareParking } from "lucide-react";
 import { useEffect, useState } from "react";
-import { campusClock } from "../../campus/facts/hours/hours";
+import { academicDay, offSay } from "../../campus/facts/hours/academic";
+import { campusIso } from "../../campus/facts/hours/hours";
 import { heightLimit } from "../../campus/facts/osmFacts";
 import { Sources } from "../../campus/facts/Sources";
+import { sceneDate } from "../../life/clock";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
 import { LotSeen, Years } from "./LotSeen";
-import { hourSay, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
+import { dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
 const WHO_KEY = "campusfinder.parking";
@@ -40,10 +42,9 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   const p = s.parking!, rates = ratesRow(p);
   const [who, setWho] = useState<Who>(() => (localStorage.getItem(WHO_KEY) === "permit" ? "permit" : "visitor"));
   const [walks, setWalks] = useState<{ place: PoiRef & { lot: Lot; kinds: LotKind[] }; walk: { meters: number; seconds: number; end: Spot } }[] | null>(null);
-  const { day, min } = campusClock();
-  const kindsOf = (l: Lot) => (who === "visitor" ? publicKinds(l, day, min, p.publicAfter) : l.kinds.filter((k) => k.public === "no" && k.id !== "motorcycle")); // a car's permit: the motorcycle stalls stay on the lot's own card
-  /** Past the hour reserved lots open to everyone: the list changes then. */
-  const open = day % 6 === 0 || min >= p.publicAfter * 60;
+  /** Reserved lots are open to everyone by now: the list changes then. */
+  const open = laterOpen(s.academic, sceneDate(location.search), p.publicAfter);
+  const kindsOf = (l: Lot) => (who === "visitor" ? publicKinds(l, open) : l.kinds.filter((k) => k.public === "no" && k.id !== "motorcycle")); // a car's permit: the motorcycle stalls stay on the lot's own card
   const mins = (w: { meters: number; seconds: number }) => minutes(w.meters, s.pace, w.seconds);
   useEffect(() => {
     let live = true;
@@ -81,8 +82,8 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const s = lot.stalls, limit = heightLimit(ui.get().osm?.lots[lot.name]);
   if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
-  const { day, min } = campusClock();
-  const now = publicKinds(lot, day, min, p.publicAfter).length > 0;
+  const { academic } = ui.get(), at = sceneDate(location.search), today = academicDay(academic, campusIso(at).slice(0, 10));
+  const now = publicKinds(lot, laterOpen(academic, at, p.publicAfter)).length > 0;
   const later = lot.kinds.some((k) => k.public === "later");
   const pays = lot.kinds.some((k) => k.public !== "no");
   const notes = lot.kinds.filter((k) => k.detail !== k.label).map((k) => k.detail);
@@ -93,6 +94,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
         <Text>
           <Text weight="semibold">{now ? "Open to the public now" : "Permit only now"}</Text>
           {!now && later && <Text color="secondary">{` · public from ${hourSay(p.publicAfter)}`}</Text>}
+          {later && today.kind === "closure" && <Text color="secondary">{` · ${offSay(today)}`}</Text>}
         </Text>
       </HStack>
       <HStack gap={2} vAlign="start">
@@ -121,7 +123,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
           <Text hasTabularNumbers>{`Height limit ${limit}`}<Text color="secondary"> · lowest sign mapped on the way in</Text></Text>
         </HStack>
       )}
-      <LotSeen lot={lot} terms={p.terms ?? []} />
+      <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} />
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>

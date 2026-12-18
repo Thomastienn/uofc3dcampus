@@ -4,7 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
-import { loadDining, loadFacts, loadOsm } from "./campus/facts/facts";
+import { loadAcademic, loadDining, loadFacts, loadOsm } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
@@ -395,7 +395,7 @@ async function main() {
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
   loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
-  loadFacts(search.setInside, addCredits), loadDining(addCredits), loadOsm(search.setOsm);
+  loadFacts(search.setInside, addCredits), loadDining(addCredits), loadOsm(search.setOsm), void loadAcademic();
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);

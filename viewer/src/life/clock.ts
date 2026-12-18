@@ -1,5 +1,6 @@
 // Calgary's sun and season from a date: where the sun is (NOAA's low-precision solar position, good to ~0.5 degrees),
-// how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD in the URL pin the clock, to look at night or winter by day.
+// how dark it is, and how wintry. No three.js. ?time=HH:MM and ?date=MM-DD
+// (this year's) or YYYY-MM-DD in the URL pin the clock, to look at night or winter by day.
 
 export const LAT = 51.078, LON = -114.13;
 const RAD = Math.PI / 180;
@@ -9,8 +10,8 @@ export function sceneDate(search: string, now = new Date()) {
   const p = new URLSearchParams(search), d = new Date(now);
   const t = p.get("time")?.match(/^(\d{1,2}):(\d{2})$/);
   if (t) d.setHours(+t[1], +t[2], 0, 0);
-  const md = p.get("date")?.match(/^(\d{1,2})-(\d{1,2})$/);
-  if (md) d.setMonth(+md[1] - 1, +md[2]);
+  const ymd = p.get("date")?.match(/^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/);
+  if (ymd) d.setFullYear(+(ymd[1] ?? d.getFullYear()), +ymd[2] - 1, +ymd[3]);
   return d;
 }
 
@@ -18,12 +19,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** d as the local "YYYY-MM-DDTHH:MM" the dev clock picker reads. */
 export const isoLocal = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** search with ?date= and ?time= set from a local "YYYY-MM-DDTHH:MM" (the year is dropped), or both removed when iso is undefined. */
+/** search with ?date= and ?time= set from a local "YYYY-MM-DDTHH:MM", or both removed when iso is undefined. */
 export function withClock(search: string, iso?: string) {
-  const p = new URLSearchParams(search), m = iso?.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+  const p = new URLSearchParams(search), m = iso?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
   p.delete("time");
   p.delete("date");
-  if (m) (p.set("date", `${m[1]}-${m[2]}`), p.set("time", m[3]));
+  if (m) (p.set("date", m[1]), p.set("time", m[2]));
   return `?${p}`;
 }
 
