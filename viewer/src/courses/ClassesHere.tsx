@@ -11,7 +11,7 @@ import type { FactSource } from "../campus/facts/sources";
 import { ui } from "../ui/store";
 import { day, loadCourses, mins, type CourseIndex, type CourseRef } from "./courses";
 import { loadEnrolment, type Enrolled } from "./pulse";
-import { classesIn, KIND, LIKELY, loadWhere, odds, whereSource, type Here, type Where } from "./where";
+import { classesIn, KIND, LIKELY, loadWhere, odds, UNTRIED, whereSource, type Here, type Where } from "./where";
 
 /** Rows before the fold: a lab building has dozens a day. */
 const FIRST = 4;
@@ -66,7 +66,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
           {open && <List density="compact" edge="flush">{maybe.map(row)}</List>}
         </Collapsible>
       )}
-      <Text type="supporting">The percentage is how often guesses like it were right on past terms.</Text>
+      <Text type="supporting">{`The percentage is how often guesses like it were right on past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>
     </VStack>
   );
 }

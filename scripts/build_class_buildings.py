@@ -146,6 +146,18 @@ def tens(rate):
     return min(90, round(rate * 10) * 10)
 
 
+def hold(scored):
+    """{kind: {odds given: [right, guesses]}} from [(term, kind, raw odds, right)]: each term's odds set by the other terms alone."""
+    n = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
+    for out, k in sorted({x[:2] for x in scored}):
+        others = bands([(raw, right) for term, kind, raw, right in scored if kind == k and term != out])
+        for term, kind, raw, right in scored:
+            if others and (term, kind) == (out, k):
+                n[k][tens(odds(others, raw))][0] += right
+                n[k][tens(odds(others, raw))][1] += 1
+    return {k: dict(sorted(v.items())) for k, v in sorted(n.items())}
+
+
 def main():
     rows = {}
     for f in sorted(PAGES.glob("*.html")):
@@ -156,15 +168,7 @@ def main():
     kinds = sorted({k for _, k, _, _ in far})
     table = {k: bands([(r, right) for _, kind, r, right in far if kind == k]) for k in kinds}
 
-    # how well the odds hold: each term's from the other terms alone
-    held = collections.defaultdict(lambda: [0, 0])
-    for out in FAR:
-        for k in kinds:
-            others = bands([(r, right) for term, kind, r, right in far if kind == k and term != out] or [(0, 0)])
-            for term, kind, r, right in far:
-                if kind == k and term == out:
-                    held[k, tens(odds(others, r))][0] += right
-                    held[k, tens(odds(others, r))][1] += 1
+    tested = hold(far)
     school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23")
               for ps in [[p for (term, subject, _, kind, _), p in rows.items() if term == t and subject in BUSINESS and kind == "LEC"]]}
 
@@ -197,11 +201,12 @@ def main():
             "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23"}],
         "note": "Guesses, not facts: the university does not publish where a class meets. pct is how often guesses like it were right on past terms.",
         "captured": [iso(captured[0]), iso(captured[-1])],
+        "tested": tested,
         "courses": dict(sorted(courses.items())),
     }, separators=(",", ":")) + "\n")
     print("odds given -> how often right, 4 years ahead, each term by the others:")
-    for k in kinds:
-        print(" ", k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for (kind, p), (r, n) in sorted(held.items()) if kind == k))
+    for k, by_odds in tested.items():
+        print(" ", k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for p, (r, n) in by_odds.items()))
     print("business lectures in either building:", school)
     for t, k in sorted({c[:2] for c in count}):
         if k in ("LEC", "LAB", "TUT", "SEM"):

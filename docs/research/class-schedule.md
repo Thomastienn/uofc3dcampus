@@ -194,13 +194,20 @@ on its own answers. How often buildings given these odds were right, with the nu
 | 80% | none | 89% of 240 | none |
 | 90% | none | 92% of 1021 | 94% of 501 |
 
-The odds are in tens, as the test is no finer; those from under 100 guesses are the shakiest. Nothing says more than 90%.
+The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the table with care:
+
+- The 40% row is an edge effect: leaving a term out moves the edges between odds, and few guesses land there. The odds in the
+  app are set from all three terms together, where the 40% labs were right 38% to 42% of the time.
+- Fall 2023 covers six departments only, and labs held worse there than in the other two terms. Three terms close together are
+  also a weak stand-in for Winter 2027.
+- Odds under 5% (right 3% to 6% of the time) and one 70% case of 2 guesses are left out here. All counts are under `tested` in
+  `data/class_buildings.json`.
 
 Best odds of the Winter 2027 main campus sections (business lectures are the 267 at 90%):
 
 | Best odds | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 80% or more | 267 | 493 | 117 |
+| 90% | 267 | 493 | 117 |
 | 50% to 70% | 265 | 105 | 182 |
 | 30% to 40% | 174 | 489 | 114 |
 | 20% or less | 593 | 3 | 297 |

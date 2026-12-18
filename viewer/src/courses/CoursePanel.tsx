@@ -20,7 +20,7 @@ import { ui } from "../ui/store";
 import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
-import { guessOf, LIKELY, loadWhere, named, odds, whereSource, why, type Guess, type Where } from "./where";
+import { guessOf, LIKELY, loadWhere, named, odds, rest, whereSource, why, type Guess, type Where } from "./where";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
@@ -107,15 +107,15 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
 }
 
 /** The building a kind of class is likeliest in, its odds, and the next likeliest. */
-function Place({ g: { at: [best, ...rest] } }: { g: Guess }) {
-  const all = ui.get().buildings;
+function Place({ g }: { g: Guess }) {
+  const all = ui.get().buildings, [best] = g.at, more = rest(g, all);
   return (
     <>
       <HStack gap={2} vAlign="center" wrap="wrap">
         <Text>{`${best.pct >= LIKELY ? "Probably" : "Maybe"} in ${named(best, all)}`}</Text>
         <Token size="sm" label={`Guess, ${odds(best)} likely`} />
       </HStack>
-      {best.pct < 90 && <Text type="supporting">{`Or ${rest.map((p) => `${named(p, all)} ${odds(p)}, or `).join("")}elsewhere`}</Text>}
+      {more && <Text type="supporting">{more}</Text>}
     </>
   );
 }

@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Enrolled } from "./pulse.ts";
-import { classesIn, guessOf, named, odds, why, type Where } from "./where.ts";
+import { classesIn, guessOf, named, odds, rest, why, type Where } from "./where.ts";
 
 const s = (subject: string, number: string, component: string, days: string, start: string, end: string, location = "Main UofC Campus"): Enrolled => ({
   subject, number, section: "01", component, session: "Regular", location, classNbr: subject + number + component, enrolled: 10, capacity: null,
   meetings: [{ days, start, end, from: "2027-01-11", to: "2027-04-13" }],
 });
 const w: Where = {
-  credits: [{ what: "", source: "", url: "" }], captured: ["2018-06-06", "2023-08-22"],
+  credits: [{ what: "", source: "", url: "" }], captured: ["2018-06-06", "2023-08-22"], tested: {},
   courses: {
     "BIOL 241": { LAB: { at: [{ in: ["BI"], pct: 90 }], by: "course", terms: 9, last: "Winter 2023" }, LEC: { at: [{ in: ["ST"], pct: 30 }, { in: ["BI"], pct: 10 }], by: "course", terms: 1, last: "Fall 2022" } },
     "ACCT 217": { LEC: { at: [{ in: ["SH", "MTH"], pct: 90 }], by: "school" } },
@@ -39,6 +39,11 @@ test("a class in either of two buildings is listed in both, with the other one n
 
 test("a guess is by kind of class, and says its odds and what it goes by", () => {
   assert.equal(guessOf(w, s("BIOL", "241", "TUT", "Mo", "09:00", "09:50")), undefined);
+  const all = [{ id: "BI", name: "Biological Sciences" }], { LAB, LEC } = w.courses["BIOL 241"];
+  assert.equal(rest(LAB, all), undefined);
+  assert.equal(rest(LEC, all), "Or Biological Sciences 10%, or elsewhere");
+  assert.equal(rest({ at: [{ in: ["BI"], pct: 20 }], by: "course" }, all), "Or elsewhere");
+  assert.match(rest(w.courses["ACCT 217"].LEC, all)!, /2023 alone/);
   assert.equal(odds({ pct: 30 }), "30%");
   assert.equal(odds({ pct: 0 }), "under 10%");
   assert.match(why(w.courses["BIOL 241"].LAB, "BIOL"), /9 past terms, the latest Winter 2023\./);

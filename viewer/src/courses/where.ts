@@ -11,11 +11,11 @@ import { dayToShow, meeting, type Enrolled } from "./pulse.ts";
 export interface Place { in: string[]; pct: number }
 /** at: likeliest first. by: whose past it goes by: the course's own, else its subject's. terms, last: how much past of its own the course has. */
 export interface Guess { at: Place[]; by: "course" | "kind" | "subject" | "school"; terms?: number; last?: string }
-/** captured: the first and last day the past lists were archived. */
-export interface Where { credits: Credit[]; captured: [string, string]; courses: Record<string, Record<string, Guess>> }
+/** tested: by kind, how often each of the odds was right (docs/research/class-schedule.md). captured: the first and last day the past lists were archived. */
+export interface Where { credits: Credit[]; captured: [string, string]; tested: Record<string, Record<string, [right: number, of: number]>>; courses: Record<string, Record<string, Guess>> }
 
-/** From here a class is "probably" in a building, below it "maybe". */
-export const LIKELY = 50;
+/** From here a class is "probably" in a building, below it "maybe": 50% came out right a little under half the time. */
+export const LIKELY = 60;
 export const KIND: Record<string, string> = { LEC: "Lecture", LAB: "Lab", TUT: "Tutorial", SEM: "Seminar" };
 
 /** The guess for a course's classes of one kind. */
@@ -24,6 +24,11 @@ export const guessOf = (w: Where | null, s: Pick<Section, "subject" | "number" |
 export const named = (p: Place, buildings: { id: string; name: string }[]) => p.in.map((id) => buildings.find((b) => b.id === id)?.name ?? id).join(" or ");
 /** "30%", or "under 10%" for the best of a bad lot. */
 export const odds = (p: Pick<Place, "pct">) => (p.pct ? `${p.pct}%` : "under 10%");
+
+/** The next likeliest places after the best, or what the odds do not say; nothing when the best is all but alone. */
+export const rest = ({ at: [best, ...others], by }: Guess, buildings: { id: string; name: string }[]) =>
+  by === "school" ? UNTRIED : best.pct < 90 ? `Or ${others.map((p) => `${named(p, buildings)} ${odds(p)}, or `).join("")}elsewhere` : undefined;
+export const UNTRIED = "Business lectures go by 2023 alone, so their odds may be too high.";
 
 /** Why a course's guess says what it does (the test: docs/research/class-schedule.md). */
 export const why = (g: Guess, subject: string) => ({
