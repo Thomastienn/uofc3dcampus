@@ -1,7 +1,8 @@
 // Which map place or building each library unit (read.ts) is. Only what a source supports: a place named as the unit (data/places.json
 // from the library's own pages), a unit the library lists under TFDL (parent_lid) that the building's page lists as inside it. A
-// unit with no place here (Nickle Galleries, Lab NEXT, Museo, Navigators, Sensory Space, High Density Library, Military Museums,
-// the online chat and Spatial and Numeric Data Services) is not matched: the map has no place for it, and none is guessed.
+// unit with no place here (Nickle Galleries, Lab NEXT, Museo, Navigators, High Density Library, Military Museums,
+// the online chat and Spatial and Numeric Data Services) is not matched: the map has no place for it, and none is guessed. Nor is
+// Sensory Space: TFDL has two sensory-friendly rooms (160G, 355D), and the unit names neither and gives no hours (read 2026-12-18).
 import type { LibraryHours, Unit } from "./read.ts";
 
 /** data/places.json id to the unit's lid. */

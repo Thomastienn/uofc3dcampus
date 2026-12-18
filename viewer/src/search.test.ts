@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CampusScene } from "./campus/scene";
+import { placeRef, type Places } from "./map/places/places.ts";
 import { campusSearch } from "./search.ts";
 import { spotName, type Hit, type PoiRef } from "./ui/store.ts";
 
@@ -166,6 +168,16 @@ test("ofKind lists every room and place of the kinds asked for, with no distance
   assert.deepEqual([u.ofKind(["microwave"]).length, mw.name, mw.sub, mw.within, mw.x], [1, "Microwaves (MH)", "Microwaves · MacEwan Hall · 2nd floor food court", "MH", 200]);
   assert.deepEqual(kinds("food", "cafe").map((x) => x[0]), ["Good Earth", "A&W"]);
   assert.deepEqual(kinds("study"), [["Open Area", "Study spot · 8 seats"]]);
+});
+
+test("the quiet rooms, treadmill desks and collections of data/places.json come first for the words people type", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.add((JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Places).places.map(placeRef));
+  const first = (q: string, n: number) => u.search(q).slice(0, n).map(name).sort();
+  const calm = ["MSC 171", "MSC 450", "TFDL 160G", "TFDL 355D"].map((r) => `Sensory-friendly room (${r})`);
+  for (const q of ["quiet room", "quiet", "calm", "sensory", "sensory room"]) assert.deepEqual(first(q, 4), calm, q);
+  for (const q of ["treadmill", "treadmill desk"]) assert.ok(first(q, 4).every((n) => n.startsWith("Treadmill desks (")), q);
+  for (const q of ["fossils", "fossil", "minerals", "collections"]) assert.deepEqual(first(q, 1), ["Science Collections Room"], q);
 });
 
 test("same-name places stacked on two floors both stay; a repeat on one floor still folds", () => {
