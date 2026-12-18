@@ -1,14 +1,14 @@
 // What a surface is, from its colour alone, as the shaders tell it (map fills and tree parts share one material each), and the
 // season curves. Each rule is here twice, TS and GLSL, so the tests check the GLSL's thresholds.
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
-import { PAVING } from "../../map/ground/outdoor.ts";
+import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
 
 type RGB = readonly [number, number, number];
 
 export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const WATER = 0.15, SOFT = 0.015, NEAR = 0.01;
-/** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its buff repaving (outdoor.ts PAVING). */
-const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
+/** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its paving (outdoor.ts PAVING, SURFACES). */
+const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
 /** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (blue over red),
  *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), plaza (cleared in part in winter),
  *  else paved (plowed). */
