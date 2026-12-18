@@ -8,7 +8,7 @@ import { combine, FEED_URLS, readTransit, scheduled, serviceDay } from "./live.t
 import { feed } from "./realtime.ts";
 
 const read = (n: string) => readFileSync(new URL(`./${n}.fixture.pb`, import.meta.url));
-const NOW = 1797319207e3; // the fixtures' vehicle feed time, 2026-12-15 00:20 MST
+const NOW = 1797319207e3; // the fixtures' vehicle feed time, 2026-12-15 01:20 in Calgary (UTC-6)
 const fake = () => {
   const calls: string[] = [];
   const by = { [FEED_URLS.vehicles]: "vehicles", [FEED_URLS.trips]: "trips", [FEED_URLS.alerts]: "alerts" };
@@ -35,10 +35,10 @@ test("the subset: every trip's shape, route and stops are in campus.json, times 
   for (const sh of Object.values(campus.shapes)) for (let i = 0; i < sh.pts.length; i += 2) assert.ok(Math.hypot(sh.pts[i], sh.pts[i + 1]) <= 2500.1);
 });
 
-test("serviceDay: noon less 12 h in Calgary, across daylight saving", () => {
-  assert.equal(serviceDay("2026-12-15"), Date.UTC(2026, 11, 15, 7) / 1000); // MST
-  assert.equal(serviceDay("2026-07-01"), Date.UTC(2026, 6, 1, 6) / 1000); // MDT
-  assert.equal(serviceDay("2026-03-08"), Date.UTC(2026, 2, 8, 6) / 1000); // DST starts at 2:00: noon MDT less 12 h is 23:00 MST the day before
+test("serviceDay: Calgary's midnight, UTC-6 in winter too", () => {
+  assert.equal(serviceDay(Date.UTC(2026, 11, 15, 6)), Date.UTC(2026, 11, 15, 6) / 1000);
+  assert.equal(serviceDay(Date.UTC(2026, 11, 15, 5, 59)), Date.UTC(2026, 11, 14, 6) / 1000);
+  assert.equal(serviceDay(Date.UTC(2027, 6, 1, 18)), Date.UTC(2027, 6, 1, 6) / 1000);
 });
 
 test("combine: live trips on the map with predicted stop times, fixes and on/off times", () => {
@@ -53,8 +53,9 @@ test("combine: live trips on the map with predicted stop times, fixes and on/off
   assert.ok(fixed.length > 0);
   for (const t of fixed) assert.ok(Math.abs(t.fix![0] - 51.07) < 0.2 && Math.abs(t.fix![1] + 114.1) < 0.3);
   assert.ok(trips.some((t) => t.stops.some((s) => s[3] === 1) && t.delay !== null));
-  // the schedule's times fit the prediction within an hour: the service day was picked right
-  for (const t of trips) if (t.delay !== null) assert.ok(Math.abs(t.delay) < 3600, `${t.id} delay ${t.delay}`);
+  // the schedule fits the predictions to minutes: the service day and Calgary's offset (UTC-6 in winter too) are right
+  for (const t of trips) if (t.delay !== null) assert.ok(Math.abs(t.delay) < 600, `${t.id} delay ${t.delay}`);
+  assert.equal(trips.find((t) => t.id === "75676094")?.delay, 0);
 });
 
 test("readTransit: alerts that touch the map, each feed's time", async () => {

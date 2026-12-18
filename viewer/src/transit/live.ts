@@ -2,6 +2,7 @@
 // (data/transit/trips.json, scripts/fetch_transit.py), as one small JSON for the viewer's live buses (life/movers/live/).
 // Pure but for the fetch; the Worker caches its answer, so every visitor shares one read of each feed.
 import schedule from "../../../data/transit/trips.json" with { type: "json" };
+import { UTC_OFFSET } from "../events/read.ts";
 import { feed, type Alert, type FeedMessage } from "./realtime.ts";
 
 /** City of Calgary open data, no key; each feed's header time moves about every 30 s. */
@@ -31,13 +32,8 @@ const TRIPS = schedule.trips as unknown as Record<string, Row>, PATTERNS = sched
 const ROUTES = schedule.routes as Record<string, string>;
 const MAP_ROUTES = new Set(Object.values(ROUTES)), MAP_STOPS = new Set(PATTERNS.flatMap((p) => p.filter((_, i) => i % 2).map(String)));
 
-/** Unix s of noon less 12 h in Calgary on day (YYYY-MM-DD): where GTFS counts a service day's times from. */
-export function serviceDay(day: string) {
-  const noon = Date.parse(day + "T12:00:00Z");
-  const local = new Date(noon).toLocaleString("sv-SE", { timeZone: "America/Edmonton", hourCycle: "h23" });
-  return (2 * noon - Date.parse(local.replace(" ", "T") + "Z")) / 1000 - 12 * 3600;
-}
-const calgaryDay = (ms: number) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "America/Edmonton" });
+/** Unix s of the Calgary midnight that starts the day holding ms: where GTFS counts a service day's times from. */
+export const serviceDay = (ms: number) => (Math.floor((ms + UTC_OFFSET) / 864e5) * 864e5 - UTC_OFFSET) / 1000;
 
 /** The trip's scheduled stops on the map as [seq, stop_id, arrival, departure] (s of its service day), and its on/off times. */
 export function scheduled(row: Row) {
@@ -80,7 +76,7 @@ export function combine(vehicles: FeedMessage | null, updates: FeedMessage | nul
     // the service day whose schedule sits nearest the prediction (or now): a trip past midnight belongs to yesterday's
     const first = u?.stop_time_update.find((x) => x.arrival?.time || x.departure?.time), ref = first ? (first.arrival?.time ?? first.departure!.time!) : now / 1000;
     const firstSched = first ? (s.stops.find((x) => x[0] === first.stop_sequence)?.[2] ?? null) : null;
-    const today = calgaryDay(now), days = [serviceDay(today), serviceDay(calgaryDay(now - 864e5))];
+    const days = [serviceDay(now), serviceDay(now - 864e5)];
     const at = (d: number) => Math.abs(d + (firstSched ?? (s.on + s.off) / 2) - ref);
     const day = at(days[0]) <= at(days[1]) ? days[0] : days[1];
     // a stop without a prediction keeps its scheduled time, moved by the delay of the nearest predicted one after it (else before)

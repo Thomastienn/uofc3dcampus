@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fields, int } from "./pb.ts";
 import { feed } from "./realtime.ts";
 
-// Calgary Transit's three feeds as saved 2026-12-15 00:20 MST (scripts/fetch_transit.py notes the URLs)
+// Calgary Transit's three feeds as saved 2026-12-15 01:20 in Calgary (UTC-6;scripts/fetch_transit.py notes the URLs)
 const read = (n: string) => new Uint8Array(readFileSync(new URL(`./${n}.fixture.pb`, import.meta.url)));
 
 test("varints, negative int32s, floats and nested bytes", () => {
