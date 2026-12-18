@@ -6,10 +6,6 @@ runs:
     - uses: actions/setup-node@v7
       with:
         node-version: 26
-        cache: npm
-        cache-dependency-path: |
-          viewer/package-lock.json
-          city/web/package-lock.json
     - uses: actions/setup-python@v7
       with:
         python-version: "3.12"
@@ -18,10 +14,17 @@ runs:
     - run: pip install -r .github/requirements.txt
       shell: bash
     - id: graph
-      uses: actions/cache@v6
+      uses: actions/cache/restore@v6
       with:
         path: data/graph
-        key: graph-${{ hashFiles('data/*.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/anchor.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
+        # build_graph.py input_hashes(); [A-Z]*.json are the buildings. One missing here fails the build (bake.ts --strict)
+        key: graph-${{ hashFiles('data/[A-Z]*.json', 'data/layout.json', 'data/campus.json', 'data/osm.json', 'data/osm_paths.json', 'data/terrain.json', 'data/ramps.json', 'data/access.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
     - if: steps.graph.outputs.cache-hit != 'true'
       run: python3 scripts/build_graph.py
       shell: bash
+    # saved here, not at the end of the job, so a run that fails its tests still keeps the graph
+    - if: steps.graph.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: data/graph
+        key: ${{ steps.graph.outputs.cache-primary-key }}
