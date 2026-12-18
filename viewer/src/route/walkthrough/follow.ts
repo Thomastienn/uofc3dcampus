@@ -3,9 +3,9 @@
 // from where the user is. Indoors the dead-reckoned spot (map/location/reckon.ts) stands in for the fix when there is one,
 // so steps move the walker too. The play button still plays the walk-through; while it plays, fixes leave the walker alone.
 import * as THREE from "three";
-import type { NavNode } from "../../../schema/floorplan";
-import { onLocated, type Position } from "../map/location/gps.ts";
-import { ui, type PoiRef, type View } from "../ui/store.ts";
+import type { NavNode } from "../../../../schema/floorplan";
+import { onLocated, type Position } from "../../map/location/gps.ts";
+import { ui, type PoiRef, type View } from "../../ui/store.ts";
 import type { Track } from "./walk.ts";
 
 const POOR_M = 50; // fixes worse than this say nothing: no snap, no off-route count

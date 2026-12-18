@@ -1,7 +1,7 @@
 // Courses as rows of the search list (courses.ts findCourses): a subject row opens its courses, a course row its card.
 // Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
-import { BookOpen, Gauge, GraduationCap } from "lucide-react";
+import { BookOpen, DoorOpen, Gauge,GraduationCap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "@astryxdesign/core/Text";
 import { loadAcademic } from "../campus/facts/facts";
@@ -35,13 +35,31 @@ function ClassesNow() {
   );
 }
 
-export function CourseHits({ hits, all, onSubject, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; onSubject: (s: string) => void; onCourse: (c: CourseRef) => void }) {
+/** Above every subject, the way to the courses with no prerequisites listed; above those (no onFree), what the list is. */
+function Free({ onFree }: { onFree?: () => void }) {
+  const [ix, setIx] = useState<CourseIndex | null>(null);
+  useEffect(() => void loadCourses().then(setIx), []);
+  const term = ix?.terms.find((t) => t.name === ix.free?.term);
+  if (!ix?.free || !term) return null;
+  const n = Object.values(ix.free.subjects).flat().length;
+  return onFree ? (
+    <ListItem label="No prerequisites, seats open" description={`${n} courses in ${term.name}`} startContent={<DoorOpen size={18} />} onClick={onFree} />
+  ) : (
+    <ListItem align="first-line" startContent={<DoorOpen size={18} />} label={`${n} courses in ${term.name}`}
+      description={<Text type="supporting" color="secondary" hasTabularNumbers>
+        {`The calendar lists no prerequisites, and seats were open on ${day(term.fetched)}. Some may be kept for students of a program.`}
+      </Text>} />
+  );
+}
+
+/** onSearch: puts a new search in the field. */
+export function CourseHits({ hits, all, free, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
-      {all && <ClassesNow />}
+      {all && (free ? <Free /> : <><ClassesNow /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
       {hits.map((h) => "count" in h ? (
-        <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.count} in the calendar`}
-          startContent={<GraduationCap size={18} />} onClick={() => onSubject(h.subject)} />
+        <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
+          startContent={<GraduationCap size={18} />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
       ) : (
         <ListItem key={h.number} label={`${h.subject} ${h.number}`} description={h.title}
           startContent={<BookOpen size={18} />} onClick={() => onCourse(h)} />

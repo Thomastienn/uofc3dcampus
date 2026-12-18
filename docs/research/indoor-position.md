@@ -118,7 +118,7 @@ Read from the code on `main` at `800b710`.
   the 68% radius. The comment in `gps.ts` still says 95%.
 - `map/location/floorTrack.ts` anchors the floor at the entrance nearest the last good outdoor fix,
   then uses the indoor fix only to say "near a stair or elevator" within 35 m.
-- `route/follow.ts` snaps the dot to the active route: the nearest route point within the fix's
+- `route/walkthrough/follow.ts` snaps the dot to the active route: the nearest route point within the fix's
   `accuracy` (at least 10 m), searched 15 m back and 80 m ahead. It moves only when a fix arrives, so
   it inherits the fix's lag and freezes.
 - `map/location/motion.ts` already detects steps (for stairs) and elevator rides from DeviceMotion, and

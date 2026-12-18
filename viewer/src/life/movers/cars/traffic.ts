@@ -3,7 +3,7 @@
 // the clock (rush.ts), or how many the Traffic setting picks. They are the parked cars: the lots draw as many fewer (hooks.ts driving).
 import * as THREE from "three";
 import { MAP_KINDS } from "../../../map/ground/osmGround";
-import { hash, pickTree, type Variant } from "../../../map/ground/variants";
+import { hash, pickTree, type Variant } from "../../../map/ground/instancing/variants";
 import type { Stage } from "../../../stage";
 import { sceneDate } from "../../clock";
 import { driving } from "../../hooks";

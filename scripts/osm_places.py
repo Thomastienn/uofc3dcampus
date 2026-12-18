@@ -140,7 +140,7 @@ def osm_entries(pois, places, used):
         if why:
             notes.append(f"OSM {p['osm']} not listed: {why}")
         elif name and listed(name, to_world([p["at"]])[0], places):
-            continue  # a place already there, from a better source
+            continue  # a place already there, from a better source: osm_facts.py gives it this one's tags
         elif not name and not what:
             notes.append(f"OSM {p['osm']} not listed: no name, {kind}")
         else:

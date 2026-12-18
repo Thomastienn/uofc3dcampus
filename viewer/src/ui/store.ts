@@ -9,12 +9,14 @@ import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
-import type { Stage } from "../route/walk.ts";
+import type { GroundLine } from "../route/ground.ts";
+import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
 import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
+import type { OsmFacts } from "../campus/facts/osmFacts.ts";
 import { libraryAt, type Live } from "../libraryhours/place.ts";
 import type { UnitState } from "../libraryhours/state.ts";
 import type { Graphics, Quality } from "../quality.ts";
@@ -24,7 +26,8 @@ import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
+/** osm: all of OpenStreetMap on campus (osm/). */
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "osm";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -98,8 +101,9 @@ export interface UIState {
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
+   *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; via?: string; alts?: RouteAlt[];
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
     warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
@@ -113,7 +117,7 @@ export interface UIState {
   pace: Pace;
   /** When the user plans to leave (ms since 1970), null for now; see routeClock. */
   leaveAt: number | null;
-  /** `live`: GPS has put the walker on this route (route/follow.ts), so the panel shows where you are, not the preview player. */
+  /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the panel shows where you are, not the preview player. */
   /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
   walk: { playing: boolean; s: number; max: number; speed: number; view: View; here: Stage; next: Stage | null; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
@@ -162,6 +166,8 @@ export interface UIState {
   dining: Dining | null;
   /** The registrar's academic dates (campus/facts/hours/academic.ts); null until loaded, or when the file is missing. */
   academic: AcademicDates | null;
+  /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
+  osm: OsmFacts | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -276,7 +282,7 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false },
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
@@ -296,6 +302,7 @@ let state: UIState = {
   facts: null,
   dining: null,
   academic: null,
+  osm: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",

@@ -1,32 +1,11 @@
-// What the map under the plans cannot get from OpenStreetMap or a flat fill: fences, stair treads, plaza paving and the
-// furniture placed by hand from the outdoor survey (docs/research/outdoor-ground.md). Pure: osmGround.ts bakes it.
-import * as THREE from "three";
+// What the map under the plans cannot get from OpenStreetMap or a flat fill: stair treads, plaza paving and the furniture
+// placed by hand from the outdoor survey (docs/research/outdoor-ground.md). Pure: osmGround.ts bakes it.
 import type { Point } from "../../../../schema/floorplan";
-import type { Batch } from "../../geometry";
+import type { Batch } from "../../geometry.ts";
+import { linear } from "./barriers/lines.ts";
+import { board, face, floor, shade } from "./barriers/shapes.ts";
+import type { MapKind } from "./osmGround.ts";
 import type { Terrain } from "./terrain.ts";
-
-/** A fence: its line as [lat, lon], height (m) and colour. */
-export interface Fence { line: number[][]; h: number; color: number }
-
-/** Look by OSM fence_type; anything else is a plain 1.2 m metal fence. */
-export const FENCE_TYPES: Record<string, { h: number; color: number }> = {
-  chain_link: { h: 1.8, color: 0x8f959b }, railing: { h: 1.05, color: 0x4c5056 }, wire: { h: 1.2, color: 0x8f959b },
-};
-export const FENCE = { h: 1.2, color: 0x6e737a };
-
-/** Fences the survey saw that OSM does not map as barriers. */
-export const FENCES: Fence[] = [
-  // 32 Ave NW median, post and rail: midway between the two OSM carriageways, short of the signals at both ends
-  { h: 1.1, color: 0x7d838a, line: [[51.081498, -114.13], [51.081503, -114.12976], [51.081533, -114.12942], [51.081603, -114.12883], [51.081731, -114.12826], [51.081892, -114.12775], [51.081956, -114.12757]] },
-  // Lot 54, galvanised chain-link round the compound: the OSM parking ring way/25619406
-  { h: 2, color: 0x9aa0a6, line: [[51.07622, -114.1422], [51.07578, -114.1422], [51.07578, -114.14232], [51.07572, -114.14232], [51.07572, -114.14306], [51.07622, -114.14306], [51.07622, -114.1422]] },
-  // Field 1, grey chain-link: only the road (north) side of the OSM pitch ring way/189431061 was seen
-  { h: 1.35, color: 0x8f959b, line: [[51.07859, -114.13759], [51.07825, -114.13887]] },
-  // Child Care Centre yard, galvanised chain-link behind the shrubs (Street View): west side of the OSM grounds way/119065140
-  { h: 1.5, color: 0x9aa0a6, line: [[51.07858, -114.12479], [51.07856, -114.12484], [51.07848, -114.12496], [51.07843, -114.12499], [51.07835, -114.12498], [51.07829, -114.12494], [51.07823, -114.12488]] },
-  // west playground, green chain-link: OSM way/1552357218
-  { h: 1.2, color: 0x3f6b4a, line: [[51.0782, -114.12433], [51.07814, -114.12427], [51.07807, -114.12446], [51.07813, -114.12451], [51.0782, -114.12433]] },
-];
 
 /** Main-campus bike racks from University of Calgary ArcGIS Parking_Bike_View_Public FeatureServer (2026), less those
  *  within 10 m of an OSM or placed rack and two that fall well inside a building (Crowsnest, Oval north entrance). */
@@ -69,6 +48,20 @@ export const DROPPED = new Set(["51.078166,-114.1311025", "51.078149,-114.131088
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */
 export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 
+const SETTS = 0xe4d8c6, TAR = 0xd9d8d6, EARTH = 0xd8c7a6, GRAVEL = 0xd9d3c4; // paths: paving stones, asphalt, dirt, gravel
+const LOOSE = 0xcdc6b5, BARE = 0xcbb994; // roads and lots: gravel, dirt
+/** Fill by kind and OSM surface tag, where that is not what the kind's own colour already stands for (asphalt roads, pale concrete
+ *  paths and plazas, turf fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
+export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
+  road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
+  parking: { gravel: LOOSE, compacted: LOOSE },
+  path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
+    dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },
+  plaza: { paving_stones: 0xeadfcd },
+  pitch: { asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
+  island: { grass: 0xc8d9b4 },
+};
+
 /** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */
 export const PAVING: Record<string, number> = {
   "relation/18376160": 0xe3d6bb, // EEEL
@@ -95,40 +88,22 @@ export function treads(line: Point[], width: number): Point[][] {
   return out;
 }
 
-const PIECE = 2.5, POST = 0.1, RAIL = 0.09; // m: post spacing, post width, rail depth
+const TIER = 0.8, RISE = 0.42, BENCH = 0xb9bdc2; // m: depth and rise of a row of seats (usual bleacher sizes, a guess); aluminium
 
-/** Where segment a-b meets c-d, as a distance along a-b; null if they do not. */
-function meet([ax, az]: Point, [bx, bz]: Point, [cx, cz]: Point, [dx, dz]: Point): number | null {
-  const d = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
-  if (!d) return null;
-  const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / d, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / d;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t * Math.hypot(bx - ax, bz - az) : null;
-}
-
-/** Fence as upright quads in the batch's unlit fill: crossed posts, a top and a middle rail, standing on the ground.
- *  Where a road or path centre line crosses it (ways: [a, b, half width]) it stays open: the gate. */
-export function fence(b: Batch, line: Point[], h: number, color: number, ground: Terrain, ways: [Point, Point, number][]) {
-  const c = new THREE.Color(color).toArray();
-  /** Upright quad from p to q, y0..y1 above the map surface. */
-  const quad = (p: Point, q: Point, y0: number, y1: number) => {
-    const gp = ground.y(...p) - 0.8, gq = ground.y(...q) - 0.8;
-    const v = [[p[0], gp + y0, p[1]], [q[0], gq + y0, q[1]], [q[0], gq + y1, q[1]], [p[0], gp + y1, p[1]]];
-    for (const k of [0, 1, 2, 0, 2, 3]) b.fillPos.push(...v[k]), b.fillCol.push(...c);
-  };
-  for (let i = 1; i < line.length; i++) {
-    const [ax, az] = line[i - 1], [bx, bz] = line[i], len = Math.hypot(bx - ax, bz - az);
-    if (!len) continue;
-    const ux = (bx - ax) / len, uz = (bz - az) / len, at = (d: number): Point => [ax + ux * d, az + uz * d];
-    const gates = ways.flatMap(([p, q, half]) => { const d = meet(line[i - 1], line[i], p, q); return d === null ? [] : [[d, half + 0.3]]; });
-    const post = ([x, z]: Point) => {
-      for (const [dx, dz] of [[ux, uz], [-uz, ux]]) quad([x - (dx * POST) / 2, z - (dz * POST) / 2], [x + (dx * POST) / 2, z + (dz * POST) / 2], 0, h);
-    };
-    const n = Math.ceil(len / PIECE);
-    for (let k = 0; k < n; k++) {
-      const d0 = (k * len) / n, d1 = ((k + 1) * len) / n;
-      if (gates.some(([d, r]) => d + r > d0 && d - r < d1)) continue;
-      post(at(d0)), post(at(d1));
-      for (const y of [h, h * 0.55]) quad(at(d0), at(d1), y - RAIL, y);
-    }
+/** Bleachers: rows of seats rising over the mapped footprint, the lowest towards what they look at. */
+export function bleachers(b: Batch, ring: Point[], at: Point, ground: Terrain) {
+  const [p, q] = ring.slice(1).map((e, i): [Point, Point] => [ring[i], e]).sort((s, t) => Math.hypot(t[1][0] - t[0][0], t[1][1] - t[0][1]) - Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]))[0];
+  const l = Math.hypot(q[0] - p[0], q[1] - p[1]), u: Point = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], n = ring.length;
+  const mid: Point = [ring.reduce((s, r) => s + r[0], 0) / n, ring.reduce((s, r) => s + r[1], 0) / n];
+  const away = (at[0] - mid[0]) * -u[1] + (at[1] - mid[1]) * u[0] > 0 ? -1 : 1, v: Point = [-u[1] * away, u[0] * away]; // up the stand, from the field
+  const us = ring.map(([x, z]) => x * u[0] + z * u[1]), vs = ring.map(([x, z]) => x * v[0] + z * v[1]);
+  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+  const to = (s: number, t: number): Point => [s * u[0] + t * v[0], s * u[1] + t * v[1]];
+  const y = floor(ground, mid), rows = Math.max(2, Math.round((v1 - v0) / TIER)), d = (v1 - v0) / rows, c = linear(BENCH);
+  for (let i = 0; i < rows; i++) {
+    const [a, e, f, g] = [to(u0, v0 + i * d), to(u1, v0 + i * d), to(u1, v0 + (i + 1) * d), to(u0, v0 + (i + 1) * d)], top = y + RISE * (i + 1);
+    face(b, [[a[0], top, a[1]], [e[0], top, e[1]], [f[0], top, f[1]], [g[0], top, g[1]]], c);
+    board(b, a, e, top - RISE, top, top - RISE, top, shade(c));
+    for (const [s, t] of [[a, g], [e, f], ...(i === rows - 1 ? [[g, f]] : [])]) board(b, s, t, y, top, y, top, shade(c, 0.6));
   }
 }

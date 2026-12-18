@@ -1,18 +1,18 @@
 // Route playback: the walk-through along a found route, its marker, readout and minimap, and the route views' scene side.
 import * as THREE from "three";
-import type { NavNode } from "../../../schema/floorplan";
-import { SHELL_H, WALL_H } from "../campus/building";
-import type { BuiltFloor, CampusScene } from "../campus/scene";
-import type { Mode } from "../camera/camera";
-import type { cameraModes } from "../camera/cameraModes";
-import { EYE } from "../camera/walkView";
-import type { walkClip } from "../interior/walkClip";
-import type { Stage } from "../stage";
-import { ui, type View } from "../ui/store";
-import { screenRotation } from "../map/location/heading";
-import { setIndoors } from "../life/hooks";
+import type { NavNode } from "../../../../schema/floorplan";
+import { SHELL_H, WALL_H } from "../../campus/building";
+import type { BuiltFloor, CampusScene } from "../../campus/scene";
+import type { Mode } from "../../camera/camera";
+import type { cameraModes } from "../../camera/cameraModes";
+import { EYE } from "../../camera/walkView";
+import type { walkClip } from "../../interior/walkClip";
+import type { Stage } from "../../stage";
+import { ui, type View } from "../../ui/store";
+import { screenRotation } from "../../map/location/heading";
+import { setIndoors } from "../../life/hooks";
 import type { minimap } from "./minimap";
-import type { router } from "./route";
+import type { router } from "../route";
 import { heading, nextStage, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag

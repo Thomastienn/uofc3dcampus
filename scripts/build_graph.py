@@ -23,7 +23,8 @@ Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
 `fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), exit -> nearest walkway edges, and building_link edges where a corridor dead
-end of one building meets a corridor of another on the same storey (bridges, tunnels).
+end of one building meets a corridor of another on the same storey (bridges, tunnels). What OSM says about the walk (kerbs, steps,
+crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py.
 """
 
 import hashlib
@@ -42,6 +43,7 @@ import nav_campus  # noqa: E402  walkways, exits and building links between buil
 import nav_access  # noqa: E402  which doors are locked
 import nav_doors  # noqa: E402  which openings are doorways
 import nav_geometry  # noqa: E402  floor plan geometry
+import nav_osm  # noqa: E402  what OSM says about the walk
 import terrain  # noqa: E402  ground heights, as the viewer draws them
 from nav_building import build  # noqa: E402
 from nav_campus import campus  # noqa: E402
@@ -61,9 +63,9 @@ DOOR_FAR, DOOR_HALL = 10.0, 1.5
 def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "terrain.json", "ramps.json", "access.json", "ref/indoor_routes.json")] + \
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_campus, nav_access)]
+        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_campus, nav_access, nav_osm)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
@@ -106,6 +108,7 @@ def main(ids):
     ways_out = [e for e in osm["entrances"] if e["tags"]["entrance"] in nav_access.OUT]
     outs = [(Point(p), e["tags"]["entrance"]) for p, e in zip(build_layout.to_world([e["at"] for e in ways_out]), ways_out)] if ways_out else []
     shut_at = {(round(p.x, 2), round(p.y, 2)) for p, e in zip(entrances, ways_in) if nav_access.shut(e["tags"])}
+    tags_at = {(round(p.x, 2), round(p.y, 2)): nav_osm.pick(e["tags"]) for p, e in zip([*entrances, *(p for p, _ in outs)], ways_in + ways_out)}
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
         if w.get("indoor") == "yes" and len(w["ring"]) > 1:
@@ -136,6 +139,9 @@ def main(ids):
         doors = [(entrances[i].x, entrances[i].y) for i in doors_of(b["id"], entrances, rims, halls)]
         out = [(outs[i][0].x, outs[i][0].y, outs[i][1]) for i in doors_of(b["id"], [p for p, _ in outs], rims, halls)]
         graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None, out)
+        for n in graph["nodes"]:
+            if n["kind"] == "exit" and tuple(n["point"]) in tags_at:
+                n["osm"] = tags_at[tuple(n["point"])]
         locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)
         order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
         home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
@@ -150,6 +156,7 @@ def main(ids):
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
+    every = json.loads((DATA / "osm_all.json").read_text())
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
     walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
     for b in (b for b in index if b["id"] in placed):
@@ -159,7 +166,8 @@ def main(ids):
                 ps = [("walk" if s["kind"] in nav_building.WALK else s["kind"] == "stair",
                        nav_geometry.polygon(xf[f["id"]], s["polygon"])) for s in f["spaces"] if len(s["polygon"]) > 2]
                 walks[f["id"]] = tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
-    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks)
+    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]))
+    graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True

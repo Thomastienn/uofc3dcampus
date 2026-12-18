@@ -15,11 +15,11 @@ import type { PoiRef } from "../../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { loadParking, withLots } from "../places/parking";
 import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
-import { ladder, tierBatch, type Copy } from "./tierBatch";
-import { foliage, leafShadow } from "./foliage";
+import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
+import { foliage, leafShadow } from "./instancing/foliage";
 import { isLeaf } from "../../life/nature/kinds";
 import { gotBanks, type Banks } from "./snowbanks";
-import { hash, pickTree, type Variant } from "./variants";
+import { hash, pickTree, type Variant } from "./instancing/variants";
 
 /** m under the terrain height a model's origin (its lowest point) goes by default: the old floorplan lawn height (no longer drawn),
  *  which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */

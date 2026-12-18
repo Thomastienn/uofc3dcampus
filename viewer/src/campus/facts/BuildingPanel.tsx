@@ -26,6 +26,7 @@ import { BuildingHours } from "./BuildingHours";
 import { stateAt } from "./hours/closed";
 import { openSay } from "./hours/dining";
 import { campusIso } from "./hours/hours";
+import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
 import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
@@ -70,9 +71,15 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const library = libraryOf(useLibraryHours(isLibrary({ building: b.id })), { building: b.id }), mine = library && unitAt(library.unit, at);
   const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
-  const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
   const classes = useClasses(b.id, at);
-  const sources = [...(facts && f ? sourcesOf(facts, f, lib?.live) : []), ...(classes ? [classes.source] : [])];
+  const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
+  const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
+  const sources = [
+    ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
+    ...(classes ? [classes.source] : []),
+    ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
+    ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
+  ];
   const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
   return (
     <VStack gap={3}>
@@ -115,6 +122,11 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
                 })}</List>
               </Collapsible>
             )}
+            {!!access.lines.length && (
+              <Collapsible value="access" trigger={<Text weight="semibold">Accessibility</Text>}>
+                <VStack gap={1} paddingBlock={2}>{lines(access.lines)}</VStack>
+              </Collapsible>
+            )}
             {about && (
               <Collapsible value="about" trigger={<Text weight="semibold">About this building</Text>}>
                 <VStack gap={3} paddingBlock={2}>
@@ -123,6 +135,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
                     {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
                     {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
                     {!!f?.contractor?.length && <MetadataListItem label="Contractor">{lines(f.contractor)}</MetadataListItem>}
+                    {mapped.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
                   </MetadataList>
                   {f?.url && (
                     <VStack gap={0.5}>

@@ -90,6 +90,22 @@ test("a name spelled out whole comes first though one of its words is its kind's
   assert.deepEqual(w.search("gym").map(name), ["Red Gym", "Gold Fitness Alcove", "Gold Gym"], "the kind alone still lists nearest first");
 });
 
+test("places, washrooms and buildings are found by what OpenStreetMap says of them", () => {
+  const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  w.add([{ ...place("food", "Green Bowl", "Food", 40), placeId: "bowl" }, place("food", "Grill", "Food", 10)]);
+  const found = (q: string) => w.search(q).map(name);
+  assert.deepEqual(found("vegan"), []);
+  const tagged = (tags: Record<string, string>) => ({ osm: "n1", edited: "2026-01-01", tags });
+  w.setOsm({ formatVersion: 1, fetched: "2026-12-17", lots: {},
+    places: { bowl: tagged({ "diet:vegan": "yes", outdoor_seating: "yes" }) },
+    washrooms: { "ES 170": tagged({ changing_table: "yes" }) },
+    buildings: { LSIH: tagged({ old_name: "Biosciences Annex" }) } });
+  assert.deepEqual(found("vegan"), ["Green Bowl"], "after an index built without the tags");
+  assert.deepEqual(found("patio"), ["Green Bowl"]);
+  assert.deepEqual(found("changing table"), ["ES 170"]);
+  assert.deepEqual(found("biosciences"), ["LSIH"]);
+});
+
 test("doors, benches and bike racks are found by kind, and a door by its building", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   const at = (kind: "door" | "bench" | "bike", x: number, b?: string) => ({ kind, x, z: 0, oid: x, ...(b && { b }) });
