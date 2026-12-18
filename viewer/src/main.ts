@@ -6,7 +6,7 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { loadDining, loadFacts } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
-import { loadBuildings } from "./campus/load";
+import { buildingsIn, loadBuildings } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
@@ -392,7 +392,7 @@ async function main() {
   track.setCampus(box);
   st.fit(frameSites(entries, (id) => layout.buildings[id].center, span));
   redraw();
-  const map = loadMap(st, tags, search.add).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  const map = buildingsIn.then(() => loadMap(st, tags, search.add)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   // optional: without it washrooms list with no gender, and water and microwaves are not found
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
@@ -488,10 +488,10 @@ bind({
   nextAnimal,
   goToPlow,
 });
-startOffline();
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
 loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));

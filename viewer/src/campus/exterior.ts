@@ -16,7 +16,7 @@ import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/groun
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
-import { pool } from "./load";
+import { buildingsIn, pool } from "./load";
 import { materialKey, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 
@@ -130,6 +130,7 @@ function doneLoading() {
 
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {
+  await buildingsIn;
   inflight++;
   try {
     const { scene } = await loader.loadAsync(url);
