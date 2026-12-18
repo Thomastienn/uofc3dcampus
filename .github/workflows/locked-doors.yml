@@ -1,0 +1,35 @@
+name: Locked doors
+# The exhaustive route check of .claude/skills/verify-locked-doors, when something it covers changes
+on:
+  push:
+    paths:
+      - viewer/src/route/nav.ts
+      - viewer/src/route/alt.ts
+      - viewer/src/route/prefs.ts
+      - schema/floorplan.ts
+      - scripts/build_graph.py
+      - scripts/nav_*.py
+      - data/access.json
+      - data/osm_paths.json
+      - .claude/skills/verify-locked-doors/check.mjs
+      - .github/workflows/locked-doors.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: locked-doors-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+      - uses: ./.github/actions/setup
+      - run: node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs --selftest
+      - run: node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs --workers=4
