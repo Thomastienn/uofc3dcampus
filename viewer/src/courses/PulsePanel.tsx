@@ -33,7 +33,7 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
       // the term is the one whose classes are on today or come next
-      const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today); return date ? [{ file, date }] : []; });
+      const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
       setIx(ix);
       setShown(!ix || all.length < terms.length ? "failed" : next ? { ...next, dates, top: termPeak(next.file.sections, dates) } : "none");
@@ -53,7 +53,7 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
   return (
     <VStack gap={5}>
       <Header title={s === now ? `${is} now` : picked == null ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={`${why && `${why}. `}${isToday ? "Today" : "Next classes"}: ${dayName(date)}`} onClose={onClose} />
+        sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} onClose={onClose} />
       <VStack gap={3}>
         <div className="pulse-chart" style={{ "--slots": slots.length, "--at": i } as CSSProperties}>
           <output className="pulse-value" data-side={i < 5 ? "start" : i > slots.length - 6 ? "end" : undefined}>{`${n(s.students)} students`}</output>

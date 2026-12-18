@@ -27,11 +27,13 @@ export const meeting = (sections: Enrolled[], a: AcademicDates | null, date: str
   });
 };
 
-/** Today when it has classes, else the next day that does, from the term's first regular day on; null when none is left. */
-export function dayToShow(sections: Enrolled[], a: AcademicDates | null, today: string) {
+/** Today when it has classes, else the next day that does, from the term's first regular day on; null when none is left.
+ *  weekdays: look ahead to a weekday only, as a lone Sunday class says nothing about how busy campus will be. */
+export function dayToShow(sections: Enrolled[], a: AcademicDates | null, today: string, weekdays = false) {
   if (meeting(sections, a, today).length) return today;
   const start = termStart(sections), end = sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "";
-  for (let d = today > start ? today : start; d <= end; d = plusDays(d, 1)) if (meeting(sections, a, d).length) return d;
+  for (let d = today > start ? today : start; d <= end; d = plusDays(d, 1))
+    if (!(weekdays && new Date(d + "T00:00Z").getUTCDay() % 6 === 0) && meeting(sections, a, d).length) return d;
   return null;
 }
 
