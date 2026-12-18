@@ -4,7 +4,7 @@ Research note for roadmap phase 3 ("what class is this room hosting").
 Question: which UCalgary sources say what class is in a room and when, can a script read them
 without a login, and can a script re-read them every term?
 
-Sources checked 2026-12-10. Rule applied: read only what is public without a login; never use
+Sources checked 2026-12-10, again 2026-12-17. Rule applied: read only what is public without a login; never use
 anyone's university login (roadmap decision 8). Places, not people (decision 4),
 with one exception since 2026-12-11: course cards name each section's instructors.
 
@@ -53,6 +53,9 @@ with one exception since 2026-12-11: course cards name each section's instructor
 - Use without rooms: when each course meets, by time slot. Not enough for "what is in this room".
 - Confirmed 2026-12-10 by script: the results table has a Room column header, but no row has a
   room cell for guests.
+- Confirmed 2026-12-17: a section's own page has no room field either. Its "Meeting Information" lists
+  days and times, instructor and dates. None of the 3666 Winter 2027 pages in `local/peoplesoft/enrolment/`
+  holds one; the finest place given is the campus ("Main UofC Campus"), never a building.
 - Flow: load the form (sets cookies, gives `ICSID` and `ICStateNum`), post the term
   (`ICAction=CLASS_SRCH_WRK2_STRM$35$`), post the search (`CLASS_SRCH_WRK2_SSR_PB_CLASS_SRCH`,
   subject plus course number "greater than or equal to 0"), and over 50 classes confirm with
@@ -85,7 +88,10 @@ with one exception since 2026-12-11: course cards name each section's instructor
 - The Waterloo Open Data API dropped class locations and instructors on 2023-09-18. SFU removed
   building and room from public outlines in 2023-11. UAlberta's catalogue shows times but says
   "Login to view Locations".
-- No Canadian university found still publishing rooms openly.
+- No Canadian university found still publishing rooms openly. Buildings are another matter: the University of
+  Toronto's Faculty of Information lists a building code per class, without a login and, in the part read, without
+  a room number (`https://ischool.utoronto.ca/timetable/`, read 2026-12-17). Its university-wide Timetable Builder
+  needs JavaScript and was not read.
 - So republishing current room-by-time data, even from a public source, could undo a safety
   decision. Any source for this phase must come with the university's agreement.
 
@@ -100,6 +106,8 @@ Ask for one of these, least sensitive first. Name the safety concern up front.
 
 1. When each general-assignment room is in use: room, term, day, start, end. No course. Enough
    for "no class scheduled until 14:00". CSV per term, ideally at a standing URL.
+   Or the building of each class (class number, building code) and no room, as the University of Toronto's
+   Faculty of Information publishes. Enough for "what is on in this building now".
 2. The same plus course code, section and kind of class, never instructors. Possibly only after
    the add and drop deadline, or for past terms.
 3. Turn on a public Ad Astra view: Astra has a view-only guest role and embeddable calendars.
@@ -152,9 +160,20 @@ later too. Whatever source is used must be fetched by a script on a schedule, no
 - Before committing, fail on a sharp drop in room count, many rooms not matching our room list,
   or the wrong term. On failure keep the old data; the interface shows its date (decision 5).
 
+## Dead ends checked 2026-12-17
+
+- `https://contacts.ucalgary.ca/info/<dept>/courses/<term>`, old department course lists: the certificate expired
+  2025-05-07, and the newest term the Wayback Machine has is Winter 2025. Four archived course pages (Fall 2022
+  to Winter 2025) give times and instructors, no rooms.
+- Four Fall 2026 outlines (CPSC 231, CPSC 355, PHYS 211, PHYS 303): lecture times, no room or building.
+- `https://iqst.ucalgary.ca/education/` lists quantum courses with a location column, says a search result; the
+  page answers 403 to scripts, so what the column holds is unknown.
+- The "current students" pages of Law, Haskayne, Nursing, Kinesiology, Werklund, SAPL and Schulich link no
+  timetable with rooms: each sends students to the same guest class search. Law's own timetables are on its
+  SharePoint, says a search result.
+
 ## Not checked
 
 - Whether logged-in users see rooms in the class search (out of scope: decision 8).
-- Old public schedule pages on the Wayback Machine (archive was offline).
-- Haskayne, Law, Nursing and Kinesiology timetables.
+- Pages deeper in the faculty sites than "current students", such as Werklund's graduate course schedules.
 - The full Access to Information Act text (routine disclosure, public interest override).
