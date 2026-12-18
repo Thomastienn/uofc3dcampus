@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Point } from "../../../../../schema/floorplan";
 import { Batch } from "../../../geometry.ts";
 import { terrain } from "../terrain.ts";
-import { barriers, FENCES, metres, type Barrier, type Spot } from "./build.ts";
+import { barriers, FENCES, type Barrier, type Spot } from "./build.ts";
 import { fence, hedge } from "./lines.ts";
 import type { Way } from "./shapes.ts";
 
@@ -61,9 +61,4 @@ test("a height bar hangs over the road at its clearance, a bump lies across it",
   assert.equal(top(bump), 0.07);
   assert.ok(Math.max(...axis(bump, 0)) > 2.5 && Math.max(...axis(bump, 2)) < 0.5);
   assert.equal(build([], [{ at, tags: { traffic_calming: "bump" } }]).fillPos.length, 0); // not on a road
-});
-
-test("metres reads what OSM writes", () => {
-  assert.deepEqual([metres("2"), metres("2.5 m"), metres("below_default"), metres()], [2, 2.5, null, null]);
-  assert.ok(Math.abs(metres("6'6\"")! - 1.98) < 0.01);
 });

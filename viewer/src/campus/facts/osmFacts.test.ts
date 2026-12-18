@@ -35,7 +35,7 @@ test("a place in plain words", () => {
 
 test("height signs: the lowest, rounded down", () => {
   assert.ok(Math.abs(metres("6'6\"")! - 1.9812) < 1e-9);
-  assert.equal(metres("default"), null);
+  assert.deepEqual([metres("2"), metres("2.5 m"), metres("default"), metres()], [2, 2.5, null, null]);
   assert.equal(heightLimit([fact({ maxheight: "6'8\"" }), fact({ maxheight: "2" }), fact({})]), "2.00 m (6′6″)");
   assert.equal(heightLimit(file.lots["Arts Parkade"]), "1.98 m (6′6″)");
   assert.equal(heightLimit(undefined), null);

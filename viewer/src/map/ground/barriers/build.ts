@@ -2,6 +2,7 @@
 // (gates, bumps), and the fences the survey saw that OSM lacks. Pure: osmGround.ts bakes it.
 // Heights are the OSM height tag, else the usual one of the kind (a guess, docs/research/outdoor-ground.md).
 import type { Point } from "../../../../../schema/floorplan";
+import { metres } from "../../../campus/facts/osmFacts.ts";
 import { Batch } from "../../../geometry.ts";
 import type { Terrain } from "../terrain.ts";
 import { cycleBarrier, gate, heightBar, liftGate, type Opening } from "./gates.ts";
@@ -34,13 +35,6 @@ export const FENCES: { line: number[][]; h: number; color: number }[] = [
 
 const CONCRETE = 0xc4c1ba, RUBBER = 0x84868b;
 const BUMP = 0.5, BUMP_H = 0.07; // m: how far a speed bump runs along the road, and its height
-
-/** A height or clearance tag in metres: "2", "2 m", "6'6\""; null when missing or anything else. */
-export function metres(tag?: string): number | null {
-  const ft = /^(\d+)'(?:(\d+)")?$/.exec(tag ?? "");
-  if (ft) return (+ft[1] * 12 + +(ft[2] ?? 0)) * 0.0254;
-  return /^\d+(\.\d+)?( ?m)?$/.test(tag ?? "") ? parseFloat(tag!) : null;
-}
 
 const NEAR = 0.6; // m: a node is on the way or barrier this close
 /** Direction along the closest segment within NEAR of p, and its half width; null when none is. */
