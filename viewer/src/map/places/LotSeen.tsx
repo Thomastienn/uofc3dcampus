@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { campusClock } from "../../campus/facts/hours/hours";
+import { CAMPUS_TZ, campusClock } from "../../campus/facts/hours/hours";
 import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
@@ -85,7 +85,7 @@ const TODAY: Record<DayKind, string> = { term: "a class day", exams: "an exam da
 export function LotSeen({ lot, terms }: { lot: Lot; terms: Term[] }) {
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => void loadSeen().then(setSeen), []);
-  const kind = dayKind(terms, new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date()), campusClock().day);
+  const kind = dayKind(terms, new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ }).format(new Date()), campusClock().day);
   const likely = kind ? lot.expect?.[kind] : undefined;
   const f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;

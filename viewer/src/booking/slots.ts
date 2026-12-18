@@ -1,6 +1,7 @@
 // Hour slots from /api/booking/grid (worker.ts) in Calgary time. Slot times are Calgary wall-clock strings
 // "YYYY-MM-DD HH:MM:SS": compared as strings, never parsed with new Date(), as the device may sit in another zone.
 // No three.js or React, so it tests under node.
+import { CAMPUS_TZ } from "../campus/facts/hours/hours.ts";
 import type { Slot } from "./libcal.ts";
 
 export type { Slot };
@@ -8,7 +9,7 @@ export type { Slot };
 export type Held = Pick<Slot, "eid" | "start" | "end">;
 
 /** Now on campus (Calgary) as "YYYY-MM-DD HH:MM:SS", wherever the device is. */
-export const calgaryNow = (d = new Date()) => d.toLocaleString("sv-SE", { timeZone: "America/Edmonton", hourCycle: "h23" });
+export const calgaryNow = (d = new Date()) => d.toLocaleString("sv-SE", { timeZone: CAMPUS_TZ, hourCycle: "h23" });
 
 /** Day d plus n days, both "YYYY-MM-DD" (calendar arithmetic in UTC, so no zone or DST shift moves it). */
 export const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);

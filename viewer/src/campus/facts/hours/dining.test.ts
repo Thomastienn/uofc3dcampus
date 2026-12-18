@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openingHours, openSay, outletAt, scheduleOn, type Schedule } from "./dining.ts";
 
-const at = (s: string) => new Date(`2026-12-${s}:00-07:00`); // December: Calgary is UTC-7; the 14th is a Monday
+const at = (s: string) => new Date(`2026-12-${s}:00-06:00`); // Calgary is UTC-6 all year; the 14th is a Monday
 const sched = (name: string, type: Schedule["type"], periods: string[], start?: string, end?: string): Schedule =>
   ({ id: name, name, type, start_date: start, end_date: end, meal_periods: periods.map((p, i) => ({ meal_period: `P${i}`, opening_hours: p })) });
 

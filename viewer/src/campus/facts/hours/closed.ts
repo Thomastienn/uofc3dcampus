@@ -3,7 +3,7 @@
 // so only the time a route goes in matters. Pure (no DOM, no store).
 import type { Entry } from "../../../route/nav.ts";
 import { PACES, type Pace } from "../../../route/prefs.ts";
-import { campusClock, campusIso, week, type HoursRow } from "./hours.ts";
+import { CAMPUS_TZ, campusClock, campusIso, week, type HoursRow } from "./hours.ts";
 
 /** Open, closed (secured, or outside its hours), or unknown (no rows, or a row not read or silent about that day: never
  *  taken as closed). `until`: when that changes (closes at, opens at; within a week), null when not known. */
@@ -14,7 +14,6 @@ const DAY = 1440;
 export function stateAt(rows: HoursRow[] | undefined, at: Date): OpenState {
   const weeks = (rows ?? []).map(week), { day, min } = campusClock(at);
   if (!weeks.length || weeks.some((w) => !w || w[day] === undefined)) return { state: "unknown", until: null };
-  // shortcut: minutes are added to `at` as they are, so a change across a daylight saving switch is an hour off; rare enough
   const later = (m: number) => new Date(at.getTime() + (m - min) * 60_000);
   const open = weeks.flatMap((w) => { const d = w![day]; return d !== "secured" && d && min >= d.open && min < d.close ? [d.close] : []; });
   if (open.length) return { state: "open", until: later(Math.max(...open)) };
@@ -74,7 +73,7 @@ export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | und
 
 /** Campus time "18:52", with the week day ("Mon 07:00") when it is not on `day`'s campus date. */
 function when(t: Date, day: Date) {
-  const iso = campusIso(t), wd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", weekday: "short" }).format(t);
+  const iso = campusIso(t), wd = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, weekday: "short" }).format(t);
   return iso.slice(0, 10) === campusIso(day).slice(0, 10) ? iso.slice(11) : `${wd} ${iso.slice(11)}`;
 }
 

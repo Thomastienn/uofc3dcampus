@@ -604,6 +604,16 @@
    "fetched": "2026-12-10"
   },
   {
+   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
+   "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23",
+   "gives": [
+    "Where classes met from winter 2015 to fall 2023, behind the guesses of a class's building"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-17"
+  },
+  {
    "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
    "url": "https://data.calgary.ca/d/tfs4-3wwa",
    "gives": [

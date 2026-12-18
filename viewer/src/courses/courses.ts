@@ -1,5 +1,6 @@
 // Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
-// public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to.
+// public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to. The
+// building its classes are probably in is a guess, kept apart (where.ts).
 // Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
@@ -44,7 +45,7 @@ export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; fi
   return { hits: Object.keys(ix.subjects).filter((s) => s.startsWith(subject)).sort().map(row), first: asked };
 }
 
-const MAIN = "Main UofC Campus";
+export const MAIN = "Main UofC Campus";
 const DAYS: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun" };
 export const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" });
 /** "Mon Wed 12:30–13:45". */

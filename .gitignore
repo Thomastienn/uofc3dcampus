@@ -49,7 +49,8 @@ skills-lock.json
 # wrangler local state (local D1)
 viewer/.wrangler/
 
-# unlicensed reference copies (scripts/fetch_indoor_routes.py)
-data/ref
+# unlicensed reference copies, all but the corridor map build_graph.py reads, which CI needs
+data/ref/*
+!data/ref/indoor_routes.json
 # vite's cache
 viewer/.vite

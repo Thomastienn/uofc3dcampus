@@ -11,6 +11,8 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DoorOpen, MapPin, Navigation, SquareParking } from "lucide-react";
+import { ClassesHere, useClasses } from "../../courses/ClassesHere";
+import type { CourseRef } from "../../courses/courses";
 import { LibraryBody, said, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
@@ -51,10 +53,11 @@ interface Props {
   onPark?: () => void;
   /** Directions to a library area with space. */
   onFind: (to: RoomRef) => void;
+  onCourse: (c: CourseRef) => void;
 }
 
 /** Key by building so the other sections close on the next pick. */
-export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }: Props) {
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, onCourse }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
   const explore = canExplore && campus === MAIN && !drone;
@@ -68,10 +71,12 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
   const library = libraryOf(useLibraryHours(isLibrary({ building: b.id })), { building: b.id }), mine = library && unitAt(library.unit, at);
   const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
+  const classes = useClasses(b.id, at);
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   const sources = [
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
+    ...(classes ? [classes.source] : []),
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
   ];
@@ -97,6 +102,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
           <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
         </HStack>
       )}
+      {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
       {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length) && (
         <>
           <Divider />
