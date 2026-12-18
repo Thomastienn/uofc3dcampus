@@ -37,6 +37,6 @@ def test_every_script_that_reads_the_web_has_a_row():
     assert not missing
 
 
-def test_every_event_feed_has_a_row():
+def test_every_event_feed_and_offer_has_a_row():
     text = (bs.ROOT / "viewer/src/events/feeds.ts").read_text()
-    assert len(bs.feeds()) == text.count('{ id: "') > 0
+    assert len(bs.feeds()) == text.count('{ id: "') + text.count("offer: {") > 1

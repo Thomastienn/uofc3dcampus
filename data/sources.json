@@ -1290,6 +1290,16 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "live"
+  },
+  {
+   "name": "Claim Your Seat",
+   "url": "https://arts.ucalgary.ca/cys",
+   "gives": [
+    "Free seats for students"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "2026-12-18"
   }
  ]
 }
