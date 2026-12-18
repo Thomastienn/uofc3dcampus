@@ -153,7 +153,7 @@ const rgba = (rgb: number, alpha = 255) => new Uint32Array(Uint8Array.of(rgb >> 
 const terrain = new Uint32Array(256);
 const color: Record<MapKind, number> = {
   grass: 0xafd1b2, wood: 0x8cba95, pitch: 0x95c99a, track: 0xd3a495, water: 0x93c7e4,
-  parking: 0xe2e1db, plaza: 0xf6f1e8, platform: 0xe6dcd0, road: 0xfffefd, path: 0xfffaf0, rail: 0xa6a29f,
+  parking: 0xe2e1db, plaza: 0xf6f1e8, platform: 0xe6dcd0, road: 0xfffefd, island: 0xf1eee6, path: 0xfffaf0, rail: 0xa6a29f,
 };
 for (const [kind, { y }] of Object.entries(MAP_KINDS)) {
   terrain[Math.round(100 * (1 + y))] = rgba(color[kind as MapKind]);
