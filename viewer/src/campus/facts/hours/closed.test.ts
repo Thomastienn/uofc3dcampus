@@ -4,7 +4,7 @@ import { closedOnWay, eta, hoursNotes, leaveSay, shutSay, stateAt, throughSay, w
 import type { HoursRow } from "./hours.ts";
 
 const row = (regular: string, weekend: string, door: string | null = null): HoursRow => ({ place: "X", door, regular, weekend });
-const at = (s: string) => new Date(`2026-12-${s}:00-07:00`); // December: Calgary is UTC-7; the 14th is a Monday
+const at = (s: string) => new Date(`2026-12-${s}:00-06:00`); // Calgary is UTC-6 all year; the 14th is a Monday
 const AD = [row("M-F 0600-1900", "Sat/Sun Secured")];
 
 test("open, closed and unknown, with when it changes", () => {
