@@ -33,7 +33,7 @@ from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
-from places_list import ABOUT, LIVE,PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
+from places_list import ABOUT, LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
