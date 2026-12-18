@@ -1,9 +1,11 @@
 // Building facts the panel and search show (data/building_info.json, scripts/build_building_info.py): address,
 // what is inside, construction facts and the Facilities page, and Campus Security's hours rows. All as printed.
 import type { Credit } from "../../map/places/amenities.ts";
-import { ui } from "../../ui/store.ts";
+import { addCredits, ui } from "../../ui/store.ts";
+import type { AcademicDates } from "./hours/academic.ts";
 import type { HoursRow } from "./hours/hours.ts";
 import type { Dining } from "./hours/dining.ts";
+import type { OsmFacts } from "./osmFacts.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {
@@ -22,9 +24,19 @@ export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) 
     addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
   }).catch((e) => console.warn("no building_info.json", e));
 
+/** data/osm_facts.json into the store; without it the cards have what the other sources say. */
+export const loadOsm = (then: (o: OsmFacts) => void) =>
+  fetch("/osm_facts.json").then((r) => r.json()).then((osm: OsmFacts) => (ui.set({ osm }), then(osm))).catch((e) => console.warn("no osm_facts.json", e));
+
 /** Optional, and kept out of git (the operator's terms forbid republishing): without it food outlets go by their building's hours. */
 export const loadDining = (addCredits: (c: Credit[]) => void) =>
   fetch("/dining.json").then((r) => r.json()).then((dining: Dining) => {
     ui.set({ dining });
     addCredits([{ what: `Food outlet hours (fetched ${dining.fetched})`, source: "University of Calgary Dining", url: dining.source }]);
   }).catch((e) => console.warn("no dining.json", e));
+
+let dates: Promise<AcademicDates | null> | undefined;
+/** Fetched once; null without it, and tried again on the next ask: until then every date is of an unknown kind (hours/academic.ts). */
+export const loadAcademic = () =>
+  (dates ??= fetch("/academic_dates.json").then((r) => r.json()).then((academic: AcademicDates) => (ui.set({ academic }), addCredits(academic.credits), academic))
+    .catch((e) => (console.warn("no academic_dates.json", e), (dates = undefined), null)));

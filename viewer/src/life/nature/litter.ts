@@ -6,6 +6,7 @@
 // and the snow (it thins out as the snow comes: only the season's last flurries lie on it).
 import type * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { SURFACES } from "../../map/ground/outdoor";
 import type { Stage } from "../../stage";
 import { bare, leavesLie } from "../clock";
 import { fragDecl, world } from "../glsl";
@@ -66,11 +67,12 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
 }`;
 
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
+const WHEELS = [...new Set([MAP_KINDS.road.color, MAP_KINDS.parking.color, MAP_KINDS.rail.color, ...Object.values(SURFACES.road!), ...Object.values(SURFACES.parking!)])];
 /** lifeLitterAt(p, heap): the share of the ground leaves cover at world p (m), before the surface: the season's share of the leaf
  *  map's three spreads, deepened in the drifts, the thick share of it in patches (clumps of a few m,
  *  streaks along the wind, soft ragged edges, all warped so no grid shows) over a thin scatter, thicker on some lawns where the wind blew more; heap a thick litter's brightness, its clumps' tops
  *  lighter.
- *  lifeIsRoad: a road, parking or rail fill (MAP_KINDS), where traffic keeps the leaves few. */
+ *  lifeIsRoad: a road, parking or rail fill of any surface (WHEELS), where traffic keeps the leaves few. */
 const LITTER_GLSL = `
 uniform float lifeLitter;
 uniform sampler2D lifeLeafMap;
@@ -80,8 +82,7 @@ uniform vec4 lifeDriftBox;
 uniform sampler2D lifeSwept;
 uniform vec4 lifeSweptBox;
 float lifeIsRoad(vec3 c) {
-  return step(min(min(distance(c, vec3(${lin(MAP_KINDS.road.color)})), distance(c, vec3(${lin(MAP_KINDS.parking.color)}))),
-    distance(c, vec3(${lin(MAP_KINDS.rail.color)}))), 0.01);
+  return step(${WHEELS.map((h) => `distance(c, vec3(${lin(h)}))`).reduce((a, b) => `min(${a}, ${b})`)}, 0.01);
 }
 float lifeLitterAt(vec2 p, out float heap) {
   vec3 m = texture2D(lifeLeafMap, (p - lifeLeafBox.xy) * lifeLeafBox.zw).rgb;

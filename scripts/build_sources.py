@@ -35,10 +35,13 @@ CREDITED = {
     "facilities.json": "fetch_facilities.py",
     "courses.json": "fetch_courses.py",
     "sections/*.json": "fetch_sections.py",
+    "class_buildings.json": "fetch_past_rooms.py",
+    "offered.json": "fetch_sections.py",
     "city_trees.json": "fetch_city_trees.py",
     "parking_seen.json": "count_parked.py",
     "parking_seen_years/*.json": "count_parked.py",
     "parking.json": "fetch_parking.py",
+    "academic_dates.json": "fetch_academic_dates.py",
 }
 # start of a url -> its licence, for the rows that come from credits
 LICENCES = {
@@ -89,10 +92,12 @@ def credited():
 
 
 def feeds():
-    """The event calendars, read off the app's own list of them."""
+    """The event calendars and the pages of their offers, read off the app's own list of them."""
     text = (ROOT / "viewer/src/events/feeds.ts").read_text()
     return [row(host, page, ["Public events"], "viewer/src/events/feeds.ts", fetched="live")
-            for host, page in re.findall(r'\{ id: .*? host: "(.*?)",.*? page: "(.*?)"', text)]
+            for host, page in re.findall(r'\{ id: .*? host: "(.*?)",.*? page: "(.*?)"', text)] + [
+            row(name, url, ["Free seats for students"], "viewer/src/events/feeds.ts", fetched=read)
+            for name, url, read in re.findall(r'offer: \{ text: ".*?", name: "(.*?)", url: "(.*?)", read: "(.*?)"', text)]
 
 
 def other():
@@ -137,6 +142,7 @@ def other():
             ("osm_ground.json", "Roads, ground areas, stops and street furniture"), ("osm_bus.json", "Bus routes"))),
         row("OpenStreetMap contributors", OSM, ["Campus features: shops, emergency equipment, post boxes and the like"],
             "scripts/osm_places.py", ODBL, day("osm_pois.json")),
+        row("OpenStreetMap contributors", OSM, ["Everything mapped on and around campus, every tag"], "scripts/osm_all.py", ODBL, day("osm_all.json")),
         row("OpenStreetMap contributors", OSM, ["Outlines of the buildings around campus"], "scripts/fetch_surroundings.py", ODBL),
         row(*HRDEM, ["Ground heights"], "scripts/fetch_terrain.py", OGL_CANADA, day("terrain.json")),
         row(*HRDEM, ["Trees and their heights"], "scripts/fetch_trees.py", OGL_CANADA, day("trees.json")),

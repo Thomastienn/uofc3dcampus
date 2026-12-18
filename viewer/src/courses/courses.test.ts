@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, seasons, seatsLeft, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -36,6 +36,26 @@ test("'courses' lists every subject, with a subject its courses", () => {
   assert.deepEqual(labels("courses"), ["ART:1", "ARTS:1", "CPSC:4"]);
   assert.deepEqual(labels("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
   assert.deepEqual(labels("courses ar"), ["ART:1", "ARTS:1"]);
+});
+
+test("'no prerequisites' lists only the free courses, alone or with a subject", () => {
+  const free = { ...ix, free: { term: "Winter 2027", subjects: { ART: ix.subjects.ART, CPSC: ix.subjects.CPSC.slice(0, 1) } } };
+  const of = (q: string) => findCourses(free, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
+  for (const q of ["no prerequisites", "courses no prereqs", "Without prerequisite"]) assert.deepEqual(of(q), ["ART:1", "CPSC:1"], q);
+  assert.deepEqual(of("cpsc courses no prerequisites"), ["CPSC217"]);
+  assert.deepEqual(of("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
+  assert.deepEqual(labels("no prereqs"), []); // an index without the list
+});
+
+test("a course has seats left only when every kind of section has an open one", () => {
+  const s = (component: string, status: string) => ({ component, status }) as Section;
+  assert.equal(seatsLeft([s("LEC", "Closed"), s("LEC", "Open"), s("LAB", "Open")]), true);
+  assert.equal(seatsLeft([s("LEC", "Open"), s("LAB", "Wait List")]), false);
+  assert.equal(seatsLeft([]), false);
+});
+
+test("past terms group by season", () => {
+  assert.equal(seasons(["Fall 2024", "Winter 2025", "Fall 2025"]), "Fall 2024, 2025 · Winter 2025");
 });
 
 test("place searches list no course", () => {
@@ -92,11 +112,16 @@ test("class load: main campus classes per half hour, on the dates and week days 
   // 2027-01-11 is a Monday
   addLoad(load, [s("Main UofC Campus", "MoWe", "09:00", "09:50"), s("Main UofC Campus", "Mo", "09:30", "10:45"), s("Web Based Course", "Mo", "09:00", "09:50")]);
   assert.deepEqual(Object.keys(load).sort(), ["2027-01-11", "2027-01-13"]);
-  assert.deepEqual(classesNow(load, "2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
-  assert.deepEqual(classesNow(load, "2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
-  assert.equal(classesNow(load, "2027-01-11", 11 * 60)!.now, 0);
-  assert.equal(classesNow(load, "2027-01-13", 9 * 60 + 49)!.now, 1);
-  assert.equal(classesNow(load, "2027-01-12", 9 * 60), null);
+  const on = (date: string, min: number) => classesNow(load, null, date, min);
+  assert.deepEqual(on("2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
+  assert.deepEqual(on("2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
+  assert.equal(on("2027-01-11", 11 * 60)!.now, 0);
+  assert.equal(on("2027-01-13", 9 * 60 + 49)!.now, 1);
+  assert.equal(on("2027-01-12", 9 * 60), null);
+  // a closure that Monday: none, though the schedule counts them
+  const dates = { formatVersion: 1 as const, source: "", fetched: "", credits: [], covers: ["2027-01-01", "2027-04-30"] as [string, string], closures: [{ from: "2027-01-11", name: "x" }], breaks: [], terms: [] };
+  assert.equal(classesNow(load, dates, "2027-01-11", 9 * 60 + 10), null);
+  assert.equal(classesNow(load, dates, "2027-01-13", 9 * 60 + 10)!.now, 1);
   assert.equal(findCourses(ix, "courses").all, true);
   assert.equal(findCourses(ix, "cpsc courses").all, undefined);
 });

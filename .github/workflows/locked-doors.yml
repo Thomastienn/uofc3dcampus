@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - viewer/src/route/nav.ts
+      - viewer/src/route/ground.ts
       - viewer/src/route/alt.ts
       - viewer/src/route/prefs.ts
       - schema/floorplan.ts
@@ -16,6 +17,7 @@ on:
       - data/layout.json
       - data/osm.json
       - data/osm_paths.json
+      - data/osm_all.json
       - data/ramps.json
       - data/ref/indoor_routes.json
       - data/terrain.json

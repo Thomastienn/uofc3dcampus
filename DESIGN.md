@@ -210,7 +210,7 @@ Press `/` to focus search. Up and Down move through results, Enter opens the fir
 
 - **Nearby** lists the three shortest walks for a chosen amenity from GPS, the selection or a searched start. Give walking times and the route preferences used. A pick starts directions.
 - **How busy?** estimates attendance in half-hour steps. A tap, drag or arrow key moves across the orange bars. Show the biggest classes and explain the estimate. Hide this shortcut and Nearby during a route.
-- **Courses** open by code with a description, requirements and a schedule by term. Link listed prerequisites and antirequisites to their courses. Keep section times and availability together.
+- **Courses** open by code with a description, requirements and a schedule by term. Link listed prerequisites and antirequisites to their courses. Under them, list the courses that name this one, next term's first: three, then all on request. Say "named in", since the course may be one of several options. Keep section times and availability together, with the past terms the course ran in below them. "No prerequisites, seats open" above the subjects lists next term's undergraduate courses to take as an option; show the day the seats were read.
 
 ### Settings & Defaults
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep Layers open on the Map tab.

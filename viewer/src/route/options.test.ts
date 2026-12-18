@@ -29,7 +29,7 @@ test("offers a warmer way that walks much less outside, and caps the ways at thr
 
 test("shared: the share of a route's length on another's edges", () => {
   const n = [node("A", 0, 0), node("B", 10, 0), node("C", 20, 0), node("D", 10, 5)];
-  const r = (...ids: string[]) => ({ meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], cost: 0, nodes: ids.map((id) => n.find((x) => x.id === id)!) });
+  const r = (...ids: string[]) => ({ meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], ground: [], cost: 0, nodes: ids.map((id) => n.find((x) => x.id === id)!) });
   assert.equal(shared(r("A", "B", "C"), r("C", "B", "A")), 1);
   assert.equal(shared(r("A", "B", "C"), r("A", "B", "D")), 0.5);
   assert.equal(shared(r("A", "D"), r("A", "B")), 0);

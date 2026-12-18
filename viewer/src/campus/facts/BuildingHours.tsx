@@ -14,11 +14,14 @@ import { isOld, LIMIT } from "./sources";
 
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Join consecutive days with identical hours, Monday through Sunday. Preserve the original
- *  wording when the published schedule can't be parsed in full. */
+/** Preserve the original wording when the published schedule can't be parsed in full. */
 function Week({ row, today }: { row: HoursRow; today: number }) {
   const week = rowWeek(row);
-  if (!week) return <Text>{printed(row)}</Text>;
+  return week ? <WeekRows week={week} today={today} /> : <Text>{printed(row)}</Text>;
+}
+
+/** Join consecutive days with identical hours, Monday through Sunday. week: each day's hours, Sunday first. */
+export function WeekRows({ week, today }: { week: string[]; today: number }) {
   const runs: number[][] = [];
   for (const d of [1, 2, 3, 4, 5, 6, 0]) {
     const run = runs.at(-1);

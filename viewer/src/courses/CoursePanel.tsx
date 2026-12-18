@@ -1,5 +1,5 @@
-// A course's card: what the calendar says and when its sections meet in the terms not over. No Directions: a course
-// has no room to walk to (courses.ts).
+// A course's card: what the calendar says, when its sections meet in the terms not over, and the building each kind of
+// class is probably in (where.ts). No Directions: a course has no room to walk to (courses.ts).
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -10,41 +10,59 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Fragment, useEffect, useState } from "react";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
-import { day, instructors, loadCourses, loadSubject, openTerms, rateUrl, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { ui } from "../ui/store";
+import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
+import { guessOf, LIKELY, loadWhere, named, odds, rest, whereSource, why, type Guess, type Where } from "./where";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
 const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 
-/** The calendar, and the class search for the term shown. */
-function sourcesOf(ix: CourseIndex, term: Term | undefined): FactSource[] {
+/** The calendar, the class search for the term shown, and the past lists behind a guessed building.
+ *  leads: the card lists courses that name this one. */
+function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, where: Where | null, sections: Section[]): FactSource[] {
   const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
+  const past = ix.credits.find((c) => c.what.startsWith("Which courses past terms had"));
   return [
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
+    ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
+    ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];
 }
+
+/** The kinds of class among the sections whose building is guessed. */
+const guessed = (where: Where | null, sections: Section[]) => [...new Map(sections.map((s) => [s.component, s])).values()].flatMap((s) => {
+  const g = KINDS[s.component] && s.location === MAIN && guessOf(where, s);
+  return g ? [{ k: s.component, g }] : [];
+});
 
 export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
+  const [where, setWhere] = useState<Where | null>(null);
   const [termId, setTermId] = useState<string>();
   const [more, setMore] = useState(false);
   useEffect(() => {
     setFile(undefined);
     loadSubject(subject).then(setFile, () => setFile(null));
     loadCourses().then(setIx);
+    loadWhere().then(setWhere);
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
+  const leads = file?.leads[number], past = file?.past[number];
   const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
@@ -70,6 +88,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
             {reqs.map((r, i) => (
               <Requirement key={i} {...r} self={`${subject} ${number}`} ix={ix} onOpen={onOpen} />
             ))}
+            {leads && <LeadsTo key={`${subject} ${number}`} leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
             <Divider />
             <VStack gap={3}>
               <Heading level={3}>Schedule</Heading>
@@ -81,23 +100,43 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                     </SegmentedControl>
                   )}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
-                  <Sections sections={file!.sections[number]![term.id]!} />
-                  <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish class rooms.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
+                  <Sections sections={file!.sections[number]![term.id]!} where={where} />
+                  <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
                 </>
               )}
+              {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
-            {ix && <Sources list={sourcesOf(ix, term)} />}
+            {ix && <Sources list={sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? [])} />}
           </>
         )}
     </VStack>
   );
 }
 
+/** The building a kind of class is likeliest in, its odds, and the next likeliest. */
+function Place({ g }: { g: Guess }) {
+  const all = ui.get().buildings, [best] = g.at, more = rest(g, all);
+  return (
+    <>
+      <HStack gap={2} vAlign="center" wrap="wrap">
+        <Text>{`${best.pct >= LIKELY ? "Probably" : "Maybe"} in ${named(best, all)}`}</Text>
+        <Token size="sm" label={`Guess, ${odds(best)} likely`} />
+      </HStack>
+      {more && <Text type="supporting">{more}</Text>}
+    </>
+  );
+}
+
 /** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
-function Sections({ sections }: { sections: Section[] }) {
+function Sections({ sections, where }: { sections: Section[]; where: Where | null }) {
+  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g]));
   return [...new Set(sections.map((s) => s.component))].map((k) => (
-    <List key={k} density="compact" edge="flush" header={<Text type="label" color="secondary">{KINDS[k] ?? k}</Text>}>
+    <List key={k} density="compact" edge="flush" header={
+      <VStack gap={1}>
+        <Text type="label" color="secondary">{KINDS[k] ?? k}</Text>
+        {at.has(k) && <Place g={at.get(k)!} />}
+      </VStack>}>
       {sections.filter((s) => s.component === k).map((s) => {
         const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const], who = instructors(s);
         return (

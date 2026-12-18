@@ -2,8 +2,9 @@
 
 Usage: python3 scripts/fetch_osm.py          footprints -> data/osm.json
        python3 scripts/fetch_osm.py paths    walkways and entrances around them -> data/osm_paths.json (build_graph.py)
-       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, bus stops, stations, car park names
-                                             and street furniture -> data/osm_ground.json (viewer bake.ts)
+       python3 scripts/fetch_osm.py ground   typed map areas, roads, paths, trees, barriers, bus stops, stations, car park
+                                             names and street furniture -> data/osm_ground.json (viewer bake.ts). Furniture
+                                             comes from data/osm_all.json: run scripts/osm_all.py first
        python3 scripts/fetch_osm.py bus      Calgary Transit bus routes past the main campus -> data/osm_bus.json (bake.ts)
 
 build_layout.py anchors every building to these footprints, so buildings the floorplans do not
@@ -20,6 +21,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+from osm_features import ROAD_NODES, barrier, element, inside, line, number, point, ref
 from osm_roads import road_marks, road_tags
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -125,6 +127,8 @@ def area_kind(t):
         return "pitch"
     if t.get("leisure") == "track":
         return "track"
+    if t.get("area:highway") == "traffic_island":
+        return "island"
     if t.get("amenity") in ("parking", "bicycle_parking") and t.get("parking") not in ("underground", "multi-storey"):
         return "parking"
     if t.get("highway") in PATHS or t.get("place") == "square":  # pedestrian plazas mapped as areas
@@ -166,13 +170,14 @@ def marker(e):
     return None
 
 
-CAMPUS = 4814074  # way: University of Calgary grounds
+CAMPUS = "w4814074"  # University of Calgary grounds
 # OSM tag -> street furniture kind; the viewer draws each kind as copies of models/_props/<kind>.glb
 PROP_TAGS = {("highway", "street_lamp"): "lamp", ("amenity", "bench"): "bench", ("amenity", "bicycle_parking"): "bike_rack",
              ("leisure", "picnic_table"): "picnic_table", ("barrier", "bollard"): "bollard", ("amenity", "waste_basket"): "waste_basket",
              ("emergency", "fire_hydrant"): "hydrant", ("man_made", "flagpole"): "flagpole", ("leisure", "firepit"): "firepit",
              ("amenity", "bbq"): "bbq", ("amenity", "bicycle_repair_station"): "bike_repair",
-             ("amenity", "drinking_water"): "drinking_water", ("emergency", "phone"): "help_phone"}
+             ("amenity", "drinking_water"): "drinking_water", ("emergency", "phone"): "help_phone",
+             ("amenity", "grit_bin"): "grit_box"}
 INFO = {"board": "info_board", "map": "info_board", "guidepost": "guidepost"}  # tourism=information by information=*
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
 
@@ -219,15 +224,6 @@ def prop(e):
     return {"kind": kind, "at": [c["lat"], c["lon"]], "dir": bearing(t)}
 
 
-def fence(e):
-    """OSM way -> mapped fence {osm, type, line} on the core main campus, or None. type is fence_type (chain_link, wire...)."""
-    t = e.get("tags", {})
-    line = [[p["lat"], p["lon"]] for p in e.get("geometry", [])]
-    if t.get("barrier") != "fence" or t.get("indoor") == "yes" or not line or not all(in_core(*p) for p in line):
-        return None
-    return {"osm": f"way/{e['id']}", "type": t.get("fence_type"), "line": line}
-
-
 def stitch(parts):
     """Way geometries ([[lat, lon]...]) -> closed rings, joining ways that share end points."""
     parts, rings = [list(p) for p in parts], []
@@ -245,28 +241,32 @@ def stitch(parts):
 
 
 def ground():
-    """Map areas (grass, water, parking...), road and path centre lines, trees and markers around the footprints, and street
-    furniture on the core main campus -> data/osm_ground.json."""
+    """Map areas (grass, water, parking...), road and path centre lines, barriers, trees and markers around the footprints, and
+    street furniture on the core main campus -> data/osm_ground.json. Each keeps its OSM id and all its tags."""
     ids = {kind: [v.split("/")[1] for v in OSM.values() if v.startswith(kind + "/")] for kind in ("way", "relation")}
     a = f"(around.b:{GROUND_RADIUS})"
     q = (f"[out:json][timeout:180];(way(id:{','.join(ids['way'])});relation(id:{','.join(ids['relation'])});)->.b;("
          f"way[landuse]{a};way[leisure]{a};way[natural]{a};way[amenity~\"parking\"]{a};way[highway]{a};way[railway]{a};"
          f"way[place=square]{a};way[waterway=riverbank]{a};"
-         f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place)$\"~\".\"]{a};"
+         f"way[barrier]{a};way[\"area:highway\"=traffic_island]{a};node[barrier]{a};node[traffic_calming]{a};"
+         f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place|area:highway)$\"~\".\"]{a};"
          f"node[natural=tree]{a};node[highway=bus_stop]{a};node[railway~\"^(station|stop)$\"]{a};node[amenity=parking][name]{a};"
-         f"node[highway~\"^(crossing|traffic_signals|stop|give_way)$\"]{a};);out geom;")
-    areas, lines, trees = [], [], []
+         f"node[highway~\"^(crossing|traffic_signals|stop|give_way|{'|'.join(ROAD_NODES)})$\"]{a};);out geom;")
+    areas, lines, trees, barriers, rows, stands, points = [], [], [], [], [], [], []
     marks = {"stops": [], "stations": [], "trainStops": [], "lots": []}
     road_nodes, ways = {}, []
     for e in overpass(q):
         t = e.get("tags", {})
+        whole = {"osm": ref(e), "tags": t}
         if m := marker(e):
-            marks[m[0]].append(m[1])
+            marks[m[0]].append({**m[1], **whole})
+        if p := point(e):
+            points.append(p)
         if e["type"] == "node":
             if t.get("highway") in ("crossing", "traffic_signals", "stop", "give_way"):
                 road_nodes[e["id"]] = e
             if t.get("natural") == "tree":
-                trees.append([e["lat"], e["lon"]])
+                trees.append({"at": [e["lat"], e["lon"]], **whole})
             continue
         if e["type"] == "relation":
             k = area_kind(t)
@@ -274,34 +274,44 @@ def ground():
                      if m["type"] == "way" and m.get("role") in ("outer", "inner") and "geometry" in m]
             rings = stitch(parts)
             if k and rings:
-                areas.append({"osm": f"relation/{e['id']}", "kind": k, "rings": rings})
+                areas.append({"kind": k, "rings": rings, **whole})
             continue
         ways.append(e)
-        g = [[p["lat"], p["lon"]] for p in e["geometry"]]
+        g = line(e)
+        if b := barrier(e):
+            barriers.append(b)
+        if t.get("natural") == "tree_row":
+            rows.append({"line": g, **whole})
         closed = g[0] == g[-1] and len(g) >= 4
+        if closed and t.get("leisure") == "bleachers":
+            stands.append({"rings": [g], **whole})
         k = area_kind(t) if closed and (t.get("highway") is None or t.get("area") == "yes") else None
         if k:
-            areas.append({"osm": f"way/{e['id']}", "kind": k, "rings": [g]})
+            areas.append({"kind": k, "rings": [g], **whole})
         elif lk := line_kind(t):
-            lines.append({"osm": f"way/{e['id']}", "kind": lk, "highway": t.get("highway"), "line": g,
+            wide = number(t, "width")
+            lines.append({"kind": lk, "highway": t.get("highway"), "line": g, **({"width": wide} if wide else {}),
                           **(road_tags(t) if lk == "road" else {}),
-                          **({"crossing": True} if t.get("footway") == "crossing" else {})})
+                          **({"crossing": True} if t.get("footway") == "crossing" else {}), **whole})
     crossings, signals, signs = road_marks(road_nodes, ways, on_main, ROADS)
-    sel = "".join(f"nwr[{k}={v}](area.c);" for k, v in [*PROP_TAGS, ("tourism", "information")])
-    props = [p for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;({sel});out center;")
-             if (p := prop(e)) and in_core(*p["at"])]
-    barriers = [f for e in overpass(f"[out:json][timeout:90];way({CAMPUS});map_to_area->.c;way[barrier=fence](area.c);out geom;")
-                if (f := fence(e))]
+    campus = json.loads((ROOT / "data" / "osm_all.json").read_text())
+    grounds = next(r["line"] for r in campus["elements"] if r["osm"] == CAMPUS)
+    props = [{**p, "osm": ref(e), "tags": e["tags"]} for e in map(element, campus["elements"]) if (p := prop(e))
+             and (on_main(*p["at"]) or in_core(*p["at"]) and inside(p["at"], grounds))]
     doc = {"source": "OpenStreetMap, (c) OpenStreetMap contributors, ODbL", "fetched": date.today().isoformat(),
-           "note": "[lat, lon]; areas: rings (outer and inner, even-odd), lines: centre lines, trees: points, "
-                   "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus "
-                   "(dir: bearing it faces, or null); barriers: fence lines on the core main campus; crossings, signals, signs: "
-                   "on core main campus roads (scripts/osm_roads.py)",
+           "propsFetched": campus["fetched"],
+           "note": "[lat, lon]; tags: all of the element's OSM tags; areas: rings (outer and inner, even-odd), lines: centre "
+                   "lines, width in m when tagged; trees: points; rows: tree rows; barriers: fences, walls, hedges... as lines; "
+                   "points: gates, bollards, kerbs, bumps and turning circles on a way; stands: bleachers; "
+                   "stops, stations, trainStops, lots: markers at a point; props: street furniture on the core main campus and its "
+                   "edge roads, from data/osm_all.json of propsFetched (dir: bearing it faces, or null); "
+                   "crossings, signals, signs: on core main campus roads (scripts/osm_roads.py)",
            "areas": areas, "lines": lines, "trees": trees, **marks, "props": props,
-           "barriers": barriers, "crossings": crossings, "signals": signals, "signs": signs}
+           "barriers": barriers, "rows": rows, "points": points, "stands": stands, "crossings": crossings, "signals": signals, "signs": signs}
     (ROOT / "data" / "osm_ground.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(areas), "areas,", len(lines), "lines,", len(trees), "trees,",
-          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), len(props), "props and", len(barriers), "fences,",
+          ", ".join(f"{len(v)} {k}" for k, v in marks.items()), len(props), "props,", len(barriers), "barriers,", len(rows), "tree rows,",
+          len(points), "points,", len(stands), "bleachers,",
           len(crossings), "crossings,", len(signals), "signals and", len(signs), "signs to data/osm_ground.json")
 
 

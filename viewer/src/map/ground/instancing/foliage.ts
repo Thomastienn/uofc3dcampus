@@ -1,7 +1,7 @@
 // Leaf sprays in place of the tree models' flat crown facets: each kind keeps its trunk, limbs, fruit, colours and shape
 // (models/_trees), and cards cut out by a small spray texture stand where its crown's faces were. One material and draw call, as before.
 import * as THREE from "three";
-import type { Level } from "../../quality";
+import type { Level } from "../../../quality";
 
 type Rgb = [number, number, number];
 /** Cards a crown gets per tier: fewer triangles than the facets they replace up close, about as many far off. */

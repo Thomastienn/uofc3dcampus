@@ -7,10 +7,10 @@ import type { BakedFloor } from "./campus/building.ts";
 /** One mesh in a .bin file. */
 export interface Part {
   name: string;
-  mat: "fill" | "line" | "wall" | "shell" | "block";
+  mat: "fill" | "line" | "wall" | "shell" | "block" | "upright";
   /** float count of `pos`; `col` has the same number of bytes */
   len: number;
-  /** fill and line: byte offset and count of the index, coded as the distance back from the next new vertex (0 = new);
+  /** fill, upright and line: byte offset and count of the index, coded as the distance back from the next new vertex (0 = new);
    * uint16, uint32 over 65535 vertices (len / 3) */
   idx?: number;
   n?: number;
@@ -65,7 +65,7 @@ export function binWriter() {
   /** `q`: quantized positions; `col`: linear rgb in 0..1, one per position float. */
   const add = (name: string, mat: Part["mat"], q: Int16Array, o: number[], s: number[], col?: number[]): Part => {
     const rgb = col && Uint8Array.from(col, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255));
-    const x = rgb && (mat === "fill" || mat === "line") ? indexed(q, rgb) : null;
+    const x = rgb && (mat === "fill" || mat === "upright" || mat === "line") ? indexed(q, rgb) : null;
     const p: Part = { name, mat, len: (x?.pos ?? q).length, pos: i16.length, col: rgb && u8.length, o, s }; // array index, fixed to bytes in pack
     i16.push(x?.pos ?? q);
     if (x) (p.idx = i16.length), (p.n = x.n), i16.push(x.index);

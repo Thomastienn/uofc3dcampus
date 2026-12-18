@@ -1,5 +1,6 @@
 import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import { graph, landmarks, route, type Graph, type Landmarks } from "./alt.ts";
+import { COVERED, covered, grounds, type Ground } from "./ground.ts";
 
 /** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor". */
 export interface Place { id: string; floorId: string; x: number; z: number }
@@ -52,9 +53,9 @@ export const UNPROVEN = 2;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
 export const DETOUR = 2;
 
-/** Edge cost on Prefs; Infinity = not usable. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
-function cost(e: NavEdge, b: number, outdoor: boolean, room: boolean, back: boolean, toll: number, p: Prefs, icy: number): number {
-  const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + Math.max(p.outdoor, OUTSIDE_MIN - 1) : 1)
+/** Edge cost on Prefs; Infinity = not usable. outdoor: 0 inside, 1 outside, COVERED under a roof there. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
+function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boolean, toll: number, p: Prefs, icy: number): number {
+  const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + (p.outdoor > 0 ? p.outdoor * outdoor : Math.max(p.outdoor, OUTSIDE_MIN - 1)) : 1)
     * (outdoor && !e.accessible ? icy : 1);
   return x === Infinity ? Infinity : b * x + toll; // a 0 m edge times Infinity would be NaN
 }
@@ -67,12 +68,13 @@ export interface Entry { b: string; meters: number; seconds: number }
  *  Prefs get their own set, built on first use with outdoor at OUTSIDE_MIN, so the usual set keeps its tighter bounds.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey),
- *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
+ *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, what OSM says of its `ground` (ground.ts), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
  *  icy(): how many times more outdoor steps and climbs cost now (the weather, prefs.ts ICY), 1 or more so the landmarks hold. */
 export function navigator(nav: NavGraph, icy = () => 1) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
   const ends = nav.edges.map((e) => [idx.get(e.from)!, idx.get(e.to)!]);
   const outdoor = ends.map(([a, b]) => nav.nodes[a].floorId === "outdoor" || nav.nodes[b].floorId === "outdoor");
+  const { tags, wheel, along: groundOf } = grounds(nav, ends), open = outdoor.map((o, i) => (!o ? 0 : covered(tags[i]) ? COVERED : 1));
   // through a room: a room-to-room door, or a room's door onto a corridor (unflagged, so a hall with two doors was a free shortcut)
   const space = nav.nodes.map((n) => n.kind === "space");
   const room = nav.edges.map((e, i) => !!e.room || space[ends[i][0]] || space[ends[i][1]]);
@@ -105,6 +107,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   /** toll[d][i]: metres added to walking edge i that way for its door. An exit that only lets people out is no way in. */
   const toll = lock.map((l, d) => l.map((x, i) =>
     wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : 0));
+  /** Metres added to edge i that way on p: its door, and on a step-free route what stops a wheelchair (ground.ts). */
+  const extra = (d: number, i: number, p: Prefs) => toll[d][i] + (p.stairs === Infinity ? wheel[i] : 0);
   /** Edge i is room s's own locked door: a route that starts in s opens it from inside, with no card. */
   const leaves = (s: number, i: number) => !!nav.edges[i].locked && space[s] && !!nav.nodes[s].spaceId && ends[i].includes(s) && !isExit[i] && nav.edges[i].kind !== "building_link";
   let g: Graph | undefined;
@@ -116,7 +120,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     const ic = icy(), key = `${p.outdoor},${p.stairs},${p.rooms},${ic}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], outdoor[i], room[i], back[i], toll[d][i], p, ic))), w = new Float32Array(g.w.length);
+      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], open[i], room[i], back[i], extra(d, i, p), p, ic))), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[along(s, g)][g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -135,7 +139,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact).
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. */
-  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; cost: number; nodes: NavNode[] } | null => {
+  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
     const { g: pg, lm, ic } = priced(prefs);
@@ -144,7 +148,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     for (const v of [s, t])
       if (space[v])
         for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = (s: number, t = toll[along(s, pg)][i]) => cost(nav.edges[i], b[along(s, pg)][i], outdoor[i], false, back[i], t, prefs, ic);
+          const i = pg.id[k], u = pg.to[k], c = (s: number, t = extra(along(s, pg), i, prefs)) => cost(nav.edges[i], b[along(s, pg)][i], open[i], false, back[i], t, prefs, ic);
           w[k] = v === s && leaves(s, i) ? c(k, 0) : c(k);
           for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
         }
@@ -174,7 +178,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       else if (closed?.has(into[d][i])) shut.push(into[d][i]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });
     }
-    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]) };
+    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]) };
   };
 }
 
@@ -209,5 +213,6 @@ export function nearestFew<T, W extends { cost: number }>(places: T[], line: (p:
 /** One graph from several (every building + campus.json); edges into graphs not given are dropped. */
 export function merge(graphs: NavGraph[]): NavGraph {
   const nodes = graphs.flatMap((g) => g.nodes), ids = new Set(nodes.map((n) => n.id));
-  return { nodes, edges: graphs.flatMap((g) => g.edges).filter((e) => ids.has(e.from) && ids.has(e.to)) };
+  return { nodes, edges: graphs.flatMap((g) => g.edges).filter((e) => ids.has(e.from) && ids.has(e.to)),
+    ways: Object.assign({}, ...graphs.map((g) => g.ways)) };
 }

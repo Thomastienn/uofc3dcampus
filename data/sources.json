@@ -597,11 +597,22 @@
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
     "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
-    "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)"
+    "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)",
+    "Which courses past terms had"
    ],
    "script": "scripts/fetch_sections.py",
    "licence": null,
    "fetched": "2026-12-10"
+  },
+  {
+   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
+   "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23",
+   "gives": [
+    "Where classes met from winter 2015 to fall 2023, behind the guesses of a class's building"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-17"
   },
   {
    "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
@@ -893,6 +904,16 @@
    "fetched": null
   },
   {
+   "name": "University of Calgary Registrar, Academic dates",
+   "url": "https://www.ucalgary.ca/registrar/dates",
+   "gives": [
+    "Holidays, term breaks and exam dates"
+   ],
+   "script": "scripts/fetch_academic_dates.py",
+   "licence": null,
+   "fetched": "2026-12-18"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
@@ -1047,7 +1068,7 @@
    ],
    "script": "scripts/fetch_osm.py",
    "licence": "ODbL 1.0",
-   "fetched": null
+   "fetched": "2026-12-17"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -1066,6 +1087,16 @@
     "Campus features: shops, emergency equipment, post boxes and the like"
    ],
    "script": "scripts/osm_places.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-17"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
+    "Everything mapped on and around campus, every tag"
+   ],
+   "script": "scripts/osm_all.py",
    "licence": "ODbL 1.0",
    "fetched": "2026-12-17"
   },
@@ -1148,7 +1179,7 @@
    ],
    "script": "scripts/fetch_lamps.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": null
+   "fetched": "2026-12-18"
   },
   {
    "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
@@ -1270,6 +1301,26 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "live"
+  },
+  {
+   "name": "School of Creative and Performing Arts",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Claim Your Seat",
+   "url": "https://arts.ucalgary.ca/cys",
+   "gives": [
+    "Free seats for students"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "2026-12-18"
   }
  ]
 }

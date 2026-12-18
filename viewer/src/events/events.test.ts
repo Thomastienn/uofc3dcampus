@@ -71,6 +71,30 @@ test("search: only a query about events puts them first, and a short or plain on
   for (const q of ["", "ma", "the", "elevator"]) assert.deepEqual(find(q).hits, [], q);
 });
 
+const SHOWS = join({
+  portal: [ev("Pancakes – Free", at(11, 16), at(11, 17)), ev("Freestyle Dance", at(12, 16), at(12, 17)), ev("Bake Sale", at(11, 16), at(11, 17))],
+  arts: [
+    ev("Wind Ensemble", at(11, 13), at(11, 13), { missing: "end", price: "Free" }),
+    ev("Noon Recital", at(11, 12), at(11, 12), { missing: "end", price: "Free" }),
+    ev("A Play", at(11), at(12), { missing: "time", price: "$25/$20" }),
+    ev("Jazz Combos", at(13, 19), at(13, 19), { missing: "end", price: "Free" }),
+    ev("Chorus", at(13, 20), at(13, 20), { missing: "end", price: "" }),
+  ],
+});
+
+test("search: free finds what is priced free or says so in its title, alone or with other words", () => {
+  const find = (q: string) => findEvents(SHOWS, q, NOW);
+  for (const q of ["free", "free events", "Free events on campus"]) assert.deepEqual([titles(find(q).hits), find(q).asked], [["Wind Ensemble", "Pancakes – Free", "Jazz Combos"], true], q);
+  assert.deepEqual(titles(find("free today").hits), ["Wind Ensemble", "Pancakes – Free"]);
+  assert.deepEqual([titles(find("free jazz").hits), find("free jazz").asked], [["Jazz Combos"], false]);
+  assert.deepEqual([find("free rooms").hits, find("free rooms").asked], [[], false]);
+});
+
+test("a show with no end given stays listed for 2 hours; one with no time given is there all day but never on now", () => {
+  assert.deepEqual(titles(findEvents(SHOWS, "events now", NOW).hits), ["Wind Ensemble"]);
+  assert.deepEqual(titles(findEvents(SHOWS, "events today", NOW).hits), ["Wind Ensemble", "A Play", "Pancakes – Free", "Bake Sale"]);
+});
+
 test("search: a club's letters find it, letters scattered over a title do not", () => {
   const l = join({ portal: [ev("Martial Arts | Training Hall", at(12, 9), at(12, 10), { host: "Women in Computer Science" })] });
   assert.equal(findEvents(l, "compsci", NOW).hits.length, 1);
@@ -96,4 +120,8 @@ test("times in words, on Calgary's clock", () => {
   assert.equal(t(at(10), at(14), { allDay: true }), "On now, last day Sun, Dec 13");
   assert.equal(t(at(13), at(15), { allDay: true }), "Sun, Dec 13 to Mon, Dec 14");
   assert.equal(t(at(52, 9), at(52, 10)), "Thu, Jan 21, 2027 09:00–10:00");
+  assert.equal(t(at(11, 13), at(11, 13), { missing: "end" }), "Started 13:00, end not given");
+  assert.equal(t(at(11, 19), at(11, 19), { missing: "end" }), "Today 19:00");
+  assert.equal(t(at(11), at(12), { missing: "time" }), "Today, time not given");
+  assert.equal(t(at(12), at(13), { missing: "time" }), "Tomorrow, time not given");
 });

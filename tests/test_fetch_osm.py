@@ -52,13 +52,3 @@ def test_in_core_keeps_fields_drops_university_district():
     assert fo.in_core(51.0769, -114.1407)  # Field 6 floodlight mast, south of 51.0797
     assert not fo.in_core(51.0800, -114.1407)  # University District housing, north of it
     assert not fo.in_core(51.0769, -114.1440)
-
-
-def test_fence_keeps_only_outdoor_core_campus_fences():
-    pts = [{"lat": 51.079, "lon": -114.129}, {"lat": 51.0791, "lon": -114.129}]
-    way = lambda tags, geom=pts: {"type": "way", "id": 1, "tags": tags, "geometry": geom}
-    assert fo.fence(way({"barrier": "fence", "fence_type": "railing"})) == {
-        "osm": "way/1", "type": "railing", "line": [[51.079, -114.129], [51.0791, -114.129]]}
-    assert fo.fence(way({"barrier": "wall"})) is None
-    assert fo.fence(way({"barrier": "fence", "indoor": "yes"})) is None
-    assert fo.fence(way({"barrier": "fence"}, [{"lat": 51.079, "lon": -114.15}])) is None  # University District

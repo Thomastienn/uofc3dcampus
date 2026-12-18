@@ -1,6 +1,8 @@
 // The university's car parks (data/parking.json, scripts/fetch_parking.py): who may park in each, what it costs and how
 // many stalls it has, as the university's pages and OSM give them. On the map and in search they take the place of OSM's
 // own markers for the same lots. Pure but for loadParking, so it can be tested.
+import { academicDay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
 import { row } from "../../campus/facts/placeSources.ts";
 import { readOn, type FactSource } from "../../campus/facts/sources.ts";
 import type { Marks } from "../ground/osmGround.ts";
@@ -24,7 +26,7 @@ export interface Lot {
 /** One year's aerial photo. day: the day it was flown over campus, null when not known (guess then says which it likely was in why).
  *  when: the kind of day; only "term" is during classes. */
 export interface Photo { year: string; day: string | null; when: "term" | "summer" | "weekend" | "holiday" | "closed"; why: string; guess: boolean }
-/** A kind of day the parking was seen on: a weekday of fall or winter classes, one of their exams or block week, of spring or summer term, or a weekend or holiday. */
+/** A kind of day the parking was seen on: a weekday of fall or winter classes, one of their exams, block week or term break, of spring or summer term, or a weekend or holiday. */
 export type DayKind = "term" | "exams" | "summer" | "off";
 /** A term and its undergraduate classes, first and last day ("2026-09-01"). */
 export interface Term { name: string; start: string; end: string; classes: [string, string] }
@@ -40,12 +42,14 @@ export const lotSpot = (l: Lot): PoiRef => ({ kind: "lot", name: lotName(l), sub
 /** The university's lot a map place is, if any. */
 export const lotOf = (p: Parking | null, s: { name: string; x: number; z: number }) => p?.lots.find((l) => l.x === s.x && l.z === s.z && lotName(l) === s.name);
 
-/** The kinds of l a driver with no permit may use on campus week day `day` (0 Sunday) at `min` past midnight.
- *  shortcut: a holiday counts as its week day, so a "later" lot stays out until the afternoon; a holiday list would fix that */
-export function publicKinds(l: Lot, day: number, min: number, after: number): LotKind[] {
-  const late = day % 6 === 0 || min >= after * 60;
-  return l.kinds.filter((k) => k.public === "always" || (k.public === "later" && late));
+/** Whether "later" lots are open to everyone at `at`: from hour `after` on a weekday, all day on weekends and holidays. Which
+ *  days are holidays the parking pages do not list: we take the days the university is closed. A term break is none. */
+export function laterOpen(a: AcademicDates | null, at: Date, after: number): boolean {
+  const { day, min } = campusClock(at);
+  return day % 6 === 0 || min >= after * 60 || academicDay(a, campusIso(at).slice(0, 10)).kind === "closure";
 }
+/** The kinds of l a driver with no permit may use. later: laterOpen then. */
+export const publicKinds = (l: Lot, later: boolean): LotKind[] => l.kinds.filter((k) => k.public === "always" || (k.public === "later" && later));
 
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";
@@ -62,14 +66,16 @@ export function fullness(l: Lot, cars = l.seen?.cars): { share: number; say: str
   return { share, say };
 }
 
-/** The kind of day `date` ("2026-12-10", week day `day`, 0 Sunday) is on campus; null past the terms known. Between terms
- *  (the winter closure) counts as off. shortcut: holidays and reading weeks count as their week day; a holiday list would fix that */
-export function dayKind(terms: Term[], date: string, day: number): DayKind | null {
+/** The kind of day `at` is on campus; null past the terms known. Between terms (the winter closure) counts as off, as a holiday
+ *  does; a weekday of a term break counts as one of exams: staff are in, and no classes meet. The terms run years past the
+ *  registrar's dates, which say only whether the day is a holiday or in a break (academic.test.ts: the two agree on the terms). */
+export function dayKind(terms: Term[], a: AcademicDates | null, at: Date): DayKind | null {
+  const date = campusIso(at).slice(0, 10), { kind } = academicDay(a, date);
   if (!terms.length || date > terms[terms.length - 1].end) return null;
   const t = terms.find((t) => t.start <= date && date <= t.end);
-  if (day % 6 === 0 || !t) return "off";
+  if (campusClock(at).day % 6 === 0 || !t || kind === "closure") return "off";
   if (/^(Spring|Summer)/.test(t.name)) return "summer";
-  return t.classes[0] <= date && date <= t.classes[1] ? "term" : "exams";
+  return t.classes[0] <= date && date <= t.classes[1] && kind !== "break" ? "term" : "exams";
 }
 
 /** The page the rates in a lot's or Where to park's list come from. */
@@ -79,7 +85,7 @@ export function ratesRow(p: Parking): FactSource | undefined {
 }
 
 /** Each source behind a lot's card, with what it leaves out. */
-export function lotSources(l: Lot, p: Parking): FactSource[] {
+export function lotSources(l: Lot, p: Parking, a: AcademicDates | null): FactSource[] {
   const s = l.stalls, credit = (start: string) => p.credits.find((c) => c.what.startsWith(start));
   const map = credit("Parking lot"), osm = credit("Car park outlines"), photo = credit("Aerial photo of"), rates = ratesRow(p);
   const years = Object.keys(l.photos ?? {}).length, osmRow = (what: string, kind: FactSource["kind"] = "fact", note?: string) => osm && { ...row(osm, what, kind, note), date: readOn(p.osmRead) };
@@ -92,6 +98,7 @@ export function lotSources(l: Lot, p: Parking): FactSource[] {
     s && l.seen && photo && {
       ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.`), date: "latest photo September 2026",
     },
+    a && (l.expect || l.kinds.some((k) => k.public === "later")) && { ...row(a.credits[0], "Holidays and term breaks"), date: readOn(a.fetched) },
   ].filter((x): x is FactSource => !!x);
 }
 
