@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """UCalgary class sections per term, from the public guest class search ("Class Schedule" on
 ucalgary.ca, PeopleSoft) -> local/peoplesoft/sections-<term>.json (every field, kept out of git)
-and data/sections/<term>.json (the same sections, credited).
+and data/sections/<term>.json (the same sections, credited). A term that is over adds only which courses
+it had, to data/offered.json: who taught then and when is not needed, so it stays out of git.
 
 The guest view has a Room column but leaves it empty, so these files say when each section meets,
 not where. See docs/research/class-schedule.md.
@@ -15,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "local" / "peoplesoft"
 OUT = ROOT / "data" / "sections"
+OFFERED = ROOT / "data" / "offered.json"
 CATALOG = ROOT / "data" / "courses.json"
 URL = "https://csprd.my.ucalgary.ca/psc/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL"
 PUBLIC = "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes"
@@ -157,7 +159,28 @@ def fetch_term(term, subjects, numbers):
     return out, split
 
 
+def had(rows):
+    """The courses a term had sections of, numbers by subject."""
+    out = {}
+    for r in rows:
+        out.setdefault(r["subject"], set()).add(r["number"])
+    return {k: sorted(v) for k, v in sorted(out.items())}
+
+
+def add_offered(meta, rows):
+    """Puts a past term in data/offered.json, in place of an earlier read of it."""
+    terms = json.loads(OFFERED.read_text())["terms"] if OFFERED.exists() else {}
+    terms[meta["term"]] = {"name": meta["termName"], "fetchedAt": meta["fetchedAt"], "courses": had(rows)}
+    OFFERED.write_text(json.dumps({
+        "formatVersion": 1,
+        "fetchedAt": min(t["fetchedAt"] for t in terms.values()),
+        "credits": [{"what": "Which courses past terms had",
+                     "source": "University of Calgary Class Schedule (public class search)", "url": PUBLIC}],
+        "terms": dict(sorted(terms.items()))}, indent=1) + "\n")
+
+
 def main():
+    assert had([{"subject": "B", "number": "2"}, {"subject": "B", "number": "1"}, {"subject": "B", "number": "2"}]) == {"B": ["1", "2"]}
     assert clock("12:00AM") == "00:00" and clock("12:30PM") == "12:30" and clock("4:00PM") == "16:00"
     assert meeting("WeFr 4:00PM - 5:50PM", "", "2027/01/11 - 2027/04/13") == \
         {"days": "WeFr", "start": "16:00", "end": "17:50", "from": "2027-01-11", "to": "2027-04-13"}
@@ -179,6 +202,11 @@ def main():
         meta = {"fetchedAt": fetched, "term": term, "termName": terms[term]}
         (RAW / f"sections-{term}.json").write_text(json.dumps(
             {**meta, "source": PUBLIC, "splitSubjects": split, "sections": rows}, indent=1))
+        last = max((m.get("to", "") for r in rows for m in r["meetings"]), default="")
+        if last and last < fetched[:10]:
+            add_offered(meta, rows)
+            print(f"{term} {terms[term]}: over, {len(rows)} sections' courses added to {OFFERED.name}")
+            continue
         (OUT / f"{term}.json").write_text(json.dumps({
             "formatVersion": 1, **meta,
             "credits": [{"what": f"Class sections, {terms[term]} (days, times, dates, instructors; no rooms)",

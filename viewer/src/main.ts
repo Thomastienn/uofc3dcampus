@@ -4,7 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
-import { loadDining, loadFacts } from "./campus/facts/facts";
+import { loadDining, loadFacts, loadOsm } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { loadBuilding, pool } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
@@ -22,7 +22,8 @@ import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
-import { gpsFollow } from "./route/follow";
+import { osmLayer } from "./osm/layer.ts";
+import { gpsFollow } from "./route/walkthrough/follow";
 import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
@@ -47,8 +48,8 @@ import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import type { Amenities } from "./map/places/amenities";
 import { isPlace, loadPlaces, placeRef, tagged } from "./map/places/places";
-import { minimap } from "./route/minimap";
-import { playback } from "./route/playback";
+import { minimap } from "./route/walkthrough/minimap";
+import { playback } from "./route/walkthrough/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
@@ -114,6 +115,7 @@ const campus = campusScene(st.y);
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
 occupancyLabels(st, campus);
+const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -152,13 +154,14 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "graph") setVisible("nav", on);
 }
 
+/** Save a setting. Storage blocked: the switch works, it is just not remembered. */
+const remember = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} };
+
 /** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
 function setLabels(l: Labels) {
   ui.set({ labels: l });
   for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) labels.domElement.classList.toggle(`no-${k}`, !l[k]);
-  try {
-    if (link.keep) localStorage.setItem(LABELS_KEY, JSON.stringify(l));
-  } catch {} // storage blocked: the switches work, they are just not remembered
+  if (link.keep) remember(LABELS_KEY, JSON.stringify(l));
 }
 setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
@@ -170,9 +173,7 @@ function setModels(m: Models) {
   const still = ui.get().traffic === "off"; // Traffic Off hides the moving cars, buses and plow (traffic.ts parks none either)
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
   surr.setEnabled(m.surroundings);
-  try {
-    if (link.keep) localStorage.setItem(MODELS_KEY, JSON.stringify(m));
-  } catch {} // as setLabels
+  if (link.keep) remember(MODELS_KEY, JSON.stringify(m));
   showExteriors(); // redraws and renews the shadow map
 }
 setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
@@ -184,9 +185,7 @@ const TRAFFIC_KEY = "campusfinder.traffic";
 function setTraffic(t: Traffic) {
   ui.set({ traffic: t });
   setModels(ui.get().models);
-  try {
-    localStorage.setItem(TRAFFIC_KEY, t);
-  } catch {} // as setLabels
+  remember(TRAFFIC_KEY, t);
 }
 setTraffic(readTraffic(localStorage.getItem(TRAFFIC_KEY)));
 
@@ -327,11 +326,11 @@ const route = router(st, campus, {
   fill: (b) => (fillFloors(b), b.fill().then(() => warm.add(b.group))),
   stairs: props.stairs,
 });
-/** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/playback.ts). */
+/** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/walkthrough/playback.ts). */
 const clip = walkClip(renderer, campus, props.onKit, () => layer("shells"));
 const walker = playback(st, campus, { cam, route, clip, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors, prepareFloor: plans.prepare });
 
-/** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/follow.ts). */
+/** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/walkthrough/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
 const follow = gpsFollow({
   walk: () => walker.current, scrub: walker.scrub, pin: gps.pin, route: (from, w) => route.resume(from, w.track.at(w.s).i), setView: (v) => cam.go(v),
@@ -363,6 +362,7 @@ function pick(e: MouseEvent) {
   if (route.pick(e)) return; // another way offered: walk it
   if (shown.click(e)) return; // a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
+  if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
@@ -395,7 +395,7 @@ async function main() {
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
   loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
-  loadFacts(search.setInside, addCredits), loadDining(addCredits);
+  loadFacts(search.setInside, addCredits), loadDining(addCredits), loadOsm(search.setOsm);
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);

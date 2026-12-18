@@ -18,7 +18,7 @@ runs:
       with:
         path: data/graph
         # what build_graph.py reads: its input_hashes() and floor_levels.json, which those leave out; [A-Z]*.json are the buildings
-        key: graph-${{ hashFiles('data/[A-Z]*.json', 'data/ref/indoor_routes.json','data/floor_levels.json','data/layout.json', 'data/campus.json', 'data/osm.json', 'data/osm_paths.json', 'data/terrain.json', 'data/ramps.json', 'data/access.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
+        key: graph-${{ hashFiles('data/[A-Z]*.json', 'data/ref/indoor_routes.json','data/floor_levels.json','data/layout.json', 'data/campus.json', 'data/osm.json', 'data/osm_paths.json', 'data/osm_all.json', 'data/terrain.json', 'data/ramps.json', 'data/access.json', 'scripts/build_graph.py', 'scripts/build_layout.py', 'scripts/terrain.py', 'scripts/nav_*.py', '.github/requirements.txt') }}
     - if: steps.graph.outputs.cache-hit != 'true'
       run: python3 scripts/build_graph.py
       shell: bash

@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/models.ts && vite",
-    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/bakeRaster.ts && node bake/courses.ts && node bake/models.ts && vite build && node bake/offline.ts",
-    "bake": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/courses.ts",
+    "dev": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/models.ts && vite",
+    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/models.ts && vite build && node bake/offline.ts",
+    "bake": "node bake/bake.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts",
     "models": "node bake/models.ts",
     "phone": "npm run build && vite preview --host --mode phone",
     "deploy": "npm test && npm run build && npx wrangler deploy",

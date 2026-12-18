@@ -8,7 +8,7 @@ Sources:
   roads round the campus. rota_ang is the arm's angle counter-clockwise from east (checked against the nearest road).
 - data/lamp_survey.json: university-owned lights inside the campus, marked by eye on Esri World Imagery (viewed only)
   at the foot of each pole's shadow; a few metres off at worst, and lights under trees or in building shadow are missed.
-Lamps within DUP m of an OSM one are dropped: OSM's tagged kind and position win.
+Lamps within DUP m of an OSM one are not drawn: OSM's tagged kind and position win. The city's stay under "in_osm".
 """
 
 import json
@@ -97,7 +97,8 @@ def main():
     ground = json.loads((DATA / "osm_ground.json").read_text())
     osm = [p["at"] for p in ground["props"] if "lamp" in p["kind"]]
     roads = [l for l in ground["lines"] if l["kind"] == "road"]
-    poles = dedup(city(), osm)
+    found = city()
+    poles = dedup(found, osm)
     seen = osm + [p["at"] for p in poles]
     path = DATA / "lamp_survey.json"
     marked = dedup(json.loads(path.read_text())["lamps"], seen) if path.exists() else []
@@ -107,8 +108,9 @@ def main():
     doc = {"source": "City of Calgary Streetlight Poles (vt3t-jpfj), Open Government Licence - City of Calgary; "
                      "data/lamp_survey.json (Esri World Imagery, viewed only)",
            "fetched": date.today().isoformat(),
-           "note": "[lat, lon]; kind = models/_props/<kind>.glb; dir = bearing the arm faces, null to face the nearest way",
-           "lamps": poles + marked}
+           "note": "[lat, lon]; kind = models/_props/<kind>.glb; dir = bearing the arm faces, null to face the nearest way; "
+                   "in_osm = city poles OSM maps too, kept for their dir and not drawn",
+           "lamps": poles + marked, "in_osm": [p for p in found if p not in poles]}
     (DATA / "lamps.json").write_text(json.dumps(doc, separators=(",", ":")))
     print("wrote", len(poles), "city +", len(marked), "surveyed lamps to data/lamps.json")
 

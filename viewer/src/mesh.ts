@@ -14,6 +14,8 @@ export const mats = {
   block: surface(new THREE.MeshLambertMaterial({ color: 0xc9c9c9 })),
   /** fills on the ground (map, building pads): lit on high (look.ts); flat shading as fills have no normals */
   ground: litGround({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
+  /** coloured shapes standing on the ground (hedges, walls, fences): no aerial, grass or paving is laid on them */
+  upright: surface(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true })),
 };
 
 /** Object3D.add() with no arguments logs an error, so skip empty batches. */
@@ -35,7 +37,7 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false):
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
   for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) (a as THREE.BufferAttribute).onUpload(release);
   const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, onGround && p.mat === "fill" ? mats.ground : mats[p.mat]);
-  o.castShadow = p.mat === "block";
+  o.castShadow = p.mat === "block" || p.mat === "upright";
   o.receiveShadow = onGround;
   o.position.fromArray(p.o);
   o.scale.fromArray(p.s);

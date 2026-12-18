@@ -42,8 +42,22 @@ lacks. The table above counts the curated places only.
 - `SKIP` in `osm_places.py` gives the reason for each one left out: the same place under another name, gone (On The Go,
   Oriental Wok, The Nest, now the Campus Food Hub), or drawn as a model. Unnamed artworks and memorials are left out too.
 - The floor comes only from `level:ref`; OSM's `level` counts from 0, so a place with `level` alone says "floor not known".
-- Each run prints how many features have a tag no rule lists. Not used yet: 37 washrooms (wheelchair access, changing
-  tables), 9 parkade entrances, 5 vacant shop units, opening hours.
+- Each run prints how many features have a tag no rule lists.
+
+`scripts/osm_facts.py` (no network; run it after `fetch_places.py` or `osm_all.py`) joins OSM's tags to what we have from
+other sources, in `data/osm_facts.json`. `viewer/src/campus/facts/osmFacts.ts` puts them in words.
+
+- Places: 68 curated ones carry every tag of their feature, matched by the words the names share, then by distance; 51 are
+  in OSM only. `RENAMED` holds the ones with another name. The card shows OSM's hours only when neither the library nor the
+  dining operator gives the place's, with the day of the feature's last edit. They never decide what is "open".
+- Washrooms: 10 of 37 joined to a room. The rest have no floor, are a men's and women's pair, or fit several rooms; what
+  they say of access is on the building's card, with "room not known".
+- Height signs: the Arts, CDC and MacEwan parkades, joined by hand along the ways that lead in.
+- OSM and Campus Security disagree on building hours (MacEwan to 23:00 against 22:00; the Olympic Oval too); Campus
+  Security's show. OSM's building hours, heights and floor counts are not shown.
+- Not used yet: 5 vacant shop units on the core campus.
+- What no card uses, these and OSM's building hours, heights and floor counts included, can still be read in the app's
+  OpenStreetMap layer (`viewer/src/osm/`), off by default, as OSM has it.
 
 ## How a place is positioned
 

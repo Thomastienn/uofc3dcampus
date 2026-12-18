@@ -17,7 +17,7 @@ interface Deps {
   exteriors: { visible(code: string): boolean };
   select(id: string | null): void;
   showFloor(floorId: string | null): Promise<void>;
-  /** Route finder and walk-through (route/route.ts, route/playback.ts), for raw. */
+  /** Route finder and walk-through (route/route.ts, route/walkthrough/playback.ts), for raw. */
   route: unknown;
   walker: unknown;
 }
