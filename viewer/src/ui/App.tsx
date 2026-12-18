@@ -109,7 +109,7 @@ export function App() {
   const panel = course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
-    : road ? <RoadPanel road={road} onClose={closeRoad} />
+    : road ? <RoadPanel key={`${road.kind} ${road.item.lat} ${road.item.lon}`} road={road} onClose={closeRoad} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
         const r = s.route!;
