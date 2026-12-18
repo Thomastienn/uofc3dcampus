@@ -70,10 +70,10 @@ export function roadMarkers(st: Stage, look: (at: THREE.Vector3, size: number) =
   roadPick.subscribe(mark);
   ui.subscribe(sync);
   return {
-    /** A click on a pin picks it; whether it was on one. */
+    /** A click on a pin picks it, one elsewhere on the map drops the pick. Whether it was on a pin. */
     click(e: MouseEvent): boolean {
-      const pin = document.elementFromPoint(e.clientX, e.clientY)?.closest(".road-pin"), p = pin && itemOf.get(pin);
-      if (p) roadPick.set(p);
+      const pin = document.elementFromPoint(e.clientX, e.clientY)?.closest(".road-pin"), p = (pin && itemOf.get(pin)) || null;
+      roadPick.set(p);
       return !!p;
     },
   };

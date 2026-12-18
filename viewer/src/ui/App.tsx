@@ -90,7 +90,7 @@ export function App() {
   /** A road pin tapped on the map (traffic/markers.ts): its card shows over whatever is open, the same way. */
   const road = useSyncExternalStore(roadPick.subscribe, roadPick.get), closeRoad = () => roadPick.set(null);
   useEffect(() => { if (road) setCourse(null), setPicked(null), setPulse(false); }, [road]);
-  useEffect(closeRoad, [s.place, s.building, !s.route, s.shown]);
+  useEffect(closeRoad, [s.place, s.building?.id, !s.route, s.shown]);
   /** Scooters tapped on the map: their card shows over whatever is open, until any of that changes. */
   const scooter = useSyncExternalStore(scooters.subscribe, scooters.get);
   useEffect(() => scooters.pick(null), [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
