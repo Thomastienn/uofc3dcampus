@@ -36,6 +36,7 @@ CREDITED = {
     "courses.json": "fetch_courses.py",
     "sections/*.json": "fetch_sections.py",
     "class_buildings.json": "fetch_past_rooms.py",
+    "offered.json": "fetch_sections.py",
     "city_trees.json": "fetch_city_trees.py",
     "parking_seen.json": "count_parked.py",
     "parking_seen_years/*.json": "count_parked.py",

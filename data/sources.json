@@ -597,7 +597,8 @@
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
     "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
-    "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)"
+    "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)",
+    "Which courses past terms had"
    ],
    "script": "scripts/fetch_sections.py",
    "licence": null,

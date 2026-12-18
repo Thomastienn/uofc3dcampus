@@ -239,7 +239,7 @@ function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNeare
     const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
     (buttons[next] ?? row.current?.querySelector("input"))?.focus();
   }
-  const courseHits = <CourseHits hits={courses.hits} all={courses.all} onSubject={(c) => setQ(`${c} courses`)} onCourse={(c) => (onCourse(c), done())} />;
+  const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   return (
     <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
