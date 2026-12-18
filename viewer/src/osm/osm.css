@@ -1,0 +1,4 @@
+/* the card's tags: a long web address or tag value wraps instead of widening the card */
+.osm-tags {
+  overflow-wrap: anywhere;
+}

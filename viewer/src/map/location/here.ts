@@ -79,7 +79,7 @@ export function locator(d: Scene) {
   let centre = false;
   /** Height of the tracked floor (floorWatch.ts); null: on the ground. */
   let level: (() => number) | null = null;
-  /** On a route, the dot sits on the path (route/follow.ts); null: at the raw fix. */
+  /** On a route, the dot sits on the path (route/walkthrough/follow.ts); null: at the raw fix. */
   let pinned: THREE.Vector3 | null = null;
   const gps = (patch: Partial<ReturnType<typeof ui.get>["gps"]>) => ui.set({ gps: { ...ui.get().gps, ...patch } });
 

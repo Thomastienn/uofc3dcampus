@@ -7,7 +7,7 @@ import type { Stage } from "../../stage";
 import { bare, bloom, fresh } from "../clock";
 import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch, snowCover } from "../hooks";
-import { SPRAY_GLSL, sprayTexture } from "../../map/ground/foliage";
+import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
@@ -89,7 +89,7 @@ export function trees(st: Stage) {
       fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
       afterNormal(s, `float leafShade = 1.0;
       if (vSpray.z > 0.5) {
-        // a card of leaves (map/ground/foliage.ts): cut out, lit by the crown's shape on both sides, darker inside the crown
+        // a card of leaves (map/ground/instancing/foliage.ts): cut out, lit by the crown's shape on both sides, darker inside the crown
         vec2 cut = lifeCut(vSpray.xy);
         if (cut.x < 0.5) discard;
         normal = normalize(vNormal);

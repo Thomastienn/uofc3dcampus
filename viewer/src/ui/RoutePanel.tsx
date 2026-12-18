@@ -20,12 +20,14 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
+import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { GroundLine } from "../route/ground";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
 import { MAX_STOPS } from "../route/tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
+import { readOn } from "../campus/facts/sources";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Header, size, touch } from "./Header";
@@ -43,9 +45,11 @@ const PRESET_HINT: Record<string, string> = {
   fast: "Prioritizes time, including climbs, elevator waits and icy paths.",
   warm: "Stays indoors when possible, even on a longer route.",
   easy: "Uses stairs only when they save a long detour.",
-  stepfree: "Avoids mapped stairs and steps using ramps and elevators.",
+  stepfree: "Avoids mapped stairs, steps, raised kerbs and doors a wheelchair cannot use.",
   custom: "Uses the settings below under Fine-tune.",
 };
+
+const GROUND_ICON: Record<GroundLine["kind"], typeof Clock> = { barrier: Accessibility, rough: Accessibility, steps: StairsArrowUpRight, crossing: TrafficCone, covered: Umbrella };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
@@ -102,6 +106,8 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
           {r.via && <Note icon={Building2} text={r.via} quiet />}
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
+          {r.ground?.map((g) => <Note key={g.text} icon={GROUND_ICON[g.kind]} text={g.text} quiet={g.kind !== "barrier"} />)}
+          {!!r.ground?.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
           {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
         </>}
       </VStack>
