@@ -17,7 +17,7 @@ export interface Slot { slot: number; on: Enrolled[]; students: number }
 export const clock = (slot: number) => `${Math.floor(slot / 2)}:${slot % 2 ? "30" : "00"}`;
 
 /** The sections that meet on `date`, each with its times that day. */
-const meeting = (sections: Enrolled[], date: string) => {
+export const meeting = (sections: Enrolled[], date: string) => {
   const wd = new Date(date + "T00:00Z").getUTCDay();
   return sections.flatMap((s) => {
     const times = s.meetings.filter((m) => m.days?.match(/../g)!.some((d) => DAY_NO[d] === wd) && m.start && m.end && m.from! <= date && date <= m.to!);
