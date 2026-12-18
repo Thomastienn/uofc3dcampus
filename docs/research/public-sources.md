@@ -155,14 +155,15 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | OpenAlex research papers | 223,826 works with a UCalgary author; nothing about places |
 | 511 Alberta | needs a key |
 | Aurora Watch | northern lights alerts for Alberta; not about campus |
-| r/UCalgary, SU used books | the feeds tried gave an error or no answer |
+| SU used books | the feed tried gave an error or no answer |
+| Street-level photos | Panoramax has none of campus; Mapillary's API is barred by its `robots.txt`; KartaView's API host did not answer |
+| Flickr, r/UCalgary | `robots.txt` bars the feeds |
+| Bluesky, Mastodon | readable, but posts by people, not facts about places |
 
 ## Not checked
 
 - No search can prove it found every public source. This one stopped when every group in "Method" had been
-  gone through once. Pages were picked by their address, so one with a dull address can still have been missed.
-  Street-level photo sites (Mapillary, KartaView), Flickr and social media were not searched.
-- Closed to us: the careers site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`,
+  gone through once. Pages were picked by their address, so one with a dull address can still have been missed.- Closed to us: the careers site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`,
   `urphotos` and `galaxy` under `ucalgary.ca` exist but never answered. The parking site has no sitemap; only
   its home page links were read.
 - Whether the formats stay the same next term. Each was read on one or two days only.
