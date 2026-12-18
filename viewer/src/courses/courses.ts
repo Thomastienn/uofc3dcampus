@@ -18,31 +18,50 @@ export interface Section { subject: string; number: string; section: string; com
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts). */
 export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean }
 /** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
- *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string> }
-/** data/subjects/<SUBJECT>.json: courses by number, and their sections by number, then term id. */
-export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined> }
+ *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
+ *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
+ *  since: the oldest term read, the name of the first in data/offered.json. */
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
+/** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
+export interface Lead extends CourseRef { co?: boolean; terms: string[] }
+/** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
+ *  and the past terms that had them ("Fall 2025"), oldest first. */
+export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined>; leads: Record<string, Lead[] | undefined>; past: Record<string, string[] | undefined> }
 
 /** A course search lists, or a subject with how many courses it has. */
 export interface CourseRef { subject: string; number: string; title: string }
-export type CourseHit = CourseRef | { subject: string; count: number };
+export type CourseHit = CourseRef | { subject: string; name: string; count: number };
 
 /** Courses for a search. Only codes match: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row),
  *  "cps" the subjects starting so (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses"
- *  every CPSC course. first: the query names courses, so they list above places. all: it asks for every subject. */
-export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; all?: boolean } {
-  const all = q.toUpperCase().split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
+ *  every CPSC course. "no prerequisites" or "no prereqs" with any of these lists from ix.free only. first: the query
+ *  names courses, so they list above places. all: it asks for every subject. free: it asks for no prerequisites. */
+export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; all?: boolean; free?: boolean } {
+  const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
+  const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
+  const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
   const asked = rest.length < all.length, none = { hits: [], first: false };
-  const row = (s: string): CourseHit => ({ subject: s, count: ix.subjects[s].length });
-  if (!rest.length) return asked ? { hits: Object.keys(ix.subjects).sort().map(row), first: true, all: true } : none;
+  const row = (s: string): CourseHit => ({ subject: s, name: ix.names[s], count: from[s].length });
+  if (!rest.length) return asked ? { hits: Object.keys(from).sort().map(row), first: true, all: true, ...is } : none;
   const m = /^([A-Z]+)(\d[\dA-Z.]*)?$/.exec(rest.join(""));
   if (!m) return none;
-  const [, subject, number] = m, list = ix.subjects[subject];
+  const [, subject, number] = m, list = from[subject];
   if (number || (list && asked))
-    return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true };
+    return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true, ...is };
   if (list) return { hits: [row(subject)], first: true };
   if (!asked && subject.length < 3) return none;
-  return { hits: Object.keys(ix.subjects).filter((s) => s.startsWith(subject)).sort().map(row), first: asked };
+  return { hits: Object.keys(from).filter((s) => s.startsWith(subject)).sort().map(row), first: asked, ...is };
+}
+
+/** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
+export const seatsLeft = (sections: Section[]) =>
+  sections.length > 0 && sections.every((s) => sections.some((x) => x.component === s.component && x.status === "Open"));
+
+/** "Fall 2024, 2025 · Winter 2026" for the terms a course ran in, so the season it usually runs in shows. */
+export function seasons(terms: string[]) {
+  const by = new Map<string, string[]>();
+  for (const t of terms) { const [season, year] = t.split(" "); by.set(season, [...(by.get(season) ?? []), year]); }
+  return [...by].map(([season, years]) => `${season} ${years.join(", ")}`).join(" · ");
 }
 
 export const MAIN = "Main UofC Campus";

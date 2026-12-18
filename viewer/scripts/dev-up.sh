@@ -35,6 +35,7 @@ if ((missing)); then
 fi
 
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
+[[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 # first free port from 5173
 port=5173
 while (: >"/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$((port + 1)); done

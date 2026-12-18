@@ -11,13 +11,14 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Banknote, Car, Clock, SquareParking } from "lucide-react";
+import { Banknote, Car, Clock, MoveVertical, SquareParking } from "lucide-react";
 import { useEffect, useState } from "react";
 import { campusClock } from "../../campus/facts/hours/hours";
+import { heightLimit } from "../../campus/facts/osmFacts";
 import { Sources } from "../../campus/facts/Sources";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
-import { actions, spotName, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
+import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
 import { LotSeen, Years } from "./LotSeen";
 import { hourSay, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
@@ -78,7 +79,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
 /** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
  *  cost, how big is it, how full it gets. The long wording of each kind and how to pay fold under Details. */
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
-  const s = lot.stalls;
+  const s = lot.stalls, limit = heightLimit(ui.get().osm?.lots[lot.name]);
   if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
   const { day, min } = campusClock();
   const now = publicKinds(lot, day, min, p.publicAfter).length > 0;
@@ -112,6 +113,12 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
           <Car size={16} aria-hidden className="ui-fact-icon" />
           <Text hasTabularNumbers>{`${s.basis === "estimate" ? "About " : ""}${s.n} ${s.n === 1 ? "space" : "spaces"}`}
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
+        </HStack>
+      )}
+      {limit && (
+        <HStack gap={2} vAlign="start">
+          <MoveVertical size={16} aria-hidden className="ui-fact-icon" />
+          <Text hasTabularNumbers>{`Height limit ${limit}`}<Text color="secondary"> · lowest sign mapped on the way in</Text></Text>
         </HStack>
       )}
       <LotSeen lot={lot} terms={p.terms ?? []} />

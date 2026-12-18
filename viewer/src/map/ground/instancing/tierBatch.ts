@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { cullOnChange } from "../../unchanged.ts";
-import type { Level } from "../../quality";
+import { cullOnChange } from "../../../unchanged.ts";
+import type { Level } from "../../../quality";
 
 /** m from the camera out to which a tree or parked car draws at a tier: full models up close, _md to the middle distance, _lo beyond. */
 export const TIER_UNTIL: Record<Level, number> = { high: 150, medium: 600, low: Infinity, verylow: Infinity };

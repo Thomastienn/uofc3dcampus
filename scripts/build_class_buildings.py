@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Which building a course's classes probably meet in, guessed from where they met in past terms.
+"""Which buildings a course's classes may meet in, and how likely each is, guessed from where they met in past terms.
 
 Usage: python3 scripts/build_class_buildings.py   (after scripts/fetch_past_rooms.py and scripts/fetch_sections.py)
-  local/contacts/<dept>_<term>.html + data/sections/*.json -> data/class_buildings.json, and prints how often the rule was right
+  local/contacts/<dept>_<term>.html + data/sections/*.json -> data/class_buildings.json, and prints how well the odds held
 
 The university does not say where a class meets, so each row is a guess, by course and kind (its lectures, labs...), never by
-section, and a building, never a room. A course gets one only when all of this holds:
-- it has 2 or more past terms, with 80% of its meetings in one building (a term counts half as much every 3 years) and at
-  least half of those in its latest term;
-- the same rule, replayed on past terms, was right for that building and kind at least 80% of the time, over 8 or more classes,
-  both 2 years on and 4 years on, and so was the rule for that kind as a whole. This drops lectures: they share theatres,
-  and move from term to term.
+section, and a building, never a room. Every class with any past to go by gets one, weak or strong, with its odds:
+- a building's share is how much of the past was there (a term counts half as much every 3 years): the course's own past, or
+  with none its subject's for that kind of class, or its subject's for any kind;
+- raw odds are how often a building with such a share was right when past terms were guessed 2 years ahead, weighed with that
+  building's own record: labs stay put, shared lecture theatres do not;
+- the odds written are how often raw odds like these were right 4 years ahead, as the newest rooms are from 2023.
 Business is apart: Mathison Hall opened in January 2023 beside Scurfield Hall and took over half its classes, so only terms
-from then on count, and a lecture's guess is the two buildings together, which held for every one the term after.
-Why these numbers, and the test: docs/research/class-schedule.md.
+from then on count, and a lecture's guess is the two buildings together, as nearly every one met in either since.
+Why, and the test: docs/research/class-schedule.md.
 """
 import collections, datetime, html, json, re
 from pathlib import Path
@@ -21,11 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES, DATA, OUT = ROOT / "local" / "contacts", ROOT / "data", ROOT / "data" / "class_buildings.json"
 MAIN = "Main UofC Campus"
-SHARE, HALF_LIFE, MIN_TERMS, RIGHT, MIN_REPLAYED = 0.8, 3, 2, 0.8, 8
+HALF_LIFE, CAUTION, BAND = 3, 10, 100
 BUSINESS = {"ACCT", "BTMA", "ENTI", "FNCE", "MGIS", "MGST", "MKTG", "OBHR", "OPMA", "REAL", "RMIN", "SCMA", "SGMA"}
-BUSINESS_FROM, BUSINESS_LECTURES = "w23", ["SH", "MTH"]
+BUSINESS_FROM, BUSINESS_IN = "w23", ["SH", "MTH"]
 NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE"}
-# term guessed -> the latest term known to the rule. The gap that matters is 4 years: the newest rooms are from 2023.
+# term guessed -> the latest term known to the rule
 NEAR = {"f18": "f16", "w19": "w17", "f19": "f17", "w20": "w18"}
 FAR = {"f22": "f18", "w23": "w19", "f23": "f19"}
 
@@ -42,6 +42,11 @@ def name(term):
     return f"{'Fall' if term[0] == 'f' else 'Winter'} 20{term[1:]}"
 
 
+def group(kind):
+    """Seminars are too few to test alone, and meet like tutorials."""
+    return "TUT" if kind == "SEM" else kind
+
+
 def parse(page):
     """(subject, number, kind, section, buildings) of each section on a course list that has a place."""
     parts = COURSE.split(page)
@@ -54,58 +59,103 @@ def parse(page):
 
 
 def history(rows, until=99):
-    """{(subject, number, kind): {term: [buildings of each section]}}"""
+    """{key: {term: [buildings of each section]}}, the keys a course's kind, its subject's kind and its subject."""
     h = collections.defaultdict(lambda: collections.defaultdict(list))
     for (term, subject, number, kind, _), places in rows.items():
         if order(term) <= until and (subject not in BUSINESS or order(term) >= order(BUSINESS_FROM)):
-            h[subject, number, kind][term].append(places)
+            for key in ((subject, number, kind), (subject, group(kind)), (subject,)):
+                h[key][term].append(places)
     return h
 
 
-def guess(terms):
-    """The building a course keeps meeting in, or None."""
-    if len(terms) < MIN_TERMS:
-        return None
-    score = collections.Counter()
+def shares(terms):
+    """{building: its share of the past}, newer terms counting more."""
+    n = collections.Counter()
     for term, sections in terms.items():
         for places in sections:
             for b in places:
-                score[b] += 2 ** (order(term) / 2 / HALF_LIFE) / len(places)
-    (b, most), latest = score.most_common(1)[0], terms[max(terms, key=order)]
-    return b if most >= SHARE * sum(score.values()) and sum(b in p for p in latest) * 2 >= len(latest) else None
+                n[b] += 2 ** (order(term) / 2 / HALF_LIFE) / len(places)
+    return {b: x / sum(n.values()) for b, x in n.items()}
 
 
-def group(kind):
-    """Seminars are too few to test alone, and meet like tutorials."""
-    return "TUT" if kind == "SEM" else kind
+def past_of(h, subject, number, kind):
+    """(whose past it goes by, that past): the course's own, else the nearest there is."""
+    for by, key in (("course", (subject, number, kind)), ("kind", (subject, group(kind))), ("subject", (subject,))):
+        if key in h:
+            return by, h[key]
+    return None, {}
 
 
 def replay(rows, terms):
-    """{(kind, building): [right, guessed]} when each term is guessed from only what was known years before it."""
-    n = collections.defaultdict(lambda: [0, 0])
+    """[(term, kind, by, building, share, was it there)] when each term is guessed from only what was known years before it."""
+    out = []
     for term, known in terms.items():
-        past = history(rows, order(known))
-        for (t, subject, number, kind, _), places in rows.items():
-            b = t == term and subject not in BUSINESS and guess(past.get((subject, number, kind), {}))
-            if b:
-                n[group(kind), b][0] += b in places
-                n[group(kind), b][1] += 1
-    return n
+        h, seen = history(rows, order(known)), {}
+        for (t, *course, _), places in rows.items():
+            if t == term and course[0] not in BUSINESS:
+                if tuple(course) not in seen:
+                    by, past = past_of(h, *course)
+                    seen[tuple(course)] = by, shares(past)
+                by, share = seen[tuple(course)]
+                out += [(term, group(course[2]), by, b, x, b in places) for b, x in share.items()]
+    return out
 
 
-def trust(replayed):
-    """The (kind, building) pairs the rule was right about often enough."""
-    return {k for k, (right, n) in replayed.items() if n >= MIN_REPLAYED and right >= RIGHT * n}
-
-
-def score(near, far):
-    """{kind: [right, guessed]}, for the kinds right often enough: buildings picked on the near replay, counted on the far one,
-    so no guess is marked on its own answers."""
+def fit(replayed):
+    """raw(kind, by, building, share): how often such a guess was right, drawn to the building's own record the more there is of it."""
     n = collections.defaultdict(lambda: [0, 0])
-    for k in trust(near) & far.keys():
-        n[k[0]][0] += far[k][0]
-        n[k[0]][1] += far[k][1]
-    return {kind: n[kind] for kind in trust(n)}
+    step = lambda share: min(int(share * 5), 4)
+    for _, kind, by, b, share, right in replayed:
+        for key in ((kind, by, step(share)), (kind, by, step(share), b)):
+            n[key][0] += right
+            n[key][1] += 1
+
+    def raw(kind, by, b, share):
+        (right, of), (here, times) = (n.get(k, (0, 0)) for k in ((kind, by, step(share)), (kind, by, step(share), b)))
+        return (here + CAUTION * (right + 1) / (of + 10)) / (times + CAUTION)
+    return raw
+
+
+def bands(scored):
+    """[(lowest raw odds, how often right)]: guesses in order of raw odds, pooled until each band is BAND or more and beats the one below."""
+    out = []
+    for raw, right in sorted(scored):
+        if out and out[-1][0] == raw:
+            out[-1][1] += right
+            out[-1][2] += 1
+        else:
+            out.append([raw, int(right), 1])
+        # a band is judged once the next one starts, so equal raw odds stay together
+        while len(out) > 2 and (out[-3][2] < BAND or out[-3][1] * out[-2][2] >= out[-2][1] * out[-3][2]):
+            _, r, of = out.pop(-2)
+            out[-2][1] += r
+            out[-2][2] += of
+    while len(out) > 1 and (out[-1][2] < BAND or out[-2][2] < BAND or out[-2][1] * out[-1][2] >= out[-1][1] * out[-2][2]):
+        _, r, of = out.pop()
+        out[-1][1] += r
+        out[-1][2] += of
+    return [(raw, right / of) for raw, right, of in out]
+
+
+def odds(table, raw):
+    return next((rate for low, rate in reversed(table) if raw >= low), table[0][1])
+
+
+def tens(rate):
+    """Shown in tens, as the test is no finer, and never as certain."""
+    return min(90, round(rate * 10) * 10)
+
+
+def hold(scored):
+    """{kind: {odds given: [right, guesses]}} from [(term, kind, raw odds, right)]: each term's odds set by the other terms alone."""
+    n = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
+    for out, k in sorted({x[:2] for x in scored}):
+        others = bands([(raw, right) for term, kind, raw, right in scored if kind == k and term != out])
+        for term, kind, raw, right in scored:
+            if others and (term, kind) == (out, k):
+                n[k][tens(odds(others, raw))][0] += right
+                n[k][tens(odds(others, raw))][1] += 1
+    return {k: dict(sorted(v.items())) for k, v in sorted(n.items())}
 
 
 def main():
@@ -113,9 +163,14 @@ def main():
     for f in sorted(PAGES.glob("*.html")):
         for *section, places in parse(f.read_text(errors="replace")):
             rows[(f.stem.split("_")[1], *section)] = places
-    near, far = replay(rows, NEAR), replay(rows, FAR)
-    tested = score(near, far)
-    trusted = {k for k in trust(near) & trust(far) if k[0] in tested}
+    raw = fit(replay(rows, NEAR))
+    far = [(term, kind, raw(kind, by, b, share), right) for term, kind, by, b, share, right in replay(rows, FAR)]
+    kinds = sorted({k for _, k, _, _ in far})
+    table = {k: bands([(r, right) for _, kind, r, right in far if kind == k]) for k in kinds}
+
+    tested = hold(far)
+    school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23")
+              for ps in [[p for (term, subject, _, kind, _), p in rows.items() if term == t and subject in BUSINESS and kind == "LEC"]]}
 
     past = history(rows)
     courses, count = {}, collections.Counter()
@@ -124,37 +179,38 @@ def main():
             if s["location"] != MAIN:
                 continue
             subject, number, kind = s["subject"], s["number"], s["component"]
-            terms = past.get((subject, number, kind), {})
+            by, terms = past_of(past, subject, number, kind)
             if subject in BUSINESS and kind == "LEC":
-                places = BUSINESS_LECTURES
+                by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["f23"][0] / school["f23"][1])}]
             else:
-                b = guess(terms)
-                places = [b] if b and (group(kind), b) in trusted and (DATA / f"{b}.json").exists() else None
-            count[f.stem, kind, bool(places)] += 1
-            if places:
-                # a business course with no past term of its own goes by the rest of the school
-                row = {"in": places, "terms": len(terms)} | ({"last": name(max(terms, key=order))} if terms else {})
+                rate = {b: odds(table[group(kind)], raw(group(kind), by, b, x)) for b, x in shares(terms).items()} if group(kind) in table else {}
+                best = sorted(rate, key=lambda b: (-rate[b], -shares(terms)[b], b))[:3]
+                at = [{"in": [b], "pct": tens(rate[b])} for i, b in enumerate(best) if i == 0 or tens(rate[b])]
+            count[f.stem, kind, at[0]["pct"] if at else None] += 1
+            if at:
+                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {})
                 courses.setdefault(f"{subject} {number}", {})[kind] = row
     captured = sorted(p.read_text(errors="replace")[5:13] for p in PAGES.glob("*.html"))
     iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
     OUT.write_text(json.dumps({
-        "formatVersion": 1,
+        "formatVersion": 2,
         "fetched": datetime.date.fromtimestamp(max(p.stat().st_mtime for p in PAGES.glob("*.html"))).isoformat(),
         "credits": [{
             "what": "Where classes met from winter 2015 to fall 2023, behind the guesses of a class's building",
             "source": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
             "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23"}],
-        "note": "Guesses, not facts: the university does not publish where a class meets.",
+        "note": "Guesses, not facts: the university does not publish where a class meets. pct is how often guesses like it were right on past terms.",
         "captured": [iso(captured[0]), iso(captured[-1])],
-        "tested": {k: {"right": right, "of": n} for k, (right, n) in sorted(tested.items())},
+        "tested": tested,
         "courses": dict(sorted(courses.items())),
     }, separators=(",", ":")) + "\n")
-    print("right 4 years on, for buildings picked 2 years on:",{k: f"{r}/{n} = {100 * r / n:.0f}%" for k, (r, n) in tested.items()})
-    of = lambda t, k: "{}/{}".format(*t.get(k, (0, 0)))
-    print("trusted (2 years on, 4 years on):", *(f"  {' '.join(k)}: {of(near, k)}, {of(far, k)}" for k in sorted(trusted)), sep="\n")
+    print("odds given -> how often right, 4 years ahead, each term by the others:")
+    for k, by_odds in tested.items():
+        print(" ", k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for p, (r, n) in by_odds.items()))
+    print("business lectures in either building:", school)
     for t, k in sorted({c[:2] for c in count}):
         if k in ("LEC", "LAB", "TUT", "SEM"):
-            print(t, k, f"{count[t, k, True]} of {count[t, k, True] + count[t, k, False]} sections guessed")
+            print(t, k, "  ".join(f"{p}%: {n}" for p, n in sorted(((p, n) for (a, b, p), n in count.items() if (a, b) == (t, k)), key=lambda x: x[0] if x[0] is not None else -1)))
 
 
 if __name__ == "__main__":

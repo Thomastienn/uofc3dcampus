@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, lineWidth, marks, mergeTrees, park, project, props, ribbon, scatter } from "./osmGround.ts";
+import { bakeOsmGround, kerb, lineWidth, marks, park, project, props, ribbon } from "./osmGround.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -12,25 +12,6 @@ test("ribbon covers a segment with one quad and rounds both ends", () => {
   const r = ribbon([[0, 0], [10, 0]], 4);
   assert.equal(r.length, 3);
   assert.deepEqual(r[0].map(([x, z]) => [x, Math.abs(z)]), [[0, 2], [10, 2], [10, 2], [0, 2]]);
-});
-
-test("scatter keeps trees out of holes", () => {
-  const sq = (o: number, s: number): [number, number][] => [[o, o], [o + s, o], [o + s, o + s], [o, o + s]];
-  const pts = scatter([sq(0, 100), sq(30, 40)], 10);
-  assert.ok(pts.length > 40);
-  assert.ok(pts.every(([x, z]) => x >= 0 && x <= 100 && z >= 0 && z <= 100));
-  assert.ok(pts.every(([x, z]) => !(x > 30 && x < 70 && z > 30 && z < 70)));
-});
-
-test("mergeTrees keeps LiDAR tops, OSM trees off them, and wood scatter only outside the LiDAR's reach", () => {
-  const top = (x: number, z: number, h: number, kind: string): [number, number, number, string] => {
-    const lat = 51.078 - z / (6371008.8 * Math.PI / 180), lon = -114.13 + x / (6371008.8 * Math.PI / 180 * Math.cos(51.078 * Math.PI / 180));
-    return [lat, lon, h, kind];
-  };
-  const { trees, kinds } = mergeTrees([[1, 1], [50, 50]], [[20, 20], [500, 500]], [top(0, 0, 12, "c"), top(100, 100, 8, "b")]);
-  const rows = Array.from({ length: trees.length / 4 }, (_, i) => trees.slice(4 * i, 4 * i + 4));
-  assert.deepEqual(kinds, ["", "c", "b"]);
-  assert.deepEqual(rows.map(([x, z, h, k]) => [Math.round(x) + 0, Math.round(z) + 0, h, k]), [[0, 0, 12, 1], [100, 100, 8, 2], [50, 50, 0, 0], [500, 500, 0, 0]]);
 });
 
 test("a canopy above a path does not plant a trunk in it, while a nearby tree remains", () => {
@@ -45,15 +26,15 @@ test("a canopy above a path does not plant a trunk in it, while a nearby tree re
 
 test("bakeOsmGround splits far features into separate tiles", () => {
   const sq = (lat: number, lon: number) => [[lat, lon], [lat, lon + 1e-4], [lat + 1e-4, lon + 1e-4], [lat, lon]];
-  const { tiles, trees } = bakeOsmGround({
+  const { tiles, upright, trees } = bakeOsmGround({
     areas: [{ kind: "grass", rings: [sq(51.078, -114.13)] }, { kind: "water", rings: [sq(51.2, -114.13)] }],
     lines: [{ kind: "road", highway: "service", line: [[51.078, -114.13], [51.078, -114.129]] }],
-    trees: [[51.078, -114.13]],
+    trees: [{ at: [51.078, -114.13], tags: {} }],
     stops: [], stations: [], trainStops: [], lots: [],
   });
-  // two map tiles and the fences' own batch
-  assert.equal(tiles.length, 3);
-  assert.ok(tiles.every((b) => b.fillPos.length > 0));
+  // the fences stand in a batch of their own
+  assert.equal(tiles.length, 2);
+  assert.ok([...tiles, upright].every((b) => b.fillPos.length > 0));
   assert.deepEqual(trees.map((v) => v + 0), [0, 0, 0, 0]);
 });
 
@@ -159,4 +140,14 @@ test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways n
   assert.equal(lineWidth(road("tertiary", { lanes: 2 })), 9); // the lanes tag leaves out parking lanes
   assert.equal(lineWidth({ kind: "path", highway: "footway", lanes: 4 }), 2.5); // paths keep theirs
   assert.equal(lineWidth({ kind: "path", highway: "steps" }), 2);
+});
+
+test("surface and width tags show: a dirt path in its own colour, as wide as tagged", () => {
+  const bare = { areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [] };
+  const draw = (tags: Record<string, string>, width?: number) =>
+    bakeOsmGround({ ...bare, lines: [{ kind: "path", highway: "path", line: [[51.078, -114.131], [51.078, -114.129]], tags, width }] }).tiles[0];
+  assert.notDeepEqual(draw({ surface: "dirt" }).fillCol.slice(0, 3), draw({}).fillCol.slice(0, 3));
+  assert.deepEqual(draw({ surface: "never seen" }).fillCol, draw({}).fillCol);
+  const deep = (b: { fillPos: number[] }) => { const z = b.fillPos.filter((_, i) => i % 3 === 2); return Math.max(...z) - Math.min(...z); };
+  assert.ok(Math.abs(deep(draw({}, 1)) - 1) < 0.01 && deep(draw({})) > 2.4);
 });
