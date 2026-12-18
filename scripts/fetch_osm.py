@@ -249,7 +249,7 @@ def ground():
          f"way[landuse]{a};way[leisure]{a};way[natural]{a};way[amenity~\"parking\"]{a};way[highway]{a};way[railway]{a};"
          f"way[place=square]{a};way[waterway=riverbank]{a};"
          f"way[barrier]{a};way[\"area:highway\"=traffic_island]{a};node[barrier]{a};node[traffic_calming]{a};"
-         f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place)$\"~\".\"]{a};"
+         f"relation[type=multipolygon][~\"^(landuse|leisure|natural|amenity|highway|place|area:highway)$\"~\".\"]{a};"
          f"node[natural=tree]{a};node[highway=bus_stop]{a};node[railway~\"^(station|stop)$\"]{a};node[amenity=parking][name]{a};"
          f"node[highway~\"^(crossing|traffic_signals|stop|give_way|{'|'.join(ROAD_NODES)})$\"]{a};);out geom;")
     areas, lines, trees, barriers, rows, stands, points = [], [], [], [], [], [], []
