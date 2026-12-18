@@ -1073,6 +1073,16 @@
    "name": "OpenStreetMap contributors",
    "url": "https://www.openstreetmap.org/copyright",
    "gives": [
+    "Everything mapped on and around campus, every tag"
+   ],
+   "script": "scripts/osm_all.py",
+   "licence": "ODbL 1.0",
+   "fetched": "2026-12-17"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "gives": [
     "Outlines of the buildings around campus"
    ],
    "script": "scripts/fetch_surroundings.py",
