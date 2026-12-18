@@ -113,7 +113,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
       return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
-    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)));
+    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)), ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
     // several stops: each one's number in the visiting order
     const stops = ui.get().route?.stops ?? [];
     if (stops.length > 1) marks.tags.push(...stops.map((_, k) => tag("route-stop", `${k + 1}`, w.path[reached[k]])));
@@ -262,13 +262,13 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     ways.forEach((x, k) => ((x.line.material = k === i ? routeMat : otherMat), (x.line.renderOrder = k === i ? 10 : 9), x.chip?.element.classList.toggle("picked", k === i)));
     hooks.endWalk();
     hooks.startWalk(w.path, w.o.meters);
-    const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, locked = w.o.locked.length;
+    const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, locked = w.o.locked.length, emergency = w.o.emergency.length;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
-    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length,
+    const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
-    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, alts,
+    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);

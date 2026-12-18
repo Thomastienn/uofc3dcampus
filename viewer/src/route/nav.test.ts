@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
-import { CLOSED, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, stillThrough, type Place, type Prefs } from "./nav.ts";
+import { CLOSED, EMERGENCY, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, stillThrough, type Place, type Prefs } from "./nav.ts";
 
 const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
 
-const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" | "elevator" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
+const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" | "elevator" | "door" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
 const edge = (from: string, to: string, meters: number, more: Partial<NavEdge> = {}): NavEdge => ({ from, to, kind: "walk", meters, accessible: true, ...more });
 
 const at = (id: string, floorId = "F1", x = 0) => ({ id, floorId, x, z: 0 });
@@ -268,6 +268,32 @@ test("a card door at an exit or into a sealed building is one way: going in need
   // the link into sealed AD needs the card one way only
   assert.ok(go(at("SS/F1/a", "SS/F1"), at("AD/F1/r", "AD/F1"), best)!.cost >= LOCKED);
   assert.deepEqual(go(at("AD/F1/r", "AD/F1"), at("SS/F1/a", "SS/F1"), best)!.nodes.map((n) => n.id), ["AD/F1/r", "AD/F1/c", "SS/F1/a"]);
+});
+
+test("an exit that only lets people out is left by, never gone in by; an emergency exit only when it saves more than EMERGENCY", () => {
+  const nav = building(false), e1 = nav.nodes.find((n) => n.id === "AD/F1/e1")!;
+  const r = at("AD/F1/r", "AD/F1"), osm1 = at("osm/1", "outdoor"); // by e1: 5 m; by e2 and round outside: 205 m
+  e1.out = "exit";
+  assert.equal(navigator(nav)(r, osm1, best)!.meters, 5);
+  assert.deepEqual(navigator(nav)(osm1, r, best)!.nodes.map((n) => n.id), ["osm/1", "osm/2", "AD/F1/e2", "AD/F1/c", "AD/F1/r"]);
+  e1.out = "emergency";
+  const cut = navigator(nav)(r, osm1, best)!;
+  assert.deepEqual([cut.meters, cut.emergency.map((n) => n.id), cut.locked], [5, ["AD/F1/e1"], []]);
+  nav.edges.find((e) => e.from === "osm/1" && e.to === "osm/2")!.meters = EMERGENCY - 10; // saves less: the plain door
+  const plain = navigator(nav)(r, osm1, best)!;
+  assert.deepEqual([plain.nodes.at(-2)!.id, plain.emergency], ["osm/2", []]);
+  nav.edges = nav.edges.filter((e) => e.from !== "AD/F1/e2" && e.kind !== "building_link"); // nothing but the way out left
+  assert.equal(navigator(nav)(osm1, r, best), null);
+});
+
+test("a staff room's door needs the card going in, not coming out", () => {
+  const nav: NavGraph = { nodes: [node("c", "F1", 0, "corridor"), node("d", "F1", 1, "door"), { ...node("V", "F1", 2), spaceId: "V" }],
+    edges: [edge("c", "d", 1), edge("d", "V", 1, { locked: true }), edge("V", "e", 1, { locked: true }), edge("e", "c2", 1)] };
+  nav.nodes.push(node("e", "F1", 3, "door"), node("c2", "F1", 4, "corridor"));
+  const go = navigator(nav);
+  assert.equal(go(at("c"), at("V"), best)!.locked.length, 1);
+  assert.deepEqual([go(at("V"), at("c"), best)!.locked, go(at("V"), at("c"), best)!.cost], [[], 2]);
+  assert.ok(go(at("c"), at("c2"), best)!.cost >= 2 * LOCKED); // cutting through it is no bargain: both its doors count
 });
 
 test("a closed building is walked round, left for free, and still gone into when the destination is inside", () => {

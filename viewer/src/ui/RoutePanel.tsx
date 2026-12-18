@@ -20,7 +20,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
+import { ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, Trees, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "../route/nav";
 import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
@@ -49,8 +49,8 @@ const PRESET_HINT: Record<string, string> = {
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
-const facts = (outside: number, stairs: number, locked = 0) =>
-  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed"].filter(Boolean).join(" · ");
+const facts = (outside: number, stairs: number, locked = 0, emergency = 0) =>
+  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed", emergency > 0 && "emergency exit"].filter(Boolean).join(" · ");
 
 export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boolean; onAddStop: () => void }) {
   const r = s.route!;
@@ -101,6 +101,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
           )}
           {r.via && <Note icon={Building2} text={r.via} quiet />}
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
+          {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
           {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
         </>}
       </VStack>
@@ -169,7 +170,7 @@ function Alternatives({ s }: { s: UIState }) {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
-          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length)].filter(Boolean).join(" · ")}
+          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length, a.emergency)].filter(Boolean).join(" · ")}
             startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>

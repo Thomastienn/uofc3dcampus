@@ -18,7 +18,8 @@ import re
 import shapely
 from shapely.geometry import LineString
 
-NO_WAY_IN = ("emergency", "exit", "service")  # entrance=* that is no way in for visitors: not an exit of the graph
+NO_WAY_IN = ("emergency", "exit", "service")  # entrance=* that is no way in for visitors
+OUT = ("emergency", "exit")  # of those, the ones people walk out by: exits of the graph with NavNode.out
 STAFF = re.compile(r"\d[UV]$")
 NEAR = 3.0  # m, a corridor edge with both ends this close to an OSM indoor way runs along it (the ways are drawn by eye)
 MAPPED = 20  # m of corridor along the ways for a floor to count as mapped: less is a stair landing or a way of the floor above

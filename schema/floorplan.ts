@@ -240,6 +240,8 @@ export interface NavNode {
   rot?: number;
   /** Doors with rot: width of the opening, m. */
   w?: number;
+  /** Exits that only let people out, from OSM entrance=exit or emergency (scripts/build_graph.py): no way in. */
+  out?: "exit" | "emergency";
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
   y?: number;
 }
