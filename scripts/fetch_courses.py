@@ -53,7 +53,7 @@ def fetch():
 
 
 def slim(c):
-    """The fields a student sees on the calendar page. No editor names or emails (createdBy etc.): places, not people."""
+    """The fields a student sees on the calendar page. No editor names or emails (createdBy etc.): the page does not show them."""
     return {
         "code": c["code"], "subject": c["subjectCode"], "number": c["courseNumber"],
         "title": c["longName"], "shortTitle": c["name"],

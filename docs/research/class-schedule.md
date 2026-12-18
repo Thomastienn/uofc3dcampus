@@ -5,8 +5,9 @@ Question: which UCalgary sources say what class is in a room and when, can a scr
 without a login, and can a script re-read them every term?
 
 Sources checked 2026-12-10, again 2026-12-17. Rule applied: read only what is public without a login; never use
-anyone's university login (roadmap decision 8). Places, not people (decision 4),
-with one exception since 2026-12-11: course cards name each section's instructors.
+anyone's university login (roadmap decision 8). Places, not people (decision 4,
+replaced on 2026-12-17 by the sourcing rules in `PRODUCT.md`), with one exception since 2026-12-11: course cards name
+each section's instructors.
 
 ## TL;DR
 
