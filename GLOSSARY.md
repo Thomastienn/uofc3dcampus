@@ -63,6 +63,10 @@ _Avoid_: Class (for the catalog entry)
 **Section**:
 One offering of a course in a term (e.g. `LEC 01`), with the days and times it meets.
 
+**Named in**:
+How a course relates to those whose prerequisites or corequisites mention it. It may be one of several options there.
+_Avoid_: Required for, unlocks
+
 **Event**:
 Something a club, faculty or the Students' Union has put in a public calendar, on campus, off campus or online. Found in search by its name, club or place, and read on a card; a repeating one is listed once, with its other dates on the card.
 _Avoid_: Booking (for the public thing)
