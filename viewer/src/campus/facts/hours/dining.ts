@@ -2,7 +2,7 @@
 // dated special periods (Block Week, holidays), each with OSM opening_hours per meal period. Which map places an outlet is,
 // and the label the operator shows ("Closed during Block Week"). Pure (no DOM, no store).
 import type { Changed } from "./changed.ts";
-import { campusClock } from "./hours.ts";
+import { CAMPUS_TZ, campusClock } from "./hours.ts";
 import type { OpenState } from "./closed.ts";
 
 /** One schedule of an outlet as given: `standard`, or `special` from start_date to end_date (YYYY-MM-DD, campus days). */
@@ -61,7 +61,7 @@ function spansOn(x: Schedule, wd: number): Span[] | null {
 }
 
 /** A moment's campus day, YYYY-MM-DD. */
-export const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(d);
+export const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ }).format(d);
 
 /** An outlet at `at`: open (until it closes) or closed (until it opens, within a week), and `label`, the special period that
  *  closes it all that day ("Block Week"), as the operator names it. Unknown when that day's hours are not understood. */
@@ -69,7 +69,6 @@ export function outletAt(ss: Schedule[], at: Date): OpenState & { label: string 
   const { day: wd, min: now } = campusClock(at), x = scheduleOn(ss, ymd(at)), today = x && spansOn(x, wd);
   const label = x?.type === "special" && today?.length === 0 ? x.name : null;
   if (!today) return { state: "unknown", until: null, label };
-  // shortcut: minutes are added to `at` as they are, so a change across a daylight saving switch is an hour off (as closed.ts)
   const later = (m: number) => new Date(at.getTime() + (m - now) * 60_000);
   const open = today.filter(([a, b]) => now >= a && now < b);
   if (open.length) {
@@ -88,8 +87,8 @@ export function outletAt(ss: Schedule[], at: Date): OpenState & { label: string 
   return { state: "closed", until: null, label };
 }
 
-const hhmm = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
-const weekday = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", weekday: "short" }).format(d);
+const hhmm = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+const weekday = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, weekday: "short" }).format(d);
 /** A state at `at` in two parts, what it is and until when: "Open" + "until 19:00", "Closed" + "opens Mon 07:00" (`when` "" when not known);
  *  `building`: the hours are the building's, not the place's own ("Building open"); `say`: the library's words for a closed day ("Closed for exams"); null when unknown (nothing is said). */
 export function openParts(s: OpenState & { label?: string | null; building?: boolean; say?: string }, at: Date): { open: boolean; state: string; when: string } | null {

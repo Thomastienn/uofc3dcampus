@@ -5,10 +5,10 @@ import { addDays, calgaryNow, dayLabel, freeDays, freeLabel, lengthLabel, nextFr
 const slot = (eid: number, h: number, free = true, d = "2026-12-14"): Slot =>
   ({ eid, start: `${d} ${String(h).padStart(2, "0")}:00:00`, end: `${d} ${String(h + 1).padStart(2, "0")}:00:00`, free });
 
-test("calgaryNow is Calgary wall-clock time in winter (MST) and summer (MDT), whatever the device's zone", () => {
-  assert.equal(calgaryNow(new Date("2026-12-11T05:30:00Z")), "2026-12-10 22:30:00");
+test("calgaryNow is Calgary wall-clock time (UTC-6 in winter and summer), whatever the device's zone", () => {
+  assert.equal(calgaryNow(new Date("2026-12-11T05:30:00Z")), "2026-12-10 23:30:00");
   assert.equal(calgaryNow(new Date("2026-07-01T05:30:09Z")), "2026-06-30 23:30:09");
-  assert.equal(calgaryNow(new Date("2026-12-11T07:00:00Z")), "2026-12-11 00:00:00"); // midnight is 00, not 24
+  assert.equal(calgaryNow(new Date("2026-12-11T06:00:00Z")), "2026-12-11 00:00:00"); // midnight is 00, not 24
 });
 
 test("week is today and the next 6 days, across a month end and a DST change", () => {
