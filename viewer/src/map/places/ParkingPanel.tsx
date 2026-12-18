@@ -18,7 +18,7 @@ import { heightLimit } from "../../campus/facts/osmFacts";
 import { Sources } from "../../campus/facts/Sources";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
-import { actions, spotName, ui,type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
+import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
 import { LotSeen, Years } from "./LotSeen";
 import { hourSay, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
