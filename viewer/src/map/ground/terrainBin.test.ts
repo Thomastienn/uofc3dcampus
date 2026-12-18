@@ -8,10 +8,9 @@ import { decodeTerrain, type TerrainBin, type TerrainFile } from "./terrain.ts";
 
 const FILE = new URL("../../../../data/terrain.json", import.meta.url).pathname;
 
-test("terrain.bin decodes to the same mesh, and gzips under 150 KB", { skip: !existsSync(FILE) && "no data/terrain.json" }, () => {
-  const src: TerrainFile = JSON.parse(readFileSync(FILE, "utf8")), raw = encodeTerrain(src), gz = gzipSync(raw, { level: 9 });
-  console.log("terrain.bin", raw.length, "bytes,", gz.length, "gzipped");
-  assert.ok(gz.length < 150 * 1024);
+/** Encode, gzip, decode: the same points, triangles and fields come back. Returns the gzipped size. */
+function roundTrip(src: TerrainFile) {
+  const raw = encodeTerrain(src), gz = gzipSync(raw, { level: 9 });
   const bytes = gunzipSync(gz), buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer;
   const out = decodeTerrain({ buf, ...parseBin<TerrainBin["head"]>(buf) }), N = src.tin.n + 1;
   const hgt = (m: TerrainFile["tin"]) => new Map(Array.from({ length: m.v.length / 3 }, (_, k) => [m.v[3 * k + 1] * N + m.v[3 * k], m.v[3 * k + 2]]));
@@ -31,4 +30,18 @@ test("terrain.bin decodes to the same mesh, and gzips under 150 KB", { skip: !ex
   assert.deepEqual(rest, srcRest);
   const { v: _v, t: _t, ...ta } = a, { v: _w, t: _u, ...tb } = b;
   assert.deepEqual(ta, tb);
+  console.log("terrain.bin", raw.length, "bytes,", gz.length, "gzipped");
+  return gz.length;
+}
+
+test("terrain.bin decodes to the same mesh, and gzips under 150 KB", { skip: !existsSync(FILE) && "no data/terrain.json" }, () => {
+  assert.ok(roundTrip(JSON.parse(readFileSync(FILE, "utf8"))) < 150 * 1024);
+});
+
+test("terrain.bin keeps a cut-away half, a split half, a negative height and an empty mesh", () => {
+  const file = (v: number[], t: number[]): TerrainFile => ({ datumM: 1100, x0: -4, z0: -4, step: 4, nx: 2, nz: 2, buildings: { MS: 3.5 }, tin: { x0: -4, z0: -4, step: 4, n: 2, w: 2, h: 2, v, t } });
+  // the half over the diagonal is split in two at the middle (1, 1); the half under it is not there
+  roundTrip(file([2, 2, 30, 0, 0, -12, 0, 2, 7, 1, 1, 0], [2, 0, 3, 1, 2, 3]));
+  roundTrip(file([], []));
+  assert.throws(() => encodeTerrain(file([0, 0, 40000, 2, 2, 0, 2, 0, 0], [0, 1, 2])), /small integer/);
 });

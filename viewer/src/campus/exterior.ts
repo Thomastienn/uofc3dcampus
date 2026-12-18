@@ -370,7 +370,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
-      const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; the loading screen covers the map meanwhile
+      const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
         .then(() => { pack(); shown(); })
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);

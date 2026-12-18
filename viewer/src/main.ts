@@ -135,8 +135,9 @@ const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 ui.set({ dev });
 const layer = (l: Layer) => ui.get().layers[l];
-/** Progress text while a floor plan renders; "" hides it. */
-const status = (loading: string) => ui.set({ loading });
+/** Progress text while a floor plan renders; "" hides it, back to `idle`: what still loads behind the lifted loading screen. */
+let idle = "";
+const status = (loading: string) => ui.set({ loading: loading || idle });
 
 function setVisible(name: string, on: boolean) {
   for (const b of campus.buildings()) b.group.traverse((o) => o.name === name && (o.visible = on));
@@ -222,8 +223,6 @@ function fillFloors(b: Built) {
     .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
 }
 const OPENING = "Loading building…";
-/** Shown from the loading screen's lift until the exterior models are in. */
-const MODELS = "Loading 3D buildings…";
 
 /** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show.
  *  renew: the shadow map even when no exterior changed (new floors in, other models toggled). */
@@ -414,7 +413,7 @@ async function main() {
   // search, tags and floors work from here: lift the loading screen once the overlay is up, and bring the map and the 3D
   // buildings in behind it. A link's view needs them all, so its screen waits, but never blocks a slow network forever
   if (link.linked) setTimeout(boot.done, 20_000);
-  else void Promise.all([overlay, st.rendered()]).then(() => (boot.done(), modelsIn || status(MODELS)));
+  else link.building(), void Promise.all([overlay.catch(console.error), st.rendered()]).then(() => (boot.done(), modelsIn || status((idle = "Loading 3D buildings…"))));
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
@@ -423,7 +422,8 @@ async function main() {
   // after the floors (room search needs them); interior props load lazily when an interior opens
   await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
   modelsIn = true;
-  if (ui.get().loading === MODELS) status("");
+  if (ui.get().loading === idle) ui.set({ loading: "" });
+  idle = "";
   closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
