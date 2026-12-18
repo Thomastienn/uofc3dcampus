@@ -82,9 +82,9 @@ function signals(t: OsmTags): boolean | undefined {
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-/** One set of outdoor steps: "15 steps, handrail". */
-export const stepsSay = (s: Ground & { kind: "steps" }) =>
-  [s.count ? plural(s.count, "step") : "Steps", s.rail === true && "handrail", s.rail === false && "no handrail", s.ramp && "wheelchair ramp"].filter(Boolean).join(", ");
+/** One set of outdoor steps: "15 steps, handrail"; `where` goes after the count. */
+export const stepsSay = (s: Ground & { kind: "steps" }, where = "") =>
+  [(s.count ? plural(s.count, "step") : "Steps") + where, s.rail === true && "handrail", s.rail === false && "no handrail", s.ramp && "wheelchair ramp"].filter(Boolean).join(", ");
 
 export interface GroundLine { kind: Ground["kind"]; text: string }
 /** A route's Ground in lines for the panel. `stepFree`: the route avoids stairs, so what hinders a wheelchair is said too. */
@@ -99,7 +99,7 @@ export function groundSay(all: Ground[], stepFree: boolean): GroundLine[] {
     }
     say("rough", sum("rough") >= 5 && `${Math.round(sum("rough"))} m on rough ground`);
   }
-  if (steps.length === 1) say("steps", `Outside: ${stepsSay(steps[0]).toLowerCase()}`);
+  if (steps.length === 1) say("steps", stepsSay(steps[0], " outside"));
   else if (steps.length) {
     const n = steps.reduce((m, s) => m + (s.count ?? 0), 0), all = steps.every((s) => s.count), rails = steps.filter((s) => s.rail).length, bare = steps.filter((s) => s.rail === false).length;
     say("steps", [`${steps.length} sets of steps outside`, n > 0 && `${all ? "" : "at least "}${plural(n, "step")}`,

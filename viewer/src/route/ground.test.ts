@@ -90,5 +90,5 @@ test("steps and crossings are said as far as the tags go", () => {
   const said = (n: NavGraph) => groundSay(path(n, BEST).ground, false).map((l) => l.text);
   assert.deepEqual(said(nav), ["2 sets of steps outside, at least 15 steps, handrail on 1", "2 road crossings: 1 with signals, 1 not known"]);
   nav.ways![3] = foot;
-  assert.equal(said(nav)[0], "Outside: 15 steps, handrail");
+  assert.equal(said(nav)[0], "15 steps outside, handrail");
 });
