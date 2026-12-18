@@ -17,6 +17,7 @@ import { routeWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, minutes, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { smooth } from "./smooth";
+import { groundSay, stepsSay } from "./ground";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walk";
@@ -68,10 +69,11 @@ interface RouteHooks {
 export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
   const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
+  let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
   const campusFinder = () =>
     (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather())))));
+      .then((gs) => ((osmDay = gs.at(-1)!.osmDay ?? ""), navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather()))))));
   // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
@@ -114,6 +116,11 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
     marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)), ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
+    const stepFree = ui.get().prefs.stairs === Infinity;
+    for (const g of w.o.ground) {
+      if (g.kind === "steps") marks.tags.push(tag("route-climb", stepsSay(g), g.at));
+      if (g.kind === "barrier" && stepFree) marks.tags.push(tag("route-locked", g.why[0].toUpperCase() + g.why.slice(1), g.at));
+    }
     // several stops: each one's number in the visiting order
     const stops = ui.get().route?.stops ?? [];
     if (stops.length > 1) marks.tags.push(...stops.map((_, k) => tag("route-stop", `${k + 1}`, w.path[reached[k]])));
@@ -268,7 +275,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
-    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, alts,
+    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
