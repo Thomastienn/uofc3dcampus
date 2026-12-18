@@ -8,7 +8,7 @@
 // Taylor Family Digital Library, saying why in its sub.
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
-import { factOf, searchWords, type OsmFacts } from "./campus/facts/osmFacts.ts";
+import { factOf, osmNames, searchWords, type OsmFacts } from "./campus/facts/osmFacts.ts";
 import { siteOf } from "./campus/sites.ts";
 import { ALL_GENDER, away, microwaveRef, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
@@ -111,7 +111,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     for (const b of bs) {
       const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = [words(b.id), words(b.name)];
       // its campus too: "foothills" lists the Foothills buildings
-      add(site ? [b.id, b.name, site] : [b.id, b.name], [...(mw ? TAGS.microwave : []), ...said(osm?.buildings[b.id]?.tags)], [], x, z,
+      add([b.id, b.name, ...(site ? [site] : []), ...osmNames(osm?.buildings[b.id]?.tags)], [...(mw ? TAGS.microwave : []), ...said(osm?.buildings[b.id]?.tags)], [], x, z,
         (m) => ({ id: b.id, name: b.name, sub: [b.id, siteOf(b.id), mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }), true);
       entries[entries.length - 1].id = b.id;
       for (const u of inside[b.id] ?? []) if (!placed.has(words(u).join(" "))) {
@@ -119,7 +119,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
         Object.assign(entries[entries.length - 1], { id: b.id, unit: true });
       }
       // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
-      for (const f of b.floors) for (const r of f.rooms) add([r[0]], r[4] ? [...TAGS.washroom, ...said(osm?.washrooms[`${b.id} ${r[0]}`]?.tags)] : [], inB, r[1], r[2], (m) => {
+      for (const f of b.floors) for (const r of f.rooms) add([r[0], ...(r[4] ? osmNames(osm?.washrooms[`${b.id} ${r[0]}`]?.tags) : [])], r[4] ? [...TAGS.washroom, ...said(osm?.washrooms[`${b.id} ${r[0]}`]?.tags)] : [], inB, r[1], r[2], (m) => {
         const s = ref(b, f, r);
         return s.note ? { ...s, note: s.note + away(m) } : s;
       });
@@ -127,7 +127,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
     const own = (p: PoiRef) => (PLACE_WORDS[p.placeId ?? ""] ?? []).map(words);
-    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0]], [...(TAGS[p.kind] ?? []), ...own(p), ...said(factOf(osm, p)?.tags)], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
+    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0], ...osmNames(factOf(osm, p)?.tags)], [...(TAGS[p.kind] ?? []), ...own(p), ...said(factOf(osm, p)?.tags)], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
     });

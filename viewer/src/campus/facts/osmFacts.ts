@@ -98,9 +98,11 @@ export function osmWeek(s: string): { week: string[]; holidays?: string } | null
 export const shownHours = (f: OsmFact | undefined, better: { own: boolean; building: boolean }) =>
   f && !better.own && !(f.tags.building && better.building) ? f.tags.opening_hours : undefined;
 
-/** What else search finds a feature by: its other names, what it serves, and access. */
+/** Every name a feature goes by. */
+export const osmNames = (t: Tags = {}) => [t.name, t.alt_name, t.old_name, t.official_name].filter((x): x is string => !!x);
+/** What else search finds a feature by: what it serves, and access. */
 export const searchWords = (t: Tags) => [
-  t.name, t.alt_name, t.old_name, t.official_name, ...plain(t.cuisine), ...under(t, "diet"), ...plain(t.sport),
+  ...plain(t.cuisine), ...under(t, "diet"), ...plain(t.sport),
   ...(WHEELCHAIR[t.wheelchair] === WHEELCHAIR.yes ? ["wheelchair", "accessible"] : []), t.changing_table === "yes" && "changing table",
   t.takeaway === "yes" && "takeout takeaway", t.outdoor_seating === "yes" && "patio", t.delivery === "yes" && "delivery",
 ].filter((x): x is string => !!x);

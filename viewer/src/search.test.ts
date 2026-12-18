@@ -90,6 +90,14 @@ test("a name spelled out whole comes first though one of its words is its kind's
   assert.deepEqual(w.search("gym").map(name), ["Red Gym", "Gold Fitness Alcove", "Gold Gym"], "the kind alone still lists nearest first");
 });
 
+test("the name OpenStreetMap gives is a name, not a category word", () => {
+  const w = campusSearch(campus, () => ({ x: 0, z: 0 })), mapped = (tags: Record<string, string>) => ({ osm: "n1", edited: "2026-01-01", tags });
+  w.add([place("gym", "Gold Fitness Alcove", "Gym", 10), { ...place("gym", "Gold Gym", "Gym", 20), placeId: "gold" }, { ...place("gym", "Racquet Centre", "Gym", 30), placeId: "racquet" }]);
+  w.setOsm({ formatVersion: 1, fetched: "2026-12-17", places: { gold: mapped({ name: "Gold Gym" }), racquet: mapped({ name: "Racquet Centre", old_name: "Squash Hall" }) }, washrooms: {}, buildings: {}, lots: {} });
+  assert.deepEqual(w.search("gold gym").map(name), ["Gold Gym", "Gold Fitness Alcove"]);
+  assert.deepEqual(w.search("squash hall").map(name), ["Racquet Centre"], "its other names find it too");
+});
+
 test("places, washrooms and buildings are found by what OpenStreetMap says of them", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   w.add([{ ...place("food", "Green Bowl", "Food", 40), placeId: "bowl" }, place("food", "Grill", "Food", 10)]);
