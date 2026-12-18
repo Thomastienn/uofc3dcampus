@@ -113,7 +113,7 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
-const live = liveTags(st, campus);
+const live = liveTags(st, campus, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -308,7 +308,7 @@ function goToPoi(p: PoiRef) {
   ui.set({ place: p });
   const y = f ? campus.y(f) : st.y(p.x, p.z);
   if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
-  else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // places with no tag (art, sport): high, clear of the models
+  else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
   look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
 }
 

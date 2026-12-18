@@ -1,0 +1,83 @@
+[
+ {
+  "construction_info": "3815 Spruce Drive SW",
+  "description": "WESTBOUND LANE CLOSED, MULTIPLE SETUPS, 13 BOREHOLES. FLAGGERS WILL CONTROL TWO-WAY TRAFFIC THROUGH EASTBOUND LANE",
+  "start_dt": "2026-11-16T15:00:00",
+  "end_dt": "2026-11-20T21:00:00",
+  "longitude": "-114.14191505653402",
+  "latitude": "51.05219396595014",
+  "point": "POINT (-114.14191505653402 51.05219396595014)"
+ },
+ {
+  "construction_info": "Parkdale Boulevard between 32 Street and Kensington Road NW",
+  "description": "Eastbound lane closure on Parkdale Boulevard between 32 Street and Kensington Road NW.",
+  "start_dt": "2026-11-02T06:00:00",
+  "end_dt": "2026-12-03T04:00:00",
+  "longitude": "-114.13422894931182",
+  "latitude": "51.056649002950444",
+  "point": "POINT (-114.13422894931182 51.056649002950444)"
+ },
+ {
+  "construction_info": "Briar Crescent and 21 Street NW",
+  "description": "Intersection closure in all three directions, sidewalk closed on the south side.",
+  "start_dt": "2026-11-20T23:00:00",
+  "end_dt": "2026-11-23T04:00:00",
+  "longitude": "-114.110793064023",
+  "latitude": "51.061518033152986",
+  "point": "POINT (-114.110793064023 51.061518033152986)"
+ },
+ {
+  "construction_info": "16 Avenue at 44 Street NW",
+  "description": "RIGHT LANE CLOSER EAST BOUND",
+  "start_dt": "2026-11-18T15:00:00",
+  "end_dt": "2026-11-18T19:00:00",
+  "longitude": "-114.15956401253607",
+  "latitude": "51.06908697489956",
+  "point": "POINT (-114.15956401253607 51.06908697489956)"
+ },
+ {
+  "construction_info": "Windsor Street at 12 Avenue NW",
+  "description": "INTERSECTION CLOSED",
+  "start_dt": "2026-11-13T22:00:00",
+  "end_dt": "2026-11-18T04:00:00",
+  "longitude": "-114.121898977391",
+  "latitude": "51.06178799779772",
+  "point": "POINT (-114.121898977391 51.06178799779772)"
+ },
+ {
+  "construction_info": "16 Avenue at Montgomery Avenue NW",
+  "description": "Right lane closed eastbound.",
+  "start_dt": "2026-09-28T12:00:00",
+  "end_dt": "2027-01-02T23:34:00",
+  "longitude": "-114.1589025597076",
+  "latitude": "51.06859200382443",
+  "point": "POINT (-114.1589025597076 51.06859200382443)"
+ },
+ {
+  "construction_info": "Parkdale Blvd between 32 Street and Kensington Rd NW",
+  "description": "EASTBOUND LANE CLOSURE ON PARKDALE BLVD NW BETWEEN 32 ST NW - KENSINGTON RD NW",
+  "start_dt": "2026-11-02T06:00:00",
+  "end_dt": "2026-12-03T04:00:00",
+  "longitude": "-114.13434015528121",
+  "latitude": "51.056777697887995",
+  "point": "POINT (-114.13434015528121 51.056777697887995)"
+ },
+ {
+  "construction_info": "Edmonton Trail at 1 Avenue NE",
+  "description": "Right lane closed north bound on 1 AV NE",
+  "start_dt": "2025-06-01T15:00:00",
+  "end_dt": "2026-12-31T21:00:00",
+  "longitude": "-114.05028321045208",
+  "latitude": "51.053268688758585",
+  "point": "POINT (-114.05028321045208 51.053268688758585)"
+ },
+ {
+  "construction_info": "9 Avenue between 4 Street and 6 Street SE",
+  "description": "9 AV SE reduced to single lanes in each direction from mid-block between 4 ¿ 5 ST to east of 6 ST SE. Plus intersection closure of 6 ST at 9 AV SE. Cycle track detours and north sidewalk closure on 9 AV SE between 5 ST ¿ Fort Calgary entrance east of 6 ST.",
+  "start_dt": "2026-02-09T16:00:00",
+  "end_dt": "2026-12-01T01:00:00",
+  "longitude": "-114.05322897940465",
+  "latitude": "51.0442920397976",
+  "point": "POINT (-114.05322897940465 51.0442920397976)"
+ }
+]

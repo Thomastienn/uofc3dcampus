@@ -66,7 +66,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
 
   const safe = nodes.filter(n => n.kind !== "door" && n.kind !== "exit" && clear(...n.point));
   function lobby(): Start {
-    const exits = nodes.filter(n => n.kind === "exit");
+    const exits = nodes.filter(n => n.kind === "exit" && !n.out);
     const x = nodes.reduce((s, n) => s + n.point[0], 0) / nodes.length;
     const z = nodes.reduce((s, n) => s + n.point[1], 0) / nodes.length;
     const candidates = safe.filter(n => n.kind === "corridor").map(n => {

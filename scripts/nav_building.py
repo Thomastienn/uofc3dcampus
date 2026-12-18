@@ -18,6 +18,9 @@ EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
 NO_EXIT = {"EDC"}  # doors are on 01, drawn as one room without corridors or stairs: entered from EDT and PF instead
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
+OUT_REACH = 5.0  # m, farthest room, stair or corridor a way out (OSM entrance=exit or emergency) may lead from
+OUT_SLACK = 1.0  # m, a corridor or stair this much farther than the nearest room is still what the way out leads from
+SAME_DOOR = 3.0  # m, a guessed exit this close to a way out is that door, so no way in
 
 
 class Graph:
@@ -57,9 +60,10 @@ def groups(g, on):
     return find
 
 
-def build_floor(g, floor, xf, ground=False, doors=()):
+def build_floor(g, floor, xf, ground=False, doors=(), outs=()):
     """Corridor centrelines, room nodes and doors of one floor; on the ground floor, exits (at `doors`,
-    world points of OSM entrances, if any). Returns {space id: (polygon, node id)}."""
+    world points of OSM entrances, if any); outs: its doors that only let people out, (x, z, "exit" | "emergency").
+    Returns {space id: (polygon, node id)}."""
     fid = floor["id"]
     spaces = [(s, polygon(xf, s["polygon"])) for s in floor["spaces"] if len(s["polygon"]) > 2]
     spaces = [(s, p) for s, p in spaces if not p.is_empty]
@@ -248,14 +252,29 @@ def build_floor(g, floor, xf, ground=False, doors=()):
             near = [(c, nid) for c, nid in dead if rim.distance(Point(c)) < EXIT_GAP]
             near = near or [min(cs, key=lambda t: rim.distance(Point(t[0])))]  # no corridor reaches an outer wall
             ends = [(nid, shapely.get_coordinates(shapely.shortest_line(rim, Point(c)))[0]) for c, nid in near]
+            ends = [(nid, q) for nid, q in ends if all(math.dist(q, o[:2]) > SAME_DOOR for o in outs)] or ends
         for nid, q in ends:
             g.edge(nid, g.node(fid, q, "exit"))
+    for x, z, kind in outs:  # from the space it stands on, not the nearest corridor: a gym's door is no way out of the hall behind it
+        q = Point(x, z)
+        near = [(q.distance(c[1]), 0, c) for c in corridor] + [(q.distance(p), int(g.nodes[g.ids[n]]["kind"] != "stair"), n) for p, n in vals]
+        near = [t for t in near if t[0] <= OUT_REACH]
+        if not near:
+            continue
+        least = min(t[0] for t in near)
+        _, _, to = min((t for t in near if t[0] <= least + OUT_SLACK), key=lambda t: (t[1], t[0]))
+        d = g.node(fid, (x, z), "exit", out=kind)
+        if isinstance(to, tuple):
+            attach(q, d, *to)
+        else:
+            g.edge(to, d)
     return rooms
 
 
-def build(bid, d, entry, doors=(), heights=None):
+def build(bid, d, entry, doors=(), heights=None, outs=()):
     """Graph of one building. heights (world {floor id: y}, ground(x, z)): its floor 01 height is measured, so an
-    OSM door opens on the floor with corridors nearest the ground there if within DOOR_FIT (B1 doors downhill)."""
+    OSM door opens on the floor with corridors nearest the ground there if within DOOR_FIT (B1 doors downhill).
+    outs: the doors that only let people out, (x, z, "exit" | "emergency"); they are no way in, so do not stand in for one."""
     g = Graph()
     xf = entry["floors"]
     floors = sorted((f for f in d["floors"] if f["id"] in xf and f["spaces"]), key=lambda f: f["order"])
@@ -263,17 +282,25 @@ def build(bid, d, entry, doors=(), heights=None):
     walk = [f["id"] for f in floors if any(s["kind"] in WALK for s in f["spaces"])]
     ground = min([y for y in (xf[f]["y"] for f in walk) if y >= 0] or [xf[f]["y"] for f in walk] or [0])
     on = {f["id"]: doors for f in floors if xf[f["id"]]["y"] == ground}
-    if heights and doors and walk:
+    home = next(iter(on), None)
+    out_on = {home: list(outs)}
+    if heights and (doors or outs) and walk:
         world, y = heights
-        home, on = next(iter(on)), {}
         near = {f["id"]: shapely.union_all([polygon(xf[f["id"]], s["polygon"]) for s in f["spaces"]
                                             if s["kind"] in WALK and len(s["polygon"]) > 2]) for f in floors}
-        for q in doors:  # half DOOR_REACH from a corridor's outline: its centreline is then within DOOR_REACH
+
+        def opens_on(q):  # half DOOR_REACH from a corridor's outline: its centreline is then within DOOR_REACH
             fit = [f for f in walk if abs(world[f] - y(*q)) <= DOOR_FIT and near[f].distance(Point(q)) < DOOR_REACH / 2]
-            on.setdefault(min(fit, key=lambda f: abs(world[f] - y(*q))) if fit else home, []).append(q)
+            return min(fit, key=lambda f: abs(world[f] - y(*q))) if fit else home
+
+        on, out_on = {} if doors else on, {}
+        for q in doors:
+            on.setdefault(opens_on(q), []).append(q)
+        for q in outs:
+            out_on.setdefault(opens_on(q[:2]), []).append(q)
     if bid in NO_EXIT:
-        on = {}
-    per_floor = [(f, build_floor(g, f, xf[f["id"]], f["id"] in on, on.get(f["id"], ()))) for f in floors]
+        on = out_on = {}
+    per_floor = [(f, build_floor(g, f, xf[f["id"]], f["id"] in on, on.get(f["id"], ()), out_on.get(f["id"], ()))) for f in floors]
     for kind, acc in (("stair", False), ("elevator", True)):
         # each floor to the next one up that has any: a mezzanine without stairs doesn't break the shaft
         shafts = [[(p, n, xf[f["id"]]["y"]) for p, n in rooms.values() if g.nodes[g.ids[n]]["kind"] == kind]

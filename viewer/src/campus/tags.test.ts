@@ -31,6 +31,34 @@ function fakeElement() {
   };
 }
 
+test("a place in a closed building has a tag at its floor's height; its floor open, only the floor's own tag shows", () => {
+  const prevDoc = globalThis.document;
+  (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement };
+  try {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
+    const st = { scene, camera, controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
+    const f = { id: "MFH/F01", tags: undefined as THREE.Group | undefined, rooms: [], group: new THREE.Group() };
+    const b = { id: "MFH", floors: [f] };
+    const campus = { current: null as typeof b | null, y: () => 5, floor: () => f };
+    const tags = campusTags(st, campus as unknown as CampusScene, { hit: () => null });
+    const at = { b: "MFH", floorId: "MFH/F01", x: 1, z: 2, sub: "" };
+    tags.places([{ ...at, kind: "cafe", name: "Brew & Blendz" }, { ...at, kind: "study", name: "Eating area" }]);
+    const outside = scene.children[0].children;
+    assert.equal(outside.length, 1, "seating is tagged on its floor only");
+    assert.deepEqual([outside[0].visible, outside[0].position.y], [true, 5.6]);
+    campus.current = b;
+    tags.rooms(b as never);
+    tags.zoom();
+    assert.equal(outside[0].visible, false);
+    assert.equal(f.tags!.children.length, 2);
+    f.tags!.visible = false; // the building open with no floor picked
+    tags.zoom();
+    assert.equal(outside[0].visible, true);
+  } finally {
+    (globalThis as unknown as { document: unknown }).document = prevDoc;
+  }
+});
+
 test("campusTags defers controls change zoom work until frame() instead of mutating DOM inside pointermove", () => {
   const prevDoc = globalThis.document;
   const made: ReturnType<typeof fakeElement>[] = [];

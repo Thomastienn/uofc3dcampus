@@ -13,7 +13,7 @@ const RESIDENCES = ["CR", "YA", "KA", "RU", "CD", "AU", "IH", "GL", "OL"];
 const MODEL_SUBS: Partial<Record<PoiRef["kind"], string>> = { art: "Public art", sport: "Sports", residence: "Residence" };
 
 /** Kinds whose point is the middle of something large, so it does not say where in it someone stands. */
-const AREAS: PoiRef["kind"][] = ["lot", "sport", "residence", "station"];
+const AREAS: PoiRef["kind"][] = ["lot", "sport", "residence", "station", "venue", "outdoor"];
 /** Whether a place is one spot the user can say they stand at ("I'm here"): not an area, nor known only by its building,
  *  nor their own location. */
 export const exactSpot = (p: Spot) => !("kind" in p) || (!p.within && p.kind !== "here" && !AREAS.includes(p.kind));

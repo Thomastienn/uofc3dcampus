@@ -57,6 +57,17 @@ def test_water_point_floor_from_level_ref_or_ground():
     assert fa.water_point("x", 51.078, -114.13, "ucalgary", None, {})["floorId"] is None
 
 
+def test_osm_racks_adds_only_the_campus_racks_no_point_is_near():
+    def poi(i, lat, **tags):
+        return {"osm": f"n{i}", "at": [lat, -114.13], "tags": tags}
+
+    rack = {"amenity": "bicycle_parking"}
+    pois = [poi(1, 51.078, **rack), poi(2, 51.079, **rack), poi(3, 51.079, amenity="bench"), {**poi(4, 51.08), "at": [51.08, -114.16], "tags": rack}]
+    shapes = {"A": (box(5, -120, 10, -100), [])}
+    assert fa.osm_racks(pois, [{"kind": "bike", "x": 3, "z": 0}, {"kind": "bench", "x": 0, "z": -111}], shapes) == [
+        {"kind": "bike", "x": 0.0, "z": -111.2, "osm": "n2", "near": "A"}]
+
+
 def test_map_points_keeps_automatic_doors_and_bike_stations_with_building_or_near():
     f = lambda x, attrs, **more: {"x": x, "z": 0, "attrs": {"OBJECTID": x, **attrs}, **more}  # noqa: E731
     layers = {"automaticDoors": {"features": [f(1, {"Door_Type": 1, "Discription": "Obstacle "}, b="A"), f(2, {"Door_Type": 2}),

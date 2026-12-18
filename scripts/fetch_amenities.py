@@ -11,7 +11,8 @@ Usage: python3 scripts/fetch_amenities.py
 - microwave: building-level only, from UCalgary News.
 - points: automatic doors, benches and bike racks from data/map_layers.json (scripts/fetch_map_layers.py), which keeps
   every attribute; oid is the feature's OBJECTID there. b: the building the point stands on; near: else the building
-  within NEAR_M (worked out here, not from the source). --points writes only these again, with no network.
+  within NEAR_M (worked out here, not from the source). After them, the bike racks only OSM has (osm: its id there, from
+  data/osm_pois.json, scripts/osm_places.py). --points writes only these again, with no network.
 - credits: each source, with the day it was read (read) when that is known; a washroom's source is the what of its credit.
 """
 
@@ -29,7 +30,7 @@ from shapely.geometry import Point, Polygon, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres, the frame of NavNodes and map places
-from fetch_osm import overpass  # noqa: E402
+from fetch_osm import in_core, overpass  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -65,6 +66,7 @@ MICROWAVE = [{"b": "MSC", "note": "Exact spot not listed"}, {"b": "ICT", "note":
 # The "what" of each washroom credit, which a washroom row names as its "source".
 WC_GUIDE, WC_ENG = "All-gender washrooms", "Men's and women's washrooms, Engineering"
 WC_MAP, WC_OSM = "Men's and women's washrooms, Map For All", "Men's and women's washrooms, OpenStreetMap"
+OSM_RACKS = "Bike racks, OpenStreetMap"
 # Credits read again on each run. The others are copied in above by hand, on a day nobody noted, so they get no "read".
 LIVE = {WC_ENG, WC_MAP, "Bottle refill stations", "Drinking water"}
 CREDITS = [
@@ -85,12 +87,14 @@ CREDITS = [
        "url": f"https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/{layer}"}
       for what, layer in [("Automatic doors", "entrance/FeatureServer/1"), ("Benches", "bench/FeatureServer/0"),
                           ("Bike racks", "stations/FeatureServer/6")]],
+    {"what": OSM_RACKS, "source": "© OpenStreetMap contributors, ODbL", "url": "https://www.openstreetmap.org/copyright"},
 ]
 # map_layers.json layer -> (kind, the attrs of a feature to keep): automatic doors only (not the ones the source
 # remarks "No door" on), bicycle stations only
 POINT_LAYERS = {"automaticDoors": ("door", lambda a: a["Door_Type"] == 1 and (a.get("Description") or a.get("Discription") or "").strip() != "No door"),
                 "benches": ("bench", lambda a: True),
                 "transitStations": ("bike", lambda a: a["Station_Type"] == 1)}
+RACK_M = 12.0  # an OSM bike rack this close to one of the Map For All is the same one
 NEAR_M = 10.0  # a point this close to a building's outline is "near" it
 KML_NS = "{http://www.opengis.net/kml/2.2}"
 
@@ -196,6 +200,26 @@ def building_at(x, z, shapes):
     return min(hits, key=lambda b: shapes[b][0].centroid.distance(Point(x, z)), default=None)
 
 
+def near_building(x, z, shapes):
+    """{near: the building within NEAR_M}, or {} when there is none."""
+    d, b = min(((s.distance(Point(x, z)), b) for b, (s, _) in shapes.items()), default=(NEAR_M + 1, None))
+    return {"near": b} if d <= NEAR_M else {}
+
+
+def osm_racks(pois, points, shapes):
+    """The core campus bike racks of osm_pois.json that are not among points -> [{kind, x, z, osm, b? | near?}]."""
+    racks = [(p["x"], p["z"]) for p in points if p["kind"] == "bike"]
+    out = []
+    for p in pois:
+        (x, z), = to_world([p["at"]])
+        if p["tags"].get("amenity") != "bicycle_parking" or not in_core(*p["at"]) or any(math.dist((x, z), r) <= RACK_M for r in racks):
+            continue
+        b = building_at(x, z, shapes)
+        out.append({"kind": "bike", "x": round(float(x), 1), "z": round(float(z), 1), "osm": p["osm"],
+                    **({"b": b} if b else near_building(x, z, shapes))})
+    return out
+
+
 def map_points(layers, shapes):
     """map_layers.json layers + footprints -> [{kind, x, z, oid, b? | near?, note?}]. note: the source's own remark."""
     out = []
@@ -205,12 +229,7 @@ def map_points(layers, shapes):
             if not keep(a):
                 continue
             p = {"kind": kind, "x": f["x"], "z": f["z"], "oid": a["OBJECTID"]}
-            if "b" in f:
-                p["b"] = f["b"]
-            else:
-                d, b = min(((s.distance(Point(f["x"], f["z"])), b) for b, (s, _) in shapes.items()), default=(NEAR_M + 1, None))
-                if d <= NEAR_M:
-                    p["near"] = b
+            p.update({"b": f["b"]} if "b" in f else near_building(f["x"], f["z"], shapes))
             note = (a.get("Description") or a.get("Discription") or "").strip()  # the layers spell it both ways
             out.append({**p, "note": note} if note else p)
     return out
@@ -230,9 +249,10 @@ def water_point(name, lat, lon, source, level_ref, shapes):
             "floorConfirmed": confirmed, "source": source}
 
 
-def dated(read, layers_read):
-    """CREDITS, each with the day it was read: read(what), or layers_read for the points of map_layers.json; left out when not known."""
-    days = {c["what"]: layers_read if c["what"] in ("Automatic doors", "Benches", "Bike racks") else read(c["what"]) for c in CREDITS}
+def dated(read, layers_read, osm_read):
+    """CREDITS, each with the day it was read: read(what), layers_read for the points of map_layers.json or osm_read for osm_pois.json's; left out when not known."""
+    days = {c["what"]: layers_read if c["what"] in ("Automatic doors", "Benches", "Bike racks") else osm_read if c["what"] == OSM_RACKS else read(c["what"])
+            for c in CREDITS}
     return [{**c, **({"read": days[c["what"]]} if days[c["what"]] else {})} for c in CREDITS]
 
 
@@ -241,10 +261,12 @@ def main():
     shapes = footprints(campus)
     map_layers = json.loads((DATA / "map_layers.json").read_text())
     points = map_points(map_layers["layers"], shapes)
+    osm = json.loads((DATA / "osm_pois.json").read_text())
+    points += osm_racks(osm["pois"], points, shapes)
     if "--points" in sys.argv:
         old = json.loads((DATA / "amenities.json").read_text())
         read = {c["what"]: c.get("read") for c in old["credits"]}
-        doc = {**old, "credits": dated(lambda what: read.get(what), map_layers["fetched"]), "points": points}
+        doc = {**old, "credits": dated(lambda what: read.get(what), map_layers["fetched"], osm["fetched"]), "points": points}
         (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
         return print(f"points: {len(points)}")
     gender, missed = {}, []  # (b, label) -> ("all" | "men" | "women", credit); the SU guide first, so it wins a disagreement
@@ -274,7 +296,7 @@ def main():
     water = dedupe([water_point(n, la, lo, src, ref, shapes) for n, la, lo, src, ref in inside])
 
     today = date.today().isoformat()
-    doc = {"formatVersion": 1, "credits": dated(lambda what: today if what in LIVE else None, map_layers["fetched"]),
+    doc = {"formatVersion": 1, "credits": dated(lambda what: today if what in LIVE else None, map_layers["fetched"], osm["fetched"]),
            "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE, "points": points}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")

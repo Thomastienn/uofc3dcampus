@@ -23,7 +23,8 @@ import { readLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph";
+/** roads: the City's road conditions (traffic/); the moving cars are the model kind `traffic`. */
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "roads";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -43,7 +44,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "art" | "sport" | "water" | "microwave" | "here" | "entrance" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
+  kind: "stop" | "station" | "lot" | "water" | "microwave" | "here" | "entrance" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -72,7 +73,7 @@ export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`)
 /** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
 /** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute). */
 /** `through`: the buildings it goes into that are closed when it gets there (a "card" way). */
-export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; through: string[] }
+export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; emergency: number; through: string[] }
 
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
@@ -93,12 +94,12 @@ export interface UIState {
   linkMiss: string;
   /** A search's spots pinned on the map all at once (Show all on map): its query and the spots pinned, nearest first. */
   shown: { q: string; spots: Spot[] } | null;
-  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, and the other ways offered until the walk starts.
+  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; via?: string; alts?: RouteAlt[];
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; via?: string; alts?: RouteAlt[];
     warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
@@ -273,7 +274,7 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, roads: false },
   labels: readLabels(() => null),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },

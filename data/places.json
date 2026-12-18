@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-11"
+   "read": "2026-12-17"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-11"
+   "read": "2026-12-17"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-11"
+   "read": "2026-12-17"
   },
   {
    "what": "Library service desk floor",
@@ -9061,6 +9061,987 @@
     "Field": null,
     "URL": null,
     "BLDG_HRS": "M-F, 08:00 - 20:00"
+   }
+  },
+  {
+   "id": "picnic-table",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -197.9,
+   "z": -234.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n11692824616",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-2",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -194.6,
+   "z": -231.7,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n11692824617",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-3",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -189.7,
+   "z": -229.5,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n11692824618",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-4",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -193.5,
+   "z": -238.6,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n11692824619",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "motorcycle-parking",
+   "name": "Motorcycle parking",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -442.9,
+   "z": 327.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Motorcycle parking",
+   "osm": "n12209956975",
+   "attrs": {
+    "amenity": "motorcycle_parking",
+    "covered": "no",
+    "fee": "yes",
+    "lit": "yes",
+    "parking": "surface",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": "picnic-table-5",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -244.2,
+   "z": 293.9,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12232405919",
+   "attrs": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   }
+  },
+  {
+   "id": "picnic-table-6",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -262.0,
+   "z": 276.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12232405963",
+   "attrs": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   }
+  },
+  {
+   "id": "parking-pay-station",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -127.0,
+   "z": 259.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12232405973",
+   "attrs": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "campus-map-board",
+   "name": "Campus map board",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -121.4,
+   "z": 213.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Campus map board",
+   "osm": "n12232405981",
+   "attrs": {
+    "information": "map",
+    "tourism": "information"
+   }
+  },
+  {
+   "id": "picnic-table-7",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -267.2,
+   "z": 280.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12232405986",
+   "attrs": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   }
+  },
+  {
+   "id": "picnic-table-8",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -243.1,
+   "z": 283.7,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12232409404",
+   "attrs": {
+    "leisure": "picnic_table",
+    "lit": "yes"
+   }
+  },
+  {
+   "id": "parking-pay-station-2",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -135.9,
+   "z": 243.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12232409417",
+   "attrs": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "parking-pay-station-3",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -271.2,
+   "z": 169.9,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12232680428",
+   "attrs": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "library-book-return",
+   "name": "Library book return",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -91.8,
+   "z": 112.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Library book return",
+   "osm": "n12233724455",
+   "attrs": {
+    "amenity": "library_dropoff",
+    "colour": "silver",
+    "lit": "yes",
+    "operator": "University of Calgary",
+    "operator:type": "university",
+    "ref:isil": "CA-ACU"
+   }
+  },
+  {
+   "id": "scooter-parking",
+   "name": "Scooter parking",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -224.3,
+   "z": 194.4,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Scooter parking",
+   "osm": "n12250898930",
+   "attrs": {
+    "amenity": "scooter_parking"
+   }
+  },
+  {
+   "id": "emergency-phone-mh",
+   "name": "Emergency phone",
+   "kind": "emergency",
+   "b": "MH",
+   "floorId": null,
+   "room": null,
+   "x": -32.3,
+   "z": -58.9,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Emergency phone",
+   "osm": "n12251409139",
+   "attrs": {
+    "check_date": "2024-10-14",
+    "emergency": "phone",
+    "indoor": "yes",
+    "level": "1"
+   }
+  },
+  {
+   "id": "parking-pay-station-msc",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -128.5,
+   "z": -20.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12251423819",
+   "attrs": {
+    "amenity": "vending_machine",
+    "check_date": "2024-10-14",
+    "indoor": "yes",
+    "level": "-1",
+    "level:ref": "P",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "parking-pay-station-4",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 231.6,
+   "z": -138.6,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12253988032",
+   "attrs": {
+    "amenity": "vending_machine",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "first-aid-kit-st",
+   "name": "First aid kit",
+   "kind": "emergency",
+   "b": "ST",
+   "floorId": null,
+   "room": null,
+   "x": 207.1,
+   "z": -187.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "First aid kit",
+   "osm": "n12253988074",
+   "attrs": {
+    "check_date": "2024-10-15",
+    "emergency": "first_aid_kit",
+    "indoor": "yes"
+   }
+  },
+  {
+   "id": "defibrillator-aed-st",
+   "name": "Defibrillator (AED)",
+   "kind": "emergency",
+   "b": "ST",
+   "floorId": null,
+   "room": null,
+   "x": 207.5,
+   "z": -186.4,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Defibrillator (AED)",
+   "osm": "n12253988080",
+   "attrs": {
+    "check_date": "2024-10-15",
+    "emergency": "defibrillator",
+    "indoor": "yes"
+   }
+  },
+  {
+   "id": "outdoor-seating",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -157.0,
+   "z": 82.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "n12259750117",
+   "attrs": {
+    "leisure": "outdoor_seating"
+   }
+  },
+  {
+   "id": "picnic-table-9",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -75.1,
+   "z": 135.7,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12265002733",
+   "attrs": {
+    "bench": "yes",
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-10",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -362.7,
+   "z": 71.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12265612349",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-11",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -368.7,
+   "z": 61.4,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12265612350",
+   "attrs": {
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-msc",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -77.0,
+   "z": -18.5,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12269841337",
+   "attrs": {
+    "covered": "no",
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "picnic-table-msc-2",
+   "name": "Picnic table",
+   "kind": "outdoor",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -76.1,
+   "z": -16.6,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Picnic table",
+   "osm": "n12269866759",
+   "attrs": {
+    "covered": "no",
+    "leisure": "picnic_table"
+   }
+  },
+  {
+   "id": "recycling-msc",
+   "name": "Recycling",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -78.5,
+   "z": -28.6,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Recycling",
+   "osm": "n12269890225",
+   "attrs": {
+    "amenity": "recycling",
+    "recycling:paper": "yes",
+    "recycling:plastic": "yes",
+    "recycling_type": "container"
+   }
+  },
+  {
+   "id": "outdoor-seating-2",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 48.5,
+   "z": -126.7,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "n12282857785",
+   "attrs": {
+    "leisure": "outdoor_seating"
+   }
+  },
+  {
+   "id": "parking-pay-station-5",
+   "name": "Parking pay station",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -204.0,
+   "z": -120.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Parking pay station",
+   "osm": "n12283543902",
+   "attrs": {
+    "amenity": "vending_machine",
+    "blind": "no",
+    "payment:cards": "yes",
+    "payment:cash": "no",
+    "payment:coins": "yes",
+    "payment:contactless": "yes",
+    "vending": "parking_tickets"
+   }
+  },
+  {
+   "id": "post-box",
+   "name": "Post box",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -151.3,
+   "z": -53.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Post box",
+   "osm": "n12289144913",
+   "attrs": {
+    "access": "yes",
+    "amenity": "post_box",
+    "brand": "Canada Post",
+    "brand:wikidata": "Q1032001",
+    "collection_times": "Mo-Fr 09:00",
+    "operator": "Canada Post",
+    "operator:wikidata": "Q1032001",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "id": "defibrillator-aed-knb",
+   "name": "Defibrillator (AED)",
+   "kind": "emergency",
+   "b": "KNB",
+   "floorId": null,
+   "room": null,
+   "x": -205.2,
+   "z": -18.5,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Defibrillator (AED)",
+   "osm": "n12300440835",
+   "attrs": {
+    "emergency": "defibrillator",
+    "indoor": "yes"
+   }
+  },
+  {
+   "id": "post-box-2",
+   "name": "Post box",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 155.8,
+   "z": 135.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Post box",
+   "osm": "n12303063860",
+   "attrs": {
+    "access": "permissive",
+    "amenity": "post_box",
+    "brand": "Canada Post",
+    "brand:wikidata": "Q1032001",
+    "collection_times": "Mo-Fr 09:00",
+    "operator": "Canada Post",
+    "operator:wikidata": "Q1032001"
+   }
+  },
+  {
+   "id": "emergency-phone",
+   "name": "Emergency phone",
+   "kind": "emergency",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 211.4,
+   "z": -51.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Emergency phone",
+   "osm": "n12303063894",
+   "attrs": {
+    "covered": "no",
+    "emergency": "phone",
+    "indoor": "no"
+   }
+  },
+  {
+   "id": "motorcycle-parking-2",
+   "name": "Motorcycle parking",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 304.2,
+   "z": 93.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Motorcycle parking",
+   "osm": "n12525229365",
+   "attrs": {
+    "access": "permit",
+    "amenity": "motorcycle_parking",
+    "capacity": "8",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "eckhardt-gramatte-hall-rc",
+   "name": "Eckhardt-Gramatté Hall",
+   "kind": "venue",
+   "b": "RC",
+   "floorId": null,
+   "room": null,
+   "x": -98.1,
+   "z": 177.7,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "osm": "n5195063589",
+   "attrs": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "206",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "theatre",
+    "is_in": "Rozsa Centre",
+    "name": "Eckhardt-Gramatté Hall",
+    "operator": "University of Calgary",
+    "theatre:genre": "philharmonic",
+    "website": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/rental-facilities/eckhardt-gramatte-hall",
+    "wikidata": "Q137723830"
+   }
+  },
+  {
+   "id": "campus-map-board-2",
+   "name": "Campus map board",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 182.4,
+   "z": 141.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Campus map board",
+   "osm": "n9591239434",
+   "attrs": {
+    "description": "Campus directory",
+    "information": "map",
+    "map_size": "campus",
+    "map_type": "information",
+    "operator": "University of Calgary",
+    "tourism": "information"
+   }
+  },
+  {
+   "id": "smoking-area",
+   "name": "Smoking area",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -347.7,
+   "z": -142.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Smoking area",
+   "osm": "n9712638477",
+   "attrs": {
+    "amenity": "smoking_area"
+   }
+  },
+  {
+   "id": "smoking-area-2",
+   "name": "Smoking area",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -376.4,
+   "z": -112.4,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Smoking area",
+   "osm": "n9712638478",
+   "attrs": {
+    "amenity": "smoking_area"
+   }
+  },
+  {
+   "id": "motorcycle-parking-3",
+   "name": "Motorcycle parking",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -379.5,
+   "z": -161.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Motorcycle parking",
+   "osm": "n9712638479",
+   "attrs": {
+    "amenity": "motorcycle_parking"
+   }
+  },
+  {
+   "id": "university-athletic-park",
+   "name": "University Athletic Park",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -536.0,
+   "z": 80.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Park",
+   "osm": "r8454744",
+   "attrs": {
+    "landuse": "grass",
+    "leisure": "park",
+    "name": "University Athletic Park",
+    "type": "multipolygon"
+   }
+  },
+  {
+   "id": "outdoor-seating-msc",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -80.7,
+   "z": -23.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "w1321861539",
+   "attrs": {
+    "leisure": "outdoor_seating",
+    "outdoor_seating": "roof",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "id": "outdoor-seating-3",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -107.6,
+   "z": -65.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "w1321861540",
+   "attrs": {
+    "leisure": "outdoor_seating",
+    "outdoor_seating": "patio"
+   }
+  },
+  {
+   "id": "outdoor-seating-4",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -297.2,
+   "z": 231.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "w1327647048",
+   "attrs": {
+    "access": "permissive",
+    "capacity": "25",
+    "fixme": "Need to refine outline with GPS traces as this doesn’t show up on sat imagery",
+    "heating": "no",
+    "leisure": "outdoor_seating",
+    "lit": "yes",
+    "opening_hours": "24/7",
+    "outdoor_seating": "garden",
+    "outdoor_seating:comfort": "bench",
+    "seasonal": "no",
+    "weather_protection": "no",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "id": "motorcycle-parking-chf",
+   "name": "Motorcycle parking",
+   "kind": "service",
+   "b": "CHF",
+   "floorId": null,
+   "room": null,
+   "x": -70.0,
+   "z": 144.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Motorcycle parking",
+   "osm": "w1328190502",
+   "attrs": {
+    "access": "permit",
+    "amenity": "motorcycle_parking",
+    "covered": "no",
+    "operator": "University of Calgary Parking Services"
+   }
+  },
+  {
+   "id": "outdoor-seating-5",
+   "name": "Outdoor seating",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 403.3,
+   "z": 36.4,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Outdoor seating",
+   "osm": "w1354271927",
+   "attrs": {
+    "heating": "no",
+    "leisure": "outdoor_seating"
+   }
+  },
+  {
+   "id": "playground",
+   "name": "Playground",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 391.7,
+   "z": -15.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Playground",
+   "osm": "w1552357218",
+   "attrs": {
+    "leisure": "playground"
+   }
+  },
+  {
+   "id": "playground-2",
+   "name": "Playground",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": 404.7,
+   "z": -58.2,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Playground",
+   "osm": "w1552357219",
+   "attrs": {
+    "leisure": "playground"
+   }
+  },
+  {
+   "id": "field-1",
+   "name": "Field 1",
+   "kind": "sport",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -564.6,
+   "z": -23.0,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Sports field",
+   "osm": "w189431061",
+   "attrs": {
+    "leisure": "pitch",
+    "name": "Field 1"
+   }
+  },
+  {
+   "id": "field-3",
+   "name": "Field 3",
+   "kind": "sport",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -559.4,
+   "z": 160.5,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Sports field",
+   "osm": "w189431068",
+   "attrs": {
+    "leisure": "pitch",
+    "name": "Field 3"
+   }
+  },
+  {
+   "id": "university-theatre-chg",
+   "name": "University Theatre",
+   "kind": "venue",
+   "b": "CHG",
+   "floorId": null,
+   "room": null,
+   "x": -15.7,
+   "z": 102.3,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "osm": "w4976659",
+   "attrs": {
+    "addr:city": "Calgary",
+    "addr:housenumber": "230",
+    "addr:postcode": "T2N 1N4",
+    "addr:province": "Alberta",
+    "addr:street": "University Court NW",
+    "amenity": "theatre",
+    "building": "yes",
+    "building:levels": "2",
+    "height": "11.5",
+    "name": "University Theatre",
+    "operator": "University of Calgary",
+    "website": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/rental-facilities/university-theatre",
+    "wheelchair": "yes",
+    "wikidata": "Q137723481"
+   }
+  },
+  {
+   "id": "university-of-calgary-community-garden",
+   "name": "University of Calgary Community Garden",
+   "kind": "outdoor",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -716.7,
+   "z": 220.1,
+   "precision": "point",
+   "source": "OpenStreetMap points",
+   "type": "Garden",
+   "osm": "w608719671",
+   "attrs": {
+    "access": "private",
+    "leisure": "garden",
+    "name": "University of Calgary Community Garden"
    }
   }
  ]
