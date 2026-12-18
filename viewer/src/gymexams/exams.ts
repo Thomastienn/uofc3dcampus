@@ -36,7 +36,7 @@ export function examSources(g: GymExams | null, room: string, at: Date): FactSou
   const rows: FactSource[] = [{ what: "Exam seating", kind: "fact", source: "University of Calgary Registrar: exams", url: REGISTRAR, date: readOn(READ) }];
   if (g && bookedAt(g, room, at)) rows.push({
     what: "Exam bookings", kind: "fact", source: "UCalgary Active Living: facility schedules", url: PAGES[room === "110" || room === "109" ? 0 : 1],
-    date: `${readOn(wall(g.at).slice(0, 10))} ${hhmm(wall(g.at))}`, note: "The booking covers setting up too. It does not say which courses write here.",
+    date: `${readOn(wall(g.at).slice(0, 10))} ${hhmm(wall(g.at))}`, note: "This is when the room is set aside, not when an exam starts. It does not say which courses write here.",
   });
   return rows;
 }

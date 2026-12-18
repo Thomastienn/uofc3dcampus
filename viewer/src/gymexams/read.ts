@@ -8,7 +8,7 @@ export const PAGES = [`${SITE}KnesGyms.aspx`, `${SITE}KnesStudios.aspx`];
 /** The rooms with assigned seats for finals (exams.ts REGISTRAR), as the schedules name them, to their KNA room number. */
 const ROOMS: Record<string, string> = { "Red Gym": "110", "Gold Gym": "109", "Aux Gym - KNA 117": "117", "Dance Studio - KNA 163": "163" };
 
-/** One exam booking of a room (KNA number), in ms since 1970. It covers setting up too, so it is not an exam's own start. */
+/** One exam booking of a room (KNA number), in ms since 1970. It is when the room is set aside, not an exam's own start. */
 export interface Booking { room: string; start: number; end: number }
 /** at: when the schedules were read (ms since 1970). */
 export interface GymExams { at: number; bookings: Booking[] }
