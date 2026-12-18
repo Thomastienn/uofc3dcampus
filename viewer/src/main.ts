@@ -412,8 +412,8 @@ async function main() {
   ui.set({ buildings: names }); // once, not per building: every store change draws the whole overlay again
   // search, tags and floors work from here: lift the loading screen once the overlay is up, and bring the map and the 3D
   // buildings in behind it. A link's view needs them all, so its screen waits, but never blocks a slow network forever
-  if (link.linked) setTimeout(boot.done, 20_000);
-  else link.building(), void Promise.all([overlay.catch(console.error), st.rendered()]).then(() => (boot.done(), modelsIn || status((idle = "Loading 3D buildings…"))));
+  const lift = () => (boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
+  link.linked ? setTimeout(lift, 20_000) : (link.building(), void Promise.all([overlay.catch(console.error), st.rendered()]).then(lift));
   route.reset(); // a route asked for while loading only knew the buildings in by then
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
