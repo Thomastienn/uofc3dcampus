@@ -1,6 +1,7 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/gym-exams (gymexams/read.ts), /api/scooters (scooters/read.ts), /api/traffic (traffic/read.ts) and /api/events
-// with its timer (events/feeds.ts), wrangler.jsonc main; the static site is served as assets before it.
+// /api/gym-exams (gymexams/read.ts), /api/scooters (scooters/read.ts), /api/traffic (traffic/read.ts), /api/transit
+// (transit/read.ts) and /api/events with its timer (events/feeds.ts), wrangler.jsonc main; the static site is served as
+// assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
@@ -10,6 +11,7 @@ import { fetchHours } from "../libraryhours/read.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchScooters } from "../scooters/read.ts";
 import { fetchRoads } from "../traffic/read.ts";
+import { readTransit } from "../transit/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -33,9 +35,10 @@ const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
 const HOURS = 15 * 60e3; // ms: the library's hours and the gyms' bookings change by the day
 const ROADS = 120e3; // ms: the City's incident list moves by the minute, its detours by the day
-/** Grid answers by lid/gid/start/end, the occupancy and the scooters, a minute old at most (the roads, 2; the hours and gym exams,
- *  15), kept in this Worker instance (the Cache API does nothing on workers.dev). The promise is kept, so requests that come while
- *  a source answers share its one call. */
+const TRANSIT = 25e3; // ms: Calgary Transit's realtime feeds move about every 30 s
+/** Grid answers by lid/gid/start/end, the occupancy and the scooters, a minute old at most (transit, 25 s; the roads, 2 min; the
+ *  hours and gym exams, 15), kept in this Worker instance (the Cache API does nothing on workers.dev). The promise is kept, so
+ *  requests that come while a source answers share its one call. */
 const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
 /** The browser keeps an answer a minute too (`seconds`), so a repeat look costs no Worker request. */
 const keep = (body: string, seconds = 60) => new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${seconds}` } });
@@ -81,6 +84,10 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
     if (url.pathname === "/api/hours" && req.method === "GET") {
       const body = await cached("hours", async () => JSON.stringify(await fetchHours(fetcher)), Date.now(), HOURS).catch(() => null);
       return body ? keep(body, 5 * 60) : json({ error: "The library's hours did not answer." }, 502);
+    }
+    if (url.pathname === "/api/transit" && req.method === "GET") {
+      const body = await cached("transit", async () => JSON.stringify(await readTransit(fetcher)), Date.now(), TRANSIT).catch(() => null);
+      return body ? keep(body, 10) : json({ error: "Calgary Transit's realtime feeds did not answer." }, 502);
     }
     if (url.pathname === "/api/gym-exams" && req.method === "GET") {
       const body = await cached("gym-exams", async () => JSON.stringify(await fetchGymExams(fetcher)), Date.now(), HOURS).catch(() => null);

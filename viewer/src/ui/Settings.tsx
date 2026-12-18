@@ -55,6 +55,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
+  { what: "Buses where they are now, departures and alerts (with no live data, the map shows simulated buses; trains always are)", source: "Calgary Transit, City of Calgary Open Data (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/am7c-qe3u" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
   { what: "Road conditions: incidents, detours and traffic cameras", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/4jah-h97u" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
