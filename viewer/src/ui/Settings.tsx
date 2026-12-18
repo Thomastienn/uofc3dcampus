@@ -62,13 +62,13 @@ const MAP_CREDITS: Credit[] = [
 const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
   high: "Full detail, lighting and motion.",
-  ultra: "High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
+  ultra: "Experimental and not recommended: trees may turn black. High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
   medium: "Lighter models and simpler lighting.",
   low: "Saves battery with fewer trees and cars and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
   custom: "Use Advanced graphics to adjust individual settings.",
 };
-const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra"], ["custom", "Custom"]];
+const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra (experimental)"], ["custom", "Custom"]];
 const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
@@ -218,9 +218,9 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
       <VStack gap={1}>
         <Selector label="Graphics quality" startIcon={<Gauge size={18} />} width="100%" size={size}
           options={PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([value, label]) => ({ value, label }))} value={s.quality}
-          onChange={(v) => (v === "ultra" && !g.ultra && !dedicated(s.gpu) ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…" />
+          onChange={(v) => (v === "ultra" && !g.ultra ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…" />
         <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
-        <UltraNotice isOpen={asking} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
+        <UltraNotice isOpen={asking} strongGpu={dedicated(s.gpu)} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       </VStack>
       <Divider />
       <VStack gap={3}>
