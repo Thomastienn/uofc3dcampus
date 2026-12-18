@@ -32,7 +32,7 @@ function Element({ e, data }: { e: OsmElement; data: OsmIndex }) {
   const members = (e.members ?? []).flatMap(([id, role]): [OsmElement, string][] => (data.byId.has(id) ? [[data.byId.get(id)!, role]] : []));
   const rest = (e.members?.length ?? 0) - members.length;
   return <>
-    <MetadataList label={{ position: "top" }} className="osm-tags">
+    <MetadataList label={{ position: "start", width: "42%" }} className="osm-tags">
       {rows(e.tags).map((r) => (
         <MetadataListItem key={r.key} label={r.label}>{r.href ? <Link href={r.href} isExternalLink>{r.value}</Link> : <Text hasTabularNumbers>{r.value}</Text>}</MetadataListItem>
       ))}
@@ -54,7 +54,9 @@ export function OsmPanel({ pick, data }: { pick: OsmPick; data: OsmIndex }) {
   const source: FactSource = { what: "Everything on this card", kind: "fact", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright", date: readOn(data.fetched), note: "Mapped by volunteers. A tag says what was there when it was last edited." };
   return (
     <VStack gap={4}>
-      <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "In OpenStreetMap, the nearest and smallest first"} back={back} onClose={osm.close} />
+      <VStack data-peek="">
+        <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "In OpenStreetMap, the nearest and smallest first"} back={back} onClose={osm.close} />
+      </VStack>
       {e ? <Element key={e.osm} e={e} data={data} /> : <Elements list={pick.here.map((x) => [x])} />}
       <Sources list={[source]} />
     </VStack>

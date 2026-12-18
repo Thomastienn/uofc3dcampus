@@ -36,8 +36,8 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
   const materials = () => (mats ??= (() => {
     const map = dot(), line = { color: COLOR, depthTest: false, depthWrite: false, transparent: true, toneMapped: false };
     const points = { map, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true, toneMapped: false };
-    return { thin: new LineMaterial({ ...line, linewidth: 1.5, opacity: 0.75 }), thick: new LineMaterial({ ...line, linewidth: 5 }),
-      dots: new THREE.PointsMaterial({ ...points, size: 9 }), big: new THREE.PointsMaterial({ ...points, size: 20 }) };
+    return { thin: new LineMaterial({ ...line, linewidth: 1.5 }), thick: new LineMaterial({ ...line, linewidth: 5 }),
+      dots: new THREE.PointsMaterial({ ...points, size: 8 }), big: new THREE.PointsMaterial({ ...points, size: 20 }) };
   })());
 
   const up = (x: number, z: number) => [x, st.y(x, z) + LIFT, z];
@@ -53,6 +53,7 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
   function showPick(pick: OsmPick | null) {
     clear(mark);
     const { data } = osm.get(), top = pick?.open.at(-1);
+    materials().thin.opacity = top ? 0.3 : 0.75; // the marked one stands out
     if (!pick || !data) return;
     const { at: points, lines } = top ? shapeOf(data, top) : { at: [[pick.x, pick.z] as [number, number]], lines: [] };
     draw(mark, points, lines, materials().thick, materials().big, 10);
@@ -73,6 +74,8 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
     const visible = on && !s.explore;
     if (on && data && !all.children.length) {
       draw(all, data.elements.flatMap((e) => (e.at ? [e.at] : [])), data.elements.flatMap((e) => e.lines ?? []), materials().thin, materials().dots, 9);
+      // far out, full dots would cover the campus
+      for (const o of all.children) if (o instanceof THREE.Points) o.onBeforeRender = () => (o.material.size = Math.max(3, Math.min(8, 2400 / st.camera.position.y)));
       st.redraw();
     }
     if (pick !== shown) (showPick(pick), (shown = pick), st.redraw());

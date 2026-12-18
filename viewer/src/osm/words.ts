@@ -62,7 +62,7 @@ export const title = (t: Tags) => t.name ?? (t.ref ? `${kind(t)} ${t.ref}` : kin
 /** One line to tell it from its neighbours in a list. */
 export function brief({ tags: t }: OsmElement) {
   const n = Object.keys(t).length;
-  return [t.name && kind(t), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator, `${n} tag${n > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
+  return [t.name && (t.ref ? `${kind(t)} ${plain(t.ref)}` : kind(t)), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator, `${n} tag${n > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
 }
 
 const LABELS: Tags = {

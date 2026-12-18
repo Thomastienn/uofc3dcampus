@@ -80,5 +80,6 @@ test("what it is comes from its tags alone; one that says nothing shows its raw 
   assert.equal(title({ highway: "bus_stop", ref: "5408" }), "Bus stop 5408");
   assert.deepEqual(rows({ "catmp-RoadID": "7", website: "https://a.ca/" }), [
     { key: "catmp-RoadID", label: "catmp-RoadID", value: "7" }, { key: "website", label: "Website", value: "https://a.ca/", href: "https://a.ca/" }]);
+  assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90 · 4 tags");
   assert.equal(osmUrl("w4814074"), "https://www.openstreetmap.org/way/4814074");
 });
