@@ -148,6 +148,10 @@ GPU memory 0.9 GB against 4.2 GB, ready in 10 s against 29 s from the local disk
 The faster switch of 2026-12-13 (`cfe282d0d`) was taken back the same day: the owner saw Ultra broken with it, distant trees as black squares among
 other things. The cause was not found, and it did not show on the Intel GPU in Brave. Its notice before Ultra and its roof photo stayed.
 
+On 2026-12-17 the owner reported black trees again, with that commit out. Not reproduced headless: NVIDIA and Intel, summer and winter, camera still, at 420 m
+and 900 m on both. Not tried: a moving camera, a real window. So Ultra is labelled experimental and asks before it goes on. Found on the way: after a lost graphics
+context (`WEBGL_lose_context`) the picture goes black and stays black, as nothing uploads the city again; that is not the black trees.
+
 What the app needs is in git (`data/ultra`). What that was made from is not: `cache/` (2.4 GB), `out/` (0.6 GB) and `web/data/` (2.2 GB) exist only
 in the `city/` folder they were made in. Without them a change to the city means making everything again, and `make data` is untested from nothing.
 
