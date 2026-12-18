@@ -7,8 +7,8 @@ Question: which public sources, not used yet, hold data that most people on camp
 
 Build these first. Each answered without a login on 2026-12-17.
 
-1. **Key academic dates**: every student has these deadlines, and missing one can cost money. The list also
-   fixes a known gap: the app treats holidays and reading week as normal days.
+1. **Key academic dates**: every student has these deadlines, and missing one can cost money. The app
+   reads the holidays, breaks and terms from it since 2026-12-18 (row 1); it does not show the deadlines.
 2. **What is open now for swim, gym, track and skating** (issue #16): the times are published as text.
 3. **Air quality and weather warnings on campus**: the City's dataset has an air station at the edge of campus.
 4. **Free things on campus most people walk past**: a whole season of dance, drama and music shows with dates,
@@ -53,7 +53,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 
 | # | Source | What it holds | Who benefits | How to read it | Effort |
 |---|---|---|---|---|---|
-| 1 | Registrar, key dates: `https://www.ucalgary.ca/registrar/dates` | Add, drop, fee, UPass, waitlist, break, exam and closure dates, Fall 2026 to Summer 2027. For Winter: classes start Jan 11, last drop without penalty Jan 21, last add Jan 22, fees due Jan 29, break Feb 14 to 20, exams Apr 16 to 27 | all students | HTML list; no calendar file found. Read it once a term. The app has no holiday list today: `viewer/src/courses/courses.ts`, `viewer/src/map/places/parking.ts` and `viewer/src/life/movers/cars/rush.ts` each carry a `shortcut:` comment, and `PulsePanel.tsx` tells users so | S |
+| 1 | Registrar, key dates: `https://www.ucalgary.ca/registrar/dates` | Add, drop, fee, UPass, waitlist, break, exam and closure dates, Fall 2026 to Summer 2027. For Winter: classes start Jan 11, last drop without penalty Jan 21, last add Jan 22, fees due Jan 29, break Feb 14 to 20, exams Apr 16 to 27 | all students | HTML list; no calendar file found. Read it once a term. Done 2026-12-18 for closures, breaks and terms: `scripts/fetch_academic_dates.py` writes `data/academic_dates.json`, and `viewer/src/campus/facts/hours/academic.ts` reads it. The deadlines are kept there too, and nothing shows them yet | S |
 | 2a | Pool: `https://active-living.ucalgary.ca/facilities/aquatic-centre/pool-schedule-hours` | Day-by-day times, about three weeks ahead | all students: the membership is part of every student's general fees, says the Active Living site. Also paying members | HTML text, also PDFs | S |
 | 2b | Open gym: `https://schedules.active-living.ucalgary.ca/alcalendargymtimes.aspx` | Sport, time and gym, e.g. "Volleyball, 8 AM - 9:45 AM, GOLD GYM" | same | POST JSON `{start, end, gyms: [], activities: []}` to `ALCalendarGymTimes.aspx/GetEvents`; the week of Dec 14, in exam season, gave 5 entries, on Dec 17 and 20 only. A normal week was not seen | S |
 | 2c | Running track: `https://schedules.active-living.ucalgary.ca/KnesOpenTrackTimes.aspx` | Drop-in times (56 entries). `KnesClosedTrackTimes.aspx` lists when lanes are booked, and `PublicRunning.aspx` on the Oval host lists the Oval track | same | times are in the page source | S |

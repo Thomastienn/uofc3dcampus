@@ -1,22 +1,32 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dayKind, fullness, kindsSay, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { fromCampusIso } from "../../campus/facts/hours/hours.ts";
+import { dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "./poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
 const lot = (name: string, kinds: LotKind[], more: Partial<Lot> = {}): Lot => ({ name, label: null, x: 0, z: 0, kinds, stalls: null, attrs: null, osm: [], ...more });
 const doc = (lots: Lot[]): Parking => ({ formatVersion: 1, checked: "2026-12-10", osmRead: "2026-12-11", ratesYear: "2026/2027", sources: { find: "", rates: "" }, credits: [], publicAfter: 15.5, payment: [], lots });
 
-test("a visitor may use hourly and flat lots always, a reserved lot only late on a weekday or on a weekend", () => {
+const dates: AcademicDates = {
+  formatVersion: 1, source: "", fetched: "2026-12-18", credits: [{ what: "", source: "Registrar", url: "" }], covers: ["2026-08-24", "2027-08-22"],
+  closures: [{ from: "2026-12-25", to: "2026-12-31", name: "Holiday observance" }, { from: "2027-02-15", name: "Family Day" }], breaks: [{ from: "2027-02-14", to: "2027-02-20", name: "Term Break" }], terms: [],
+};
+
+test("a visitor may use hourly and flat lots always, a reserved lot only late on a weekday or on a weekend or holiday", () => {
   const l = lot("Lot 21", [kind("someHourly", "always"), kind("later", "later"), kind("annual", "no")]);
-  const ids = (day: number, min: number) => publicKinds(l, day, min, 15.5).map((k) => k.id);
-  assert.deepEqual(ids(3, 10 * 60), ["someHourly"]); // Wednesday 10:00
-  assert.deepEqual(ids(3, 15 * 60 + 29), ["someHourly"]);
-  assert.deepEqual(ids(3, 15 * 60 + 30), ["someHourly", "later"]);
-  assert.deepEqual(ids(6, 8 * 60), ["someHourly", "later"]); // Saturday
-  assert.deepEqual(ids(0, 8 * 60), ["someHourly", "later"]); // Sunday
-  assert.deepEqual(publicKinds(lot("Lot 2", [kind("annual", "no")]), 6, 600, 15.5), []);
+  const ids = (at: string, a: AcademicDates | null = dates) => publicKinds(l, laterOpen(a, fromCampusIso(at), 15.5)).map((k) => k.id);
+  assert.deepEqual(ids("2027-02-03T10:00"), ["someHourly"]); // a Wednesday
+  assert.deepEqual(ids("2027-02-03T15:29"), ["someHourly"]);
+  assert.deepEqual(ids("2027-02-03T15:30"), ["someHourly", "later"]);
+  assert.deepEqual(ids("2027-02-06T08:00"), ["someHourly", "later"]); // Saturday
+  assert.deepEqual(ids("2027-02-07T08:00"), ["someHourly", "later"]); // Sunday
+  assert.deepEqual(ids("2027-02-15T08:00"), ["someHourly", "later"]); // Family Day, a Monday
+  assert.deepEqual(ids("2027-02-16T08:00"), ["someHourly"]); // a term break is no holiday
+  assert.deepEqual(ids("2027-02-15T08:00", null), ["someHourly"]); // holidays not known: its week day
+  assert.deepEqual(publicKinds(lot("Lot 2", [kind("annual", "no")]), true), []);
 });
 
 test("a lot says its kinds, else the map layer's word; the hour reserved lots open is said as signs print it", () => {
@@ -47,9 +57,10 @@ test("the university's lots replace OSM's markers for them, not a lot of the sam
 
 test("a lot's sources: each thing on its card once, a count from area is a guess, and what the pages or the map leave out is unknown", () => {
   const p: Parking = JSON.parse(readFileSync(new URL("../../../../data/parking.json", import.meta.url), "utf8"));
-  const of = (name: string) => lotSources(p.lots.find((l) => l.name === name)!, p);
+  const of = (name: string, a: AcademicDates | null = dates) => lotSources(p.lots.find((l) => l.name === name)!, p, a);
+  assert.ok(of("Lot 12").some((r) => r.source === "Registrar") && !of("Lot 12", null).some((r) => r.source === "Registrar"));
   for (const l of p.lots) {
-    const rows = lotSources(l, p), what = (w: string) => rows.find((r) => r.what === w)?.kind;
+    const rows = lotSources(l, p, dates), what = (w: string) => rows.find((r) => r.what === w)?.kind;
     assert.equal(new Set(rows.map((r) => r.what)).size, rows.length, l.name);
     assert.equal(what("Who may park, and rates"), l.kinds.length ? "fact" : "unknown", l.name);
     assert.equal(what("Number of spaces"), !l.stalls ? "unknown" : l.stalls.basis === "estimate" ? "guess" : "fact", l.name);
@@ -67,19 +78,23 @@ test("a lot's fullness is the cars seen over its spaces, in words a driver reads
   assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room" }); // another photo's count
 });
 
-test("a date's kind of day: classes, exams, spring and summer term, weekends and the closure between terms", () => {
+test("a date's kind of day: classes, exams, spring and summer term, weekends, holidays and the closure between terms", () => {
   const terms = [
     { name: "Summer 2026", start: "2026-06-29", end: "2026-08-23", classes: ["2026-06-29", "2026-08-12"] as [string, string] },
     { name: "Fall 2026", start: "2026-08-24", end: "2026-12-24", classes: ["2026-09-01", "2026-12-04"] as [string, string] },
     { name: "Winter 2027", start: "2027-01-04", end: "2027-04-30", classes: ["2027-01-11", "2027-04-13"] as [string, string] },
   ];
-  assert.equal(dayKind(terms, "2026-09-16", 3), "term");
-  assert.equal(dayKind(terms, "2027-02-03", 3), "term"); // winter classes: no photo of one, but a class day
-  assert.equal(dayKind(terms, "2026-12-10", 4), "exams");
-  assert.equal(dayKind(terms, "2026-08-26", 3), "exams"); // block week
-  assert.equal(dayKind(terms, "2026-07-15", 3), "summer");
-  assert.equal(dayKind(terms, "2026-09-19", 6), "off");
-  assert.equal(dayKind(terms, "2026-12-29", 2), "off"); // winter closure
-  assert.equal(dayKind(terms, "2027-05-04", 2), null);
-  assert.equal(dayKind([], "2026-09-16", 3), null);
+  const on = (date: string, a: AcademicDates | null = dates) => dayKind(terms, a, fromCampusIso(`${date}T20:00`)); // the next day in UTC
+  assert.equal(on("2026-09-16"), "term");
+  assert.equal(on("2027-02-03"), "term"); // winter classes: no photo of one, but a class day
+  assert.equal(on("2026-12-10"), "exams");
+  assert.equal(on("2026-08-26"), "exams"); // block week
+  assert.equal(on("2026-07-15"), "summer");
+  assert.equal(on("2026-09-19"), "off");
+  assert.equal(on("2026-12-29"), "off"); // winter closure
+  assert.equal(on("2027-02-15"), "off"); // Family Day
+  assert.equal(on("2027-02-16"), "exams"); // a term break
+  assert.deepEqual([on("2027-02-15", null), on("2027-02-16", null)], ["term", "term"]); // holidays and breaks not known
+  assert.equal(on("2027-05-04"), null);
+  assert.equal(dayKind([], dates, fromCampusIso("2026-09-16T12:00")), null);
 });

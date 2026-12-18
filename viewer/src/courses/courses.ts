@@ -2,6 +2,7 @@
 // public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to. The
 // building its classes are probably in is a guess, kept apart (where.ts).
 // Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
+import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
 
@@ -120,7 +121,7 @@ export const refetchDue = (terms: (Term & { start: string })[], today: string) =
 export const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
 export const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 /** Adds sections to load: the main campus classes in session in each half hour (48 a day) of every date one meets on.
- *  shortcut: a holiday or reading week counts as its week day, since the class search lists no days off; a holiday list would fix that */
+ *  Holidays and term breaks are counted as the schedule has them; classesNow leaves them out. */
 export function addLoad(load: CourseIndex["load"], sections: Section[]) {
   for (const s of sections) {
     if (s.location !== MAIN) continue;
@@ -136,10 +137,10 @@ export function addLoad(load: CourseIndex["load"], sections: Section[]) {
   }
 }
 /** The classes in session on main campus `min` minutes past midnight on `date`, and the most that day with the half hour
- *  it starts at ("11:00"); null on a date with none. */
-export function classesNow(load: CourseIndex["load"], date: string, min: number) {
+ *  it starts at ("11:00"); null on a date with none, as a holiday or a day of a term break is. */
+export function classesNow(load: CourseIndex["load"], a: AcademicDates | null, date: string, min: number) {
   const day = load[date];
-  if (!day) return null;
+  if (!day || classesOff(academicDay(a, date))) return null;
   const peak = Math.max(...day), at = day.indexOf(peak) * 30;
   return { now: day[Math.floor(min / 30)], peak, at: `${Math.floor(at / 60)}:${String(at % 60).padStart(2, "0")}` };
 }

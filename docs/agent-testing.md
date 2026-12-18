@@ -37,7 +37,7 @@ Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=l
 | `?off=shells,labels,trees` | Turns off any layer, label or model switch (`layers`, `labels`, `models` = the whole group) for this load, not saved. A wrong name logs the valid ones. |
 | `?shot` | Hides the loading screen, the UI overlay and the `?dev` log; the map and its tags stay. Wait for the ready flag. |
 | `?quality=verylow\|low\|medium\|high` | Pins quality, not saved. Which level: Quality level above. |
-| `?time=HH:MM`, `?date=MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow). |
+| `?time=HH:MM`, `?date=MM-DD` or `YYYY-MM-DD` | Pins the clock: night, winter (`?date=01-20` brings snow and the plow), and what is said of today on building and car park cards and in How busy? (`?date=2027-02-15` is Family Day). Without a year it is this year's. Booking, events and live feeds keep the real time. |
 | `?weather=-30,snow` | Sets the weather instead of the Open-Meteo feed (`life/weather.ts`): a feels-like °C, plus `snow` (falling, fresh, 20 cm down, icy) or `rain`; ground bare without `snow`. Holds on a pinned clock too. No lasting-snow date, so leaves follow the calendar. Routes lean inside by it unless the user set Inside or outside by hand or picked Fastest (clear `campusfinder.route` in localStorage to test). |
 | `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also set the viewport to 390x844. |
 | `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |

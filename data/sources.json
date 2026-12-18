@@ -944,6 +944,16 @@
    "fetched": null
   },
   {
+   "name": "University of Calgary Registrar, Academic dates",
+   "url": "https://www.ucalgary.ca/registrar/dates",
+   "gives": [
+    "Holidays, term breaks and exam dates"
+   ],
+   "script": "scripts/fetch_academic_dates.py",
+   "licence": null,
+   "fetched": "2026-12-18"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
@@ -1331,6 +1341,26 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "live"
+  },
+  {
+   "name": "School of Creative and Performing Arts",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Claim Your Seat",
+   "url": "https://arts.ucalgary.ca/cys",
+   "gives": [
+    "Free seats for students"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "2026-12-18"
   }
  ]
 }

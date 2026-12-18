@@ -1,0 +1,559 @@
+{
+ "formatVersion": 1,
+ "source": "https://www.ucalgary.ca/registrar/dates",
+ "fetched": "2026-12-18",
+ "credits": [
+  {
+   "what": "Holidays, term breaks and exam dates",
+   "source": "University of Calgary Registrar, Academic dates",
+   "url": "https://www.ucalgary.ca/registrar/dates"
+  }
+ ],
+ "covers": [
+  "2026-08-24",
+  "2027-08-22"
+ ],
+ "closures": [
+  {
+   "from": "2026-09-07",
+   "name": "Labour Day"
+  },
+  {
+   "from": "2026-09-30",
+   "name": "National Day for Truth and Reconciliation"
+  },
+  {
+   "from": "2026-10-12",
+   "name": "Thanksgiving Day"
+  },
+  {
+   "from": "2026-11-11",
+   "name": "Remembrance Day"
+  },
+  {
+   "from": "2026-12-25",
+   "to": "2026-12-31",
+   "name": "Holiday observance"
+  },
+  {
+   "from": "2027-01-01",
+   "name": "New Year’s Day"
+  },
+  {
+   "from": "2027-02-15",
+   "name": "Family Day"
+  },
+  {
+   "from": "2027-03-26",
+   "name": "Good Friday"
+  },
+  {
+   "from": "2027-03-29",
+   "name": "Easter Monday"
+  },
+  {
+   "from": "2027-05-24",
+   "name": "Victoria Day"
+  },
+  {
+   "from": "2027-07-01",
+   "name": "Canada Day"
+  },
+  {
+   "from": "2027-08-02",
+   "name": "Heritage Day"
+  }
+ ],
+ "breaks": [
+  {
+   "from": "2026-11-08",
+   "to": "2026-11-14",
+   "name": "Term break"
+  },
+  {
+   "from": "2027-02-14",
+   "to": "2027-02-20",
+   "name": "Term Break"
+  }
+ ],
+ "terms": [
+  {
+   "name": "Fall 2026",
+   "classes": [
+    "2026-09-01",
+    "2026-12-04"
+   ],
+   "exams": [
+    "2026-12-08",
+    "2026-12-18"
+   ]
+  },
+  {
+   "name": "Winter 2027",
+   "classes": [
+    "2027-01-11",
+    "2027-04-13"
+   ],
+   "exams": [
+    "2027-04-16",
+    "2027-04-27"
+   ]
+  },
+  {
+   "name": "Spring 2027",
+   "classes": [
+    "2027-05-03",
+    null
+   ],
+   "exams": [
+    "2027-06-18",
+    "2027-06-22"
+   ]
+  },
+  {
+   "name": "Summer 2027",
+   "classes": [
+    "2027-06-28",
+    "2027-08-11"
+   ],
+   "exams": [
+    "2027-08-14",
+    "2027-08-18"
+   ]
+  }
+ ],
+ "other": [
+  {
+   "from": "2026-08-24",
+   "to": "2026-08-28",
+   "text": "Block Week",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-08-28",
+   "text": "Last day to withdraw from a Block Week course",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-08-31",
+   "text": "Last day to join a Fall Term course waitlist",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-08",
+   "text": "All waitlists cleared (purge). Course enrolment becomes first-come, first-served.",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-10",
+   "text": "Last day to drop a Fall class without penalty",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-11",
+   "text": "Last day to add/swap a Fall course",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-15",
+   "text": "Deadline to apply for Fall Graduation",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-18",
+   "text": "Fall tuition and fee payment deadline",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-18",
+   "text": "Last day to enrol in a Fall payment plan",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-18",
+   "text": "Last day to submit third-party sponsorship applications",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-18",
+   "text": "Last day to opt in for UPass",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-30",
+   "text": "Jason Lang Scholarship (Alberta Student Aid) application closes (Fall disbursement)",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-09-30",
+   "text": "Louise McKinney Scholarship (Alberta Student Aid) application closes",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-01",
+   "text": "Alberta Student Aid Awards application opens",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-01",
+   "text": "Student Peer Assistance Bursary application opens",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-01",
+   "text": "SU Quality Money International Bursary application opens",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-01",
+   "text": "Prestige Awards application opens",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-01",
+   "text": "High School Awards application opens",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-15",
+   "text": "Indigenous Careers Award (Alberta Student Aid) application closes (Fall disbursement)",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-10-30",
+   "text": "SU Quality Money International Bursary application closes (Fall disbursement)",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-11-01",
+   "text": "Decore and MacPherson (Alberta Student Aid Awards) application closes",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-11-09",
+   "to": "2026-11-10",
+   "text": "Fall Convocation",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-12-01",
+   "text": "Prestige Awards application closes",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-12-04",
+   "text": "Last day to withdraw from a Fall course",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2026-12-24",
+   "text": "End of Fall Term",
+   "term": "Fall 2026"
+  },
+  {
+   "from": "2027-01-04",
+   "to": "2027-01-08",
+   "text": "Block Week",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-04",
+   "text": "Last day to drop a Block Week course",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-08",
+   "text": "Last day to withdraw from a Block Week course",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-10",
+   "text": "Last day to join a Winter Term course waitlist",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-14",
+   "text": "Spring/Summer Term course schedule available to view",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-15",
+   "text": "Deadline to apply for Winter Conferral of Degree",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-15",
+   "text": "Alberta Student Aid Awards application closes (Winter disbursement)",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-18",
+   "text": "All waitlists cleared (purge). Course enrolment becomes first-come, first-served.",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-21",
+   "text": "Last day to drop a Winter class without financial penalty",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-22",
+   "text": "Last day to add/swap a Winter course",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-29",
+   "text": "Tuition and fee payment deadline",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-29",
+   "text": "Last day to enrol in a Winter payment plan",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-29",
+   "text": "Last day to submit third party sponsorship applications",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-29",
+   "text": "Last day to opt in for UPass",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-01-30",
+   "text": "SU Quality Money International Bursary application closes (Winter disbursement)",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-02-13",
+   "text": "Winter Conferral of Degree",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-02-23",
+   "text": "Spring/Summer Term course registration for continuing students",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-01",
+   "text": "Continuing undergraduate student awards application opens",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-01",
+   "text": "High School Awards application closes",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-02",
+   "text": "Fall/Winter Term course schedule available to view",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-09",
+   "text": "Spring/Summer Term course registration opens for Open Studies students",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-23",
+   "to": "2027-03-24",
+   "text": "Fall/Winter Term course registration for continuing students (enrolment start times vary)",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-30",
+   "to": "2027-03-31",
+   "text": "Fall/Winter Term course registration for continuing students (enrolment start times vary)",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-04-01",
+   "to": "2027-04-02",
+   "text": "Fall/Winter Term course registration for continuing students (enrolment start times vary)",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-03-31",
+   "text": "Deadline to apply for Spring Graduation",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-04-01",
+   "text": "Registration opens for Spring Term payment plans",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-04-13",
+   "text": "Last day to withdraw from a Winter course",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-04-30",
+   "text": "End of term",
+   "term": "Winter 2027"
+  },
+  {
+   "from": "2027-04-30",
+   "text": "Student Peer Assistance Bursary application closes",
+   "term": "Winter 2027"
+  },
+  {
+   "from": null,
+   "text": "First-year student registration",
+   "term": "Spring 2027"
+  },
+  {
+   "from": null,
+   "text": "Last day to join a Spring Term course waitlist",
+   "term": "Spring 2027"
+  },
+  {
+   "from": null,
+   "text": "All waitlists cleared (purge). Course enrolment becomes first-come, first-served.",
+   "term": "Spring 2027"
+  },
+  {
+   "from": null,
+   "text": "Transfer student course registration",
+   "term": "Spring 2027"
+  },
+  {
+   "from": null,
+   "text": "Open Studies course registration",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-01",
+   "text": "Spring Term starts",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-01",
+   "text": "Continuing undergraduate student awards application closes",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-06",
+   "text": "Last day to drop a class without penalty",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-06",
+   "text": "Last day to add/swap a course",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-11",
+   "text": "Spring tuition and fee payment deadline",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-11",
+   "text": "Last day to submit third-party sponsorship applications",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-11",
+   "text": "Last day to opt in for UPass",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-11",
+   "text": "Last day to enrol in a Spring Term payment plan",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-05-17",
+   "text": "Spring Convocation Attendance Notification deadline",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-06-01",
+   "text": "Registration opens for Summer Term payment plans",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-06-09",
+   "to": "2027-06-17",
+   "text": "Spring Convocation",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-06-09",
+   "text": "Last day to submit third-party sponsorship applications for Summer Term",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-06-27",
+   "text": "End of Spring Term",
+   "term": "Spring 2027"
+  },
+  {
+   "from": "2027-07-01",
+   "text": "Louise McKinney Scholarship application opens",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-01",
+   "text": "Indigenous Careers Award application opens",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-01",
+   "text": "Jason Lang Scholarship application opens",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-02",
+   "text": "Last day to drop a class without penalty",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-02",
+   "text": "Last day to add or swap a class without penalty",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-07",
+   "text": "Summer fee payment deadline",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-07",
+   "text": "Last day to submit third-party sponsorship applications",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-07",
+   "text": "Last day to enrol in a payment plan",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-07",
+   "text": "Last day to opt in for UPass",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-07-20",
+   "text": "Fall/Winter Term course registration opens for Open Studies students",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-08-01",
+   "text": "Registration opens for Fall Term payment plans",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-08-11",
+   "text": "Last day to withdraw from a Summer Term course",
+   "term": "Summer 2027"
+  },
+  {
+   "from": "2027-08-22",
+   "text": "End of Summer Term",
+   "term": "Summer 2027"
+  }
+ ]
+}

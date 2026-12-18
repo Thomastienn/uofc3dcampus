@@ -13,6 +13,7 @@ import type { GroundLine } from "../route/ground.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
+import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
 import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
 import type { OsmFacts } from "../campus/facts/osmFacts.ts";
@@ -163,6 +164,8 @@ export interface UIState {
   facts: Facts | null;
   /** Food outlet hours from the dining operator (campus/facts/hours/dining.ts); null until loaded, or when the file is missing. */
   dining: Dining | null;
+  /** The registrar's academic dates (campus/facts/hours/academic.ts); null until loaded, or when the file is missing. */
+  academic: AcademicDates | null;
   /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
   osm: OsmFacts | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
@@ -298,6 +301,7 @@ let state: UIState = {
   credits: [],
   facts: null,
   dining: null,
+  academic: null,
   osm: null,
   parking: null,
   mood: { night: false, season: null },

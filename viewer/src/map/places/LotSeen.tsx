@@ -9,8 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { CAMPUS_TZ, campusClock } from "../../campus/facts/hours/hours";
-import { dayKind, fullness, lotName, type DayKind, type Lot, type Photo, type Term } from "./parking";
+import { fullness, lotName, type DayKind, type Lot, type Photo } from "./parking";
 
 /** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
 export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
@@ -78,14 +77,13 @@ const Full = ({ label, share }: { label: string; share: number }) => (
   <ProgressBar label={label} value={Math.round(share * 100)} hasValueLabel variant="neutral" />
 );
 
-const TODAY: Record<DayKind, string> = { term: "a class day", exams: "an exam day", summer: "a summer term day", off: "a weekend or holiday" };
+const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday outside regular classes", summer: "a summer term day", off: "a weekend or holiday" };
 
-/** The fullness fact of a picked lot: likely today where its expect and the terms say, else as on the 2026 photo; nothing for a
+/** The fullness fact of a picked lot: likely today where its expect has today's `kind`, else as on the 2026 photo; nothing for a
  *  lot the photo's count does not cover. */
-export function LotSeen({ lot, terms }: { lot: Lot; terms: Term[] }) {
+export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
   const [seen, setSeen] = useState<Seen | null>(null);
   useEffect(() => void loadSeen().then(setSeen), []);
-  const kind = dayKind(terms, new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ }).format(new Date()), campusClock().day);
   const likely = kind ? lot.expect?.[kind] : undefined;
   const f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;

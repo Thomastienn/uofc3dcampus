@@ -112,11 +112,16 @@ test("class load: main campus classes per half hour, on the dates and week days 
   // 2027-01-11 is a Monday
   addLoad(load, [s("Main UofC Campus", "MoWe", "09:00", "09:50"), s("Main UofC Campus", "Mo", "09:30", "10:45"), s("Web Based Course", "Mo", "09:00", "09:50")]);
   assert.deepEqual(Object.keys(load).sort(), ["2027-01-11", "2027-01-13"]);
-  assert.deepEqual(classesNow(load, "2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
-  assert.deepEqual(classesNow(load, "2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
-  assert.equal(classesNow(load, "2027-01-11", 11 * 60)!.now, 0);
-  assert.equal(classesNow(load, "2027-01-13", 9 * 60 + 49)!.now, 1);
-  assert.equal(classesNow(load, "2027-01-12", 9 * 60), null);
+  const on = (date: string, min: number) => classesNow(load, null, date, min);
+  assert.deepEqual(on("2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
+  assert.deepEqual(on("2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
+  assert.equal(on("2027-01-11", 11 * 60)!.now, 0);
+  assert.equal(on("2027-01-13", 9 * 60 + 49)!.now, 1);
+  assert.equal(on("2027-01-12", 9 * 60), null);
+  // a closure that Monday: none, though the schedule counts them
+  const dates = { formatVersion: 1 as const, source: "", fetched: "", credits: [], covers: ["2027-01-01", "2027-04-30"] as [string, string], closures: [{ from: "2027-01-11", name: "x" }], breaks: [], terms: [] };
+  assert.equal(classesNow(load, dates, "2027-01-11", 9 * 60 + 10), null);
+  assert.equal(classesNow(load, dates, "2027-01-13", 9 * 60 + 10)!.now, 1);
   assert.equal(findCourses(ix, "courses").all, true);
   assert.equal(findCourses(ix, "cpsc courses").all, undefined);
 });
