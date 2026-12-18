@@ -197,7 +197,7 @@ café each at Foothills and Downtown.
 - No room numbers for any food outlet or ATM.
 - Service desks inside the libraries, counselling, campus mail and printing other than Bound & Copied
   have no sourced location.
-- Opening hours are not stored.
+- Opening hours are not stored, but for the text of the quiet places above.
 - Place fit-outs are authored by hand from references in `data/interiors/<area>.json`
   (`viewer/src/interior/authored.ts`); a place without an entry shows only its map label.
 - A new outlet on the campus map is not added automatically. The script prints the names on the food,
