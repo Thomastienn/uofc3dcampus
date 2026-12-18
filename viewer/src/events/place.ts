@@ -16,6 +16,9 @@ const ALIASES: Record<string, string> = {
   "Kinesiology Atrium": "KNB 146C", "Kines Atrium": "KNB 146C",
   // the Dinos' venues
   "Jack Simpson Gym": "KNB 60", "Red Gym": "KNA 110", "Gold Gym": "KNA 109", "UCalgary Aquatic Centre": "KNA",
+  // the performing arts halls (Reeve Theatre is a building's name). Rozsa Centre: arts.ucalgary.ca's page of the hall;
+  // Block G: the university's evacuation map of RT; F101: its Alchemy 2022 page. No source gives the other two a room
+  "Eckhardt-Gramatté Hall": "RC", "University Theatre": "CHG", "Matthews Theatre": "CHF 101",
 };
 const ONLINE = /\b(online|zoom|webinar|microsoft teams|ms teams|google meet|discord)\b|^virtual(ly)?( event| space)?$/i;
 const NOWHERE = /^(tb[ad]|to be (announced|determined)|(the )?(university of calgary|ucalgary|u of c)( main)?( campus)?|(main |on )?campus)?$/i;

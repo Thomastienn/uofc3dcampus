@@ -55,6 +55,18 @@ test("the Dinos keep only games in Calgary, not away ones, with results and the 
   assert.equal(got[0].url, "https://godinos.com/calendar.aspx?game_id=1&sport_id=2");
 });
 
+test("a show begun within 2 hours is kept though its end is not given, and a page that changed keeps the last shows", async () => {
+  const arts = FEEDS.find((f) => f.id === "arts")!, s = memory();
+  const page = (...lines: string[]) => `<h1>Arts 2026-27 Season</h1>${lines.map((l) => `<h4>SHOW</h4><p><strong>${l}</strong></p>`).join("")}`;
+  // NOW is noon in Calgary
+  await refresh(s, arts, answer(page("DECEMBER 11 • 9:59 AM", "DECEMBER 11 • 10:30 AM", "DECEMBER 11", "DECEMBER 11 • REEVE THEATRE", "DECEMBER 10 • REEVE THEATRE")), NOW);
+  const got = ((await (await serveEvents(s)).json()) as FeedStore).arts!.events;
+  assert.deepEqual(got.map((e) => [new Date(e.start).toISOString().slice(0, 16), e.missing]), [["2026-12-11T06:00", "time"], ["2026-12-11T16:30", "end"]]);
+  const before = s.map.get("events");
+  await assert.rejects(refresh(s, arts, answer("<h1>Arts 2026-27 Season</h1><p>Coming soon</p>"), NOW));
+  assert.equal(s.map.get("events"), before);
+});
+
 test("no store, or nothing in it yet: 503 and never kept by the browser", async () => {
   for (const s of [undefined, memory()]) {
     const r = await serveEvents(s);

@@ -1291,6 +1291,26 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "live"
+  },
+  {
+   "name": "School of Creative and Performing Arts",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "gives": [
+    "Public events"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Claim Your Seat",
+   "url": "https://arts.ucalgary.ca/cys",
+   "gives": [
+    "Free seats for students"
+   ],
+   "script": "viewer/src/events/feeds.ts",
+   "licence": null,
+   "fetched": "2026-12-18"
   }
  ]
 }

@@ -1,11 +1,14 @@
 // The public calendars /api/events is made of, read on a timer and kept in one Cloudflare KV entry (booking/worker.ts
 // scheduled), so visitors never reach a club's site. Adding a club is one line in FEEDS.
 // Left out: the university's own calendar (events.ucalgary.ca), as it refuses automated readers.
-import { readIcs, readTribe, type CampusEvent } from "./read.ts";
+import { goneAt, readIcs, readTribe, type CampusEvent } from "./read.ts";
+import { readShows } from "./shows.ts";
 
+/** How each kind of feed is read; a reader throws when the text is not its kind. */
+const READ = { ics: readIcs, tribe: readTribe, shows: readShows };
 /** host: shown for events that do not name theirs. page: for people. also: words search finds its events by.
- *  fit: keeps and tidies each event the feed gives; null drops it. */
-export interface Feed { id: string; host: string; kind: "ics" | "tribe"; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null }
+ *  fit: keeps and tidies each event the feed gives; null drops it. offer: said on the card of a priced event on campus. */
+export interface Feed { id: string; host: string; kind: keyof typeof READ; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null; offer?: { text: string; name: string; url: string; read: string } }
 
 /** Home venues of the Dinos that are not on campus (godinos.com facilities). */
 const AWAY_FROM_CAMPUS = /^(Father David Bauer Arena|Flames Community Arenas|MNP Community & Sport Centre|McMahon Stadium)$/i;
@@ -27,6 +30,9 @@ export const FEEDS: Feed[] = [
   { id: "sue", host: "Society of Undergraduates in Economics", kind: "ics", url: "https://api.lu.ma/ics/get?entity=calendar&id=cal-eQaH9dCv9wmES0F", page: "https://luma.com/user/ucalgarysue", also: "SUE" },
   { id: "maker", host: "Schulich Makerspace", kind: "ics", url: "https://schulich.libcal.com/ical_subscribe.php?src=p&cid=7920", page: "https://schulich.libcal.com/calendar", also: "engineering workshop" },
   { id: "dinos", host: "UCalgary Dinos athletics", kind: "ics", url: "https://godinos.com/calendar.ashx/calendar.ics", page: "https://godinos.com/calendar", also: "Dinos sports game athletics varsity", fit: dinos },
+  // shortcut: one season's page. When the next one is out, put its address here (the 2025-26 address leads to this one).
+  { id: "arts", host: "School of Creative and Performing Arts", kind: "shows", url: "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season", page: "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season", also: "SCPA show performance",
+    offer: { text: "All UCalgary students can attend most of the school’s shows on campus for free, while seats last.", name: "Claim Your Seat", url: "https://arts.ucalgary.ca/cys", read: "2026-12-18" } },
 ];
 
 /** What /api/events answers: each feed's events not over yet when it was last read (at, ms), by feed id. */
@@ -37,16 +43,17 @@ const KEY = "events";
 /** A feed's events kept at most, soonest first, so one odd feed cannot swell the answer. */
 const MOST = 500;
 
-/** The timer runs every 10 minutes and reads one feed each time, in turn: each about once an hour, and one parse a run. */
+/** The timer runs every 10 minutes and reads one feed each time, in turn, so one parse a run: with 8 feeds, each is read
+ *  every 80 minutes. */
 export const feedAt = (ms: number) => FEEDS[Math.floor(ms / 600e3) % FEEDS.length];
 
 /** Reads one feed into the store. Throws, changing nothing, when the store or the feed fails: its last events stay. */
 export async function refresh(store: Store, feed: Feed, fetcher: typeof fetch = fetch, now = Date.now()): Promise<void> {
   const r = await fetcher(feed.url, { headers: { "User-Agent": "campus-events-feed-reader/1.0" }, signal: AbortSignal.timeout(10e3) });
   if (!r.ok) throw new Error(`${feed.id}: ${r.status}`);
-  const events = (feed.kind === "ics" ? readIcs : readTribe)(await r.text(), feed.host)
+  const events = READ[feed.kind](await r.text(), feed.host)
     .flatMap((e) => (feed.fit ? feed.fit(e) ?? [] : e))
-    .filter((e) => e.end >= now).sort((a, b) => a.start - b.start).slice(0, MOST);
+    .filter((e) => goneAt(e) >= now).sort((a, b) => a.start - b.start).slice(0, MOST);
   const old = JSON.parse((await store.get(KEY)) ?? "{}") as FeedStore;
   // only feeds still listed, so one taken out of FEEDS goes away
   const all = Object.fromEntries(FEEDS.map((f) => [f.id, f.id === feed.id ? { at: now, events } : old[f.id]]));

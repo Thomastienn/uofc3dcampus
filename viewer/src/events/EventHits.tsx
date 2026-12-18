@@ -38,7 +38,7 @@ export function EventHits({ hits, more, asked, note, onMore, onEvent }: ReturnTy
     <>
       {note && <ListItem label={note} startContent={<CalendarDays size={18} />} />}
       {hits.map((e) => (
-        <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}`}
+        <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}${e.price ? ` · ${e.price}` : ""}`}
           startContent={<CalendarDays size={18} />} onClick={() => onEvent(e)} />
       ))}
       {more > 0 && <ListItem label={`${more} more ${more === 1 ? "event" : "events"}`} description={asked ? "Add a club, place or topic to narrow the list" : undefined}

@@ -91,10 +91,12 @@ def credited():
 
 
 def feeds():
-    """The event calendars, read off the app's own list of them."""
+    """The event calendars and the pages of their offers, read off the app's own list of them."""
     text = (ROOT / "viewer/src/events/feeds.ts").read_text()
     return [row(host, page, ["Public events"], "viewer/src/events/feeds.ts", fetched="live")
-            for host, page in re.findall(r'\{ id: .*? host: "(.*?)",.*? page: "(.*?)"', text)]
+            for host, page in re.findall(r'\{ id: .*? host: "(.*?)",.*? page: "(.*?)"', text)] + [
+            row(name, url, ["Free seats for students"], "viewer/src/events/feeds.ts", fetched=read)
+            for name, url, read in re.findall(r'offer: \{ text: ".*?", name: "(.*?)", url: "(.*?)", read: "(.*?)"', text)]
 
 
 def other():

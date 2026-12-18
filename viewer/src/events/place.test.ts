@@ -33,6 +33,10 @@ const CASES: [string, string][] = [
   ["Jack Simpson Gym", "KNB 60"],
   ["UC Red Gym", "KNA 110"],
   ["UCalgary Aquatic Centre", "KNA"],
+  ["Eckhardt-Gramatté Hall", "RC"],
+  ["University Theatre", "CHG"],
+  ["Reeve Theatre", "RT"],
+  ["Matthews Theatre", "CHF 101"],
   ["Olympic Oval", "OO"],
   ["Mathison Hall", "MTH"],
   ["Mathison Hall 2nd Floor", "MTH"],
@@ -59,6 +63,7 @@ for (const [text, want] of CASES) test(`"${text}" is ${want}`, () => assert.equa
 test("the feed's own Off-Campus mark counts, but not over a campus building", () => {
   assert.equal(read("Camp Evergreen", ["Off-Campus"]), "off: Camp Evergreen");
   assert.equal(read("ICT 122", ["Off-Campus"]), "ICT 122");
+  assert.equal(read("Bella Concert Hall", ["Music", "Off-Campus"]), "off: Bella Concert Hall");
 });
 
 test("a time or a street number is not a room", () => {
