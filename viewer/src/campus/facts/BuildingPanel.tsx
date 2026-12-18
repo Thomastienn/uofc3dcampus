@@ -11,6 +11,10 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DoorOpen, MapPin, Navigation, SquareParking } from "lucide-react";
+import { LibraryBody, said, useLibraryHours } from "../../libraryhours/LibraryToday";
+import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
+import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
+import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
 import { Header, size } from "../../ui/Header";
 import { OccupancySection } from "../../occupancy/OccupancySection";
@@ -18,6 +22,8 @@ import { actions, routeClock, ui, type RoomRef, type UIState } from "../../ui/st
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
 import { stateAt } from "./hours/closed";
+import { openSay } from "./hours/dining";
+import { campusIso } from "./hours/hours";
 import { hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
@@ -26,10 +32,11 @@ import { readOn, type FactSource } from "./sources";
 const SPACE_KEY = "study-space";
 const PEEK = { "data-peek": true };
 /** The sources behind f, each only when f has something from it. */
-function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts): FactSource[] {
+function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, live?: Live): FactSource[] {
   const hours = f.hours && hoursRow(facts), page = f.url && facts.credits.find((c) => c.what !== "Building hours");
   return [
-    ...(hours ? [hours] : []),
+    ...(live ? [liveRow(live, `The library’s “${live.name}” is the hours of this whole building, matched by name.`)] : []),
+    ...(hours ? [live ? { ...hours, what: "Campus Security hours" } : hours] : []),
     ...(page ? [{ what: "Address, what’s inside and history", kind: "fact" as const, source: page.source, url: f.url!, date: readOn(facts.fetched) }] : []),
   ];
 }
@@ -55,10 +62,14 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
   if (selected) share.set("floor", selected.id);
   const count = `${b.floors.length} ${b.floors.length === 1 ? "floor" : "floors"}`;
   const sub = selected ? `${b.id} · Floor ${selected.level} · ${count}` : `${b.id} · ${count}`;
-  const at = routeClock(), state = stateAt(f?.hours, at);
+  const at = routeClock(), door = stateAt(f?.hours, at);
+  // the library's own hours win for today while they are in; Campus Security's stay in the fold
+  const library = libraryOf(useLibraryHours(isLibrary({ building: b.id })), { building: b.id }), mine = library && unitAt(library.unit, at);
+  const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url);
-  const sources = facts && f ? sourcesOf(facts, f) : [];
+  const sources = facts && f ? sourcesOf(facts, f, lib?.live) : [];
+  const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
   return (
     <VStack gap={3}>
       <VStack gap={3} {...PEEK}>
@@ -72,7 +83,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
             : <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />)}
         </HStack>}
       </VStack>
-      {!!f?.hours?.length && <BuildingHours rows={f.hours} state={state} at={at} listed={listed} />}
+      {!!f?.hours?.length && <BuildingHours rows={f.hours} state={door} at={at} listed={listed}
+        lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} />}
       {f?.address && (
         <HStack gap={2} vAlign="start">
           <MapPin size={18} aria-hidden className="ui-fact-icon" />
@@ -91,7 +103,11 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind }
             )}
             {!!f?.inside?.length && (
               <Collapsible value="inside" trigger={<Text weight="semibold">What’s inside</Text>}>
-                <List density="compact" edge="flush">{f.inside.map((u) => <ListItem key={u} label={u} />)}</List>
+                <List density="compact" edge="flush">{f.inside.map((u) => {
+                  const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
+                  const say = s && (openSay(s, at) ?? s.note);
+                  return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
+                })}</List>
               </Collapsible>
             )}
             {about && (

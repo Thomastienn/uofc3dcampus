@@ -4,6 +4,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Clock } from "lucide-react";
+import type { ReactNode } from "react";
 import { newHours, rowWeek } from "./hours/changed";
 import type { OpenState } from "./hours/closed";
 import { openParts } from "./hours/dining";
@@ -36,9 +37,10 @@ function Week({ row, today }: { row: HoursRow; today: number }) {
   });
 }
 
-/** Keep the next change visible, with the full schedule by entrance a tap away. */
-export function BuildingHours({ rows, listed, at, state }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState }) {
-  const open = openParts(state, at), { day } = campusClock(at);
+/** Keep the next change visible, with the full schedule by entrance a tap away. lib: the library's live hours for the building,
+ *  which win over Campus Security's for today: its `line` says today's hours, its `body` goes first in the fold. */
+export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; line: string; body: ReactNode } }) {
+  const open = openParts(lib?.state ?? state, at), { day } = campusClock(at);
   const changes = rows.flatMap((r) => {
     const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
     return c ? [{ ...c, door: r.door }] : [];
@@ -55,11 +57,13 @@ export function BuildingHours({ rows, listed, at, state }: { rows: HoursRow[]; l
                 <Text weight="semibold">{open?.state ?? "Building hours"}</Text>
                 {open?.when && <Text color="secondary">{`${open.open ? " " : " · "}${open.when}`}</Text>}
               </Text>
-              <Text type="supporting">{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed} · Holidays may differ` : "Holidays may differ"}</Text>
+              <Text type="supporting" hasTabularNumbers>{lib ? lib.line : listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed} · Holidays may differ` : "Holidays may differ"}</Text>
             </VStack>
           </HStack>
         }>
           <VStack gap={3} paddingBlock={2} paddingInlineStart={6}>
+            {lib?.body}
+            {lib && <Text weight="semibold">Campus Security hours</Text>}
             {rows.map((row, i) => (
               <VStack key={i} gap={1}>
                 {(row.door || rows.length > 1) && <Text weight="semibold">{row.door ?? "Building"}</Text>}

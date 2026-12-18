@@ -91,11 +91,11 @@ export function outletAt(ss: Schedule[], at: Date): OpenState & { label: string 
 const hhmm = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 const weekday = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", weekday: "short" }).format(d);
 /** A state at `at` in two parts, what it is and until when: "Open" + "until 19:00", "Closed" + "opens Mon 07:00" (`when` "" when not known);
- *  `building`: the hours are the building's, not the place's own ("Building open"); null when unknown (nothing is said). */
-export function openParts(s: OpenState & { label?: string | null; building?: boolean }, at: Date): { open: boolean; state: string; when: string } | null {
+ *  `building`: the hours are the building's, not the place's own ("Building open"); `say`: the library's words for a closed day ("Closed for exams"); null when unknown (nothing is said). */
+export function openParts(s: OpenState & { label?: string | null; building?: boolean; say?: string }, at: Date): { open: boolean; state: string; when: string } | null {
   if (s.state === "unknown") return null;
   const open = s.state === "open", time = s.until && (ymd(s.until) === ymd(at) ? hhmm(s.until) : `${weekday(s.until)} ${hhmm(s.until)}`);
-  const state = open ? (s.building ? "Building open" : "Open") : s.label ? `Closed during ${s.label}` : s.building ? "Building closed" : "Closed";
+  const state = open ? (s.building ? "Building open" : "Open") : s.say ?? (s.label ? `Closed during ${s.label}` : s.building ? "Building closed" : "Closed");
   return { open, state, when: time ? `${open ? "until" : "opens"} ${time}` : "" };
 }
 
