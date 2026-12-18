@@ -83,6 +83,13 @@ test("a category word lists its whole kind nearest first, whatever their names s
   assert.equal(w.search("coffee co").map(name)[0], "Coffee Co", "a name still wins on words that are not its kind's");
 });
 
+test("a name spelled out whole comes first though one of its words is its kind's", () => {
+  const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  w.add([place("gym", "Gold Fitness Alcove", "Gym", 10), place("gym", "Gold Gym", "Gym", 20), place("gym", "Red Gym", "Gym", 5)]);
+  assert.deepEqual(w.search("gold gym").map(name), ["Gold Gym", "Gold Fitness Alcove"]);
+  assert.deepEqual(w.search("gym").map(name), ["Red Gym", "Gold Fitness Alcove", "Gold Gym"], "the kind alone still lists nearest first");
+});
+
 test("doors, benches and bike racks are found by kind, and a door by its building", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   const at = (kind: "door" | "bench" | "bike", x: number, b?: string) => ({ kind, x, z: 0, oid: x, ...(b && { b }) });

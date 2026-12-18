@@ -254,6 +254,7 @@ Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the c
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.
 - **Overlap** favours the selected pin, then building codes, places and room numbers. Show bench tags only at close range and hide them when looking inside a building.
 - **POI tags** open place details. Stops, stations and lots have an 18px icon disc. Stop route numbers use small blue pill badges at `--font-size-xs` bold.
+- **Shared scooters and e-bikes** (off until switched on in Settings, Labels): a 1.5rem disc in the operator's colour (Lime green, Bird blue) with a white scooter or bike icon and a card-white ring; a number on its corner counts vehicles at one spot. A low card under search says when a feed is empty, out of date or silent.
 - **Room numbers:** flat chip, no shadow, 90% card background so it covers the number printed on the plan, inner radius, semibold 12px. Hover turns the text `--color-text-accent`.
 - **Picked room pin:** route orange (`--color-accent`) pill, 1.75rem tall, `--color-on-accent` text, high shadow, with a 6px downward pointer whose tip sits on the room. Offsets use the CSS `translate` property because CSS2DRenderer owns `transform`.
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.

@@ -361,7 +361,7 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  if (live.click(e) || shown.click(e)) return; // a road pin: its card; a Show all pin: like picking it in search
+  if (live.click(e) || shown.click(e)) return; // a live tag: its card; a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search

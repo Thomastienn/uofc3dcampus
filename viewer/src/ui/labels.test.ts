@@ -13,12 +13,13 @@ test("readLabels reads back what was saved", () => {
   assert.deepEqual(readLabels(() => JSON.stringify(l)), l);
 });
 
-test("readLabels falls back to on", () => {
-  const on = allLabels(true);
+test("readLabels falls back to on, the scooters to off", () => {
+  const on = { ...allLabels(true), scooter: false };
   assert.deepEqual(readLabels(() => null), on);
   assert.deepEqual(readLabels(() => "{not json"), on);
   assert.deepEqual(readLabels(() => "null"), on);
   assert.deepEqual(readLabels(() => "[false]"), on);
   assert.deepEqual(readLabels(() => { throw new Error("storage blocked"); }), on);
   assert.deepEqual(readLabels(() => '{"room":"no","stop":false,"extra":false}'), { ...on, stop: false });
+  assert.deepEqual(readLabels(() => '{"scooter":true}'), allLabels(true));
 });
