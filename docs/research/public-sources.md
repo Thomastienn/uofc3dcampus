@@ -15,6 +15,11 @@ Build these first. Each answered without a login on 2026-12-17.
    halls and prices, most of them free for every student; art exhibitions; a science collections room; calm
    low-stimulation rooms; and treadmill desks to study at. None of them is in the app as something to do.
 5. **What is being built on campus**: permits and project pages explain the fences people walk around.
+6. **Wildlife seen on campus**: 403 species with dates and places, openly licensed, and recent.
+
+The owner's filter asks that a feature use the indoor map and earn repeat visits. Numbers 2 and 4 fit it best.
+Number 3 fits only as a reason to switch routes indoors, the one weather use already allowed. Number 1 fits
+through the class timetable; 5 and 6 are charm, not routing.
 
 The best source of all, the university's events calendar, is not on that list because it refuses automated
 readers. Multi-faith rooms and the club list are also held back. See "Needs the owner".
@@ -34,6 +39,10 @@ readers. Multi-faith rooms and the club list are also held back. See "Needs the 
   health institutes, the Arctic Institute, Alumni, the Graduate Students' Association, Nickle Galleries, the
   Outdoor Centre and the Oval (about 13,000 pages, again searched by address), and the links on 16 main-site
   sections. About 40 pages were opened. It added rows 4e and 4f and the $2 skate in row 2d.
+- Fourth pass, outside the university: GBIF, Calgary Transit's feeds, City traffic cameras, the Internet
+  Archive, OpenAlex, Aurora Watch, 511 Alberta, The Gauntlet and CJSW. It added rows 8c and 11. Skipped because
+  their `robots.txt` bars automated reading of the address needed: the Wikipedia, Wikivoyage and Open Charge
+  Map APIs.
 - "Works" means the page or endpoint was fetched on 2026-12-17 or 18 and the data was seen in the answer.
 - Ranked by how many people it helps, how often they would come back, and whether the map adds something a
   general app does not. Product rules are in `PRODUCT.md`.
@@ -64,9 +73,11 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 7 | Awards: `https://www.ucalgary.ca/registrar/finances/awards/search` | 1779 undergraduate awards with faculty, year and residency filters | undergraduates | HTML, 50 a page. Link to it: copying it adds nothing and the terms are against it | S |
 | 8a | Campus photos over time: Digital Collections (`https://digitalcollections.ucalgary.ca`) and Wikimedia Commons | "Airphotos: Before and After", "Development of Campus from 1958-". Commons had 33 geotagged photos within 700 m, all under open licences | everyone, as a curiosity; suits issue #9 | Commons has an API. Digital Collections asks for 10 s between requests, and its reuse terms were not read | M |
 | 8b | Campus growth timeline: `https://ucalgary.ca/about-ucalgary/our-history/changing-face-campus` | 34 dated entries from 1950 to 2014 with text and pictures: groundbreaking 1958, first buildings 1960, the Prairie Chicken 1975, Scurfield Hall 1986, TFDL 2011 | everyone, as a story; gives issue #9 its captions | page text; picture rights not stated | S |
+| 8c | Wildlife records: GBIF, `https://api.gbif.org/v1/occurrence/search` with the campus latitude and longitude range | 9,881 records of 403 species, 1,445 of them from 2026, nearly all from eBird and iNaturalist: magpie 1,628, white-tailed jackrabbit 558, eastern gray squirrel 527. Each has a date, a position and a licence | everyone, as "what lives here". The app already draws a few animals by its own rules, which these could ground | JSON, no key, not barred by `robots.txt`. About half is CC BY, half CC BY-NC: credit both. Drop records with a large `coordinateUncertaintyInMeters` (one was 26 km), and show species, never who saw them | S |
 | 9a | City historic resources, dataset `99yf-6c5u` | The Olympic Oval's full heritage record: 1988 Winter Olympics, architect, builder, and the names and artists of its five artworks, such as "Brothers of the Wind" by Robert Tait McKenzie. The only campus entry | everyone, as a story on the building card. The app has 19 campus artworks and rocks as models, and only Prairie Chicken names its artist | JSON, open data | S |
 | 9b | City rain gauge "University", datasets `d9kv-swk3` (1988 to 2025) and `c7sr-67sr` (2026, May to September) | Rain at 3740 32 Ave NW, at the edge of campus, back to 1988 | everyone, as a curiosity; suits issue #9 | JSON. No readings from November to March in any year | S |
 | 10 | Wi-Fi upgrade by building: `https://it.ucalgary.ca/wifi` | Building, date and status. Nearly all done; MacKimmie Tower is set for May 30, 2027 | everyone, but only until it is done | HTML table | S |
+| 11 | Calgary Transit on `data.calgary.ca`: live vehicles `am7c-qe3u`, predictions `gs4m-mdc2`, alerts `jhgn-ynqj`, timetable `npk7-z3bj` | About a minute old when read: 10 vehicles near campus, 166 predictions at campus stops. Weekdays the last CTrain leaves University at 1:51 a.m. southbound and 1:14 a.m. northbound (timetable valid to March 2027) | everyone who commutes | GTFS and GTFS-realtime files, no key. **Do not build a departures board: the owner ruled that out.** The use left is to make the app's own buses follow the real timetable; today they use headways from a 2025 map (`viewer/src/life/movers/timetable.ts`) | M |
 
 ## Useful for our own upkeep
 
@@ -96,9 +107,6 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
   with name, summary and category, and no location. The list includes political and religious clubs, so the
   same rule applies. The site's `robots.txt` bars `/api/`; this path starts with `/engage/api/`, so it is not
   named, but the intent is unclear.
-- **iNaturalist wildlife sightings.** 11,507 observations of 926 species on and around campus (1121 magpies,
-  655 jackrabbits). Its API's `robots.txt` bars all robots, and it was queried twice before that was checked.
-  Read its API terms, or use its export, before building on it.
 - **Anything copied from `ucalgary.ca`.** The site's terms allow personal, non-commercial use but not
   compiling its content into a database without consent (see `class-schedule.md`). This covers rows 1, 2, 4,
   5b, 6, 7, 8b and 10, and the multi-faith rooms. Facts with a date and a link are the careful form; a bulk copy is not.
@@ -139,13 +147,21 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | Outdoor Centre deals, bike and ski repair | prices and offers: a link is enough, and copying them is close to advertising |
 | Public talks by the medical school and its institutes | open to all, but few, and the next one found is off campus |
 | Snow clearing, campus wildlife and grounds pages | general text, no places or times |
-| r/UCalgary, The Gauntlet, CJSW, SU used books | the feeds tried gave an error or no answer |
+| iNaturalist's own API | its `robots.txt` bars all robots, and it was queried twice before that was checked. Row 8c holds its verified records instead |
+| The Gauntlet (student paper) | its feed works, at `https://thegauntlet.ca/default-index/rss/`, but it carries opinion and politics, which `CLAUDE.md` bars |
+| CJSW (campus radio) | the site answers; shows and city-wide events, nothing tied to a place on campus |
+| City traffic cameras, `k7p9-kppz` | one at 24 Avenue and Crowchild Trail (`https://trafficcam.calgary.ca/loc16.jpg`); it shows a road, not the campus |
+| Student yearbooks (Tallystick, 1962 to 1964 and 1978) on the Internet Archive | fun, but full of named people; link at most |
+| OpenAlex research papers | 223,826 works with a UCalgary author; nothing about places |
+| 511 Alberta | needs a key |
+| Aurora Watch | northern lights alerts for Alberta; not about campus |
+| r/UCalgary, SU used books | the feeds tried gave an error or no answer |
 
 ## Not checked
 
 - No search can prove it found every public source. This one stopped when every group in "Method" had been
-  gone through once, and the third pass, the largest, found two small sets of rooms and desks and no new live
-  data. Pages were picked by their address, so one with a dull address can still have been missed.
+  gone through once. Pages were picked by their address, so one with a dull address can still have been missed.
+  Street-level photo sites (Mapillary, KartaView), Flickr and social media were not searched.
 - Closed to us: the careers site refused its `robots.txt`, so it was skipped. `contacts`, `webcalendar`,
   `urphotos` and `galaxy` under `ucalgary.ca` exist but never answered. The parking site has no sitemap; only
   its home page links were read.
