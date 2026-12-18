@@ -21,7 +21,7 @@ import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { shownPins } from "./map/places/shown.ts";
-import { liveTags } from "./map/places/liveTags.ts";
+import { occupancyLabels } from "./occupancy/labels.ts";
 import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/follow";
 import type { LayoutEntry } from "./campus/building";
@@ -30,6 +30,7 @@ import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
+import { loadOsm } from "./campus/facts/OsmDetails";
 import { closedLook } from "./campus/closedLook";
 import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
@@ -114,7 +115,7 @@ const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
 const tags = campusTags(st, campus);
-const live = liveTags(st, campus, (at, size) => look(at, size, 1200));
+occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
@@ -363,7 +364,7 @@ function pick(e: MouseEvent) {
   const f = ui.get().floor, b = f ? campus.buildingOf(f) : undefined;
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
-  if (live.click(e) || shown.click(e)) return; // a live tag: its card; a Show all pin: like picking it in search
+  if (shown.click(e)) return; // a Show all pin: like picking it in search
   const { room, poi, id } = tags.hit(e);
   if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
@@ -398,7 +399,7 @@ async function main() {
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
   // optional: without it food, shops, ATMs and services are not found
   loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
-  loadFacts(search.setInside, addCredits), loadDining(addCredits);
+  loadFacts(search.setInside, addCredits), loadDining(addCredits), loadOsm(search.setOsm);
 
   let done = 0;
   const dist = (id: string) => Math.hypot(...layout.buildings[id].center);

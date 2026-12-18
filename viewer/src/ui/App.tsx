@@ -24,6 +24,7 @@ import { norm, nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
+import { OsmDetails } from "../campus/facts/OsmDetails";
 import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
 import { PlaceSources } from "../campus/facts/PlaceSources";
 import { BookSection } from "../booking/BookSection";
@@ -42,17 +43,11 @@ import { PulsePanel } from "../courses/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
-import { roadPick } from "../traffic/live";
-import { RoadPanel } from "../traffic/RoadPanel";
-import { RoadsNotice } from "../traffic/RoadsSwitch";
 import { osm } from "../osm/live";
 import { OsmPanel } from "../osm/OsmPanel";
 import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { MAIN } from "../campus/sites";
-import { scooters } from "../scooters/live";
-import { ScooterNote, ScooterPanel } from "../scooters/ScooterPanel";
-import { showing } from "../scooters/view";
 import { CampusMenu } from "./CampusMenu";
 import "./map.css";
 
@@ -90,17 +85,9 @@ export function App() {
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPulse(false)), [s.place, s.building?.id, !s.route, s.shown]);
-  /** A road pin tapped on the map (traffic/markers.ts): its card shows over whatever is open, the same way. */
-  const road = useSyncExternalStore(roadPick.subscribe, roadPick.get), closeRoad = () => roadPick.set(null);
-  useEffect(() => { if (road) setCourse(null), setPicked(null), setPulse(false); }, [road]);
-  useEffect(closeRoad, [s.place, s.building?.id, !s.route, s.shown]);
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
   useEffect(osm.close, [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
-  /** Scooters tapped on the map: their card shows over whatever is open, until any of that changes. */
-  const scooter = useSyncExternalStore(scooters.subscribe, scooters.get);
-  useEffect(() => { if (road || scooter.picked) osm.close(); }, [road, scooter.picked]); // a pin tapped: its card alone
-  useEffect(() => scooters.pick(null), [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -119,12 +106,10 @@ export function App() {
     }
     setDirTo(null);
   };
-  const panel = scooter.picked ? <ScooterPanel picked={scooter.picked} data={scooter.data} />
-    : spot ? <OsmPanel pick={spot} data={mapped.data!} />
-    : course ?<CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
+  const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
-    : road ? <RoadPanel key={`${road.kind} ${road.item.lat} ${road.item.lon}`} road={road} onClose={closeRoad} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
         const r = s.route!;
@@ -167,20 +152,18 @@ export function App() {
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore]);
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
-  const close = () => (scooter.picked ? scooters.pick(null) : spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : road ? closeRoad() : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
+  const close = () => (spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (closeRoad(), setPulse(false), setCourse(c))}
-          onEvent={(e) => (closeRoad(), setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
-          onPulse={() => (closeRoad(), setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
-          onNearest={() => (closeRoad(), setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
+        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
+          onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
+          onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
+          onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <OfflineNotice o={s.offline} />
-        {s.layers.roads && <RoadsNotice />}
         {s.layers.osm && <OsmNote />}
-        {showing(s) && <ScooterNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
@@ -194,7 +177,7 @@ export function App() {
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
-          purpose={s.route && !over && !course && !event && !road && !spot && !scooter.picked ? "form" : "info"}>
+          purpose={s.route && !over && !course && !event && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -337,6 +320,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
       <PlaceFacts place={place} />
+      <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
       {!("kind" in place) && <BookSection room={place} />}
       {lot && <LotFacts lot={lot} p={parking!} />}

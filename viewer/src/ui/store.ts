@@ -14,17 +14,18 @@ import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { sceneDate, type Clock, type Season } from "../life/clock.ts";
 import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
 import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
+import type { OsmFacts } from "../campus/facts/osmFacts.ts";
 import { libraryAt, type Live } from "../libraryhours/place.ts";
 import type { UnitState } from "../libraryhours/state.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
-import { readLabels, type Labels } from "./labels.ts";
+import { allLabels, type Labels } from "./labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./models.ts";
 
-/** osm: all of OpenStreetMap on campus (osm/). roads: the City's road conditions (traffic/); the moving cars are the model kind `traffic`. */
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "roads" | "osm";
+/** osm: all of OpenStreetMap on campus (osm/). */
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "osm";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -160,6 +161,8 @@ export interface UIState {
   facts: Facts | null;
   /** Food outlet hours from the dining operator (campus/facts/hours/dining.ts); null until loaded, or when the file is missing. */
   dining: Dining | null;
+  /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
+  osm: OsmFacts | null;
   /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -274,8 +277,8 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, roads: false, osm: false },
-  labels: readLabels(() => null),
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false },
+  labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
   explode: 1,
@@ -293,6 +296,7 @@ let state: UIState = {
   credits: [],
   facts: null,
   dining: null,
+  osm: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",
