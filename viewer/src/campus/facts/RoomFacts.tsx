@@ -6,8 +6,10 @@ import { Link } from "@astryxdesign/core/Link";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { BookOpen, Briefcase, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Briefcase, ClipboardList, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { bookedAt, examRoom, SEATING } from "../../gymexams/exams";
+import { useGymExams } from "../../gymexams/live";
 import { LibraryToday, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
 import { size } from "../../ui/Header";
@@ -62,7 +64,8 @@ export function PlaceFacts({ place }: { place: Spot }) {
   // not in a special period (Block Week): the open line beside it is then not the regular hours that changed
   const outlet = outletOf(place), week = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(now));
   const change = outlet?.changed && week?.type === "standard" && newHours(outlet.changed.date, scheduleWeek(week), scheduleWeek(outlet.changed.was));
-  if (!open && !type && !seats) return null;
+  const gym = examRoom(place), exams = useGymExams(!!gym), booked = gym && bookedAt(exams, gym, now);
+  if (!open && !type && !seats && !gym) return null;
   return (
     <VStack gap={2}>
       {open && (
@@ -79,6 +82,8 @@ export function PlaceFacts({ place }: { place: Spot }) {
           {seats && <Fact icon={Users} bold={`Capacity ${seats}`} />}
         </HStack>
       )}
+      {booked && <Fact icon={ClipboardList} bold="Booked for exams" rest={booked} />}
+      {gym && <Text type="supporting">{SEATING}</Text>}
     </VStack>
   );
 }
