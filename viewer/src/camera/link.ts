@@ -191,23 +191,30 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     else actions.tour(found.from, stops, true, l.loop);
   }
 
+  /** ?b and ?floor: the buildings are all they need. */
+  function building() {
+    const code = q.get("b")?.toUpperCase();
+    if (!code) return;
+    if (!ui.get().buildings.some((b) => b.id === code)) return console.warn(`?b: no building ${code}`);
+    actions.selectBuilding(code);
+    const fl = q.get("floor");
+    const f = fl && findFloor(ui.get().building?.floors ?? [], fl);
+    if (f) actions.showFloor(f.id);
+    else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
+  }
+  const linked = ["off", "place", "explore", "shot"].some((k) => q.has(k)) || !!readRoute(location.search) || !!readCam(location.hash);
+
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
+    /** The URL opens a view that needs the whole campus: the loading screen waits for apply() (main.ts). */
+    linked,
+    /** ?b and ?floor alone (not `linked`): main.ts opens them as the loading screen lifts, not once all is in. */
+    building,
     /** b, floor, place, a route, then #cam over them; resolves once all are applied. */
     async apply() {
       if (q.has("off")) switchOff();
-      const code = q.get("b")?.toUpperCase();
-      if (code) {
-        if (!ui.get().buildings.some((b) => b.id === code)) console.warn(`?b: no building ${code}`);
-        else {
-          actions.selectBuilding(code);
-          const fl = q.get("floor");
-          const f = fl && findFloor(ui.get().building?.floors ?? [], fl);
-          if (f) actions.showFloor(f.id);
-          else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
-        }
-      }
+      if (linked) building();
       const p = q.get("place");
       if (p) await place(p);
       const r = readRoute(location.search);

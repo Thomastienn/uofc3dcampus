@@ -174,3 +174,33 @@ export function terrain(t?: TerrainFile | null) {
   return { y, drape, mesh, base, flat };
 }
 export type Terrain = ReturnType<typeof terrain>;
+
+/** data/bin/terrain.bin (bake/terrain.ts) as readBin returns it: head = the terrain file without tin.v and tin.t, then planar
+ *  delta-coded int16 i, j, height (head.nv points), then the tree shape, 2 bits per node, 4 to a byte, low bits first. */
+export interface TerrainBin { buf: ArrayBuffer; body: number; head: Omit<TerrainFile, "tin"> & { nv: number; tin: Omit<TerrainFile["tin"], "v" | "t"> } }
+
+/** Shape node codes: a leaf triangle, one split into its two children (c, a, md) and (b, c, md), or none (cut away). */
+export const LEAF = 0, SPLIT = 1, ABSENT = 2;
+
+/** The terrain file back: points as stored, triangles in depth-first order from the two roots (see roots in terrain()). */
+export function decodeTerrain({ buf, body, head }: TerrainBin): TerrainFile {
+  const { nv, tin } = head, { n } = tin, q = new Int16Array(buf, body, 3 * nv), bytes = new Uint8Array(buf, body + 6 * nv);
+  const v: number[] = [], index = new Map<number, number>(), t: number[] = [];
+  for (let k = 0; k < nv; k++) {
+    for (let f = 0; f < 3; f++) q[f * nv + k] += k ? q[f * nv + k - 1] : 0; // wraps in int16 as the delta did
+    v.push(q[k], q[nv + k], q[2 * nv + k]), index.set(q[nv + k] * (n + 1) + q[k], k);
+  }
+  const at = (p: V) => index.get(p[1] * (n + 1) + p[0])!;
+  let bit = 0;
+  const node = (a: V, b: V, c: V) => {
+    const code = (bytes[bit >> 3] >> (bit & 7)) & 3;
+    bit += 2;
+    if (code === LEAF) return void t.push(at(a), at(b), at(c));
+    if (code === ABSENT) return;
+    const md: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    node(c, a, md), node(b, c, md);
+  };
+  node([0, 0], [n, n], [n, 0]), node([n, n], [0, 0], [0, n]);
+  const { nv: _, ...rest } = head;
+  return { ...rest, tin: { ...head.tin, v, t } };
+}

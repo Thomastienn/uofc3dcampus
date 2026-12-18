@@ -58,7 +58,8 @@ export async function clearAll() {
   location.reload();
 }
 
-export function startOffline() {
+/** loaded: the campus is in. The worker starts after it, as a first visit's install downloads the whole shell over the line the page is loading on. */
+export function startOffline(loaded: Promise<unknown>) {
   const net = () => (set({ online: navigator.onLine }), refresh());
   addEventListener("online", net);
   addEventListener("offline", net);
@@ -68,7 +69,7 @@ export function startOffline() {
   performance.setResourceTimingBufferSize(5000); // the first visit's fetches, saved once the worker takes over
   const first = !sw.controller;
   sw.addEventListener("controllerchange", () => (first ? saveLoaded() : location.reload()));
-  sw.register("/sw.js").then((r) => {
+  void loaded.then(() => sw.register("/sw.js")).then((r) => {
     reg = r;
     const waiting = () => r.waiting && sw.controller && set({ update: true });
     waiting();

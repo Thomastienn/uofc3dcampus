@@ -16,7 +16,7 @@ import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/groun
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import type { PoiRef } from "../ui/store";
-import { pool } from "./load";
+import { buildingsIn, pool } from "./load";
 import { materialKey, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 
@@ -130,6 +130,7 @@ function doneLoading() {
 
 /** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
 async function load(url: string) {
+  await buildingsIn;
   inflight++;
   try {
     const { scene } = await loader.loadAsync(url);
@@ -369,7 +370,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
-      const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; the loading screen covers the map meanwhile
+      const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
         .then(() => { pack(); shown(); })
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);
