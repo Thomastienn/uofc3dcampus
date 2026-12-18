@@ -65,3 +65,12 @@ export const WORDS: Record<string, PlaceKind[]> = {
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
   study: ["study"], "study spot": ["study"], "study space": ["study"], seating: ["study"],
 };
+/** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
+export const PLACE_WORDS: Record<string, string[]> = {
+  "red-gym-kna": ["drop in", "open gym", "badminton", "pickleball", "soccer"],
+  "gold-gym-kna": ["drop in", "open gym", "badminton", "basketball", "ball hockey", "hockey", "soccer", "volleyball"],
+  "jack-simpson-gym-knb": ["drop in", "basketball"],
+  "aquatic-centre-kna": ["drop in", "lane swim", "swim", "swimming", "pool"],
+  "olympic-oval-oo": ["drop in", "public skating", "skate", "skating", "hockey", "stick puck rings"],
+  "fitness-centre-knb": ["drop in", "running", "track"],
+};

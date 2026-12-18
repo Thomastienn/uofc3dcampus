@@ -12,7 +12,7 @@ import { siteOf } from "./campus/sites.ts";
 import { ALL_GENDER, away, microwaveRef, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
 import { termScore, words } from "./map/places/match.ts";
-import { WORDS as PLACE_WORDS, type PlaceKind } from "./map/places/places.ts";
+import { PLACE_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
 /** A kind Nearest can rank (ofKind): washrooms (allGender: only those a source says are), water, microwaves, or a kind of place. */
@@ -22,7 +22,7 @@ export type NearKind = "washroom" | "allGender" | "water" | "microwave" | PlaceK
 const MAX = 50;
 /** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe, as words (match.ts). */
 const TAGS: Record<string, string[][]> = {};
-for (const [w, ks] of Object.entries(PLACE_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
+for (const [w, ks] of Object.entries(KIND_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
 
 /** A category word scores under the same match in another thing's name, as Algolia ranks a match in a more important
@@ -122,7 +122,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     }
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
-    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    const own = (p: PoiRef) => (PLACE_WORDS[p.placeId ?? ""] ?? []).map(words);
+    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0]], [...(TAGS[p.kind] ?? []), ...own(p)], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
     for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
