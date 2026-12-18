@@ -56,6 +56,8 @@ other sources, in `data/osm_facts.json`. `viewer/src/campus/facts/osmFacts.ts` p
 - OSM and Campus Security disagree on building hours (MacEwan to 23:00 against 22:00; the Olympic Oval too); Campus
   Security's show. OSM's building hours, heights and floor counts are not shown.
 - Not used yet: 5 vacant shop units on the core campus.
+- What no card uses, these and OSM's building hours, heights and floor counts included, can still be read in the app's
+  OpenStreetMap layer (`viewer/src/osm/`), off by default, as OSM has it.
 
 ## How a place is positioned
 

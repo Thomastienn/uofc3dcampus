@@ -31,6 +31,7 @@ import { actions, type Layer, type UIState } from "./store";
 import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
+import { OsmSwitch } from "../osm/OsmSwitch";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -122,7 +123,8 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
       </Details>
       <Divider />
-      <Details title="Layers" icon={Layers3} summary={enabled(LAYERS.map(([k]) => s.layers[k]))} open>
+      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.osm, ...LAYERS.map(([k]) => s.layers[k])])} open>
+        <OsmSwitch on={s.layers.osm} />
         {LAYERS.map(([l, label, say]) => {
           const off = l === "textures" && !s.graphics.scenery;
           return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
