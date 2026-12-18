@@ -14,9 +14,9 @@ export interface Amenities {
   gendered: { b: string; room: string; gender: "men" | "women"; source?: string }[];
   water: { name: string; floorId: string | null; x: number; z: number; floorConfirmed: boolean; source: string }[];
   microwave: { b: string; note: string }[];
-  /** Outdoor points of data/map_layers.json (oid: OBJECTID there). b: the building it stands on; near: else the one
+  /** Outdoor points of data/map_layers.json (oid: OBJECTID there), and bike racks only OpenStreetMap has (osm: its id there). b: the building it stands on; near: else the one
    *  within 10 m; note: the source's remark. Missing in a file cached before they came. */
-  points?: { kind: PointKind; x: number; z: number; oid: number; b?: string; near?: string; note?: string }[];
+  points?: { kind: PointKind; x: number; z: number; oid?: number; osm?: string; b?: string; near?: string; note?: string }[];
 }
 export const POINT_LABELS = { door: "Automatic door", bench: "Bench", bike: "Bike rack" } as const;
 export type PointKind = keyof typeof POINT_LABELS;
@@ -72,5 +72,5 @@ export const microwaveRef = (b: { id: string; name: string }, [x, z]: readonly n
 /** A door, bench or bike rack as a map place. A door's name says its building: every one is an "Automatic door". */
 export function pointRef(p: NonNullable<Amenities["points"]>[number]): PoiRef {
   const label = POINT_LABELS[p.kind], at = p.b ?? (p.near && `near ${p.near}`);
-  return { kind: p.kind, name: p.kind === "door" && at ? `${label} (${at})` : label, sub: [label, at ?? "outdoors", p.note].filter(Boolean).join(" · "), x: p.x, z: p.z, credit: POINT_CREDITS[p.kind] };
+  return { kind: p.kind, name: p.kind === "door" && at ? `${label} (${at})` : label, sub: [label, at ?? "outdoors", p.note].filter(Boolean).join(" · "), x: p.x, z: p.z, credit: p.osm ? "Bike racks, OpenStreetMap" : POINT_CREDITS[p.kind] };
 }
