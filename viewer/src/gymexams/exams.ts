@@ -1,5 +1,5 @@
 // Finals in the Kinesiology gyms, for the cards of the four rooms with assigned seats: when the room is booked for exams, and
-// where the seating lists go up. The lists name students, so they are never read or shown (PRODUCT.md: places, not people). Pure.
+// where the seating lists go up. The lists say where a named student will be, so they are never read or shown (PRODUCT.md: no tracking). Pure.
 import { dayLabel, hhmm } from "../booking/slots.ts";
 import { readOn, type FactSource } from "../campus/facts/sources.ts";
 import { UTC_OFFSET } from "../events/read.ts";
