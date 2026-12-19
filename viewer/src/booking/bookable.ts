@@ -22,15 +22,17 @@ export const itemsIn = (d: Bookable, r: BookableRoom) => r.items.map((eid) => d.
 export const LIST = ["bookable", "workroom", "reserve"].map((w) => [w]);
 
 /** The items q names: every query word starts a word of the item's name or its group's ("211C", "Mac30201", "VR Studio",
- *  "virtual reality"), or names them all ("bookable", "workroom"). Best match first: "211C" before "211B (Screen Casting…)". */
+ *  "virtual reality"), or names them all ("bookable", "workroom"). A word may be its building instead ("EEEL workroom"),
+ *  but not every word: "TFDL" alone names no item. Best match first: "211C" before "211B (Screen Casting…)". */
 export function findItems(d: Bookable, q: string): Item[] {
   const terms = words(q);
   if (!terms.length) return [];
   const hits: [Item, number][] = [];
   for (const i of d.items) {
     const ws = [words(i.name), words(d.groups[i.gid]?.name ?? ""), ...LIST];
-    const s = terms.map((t) => Math.max(...ws.map((w) => termScore(t, w))));
-    if (s.every((x) => x > 0)) hits.push([i, s.reduce((a, b) => a + b)]);
+    const own = terms.map((t) => Math.max(...ws.map((w) => termScore(t, w))));
+    const s = own.map((x, k) => x || termScore(terms[k], words(i.b ?? "")));
+    if (own.some((x) => x > 0) && s.every((x) => x > 0)) hits.push([i, s.reduce((a, b) => a + b)]);
   }
   return hits.sort((a, b) => b[1] - a[1]).map((h) => h[0]); // stable: equal matches keep the library's order
 }

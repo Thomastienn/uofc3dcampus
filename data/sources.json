@@ -954,6 +954,16 @@
    "fetched": "2026-12-18"
   },
   {
+   "name": "University of Calgary Faculty of Science, Courses and outlines",
+   "url": "https://science.ucalgary.ca/courses-and-outlines",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
@@ -961,7 +971,7 @@
    ],
    "script": "scripts/fetch_enrolment.py",
    "licence": null,
-   "fetched": "2026-12-12"
+   "fetched": "2026-12-19"
   },
   {
    "name": "University of Calgary, floor plans (ArcGIS)",
@@ -993,7 +1003,17 @@
    ],
    "script": "scripts/fetch_bookable.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary Libraries booking system (Springshare LibCal)",
+   "url": "https://workrooms.ucalgary.ca/reserve/eeel",
+   "gives": [
+    "Bookable workrooms in EEEL and the number to call for a locked one"
+   ],
+   "script": "scripts/fetch_bookable.py",
+   "licence": null,
+   "fetched": "2026-12-19"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",

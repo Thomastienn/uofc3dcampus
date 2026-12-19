@@ -55,6 +55,8 @@ export interface PoiRef {
   z: number;
   /** Indoors: its floor, else outdoors. */
   floorId?: string;
+  /** The label of the room it is, when its source names one: its card offers that room's booking (booking/BookSection.tsx). */
+  room?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
   /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */

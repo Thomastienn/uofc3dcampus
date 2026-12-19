@@ -63,3 +63,14 @@ test("a bookable room: live times, and a guess when its spaces were placed by ha
   assert.deepEqual(rows(room(), known({ bookable: bookable() })).slice(1), [["Free times", "fact"]]);
   assert.deepEqual(rows(room(), known({ bookable: bookable("no room number") })).slice(1), [["Free times", "fact"], ["Which bookable spaces are in this room", "guess"]]);
 });
+
+test("a place that is a bookable room cites that group's own page, for its locked-room number too", () => {
+  const page = "https://example.org/eeel";
+  const bookable = {
+    source: "https://example.org/rooms", items: [{ eid: 1, name: "214", gid: 1, lid: 1 }], rooms: [{ b: "EEEL", f: "EEEL/F02", label: "214", ring: [], items: [1] }],
+    groups: { 1: { name: "Workrooms", lid: 1, listed: false, oneTap: true, emailDomains: [], terms: null, page, locked: { phone: "(403) 220-7555", read: "2026-12-19" } } },
+  };
+  const got = placeSources(poi({ kind: "study", floorId: "EEEL/F02", room: "214" }), known({ bookable }));
+  assert.deepEqual(got.map((s) => [s.what, s.url]), [["Free times", page], ["Number for a locked room", page]]);
+  assert.deepEqual(rows(poi({ kind: "study", floorId: "EEEL/F02" }), known({ bookable })), []);
+});

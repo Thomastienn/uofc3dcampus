@@ -39,7 +39,7 @@ import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
 import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
-import { PulsePanel } from "../courses/PulsePanel";
+import { PulsePanel } from "../courses/pulse/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
@@ -322,7 +322,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
       <PlaceFacts place={place} />
       <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
-      {!("kind" in place) && <BookSection room={place} />}
+      <BookSection place={place} />
       {lot && <LotFacts lot={lot} p={parking!} />}
       <PlaceSources place={place} />
     </VStack>

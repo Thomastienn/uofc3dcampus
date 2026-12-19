@@ -54,7 +54,7 @@ export function placeRef(p: Place): PoiRef {
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
   return { kind: p.kind, name: p.name, sub: [label, access, ...facts, p.note, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
-    ...(rough && p.b && { within: p.b }) };
+    ...(rough && p.b && { within: p.b }), ...(!rough && p.room && { room: p.room }) };
 }
 
 /** Words a kind is also found by, e.g. "coffee" for a café (search.ts). */

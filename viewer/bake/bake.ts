@@ -24,7 +24,7 @@ import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
-import { BUILDING, matchBookable, type Manual } from "../src/booking/match.ts";
+import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -103,7 +103,7 @@ const water: Water[] = existsSync(DATA + "amenities.json") ? read("amenities.jso
 // Match library workrooms before placing furniture. The public data can inform layouts
 // when no Astra record is available, without publishing estimated room facts.
 const manual: Manual = read("bookable_manual.json");
-const libBuildings = new Map([BUILDING, ...Object.values(manual.rooms).map((r) => r.building)].filter((id) => layout.buildings[id])
+const libBuildings = new Map([...Object.values(BUILDINGS), ...Object.values(manual.rooms).map((r) => r.building)].filter((id) => layout.buildings[id])
   .map((id) => [id, { d: read(entries.find((b) => b.id === id)!.file) as BuildingFile, floors: layout.buildings[id].floors }]));
 const bookable = matchBookable(read("bookable.json"), manual, libBuildings);
 const study = studyFurniture(places, bookable);

@@ -74,6 +74,9 @@ each section's instructors.
 - Fetched by `scripts/fetch_enrolment.py`: every field to `local/peoplesoft/enrolment/<term>/`, main
   campus sections to `data/enrolment/<term>.json`. First read 2026-12-12 (UTC), Winter 2027. Seven lectures
   listed on 2026-12-10 were gone from the search by then (`gone` in the file), so they are not counted.
+- It also writes `data/seats/<term>.json` for the course cards: status, seats left, wait list and reserved seats, kept
+  apart because the browser fetches all of `data/enrolment/`. A combined section has its own count of people waiting, but
+  its seats and wait list size are the group's, so they are null there.
 - Read it again after add/drop: Winter enrolment read in December still changes.
   `node viewer/bake/courses.ts` warns when it is due.
 

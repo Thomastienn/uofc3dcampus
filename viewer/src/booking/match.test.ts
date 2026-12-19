@@ -6,25 +6,27 @@ import { cleanTerms, itemName, matchBookable, type LibGroup } from "./match.ts";
 const sq = [[0, 0], [10, 0], [10, 10], [0, 10]] as [number, number][];
 const space = (label: string) => ({ id: `T/F02/${label}`, label, kind: "room", polygon: sq, centroid: [5, 5] });
 const T = { id: "TFDL", floors: [{ id: "T/F02", spaces: [space("211"), space("211A"), space("260B")] }] } as unknown as BuildingFile;
-const buildings = new Map([["TFDL", { d: T, floors: { "T/F02": { origin: [100, 200], mpp: 0.5 } as never } }]]);
+const E = { id: "EEEL", floors: [{ id: "E/F02", spaces: [space("214"), space("211")] }] } as unknown as BuildingFile;
+const at = { origin: [100, 200], mpp: 0.5 } as never, floors = { "T/F02": at, "E/F02": at };
+const buildings = new Map([["TFDL", { d: T, floors }], ["EEEL", { d: E, floors }]]);
 const form = (required: string[]) => ({ required, emailDomains: ["@ucalgary.ca"], terms: null });
 const groups: LibGroup[] = [
-  { lid: 1, gid: 10, name: "Workrooms", listed: true, form: form(["fname", "lname", "email"]) },
-  { lid: 1, gid: 11, name: "Suites", listed: true, form: form(["fname", "lname", "email", "DOB"]) },
-  { lid: 1, gid: 12, name: "Test", listed: false, form: form(["fname"]) },
+  { lid: 1035, gid: 10, name: "Workrooms", listed: true, form: form(["fname", "lname", "email"]) },
+  { lid: 1035, gid: 11, name: "Suites", listed: true, form: form(["fname", "lname", "email", "DOB"]) },
+  { lid: 1035, gid: 12, name: "Test", listed: false, form: form(["fname"]) },
 ];
 const items = [
-  { eid: 1, title: "260B (Capacity 4)", gid: 10, lid: 1 },
-  { eid: 2, title: "211A (Capacity 4)", gid: 10, lid: 1 },
-  { eid: 3, title: "211 F (Capacity 4)", gid: 10, lid: 1 },
-  { eid: 4, title: "Mac30201 (Capacity 1)", gid: 11, lid: 1 },
-  { eid: 5, title: "test", gid: 12, lid: 1 },
+  { eid: 1, title: "260B (Capacity 4)", gid: 10, lid: 1035 },
+  { eid: 2, title: "211A (Capacity 4)", gid: 10, lid: 1035 },
+  { eid: 3, title: "211 F (Capacity 4)", gid: 10, lid: 1035 },
+  { eid: 4, title: "Mac30201 (Capacity 1)", gid: 11, lid: 1035 },
+  { eid: 5, title: "test", gid: 12, lid: 1035 },
 ];
 const manual = {
   hide: { 12: "test" },
   rooms: { 2: { building: "TFDL", label: "211", why: "plan older" }, 3: { building: "TFDL", label: "211", why: "plan older" } },
 };
-const out = matchBookable({ source: "s", groups, items }, manual, buildings);
+const out = matchBookable({ source: "s", fetched: "2026-12-19", groups, items }, manual, buildings);
 
 test("itemName drops the capacity", () => assert.equal(itemName("350H(Screen Casting NOT Available) (Capacity 10)"), "350H(Screen Casting NOT Available)"));
 
@@ -44,6 +46,24 @@ test("one room per space, with every item in it and a world ring", () => {
   assert.deepEqual(r211.items, [2, 3]);
   assert.deepEqual(r211.ring[1], [105, 200]);
   assert.equal(out.rooms.length, 2);
+});
+
+test("a location's items match rooms of its own building only, and carry its page and locked-room number", () => {
+  const group = (lid: number, gid: number): LibGroup => ({ lid, gid, name: "Workrooms", listed: true, form: form([]) });
+  const about = "Book a student workroom If the rooms are locked during your booked time, please contact Facilities at (403) 220-7555";
+  const { groups: g, items: is } = matchBookable({
+    source: "s", fetched: "2026-12-19",
+    groups: [{ ...group(1398, 1), page: "https://example.org/eeel", about }, group(1394, 2), group(9, 3)],
+    items: [
+      { eid: 1, title: "214 (Capacity 4)", gid: 1, lid: 1398 }, { eid: 2, title: "211 (Capacity 1)", gid: 1, lid: 1398 },
+      { eid: 3, title: "211 (Capacity 4)", gid: 2, lid: 1394 }, { eid: 4, title: "214 (Capacity 4)", gid: 2, lid: 1394 },
+      { eid: 5, title: "211 (Capacity 4)", gid: 3, lid: 9 }, // a location we have no building for
+    ],
+  }, { hide: {}, rooms: {} }, buildings);
+  assert.deepEqual(is.map((i) => i.label && `${i.b} ${i.label}`), ["EEEL 214", "EEEL 211", "TFDL 211", undefined, undefined]);
+  assert.equal(g[1].page, "https://example.org/eeel");
+  assert.deepEqual(g[1].locked, { phone: "(403) 220-7555", read: "2026-12-19" });
+  assert.equal("locked" in g[2] || "page" in g[2], false);
 });
 
 test("cleanTerms drops the form tag's tail and the Continue button, decodes entities", () => {

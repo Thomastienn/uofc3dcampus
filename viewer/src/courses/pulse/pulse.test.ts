@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { AcademicDates } from "../campus/facts/hours/academic.ts";
+import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { clock, daySlots, dayToShow, level, termPeak, type Enrolled } from "./pulse.ts";
 
 const s = (number: string, days: string, start: string, end: string, enrolled: number | null, from = "2027-01-11", to = "2027-04-13"): Enrolled => ({

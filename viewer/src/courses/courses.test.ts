@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, instructors, openTerms, rateUrl, refetchDue, seasons, seatsLeft, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, classesNow, findCourses, instructors, newestOutlines, openTerms, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -124,4 +124,12 @@ test("class load: main campus classes per half hour, on the dates and week days 
   assert.equal(classesNow(load, dates, "2027-01-13", 9 * 60 + 10)!.now, 1);
   assert.equal(findCourses(ix, "courses").all, true);
   assert.equal(findCourses(ix, "cpsc courses").all, undefined);
+});
+
+test("a course's outlines are all those of its newest posted term", () => {
+  const o = (term: string, sections: string | null) => ({ subject: "MATH", term, sections, url: `${term} ${sections}` });
+  assert.deepEqual(newestOutlines([o("Fall 2025", "LEC 9"), o("Fall 2026", "LEC 1"), o("Spring 2026", "LEC 1"), o("Fall 2026", null), o("Winter 2026", "LEC 1"), o("Fall 2026", "LEC 1")]),
+    { term: "Fall 2026", links: [{ sections: "LEC 1", url: "Fall 2026 LEC 1" }, { sections: null, url: "Fall 2026 null" }] });
+  const order = ["Fall 2025", "Winter 2026", "Spring 2026", "Summer 2026", "Fall 2026", "Winter 2027"];
+  assert.deepEqual([...order].sort((a, b) => termOrder(a) - termOrder(b)), order);
 });

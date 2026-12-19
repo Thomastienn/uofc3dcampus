@@ -1,10 +1,10 @@
 // How busy campus is through a day: the students enrolled in the main campus classes on at each half hour
 // (data/enrolment/<term>.json, scripts/fetch_enrolment.py). Enrolment is the source's own number on the day read; the
 // sums count students enrolled, not people seen; quiet, steady and busy are our estimate and are shown as one.
-import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
-import type { Credit } from "../map/places/amenities.ts";
-import { addCredits } from "../ui/store.ts";
-import { DAY_NO, mins, plusDays, termStart, type Section } from "./courses.ts";
+import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/hours/academic.ts";
+import type { Credit } from "../../map/places/amenities.ts";
+import { addCredits } from "../../ui/store.ts";
+import { DAY_NO, mins, plusDays, termStart, type Section } from "../courses.ts";
 
 /** enrolled: null where the class search gives no number. capacity: null too for classes taught together, which share their seats. */
 export interface Enrolled extends Section { classNbr: string; enrolled: number | null; capacity: number | null }
