@@ -29,9 +29,9 @@ test("sessions are on only on class days of their own term", () => {
 });
 
 test("exam weeks, the term break and holidays claim neither way", () => {
-  for (const [d, why] of [["2026-12-10", "Final exams"], ["2026-12-06", "classes are over"], ["2026-11-09", "Term break"], ["2026-11-11", "Remembrance Day"]]) {
+  for (const [d, is, why] of [["2026-12-10", "exams", "Final exams"], ["2026-12-06", "exams", "classes are over"], ["2026-11-09", "off", "Term break"], ["2026-11-11", "off", "Remembrance Day"]]) {
     const { kind, say } = passDay(pass, fall, d);
-    assert.equal(kind, "during", d);
+    assert.equal(kind, is, d);
     assert.match(say, new RegExp(`${why}.*does not say whether sessions run`));
   }
 });

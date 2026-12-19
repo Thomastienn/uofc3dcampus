@@ -19,14 +19,14 @@ import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 
 /** onRoom: where a session's row leads. */
 export function PassCard({ pass, sessions, dates, today, onRoom }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string; onRoom: (r: RoomRef) => void }) {
-  const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "during";
+  const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "off" || kind === "exams";
   return (
     <>
       <Divider />
       <VStack gap={2}>
         <Heading level={3}>{`PASS study sessions, ${pass.term}`}</Heading>
         {say && <Text hasTabularNumbers>{`${say} Schedule ${readOn(pass.fetched)}.`}</Text>}
-        {kind === "during" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}
+        {kind === "exams" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}
         {kind === "ended" && <Link href={pass.page} isExternalLink>Look for a newer schedule</Link>}
         <Text type="supporting">{`Group study led by students, not classes${now ? ". Times can change at short notice: check the course's D2L page" : ""}.`}</Text>
         {now ? <Sessions sessions={sessions} onRoom={onRoom} /> : (

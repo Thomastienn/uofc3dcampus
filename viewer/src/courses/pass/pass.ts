@@ -1,7 +1,7 @@
 // PASS study sessions (Peer Assisted Study Sessions): when and where each course's are, from the one schedule the
 // university posts per term (data/pass.json, scripts/fetch_pass.py). Study sessions, not classes: their room says nothing
 // of where the course is taught. They count as on now only by the registrar's dates of their term. Pure, but for loadPass.
-import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { academicDay, classesOff, offSay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import { addCredits } from "../../ui/store.ts";
 import { day, mins, type CourseIndex, type CourseRef } from "../courses.ts";
@@ -22,9 +22,9 @@ export const sessionTime = (s: Session) => `${s.day.slice(0, 3)} ${s.start}–${
 /** shortcut: no session is known to start at 21:00 or later; raise it if the university starts one. */
 export const oddTime = (s: Session) => (mins(s.end) <= mins(s.start) || s.start >= "21:00" ? `The schedule prints “${s.printed[2]}”.` : "");
 
-/** on: classes of the schedule's term are on that day, so its sessions are too. during: a day of the term on which no source
- *  says whether they run. ended, early: outside the term. unknown: the registrar's dates do not have the term. */
-export type PassDay = { kind: "on" | "during" | "ended" | "early" | "unknown"; say: string };
+/** on: classes of the schedule's term are on that day, so its sessions are too. off (a holiday, the term break) and exams
+ *  (from the end of classes): days of the term on which no source says whether they run. ended, early: outside the term. unknown: the registrar's dates do not have the term. */
+export type PassDay = { kind: "on" | "off" | "exams" | "ended" | "early" | "unknown"; say: string };
 /** The schedule on `today` ("2026-11-16"), and what to say of it; "" while it is on. */
 export function passDay(p: Pass, a: AcademicDates | null, today: string): PassDay {
   const term = a?.terms.find((t) => t.name === p.term);
@@ -33,7 +33,7 @@ export function passDay(p: Pass, a: AcademicDates | null, today: string): PassDa
   if (today < term.classes[0]) return { kind: "early", say: `This schedule is for ${p.term}. Classes start ${day(term.classes[0])}.` };
   const on = academicDay(a, today);
   if (on.kind === "classes") return { kind: "on", say: "" };
-  return { kind: "during", say: `${offSay(on) || `${p.term} classes are over`}. The schedule does not say whether sessions run now.` };
+  return { kind: classesOff(on) ? "off" : "exams", say: `${offSay(on) || `${p.term} classes are over`}. The schedule does not say whether sessions run now.` };
 }
 
 /** Whether a search asks for courses with a study session: "PASS", "study sessions today", "courses with a PASS session". */
