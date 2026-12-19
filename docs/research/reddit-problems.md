@@ -1,12 +1,12 @@
 # What people on r/UCalgary find hard, and what public data could fix
 
-Research note for campusfinder (UCalgary main campus), 2026-12-17. Number 4 was built on 2026-12-19; the rest is not built yet.
+Research note for campusfinder (UCalgary main campus), 2026-12-17. Numbers 1 (EEEL only), 2, 3 and 4 were built on 2026-12-19; 5 and 6 are not.
 Question: which problems do people at UCalgary describe on Reddit, and which can this app solve with public information?
 Companion note: `public-sources.md` lists the sources; this one says which problems people actually have.
 
 ## Verdict
 
-Start with number 1. "Tested" means the source was fetched on 2026-12-17 without a login.
+"Tested" means the source was fetched on 2026-12-17 without a login.
 
 | # | Build | Threads | Source | Effort |
 |---|---|---|---|---|
@@ -33,7 +33,9 @@ Start with number 1. "Tested" means the source was fetched on 2026-12-17 without
 
 People need a private room for a call, a recording or an online exam when TFDL is full or its weekly limit is used up.
 
-- Today: live slots cover only the groups in `data/bookable.json`, and EEEL is not one of them. EEEL 214, 258, 314A, 314B, 358A and 358B are in `data/places.json` as "Breakout Room", available to "All Students", with no sign that they can be booked.
+The EEEL rooms were built on 2026-12-19: `scripts/fetch_bookable.py` reads them and `BUILDINGS` in `viewer/src/booking/match.ts` places them. The engineering rooms below were not.
+
+- Before that, live slots covered only the groups in `data/bookable.json`, without EEEL. EEEL 214, 258, 314A, 314B, 358A and 358B are in `data/places.json` as "Breakout Room", available to "All Students", with no sign that they can be booked.
 - Source: <https://workrooms.ucalgary.ca/reserve/eeel>, the same LibCal host as TFDL. Location `lid` 1398, group `gid` 2461.
 
 | Room | `eid` | Capacity in LibCal |
@@ -78,13 +80,17 @@ Who may book these is not known. A search result said the office pods are for Sc
 
 ### 2. Key academic dates
 
+Built on 2026-12-19: a course card shows its term's next enrolment deadline (`viewer/src/courses/deadlines.ts`). When the exam timetable comes out is not shown.
+
 Six threads are about drop and withdrawal deadlines and six about exam dates. One person dropped a day late and owed $724. `public-sources.md` row 1 has the source; `data/academic_dates.json` holds the dates.
 
 The [Registrar's exams page](https://www.ucalgary.ca/registrar/grades-and-exams/exams) adds that the timetable comes out about one month after the term starts, and exam rooms close to the exam period. The timetable itself needs a login.
 
 ### 3. Waitlist length and reserved seats
 
-- Today: the card says Open, Wait list or Closed.
+Built on 2026-12-19: `data/seats/<TERM>.json`, shown by `viewer/src/courses/seats.ts`. Every reservation of Winter 2027 had ended by August 2026, so none shows until new ones are posted.
+
+- Before that, the card said only Open, Wait list or Closed.
 - Source: `scripts/fetch_enrolment.py` already reads `waitListed`, `waitCapacity`, `seatsLeft` and `reserved` into `local/peoplesoft/enrolment/<TERM>/`. Its `SLIM` list leaves them out of `data/enrolment/`.
 - In the Winter 2027 copy, 1,018 of 3,666 main campus sections have a waitlist and 612 have reserved seats. The waitlists hold 5,611 places, which is not a count of different people.
 - Limit: a full refetch takes about an hour, so the numbers are days old. Show the date read.
@@ -98,7 +104,6 @@ Built on 2026-12-19 for all ten Science departments: `scripts/fetch_outlines.py`
 - The `winter-2027` page answered 403. The likely reason is that it is not posted yet. Look again in January.
 - Only Mathematics and Statistics was counted. Start from <https://science.ucalgary.ca/courses-and-outlines> for the other science departments. `class-schedule.md` found other faculties' outlines scattered.
 - Link to the PDF and do not copy it. The site's terms do not allow compiling its content.
-- The unmerged branch `feat/course-links` adds past terms to the same card. Merge or read it first.
 
 ### 5. Fitness Centre busy hours
 
