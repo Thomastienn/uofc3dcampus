@@ -255,9 +255,31 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   cannot fix lectures; only the schedule itself can (see "The ask").
 - **Tried and left out.** Mixing a course's past with its subject's and with where classes of its size met (the size from
   Winter 2027 enrolment) was tuned on terms up to winter 2022 and then scored once on fall 2022 to winter 2024: the likeliest
-  building was right for 20% of lecture students against 17%, one of three for 41% against 36%. The size of today's rooms
+  building was right for 20% of lecture students against 17%, one of three for 42% against 36%. The size of today's rooms
   (`data/room_facts.json`) in place of past sizes did no better. Too small a gain to add class size to the sourcing rules in
   `PRODUCT.md`, which allow a guess only from where a course, subject or school met.
+- **A trained model, tried and left out.** A row per section and candidate building, 21 numbers on it (the course's,
+  subject's and size's shares of past sections in that building, how long since the course met there, the building's
+  share of all classes, how its rooms fit the class size) and no course, subject or building name. Logistic regression
+  and boosted trees of two sizes, each scored on fall 2022 to winter 2024 after training only on terms no later than
+  the newest one known. Likeliest building right, and one of three, counting students:
+
+  | | Rule in use | Size blend | Trained models |
+  |---|---|---|---|
+  | Lectures | 17%, 36% | 20%, 42% | 19% to 22%, 43% to 47% |
+  | Labs | 73%, 86% | 72%, 87% | 77% to 80%, 87% to 89% |
+  | Tutorials | 50%, 63% | 51%, 65% | 53% to 54%, 69% to 70% |
+
+  No lecture model beat the blend on both hits and odds, and most of its gain is class size. Not shipped: a few points,
+  for a build dependency, new odds bands and a reason the card could no longer give as "by course" or "by subject".
+  **A trap:** trained on terms up to winter 2022, later than the terms known to the test, the larger trees scored 28%
+  and 52% on lectures (23% and 47% without class size), against 19% and 43% (17% and 38%) when trained only on terms
+  before the known one. Why was not shown, and the stricter run also had fewer terms to learn from. Train only on earlier
+  terms. The four test terms have now been scored three times: read a gain of 2 or 3 points as noise. The scripts
+  are kept in `local/building-guess/` (`ml.py`), outside the repository.
+- **The time of a class says nothing more.** A lecture at the same days and start time as a past section of its course:
+  the likeliest building was right for 34% of students one year on against 34% by course alone, and 24% against 26%
+  three and four years on. So guessing by section would add no accuracy, apart from breaking the rule below.
 - **Students in a building by the half hour,** summed from these guesses and compared with where classes met in fall 2022
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
@@ -276,8 +298,31 @@ classes opens that card.
   timetable with rooms: each sends students to the same guest class search. Law's own timetables are on its
   SharePoint, says a search result.
 
+## Dead ends checked 2026-12-19
+
+Looked for where classes have met since 2023, to guess lectures from newer terms. None found that names a lecture's
+building, so the guess stays on lists three and four years old.
+
+- 60 Faculty of Science outlines of Fall 2025, Winter 2026 and Fall 2026 (57 of lectures, 3 of labs), spread over its
+  ten departments (the links of `data/outlines.json`; copies in `local/outlines/`): none names a lecture room on main
+  campus. The building codes in 26 of them are the department's office in the letterhead (ICT 602, MS 476, EEEL 445,
+  ES 118) or an instructor's. One names a class location, at Foothills (NEUR 543, "HSC G750"), and BCEM 393 names its
+  lab rooms (BI 117, BI 136).
+- 32 outlines of other faculties, Fall 2025 and Winter 2026: no building code in the text of any. SAPL
+  (`https://sapl.ucalgary.ca/current-students/resources/course-outline-directory`, 10 read) leaves "Classroom:" empty or
+  blacked out; Werklund undergraduate (13) and Cumming's health sciences (9) say to check the student portal or D2L.
+  One room turned up outside the outlines: a Haskayne page gives SH 117 for the ENTI 625 block week of August 2025.
+- The School of Creative and Performing Arts kept its own copy of the old course lists, and the Wayback Machine holds
+  its Fall 2024 and Winter 2025 ones (`https://scpa.ucalgary.ca/manageprofile/courses/f24`, captured 2024-05-22): the room
+  column is blank in all 145 rows of Fall 2024, as in the lists captured since late September 2023. Other departments'
+  hosts were not listed: the archive's search of the whole domain timed out.
+- The 11 Arts departments looked at post no outlines: each page says outlines are in D2L.
+- Schulich's block schedules for 2025-26 and 2026-27 give course, block and time, no room.
+- The class search files in `local/peoplesoft/` (ten terms from Fall 2024) hold no building or room in any field.
+
 ## Not checked
 
 - Whether logged-in users see rooms in the class search (out of scope: decision 8).
-- Pages deeper in the faculty sites than "current students", such as Werklund's graduate course schedules.
+- Werklund's graduate course schedules, Haskayne and Kinesiology outlines (no public list found), and the 160 or so
+  archived pages of single courses from mid-2023.
 - The full Access to Information Act text (routine disclosure, public interest override).
