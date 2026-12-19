@@ -6,7 +6,9 @@ One field finds rooms, buildings, places, courses and events. Picking a result o
 
 - `search-room` lists rooms matching a code and opens the room's card.
 - `search-none` says plainly that nothing matches.
-- `search-miss` keeps the building and floor when a tap on the map misses every tag: only the room's card closes.
+- `tap-room` opens the card of the room under a tap on the shown floor, off its tag too.
+- `tap-building` opens the building whose roof or wall is tapped.
+- `search-miss` keeps the building and floor when a tap lands on a corridor or beside the building: only the room's card closes.
 - `search-clear` empties the field and brings the quick buttons back.
 - `search-link` opens the same card from a shared link, or says the place was not found.
 
@@ -22,7 +24,10 @@ Preconditions: baseline.
 - **Match.** `$U open ''`, `$U fill "$SB" 'MS 211'`, `$U see 'MS 211Y'`. Two rows: `MS 211` and `MS 211Y`, both `Mathematical Sciences · Floor 02`.
 - **Open.** `$U click button 'MS 211 Mathematical Sciences · Floor 02'`, `$U see 'Building open'`. The card's heading is `MS 211`, with `Directions`, `Explore here` and `I'm here`. The map shows floor 02 with 211 marked.
 - **Proof.** `$U proof search-room`.
-- **Missed tap.** With that card open, wait until the map stands still, then `$U ab mouse move 60 230` (phone page, `PHONE=1`; `900 300` on the desktop page), `$U ab mouse down`, `$U ab mouse up` (inside a room, off every tag), `$U see 'Visit inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
+- **Tap in a room.** With that card open, wait until the map stands still, then `$U ab mouse move 60 230` (phone page, `PHONE=1`; `700 420` on the desktop page), `$U ab mouse down`, `$U ab mouse up` (off every tag, on the room's wall or floor), `$U see 'MS 217'`. The map centres on 217 and keeps floor 02.
+- **Missed tap.** Open the `MS 211` card again and wait until the map stands still. Tap the corridor, off its `210Z` tag: `60 208` (phone page; `700 508` on the desktop page), `$U see 'Visit inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
+- **Close the building.** `$U click button Close`, `$U see 'Explore 3D'`. The map backs out until the whole building, its `MS` tag and its neighbours show: no close-up of a roof.
+- **Tap a building.** `$U open ''`, wait until the map stands still, tap `200 540` (phone page: the library's roof, off its tag), `$U see 'Taylor Family Digital Library'`. `110 330` is on the lawn 5 px off the Taylor Institute and opens it: a finger covers that gap.
 - **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **Link.** `$U open '?place=MS%20211'`, `$U see 'Building open'`.

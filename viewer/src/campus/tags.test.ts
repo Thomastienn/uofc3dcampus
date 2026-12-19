@@ -40,7 +40,7 @@ test("a place in a closed building has a tag at its floor's height; its floor op
     const f = { id: "MFH/F01", tags: undefined as THREE.Group | undefined, rooms: [], group: new THREE.Group() };
     const b = { id: "MFH", floors: [f] };
     const campus = { current: null as typeof b | null, y: () => 5, floor: () => f };
-    const tags = campusTags(st, campus as unknown as CampusScene, { hit: () => null });
+    const tags = campusTags(st, campus as unknown as CampusScene, undefined, { hit: () => null });
     const at = { b: "MFH", floorId: "MFH/F01", x: 1, z: 2, sub: "" };
     tags.places([{ ...at, kind: "cafe", name: "Brew & Blendz" }, { ...at, kind: "study", name: "Eating area" }]);
     const outside = scene.children[0].children;
@@ -83,7 +83,7 @@ test("campusTags defers controls change zoom work until frame() instead of mutat
     } as unknown as Stage;
     const campus = { current: null, floors: [], y: () => 0, floor: () => undefined } as unknown as CampusScene;
 
-    const tags = campusTags(st, campus, { hit: () => null }); // no tints: they fetch and poll
+    const tags = campusTags(st, campus, undefined, { hit: () => null }); // no tints: they fetch and poll
 
     tags.building({ id: "MS", ids: ["MS"], names: ["Math Sciences"], file: "MS.json", floors: [] },
       { center: [0, 0], size: [40, 40], status: "placed", component: 0, residualM: 0, nObs: 0, floors: {} }, 20);
@@ -103,6 +103,24 @@ test("campusTags defers controls change zoom work until frame() instead of mutat
     // Subsequent frame() with no camera move does no work
     tags.frame();
     assert.equal(bTag.toggles, before + 1);
+  } finally {
+    (globalThis as unknown as { document: unknown }).document = prevDoc;
+  }
+});
+
+test("a click off every tag gives what is drawn there, and says it was no tag; one on a tag never looks there", () => {
+  const prevDoc = globalThis.document;
+  let el: unknown = null;
+  (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement, elementFromPoint: () => el };
+  try {
+    const st = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} } } as unknown as Stage;
+    const tags = campusTags(st, {} as CampusScene, () => ({ id: "TI" }), { hit: () => null }), click = {} as MouseEvent;
+    assert.deepEqual(tags.hit(click), { tag: false, poi: null, id: "TI" });
+    const tag = (id?: string) => ({ closest: () => ({ dataset: { id } }) });
+    el = tag("MS");
+    assert.deepEqual([tags.hit(click).tag, tags.hit(click).id], [true, "MS"]);
+    el = tag(); // the search pin
+    assert.deepEqual([tags.hit(click).tag, tags.hit(click).id], [false, null]);
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
   }

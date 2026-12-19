@@ -6,6 +6,7 @@ import type { CampusIndex } from "../../../schema/floorplan";
 import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
+import type { underTap } from "./underTap";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
@@ -28,8 +29,9 @@ const BENCH_NEAR = 36;
 
 export type Tags = ReturnType<typeof campusTags>;
 
-/** `tints`: bookable rooms tinted on the shown floor (booking/tints.ts); a click on one counts as on its tag. */
-export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints(st, campus)) {
+/** `tints`: bookable rooms tinted on the shown floor (booking/tints.ts); a click on one counts as on its tag.
+ *  `under`: what is drawn where a click misses every tag (underTap.ts). */
+export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typeof underTap> = () => ({ id: null }), tints = bookableTints(st, campus)) {
   const { camera } = st;
   /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
   const pois = new THREE.Group();
@@ -206,10 +208,13 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
         f.tags = undefined;
       }
     },
-    /** The tag under a click: its room, its place, or its building id (null: the empty map). No tag: a bookable room's tint counts as its tag. */
+    /** What is under a click: a room, a place, or a building id (null: the empty map). `tag`: by its tag, as a bookable room's tint counts too; else by what is drawn there. */
     hit(e: MouseEvent) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
-      return { room: hit ? roomOf.get(hit) : tints.hit(e), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
+      const room = hit ? roomOf.get(hit) : tints.hit(e);
+      if (!hit && !room) return { tag: false, poi: null, ...under(e) };
+      const poi = hit && poiOf.get(hit), id = hit?.dataset.id ?? null;
+      return { tag: !!(room || poi || id), room, poi, id };
     },
     /** Mark the tag of `of` as picked; a room or place with no tag of its own gets `text` pinned at x, y, z in `parent`. */
     pin(of: Room | PoiRef, text: string, parent: THREE.Object3D, x: number, y: number, z: number) {
