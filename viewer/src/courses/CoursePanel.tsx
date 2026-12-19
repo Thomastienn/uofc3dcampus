@@ -39,7 +39,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
-    ...(term && search ? [{ what: `Times${seats ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+    ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
     ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clearedOn, seatLines, seatsOf, type SeatsRow } from "./seats.ts";
+import { asOf, clearedOn, seatLines, seatsOf, type SeatsRow } from "./seats.ts";
 
 // rows of data/seats/2271.json, read 2026-12-11 in Calgary
 const row = (status: string, seatsLeft: number | null, waitListed: number | null, waitCapacity: number | null, reserved: SeatsRow["reserved"] = []): SeatsRow =>
@@ -41,6 +41,13 @@ test("reserved seats show from their first day to their last", () => {
   assert.deepEqual(lines(r, "2026-02-28"), ["15 seats left"]);
   for (const d of ["2026-03-01", "2026-06-25"]) assert.deepEqual(lines(r, d), ["15 seats left", held], d);
   assert.deepEqual(lines(r, "2026-06-26"), ["15 seats left"]);
+});
+
+test("the note dates the seats always, the times once they are old", () => {
+  assert.equal(asOf(undefined, undefined), "");
+  assert.equal(asOf("2026-12-10", undefined), "Times and seats from Dec 10; they may have changed. ");
+  assert.equal(asOf(undefined, "2026-12-11"), "Seats and waitlists from Dec 11; they may have changed. ");
+  assert.equal(asOf("2026-12-10", "2026-12-11"), "Times from Dec 10, seats and waitlists from Dec 11; they may have changed. ");
 });
 
 test("the day read is Calgary's, not UTC's", () => assert.equal(seatsOf(row("Open", 1, 0, 0)).read, "2026-12-11"));
