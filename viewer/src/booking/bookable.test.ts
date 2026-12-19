@@ -29,6 +29,16 @@ test("the list words name every item, roomless ones too", () => {
   assert.deepEqual(eids("workroom"), [1, 2, 3, 4, 5]);
 });
 
+test("a building narrows the list, and lists nothing on its own", () => {
+  const two = { ...d, items: [...d.items, { ...item(7, "214", 1), b: "EEEL", f: "EEEL/F02", label: "214" }] };
+  const of = (q: string) => findItems(two, q).map((i) => i.eid);
+  assert.deepEqual(of("EEEL workroom"), [7]);
+  assert.deepEqual(of("workroom eeel"), [7]);
+  assert.deepEqual(of("EEEL 214"), [7]);
+  assert.deepEqual(of("TFDL 211"), [2, 1]);
+  assert.deepEqual(of("EEEL"), []);
+});
+
 test("inset moves every corner inwards, either winding, the concave corner too", () => {
   // an L: the square 0..10 less its corner 5..10 x 5..10
   const L: [number, number][] = [[0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]];
