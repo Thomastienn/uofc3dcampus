@@ -7,15 +7,17 @@ import { hourSay } from "../../map/places/parking.ts";
 import { colorOf, DATUM_M, legend, lotColor, MAP_MODES, yearBuilt, type Facts, type MapMode } from "./mapModes.ts";
 
 const data = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
-const facts = (f: Partial<Facts>): Facts => ({ state: () => "unknown", dates: () => undefined, heightM: () => undefined, inside: () => undefined, count: () => undefined, ...f });
+const facts = (f: Partial<Facts>): Facts => ({ state: () => "unknown", dates: () => undefined, name: () => undefined, heightM: () => undefined, inside: () => undefined, count: () => undefined, ...f });
 /** The legend's words for a building's colour. */
 const says = (m: MapMode, f: Partial<Facts>, b = "X") => legend(m).find((r) => r.color === colorOf(m, b, facts(f)))?.label;
 
 test("the year built is the first completion, not a renewal, a demolished part or another block's", () => {
   const b: Record<string, { completion?: { dates: string[] } }> = data("building_info.json").buildings;
   const dates = (code: string) => b[code]?.completion?.dates;
-  const want = { MT: 1972, HNSC: 2022, AD: 1960, GS: 1984, ENA: 1968, ENF: 1982, CHC: 1965, CHG: 1966, AB: 1987, KNA: 1961 };
-  for (const [code, y] of Object.entries(want)) assert.equal(yearBuilt(code, dates(code)), y, code);
+  const names: Record<string, string> = Object.fromEntries(data("campus.json").buildings.map((x: { id: string; names: string[] }) => [x.id, x.names[0]]));
+  const want = { MT: 1972, HNSC: 2022, AD: 1960, GS: 1984, ENA: 1968, ENF: 1982, CHC: 1965, CHF: 1966, CHG: 1966, AB: 1987, KNA: 1961, KNB: 1961,
+    EDC: 1967, EDT: 1968, TFDL: 2011, EEEL: 2011, DTC: null, TRB: null }; // EDC and EDT share a page that dates the classroom block and the tower
+  for (const [code, y] of Object.entries(want)) assert.equal(yearBuilt(code, dates(code), names[code]), y, code);
   assert.equal(yearBuilt("ENG", dates("ENG")), null); // the page dates blocks A to F only
   assert.equal(yearBuilt("RU"), null);
 });

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../stage";
 import { stateAt, type OpenState } from "./facts/hours/closed.ts";
+import { gone } from "./years/past.ts";
 import { hoursOf, routeClock, ui, type UIState } from "../ui/store.ts";
 
 /** Multiplied into a closed building's colours: darker as well as red, so it reads without telling red from green. */
@@ -58,7 +59,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
   function update() {
     const s = ui.get(), at = routeClock(), states = new Map<string, OpenState["state"]>();
     const state = (b: string) => states.get(b) ?? (states.set(b, stateAt(hoursOf(b), at).state), states.get(b)!);
-    const k = [Math.floor(at.getTime() / 60_000), !!s.facts, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
+    const k = [Math.floor(at.getTime() / 60_000), !!s.facts, s.year, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
     if (k === key) return;
     key = k;
     let changed = false;
@@ -72,7 +73,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
       let n = 0;
       const m = new THREE.Matrix4();
       for (const [b, list] of Object.entries(doors))
-        if (state(b) === "closed") for (const e of list) mesh.setMatrixAt(n++, shutterMatrix(e, st.baseY(b, e[0], e[1]), m));
+        if (state(b) === "closed" && !gone(b)) for (const e of list) mesh.setMatrixAt(n++, shutterMatrix(e, st.baseY(b, e[0], e[1]), m));
       changed ||= mesh.count !== n || n > 0;
       mesh.count = n;
       mesh.instanceMatrix.needsUpdate = true;
