@@ -79,7 +79,7 @@ index.credits.push(...patterns.credits.map((c) => ({ ...c, read: patterns.fetche
 for (const [code, kinds] of Object.entries(patterns.courses)) {
   const [subject, number] = code.split(" "), file = files[subject];
   if (file?.courses[number]) (file.usual ??= {})[number] = Object.fromEntries(Object.entries(kinds).map(([k, by]) =>
-    [k, Object.fromEntries(Object.entries(by).map(([season, { guess, pct, terms }]) => [season, { guess, pct, terms }]))]));
+    [k, Object.fromEntries(Object.entries(by).map(([season, { guess, pct, terms, ties }]) => [season, { guess, pct, terms, ties }]))]));
 }
 
 const next = index.terms.find((_, i) => starts[i] > today) ?? index.terms.at(-1);

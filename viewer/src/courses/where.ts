@@ -50,14 +50,14 @@ export function usualTimes(usual: Usual | undefined, posted: { name: string }[])
   return ["Winter", "Spring", "Summer", "Fall"].flatMap((season, i) => {
     const kind = ["LEC", "SEM", "LAB", "TUT"].find((k) => usual?.[k]?.[season]);
     if (!kind || !posted.length) return [];
-    const { guess, pct, terms } = usual![kind][season], order = last + 1 + ((i - last - 1) % 4 + 4) % 4;
-    const week = guess.split(", ").map((g) => g.split(" ")).map(([days, start]) => `${weekdays(days)} ${start}`).join(", ");
+    const { guess, pct, terms, ties } = usual![kind][season], order = last + 1 + ((i - last - 1) % 4 + 4) % 4;
+    const week = guess.split(", ").map((g) => g.split(" ")).map(([days, start]) => `${weekdays(days)} ${start}`).join(", ") + (ties ? `, or ${ties} other ${ties === 1 ? "time" : "times"} as likely` : "");
     return [{ order, say: `${season} ${Math.floor(order / 4)}: ${pct >= LIKELY ? "probably" : "maybe"} a ${KIND[kind].toLowerCase()} ${week}`, pct, kind: KIND[kind].toLowerCase(), terms }];
   }).sort((a, b) => a.order - b.order).map(({ order, ...t }) => t);
 }
 /** Why the usual times say what they do (the test: docs/research/class-schedule.md). */
 export const whyUsual = (times: { kind: string; terms: string[] }[]) =>
-  `Guessed from its ${[...new Set(times.map((t) => t.kind))].map((k) => `${k}s in ${seasons(times.flatMap((t) => (t.kind === k ? t.terms : [])))}`).join(", and its ")}. The percentage is how often guesses like it were right in a later term the course ran in: one of its sections had exactly those days and start times. Other sections can meet at other times.`;
+  `Guessed from its ${[...new Set(times.map((t) => t.kind))].map((k) => `${k}s in ${seasons(times.flatMap((t) => (t.kind === k ? t.terms : [])))}`).join(", and its ")}. The percentage is how often guesses like it were right in a later term the course ran in: one of its sections had exactly those days and start times. Other sections can meet at other times. The test guessed fall and winter terms from the two before them: spring and summer guesses, and guesses from three past terms, use those percentages untested.`;
 
 /** One class that may be in a building on the day shown. on: it is on now. or: the other building it is as likely in. */
 export interface Here { s: Enrolled; start: string; end: string; on: boolean; pct: number; or?: string }

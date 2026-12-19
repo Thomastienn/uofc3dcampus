@@ -28,6 +28,9 @@ def test_the_guess_is_the_newest_slot_that_held_longest():
     assert b.guess([{"A": 1}, {"A": 1, "B": 9}]) == ("A", "both")
     assert b.guess([{"A": 3}, {"A": 3}, {"B": 1}]) == ("B", "latest")
     assert b.guess([{"A": 1}, {"B": 1}, {}]) == ("B", "older")
+    # a tie: seen in the same terms, with as many sections
+    assert b.rank([{"A": 2, "B": 2}, {"A": 1}], "A") != b.rank([{"A": 2, "B": 2}, {"A": 1}], "B")
+    assert b.rank([{"A": 2, "B": 2}], "A") == b.rank([{"A": 2, "B": 2}], "B")
 
 
 def test_a_term_is_guessed_from_earlier_ones_only_and_right_when_any_section_met_then():

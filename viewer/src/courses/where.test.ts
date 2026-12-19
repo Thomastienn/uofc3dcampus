@@ -71,6 +71,9 @@ test("the usual times are for the next terms with no schedule yet, soonest first
     ["Winter 2028: maybe a lecture Mon Wed 13:00, Tue 11:00", 50],
   ]);
   assert.match(whyUsual(times), /^Guessed from its tutorials in Spring 2025, and its lectures in Fall 2024, 2026 · Winter 2027\./);
+  assert.match(whyUsual(times), /spring and summer guesses.* untested\.$/);
+  // a time picked from several as likely says so
+  assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Fall 2027: probably a lecture Mon 09:00, or 3 other times as likely");
   // once spring is posted, its next one is a year on
   assert.deepEqual(usualTimes(usual, [...posted, { name: "Spring 2027" }]).map((t) => t.say.split(":")[0]), ["Fall 2027", "Winter 2028", "Spring 2028"]);
 });
@@ -86,7 +89,7 @@ test("every usual time reads as days and start times, with odds and its terms, a
   const rows = Object.values(file.courses).flatMap((c) => Object.values(c)).flatMap((k) => Object.values(k));
   assert.ok(rows.length > 4000);
   for (const r of rows) {
-    assert.deepEqual(Object.keys(r), ["guess", "pct", "terms", "met"]);
+    assert.deepEqual(Object.keys(r), ["guess", "pct", "terms", "ties", "met"]);
     for (const slot of Object.keys((r as unknown as { met: object }).met)) assert.match(slot, /^((Mo|Tu|We|Th|Fr|Sa|Su)+ \d\d:\d\d(, |$))+$/);
     assert.ok(r.pct % 10 === 0 && r.pct <= 90 && r.terms.length > 0);
   }

@@ -44,10 +44,15 @@ def pattern(sections):
     return out
 
 
+def rank(past, slot):
+    """What a slot is picked by: the terms it was seen in, newest first, then its sections. Slots of one rank are a tie."""
+    return [slot in p for p in past[::-1]], sum(p.get(slot, 0) for p in past)
+
+
 def guess(past):
     """(slot, how lately it was seen) from [{slot: sections}] of each past term of the season, oldest first, {} where it did not run."""
     new = past[::-1]
-    slot = max({s for p in past for s in p}, key=lambda s: ([s in p for p in new], sum(p.get(s, 0) for p in past), s))
+    slot = max({s for p in past for s in p}, key=lambda s: (*rank(past, s), s))
     if len(past) == 1:
         return slot, "first"
     return slot, "older" if slot not in new[0] else "both" if slot in new[1] else "latest"
@@ -97,6 +102,7 @@ def main():
             given[kind, pct] += 1
             courses.setdefault(course, {}).setdefault(kind, {})[season] = {
                 "guess": slot, "pct": pct, "terms": [n for n, p in zip(terms, past) if p],
+                "ties": sum(rank(past, s) == rank(past, slot) for s in met) - 1,
                 "met": dict(sorted(met.items(), key=lambda x: (-x[1][0], -x[1][1], x[0])))}
     OUT.write_text(json.dumps({
         "formatVersion": 1,
@@ -105,7 +111,8 @@ def main():
             "what": "Days and start times of past classes, behind the guesses of when a course usually meets",
             "source": "University of Calgary Class Schedule (public class search)",
             "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes"}],
-        "note": "Guesses, not facts. met: {a section's days and start times: [terms, sections]} of the terms listed. pct is how often guesses like it were "
+        "note": "Guesses, not facts. met: {a section's days and start times: [terms, sections]} of the terms listed. ties: the other times as "
+                "likely as the guess, which is then the last of them by name. pct is how often guesses like it were "
                 "right on later terms: right means one of the course's sections of that kind had exactly those days and start times, in a "
                 "term the course ran in. ranAgain: how many courses with a past ran in the term guessed, of all with one.",
         "tested": tested,

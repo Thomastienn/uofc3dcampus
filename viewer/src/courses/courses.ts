@@ -35,8 +35,9 @@ export interface SubjectFile { courses: Record<string, Course>; sections: Record
 export interface Outlines { term: string; links: { sections: string | null; url: string }[] }
 
 /** The week a course's classes most likely have, by kind and season (data/course_patterns.json). guess: "MoWeFr 09:00", or
- *  "MoWe 13:00, Tu 11:00". pct: how often a guess like it was right on later terms, in tens. terms: the past terms it is built on. */
-export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[] }>>;
+ *  "MoWe 13:00, Tu 11:00". pct: how often a guess like it was right on later terms, in tens. terms: the past terms it is built on.
+ *  ties: the other weeks as likely as the guess. */
+export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
 /** A course search lists, or a subject with how many courses it has. */
 export interface CourseRef { subject: string; number: string; title: string }
