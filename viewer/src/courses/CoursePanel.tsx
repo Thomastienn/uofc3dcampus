@@ -1,6 +1,8 @@
 // A course's card: what the calendar says, when its sections meet in the terms not over, and the building each kind of
-// class is probably in (where.ts). No Directions: a course has no room to walk to (courses.ts).
+// class is probably in (where.ts); then, folded, the courses that name it, its outlines and the sources.
+// No Directions: a course has no room to walk to (courses.ts).
 import { Button } from "@astryxdesign/core/Button";
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -45,7 +47,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
     ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
-    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
+    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
   ];
 }
 
@@ -99,7 +101,6 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
             {reqs.map((r, i) => (
               <Requirement key={i} {...r} self={`${subject} ${number}`} ix={ix} onOpen={onOpen} />
             ))}
-            {leads && <LeadsTo key={`${subject} ${number}`} leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
             <Divider />
             <VStack gap={3}>
               <Heading level={3}>Schedule</Heading>
@@ -113,15 +114,23 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   {deadline && <Text hasTabularNumbers>{deadline}</Text>}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
                   <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} />
-                  <Text type="supporting">{`${asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!))}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
+                  {/* with a guessed building, its Guess tag and its source say why it is a guess */}
+                  <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!)).trim(),
+                    !guessed(where, file!.sections[number]![term.id]!).length && "The university does not publish where classes meet.",
+                    file!.sections[number]![term.id]!.some((s) => instructors(s).length) && "Instructor names open a search on Rate My Professors."].filter(Boolean).join(" ")}</Text>
                 </>
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
-              <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
-            {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
+            <Divider />
+            {/* keyed by course so the sections close on the next pick */}
+            <CollapsibleGroup key={`${subject} ${number}`} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+              {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
+              <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
+              {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
               ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
+            </CollapsibleGroup>
           </>
         )}
     </VStack>
