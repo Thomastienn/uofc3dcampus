@@ -1,5 +1,6 @@
 # dependencies and build output
-node_modules/
+# no slash: dev-up.sh links it in a worktree, and a link is not a directory
+node_modules
 dist/
 
 # python caches
