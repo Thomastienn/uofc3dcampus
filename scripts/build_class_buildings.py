@@ -32,7 +32,7 @@ FAR = {"f22": "f18", "w23": "w19", "f23": "f19", "w24": "w20"}
 
 COURSE = re.compile(r'class="uofc-row-expander">([A-Z]{2,5}) ([\d.]+[A-Z]*) - ')
 HEADING = re.compile(r'<a name="([A-Z]{2,5})"></a><h1 class="unitis-courses-heading">([^<]+)</h1>')
-FORMERLY = re.compile(r"formerly ([A-Za-z ,&'-]+?) (\d{3}[A-Z]?(?:\.\d+)?)")
+FORMERLY = re.compile(r"[Ff]ormerly ([A-Za-z ,&'-]+?) (\d{3}[A-Z]?(?:\.\d+)?)")
 # a section with notes or an outline wraps its name in a link that opens them
 ROW = re.compile(r'<td style="width:5em;padding-left:3px">(?:<a [^>]*></a><a [^>]*>)?([A-Z]+) (\w+)(?:</a>)?</td><td style="width:11em">.*?</td><td style="width:6em">(.*?)</td>', re.S)
 
@@ -63,20 +63,21 @@ def parse(page):
 
 
 def renamed(courses, names):
-    """{(old subject, old number): [(subject, number) now]} from the calendar's "formerly Geology 305"; names: {a subject's name: its code}."""
-    out = collections.defaultdict(list)
+    """{(old subject, old number): (subject, number) now} from the calendar's "formerly Geology 305"; names: {a subject's name: its code}.
+    A code split into several courses is left out: they need not meet where it did."""
+    out = collections.defaultdict(set)
     for c in courses:
         for subject, number in FORMERLY.findall(c.get("description") or ""):
             if subject.lower() in names:
-                out[names[subject.lower()], number].append((c["subject"], c["number"]))
-    return out
+                out[names[subject.lower()], number].add((c["subject"], c["number"]))
+    return {old: now.pop() for old, now in out.items() if len(now) == 1}
 
 
 def carry(rows, new):
     """The rows, and each renamed course's old ones again under its code of today, in the terms that code has none of its own."""
     has = {(term, subject, number) for term, subject, number, _, _ in rows}
-    return rows | {(term, *now, kind, section): places for (term, subject, number, kind, section), places in rows.items()
-                   for now in new.get((subject, number), []) if (term, *now) not in has}
+    return rows | {(term, *new[subject, number], kind, section): places for (term, subject, number, kind, section), places in rows.items()
+                   if (subject, number) in new and (term, *new[subject, number]) not in has}
 
 
 def history(rows, until=99):

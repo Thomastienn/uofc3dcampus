@@ -180,7 +180,8 @@ Education, Nursing or Communication and Media Studies, so their classes stay unk
 
 **Rule.** `scripts/build_class_buildings.py` states it. In short: a course's share of past classes in a building, weighed
 with how well such shares held for that building and kind of class, then turned into odds by the test below. A course with
-no past of its own goes by its subject's. A course the calendar calls "formerly Geology 305" takes that code's past. Each
+no past of its own goes by its subject's. A course the calendar calls "formerly Geology 305" takes that code's past, unless
+that code was split into several courses. Each
 guess keeps its three likeliest buildings. Every guess is shown with its odds, strong or weak (owner's decision, 2026-12-18;
 the first version, a day older, hid all below 80%).
 
@@ -190,10 +191,10 @@ guess is marked on its own answers. How often buildings given these odds were ri
 
 | Odds given | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 10% | 9% of 4533 | 4% of 450 | 11% of 1900 |
-| 20% | 17% of 2665 | 28% of 542 | 23% of 755 |
-| 30% | 37% of 306 | 36% of 616 | 27% of 361 |
-| 40% | 24% of 175 | 33% of 177 | 37% of 152 |
+| 10% | 9% of 4529 | 4% of 485 | 10% of 1970 |
+| 20% | 17% of 2659 | 28% of 396 | 23% of 755 |
+| 30% | 37% of 306 | 35% of 756 | 27% of 361 |
+| 40% | 24% of 175 | 32% of 175 | 37% of 152 |
 | 50% | 49% of 186 | 11% of 35 | 29% of 14 |
 | 60% | 64% of 255 | 83% of 89 | none |
 | 70% | none | 67% of 187 | 83% of 59 |
@@ -215,8 +216,8 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
 |---|---|---|---|
 | 90% | 267 | 506 | 114 |
 | 50% to 80% | 150 | 174 | 142 |
-| 30% to 40% | 136 | 494 | 225 |
-| 20% or less | 788 | 0 | 241 |
+| 30% to 40% | 136 | 494 | 224 |
+| 20% or less | 788 | 0 | 242 |
 | Unknown: no past | 213 | 132 | 88 |
 
 - **Most lectures are weak guesses.** They go to shared theatres that change each term.

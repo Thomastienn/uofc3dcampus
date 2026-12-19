@@ -40,8 +40,11 @@ def test_a_course_with_no_past_goes_by_its_subject():
 
 def test_a_renamed_course_takes_its_old_code_s_past_where_it_has_none():
     new = b.renamed([{"subject": "ERTH", "number": "305", "description": "Dinosaurs.\n\nAlso known as: (formerly Geology 305)"},
-                     {"subject": "ERTH", "number": "9", "description": "formerly Alchemy 101"}], {"geology": "GLGY"})
-    assert new == {("GLGY", "305"): [("ERTH", "305")]}
+                     {"subject": "ERTH", "number": "9", "description": "formerly Alchemy 101"},
+                     {"subject": "ERTH", "number": "602", "description": "(Formerly Geology 600)"},
+                     {"subject": "ERTH", "number": "604", "description": "formerly Geology 600"}], {"geology": "GLGY"})
+    assert new == {("GLGY", "305"): ("ERTH", "305")}  # no such subject, and a course split in two, are left out
+    assert b.HEADING.findall('<a name="GOPH"></a><h1 class="unitis-courses-heading">Geophysics</h1>') == [("GOPH", "Geophysics")]
     rows = {("w19", "GLGY", "305", "LEC", "1"): ST, ("w23", "GLGY", "305", "LEC", "1"): ST, ("w23", "ERTH", "305", "LEC", "1"): SA}
     assert b.carry(rows, new) == rows | {("w19", "ERTH", "305", "LEC", "1"): ST}
 
