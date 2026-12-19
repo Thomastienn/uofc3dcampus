@@ -18,10 +18,10 @@ Courses are found by code and read on a card: requirements, the courses that nam
 
 Preconditions: baseline. Counts change with each data fetch: read them with `$U tree`.
 
-- **Leads.** `$U open ''`, `$U fill "$SB" 'cpsc 331'`, `$U click button 'CPSC 331 Data Structures, Algorithms, and Their Analysis'`, `$U see 'Named in the prerequisites of'`. Three courses show. `Show all <n> courses` shows the rest.
+- **Leads.** `$U open ''`, `$U fill "$SB" 'cpsc 331'`, `$U click button 'CPSC 331 Data Structures, Algorithms, and Their Analysis'`, `$U see 'Named in the prerequisites of'`: a closed section under the schedule. `$U click button 'Named in the prerequisites of 21 courses'` (the count: `$U tree`) lists them all.
 - **Open one.** `$U click button 'CPSC 411 Compiler Construction'`. Its card's prerequisites hold a `CPSC 331` button.
 - **Past.** On the same card, `$U see 'Ran before in'`.
-- **Outlines.** Open `MATH 211`, `$U see 'Course outlines, '`: links under it, then whether that term is past. `PSYC 200` has no such block.
+- **Outlines.** Open `MATH 211`, `$U see 'Course outlines, '`: a closed section. Click it: whether that term is past, then the links. `PSYC 200` has no such block.
 - **Free.** `$U open ''`, `$U fill "$SB" 'courses'`, click the row that starts `No prerequisites, seats open`, `$U see 'The calendar lists no prerequisites'`. A subject row then lists its courses.
 
 ## Gotchas

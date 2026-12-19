@@ -1,5 +1,6 @@
-// On a course's card: links to the outlines of the newest term that has some posted (data/outlines.json). Only Science
-// posts them in one place, so a course without any says nothing.
+// On a course's card, one of its folded sections: links to the outlines of the newest term that has some posted
+// (data/outlines.json). Only Science posts them in one place, so a course without any says nothing.
+import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -16,15 +17,16 @@ export function CourseOutlines({ outlines, term }: { outlines: Outlines | undefi
     : !term || termOrder(outlines.term) < termOrder(term) ? "From a past term. Grading, exam dates and the textbook may change."
       : `For a later term than ${term}.`;
   return (
-    <List density="compact" edge="flush" header={
-      <VStack gap={1}>
-        <Text type="label" color="secondary">{title(outlines)}</Text>
+    <Collapsible value="outlines" trigger={<Text weight="semibold">{title(outlines)}</Text>}>
+      <VStack gap={1} paddingBlock={2}>
         <Text type="supporting">{note}</Text>
-      </VStack>}>
-      {outlines.links.map((l) => (
-        <ListItem key={l.url} label={<Link href={l.url} isExternalLink>{`Outline${l.sections ? ` for ${l.sections}` : ""} (PDF)`}</Link>} />
-      ))}
-    </List>
+        <List density="compact" edge="flush">
+          {outlines.links.map((l) => (
+            <ListItem key={l.url} label={<Link href={l.url} isExternalLink>{`Outline${l.sections ? ` for ${l.sections}` : ""} (PDF)`}</Link>} />
+          ))}
+        </List>
+      </VStack>
+    </Collapsible>
   );
 }
 

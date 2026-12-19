@@ -102,7 +102,6 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
           <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
         </HStack>
       )}
-      {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
       {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length) && (
         <>
           <Divider />
@@ -113,6 +112,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
                 <OccupancySection b={b} closed={state.state === "closed"} onFind={onFind} />
               </Collapsible>
             )}
+            {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
             {!!f?.inside?.length && (
               <Collapsible value="inside" trigger={<Text weight="semibold">What’s inside</Text>}>
                 <List density="compact" edge="flush">{f.inside.map((u) => {
