@@ -4,7 +4,7 @@ import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
-import { loadAcademic, loadDining, loadFacts, loadOsm } from "./campus/facts/facts";
+import { loadAcademic, loadDining } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { buildingsIn, loadBuildings } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
@@ -47,8 +47,8 @@ import { readBin } from "./bin";
 import { decodeTerrain, type TerrainBin, type TerrainFile } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
-import type { Amenities } from "./map/places/amenities";
-import { isPlace, loadPlaces, placeRef, tagged } from "./map/places/places";
+import { isPlace } from "./map/places/places";
+import { loadSources } from "./map/places/sources";
 import { minimap } from "./route/walkthrough/minimap";
 import { playback } from "./route/walkthrough/playback";
 import { routeViews } from "./camera/walkView";
@@ -392,12 +392,10 @@ async function main() {
   track.setCampus(box);
   st.fit(frameSites(entries, (id) => layout.buildings[id].center, span));
   redraw();
-  const map = buildingsIn.then(() => loadMap(st, tags, search.add)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
-  // optional: without it washrooms list with no gender, and water and microwaves are not found
-  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e));
-  // optional: without it food, shops, ATMs and services are not found
-  loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e));
-  loadFacts(search.setInside, addCredits), loadDining(addCredits), loadOsm(search.setOsm), void loadAcademic();
+  const map = buildingsIn.then(() => loadMap(st)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
+  /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
+  const found = loadSources(search, tags, addPlaces);
+  loadDining(addCredits), void loadAcademic();
 
   let done = 0;
   const names: { id: string; name: string }[] = [];
@@ -410,17 +408,18 @@ async function main() {
     names.push({ id: res.id, name: res.name });
   }, () => (redraw(), boot.progress(++done, entries.length)));
   ui.set({ buildings: names }); // once, not per building: every store change draws the whole overlay again
-  // search, tags and floors work from here: lift the loading screen once the overlay is up, and bring the map and the 3D
-  // buildings in behind it. A link's view needs them all, so its screen waits, but never blocks a slow network forever
-  const lift = () => (boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
-  link.linked ? setTimeout(lift, 20_000) : (link.building(), void Promise.all([overlay.catch(console.error), st.rendered()]).then(lift));
   route.reset(); // a route asked for while loading only knew the buildings in by then
+  // search, tags and floors work from here: lift the loading screen once the overlay is up and the link's building, place or route is open; the map
+  // and the 3D buildings come in behind it. A screenshot link (link.whole) needs them all: its screen waits for apply(). No link's blocks a slow network forever
+  const cap = link.linked ? setTimeout(() => lift(), 20_000) : undefined;
+  const lift = () => (clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
+  if (!link.whole) void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); interior props load lazily when an interior opens
-  await exteriors.load(map, addPlaces).catch((e) => console.error("models.json", e));
+  await exteriors.load(map).catch((e) => console.error("models.json", e));
   modelsIn = true;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
@@ -428,6 +427,7 @@ async function main() {
   built();
   showExteriors(); // buildings left without a model fetch their floors
   ui.set({ canExplore: true });
+  await link.apply(found);
 }
 
 bind({
@@ -491,7 +491,7 @@ bind({
 });
 // the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
 const overlay = import("./ui/mount").then((m) => m.mountUI(app));
-const loaded = main().then(link.apply).then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+const loaded = main().then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended

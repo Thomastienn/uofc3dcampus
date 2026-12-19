@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CampusScene } from "../campus/scene";
 import { campusSearch } from "../search.ts";
-import { spotName, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
-import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewOf } from "./link.ts";
+import { bind, spotName, type Actions, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
+import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
   assert.deepEqual(readCam("#cam=10,-20,300,60,90"), { x: 10, z: -20, dist: 300, pitch: 60, bearing: 90 });
@@ -95,4 +95,23 @@ test("a place no longer found is named; a start must be a room or place, not a b
   assert.deepEqual(reopen("?from=ES 162&to=ZZ 999"), { miss: "ZZ 999" });
   assert.deepEqual(reopen("?from=Earth Sciences&to=MH 162"), { from: "ES 162", to: ["MH 162"] }, "a building's name finds its rooms for a start");
   assert.deepEqual(reopen("?from=ES 162&to=MacEwan Hall"), { from: "ES 162", to: ["MH"] }, "an end may be a building: walked to by its way in");
+});
+
+test("a link's place is picked once, when every search source is in: not on what the first files alone find", async () => {
+  Object.assign(globalThis, { location: { search: "?place=L-Straddle", hash: "" }, addEventListener() {} });
+  let hits: Spot[] = [es]; // what a part of the index finds: the typo pass lists something for most text
+  const picked: string[] = [];
+  bind({ search: () => hits, pickRoom: (p: Spot) => picked.push(spotName(p)) } as unknown as Actions);
+  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  assert.deepEqual([link.whole, link.linked], [false, true], "its loading screen waits for the place, not for the whole campus");
+  let found!: () => void;
+  const sources = new Promise<void>((done) => (found = done));
+  const opened = link.open(sources);
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual(picked, [], "nothing is picked while a source is still out");
+  hits = [art];
+  found();
+  await opened;
+  await link.apply(sources);
+  assert.deepEqual(picked, ["L-Straddle"], "apply() does not pick again: the user may have moved on");
 });

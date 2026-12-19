@@ -8,6 +8,8 @@ import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
+import type { Marks } from "../map/ground/osmGround.ts";
+import { lotRef, stationRef, stopRef } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
 import { bookableTints } from "../booking/tints.ts";
 
@@ -130,7 +132,14 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
       buildingTags.push(label);
       st.scene.add(label);
     },
-    poi,
+    /** The map's bus stop, car park and train station tags. */
+    marks({ stops, stations, lots }: Pick<Marks, "stops" | "stations" | "lots">) {
+      for (const s of stops) poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
+      for (const l of lots) poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
+      for (const s of stations) poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
+      zoom();
+      st.redraw();
+    },
     /** Water point tags (indoor ones on their floor), door, bench and bike rack tags, and a microwave mark on the tags of buildings that have one. */
     amenities(a: Amenities) {
       microwave = new Set(a.microwave.map((m) => m.b));

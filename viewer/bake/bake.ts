@@ -222,6 +222,8 @@ if (existsSync(DATA + "osm_ground.json")) {
   const { parts, pack } = batchWriter();
   const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);
+  // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
+  write("bin/marks.json", JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));
   console.log("osm", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,",
     Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");
 } else console.log("no data/osm_ground.json: run python3 scripts/fetch_osm.py ground for the map under the plans");
