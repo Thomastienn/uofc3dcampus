@@ -137,9 +137,9 @@ for (const b of entries) {
   const { parts, pack } = batchWriter(), inside = batchWriter();
   const header: { ground: Part[]; floors: BinFloor[] } = {
     ground: parts(blocks, "block"),
-    floors: floors.map(({ plan, shell, ...f }) => f),
+    floors: floors.map(({ plan, shell, areas, ...f }) => f),
   };
-  const floorParts: FloorParts = { floors: floors.map(({ plan, shell }) => ({ parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };
+  const floorParts: FloorParts = { floors: floors.map(({ plan, shell, areas }) => ({ areas, parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };
   const gz = pack(header), gzFloors = inside.pack(floorParts);
   write(`bin/${b.id}.bin`, gz);
   write(`bin/${b.id}.floors.bin`, gzFloors);

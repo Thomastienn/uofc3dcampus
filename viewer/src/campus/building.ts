@@ -2,6 +2,7 @@
 import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
+import type { Area } from "./underTap.ts";
 
 export interface LayoutEntry {
   status: "placed" | "other_component" | "unplaced";
@@ -111,6 +112,28 @@ function addGround(floor: Floor, x: Xform, c: Campus, blocks: Batch) {
   }
 }
 
+/** Area as baked: the ring as steps from point to point, x, z, x, z... in decimetres, the first from the world origin (half the bytes of plain points). */
+export type BakedArea = Pick<Area, "id"> & { steps: number[] };
+
+const size = (r: Point[]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0));
+
+/** Baked (bake.ts): a floor's areas, the spaces first, smallest first, then its plate: the first one around a point is what is drawn there. */
+export function floorAreas(floor: Floor, x: Xform): BakedArea[] {
+  const steps = (ring: Point[]) => {
+    let at = [0, 0];
+    return ring.flatMap((p) => {
+      const to = toWorld(x, ...p).map((v) => Math.round(v * 10)), step = [to[0] - at[0], to[1] - at[1]];
+      at = to;
+      return step[0] || step[1] ? step : [];
+    });
+  };
+  const plate = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
+  return [
+    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).map((s) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), steps: steps(s.polygon) })),
+    ...floor.primitives.flatMap((p) => (p.kind === "path" && plate.has(p.id) ? rings(p.commands) : [])).map((r) => ({ steps: steps(r) })),
+  ];
+}
+
 export interface BakedFloor {
   id: string;
   level: string;
@@ -125,6 +148,8 @@ export interface BakedFloor {
   shell: Batch;
   /** Labelled spaces: [label, world x, world z] at the centroid, space id (= its NavGraph node id), 1 for a washroom. */
   rooms: Room[];
+  /** What a tap on the floor lands on (underTap.ts). */
+  areas: BakedArea[];
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
@@ -145,7 +170,7 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (s.kind === "washroom") r.push(1);
       return r;
     });
-    floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms });
+    floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms, areas: floorAreas(floor, x) });
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
       blocks = new Batch(x);
       addGround(floor, x, c, blocks);

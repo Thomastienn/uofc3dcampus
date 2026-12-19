@@ -4,6 +4,7 @@ import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
+import type { Area } from "./underTap";
 
 export interface BuiltFloor {
   id: string;
@@ -19,6 +20,8 @@ export interface BuiltFloor {
   tags?: THREE.Group;
   /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/smooth.ts keeps the route off them. */
   walls?: Float32Array;
+  /** What a tap on the floor lands on (underTap.ts), once the floors are filled. */
+  areas?: Area[];
   /** Index in `walls` of the first shell wall, when `walls` was edited (explore/hall): else it follows from the shell mesh. */
   shell?: number;
 }

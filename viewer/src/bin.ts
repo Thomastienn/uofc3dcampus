@@ -2,7 +2,7 @@
 // Layout: u32 LE header length, header JSON (space-padded to 4 bytes), then the buffers: all int16 positions and indices, then all uint8 colours.
 // fill and line parts are indexed, their unique positions delta-coded: the plans' triangle soup gzips ~25% smaller and takes less GPU memory.
 // Files are gzipped by bake.ts, not by the server: hosts do not compress application/octet-stream.
-import type { BakedFloor } from "./campus/building.ts";
+import type { BakedArea, BakedFloor } from "./campus/building.ts";
 
 /** One mesh in a .bin file. */
 export interface Part {
@@ -23,9 +23,9 @@ export interface Part {
 }
 
 /** A floor in a building .bin header: the baked floor without its geometry. */
-export type BinFloor = Omit<BakedFloor, "plan" | "shell">;
-/** Header of <ID>.floors.bin: each floor's plan and shell as parts, in the order of the building's floors. */
-export interface FloorParts { floors: { parts: Part[] }[] }
+export type BinFloor = Omit<BakedFloor, "plan" | "shell" | "areas">;
+/** Header of <ID>.floors.bin: each floor's plan and shell as parts and its areas, in the order of the building's floors. */
+export interface FloorParts { floors: { parts: Part[]; areas: BakedArea[] }[] }
 
 const wide = (len: number) => len / 3 > 65535; // uint16 index 65535 is WebGL2's primitive restart
 

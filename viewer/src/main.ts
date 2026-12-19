@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
+import { underTap } from "./campus/underTap";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
@@ -91,7 +92,7 @@ const explore = exploreView(st, () => ({
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
-const { saveCampus, goToCampus, frameSites } = campusFraming(st.y, look);
+const { saveCampus, goToCampus, frameSites, frameBuilding, leaveBuilding } = campusFraming(st, look);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, settled: () => settled(st, cam), dev });
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
@@ -110,13 +111,14 @@ st.run((dt) => {
 const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
-const tags = campusTags(st, campus);
+const tags = campusTags(st, campus, (e) => under(e));
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
+const under = underTap(st, campus, exteriors);
 /** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
 mapZones(st, exteriors.triangles);
@@ -251,12 +253,9 @@ function select(id: string | null, frame = true) {
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
   if (current && !filled.has(current.id)) status(OPENING);
-  if (current && frame) {
-    const { center, size } = current.entry;
-    // raster floors can be larger than the footprint, so frame what is drawn
-    const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
-    look(new THREE.Vector3(center[0], current.base, center[1]), Math.max(...size, ...drawn, 60));
-  }
+  if (!frame) return;
+  if (current) frameBuilding(current);
+  else if (prev) leaveBuilding(prev);
 }
 
 async function showFloor(floorId: string | null) {
@@ -352,7 +351,7 @@ function viewChanged(from: Mode, to: Mode) {
 }
 
 const clearPlace = () => (tags.unpin(), ui.set({ place: null }), redraw());
-/** Map view: a click on a tag picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
+/** Map view: a click on a tag, or on what is drawn (campus/underTap.ts), picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
   const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
@@ -360,8 +359,8 @@ function pick(e: MouseEvent) {
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
   if (shown.click(e)) return; // a Show all pin: like picking it in search
-  const { room, poi, id } = tags.hit(e);
-  if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
+  const { tag, room, poi, id } = tags.hit(e);
+  if (osmMap.click(e, tag)) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
   if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
