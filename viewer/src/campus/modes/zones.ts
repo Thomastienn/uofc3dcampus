@@ -3,13 +3,12 @@
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { onBuilt } from "../../life/hooks";
-import { loadParking, type Parking } from "../../map/places/parking.ts";
+import { loadParking, loadSeen, type Parking, type Seen } from "../../map/places/parking.ts";
 import { loadPlaces } from "../../map/places/places.ts";
-import { loadSeen, type Seen } from "../../map/places/LotSeen";
 import { hoursOf, routeClock, ui } from "../../ui/store.ts";
 import { exteriorKind } from "../../ui/models.ts";
 import { stateAt } from "../facts/hours/closed.ts";
-import { loadRoomFacts } from "../facts/RoomFacts";
+import { loadRoomFacts } from "../facts/facts.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
 import { CELL, edge, fill, fillRing, grid, REACH, RECT, spread, type Grid } from "./territory.ts";

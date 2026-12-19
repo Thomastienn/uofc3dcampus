@@ -15,26 +15,19 @@ import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
 import { size } from "../../ui/Header";
-import { addCredits, openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
-import type { Credit } from "../../map/places/amenities";
+import { openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
+import { loadRoomFacts, roomFile } from "./facts";
 import { newHours, scheduleWeek } from "./hours/changed";
 import { openParts, scheduleOn, ymd } from "./hours/dining";
 import { NewHours } from "./hours/NewHours";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 import { isOld, LIMIT, readOn } from "./sources";
 
-interface File { credits: Credit[]; rooms: Record<string, Facts> }
-
-let loading: Promise<File | null> | undefined, loaded: File | null = null;
-/** data/room_facts.json, fetched once; null without it. */
-export const loadRoomFacts = () =>
-  (loading ??= fetch("/room_facts.json").then((r) => r.json() as Promise<File>)
-    .then((f) => (addCredits(f.credits), (loaded = f))).catch(() => null));
 void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
 
 /** The room's facts, at once when the file is already here. */
 export function useFacts(room: RoomRef | null): Facts | undefined {
-  const [file, setFile] = useState(loaded);
+  const [file, setFile] = useState(roomFile);
   useEffect(() => void loadRoomFacts().then(setFile), []);
   return room ? file?.rooms[`${room.b} ${room.room.toUpperCase()}`] : undefined;
 }

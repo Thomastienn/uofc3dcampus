@@ -118,3 +118,11 @@ let loading: Promise<Parking | null> | undefined;
 export const loadParking = () =>
   (loading ??= fetch("/parking.json").then((r) => r.json()).then((parking: Parking) => (ui.set({ parking }), addCredits(parking.credits), parking))
     .catch((e) => (console.warn("no parking.json", e), null)));
+
+/** data/parking_seen.json (scripts/count_parked.py): fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
+export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
+
+let seen: Promise<Seen | null> | undefined;
+/** The file, fetched once; null without it. Here and not in LotSeen.tsx: the map modes (campus/modes/zones.ts) read it too,
+ *  and must not pull the overlay's React and Astryx into the map's chunk. */
+export const loadSeen = () => (seen ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
