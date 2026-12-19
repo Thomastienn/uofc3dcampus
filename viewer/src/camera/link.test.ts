@@ -115,3 +115,24 @@ test("a link's place is picked once, when every search source is in: not on what
   await link.apply(sources);
   assert.deepEqual(picked, ["L-Straddle"], "apply() does not pick again: the user may have moved on");
 });
+
+test("a route link holds the map and the models back until its route is found, a link without a route holds nothing", async () => {
+  const link = (search: string) => {
+    Object.assign(globalThis, { location: { search, hash: "" }, addEventListener() {} });
+    return viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  };
+  const state = (p: Promise<unknown>) => Promise.race([p.then(() => "in"), new Promise((r) => setTimeout(r, 5, "held"))]);
+  let routeFound!: () => void;
+  bind({ search: () => [es], route: () => new Promise<void>((done) => (routeFound = done)) } as unknown as Actions);
+  const route = link("?from=ES 162&to=ES 162");
+  await route.open(Promise.resolve());
+  assert.equal(await state(route.first), "held", "the route is asked for, not found yet");
+  routeFound();
+  assert.equal(await state(route.first), "in");
+  bind({ search: () => [] } as unknown as Actions);
+  const miss = link("?from=ES 162&to=nowhere");
+  await miss.open(Promise.resolve());
+  assert.equal(await state(miss.first), "in", "a route that finds no place holds nothing");
+  assert.equal(await state(link("?place=ES 162").first), "in");
+  assert.equal(await state(link("?off=trees&from=ES 162&to=ES 162").first), "in", "a screenshot link opens its route last: nothing to wait for");
+});

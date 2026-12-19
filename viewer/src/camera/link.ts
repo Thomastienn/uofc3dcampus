@@ -156,7 +156,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   }
 
   /** A link's place found by nothing: the search box opens with its text and says so. */
-  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), ui.set({ linkMiss: text }));
+  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), routed(), ui.set({ linkMiss: text }));
 
   /** ?place: search and pick the first hit. */
   function place(text: string) {
@@ -177,8 +177,9 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
       if (!w) return missed(l.to[i]);
       stops.push(w.walk.end);
     }
-    if (stops.length === 1 && !l.loop) actions.route(found.from, stops[0]);
-    else actions.tour(found.from, stops, true, l.loop);
+    const late = setTimeout(routed, 15_000); // a route that never comes must not hold the map back for good
+    const done = () => (clearTimeout(late), routed());
+    void (stops.length === 1 && !l.loop ? actions.route(found.from, stops[0]) : actions.tour(found.from, stops, true, l.loop)).then(done, done);
   }
 
   /** ?b and ?floor: the buildings are all they need. */
@@ -194,6 +195,9 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   }
   const whole = ["off", "explore", "shot"].some((k) => q.has(k)) || !!readCam(location.hash);
   const p = q.get("place"), r = readRoute(location.search);
+  let routed = () => {};
+  /** A route link's route is found, missed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
+  const first = r && !whole ? new Promise<void>((done) => (routed = done)) : Promise.resolve();
   let opened: Promise<void> | undefined;
   /** b and floor at once; ?place and a route once `found` settles (main.ts: every search source is in or has failed), so
    *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
@@ -213,6 +217,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     whole,
     /** The loading screen waits for more than the buildings, so main.ts lifts it after 20 s whatever has come. */
     linked: whole || !!p || !!r,
+    /** The map and the 3D buildings are fetched after this (main.ts). */
+    first,
     open,
     /** ?off, then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
     async apply(found: Promise<unknown>) {
