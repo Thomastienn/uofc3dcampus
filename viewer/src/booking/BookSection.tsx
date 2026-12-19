@@ -108,7 +108,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
           : now1 ? <HStack gap={2} vAlign="center"><StatusDot variant={now1.dot} label={now1.words} /><Text type="large" weight="semibold" hasTabularNumbers>{now1.words}</Text></HStack>
           : <Text weight="semibold">Free times could not be loaded</Text>}
         <Text color="secondary">{facts(item)}</Text>
-        {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
+        {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:+1${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
       </VStack>
       {grids && (slots && d.groups[item.gid].oneTap ? (
         <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
