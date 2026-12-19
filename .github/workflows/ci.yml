@@ -1,6 +1,9 @@
 name: CI
 on:
   push:
+    # no code, bake or test reads a .md file, so a push of only those has nothing to test
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
 permissions:
   contents: read

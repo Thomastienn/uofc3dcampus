@@ -1,6 +1,7 @@
 // Where an event is, from the words its club typed: "ICT 122", "Mathison Hall 2nd Floor", "The Den, 2500 University
 // Dr NW, Calgary". Reads only what the words say: a building with no room number stays a building, and a place not
 // understood shows as typed. Pure: whether a room is on our plans is looked up when the card opens (EventPanel.tsx).
+import type { RoomRef, Spot } from "../ui/store.ts";
 
 /** b: building id; rooms: numbers typed after it, best guess first. other: names that may be a place search knows. */
 export type Where =
@@ -72,3 +73,12 @@ export const exactness = (w: Where) => (w.kind === "building" ? (w.rooms.length 
 
 /** Whether a room label on our plans is the number typed: "03" is "3" on some plans. */
 export const sameRoom = (a: string, b: string) => a.toUpperCase().replace(/^0+/, "") === b.toUpperCase().replace(/^0+/, "");
+/** The room with that number in building b, as search (its spots only) finds it; undefined when our plans have none. */
+export function findRoom(search: (q: string) => Spot[], b: string, n: string): RoomRef | undefined {
+  // plans write a basement room as 3, 03 or 003, and search matches the digits as written
+  const bare = n.replace(/^0+/, "");
+  for (const q of new Set([n, bare, bare.padStart(2, "0"), bare.padStart(3, "0")])) {
+    const room = search(`${b} ${q}`).find((r): r is RoomRef => !("kind" in r) && r.b === b && sameRoom(r.room, n));
+    if (room) return room;
+  }
+}

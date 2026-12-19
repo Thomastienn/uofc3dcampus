@@ -1,6 +1,6 @@
 // Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
-// public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to. The
-// building its classes are probably in is a guess, kept apart (where.ts).
+// public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to; only its
+// PASS study sessions have a published room (pass/). The building its classes are probably in is a guess, kept apart (where.ts).
 // Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
 import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Credit } from "../map/places/amenities.ts";
