@@ -4,6 +4,7 @@
 Usage: python3 scripts/fetch_enrolment.py TERM [--before 2027-01-25] [SUBJECT ...]   (default: every subject with a main campus section)
   -> local/peoplesoft/enrolment/<TERM>/<SUBJECT>.json (every field, kept out of git), one per finished subject: run again to resume
   -> data/enrolment/<TERM>.json (what the How busy? panel reads), rewritten after each subject
+  -> data/seats/<TERM>.json (seats, wait list and reserved seats of each section, for viewer/bake/courses.ts), likewise
 Run scripts/fetch_sections.py for the term first: it lists the sections. After: node viewer/bake/courses.ts and python3 scripts/build_sources.py.
 --before reads again the subjects last read before that UTC day, for fresh numbers.
 Main campus sections only, two requests a section, 5 subjects at a time (fewer when the site errors or slows): about an hour for a term.
@@ -16,6 +17,7 @@ from pathlib import Path
 import fetch_sections as F
 
 OUT = F.OUT.parent / "enrolment"
+SEATS = F.OUT.parent / "seats"  # apart: the browser fetches all of OUT
 D ="SSR_CLS_DTL_WRK_"
 MAIN = "Main UofC Campus"
 RAW = F.RAW / "enrolment"
@@ -200,15 +202,27 @@ def fetch(subject, term):
     return out
 
 
+def own_line(x):
+    """The row of a combined class (taught together) in its group's list; None for a class on its own."""
+    return next((k.split("$")[1] for k, v in x["page"].items() if k.startswith("CLASS_NAME$") and f"({x['classNbr']})" in v), None)
+
+
 def slim(x):
     """A section as the panel needs it. Combined classes (taught together) each show the group's total as theirs, so take its own line in the group's list; their seats are shared, so none are given."""
-    own = [k.split("$")[1] for k, v in x["page"].items() if k.startswith("CLASS_NAME$") and f"({x['classNbr']})" in v]
-    group = {"enrolled": int(x["page"][f"DERIVED_CLS_CMB_ENRL_TOT${own[0]}"]), "capacity": None} if own else {}
+    own = own_line(x)
+    group = {"enrolled": int(x["page"][f"DERIVED_CLS_CMB_ENRL_TOT${own}"]), "capacity": None} if own else {}
     return {**{k: x[k] for k in SLIM}, **group}
 
 
+def seats(x, read):
+    """A section's seats and wait list for its course card. A combined class has its own count of people waiting; the seats and the wait list's size are the group's, so null."""
+    own = own_line(x)
+    group = {"waitListed": int(x["page"][f"DERIVED_CLS_CMB_WAIT_TOT${own}"]), "waitCapacity": None, "seatsLeft": None} if own else {}
+    return {**{k: x[k] for k in ("classNbr", "status", "seatsLeft", "waitListed", "waitCapacity", "reserved")}, **group, "read": read}
+
+
 def merge(term, want, listed):
-    """The panel's file, from every finished subject; `gone`: sections data/sections lists that the class search no longer shows."""
+    """The panel's file and the course cards', from every finished subject; `gone`: sections data/sections lists that the class search no longer shows."""
     done = [json.loads(p.read_text()) for p in sorted((RAW / term).glob("*.json"))]
     read, subjects = {x["classNbr"] for d in done for x in d["sections"]}, {d["subject"] for d in done}
     gone = [" ".join(s[k] for k in ("subject", "number", "component", "section")) for s in listed
@@ -221,6 +235,8 @@ def merge(term, want, listed):
                      "source": "University of Calgary Class Schedule (public class search)", "url": F.PUBLIC}],
         "subjects": len(done), "subjectsOf": len(want), "gone": gone, "sections": [slim(x) for d in done for x in d["sections"]]},
         ensure_ascii=False) + "\n")
+    SEATS.mkdir(exist_ok=True)
+    (SEATS / f"{term}.json").write_text(json.dumps({"formatVersion": 1, "term": term, "sections": [seats(x, d["fetchedAt"]) for d in done for x in d["sections"]]}, ensure_ascii=False) + "\n")
 
 
 def main():

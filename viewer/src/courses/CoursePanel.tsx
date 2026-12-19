@@ -13,14 +13,17 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Fragment, useEffect, useState } from "react";
+import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
+import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
 import { ui } from "../ui/store";
 import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
+import { asOf, seatLines, seatsRead } from "./seats";
 import { guessOf, LIKELY, loadWhere, named, odds, rest, whereSource, why, type Guess, type Where } from "./where";
 
 /** The class search's status words, short beside their dot. */
@@ -31,12 +34,13 @@ const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tuto
  *  leads: the card lists courses that name this one. */
 function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, where: Where | null, sections: Section[]): FactSource[] {
   const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
-  const past = ix.credits.find((c) => c.what.startsWith("Which courses past terms had"));
+  const past = ix.credits.find((c) => c.what.startsWith("Which courses past terms had")), seats = seatsRead(sections);
   return [
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
-    ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+    ...(term && search ? [{ what: `Times${seats ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
+    ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only who waits for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];
 }
@@ -100,8 +104,8 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                     </SegmentedControl>
                   )}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
-                  <Sections sections={file!.sections[number]![term.id]!} where={where} />
-                  <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
+                  <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} />
+                  <Text type="supporting">{`${asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!))}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
                 </>
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
@@ -129,8 +133,8 @@ function Place({ g }: { g: Guess }) {
 }
 
 /** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
-function Sections({ sections, where }: { sections: Section[]; where: Where | null }) {
-  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g]));
+function Sections({ sections, where, cleared }: { sections: Section[]; where: Where | null; cleared: string | undefined }) {
+  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g])), today = campusIso(sceneDate(location.search)).slice(0, 10);
   return [...new Set(sections.map((s) => s.component))].map((k) => (
     <List key={k} density="compact" edge="flush" header={
       <VStack gap={1}>
@@ -138,10 +142,15 @@ function Sections({ sections, where }: { sections: Section[]; where: Where | nul
         {at.has(k) && <Place g={at.get(k)!} />}
       </VStack>}>
       {sections.filter((s) => s.component === k).map((s) => {
-        const [word, dot] = STATUS[s.status ?? ""] ?? [s.status, "neutral" as const], who = instructors(s);
+        const status = s.seats?.status ?? s.status, [word, dot] = STATUS[status ?? ""] ?? [status, "neutral" as const], who = instructors(s);
+        const lines = s.seats ? seatLines(s.seats, cleared, today) : [];
         return (
           <ListItem key={s.section} label={<Text hasTabularNumbers>{times(s)}</Text>}
-            description={who.length ? who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>) : undefined}
+            description={lines.length || who.length ? (
+              <VStack>
+                {lines.map((l) => <Text key={l} color="secondary" hasTabularNumbers>{l}</Text>)}
+                {who.length > 0 && <Text color="secondary">{who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>)}</Text>}
+              </VStack>) : undefined}
             startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
             endContent={word && <HStack gap={1} vAlign="center"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>} />
         );
