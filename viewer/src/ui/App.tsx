@@ -79,8 +79,8 @@ export function App() {
   /** Nearest washroom, water, food and so on being listed (the Nearest chip under the search field). */
   const [near, setNear] = useState(false);
   useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
-  /** A course picked in search: its card shows over whatever is open, until that changes. */
-  const [course, setCourse] = useState<CourseRef | null>(null);
+  /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
+  const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
@@ -108,8 +108,8 @@ export function App() {
     setDirTo(null);
   };
   const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
-    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} />
-    : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={setCourse} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
+    : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
@@ -158,7 +158,7 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setCourse(c))}
+        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
           onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
@@ -215,7 +215,7 @@ function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNeare
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings);
-  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0), spots = all.filter(isSpot).length;
+  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0), spots = all.filter(isSpot).length;
   const done = () => {
     pending.current = "";
     setQ("");

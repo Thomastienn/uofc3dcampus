@@ -1024,6 +1024,16 @@
    "fetched": "2026-12-19"
   },
   {
+   "name": "University of Calgary Student Success Centre, Peer Assisted Study Sessions",
+   "url": "https://ucalgary.ca/student-services/student-success/learning-support/pass",
+   "gives": [
+    "PASS study sessions"
+   ],
+   "script": "scripts/fetch_pass.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
