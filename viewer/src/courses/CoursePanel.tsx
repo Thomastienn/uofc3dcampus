@@ -18,7 +18,7 @@ import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
 import { ui } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
-import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Outlines, type Section, type SubjectFile, type Term } from "./courses";
+import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
@@ -30,7 +30,7 @@ const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tuto
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
  *  leads: the card lists courses that name this one. */
-function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, where: Where | null, sections: Section[], outlines: Outlines | undefined): FactSource[] {
+function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, where: Where | null, sections: Section[]): FactSource[] {
   const calendar = ix.credits.find((c) => c.what.startsWith("Course catalog")), search = term && ix.credits.find((c) => c.what.includes(term.name));
   const past = ix.credits.find((c) => c.what.startsWith("Which courses past terms had"));
   return [
@@ -38,7 +38,6 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times, seats and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
-    ...outlineSource(ix, outlines),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];
 }
@@ -64,7 +63,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
-  const leads = file?.leads[number], past = file?.past[number], outlines = file?.outlines?.[number];
+  const leads = file?.leads[number], past = file?.past[number];
   const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
@@ -107,10 +106,10 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                 </>
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
-              {outlines && <CourseOutlines outlines={outlines} term={term?.name} />}
+              <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
-            {ix && <Sources list={sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? [], outlines)} />}
+            {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []), ...outlineSource(ix, file!.outlines?.[number])]} />}
           </>
         )}
     </VStack>

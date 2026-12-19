@@ -107,7 +107,7 @@ for (const [file, limit, run] of [
   ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py"],
   ["parking.json", 180, "fetch_parking.py"],
   ["academic_dates.json", 120, "fetch_academic_dates.py"],
-  ["outlines.json", 120, "fetch_outlines.py"],
+  ["outlines.json", 30, "fetch_outlines.py"],
   ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
   ["osm_paths.json", 180, "fetch_osm.py paths"],
   ["osm_ground.json", 180, "fetch_osm.py ground"],
