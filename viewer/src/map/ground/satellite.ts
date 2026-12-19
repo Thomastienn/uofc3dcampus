@@ -1,8 +1,10 @@
 // Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Low and Medium, Sharp on High): world-aligned Esri aerials over the
 // terrain.json window, full on outer hills and campus soft ground, nearly full on paved fills, water vector; grass.ts fades it underfoot.
 import * as THREE from "three";
+import { onYear } from "../../campus/years/past.ts";
 import type { Sat } from "../../quality.ts";
 import type { Stage } from "../../stage.ts";
+import { ui } from "../../ui/store.ts";
 import type { TerrainFile } from "./terrain.ts";
 
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
@@ -159,7 +161,8 @@ export function satelliteGround(st: Stage) {
     }
 
     return function sync() {
-      const sat = st.graphics().satellite;
+      // none in a past year: today's photo would paint the roofs of buildings not there yet on the ground
+      const sat = ui.get().year === null ? st.graphics().satellite : "off";
       const url = hasBounds ? urlOf(sat) : null;
       if (!url) {
         reqId++;
@@ -222,6 +225,7 @@ export function satelliteGround(st: Stage) {
   const sync = () => (base(), far(), core(), roofLean());
 
   st.onLevel(sync);
+  onYear(sync);
   return {
     setBounds(t?: TerrainFile | null) {
       hasBounds = !!(t && t.nx >= 2 && t.nz >= 2);
