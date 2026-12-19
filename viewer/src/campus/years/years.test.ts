@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Parking, Seen } from "../../map/places/parking.ts";
+import { reach } from "../../route/reach/live.ts";
 import { bind, ui, type Actions } from "../../ui/store.ts";
 import type { Facts } from "../facts/facts.ts";
 import { gone, onYear, onYearCars, setYear, undated } from "./past.ts";
@@ -74,4 +75,10 @@ test("a past year hides what was not there, loads its cars when picked, and ends
   assert.deepEqual([ui.get().building, ui.get().year], [null, 2010], "the slider closes a building it goes back past");
   ui.set({ route: {} as never });
   assert.equal(ui.get().year, null, "routes are today's");
+  ui.set({ route: null });
+  await setYear(2010);
+  reach.open({ b: "MS", bName: "", f: "MS/F02", level: "2", room: "211" });
+  assert.equal(ui.get().year, null, "so is the reach map");
+  await setYear(2010);
+  assert.deepEqual([reach.get().from, ui.get().year], [null, 2010], "the slider closes it");
 });

@@ -33,6 +33,7 @@ import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
 import { OsmSwitch } from "../osm/OsmSwitch";
+import { ReachKey } from "../route/reach/ReachPanel";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -146,6 +147,8 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
             <Text>{k.label}</Text>
           </HStack>
         ))}
+        <Text weight="semibold">Reach map: minutes of walking</Text>
+        <ReachKey />
       </Details>
     </>,
     models: <Section title="3D models" icon={Box}>

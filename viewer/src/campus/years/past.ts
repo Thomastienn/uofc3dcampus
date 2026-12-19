@@ -1,6 +1,7 @@
 // The past year on the map (UIState.year): which buildings it hides, its counted cars, and when it ends. Search, floors and routes are
-// always today's, so a route, Explore 3D or a building not there yet returns the map to today.
+// always today's, so a route, the reach map, Explore 3D or a building not there yet returns the map to today.
 import { loadParking, loadYear } from "../../map/places/parking.ts";
+import { reach } from "../../route/reach/live.ts";
 import { actions, buildingOf, ui, type UIState } from "../../ui/store.ts";
 import { carSpots, dated, photoOf, stood } from "./years.ts";
 
@@ -50,12 +51,14 @@ ui.subscribe(() => {
   last = s;
   for (const f of changed) f();
 });
+reach.subscribe(() => reach.get().from && ui.get().year !== null && ui.set({ year: null }));
 
 /** Show a past year, or today (null); resolves once its cars are drawn. */
 export function setYear(year: number | null) {
   const s = ui.get(), b = openIn(s);
   // the slider moved past the open building's year: close the building, not the year
   if (year !== null && b && stood(b, year, s.facts, s.buildings) === false) actions.selectBuilding(null);
+  if (year !== null) reach.close();
   ui.set({ year });
   return drawn;
 }
