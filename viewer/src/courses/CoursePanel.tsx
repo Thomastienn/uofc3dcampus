@@ -13,11 +13,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Fragment, useEffect, useState } from "react";
+import { loadAcademic } from "../campus/facts/facts";
+import type { AcademicDates } from "../campus/facts/hours/academic";
+import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
+import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
 import { ui } from "../ui/store";
 import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
@@ -52,6 +57,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
+  const [dates, setDates] = useState<AcademicDates | null>(null);
   const [termId, setTermId] = useState<string>();
   const [more, setMore] = useState(false);
   useEffect(() => {
@@ -59,6 +65,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
     loadSubject(subject).then(setFile, () => setFile(null));
     loadCourses().then(setIx);
     loadWhere().then(setWhere);
+    loadAcademic().then(setDates);
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
@@ -67,6 +74,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
+  const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, campusIso(sceneDate(location.search)).slice(0, 10));
   const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
   return (
     <VStack gap={4}>
@@ -99,6 +107,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                       {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
                     </SegmentedControl>
                   )}
+                  {deadline && <Text hasTabularNumbers>{deadline}</Text>}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
                   <Sections sections={file!.sections[number]![term.id]!} where={where} />
                   <Text type="supporting">{`${isOld(term.fetched, LIMIT.sections) ? `Times and seats from ${day(term.fetched)}; they may have changed. ` : ""}The university does not publish where classes meet${guessed(where, file!.sections[number]![term.id]!).length ? "; a building here is our guess from past terms" : ""}.${file!.sections[number]![term.id]!.some((s) => instructors(s).length) ? " Instructor names open a search on Rate My Professors." : ""}`}</Text>
@@ -107,7 +116,8 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
-            {ix && <Sources list={sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? [])} />}
+            {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
+              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : [])]} />}
           </>
         )}
     </VStack>
