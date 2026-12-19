@@ -638,7 +638,8 @@
    "gives": [
     "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
     "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)",
-    "Which courses past terms had"
+    "Which courses past terms had",
+    "Days and start times of past classes, behind the guesses of when a course usually meets"
    ],
    "script": "scripts/fetch_sections.py",
    "licence": null,

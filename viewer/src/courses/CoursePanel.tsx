@@ -1,5 +1,5 @@
 // A course's card: what the calendar says, when its sections meet in the terms not over, and the building each kind of
-// class is probably in (where.ts), and its PASS study sessions (pass/); then, folded, the courses that name it, its outlines
+// class is probably in and when it usually meets (where.ts), and its PASS study sessions (pass/); then, folded, the courses that name it, its outlines
 // and the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
@@ -32,7 +32,7 @@ import { loadPass, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { asOf, seatLines, seatsRead } from "./seats";
-import { guessOf, LIKELY, loadWhere, named, odds, rest, whereSource, why, type Guess, type Where } from "./where";
+import { guessOf, LIKELY, loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess, type Where } from "./where";
 
 /** The class search's status words, short beside their dot. */
 const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
@@ -85,6 +85,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
   const leads = file?.leads[number], past = file?.past[number];
+  const usual = usualTimes(file?.usual?.[number], ix?.terms ?? []);
   const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
@@ -132,6 +133,17 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                 </>
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
+              {usual.length > 0 && (
+                <VStack gap={2}>
+                  <Text type="label" color="secondary">Usual times, if it runs again</Text>
+                  {usual.map((u) => (
+                    <HStack key={u.say} gap={2} vAlign="center" wrap="wrap">
+                      <Text hasTabularNumbers>{u.say}</Text>
+                      <Token size="sm" label={`Guess, ${odds(u)} likely`} />
+                    </HStack>
+                  ))}
+                </VStack>
+              )}
             </VStack>
             {study.length > 0 && <PassCard key={`${subject} ${number} PASS`} pass={pass!} sessions={study} dates={dates} today={today} onRoom={onRoom} />}
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
@@ -141,6 +153,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
               {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
+              ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),
               ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
             </CollapsibleGroup>
           </>
