@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 from collections import Counter
@@ -62,6 +63,8 @@ def test_a_dropped_connection_is_asked_again_and_a_404_is_gone(monkeypatch):
     monkeypatch.setattr(fp.time, "sleep", lambda s: None)
     monkeypatch.setattr(fp.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(answers.pop(0)))
     assert fp.gone("https://x") and not answers
+    monkeypatch.setattr(fp.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"%PDF-1.5 \xe2\xe3"))
+    assert not fp.gone("https://x")
 
 
 def test_the_committed_file_is_whole():

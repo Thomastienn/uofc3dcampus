@@ -131174,14 +131174,6 @@
 "subject": "SOWK",
 "number": "383",
 "sections": "S01",
-"term": "Fall 2023",
-"words": "Social Policy & Social Justice",
-"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/SOWK_383_S01_Boakye_F2023.pdf"
-},
-{
-"subject": "SOWK",
-"number": "383",
-"sections": "S01",
 "term": "Fall 2024",
 "words": "Social Policy & Social Justice",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Fall_2024/SOWK_383_S01_Chilanga_F2024.pdf"
@@ -131317,14 +131309,6 @@
 {
 "subject": "SOWK",
 "number": "393",
-"sections": "S02",
-"term": "Winter 2023",
-"words": "Practice & Evaluation with Families",
-"url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/SOWK_393_S02_SAVOY_W2023.pdf"
-},
-{
-"subject": "SOWK",
-"number": "393",
 "sections": "S01",
 "term": "Winter 2024",
 "words": "Practice & Evaluation with Families",
@@ -131385,14 +131369,6 @@
 "term": "Winter 2022",
 "words": "Practice & Evaluation with Groups",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/Winter_2022/SOWK_395_S02_Wushke_W2022_EDI_and_online_revision.pdf"
-},
-{
-"subject": "SOWK",
-"number": "395",
-"sections": "S02",
-"term": "Winter 2023",
-"words": "Practice & Evaluation with Groups",
-"url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/Winter_2023/SOWK_395_S02_Wushke_W23.pdf"
 },
 {
 "subject": "SOWK",
@@ -133061,14 +133037,6 @@
 {
 "subject": "SOWK",
 "number": "604",
-"sections": "S04",
-"term": "Fall 2025",
-"words": "Advanced Practice Theories in Context",
-"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Fall_2025/SOWK_604_S04_Kongnetiman_F2025.pdf"
-},
-{
-"subject": "SOWK",
-"number": "604",
 "sections": "S05",
 "term": "Fall 2025",
 "words": "Advanced Practice Theories in Context",
@@ -133121,14 +133089,6 @@
 "term": "Winter 2027",
 "words": "Advanced Practice Theories in Context",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_604_S01_Richard_Winter_2027.pdf"
-},
-{
-"subject": "SOWK",
-"number": "604",
-"sections": "S02",
-"term": "Winter 2027",
-"words": null,
-"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_604_S02_Richard_W2027.pdf"
 },
 {
 "subject": "SOWK",
@@ -143631,6 +143591,31 @@
 {
 "words": "Practice & Evaluation with Groups",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/SOWK_395_S01_Gulbrandsen_%20W2023.pdf"
+},
+{
+"words": "Social Policy & Social Justice",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/SOWK_383_S01_Boakye_F2023.pdf",
+"gone": true
+},
+{
+"words": "Practice & Evaluation with Families",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/SOWK_393_S02_SAVOY_W2023.pdf",
+"gone": true
+},
+{
+"words": "Practice & Evaluation with Groups",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/Course_Outlines/Winter_2023/SOWK_395_S02_Wushke_W23.pdf",
+"gone": true
+},
+{
+"words": "Advanced Practice Theories in Context",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Fall_2025/SOWK_604_S04_Kongnetiman_F2025.pdf",
+"gone": true
+},
+{
+"words": null,
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_604_S02_Richard_W2027.pdf",
+"gone": true
 },
 {
 "words": null,

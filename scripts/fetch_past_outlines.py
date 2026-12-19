@@ -57,7 +57,8 @@ def ask(url, method="GET"):
     for wait in (20, 60, 120, None):  # the Archive's index is often overloaded for a minute
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT, method=method), timeout=180) as answer:
-                return answer.read().decode()
+                # a HEAD that is sent on becomes a GET of the PDF itself
+                return None if method == "HEAD" else answer.read().decode()
         except (OSError, http.client.HTTPException) as e:
             if wait is None or isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429:
                 raise
