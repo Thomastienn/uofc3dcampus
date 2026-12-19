@@ -155,21 +155,12 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (off.models.length) actions.setModels({ ...s.models, ...no(off.models) } as Models);
   }
 
-  /** Places come in after the buildings (places.json, the map), so look again for a while. */
-  async function retry<T>(find: () => T | null): Promise<T | null> {
-    for (let i = 0; i < 20; i++) {
-      const r = find();
-      if (r) return r;
-      await new Promise((r) => setTimeout(r, 250));
-    }
-    return null;
-  }
   /** A link's place found by nothing: the search box opens with its text and says so. */
-  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), ui.set({ linkMiss: text }));
+  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), routed(), ui.set({ linkMiss: text }));
 
   /** ?place: search and pick the first hit. */
-  async function place(text: string) {
-    const hit = await retry(() => actions.search(text)[0] ?? null);
+  function place(text: string) {
+    const hit = actions.search(text)[0];
     if (!hit) return missed(text);
     return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
   }
@@ -177,9 +168,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   /** ?from&to: the route, on the user's own preferences. A building found for a stop (the end of a walk to a building) is
    *  walked to by its way in nearest the stop before. */
   async function route(l: RouteLink) {
-    let miss = l.from;
-    const found = await retry(() => { const r = findRoute(l, actions.search); return "miss" in r ? ((miss = r.miss), null) : r; });
-    if (!found) return missed(miss);
+    const found = findRoute(l, actions.search);
+    if ("miss" in found) return missed(found.miss);
     const stops: Spot[] = [];
     for (const [i, h] of found.to.entries()) {
       if (isSpot(h)) { stops.push(h); continue; }
@@ -187,8 +177,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
       if (!w) return missed(l.to[i]);
       stops.push(w.walk.end);
     }
-    if (stops.length === 1 && !l.loop) actions.route(found.from, stops[0]);
-    else actions.tour(found.from, stops, true, l.loop);
+    void (stops.length === 1 && !l.loop ? actions.route(found.from, stops[0]) : actions.tour(found.from, stops, true, l.loop)).then(routed, routed);
   }
 
   /** ?b and ?floor: the buildings are all they need. */
@@ -202,23 +191,39 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (f) actions.showFloor(f.id);
     else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
   }
-  const linked = ["off", "place", "explore", "shot"].some((k) => q.has(k)) || !!readRoute(location.search) || !!readCam(location.hash);
+  const whole = ["off", "explore", "shot"].some((k) => q.has(k)) || !!readCam(location.hash);
+  const p = q.get("place"), r = readRoute(location.search);
+  let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
+  /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
+  const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
+  let opened: Promise<void> | undefined, asked: Promise<void> | undefined;
+  /** b and floor at once; ?place and a route once `found` settles (main.ts: every search source is in or has failed), so
+   *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
+  const open = (found: Promise<unknown>) => (opened ??= (async () => {
+    if (r && !whole) late = setTimeout(routed, 15_000); // a route or a search source that never comes must not hold the map back for good
+    building();
+    if (!p && !r) return;
+    await found;
+    if (p) place(p);
+    // not awaited: a stop that is a building is walked to over the nav graphs, and the loading screen does not wait for those
+    if (r) (asked = route(r)).catch(routed);
+  })().catch((e) => { routed(); throw e; }));
 
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
-    /** The URL opens a view that needs the whole campus: the loading screen waits for apply() (main.ts). */
-    linked,
-    /** ?b and ?floor alone (not `linked`): main.ts opens them as the loading screen lifts, not once all is in. */
-    building,
-    /** b, floor, place, a route, then #cam over them; resolves once all are applied. */
-    async apply() {
+    /** The URL opens a view that needs the whole campus (?off, ?explore, ?shot, #cam: screenshots and test runs): the
+     *  loading screen waits for apply(). Any other link's waits for open() alone (main.ts). */
+    whole,
+    /** The loading screen waits for more than the buildings, so main.ts lifts it after 20 s whatever has come. */
+    linked: whole || !!p || !!r,
+    /** The map and the 3D buildings are fetched after this (main.ts). */
+    first,
+    open,
+    /** ?off, then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
+    async apply(found: Promise<unknown>) {
       if (q.has("off")) switchOff();
-      if (linked) building();
-      const p = q.get("place");
-      if (p) await place(p);
-      const r = readRoute(location.search);
-      if (r) await route(r);
+      await open(found), await asked;
       setCam();
       if (q.has("explore") && !r && ui.get().canExplore) {
         actions.setExplore(true);

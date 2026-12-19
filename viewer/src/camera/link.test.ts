@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CampusScene } from "../campus/scene";
 import { campusSearch } from "../search.ts";
-import { spotName, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
-import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewOf } from "./link.ts";
+import { bind, spotName, type Actions, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
+import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
   assert.deepEqual(readCam("#cam=10,-20,300,60,90"), { x: 10, z: -20, dist: 300, pitch: 60, bearing: 90 });
@@ -95,4 +95,75 @@ test("a place no longer found is named; a start must be a room or place, not a b
   assert.deepEqual(reopen("?from=ES 162&to=ZZ 999"), { miss: "ZZ 999" });
   assert.deepEqual(reopen("?from=Earth Sciences&to=MH 162"), { from: "ES 162", to: ["MH 162"] }, "a building's name finds its rooms for a start");
   assert.deepEqual(reopen("?from=ES 162&to=MacEwan Hall"), { from: "ES 162", to: ["MH"] }, "an end may be a building: walked to by its way in");
+});
+
+test("a link's place is picked once, when every search source is in: not on what the first files alone find", async () => {
+  Object.assign(globalThis, { location: { search: "?place=L-Straddle", hash: "" }, addEventListener() {} });
+  let hits: Spot[] = [es]; // what a part of the index finds: the typo pass lists something for most text
+  const picked: string[] = [];
+  bind({ search: () => hits, pickRoom: (p: Spot) => picked.push(spotName(p)) } as unknown as Actions);
+  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  assert.deepEqual([link.whole, link.linked], [false, true], "its loading screen waits for the place, not for the whole campus");
+  let found!: () => void;
+  const sources = new Promise<void>((done) => (found = done));
+  const opened = link.open(sources);
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual(picked, [], "nothing is picked while a source is still out");
+  hits = [art];
+  found();
+  await opened;
+  await link.apply(sources);
+  assert.deepEqual(picked, ["L-Straddle"], "apply() does not pick again: the user may have moved on");
+});
+
+test("a route link whose search sources or route never come lets the map load after 15 s", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  Object.assign(globalThis, { location: { search: "?from=ES 162&to=ES 162", hash: "" }, addEventListener() {} });
+  bind({ search: () => [es] } as unknown as Actions);
+  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  void link.open(new Promise(() => {}));
+  let held = true;
+  void link.first.then(() => (held = false));
+  t.mock.timers.tick(14_999);
+  await Promise.resolve();
+  assert.equal(held, true);
+  t.mock.timers.tick(1);
+  await link.first;
+});
+
+test("a route link holds the map and the models back until its route is found, a link without a route holds nothing", async () => {
+  const link = (search: string) => {
+    Object.assign(globalThis, { location: { search, hash: "" }, addEventListener() {} });
+    return viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  };
+  const state = (p: Promise<unknown>) => Promise.race([p.then(() => "in"), new Promise((r) => setTimeout(r, 5, "held"))]);
+  let routeFound!: () => void;
+  bind({ search: () => [es], route: () => new Promise<void>((done) => (routeFound = done)) } as unknown as Actions);
+  const route = link("?from=ES 162&to=ES 162");
+  await route.open(Promise.resolve());
+  assert.equal(await state(route.first), "held", "the route is asked for, not found yet");
+  routeFound();
+  assert.equal(await state(route.first), "in");
+  bind({ search: () => [] } as unknown as Actions);
+  const miss = link("?from=ES 162&to=nowhere");
+  await miss.open(Promise.resolve());
+  assert.equal(await state(miss.first), "in", "a route that finds no place holds nothing");
+  bind({ search: () => [es], route: () => Promise.reject(new Error("no graph")) } as unknown as Actions);
+  const failed = link("?from=ES 162&to=ES 162");
+  await failed.open(Promise.resolve());
+  assert.equal(await state(failed.first), "in", "a route that fails holds nothing");
+  bind({ search: () => { throw new Error("search broke"); } } as unknown as Actions);
+  const broke = link("?from=ES 162&to=ES 162");
+  await broke.open(Promise.resolve());
+  assert.equal(await state(broke.first), "in", "nor does a link that throws while it opens");
+  await assert.rejects(broke.apply(Promise.resolve()), "the error still reaches main.ts");
+  let walked!: (w: unknown[]) => void;
+  bind({ search: (t: string) => (t === "MH" ? [{ id: "MH", name: "MacEwan Hall" }] : [es]), walksTo: () => new Promise((done) => (walked = done)) } as unknown as Actions);
+  const hall = link("?from=ES 162&to=MH");
+  assert.equal(await state(hall.open(Promise.resolve())), "in", "a stop that is a building: the loading screen does not wait for the walk to it");
+  assert.equal(await state(hall.first), "held");
+  walked([]);
+  assert.equal(await state(hall.first), "in", "no way to the building: a miss");
+  assert.equal(await state(link("?place=ES 162").first), "in");
+  assert.equal(await state(link("?off=trees&from=ES 162&to=ES 162").first), "in", "a screenshot link opens its route last: nothing to wait for");
 });
