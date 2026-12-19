@@ -52,7 +52,7 @@ export function YearNote({ s, year }: { s: UIState; year: number }) {
         <Text>{s.facts ? yearLine(year, s.facts, s.buildings) : "The completion dates did not load, so every building is shown."}</Text>
         <Cars s={s} year={year} />
         <Text type="supporting" color="secondary">
-          Only which buildings stand and the counted cars change. Ground, trees, roads and the look of buildings are today’s, and demolished buildings are missing.
+          Only which buildings stand and the counted cars are that year’s. Ground, trees, roads and the look of buildings are today’s. Demolished buildings, moving traffic and the satellite photo are left out.
           {s.facts && ` ${undatedCount(s.facts, s.buildings)} buildings and the residences have no known year and always show.`}
         </Text>
       </VStack>
