@@ -116,6 +116,21 @@ test("a link's place is picked once, when every search source is in: not on what
   assert.deepEqual(picked, ["L-Straddle"], "apply() does not pick again: the user may have moved on");
 });
 
+test("a route link whose search sources or route never come lets the map load after 15 s", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  Object.assign(globalThis, { location: { search: "?from=ES 162&to=ES 162", hash: "" }, addEventListener() {} });
+  bind({ search: () => [es] } as unknown as Actions);
+  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  void link.open(new Promise(() => {}));
+  let held = true;
+  void link.first.then(() => (held = false));
+  t.mock.timers.tick(14_999);
+  await Promise.resolve();
+  assert.equal(held, true);
+  t.mock.timers.tick(1);
+  await link.first;
+});
+
 test("a route link holds the map and the models back until its route is found, a link without a route holds nothing", async () => {
   const link = (search: string) => {
     Object.assign(globalThis, { location: { search, hash: "" }, addEventListener() {} });
@@ -133,6 +148,14 @@ test("a route link holds the map and the models back until its route is found, a
   const miss = link("?from=ES 162&to=nowhere");
   await miss.open(Promise.resolve());
   assert.equal(await state(miss.first), "in", "a route that finds no place holds nothing");
+  bind({ search: () => [es], route: () => Promise.reject(new Error("no graph")) } as unknown as Actions);
+  const failed = link("?from=ES 162&to=ES 162");
+  await failed.open(Promise.resolve());
+  assert.equal(await state(failed.first), "in", "a route that fails holds nothing");
+  bind({ search: () => { throw new Error("search broke"); } } as unknown as Actions);
+  const broke = link("?from=ES 162&to=ES 162");
+  await assert.rejects(broke.open(Promise.resolve()));
+  assert.equal(await state(broke.first), "in", "nor does a link that throws while it opens");
   assert.equal(await state(link("?place=ES 162").first), "in");
   assert.equal(await state(link("?off=trees&from=ES 162&to=ES 162").first), "in", "a screenshot link opens its route last: nothing to wait for");
 });

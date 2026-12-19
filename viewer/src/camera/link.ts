@@ -177,9 +177,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
       if (!w) return missed(l.to[i]);
       stops.push(w.walk.end);
     }
-    const late = setTimeout(routed, 15_000); // a route that never comes must not hold the map back for good
-    const done = () => (clearTimeout(late), routed());
-    void (stops.length === 1 && !l.loop ? actions.route(found.from, stops[0]) : actions.tour(found.from, stops, true, l.loop)).then(done, done);
+    void (stops.length === 1 && !l.loop ? actions.route(found.from, stops[0]) : actions.tour(found.from, stops, true, l.loop)).then(routed, routed);
   }
 
   /** ?b and ?floor: the buildings are all they need. */
@@ -195,19 +193,20 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   }
   const whole = ["off", "explore", "shot"].some((k) => q.has(k)) || !!readCam(location.hash);
   const p = q.get("place"), r = readRoute(location.search);
-  let routed = () => {};
-  /** A route link's route is found, missed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
-  const first = r && !whole ? new Promise<void>((done) => (routed = done)) : Promise.resolve();
+  let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
+  /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
+  const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
   let opened: Promise<void> | undefined;
   /** b and floor at once; ?place and a route once `found` settles (main.ts: every search source is in or has failed), so
    *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
   const open = (found: Promise<unknown>) => (opened ??= (async () => {
+    if (r && !whole) late = setTimeout(routed, 15_000); // a route or a search source that never comes must not hold the map back for good
     building();
     if (!p && !r) return;
     await found;
     if (p) place(p);
     if (r) await route(r);
-  })());
+  })().catch((e) => { routed(); throw e; }));
 
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
