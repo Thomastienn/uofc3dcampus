@@ -258,6 +258,27 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   building was right for 20% of lecture students against 17%, one of three for 41% against 36%. The size of today's rooms
   (`data/room_facts.json`) in place of past sizes did no better. Too small a gain to add class size to the sourcing rules in
   `PRODUCT.md`, which allow a guess only from where a course, subject or school met.
+- **A trained model, tried and left out.** A row per section and candidate building, 21 numbers on it (the course's,
+  subject's and size's shares of past sections in that building, how long since the course met there, the building's
+  share of all classes, how its rooms fit the class size) and no course, subject or building name. Logistic regression
+  and boosted trees of two sizes, each scored on fall 2022 to winter 2024 after training only on terms no later than
+  the newest one known. Likeliest building right, and one of three, counting students:
+
+  | | Rule in use | Size blend | Trained models |
+  |---|---|---|---|
+  | Lectures | 17%, 36% | 19%, 42% | 19% to 22%, 43% to 47% |
+  | Labs | 73%, 86% | 71%, 88% | 77% to 80%, 87% to 89% |
+  | Tutorials | 50%, 63% | 51%, 66% | 53% to 54%, 69% to 70% |
+
+  No lecture model beat the blend on both hits and odds, and most of its gain is class size. Not shipped: a few points,
+  for a build dependency, new odds bands and a reason the card could no longer give as "by course" or "by subject".
+  **A trap:** trained on later terms too, the trees scored 28% and 52% on lectures. A course's size never changes, so it
+  works as the course's name and the trees learn the rooms of the terms next to the test. Train only on terms before the
+  known one. The four test terms have now been scored three times: read a gain of 2 or 3 points as noise. The scripts
+  are kept in `local/building-guess/` (`ml.py`), outside the repository.
+- **The time of a class says nothing more.** A lecture at the same days and start time as a past section of its course:
+  the likeliest building was right for 34% of students one year on against 34% by course alone, and 24% against 26%
+  three and four years on. So guessing by section would add no accuracy, apart from breaking the rule below.
 - **Students in a building by the half hour,** summed from these guesses and compared with where classes met in fall 2022
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
@@ -276,8 +297,25 @@ classes opens that card.
   timetable with rooms: each sends students to the same guest class search. Law's own timetables are on its
   SharePoint, says a search result.
 
+## Dead ends checked 2026-12-19
+
+Looked for where classes have met since 2023, to guess lectures from newer terms. No public source names a lecture's
+building, so the guess stays on lists four years old.
+
+- 60 Faculty of Science lecture outlines of Fall 2025, Winter 2026 and Fall 2026, spread over its ten departments (the
+  links of `data/outlines.json`; copies in `local/outlines/`): none names a lecture room on main campus. The building
+  codes in them are department and instructor offices. Two name a class location, both at Foothills (NEUR 201 and
+  NEUR 543, "HSC G750"), and a few name lab rooms (BCEM 393: BI 117, BI 136).
+- 32 outlines of other faculties, Fall 2025 and Winter 2026: none names a room. SAPL
+  (`https://sapl.ucalgary.ca/current-students/resources/course-outline-directory`, 10 read) leaves "Classroom:" empty or
+  blacked out; Werklund undergraduate (13) and Cumming's health sciences (9) say to check the student portal or D2L.
+- The 11 Arts departments looked at post no outlines: each page says outlines are in D2L.
+- Schulich's block schedules for 2025-26 and 2026-27 give course, block and time, no room.
+- The class search files in `local/peoplesoft/` (ten terms from Fall 2024) hold no building or room in any field.
+
 ## Not checked
 
 - Whether logged-in users see rooms in the class search (out of scope: decision 8).
-- Pages deeper in the faculty sites than "current students", such as Werklund's graduate course schedules.
+- Werklund's graduate course schedules, Haskayne and Kinesiology outlines (no public list found), and the 160 or so
+  archived pages of single courses from mid-2023.
 - The full Access to Information Act text (routine disclosure, public interest override).
