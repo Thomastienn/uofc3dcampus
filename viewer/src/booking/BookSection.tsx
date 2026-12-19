@@ -13,7 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { size } from "../ui/Header";
-import type { RoomRef } from "../ui/store";
+import type { Spot } from "../ui/store";
 import { BookCard } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
 import { calgaryNow, dayLabel, fetchGrid, freeDays, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
@@ -34,10 +34,11 @@ export const itemSub = (d: Bookable, i: Item) => {
   return [group !== i.name && group, facts(i)].filter(Boolean).join(" · ");
 };
 
-/** Nothing when the room has no bookable items. */
-export function BookSection({ room }: { room: RoomRef }) {
-  const d = useBookable(), r = d && roomAt(d, room.f, room.room);
-  return d && r ? <RoomBooking key={`${r.f} ${r.label} ${room.eid}`} d={d} items={itemsIn(d, r)} picked={room.eid} /> : null;
+/** Nothing when the room, or the room a place is, has no bookable items. */
+export function BookSection({ place }: { place: Spot }) {
+  const d = useBookable(), [f, eid] = "kind" in place ? [place.floorId] : [place.f, place.eid];
+  const r = d && f && place.room && roomAt(d, f, place.room);
+  return d && r ? <RoomBooking key={`${r.f} ${r.label} ${eid}`} d={d} items={itemsIn(d, r)} picked={eid} /> : null;
 }
 
 /** This week's slots of each of the items' groups, by gid; null for a group that cannot be read. Null until they are in. */
@@ -87,7 +88,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
     const free = (i: Item) => look(i)?.free;
     if (eid === null && grids) setEid((items.find((i) => d.groups[i.gid]?.oneTap && free(i)) ?? items.find(free) ?? items[0]).eid);
   }, [grids]);
-  const item = items.find((i) => i.eid === eid) ?? items[0], slots = grids?.get(item.gid), now1 = look(item);
+  const item = items.find((i) => i.eid === eid) ?? items[0], slots = grids?.get(item.gid), now1 = look(item), locked = d.groups[item.gid].locked;
   const option = (i: Item) => {
     const l = look(i);
     return { value: String(i.eid), label: i.name, description: l?.next, icon: l && <StatusDot variant={l.dot} label={l.words} /> };
@@ -107,6 +108,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
           : now1 ? <HStack gap={2} vAlign="center"><StatusDot variant={now1.dot} label={now1.words} /><Text type="large" weight="semibold" hasTabularNumbers>{now1.words}</Text></HStack>
           : <Text weight="semibold">Free times could not be loaded</Text>}
         <Text color="secondary">{facts(item)}</Text>
+        {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
       </VStack>
       {grids && (slots && d.groups[item.gid].oneTap ? (
         <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
