@@ -25,7 +25,7 @@ export function graph(n: number, edges: [number, number, number][]): Graph {
 }
 
 /** Min-heap of (key, node). No decrease-key: stale entries are skipped when popped. */
-class Heap {
+export class Heap {
   key: number[] = [];
   node: number[] = [];
   get size() { return this.key.length; }
