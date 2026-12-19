@@ -109,8 +109,9 @@ export function reachLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, c
     const at = navPlace(from);
     if (!at) return say("That room is not loaded yet.");
     reach.say({ busy: true, msg: "", buildings: [] });
-    const find = await finder().catch(() => null);
     await new Promise((r) => setTimeout(r)); // the panel shows first, and a burst of changes is one search
+    if (t !== run) return;
+    const find = await finder().catch(() => null);
     if (t !== run) return;
     const t0 = performance.now(), { prefs, pace, outdoorMode } = ui.get(), p = find?.prices(at, prefs), near = p?.nodes[p.s].point;
     if (!p || !near || Math.hypot(near[0] - at.x, near[1] - at.z) > OFF_GRAPH) return say("No mapped walkway or corridor is near this place, so walks from it cannot be timed.");
@@ -140,7 +141,8 @@ export function reachLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, c
       if (place && reach.get().from) return reach.open(place);
     }
     const { from, max } = reach.get(), opened = from && !was;
-    const asks = JSON.stringify([s.prefs, s.pace, s.icy, s.outdoorMode]), draws = `${s.floor} ${s.explode}`;
+    // buildings: more may come in after it was opened
+    const asks = JSON.stringify([s.prefs, s.pace, s.icy, s.outdoorMode, s.buildings.length]), draws = `${s.floor} ${s.explode}`;
     if (from && (from !== was || asks !== found || s.facts !== facts)) (was = from), (found = asks), (facts = s.facts), (shown = draws), void search(from);
     else if (from && draws !== shown) (shown = draws), draw();
     else if (!from && was) (was = null), run++, (walks = []), draw();
