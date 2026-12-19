@@ -14,6 +14,7 @@ import { Vector3, type PerspectiveCamera } from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
 import type { CameraEvent } from "./camera.ts";
 import { isHall } from "../explore/places.ts";
+import { layerStep } from "../ui/back.ts";
 import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/models.ts";
@@ -128,7 +129,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     return true;
   }
   // the ready flag (main.ts) drops until the new view is drawn: test runs go from view to view without a reload
-  addEventListener("hashchange", () => {
+  addEventListener("hashchange", (e) => {
+    if (layerStep()) return history.replaceState(history.state, "", e.oldURL); // Back closed a card: its older entry holds an older view, keep the one on screen
     const { dataset } = document.documentElement;
     if (!setCam() || dataset.ready !== "1") return;
     delete dataset.ready;

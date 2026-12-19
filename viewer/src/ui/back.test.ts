@@ -1,33 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { backCloses, type Page } from "./back.ts";
+import { backCloses, layerStep, type Page } from "./back.ts";
 
-/** A browser tab with this app in it: like a real one, go() lands later (land()), and a new hash is an entry of its own. */
+/** A browser tab with this app in it: like a real one, go() lands later (land()). */
 function tab(at0?: number) {
-  const entries: { state: any; url: string }[] = [{ state: null, url: "elsewhere" }];
-  for (let i = 0; i <= (at0 ?? 0); i++) entries.push({ state: at0 === undefined ? null : { layers: i }, url: "/" });
+  const entries: any[] = ["elsewhere"]; // the state of each
+  for (let i = 0; i <= (at0 ?? 0); i++) entries.push(at0 === undefined ? null : { layers: i });
   let at = entries.length - 1;
-  const jumps: number[] = [], on: Record<string, ((e: any) => void)[]> = { popstate: [], hashchange: [] };
-  const fire = (type: string, e = {}) => {
-    let stopped = false;
-    for (const f of on[type]) if (!stopped) f({ ...e, stopImmediatePropagation: () => (stopped = true) });
-  };
-  const push = (state: any, url = entries[at].url) => (entries.splice(++at), entries.push({ state, url }));
+  const jumps: number[] = [];
+  let popped = () => {};
+  const push = (state: any) => (entries.splice(++at), entries.push(state));
   function go(n: number) {
-    const oldURL = entries[at].url;
     at += n;
-    if (at < 1) return; // left the app
-    fire("popstate");
-    if (entries[at].url !== oldURL) fire("hashchange", { oldURL });
+    if (at >= 1) popped(); // else: left the app
   }
   const page: Page = {
     history: {
-      get state() { return entries[at].state; },
+      get state() { return entries[at]; },
       pushState: (s) => void push(s),
-      replaceState: (s, _, url) => void (entries[at] = { state: s, url: String(url ?? entries[at].url) }),
+      replaceState: (s) => void (entries[at] = s),
       go: (n = 0) => void jumps.push(n),
     },
-    addEventListener: (type, f, capture) => void (capture ? on[type].unshift(f) : on[type].push(f)),
+    addEventListener: (_, f) => void (popped = f),
   };
   const land = () => { while (jumps.length) go(jumps.shift()!); };
   return {
@@ -35,12 +29,9 @@ function tab(at0?: number) {
     /** The user's Back or Forward. */
     press: (n = -1) => (go(n), land()),
     /** A new #cam from outside the app, as a test run sets it. */
-    hash: (url: string) => { const oldURL = entries[at].url; push(null, url); fire("popstate"); fire("hashchange", { oldURL }); },
-    rewrite: (url: string) => void (entries[at].url = url),
-    onHash: (f: () => void) => void on.hashchange.push(f),
+    hash: () => (push(null), popped()),
     get left() { return at < 1; },
     get depth() { return at - 1; },
-    get url() { return entries[at].url; },
   };
 }
 
@@ -121,20 +112,13 @@ test("a reload with cards open starts from the plain map's entry", () => {
   assert.equal(t.left, false);
 });
 
-test("Back keeps the #cam on screen; a #cam from outside still moves the camera and closes nothing", () => {
+test("a new #cam from outside closes nothing, and its Back is a step between views, not layers", () => {
   const t = tab(), a = app(t);
-  let moved = 0;
-  t.onHash(() => moved++);
-  t.rewrite("/#cam=1");
   a.set("room");
-  t.rewrite("/#cam=2"); // ?dev: the camera moved
+  t.hash();
+  assert.deepEqual([a.open, layerStep()], ["room", false]);
   t.press();
-  assert.deepEqual([a.open, t.url, moved], ["", "/#cam=2", 0]);
-  a.set("room");
-  t.hash("/#cam=3");
-  assert.deepEqual([a.open, moved], ["room", 1]);
-  t.press(); // back to the view before
-  assert.deepEqual([a.open, t.url, moved], ["room", "/#cam=2", 2]);
+  assert.deepEqual([a.open, layerStep()], ["room", false]);
   t.press();
-  assert.equal(a.open, "");
+  assert.deepEqual([a.open, layerStep()], ["", true]);
 });

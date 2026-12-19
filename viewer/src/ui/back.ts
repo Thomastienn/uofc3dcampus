@@ -7,8 +7,12 @@ export type Layers = (() => void)[];
 /** The part of `window` this needs, so a test can hand it a fake. */
 export interface Page {
   history: Pick<History, "state" | "pushState" | "replaceState" | "go">;
-  addEventListener(type: string, f: (e: any) => void, capture?: boolean): void;
+  addEventListener(type: "popstate", f: () => void): void;
 }
+
+let stepped = false;
+/** The browser's last step was from one layer to another, not from one #cam to another: the view stays (camera/link.ts). */
+export const layerStep = () => stepped;
 
 export function backCloses(page: Page) {
   const { history } = page;
@@ -17,8 +21,6 @@ export function backCloses(page: Page) {
   let open: Layers = [], at = mark() ?? 0; // a reload keeps its entry
   /** A go() of ours is on its way: it lands later, as a popstate like the user's own Back. */
   let going = false;
-  /** The last step was from one layer to another, not from one #cam to another. */
-  let stepped = false;
   if (mark() === undefined) history.replaceState({ layers: 0 }, "");
 
   function follow() {
@@ -35,12 +37,6 @@ export function backCloses(page: Page) {
     if (stepped && !ours && at < open.length) open[0]();
     else follow(); // also sends Forward back: a closed layer cannot be opened again
   });
-  // ?dev keeps the view in the hash (camera/link.ts), and an older entry holds an older view: keep the one on screen
-  page.addEventListener("hashchange", (e: HashChangeEvent) => {
-    if (!stepped) return;
-    e.stopImmediatePropagation();
-    history.replaceState(history.state, "", e.oldURL);
-  }, true);
 
   return {
     /** Say what is open now, on every change. */
