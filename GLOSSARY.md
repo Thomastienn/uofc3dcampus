@@ -84,6 +84,10 @@ _Avoid_: Profile, mode, routing option
 **Alternative route**:
 The same trip found again avoiding one thing hard (outside, stairs), offered with what it costs and gains ("+1 min · 300 m less outside") when it really avoids more.
 
+**Reach map**:
+Everywhere a person can walk to from one place within some minutes, on their route preferences, drawn as coloured lines along the corridors and walkways.
+_Avoid_: Isochrone, heat map
+
 **Step-free**:
 Route preferences that never take stairs or outdoor steps.
 _Avoid_: Wheelchair route

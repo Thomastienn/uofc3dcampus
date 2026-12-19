@@ -6,11 +6,13 @@ import type { CampusIndex } from "../../../schema/floorplan";
 import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
+import type { underTap } from "./underTap";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
 import { lotRef, stationRef, stopRef } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
+import { gone, undated } from "./years/past.ts";
 import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -27,8 +29,9 @@ const BENCH_NEAR = 36;
 
 export type Tags = ReturnType<typeof campusTags>;
 
-/** `tints`: bookable rooms tinted on the shown floor (booking/tints.ts); a click on one counts as on its tag. */
-export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints(st, campus)) {
+/** `tints`: bookable rooms tinted on the shown floor (booking/tints.ts); a click on one counts as on its tag.
+ *  `under`: what is drawn where a click misses every tag (underTap.ts). */
+export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typeof underTap> = () => ({ id: null }), tints = bookableTints(st, campus)) {
   const { camera } = st;
   /** Bus stop, station and car park tags (bake.ts marks); `near` is the camera distance (m) below which a tag shows. */
   const pois = new THREE.Group();
@@ -60,12 +63,22 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
       const el = (o as CSS2DObject).element, { floorId } = o.userData, f = floorId && campus.floor(floorId);
       if (f) o.position.y = campus.y(f) + 0.6;
       const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      o.visible = el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open));
+      const away = gone((floorId ?? o.userData.within ?? "").split("/")[0]); // first completed after the year shown
+      o.visible = !away && (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open)));
     }
-    for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+    for (const o of buildingTags) {
+      o.visible = !gone(o.element.dataset.id!);
+      o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+    }
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
       o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
+  };
+  /** The tags for the year shown (campus/years/past.ts): those not there yet go, those with no known year are marked; no source dates a residence. */
+  const year = () => {
+    for (const o of buildingTags) o.element.classList.toggle("undated", undated(o.element.dataset.id!));
+    for (const o of pois.children) if ((o as CSS2DObject).element.classList.contains("residence")) (o as CSS2DObject).element.classList.toggle("undated", undated("residence"));
+    zoom();
   };
   // Defer zoom() out of controls change into prerender (frame()) so multi-touch pointermoves do not toggle DOM classes between OrbitControls' clientHeight reads
   st.controls.addEventListener("change", () => void (zoomDirty = true));
@@ -86,7 +99,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
     const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
-    o.userData.near = near;
+    Object.assign(o.userData, { near, within: p.within });
     pois.add(o);
   }
 
@@ -117,6 +130,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   return {
     /** Show the tags near enough the camera; call after the camera or the floors move. */
     zoom,
+    year,
     /** Flush a deferred camera-move zoom pass once before rendering labels. */
     frame: () => void (zoomDirty && zoom()),
     /** A building's tag at world height `top` over its centre. */
@@ -163,7 +177,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
           if (p.kind !== "study") closedTag(p, `place indoor ${p.kind}`, near); // seating is for someone already inside
         } else poi(p, `place ${p.kind}`, p.name, p.x, HIGH[p.kind] ?? 3, p.z, near);
       }
-      zoom();
+      year(); // a ?year= link may be up before the residences
       st.redraw();
     },
     /** Room number tags of a building's floors, made once. */
@@ -194,10 +208,13 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
         f.tags = undefined;
       }
     },
-    /** The tag under a click: its room, its place, or its building id (null: the empty map). No tag: a bookable room's tint counts as its tag. */
+    /** What is under a click: a room, a place, or a building id (null: the empty map). `tag`: by its tag, as a bookable room's tint counts too; else by what is drawn there. */
     hit(e: MouseEvent) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
-      return { room: hit ? roomOf.get(hit) : tints.hit(e), poi: hit && poiOf.get(hit), id: hit?.dataset.id ?? null };
+      const room = hit ? roomOf.get(hit) : tints.hit(e);
+      if (!hit && !room) return { tag: false, poi: null, ...under(e) };
+      const poi = hit && poiOf.get(hit), id = hit?.dataset.id ?? null;
+      return { tag: !!(room || poi || id), room, poi, id };
     },
     /** Mark the tag of `of` as picked; a room or place with no tag of its own gets `text` pinned at x, y, z in `parent`. */
     pin(of: Room | PoiRef, text: string, parent: THREE.Object3D, x: number, y: number, z: number) {

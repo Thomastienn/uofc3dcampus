@@ -8,6 +8,7 @@ import { floorBatches } from "./floorBatch";
 import type { Plans } from "./plans";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
+import { readArea } from "./underTap";
 
 /** Run async tasks, n at a time. */
 export const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
@@ -81,6 +82,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     ]);
     const parts = bin.head.floors.flatMap((f, i) => {
       floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
+      floors[i].areas = f.areas?.map(readArea); // none in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
       const ms = f.parts.map((p) => mesh(bin.buf, bin.body, p) as THREE.Mesh);
       addAll(floors[i].group, ms);
       return ms;
@@ -95,7 +97,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     filled = undefined;
     for (const o of group.children.filter((c) => c.name === "floorBatch")) (o as THREE.BatchedMesh).dispose(), o.removeFromParent();
     for (const f of floors) {
-      f.walls = undefined;
+      f.walls = f.areas = undefined;
       for (const o of f.group.children.filter((c) => c !== f.tags) as THREE.Mesh[]) {
         o.removeFromParent();
         o.geometry?.dispose();

@@ -22,7 +22,9 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
   const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream);
-  const out = req.url.split("?")[0] === "/api/events" ? await events() : await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
+  const path = req.url.split("?")[0];
+  // no timer here, so no readings are kept: an empty history, as on the first day
+  const out = path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

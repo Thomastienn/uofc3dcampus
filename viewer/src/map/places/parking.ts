@@ -126,3 +126,13 @@ let seen: Promise<Seen | null> | undefined;
 /** The file, fetched once; null without it. Here and not in LotSeen.tsx: the map modes (campus/modes/zones.ts) read it too,
  *  and must not pull the overlay's React and Astryx into the map's chunk. */
 export const loadSeen = () => (seen ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
+
+const years = new Map<number, Promise<Seen | null>>();
+/** The cars counted on an earlier photo, one of Parking.photos (the last of those is loadSeen's), fetched when first asked for; null when it
+ *  does not load, and tried again on the next ask. */
+export function loadYear(year: number): Promise<Seen | null> {
+  if (String(year) === ui.get().parking?.photos?.at(-1)?.year) return loadSeen();
+  if (!years.has(year)) years.set(year, fetch(`/parking_seen_years/${year}.json`).then((r) => r.json() as Promise<Seen>)
+    .catch((e) => (console.warn(`no car count for ${year}`, e), years.delete(year), null)));
+  return years.get(year)!;
+}

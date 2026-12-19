@@ -19,7 +19,8 @@ import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
 import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
 import { Header, size } from "../../ui/Header";
-import { OccupancySection } from "../../occupancy/OccupancySection";
+import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
+import { usualSource } from "../../occupancy/usual";
 import { actions, routeClock, ui, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
@@ -74,8 +75,11 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const classes = useClasses(b.id, at);
   const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
+  // on a day it is closed, past weeks say nothing of now
+  const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
   const sources = [
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
+    ...(usually ? [usualSource(usually)] : []),
     ...(classes ? [classes.source] : []),
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
@@ -109,7 +113,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
             {b.id === "TFDL" && (
               <Collapsible defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"}
                 onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")} trigger={<Text weight="semibold">Study space availability</Text>}>
-                <OccupancySection b={b} closed={state.state === "closed"} onFind={onFind} />
+                <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
               </Collapsible>
             )}
             {classes && <ClassesHere classes={classes} onCourse={onCourse} />}

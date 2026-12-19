@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
+import { underTap } from "./campus/underTap";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
 import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
@@ -29,6 +30,7 @@ import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
+import { gone, onYear } from "./campus/years/past";
 import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
@@ -91,7 +93,7 @@ const explore = exploreView(st, () => ({
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
-const { saveCampus, goToCampus, frameSites } = campusFraming(st.y, look);
+const { saveCampus, goToCampus, frameSites, frameBuilding, leaveBuilding } = campusFraming(st, look);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, settled: () => settled(st, cam), dev });
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
@@ -110,20 +112,21 @@ st.run((dt) => {
 const campus = campusScene(st.y);
 
 /** Building, room and place tags and the search pin (campus/tags.ts). */
-const tags = campusTags(st, campus);
+const tags = campusTags(st, campus, (e) => under(e));
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
+const under = underTap(st, campus, exteriors);
 /** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
 mapZones(st, exteriors.triangles);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
-const props = propMeshes(st, campus, exteriors.visible);
+const props = propMeshes(st, campus, (code) => exteriors.visible(code) || gone(code));
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
 const graph = dev ? devGraph(st, campus, navGraph) : null;
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
@@ -131,7 +134,7 @@ const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
-ui.set({ dev });
+ui.set({ dev }), onYear(() => (setModels(ui.get().models), tags.year()));
 const layer = (l: Layer) => ui.get().layers[l];
 /** Progress text while a floor plan renders; "" hides it, back to `idle`: what still loads behind the lifted loading screen. */
 let idle = "";
@@ -168,7 +171,7 @@ setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 function setModels(m: Models) {
   ui.set({ models: m });
   const bare = !st.graphics().scenery;
-  const still = ui.get().traffic === "off"; // Traffic Off hides the moving cars, buses and plow (traffic.ts parks none either)
+  const still = ui.get().traffic === "off" || ui.get().year !== null; // hides the moving cars, buses and plow (traffic.ts parks none either): a past year shows counted cars only
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
   surr.setEnabled(m.surroundings);
   if (link.keep) remember(MODELS_KEY, JSON.stringify(m));
@@ -228,11 +231,11 @@ function showExteriors(renew = true) {
     ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
   const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
-  if (exteriors.show((code) => models[exteriorKind(code)] && !(inside(code) && filled.has(code)))) renew = true;
+  if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && !(inside(code) && filled.has(code)))) renew = true;
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
   for (const b of campus.buildings()) {
-    b.group.visible = (dev && !explore) || !exteriors.visible(b.id);
+    b.group.visible = !gone(b.id) && ((dev && !explore) || !exteriors.visible(b.id));
     // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
     if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
     // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
@@ -251,12 +254,9 @@ function select(id: string | null, frame = true) {
   ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
   showFloor(null);
   if (current && !filled.has(current.id)) status(OPENING);
-  if (current && frame) {
-    const { center, size } = current.entry;
-    // raster floors can be larger than the footprint, so frame what is drawn
-    const drawn = current.floors.map((f) => Math.max(f.region[2] - f.region[0], f.region[3] - f.region[1]) * f.x.mpp);
-    look(new THREE.Vector3(center[0], current.base, center[1]), Math.max(...size, ...drawn, 60));
-  }
+  if (!frame) return;
+  if (current) frameBuilding(current);
+  else if (prev) leaveBuilding(prev);
 }
 
 async function showFloor(floorId: string | null) {
@@ -352,7 +352,7 @@ function viewChanged(from: Mode, to: Mode) {
 }
 
 const clearPlace = () => (tags.unpin(), ui.set({ place: null }), redraw());
-/** Map view: a click on a tag picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
+/** Map view: a click on a tag, or on what is drawn (campus/underTap.ts), picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
   const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
@@ -360,10 +360,11 @@ function pick(e: MouseEvent) {
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
   if (shown.click(e)) return; // a Show all pin: like picking it in search
-  const { room, poi, id } = tags.hit(e);
-  if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
+  const { tag, room, poi, id } = tags.hit(e);
+  if (osmMap.click(e, tag)) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
+  if (!id && route.closeReach()) return; // a miss closes the reach map first: the card it came from stays
   if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
@@ -423,11 +424,11 @@ async function main() {
   modelsIn = true;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
-  closed.load();
+  const doors = closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
   ui.set({ canExplore: true });
-  await link.apply(found);
+  await link.apply(found, doors);
 }
 
 bind({
