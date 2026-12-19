@@ -210,7 +210,7 @@ Press `/` to focus search. Up and Down move through results, Enter opens the fir
 
 - **Nearby** lists the three shortest walks for a chosen amenity from GPS, the selection or a searched start. Give walking times and the route preferences used. A pick starts directions.
 - **How busy?** estimates attendance in half-hour steps. A tap, drag or arrow key moves across the orange bars. Show the biggest classes and explain the estimate. Hide this shortcut and Nearby during a route.
-- **Courses** open by code with a description, requirements and a schedule by term. Link listed prerequisites and antirequisites to their courses. Under them, list the courses that name this one, next term's first: three, then all on request. Say "named in", since the course may be one of several options. Keep section times and availability together, with the past terms the course ran in below them. "No prerequisites, seats open" above the subjects lists next term's undergraduate courses to take as an option; show the day the seats were read.
+- **Courses** open by code with a description, requirements and a schedule by term. Link listed prerequisites and antirequisites to their courses. The schedule follows the requirements: section times and availability together, with the past terms the course ran in below them. Last come closed sections, as on a building's card: the courses that name this one, next term's first (say "named in", since the course may be one of several options), the course outlines, and Sources. "No prerequisites, seats open" above the subjects lists next term's undergraduate courses to take as an option; show the day the seats were read.
 
 ### Settings & Defaults
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep Layers open on the Map tab.
@@ -224,7 +224,7 @@ Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Gr
 - **Shadow Strategy:** medium elevation (see Elevation).
 - **Internal Padding:** 1rem.
 - **Header** with optional Back on the left, a headline and secondary subtitle, then Share and Close where available.
-- **Building and place actions** keep Directions first. On main campus, offer Visit inside for a building or Explore here for a place. Keep Parking compact beside these. A building's subtitle shows its code, selected level and floor count. Group matching hours by day and keep longer facts in expandable sections.
+- **Building and place actions** keep Directions first. On main campus, offer Visit inside for a building or Explore here for a place. Keep Parking compact beside these. A building's subtitle shows its code, selected level and floor count. Group matching hours by day and keep longer facts in expandable sections, closed at first. The classes guessed to be in a building are one of them: its closed line counts them and carries the Guess tag; open, each class is one row with its odds beside its time. Only a library's study space starts open.
 - **New hours:** one small gray Token at the end of a building's or food outlet's open line, for 30 days after a refetch found its regular hours changed. A tap opens a popover: per run of days, Now (semibold) over Before (secondary). Nothing pops up by itself, and the card carries no other text about it.
 
 ### Floor Switcher (signature)
