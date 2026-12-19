@@ -289,9 +289,10 @@ function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: Non
 }
 
 /** Everything a first route does not need, folded away: presets (with what the picked one does), pace, round trip,
- *  then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. */
-function RouteOptions({ s }: { s: UIState }) {
-  const r = s.route!;
+ *  then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. With no route on screen
+ *  (route/reach/ReachPanel.tsx) there is no round trip. */
+export function RouteOptions({ s }: { s: UIState }) {
+  const r = s.route;
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
   const preset = presetOf(draft, s.outdoorMode);
@@ -331,7 +332,7 @@ function RouteOptions({ s }: { s: UIState }) {
             <SegmentedControlItem value="fast" label="Fast" />
           </SegmentedControl>
         </VStack>
-        {!r.busy && (
+        {r && !r.busy && (
           <Switch label="Round trip" description="Return to the starting point." width="100%" labelPosition="start" labelSpacing="spread"
             value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
         )}

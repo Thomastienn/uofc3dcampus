@@ -22,6 +22,7 @@ import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walkthrough/walk";
 import { trip } from "./tour";
+import { reachLayer } from "./reach/layer";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
@@ -365,6 +366,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const r = ui.get().route!, all = [...r.stops, ...(r.loop ? [r.from] : [])], left = all.filter((_, k) => reached[k] > i);
     return routeTo(from, left.length ? left : all.slice(-1), false, true);
   }
+
+  reachLayer({ scene, redraw }, campus, campusFinder, navPlace, hooks.look);
 
   return {
     to: (from: Spot, to: Spot) => routeTo(from, [to]),
