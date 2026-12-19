@@ -48,13 +48,13 @@ test("a guess is by kind of class, and says its odds and what it goes by", () =>
   assert.equal(rest(LAB, all), undefined);
   assert.equal(rest(LEC, all), "Or Biological Sciences 10%, or elsewhere");
   assert.equal(rest({ at: [{ in: ["BI"], pct: 20 }], by: "course" }, all), "Or elsewhere");
-  assert.match(rest(w.courses["ACCT 217"].LEC, all)!, /2023 alone/);
+  assert.match(rest(w.courses["ACCT 217"].LEC, all)!, /2023 and winter 2024 alone/);
   assert.equal(odds({ pct: 30 }), "30%");
   assert.equal(odds({ pct: 0 }), "under 10%");
   assert.match(why(w.courses["BIOL 241"].LAB, "BIOL"), /9 past terms, the latest Winter 2023\./);
   assert.match(why(w.courses["BIOL 241"].LEC, "BIOL"), /1 past term,/);
   assert.match(why({ at: [], by: "kind" }, "PHYS"), /other PHYS classes/);
-  assert.match(why(w.courses["ACCT 217"].LEC, "ACCT"), /only one term ahead/);
+  assert.match(why(w.courses["ACCT 217"].LEC, "ACCT"), /only two terms ahead/);
 });
 
 test("every guess gives its odds, likeliest first, and no row names a room or a person", () => {
