@@ -1,6 +1,6 @@
 // A course's card: what the calendar says, when its sections meet in the terms not over, and the building each kind of
-// class is probably in (where.ts); then, folded, the courses that name it, its outlines and the sources.
-// No Directions: a course has no room to walk to (courses.ts).
+// class is probably in (where.ts), and its PASS study sessions (pass/); then, folded, the courses that name it, its outlines
+// and the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -14,7 +14,7 @@ import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
@@ -22,11 +22,13 @@ import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
-import { ui } from "../ui/store";
+import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
 import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
+import { PassCard, passSource } from "./pass/PassCard";
+import { loadPass, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { asOf, seatLines, seatsRead } from "./seats";
@@ -62,12 +64,14 @@ const unplaced = (where: Where | null, sections: Section[]) => {
   return !kinds.length || sections.some((s) => s.location === MAIN && !kinds.includes(s.component));
 };
 
-export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
+/** onRoom: directions to a study session's room. */
+export function CoursePanel({ course: { subject, number, title }, onClose, onOpen, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
+  const [pass, setPass] = useState<Pass | null>(null);
   const [termId, setTermId] = useState<string>();
   const [more, setMore] = useState(false);
   useEffect(() => {
@@ -75,7 +79,8 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
     loadSubject(subject).then(setFile, () => setFile(null));
     loadCourses().then(setIx);
     loadWhere().then(setWhere);
-    loadAcademic().then(setDates);
+    // together: without the dates the schedule's term would show as unknown for a moment
+    Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPass(p)));
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
@@ -84,7 +89,8 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
-  const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, campusIso(sceneDate(location.search)).slice(0, 10));
+  const today = campusIso(sceneDate(location.search)).slice(0, 10), study = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
+  const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, today);
   const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
   return (
     <VStack gap={4}>
@@ -127,6 +133,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
             </VStack>
+            {study.length > 0 && <PassCard key={`${subject} ${number} PASS`} pass={pass!} sessions={study} dates={dates} today={today} onRoom={onRoom} />}
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
             <Divider />
             {/* keyed by course so the sections close on the next pick */}
@@ -134,7 +141,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
               {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
-              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
+              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
             </CollapsibleGroup>
           </>
         )}

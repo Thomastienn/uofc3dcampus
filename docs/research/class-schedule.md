@@ -33,7 +33,7 @@ each section's instructors.
 | PeopleSoft Student Centre and Schedule Builder | No | Sections, times, rooms | n/a |
 | Coursedog catalog, `https://calendar.ucalgary.ca/` | Yes | Catalog only (see below) | Yes |
 | Classroom Search Tool, `https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool` | Yes | Room facts, one page per room: `.../classroom-search-tool/room-<building>-<number>` (e.g. `room-ab-617`) | Yes. Stable URLs |
-| PASS schedules (Student Success Centre), PDFs linked from `https://ucalgary.ca/student-services/student-success/learning-support/pass` | Yes | Rooms and times of PASS study sessions for about 20 to 40 first and second-year courses (e.g. `CHEM 203, Monday, 3:00PM - 3:50 PM, ST 130`). Not classes | Yes, but file names change each term |
+| PASS schedules (Student Success Centre), PDFs linked from `https://ucalgary.ca/student-services/student-success/learning-support/pass` | Yes | Rooms and times of PASS study sessions for about 20 to 40 first and second-year courses (e.g. `CHEM 203, Monday, 3:00PM - 3:50 PM, ST 130`). Not classes | Yes, but file names change each term. In the app since 2026-12-19: `scripts/fetch_pass.py` |
 | Science "Courses and Outlines" pages and outline PDFs, e.g. `https://science.ucalgary.ca/mathematics-statistics/courses-and-outlines/winter-2026` | Yes | Lecture times, no rooms | Yes |
 | Social Work timetables, `https://socialwork.ucalgary.ca/sites/default/files/teams/2/timetables/<year>_<Term>_<program>.pdf` | Yes | Times; location only "Calgary", "Online" or "Off-campus" | Yes |
 | Other faculty outlines (Cumming, SAPL, Werklund), Schulich first-year block schedule | Yes | Times at best; location blank or "check D2L" | Scattered |

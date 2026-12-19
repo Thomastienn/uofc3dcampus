@@ -8,14 +8,16 @@ import { loadAcademic } from "../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
 import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
-/** The courses for q; none until the index is in. */
-export function useCourses(q: string) {
+/** The courses for q; none until the index is in. pass: q asks for those with a study session today. */
+export function useCourses(q: string): ReturnType<typeof findCourses> & { pass?: PassToday } {
   const [ix, setIx] = useState<CourseIndex | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
-  return useMemo(() => (ix ? findCourses(ix, q) : NONE), [ix, q]);
+  const found = useMemo(() => (ix ? findCourses(ix, q) : NONE), [ix, q]), pass = usePassToday(ix, q);
+  return pass ? { ...NONE, first: true, pass } : found;
 }
 
 /** The classes scheduled on main campus now, as a row that picks nothing. */
@@ -53,10 +55,11 @@ function Free({ onFree }: { onFree?: () => void }) {
 }
 
 /** onSearch: puts a new search in the field. */
-export function CourseHits({ hits, all, free, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
+export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
-      {all && (free ? <Free /> : <><ClassesNow /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
+      {all && (free ? <Free /> : <><ClassesNow /><PassOffer onOpen={() => onSearch("courses with a study session today")} /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
+      {pass && <PassHits pass={pass} onCourse={onCourse} />}
       {hits.map((h) => "count" in h ? (
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
           startContent={<GraduationCap size={18} />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
