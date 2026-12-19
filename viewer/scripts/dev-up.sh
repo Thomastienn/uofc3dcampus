@@ -23,7 +23,7 @@ fi
 # borrow git-ignored inputs from the main checkout
 link() { [[ -e $root/$1 || ! -e $main/$1 ]] || ln -s "$main/$1" "$root/$1"; }
 if [[ $root != "$main" ]]; then
-  for f in viewer/node_modules city/web/node_modules data/bin data/floors data/props.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
+  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.jsondata/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
 fi
 cd "$root/viewer"
 [[ -d node_modules ]] || npm ci >>"$log" 2>&1
@@ -35,7 +35,7 @@ if ((missing)); then
 fi
 
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
-[[ -e ../data/bin/marks.json ]] || node bake/bake.ts >>"$log" 2>&1 # a checkout baked before this file existed: without it bus stops, stations and car parks are not found
+[[ -e ../data/marks.json ]] || node bake/bake.ts >>"$log" 2>&1 # a checkout baked before this file existed: without it bus stops, stations and car parks are not found
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 # first free port from 5173
