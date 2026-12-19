@@ -107,7 +107,7 @@ export function stretches(r: Reach, min: Float64Array, pace: Pace, slip = 0): St
 export function buildingsReached({ p }: Reach, min: Float64Array): number[] {
   const first = new Map<string, number>();
   p.nodes.forEach((n, v) => {
-    if (n.floorId === "outdoor" || !(min[v] < Infinity)) return;
+    if (n.floorId === "outdoor" || n.kind === "exit" || !(min[v] < Infinity)) return; // at its outer door is not in: it may be closed
     const b = n.floorId.split("/")[0];
     if (min[v] < (first.get(b) ?? Infinity)) first.set(b, min[v]);
   });

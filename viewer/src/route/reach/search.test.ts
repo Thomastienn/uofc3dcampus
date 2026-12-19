@@ -102,6 +102,8 @@ test("the buildings in reach, soonest first, and the slider's minutes as the rou
   const r = reachFrom(navigator(campus).prices(at(campus.nodes[0]), prefs("best"))!, never), b = buildingsReached(r, reachMinutes(r, "normal"));
   assert.equal(b.length, 2);
   assert.ok(b[0] === 0 && b[1] > 0.5 && b[1] < 1);
+  const shut = reachFrom(navigator(campus).prices(at(campus.nodes[0]), prefs("best"))!, (x) => x === "B");
+  assert.equal(buildingsReached(shut, reachMinutes(shut, "normal")).length, 1, "its door is reached, the closed building is not");
   assert.equal(minutes(10.49 * 80, "normal"), 10);
   assert.ok(10.49 <= upTo(10) && 10.51 > upTo(10));
 });
