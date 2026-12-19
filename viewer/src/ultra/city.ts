@@ -49,7 +49,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
       uCold: [snowU.value, frozenU.value, 1 - greenU.value, litterU.value],
       uLeaf: [goldU.value, dropU.value, freshU.value],
       uPlain: [ui.get().layers.textures ? 0 : 1, 0],
-      ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0 && ui.get().year === null,
+      ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0,
       buildings: exterior, zones: zoneUniforms,
     };
   }
@@ -66,7 +66,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
     const { background } = scene;
     scene.background = null;
     renderer.autoClear = false; // the city's picture and depth stay under the app's scene
-    renderWithout(replaced(scene, ground, parts, ui.get().year !== null), sun, () => renderer.render(scene, camera));
+    renderWithout(replaced(scene, ground, parts), sun, () => renderer.render(scene, camera));
     renderer.autoClear = true;
     scene.background = background;
   }

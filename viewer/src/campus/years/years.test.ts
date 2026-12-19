@@ -27,8 +27,9 @@ test("a bridge goes with a building it leads to, and else has no known year", ()
 });
 
 test("the year's line names what was completed, blocks of one building together, or says nothing was listed", () => {
-  assert.equal(yearLine(1987, facts, names), "Completed in 1987: Arts Building and Parkade, Heritage Medical Research Building, MacEwan Student Centre and Olympic Oval.");
+  assert.equal(yearLine(1987, facts, names), "Completed in 1987: Arts Building and Parkade, Heritage Medical Research Building (Foothills campus), MacEwan Student Centre and Olympic Oval.");
   assert.match(yearLine(1966, facts, names), /Craigie Hall Blocks F and G/);
+  assert.equal(yearLine(2010, facts, names), "Completed in 2010: Taylor Family High Density Library (Spy Hill campus).");
   assert.equal(yearLine(1975, facts, names), "No building is listed as completed in 1975.");
 });
 

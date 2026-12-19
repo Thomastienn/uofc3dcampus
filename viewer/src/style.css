@@ -341,6 +341,11 @@ html.shot .devlog {
   .ui-tap > button::after {
     inset: -0.75rem -0.25rem;
   }
+  .ui-tap [role="slider"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
 }
 .ui-status {
   align-self: start;

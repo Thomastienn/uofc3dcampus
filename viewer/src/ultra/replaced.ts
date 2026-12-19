@@ -8,9 +8,8 @@ const NAMES = new Set(["exterior", "sky", "shadow catcher"]), KINDS: ModelKind[]
 /** On the ground, but the app's alone (life/winter/banks.ts); the land, map fills and building pads beside it are the city's. */
 export const SNOWBANKS = "snowbanks";
 
-/** past: the map shows a past year, whose counted cars only the app has. */
-export function replaced(scene: THREE.Scene, ground: THREE.Group, parts: Map<ModelKind, THREE.Group>, past: boolean) {
-  const own = new Set<THREE.Object3D>([...parts].filter(([k]) => !KINDS.includes(k) || (past && k === "cars")).map(([, g]) => g));
+export function replaced(scene: THREE.Scene, ground: THREE.Group, parts: Map<ModelKind, THREE.Group>) {
+  const own = new Set<THREE.Object3D>([...parts].filter(([k]) => !KINDS.includes(k)).map(([, g]) => g));
   return [...scene.children.filter((o) => NAMES.has(o.name)), ...ground.children.filter((o) => !own.has(o) && o.name !== SNOWBANKS)].filter((o) => o.visible);
 }
 
