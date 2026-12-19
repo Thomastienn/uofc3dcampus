@@ -406,14 +406,17 @@ async function main() {
   // search, tags and floors work from here: lift the loading screen once the overlay is up and the link's building, place or route is open; the map
   // and the 3D buildings come in behind it. A screenshot link (link.whole) needs them all: its screen waits for apply(). No link's blocks a slow network forever
   const cap = link.linked ? setTimeout(() => lift(), 20_000) : undefined;
-  const lift = () => (clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
-  if (!link.whole) void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
+  let liftedNow = () => {};
+  const lifted = new Promise<void>((done) => (liftedNow = done)); // the 3D buildings show after it (exteriors.load)
+  const lift = () => (liftedNow(), clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
+  if (link.whole) liftedNow();
+  else void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); interior props load lazily when an interior opens
-  await link.first.then(() => exteriors.load(map)).catch((e) => console.error("models.json", e));
+  await link.first.then(() => exteriors.load(map, lifted)).catch((e) => console.error("models.json", e));
   modelsIn = true;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
@@ -483,7 +486,8 @@ bind({
   nextAnimal,
   goToPlow,
 });
-const loaded = main().then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+// the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
+const loaded = main().then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended

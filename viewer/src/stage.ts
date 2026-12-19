@@ -9,6 +9,7 @@ import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { NO_AO, post } from "./post";
 import { patch } from "./life/hooks";
 import { lightGround, litGround } from "./look";
+import { mats } from "./mesh";
 import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, graphicsOf, PRESETS, presetOf, QUALITY_KEY, readAuto, readPhone, readQuality, startLevel, type Graphics, type Level, type Quality } from "./quality";
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
@@ -130,7 +131,7 @@ export function stage(app: HTMLElement) {
     shadowCatcher.geometry = g;
     // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
-    const hills = new THREE.Mesh(g, litGround({ color: LAND }));
+    const hills = new THREE.Mesh(g, hillsMat);
     hills.name = "hills"; // life/blades.ts grows grass on it
     hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
     hills.position.y = -1;
@@ -147,7 +148,7 @@ export function stage(app: HTMLElement) {
   // while writing depth to occlude the skyDome behind it. Coloured as unmapped ground, not the haze, so a gap does not look like a hole
   const LAND = 0xd9dfcc;
   const farLand = !renderer.capabilities.logarithmicDepthBuffer;
-  const landMat = litGround({ color: LAND, depthWrite: farLand });
+  const landMat = litGround({ color: LAND, depthWrite: farLand }), hillsMat = litGround({ color: LAND });
   if (farLand) {
     patch(landMat, "landFar", (s) => {
       s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
@@ -349,11 +350,22 @@ export function stage(app: HTMLElement) {
      *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
       let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
+      // The ground's three shaders take a GPU up to half a second each to build, one after the other, and a frame that needs one
+      // stops the page until it is built. So ask for all three here and draw no frame until they are in: the loading screen covers
+      // the map, and the page goes on loading meanwhile. Here and not in stage(): life/'s shader edits are all in by now, and they
+      // are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
+      const fills = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3));
+      let warming = true;
+      const warmed = () => (warming = false);
+      // all three at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
+      void renderer.compileAsync(new THREE.Group().add(new THREE.Mesh(land.geometry, landMat), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground)), camera, scene).then(warmed);
+      setTimeout(warmed, 5000); // a driver that never reports them built must not keep the map away
       renderer.setAnimationLoop((now) => {
         probe?.begin();
         const ms = now - lastFrame;
         tick(ms / 1000);
         lastFrame = now;
+        if (warming) return void probe?.end(false);
         // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
         // and the extra scene pass for ambient occlusion while walking a storey.
         const { explore } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
