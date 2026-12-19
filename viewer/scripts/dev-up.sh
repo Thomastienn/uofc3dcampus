@@ -35,7 +35,6 @@ if ((missing)); then
 fi
 
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
-[[ -e ../data/marks.json ]] || node bake/bake.ts >>"$log" 2>&1 # a checkout baked before this file existed: without it bus stops, stations and car parks are not found
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 # first free port from 5173
