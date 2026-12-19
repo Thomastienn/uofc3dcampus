@@ -36,5 +36,7 @@ test("study furniture requires a specific use, exact room and known capacity", (
   assert.deepEqual(get("AB/F01", "101"), { use: "CLAS", cap: 42 });
   assert.equal(get("AB/F01", "102")?.use, "MEETING ROOM");
   assert.equal(get("AB/F01", "103")?.use, "COMPUTER LAB");
+  const both = studyFurniture([{ ...place("150A", "Breakout Room", 10), floorId: "TFDL/F01" }], library);
+  assert.equal(both("TFDL/F01", "150A")?.cap, 10, "the seats listed, not how many may book");
   for (const room of ["104", "105", "106", "107"]) assert.equal(get("AB/F01", room), undefined);
 });

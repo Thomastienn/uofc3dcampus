@@ -322,7 +322,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
       <PlaceFacts place={place} />
       <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
-      {!("kind" in place) && <BookSection room={place} />}
+      <BookSection place={place} />
       {lot && <LotFacts lot={lot} p={parking!} />}
       <PlaceSources place={place} />
     </VStack>

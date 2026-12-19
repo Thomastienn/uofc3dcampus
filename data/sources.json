@@ -1003,7 +1003,17 @@
    ],
    "script": "scripts/fetch_bookable.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary Libraries booking system (Springshare LibCal)",
+   "url": "https://workrooms.ucalgary.ca/reserve/eeel",
+   "gives": [
+    "Bookable workrooms in EEEL and the number to call for a locked one"
+   ],
+   "script": "scripts/fetch_bookable.py",
+   "licence": null,
+   "fetched": "2026-12-19"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",

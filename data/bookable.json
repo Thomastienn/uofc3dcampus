@@ -1,11 +1,13 @@
 {
  "source": "https://workrooms.ucalgary.ca/reserve/workrooms",
- "fetched": "2026-12-11",
- "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched 2026-12-11. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
+ "fetched": "2026-12-19",
+ "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched 2026-12-19. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
  "groups": [
   {
    "name": "Workrooms",
    "listed": true,
+   "page": "https://workrooms.ucalgary.ca/reserve/workrooms",
+   "about": "Book a Student Workroom at TFDL The Workrooms are reservable by current UCalgary students and staff: 1 week in advance 2h per day 3h per week",
    "lid": 1035,
    "gid": 2456,
    "location": null,
@@ -27,7 +29,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 1,
+    "endOptions": 2,
     "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Workrooms: Terms & Conditions Workroom policy Workrooms are intended for academic use to enhance a productive learning environment. The&nbsp;TFDL&nbsp;workrooms may be booked by students, faculty and staff at the University of Calgary. Workrooms cannot be used for events, club bookings, or by outside organizations. Library staff may request University of Calgary identification and clarification on the intended use of workrooms. This ensures university resources continue to be used for academic purposes by students, faculty and staff. Acceptable uses of workrooms Group study or collaboration on projects related to course work Development and practice of student presentations related to course work Workrooms cannot be used for social events and fundraisers or for commercial purposes including tournaments and contests. Food and&nbsp;beverage in workrooms Cold snacks and covered drinks are permitted Meals are not permitted (this includes hot food, sandwiches and salads) Please remember to remove your trash and leave the workrooms clean for other users. Booking Conditions If you are more than 10 minutes late for your booking, other users are entitled to the time slot that you have booked. A booking is defined as&nbsp; each hour &nbsp;of the allotted time. For example if you book the room from 9:00am to 11:00am and arrive at 9:15, you may still use the room beginning at 10:00. The Room Booking User Name and Password is your&nbsp;UCIT&nbsp;username and password (webmail,&nbsp;AirUC, IT Computer Labs). Staff may ask to see the user&#39;s ID card. Workrooms may be booked by &nbsp;full-time students, faculty and staff of the University of Calgary. They can be booked for the week following today&#39;s date. Workrooms cannot be used for events, club bookings, or by outside organizations. Alumni must use study space in the Alumni room .&nbsp; Workrooms can be booked for periods of 1 or 2 hours on any one day. Bookings are made on the hour. You are limited to booking a total of 3 hours in a 7 day period in the Collaborative Workrooms. If you are unable to use your room booking please remember to cancel it before the booked time so that another person may book the room. By doing so, the time will not be counted against your weekly allotment of&nbsp;bookable&nbsp;time. This information is collected under the Freedom of Information and Protection of Privacy Act. It is required to verify the identification of the researcher&nbsp;and to authorize access to the database. Continue"
    }
   },
@@ -49,8 +51,8 @@
      "q2784[]",
      "q4326[]",
      "q4343[]",
-     "q4344[]",
-     "Name"
+     "E-mail",
+     "q4344[]"
     ],
     "required": [
      "fname",
@@ -58,7 +60,7 @@
      "email",
      "q3866",
      "q1237",
-     "Name"
+     "E-mail"
     ],
     "emailDomains": [],
     "redirect": null,
@@ -81,7 +83,7 @@
      "lname",
      "email",
      "q1205",
-     "DOB",
+     "Address",
      "q1207"
     ],
     "required": [
@@ -89,13 +91,13 @@
      "lname",
      "email",
      "q1205",
-     "DOB",
+     "Address",
      "q1207"
     ],
     "emailDomains": [],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 4,
+    "endOptions": 2,
     "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Video Creation Room: Terms & Conditions Please remember to bring your UCID card in order to access this room!&nbsp; When you have arrived for your booking,&nbsp;check-in by paging a Lab NEXT staff member from the digital receptionist located in the doorway to Lab NEXT (TFDL 330). &nbsp; Video Creation Room: Terms & Conditions Use the digital receptionist&nbsp;to check in. No food or drinks are allowed in the Video Creation Room. This space is reserved strictly for video production.&nbsp; People using the studio for reasons other than these will be asked to leave and may be banned from further bookings. Your booking will be reviewed and approved if it meets the following criteria:&nbsp; Maximum occupancy is 6 The use of the room and all equipment is for academic, non-commercial use Room and equipment is for Audio/Video recording Video recording technology is available for use by University of Calgary faculty, students and staff Libraries and Cultural Resources staff reserve the right to enter the Video Creation Room&nbsp;at any time and will quietly do so on a regular basis Users are responsible for general tidy-up and removal of garbage. Prohibited Activities Use of equipment that violates University Computing and Networks Policy Tampering with or changing the technical equipment, components or default setup Any actions of a lewd or otherwise inappropriate or disruptive nature Bringing in or consuming of food or drinks Removal of any equipment or furniture from the room. Food and beverage in One Button&nbsp;Studio There is a strict no food/drink policy in this room. Infractions will result in loss of use.&nbsp; Booking Conditions If you are more than 10 minutes late for your booking, other users are entitled to the&nbsp;timeslot&nbsp;you have booked. The Room Booking User Name and Password is your&nbsp;UCIT&nbsp;username and password (webmail,&nbsp;AirUC, IT Computer Labs). Staff may ask to see the user&#39;s ID card. Workrooms may be booked by students, faculty and staff of the University of Calgary. They can be booked for the week following today&#39;s date. Workrooms can be booked for periods of 1 or 2 hours on any one day. Bookings are made on the hour. You are limited to booking a total of 3 hours in a 7 day period in the Collaborative Workrooms. If you are unable to use your room booking please remember to cancel it before the booked time so that another person may book the room. By doing so, the time will not be counted against your weekly allotment of&nbsp;bookable&nbsp;time. TFDL&nbsp;workrooms between 11 pm and 8 am students will be asked to sign in at the service desks and to provide valid U of C ID. This information is collected under the Freedom of Information and Protection of Privacy Act. It is required to verify the identification of the researcher and to authorize access to the database. Continue"
    }
   },
@@ -113,14 +115,14 @@
      "lname",
      "email",
      "q1221",
-     "Feedback"
+     "DOB"
     ],
     "required": [
      "fname",
      "lname",
      "email",
      "q1221",
-     "Feedback"
+     "DOB"
     ],
     "emailDomains": [],
     "redirect": null,
@@ -145,8 +147,8 @@
      "q3006",
      "q3007",
      "q1215",
+     "Question",
      "q1205",
-     "Feedback",
      "q1213",
      "q1217"
     ],
@@ -156,15 +158,15 @@
      "email",
      "q3006",
      "q3007",
+     "Question",
      "q1205",
-     "Feedback",
      "q1213",
      "q1217"
     ],
     "emailDomains": [],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 7,
+    "endOptions": 4,
     "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Visualization: Terms & Conditions The Visualization Studio is designed for use by faculty, graduate students, and other collaborators. University of Calgary faculty may book the Visualization Studio for up to seven consecutive days by contacting&nbsp; tfdlvis@ucalgary.ca . The studio is located on the fourth floor of the TFDL, room 466b. If you are planning to use PowerPoint to present in the Visualization Studio please&nbsp; download and start from the following template . It has been adjusted to match the dimensions of the visualization studio and contains tips and guidelines to make designing for the Studio&rsquo;s display wall easier. Continue"
    }
   },
@@ -209,9 +211,9 @@
      "email",
      "q2245",
      "q1205",
-     "Feedback",
      "q1207",
-     "q1237"
+     "q1237",
+     "Zip"
     ],
     "required": [
      "fname",
@@ -219,15 +221,15 @@
      "email",
      "q2245",
      "q1205",
-     "Feedback",
      "q1207",
-     "q1237"
+     "q1237",
+     "Zip"
     ],
     "emailDomains": [],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 1,
-    "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Workrooms: Terms & Conditions There is no need to check in with staff before using the workroom.&nbsp; If you require&nbsp;any assistance with the room, page Lab NEXT staff from the digital receptionist (located at the doorway into Lab NEXT). Please note&nbsp;that these workrooms are not soundproof and actually tend to amplify sound in the workroom to the surround areas; if you wish to use them for an online meeting please use headphones.&nbsp; &nbsp; Headphones can be booked at https://workrooms.ucalgary.ca/reserve/equipment/tfdl . 330D: Terms & Conditions This&nbsp;room&nbsp;is meant for quiet&nbsp;collaborative research. Please note that the walls in these rooms are not complete; as such, they are not suitable for loud discussions or presentation practice. This&nbsp;room&nbsp;is meant for quiet&nbsp;collaborative research. Please note that the walls in these rooms are not complete; as such, they are not suitable for loud discussions or presentation practice. Workroom policy Workrooms are intended for academic use to enhance a productive learning environment. The&nbsp;TFDL&nbsp;workrooms may be booked by students, faculty and staff at the University of Calgary. Library staff may request University of Calgary identification and clarification on the intended use of workrooms. This ensures university resources continue to be used for academic purposes by students, faculty and staff. Acceptable uses of workrooms Group study or collaboration on projects related to course work Development and practice of student presentations related to course work Workrooms may not be used for social events and fundraisers or for commercial purposes including tournaments and contests. Food and&nbsp;beverage in workrooms Cold snacks and covered drinks are permitted Meals are not permitted (this includes hot food, sandwiches and salads) Please remember to remove your trash and leave the workrooms clean for other users. Booking Conditions If you are more than 10 minutes late for your booking, other users are entitled to the&nbsp;timeslot&nbsp;you have booked. The Room Booking User Name and Password is your&nbsp;UCIT&nbsp;username and password (webmail,&nbsp;AirUC, IT Computer Labs). Staff may ask to see the user&#39;s ID card. This information is collected under the Freedom of Information and Protection of Privacy Act. It is required to verify the identification of the researcher&nbsp;and to authorize access to the database. Continue"
+    "endOptions": 2,
+    "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Workrooms: Terms & Conditions There is no need to check in with staff before using the workroom.&nbsp; If you require&nbsp;any assistance with the room, page Lab NEXT staff from the digital receptionist (located at the doorway into Lab NEXT). Please note&nbsp;that these workrooms are not soundproof and actually tend to amplify sound in the workroom to the surround areas; if you wish to use them for an online meeting please use headphones.&nbsp; &nbsp; Headphones can be booked at https://workrooms.ucalgary.ca/reserve/equipment/tfdl . 330C: Terms & Conditions This&nbsp;room&nbsp;is meant for quiet&nbsp;collaborative research. Please note that the walls in these rooms are not complete; as such, they are not suitable for loud discussions or presentation practice. Workroom policy Workrooms are intended for academic use to enhance a productive learning environment. The&nbsp;TFDL&nbsp;workrooms may be booked by students, faculty and staff at the University of Calgary. Library staff may request University of Calgary identification and clarification on the intended use of workrooms. This ensures university resources continue to be used for academic purposes by students, faculty and staff. Acceptable uses of workrooms Group study or collaboration on projects related to course work Development and practice of student presentations related to course work Workrooms may not be used for social events and fundraisers or for commercial purposes including tournaments and contests. Food and&nbsp;beverage in workrooms Cold snacks and covered drinks are permitted Meals are not permitted (this includes hot food, sandwiches and salads) Please remember to remove your trash and leave the workrooms clean for other users. Booking Conditions If you are more than 10 minutes late for your booking, other users are entitled to the&nbsp;timeslot&nbsp;you have booked. The Room Booking User Name and Password is your&nbsp;UCIT&nbsp;username and password (webmail,&nbsp;AirUC, IT Computer Labs). Staff may ask to see the user&#39;s ID card. This information is collected under the Freedom of Information and Protection of Privacy Act. It is required to verify the identification of the researcher&nbsp;and to authorize access to the database. Continue"
    }
   },
   {
@@ -253,6 +255,34 @@
     "redirect": null,
     "limitIssues": null,
     "endOptions": 1,
+    "terms": null
+   }
+  },
+  {
+   "name": "Workrooms",
+   "listed": true,
+   "page": "https://workrooms.ucalgary.ca/reserve/eeel",
+   "about": "Book a student workroom at the Energy Environment and Experiential Learning Building (EEEL) If the rooms are locked during your booked time, please contact Facilities at (403) 220-7555",
+   "lid": 1398,
+   "gid": 2461,
+   "location": null,
+   "items": 6,
+   "form": {
+    "fields": [
+     "session",
+     "fname",
+     "lname",
+     "email"
+    ],
+    "required": [
+     "fname",
+     "lname",
+     "email"
+    ],
+    "emailDomains": [],
+    "redirect": null,
+    "limitIssues": null,
+    "endOptions": 2,
     "terms": null
    }
   },
@@ -313,7 +343,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 1,
+    "endOptions": 2,
     "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> Adaptive Workroom: Terms & Conditions Workroom policy The Adaptive Workroom is for exclusive use of students in the SAS program. Workrooms are intended for academic use to enhance a productive learning environment. The&nbsp;TFDL&nbsp;workrooms may be booked by students, faculty and staff at the University of Calgary. Library staff may request University of Calgary identification and clarification on the intended use of workrooms. This ensures university resources continue to be used for academic purposes by students, faculty and staff. Acceptable uses of workrooms Group study or collaboration on projects related to course work Development and practice of student presentations related to course work Workrooms may not be used for social events and fundraisers or for commercial purposes including tournaments and contests. Food and&nbsp;beverage in workrooms Cold snacks and covered drinks are permitted Meals are not permitted (this includes hot food, sandwiches and salads) Please remember to remove your trash and leave the workrooms clean for other users. Booking Conditions If you are more than 10 minutes late for your booking, other users are entitled to the&nbsp;timeslot&nbsp;you have booked. The Room Booking User Name and Password is your&nbsp;UCIT&nbsp;username and password (webmail,&nbsp;AirUC, IT Computer Labs). Staff may ask to see the user&#39;s ID card. Workrooms may be booked by students, faculty and staff of the University of Calgary. They can be booked for the week following today&#39;s date. Workrooms can be booked for periods of 1 or 2 hours on any one day. Bookings are made on the hour. You are limited to booking a total of 3 hours in a 7 day period in the Collaborative Workrooms. If you are unable to use your room booking please remember to cancel it before the booked time so that another person may book the room. By doing so, the time will not be counted against your weekly allotment of&nbsp;bookable&nbsp;time. This information is collected under the Freedom of Information and Protection of Privacy Act. It is required to verify the identification of the researcher&nbsp;and to authorize access to the database. Continue"
    }
   },
@@ -341,7 +371,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 8,
+    "endOptions": 16,
     "terms": null
    }
   },
@@ -369,7 +399,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 1,
+    "endOptions": 2,
     "terms": null
    }
   },
@@ -397,7 +427,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 5,
+    "endOptions": 4,
     "terms": null
    }
   },
@@ -425,7 +455,7 @@
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 8,
+    "endOptions": 2,
     "terms": null
    }
   }
@@ -1403,6 +1433,96 @@
    "gid": 5526,
    "lid": 1394,
    "grouping": "Virtual Reality",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9621",
+   "title": "214 (Capacity 4)",
+   "url": "/space/9621",
+   "eid": 9621,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 4,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9622",
+   "title": "258 (Capacity 1)",
+   "url": "/space/9622",
+   "eid": 9622,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9623",
+   "title": "314A (Capacity 4)",
+   "url": "/space/9623",
+   "eid": 9623,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 4,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9624",
+   "title": "314B (Capacity 4)",
+   "url": "/space/9624",
+   "eid": 9624,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 4,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9625",
+   "title": "358A (Capacity 4)",
+   "url": "/space/9625",
+   "eid": 9625,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 4,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_9626",
+   "title": "358B (Capacity 1)",
+   "url": "/space/9626",
+   "eid": 9626,
+   "gid": 2461,
+   "lid": 1398,
+   "grouping": "Workrooms",
    "gtype": 2,
    "gBookingSelectableTime": false,
    "capacity": 1,

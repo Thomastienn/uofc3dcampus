@@ -53,7 +53,6 @@ function roomRows(r: RoomRef, credit: Credit | undefined, k: Known): Maybe[] {
   // as typeLabel and capacity (roomFacts.ts) pick: the tool's type before Astra's, Astra's capacity before the tool's
   const fromAstra = f && list(!c?.roomType && typeLabel(f) && "room type", !!f.cap && "capacity");
   const fromTool = c && list(c.roomType && "room type", !f!.cap && !!capacity(f!) && "capacity", "details");
-  const bookable = k.bookable && roomAt(k.bookable, r.f, r.room), library = { source: "University of Calgary Library bookings", url: k.bookable?.source ?? "" };
   return [
     row(PLANS, "Room number and position"),
     // OSM has no room numbers (scripts/fetch_amenities.py OSM_GENDERED)
@@ -61,8 +60,19 @@ function roomRows(r: RoomRef, credit: Credit | undefined, k: Known): Maybe[] {
     r.note?.includes("gender not listed") && guide && row(guide, "Who the washroom is for", "unknown", "Neither this guide nor the other washroom sources name this room."),
     fromAstra && astra && row(astra, fromAstra),
     fromTool && tool && { ...row(tool, fromTool), url: c.url ?? tool.url },
-    bookable && { what: "Free times", kind: "fact", date: "read live", ...library },
-    bookable && itemsIn(k.bookable!, bookable).some((i) => i.guess)
+  ];
+}
+
+/** The booking system's rows, for a card with a Book section (BookSection.tsx). */
+function bookingRows(d: Bookable | null, f?: string, label?: string): Maybe[] {
+  const room = d && f && label && roomAt(d, f, label);
+  if (!room) return [];
+  const items = itemsIn(d, room), group = items.map((i) => d.groups[i.gid]).find((g) => g?.page);
+  const library = { source: "University of Calgary Library bookings", url: group?.page ?? d.source };
+  return [
+    { what: "Free times", kind: "fact", date: "read live", ...library },
+    group?.locked && { what: "Number for a locked room", kind: "fact", date: readOn(group.locked.read), ...library },
+    items.some((i) => i.guess)
       && { what: "Which bookable spaces are in this room", kind: "guess", date: "read live", ...library, note: "Our floor plan does not show these spaces, so they were placed by hand." },
   ];
 }
@@ -73,5 +83,5 @@ export function placeSources(s: Spot, k: Known): FactSource[] {
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, `The library’s “${k.open.live.name}” was matched to this place by name.`)
     : k.open.building ? hoursRow(k.facts) : k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
-  return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k))].filter((x): x is FactSource => !!x);
+  return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
 }

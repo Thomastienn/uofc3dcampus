@@ -5,7 +5,8 @@ Usage: python3 scripts/fetch_bookable.py
 
 Every item the booking pages list, with all the fields the page gives it, grouped as the library groups them. The
 library hides some groups from its menus (meeting rooms, the adaptive workroom...): those are found through the
-availability grid of a whole location (gid=0) and kept with "listed": false.
+availability grid of a whole location (gid=0) and kept with "listed": false. A group with a page of its own
+(/reserve/...) carries its address ("page") and what it says above the grid ("about").
 
 Per group, the booking form is read by adding one free slot to a cart and asking for the form, as the page does.
 Nothing is submitted: the held slot lapses on its own after a few minutes. Which rooms on our plans the items are in
@@ -15,12 +16,13 @@ import datetime
 import http.cookiejar
 import json
 import re
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 BASE = "https://workrooms.ucalgary.ca"
-PAGES = ["/reserve/workrooms", "/spaces?lid=0"]  # the pages the library links to
+PAGES = ["/reserve/workrooms", "/spaces?lid=0", "/reserve/eeel"]  # the pages the library links to; EEEL's from its FAQ 207146
 OUT = Path(__file__).resolve().parent.parent / "data" / "bookable.json"
 
 
@@ -29,6 +31,7 @@ class Site:
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def get(self, path, data=None, referer=BASE + PAGES[0]):
+        time.sleep(10)  # the crawl delay its robots.txt asks for
         body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
         # LibCal answers 403 without a Referer
         h = {"User-Agent": "Mozilla/5.0", "Referer": referer, "X-Requested-With": "XMLHttpRequest"}
@@ -99,9 +102,13 @@ if __name__ == "__main__":
     for page in PAGES:
         html = site.get(page)
         locations.update(options(html, "lid"))
+        own = {"listed": True}
+        if page.startswith("/reserve/"):
+            about = re.search(r'id="s-lc-group-description".*?>(.*?)</div>', html, re.S)
+            own |= {"page": BASE + page, "about": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", about[1])).strip() if about else None}
         for r in resources(html):
             items[r["eid"]] = r
-            groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), "listed": True})
+            groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), **own})
     for lid in sorted({lid for lid, _ in groups}):  # hidden groups: in a location's full grid, not in its menus
         grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=0, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
         for eid in sorted({s["itemId"] for s in grid["slots"]} - set(items)):
