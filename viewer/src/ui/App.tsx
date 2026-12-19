@@ -21,6 +21,7 @@ import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { norm, nothingMatches } from "./results";
+import { raises } from "./sheet";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { OfflineNotice } from "../offline/OfflineUI";
@@ -163,8 +164,10 @@ export function App() {
   /** The whole card, from a low stop: its content scrolled, its handle tapped (on the click, which else lands on the grown card),
    *  or, at the height it opens at, let go above that (the other stops do this by themselves). */
   const lift = (e: React.UIEvent<HTMLElement>) => {
-    const up = innerHeight - open - e.currentTarget.getBoundingClientRect().top, body = panelRef.current, at = e.target as Element;
-    if (!open || !body || !e.currentTarget.contains(at) || (e.type === "pointerup" ? !low || up <= 8 : up >= 1 || (e.type === "scroll" ? !at.contains(body) : body.contains(at)))) return;
+    const body = panelRef.current, at = e.target as Element;
+    if (!open || !body || !e.currentTarget.contains(at)) return; // a popover's events bubble here too
+    const on = e.type === "pointerup" ? "release" : e.type === "scroll" ? at.contains(body) && "scroll" : !body.contains(at) && "tap";
+    if (!on || !raises(on, innerHeight - open - e.currentTarget.getBoundingClientRect().top, low)) return;
     setGrown(card);
     setStops({ card, open: 0, fold: 0 }); // with no stops the sheet goes to its top; the next measure puts them back
   };
