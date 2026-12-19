@@ -14,7 +14,7 @@ def section(kind, rooms):
 
 def test_parse_reads_buildings_and_skips_what_has_no_place():
     page = ('<a href="" class="uofc-row-expander">ECON 201 - Principles</a>' + section("LEC", '<a href="?Building=ST">ST\xa0148</a><br />')
-            + section("LAB", "WEB BASED<br />") + section("TUT", "TBA<br />") + section("SEM", "<br />")
+            + section("LAB", "WEB BASED<br />") + section("TUT", "TBA<br />") + section("SEM", "<br />") + section("LEC", "RDC\xa0TBA<br />")
             + '<a href="" class="uofc-row-expander">ECON 203 - More</a>' + section("LEC", "SS 10<br />ST 5<br />"))
     assert list(b.parse(page)) == [("ECON", "201", "LEC", "1", ST), ("ECON", "203", "LEC", "1", frozenset({"SS", "ST"}))]
 

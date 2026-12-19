@@ -57,7 +57,8 @@ def parse(page):
     for subject, number, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         for kind, section, rooms in ROW.findall(body):
             words = [html.unescape(re.sub("<[^>]+>", "", r)).split() for r in re.split(r"<br ?/?>", rooms)]
-            places = {w[0] for w in words if w} - NOWHERE
+            # "RDC TBA": a room yet to be named is a placeholder, nearly always with no time either
+            places = {w[0] for w in words if w and w[1:2] != ["TBA"]} - NOWHERE
             if places:
                 yield subject, number, kind, section, frozenset(places)
 

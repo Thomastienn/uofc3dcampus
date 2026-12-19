@@ -37,7 +37,7 @@ export const why = (g: Guess, subject: string) => ({
   kind: `No past room is known for it, so this goes by where other ${subject} classes of this kind met`,
   subject: `No past room is known for it, so this goes by where other ${subject} classes met`,
   school: "Nearly all business lectures met in one of these two buildings from 2023 to winter 2024, the latest term known",
-}[g.by] + (g.by === "school" ? ". Tested only one term ahead." : ". The percentage is how often guesses like it were right four years ahead."));
+}[g.by] + (g.by === "school" ? ". Tested only two terms ahead." : ". The percentage is how often guesses like it were right four years ahead."));
 
 export const whereSource = (w: Where, what: string, note: string): FactSource =>
   ({ what, kind: "guess", source: w.credits[0].source, url: w.credits[0].url, date: `archived ${w.captured[0].slice(0, 4)} to ${w.captured[1].slice(0, 4)}`, note });
