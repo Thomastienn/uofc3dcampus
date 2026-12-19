@@ -23,7 +23,7 @@ fi
 # borrow git-ignored inputs from the main checkout
 link() { [[ -e $root/$1 || ! -e $main/$1 ]] || ln -s "$main/$1" "$root/$1"; }
 if [[ $root != "$main" ]]; then
-  for f in viewer/node_modules city/web/node_modules data/bin data/floors data/props.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
+  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.jsondata/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
 fi
 cd "$root/viewer"
 [[ -d node_modules ]] || npm ci >>"$log" 2>&1

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { ModelManifest } from "../../../../schema/model";
 import { readBin, type Part } from "../../bin";
-import type { Tags } from "../../campus/tags";
 import { loadGlb } from "../../campus/exterior";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
@@ -11,10 +10,7 @@ import { addAll, mesh } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/models";
-import type { PoiRef } from "../../ui/store";
 import { MAP_KINDS, type Marks } from "./osmGround";
-import { loadParking, withLots } from "../places/parking";
-import { lotRef, searchable, stationRef, stopRef } from "../places/poi";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isLeaf } from "../../life/nature/kinds";
@@ -39,8 +35,8 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
- *  instanced per map square. `add`: the places search finds. */
-export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => void) {
+ *  instanced per map square. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
+export async function loadMap(st: Stage) {
   const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
   const tiers = await fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>());
   // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
@@ -55,15 +51,10 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     ({ stops, trains } = head.marks);
-    const { stations } = head.marks, lots = withLots(head.marks.lots, await loadParking());
-    add(searchable({ ...head.marks, lots }, []));
     treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
     carCoords = head.cars;
     propData = head.props ?? {};
-    for (const s of stops) tags.poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
-    for (const l of lots) tags.poi(lotRef(l), "lot", l.name, l.x, 1, l.z, 420);
-    for (const s of stations) tags.poi(stationRef(s), "station", s.name, s.x, 6, s.z, Infinity);
   }
   const m = new THREE.Object3D();
   // sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all
@@ -109,7 +100,6 @@ export async function loadMap(st: Stage, tags: Tags, add: (places: PoiRef[]) => 
     part("stops").add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
     for (const f of faces) f.dispose();
   }
-  tags.zoom();
   redraw();
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */

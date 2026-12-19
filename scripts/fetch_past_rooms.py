@@ -5,8 +5,8 @@ Usage: python3 scripts/fetch_past_rooms.py   (run again to resume; four requests
   -> local/contacts/<dept>_<term>.html (raw pages, kept out of git), term as the site wrote it: f22, w23
 
 The lists (contacts.ucalgary.ca) showed a room per section until the university blanked that column in 2023, so each page is
-read from its last capture before that. Fall and winter only, from winter 2015 to fall 2023, the last term with
-rooms (six departments' lists were kept in time).
+read from its last capture before that. Fall and winter only, from winter 2015 to winter 2024, the last term with
+rooms (six departments' lists of fall 2023 were kept in time, and four of winter 2024).
 """
 import gzip, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,7 @@ OUT = Path(__file__).resolve().parent.parent / "local" / "contacts"
 CDX = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode([
     ("url", "contacts.ucalgary.ca/info/*"), ("filter", "original:.*/courses/[fw][0-9][0-9]/?$"), ("filter", "statuscode:200"),
     ("fl", "timestamp,original"), ("to", "20230831")])
-TERMS = [f"{s}{y}" for y in range(15, 24) for s in "wf"]
+TERMS = [f"{s}{y}" for y in range(15, 24) for s in "wf"] + ["w24"]
 
 
 def get(url):

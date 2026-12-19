@@ -6,7 +6,6 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import type { BuildingModel, ModelManifest } from "../../../schema/model";
-import { searchable } from "../map/places/poi";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { reflectSky } from "../sky";
@@ -15,7 +14,6 @@ import { fragDecl, world } from "../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
-import type { PoiRef } from "../ui/store";
 import { buildingsIn, pool } from "./load";
 import { materialKey, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
@@ -363,11 +361,10 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       for (const b of batchLive.keys()) setTextures(b, on);
     },
     /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
-     * `map`: loadMap, which also decodes Draco. `add` gets the models as search places. */
-    async load(map: Promise<unknown>, add: (places: PoiRef[]) => void) {
+     * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts). */
+    async load(map: Promise<unknown>) {
       const manifest: ModelManifest = await (await fetch("/models.json")).json();
       tiers = new Set(manifest.tiers);
-      add(searchable({ stops: [], stations: [], lots: [], trains: [] }, manifest.models));
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
       const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen

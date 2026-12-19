@@ -191,7 +191,8 @@ export interface Actions {
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
   showAll(q: string): void;
   clearShown(): void;
-  route(from: Spot, to: Spot): void;
+  /** Resolves once the route is found, or found to have no way. */
+  route(from: Spot, to: Spot): Promise<void>;
   /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
    *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
   walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
@@ -202,7 +203,7 @@ export interface Actions {
    *  the walk starts and ends (a way in, for a building or a place known only by its building), to route between them. */
   walksFrom<T extends Spot>(from: Spot | Building, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
-  tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): void;
+  tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): Promise<void>;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */

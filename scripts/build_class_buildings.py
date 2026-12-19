@@ -10,7 +10,8 @@ section, and a building, never a room. Every class with any past to go by gets o
   with none its subject's for that kind of class, or its subject's for any kind;
 - raw odds are how often a building with such a share was right when past terms were guessed 2 years ahead, weighed with that
   building's own record: labs stay put, shared lecture theatres do not;
-- the odds written are how often raw odds like these were right 4 years ahead, as the newest rooms are from 2023.
+- the odds written are how often raw odds like these were right 4 years ahead, as most of the newest rooms are from 2023.
+A course the calendar says was "formerly Geology 305" takes that code's past as its own.
 Business is apart: Mathison Hall opened in January 2023 beside Scurfield Hall and took over half its classes, so only terms
 from then on count, and a lecture's guess is the two buildings together, as nearly every one met in either since.
 Why, and the test: docs/research/class-schedule.md.
@@ -27,10 +28,13 @@ BUSINESS_FROM, BUSINESS_IN = "w23", ["SH", "MTH"]
 NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE"}
 # term guessed -> the latest term known to the rule
 NEAR = {"f18": "f16", "w19": "w17", "f19": "f17", "w20": "w18"}
-FAR = {"f22": "f18", "w23": "w19", "f23": "f19"}
+FAR = {"f22": "f18", "w23": "w19", "f23": "f19", "w24": "w20"}
 
 COURSE = re.compile(r'class="uofc-row-expander">([A-Z]{2,5}) ([\d.]+[A-Z]*) - ')
-ROW = re.compile(r'<td style="width:5em;padding-left:3px">([A-Z]+) (\w+)</td><td style="width:11em">.*?</td><td style="width:6em">(.*?)</td>', re.S)
+HEADING = re.compile(r'<a name="([A-Z]{2,5})"></a><h1 class="unitis-courses-heading">([^<]+)</h1>')
+FORMERLY = re.compile(r"[Ff]ormerly ([A-Za-z ,&'-]+?) (\d{3}[A-Z]?(?:\.\d+)?)")
+# a section with notes or an outline wraps its name in a link that opens them
+ROW = re.compile(r'<td style="width:5em;padding-left:3px">(?:<a [^>]*></a><a [^>]*>)?([A-Z]+) (\w+)(?:</a>)?</td><td style="width:11em">.*?</td><td style="width:6em">(.*?)</td>', re.S)
 
 
 def order(term):
@@ -53,9 +57,28 @@ def parse(page):
     for subject, number, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         for kind, section, rooms in ROW.findall(body):
             words = [html.unescape(re.sub("<[^>]+>", "", r)).split() for r in re.split(r"<br ?/?>", rooms)]
-            places = {w[0] for w in words if w} - NOWHERE
+            # "RDC TBA": a room yet to be named is a placeholder, nearly always with no time either
+            places = {w[0] for w in words if w and w[1:2] != ["TBA"]} - NOWHERE
             if places:
                 yield subject, number, kind, section, frozenset(places)
+
+
+def renamed(courses, names):
+    """{(old subject, old number): (subject, number) now} from the calendar's "formerly Geology 305"; names: {a subject's name: its code}.
+    A code split into several courses is left out: they need not meet where it did."""
+    out = collections.defaultdict(set)
+    for c in courses:
+        for subject, number in FORMERLY.findall(c.get("description") or ""):
+            if subject.lower() in names:
+                out[names[subject.lower()], number].add((c["subject"], c["number"]))
+    return {old: now.pop() for old, now in out.items() if len(now) == 1}
+
+
+def carry(rows, new):
+    """The rows, and each renamed course's old ones again under its code of today, in the terms that code has none of its own."""
+    has = {(term, subject, number) for term, subject, number, _, _ in rows}
+    return rows | {(term, *new[subject, number], kind, section): places for (term, subject, number, kind, section), places in rows.items()
+                   if (subject, number) in new and (term, *new[subject, number]) not in has}
 
 
 def history(rows, until=99):
@@ -159,17 +182,21 @@ def hold(scored):
 
 
 def main():
-    rows = {}
+    rows, catalog = {}, json.loads((DATA / "courses.json").read_text())["courses"]
+    names = {c["subjectName"].lower(): c["subject"] for c in catalog if c.get("subjectName")}
     for f in sorted(PAGES.glob("*.html")):
-        for *section, places in parse(f.read_text(errors="replace")):
+        page = f.read_text(errors="replace")
+        names |= {html.unescape(n).lower(): code for code, n in HEADING.findall(page)}
+        for *section, places in parse(page):
             rows[(f.stem.split("_")[1], *section)] = places
+    rows = carry(rows, renamed(catalog, names))
     raw = fit(replay(rows, NEAR))
     far = [(term, kind, raw(kind, by, b, share), right) for term, kind, by, b, share, right in replay(rows, FAR)]
     kinds = sorted({k for _, k, _, _ in far})
     table = {k: bands([(r, right) for _, kind, r, right in far if kind == k]) for k in kinds}
 
     tested = hold(far)
-    school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23")
+    school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23", "w24")
               for ps in [[p for (term, subject, _, kind, _), p in rows.items() if term == t and subject in BUSINESS and kind == "LEC"]]}
 
     past = history(rows)
@@ -181,7 +208,7 @@ def main():
             subject, number, kind = s["subject"], s["number"], s["component"]
             by, terms = past_of(past, subject, number, kind)
             if subject in BUSINESS and kind == "LEC":
-                by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["f23"][0] / school["f23"][1])}]
+                by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["w24"][0] / school["w24"][1])}]
             else:
                 rate = {b: odds(table[group(kind)], raw(group(kind), by, b, x)) for b, x in shares(terms).items()} if group(kind) in table else {}
                 best = sorted(rate, key=lambda b: (-rate[b], -shares(terms)[b], b))[:3]
@@ -196,7 +223,7 @@ def main():
         "formatVersion": 2,
         "fetched": datetime.date.fromtimestamp(max(p.stat().st_mtime for p in PAGES.glob("*.html"))).isoformat(),
         "credits": [{
-            "what": "Where classes met from winter 2015 to fall 2023, behind the guesses of a class's building",
+            "what": "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building",
             "source": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
             "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23"}],
         "note": "Guesses, not facts: the university does not publish where a class meets. pct is how often guesses like it were right on past terms.",

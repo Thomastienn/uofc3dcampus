@@ -29,15 +29,15 @@ export const odds = (p: Pick<Place, "pct">) => (p.pct ? `${p.pct}%` : "under 10%
 /** The next likeliest places after the best, or what the odds do not say; nothing when the best is all but alone. */
 export const rest = ({ at: [best, ...others], by }: Guess, buildings: { id: string; name: string }[]) =>
   by === "school" ? UNTRIED : best.pct < 90 ? `Or ${others.map((p) => `${named(p, buildings)} ${odds(p)}, or `).join("")}elsewhere` : undefined;
-export const UNTRIED = "Business lectures go by 2023 alone, so their odds may be too high.";
+export const UNTRIED = "Business lectures go by 2023 and winter 2024 alone, so their odds may be too high.";
 
 /** Why a course's guess says what it does (the test: docs/research/class-schedule.md). */
 export const why = (g: Guess, subject: string) => ({
   course: `Guessed from where it met in ${g.terms} past ${g.terms === 1 ? "term" : "terms"}, the latest ${g.last}`,
   kind: `No past room is known for it, so this goes by where other ${subject} classes of this kind met`,
   subject: `No past room is known for it, so this goes by where other ${subject} classes met`,
-  school: "Nearly all business lectures met in one of these two buildings in 2023, the latest year known",
-}[g.by] + (g.by === "school" ? ". Tested only one term ahead." : ". The percentage is how often guesses like it were right four years ahead."));
+  school: "Nearly all business lectures met in one of these two buildings from 2023 to winter 2024, the latest term known",
+}[g.by] + (g.by === "school" ? ". Tested only two terms ahead." : ". The percentage is how often guesses like it were right four years ahead."));
 
 export const whereSource = (w: Where, what: string, note: string): FactSource =>
   ({ what, kind: "guess", source: w.credits[0].source, url: w.credits[0].url, date: `archived ${w.captured[0].slice(0, 4)} to ${w.captured[1].slice(0, 4)}`, note });
