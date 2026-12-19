@@ -40,7 +40,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times${seats ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
-    ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only who waits for each is shown." }] : []),
+    ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, why(g, sections[0].subject))),
   ];
 }
@@ -148,7 +148,7 @@ function Sections({ sections, where, cleared }: { sections: Section[]; where: Wh
           <ListItem key={s.section} label={<Text hasTabularNumbers>{times(s)}</Text>}
             description={lines.length || who.length ? (
               <VStack>
-                {lines.map((l) => <Text key={l} color="secondary" hasTabularNumbers>{l}</Text>)}
+                {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
                 {who.length > 0 && <Text color="secondary">{who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>)}</Text>}
               </VStack>) : undefined}
             startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
