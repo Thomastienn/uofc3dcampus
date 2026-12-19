@@ -3,19 +3,20 @@ import type { BuildingFile } from "../../../schema/floorplan";
 import { toWorld, type Xform } from "../geometry.ts";
 
 export interface LibItem { eid: number; title: string; gid: number; lid: number; capacity?: number; [k: string]: unknown }
-export interface LibGroup { lid: number; gid: number; name: string; listed: boolean; location?: string; form: { required: string[]; emailDomains: string[]; terms: string | null } | null }
+export interface LibGroup { lid: number; gid: number; name: string; listed: boolean; location?: string; page?: string; about?: string | null; form: { required: string[]; emailDomains: string[]; terms: string | null } | null }
 export interface Manual { hide: Record<string, string>; rooms: Record<string, { building: string; label: string; why: string }> }
 
 /** One bookable item; b/f/label set when we know its room, guess when that is our guess, not the library's word. */
 export interface Item { eid: number; name: string; gid: number; lid: number; capacity?: number; b?: string; f?: string; label?: string; guess?: string }
 /** A room holding bookable items: its outline in world x, z on floor f. */
 export interface BookableRoom { b: string; f: string; label: string; ring: [number, number][]; items: number[] }
-export interface Group { name: string; lid: number; location?: string; listed: boolean; oneTap: boolean; emailDomains: string[]; terms: string | null }
+/** page: the group's own page, when it is not on Bookable.source. locked: the number that page gives for a locked room, and the day it was read. */
+export interface Group { name: string; lid: number; location?: string; listed: boolean; oneTap: boolean; emailDomains: string[]; terms: string | null; page?: string; locked?: { phone: string; read: string } }
 export interface Bookable { source: string; groups: Record<number, Group>; items: Item[]; rooms: BookableRoom[] }
 
 const FORM = new Set(["session", "fname", "lname", "email"]);
-// shortcut: every location the library lists today is in TFDL; give each location a building when another library joins
-export const BUILDING = "TFDL";
+/** The building of each LibCal location (lid); an item at any other location stays unplaced. */
+export const BUILDINGS: Record<number, string> = { 1035: "TFDL", 1394: "TFDL", 1398: "EEEL" };
 
 /** Plain name: "150A (Capacity 4)" -> "150A". */
 export const itemName = (title: string) => title.replace(/\s*\(Capacity \d+\)\s*$/, "").trim();
@@ -35,17 +36,19 @@ export function cleanTerms(t: string | null): string | null {
 }
 
 export function matchBookable(
-  src: { source: string; groups: LibGroup[]; items: LibItem[] },
+  src: { source: string; fetched: string; groups: LibGroup[]; items: LibItem[] },
   manual: Manual,
   buildings: Map<string, { d: BuildingFile; floors: Record<string, Xform> }>,
 ): Bookable {
   const groups: Record<number, Group> = {};
   for (const g of src.groups) {
     if (manual.hide[g.gid] || !g.form) continue; // no form: no free slot this week to read it from
+    const phone = g.about?.match(/\blocked\b.*?(\(\d{3}\) \d{3}-\d{4})/)?.[1];
     groups[g.gid] = {
       name: g.name, lid: g.lid, location: g.location, listed: g.listed,
       // extra questions (date of birth, project...) stay on the library's page
       oneTap: g.form.required.every((f) => FORM.has(f)), emailDomains: g.form.emailDomains, terms: cleanTerms(g.form.terms),
+      ...(g.page && { page: g.page }), ...(phone && { locked: { phone, read: src.fetched } }),
     };
   }
   const rooms = new Map<string, BookableRoom>();
@@ -56,7 +59,7 @@ export function matchBookable(
     const m = manual.rooms[it.eid];
     // a room number standing alone: "150A", "VR Studio (340F)"; not "Mac30201"
     const labels = m ? [m.label] : [...item.name.matchAll(/(?<![\dA-Za-z])(\d{3}[A-Z]?)(?![\dA-Za-z])/g)].map((x) => x[1]);
-    const b = buildings.get(m?.building ?? BUILDING);
+    const b = buildings.get(m?.building ?? BUILDINGS[it.lid]);
     for (const label of labels) {
       const floor = b?.d.floors.find((f) => b.floors[f.id] && f.spaces.some((s) => s.label === label && s.polygon.length > 2));
       if (!b || !floor) continue;

@@ -17,15 +17,16 @@ export function studyFurniture(places: Place[], bookable: Bookable) {
     if (typeof cap === "number" && Number.isSafeInteger(cap) && cap > 0)
       rooms.set(`${floor} ${label.toUpperCase()}`, { use, cap });
   }
-  for (const p of places) {
-    if (p.kind !== "study" || p.precision !== "room" || !p.floorId || !p.room) continue;
-    const use = studyUse(String(p.attrs?.NOTES ?? "").trim());
-    if (use) add(p.floorId, p.room, use, p.attrs?.CAPACITY);
-  }
   for (const item of bookable.items) {
     if (item.guess || !item.f || !item.label) continue;
     const group = bookable.groups[item.gid]?.name;
     if (group === "Workrooms" || group === "Meeting rooms") add(item.f, item.label, "MEETING ROOM", item.capacity);
+  }
+  // after the bookings: this list counts seats, a booking's capacity is how many may book (EEEL 258: 10 seats, capacity 1)
+  for (const p of places) {
+    if (p.kind !== "study" || p.precision !== "room" || !p.floorId || !p.room) continue;
+    const use = studyUse(String(p.attrs?.NOTES ?? "").trim());
+    if (use) add(p.floorId, p.room, use, p.attrs?.CAPACITY);
   }
   return (floor: string, label: string) => rooms.get(`${floor} ${label.toUpperCase()}`);
 }
