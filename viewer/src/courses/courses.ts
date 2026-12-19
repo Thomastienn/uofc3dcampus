@@ -26,8 +26,10 @@ export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
- *  and the past terms that had them ("Fall 2025"), oldest first. */
-export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined>; leads: Record<string, Lead[] | undefined>; past: Record<string, string[] | undefined> }
+ *  and the past terms that had them ("Fall 2025"), oldest first. outlines: only of courses that have some. */
+export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined>; leads: Record<string, Lead[] | undefined>; past: Record<string, string[] | undefined>; outlines?: Record<string, Outlines | undefined> }
+/** The newest term a course has outlines posted for, and their links (data/outlines.json). sections: "LEC 1", "all lectures". */
+export interface Outlines { term: string; links: { sections: string | null; url: string }[] }
 
 /** A course search lists, or a subject with how many courses it has. */
 export interface CourseRef { subject: string; number: string; title: string }
@@ -63,6 +65,14 @@ export function seasons(terms: string[]) {
   const by = new Map<string, string[]>();
   for (const t of terms) { const [season, year] = t.split(" "); by.set(season, [...(by.get(season) ?? []), year]); }
   return [...by].map(([season, years]) => `${season} ${years.join(", ")}`).join(" · ");
+}
+
+/** A term's name as a number that grows with time: "Fall 2026" after "Summer 2026". */
+export const termOrder = (name: string) => +name.slice(-4) * 4 + ["Winter", "Spring", "Summer", "Fall"].indexOf(name.slice(0, -5));
+/** The outlines of the newest term among a course's rows of data/outlines.json, each once: two departments can list the same one. */
+export function newestOutlines(rows: (Outlines["links"][number] & { term: string })[]): Outlines {
+  const term = rows.map((r) => r.term).sort((a, b) => termOrder(b) - termOrder(a))[0];
+  return { term, links: rows.filter((r, i) => r.term === term && rows.findIndex((x) => x.term === term && x.url === r.url) === i).map(({ sections, url }) => ({ sections, url })) };
 }
 
 export const MAIN = "Main UofC Campus";

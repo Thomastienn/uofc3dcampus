@@ -1,10 +1,10 @@
-// Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py) ->
+// Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py), data/outlines.json (scripts/fetch_outlines.py) ->
 // data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
-// (the full records, each term's sections, what each course leads to and when it ran before, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
+// (the full records, each term's sections, what each course leads to, when it ran before and its newest outlines, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
 // says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
+import { addLoad, newestOutlines, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -53,6 +53,19 @@ const ended = [...past].sort(([a], [b]) => a.localeCompare(b)).map(([, t]) => t)
 index.since = ended[0]?.name;
 for (const t of ended) for (const [s, n] of t.had) if (files[s]?.courses[n]) (files[s].past[n] ??= []).push(t.name);
 
+type Posted = Outlines["links"][number] & { subject: string; number: string; term: string };
+const posted: { fetched: string; credits: CourseIndex["credits"]; outlines: Posted[] } = read("outlines.json");
+index.credits.push(...posted.credits.map((c) => ({ ...c, read: posted.fetched })));
+const outlines: Record<string, Posted[]> = {};
+for (const o of posted.outlines) (outlines[`${o.subject} ${o.number}`] ??= []).push(o);
+let noCourse = 0;
+for (const [code, rows] of Object.entries(outlines)) {
+  const [subject, number] = code.split(" "), file = files[subject];
+  // a topic ("CPSC 599.4"), the first half of a two-term course ("BIOL 528A") or a retired course: the catalog has none of them
+  if (file?.courses[number]) (file.outlines ??= {})[number] = newestOutlines(rows);
+  else noCourse++;
+}
+
 const next = index.terms.find((_, i) => starts[i] > today) ?? index.terms.at(-1);
 if (next) {
   index.free = { term: next.name, subjects: {} };
@@ -94,6 +107,7 @@ for (const [file, limit, run] of [
   ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py"],
   ["parking.json", 180, "fetch_parking.py"],
   ["academic_dates.json", 120, "fetch_academic_dates.py"],
+  ["outlines.json", 120, "fetch_outlines.py"],
   ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
   ["osm_paths.json", 180, "fetch_osm.py paths"],
   ["osm_ground.json", 180, "fetch_osm.py ground"],
@@ -109,4 +123,4 @@ warn("data/amenities.json", reads("amenities.json")[0], 180, "run python3 script
 warn("data/places.json", reads("places.json").at(-1)!, 120, "run python3 scripts/fetch_places.py");
 warn("a page behind data/places.json", reads("places.json")[0], 180, "read the pages again, then set their day in scripts/places_list.py");
 warn("data/parking_manual.json", read("parking_manual.json").checked, 180, "read the university's parking pages again, then run python3 scripts/fetch_parking.py");
-console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out`);
+console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out; outlines of ${Object.keys(outlines).length - noCourse} courses, ${noCourse} more not in the catalog`);
