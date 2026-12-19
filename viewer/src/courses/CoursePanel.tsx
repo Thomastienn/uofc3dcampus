@@ -21,6 +21,7 @@ import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
 import { ui } from "../ui/store";
+import { CourseOutlines, outlineSource } from "./CourseOutlines";
 import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
@@ -116,10 +117,11 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                 </>
               )}
               {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
+              <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
             </VStack>
             <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
             {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
-              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : [])]} />}
+              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
           </>
         )}
     </VStack>

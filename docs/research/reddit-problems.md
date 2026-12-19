@@ -1,6 +1,6 @@
 # What people on r/UCalgary find hard, and what public data could fix
 
-Research note for campusfinder (UCalgary main campus), 2026-12-17. Nothing here is built yet.
+Research note for campusfinder (UCalgary main campus), 2026-12-17. Number 4 was built on 2026-12-19; the rest is not built yet.
 Question: which problems do people at UCalgary describe on Reddit, and which can this app solve with public information?
 Companion note: `public-sources.md` lists the sources; this one says which problems people actually have.
 
@@ -90,6 +90,8 @@ The [Registrar's exams page](https://www.ucalgary.ca/registrar/grades-and-exams/
 - Limit: a full refetch takes about an hour, so the numbers are days old. Show the date read.
 
 ### 4. Course outlines
+
+Built on 2026-12-19 for all ten Science departments: `scripts/fetch_outlines.py`. Run it again once the Winter 2027 pages are up.
 
 - Source: <https://science.ucalgary.ca/mathematics-statistics/courses-and-outlines/fall-2026> links 54 outline PDFs, and the `winter-2026` page links 61. Course, term and section are in the file name, such as `MATH211-W2026-ALL-LEC-outline.pdf`.
 - The MATH 211 outline gives grade weights, midterm dates and the textbook.
