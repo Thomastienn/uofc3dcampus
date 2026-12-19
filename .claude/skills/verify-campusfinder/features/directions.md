@@ -9,11 +9,13 @@ From a place's card, pick a start and get a walking route: time, distance, floor
 - `route-options` changes the preference, pace or round trip.
 - `route-close` returns to the plain map.
 - `route-link` opens the same route from a shared link.
+- `route-back` closes one open thing at a time with the browser's Back, and leaves the app only from the plain map.
 
 ## How to get to it (user POV)
 
 - `Directions` on a room, place or building card, then a start from search or `Use my location`.
 - Open a shared link, `?from=MS%20211&to=ST%20140`.
+- The browser's Back button, or a phone's Back gesture, with anything open.
 
 ## Driving it with ui.sh
 
@@ -25,11 +27,32 @@ Preconditions: baseline.
 - **Preview.** `$U click button 'Preview route'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U proof directions-walk`, then `$U see 'Arrived'` (about 20 s from the start). The slider `Distance along the route` grows; the button turns from `Pause` to `Replay`.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
+- **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).
+- **Back after a close.** Open the room card again, `$U click button 'Close'` (the building card shows), `$U ab back`: the plain map, and the next `$U ab back` leaves. No press does nothing and nothing opens again. The same holds for `Settings`, typed search text, `Add stop` and `Explore 3D`, and from both shared links.
 
 ## Gotchas
 
 - ST 140 exists on floors 01 and B1. The floor is in the button name.
 - Cold, hot or wet weather makes routes stay inside, and a clock at night closes buildings: both change the route. `open` pins them; say so when you change one.
 - Floors, time and metres come from the data. After a graph rebuild compare with the old build, not with the numbers here.
+- `$U ab back` goes back in history as a page script would. Chrome's own Back button can also pass over what a page opened before its first tap, such as a shared link's card: not driven here.
 - The view switches are `radio`, not `button`.
-- `Use my location` needs a position: `$U ab set geo 51.0790 -114.1300` before `open`. Not driven yet.
+- `Use my location` needs the permission, which headless Chrome denies, and a position. See below.
+
+## Use my location
+
+One tap starts the route once a fix arrives. Grant the permission first. The grant lasts while its socket is open, so leave this running and stop it with `kill $G`:
+
+```bash
+$U open ''
+node -e 'const [ws, origin] = process.argv.slice(1), w = new WebSocket(ws);
+w.onopen = () => w.send(JSON.stringify({ id: 1, method: "Browser.setPermission", params: { origin, permission: { name: "geolocation" }, setting: "granted" } }));' \
+  "$($U ab get cdp-url | tail -1)" "$($U ab get url | tail -1 | grep -o '^http://[^/]*')" & G=$!
+```
+
+- **One tap.** Directions open as above, `$U click button 'Use my location'`, `$U see 'Finding location'`, then `$U ab set geo 51.0790 -114.1300`, `$U see 'Preview route'`. The heading says `From Your location`. Do it to a building too: its way in is looked up first.
+- **Fix already on.** `$U click button 'Show my location'` and `set geo` before opening Directions: the panel lists `Your location` and `Nearby rooms`, and starts nothing.
+- **Failed.** Without the grant, or off campus (`set geo 51.2 -114.13`): `Location unavailable`, and the button is back. A fix and then a block (the same call with `denied`) must end there too, after a tap on the button, not on a route from the old spot.
+- **Called off.** `Back`, or typing in `Starting point`, before `set geo`: no route starts.
+
+Until `set geo` the watch stays silent, which is how to see `Finding location…`. The position then outlives a reload: `kill $G; $U ab close`, then `open` and grant again before the next case. Chrome reports "not available" about 0.1 s before the first fix; the route must start all the same.

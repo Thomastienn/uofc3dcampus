@@ -9,6 +9,7 @@ import { hoursOf, routeClock, ui } from "../../ui/store.ts";
 import { exteriorKind } from "../../ui/models.ts";
 import { stateAt } from "../facts/hours/closed.ts";
 import { loadRoomFacts } from "../facts/facts.ts";
+import { gone } from "../years/past.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
 import { CELL, edge, fill, fillRing, grid, REACH, RECT, spread, type Grid } from "./territory.ts";
@@ -20,8 +21,8 @@ const INSIDE = 150, EDGE = 235;
 const MARK_R = 11;
 
 const gridX = (x: number) => (x - RECT[0]) / CELL, gridY = (z: number) => (z - RECT[1]) / CELL;
-/** Zones and the colour of each; ids count from 1. */
-interface Zones { g: Grid; colors: string[] }
+/** Zones and the colour of each, null for none; ids count from 1. */
+interface Zones { g: Grid; colors: (string | null)[] }
 function lotZones(p: Parking, seen: Seen | null): Zones {
   const g = grid();
   p.lots.forEach((l, i) => {
@@ -67,12 +68,13 @@ export function mapZones(st: Stage, triangles: Triangles) {
       map.magFilter = map.minFilter = THREE.LinearFilter;
       u.cfZoneMap.value = map;
     }
-    const rgb = [[0, 0, 0], ...colors.map((c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; })];
+    const rgb = [[0, 0, 0], ...colors.map((c) => { if (!c) return null; const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; })];
     const { cells } = g, out = map.image.data!;
     out.fill(0); // the buildings' zones and the car parks share the texture
     for (let i = 0; i < cells.length; i++) {
-      if (!cells[i]) continue;
-      const rim = edge(g, i), a = rim ? EDGE : INSIDE, c = rgb[cells[i]], dark = (rim ? 0.6 : 1) * a / 255;
+      const c = rgb[cells[i]];
+      if (!cells[i] || !c) continue;
+      const rim = edge(g, i), a = rim ? EDGE : INSIDE, dark = (rim ? 0.6 : 1) * a / 255;
       for (let j = 0; j < 3; j++) out[i * 4 + j] = c[j] * dark;
       out[i * 4 + 3] = a;
     }
@@ -82,7 +84,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
   /** Bring the colours to the mode, clock and facts now; cheap when nothing changed. */
   function update() {
     const s = ui.get(), m = s.mapMode, at = routeClock();
-    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), !!s.facts].join("|");
+    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), !!s.facts, s.year].join("|");
     if (k === key || !modelsIn) return;
     key = k;
     const need = needs[m];
@@ -94,10 +96,10 @@ export function mapZones(st: Stage, triangles: Triangles) {
       if (zones) {
         u.cfZone.value = 1;
         const facts: Facts = {
-          state: (b) => stateAt(hoursOf(b), at).state, dates: (b) => s.facts?.buildings[b]?.completion?.dates, heightM: (b) => heights[b],
+          state: (b) => stateAt(hoursOf(b), at).state, dates: (b) => s.facts?.buildings[b]?.completion?.dates, name: (b) => s.buildings.find((x) => x.id === b)?.name, heightM: (b) => heights[b],
           inside: (b) => s.facts?.buildings[b]?.inside, count: (c, b) => counts[c]?.[b],
         };
-        paint({ g: zones, colors: codes.map((b) => colorOf(m, b, facts)) });
+        paint({ g: zones, colors: codes.map((b) => (gone(b) ? null : colorOf(m, b, facts))) });
       }
     }
     if (m === "parking") paint(lots ?? { g: grid(), colors: [] });

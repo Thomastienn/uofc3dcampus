@@ -11,6 +11,7 @@ import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
 import { lotRef, stationRef, stopRef } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
+import { gone, undated } from "./years/past.ts";
 import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -60,12 +61,22 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
       const el = (o as CSS2DObject).element, { floorId } = o.userData, f = floorId && campus.floor(floorId);
       if (f) o.position.y = campus.y(f) + 0.6;
       const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      o.visible = el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open));
+      const away = gone((floorId ?? o.userData.within ?? "").split("/")[0]); // first completed after the year shown
+      o.visible = !away && (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open)));
     }
-    for (const o of buildingTags) o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+    for (const o of buildingTags) {
+      o.visible = !gone(o.element.dataset.id!);
+      o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+    }
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
       o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
+  };
+  /** The tags for the year shown (campus/years/past.ts): those not there yet go, those with no known year are marked; no source dates a residence. */
+  const year = () => {
+    for (const o of buildingTags) o.element.classList.toggle("undated", undated(o.element.dataset.id!));
+    for (const o of pois.children) if ((o as CSS2DObject).element.classList.contains("residence")) (o as CSS2DObject).element.classList.toggle("undated", undated("residence"));
+    zoom();
   };
   // Defer zoom() out of controls change into prerender (frame()) so multi-touch pointermoves do not toggle DOM classes between OrbitControls' clientHeight reads
   st.controls.addEventListener("change", () => void (zoomDirty = true));
@@ -86,7 +97,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
     const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
-    o.userData.near = near;
+    Object.assign(o.userData, { near, within: p.within });
     pois.add(o);
   }
 
@@ -117,6 +128,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
   return {
     /** Show the tags near enough the camera; call after the camera or the floors move. */
     zoom,
+    year,
     /** Flush a deferred camera-move zoom pass once before rendering labels. */
     frame: () => void (zoomDirty && zoom()),
     /** A building's tag at world height `top` over its centre. */
@@ -163,7 +175,7 @@ export function campusTags(st: Stage, campus: CampusScene, tints = bookableTints
           if (p.kind !== "study") closedTag(p, `place indoor ${p.kind}`, near); // seating is for someone already inside
         } else poi(p, `place ${p.kind}`, p.name, p.x, HIGH[p.kind] ?? 3, p.z, near);
       }
-      zoom();
+      year(); // a ?year= link may be up before the residences
       st.redraw();
     },
     /** Room number tags of a building's floors, made once. */

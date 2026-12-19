@@ -133,6 +133,8 @@ export interface UIState {
   headingUp: boolean;
   /** What the map is coloured by (campus/modes/); "none": the normal map. */
   mapMode: MapMode;
+  /** The past year the map shows (campus/years/past.ts); null: today. */
+  year: number | null;
   layers: Record<Layer, boolean>;
   /** Tag categories shown (Settings, saved across reloads). */
   labels: Labels;
@@ -287,6 +289,7 @@ let state: UIState = {
   topDown: false,
   headingUp: false,
   mapMode: "none",
+  year: null,
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false },
   labels: allLabels(true),
   models: allModels(true),

@@ -54,14 +54,16 @@ const STUDY = counts([5, 10, 15, 20]), FOOD = counts([2, 10]), SEATS = counts([1
 const pick = (cs: Class[], v: number | null | undefined) => (v ? cs.find((c) => v < c.to)!.color : UNKNOWN);
 
 /** The year a building was first completed, from the Facilities page's dates as printed ("Original: September 1960"), or null.
- *  The first date counts, so later extensions and renewals do not. Two exceptions: a part since demolished is left out, and
- *  where the page dates lettered blocks ("Blocks F, G: March 1966") only the one naming this code's last letter counts. */
-export function yearBuilt(code: string, dates: string[] = []): number | null {
+ *  The first date counts, so later extensions and renewals do not. Three exceptions: a part since demolished is left out,
+ *  where the page dates lettered blocks ("Blocks F, G: March 1966") only the one naming this code's last letter counts, and
+ *  where it dates parts the building's name has ("Tower: August 1968" of Education Tower) only those count. */
+export function yearBuilt(code: string, dates: string[] = [], name = ""): number | null {
   const gone = dates.filter((d) => / demolition/i.test(d)).map((d) => d.split(/ demolition/i)[0]);
   const left = dates.filter((d) => !gone.some((g) => d.startsWith(g)));
   const blocks = left.flatMap((d) => { const m = /\bBlocks? ([A-Z]\b.*?):/.exec(d); return m ? [{ d, letters: m[1].match(/\b[A-Z]\b/g)! }] : []; });
   const own = blocks.length ? blocks.filter((b) => b.letters.includes(code.at(-1)!)).map((b) => b.d) : left;
-  for (const d of own) {
+  const named = own.filter((d) => d.includes(":") && name.toLowerCase().includes(d.split(":")[0].toLowerCase()));
+  for (const d of named.length ? named : own) {
     const y = /\b(?:19|20)\d\d\b/.exec(d);
     if (y) return +y[0];
   }
@@ -70,13 +72,13 @@ export function yearBuilt(code: string, dates: string[] = []): number | null {
 
 /** What the colours go by, each by building code; count: study spots, food outlets or seats, by the mode. */
 export interface Facts {
-  state: (b: string) => OpenState["state"]; dates: (b: string) => string[] | undefined; heightM: (b: string) => number | undefined;
+  state: (b: string) => OpenState["state"]; dates: (b: string) => string[] | undefined; name: (b: string) => string | undefined; heightM: (b: string) => number | undefined;
   inside: (b: string) => string[] | undefined; count: (m: "study" | "food" | "seats", b: string) => number | undefined;
 }
 /** A building's colour in mode `m`. */
 export function colorOf(m: MapMode, b: string, f: Facts): string {
   if (m === "open") return { open: OPEN, closed: CLOSED, unknown: UNKNOWN }[f.state(b)];
-  if (m === "year") return pick(YEARS, yearBuilt(b, f.dates(b)));
+  if (m === "year") return pick(YEARS, yearBuilt(b, f.dates(b), f.name(b)));
   if (m === "study") return pick(STUDY, f.count(m, b));
   if (m === "food") return pick(FOOD, f.count(m, b));
   if (m === "seats") return pick(SEATS, f.count(m, b));

@@ -15,5 +15,7 @@ lawn-mid ?shot&quality=high&off=labels&time=10:00&date=07-01&weather=15#cam=-60,
 doors-MSC ?shot&quality=low&b=MSC&floor=2&time=13:00&date=07-15&weather=20#cam=-123,-24,50,60,0 lone door leaves stood in open floor (1b653ac87, 90ce0558d); doors only where a wall has an opening
 around-north ?shot&quality=high&off=labels&time=10:00&date=07-01&weather=15#cam=100,-700,380,24,340 the buildings around campus were plain grey boxes with window stripes; roofs show the aerial, walls differ per building and have single windows
 around-west ?shot&quality=high&off=labels&time=10:00&date=07-01&weather=15#cam=-900,100,90,14,280 the same from low down; walls meet the ground
+years-2010 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2010#cam=-40,-100,620,55,0 a past year (campus/years/), not a bug: no TFDL or EEEL and no roofs of theirs on the ground, the 2010 photo's cars in the lots, no moving traffic
+years-2012 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2012#cam=-40,-100,620,55,0 the same: TFDL and EEEL both stand
 food-MFH ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=140,105,150 no food or coffee on Murray Fraser Hall from outside: indoor places were tagged only once their floor was open; Brew & Blendz shows with the building closed
 loop-sciences ?shot&quality=low&place=Sciences%20Loop&time=13:00&date=07-15&weather=20 the university's walking loops were downloaded and never shown; one closed orange line in a white casing, over roofs and all in view, its name on a pin that stands on it

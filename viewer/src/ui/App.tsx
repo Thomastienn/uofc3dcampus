@@ -12,8 +12,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils, Waypoints } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { backCloses } from "./back";
 import { DirectionsPanel } from "./DirectionsPanel";
 import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -23,6 +24,8 @@ import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, t
 import { norm, nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
+import { reach } from "../route/reach/live";
+import { ReachPanel } from "../route/reach/ReachPanel";
 import { OfflineNotice } from "../offline/OfflineUI";
 import { OsmDetails } from "../campus/facts/OsmDetails";
 import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
@@ -48,6 +51,7 @@ import { OsmPanel } from "../osm/OsmPanel";
 import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { MAIN } from "../campus/sites";
+import { YearNote } from "../campus/years/YearSlider";
 import { CampusMenu } from "./CampusMenu";
 import "./map.css";
 
@@ -64,10 +68,14 @@ const SHEET_PAD = 2;
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 
+const back = backCloses(window);
+
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
+  /** The text in the search field: its results are open while there is any. */
+  const [q, setQ] = useState("");
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | Building | null>(null);
   /** A stop being picked for the route on screen (Add stop in its panel). */
@@ -88,6 +96,9 @@ export function App() {
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
   useEffect(osm.close, [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
+
+  /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
+  const walks = useSyncExternalStore(reach.subscribe, reach.get);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -120,6 +131,7 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => void setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
+    : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
@@ -151,17 +163,29 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore]);
+  /** What is open, the top layer first, each with what closes it. */
+  const cards: [open: unknown, close: () => void][] = [
+    [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
+    [s.route && adding, () => setAdding(false)], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
+    [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
+    [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
+  ];
+  const close = () => cards.find(([open]) => open)?.[1]();
+  const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
+    [norm(q), () => (setQ(""), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
+  useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
-  const close = () => (spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
+        <SearchBar s={s} q={q} setQ={setQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
           onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
+        {s.year !== null && <YearNote s={s} year={s.year} />}
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
@@ -186,8 +210,7 @@ export function App() {
   );
 }
 
-function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
-  const [q, setQ] = useState("");
+function SearchBar({ s, q, setQ, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; q: string; setQ: (q: string) => void; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -316,6 +339,7 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
           icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
         {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
         {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
+        {!onBack && !("kind" in place && place.within && !place.floorId) && <Button size={size} label="Reach map" tooltip="See how far you can walk from here" icon={<Waypoints size={16} />} onClick={() => reach.open(place)} />}
         {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
         {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
       </HStack>
