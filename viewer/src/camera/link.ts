@@ -140,7 +140,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     clearTimeout(t);
     t = setTimeout(() => {
       const c = controls.target;
-      history.replaceState(null, "", camHash(viewOf(c, camera.position, y(c.x, c.z))));
+      history.replaceState(history.state, "", camHash(viewOf(c, camera.position, y(c.x, c.z))));
     }, 300);
   });
 
