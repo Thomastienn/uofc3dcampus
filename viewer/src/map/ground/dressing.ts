@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { ModelManifest } from "../../../../schema/model";
 import { readBin, type Part } from "../../bin";
 import { loadGlb } from "../../campus/exterior";
+import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../sky";
@@ -110,7 +111,10 @@ export async function loadMap(st: Stage) {
   /** The parked cars' one BatchedMesh (park below) and each car's `thin`: a car shows while that is under the level's share, less those out. */
   let lot: THREE.BatchedMesh | undefined;
   const carU = Array.from({ length: parked }, (_, i) => thin({ x: carCoords[3 * i], z: carCoords[3 * i + 1] }));
+  /** A past year's counted cars in their place (campus/years/past.ts), every one drawn: thinned they would misstate the count. */
+  let past: number[] | null = null;
   const showCars = () => {
+    if (past) return;
     const s = Math.max(0, graphics().cars - out / parked);
     if (lot) carU.forEach((u, i) => lot!.setVisibleAt(i, u < s));
   };
@@ -239,22 +243,24 @@ export async function loadMap(st: Stage) {
     redraw();
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
+  let parks = 0;
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
-    if (!graphics().cars) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), redraw());
-    if (!parked) return;
+    const run = ++parks, coords = past ?? carCoords;
+    if (!graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
     const kinds: Variant[] = await (await fetch("/models/_vehicles/variants.json")).json();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     const carMat = surface(reflectSky(got[0][0].mat.clone()));
     // on the lot's parking fill; index i is car i, so carU lines up
-    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(carCoords, 3).map(({ x, z, turn }): Copy => {
+    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(coords, 3).map(({ x, z, turn }): Copy => {
       const v = pickTree(kinds, x, z), { paints } = v;
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.parking.y, z, turn: turn + Math.PI / 2, size: 1,
         color: paints && new THREE.Color(paints[Math.floor(hash(x, z, 1) * paints.length)]) };
     }), steps, CAR_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
+    if (run !== parks) return void b.dispose(); // another year or level was asked for meanwhile
     if (lot) lot.removeFromParent(), lot.dispose();
     part("cars").add((lot = b));
     dressed("/models/_vehicles/batch.glb", [b]);
@@ -262,6 +268,7 @@ export async function loadMap(st: Stage) {
     renderer.shadowMap.needsUpdate = true;
     redraw();
   };
+  onYearCars((cars) => ((past = cars), park()));
   const stopItems = [
     { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter) },
     { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench) },

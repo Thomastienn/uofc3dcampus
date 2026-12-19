@@ -29,6 +29,7 @@ import { droneView } from "./camera/drone";
 import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
+import { gone, onYear } from "./campus/years/past";
 import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
@@ -123,7 +124,7 @@ mapZones(st, exteriors.triangles);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
-const props = propMeshes(st, campus, exteriors.visible);
+const props = propMeshes(st, campus, (code) => exteriors.visible(code) || gone(code));
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */
 const graph = dev ? devGraph(st, campus, navGraph) : null;
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
@@ -131,7 +132,7 @@ const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
-ui.set({ dev });
+ui.set({ dev }), onYear(() => (setModels(ui.get().models), tags.year()));
 const layer = (l: Layer) => ui.get().layers[l];
 /** Progress text while a floor plan renders; "" hides it, back to `idle`: what still loads behind the lifted loading screen. */
 let idle = "";
@@ -168,7 +169,7 @@ setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 function setModels(m: Models) {
   ui.set({ models: m });
   const bare = !st.graphics().scenery;
-  const still = ui.get().traffic === "off"; // Traffic Off hides the moving cars, buses and plow (traffic.ts parks none either)
+  const still = ui.get().traffic === "off" || ui.get().year !== null; // hides the moving cars, buses and plow (traffic.ts parks none either): a past year shows counted cars only
   for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
   surr.setEnabled(m.surroundings);
   if (link.keep) remember(MODELS_KEY, JSON.stringify(m));
@@ -228,11 +229,11 @@ function showExteriors(renew = true) {
     ((cam.mode === "walk" || cam.mode === "follow") && walker.near.has(code)); // a route crossing: the next building's floors too
   // an opened building keeps its model until its floors are in, so it never shows empty
   const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
-  if (exteriors.show((code) => models[exteriorKind(code)] && !(inside(code) && filled.has(code)))) renew = true;
+  if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && !(inside(code) && filled.has(code)))) renew = true;
   // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
   // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
   for (const b of campus.buildings()) {
-    b.group.visible = (dev && !explore) || !exteriors.visible(b.id);
+    b.group.visible = !gone(b.id) && ((dev && !explore) || !exteriors.visible(b.id));
     // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
     if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
     // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
@@ -424,11 +425,11 @@ async function main() {
   modelsIn = true;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
-  closed.load();
+  const doors = closed.load();
   built();
   showExteriors(); // buildings left without a model fetch their floors
   ui.set({ canExplore: true });
-  await link.apply(found);
+  await link.apply(found, doors);
 }
 
 bind({

@@ -99,12 +99,21 @@ canvas {
 .tag.named .name {
   display: block;
 }
-/* not placed on the campus map: still pickable, visibly provisional */
-.tag.off {
+/* not placed on the campus map, or in a past year no source says the building stood (campus/years/): still pickable, visibly provisional */
+.tag.off,
+.tag.undated {
   background: var(--color-background-muted);
   box-shadow: none;
   outline: 1px dashed var(--color-border-emphasized);
   color: var(--color-text-secondary);
+}
+.tag.undated .name,
+.tag.undated.residence span {
+  max-width: none;
+}
+.tag.undated .name::after,
+.tag.undated.residence span::after {
+  content: " · year not known";
 }
 /* phones: grow the hit area to 44 px without growing the chip */
 @media (pointer: coarse) {
@@ -331,6 +340,11 @@ html.shot .devlog {
 @media (pointer: coarse) {
   .ui-tap > button::after {
     inset: -0.75rem -0.25rem;
+  }
+  .ui-tap [role="slider"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
   }
 }
 .ui-status {

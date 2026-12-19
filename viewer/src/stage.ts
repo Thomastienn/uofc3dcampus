@@ -369,8 +369,8 @@ export function stage(app: HTMLElement) {
         // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
         // and the extra scene pass for ambient occlusion while walking a storey.
         const { explore } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
-        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is the main campus only, from outside, and Scenery off is the map alone
-        const real = g.ultra && g.scenery && !indoor && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
+        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
+        const real = g.ultra && g.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !g.lighting && !indoor;
         if (!indoor && shadows.frame(now, g.lighting, !g.ultra)) redraw();
