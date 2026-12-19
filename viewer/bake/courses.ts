@@ -2,10 +2,12 @@
 // data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
 // (the full records, each term's sections, what each course leads to and when it ran before, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
 // says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
+// data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { addLoad, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Section, type SubjectFile } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
+import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -24,12 +26,14 @@ const starts: string[] = [];
 for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")).sort()) {
   const t: { term: string; termName: string; fetchedAt: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
   index.credits.push(...t.credits);
+  const seats = new Map<unknown, SeatsRow>(existsSync(`${DATA}seats/${t.term}.json`) ? read(`seats/${t.term}.json`).sections.map((r: SeatsRow) => [r.classNbr, r]) : []);
   // a term is over after its last meeting
-  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10), enrolment: existsSync(`${DATA}enrolment/${t.term}.json`) });
+  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10), enrolment: existsSync(`${DATA}enrolment/${t.term}.json`), cleared: clearedOn(read("academic_dates.json").other, t.termName) });
   starts.push(termStart(t.sections));
   addLoad(index.load, t.sections);
   for (const s of t.sections) {
-    const file = files[s.subject];
+    const file = files[s.subject], row = seats.get(s.classNbr);
+    if (row) s.seats = seatsOf(row);
     // a section of a course the catalog no longer lists has no course to show under
     if (!file?.courses[s.number]) unlisted++;
     else ((file.sections[s.number] ??= {})[t.term] ??= []).push(s);
