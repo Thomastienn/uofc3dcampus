@@ -113,7 +113,7 @@ for (const [file, limit, run] of [
   ["hours.json", 90, "fetch_hours.py" + BUILD_INFO],
   ["facilities.json", 365, "fetch_facilities.py" + BUILD_INFO],
   ["bookable.json", 120, "fetch_bookable.py"],
-  ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py"],
+  ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py && python3 scripts/build_loops.py"],
   ["parking.json", 180, "fetch_parking.py"],
   ["academic_dates.json", 120, "fetch_academic_dates.py"],
   ["outlines.json", 30, "fetch_outlines.py"],

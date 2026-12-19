@@ -46,6 +46,7 @@ import { decodeTerrain, type TerrainBin } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import { isPlace } from "./map/places/places";
+import { loopLine } from "./map/places/loops";
 import { loadSources } from "./map/places/sources";
 import { minimap } from "./route/walkthrough/minimap";
 import { playback } from "./route/walkthrough/playback";
@@ -113,6 +114,7 @@ const campus = campusScene(st.y);
 const tags = campusTags(st, campus);
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
+const loop = loopLine(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -306,7 +308,7 @@ function goToPoi(p: PoiRef) {
   const y = f ? campus.y(f) : st.y(p.x, p.z);
   if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
   else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
-  look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
+  if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
 }
 
 /** Search and tag campus places and residences; other places (art, sports) are only searched. */
