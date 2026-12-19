@@ -28,14 +28,14 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
 };
 const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
 
-// The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run: name it in the page, so it
-// downloads beside the entry. The loading screen waits for it.
+// The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run. Its script is not named in the
+// page: beside the entry it took half the line, and the scene started that much later (4.9 s to the first view against 5.3 on 4G,
+// Dec 2026). Asked for as the entry starts, it downloads while the scene is set up. Its CSS is small and is named here.
 const preloadOverlay: Plugin = { name: "preload-overlay", transformIndexHtml(_html, { bundle }) {
   const mount = Object.values(bundle ?? {}).find((c) => c.type === "chunk" && c.name === "mount");
   if (mount?.type !== "chunk") return; // the dev server: no bundle
   const link = (attrs: Record<string, string | boolean>) => ({ tag: "link", attrs: { ...attrs, crossorigin: true }, injectTo: "head" as const });
-  return [...[mount.fileName, ...mount.imports].map((f) => link({ rel: "modulepreload", href: "/" + f })),
-    ...[...(mount.viteMetadata?.importedCss ?? [])].map((f) => link({ rel: "preload", as: "style", href: "/" + f }))];
+  return [...(mount.viteMetadata?.importedCss ?? [])].map((f) => link({ rel: "preload", as: "style", href: "/" + f }));
 } };
 
 // Serve ../data (campus.json, <ID>.json, layout.json, images/) at the site root.

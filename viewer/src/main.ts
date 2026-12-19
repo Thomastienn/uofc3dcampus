@@ -77,6 +77,8 @@ if (dev) devLog();
 // ---------- scene ----------
 
 const app = document.getElementById("app")!;
+// the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
+const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
@@ -489,8 +491,6 @@ bind({
   nextAnimal,
   goToPlow,
 });
-// the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
-const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 const loaded = main().then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
