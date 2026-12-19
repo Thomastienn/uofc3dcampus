@@ -1,8 +1,8 @@
 import { Vector3 } from "three";
-import { around, CAMPUSES, MAIN, siteOf, type Campuses } from "../campus/sites";
+import { around, CAMPUSES, MAIN, siteOf, type Campuses } from "../campus/sites.ts";
 import type { Built } from "../campus/scene";
 import type { Stage } from "../stage";
-import { ui } from "../ui/store";
+import { ui } from "../ui/store.ts";
 
 const CAMPUS_KEY = "campus";
 
