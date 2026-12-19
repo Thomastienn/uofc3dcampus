@@ -76,5 +76,6 @@ try {
   const exited = new Promise((r) => chrome.once("exit", r));
   chrome.kill();
   await Promise.all([exited, server.close()]);
-  rmSync(profile, { recursive: true, force: true });
+  // Chrome's child processes can still write here for a moment after it exits: without retries this threw ENOTEMPTY in CI
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
