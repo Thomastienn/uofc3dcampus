@@ -47,7 +47,7 @@ w.onopen = () => w.send(JSON.stringify({ id: 1, method: "Browser.setPermission",
 
 - **One tap.** Directions open as above, `$U click button 'Use my location'`, `$U see 'Finding location'`, then `$U ab set geo 51.0790 -114.1300`, `$U see 'Preview route'`. The heading says `From Your location`. Do it to a building too: its way in is looked up first.
 - **Fix already on.** `$U click button 'Show my location'` and `set geo` before opening Directions: the panel lists `Your location` and `Nearby rooms`, and starts nothing.
-- **Failed.** Without the grant, or off campus (`set geo 51.2 -114.13`): `Location unavailable`, and the button is back.
+- **Failed.** Without the grant, or off campus (`set geo 51.2 -114.13`): `Location unavailable`, and the button is back. A fix and then a block (the same call with `denied`) must end there too, after a tap on the button, not on a route from the old spot.
 - **Called off.** `Back`, or typing in `Starting point`, before `set geo`: no route starts.
 
 Until `set geo` the watch stays silent, which is how to see `Finding location…`. The position then outlives a reload: `kill $G; $U ab close`, then `open` and grant again before the next case. Chrome reports "not available" about 0.1 s before the first fix; the route must start all the same.

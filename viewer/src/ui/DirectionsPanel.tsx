@@ -26,7 +26,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
   // Pin nearby rooms on the first usable fix. Later fixes update the start without reordering the list under a finger.
   const [near, setNear] = useState<Spot[]>([]);
   const here = stop ? null : actions.here(), fixed = !!here;
-  /** "Use my location" was tapped here: the next fix starts the route, with no list to pick from. Typing calls it off, and so does a block or a fix off campus; "not available" does not: phones report it between fixes while the watch goes on. */
+  /** "Use my location" was tapped here: the next fix starts the route, with no list to pick from. Typing calls it off, and so does a block or a fix off campus; "not available" does not: phones report it between fixes while the watch goes on. Never set after an earlier fix: locate() shows that old spot first, even when blocked since. */
   const [asked, setAsked] = useState(false);
   useEffect(() => {
     if (fixed && !asked) setNear(actions.nearYou());
@@ -72,7 +72,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
         </VStack>
       </> : <>
         <Button size={size} label={finding ? "Finding location…" : "Use my location"} width="100%" variant="secondary"
-          icon={<LocateFixed size={18} />} isDisabled={finding} onClick={() => (setAsked(true), actions.locate())} />
+          icon={<LocateFixed size={18} />} isDisabled={finding} onClick={() => (setAsked(!s.gps.fixed), actions.locate())} />
         {s.gps.msg && <Text type="supporting" color="secondary" role="status">Location unavailable. Try searching for a nearby room to start there.</Text>}
       </>)}
     </VStack>
