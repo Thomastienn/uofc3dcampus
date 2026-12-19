@@ -352,7 +352,7 @@ function viewChanged(from: Mode, to: Mode) {
 }
 
 const clearPlace = () => (tags.unpin(), ui.set({ place: null }), redraw());
-/** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
+/** Map view: a click on a tag picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
   const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
