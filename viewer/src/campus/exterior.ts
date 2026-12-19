@@ -361,13 +361,16 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       for (const b of batchLive.keys()) setTextures(b, on);
     },
     /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
-     * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts). */
-    async load(map: Promise<unknown>) {
+     * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts).
+     * `lifted`: the loading screen is up no more. The models show after it: on a fast connection they are all in before the first frame,
+     * and that frame would then build their shaders (1.1 s on an Intel GPU) with the screen still up. */
+    async load(map: Promise<unknown>, lifted: Promise<unknown>) {
       const manifest: ModelManifest = await (await fetch("/models.json")).json();
       tiers = new Set(manifest.tiers);
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
       const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
+        .then(() => lifted)
         .then(() => { pack(); shown(); })
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(doneLoading);

@@ -1,12 +1,11 @@
 import "./unchanged"; // patches three before anything builds the scene
 import * as THREE from "three";
-import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
-import { buildingsIn, loadBuildings } from "./campus/load";
+import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
@@ -24,7 +23,6 @@ import { shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
 import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/walkthrough/follow";
-import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
@@ -44,7 +42,7 @@ import { stage } from "./stage";
 import { life } from "./life/life";
 import { seasonal } from "./life/seasonal";
 import { readBin } from "./bin";
-import { decodeTerrain, type TerrainBin, type TerrainFile } from "./map/ground/terrain";
+import { decodeTerrain, type TerrainBin } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import { isPlace } from "./map/places/places";
@@ -66,10 +64,6 @@ import { boot } from "./boot";
 import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
 
-interface Layout {
-  buildings: Record<string, LayoutEntry>;
-}
-
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
 if (dev) devLog();
@@ -77,6 +71,8 @@ if (dev) devLog();
 // ---------- scene ----------
 
 const app = document.getElementById("app")!;
+// the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
+const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
@@ -373,16 +369,14 @@ function pick(e: MouseEvent) {
 // ---------- load ----------
 
 async function main() {
-  const [index, layout, heights]: [CampusIndex, Layout, TerrainFile | null] = await Promise.all([
-    fetch("/campus.json").then((r) => r.json()),
-    fetch("/layout.json").then((r) => r.json()),
+  const [{ index, layout, entries }, heights] = await Promise.all([
+    campusFiles(),
     // optional: without it the campus is flat
     readBin<TerrainBin["head"]>("/bin/terrain.bin").then(decodeTerrain).catch(() => (console.warn("no terrain.bin: run scripts/fetch_terrain.py, then npm run bake"), null)),
   ]);
   st.setTerrain(heights);
   sat.setBounds(heights);
   seasonal(st); // places on the ground heights just set
-  const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
@@ -412,14 +406,18 @@ async function main() {
   // search, tags and floors work from here: lift the loading screen once the overlay is up and the link's building, place or route is open; the map
   // and the 3D buildings come in behind it. A screenshot link (link.whole) needs them all: its screen waits for apply(). No link's blocks a slow network forever
   const cap = link.linked ? setTimeout(() => lift(), 20_000) : undefined;
-  const lift = () => (clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
+  let liftedNow = () => {};
+  const lifted = new Promise<void>((done) => (liftedNow = done)); // the 3D buildings show after it (exteriors.load)
+  const lift = () => (liftedNow(), clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
+  if (link.whole || document.hidden) liftedNow();
+  document.addEventListener("visibilitychange", liftedNow, { once: true }); // a hidden tab draws no frame: its 3D buildings and all after them do not wait for one
   if (!link.whole) void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   tags.zoom(); // names for the buildings already in view
   if (missing) console.warn(`${missing} buildings missing from layout.json`);
   // after the floors (room search needs them); interior props load lazily when an interior opens
-  await link.first.then(() => exteriors.load(map)).catch((e) => console.error("models.json", e));
+  await link.first.then(() => exteriors.load(map, lifted)).catch((e) => console.error("models.json", e));
   modelsIn = true;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
@@ -489,9 +487,8 @@ bind({
   nextAnimal,
   goToPlow,
 });
-// the overlay (React + Astryx) is its own chunk: the map starts loading without waiting for it
-const overlay = import("./ui/mount").then((m) => m.mountUI(app));
-const loaded = main().then(() => (boot.done(), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+// the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
+const loaded = main().then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended

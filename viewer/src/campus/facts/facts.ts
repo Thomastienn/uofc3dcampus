@@ -6,6 +6,7 @@ import type { AcademicDates } from "./hours/academic.ts";
 import type { HoursRow } from "./hours/hours.ts";
 import type { Dining } from "./hours/dining.ts";
 import type { OsmFacts } from "./osmFacts.ts";
+import type { RoomFacts } from "./roomFacts.ts";
 
 /** One building's facts, each only where its source gives it. guessed: its page was matched by name alone. */
 export interface BuildingFacts {
@@ -40,3 +41,14 @@ let dates: Promise<AcademicDates | null> | undefined;
 export const loadAcademic = () =>
   (dates ??= fetch("/academic_dates.json").then((r) => r.json()).then((academic: AcademicDates) => (ui.set({ academic }), addCredits(academic.credits), academic))
     .catch((e) => (console.warn("no academic_dates.json", e), (dates = undefined), null)));
+
+/** data/room_facts.json (bake.ts): each room's facts by "<building> <ROOM>". */
+export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> }
+let rooms: Promise<RoomFile | null> | undefined;
+/** The file once it is here, for a panel to show a room's facts at once. */
+export let roomFile: RoomFile | null = null;
+/** Fetched once; null without it. Here and not in RoomFacts.tsx: the map modes (campus/modes/zones.ts) read it too, and
+ *  must not pull the overlay's React and Astryx into the map's chunk. */
+export const loadRoomFacts = () =>
+  (rooms ??= fetch("/room_facts.json").then((r) => r.json() as Promise<RoomFile>)
+    .then((f) => (addCredits(f.credits), (roomFile = f))).catch(() => null));

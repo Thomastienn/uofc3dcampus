@@ -9,14 +9,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { fullness, lotName, type DayKind, type Lot, type Photo } from "./parking";
+import { fullness, loadSeen, lotName, type DayKind, type Lot, type Photo, type Seen } from "./parking";
 
-/** fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
-export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
-
-let loading: Promise<Seen | null> | undefined;
-/** The file, fetched once; null without it. */
-export const loadSeen = () => (loading ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
 /** Metres of ground shown around the outline. */
 const PAD = 3;
 
