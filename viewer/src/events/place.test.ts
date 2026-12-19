@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { sameRoom, whereIs } from "./place.ts";
+import { findRoom, sameRoom, whereIs } from "./place.ts";
 
 const campus = JSON.parse(readFileSync(new URL("../../../data/campus.json", import.meta.url), "utf8")) as { buildings: { id: string; names: string[] }[] };
 const buildings = campus.buildings.map((b) => ({ id: b.id, name: b.names[0] ?? b.id })); // as campus/load.ts names them
@@ -73,4 +73,12 @@ test("a time or a street number is not a room", () => {
 
 test("basement numbers match however many zeros the plans write", () => {
   assert.ok(sameRoom("03", "3") && sameRoom("124a", "124A") && !sameRoom("30", "3"));
+});
+
+test("a room is found by its exact number, however many zeros the plans write", () => {
+  const spot = (room: string) => ({ b: "ST", bName: "", f: "", level: "", room });
+  const search = (q: string) => ["27A", "27", "010", "239Z"].filter((r) => r.startsWith(q.split(" ")[1])).map(spot);
+  assert.equal(findRoom(search, "ST", "27")?.room, "27");
+  assert.equal(findRoom(search, "ST", "10")?.room, "010");
+  assert.equal(findRoom(search, "ST", "239"), undefined);
 });

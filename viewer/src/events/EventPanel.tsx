@@ -16,7 +16,7 @@ import { Header, size } from "../ui/Header";
 import { actions, isSpot, spotName, ui, type Building, type Spot } from "../ui/store";
 import { dayOf, placeText, timeText, type Listed } from "./events";
 import { FEEDS } from "./feeds";
-import { sameRoom, type Where } from "./place";
+import { findRoom, type Where } from "./place";
 
 const spots = (q: string) => actions.search(q, true).filter(isSpot);
 const same = (a: string, b: string) => words(a).join(" ") === words(b).join(" ");
@@ -26,12 +26,8 @@ const same = (a: string, b: string) => words(a).join(" ") === words(b).join(" ")
 function locate(w: Where): { to: Spot | Building; noRoom?: string } | null {
   if (w.kind === "building") {
     for (const n of w.rooms) {
-      // plans write a basement room as 3, 03 or 003, and search matches the digits as written
-      const bare = n.replace(/^0+/, "");
-      for (const q of new Set([n, bare, bare.padStart(2, "0"), bare.padStart(3, "0")])) {
-        const room = spots(`${w.b} ${q}`).find((r) => !("kind" in r) && r.b === w.b && sameRoom(r.room, n));
-        if (room) return { to: room };
-      }
+      const room = findRoom(spots, w.b, n);
+      if (room) return { to: room };
     }
     const b = ui.get().buildings.find((x) => x.id === w.b);
     return b ? { to: { ...b, floors: [] }, noRoom: w.rooms[0] } : null;
