@@ -19,6 +19,11 @@ def test_parse_reads_buildings_and_skips_what_has_no_place():
     assert list(b.parse(page)) == [("ECON", "201", "LEC", "1", ST), ("ECON", "203", "LEC", "1", frozenset({"SS", "ST"}))]
 
 
+def test_parse_reads_a_section_whose_name_is_a_link_to_its_notes():
+    linked = section("LEC", "SB 103<br />").replace("LEC 1</td>", '<a class="target" name="CHEM201LEC1"></a><a href="#CHEM201LEC1" class="uofc-row-expander">LEC 1</a></td>')
+    assert list(b.parse('<a href="" class="uofc-row-expander">CHEM 201 - Bonding</a>' + linked)) == [("CHEM", "201", "LEC", "1", frozenset({"SB"}))]
+
+
 def test_newer_terms_count_more_and_a_class_in_two_buildings_counts_half_in_each():
     s = b.shares({"w17": [ST], "w23": [SA]})
     assert s["SA"] == 4 * s["ST"] and abs(sum(s.values()) - 1) < 1e-9
@@ -31,6 +36,14 @@ def test_a_course_with_no_past_goes_by_its_subject():
     assert b.past_of(h, "BIOL", "999", "LAB") == ("kind", {"w23": [ST]})
     assert b.past_of(h, "BIOL", "241", "TUT") == ("subject", {"w23": [ST, SA]})
     assert b.past_of(h, "PHYS", "211", "LAB") == (None, {})
+
+
+def test_a_renamed_course_takes_its_old_code_s_past_where_it_has_none():
+    new = b.renamed([{"subject": "ERTH", "number": "305", "description": "Dinosaurs.\n\nAlso known as: (formerly Geology 305)"},
+                     {"subject": "ERTH", "number": "9", "description": "formerly Alchemy 101"}], {"geology": "GLGY"})
+    assert new == {("GLGY", "305"): [("ERTH", "305")]}
+    rows = {("w19", "GLGY", "305", "LEC", "1"): ST, ("w23", "GLGY", "305", "LEC", "1"): ST, ("w23", "ERTH", "305", "LEC", "1"): SA}
+    assert b.carry(rows, new) == rows | {("w19", "ERTH", "305", "LEC", "1"): ST}
 
 
 def test_replay_sees_nothing_after_the_known_term():
