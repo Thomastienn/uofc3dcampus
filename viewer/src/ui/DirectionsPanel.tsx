@@ -26,11 +26,18 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
   // Pin nearby rooms on the first usable fix. Later fixes update the start without reordering the list under a finger.
   const [near, setNear] = useState<Spot[]>([]);
   const here = stop ? null : actions.here(), fixed = !!here;
+  /** "Use my location" was tapped here: the next fix starts the route, with no list to pick from. Typing calls it off, and so does a block or a fix off campus; "not available" does not: phones report it between fixes while the watch goes on. */
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
-    if (fixed) setNear(actions.nearYou());
+    if (fixed && !asked) setNear(actions.nearYou());
     return actions.clearNear;
-  }, [fixed]);
-  const finding = s.gps.on && !s.gps.fixed && !s.gps.msg;
+  }, [fixed, asked]);
+  useEffect(() => {
+    if (!asked) return;
+    if (here) onStart(here);
+    else if (s.gps.msg && (s.gps.fixed || !s.gps.on)) setAsked(false);
+  }, [asked, fixed, s.gps.on, s.gps.fixed, s.gps.msg]); // not s.gps: it is new on every fix, and the start is told once
+  const finding = !s.gps.msg && (asked || (s.gps.on && !s.gps.fixed));
   const name = "floors" in to ? to.name : spotName(to);
   const sub = "floors" in to ? "" : spotSub(to);
   return (
@@ -47,7 +54,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
       </HStack>
       <Divider />
       <TextInput size={size} width="100%" label={stop ? "New stop" : "Starting point"} type="search" startIcon="search"
-        hasClear hasAutoFocus={!touch} placeholder="Room or place, e.g. AD 100A" value={q} onChange={setQ} />
+        hasClear hasAutoFocus={!touch} placeholder="Room or place, e.g. AD 100A" value={q} onChange={(v) => (setQ(v), setAsked(false))} />
       {norm(q) && (
         <VStack isScrollable className="ui-results">
           {nothingMatches(q, dq, rooms.length) ? <Text color="secondary" role="status">
@@ -56,7 +63,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
             : <List density="compact">{rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>}
         </VStack>
       )}
-      {!norm(q) && !stop && (here ? <>
+      {!norm(q) && !stop && (here && !asked ? <>
         <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>
         <VStack gap={1}>
           {!!near.length && <Text weight="semibold">Nearby rooms</Text>}
@@ -65,7 +72,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
         </VStack>
       </> : <>
         <Button size={size} label={finding ? "Finding location…" : "Use my location"} width="100%" variant="secondary"
-          icon={<LocateFixed size={18} />} isDisabled={finding} onClick={actions.locate} />
+          icon={<LocateFixed size={18} />} isDisabled={finding} onClick={() => (setAsked(true), actions.locate())} />
         {s.gps.msg && <Text type="supporting" color="secondary" role="status">Location unavailable. Try searching for a nearby room to start there.</Text>}
       </>)}
     </VStack>
