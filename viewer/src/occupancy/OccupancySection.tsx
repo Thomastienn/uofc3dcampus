@@ -33,15 +33,13 @@ export function OccupancySection({ b, closed, onFind }: { b: Building; closed: b
   const bestName = best && (best.depth ? `${rows.slice(0, rows.indexOf(best)).reverse().find((r) => !r.depth)?.name}, ${areaName(best.name)}` : best.name);
   return (
     <VStack gap={2}>
-      <VStack gap={0}>
-        <Text weight="semibold">How full it is</Text>
-        <Text type="supporting" hasTabularNumbers>{live ? `Updated ${age(data.at)}` : tried ? "No live data from the library right now" : "Reading the library’s counts…"}</Text>
-      </VStack>
+      <Text type="supporting" hasTabularNumbers>{live ? `Updated ${age(data.at)}` : tried ? "No live data from the library right now" : "Reading the library’s counts…"}</Text>
       {area && (
-        <HStack gap={2} vAlign="center">
+        // stacked: side by side, a phone cut the button's label short
+        <VStack gap={1} hAlign="start">
           <Button size={size} label="Find space" icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
-          <StackItem size="fill"><Text type="supporting" hasTabularNumbers>{`Least full: ${bestName}, ${best.percent}%`}</Text></StackItem>
-        </HStack>
+          <Text type="supporting" hasTabularNumbers>{`Least full: ${bestName}, ${best.percent}%`}</Text>
+        </VStack>
       )}
       {live && closed && (
         <Text type="supporting">
