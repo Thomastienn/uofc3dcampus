@@ -364,6 +364,7 @@ function pick(e: MouseEvent) {
   if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
+  if (!id && route.closeReach()) return; // a miss closes the reach map first: the card it came from stays
   if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
