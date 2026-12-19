@@ -358,7 +358,7 @@ export function stage(app: HTMLElement) {
       let warming = true;
       const warmed = () => (warming = false);
       // all three at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
-      void renderer.compileAsync(new THREE.Group().add(new THREE.Mesh(land.geometry, landMat), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground)), camera, scene).then(warmed);
+      void renderer.compileAsync(new THREE.Group().add(new THREE.Mesh(land.geometry, landMat), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground)), camera, scene).then(warmed, warmed);
       setTimeout(warmed, 5000); // a driver that never reports them built must not keep the map away
       renderer.setAnimationLoop((now) => {
         probe?.begin();

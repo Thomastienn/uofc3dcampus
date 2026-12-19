@@ -409,8 +409,9 @@ async function main() {
   let liftedNow = () => {};
   const lifted = new Promise<void>((done) => (liftedNow = done)); // the 3D buildings show after it (exteriors.load)
   const lift = () => (liftedNow(), clearTimeout(cap), boot.done(), modelsIn || status((idle = "Loading 3D buildings…")));
-  if (link.whole) liftedNow();
-  else void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
+  if (link.whole || document.hidden) liftedNow();
+  document.addEventListener("visibilitychange", liftedNow, { once: true }); // a hidden tab draws no frame: its 3D buildings and all after them do not wait for one
+  if (!link.whole) void Promise.all([overlay.catch(console.error), link.open(found).then(st.rendered)]).then(lift, lift);
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
   const missing = index.buildings.length - entries.length;
   tags.zoom(); // names for the buildings already in view
