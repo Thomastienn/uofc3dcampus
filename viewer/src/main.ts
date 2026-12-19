@@ -351,7 +351,8 @@ function viewChanged(from: Mode, to: Mode) {
   walker.changed(from, to);
 }
 
-/** Map view: a click on a tag picks its building, room or place, on the empty map the whole campus; ?dev shift-click fakes the GPS fix there. */
+const clearPlace = () => (tags.unpin(), ui.set({ place: null }), redraw());
+/** Map view: a click on a tag picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */
 function pick(e: MouseEvent) {
   const at = dev && e.shiftKey && groundAt(e, renderer.domElement, camera, st.y);
   // shortcut: the shown floor's level is counted in its own building, even if the fix lands in another; fine for ?dev only
@@ -363,6 +364,7 @@ function pick(e: MouseEvent) {
   if (osmMap.click(e, !!(room || poi || id))) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
+  if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
@@ -457,7 +459,7 @@ bind({
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
-  clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
+  clearPlace,
   selectBuilding: (id) => select(id),
   setCampus: (c) => (select(null, false), goToCampus(c)),
   showFloor,
