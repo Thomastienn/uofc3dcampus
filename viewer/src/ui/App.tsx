@@ -39,7 +39,7 @@ import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
 import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
-import { PulsePanel } from "../courses/PulsePanel";
+import { PulsePanel } from "../courses/pulse/PulsePanel";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";

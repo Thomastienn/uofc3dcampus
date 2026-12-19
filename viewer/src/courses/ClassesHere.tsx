@@ -12,7 +12,7 @@ import { campusIso } from "../campus/facts/hours/hours";
 import type { FactSource } from "../campus/facts/sources";
 import { ui } from "../ui/store";
 import { day, loadCourses, mins, type CourseIndex, type CourseRef } from "./courses";
-import { loadEnrolment, type Enrolled } from "./pulse";
+import { loadEnrolment, type Enrolled } from "./pulse/pulse";
 import { classesIn, KIND, LIKELY, loadWhere, odds, UNTRIED, whereSource, type Here, type Where } from "./where";
 
 /** Rows before the fold: a lab building has dozens a day. */

@@ -6,7 +6,7 @@ import type { FactSource } from "../campus/facts/sources.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
 import { MAIN, mins, plusDays, type Section } from "./courses.ts";
-import { dayToShow, meeting, type Enrolled } from "./pulse.ts";
+import { dayToShow, meeting, type Enrolled } from "./pulse/pulse.ts";
 
 /** One likely place: a building code, or two it is in either of. pct: how often a guess like it was right on past terms, in tens. */
 export interface Place { in: string[]; pct: number }

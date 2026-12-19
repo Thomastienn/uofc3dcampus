@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import type { Enrolled } from "./pulse.ts";
+import type { Enrolled } from "./pulse/pulse.ts";
 import { classesIn, guessOf, named, odds, rest, why, type Where } from "./where.ts";
 
 const s = (subject: string, number: string, component: string, days: string, start: string, end: string, location = "Main UofC Campus"): Enrolled => ({

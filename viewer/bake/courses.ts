@@ -86,7 +86,7 @@ writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 // Data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
 const due =refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
-// How busy? (src/courses/pulse.ts) has nothing to show for a term whose enrolment was never read
+// How busy? (src/courses/pulse/pulse.ts) has nothing to show for a term whose enrolment was never read
 index.terms.forEach((t, i) => {
   if (t.to < today) return;
   const run = `run python3 scripts/fetch_enrolment.py ${t.id}`;

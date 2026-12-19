@@ -9,12 +9,12 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState, type CSSProperties } from "react";
-import { loadAcademic } from "../campus/facts/facts";
-import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
-import { campusClock, campusIso } from "../campus/facts/hours/hours";
-import { sceneDate } from "../life/clock";
-import { Header } from "../ui/Header";
-import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "./courses";
+import { loadAcademic } from "../../campus/facts/facts";
+import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
+import { campusClock, campusIso } from "../../campus/facts/hours/hours";
+import { sceneDate } from "../../life/clock";
+import { Header } from "../../ui/Header";
+import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { clock, daySlots, dayToShow, level, LEVELS, loadEnrolment, termPeak, type Enrolment } from "./pulse";
 import "./pulse.css";
 
