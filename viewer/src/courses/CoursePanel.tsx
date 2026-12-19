@@ -56,6 +56,11 @@ const guessed = (where: Where | null, sections: Section[]) => [...new Map(sectio
   const g = KINDS[s.component] && s.location === MAIN && guessOf(where, s);
   return g ? [{ k: s.component, g }] : [];
 });
+/** Whether some class has no building to show: none is guessed, or a kind that meets on main campus has no guess. */
+const unplaced = (where: Where | null, sections: Section[]) => {
+  const kinds = guessed(where, sections).map(({ k }) => k);
+  return !kinds.length || sections.some((s) => s.location === MAIN && !kinds.includes(s.component));
+};
 
 export function CoursePanel({ course: { subject, number, title }, onClose, onOpen }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   /** undefined: loading; null: the fetch failed. */
@@ -114,9 +119,9 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   {deadline && <Text hasTabularNumbers>{deadline}</Text>}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
                   <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} />
-                  {/* with a guessed building, its Guess tag and its source say why it is a guess */}
+                  {/* a guessed building has its Guess tag, and its source says why it is a guess */}
                   <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!)).trim(),
-                    !guessed(where, file!.sections[number]![term.id]!).length && "The university does not publish where classes meet.",
+                    unplaced(where, file!.sections[number]![term.id]!) && "The university does not publish where classes meet.",
                     file!.sections[number]![term.id]!.some((s) => instructors(s).length) && "Instructor names open a search on Rate My Professors."].filter(Boolean).join(" ")}</Text>
                 </>
               )}
