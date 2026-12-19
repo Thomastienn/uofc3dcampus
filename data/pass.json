@@ -1,0 +1,1346 @@
+{
+ "formatVersion": 1,
+ "term": "Fall 2026",
+ "fetched": "2026-12-19",
+ "revised": "2026-09-08",
+ "page": "https://ucalgary.ca/student-services/student-success/learning-support/pass",
+ "pdf": "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/23/F26-PASS-Schedule-for-Web.pdf",
+ "examReviews": "https://events.ucalgary.ca/all/tags/final%20exam%20review",
+ "credits": [
+  {
+   "what": "PASS study sessions",
+   "source": "University of Calgary Student Success Centre, Peer Assisted Study Sessions",
+   "url": "https://ucalgary.ca/student-services/student-success/learning-support/pass"
+  }
+ ],
+ "sessions": [
+  {
+   "subject": "ACCT",
+   "number": "217",
+   "only": null,
+   "day": "Monday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "ACCT 217",
+    "Monday",
+    "2:00 PM – 2:50 PM",
+    "SH 157"
+   ]
+  },
+  {
+   "subject": "ACCT",
+   "number": "217",
+   "only": null,
+   "day": "Tuesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "ACCT 217",
+    "Tuesday",
+    "1:00 PM – 1:50 PM",
+    "SH 157"
+   ]
+  },
+  {
+   "subject": "ACCT",
+   "number": "217",
+   "only": null,
+   "day": "Thursday",
+   "start": "15:30",
+   "end": "16:20",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "ACCT 217",
+    "Thursday",
+    "3:30 PM – 4:20 PM",
+    "SH 157"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Monday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 201",
+    "Monday",
+    "12:00 PM – 12:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Monday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 201",
+    "Monday",
+    "2:00 PM – 2:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Tuesday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "235",
+   "printed": [
+    "CHEM 201",
+    "Tuesday",
+    "2:00 PM – 2:50 PM",
+    "SA 235"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Wednesday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 201",
+    "Wednesday",
+    "12:00 PM – 12:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Wednesday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "147",
+   "printed": [
+    "CHEM 201",
+    "Wednesday",
+    "2:00 PM – 2:50 PM",
+    "SA 147"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "201",
+   "only": null,
+   "day": "Friday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 201",
+    "Friday",
+    "12:00 PM – 12:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Monday",
+   "start": "22:00",
+   "end": "22:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 203",
+    "Monday",
+    "10:00 PM - 10:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Monday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "109",
+   "printed": [
+    "CHEM 203",
+    "Monday",
+    "12:00 PM – 12:50 PM",
+    "SA 109"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Wednesday",
+   "start": "22:00",
+   "end": "22:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "CHEM 203",
+    "Wednesday",
+    "10:00 PM – 10:50 PM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Wednesday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "109",
+   "printed": [
+    "CHEM 203",
+    "Wednesday",
+    "2:00 PM – 2:50 PM",
+    "SA 109"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Friday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "235",
+   "printed": [
+    "CHEM 203",
+    "Friday",
+    "12:00PM – 12:50 PM",
+    "SA 235"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "203",
+   "only": null,
+   "day": "Friday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "109",
+   "printed": [
+    "CHEM 203",
+    "Friday",
+    "2:00 PM – 2:50 PM",
+    "SA 109"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "341",
+   "only": null,
+   "day": "Monday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "109",
+   "printed": [
+    "CHEM 341",
+    "Monday",
+    "2:00 PM – 2:50 PM",
+    "SA 109"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "341",
+   "only": null,
+   "day": "Wednesday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "SA",
+   "room": "123",
+   "printed": [
+    "CHEM 341",
+    "Wednesday",
+    "11:00 AM – 11:50 AM",
+    "SA 123"
+   ]
+  },
+  {
+   "subject": "CHEM",
+   "number": "341",
+   "only": null,
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "SA",
+   "room": "123",
+   "printed": [
+    "CHEM 341",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "SA 123"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 01",
+   "day": "Monday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ENE",
+   "room": "239",
+   "printed": [
+    "ECON 301 (LEC 01)",
+    "Monday",
+    "1:00 PM – 1:50 PM",
+    "ENE 239"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 01",
+   "day": "Wednesday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "ENA",
+   "room": "235",
+   "printed": [
+    "ECON 301 (LEC 01)",
+    "Wednesday",
+    "2:00 PM – 2:50 PM",
+    "ENA 235"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 01",
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ENG",
+   "room": "201",
+   "printed": [
+    "ECON 301 (LEC 01)",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "ENG 201"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 02",
+   "day": "Tuesday",
+   "start": "12:30",
+   "end": "13:45",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "ECON 301 (LEC 02)",
+    "Tuesday",
+    "12:30 PM – 1:45 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 02",
+   "day": "Thursday",
+   "start": "11:00",
+   "end": "12:15",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "ECON 301 (LEC 02)",
+    "Thursday",
+    "11:00 AM – 12:15 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 03",
+   "day": "Monday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "ENA",
+   "room": "235",
+   "printed": [
+    "ECON 301 (LEC 03)",
+    "Monday",
+    "3:00PM – 3:50PM",
+    "ENA 235"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 03",
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "ENA",
+   "room": "235",
+   "printed": [
+    "ECON 301 (LEC 03)",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "ENA 235"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "301",
+   "only": "LEC 03",
+   "day": "Friday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "ENA",
+   "room": "235",
+   "printed": [
+    "ECON 301 (LEC 03)",
+    "Friday",
+    "12:00 PM – 12:50 PM",
+    "ENA 235"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "357",
+   "only": null,
+   "day": "Tuesday",
+   "start": "15:30",
+   "end": "16:45",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "ECON 357",
+    "Tuesday",
+    "3:30 PM - 4:45 PM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "357",
+   "only": null,
+   "day": "Thursday",
+   "start": "12:30",
+   "end": "13:45",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "ECON 357",
+    "Thursday",
+    "12:30 PM – 1:45 PM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "395",
+   "only": null,
+   "day": "Monday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "HNSC",
+   "room": "334",
+   "printed": [
+    "ECON 395",
+    "Monday",
+    "1:00 PM – 1:50 PM",
+    "HNSC 334"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "395",
+   "only": null,
+   "day": "Wednesday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "HNSC",
+   "room": "334",
+   "printed": [
+    "ECON 395",
+    "Wednesday",
+    "11:00 AM – 11:50 AM",
+    "HNSC 334"
+   ]
+  },
+  {
+   "subject": "ECON",
+   "number": "395",
+   "only": null,
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "HNSC",
+   "room": "334",
+   "printed": [
+    "ECON 395",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "HNSC 334"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Tuesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "MS",
+   "room": "205",
+   "printed": [
+    "ENGG 204",
+    "Tuesday",
+    "1:00 PM – 1:50 PM",
+    "MS 205"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "HNSC",
+   "room": "124A",
+   "printed": [
+    "ENGG 204",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "HNSC 124A"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Thursday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "ST",
+   "room": "57",
+   "printed": [
+    "ENGG 204",
+    "Thursday",
+    "12:00 PM – 12:50 PM",
+    "ST 57"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Thursday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ST",
+   "room": "57",
+   "printed": [
+    "ENGG 204",
+    "Thursday",
+    "1:00 PM – 1:50 PM",
+    "ST 57"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Thursday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "MS",
+   "room": "205",
+   "printed": [
+    "ENGG 204",
+    "Thursday",
+    "3:00 PM – 3:50 PM",
+    "MS 205"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "204",
+   "only": null,
+   "day": "Friday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "ST",
+   "room": "64",
+   "printed": [
+    "ENGG 204",
+    "Friday",
+    "2:00 PM – 2:50 PM",
+    "ST 64"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Wednesday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ENF",
+   "room": "334",
+   "printed": [
+    "ENGG 225",
+    "Wednesday",
+    "11:00 AM – 11:50 AM",
+    "ENF 334"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "ENGG 225",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Thursday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ENF",
+   "room": "334",
+   "printed": [
+    "ENGG 225",
+    "Thursday",
+    "11:00 AM – 11:50 AM",
+    "ENF 334"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Thursday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "ENGG 225",
+    "Thursday",
+    "2:00 PM – 2:50 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ENF",
+   "room": "334",
+   "printed": [
+    "ENGG 225",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "ENF 334"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "225",
+   "only": null,
+   "day": "Friday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "ENGG 225",
+    "Friday",
+    "2:00 PM – 2:50 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "311",
+   "only": null,
+   "day": "Monday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "SB",
+   "room": "105",
+   "printed": [
+    "ENGG 311",
+    "Monday",
+    "3:00 PM – 3:50 PM",
+    "SB 105"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "311",
+   "only": null,
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "SB",
+   "room": "105",
+   "printed": [
+    "ENGG 311",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "SB 105"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "311",
+   "only": null,
+   "day": "Thursday",
+   "start": "15:30",
+   "end": "16:20",
+   "building": "ST",
+   "room": "126",
+   "printed": [
+    "ENGG 311",
+    "Thursday",
+    "3:30 PM – 4:20 PM",
+    "ST 126"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "349",
+   "only": null,
+   "day": "Monday",
+   "start": "09:00",
+   "end": "09:50",
+   "building": "ENA",
+   "room": "235",
+   "printed": [
+    "ENGG 349",
+    "Monday",
+    "9:00 AM – 9:50 AM",
+    "ENA 235"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "349",
+   "only": null,
+   "day": "Wednesday",
+   "start": "10:00",
+   "end": "10:50",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "ENGG 349",
+    "Wednesday",
+    "10:00 AM – 10:50 AM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "ENGG",
+   "number": "349",
+   "only": null,
+   "day": "Friday",
+   "start": "10:00",
+   "end": "10:50",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "ENGG 349",
+    "Friday",
+    "10:00 AM – 10:50 AM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "KNES",
+   "number": "363",
+   "only": null,
+   "day": "Monday",
+   "start": "10:00",
+   "end": "10:50",
+   "building": "HNSC",
+   "room": "334",
+   "printed": [
+    "KNES 363",
+    "Monday",
+    "10:00 AM – 10:50 AM",
+    "HNSC 334"
+   ]
+  },
+  {
+   "subject": "KNES",
+   "number": "363",
+   "only": null,
+   "day": "Monday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "HNSC",
+   "room": "334",
+   "printed": [
+    "KNES 363",
+    "Monday",
+    "12:00 PM – 12:50 PM",
+    "HNSC 334"
+   ]
+  },
+  {
+   "subject": "KNES",
+   "number": "363",
+   "only": null,
+   "day": "Tuesday",
+   "start": "12:30",
+   "end": "13:20",
+   "building": "KNB",
+   "room": "133",
+   "printed": [
+    "KNES 363",
+    "Tuesday",
+    "12:30 PM – 1:20 PM",
+    "KNB 133"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 01",
+   "day": "Monday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SA",
+   "room": "125",
+   "printed": [
+    "LING 201 (LEC 01)",
+    "Monday",
+    "12:00 PM – 12:50 PM",
+    "SA 125"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 01",
+   "day": "Wednesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "SA",
+   "room": "125",
+   "printed": [
+    "LING 201 (LEC 01)",
+    "Wednesday",
+    "1:00 PM – 1:50 PM",
+    "SA 125"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 01",
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "SA",
+   "room": "243",
+   "printed": [
+    "LING 201 (LEC 01)",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "SA 243"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 02",
+   "day": "Monday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SS",
+   "room": "10",
+   "printed": [
+    "LING 201 (LEC 02)",
+    "Monday",
+    "2:00 PM – 2:50 PM",
+    "SS 10"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 02",
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "SS",
+   "room": "10",
+   "printed": [
+    "LING 201 (LEC 02)",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "SS 10"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 02",
+   "day": "Friday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SS",
+   "room": "10",
+   "printed": [
+    "LING 201 (LEC 02)",
+    "Friday",
+    "12:00 PM – 12:50 PM",
+    "SS 10"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 03",
+   "day": "Tuesday",
+   "start": "14:00",
+   "end": "15:15",
+   "building": "PF",
+   "room": "126",
+   "printed": [
+    "LING 201 (LEC 03)",
+    "Tuesday",
+    "2:00 PM – 3:15 PM",
+    "PF 126"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "201",
+   "only": "LEC 03",
+   "day": "Thursday",
+   "start": "12:30",
+   "end": "13:45",
+   "building": "PF",
+   "room": "126",
+   "printed": [
+    "LING 201 (LEC 03)",
+    "Thursday",
+    "12:30 PM– 1:45 PM",
+    "PF 126"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "301",
+   "only": null,
+   "day": "Monday",
+   "start": "12:30",
+   "end": "13:45",
+   "building": "HNSC",
+   "room": "336",
+   "printed": [
+    "LING 301",
+    "Monday",
+    "12:30 PM - 1:45 PM",
+    "HNSC 336"
+   ]
+  },
+  {
+   "subject": "LING",
+   "number": "301",
+   "only": null,
+   "day": "Tuesday",
+   "start": "15:30",
+   "end": "16:45",
+   "building": "HNSC",
+   "room": "336",
+   "printed": [
+    "LING 301",
+    "Tuesday",
+    "3:30 PM – 4:45 PM",
+    "HNSC 336"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Tuesday",
+   "start": "10:00",
+   "end": "10:50",
+   "building": "ENE",
+   "room": "123",
+   "printed": [
+    "MATH 211",
+    "Tuesday",
+    "10:00 AM – 10:50 AM",
+    "ENE 123"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Tuesday",
+   "start": "16:00",
+   "end": "16:50",
+   "building": "ENE",
+   "room": "123",
+   "printed": [
+    "MATH 211",
+    "Tuesday",
+    "4:00 PM – 4:50 PM",
+    "ENE 123"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Wednesday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ST",
+   "room": "27",
+   "printed": [
+    "MATH 211",
+    "Wednesday",
+    "11:00 AM – 11:50 AM",
+    "ST 27"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Wednesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ST",
+   "room": "27",
+   "printed": [
+    "MATH 211",
+    "Wednesday",
+    "1:00 PM – 1:50 PM",
+    "ST 27"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Wednesday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "ST",
+   "room": "27",
+   "printed": [
+    "MATH 211",
+    "Wednesday",
+    "2:00 PM – 2:50 PM",
+    "ST 27"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": null,
+   "day": "Thursday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "SA",
+   "room": "235",
+   "printed": [
+    "MATH 211",
+    "Thursday",
+    "1:00 PM – 1:50 PM",
+    "SA 235"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": "non-Engineers",
+   "day": "Monday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "MATH 211 (non-Engineers)",
+    "Monday",
+    "2:00 PM – 2:50 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": "non-Engineers",
+   "day": "Monday",
+   "start": "16:00",
+   "end": "16:50",
+   "building": "SA",
+   "room": "121",
+   "printed": [
+    "MATH 211 (non-Engineers)",
+    "Monday",
+    "4:00 PM – 4:50 PM",
+    "SA 121"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "211",
+   "only": "non-Engineers",
+   "day": "Wednesday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "SA",
+   "room": "123",
+   "printed": [
+    "MATH 211 (non-Engineers)",
+    "Wednesday",
+    "3:00 PM – 3:50 PM",
+    "SA 123"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Wednesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ENG",
+   "room": "201",
+   "printed": [
+    "MATH 275",
+    "Wednesday",
+    "1:00 PM – 1:50 PM",
+    "ENG 201"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Wednesday",
+   "start": "14:00",
+   "end": "02:50",
+   "building": "ENG",
+   "room": "201",
+   "printed": [
+    "MATH 275",
+    "Wednesday",
+    "2:00 PM – 2:50 AM",
+    "ENG 201"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Thursday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ST",
+   "room": "64",
+   "printed": [
+    "MATH 275",
+    "Thursday",
+    "11:00 AM – 11:50 AM",
+    "ST 64"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Thursday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "ST",
+   "room": "64",
+   "printed": [
+    "MATH 275",
+    "Thursday",
+    "3:00 PM – 3:50 PM",
+    "ST 64"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Friday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "ENG",
+   "room": "201",
+   "printed": [
+    "MATH 275",
+    "Friday",
+    "12:00 PM – 12:50 PM",
+    "ENG 201"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "275",
+   "only": null,
+   "day": "Friday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ENG",
+   "room": "201",
+   "printed": [
+    "MATH 275",
+    "Friday",
+    "1:00 PM – 1:50 PM",
+    "ENG 201"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "375",
+   "only": null,
+   "day": "Monday",
+   "start": "15:00",
+   "end": "15:50",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "MATH 375",
+    "Monday",
+    "3:00 PM – 3:50 PM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "375",
+   "only": null,
+   "day": "Wednesday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "MATH 375",
+    "Wednesday",
+    "11:00 AM -11:50 AM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "MATH",
+   "number": "375",
+   "only": null,
+   "day": "Wednesday",
+   "start": "13:00",
+   "end": "13:50",
+   "building": "ST",
+   "room": "27A",
+   "printed": [
+    "MATH 375",
+    "Wednesday",
+    "1:00 PM– 1:50 PM",
+    "ST 27A"
+   ]
+  },
+  {
+   "subject": "MGST",
+   "number": "217",
+   "only": null,
+   "day": "Wednesday",
+   "start": "12:00",
+   "end": "12:50",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "MGST 217",
+    "Wednesday",
+    "12:00 PM– 12:50 PM",
+    "SH 157"
+   ]
+  },
+  {
+   "subject": "MGST",
+   "number": "217",
+   "only": null,
+   "day": "Friday",
+   "start": "11:00",
+   "end": "11:50",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "MGST 217",
+    "Friday",
+    "11:00 AM – 11:50 AM",
+    "SH 157"
+   ]
+  },
+  {
+   "subject": "MGST",
+   "number": "217",
+   "only": null,
+   "day": "Friday",
+   "start": "14:00",
+   "end": "14:50",
+   "building": "SH",
+   "room": "157",
+   "printed": [
+    "MGST 217",
+    "Friday",
+    "2:00 PM – 2:50 PM",
+    "SH 157"
+   ]
+  }
+ ]
+}

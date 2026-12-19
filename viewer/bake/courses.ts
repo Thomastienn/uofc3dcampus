@@ -115,6 +115,7 @@ for (const [file, limit, run] of [
   ["academic_dates.json", 120, "fetch_academic_dates.py"],
   ["outlines.json", 30, "fetch_outlines.py"],
   ["past_outlines.json", 120, "fetch_past_outlines.py"],
+  ["pass.json", 60, "fetch_pass.py"],
   ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
   ["osm_paths.json", 180, "fetch_osm.py paths"],
   ["osm_ground.json", 180, "fetch_osm.py ground"],
