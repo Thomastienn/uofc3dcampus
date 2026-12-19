@@ -333,6 +333,23 @@ html.shot .devlog {
     inset: -0.75rem -0.25rem;
   }
 }
+/* touch: 44 px rows in stacks, where a hit area grown past the control would take a neighbour's taps */
+@media (pointer: coarse) {
+  .ui-floors button,
+  .overlay .astryx-collapsible-trigger {
+    min-height: 2.75rem;
+  }
+  .ui-floors [role="group"] {
+    gap: 0;
+  }
+  /* over the field's edges, so the field keeps its height; less on the right, where Settings is. The cross stays where it was */
+  .overlay .astryx-input-clear-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.75rem -0.5rem -0.75rem -1rem;
+    padding: 0 0 0 0.5rem;
+  }
+}
 .ui-status {
   align-self: start;
 }

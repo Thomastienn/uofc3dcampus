@@ -89,7 +89,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const notes = lot.kinds.filter((k) => k.detail !== k.label).map((k) => k.detail);
   return (
     <VStack gap={3}>
-      <HStack gap={2} vAlign="start" data-peek>
+      <HStack gap={2} vAlign="start" data-peek="open">
         <Clock size={16} aria-hidden className="ui-fact-icon" />
         <Text>
           <Text weight="semibold">{now ? "Open to the public now" : "Permit only now"}</Text>

@@ -1,9 +1,9 @@
-// The route on screen, top to bottom: summary, one "Preview route" button (or the player, or where GPS has you) with the
-// add-stop button beside it (App.tsx searches for the stop), other routes,
+// The route on screen, top to bottom: summary and warnings, one "Preview route" button (or the player, or where GPS has you) with the
+// add-stop button beside it (App.tsx searches for the stop), what else the route is like, other routes,
 // the stops of a route with several, then everything else folded into Route options. While walked (GPS or the player), "Avoid
 // the way ahead" shows under where you are.
-// Collapsible on desktop (header and summary only); on phones the sheet's peek does the same: down to the time and length, or to
-// the avoid button while GPS has you (the first [data-peek]).
+// Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the preview
+// ([data-peek="open"]) and folds to the time and length (the first [data-peek]), or both end at the avoid button while GPS has you.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
@@ -67,6 +67,9 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
   const out = facts(r.outside ?? 0, 0);
   const full = r.stops.length >= MAX_STOPS;
   const add = !r.busy && <AddStop full={full} onClick={onAddStop} />;
+  const ground = r.ground ?? [], hours = found ? hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)) : [];
+  const groundNotes = (warn: boolean) => ground.filter((g) => (g.kind === "barrier") === warn).map((g) => <Note key={g.text} icon={GROUND_ICON[g.kind]} text={g.text} quiet={!warn} />);
+  const hourNotes = (warn: boolean) => hours.filter((n) => !n.quiet === warn).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={!warn} />);
   return (
     <VStack gap={4}>
       <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
@@ -97,6 +100,18 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
         </HStack>
         {tracked && <Underway s={s} w={s.walk!} live />}
         {found && <>
+          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
+          {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
+          {groundNotes(true)}
+          {hourNotes(true)}
+        </>}
+      </VStack>
+      {/* no way found: the sheet shows all of it, the options to change included */}
+      {!fold && <VStack data-peek={!tracked && (found || r.busy) ? "open" : undefined}>
+        {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} opened={opened} onOpen={() => setOpened(true)} /> : add}
+      </VStack>}
+      {found && (out || !!r.stairs || !!r.via || !!ground.length || hours.some((n) => n.quiet)) && (
+        <VStack gap={2}>
           {(out || !!r.stairs) && (
             <HStack gap={4} wrap="wrap">
               {out && <Note icon={s.icy ? Snowflake : Trees} text={`${out}${s.icy ? ", icy" : ""}`} quiet />}
@@ -104,15 +119,12 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
             </HStack>
           )}
           {r.via && <Note icon={Building2} text={r.via} quiet />}
-          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
-          {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
-          {r.ground?.map((g) => <Note key={g.text} icon={GROUND_ICON[g.kind]} text={g.text} quiet={g.kind !== "barrier"} />)}
-          {!!r.ground?.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
-          {hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={n.quiet} />)}
-        </>}
-      </VStack>
+          {groundNotes(false)}
+          {!!ground.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
+          {hourNotes(false)}
+        </VStack>
+      )}
       {!fold && <>
-        {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} opened={opened} onOpen={() => setOpened(true)} /> : add}
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
         <Divider />
         {found && <Alternatives s={s} />}
@@ -237,7 +249,7 @@ function Progress({ s, w, live }: { s: UIState; w: NonNullable<UIState["walk"]>;
 /** Where the walker is, and the way out when the route ahead is wrong, blocked or unsafe: a new route around the next stretch. */
 function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<UIState["walk"]>; live?: boolean; onAvoid?: () => void }) {
   return (
-    <VStack gap={2} data-peek>
+    <VStack gap={2} data-peek={live ? "open" : undefined}>
       <Progress s={s} w={w} live={live} />
       {s.route!.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
       {w.walked < Math.round(w.meters) && (

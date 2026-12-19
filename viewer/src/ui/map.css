@@ -28,6 +28,10 @@ body:has(.drop-preview) .labels .tag[data-id] {
   user-select: none;
   -webkit-touch-callout: none;
 }
+@media (pointer: coarse) {
+  .overlay .drop-start { position: relative; }
+  .drop-start::after { content: ""; position: absolute; inset: -0.25rem 0; }
+}
 .drop-start:active { cursor: grabbing; }
 .drop-start:hover { box-shadow: var(--shadow-high); }
 .drop-start:focus-visible { outline: medium solid var(--color-accent); }

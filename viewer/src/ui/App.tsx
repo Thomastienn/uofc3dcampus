@@ -58,8 +58,8 @@ const media = (q: string) => {
 };
 /** Phone layout: bottom sheet instead of the floating card. */
 const useNarrow = media("(max-width: 640px)");
-/** Room under the peek line (px): the 2 px stack gap, so the next line stays hidden. */
-const SHEET_PAD = 2;
+/** Room under a stop's last line (px), less than the stack gap there, so the next line stays hidden. */
+const FOLD_PAD = 2, OPEN_PAD = 8;
 
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
@@ -126,8 +126,14 @@ export function App() {
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} onCourse={setCourse} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
-  /** Phones: the sheet's folded height, down to the panel's [data-peek] part (a route's header and summary); 0 for no fold. */
-  const [peek, setPeek] = useState(0);
+  /** What the sheet shows: a new one opens at its own height again. */
+  const card = useMemo(() => ({}), [panel?.type, s.place, s.building?.id]);
+  /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
+   *  the map stays readable (BottomSheet always opens at its tallest stop, so that is its height until `grown`: swiped or tapped
+   *  up). `fold`: down to its first [data-peek] part (a route's header and summary). */
+  const [stops, setStops] = useState({ card, open: 0, fold: 0 });
+  const [grown, setGrown] = useState<object | null>(null);
+  const { open, fold } = stops.card === card ? stops : { open: 0, fold: 0 }, low = !!open && grown !== card;
   // tell the scene which screen edges the overlay covers, so the camera centres in the rest
   useLayoutEffect(() => {
     const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
@@ -139,8 +145,11 @@ export function App() {
       const insets = { top, bottom: Math.max(0, innerHeight - sheetTop), left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
       const o = ui.get().insets;
       if (o.top !== insets.top || o.bottom !== insets.bottom || o.left !== insets.left) ui.set({ insets });
-      const part = rect && rect.height > 0 ? p?.querySelector("[data-peek]") : null;
-      setPeek(part ? Math.max(0, Math.ceil(part.getBoundingClientRect().bottom - sheetTop + SHEET_PAD)) : 0);
+      // from the panel's own top plus the room above it: the sheet may be scrolled, or still sliding in
+      const stop = (part: Element | null | undefined, pad: number) => (rect && rect.height > 0 && part
+        ? Math.ceil(part.getBoundingClientRect().bottom - p!.getBoundingClientRect().top + parseFloat(getComputedStyle(p!.parentElement!).paddingTop) + pad) : 0);
+      const open = stop(p && [...p.querySelectorAll('[data-peek="open"]')].at(-1), OPEN_PAD), fold = stop(p?.querySelector("[data-peek]"), FOLD_PAD);
+      setStops((o) => (o.card === card && o.open === open && o.fold === fold ? o : { card, open, fold }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -150,7 +159,15 @@ export function App() {
     if (sheet) mo.observe(sheet, { attributes: true, attributeFilter: ["style"] });
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
-  }, [narrow, !!panel, !!s.explore]);
+  }, [narrow, !!panel, !!s.explore, card]);
+  /** The whole card, from a low stop: its content scrolled, its handle tapped (on the click, which else lands on the grown card),
+   *  or, at the height it opens at, let go above that (the other stops do this by themselves). */
+  const lift = (e: React.UIEvent<HTMLElement>) => {
+    const up = innerHeight - open - e.currentTarget.getBoundingClientRect().top, body = panelRef.current, at = e.target as Element;
+    if (!open || !body || !e.currentTarget.contains(at) || (e.type === "pointerup" ? !low || up <= 8 : up >= 1 || (e.type === "scroll" ? !at.contains(body) : body.contains(at)))) return;
+    setGrown(card);
+    setStops({ card, open: 0, fold: 0 }); // with no stops the sheet goes to its top; the next measure puts them back
+  };
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
   const close = () => (spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
@@ -175,8 +192,9 @@ export function App() {
       </Dialog>
       {narrow && (
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
-        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
-          snapPoints={peek ? [`${peek}px`] : undefined} padding={4}
+        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height={low ? `${open}px` : "hug"}
+          snapPoints={[!low && open, fold].filter(Boolean).map((h) => `${h}px`)} padding={4}
+          onPointerUp={lift} onClick={lift} onScrollCapture={lift}
           purpose={s.route && !over && !course && !event && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
@@ -310,16 +328,18 @@ function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { p
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
-      <HStack gap={1} wrap="wrap" data-peek>
-        <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
-        {!onBack && canExplore && !drone && campus === MAIN && <Button size={size} label="Explore here"
-          icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
-        {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
-        {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
-        {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
-        {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
-      </HStack>
-      <PlaceFacts place={place} />
+      <VStack gap={4} data-peek="open">
+        <HStack gap={1} wrap="wrap" data-peek>
+          <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
+          {!onBack && canExplore && !drone && campus === MAIN && <Button size={size} label="Explore here"
+            icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
+          {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
+          {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
+          {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
+          {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
+        </HStack>
+        <PlaceFacts place={place} />
+      </VStack>
       <OsmDetails place={place} />
       {!("kind" in place) && <RoomDetails room={place} />}
       <BookSection place={place} />
