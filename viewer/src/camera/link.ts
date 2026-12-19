@@ -196,7 +196,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
   const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
-  let opened: Promise<void> | undefined;
+  let opened: Promise<void> | undefined, asked: Promise<void> | undefined;
   /** b and floor at once; ?place and a route once `found` settles (main.ts: every search source is in or has failed), so
    *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
   const open = (found: Promise<unknown>) => (opened ??= (async () => {
@@ -205,7 +205,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (!p && !r) return;
     await found;
     if (p) place(p);
-    if (r) await route(r);
+    // not awaited: a stop that is a building is walked to over the nav graphs, and the loading screen does not wait for those
+    if (r) (asked = route(r)).catch(routed);
   })().catch((e) => { routed(); throw e; }));
 
   return {
@@ -222,7 +223,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     /** ?off, then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
     async apply(found: Promise<unknown>) {
       if (q.has("off")) switchOff();
-      await open(found);
+      await open(found), await asked;
       setCam();
       if (q.has("explore") && !r && ui.get().canExplore) {
         actions.setExplore(true);

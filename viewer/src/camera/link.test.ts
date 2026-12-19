@@ -154,8 +154,16 @@ test("a route link holds the map and the models back until its route is found, a
   assert.equal(await state(failed.first), "in", "a route that fails holds nothing");
   bind({ search: () => { throw new Error("search broke"); } } as unknown as Actions);
   const broke = link("?from=ES 162&to=ES 162");
-  await assert.rejects(broke.open(Promise.resolve()));
+  await broke.open(Promise.resolve());
   assert.equal(await state(broke.first), "in", "nor does a link that throws while it opens");
+  await assert.rejects(broke.apply(Promise.resolve()), "the error still reaches main.ts");
+  let walked!: (w: unknown[]) => void;
+  bind({ search: (t: string) => (t === "MH" ? [{ id: "MH", name: "MacEwan Hall" }] : [es]), walksTo: () => new Promise((done) => (walked = done)) } as unknown as Actions);
+  const hall = link("?from=ES 162&to=MH");
+  assert.equal(await state(hall.open(Promise.resolve())), "in", "a stop that is a building: the loading screen does not wait for the walk to it");
+  assert.equal(await state(hall.first), "held");
+  walked([]);
+  assert.equal(await state(hall.first), "in", "no way to the building: a miss");
   assert.equal(await state(link("?place=ES 162").first), "in");
   assert.equal(await state(link("?off=trees&from=ES 162&to=ES 162").first), "in", "a screenshot link opens its route last: nothing to wait for");
 });
