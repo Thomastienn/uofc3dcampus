@@ -1,12 +1,11 @@
 import "./unchanged"; // patches three before anything builds the scene
 import * as THREE from "three";
-import type { CampusIndex } from "../../schema/floorplan";
 import type { Room } from "./campus/floors";
 import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
 import { floorPlans } from "./campus/plans";
-import { buildingsIn, loadBuildings } from "./campus/load";
+import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
 import { batchWarmer } from "./campus/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
@@ -24,7 +23,6 @@ import { shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
 import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/walkthrough/follow";
-import type { LayoutEntry } from "./campus/building";
 import type { Mode } from "./camera/camera";
 import { cameraModes } from "./camera/cameraModes";
 import { droneView } from "./camera/drone";
@@ -44,7 +42,7 @@ import { stage } from "./stage";
 import { life } from "./life/life";
 import { seasonal } from "./life/seasonal";
 import { readBin } from "./bin";
-import { decodeTerrain, type TerrainBin, type TerrainFile } from "./map/ground/terrain";
+import { decodeTerrain, type TerrainBin } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import { isPlace } from "./map/places/places";
@@ -65,10 +63,6 @@ import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading scree
 import { boot } from "./boot";
 import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
-
-interface Layout {
-  buildings: Record<string, LayoutEntry>;
-}
 
 /** ?dev in the URL: draw the navigation graph (scripts/build_graph.py) over the plans. */
 const dev = new URLSearchParams(location.search).has("dev");
@@ -375,16 +369,14 @@ function pick(e: MouseEvent) {
 // ---------- load ----------
 
 async function main() {
-  const [index, layout, heights]: [CampusIndex, Layout, TerrainFile | null] = await Promise.all([
-    fetch("/campus.json").then((r) => r.json()),
-    fetch("/layout.json").then((r) => r.json()),
+  const [{ index, layout, entries }, heights] = await Promise.all([
+    campusFiles(),
     // optional: without it the campus is flat
     readBin<TerrainBin["head"]>("/bin/terrain.bin").then(decodeTerrain).catch(() => (console.warn("no terrain.bin: run scripts/fetch_terrain.py, then npm run bake"), null)),
   ]);
   st.setTerrain(heights);
   sat.setBounds(heights);
   seasonal(st); // places on the ground heights just set
-  const entries = index.buildings.filter((b) => layout.buildings[b.id]);
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);

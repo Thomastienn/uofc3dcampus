@@ -26,6 +26,26 @@ function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
   return Float32Array.from(out);
 }
 
+/** A building's <ID>.bin: its ground patches, and its floors without their parts. */
+interface Bin { ground: Part[]; floors: BinFloor[] }
+/** Each placed building's .bin, asked for by campusFiles ahead of loadBuilding. */
+const ahead = new Map<string, ReturnType<typeof readBin<Bin>>>();
+
+/** campus.json, layout.json and the buildings both have. Their .bin files are asked for here, all at once, the moment the two
+ *  lists are in: they download while the terrain is built, and are in hand when loadBuildings comes to them. Asked for there,
+ *  32 at a time, the second lot waited about 0.8 s on a phone behind the overlay mounting. */
+export async function campusFiles() {
+  const json = <T>(url: string): Promise<T> => fetch(url).then((r) => r.json());
+  const [index, layout] = await Promise.all([json<CampusIndex>("/campus.json"), json<{ buildings: Record<string, LayoutEntry> }>("/layout.json")]);
+  const entries = index.buildings.filter((b) => layout.buildings[b.id]);
+  for (const b of entries) {
+    const bin = readBin<Bin>(`/bin/${b.id}.bin`);
+    bin.catch(() => {}); // loadBuilding reports it; unseen until then, a failed fetch would count as unhandled
+    ahead.set(b.id, bin);
+  }
+  return { index, layout, entries };
+}
+
 /** A building's baked geometry (bake.ts): its ground pad goes into the stage's ground, its floors and tag into the returned group.
  *  The floors come empty: `fill()` fetches their geometry (<ID>.floors.bin) and raster plans, when the building first shows them. */
 export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags: Tags, b: CampusIndex["buildings"][number], entry: LayoutEntry): Promise<Built> {
@@ -38,7 +58,9 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
   let floors!: BuiltFloor[];
   let rasterMeta!: { i: number; f: Pick<BinFloor, "id" | "x" | "region"> }[];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; floors: BinFloor[] }>(`/bin/${b.id}.bin`);
+    const asked = ahead.get(b.id);
+    ahead.delete(b.id); // taken once: the map must not keep the buffer either
+    const { buf, head, body } = await (asked ?? readBin<Bin>(`/bin/${b.id}.bin`));
     addAll(pad, head.ground.map((p) => mesh(buf, body, p, true)));
     ground.add(pad);
     rasterMeta = [];
@@ -99,5 +121,5 @@ export function loadBuildings(st: Stage, plans: Plans, tags: Tags, entries: Camp
   return pool([...entries].sort((a, b) => dist(a.id) - dist(b.id)).map((b) => async () => {
     await loadBuilding(st, plans, tags, b, layout[b.id]).then(each).catch((err) => console.error(b.id, err));
     step();
-  }), 32).finally(allIn); // small files: the host's HTTP/2 or 3 carries them in a few round trips (HTTP/1.1 queues past its 6 itself)
+  }), 32).finally(allIn); // the files are asked for already (campusFiles): this only paces building them
 }
