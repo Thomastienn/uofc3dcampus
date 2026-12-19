@@ -8,11 +8,14 @@
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
+//   ?year=2010           the campus as a past year (campus/years/): its buildings and counted cars. ?date= sets the season and the hours only
 //   ?off=trees,room,shells       switch off layers, label and model kinds (`labels`, `models`: all of them) for this load, unsaved
 //   ?shot                hide the loading screen, the overlay and the ?dev log, leaving the map and its tags
 import { Vector3, type PerspectiveCamera } from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
 import type { CameraEvent } from "./camera.ts";
+import { setYear, THIS_YEAR } from "../campus/years/past.ts";
+import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
 import { layerStep } from "../ui/back.ts";
 import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
@@ -193,7 +196,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (f) actions.showFloor(f.id);
     else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
   }
-  const whole = ["off", "explore", "shot"].some((k) => q.has(k)) || !!readCam(location.hash);
+  const whole = ["off", "explore", "shot", "year"].some((k) => q.has(k)) || !!readCam(location.hash);
   const p = q.get("place"), r = readRoute(location.search);
   let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
@@ -214,7 +217,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
-    /** The URL opens a view that needs the whole campus (?off, ?explore, ?shot, #cam: screenshots and test runs): the
+    /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
      *  loading screen waits for apply(). Any other link's waits for open() alone (main.ts). */
     whole,
     /** The loading screen waits for more than the buildings, so main.ts lifts it after 20 s whatever has come. */
@@ -222,9 +225,12 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     /** The map and the 3D buildings are fetched after this (main.ts). */
     first,
     open,
-    /** ?off, then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
-    async apply(found: Promise<unknown>) {
+    /** ?off and ?year (after `doors`: campus/closedLook.ts load), then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
+    async apply(found: Promise<unknown>, doors: Promise<unknown>) {
       if (q.has("off")) switchOff();
+      const year = readYear(location.search, THIS_YEAR);
+      if (year !== null) await doors, await setYear(year); // the shutters are set against every building's walls first
+      else if (q.has("year")) console.warn(`?year: ${FIRST_YEAR} to ${THIS_YEAR - 1} only`);
       await open(found), await asked;
       setCam();
       if (q.has("explore") && !r && ui.get().canExplore) {

@@ -112,7 +112,7 @@ test("a link's place is picked once, when every search source is in: not on what
   hits = [art];
   found();
   await opened;
-  await link.apply(sources);
+  await link.apply(sources, Promise.resolve());
   assert.deepEqual(picked, ["L-Straddle"], "apply() does not pick again: the user may have moved on");
 });
 
@@ -156,7 +156,7 @@ test("a route link holds the map and the models back until its route is found, a
   const broke = link("?from=ES 162&to=ES 162");
   await broke.open(Promise.resolve());
   assert.equal(await state(broke.first), "in", "nor does a link that throws while it opens");
-  await assert.rejects(broke.apply(Promise.resolve()), "the error still reaches main.ts");
+  await assert.rejects(broke.apply(Promise.resolve(), Promise.resolve()), "the error still reaches main.ts");
   let walked!: (w: unknown[]) => void;
   bind({ search: (t: string) => (t === "MH" ? [{ id: "MH", name: "MacEwan Hall" }] : [es]), walksTo: () => new Promise((done) => (walked = done)) } as unknown as Actions);
   const hall = link("?from=ES 162&to=MH");

@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
-import { fullness, loadSeen, lotName, type DayKind, type Lot, type Photo, type Seen } from "./parking";
+import { fullness, loadSeen, loadYear, lotName, type DayKind, type Lot, type Photo, type Seen } from "./parking";
 
 /** Metres of ground shown around the outline. */
 const PAD = 3;
@@ -70,6 +70,35 @@ export function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
 const Full = ({ label, share }: { label: string; share: number }) => (
   <ProgressBar label={label} value={Math.round(share * 100)} hasValueLabel variant="neutral" />
 );
+
+/** What was counted on a past year's photo; undefined while it loads (or for no year), null when it did not. */
+export function useYearSeen(year: number | null): Seen | null | undefined {
+  const [got, setGot] = useState<{ year: number; seen: Seen | null }>();
+  useEffect(() => {
+    if (year !== null) void loadYear(year).then((seen) => setGot({ year, seen }));
+  }, [year]);
+  return got?.year === year ? got?.seen : undefined;
+}
+
+/** A picked lot while the map shows a past year (campus/years/): its cars on that year's photo, or that there is none. */
+export function PastLot({ lot, photo, year }: { lot: Lot; photo?: Photo; year: number }) {
+  const cars = lot.photos?.[year], seen = useYearSeen(photo ? year : null), f = fullness(lot, cars);
+  return (
+    <HStack gap={2} vAlign="start">
+      <Gauge size={16} aria-hidden className="ui-fact-icon" />
+      <StackItem size="fill">
+        {!photo ? <Text>{`No aerial photo for ${year}.`}</Text> : cars == null ? <Text>{`This lot’s cars were not counted for ${year}.`}</Text> : (
+          <VStack gap={2}>
+            <Text weight="semibold" hasTabularNumbers>{`${cars.toLocaleString("en-CA")} ${cars === 1 ? "car" : "cars"} counted in ${year}`}</Text>
+            {f && <Full label="Of today’s spaces" share={f.share} />}
+            {seen && <Drawing lot={lot} seen={seen} />}
+            <Text type="supporting">{`Aerial photo: ${photo.why}. Hours, prices and spaces are today’s.`}</Text>
+          </VStack>
+        )}
+      </StackItem>
+    </HStack>
+  );
+}
 
 const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday outside regular classes", summer: "a summer term day", off: "a weekend or holiday" };
 

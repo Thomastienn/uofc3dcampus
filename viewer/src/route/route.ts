@@ -22,6 +22,8 @@ import { climb, climbing, floorChanges, type RouteNode } from "./climb";
 import { STOREY } from "../interior/propMeshes";
 import type { Track } from "./walkthrough/walk";
 import { trip } from "./tour";
+import { reachLayer } from "./reach/layer";
+import { reach } from "./reach/live";
 
 /** NavGraph per building and "campus" (walkways, bridges) from scripts/build_graph.py, fetched once. */
 const navs = new Map<string, Promise<NavGraph>>();
@@ -366,6 +368,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     return routeTo(from, left.length ? left : all.slice(-1), false, true);
   }
 
+  reachLayer({ scene, redraw }, campus, campusFinder, navPlace, hooks.look);
+
   return {
     to: (from: Spot, to: Spot) => routeTo(from, [to]),
     /** Several stops, or a round trip; `listed`: visit them in this order, else in the shortest. */
@@ -382,6 +386,8 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       return true;
     },
     choose,
+    /** Closes the reach map (reach/); false when it was not open. */
+    closeReach: () => !!reach.get().from && (reach.close(), true),
     /** New route preferences or pace: remembered, and the current route found again on new prefs, or at a new pace (it changes
      *  when the route gets to each building, so which are open). */
     /** `to`: the outdoor mode a preset picked (prefs.ts presetPrefs); without it, moving the outdoor slider makes it the user's. */

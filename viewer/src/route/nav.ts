@@ -116,7 +116,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time
   const priced = (p: Prefs) => {
     const gb = (g ??= graph(nav.nodes.length, nav.edges.map((_, i) => [ends[i][0], ends[i][1], Math.min(b[0][i], b[1][i])]))), out = p.outdoor < 0 ? 1 : 0;
-    const lm = (lms[out] ??= landmarks(out ? { ...gb, w: gb.w.map((x, s) => (outdoor[gb.id[s]] ? x * OUTSIDE_MIN : x)) } : gb));
+    const lm = () => (lms[out] ??= landmarks(out ? { ...gb, w: gb.w.map((x, s) => (outdoor[gb.id[s]] ? x * OUTSIDE_MIN : x)) } : gb));
     const ic = icy(), key = `${p.outdoor},${p.stairs},${p.rooms},${ic}`;
     let pg = weighed.get(key);
     if (!pg) {
@@ -126,6 +126,19 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
     }
     return { g: pg, lm, ic };
+  };
+  /** Cost of slot k when its room is one the route starts or ends in, so left or entered, not walked through; t: metres added for its door. */
+  const own = ({ g, ic }: ReturnType<typeof priced>, k: number, p: Prefs, t = extra(along(k, g), g.id[k], p)) =>
+    cost(nav.edges[g.id[k]], b[along(k, g)][g.id[k]], open[g.id[k]], false, back[g.id[k]], t, p, ic);
+  /** Price room v that way in w, for a route that starts at s. */
+  const ownRoom = (pr: ReturnType<typeof priced>, w: Float32Array, v: number, s: number, p: Prefs) => {
+    const { g } = pr;
+    if (space[v])
+      for (let k = g.start[v]; k < g.start[v + 1]; k++) {
+        const i = g.id[k], u = g.to[k];
+        w[k] = v === s && leaves(s, i) ? own(pr, k, p, 0) : own(pr, k, p);
+        for (let j = g.start[u]; j < g.start[u + 1]; j++) if (g.id[j] === i) w[j] = own(pr, j, p);
+      }
   };
   const resolve = (p: Place) => {
     let best = idx.get(p.id), d = Infinity;
@@ -139,19 +152,13 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact).
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. */
-  return (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[] } | null => {
+  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[] } | null => {
     const s = resolve(from), t = resolve(to);
     if (s === undefined || t === undefined) return null;
-    const { g: pg, lm, ic } = priced(prefs);
+    const pr = priced(prefs), { g: pg, lm } = pr;
     // the route's own rooms are left, not walked through: their doors cost plain walking for this query
     const w = pg.w.slice();
-    for (const v of [s, t])
-      if (space[v])
-        for (let k = pg.start[v]; k < pg.start[v + 1]; k++) {
-          const i = pg.id[k], u = pg.to[k], c = (s: number, t = extra(along(s, pg), i, prefs)) => cost(nav.edges[i], b[along(s, pg)][i], open[i], false, back[i], t, prefs, ic);
-          w[k] = v === s && leaves(s, i) ? c(k, 0) : c(k);
-          for (let j = pg.start[u]; j < pg.start[u + 1]; j++) if (pg.id[j] === i) w[j] = c(j);
-        }
+    for (const v of [s, t]) ownRoom(pr, w, v, s, prefs);
     if (avoid?.size || detour?.size)
       for (let k = 0; k < w.length; k++) {
         const e = nav.edges[pg.id[k]];
@@ -163,7 +170,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
         const d = along(k, pg), i = pg.id[k];
         if (closed.has(into[d][i]) && !lock[d][i]) w[k] += CLOSED;
       }
-    const r = route({ ...pg, w }, lm, s, t);
+    const r = route({ ...pg, w }, lm(), s, t);
     if (!r) return null;
     let meters = 0, outside = 0, stairs = 0, seconds = 0;
     const locked: NavNode[] = [], emergency: NavNode[] = [], entries: Entry[] = [], shut: string[] = [];
@@ -180,7 +187,25 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     }
     return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]) };
   };
+  /** The prices of every route from `from` on prefs, for one search of the whole graph (reach/search.ts): w is the cost of each slot
+   *  of g, `enter` its cost as the last step into a room, the rest what walking it is. Null when the place has no node. */
+  const prices = (from: Place, prefs: Prefs) => {
+    const s = resolve(from);
+    if (s === undefined) return null;
+    const pr = priced(prefs), { g } = pr, w = g.w.slice(), edge = (k: number) => nav.edges[g.id[k]];
+    ownRoom(pr, w, s, s, prefs);
+    return { nodes: nav.nodes, s, g, w,
+      enter: (k: number) => own(pr, k, prefs),
+      meters: (k: number) => edge(k).meters,
+      seconds: (k: number) => climb(edge(k), lift[g.id[k]], along(k, g) === 0),
+      outdoor: (k: number) => outdoor[g.id[k]],
+      into: (k: number) => into[along(k, g)][g.id[k]],
+      locked: (k: number) => lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s) };
+  };
+  return Object.assign(find, { prices });
 }
+/** navigator's prices() for one start. */
+export type Prices = NonNullable<ReturnType<ReturnType<typeof navigator>["prices"]>>;
 
 /** The route still walks a stretch in `avoid` (ids in the order they were to be walked), as there is no other way. Backing out
  *  of the stretch at the start does not count: the walker was on it. */

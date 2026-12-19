@@ -21,7 +21,8 @@ import { sceneDate } from "../../life/clock";
 import { minutes } from "../../route/prefs";
 import { Header, size } from "../../ui/Header";
 import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../ui/store";
-import { LotSeen, Years } from "./LotSeen";
+import { photoOf } from "../../campus/years/years";
+import { LotSeen, PastLot, Years } from "./LotSeen";
 import { dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
@@ -82,7 +83,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const s = lot.stalls, limit = heightLimit(ui.get().osm?.lots[lot.name]);
   if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
-  const { academic } = ui.get(), at = sceneDate(location.search), today = academicDay(academic, campusIso(at).slice(0, 10));
+  const { academic, year } = ui.get(), at = sceneDate(location.search), today = academicDay(academic, campusIso(at).slice(0, 10));
   const now = publicKinds(lot, laterOpen(academic, at, p.publicAfter)).length > 0;
   const later = lot.kinds.some((k) => k.public === "later");
   const pays = lot.kinds.some((k) => k.public !== "no");
@@ -123,7 +124,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
           <Text hasTabularNumbers>{`Height limit ${limit}`}<Text color="secondary"> · lowest sign mapped on the way in</Text></Text>
         </HStack>
       )}
-      <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} />
+      {year === null ? <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} /> : <PastLot lot={lot} photo={photoOf(p, year)} year={year} />}
       <Divider />
       <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Details</Text>}>
         <VStack gap={2} paddingBlock={2}>

@@ -24,6 +24,7 @@ import { Header, size, touch } from "./Header";
 import { LABEL_KINDS } from "./labels";
 import { OSM, PLANS } from "../campus/facts/placeSources";
 import { CAMPUSES } from "../campus/sites";
+import { YearSlider } from "../campus/years/YearSlider";
 import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
 import { BARE } from "../quality";
 import { SEASONS, TIMES, type Clock } from "../life/clock";
@@ -32,6 +33,7 @@ import { OfflineDev, OfflineSettings } from "../offline/OfflineUI";
 import { dedicated } from "../ultra/gpu";
 import { UltraNotice } from "../ultra/UltraNotice";
 import { OsmSwitch } from "../osm/OsmSwitch";
+import { ReachKey } from "../route/reach/ReachPanel";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
@@ -145,6 +147,8 @@ export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isO
             <Text>{k.label}</Text>
           </HStack>
         ))}
+        <Text weight="semibold">Reach map: minutes of walking</Text>
+        <ReachKey />
       </Details>
     </>,
     models: <Section title="3D models" icon={Box}>
@@ -231,6 +235,7 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
         </HStack>
         <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to change time and season."
           : "Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
+        <YearSlider s={s} />
         <VStack gap={1}>
           <Selector label="Traffic" size={size} width="100%" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}
             options={Object.entries(TRAFFIC).map(([value, label]) => ({ value, label }))} />
