@@ -964,6 +964,66 @@
    "fetched": "2026-12-19"
   },
   {
+   "name": "University of Calgary Faculty of Social Work, Course outlines",
+   "url": "https://socialwork.ucalgary.ca/bsw-course-outlines-calgary",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary Faculty of Social Work, Course outlines",
+   "url": "https://socialwork.ucalgary.ca/msw-course-outlines",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary Faculty of Social Work, Course outlines",
+   "url": "https://socialwork.ucalgary.ca/phd-course-outlines",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary Faculty of Social Work, Course outlines",
+   "url": "https://socialwork.ucalgary.ca/graduate-certificates-course-outlines",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary School of Architecture, Planning and Landscape, Course outline directory",
+   "url": "https://sapl.ucalgary.ca/current-students/resources/course-outline-directory",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
+   "name": "University of Calgary department sites closed in 2023, copies kept by the Internet Archive",
+   "url": "https://web.archive.org/",
+   "gives": [
+    "Links to course outlines"
+   ],
+   "script": "scripts/fetch_past_outlines.py",
+   "licence": null,
+   "fetched": "2026-12-19"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [

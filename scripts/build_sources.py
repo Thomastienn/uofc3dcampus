@@ -43,6 +43,7 @@ CREDITED = {
     "parking.json": "fetch_parking.py",
     "academic_dates.json": "fetch_academic_dates.py",
     "outlines.json": "fetch_outlines.py",
+    "past_outlines.json": "fetch_past_outlines.py",
 }
 # start of a url -> its licence, for the rows that come from credits
 LICENCES = {
