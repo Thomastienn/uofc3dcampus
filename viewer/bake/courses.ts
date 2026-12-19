@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
+import { passDue } from "../src/courses/pass/pass.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -88,6 +89,8 @@ writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 // Data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
 const due =refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
+const held: string = read("pass.json").term, passTerm = passDue(held, read("academic_dates.json"), today);
+if (passTerm) console.warn(`WARNING: data/pass.json holds the ${held} PASS sessions, and the ${passTerm} schedule may be out: run python3 scripts/fetch_pass.py`);
 // How busy? (src/courses/pulse/pulse.ts) has nothing to show for a term whose enrolment was never read
 index.terms.forEach((t, i) => {
   if (t.to < today) return;
@@ -115,7 +118,6 @@ for (const [file, limit, run] of [
   ["academic_dates.json", 120, "fetch_academic_dates.py"],
   ["outlines.json", 30, "fetch_outlines.py"],
   ["past_outlines.json", 120, "fetch_past_outlines.py"],
-  ["pass.json", 60, "fetch_pass.py"],
   ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
   ["osm_paths.json", 180, "fetch_osm.py paths"],
   ["osm_ground.json", 180, "fetch_osm.py ground"],

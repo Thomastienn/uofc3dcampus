@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """When and where the PASS study sessions are, from the one PDF its page links -> data/pass.json.
 
-Usage: python3 scripts/fetch_pass.py   (once a term; then scripts/build_sources.py). Needs pdftotext and pdfinfo (poppler).
+Usage: python3 scripts/fetch_pass.py   Needs pdftotext and pdfinfo (poppler). Once a term, when `npm run dev` or `npm run build`
+says the new schedule may be out. Safe to run again: while the page still has the schedule we hold, it writes nothing. A new
+one also renews data/sources.json.
 
 - sessions: a row per line of the table. only: the words in brackets after the course ("LEC 01", "non-Engineers"), null when
   every student of the course may come. start, end: as printed, odd ones too ("10:00 PM", or an end before its start).
@@ -15,6 +17,7 @@ import html
 import json
 import re
 import subprocess
+import sys
 import time
 import urllib.request
 from collections import Counter
@@ -82,7 +85,11 @@ def poppler(pdf, *command):
     return subprocess.run(command, input=pdf, capture_output=True, check=True).stdout.decode()
 
 
-if __name__ == "__main__":
+def build_sources():
+    subprocess.run([sys.executable, Path(__file__).with_name("build_sources.py")], check=True)
+
+
+def main():
     page = get(URL).decode()
     url = schedule(page)
     reviews = re.search(r'href="([^"]+)"[^>]*>\s*Pass Final Exam Review Sessions', page, re.I)
@@ -90,13 +97,23 @@ if __name__ == "__main__":
     pdf = get(url)
     term, rows = read(poppler(pdf, "pdftotext", "-layout", "-", "-"))
     revised = re.search(r"^ModDate:\s+(\d{4}-\d\d-\d\d)", poppler(pdf, "pdfinfo", "-isodates", "-"), re.M)
-    OUT.write_text(json.dumps({
+    doc = {
         "formatVersion": 1, "term": term, "fetched": datetime.date.today().isoformat(), "revised": revised and revised[1], "page": URL, "pdf": url,
         "examReviews": reviews and html.unescape(reviews[1]),
         "credits": [{"what": "PASS study sessions", "source": "University of Calgary Student Success Centre, Peer Assisted Study Sessions", "url": URL}],
-        "sessions": rows}, indent=1, ensure_ascii=False) + "\n")
+        "sessions": rows}
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    if {**old, "fetched": doc["fetched"]} == doc:
+        print(f"The page still links the {term} schedule we hold, read {old['fetched']}: nothing changed")
+        return
+    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"{term}: {len(rows)} sessions of {len({(r['subject'], r['number']) for r in rows})} courses in {len({(r['building'], r['room']) for r in rows})} rooms")
     print(f"by day: {dict(Counter(r['day'] for r in rows))}")
     for r in rows:
         if r["end"] <= r["start"] or r["start"] >= "21:00":
             print(f"  odd time, kept as printed: {' | '.join(r['printed'])}")
+    build_sources()
+
+
+if __name__ == "__main__":
+    main()

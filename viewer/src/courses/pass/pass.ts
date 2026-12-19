@@ -4,7 +4,7 @@
 import { academicDay, classesOff, offSay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import { addCredits } from "../../ui/store.ts";
-import { day, mins, type CourseIndex, type CourseRef } from "../courses.ts";
+import { day, mins, termDue, termOrder, type CourseIndex, type CourseRef } from "../courses.ts";
 
 /** only: who it is for where the schedule says so ("LEC 01"), else null. day: "Monday". printed: course, day, time and room as printed. */
 export interface Session { subject: string; number: string; only: string | null; day: string; start: string; end: string; building: string; room: string; printed: string[] }
@@ -35,6 +35,12 @@ export function passDay(p: Pass, a: AcademicDates | null, today: string): PassDa
   if (on.kind === "classes") return { kind: "on", say: "" };
   return { kind: classesOff(on) ? "off" : "exams", say: `${offSay(on) || `${p.term} classes are over`}. The schedule does not say whether sessions run now.` };
 }
+
+/** The term whose schedule may be out while `held`, the one in data/pass.json, is of an older term: from a week before its
+ *  classes to the end of its exams; undefined when none is. */
+export const passDue = (held: string, a: AcademicDates, today: string) =>
+  // no read date for termDue: a later read that found the old schedule again does not count
+  a.terms.filter((t) => termOrder(t.name) > termOrder(held) && termDue(t.classes[0], "", today) && today <= t.exams[1]).at(-1)?.name;
 
 /** Whether a search asks for courses with a study session: "PASS", "study sessions today", "courses with a PASS session". */
 export const asksPass = (q: string) => /^(courses? )?(with )?(an? )?(pass( study)?( sessions?)?|study sessions?)( today)?$/i.test(q.trim());

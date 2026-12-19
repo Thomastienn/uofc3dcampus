@@ -59,6 +59,29 @@ def test_the_page_links_one_schedule():
             fp.schedule(page)
 
 
+def test_a_second_run_changes_nothing_until_the_page_links_a_new_schedule(tmp_path, monkeypatch, capsys):
+    row = "CHEM 201      Monday      12:00 PM – 12:50 PM     SA 243"
+    web = {"pdf": "F26", "text": HEAD + row + FOOT}
+    built = []
+    monkeypatch.setattr(fp, "OUT", tmp_path / "pass.json")
+    monkeypatch.setattr(fp, "get", lambda url: f'<a href="/{web["pdf"]}.pdf">PASS Schedule</a>'.encode() if url == fp.URL else b"pdf")
+    monkeypatch.setattr(fp, "poppler", lambda pdf, command, *_: web["text"] if command == "pdftotext" else "ModDate:        2026-09-08T10:00:00-06\n")
+    monkeypatch.setattr(fp.time, "sleep", lambda s: None)
+    monkeypatch.setattr(fp, "build_sources", lambda: built.append(1))
+    fp.main()
+    # read on an earlier day: the day alone is no change
+    first = json.dumps({**json.loads(fp.OUT.read_text()), "fetched": "2026-09-10"})
+    fp.OUT.write_text(first)
+    capsys.readouterr()
+    fp.main()
+    assert capsys.readouterr().out == "The page still links the Fall 2026 schedule we hold, read 2026-09-10: nothing changed\n"
+    assert fp.OUT.read_text() == first and len(built) == 1
+    web.update(pdf="W27", text=web["text"].replace("Fall 2026", "Winter 2027"))
+    fp.main()
+    doc = json.loads(fp.OUT.read_text())
+    assert doc["term"] == "Winter 2027" and doc["pdf"].endswith("/W27.pdf") and len(built) == 2
+
+
 def test_the_committed_file():
     doc = json.loads(fp.OUT.read_text())
     courses = {(c["subject"], c["number"]) for c in json.loads((fp.OUT.parent / "courses.json").read_text())["courses"]}

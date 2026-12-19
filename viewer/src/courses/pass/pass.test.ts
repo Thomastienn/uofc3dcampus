@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { CourseIndex } from "../courses.ts";
-import { asksPass, oddTime, passDay, passToday, sessionsOf, sessionTime, type Pass, type Session } from "./pass.ts";
+import { asksPass, oddTime, passDay, passDue, passToday, sessionsOf, sessionTime, type Pass, type Session } from "./pass.ts";
 
 const s = (code: string, day: string, start: string, end: string, only: string | null = null): Session =>
   ({ subject: code.split(" ")[0], number: code.split(" ")[1], only, day, start, end, building: "SA", room: "243", printed: [code, day, `${start} as printed`, "SA 243"] });
@@ -53,6 +53,16 @@ test("today's courses, and why there are none", () => {
     assert.deepEqual(on(d).courses, [], d);
     assert.ok(on(d).say, d);
   }
+});
+
+test("a refetch is due once a newer term is a week away, until the schedule is of that term", () => {
+  const due = (held: string, d: string) => passDue(held, fall, d);
+  assert.equal(due("Fall 2026", "2026-11-16"), undefined);
+  assert.equal(due("Fall 2026", "2027-01-03"), undefined);
+  assert.equal(due("Fall 2026", "2027-01-04"), "Winter 2027");
+  assert.equal(due("Fall 2026", "2027-03-01"), "Winter 2027");
+  assert.equal(due("Winter 2027", "2027-03-01"), undefined);
+  assert.equal(due("Fall 2026", "2027-04-28"), undefined); // Winter is over too
 });
 
 test("which searches ask for study sessions", () => {
