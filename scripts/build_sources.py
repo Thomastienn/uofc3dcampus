@@ -116,6 +116,8 @@ def other():
             ["Building hours", "Buildings secured 24 hours"], "scripts/fetch_hours.py", fetched=hours["fetched"]),
         row("University of Calgary Libraries booking system (Springshare LibCal)", load("bookable.json")["source"],
             ["Bookable rooms and equipment"], "scripts/fetch_bookable.py", fetched=booked and booked[1]),
+        row("University of Calgary Libraries booking system (Springshare LibCal)", "https://workrooms.ucalgary.ca/reserve/eeel",
+            ["Bookable workrooms in EEEL and the number to call for a locked one"], "scripts/fetch_bookable.py", fetched=booked and booked[1]),
         row("University of Calgary Libraries booking system (Springshare LibCal)", "https://workrooms.ucalgary.ca",
             ["Free times of bookable rooms"], "viewer/src/booking/libcal.ts", fetched="live"),
         row("University of Calgary Libraries occupancy page", "https://library.ucalgary.ca/occupancy/tfdl",

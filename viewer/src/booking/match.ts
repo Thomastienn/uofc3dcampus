@@ -10,7 +10,7 @@ export interface Manual { hide: Record<string, string>; rooms: Record<string, { 
 export interface Item { eid: number; name: string; gid: number; lid: number; capacity?: number; b?: string; f?: string; label?: string; guess?: string }
 /** A room holding bookable items: its outline in world x, z on floor f. */
 export interface BookableRoom { b: string; f: string; label: string; ring: [number, number][]; items: number[] }
-/** page: the group's own page, when it is not on Bookable.source. locked: the number that page gives for a locked room, and the day it was read. */
+/** page: the group's own page, if it has one. locked: the number that page gives for a locked room, and the day it was read. */
 export interface Group { name: string; lid: number; location?: string; listed: boolean; oneTap: boolean; emailDomains: string[]; terms: string | null; page?: string; locked?: { phone: string; read: string } }
 export interface Bookable { source: string; groups: Record<number, Group>; items: Item[]; rooms: BookableRoom[] }
 
