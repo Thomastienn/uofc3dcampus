@@ -131,7 +131,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | Transit ridership | City-wide monthly totals only, nothing for University station |
 | 311 requests | mostly questions about the Foothills pool and arena |
 | SU study space map | last updated Fall 2019 |
-| Course outlines | no single set, but science departments post theirs as PDFs each term: see `reddit-problems.md`, number 4 |
+| Course outlines | no single set: Science, Social Work and Architecture post theirs, and the Internet Archive kept those of the closed department sites: see `past-outlines.md` |
 | Lockers, Safewalk, tax clinic, legal clinic, tech lending, the yearly $25 Active Living credit | fixed facts with no live data; a link is enough |
 | Elevator outages, building energy, water or air tests by building | searched for, no public source found |
 | Class rooms, Ad Astra, exam timetable | need a login (known before this note) |

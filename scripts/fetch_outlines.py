@@ -30,10 +30,10 @@ FILE = re.compile(rf"{CODES}(\d{{3}}).*?-[FWPS](?:20)?\d\d[-_](.+)-outline\.+pdf
 KINDS = {"LEC": "lectures", "LAB": "labs", "SEM": "seminars", "TUT": "tutorials"}
 
 
-def links(page):
+def links(page, base=URL):
     """[(url, words)] of every PDF a page links."""
     found = re.findall(r'<a\b[^>]*?href="([^"]+\.pdf)"[^>]*>(.*?)</a>', page, re.S | re.I)
-    return [(urljoin(URL, html.unescape(u)), " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).split())) for u, t in found]
+    return [(urljoin(base, html.unescape(u)), " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).split())) for u, t in found]
 
 
 def sections(name):
