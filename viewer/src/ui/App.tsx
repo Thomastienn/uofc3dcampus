@@ -14,6 +14,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils, Waypoints } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { backCloses } from "./back";
 import { DirectionsPanel } from "./DirectionsPanel";
 import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -67,10 +68,14 @@ const SHEET_PAD = 2;
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 
+const back = backCloses(window);
+
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
+  /** The text in the search field: its results are open while there is any. */
+  const [q, setQ] = useState("");
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | Building | null>(null);
   /** A stop being picked for the route on screen (Add stop in its panel). */
@@ -158,13 +163,24 @@ export function App() {
     sheet?.addEventListener("transitionend", measure);
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore]);
+  /** What is open, the top layer first, each with what closes it. */
+  const cards: [open: unknown, close: () => void][] = [
+    [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
+    [s.route && adding, () => setAdding(false)], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
+    [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
+    [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
+  ];
+  const close = () => cards.find(([open]) => open)?.[1]();
+  const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
+    [norm(q), () => (setQ(""), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
+  useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
-  const close = () => (spot ? osm.close() : course ? setCourse(null) : pulse ? setPulse(false) : event ? setPicked(null) : over ? actions.clearPlace() : adding ? setAdding(false) : s.route ? actions.clearRoute() : dirTo ? setDirTo(null) : near ? setNear(false) : parkTo ? setParkTo(null) : walks.from ? reach.close() : s.place ? actions.clearPlace() : s.shown ? actions.clearShown() : actions.selectBuilding(null));
 
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
+        <SearchBar s={s} q={q} setQ={setQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
           onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
@@ -194,8 +210,7 @@ export function App() {
   );
 }
 
-function SearchBar({ s, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
-  const [q, setQ] = useState("");
+function SearchBar({ s, q, setQ, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; q: string; setQ: (q: string) => void; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
