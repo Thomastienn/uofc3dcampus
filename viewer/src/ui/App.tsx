@@ -150,8 +150,8 @@ export function App() {
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} onCourse={setCourse} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
-  /** What the sheet shows: a new one opens at its own height again. */
-  const card = useMemo(() => ({}), [panel?.type, s.place, s.building?.id]);
+  /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
+  const card = useMemo(() => ({}), [panel?.type, s.place, s.building?.id, preview]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
