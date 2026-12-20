@@ -28,6 +28,7 @@ Preconditions: baseline.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
 - **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).
+- **Back from the preview.** `PHONE=1 $U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Preview route'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U ab back`, `$U see 'Preview route'`: the route's summary, on the map, not playing. `$U ab eval history.state.layers` went from 2 to 1. The next `$U ab back` closes the route (0), and the app is still there. Closing the route by its X while the preview plays goes from 2 to 0 at once.
 - **Back after a close.** Open the room card again, `$U click button 'Close'` (the building card shows), `$U ab back`: the plain map, and the next `$U ab back` leaves. No press does nothing and nothing opens again. The same holds for `Settings`, typed search text, `Add stop` and `Explore 3D`, and from both shared links.
 
 ## Gotchas

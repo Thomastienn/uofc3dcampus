@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { backCloses, layerStep, type Page } from "./back.ts";
+import { previewing, type UIState } from "./store.ts";
 
 /** A browser tab with this app in it: like a real one, go() lands later (land()). */
 function tab(at0?: number) {
@@ -71,6 +72,47 @@ test("closing by an X leaves no dead Back", () => {
   assert.equal(t.depth, 0);
   t.press();
   assert.equal(t.left, true);
+});
+
+/** A route with its walk as the store holds them; null: the route is being found again. */
+const onRoute = (walk: object | null) => ({
+  route: { busy: !walk }, walk: walk && { playing: false, s: 0, view: "map", live: false, ...walk },
+}) as unknown as Pick<UIState, "route" | "walk">;
+
+test("the preview is a layer over the route: Back leaves it first, the route's X closes both", () => {
+  const t = tab(), back = backCloses(t.page);
+  let s = onRoute({}), opened = false;
+  const set = (now: typeof s, o: boolean) => {
+    (s = now), (opened = o);
+    const layers: [unknown, () => void][] = [[previewing(s, opened), () => set(onRoute({}), false)], [s.route, clear]];
+    back.show(layers.filter(([open]) => open).map(([, close]) => close));
+  };
+  const clear = () => set({ route: null, walk: null }, opened);
+  const play = () => set(onRoute({ playing: true, s: 9, view: "walk" }), true);
+  set(s, false);
+  assert.equal(t.depth, 1);
+  play();
+  assert.equal(t.depth, 2);
+  t.press();
+  assert.deepEqual([t.depth, !!s.route, previewing(s, opened)], [1, true, false]);
+  play();
+  clear();
+  t.land();
+  assert.equal(t.depth, 0);
+  t.press();
+  assert.equal(t.left, true);
+});
+
+test("a preview is open once opened, moved or seen in another view, not while GPS has the walker", () => {
+  const open = (walk: object | null, opened = false) => previewing(onRoute(walk), opened);
+  assert.equal(open({}), false);
+  assert.equal(open({}, true), true);
+  assert.equal(open({ s: 5 }), true);
+  assert.equal(open({ view: "follow" }), true);
+  assert.equal(open({ live: true, s: 5, view: "walk" }, true), false);
+  assert.equal(open({ live: true, playing: true }), true); // played over the GPS walk: Back stops that alone
+  assert.deepEqual([open(null), open(null, true)], [false, true]); // found again
+  assert.equal(previewing({ route: null, walk: null }, true), false);
 });
 
 test("what opens while the history still steps back counts", () => {

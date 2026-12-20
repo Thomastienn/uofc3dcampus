@@ -56,11 +56,9 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const facts = (outside: number, stairs: number, locked = 0, emergency = 0) =>
   [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed", emergency > 0 && "emergency exit"].filter(Boolean).join(" · ");
 
-export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boolean; onAddStop: () => void }) {
+export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIState; narrow: boolean; player: boolean; onPreview: () => void; onAddStop: () => void }) {
   const r = s.route!;
   const [folded, setFolded] = useState(false);
-  /** The player was opened. Kept here, as Preview goes away while the route is found again. */
-  const [opened, setOpened] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
   /** GPS has the walker: where you are and the way round go up with the time, so a folded sheet shows them. */
   const tracked = found && !!s.walk?.live && !s.walk.playing;
@@ -108,7 +106,7 @@ export function RoutePanel({ s, narrow, onAddStop }: { s: UIState; narrow: boole
       </VStack>
       {/* no way found: the sheet shows all of it, the options to change included */}
       {!fold && <VStack data-peek={!tracked && (found || r.busy) ? "open" : undefined}>
-        {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} opened={opened} onOpen={() => setOpened(true)} /> : add}
+        {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} player={player} onOpen={onPreview} /> : add}
       </VStack>}
       {found && (out || !!r.stairs || !!r.via || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
@@ -259,11 +257,9 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
   );
 }
 
-/** One "Preview route" button until used, then the player (play, scrub, speed), where it is and the camera view. While GPS has
- *  the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
-function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; opened: boolean; onOpen: () => void }) {
-  // the walk can also move without the button (Walk view scroll, keys): then show the player too
-  const player = w.playing || (!w.live && (opened || w.s !== 0));
+/** One "Preview route" button until used, then the `player` (play, scrub, speed; store.ts previewing), where it is and the camera view.
+ *  While GPS has the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
+function Preview({ s, w, full, onAddStop, player, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; player: boolean; onOpen: () => void }) {
   const replay = !w.playing && w.s >= w.max;
   const preview = (
     <HStack gap={2} vAlign="center">
@@ -273,7 +269,7 @@ function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: Non
       <AddStop full={full} onClick={onAddStop} />
     </HStack>
   );
-  if (!player && !w.live && w.view === "map") return preview;
+  if (!player && !w.live) return preview;
   return (
     <VStack gap={2}>
       {player && (
@@ -288,7 +284,7 @@ function Preview({ s, w, full, onAddStop, opened, onOpen }: { s: UIState; w: Non
           <AddStop compact full={full} onClick={onAddStop} />
         </HStack>
       )}
-      {(player || !w.live) && <Underway s={s} w={w} onAvoid={onOpen} />}
+      {player && <Underway s={s} w={w} onAvoid={onOpen} />}
       <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
         <SegmentedControlItem value="map" label="Map" icon={<MapIcon size={16} />} />
         <SegmentedControlItem value="follow" label="Follow" icon={<Navigation size={16} />} />
