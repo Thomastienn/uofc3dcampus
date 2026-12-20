@@ -175,7 +175,7 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 Everything is absolutely placed over the full-bleed canvas; the overlay layer ignores the pointer except where it draws.
 
 - **Desktop (over 640 px)** uses a 25rem column inset 1rem at top left. Search stays above status and scrolling details. The floor switcher centres vertically on the right, up to 50dvh. The route minimap is 180 px square at top right. Above 840 px, zoom buttons sit beside the map controls outside route and drone views.
-- **Phone (640 px and under)** uses a compact search across the top, inset 0.5rem and clear of the safe area. A non-modal bottom sheet hugs its content. Its folded height follows the selected place's actions or the route summary. Floors and map controls fit above the sheet. The route minimap shrinks to 120 px below search and hides in Map view.
+- **Phone (640 px and under)** uses a compact search across the top, inset 0.5rem and clear of the safe area. A non-modal bottom sheet opens low, down to the place's key facts or the route's Preview button, so the map above stays readable. A swipe or a tap on its handle raises it to its content's height. Its folded height follows the selected place's actions or the route summary. Floors and map controls fit above the sheet. The route minimap shrinks to 120 px below search and hides in Map view.
 - **Rhythm:** Astryx 0.25rem steps. Stacks use gaps of 0.5rem (lists, rows), 0.75rem (route and directions panels), 1rem (place panel, settings), 1.25rem between settings sections. Card and sheet padding 1rem.
 - **Map centring:** the overlay reports the edges it covers (sheet height on phones, card right edge plus 16 px on desktop), and the camera centres in the rest.
 
@@ -233,7 +233,7 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 ### Route Panel
 Start Directions with a pinned destination, then a Starting point field and “Use my location”. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
 
-- **Summary** pairs walking time and distance with departure time. Show outdoor distance, stairs, buildings, card access and hours warnings where relevant. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
+- **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
 - **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
@@ -271,7 +271,7 @@ Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the c
 - **Do** group related controls on elevated cards and keep the view ahead clear.
 - **Do** give each panel one clear primary action in route orange.
 - **Do** switch controls to size "lg" on touch or 640 px and under, for 44 px targets.
-- **Do** put details in a scrim-less, hug-height BottomSheet on phones and a 25rem card on desktop.
+- **Do** put details in a scrim-less BottomSheet that opens low on phones and a 25rem card on desktop.
 - **Do** report covered screen edges so the camera centres the map in the visible area.
 - **Do** use Lucide line icons at 18 px.
 
