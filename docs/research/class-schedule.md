@@ -284,6 +284,42 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
   Not built.
+- **Class capacity cannot be tested yet.** The class search gives each section's capacity, and the registrar often sets
+  it to the seats of the room (413 is ST 140 or ST 148, 398 is MFH 162). No term has both a capacity and a room: the
+  class search starts at Fall 2024, and the old lists stop at Winter 2024 and carry no seats. What could be measured:
+  - The ceiling, on the tune terms: with a capacity equal to the exact seats of the room a lecture met in, the likeliest
+    building was right for 86% of students, against 28% by the rule alone. With rooms up to 15% larger than the
+    capacity it was 55%, and with rooms of 0.8 to 1.3 times the capacity 34%. Only an exact match is worth much.
+  - Winter 2027 capacities equal the seats of some lecture room or classroom for 88% of lectures. Round ones are not
+    the room's: 50, 100, 120, 150, 200 and 300 each have more lectures at one time than rooms with those seats.
+  - Business lectures, which meet in SH or MTH: the exact match put one of the two first for 22%, against 9% for other
+    lectures of the same sizes, and in the first three for 71% against 42%.
+  - A capacity of 25 or more that only one building's rooms have, with never more such lectures at one time than
+    rooms: 61 of 1186 lectures, 12% of lecture students. Of the 38 with a past, 66% met in that building before, against
+    41% for a random course of the same size. That is agreement with old terms on few courses, not a test.
+  - The Winter 2027 capacity of a course as a filter on terms 5 to 8 years older scored 20% against 27%: a filter on
+    a wrong capacity loses to no filter.
+
+  Using it would also break `PRODUCT.md`: a capacity belongs to one section, a seat count that one room has names the
+  room, and no odds can be given. To test it, note the real rooms of about 50 lectures after a term starts.
+- **Three more methods, no gain.** Three were built apart on the tune terms, from past rooms, class times, class
+  size and today's room seats, all by course and with no library. Likeliest building right, and one of three:
+
+  | | Tune terms | Fall 2022 to winter 2024 |
+  |---|---|---|
+  | Rule in use | 27%, 45% | 17%, 36% |
+  | Size blend | 27%, 49% | 20%, 42% |
+  | Blend with class size as a bell curve, not buckets | 28%, 50% | not run |
+  | Blend plus where classes went after the course's past rooms | 28%, 51% | not run |
+  | Each group shrunk toward the next (course, course level, subject by size, subject, size, campus), plus each building's trend | 29%, 51% | 20%, 42% |
+
+  Only the best on the tune terms was run on the later terms, once: 19.5% and 42.4% against the blend's 20.2% and
+  41.6%. Resampling the 537 courses puts its gain on the likeliest building between -3.2 and +1.5 points. Two findings
+  say why. About half of lecture students sit in a building their course never used in the known terms, so no ranking
+  of a course's past can reach them. And room clashes do not help: with every other class's true room known, the
+  likeliest building was right for 36% on the tune terms, and a version with guessed rooms did no better than the blend.
+  The later terms have now been scored four times. The scripts are in `local/building-guess/arena/` (`harness.py` scores
+  a method, `BRIEF.md` is the task).
 
 **Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of
