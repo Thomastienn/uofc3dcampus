@@ -155,7 +155,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (unknown.length) console.warn(`?off: unknown ${unknown.join(", ")}; valid: ${valid.join(", ")}`);
     for (const l of off.layers) actions.setLayer(l as Layer, false);
     const no = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, false]));
-    // main.ts does not save these while ?off is in the URL
+    // ui/settings/apply.ts does not save these while ?off is in the URL
     if (off.labels.length) actions.setLabels({ ...s.labels, ...no(off.labels) } as Labels);
     if (off.models.length) actions.setModels({ ...s.models, ...no(off.models) } as Models);
   }
