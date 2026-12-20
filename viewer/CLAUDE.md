@@ -8,6 +8,7 @@ Project-specific guidance for AI coding agents.
 - Testing in a browser: read `../docs/agent-testing.md` first, and add a low `quality=` to the URL (which level: that doc).
 - Checking floor plan vs exterior model alignment: open the viewer with `?dev`. Without it, floors of a building whose exterior is shown are not drawn, so a misplaced plan cannot poke through.
 - Campus theme: the source is `themes/campus/`, owned by the Astryx theme editor. Change settings with `npx astryx experimental theme editor set campus ...` (stored in `campus.settings.json`); hand-written overrides go in `themes/campus/campus.theme.ts`. Do not edit the other generated files there.
+- `patches/` changes the installed Astryx `BottomSheet` (`npm install` applies it): an `openingHeight` prop, so the phone sheet opens at a low stop and a handle tap or a swipe up raises it smoothly. Recheck it on every Astryx upgrade. After a patch change run `npm ci` where `node_modules` lives (worktrees borrow the main checkout's) and restart vite.
 - `src/themes/campus/` is the copy the app imports through `src/astryx-themes.ts`. `npx astryx experimental theme editor show campus` rewrites it after each build of `themes/campus/`. Never edit it by hand; change `themes/campus/`, then run `show` to refresh the copy.
 
 <!-- ASTRYX:START -->

@@ -22,7 +22,6 @@ import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
 import { actions, isSpot, leavePreview, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { norm, nothingMatches } from "./results";
-import { raises } from "./sheet";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
@@ -151,14 +150,12 @@ export function App() {
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} onCourse={setCourse} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
-  /** What the sheet shows: a new one opens at its own height again. */
-  const card = useMemo(() => ({}), [panel?.type, s.place, s.building?.id]);
+  /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
+  const card = useMemo(() => ({}), [panel?.type, s.place, s.building?.id, preview]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
-   *  the map stays readable (BottomSheet always opens at its tallest stop, so that is its height until `grown`: swiped or tapped
-   *  up). `fold`: down to its first [data-peek] part (a route's header and summary). */
+   *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
-  const [grown, setGrown] = useState<object | null>(null);
-  const { open, fold } = stops.card === card ? stops : { open: 0, fold: 0 }, low = !!open && grown !== card;
+  const { open, fold } = stops.card === card ? stops : { open: 0, fold: 0 };
   // tell the scene which screen edges the overlay covers, so the camera centres in the rest
   useLayoutEffect(() => {
     const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
@@ -197,16 +194,6 @@ export function App() {
   const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
-  /** The whole card, from a low stop: its content scrolled, its handle tapped (on the click, which else lands on the grown card),
-   *  or, at the height it opens at, let go above that (the other stops do this by themselves). */
-  const lift = (e: React.UIEvent<HTMLElement>) => {
-    const body = panelRef.current, at = e.target as Element;
-    if (!open || !body || !e.currentTarget.contains(at)) return; // a popover's events bubble here too
-    const on = e.type === "pointerup" ? "release" : e.type === "scroll" ? at.contains(body) && "scroll" : !body.contains(at) && "tap";
-    if (!on || !raises(on, innerHeight - open - e.currentTarget.getBoundingClientRect().top, low)) return;
-    setGrown(card);
-    setStops({ card, open: 0, fold: 0 }); // with no stops the sheet goes to its top; the next measure puts them back
-  };
   if (s.explore) return <ExplorerHUD game={s.explore} clock={s.clock} scenery={s.graphics.scenery} narrow={narrow} />;
 
   return (
@@ -232,9 +219,9 @@ export function App() {
       </Dialog>
       {narrow && (
         // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
-        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height={low ? `${open}px` : "hug"}
-          snapPoints={[!low && open, fold].filter(Boolean).map((h) => `${h}px`)} padding={4}
-          onPointerUp={lift} onClick={lift} onScrollCapture={lift}
+        // openingHeight is ours (patches/), spread as the component's types do not have it
+        <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
+          snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
           purpose={s.route && !over && !course && !dates && !event && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
