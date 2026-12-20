@@ -237,7 +237,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
   const [q, setQ] = useState("");
-  useEffect(() => { clear.current = () => setQ(""); }, []);
+  useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
   useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
