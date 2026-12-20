@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { campusTags } from "./tags.ts";
+import { searchable } from "../map/places/poi.ts";
 import type { Stage } from "../stage.ts";
 import type { CampusScene } from "./scene.ts";
 
@@ -103,6 +104,29 @@ test("campusTags defers controls change zoom work until frame() instead of mutat
     // Subsequent frame() with no camera move does no work
     tags.frame();
     assert.equal(bTag.toggles, before + 1);
+  } finally {
+    (globalThis as unknown as { document: unknown }).document = prevDoc;
+  }
+});
+
+test("a click on a model with a card gives its place, over a building close beside it; on one with no card (a bridge, a twin search lists once) it does not", () => {
+  const prevDoc = globalThis.document;
+  (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement, elementFromPoint: () => null };
+  try {
+    const st = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
+    let drawn: { id: string | null; model?: string } = { id: null };
+    const tags = campusTags(st, { current: null } as unknown as CampusScene, () => drawn, { hit: () => null });
+    const model = (code: string, name: string) => ({ code, name, url: "", centroidLatLon: [51.078, -114.13] as [number, number], heightM: 1, triangles: 1, bytes: 1, approx: false });
+    const places = searchable({ stops: [], stations: [], lots: [], trains: [] },
+      [model("KA", "Kananaskis Hall"), model("ART_ROCK_E", "The Rock"), model("ART_ROCK_W", "The Rock"), model("BR_ES_MS", "Link")]);
+    tags.places(places);
+    const tap = (d: typeof drawn) => ((drawn = d), tags.hit({} as MouseEvent));
+    assert.deepEqual(tap({ id: null, model: "KA" }), { tag: false, poi: places[0], id: null });
+    assert.deepEqual(tap({ id: "TI", model: "ART_ROCK_E" }), { tag: false, poi: places[1], id: null });
+    for (const code of ["ART_ROCK_W", "BR_ES_MS"]) {
+      assert.deepEqual(tap({ id: null, model: code }), { tag: false, poi: null, id: null });
+      assert.deepEqual(tap({ id: "TI", model: code }), { tag: false, poi: null, id: "TI" });
+    }
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
   }

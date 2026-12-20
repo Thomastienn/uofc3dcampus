@@ -8,6 +8,7 @@ One field finds rooms, buildings, places, courses and events. Picking a result o
 - `search-none` says plainly that nothing matches.
 - `tap-room` opens the card of the room under a tap on the shown floor, off its tag too.
 - `tap-building` opens the building whose roof or wall is tapped.
+- `tap-place` opens the card of the residence, public art or sports facility whose model is tapped, as its tag does.
 - `search-miss` keeps the building and floor when a tap lands on a corridor or beside the building: only the room's card closes.
 - `search-clear` empties the field and brings the quick buttons back.
 - `search-link` opens the same card from a shared link, or says the place was not found.
@@ -28,6 +29,8 @@ Preconditions: baseline.
 - **Missed tap.** Open the `MS 211` card again and wait until the map stands still. Tap the corridor, off its `210Z` tag: `60 230` (phone page; a wall counts as the room it stands before, so stay on the corridor's floor; `700 508` on the desktop page), `$U see 'Visit inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
 - **Close the building.** `$U click button Close`, `$U see 'Explore 3D'`. The map backs out until the whole building, its `MS` tag and its neighbours show: no close-up of a roof.
 - **Tap a building.** `$U open ''`, wait until the map stands still, tap `200 540` (phone page: the library's roof, off its tag), `$U see 'Taylor Family Digital Library'`. `110 330` is on the lawn 5 px off the Taylor Institute and opens it: a finger covers that gap.
+- **Tap a residence or art.** Phone page, each from a fresh load (see Gotchas) once the map stands still. `$U open '#cam=-335,295,220,52,0'`, tap `232 466` (the hall's south wing, off its tag), `$U see 'Kananaskis Hall'`. `$U open '#cam=-43,86,45,40,0'`, tap `190 418` (the statue, under its tag), `$U see 'Bear'`. The card is the one a tap on the tag opens, and the tag turns red.
+- **Tap a model with no card.** `$U open '#cam=100.6,-233.6,60,50,0'`, tap `195 370` (the bridge between Earth Sciences and Mathematical Sciences): no card opens, `Explore 3D` stays.
 - **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **Link.** `$U open '?place=MS%20211'`, `$U see 'Building open'`.
@@ -35,5 +38,6 @@ Preconditions: baseline.
 
 ## Gotchas
 
+- A link that differs from the open page only in `#cam` does not reload it: the last card stays and the view sits elsewhere. `$U ab open about:blank` first.
 - A result's button name is its title and subtitle together, and buildings add a distance that depends on the map's position. Read it from `$U tree`.
 - Courses, events and bookable rooms load on their own and can add rows later. Wait for the row you need.

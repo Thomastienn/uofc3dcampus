@@ -10,7 +10,7 @@ import type { underTap } from "./underTap";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
-import { lotRef, stationRef, stopRef } from "../map/places/poi.ts";
+import { lotRef, stationRef, stopRef, type ModelPlace } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
 import { gone, undated } from "./years/past.ts";
 import { bookableTints } from "../booking/tints.ts";
@@ -37,6 +37,8 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   const pois = new THREE.Group();
   /** Place tag element -> its place, for the click handler (like roomOf). */
   const poiOf = new WeakMap<Element, PoiRef>();
+  /** Exterior model code -> the place made from it. */
+  const placeOf = new Map<string, PoiRef>();
   st.scene.add(pois);
   const buildingTags: CSS2DObject[] = [];
   /** Room tag element -> its room, for the click handler. */
@@ -169,8 +171,9 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       zoom();
     },
     /** Campus place, residence, art and sports tags: on their floor when it is known, else over the ground at their spot. */
-    places(places: PoiRef[]) {
+    places(places: ModelPlace[]) {
       for (const p of places) {
+        if (p.model) placeOf.set(p.model, p);
         const near = p.kind === "residence" ? RESIDENCE_NEAR : SMALL.includes(p.kind) ? ROOM_NEAR : PLACE_NEAR;
         if (p.floorId) {
           addIndoor({ p, cls: `place indoor ${p.kind}`, near });
@@ -212,7 +215,10 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     hit(e: MouseEvent) {
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
       const room = hit ? roomOf.get(hit) : tints.hit(e);
-      if (!hit && !room) return { tag: false, poi: null, ...under(e) };
+      if (!hit && !room) {
+        const { model, ...drawn } = under(e), poi = (model && placeOf.get(model)) || null;
+        return { tag: false, poi, ...drawn, id: poi ? null : drawn.id }; // the place tapped, not the building beside it
+      }
       const poi = hit && poiOf.get(hit), id = hit?.dataset.id ?? null;
       return { tag: !!(room || poi || id), room, poi, id };
     },
