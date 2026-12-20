@@ -215,7 +215,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   })().catch((e) => { routed(); throw e; }));
 
   return {
-    /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
+    /** Save Settings switches: not while ?off is in the URL, as ?quality (ui/settings/graphics.ts). */
     keep: !q.has("off"),
     /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
