@@ -1,6 +1,6 @@
 // Route line smoothing: pull the node path straight where the floor's walls leave room, then round the corners left.
 // The graph's corridor centrelines wiggle and its door links can double back; the route drawn and walked should not.
-import type { NavNode } from "../../../schema/floorplan";
+import type { NavNode } from "../../../../schema/floorplan";
 
 const CLEAR = 0.3; // m, body clearance from a wall
 const GAP = 0.6; // m around a door, exit or link: its jambs (or the wall a guessed door is on) are in reach

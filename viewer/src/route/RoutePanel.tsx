@@ -1,7 +1,7 @@
 // The route on screen, top to bottom: summary and warnings, one "Preview route" button (or the player, or where GPS has you) with the
 // add-stop button beside it (App.tsx searches for the stop), what else the route is like, other routes,
-// the stops of a route with several, then everything else folded into Route options. While walked (GPS or the player), "Avoid
-// the way ahead" shows under where you are.
+// the stops of a route with several, then everything else folded into Route options
+// (RouteOptions.tsx). While walked (GPS or the player), "Avoid the way ahead" shows under where you are.
 // Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the preview
 // ([data-peek="open"]) and folds to the time and length (the first [data-peek]), or both end at the avoid button while GPS has you.
 import { Button } from "@astryxdesign/core/Button";
@@ -13,18 +13,16 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Popover } from "@astryxdesign/core/Popover";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Selector } from "@astryxdesign/core/Selector";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
-import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
+import { useState } from "react";
 import type { GroundLine } from "./ground";
-import type { Prefs } from "./nav";
-import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
+import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
+import { RouteOptions } from "./RouteOptions";
 import { MAX_STOPS } from "./tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
@@ -38,16 +36,6 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
   ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }
   : { follow: "Right-drag to turn the view, scroll to zoom, Esc for the map.",
       walk: "Right-drag to look around, scroll to move along the route, Esc for the map." };
-
-/** What each preset does, in words, under the preset control. */
-const PRESET_HINT: Record<string, string> = {
-  best: "Balances distance and shelter in cold, hot or wet weather.",
-  fast: "Prioritizes time, including climbs, elevator waits and icy paths.",
-  warm: "Stays indoors when possible, even on a longer route.",
-  easy: "Uses stairs only when they save a long detour.",
-  stepfree: "Avoids mapped stairs, steps, raised kerbs and doors a wheelchair cannot use.",
-  custom: "Uses the settings below under Fine-tune.",
-};
 
 const GROUND_ICON: Record<GroundLine["kind"], typeof Clock> = { barrier: Accessibility, rough: Accessibility, steps: StairsArrowUpRight, crossing: TrafficCone, covered: Umbrella };
 
@@ -194,7 +182,7 @@ function Alternatives({ s }: { s: UIState }) {
   );
 }
 
-const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed, loop = r.loop) => actions.tour(r.from, stops, listed, loop);
+const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed) => actions.tour(r.from, stops, listed, r.loop);
 
 /** The stops of a route with several, numbered like their tags on the map: drop one, or (in your own order) move it earlier.
  *  Then how they are ordered. */
@@ -293,66 +281,5 @@ function Preview({ s, w, full, onAddStop, player, onOpen }: { s: UIState; w: Non
       {VIEW_HINT[w.view] && <Text type="supporting" color="secondary">{VIEW_HINT[w.view]}</Text>}
       {!player && preview}
     </VStack>
-  );
-}
-
-/** Everything a first route does not need, folded away: presets (with what the picked one does), pace, round trip,
- *  then the sliders under a fold of their own. A slider re-routes when let go, not while dragged. With no route on screen
- *  (route/reach/ReachPanel.tsx) there is no round trip. */
-export function RouteOptions({ s }: { s: UIState }) {
-  const r = s.route;
-  const [draft, setDraft] = useState(s.prefs);
-  useEffect(() => setDraft(s.prefs), [s.prefs]);
-  const preset = presetOf(draft, s.outdoorMode);
-  const set = (p: Prefs, pace: Pace = s.pace, mode?: OutdoorMode) => (setDraft(p), actions.setRoutePrefs(p, pace, mode));
-  const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
-    <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
-      value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
-  );
-  const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
-  return (
-    <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <SlidersHorizontal size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <VStack gap={0.5}>
-          <Text weight="semibold">Route options</Text>
-          <Text type="supporting" color="secondary">{`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}</Text>
-        </VStack>
-      </HStack>
-    }>
-      <VStack gap={4} paddingBlock={2}>
-        <VStack gap={1}>
-          <Selector label="Route preference" width="100%" size={size} value={preset === "custom" ? undefined : preset} placeholder="Custom"
-            options={PRESETS.map(({ id, label }) => ({ value: id, label }))}
-            onChange={(v) => {
-              if (!v) return;
-              const x = presetPrefs(v, draft, s.outdoorMode);
-              set(x.prefs, s.pace, x.mode);
-            }} />
-          <Text type="supporting" color="secondary">{PRESET_HINT[preset]}</Text>
-          {s.weatherSay && <Text type="supporting" color="secondary">{s.weatherSay}</Text>}
-        </VStack>
-        <VStack gap={1}>
-          <Text weight="semibold">Walking pace</Text>
-          <SegmentedControl size={size} label="Walking pace" layout="fill" value={s.pace} onChange={(v) => set(draft, v as Pace)}>
-            <SegmentedControlItem value="slow" label="Slow" />
-            <SegmentedControlItem value="normal" label="Normal" />
-            <SegmentedControlItem value="fast" label="Fast" />
-          </SegmentedControl>
-        </VStack>
-        {r && !r.busy && (
-          <Switch label="Round trip" description="Return to the starting point." width="100%" labelPosition="start" labelSpacing="spread"
-            value={r.loop} onChange={(v) => tour(r, r.stops, r.listed, v)} />
-        )}
-        <Collapsible defaultIsOpen={preset === "custom"} trigger={<Text weight="semibold">Fine-tune</Text>}>
-          <VStack gap={4} paddingBlock={2}>
-            {knob("outdoor", "Inside or outside", insideSay, SLIDER_MIN,
-              [{ value: SLIDER_MIN, label: "Outside" }, { value: 0, label: "Either" }, { value: 1, label: "Inside" }])}
-            {knob("stairs", "Stairs", stairsSay)}
-            {knob("rooms", "Cutting through rooms", roomsSay)}
-          </VStack>
-        </Collapsible>
-      </VStack>
-    </Collapsible>
   );
 }

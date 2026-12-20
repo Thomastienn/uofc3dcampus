@@ -252,7 +252,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
       if (kitP) void kitP.then(f);
       else kitCbs.push(f);
     },
-    /** Each floor's stair props (loaded lazily when a route runs): route/climb.ts walks their flights. */
+    /** Each floor's stair props (loaded lazily when a route runs): route/line/climb.ts walks their flights. */
     stairs: () => getProps().then((all) => (floorId: string) => (all[floorId] ?? []).filter((p): p is BoxProp => p.kind === "stair")),
     /** Start loading interior props once (no-op after first call). */
     ensure: () => (loaded ??= loadProps().catch((e) => { loaded = null; console.error("props.json", e); })),

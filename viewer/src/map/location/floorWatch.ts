@@ -3,7 +3,7 @@
 import type { Built, CampusScene } from "../../campus/scene";
 import { latLonToWorld } from "../../campus/model";
 import { download, recorder } from "../../dev/record";
-import { navGraph } from "../../route/route";
+import { navGraph } from "../../route/graphs";
 import { ui, type Spot as Place } from "../../ui/store";
 import { floorText, floorTracker, outgrown, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
 import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps";
