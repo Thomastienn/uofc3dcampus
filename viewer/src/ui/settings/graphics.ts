@@ -20,7 +20,7 @@ interface Hooks {
 }
 
 export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: Hooks) {
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY), phone);
+  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
   const learned = readAuto(localStorage.getItem(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
   const first = startLevel(quality, phone, learned);
