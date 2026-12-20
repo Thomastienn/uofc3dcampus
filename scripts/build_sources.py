@@ -42,7 +42,7 @@ CREDITED = {
     "parking_seen.json": "count_parked.py",
     "parking_seen_years/*.json": "count_parked.py",
     "parking.json": "fetch_parking.py",
-    "academic_dates.json": "fetch_academic_dates.py",
+    "academic_dates.json": "fetch_academic_dates.ts",
     "outlines.json": "fetch_outlines.py",
     "past_outlines.json": "fetch_past_outlines.py",
     "pass.json": "fetch_pass.py",

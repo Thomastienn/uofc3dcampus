@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { AcademicDates } from "../campus/facts/hours/academic.ts";
+import { byMonth, coming, dateRows, findDates, leftText, whenText } from "./list.ts";
+
+const A: AcademicDates = {
+  formatVersion: 1, source: "https://x.test/dates", fetched: "2026-12-18", credits: [], covers: ["2026-09-01", "2027-04-27"],
+  closures: [{ from: "2026-12-25", to: "2026-12-31", name: "Holiday observance" }, { from: "2027-02-15", name: "Family Day" }],
+  breaks: [{ from: "2027-02-14", to: "2027-02-20", name: "Term break" }],
+  terms: [{ name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }],
+  other: [
+    { from: "2026-09-18", text: "Fall tuition and fee payment deadline", term: "Fall 2026" },
+    { from: "2027-01-29", text: "Tuition and fee payment deadline", term: "Winter 2027" },
+    { from: "2027-01-29", text: "Last day to enrol in a Winter payment plan", term: "Winter 2027" },
+    { from: "2027-01-21", text: "Last day to drop a Winter class without financial penalty", term: "Winter 2027" },
+    { from: "2027-01-15", text: "Alberta Student Aid Awards application closes", term: "Winter 2027" },
+    { from: "2027-03-31", text: "Deadline to apply for Spring Graduation", term: "Winter 2027" },
+    { from: "2027-02-01", text: "Campus photo day", term: "Winter 2027" },
+    { from: null, text: "Open Studies course registration", term: "Spring 2027" },
+    { from: null, printed: "Early May, 2027", text: "Transfer student course registration", term: "Spring 2027" },
+  ],
+};
+const ROWS = dateRows(A), TODAY = "2026-12-19";
+const kindOf = (text: string) => ROWS.find((r) => r.text.startsWith(text))!.kind;
+const found = (q: string) => findDates(ROWS, q, TODAY).hits.map((r) => r.text);
+
+test("each date has the kind its words say, and one no kind claims is still listed", () => {
+  assert.equal(kindOf("Tuition"), "fees");
+  assert.equal(kindOf("Last day to enrol in a Winter payment plan"), "fees");
+  assert.equal(kindOf("Last day to drop"), "enrolment");
+  assert.equal(kindOf("Alberta"), "awards");
+  assert.equal(kindOf("Deadline to apply"), "graduation");
+  assert.equal(kindOf("Family Day"), "off");
+  assert.equal(kindOf("Final exams"), "classes");
+  assert.equal(kindOf("Campus photo day"), "other");
+  const unset = dateRows({ ...A, other: [{ from: null, text: "Labour Day (university closure)", term: "Fall 2027" }, { from: null, text: "First day of Fall classes", term: "Fall 2027" }] }).filter((r) => !r.from);
+  assert.deepEqual(unset.map((r) => r.kind), ["off", "classes"]);
+});
+
+test("only what is not over, by month, with the dates that have no day last", () => {
+  const months = byMonth(coming(ROWS, "2026-12-28"), "2026-12-28");
+  assert.deepEqual(months.map(([m]) => m), ["December 2026", "January 2027", "February 2027", "March 2027", "April 2027", "No day yet"]);
+  assert.deepEqual(months[0][1].map((r) => r.text), ["Holiday observance, university closed"]);
+  assert.deepEqual(byMonth(coming(ROWS, "2027-02-16"), "2027-02-16")[0], ["February 2027", [ROWS.find((r) => r.text.startsWith("Term break"))]]);
+});
+
+test("when a date is, in words", () => {
+  const row = (text: string) => ROWS.find((r) => r.text.startsWith(text))!;
+  assert.equal(whenText(row("Tuition")), "Fri, Jan 29");
+  assert.equal(whenText(row("Final exams")), "Fri, Apr 16 to Tue, Apr 27");
+  assert.equal(whenText(row("Open Studies")), "Not posted yet");
+  assert.equal(whenText(row("Transfer")), "Early May, 2027");
+  assert.equal(leftText(row("Tuition"), TODAY), "In 41 days");
+  assert.equal(leftText(row("Tuition"), "2027-01-28"), "Tomorrow");
+  assert.equal(leftText(row("Tuition"), "2027-01-29"), "Today");
+  assert.equal(leftText(row("Final exams"), "2027-04-20"), "On now");
+  assert.equal(leftText(row("Final exams"), "2027-04-27"), "Last day");
+  assert.equal(leftText(row("Open Studies"), TODAY), "");
+});
+
+test("search finds a date by the words people use", () => {
+  assert.deepEqual(found("when does school start"), ["First day of classes"]);
+  assert.deepEqual(found("reading week"), ["Term break, no classes"]);
+  assert.equal(found("pay fees")[0], "Tuition and fee payment deadline");
+  assert.equal(found("christmas")[0], "Holiday observance, university closed");
+  assert.deepEqual(found("winter drop deadline"), ["Last day to drop a Winter class without financial penalty"]);
+  assert.equal(found("deadlines")[0], "Alberta Student Aid Awards application closes");
+});
+
+test("a search for something else gets no dates", () => {
+  for (const q of ["", "ms", "ICT 121", "mac hall", "winter", "2027", "washroom"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
+  for (const q of ["dates pizza", "when does the library open", "math 211 date"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
+  assert.equal(findDates(ROWS, "dates", TODAY).asked, true);
+});
