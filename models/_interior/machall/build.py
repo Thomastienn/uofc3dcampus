@@ -18,7 +18,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 PALETTE = {
     "mh_lit": "E8EEF0",      # lit case interior / shelves

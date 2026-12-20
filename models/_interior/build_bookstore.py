@@ -18,7 +18,7 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 from build_places import bar, disc  # noqa: E402
 
 PALETTE = {

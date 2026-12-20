@@ -16,7 +16,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 PALETTE = {
     "al_red": "B6302E",      # Active Living red frames (racks, plate tree)

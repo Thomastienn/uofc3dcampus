@@ -19,7 +19,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 PALETTE = {
     "tm_top": "D4D2CA",      # training table top, renovated rooms (LAYOUTS; defs/com-mov.jpg sample D4CBC2)

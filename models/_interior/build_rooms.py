@@ -17,7 +17,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 PALETTE = {"panel": "5F6B78", "porcelain": "F4F4F2", "counter": "DAD7D0", "mirror": "9FC4C8", "water": "3F6C99"}
 bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
