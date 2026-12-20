@@ -50,7 +50,7 @@ const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
 const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
-// shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in fetch_osm.py on the next refetch
+// shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in osm_kinds.py on the next refetch
 const MIN_LOT = 150; // m²
 const PLUG_BOX = [51.0715, 51.0845, -114.1412, -114.1165], PLUG_LOT = 1500; // plug-in posts: main campus lots (fetch_osm.py on_main) of 1500 m² up
 const TURN_R = 10; // m: a turning circle has no size in OSM; four of them round the campus measure 10 to 11 m on the Esri aerial
